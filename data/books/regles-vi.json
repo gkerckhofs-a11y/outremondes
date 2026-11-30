@@ -1,0 +1,223 @@
+{
+ "slug": "regles-vi",
+ "category": "guide",
+ "title": "Livre VI — La Lame et le Souffle",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "Pour les desservants, écuyers, chevaliers et personnages qui souhaitent explorer les croyances et les mystères d’Outremondes. Le Livre du Souffle et le Livre des Lames racontent les traditions et leur histoire ; le présent ouvrage explique leurs règles de jeu."
+  ],
+  [
+   "p",
+   "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+  ],
+  [
+   "h",
+   "1. La foi est un choix de personnage"
+  ],
+  [
+   "h",
+   "Règle 27. Les croyances et les rites"
+  ],
+  [
+   "p",
+   "Les personnages choisissent librement leurs croyances : Première Parole de Naëra, Voie intérieure d’Éren, Ascension d’Ilyr, traditions ancestrales, autres courants ou absence de confession. Les textes sacrés et leurs rites sont disponibles dans le Livre du Souffle. Une prière, un sermon, une cérémonie ou une interprétation des Écritures peut avoir une importance politique réelle dans la fiction."
+  ],
+  [
+   "p",
+   "Aucun pouvoir surnaturel utilisable librement n’est prévu en V0.3. Les visions, révélations et manifestations extraordinaires sont des événements scénaristiques validés par la régie. L’usage corporel fictionnel de l’Érébium et les affiliations secrètes relèvent des règles 113 et 114. Les visions peuvent être contestées ou interprétées en jeu ; elles ne donnent aucun accès automatique aux pensées, correspondances ou données privées."
+  ],
+  [
+   "h",
+   "Faire vivre les convictions en RP"
+  ],
+  [
+   "p",
+   "Choisissez une croyance, une interrogation ou une absence de confession. Vous pouvez incarner un fidèle de Naëra, d’Éren ou d’Ilyr, un sceptique ou un personnage qui cherche sa voie. Préparez une courte prière, un argument, une question ou une tradition familiale ; invitez d’autres personnages à la discuter sans imposer leur adhésion. Les convictions fictionnelles ne justifient aucune pression ou discrimination réelle."
+  ],
+  [
+   "h",
+   "Rite et débat"
+  ],
+  [
+   "p",
+   "Un desservant peut organiser une cérémonie ou un débat de foi lors d’une rencontre sociale. Le Cérémonial prépare les rites reconnus et atteste leur déroulement dans les limites du mandat. La Théologie permet d’étudier et d’interpréter les textes et indices autorisés. Ces compétences n’offrent pas de pouvoir automatique. Une bénédiction racontée n’ajoute ni protection ni force militaire sans règle explicite."
+  ],
+  [
+   "h",
+   "2. Les quatre Ordres reconnus"
+  ],
+  [
+   "p",
+   "Le Reliquaire garde les héritages et les reliques ; les Veilleurs défendent l’hospitalité et la conscience ; l’Aube se tourne vers la recherche et la découverte ; le Seuil protège les arches et les réserves neutres des Passeurs. Les traditions précises se trouvent dans le Livre des Lames. Les Lames errantes ne relèvent pas nécessairement d’un grand chapitre. Aucun Ordre n’est assimilé collectivement à une doctrine clandestine."
+  ],
+  [
+   "h",
+   "Règle 26. La chevalerie"
+  ],
+  [
+   "p",
+   "Les quatre Ordres établis sont le Reliquaire, les Veilleurs, l’Aube et le Seuil. Leurs vœux sont consignés dans le Livre des Lames. Un novice choisit un maître, convient des engagements de son apprentissage et accomplit un parcours. La dignité n’est ni héréditaire ni achetable avec de l’argent réel ou des crédits du jeu. L’Ordre du Seuil protège les arches et les réserves de la Guilde des Passeurs ; ses chevaliers ne servent pas de champions ou de mercenaires dans les guerres féodales."
+  ],
+  [
+   "p",
+   "Pour la première campagne, le candidat à l’adoubement doit disposer d’au moins 3 sceaux d’honneur au moment de la demande, avoir réalisé trois services ou épreuves distincts reconnus, et avoir accompli au minimum deux cycles d’apprentissage. Un maître habilité et un second chevalier indépendant examinent son parcours. La régie valide l’investiture et les droits associés. Une cérémonie RP est encouragée mais peut être enregistrée à distance si nécessaire."
+  ],
+  [
+   "p",
+   "Un personnage peut être chevalier sans détenir actuellement une lame reconnue ou un équipement énergétique. Pour les utiliser, il doit disposer des droits de garde correspondants, d’une communion de la Lame valide selon la règle 113 et de la validation de l’accessoire lors d’un événement physique. Les lames anciennes possèdent leur registre de porteurs, leurs actes de garde et leurs serments. Elles ne sont pas des consommables commerciaux ordinaires."
+  ],
+  [
+   "p",
+   "Pour éviter que la chevalerie domine le jeu de départ, chaque nouvelle Maison peut disposer d’un chevalier actif participant à ses bonus militaires pour six membres actifs (arrondi à l’entier inférieur, minimum un si six membres). Des chevaliers supplémentaires peuvent appartenir à la communauté et participer aux activités RP ; le plafond limite uniquement les désignations de champions militaires stratégiques. Une Maison de moins de six membres peut engager un champion extérieur par contrat si les conditions de la mission le permettent. Le bonus de chevalier reste plafonné par bataille, quel que soit le nombre de chevaliers présents."
+  ],
+  [
+   "p",
+   "Un chevalier peut servir une Maison, son Ordre ou une cause indépendante selon ses vœux ; les chevaliers du Seuil conservent leur neutralité institutionnelle et ne participent pas aux campagnes féodales. Les Lames errantes n’appartiennent pas nécessairement à un grand chapitre. Un changement d’Ordre, une restitution de relique ou une déchéance doit être traité selon les actes et la Grande Charte. Une sanction HRP ne devient jamais un récit de parjure imposé au personnage."
+  ],
+  [
+   "h",
+   "Du novice au chevalier : une proposition de parcours"
+  ],
+  [
+   "p",
+   "Rencontrez un maître reconnu et présentez votre ambition. Convenez des vœux et de trois services ou épreuves distincts, à faire reconnaître sur au moins deux cycles. Une épreuve peut être une recherche, une médiation, un service d’hospitalité, une garde symbolique ou une mission reconnue conforme à l’Ordre. Le parcours et les témoignages comptent, pas l’achat d’une tenue. Au moment de la demande d’adoubement, le candidat possède au moins trois sceaux ; son maître habilité et un second chevalier indépendant examinent le parcours, et la régie valide l’investiture."
+  ],
+  [
+   "h",
+   "Organiser une cérémonie d’adoubement"
+  ],
+  [
+   "p",
+   "L’hôte invite le candidat, les témoins, le maître et les proches. Le maître présente les épreuves, rappelle les vœux, puis la cérémonie célèbre une investiture déjà reconnue ou soumise à la procédure officielle. Une lecture, un serment accepté et un insigne décoratif suffisent. Aucun duel physique, contact ou achat d’accessoire n’est requis. La dignité n’est effective qu’après sa reconnaissance dans le registre."
+  ],
+  [
+   "h",
+   "3. Les reliques, les lames et le champ"
+  ],
+  [
+   "h",
+   "Règle 90. Le champ chevaleresque et la lame sacrée"
+  ],
+  [
+   "p",
+   "Dans la fiction, un chevalier dont l’armure énergétique est active est insensible aux projectiles conventionnels ; seule une lame énergétique peut traverser son champ. L’activation exige une dignité reconnue, les droits sur l’équipement et une communion de la Lame valide selon la règle 113. Une armure décorative ne procure aucun avantage. Les protections réelles et la séparation physique des phases restent obligatoires ; l’imprégnation est exclusivement fictionnelle."
+  ],
+  [
+   "p",
+   "Pour les duels et phases de lames autorisés, chaque chevalier dispose de 2 points d’intégrité. Une touche énergétique valide retire un point. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité. Une touche ne vaut pas blessure réelle et n’implique aucune obligation de mise à mort RP. Les duels peuvent être arbitrés à la première touche valide si les parties et l’arbitre ont choisi ce format avant la rencontre."
+  ],
+  [
+   "p",
+   "Les avantages liés au champ dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un chevalier peut, par exemple, recevoir le droit de participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+  ],
+  [
+   "h",
+   "Règle 67. Les chevaliers dans la stratégie"
+  ],
+  [
+   "p",
+   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales."
+  ],
+  [
+   "p",
+   "Le bonus est limité à +1 par camp dans une bataille. Il ne s’applique pas aux flottilles ni aux soutiens. Un chevalier affecté à une armée retenue sur place participe seulement à sa défense. Le résultat stratégique ne détermine pas automatiquement la blessure, la capture ou la mort de ce personnage. Des missions physiques particulières peuvent mettre en jeu d’autres effets annoncés et acceptés."
+  ],
+  [
+   "h",
+   "Le chevalier n’est pas invincible dans le jeu physique"
+  ],
+  [
+   "p",
+   "La protection de champ est fictionnelle. Les phases de tir conventionnel et de lames sont séparées ; aucune personne ne doit être visée pour démontrer son invulnérabilité. Un chevalier sans champ reconnu ou sans communion active ne bénéficie pas du champ. L’Ordre du Seuil ne fournit pas de champions pour les guerres des Maisons. Le Livre VII précise les conditions d’un événement physique autorisé."
+  ],
+  [
+   "h",
+   "4. L’Érébium et le Baiser de l’Abîme"
+  ],
+  [
+   "p",
+   "L’Érébium est le nom scientifique de la Nacre noire, appelée Larmes des Anciens par les Passeurs. La matière ouvre les arches et permet la concordance entre certains équipements et leurs porteurs. L’usage corporel fictionnel est réservé à la communion de la Lame par les chevaliers régulièrement investis, sous la responsabilité d’un chapitre habilité. La marque noire des lèvres est un signe d’imprégnation, pas une preuve d’une affiliation secrète ou d’un délit."
+  ],
+  [
+   "h",
+   "Règle 113. La communion de la Lame"
+  ],
+  [
+   "p",
+   "L’Érébium, la Nacre noire et les Larmes des Anciens sont une seule et même substance fictive. Son emploi industriel dans les portes, sa recherche non corporelle et son commerce reconnu sont distincts de l’imprégnation corporelle. Cette dernière, dite communion de la Lame, est réservée aux chevaliers régulièrement investis, sous la responsabilité d’un chapitre habilité et pour l’activation de l’armure énergétique. L’usage récréatif et les expériences corporelles hors de cette exception sont interdits dans l’Imperium. La Grande Charte et le Livre des Lames en établissent le cadre."
+  ],
+  [
+   "p",
+   "Barème pilote proposé : un chevalier souhaitant activer son champ pour un cycle doit disposer d’une lame et d’une armure reconnues, de l’autorisation du chapitre et d’une communion validée. Le chapitre ou un mécène fournit 1 N de sa propre réserve fictionnelle par chevalier et par cycle d’usage actif. Le coût est enregistré une seule fois avant les combats de ce cycle, y compris si le chevalier participe à plusieurs activités autorisées ; il ne doit pas être redébité lors d’une rencontre. L’état expire à la prochaine ouverture. L’absence de communion n’enlève pas le titre chevaleresque, mais empêche l’usage du champ et le bonus de champion. La chevalerie et l’usage défensif restent accessibles sans Pass de Maison, sauf restrictions de l’Ordre du Seuil. Ce coût s’ajoute à la demande de Nacre des Passeurs et des recherches : il doit être éprouvé avant mise en production."
+  ],
+  [
+   "p",
+   "La marque noire des lèvres, appelée Baiser de l’Abîme, caractérise l’imprégnation fictionnelle. Le terminal conserve l’état reconnu et sa durée dans les seuls espaces autorisés ; une scène peut le rendre observable selon les règles de mission. La marque ne prouve ni faute, ni dignité, ni appartenance à une société secrète. Une accusation exige les actes et preuves applicables. Les chevaliers autorisés à communier ne sont pas immunisés contre le jugement d’un usage interdit."
+  ],
+  [
+   "p",
+   "Les pouvoirs que certains personnages attribuent à l’Érébium restent mystérieux. Une utilisation interdite ne peut être déclenchée par le simple fait de posséder une unité de Nacre. Elle relève d’une mission préparée et d’un résultat validé : indice, vision ambiguë, état temporaire ou conséquence fictionnelle, éventuellement dépendance ou trouble narratif. Aucun pouvoir de lecture de pensées, de contrôle d’autrui, d’invulnérabilité libre ou de consultation de données privées n’est accordé. Ne pas créer de stratégie répétable dans laquelle la consommation procure un avantage automatique."
+  ],
+  [
+   "p",
+   "L’imprégnation est intégralement simulée. Il est interdit d’ingérer, d’inhaler ou d’introduire dans des aliments ou boissons une substance réelle pour simuler l’Érébium ; la seule représentation visuelle autorisée est un accessoire inoffensif ou un cosmétique adapté, utilisé volontairement. Une marque peut être représentée par un accessoire de jeu, un maquillage cosmétique adapté volontairement choisi ou un signe numérique ; aucune apparence réelle n’est imposée. L’organisation fournit une alternative à toute personne qui ne souhaite pas représenter la marque. Les états fictionnels n’imposent jamais une privation, une prise de produit, des symptômes dangereux ni des soins réels. La sécurité HRP prime sur la règle de communion."
+  ],
+  [
+   "h",
+   "Règle 92. Maladies, poisons et effets extraordinaires"
+  ],
+  [
+   "p",
+   "Une maladie fictive, une exposition à une substance imaginaire ou un effet mystique n’existe que s’il est décrit sur une fiche de mission ou validé par la régie. Le personnage reçoit une information indiquant ses symptômes RP, la durée de l’état, les éventuelles restrictions et les moyens de résolution. Il peut demander une adaptation ou refuser une interprétation qui lui pose problème."
+  ],
+  [
+   "p",
+   "Aucune substance ne doit être introduite dans les aliments ou boissons des participants. Aucun produit réel n’est nécessaire à la simulation d’un poison ou d’une maladie. Les effets n’exigent jamais de symptômes dangereux, de privation de sommeil, de nourriture ou de soins. Les découvertes médicales et mystiques sont des résultats fictionnels validés, sans diagnostic réel."
+  ],
+  [
+   "h",
+   "Jouer une vision sans improviser un pouvoir"
+  ],
+  [
+   "p",
+   "Vous pouvez raconter un rêve, une crainte ou une interprétation. Si une vision doit fournir un indice authentifié, révéler un secret ou modifier un état reconnu, elle nécessite une fiche de mission ou une validation de régie. Une lecture mystique peut être contestée par un autre personnage. Le mystère n’autorise pas à forcer un joueur à révéler une donnée ni à lui imposer un comportement."
+  ],
+  [
+   "h",
+   "5. Serments cachés et limites publiques"
+  ],
+  [
+   "p",
+   "Certains personnages peuvent recevoir des objectifs confidentiels, avec leur accord et selon le cadre des règles. Les affiliations, connaissances et missions secrètes ne figurent pas sur les fiches publiques. Aucun signe, vêtement, lignage ou croyance ne prouve à lui seul une faute. Une appartenance clandestine n’attribue pas de pouvoir, de titre, de ressource ou de voix supplémentaire. Les détails réservés à un personnage ne sont communiqués qu’aux personnes autorisées par l’organisation. Le Livre des Ordres secrets du Monde possède une partie publique de rumeurs, distincte de ses archives scellées."
+  ],
+  [
+   "h",
+   "6. Les conséquences d’une défaite ou d’un sacrifice"
+  ],
+  [
+   "h",
+   "Règle 93. La mort et la continuité"
+  ],
+  [
+   "p",
+   "À zéro intégrité, un personnage est hors d’action ; il n’est pas mort par défaut. Les défaites stratégiques, captures et combats ordinaires ne provoquent pas automatiquement sa mort définitive. Une mort narrative, un sacrifice ou un retrait définitif est choisi par le joueur concerné et validé par l’organisation lorsque ses conséquences concernent le monde permanent."
+  ],
+  [
+   "p",
+   "Un décès peut entraîner des funérailles, des transmissions de biens, un changement de titulaire ou une nouvelle intrigue de succession. Les œuvres des ménestrels peuvent célébrer le personnage et ses actes. Le joueur peut créer un nouvel héritier, disciple ou personnage distinct. Aucun participant ne doit choisir de faire mourir son personnage sous pression ; le prestige n’est jamais conditionné à un sacrifice imposé."
+  ],
+  [
+   "p",
+   "Un personnage peut poursuivre un idéal spirituel après avoir perdu une bataille ou un objet de garde. Les relations RP, la dignité et la mémoire offrent des façons de continuer à jouer. Une mort narrative n’est jamais imposée par une simple défaite et la personne réelle conserve le droit de refuser une scène."
+  ],
+  [
+   "p",
+   "Lectures complémentaires : Livre I pour le personnage ; Livre II pour les serments ; Livre III pour les métiers de foi ; Livre V pour le bonus de champion ; Livre VII pour les rencontres autorisées et la sécurité."
+  ]
+ ]
+}

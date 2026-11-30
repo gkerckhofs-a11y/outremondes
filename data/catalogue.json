@@ -1,0 +1,694 @@
+{
+ "houses": [
+  {
+   "id": "valdrenn",
+   "name": "Valdrenn",
+   "tag": "Le rempart des moissons",
+   "arms": "cerf couronné d’or sur champ vert sombre",
+   "colors": "vert, ivoire et or",
+   "home": "Meros",
+   "motto": "Nul ne manque à notre table.",
+   "description": "Les Valdrenn font remonter leur nom à Alren du Gué, protecteur des communautés fluviales de Meros durant le Long Isolement. On raconte qu’il partagea les dernières réserves de sa forteresse avec les villages qui lui avaient juré assistance. Les hérauts voient dans cet épisode l’origine de leur devise ; les adversaires de la famille rappellent qu’aucun registre de cette époque ne subsiste.",
+   "about": "Sous le règne d’Yselle I, au premier siècle de la Concorde, la Maison fit reconnaître les droits de ses fournisseurs et de ses vassaux sur les récoltes. Les cours de Meros demeurent célèbres pour leurs tables communes, leurs conseils de fief et leurs cérémonies où le seigneur remercie publiquement ceux qui lui ont porté assistance. La Première Parole de Naëra y côtoie les cultes ancestraux."
+  },
+  {
+   "id": "varkhan",
+   "name": "Varkhan",
+   "tag": "Le fer des frontières",
+   "arms": "tour noire surmontée d’une étoile d’argent sur champ rouge",
+   "colors": "rouge sombre, noir et argent",
+   "home": "Veyr",
+   "motto": "Tenir, quand les autres cèdent.",
+   "description": "Les chroniques de Veyr attribuent leur unification à Varka la Vigie, maîtresse d’une forteresse qui aurait résisté à une succession de sièges avant la redécouverte des portes. Ses héritiers constituèrent des compagnies placées sous une autorité commune. De cette mémoire naquirent leur discipline, leur respect du commandement et la conviction que la sécurité des mondes exige des sacrifices.",
+   "about": "Les Varkhan ne se réduisent pas à leurs légions. Ils forment des intendants, des diplomates et des juges militaires. Les ateliers de Veyr sont réputés pour leurs alliages et leurs équipements conventionnels. La Maison demeure divisée sur la question de l’obéissance : faut-il servir le trône sans réserve, ou défendre les droits de ses vassaux même contre le souverain ?"
+  },
+  {
+   "id": "sereim",
+   "name": "Sereïm",
+   "tag": "Les clefs d’or",
+   "arms": "deux clefs croisées sur champ azur",
+   "colors": "bleu profond, or et ambre",
+   "home": "Halys",
+   "motto": "Toute porte a son prix, toute parole sa valeur.",
+   "description": "Les premiers Sereïm protégèrent les caravanes d’Halys et établirent des maisons de dépôt autour des arches de passage. Sous Séréna I, leur fortune devint un instrument d’unification commerciale. La famille fut longtemps méprisée par des lignées qui jugeaient son origine trop marchande ; aujourd’hui encore, certains adversaires affectent de croire qu’une couronne achetée par des prêts ne saurait valoir une couronne gagnée par les armes.",
+   "about": "À Halys, les contrats sont lus à voix haute devant les témoins et conservés dans les archives de la cour. On célèbre les bonnes affaires autant que les victoires militaires. La famille entretient des salons où les artistes et les savants rencontrent des mécènes. Sa proximité avec la Guilde du Commerce ne lui confère pas d’autorité sur cette institution indépendante."
+  },
+  {
+   "id": "aelys",
+   "name": "Aelys",
+   "tag": "La couronne de silence",
+   "arms": "cercle ouvert entouré de trois étoiles sur champ blanc",
+   "colors": "blanc, violet et argent",
+   "home": "Astréa",
+   "motto": "Ce qui nous dépasse nous oblige.",
+   "description": "Les Aelys descendirent, selon leurs propres annales, des gardiens qui préservèrent les sanctuaires d’Astréa durant l’isolement. Plusieurs de leurs ancêtres contribuèrent à établir les cérémonies de la Concorde. Ils ont souvent exercé leur influence par les études religieuses, l’hospitalité des pèlerins, la justice et les médiations.",
+   "about": "Les Aelys ne professent pas tous la même foi. Les disciples de Naëra dominent une partie des chapelles ; ceux d’Éren conservent leurs propres écoles ; des savants attachés à la tradition d’Ilyr ont parfois trouvé refuge à Astréa. Cette diversité fit la grandeur de leur cour autant qu’elle provoqua ses divisions pendant les croisades."
+  },
+  {
+   "id": "kryos",
+   "name": "Kryos",
+   "tag": "Les bâtisseurs du lendemain",
+   "arms": "roue d’argent à six rayons sur champ noir",
+   "colors": "graphite, vert pâle et argent",
+   "home": "Kareth",
+   "motto": "Comprendre pour transmettre.",
+   "description": "Kryos tire sa noblesse de la protection des ateliers de Kareth. Les traditions familiales attribuent à ses premiers savants la maîtrise des propriétés de la Nacre noire. Que cette priorité historique soit contestée à Halys ne diminue pas le rôle considérable joué par Kareth dans la renaissance des passages.",
+   "about": "Les princes de Kryos recherchent les compétences et l’innovation. Leurs cours reçoivent des artisans, des médecins, des ingénieurs et des chercheurs venus de tous les mondes. Une partie des lignées reconnaît Ilyr comme maître spirituel ; d’autres considèrent que la science ne doit être subordonnée à aucune révélation."
+  },
+  {
+   "id": "ordan",
+   "name": "Ordan",
+   "tag": "Au-delà de la dernière étoile",
+   "arms": "étoile à huit branches au-dessus d’une ligne d’horizon",
+   "colors": "orange brûlé, gris et bleu nuit",
+   "home": "Orvane",
+   "motto": "L’horizon n’est pas une frontière.",
+   "description": "Les Ordan descendent de familles insulaires et de capitaines qui explorèrent les arches dispersées sur Orvane. Leurs seigneurs se plaisent à rappeler que beaucoup de leurs ancêtres n’étaient pas nés nobles : ils avaient rassemblé des équipages, trouvé des routes et protégé des établissements isolés.",
+   "about": "L’accueil des nouveaux venus et la conquête de terres inconnues constituent le cœur de leur légende. Cependant, toutes les familles d’Orvane ne partagent pas les mêmes ambitions. Certaines veulent bâtir des cités paisibles, d’autres établir des postes de passage et d’autres encore cherchent à s’émanciper de toute tutelle extérieure."
+  }
+ ],
+ "systems": [
+  {
+   "name": "Solance",
+   "id": "solance",
+   "links": [
+    "Meros",
+    "Veyr",
+    "Halys",
+    "Astréa"
+   ]
+  },
+  {
+   "name": "Meros",
+   "id": "meros",
+   "links": [
+    "Solance",
+    "Halys",
+    "Teras"
+   ]
+  },
+  {
+   "name": "Veyr",
+   "id": "veyr",
+   "links": [
+    "Solance",
+    "Teras",
+    "Kareth"
+   ]
+  },
+  {
+   "name": "Halys",
+   "id": "halys",
+   "links": [
+    "Solance",
+    "Meros",
+    "Kareth"
+   ]
+  },
+  {
+   "name": "Astréa",
+   "id": "astrea",
+   "links": [
+    "Solance",
+    "Orvane"
+   ]
+  },
+  {
+   "name": "Kareth",
+   "id": "kareth",
+   "links": [
+    "Veyr",
+    "Halys",
+    "Orvane"
+   ]
+  },
+  {
+   "name": "Orvane",
+   "id": "orvane",
+   "links": [
+    "Astréa",
+    "Kareth",
+    "Neris"
+   ]
+  },
+  {
+   "name": "Teras",
+   "id": "teras",
+   "links": [
+    "Meros",
+    "Veyr"
+   ]
+  },
+  {
+   "name": "Neris",
+   "id": "neris",
+   "links": [
+    "Orvane"
+   ]
+  }
+ ],
+ "planets": [
+  {
+   "id": "meros",
+   "name": "Meros",
+   "tag": "Le monde des moissons",
+   "system": "Meros",
+   "description": "Monde principal et berceau du titre ducal. Ses grandes cités, ses plaines et ses réserves lui permettent de soutenir de nombreuses communautés. Sa prospérité dépend des débouchés commerciaux et de la capacité des autres mondes à fournir les équipements dont il a besoin."
+  },
+  {
+   "id": "ilyne",
+   "name": "Ilyne",
+   "tag": "Le monde des vergers",
+   "system": "Meros",
+   "description": "Planète tempérée, plus modeste que Meros, dont les habitants cultivent des fruits, des plantes médicinales et des denrées recherchées dans les cours. Ses communautés conservent de nombreuses traditions d’hospitalité. Les échanges avec les savants et les marchands offrent des perspectives de prospérité à ceux qui y établiraient une Maison."
+  },
+  {
+   "id": "ronce",
+   "name": "Ronce",
+   "tag": "Le monde des terres rouges",
+   "system": "Meros",
+   "description": "Les plateaux arides de Ronce recèlent des matériaux utiles aux constructions et aux ateliers. Les ressources agricoles y sont limitées. Les familles de Ronce doivent donc négocier leurs approvisionnements, et le contrôle de leurs débouchés miniers peut devenir un enjeu entre mécènes et voisins."
+  },
+  {
+   "id": "selas",
+   "name": "Sélas",
+   "tag": "Le monde des eaux froides",
+   "system": "Meros",
+   "description": "Les archipels et les mers de Sélas nourrissent des communautés de pêcheurs et de transporteurs. Ses habitants entretiennent des liens étroits avec les ports de Meros. Plusieurs traditions revendiquent la garde d’anciennes stations de communication situées sur ses côtes ; leur véritable fonction demeure discutée."
+  },
+  {
+   "id": "veyr",
+   "name": "Veyr",
+   "tag": "Le monde des vigies",
+   "system": "Veyr",
+   "description": "Berceau ducal. Les forteresses historiques et les grandes écoles de service y perpétuent la mémoire des anciens conflits. L’importation de vivres demeure nécessaire à ses domaines industriels et à ses légions."
+  },
+  {
+   "id": "dravenn",
+   "name": "Dravenn",
+   "tag": "Le monde des forges",
+   "system": "Veyr",
+   "description": "Un monde riche en matières minérales et marqué par de vastes complexes industriels. Les artisans et les intendants y jouent un rôle majeur. La production de ses alliages dépend du crédit, des installations et des échanges avec les écoles de Kareth."
+  },
+  {
+   "id": "ostel",
+   "name": "Ostel",
+   "tag": "Le monde des veilles",
+   "system": "Veyr",
+   "description": "Planète froide, peu densément établie, dont les installations de veille et les communautés de service occupent une place importante dans la tradition du système. Les habitants attendent de leurs protecteurs des moyens de subsistance et une reconnaissance des obligations qu’ils ont acceptées. Ses anciennes archives pourraient éclairer les engagements pris au temps de la Révolte des Bannières."
+  },
+  {
+   "id": "halys",
+   "name": "Halys",
+   "tag": "Le monde des contrats",
+   "system": "Halys",
+   "description": "Berceau ducal. Les grandes cités de marché accueillent des ambassadeurs, des artistes, des créanciers et des mécènes. La richesse de leurs échanges dépend de la sécurité des routes et de la confiance accordée aux engagements."
+  },
+  {
+   "id": "nevane",
+   "name": "Névane",
+   "tag": "Le monde des entrepôts",
+   "system": "Halys",
+   "description": "Planète aux plaines sèches et aux installations de stockage anciennes. Des familles y ont développé des activités de distribution et de transformation des marchandises. La maîtrise des réserves peut attirer aussi bien les investisseurs que les seigneurs désireux de garantir leurs approvisionnements."
+  },
+  {
+   "id": "caldris",
+   "name": "Caldris",
+   "tag": "Le monde des sources",
+   "system": "Halys",
+   "description": "Les rares bassins fertiles de Caldris produisent des denrées précieuses. Des communautés y préservent les droits ancestraux sur l’eau et les terres cultivées. Les contrats conclus avec les négociants d’Halys constituent une source de fortune autant que de différends lorsque les récoltes sont faibles."
+  },
+  {
+   "id": "astrea",
+   "name": "Astréa",
+   "tag": "Le monde des sanctuaires",
+   "system": "Astréa",
+   "description": "Berceau ducal. Ses cités de pierre claire abritent les grandes institutions historiques de la Première Parole, de la Voie intérieure et de l’Ascension. Les droits des sanctuaires ne se confondent pas avec les droits du seigneur du monde."
+  },
+  {
+   "id": "lumea",
+   "name": "Luméa",
+   "tag": "Le monde des lampes",
+   "system": "Astréa",
+   "description": "Une planète de vallées lumineuses et de communautés d’accueil, où de nombreux pèlerins séjournent avant de poursuivre leur chemin. Des confréries et des familles y entretiennent des maisons de repos et des archives. Le patronage de ses sanctuaires est un enjeu de prestige."
+  },
+  {
+   "id": "sepale",
+   "name": "Sépale",
+   "tag": "Le monde des jardins silencieux",
+   "system": "Astréa",
+   "description": "Un monde aux établissements dispersés et aux traditions de retraite. Les herboristes, les médecins et les maîtres spirituels y ont noué des relations anciennes. Ses ressources et ses usages offrent un terrain de coopération entre la Guilde des Sciences et les communautés religieuses, mais les droits d’étude de certains vestiges demeurent discutés."
+  },
+  {
+   "id": "kareth",
+   "name": "Kareth",
+   "tag": "Le monde des ateliers",
+   "system": "Kareth",
+   "description": "Berceau ducal. Les ateliers et les écoles savantes entretiennent des connaissances spécialisées sur les portes et les matériaux. Les maîtres des Sciences cherchent à préserver leur autonomie envers les détenteurs des terres et leurs mécènes."
+  },
+  {
+   "id": "nacrel",
+   "name": "Nacrel",
+   "tag": "Le monde des filons",
+   "system": "Kareth",
+   "description": "Un monde minéral où des gisements de Nacre noire sont attestés. Leur exploitation exige des moyens importants et des accords entre détenteurs de droits, ateliers et négociants. Les revenus associés à cette matière convoitée rendent le titre de Nacrel particulièrement sensible. La reconnaissance des droits ne préjuge pas de l’abondance réelle des réserves."
+  },
+  {
+   "id": "tessyr",
+   "name": "Tessyr",
+   "tag": "Le monde des relevés",
+   "system": "Kareth",
+   "description": "Une planète sèche, aux sites d’étude dispersés, dont les vestiges contiennent des inscriptions encore mal comprises. Les cartographes y recherchent des traces de correspondances oubliées. Les communautés locales, les chercheurs et les protecteurs des sites doivent s’entendre sur les usages et les conditions d’accès."
+  },
+  {
+   "id": "orvane",
+   "name": "Orvane",
+   "tag": "Le monde des horizons",
+   "system": "Orvane",
+   "description": "Berceau ducal. Ses ports accueillent des capitaines, des passeurs, des savants et des chevaliers de l’Aube. Ses communautés cultivent la mémoire des voyages autant que celle des refuges qui protégèrent les pèlerins durant les croisades."
+  },
+  {
+   "id": "velune",
+   "name": "Vélune",
+   "tag": "Le monde des marées",
+   "system": "Orvane",
+   "description": "Une petite planète aux eaux sombres et aux cités littorales, dont les activités sont étroitement liées au transport et au ravitaillement des navires. Les familles de Vélune entretiennent une tradition de service des compagnies d’exploration. Elles peuvent chercher à faire reconnaître leurs propres droits plutôt que de n’être que les dépendances des grands ports."
+  },
+  {
+   "id": "asterne",
+   "name": "Asterne",
+   "tag": "Le monde des vents",
+   "system": "Orvane",
+   "description": "Planète aux grands espaces venteux et aux établissements isolés. Ses habitants disposent de ressources industrielles modestes et de traditions d’accueil des voyageurs. Les explorateurs qui cherchent à gagner les confins y trouvent des partenaires, sous réserve d’établir clairement les obligations de leurs entreprises."
+  },
+  {
+   "id": "solance",
+   "name": "Solance",
+   "tag": "Le monde des chambres",
+   "system": "Solance",
+   "description": "La planète principale accueille la capitale impériale. Ses établissements vivent du service des institutions, des échanges, du commerce, de l’artisanat et du patronage culturel. Les cours des délégations y rivalisent de faste. Le seigneur qui reçoit une charge impériale n’acquiert pas pour autant la propriété de la planète."
+  },
+  {
+   "id": "clairval",
+   "name": "Clairval",
+   "tag": "Le monde des délégations",
+   "system": "Solance",
+   "description": "Un monde tempéré du même système où se trouvent des établissements d’accueil, des domaines de fondation et des terres dont les anciennes affectations doivent être distinguées des droits de la couronne. Des familles, des corporations et des communautés y entretiennent des maisons de repos ou de travail. Les modalités de reconnaissance de son titre et les usages de ses installations font l’objet de dispositions particulières, conservées aux archives impériales."
+  },
+  {
+   "id": "teras",
+   "name": "Teras",
+   "tag": "Le monde des prétendants",
+   "system": "Teras",
+   "description": "La planète principale possède des terres fertiles et des établissements associés au transit. Elle conserve les actes de plusieurs générations de seigneurs. L’état présent des titres, des protections et des prétentions doit être établi par les autorités compétentes ; les anciennes complaintes ne peuvent en tenir lieu."
+  },
+  {
+   "id": "marn",
+   "name": "Marn",
+   "tag": "Le monde des anciennes bornes",
+   "system": "Teras",
+   "description": "Plus petit que Teras, Marn abrite des communautés agricoles et des ateliers de service. Certaines familles y revendiquent des engagements conclus durant les années de fermeture des portes. Les protections offertes par les Maisons voisines peuvent se révéler précieuses, mais les habitants se méfient des promesses qui ne précisent pas ce qu’elles exigent en retour."
+  },
+  {
+   "id": "neris",
+   "name": "Neris",
+   "tag": "Le monde du retour",
+   "system": "Neris",
+   "description": "Ses premiers relevés publics décrivent des établissements dispersés et des activités liées à la production de vivres et à l’accueil des compagnies. Les habitants n’ont pas tous la même conception de leur avenir au sein de l’Imperium. Les chroniqueurs attendent les actes qui permettront de reconnaître les dignités et les engagements conclus avec leurs protecteurs."
+  },
+  {
+   "id": "vespera",
+   "name": "Vespéra",
+   "tag": "Le monde des archives nocturnes",
+   "system": "Neris",
+   "description": "Planète froide, peu accessible aux voyageurs dépourvus de moyens locaux, où des relevés signalent des vestiges et des inscriptions dont la signification demeure incertaine. Les écoles de Kareth et les chapitres de l’Aube sollicitent de nouvelles autorisations d’étude. Les défenseurs de la Première Parole demandent que les objets retrouvés soient préservés avant d’être transportés. L’existence de gisements de Nacre noire n’y est pas attestée."
+  }
+ ],
+ "jobs": [
+  {
+   "id": "INTENDANT",
+   "name": "Intendant",
+   "initial": [
+    "GESTION",
+    "COMPTES",
+    "CONTRATS"
+   ],
+   "options": [
+    "NEGOCE",
+    "LOGISTIQUE",
+    "HERALDIQUE"
+   ]
+  },
+  {
+   "id": "DIPLOMATE",
+   "name": "Diplomate",
+   "initial": [
+    "CONTRATS",
+    "PROTOCOLE",
+    "RENSEIGNEMENTS"
+   ],
+   "options": [
+    "HERALDIQUE",
+    "CHRONIQUE",
+    "NEGOCE"
+   ]
+  },
+  {
+   "id": "HERAUT",
+   "name": "Héraut",
+   "initial": [
+    "HERALDIQUE",
+    "ARCHIVES",
+    "PROTOCOLE"
+   ],
+   "options": [
+    "CHRONIQUE",
+    "CONTRATS",
+    "RENSEIGNEMENTS"
+   ]
+  },
+  {
+   "id": "COURTISAN",
+   "name": "Courtisan",
+   "initial": [
+    "PROTOCOLE",
+    "RENSEIGNEMENTS",
+    "MECENAT"
+   ],
+   "options": [
+    "CONTRATS",
+    "HERALDIQUE",
+    "ARTS"
+   ]
+  },
+  {
+   "id": "OFFICIER",
+   "name": "Officier",
+   "initial": [
+    "COMMANDEMENT",
+    "LOGISTIQUE",
+    "RENSEIGNEMENTS"
+   ],
+   "options": [
+    "NAVIGATION",
+    "GESTION",
+    "PREMIERS_SOINS"
+   ]
+  },
+  {
+   "id": "NEGOCIANT",
+   "name": "Négociant",
+   "initial": [
+    "NEGOCE",
+    "COMPTES",
+    "LOGISTIQUE"
+   ],
+   "options": [
+    "CONTRATS",
+    "NAVIGATION",
+    "RENSEIGNEMENTS"
+   ]
+  },
+  {
+   "id": "BANQUIER_COURTIER",
+   "name": "Banquier-courtier",
+   "initial": [
+    "COMPTES",
+    "CONTRATS",
+    "NEGOCE"
+   ],
+   "options": [
+    "RENSEIGNEMENTS",
+    "GESTION",
+    "MECENAT"
+   ]
+  },
+  {
+   "id": "CHERCHEUR_ARCHIVISTE",
+   "name": "Chercheur-archiviste",
+   "initial": [
+    "RECHERCHE",
+    "ANALYSE",
+    "ARCHIVES"
+   ],
+   "options": [
+    "CARTOGRAPHIE",
+    "MEDECINE",
+    "INGENIERIE"
+   ]
+  },
+  {
+   "id": "INGENIEUR_ARTISAN",
+   "name": "Ingénieur-artisan",
+   "initial": [
+    "INGENIERIE",
+    "ATELIER",
+    "ANALYSE"
+   ],
+   "options": [
+    "RECHERCHE",
+    "LOGISTIQUE",
+    "NAVIGATION"
+   ]
+  },
+  {
+   "id": "MEDECIN",
+   "name": "Médecin",
+   "initial": [
+    "PREMIERS_SOINS",
+    "MEDECINE",
+    "ANALYSE"
+   ],
+   "options": [
+    "RECHERCHE",
+    "ARCHIVES",
+    "PROTOCOLE"
+   ]
+  },
+  {
+   "id": "NAVIGATEUR_PASSEUR",
+   "name": "Navigateur-passeur",
+   "initial": [
+    "NAVIGATION",
+    "CARTOGRAPHIE",
+    "LOGISTIQUE"
+   ],
+   "options": [
+    "INGENIERIE",
+    "NEGOCE",
+    "RENSEIGNEMENTS"
+   ]
+  },
+  {
+   "id": "EXPLORATEUR",
+   "name": "Explorateur",
+   "initial": [
+    "CARTOGRAPHIE",
+    "ANALYSE",
+    "NAVIGATION"
+   ],
+   "options": [
+    "RECHERCHE",
+    "PREMIERS_SOINS",
+    "RENSEIGNEMENTS"
+   ]
+  },
+  {
+   "id": "MENESTREL_ARTISTE",
+   "name": "Ménestrel-artiste",
+   "initial": [
+    "ARTS",
+    "CHRONIQUE",
+    "MECENAT"
+   ],
+   "options": [
+    "HERALDIQUE",
+    "PROTOCOLE",
+    "RENSEIGNEMENTS"
+   ]
+  },
+  {
+   "id": "CHRONIQUEUR",
+   "name": "Chroniqueur",
+   "initial": [
+    "CHRONIQUE",
+    "ARCHIVES",
+    "RENSEIGNEMENTS"
+   ],
+   "options": [
+    "ARTS",
+    "HERALDIQUE",
+    "CONTRATS"
+   ]
+  },
+  {
+   "id": "ECLAIREUR_COURTIER",
+   "name": "Éclaireur-courtier",
+   "initial": [
+    "RENSEIGNEMENTS",
+    "CARTOGRAPHIE",
+    "ARCHIVES"
+   ],
+   "options": [
+    "NAVIGATION",
+    "CONTRATS",
+    "CHRONIQUE"
+   ]
+  },
+  {
+   "id": "DESSERVANT",
+   "name": "Desservant",
+   "initial": [
+    "THEOLOGIE",
+    "CEREMONIAL",
+    "PROTOCOLE"
+   ],
+   "options": [
+    "MEDECINE",
+    "ARCHIVES",
+    "CHRONIQUE"
+   ]
+  },
+  {
+   "id": "ECUYER",
+   "name": "Écuyer",
+   "initial": [
+    "CEREMONIAL",
+    "LOGISTIQUE",
+    "PREMIERS_SOINS"
+   ],
+   "options": [
+    "COMMANDEMENT",
+    "THEOLOGIE",
+    "NAVIGATION"
+   ]
+  }
+ ],
+ "skills": [
+  {
+   "id": "GESTION",
+   "name": "Gestion",
+   "description": "Préparer un projet ou un budget pour une organisation mandatante, sans pouvoir dépenser seul."
+  },
+  {
+   "id": "COMPTES",
+   "name": "Comptes",
+   "description": "Lire et rapprocher les écritures autorisées, produire un relevé et préparer un échéancier."
+  },
+  {
+   "id": "CONTRATS",
+   "name": "Contrats",
+   "description": "Rédiger les actes officiels pour des mandants, à partir de modèles reconnus."
+  },
+  {
+   "id": "PROTOCOLE",
+   "name": "Protocole",
+   "description": "Connaître les usages des Maisons et institutions et mettre en scène une audience ou une réception."
+  },
+  {
+   "id": "NEGOCE",
+   "name": "Négoce",
+   "description": "Organiser des offres et ventes professionnelles, rechercher des clients et regrouper des commandes."
+  },
+  {
+   "id": "LOGISTIQUE",
+   "name": "Logistique",
+   "description": "Préparer l’acheminement et le ravitaillement dans les limites des droits de circulation."
+  },
+  {
+   "id": "HERALDIQUE",
+   "name": "Héraldique",
+   "description": "Préparer la mémoire familiale, les blasons et les titres sans décider des investitures."
+  },
+  {
+   "id": "ARCHIVES",
+   "name": "Archives",
+   "description": "Rechercher des documents autorisés et établir leur provenance ; lire des notes spécialisées prévues sur des supports."
+  },
+  {
+   "id": "ARTS",
+   "name": "Arts",
+   "description": "Créer et soumettre une œuvre à reconnaissance culturelle, éventuellement à effet de prestige."
+  },
+  {
+   "id": "CHRONIQUE",
+   "name": "Chronique",
+   "description": "Raconter l’histoire vivante, recueillir des témoignages et proposer des œuvres de mémoire."
+  },
+  {
+   "id": "MECENAT",
+   "name": "Mécénat",
+   "description": "Financer une œuvre, une recherche ou une expédition et construire des partenariats entre métiers."
+  },
+  {
+   "id": "RECHERCHE",
+   "name": "Recherche",
+   "description": "Conduire ou contribuer à une entreprise savante reconnue."
+  },
+  {
+   "id": "ANALYSE",
+   "name": "Analyse",
+   "description": "Examiner un objet, une ressource, une inscription ou un état de jeu identifié et obtenir une information préparée."
+  },
+  {
+   "id": "INGENIERIE",
+   "name": "Ingénierie",
+   "description": "Préparer les projets techniques et interpréter les mécanismes fictifs."
+  },
+  {
+   "id": "ATELIER",
+   "name": "Atelier",
+   "description": "Réaliser des commandes de production ou réparation reconnues dans un établissement habilité."
+  },
+  {
+   "id": "NAVIGATION",
+   "name": "Navigation",
+   "description": "Préparer les routes, les passages et les conditions techniques de déplacement."
+  },
+  {
+   "id": "CARTOGRAPHIE",
+   "name": "Cartographie",
+   "description": "Préparer et documenter les relevés d’exploration, partager les connaissances selon leurs droits."
+  },
+  {
+   "id": "RENSEIGNEMENTS",
+   "name": "Renseignements",
+   "description": "Obtenir un rapport fictionnel borné ou collecter des informations par échanges RP."
+  },
+  {
+   "id": "COMMANDEMENT",
+   "name": "Commandement",
+   "description": "Préparer et transmettre des ordres au nom du propriétaire habilité."
+  },
+  {
+   "id": "PREMIERS_SOINS",
+   "name": "Premiers soins",
+   "description": "Stabiliser une blessure fictive déclarée dans un cadre autorisé."
+  },
+  {
+   "id": "MEDECINE",
+   "name": "Médecine",
+   "description": "Identifier ou traiter un état médical fictif connu selon sa fiche, sans pratique médicale réelle."
+  },
+  {
+   "id": "THEOLOGIE",
+   "name": "Théologie",
+   "description": "Étudier les textes sacrés et interpréter les signes de foi dans le cadre fictionnel."
+  },
+  {
+   "id": "CEREMONIAL",
+   "name": "Cérémonial",
+   "description": "Préparer et attester une cérémonie reconnue dans les limites de ses mandats."
+  },
+  {
+   "id": "LAME_ENERGETIQUE",
+   "name": "Lame énergétique",
+   "description": "Aptitude réservée : utiliser une lame reconnue dans une phase chevaleresque validée."
+  },
+  {
+   "id": "CHAMP_CHEVALERESQUE",
+   "name": "Champ chevaleresque",
+   "description": "Aptitude réservée : activer un champ fictionnel et, sous conditions, servir de champion terrestre."
+  }
+ ]
+}

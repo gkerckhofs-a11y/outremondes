@@ -1,0 +1,327 @@
+import { NextRequest, NextResponse } from 'next/server'
+import sharp from 'sharp'
+import { askLink, consume, digest, login, origin, register, session } from '../../../lib/auth'
+import {
+  checkCampaign,
+  audit,
+  field,
+  one,
+  player,
+  pool,
+  Refus,
+  requireThat,
+  safePath,
+  transaction,
+  type Fields,
+} from '../../../lib/db'
+import {
+  agree,
+  directorySettings,
+  apply,
+  application,
+  foundation,
+  house,
+  invite,
+  leave,
+  redeem,
+} from '../../../lib/recruit'
+import { reviewSheet, saveSheet } from '../../../lib/characters'
+import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding'
+import { publicHelp } from '../../../lib/help'
+import { canonEdit } from '../../../lib/publication'
+import { editWork, familyAction, staffAction } from '../../../lib/community'
+
+export const runtime = 'nodejs'
+const authPaths = [
+  '/connexion',
+  '/inscription',
+  '/confirmer-compte',
+  '/mot-de-passe-oublie',
+  '/nouveau-mot-de-passe',
+]
+function localReturn(raw: string | undefined) {
+  if (authPaths.includes(raw || '')) return raw!
+  return safePath(raw)
+}
+export async function POST(req: NextRequest, { params }: { params: Promise<{ name: string }> }) {
+  const { name } = await params
+  const wantsJson = req.headers.get('accept') === 'application/json'
+  let back = '/accueil',
+    dest = '/accueil',
+    msg = 'Modification enregistrée.',
+    newSession = '',
+    clear = false,
+    secret = ''
+  try {
+    requireThat(
+      req.headers.get('origin') === origin(),
+      'origine',
+      'Rechargez la page depuis le portail pour envoyer le formulaire.',
+    )
+    requireThat(
+      Number(req.headers.get('content-length') || 0) <= 6_000_000,
+      'taille',
+      'Le fichier est trop volumineux.',
+    )
+    await checkCampaign()
+    const form = await req.formData(),
+      f: Fields = {}
+    for (const [key, value] of form) if (typeof value === 'string') f[key] = value
+    if (form.has('membres')) f.membres = form.getAll('membres').join(',')
+    back = localReturn(f.retour)
+    dest = back
+    switch (name) {
+      case 'aide-publique':
+        await publicHelp(f)
+        dest = '/aide'
+        msg = 'Votre demande a été enregistrée. Consultez votre messagerie pour la suivre.'
+        break
+      case 'inscrire':
+        await register(f)
+        dest = '/confirmer-compte'
+        msg = 'Consultez votre messagerie pour confirmer votre adresse.'
+        break
+      case 'renvoyer':
+      case 'récupérer':
+        await askLink(f, name === 'renvoyer' ? 'verification' : 'reset')
+        msg = 'Si votre compte correspond, vous recevrez un lien dans votre messagerie.'
+        break
+      case 'confirmer':
+      case 'réinitialiser': {
+        const next = await consume(f, name === 'confirmer' ? 'verification' : 'reset')
+        dest = '/connexion?suite=' + encodeURIComponent(safePath(next))
+        msg =
+          name === 'confirmer'
+            ? 'Adresse confirmée. Vous pouvez vous connecter.'
+            : 'Votre mot de passe a été modifié.'
+        break
+      }
+      case 'connexion': {
+        const s = await login(f)
+        newSession = s.raw
+        dest = s.dest
+        msg = 'Connexion établie.'
+        break
+      }
+      case 'déconnexion':
+        await pool().query('DELETE FROM sessions WHERE digest=$1', [
+          digest(req.cookies.get('om_session')?.value || ''),
+        ])
+        clear = true
+        dest = '/'
+        msg = 'Vous êtes déconnecté.'
+        break
+      default: {
+        const a = await session(req.cookies.get('om_session')?.value)
+        requireThat(a, 'session', 'Connectez-vous pour continuer.')
+        await transaction(async (db) => {
+          await player(db, a)
+          // Recheck revocation after entering the transaction, including a session revoked by password recovery.
+          requireThat(
+            await one(
+              db,
+              'SELECT 1 FROM sessions WHERE digest=$1 AND account=$2 AND expires>now()',
+              [digest(req.cookies.get('om_session')!.value), a.id],
+            ),
+            'session',
+            'Votre session a expiré.',
+          )
+          switch (name) {
+            case 'canon':
+              await canonEdit(db, a, f)
+              break
+            case 'annuaire':
+              await directorySettings(db, a, f)
+              break
+            case 'reconfirmer':
+              await agree(db, a, f)
+              break
+            case 'candidater':
+              await apply(db, a, f)
+              dest = '/accueil'
+              break
+            case 'candidature':
+              await application(db, a, f)
+              if (f.choix === 'confirmer') dest = '/personnage'
+              break
+            case 'quitter':
+              await leave(db, a)
+              dest = '/accueil'
+              break
+            case 'fondation':
+              dest = '/fondation/' + (await foundation(db, a, f))
+              break
+            case 'inviter':
+              secret = await invite(db, a, f)
+              if (secret) dest = '/invitation-creee'
+              break
+            case 'rejoindre':
+              await redeem(db, a, f)
+              dest = '/accueil'
+              break
+            case 'hommage':
+              await homage(db, a, f)
+              break
+            case 'soumettre-maison':
+              await submitHouse(db, a, f)
+              break
+            case 'reconnaître':
+              await recognize(db, a, f)
+              break
+            case 'fief':
+              await fiefAdmin(db, a, f)
+              break
+            case 'fiche':
+              await saveSheet(db, a, f)
+              dest =
+                '/personnage?etape=' +
+                Math.max(1, Math.min(4, (Number(f.étape) || 1) + (f.choix === 'suivant' ? 1 : 0)))
+              break
+            case 'examiner':
+              await reviewSheet(db, a, f)
+              break
+            case 'famille':
+              await familyAction(db, a, f)
+              break
+            case 'édition':
+              await editWork(db, a, f)
+              break
+            case 'régie':
+              await staffAction(db, a, f)
+              break
+            case 'aider':
+              await db.query('INSERT INTO support(account,subject,message) VALUES($1,$2,$3)', [
+                a.id,
+                field(f, 'objet', 100),
+                field(f, 'message', 2000),
+              ])
+              await audit(db, a.id, 'aide.demande', a.id)
+              break
+            case 'lu':
+              await db.query('UPDATE notifications SET seen=true WHERE id=$1 AND account=$2', [
+                f.id,
+                a.id,
+              ])
+              break
+            case 'image': {
+              const file = form.get('image')
+              requireThat(
+                file instanceof File && file.size > 0 && file.size <= 5_000_000,
+                'image',
+                'Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.',
+              )
+              const source = sharp(Buffer.from(await file.arrayBuffer()), {
+                limitInputPixels: 20_000_000,
+              })
+              const meta = await source.metadata()
+              requireThat(
+                ['jpeg', 'png', 'webp'].includes(meta.format || ''),
+                'format',
+                'Format d’image non reconnu.',
+              )
+              const bytes = await source
+                .rotate()
+                .resize({ width: 850, height: 850, fit: 'inside', withoutEnlargement: true })
+                .webp({ quality: 80 })
+                .toBuffer()
+              if (f.maison) {
+                const h = await house(db, f.maison)
+                requireThat(
+                  h.founder === a.id && ['projet', 'correction', 'refusé'].includes(h.state),
+                  'accès',
+                  'Ce blason ne peut pas être modifié.',
+                )
+                const m = await one(
+                  db,
+                  'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id',
+                  [a.id, bytes],
+                )
+                await db.query('UPDATE houses SET image=$2,revision=revision+1 WHERE id=$1', [
+                  h.id,
+                  m!.id,
+                ])
+              } else {
+                const p = await one(
+                  db,
+                  "SELECT * FROM people WHERE account=$1 AND state IN ('brouillon','correction','refusé','actif') AND house IS NOT NULL",
+                  [a.id],
+                )
+                requireThat(p, 'fiche', 'Votre fiche ne peut pas être modifiée.')
+                const m = await one(
+                  db,
+                  'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id',
+                  [a.id, bytes],
+                )
+                await db.query(
+                  "UPDATE people SET sheet=jsonb_set(sheet,'{portrait}',to_jsonb($2::text)),revision=revision+1 WHERE id=$1",
+                  [p.id, m!.id],
+                )
+              }
+              break
+            }
+            default:
+              throw new Refus('action_inconnue', 'Cette action est inconnue.')
+          }
+        })
+      }
+    }
+    const url = new URL(dest, origin())
+    url.searchParams.set('info', msg)
+    const response = wantsJson
+      ? NextResponse.json({
+          ok: true,
+          destination: dest,
+          ...(secret ? { invitation: '/invitation/' + secret } : {}),
+        })
+      : NextResponse.redirect(url, 303)
+    response.headers.set('Cache-Control', 'no-store')
+    const flags = {
+      httpOnly: true,
+      secure: origin().startsWith('https:'),
+      sameSite: 'lax' as const,
+      path: '/',
+    }
+    if (newSession) response.cookies.set('om_session', newSession, { ...flags, maxAge: 604800 })
+    if (clear) response.cookies.delete('om_session')
+    if (secret)
+      response.cookies.set('om_invite', secret, {
+        ...flags,
+        path: '/invitation-creee',
+        maxAge: 300,
+      })
+    return response
+  } catch (err) {
+    const pgerr = err as { code?: string }
+    const known = err instanceof Refus,
+      conflict = pgerr.code === '23505',
+      invalid = ['22P02', '23503', '22001'].includes(pgerr.code || '')
+    const message = known
+      ? err.message
+      : conflict
+        ? 'Cette opération a déjà eu lieu ou ce nom est déjà utilisé.'
+        : invalid
+          ? 'Ce dossier ou cette valeur est invalide.'
+          : 'L’opération a échoué. Vous pouvez réessayer.'
+    if (!known && !conflict && !invalid)
+      console.error('Action refusée', name, pgerr.code || 'service')
+    const url = new URL(back, origin())
+    url.searchParams.set('erreur', message)
+    return wantsJson
+      ? NextResponse.json(
+          { ok: false, code: known ? err.code : conflict ? 'conflit' : 'échec', message },
+          {
+            status:
+              known && err.code === 'session'
+                ? 401
+                : known && ['origine', 'mandat_absent', 'accès'].includes(err.code)
+                  ? 403
+                  : conflict
+                    ? 409
+                    : known || invalid
+                      ? 400
+                      : 500,
+          },
+        )
+      : NextResponse.redirect(url, 303)
+  }
+}

@@ -11,12 +11,20 @@ Le [pilote gratuit — Première Maison](https://github.com/gkerckhofs-a11y/outr
 
 La régie doit pouvoir retrouver l’acte de fondation, vérifier qu’une seconde validation n’a pas doublé la dotation et restaurer le même état à partir d’une sauvegarde.
 
-**Pour commencer**, ouvrir le [ticket nº 1 — Préparer l’environnement de test](https://github.com/gkerckhofs-a11y/outremondes/issues/1). Le cahier général propose TypeScript, Next.js et PostgreSQL. Le choix de la pile de test et du service d’authentification relève de ce ticket.
+## Lancer le pilote
+
+La branche du lot 1 contient l’application Next.js et TypeScript, sa base PostgreSQL, les contenus publics et les scénarios de recette. Le compte joueur utilise une adresse électronique vérifiée. La régie dispose d’un second facteur.
 
 ```sh
 git clone https://github.com/gkerckhofs-a11y/outremondes.git
 cd outremondes
+git switch lot-1-portail-et-maisons
+npm ci
 ```
+
+Le [guide du pilote](docs/pilote.md) explique comment démarrer PostgreSQL, charger les comptes d’essai, essayer les deux parcours et vérifier la restauration. Le [jalon GitHub](https://github.com/gkerckhofs-a11y/outremondes/milestone/1) rassemble les six tickets.
+
+![Portail du pilote sur ordinateur](docs/apercu-portail.webp)
 
 ## Documents de conception
 

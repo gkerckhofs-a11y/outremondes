@@ -1,0 +1,224 @@
+import {
+  audit,
+  field,
+  notify,
+  one,
+  permit,
+  requireThat,
+  rows,
+  version,
+  type Actor,
+  type Db,
+  type Fields,
+} from './db'
+import { house, recalc, changeTerms } from './recruit'
+import { activate } from './characters'
+
+export async function homage(db: Db, a: Actor, f: Fields) {
+  const h = await house(db, f.maison)
+  requireThat(
+    ['projet', 'correction', 'refusé', 'soumis'].includes(h.state),
+    'projet_fermé',
+    'Ce projet est clos.',
+  )
+  const last = await one(db, 'SELECT * FROM homages WHERE house=$1 ORDER BY version DESC LIMIT 1', [
+    h.id,
+  ])
+  if (f.choix === 'proposer') {
+    requireThat(
+      h.founder === a.id && h.revision === version(f),
+      'revision_obsolète',
+      'Seul le fondateur peut modifier le dossier courant.',
+    )
+    if (last) await changeTerms(db, h.id, a.id)
+    await db.query('INSERT INTO homages(house,version,overlord,clauses) VALUES($1,$2,$3,$4)', [
+      h.id,
+      (last?.version || 0) + 1,
+      h.overlord,
+      field(f, 'clauses', 3500),
+    ])
+  } else {
+    await permit(db, a, 'hommage', h.overlord)
+    requireThat(
+      last &&
+        last.version === Number(f.acte) &&
+        last.overlord === h.overlord &&
+        last.decision === 'proposé',
+      'acte_obsolète',
+      'Cette version de l’hommage a changé.',
+    )
+    requireThat(
+      ['accepté', 'correction', 'refusé'].includes(f.choix),
+      'décision',
+      'Décision invalide.',
+    )
+    await db.query(
+      'UPDATE homages SET decision=$3,signer=$4,reason=$5 WHERE house=$1 AND version=$2',
+      [h.id, last.version, f.choix, a.id, field(f, 'motif', 1000, f.choix !== 'accepté')],
+    )
+    await notify(db, h.founder, `Votre hommage à la Maison ducale est ${f.choix}.`)
+  }
+  await recalc(db, h.id)
+  await audit(db, a.id, 'hommage.' + f.choix, h.id)
+}
+async function dossier(db: Db, h: Record<string, any>, ids: string[]) {
+  const campaign = await one(db, 'SELECT kind FROM campaign')
+  const members = await rows(
+    db,
+    `SELECT a.id,p.id AS person,p.revision FROM seats s JOIN accounts a ON a.id=s.account
+    JOIN people p ON p.account=s.account AND p.house=s.house WHERE s.house=$1 AND a.id=ANY($2::uuid[])
+    AND s.agreement=(SELECT terms_revision FROM houses WHERE id=s.house) AND s.state='préparatoire' AND p.state='approuvé' AND a.verified AND NOT a.suspended
+    AND (a.kind='player' OR ($3='test' AND a.kind='test')) ORDER BY a.id`,
+    [h.id, ids, campaign?.kind],
+  )
+  const act = await one(db, 'SELECT * FROM homages WHERE house=$1 ORDER BY version DESC LIMIT 1', [
+    h.id,
+  ])
+  requireThat(
+    act?.decision === 'accepté' && act.overlord === h.overlord,
+    'hommage_attendu',
+    'L’hommage courant doit être accepté par le suzerain.',
+  )
+  requireThat(
+    ids.includes(h.founder) && members.length >= 6 && members.length === ids.length,
+    'dossier_incomplet',
+    'Il faut le fondateur et au moins cinq compagnons distincts, vérifiés et munis de fiches approuvées.',
+  )
+  return { members, homage: act.version }
+}
+export async function submitHouse(db: Db, a: Actor, f: Fields) {
+  const h = await house(db, f.maison)
+  requireThat(
+    h.founder === a.id &&
+      ['projet', 'correction', 'refusé'].includes(h.state) &&
+      h.revision === version(f),
+    'revision_obsolète',
+    'Rechargez le dossier du fondateur.',
+  )
+  const ids = [...new Set((f.membres || '').split(',').filter(Boolean))]
+  const snapshot = await dossier(db, h, ids)
+  await db.query(
+    "UPDATE houses SET state='soumis',selected=$2,snapshot=$3,revision=revision+1 WHERE id=$1",
+    [h.id, ids, snapshot],
+  )
+  await audit(db, a.id, 'fondation.soumettre', h.id)
+}
+export async function invest(db: Db, a: Actor, houseId: string, planet: string) {
+  await permit(db, a, 'régie')
+  const h = await house(db, houseId)
+  requireThat(h.state === 'reconnu', 'maison_inactive', 'La Maison doit être reconnue.')
+  const assigned = await one(db, 'SELECT id FROM fiefs WHERE ancestral=$1', [h.id])
+  if (assigned) {
+    requireThat(assigned.id === planet, 'fief_déjà_attribué', 'La Maison a déjà un fief ancestral.')
+    return
+  }
+  const f = await one(
+    db,
+    `UPDATE fiefs SET holder=$1,controller=$1,ancestral=$1,reserved_for=NULL,reserved_until=NULL
+    WHERE id=$2 AND kind='accueil' AND holder IS NULL AND (reserved_for IS NULL OR reserved_for=$1 OR reserved_until<=now()) RETURNING id`,
+    [h.id, planet],
+  )
+  requireThat(f, 'fief_indisponible', 'Ce fief ne peut plus être investi.')
+  const act = await one(
+    db,
+    "INSERT INTO acts(house,kind,actor,details) VALUES($1,'investiture',$2,$3) RETURNING id",
+    [h.id, a.id, { planète: planet }],
+  )
+  await db.query(
+    "INSERT INTO grants(kind,beneficiary,goods,source) VALUES('premier-fief',$1,$2,$3)",
+    [h.id, { vivres: 4, alliages: 2, Nacre: 1, légion: 1 }, act!.id],
+  )
+  await audit(db, a.id, 'fief.investir', h.id, planet)
+}
+export async function recognize(db: Db, a: Actor, f: Fields) {
+  await permit(db, a, 'régie')
+  const h = await house(db, f.maison)
+  if (h.state === 'reconnu' && f.choix === 'reconnu') return
+  requireThat(
+    h.state === 'soumis' && h.revision === version(f),
+    'revision_obsolète',
+    'Le dossier a changé depuis son examen.',
+  )
+  const reason = field(f, 'motif', 1000, f.choix !== 'reconnu')
+  if (['correction', 'refusé'].includes(f.choix)) {
+    await db.query('UPDATE houses SET state=$2,reason=$3,revision=revision+1 WHERE id=$1', [
+      h.id,
+      f.choix,
+      reason,
+    ])
+    await notify(db, h.founder, `Fondation · ${f.choix}. ${reason}`)
+  } else {
+    requireThat(f.choix === 'reconnu', 'décision', 'Décision invalide.')
+    const proof = await dossier(db, h, h.selected)
+    requireThat(
+      proof.homage === h.snapshot.homage &&
+        proof.members.every(
+          (m, i) =>
+            m.id === h.snapshot.members[i]?.id && m.revision === h.snapshot.members[i]?.revision,
+        ),
+      'revision_obsolète',
+      'Les fiches ou l’hommage ont changé.',
+    )
+    const act = await one(
+      db,
+      `INSERT INTO acts(house,kind,actor,details) VALUES($1,'reconnaissance',$2,$3) RETURNING id`,
+      [h.id, a.id, { ...proof, suzerain: h.overlord }],
+    )
+    await db.query(
+      "UPDATE houses SET state='reconnu',mode='Conservation',revision=revision+1 WHERE id=$1",
+      [h.id],
+    )
+    for (const member of proof.members) await activate(db, member.id, h.id, act!.id)
+    await db.query(
+      'INSERT INTO titles(house,person,act) SELECT $1,id,$3 FROM people WHERE account=$2',
+      [h.id, h.founder, act!.id],
+    )
+    await db.query("INSERT INTO grants(kind,beneficiary,goods,source) VALUES('trésor',$1,$2,$3)", [
+      h.id,
+      { crédits: 6 },
+      act!.id,
+    ])
+    await db.query(
+      "INSERT INTO mandates(account,role,scope) VALUES($1,'recruter',$2) ON CONFLICT DO NOTHING",
+      [h.founder, h.id],
+    )
+    if (f.fief) await invest(db, a, h.id, f.fief)
+  }
+  await audit(db, a.id, 'fondation.' + f.choix, h.id, reason)
+}
+export async function fiefAdmin(db: Db, a: Actor, f: Fields) {
+  await permit(db, a, 'régie')
+  if (f.choix === 'investir') return invest(db, a, f.maison, f.fief)
+  const p = await one(db, 'SELECT * FROM fiefs WHERE id=$1', [f.fief])
+  requireThat(p && !p.holder, 'fief_indisponible', 'Ce monde est déjà attribué.')
+  if (f.choix === 'réserver') {
+    const h = await house(db, f.maison)
+    requireThat(
+      ['projet', 'soumis', 'correction', 'reconnu'].includes(h.state) &&
+        p.kind === 'accueil' &&
+        (!p.reserved_for || p.reserved_for === h.id || new Date(p.reserved_until) <= new Date()),
+      'réservation',
+      'Cette réservation est indisponible.',
+    )
+    await db.query(
+      "UPDATE fiefs SET reserved_for=$2,reserved_until=now()+interval '48 hours' WHERE id=$1",
+      [p.id, h.id],
+    )
+  } else {
+    requireThat(
+      ['accueil', 'fermé', 'protégé', 'neutre'].includes(f.choix),
+      'statut',
+      'Statut inconnu.',
+    )
+    requireThat(
+      !p.reserved_for || new Date(p.reserved_until) <= new Date(),
+      'réservation',
+      'Une réservation est en cours.',
+    )
+    await db.query('UPDATE fiefs SET kind=$2,reserved_for=NULL,reserved_until=NULL WHERE id=$1', [
+      p.id,
+      f.choix,
+    ])
+  }
+  await audit(db, a.id, 'fief.' + f.choix, p.id, field(f, 'motif', 500))
+}

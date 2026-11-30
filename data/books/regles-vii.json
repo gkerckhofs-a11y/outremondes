@@ -1,0 +1,583 @@
+{
+ "slug": "regles-vii",
+ "category": "guide",
+ "title": "Livre VII — Les Rencontres grandeur nature",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "Guide de l’hôte, du participant et de l’arbitre. Pour commencer, choisissez une rencontre sociale simple. Les modèles de ce livre facilitent l’organisation entre joueurs ; ils ne constituent pas une autorisation de combat, une couverture d’assurance ou une homologation de matériel."
+  ],
+  [
+   "p",
+   "Référence : Livre des Règles intégral V0.4, en particulier règles 39 et 81 à 98. Les procédures d’accueil, invitations et clôture de rencontre sont des modalités pratiques proposées ; aucun effet mécanique nouveau n’est créé sans validation du règlement."
+  ],
+  [
+   "h",
+   "1. Votre monde n’attend pas un grand GN"
+  ],
+  [
+   "p",
+   "Les rencontres entre joueurs sont le cœur de la vie physique d’Outremondes. Une Maison peut réunir sa famille, deux diplomates organiser une entrevue, les Arts inviter à un salon, les Sciences à un colloque ou les marchands à une foire. Les joueurs sont libres de proposer ces moments, même si leur Maison joue gratuitement. Le Ludificateur ne prélève aucune commission sur les rencontres communautaires."
+  ],
+  [
+   "h",
+   "Règle 39. Les rencontres communautaires"
+  ],
+  [
+   "p",
+   "Les Maisons, guildes et Ordres peuvent proposer des réunions, cérémonies, banquets, conseils, salons, tournois sans combat réel et autres rassemblements RP. Ils publient les conditions de participation et les invitations. Les résultats mécaniques d’un événement non supervisé sont limités aux actions ordinaires que le terminal permet déjà de réaliser, notamment les contrats, les votes autorisés et les œuvres. Aucune faction ne peut s’attribuer seule un résultat militaire ou une relique."
+  ],
+  [
+   "p",
+   "Les rencontres organisées librement par les joueurs constituent le cœur de la vie physique d’Outremondes. Le Ludificateur ne prélève pas de commission sur ces rencontres communautaires. Il peut proposer ponctuellement des événements officiels avec des conditions et un prix annoncés, par exemple une assemblée de délégations. Les activités sociales, politiques, professionnelles, commerciales ordinaires et défensives restent accessibles sans abonnement individuel ni Pass de Maison. Le Pass stratégique collectif ouvre l’expansion selon les règles 105 et 106 ; il n’achète ni ressource, ni titre, ni résultat."
+  ],
+  [
+   "h",
+   "Trois formats pour ne pas compliquer la vie de l’hôte"
+  ],
+  [
+   "h",
+   "A. Rencontre sociale autonome — le format par défaut"
+  ],
+  [
+   "p",
+   "Conseil, banquet, audience, cérémonie non sensible, présentation de travaux, marché, Jardin des Arts, rencontre informelle. Pas d’arbitre obligatoire ni de demande de validation d’une mission pour une simple rencontre sociale. L’hôte veille au lieu, au programme, au respect des personnes et aux frais réels. Les actes ordinaires restent enregistrables par leurs titulaires : contrats, signatures, œuvres et votes autorisés. Aucune découverte nouvelle, récompense stratégique ou compétence n’est obtenue par la seule présence."
+  ],
+  [
+   "h",
+   "B. Rencontre scénarisée, sans combat physique"
+  ],
+  [
+   "p",
+   "Enquête, débat, négociation avec documents fictifs, énigmes, épreuve symbolique, représentation de duel par arbitrage ou tirage prévu. L’hôte peut inventer une ambiance et des intrigues locales acceptées par les participants, tant que leurs résultats restent narratifs et ne créent pas de faits mécaniques ou d’objets extraordinaires. Si une mission doit modifier le monde permanent, produire un indice authentifié, une relique, une blessure de jeu durable ou un avantage stratégique, l’organisation doit préalablement valider la fiche de mission, ses effets et l’arbitre habilité. Une personne peut animer la scène sans disposer pour autant d’un mandat de régie."
+  ],
+  [
+   "h",
+   "C. Rencontre avec combat physique ou campagne officielle"
+  ],
+  [
+   "p",
+   "Toute utilisation d’accessoires de combat exige une validation spécifique de l’organisation, un site et un dispositif adaptés, un briefing, des arbitres identifiés et les protections et conditions de sécurité requises. Une rencontre communautaire déclarée ne vaut pas autorisation de combat. Sans validation et briefing, prévoir uniquement des scènes sociales ou une résolution symbolique. Les rencontres officielles du Ludificateur sont annoncées séparément, avec leurs conditions de participation."
+  ],
+  [
+   "p",
+   "En cas de doute sur le format, choisissez la version sociale ou symbolique. Un désaccord politique peut se résoudre autour d’une table ; aucun affrontement physique n’est nécessaire pour jouer une rivalité."
+  ],
+  [
+   "h",
+   "2. Organiser une rencontre sociale en sept étapes"
+  ],
+  [
+   "h",
+   "1. Choisir un objectif de jeu"
+  ],
+  [
+   "p",
+   "Un bon objectif tient en une phrase : réunir le Conseil avant un vote, chercher un allié, faire connaître des œuvres, accueillir les nouveaux membres, présenter des projets savants, conclure une trêve. Il doit donner aux invités des raisons de venir, pas leur imposer une décision."
+  ],
+  [
+   "h",
+   "2. Trouver un lieu et un créneau"
+  ],
+  [
+   "p",
+   "Choisissez un lieu dont vous avez l’autorisation d’usage et dont la capacité, l’accessibilité et les conditions conviennent à l’activité prévue. Un espace privé prêté, une salle ou un établissement ouvert au public peuvent convenir avec l’accord de leurs responsables. Dans un lieu partagé avec des personnes extérieures, limitez les accessoires et évitez toute scène pouvant les inquiéter. Informez les invités des possibilités d’accès, de repos et de restauration."
+  ],
+  [
+   "h",
+   "3. Créer l’invitation"
+  ],
+  [
+   "p",
+   "Dans le calendrier communautaire prévu pour le terminal, le modèle proposé est un formulaire court : titre RP, Maison ou organisation hôte, date, horaire, lieu (public ou communiqué aux inscrits), format, nombre de places, inscription ouverte ou sur invitation, frais réels éventuels, contact HRP. Un simple lien d’invitation suffit pour le format social ; le QR de présence doit rester facultatif. Tant que ce module n’est pas livré, utilisez une invitation ordinaire dans les canaux autorisés. Ne publiez pas une adresse privée sans accord."
+  ],
+  [
+   "h",
+   "4. Préparer une raison de jouer pour chaque invité"
+  ],
+  [
+   "p",
+   "Proposez une question à discuter, une petite mission volontaire, une commande, une lecture ou un interlocuteur à rencontrer. Ne demandez pas de lire tout le règlement. Indiquez le livre utile selon le rôle et dites clairement si la rencontre accueille des débutants. Une personne non combattante doit pouvoir trouver un rôle intéressant."
+  ],
+  [
+   "h",
+   "5. Accueillir en quelques minutes"
+  ],
+  [
+   "p",
+   "Identifiez l’hôte et le contact HRP, indiquez les lieux accessibles et les espaces privés, rappelez les limites des scènes et le signal STOP JEU. Présentez les nouveaux personnages et expliquez ce que la rencontre permet réellement d’enregistrer. Si des personnes souhaitent rester hors jeu, elles peuvent se retirer. Une scène sensible ne commence pas sans consentement."
+  ],
+  [
+   "h",
+   "6. Laisser vivre les échanges"
+  ],
+  [
+   "p",
+   "L’hôte lance le sujet et distribue les occasions de prendre la parole. Les invités négocient, jouent et proposent leurs propres initiatives. Préférez la présence et les échanges aux manipulations d’écran. Le terminal sert à constater un acte, non à remplacer la conversation. Une personne peut proposer de différer la signature si le Conseil, un mandataire ou une partie manque."
+  ],
+  [
+   "h",
+   "7. Clore et garder une trace"
+  ],
+  [
+   "p",
+   "Terminez par une synthèse : décisions prises, propositions restant à discuter, actes à signer, œuvres à soumettre, prochaine rencontre éventuelle. Un compte rendu RP peut être confié à un chroniqueur. La présence ou un compte rendu ne confère pas automatiquement de crédit, de marque d’accomplissement, de distinction, de fief ou de sceau. Chaque résultat suit son propre circuit de validation. Les personnes absentes peuvent contribuer ensuite par le terminal selon leurs droits."
+  ],
+  [
+   "h",
+   "3. Fiche d’organisation réutilisable"
+  ],
+  [
+   "p",
+   "Titre RP : …"
+  ],
+  [
+   "p",
+   "Hôte et Maison / guilde / Ordre : …"
+  ],
+  [
+   "p",
+   "Objectif : …"
+  ],
+  [
+   "p",
+   "Date, horaires, lieu et accès : …"
+  ],
+  [
+   "p",
+   "Format : social autonome / scénarisé sans effet exceptionnel / scénario prévalidé / officiel autorisé."
+  ],
+  [
+   "p",
+   "Invités, capacité, inscription et accessibilité : …"
+  ],
+  [
+   "p",
+   "Frais réels (prix ou partage annoncé), conditions d’annulation et personne de contact : …"
+  ],
+  [
+   "p",
+   "Programme court : accueil, sujet de jeu, temps libre, clôture."
+  ],
+  [
+   "p",
+   "Limites : sans combat par défaut ; espaces autorisés, scènes sensibles exclues ou encadrées, STOP JEU, contact HRP."
+  ],
+  [
+   "p",
+   "Éléments préparés : invitation, ordre du jour, bannière, documents de jeu publics ou destinés aux bons personnages ; boissons et repas ordinaires."
+  ],
+  [
+   "p",
+   "Résultats possibles : uniquement actes ordinaires des personnes habilitées, sauf fiche de mission prévalidée identifiée. Aucun gain automatique de présence."
+  ],
+  [
+   "h",
+   "Modèle d’invitation prêt à reprendre"
+  ],
+  [
+   "p",
+   "« La Maison [nom] a l’honneur de vous convier à [titre]. Nous souhaitons [objectif RP]. Les invités seront accueillis à [heure] le [date]. Au programme : [deux ou trois temps forts]. Merci de confirmer votre présence à [contact]. »"
+  ],
+  [
+   "p",
+   "Informations HRP : [lieu / accès / capacité], [frais et conditions], [horaires], rencontre sociale sans combat ni effet mécanique exceptionnel, contact [nom ou canal autorisé]. Toute scène sensible est facultative ; STOP JEU s’applique à tout moment. Les actes officiels seront enregistrés par les personnes habilitées."
+  ],
+  [
+   "h",
+   "4. Des rencontres faciles à animer"
+  ],
+  [
+   "h",
+   "Le Conseil familial — 60 à 90 minutes"
+  ],
+  [
+   "p",
+   "10 min : accueil et nouvelles de la famille ; 15 min : l’intendant présente les besoins ; 25 min : débat de deux propositions ; 15 min : préparation de décisions, mandats et échéances ; 10 min : compte rendu. Les votes décisionnels suivent la règle 103, notamment le délai et le quorum : un vote improvisé dans le salon ne prive pas les absents de leurs droits. Le Conseil peut préparer un scrutin asynchrone."
+  ],
+  [
+   "h",
+   "Le banquet diplomatique — environ trois heures"
+  ],
+  [
+   "p",
+   "Accueil et présentation des délégations ; repas et négociations libres ; lecture d’une proposition d’accord ; temps pour les échanges bilatéraux ; toast final, compte rendu ou annonce des signatures à préparer. Demandez à chaque délégation d’apporter une demande et une offre. Les contrats et garanties ne sont enregistrés que si les signataires sont habilités."
+  ],
+  [
+   "h",
+   "Le Jardin des Arts — 90 à 120 minutes"
+  ],
+  [
+   "p",
+   "Accueil, présentation d’un thème, lectures ou œuvres courtes, échanges avec le public, annonces. Prévoyez des contributions à distance pour les absents. Les Arts valident les publications et les reconnaissances mécaniques suivent la règle 31 ; un concours local ne peut attribuer lui-même un sceau ou un point de prestige."
+  ],
+  [
+   "h",
+   "Le marché des Guildes — deux heures"
+  ],
+  [
+   "p",
+   "Les négociants présentent leurs offres, les Passeurs leurs conditions de transport, les banquiers leurs financements, les Explorateurs leurs dossiers reconnus. Les clients discutent et groupent les commandes. Les accords sont enregistrés dans le terminal ; aucune marchandise physique ne représente un stock disponible sans registre."
+  ],
+  [
+   "h",
+   "Le colloque des Sciences — 90 minutes"
+  ],
+  [
+   "p",
+   "Un chercheur présente un indice déjà reconnu, plusieurs personnages proposent des hypothèses et des mécènes examinent les projets. L’animateur prépare les questions et les documents autorisés ; il n’invente pas de révélation des Anciens. Les projets et résultats suivent leurs fiches."
+  ],
+  [
+   "h",
+   "L’hommage ou l’adoubement — 45 à 90 minutes"
+  ],
+  [
+   "p",
+   "Une cérémonie prépare ou célèbre un acte reconnu : présentation du serment, témoignages, acceptation volontaire, lecture de l’acte, accueil des invités. L’hommage est signé selon les règles ; un adoubement ne confère une dignité que si le parcours et l’investiture ont été validés. Utilisez des accessoires décoratifs, sans combat."
+  ],
+  [
+   "h",
+   "L’enquête de salon — 90 minutes à deux heures"
+  ],
+  [
+   "p",
+   "L’hôte propose un mystère local, des rumeurs et des témoignages consentis. Les participants discutent, interrogent leurs personnages et présentent leurs conclusions. Si l’enquête s’appuie sur une révélation officielle, ses indices et conditions sont fournis par la régie. Sans cette validation, les conclusions restent un récit local, non une décision de justice ou un résultat mécanique."
+  ],
+  [
+   "p",
+   "Les durées ci-dessus sont indicatives. Les invités peuvent co-organiser, proposer une activité, assister sans jouer toute la soirée ou contribuer à distance. Le format le plus léger peut se limiter à trois personnes qui se retrouvent pour parler en RP."
+  ],
+  [
+   "h",
+   "5. L’hôte, les participants et les actes reconnus"
+  ],
+  [
+   "p",
+   "L’hôte d’une rencontre sociale n’est pas automatiquement arbitre, juge, maître de guilde ou administrateur. Il gère l’invitation, le lieu et l’accueil. Les participants conservent leurs mandats habituels. Un arbitre habilité ne devient nécessaire que pour les effets qui l’exigent, et un résultat exceptionnel ne peut être promis sans fiche validée."
+  ],
+  [
+   "p",
+   "L’hôte communique clairement les frais éventuels et ce qui est compris. Les paiements réels, la responsabilité du lieu, les obligations applicables et l’assurance sont distincts du jeu ; il doit vérifier les conditions requises auprès du lieu et des interlocuteurs compétents. Ce livre ne détermine pas les autorisations juridiques ou l’assurance d’un événement."
+  ],
+  [
+   "p",
+   "Dans le futur terminal, les rencontres sociales pourront être créées, modifiées et annulées par leur hôte ; les invités répondront et recevront les changements. L’hôte pourra transmettre un compte rendu à la Gazette ou aux Arts, sans valider de résultat mécanique réservé à la régie. Il ne voit pas les données privées, les stocks ou les affiliations secrètes des invités par sa seule fonction. Ces fonctions constituent une proposition de parcours à intégrer dans le cahier des charges, pas un service déjà opérationnel."
+  ],
+  [
+   "h",
+   "6. Cadre commun des rencontres"
+  ],
+  [
+   "h",
+   "Règle 81. Les formes de rencontre"
+  ],
+  [
+   "p",
+   "Outremondes peut prendre la forme d’une Cour impériale, d’un banquet de Maison, d’un Jardin des Arts, d’une assemblée, d’un tournoi, d’une expédition ou d’un grand rassemblement de campagne. Chaque événement officiel annonce son lieu, sa durée, son programme, ses conditions de participation, ses zones de jeu et ses possibilités d’action. Les événements peuvent accueillir des personnages qui ne possèdent aucune fonction militaire."
+  ],
+  [
+   "p",
+   "L’organisation précise les conséquences possibles sur le monde permanent avant chaque rencontre. Un événement peut donner lieu à des contrats, une découverte, une nouvelle correspondance, une œuvre reconnue, une transmission de relique ou un avantage stratégique limité. Il ne remet pas les patrimoines et les titres à zéro. Une Maison ne doit pas perdre l’ensemble de ses possessions parce que ses joueurs ne pouvaient pas participer à une seule rencontre."
+  ],
+  [
+   "h",
+   "Règle 82. L’immersion et les costumes"
+  ],
+  [
+   "p",
+   "Le style vestimentaire est celui d’une aristocratie interstellaire intemporelle : uniformes et redingotes d’inspiration impériale, manteaux, broderies, tissus nobles, insignes, pièces de protection aux lignes futuristes et accessoires technologiques intégrés avec discrétion. Les costumes doivent permettre de distinguer les appartenances sans obliger les joueurs à acquérir des équipements coûteux."
+  ],
+  [
+   "p",
+   "Chaque Maison est encouragée à porter ses couleurs, son blason et ses sceaux collectifs sur une bannière ou des éléments de costume. Les distinctions personnelles, l’insigne d’un Ordre et le signe d’une guilde peuvent se côtoyer. Les armures et accessoires ne valent pas preuve de la dignité d’un personnage : celle-ci est inscrite dans le registre. Aucun achat réel ne confère une compétence, une unité ou un rang."
+  ],
+  [
+   "p",
+   "Les participants peuvent consulter leur terminal pour confirmer un acte, recevoir une mission, vérifier un droit ou échanger des biens. Les longs calculs, la programmation stratégique et l’administration des groupes se font de préférence avant ou après les scènes. Les interactions physiques et les cérémonies doivent rester au premier plan."
+  ],
+  [
+   "h",
+   "Règle 83. Les zones de jeu"
+  ],
+  [
+   "p",
+   "La régie identifie les espaces de rassemblement, les lieux neutres, les zones de combat, les limites du terrain, les voies de circulation et les espaces HRP. Les participants ne pénètrent pas dans les lieux privés, techniques ou interdits. Les espaces de repos, sanitaires, de restauration ou de premiers secours réels restent accessibles sans contrainte de jeu. Aucun objectif, secret ou objet de jeu ne justifie de violer ces limites."
+  ],
+  [
+   "p",
+   "Dans les cours et les bivouacs, le jeu social, politique, culturel et économique demeure accessible. Les armes et affrontements ne sont autorisés que dans les espaces et créneaux désignés. Les organisateurs peuvent interrompre une scène ou modifier le programme pour préserver la sécurité. Les lieux neutres peuvent accueillir des trêves reconnues en RP, mais leur protection HRP reste indépendante de tout accord fictionnel."
+  ],
+  [
+   "h",
+   "Règle 84. Les codes et les objets de jeu"
+  ],
+  [
+   "p",
+   "Les personnages, lieux, reliques et équipements peuvent recevoir une identité numérique unique, représentée par un QR code ou un autre identifiant remis par l’organisation. Le scan ouvre les seules informations et actions autorisées. Il ne permet pas de copier un objet, de changer son détenteur sans confirmation ou de valider un résultat dont les conditions n’ont pas été établies."
+  ],
+  [
+   "p",
+   "Un objet RP identifiable peut être échangé selon les règles de son registre. Les accessoires, costumes, smartphones, équipements de protection et autres biens réels ne font jamais partie des prises de jeu. Une lame physique appartient à son propriétaire réel ; l’acte de transmission porte sur son identité et ses droits fictionnels. Tout prêt ou transfert de l’accessoire réel exige un accord distinct."
+  ],
+  [
+   "h",
+   "Règle 85. Les masques, les identités et les rumeurs"
+  ],
+  [
+   "p",
+   "Lorsqu’une mission prévoit une identité masquée, les participants jouent l’incertitude du personnage : la voix, les couleurs ou les vêtements peuvent susciter des soupçons, mais la simple reconnaissance du joueur hors jeu ne constitue pas une preuve. Un masque ne permet jamais de dissimuler son identité à l’organisation, de contourner un contrôle d’accès ou d’enlever une protection de sécurité."
+  ],
+  [
+   "p",
+   "Une rumeur peut circuler librement en jeu si elle respecte les limites de la fiction. Les informations authentifiées et les documents officiels restent distincts des faux récits. Aucun joueur n’est autorisé à usurper un compte, modifier un QR code, accéder à un espace réservé ou enregistrer une personne à son insu pour obtenir un avantage."
+  ],
+  [
+   "h",
+   "Règle 86. Le vol, la capture et les scènes sensibles"
+  ],
+  [
+   "p",
+   "Le vol est représenté uniquement par une interaction prévue par la régie : un objet fictif expressément marqué comme volable, un scénario arbitré ou une action numérique autorisée. Un participant ne fouille jamais réellement les affaires, le costume, les poches ou le logement d’un autre. Les biens personnels, les protections et les équipements réels ne sont jamais volables."
+  ],
+  [
+   "p",
+   "Une capture est une scène consentie ou une situation de jeu arbitrée. Elle ne donne aucun droit de retenir physiquement un participant, de le ligoter, de lui barrer réellement l’accès à une sortie ou de prendre ses affaires. La durée maximale et les conséquences de la capture sont annoncées. Le joueur peut interrompre ou quitter la scène à tout moment. Une alternative peut être jouée par un rapport ou un échange de cartes."
+  ],
+  [
+   "p",
+   "Les scènes d’intimité, de torture, de maltraitance ou d’interrogatoire violent ne sont jamais mises en acte physiquement. Si un thème est accepté dans une intrigue, il est traité par ellipse, récit ou procédure abstraite validée et consentie. Aucun aveu réel, contact imposé ou pression sur une personne n’est nécessaire à sa résolution. Les relations RP et les mariages fictionnels ne créent aucune obligation relationnelle réelle."
+  ],
+  [
+   "h",
+   "Règle 87. Une règle de sécurité non négociable"
+  ],
+  [
+   "p",
+   "Le combat est une simulation. La sécurité réelle prime sur l’immersion et sur toute victoire. Les règles ci-dessous définissent un système de comptage fictionnel ; elles ne constituent pas une homologation d’équipements ni une évaluation des risques du terrain. L’organisation doit, avant chaque événement, établir des consignes spécifiques adaptées aux accessoires, aux participants, au site, aux conditions d’assurance et aux obligations applicables, et les communiquer lors d’un briefing. Sans validation et briefing, aucun affrontement physique n’est ouvert."
+  ],
+  [
+   "p",
+   "Le signal « STOP JEU » peut être prononcé par n’importe qui à tout moment lorsqu’une personne se sent en danger, ne souhaite pas poursuivre ou constate un problème. Tous les participants concernés cessent immédiatement de jouer, abaissent ou déposent leurs accessoires et laissent les organisateurs intervenir. Aucun avantage de jeu ne peut résulter de cette interruption. La reprise est annoncée exclusivement par un arbitre ou un organisateur. Le signal est valable dans toutes les zones, y compris les scènes politiques."
+  ],
+  [
+   "p",
+   "Un participant qui ne souhaite pas combattre, qui ne dispose pas des protections requises ou qui ne peut suivre le briefing reste non-combattant. L’organisation prévoit des rôles et des résolutions alternatives. Aucun sceau, rang ou crédit ne peut lui être retiré pour cette raison. La consommation de substances incompatibles avec une participation sûre, les conditions météorologiques défavorables ou toute dégradation du matériel peuvent justifier la suspension du combat."
+  ],
+  [
+   "h",
+   "La fiche de sécurité minimale pour l’hôte social"
+  ],
+  [
+   "p",
+   "Identifier le contact HRP, l’accès et les espaces non autorisés ; rappeler STOP JEU, le droit de quitter une scène, l’interdiction de toucher ou de fouiller les personnes sans accord, les règles du lieu et le fait que les objets réels ne sont jamais volables. Pour un problème réel, arrêter la fiction et demander l’aide appropriée. Pour un événement avec risques spécifiques, ce rappel ne remplace jamais le dispositif de sécurité, les autorisations, les consignes et les secours adaptés."
+  ],
+  [
+   "h",
+   "7. Combats et effets fictifs — uniquement dans les formats autorisés"
+  ],
+  [
+   "p",
+   "Ces règles sont des règles de comptage fictionnel. Elles ne suffisent pas à organiser une activité de combat. Les rencontres sociales et les duels symboliques n’utilisent ni tir, ni frappe, ni contact imposé. L’hôte ne peut ouvrir une phase physique sans validation spécifique de l’organisation et les conditions de la règle 87."
+  ],
+  [
+   "h",
+   "Règle 88. Les deux formes de combat"
+  ],
+  [
+   "p",
+   "Les combats conventionnels sont représentés, lorsque l’organisation les autorise, par des Gel Blasters approuvés pour l’événement. Les combats chevaleresques sont représentés par des lames lumineuses conçues et validées pour la pratique du GN. Les accessoires purement décoratifs ne sont pas utilisables pour porter des touches. Aucun équipement réel dangereux ni arme non autorisée n’est admis en jeu."
+  ],
+  [
+   "p",
+   "Les phases de tir et de mêlée sont physiquement séparées dans le temps ou dans l’espace, sous le contrôle des arbitres. Il n’est jamais nécessaire de tirer sur un chevalier pour constater son invulnérabilité fictionnelle. Les scènes où un chevalier intervient contre des soldats sont résolues par une mission distincte, un arbitrage ou une conséquence annoncée sur les objectifs. Les participants ne mélangent pas les modes de combat en improvisant des interactions."
+  ],
+  [
+   "p",
+   "Les protections oculaires et faciales, les autres équipements de protection, les distances autorisées, les zones de touche et les conditions d’usage des accessoires sont définis et contrôlés par l’organisation pour chaque événement. Les tirs ou coups vers la tête, le cou et les zones interdites par le briefing sont proscrits. Aucun contact corporel, charge réelle, empoignade, coup d’estoc ou poursuite dans un espace non autorisé n’est permis. Un participant ne continue pas à utiliser un matériel dont la sécurité est douteuse."
+  ],
+  [
+   "h",
+   "Règle 89. L’intégrité du personnage"
+  ],
+  [
+   "p",
+   "Le système conventionnel utilise une intégrité de 2 points par personnage au début de la phase. Une protection conventionnelle de jeu, visuellement identifiable et reconnue par l’arbitre, ajoute un point au maximum. Cette protection fictive ne remplace jamais les protections réelles exigées pour tous. Chaque touche valide dans une zone autorisée retire un point. Une rafale non distinctement comptable est traitée comme une seule touche ; en cas de doute, l’arbitre applique les consignes annoncées et les joueurs privilégient le fair-play."
+  ],
+  [
+   "p",
+   "À zéro point, le personnage est hors d’action pour la phase. Il annonce son état selon le signal convenu et rejoint, à la demande de l’arbitre, une position sûre ou la zone de récupération. Il ne s’allonge pas dans un passage fréquenté et ne reste pas exposé à des tirs ou des coups. Il ne participe plus aux objectifs ni aux affrontements jusqu’à la remise en jeu autorisée. Aucun participant n’est autorisé à poursuivre un personnage hors d’action."
+  ],
+  [
+   "p",
+   "L’intégrité est remise à son maximum entre les phases, après passage dans la zone de récupération selon les consignes. Elle ne se confond pas avec les blessures narratives ou la survie à long terme. Aucun calcul de blessure stratégique ne retire des points d’intégrité à un joueur qui arrive à une nouvelle rencontre sans information préalable."
+  ],
+  [
+   "h",
+   "Règle 90. Le champ chevaleresque et la lame sacrée"
+  ],
+  [
+   "p",
+   "Dans la fiction, un chevalier dont l’armure énergétique est active est insensible aux projectiles conventionnels ; seule une lame énergétique peut traverser son champ. L’activation exige une dignité reconnue, les droits sur l’équipement et une communion de la Lame valide selon la règle 113. Une armure décorative ne procure aucun avantage. Les protections réelles et la séparation physique des phases restent obligatoires ; l’imprégnation est exclusivement fictionnelle."
+  ],
+  [
+   "p",
+   "Pour les duels et phases de lames autorisés, chaque chevalier dispose de 2 points d’intégrité. Une touche énergétique valide retire un point. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité. Une touche ne vaut pas blessure réelle et n’implique aucune obligation de mise à mort RP. Les duels peuvent être arbitrés à la première touche valide si les parties et l’arbitre ont choisi ce format avant la rencontre."
+  ],
+  [
+   "p",
+   "Les avantages liés au champ dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un chevalier peut, par exemple, recevoir le droit de participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+  ],
+  [
+   "h",
+   "Règle 91. Les premiers soins fictifs"
+  ],
+  [
+   "p",
+   "Les états médicaux sont des états de jeu. Un personnage hors d’action peut être déclaré blessé fictivement à l’issue d’une phase. Dans une zone sûre et avec son consentement, un personnage possédant Premiers soins peut consacrer une minute à une simulation verbale ou à une procédure sans geste médical réel, puis enregistrer la stabilisation. La compétence Médecine permet de traiter un état fictif reconnu et d’enregistrer sa résolution après deux minutes dans une zone sûre, ou selon la fiche de la mission. Ces délais ne s’appliquent qu’à la fiction."
+  ],
+  [
+   "p",
+   "Pour une bataille ordinaire, le retour en jeu reste soumis à la fin de la phase et à la décision de l’arbitre ; le soin simulé ne permet pas de réintégrer un combat en cours. Les blessures scénaristiques particulières peuvent entraîner des missions ou restrictions annoncées à l’avance, sans imposer de posture ou d’effort physique risqué."
+  ],
+  [
+   "p",
+   "En cas de douleur, malaise ou blessure réelle, le jeu s’arrête immédiatement. Les participants demandent l’assistance de l’organisation et des secours compétents. La compétence du personnage ne donne aucun droit d’effectuer un soin réel. Les médicaments, substances, aiguilles et instruments médicaux réels ne sont pas des accessoires de simulation."
+  ],
+  [
+   "h",
+   "Règle 92. Maladies, poisons et effets extraordinaires"
+  ],
+  [
+   "p",
+   "Une maladie fictive, une exposition à une substance imaginaire ou un effet mystique n’existe que s’il est décrit sur une fiche de mission ou validé par la régie. Le personnage reçoit une information indiquant ses symptômes RP, la durée de l’état, les éventuelles restrictions et les moyens de résolution. Il peut demander une adaptation ou refuser une interprétation qui lui pose problème."
+  ],
+  [
+   "p",
+   "Aucune substance ne doit être introduite dans les aliments ou boissons des participants. Aucun produit réel n’est nécessaire à la simulation d’un poison ou d’une maladie. Les effets n’exigent jamais de symptômes dangereux, de privation de sommeil, de nourriture ou de soins. Les découvertes médicales et mystiques sont des résultats fictionnels validés, sans diagnostic réel."
+  ],
+  [
+   "h",
+   "Règle 93. La mort et la continuité"
+  ],
+  [
+   "p",
+   "À zéro intégrité, un personnage est hors d’action ; il n’est pas mort par défaut. Les défaites stratégiques, captures et combats ordinaires ne provoquent pas automatiquement sa mort définitive. Une mort narrative, un sacrifice ou un retrait définitif est choisi par le joueur concerné et validé par l’organisation lorsque ses conséquences concernent le monde permanent."
+  ],
+  [
+   "p",
+   "Un décès peut entraîner des funérailles, des transmissions de biens, un changement de titulaire ou une nouvelle intrigue de succession. Les œuvres des ménestrels peuvent célébrer le personnage et ses actes. Le joueur peut créer un nouvel héritier, disciple ou personnage distinct. Aucun participant ne doit choisir de faire mourir son personnage sous pression ; le prestige n’est jamais conditionné à un sacrifice imposé."
+  ],
+  [
+   "h",
+   "Règle 94. Le code des batailles"
+  ],
+  [
+   "p",
+   "L’Imperium connaît des coutumes chevaleresques qui distinguent l’affrontement de l’acharnement. Dans une bataille régulière, il n’y a pas de déshonneur à s’avouer vaincu ; une personne hors d’action n’est plus un adversaire actif ; les engagements pris entre champions doivent être respectés. Ces principes peuvent être évoqués en jeu par les hérauts, les chevaliers et les ménestrels."
+  ],
+  [
+   "p",
+   "Le respect des consignes de sécurité n’est pas seulement une coutume RP : il constitue une obligation HRP indépendante. Le non-respect des règles de sécurité ou de fair-play peut entraîner le retrait d’une phase, l’exclusion de l’activité ou toute autre mesure décidée par l’organisation. Les sanctions HRP ne sont pas converties en pertes de prestige de la faction. Le signal de sécurité et les demandes d’aide ne sont jamais des fautes de jeu."
+  ],
+  [
+   "h",
+   "8. Campagnes, arbitrage et conséquences"
+  ],
+  [
+   "h",
+   "Règle 95. Une bataille d’objectifs"
+  ],
+  [
+   "p",
+   "Comme dans Outreterre, la bataille grandeur nature n’est pas une succession désordonnée d’affrontements. Elle se déroule autour d’objectifs annoncés : contrôle d’une balise, protection d’une délégation, accès à un lieu, récupération d’une relique ou résultat d’un duel. Les participants reçoivent une carte de la zone fictive et des lieux autorisés. Les arbitres définissent le programme, les équipes, la durée et les modes de résolution."
+  ],
+  [
+   "p",
+   "Pour un premier format, l’organisation peut proposer trois objectifs de valeur égale, disputés durant trois fenêtres de jeu de 15 minutes chacune, séparées par des trêves d’au moins 30 minutes. Chaque fenêtre utilise exclusivement le mode autorisé pour cette phase : épreuve conventionnelle, duel de lames, mission non combattante ou arbitrage. Les paramètres peuvent être adaptés au site et aux participants avant l’événement."
+  ],
+  [
+   "p",
+   "Chaque objectif contrôlé ou accompli à la fin d’une fenêtre rapporte un point de campagne à la faction concernée, selon la condition de validation annoncée. Un objectif ne rapporte qu’une fois par fenêtre et ne change pas de propriétaire en dehors de celle-ci. Le total des points départage les factions ; en cas d’égalité, le résultat est un statu quo ou un accord narratif, selon le scénario publié. Les arbitres enregistrent les résultats ; aucune faction ne valide seule sa victoire."
+  ],
+  [
+   "h",
+   "Règle 96. Les conseils de guerre et les estafettes"
+  ],
+  [
+   "p",
+   "Entre les fenêtres, les états-majors peuvent réunir les représentants de leurs Maisons, demander des soutiens, préparer les ordres et négocier. Les estafettes transmettent les messages par le terminal ou les documents RP prévus. Les arbitres communiquent les créneaux et valident les ordres de mission. Les ordres ne peuvent jamais modifier les limites de sécurité, le terrain autorisé ou les consignes de l’événement."
+  ],
+  [
+   "p",
+   "Les trêves sont le temps des soins fictifs, des banquets, des œuvres, des échanges et des intrigues. Elles offrent aux participants qui ne combattent pas l’occasion d’influencer le déroulement de la campagne. Les rencontres politiques peuvent donner lieu à des traités immédiatement enregistrés, indépendamment du résultat militaire."
+  ],
+  [
+   "h",
+   "Règle 97. Les conséquences sur le monde permanent"
+  ],
+  [
+   "p",
+   "Avant un événement, la régie publie les effets stratégiques précis de chaque mission susceptible de modifier la campagne. Pour le prototype, une victoire physique peut donner au maximum un avantage ponctuel de +1 à un seul camp d’une bataille stratégique identifiée, ou permettre la neutralisation d’une fortification pour un cycle, ou reconnaître une découverte prévue. Les effets ne se cumulent pas sur une même bataille et expirent après le cycle annoncé."
+  ],
+  [
+   "p",
+   "Une mission qui vise une porte ou une planète peut apporter une information, une condition de passage reconnue ou un résultat spécifique dans le scénario. La garde neutre des portes ne peut être transférée par une mission ordinaire. La conquête permanente reste soumise au moteur stratégique, à la reconnaissance du titre et au mode de jeu applicable. Une cession volontaire, un duel arbitré ou une exception annoncée ne peuvent contourner le Pass, les droits d’un tiers ou les protections HRP. Le résultat physique ne confisque pas automatiquement les terres d’une Maison absente."
+  ],
+  [
+   "p",
+   "Les parties peuvent s’accorder avant une rencontre sur une conséquence plus importante, à condition que leurs mandats et leurs droits l’autorisent, que les conditions soient reconnues par la régie et que la participation demeure volontaire. Les ressources et résultats ne sont attribués qu’une seule fois dans le registre. Les joueurs non présents disposent d’alternatives pour contribuer à la préparation, à la diplomatie et à l’exploitation des résultats."
+  ],
+  [
+   "h",
+   "Règle 98. Le rôle des arbitres et des ménestrels"
+  ],
+  [
+   "p",
+   "Les arbitres supervisent les phases, les signaux de sécurité, les objectifs et les résultats. Ils peuvent arrêter une activité, invalider une action non conforme ou demander une résolution alternative. Les contestations de règles sont examinées en dehors de la scène, sans interdire de signaler immédiatement un danger. Leurs rapports permettent à la régie de valider les conséquences numériques."
+  ],
+  [
+   "p",
+   "Les ménestrels et chroniqueurs recueillent les événements dont ils peuvent rendre compte. Ils peuvent célébrer des vaincus qui ont tenu parole, des diplomates ayant évité un conflit ou des compagnies qui ont protégé leurs alliés. Une victoire n’attribue automatiquement ni un sceau rouge ni une distinction dorée. La reconnaissance suit les règles culturelles et les faits établis."
+  ],
+  [
+   "h",
+   "Fiche de mission prévalidée — à demander à la régie"
+  ],
+  [
+   "p",
+   "Identifiant de l’événement et de la mission ; organisateur et arbitre habilité ; participants et conditions de consentement ; objectif et éléments de jeu ; droits, ressources et compétences exigés ; zones et modes de résolution autorisés ; résultat attendu et limites ; effet mécanique exact s’il existe, cycle concerné, preuves et validation ; alternatives pour les absents ou non-combattants ; conditions de sécurité, interruption et recours. Aucun effet ne peut être attribué deux fois ni modifié rétroactivement par l’hôte."
+  ],
+  [
+   "h",
+   "Après une rencontre arbitrée"
+  ],
+  [
+   "p",
+   "L’arbitre remet le compte rendu prévu avec les identifiants de mission, résultats attestés et éventuelles contestations. La régie valide les conséquences reconnues une seule fois. Une blessure, un indice ou une transmission reste limité à ce qui a été autorisé. Les comptes rendus publics omettent les informations secrètes, les données personnelles et les incidents HRP confidentiels."
+  ],
+  [
+   "h",
+   "9. Repères rapides"
+  ],
+  [
+   "p",
+   "Une rencontre sociale : invitation, lieu adapté, contact HRP, programme, briefing court, compte rendu. Pas de validation mécanique exceptionnelle."
+  ],
+  [
+   "p",
+   "Une rencontre scénarisée : même base ; validation préalable des effets de mission si ceux-ci modifient le monde permanent ; arbitre habilité si requis."
+  ],
+  [
+   "p",
+   "Une rencontre avec combat physique : validation et briefing obligatoires, dispositif spécifique, arbitres, protections, séparation des phases ; sans cela, aucun combat physique."
+  ],
+  [
+   "p",
+   "Livre I — Débuter dans l’Imperium ; Livre III — Les Métiers et les Guildes ; Livre V — Les Guerres de l’Imperium ; Livre VI — La Lame et le Souffle. Les actes et compétences suivent toujours leur propre règle."
+  ]
+ ]
+}

@@ -1,0 +1,130 @@
+import { safePath } from '../lib/db'
+import { Btn, Form, Input, Page, Panel, type Search } from './shared'
+export function AuthPage({ path, q }: { path: string; q: Search }) {
+  const suite = safePath(q.suite)
+  if (path === 'inscription')
+    return (
+      <Page
+        title="Rejoindre l’Imperium"
+        kicker="Inscription gratuite"
+        intro="Créez votre compte. Vous pourrez ensuite rejoindre une Maison ou fonder la vôtre."
+      >
+        <div className="narrow">
+          <Panel>
+            <Form action="inscrire" back="/inscription" values={{ suite }}>
+              <Input name="pseudonyme" label="Votre pseudonyme" auto="nickname" max={60} required />
+              <Input name="email" type="email" label="Adresse électronique" auto="email" required />
+              <Input
+                name="password"
+                type="password"
+                label="Mot de passe (12 caractères minimum)"
+                auto="new-password"
+                required
+              />
+              <label className="check">
+                <input type="checkbox" required name="conditions" value="oui" />
+                <span>
+                  J’accepte les{' '}
+                  <a href="/conditions" target="_blank">
+                    conditions du pilote
+                  </a>{' '}
+                  et j’ai lu les informations sur la{' '}
+                  <a href="/confidentialite" target="_blank">
+                    confidentialité
+                  </a>
+                  .
+                </span>
+              </label>
+              <Btn>Créer mon compte gratuit</Btn>
+            </Form>
+            <p>
+              Déjà inscrit ?{' '}
+              <a href={'/connexion?suite=' + encodeURIComponent(suite)}>Se connecter</a>
+            </p>
+          </Panel>
+        </div>
+      </Page>
+    )
+  if (path === 'connexion')
+    return (
+      <Page title="Se connecter" kicker="Accès au portail">
+        <div className="narrow">
+          <Panel>
+            <Form action="connexion" back="/connexion" values={{ suite }}>
+              <Input
+                name="email"
+                label="Adresse électronique"
+                type="email"
+                auto="username"
+                required
+              />
+              <Input
+                name="password"
+                type="password"
+                label="Mot de passe"
+                auto="current-password"
+                required
+              />
+              <details>
+                <summary>Compte avec authentification renforcée</summary>
+                <Input name="code" label="Code de votre application" auto="one-time-code" max={6} />
+              </details>
+              <Btn>Se connecter</Btn>
+            </Form>
+            <p>
+              <a href="/mot-de-passe-oublie">Mot de passe oublié</a> ·{' '}
+              <a href="/confirmer-compte">Renvoyer le lien de confirmation</a>
+            </p>
+            <a href={'/inscription?suite=' + encodeURIComponent(suite)}>Créer un compte gratuit</a>
+          </Panel>
+        </div>
+      </Page>
+    )
+  const verify = path === 'confirmer-compte',
+    reset = path === 'nouveau-mot-de-passe' && q.jeton
+  return (
+    <Page
+      title={
+        verify
+          ? 'Confirmer mon adresse'
+          : reset
+            ? 'Choisir un nouveau mot de passe'
+            : 'Récupérer mon compte'
+      }
+    >
+      <div className="narrow">
+        <Panel>
+          {q.jeton && (verify || reset) ? (
+            <Form
+              action={verify ? 'confirmer' : 'réinitialiser'}
+              back={verify ? '/confirmer-compte' : '/mot-de-passe-oublie'}
+              values={{ jeton: q.jeton }}
+            >
+              {reset && (
+                <Input
+                  name="password"
+                  type="password"
+                  auto="new-password"
+                  label="Nouveau mot de passe (12 caractères minimum)"
+                  required
+                />
+              )}
+              <Btn>{verify ? 'Confirmer mon adresse' : 'Changer mon mot de passe'}</Btn>
+            </Form>
+          ) : (
+            <Form action={verify ? 'renvoyer' : 'récupérer'} back={'/' + path}>
+              <Input
+                name="email"
+                type="email"
+                label="Votre adresse électronique"
+                auto="email"
+                required
+              />
+              <Btn>Recevoir un lien</Btn>
+            </Form>
+          )}
+        </Panel>
+      </div>
+    </Page>
+  )
+}

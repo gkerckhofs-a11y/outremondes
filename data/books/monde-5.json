@@ -1,0 +1,787 @@
+{
+ "slug": "monde-5",
+ "category": "monde",
+ "title": "L’Atlas d’Outremondes",
+ "body": [
+  [
+   "p",
+   "Les mondes, les fiefs et les chemins entre les étoiles"
+  ],
+  [
+   "p",
+   "Par Élias de Sève, maître chroniqueur de la Guilde des Arts, d’après les relevés des cartographes de Solance"
+  ],
+  [
+   "p",
+   "Archives de Solance — An 612 de la Concorde"
+  ],
+  [
+   "p",
+   "« Nous savons combien de seuils nous séparent. Nous ignorons combien d’étoiles s’étendent entre nous. »"
+  ],
+  [
+   "h",
+   "Prologue — La carte qui ne ressemblait pas au ciel"
+  ],
+  [
+   "p",
+   "Un jeune cartographe me montra un jour deux cartes de Meros. Sur la première figuraient son soleil, ses mondes et les mouvements de leurs lunes. Sur la seconde, Meros n’était qu’un cercle relié à d’autres cercles par quelques traits. Je lui demandai laquelle était la plus exacte. « Toutes deux, maître de Sève. Mais elles ne répondent pas à la même question. »"
+  ],
+  [
+   "p",
+   "Il m’expliqua que la première disait où se trouvaient les corps célestes que nos instruments pouvaient observer depuis Meros. La seconde disait quels systèmes nous pouvions atteindre en franchissant les portes. Si l’on tentait de superposer les deux cartes, poursuivit-il, on ne ferait que donner à nos ignorances l’apparence de certitudes."
+  ],
+  [
+   "p",
+   "Ainsi est né cet atlas. Il ne prétend pas disposer les étoiles de l’Imperium sur une carte du ciel. Il décrit les chemins connus, les systèmes qu’ils desservent, les peuples et les richesses qui s’y trouvent. Un trait tracé entre deux seuils peut rapprocher des soleils que des abîmes séparent. C’est pourtant ce trait, davantage que la distance réelle, qui décide des fortunes, des guerres et des alliances de nos seigneurs."
+  ],
+  [
+   "h",
+   "I. La géographie de l’inconnu"
+  ],
+  [
+   "h",
+   "Les soleils sans adresse"
+  ],
+  [
+   "p",
+   "Les astronomes connaissent les mouvements des planètes de leur propre système. Ils peuvent observer leur soleil, ses satellites, ses astres errants et les étoiles visibles depuis leurs observatoires. Ils ne disposent pas, en revanche, d’une méthode reconnue permettant de placer avec certitude tous les systèmes reliés dans un même espace astronomique. Plusieurs écoles tentent de comparer leurs relevés célestes ; les résultats demeurent contestés."
+  ],
+  [
+   "p",
+   "Nul ne saurait donc affirmer que deux mondes reliés par une porte appartiennent à des étoiles voisines. Peut-être sont-ils séparés par des distances modestes ; peut-être se trouvent-ils aux extrémités d’une même galaxie, ou au-delà de ses limites. Le réseau des Anciens rapproche ce que nos instruments ne savent situer. Le nom d’Outremondes convient à cette immensité dont nous n’apercevons que les seuils."
+  ],
+  [
+   "p",
+   "Les navires ordinaires savent circuler entre les planètes d’un même système. Ils ne disposent pas d’un moyen usuel de rejoindre, par le seul voyage dans l’espace, un autre soleil de l’Imperium. L’existence d’anciens moyens de traversée indépendants des portes demeure l’objet de recherches et de récits non confirmés."
+  ],
+  [
+   "h",
+   "Trois manières de nommer un lieu"
+  ],
+  [
+   "p",
+   "Le système désigne l’ensemble des corps célestes gravitant autour d’un même soleil ou d’un même groupe d’étoiles. Il porte souvent le nom de son monde historique principal. Ainsi Meros désigne à la fois la planète qui fut le berceau des Valdrenn et, dans l’usage des cartographes, le système que dessert sa porte. Les archives anciennes ne distinguent pas toujours ces deux sens."
+  ],
+  [
+   "p",
+   "Une planète-fief constitue un domaine féodal entier. Elle peut comprendre des continents, des cités, des terres inhabitées, des installations et des communautés aux coutumes diverses. Ces lieux ne sont pas autant de fiefs planétaires distincts. Un seigneur peut déléguer des charges et des droits locaux, mais le titre de la planète est enregistré comme une seule dignité territoriale. Tous les corps célestes ne sont pas pour autant des fiefs reconnus : certains demeurent sans titre, inhabités ou impropres à l’établissement."
+  ],
+  [
+   "p",
+   "Enfin, un seuil désigne la grande porte qui donne accès à un système. Un monde sans porte propre peut être accessible depuis le seuil commun par une traversée locale en vaisseau. Ainsi un Lord peut tenir une planète et relever d’un suzerain qui possède un autre monde dans le même système ; il peut également devoir emprunter plusieurs portes pour rejoindre la cour de son protecteur."
+  ],
+  [
+   "h",
+   "II. Les portes des Anciens"
+  ],
+  [
+   "h",
+   "Les anneaux dans le ciel"
+  ],
+  [
+   "p",
+   "Les grandes portes de passage ne reposent pas à la surface des mondes. Elles occupent des positions orbitales, généralement à proximité d’un monde majeur. Leur taille permet le passage de navires. Lorsqu’une porte est éveillée, elle offre un franchissement vers une autre arche reliée à la première. Les voyageurs quittent ainsi un ciel pour en retrouver un autre sans avoir parcouru par leurs propres moyens la distance qui les sépare."
+  ],
+  [
+   "p",
+   "Dans les anciennes complaintes, on lit que des voyageurs se présentaient devant les arches de sanctuaires ou que des anneaux furent retrouvés sur les rivages d’Orvane. Les cartographes distinguent aujourd’hui ces vestiges de surface, leurs stations de commande et leurs anciens relais des grandes portes orbitales qui assurent les traversées entre systèmes. Les ruines au sol n’en sont pas moins précieuses : certaines pourraient conserver des inscriptions relatives à l’usage du réseau. Les récits anciens ne permettent pas toujours de déterminer leur fonction."
+  ],
+  [
+   "p",
+   "Une porte éveillée n’est pas un portail vers n’importe quel lieu de l’univers. Les liaisons que nos passeurs savent établir obéissent à un ordre hérité des Anciens. Certaines destinations répondent ; d’autres demeurent silencieuses, quelles que soient les ressources consacrées à leur ouverture. Nous ignorons si les connexions connues représentent une infime fraction du réseau originel ou ce qu’il en reste après le Long Isolement."
+  ],
+  [
+   "h",
+   "Les passages et les escales"
+  ],
+  [
+   "p",
+   "Les portes ne relient pas directement tous les systèmes entre eux. Chaque seuil donne accès à un ensemble limité de correspondances attestées. Pour atteindre un système éloigné dans le réseau, un navire doit donc parfois traverser plusieurs portes successives. Il peut faire escale dans les installations orbitales, négocier un passage, acquérir les réserves nécessaires ou patienter jusqu’à ce qu’une liaison soit de nouveau disponible. Une escale dans un système n’impose pas nécessairement de descendre sur sa planète principale."
+  ],
+  [
+   "p",
+   "Un passage reconnu peut être emprunté dans les deux sens lorsque les deux portes sont disponibles et que les autorisations requises sont réunies. Une fermeture administrative ne signifie pas que la liaison des Anciens a disparu. Inversement, l’existence d’un droit de transit ne permet pas de franchir une porte devenue muette. Il appartient aux passeurs de signaler la distinction entre ces deux situations."
+  ],
+  [
+   "p",
+   "Un navire qui arrive par le seuil de Meros peut ensuite rejoindre Ilyne, Ronce ou Sélas en voyage local. Il n’a pas besoin d’une nouvelle porte pour atteindre ces mondes. Le choix de sa destination dépend de ses ressources, des conditions d’accueil et des droits reconnus dans le système. Les navires de transport, de commerce, de patrouille et d’exploration demeurent donc essentiels à la vie de l’Imperium."
+  ],
+  [
+   "h",
+   "Les clefs, la Nacre et les gardiens"
+  ],
+  [
+   "p",
+   "L'Érébium, communément appelé Nacre noire pour ses reflets irisés, est une substance cristalline dont les propriétés restent imparfaitement comprises. Les écoles de Kareth et les prospecteurs d'Halys revendiquent sa redécouverte. Les Passeurs l'appellent les Larmes des Anciens : ils la préparent et la consomment pour éveiller les portes orbitales. Les gisements appartiennent aux domaines et concessions reconnus ; la Guilde doit donc acheter ses réserves auprès des producteurs ou des négociants. Les vaisseaux voyageant dans un seul système n'en consomment pas pour leur propulsion."
+  ],
+  [
+   "p",
+   "La garde des grandes portes orbitales appartient à la Guilde des Passeurs, sous la protection de l'Ordre du Seuil et les obligations de neutralité de la Concorde. Les Maisons gardent leurs droits sur les planètes, les ports locaux et les voies militaires de leur domaine ; elles ne peuvent confisquer une arche ni commander aux Passeurs. Une autorisation de la Guilde ne dispense pas de l'accord territorial nécessaire au transit militaire. Les accords permanents peuvent éviter de renégocier chaque traversée. Les tarifs et la disponibilité des portes ne dépendent pas de la seule volonté du seigneur du monde principal."
+  ],
+  [
+   "p",
+   "Les chambres impériales discutent régulièrement des limites de ces prérogatives. Le droit d’une Maison de protéger ses mondes doit être concilié avec ses engagements envers les voyageurs, ses vassaux et les autres signataires de la Concorde. Depuis les Guerres des clefs, les plus anciens traités rappellent qu’une porte n’est pas seulement une source de richesse : elle permet aussi à des peuples de ne pas demeurer isolés."
+  ],
+  [
+   "h",
+   "Les seuils muets"
+  ],
+  [
+   "p",
+   "Il existe des portes dont les relevés contiennent des signes auxquels les passeurs ne savent associer aucune destination attestée. Certaines répondent par des manifestations que les savants étudient ; d’autres restent entièrement silencieuses. Des expéditions cherchent à comprendre ces inscriptions, à identifier des correspondances oubliées ou à retrouver des archives susceptibles d’en expliquer l’usage."
+  ],
+  [
+   "p",
+   "Une porte muette n’est pas une promesse de terre vierge. Au-delà peut se trouver un système désert, un monde déjà habité, une communauté isolée depuis des siècles, ou rien que nos moyens permettent d’atteindre. Les disciples d’Ilyr demandent que l’on poursuive les recherches ; les gardiens de Naëra rappellent la responsabilité de ceux qui ouvrent un passage ; les héritiers d’Éren demandent que les peuples retrouvés soient entendus avant que les puissants ne décident de leur avenir."
+  ],
+  [
+   "h",
+   "III. Les chemins reconnus de l’Imperium"
+  ],
+  [
+   "p",
+   "Le relevé ci-dessous présente les neuf systèmes dont les routes principales sont inscrites dans cette édition des archives. Il ne recense ni toutes les stations connues, ni tous les astres sans établissement, ni les correspondances dont les relevés demeurent secrets ou contestés. Les indications de proximité désignent uniquement la facilité de passage à travers le réseau."
+  ],
+  [
+   "h",
+   "Les portes et leurs correspondances attestées"
+  ],
+  [
+   "p",
+   "Solance — Meros, Veyr, Halys, Astréa."
+  ],
+  [
+   "p",
+   "Meros — Solance, Halys, Teras."
+  ],
+  [
+   "p",
+   "Veyr — Solance, Teras, Kareth."
+  ],
+  [
+   "p",
+   "Halys — Solance, Meros, Kareth."
+  ],
+  [
+   "p",
+   "Astréa — Solance, Orvane."
+  ],
+  [
+   "p",
+   "Kareth — Veyr, Halys, Orvane."
+  ],
+  [
+   "p",
+   "Orvane — Astréa, Kareth, Neris."
+  ],
+  [
+   "p",
+   "Teras — Meros, Veyr."
+  ],
+  [
+   "p",
+   "Neris — Orvane."
+  ],
+  [
+   "p",
+   "Ces douze liaisons sont réciproques dans le relevé des correspondances reconnues. Elles n’établissent ni une distance entre les soleils, ni une garantie permanente d’ouverture. Les droits, les réserves et les conditions propres à chaque traversée doivent être vérifiés avant le départ."
+  ],
+  [
+   "h",
+   "Les routes des greniers et des forges"
+  ],
+  [
+   "p",
+   "De Meros, les caravanes peuvent gagner directement Halys ou passer par Solance. Les négociants d’Halys desservent à leur tour les ateliers de Kareth. Un échange entre les greniers de Meros et les forteresses de Veyr peut emprunter Solance ou Teras. Les deux itinéraires expliquent une partie des rivalités relatives aux droits de passage de ces systèmes."
+  ],
+  [
+   "h",
+   "La route des pèlerins"
+  ],
+  [
+   "p",
+   "Solance donne accès à Astréa, dont le seuil communique avec Orvane. Les voyageurs peuvent également rejoindre Orvane depuis Kareth. Les sanctuaires disputés des deux systèmes saints sont ainsi accessibles par des routes différentes. Les compagnies de pèlerins recherchent des garanties de transit et d’accueil qui survivent aux différends entre Aelys, Ordan et leurs voisins."
+  ],
+  [
+   "h",
+   "Les routes des confins"
+  ],
+  [
+   "p",
+   "Kareth et Astréa offrent deux voies distinctes vers Orvane. Au-delà, le seuil de Neris constitue à ce jour la seule correspondance attestée de ce système frontalier. Sa dépendance envers Orvane ne signifie pas que son titre appartienne à la Maison Ordan. De nouveaux passages pourraient modifier radicalement la position de Neris dans les cartes de l’Imperium."
+  ],
+  [
+   "p",
+   "Il arrive que deux Maisons éloignées par leurs coutumes soient voisines dans le réseau. Il arrive aussi qu’une famille possède des terres dont les accès relèvent de seigneurs rivaux. Cette géographie explique pourquoi l’autonomie féodale n’a jamais dispensé les princes de conclure des accords avec leurs voisins."
+  ],
+  [
+   "h",
+   "IV. Les six systèmes ducaux"
+  ],
+  [
+   "p",
+   "Les grandes dynasties conservent chacune un monde historique, mais les titres des autres planètes de leur système doivent être distingués des droits de la cour ducale. Les noms secondaires consignés ici ne valent pas attribution définitive : leur garde, leurs ressources et les engagements qui les concernent appartiennent aux registres des fiefs. Des terres peuvent être confiées à une Maison nouvelle, demeurer sous administration provisoire ou faire l’objet de prétentions reconnues."
+  ],
+  [
+   "h",
+   "Meros — Le domaine du cerf"
+  ],
+  [
+   "p",
+   "Maison ducale : Valdrenn. Correspondances : Solance, Halys, Teras."
+  ],
+  [
+   "p",
+   "Meros est un monde de vallées fertiles, de fleuves et de vastes plaines. La cour ducale entretient la mémoire des communautés qui se placèrent sous la protection de ses ancêtres au temps du Long Isolement. Les récoltes, l’élevage et la transformation des vivres assurent une part considérable de sa puissance. Les familles y accordent une importance particulière aux conseils de vassaux et aux droits des communautés protégées."
+  ],
+  [
+   "p",
+   "Le seuil du système est entouré d’installations de transit où se rencontrent fournisseurs, négociants et passeurs. Les caravanes dirigées vers Halys ou Solance traversent ces installations avant de poursuivre leur route. Les anciennes clauses du Pacte des Granges et des Clefs, conclu entre Valdrenn et Sereïm, sont encore invoquées lorsque les tarifs, les obligations de livraison et les droits des négociants font débat."
+  ],
+  [
+   "h",
+   "Meros — Le monde des moissons"
+  ],
+  [
+   "p",
+   "Monde principal et berceau du titre ducal. Ses grandes cités, ses plaines et ses réserves lui permettent de soutenir de nombreuses communautés. Sa prospérité dépend des débouchés commerciaux et de la capacité des autres mondes à fournir les équipements dont il a besoin."
+  ],
+  [
+   "h",
+   "Ilyne — Le monde des vergers"
+  ],
+  [
+   "p",
+   "Planète tempérée, plus modeste que Meros, dont les habitants cultivent des fruits, des plantes médicinales et des denrées recherchées dans les cours. Ses communautés conservent de nombreuses traditions d’hospitalité. Les échanges avec les savants et les marchands offrent des perspectives de prospérité à ceux qui y établiraient une Maison."
+  ],
+  [
+   "h",
+   "Ronce — Le monde des terres rouges"
+  ],
+  [
+   "p",
+   "Les plateaux arides de Ronce recèlent des matériaux utiles aux constructions et aux ateliers. Les ressources agricoles y sont limitées. Les familles de Ronce doivent donc négocier leurs approvisionnements, et le contrôle de leurs débouchés miniers peut devenir un enjeu entre mécènes et voisins."
+  ],
+  [
+   "h",
+   "Sélas — Le monde des eaux froides"
+  ],
+  [
+   "p",
+   "Les archipels et les mers de Sélas nourrissent des communautés de pêcheurs et de transporteurs. Ses habitants entretiennent des liens étroits avec les ports de Meros. Plusieurs traditions revendiquent la garde d’anciennes stations de communication situées sur ses côtes ; leur véritable fonction demeure discutée."
+  ],
+  [
+   "h",
+   "Veyr — Le domaine de la tour"
+  ],
+  [
+   "p",
+   "Maison ducale : Varkhan. Correspondances : Solance, Teras, Kareth."
+  ],
+  [
+   "p",
+   "Le système de Veyr demeure associé à la discipline militaire et à la protection des routes. Son monde principal est une terre de forteresses et de plateaux rocheux, où les tempêtes rappellent la précarité des établissements. Ses ateliers, ses arsenaux conventionnels et ses écoles de commandement attirent des familles désireuses de servir une tradition militaire."
+  ],
+  [
+   "p",
+   "La garde des passages du système fait l’objet de serments anciens. La Maison Varkhan invoque régulièrement les obligations de défense commune, tandis que ses partenaires commerciaux demandent que les mesures de protection ne deviennent pas des entraves arbitraires. Les descendants des partisans et des adversaires de Maurel III ne donnent pas toujours le même sens à ces devoirs."
+  ],
+  [
+   "h",
+   "Veyr — Le monde des vigies"
+  ],
+  [
+   "p",
+   "Berceau ducal. Les forteresses historiques et les grandes écoles de service y perpétuent la mémoire des anciens conflits. L’importation de vivres demeure nécessaire à ses domaines industriels et à ses légions."
+  ],
+  [
+   "h",
+   "Dravenn — Le monde des forges"
+  ],
+  [
+   "p",
+   "Un monde riche en matières minérales et marqué par de vastes complexes industriels. Les artisans et les intendants y jouent un rôle majeur. La production de ses alliages dépend du crédit, des installations et des échanges avec les écoles de Kareth."
+  ],
+  [
+   "h",
+   "Ostel — Le monde des veilles"
+  ],
+  [
+   "p",
+   "Planète froide, peu densément établie, dont les installations de veille et les communautés de service occupent une place importante dans la tradition du système. Les habitants attendent de leurs protecteurs des moyens de subsistance et une reconnaissance des obligations qu’ils ont acceptées. Ses anciennes archives pourraient éclairer les engagements pris au temps de la Révolte des Bannières."
+  ],
+  [
+   "h",
+   "Halys — Le domaine des clefs"
+  ],
+  [
+   "p",
+   "Maison ducale : Sereïm. Correspondances : Solance, Meros, Kareth."
+  ],
+  [
+   "p",
+   "Sur Halys, les cités se dressent autour des grands axes commerciaux. Les marchés, les maisons de dépôt et les salles des négociants font de ce monde un lieu de rencontres entre professions et confessions. Les seigneurs de Sereïm tirent leur puissance des relations que leurs lignées ont tissées au fil des siècles, mais les membres de la Guilde du Commerce conservent leurs propres intérêts."
+  ],
+  [
+   "p",
+   "Les droits de transit y occupent une place essentielle. Les passeurs, les banquiers et les maisons marchandes négocient l’accès aux installations orbitales. Les anciennes querelles avec Veyr sur la liberté de circulation demeurent présentes dans les conversations des cours."
+  ],
+  [
+   "h",
+   "Halys — Le monde des contrats"
+  ],
+  [
+   "p",
+   "Berceau ducal. Les grandes cités de marché accueillent des ambassadeurs, des artistes, des créanciers et des mécènes. La richesse de leurs échanges dépend de la sécurité des routes et de la confiance accordée aux engagements."
+  ],
+  [
+   "h",
+   "Névane — Le monde des entrepôts"
+  ],
+  [
+   "p",
+   "Planète aux plaines sèches et aux installations de stockage anciennes. Des familles y ont développé des activités de distribution et de transformation des marchandises. La maîtrise des réserves peut attirer aussi bien les investisseurs que les seigneurs désireux de garantir leurs approvisionnements."
+  ],
+  [
+   "h",
+   "Caldris — Le monde des sources"
+  ],
+  [
+   "p",
+   "Les rares bassins fertiles de Caldris produisent des denrées précieuses. Des communautés y préservent les droits ancestraux sur l’eau et les terres cultivées. Les contrats conclus avec les négociants d’Halys constituent une source de fortune autant que de différends lorsque les récoltes sont faibles."
+  ],
+  [
+   "h",
+   "Astréa — Le domaine du cercle ouvert"
+  ],
+  [
+   "p",
+   "Maison ducale : Aelys. Correspondances : Solance, Orvane."
+  ],
+  [
+   "p",
+   "Le système d’Astréa, éclairé par deux soleils, rassemble des mondes dont les sanctuaires, les écoles et les archives ont marqué l’histoire de la foi. La planète principale est le siège historique du Reliquaire et accueille la Chapelle des Trois Lampes. Les disciples des trois prophètes y côtoient des savants et des voyageurs sans confession."
+  ],
+  [
+   "p",
+   "Le passage vers Orvane rappelle les anciennes querelles relatives aux lieux saints. Les familles issues de Sélène Aelys et d’Évar Ordan invoquent encore des engagements de protection et de pèlerinage. La prospérité des communautés religieuses dépend aussi des métiers qui assurent l’accueil, les transports et la conservation des archives."
+  ],
+  [
+   "h",
+   "Astréa — Le monde des sanctuaires"
+  ],
+  [
+   "p",
+   "Berceau ducal. Ses cités de pierre claire abritent les grandes institutions historiques de la Première Parole, de la Voie intérieure et de l’Ascension. Les droits des sanctuaires ne se confondent pas avec les droits du seigneur du monde."
+  ],
+  [
+   "h",
+   "Luméa — Le monde des lampes"
+  ],
+  [
+   "p",
+   "Une planète de vallées lumineuses et de communautés d’accueil, où de nombreux pèlerins séjournent avant de poursuivre leur chemin. Des confréries et des familles y entretiennent des maisons de repos et des archives. Le patronage de ses sanctuaires est un enjeu de prestige."
+  ],
+  [
+   "h",
+   "Sépale — Le monde des jardins silencieux"
+  ],
+  [
+   "p",
+   "Un monde aux établissements dispersés et aux traditions de retraite. Les herboristes, les médecins et les maîtres spirituels y ont noué des relations anciennes. Ses ressources et ses usages offrent un terrain de coopération entre la Guilde des Sciences et les communautés religieuses, mais les droits d’étude de certains vestiges demeurent discutés."
+  ],
+  [
+   "h",
+   "Kareth — Le domaine de la roue"
+  ],
+  [
+   "p",
+   "Maison ducale : Kryos. Correspondances : Veyr, Halys, Orvane."
+  ],
+  [
+   "p",
+   "Les cités minérales de Kareth ont été bâties auprès d’anciens ateliers et de galeries dont certaines précèdent les premiers registres. Les traditions de Kryos attribuent à leurs savants une part décisive dans la redécouverte de la Nacre noire. Les écoles, les laboratoires et les métiers de la transformation industrielle sont au cœur de la puissance du système."
+  ],
+  [
+   "p",
+   "Ses liaisons vers Veyr, Halys et Orvane font de Kareth un carrefour des fournitures militaires, des échanges commerciaux et des expéditions. Les recherches qui y sont financées intéressent aussi bien les seigneurs que les guildes. Des contrats anciens conclus avec Aelys, Sereïm et Varkhan font régulièrement l’objet de lectures divergentes."
+  ],
+  [
+   "h",
+   "Kareth — Le monde des ateliers"
+  ],
+  [
+   "p",
+   "Berceau ducal. Les ateliers et les écoles savantes entretiennent des connaissances spécialisées sur les portes et les matériaux. Les maîtres des Sciences cherchent à préserver leur autonomie envers les détenteurs des terres et leurs mécènes."
+  ],
+  [
+   "h",
+   "Nacrel — Le monde des filons"
+  ],
+  [
+   "p",
+   "Un monde minéral où des gisements de Nacre noire sont attestés. Leur exploitation exige des moyens importants et des accords entre détenteurs de droits, ateliers et négociants. Les revenus associés à cette matière convoitée rendent le titre de Nacrel particulièrement sensible. La reconnaissance des droits ne préjuge pas de l’abondance réelle des réserves."
+  ],
+  [
+   "h",
+   "Tessyr — Le monde des relevés"
+  ],
+  [
+   "p",
+   "Une planète sèche, aux sites d’étude dispersés, dont les vestiges contiennent des inscriptions encore mal comprises. Les cartographes y recherchent des traces de correspondances oubliées. Les communautés locales, les chercheurs et les protecteurs des sites doivent s’entendre sur les usages et les conditions d’accès."
+  ],
+  [
+   "h",
+   "Orvane — Le domaine de l’étoile"
+  ],
+  [
+   "p",
+   "Maison ducale : Ordan. Correspondances : Astréa, Kareth, Neris."
+  ],
+  [
+   "p",
+   "Orvane est un monde d’océans, d’archipels et de ports. Les anciennes arches de ses rivages appartiennent au patrimoine des Anciens, tandis que le grand seuil orbital donne accès aux systèmes connus. Les lignages Ordan tirent une grande part de leur prestige des explorations et de leur capacité à accueillir des établissements nouveaux."
+  ],
+  [
+   "p",
+   "La route de Neris renforce l’importance du système. Les maîtres d’Ordan redoutent toutefois que les contributions de leurs mécènes ou les garanties de défense offertes par d’autres Maisons ne se transforment en droits permanents sur les mondes à découvrir. Les querelles autour des anciens sanctuaires prolongent les divisions de la Croisade des Cendres."
+  ],
+  [
+   "h",
+   "Orvane — Le monde des horizons"
+  ],
+  [
+   "p",
+   "Berceau ducal. Ses ports accueillent des capitaines, des passeurs, des savants et des chevaliers de l’Aube. Ses communautés cultivent la mémoire des voyages autant que celle des refuges qui protégèrent les pèlerins durant les croisades."
+  ],
+  [
+   "h",
+   "Vélune — Le monde des marées"
+  ],
+  [
+   "p",
+   "Une petite planète aux eaux sombres et aux cités littorales, dont les activités sont étroitement liées au transport et au ravitaillement des navires. Les familles de Vélune entretiennent une tradition de service des compagnies d’exploration. Elles peuvent chercher à faire reconnaître leurs propres droits plutôt que de n’être que les dépendances des grands ports."
+  ],
+  [
+   "h",
+   "Asterne — Le monde des vents"
+  ],
+  [
+   "p",
+   "Planète aux grands espaces venteux et aux établissements isolés. Ses habitants disposent de ressources industrielles modestes et de traditions d’accueil des voyageurs. Les explorateurs qui cherchent à gagner les confins y trouvent des partenaires, sous réserve d’établir clairement les obligations de leurs entreprises."
+  ],
+  [
+   "h",
+   "V. Les mondes de la Concorde et les terres disputées"
+  ],
+  [
+   "h",
+   "Solance — Le siège de l’Imperium"
+  ],
+  [
+   "p",
+   "Statut : domaine impérial commun. Correspondances : Meros, Veyr, Halys, Astréa."
+  ],
+  [
+   "p",
+   "Solance ne relève du patrimoine privé d’aucune des six dynasties. Le Congrès de l’an 0 y fonda l’Imperium et reconnut la nécessité d’institutions communes. La capitale rassemble aujourd’hui le trône, les deux chambres, les archives et les délégations des Maisons et des guildes. Lorsque les Comtes électeurs se réunissent pour désigner le souverain, les regards de tous les mondes convergent vers elle."
+  ],
+  [
+   "p",
+   "Le seuil de Solance compte parmi les passages les plus fréquentés. Il ne constitue pas le seul chemin reliant les grands domaines : les routes d’Halys, de Teras et de Kareth permettent d’en éviter la traversée. Cette diversité répond à l’esprit de la Concorde, qui ne voulait pas que la vie de tous les mondes dépende exclusivement de l’autorité du trône."
+  ],
+  [
+   "h",
+   "Solance — Le monde des chambres"
+  ],
+  [
+   "p",
+   "La planète principale accueille la capitale impériale. Ses établissements vivent du service des institutions, des échanges, du commerce, de l’artisanat et du patronage culturel. Les cours des délégations y rivalisent de faste. Le seigneur qui reçoit une charge impériale n’acquiert pas pour autant la propriété de la planète."
+  ],
+  [
+   "h",
+   "Clairval — Le monde des délégations"
+  ],
+  [
+   "p",
+   "Un monde tempéré du même système où se trouvent des établissements d’accueil, des domaines de fondation et des terres dont les anciennes affectations doivent être distinguées des droits de la couronne. Des familles, des corporations et des communautés y entretiennent des maisons de repos ou de travail. Les modalités de reconnaissance de son titre et les usages de ses installations font l’objet de dispositions particulières, conservées aux archives impériales."
+  ],
+  [
+   "h",
+   "Teras — Le carrefour des vieilles guerres"
+  ],
+  [
+   "p",
+   "Statut : revendications concurrentes. Correspondances : Meros, Veyr."
+  ],
+  [
+   "p",
+   "Teras donne aux mondes de Meros et de Veyr une voie de communication qui ne passe pas par Solance. Dans les premières années de la Concorde, ses seigneurs tirèrent parti de cette situation en négociant leurs protections, leurs livraisons et leurs droits de passage. La Guerre des Trois Portes raviva les prétentions sur ses terres et ses installations."
+  ],
+  [
+   "p",
+   "Les registres de la paix de 211 n’ont pas réglé toutes les questions de titre et de compensation. Des familles de Meros invoquent des engagements de protection et d’approvisionnement ; des lignées de Veyr rappellent les services rendus aux passages. Les maisons marchandes de Sereïm conservent des contrats relatifs à la circulation. Les héritiers de ces accords ne reconnaissent pas tous les mêmes obligations."
+  ],
+  [
+   "h",
+   "Teras — Le monde des prétendants"
+  ],
+  [
+   "p",
+   "La planète principale possède des terres fertiles et des établissements associés au transit. Elle conserve les actes de plusieurs générations de seigneurs. L’état présent des titres, des protections et des prétentions doit être établi par les autorités compétentes ; les anciennes complaintes ne peuvent en tenir lieu."
+  ],
+  [
+   "h",
+   "Marn — Le monde des anciennes bornes"
+  ],
+  [
+   "p",
+   "Plus petit que Teras, Marn abrite des communautés agricoles et des ateliers de service. Certaines familles y revendiquent des engagements conclus durant les années de fermeture des portes. Les protections offertes par les Maisons voisines peuvent se révéler précieuses, mais les habitants se méfient des promesses qui ne précisent pas ce qu’elles exigent en retour."
+  ],
+  [
+   "h",
+   "Neris — La frontière à une seule porte"
+  ],
+  [
+   "p",
+   "Statut : système des confins, dont les terres ne sont pas toutes investies. Correspondance attestée : Orvane."
+  ],
+  [
+   "p",
+   "La réouverture de la route de Neris figure parmi les découvertes associées au réveil des confins. À ce jour, l’accès reconnu passe par Orvane. Il en résulte une dépendance commerciale que les seigneurs d’Ordan souhaitent organiser et dont les habitants de Neris entendent négocier les conditions. La découverte d’une seconde correspondance transformerait cette situation."
+  ],
+  [
+   "p",
+   "Les familles qui souhaitent s’établir dans ce système doivent tenir compte des communautés déjà présentes, des droits revendiqués et des obligations contractées par les compagnies qui l’ont exploré. Une charte de protection peut ouvrir la voie à l’investiture d’un nouveau fief ; elle ne permet pas de déclarer inhabité un monde dont on ignore encore les usages."
+  ],
+  [
+   "h",
+   "Neris — Le monde du retour"
+  ],
+  [
+   "p",
+   "Ses premiers relevés publics décrivent des établissements dispersés et des activités liées à la production de vivres et à l’accueil des compagnies. Les habitants n’ont pas tous la même conception de leur avenir au sein de l’Imperium. Les chroniqueurs attendent les actes qui permettront de reconnaître les dignités et les engagements conclus avec leurs protecteurs."
+  ],
+  [
+   "h",
+   "Vespéra — Le monde des archives nocturnes"
+  ],
+  [
+   "p",
+   "Planète froide, peu accessible aux voyageurs dépourvus de moyens locaux, où des relevés signalent des vestiges et des inscriptions dont la signification demeure incertaine. Les écoles de Kareth et les chapitres de l’Aube sollicitent de nouvelles autorisations d’étude. Les défenseurs de la Première Parole demandent que les objets retrouvés soient préservés avant d’être transportés. L’existence de gisements de Nacre noire n’y est pas attestée."
+  ],
+  [
+   "h",
+   "VI. La vie entre les mondes"
+  ],
+  [
+   "h",
+   "Les navires et les ports du ciel"
+  ],
+  [
+   "p",
+   "À l’intérieur d’un système, les navires assurent les liaisons entre les planètes, les lunes, les ports orbitaux et les stations. Certains transportent des voyageurs, d’autres des cargaisons, des compagnies de service ou des délégations. Les navettes relient les grandes installations aux établissements de surface. Les traversées locales suivent les mouvements des astres et exigent du temps, des réserves et des moyens de transport."
+  ],
+  [
+   "p",
+   "Le franchissement d’une porte ne remplace pas ces voyages. Un marchand qui souhaite livrer des alliages à Ronce doit non seulement rejoindre le système de Meros, mais encore y disposer d’un navire ou d’un contrat de transport. Les voyageurs peuvent changer de compagnie dans les ports orbitaux sans visiter la planète ducale. Les capitaines négocient leurs services avec les seigneurs, les passeurs, les artisans et les guildes."
+  ],
+  [
+   "p",
+   "Les ports du ciel sont des lieux d’échange, de réparation, de dépôt et de rencontre. Certains relèvent des droits d’une planète-fief, d’autres sont administrés en vertu d’accords communs. Une station n’est pas à elle seule une planète ni un titre de Lord. Son administration peut néanmoins être confiée à une famille, une compagnie ou une corporation."
+  ],
+  [
+   "h",
+   "Le commerce et les droits de passage"
+  ],
+  [
+   "p",
+   "Le commerce des mondes repose sur des complémentarités. Les terres de Meros nourrissent des cités industrielles ; les ateliers de Veyr et de Kareth fournissent des matériaux et des ouvrages ; les marchés de Halys rapprochent les producteurs des acheteurs ; Astréa et Orvane accueillent des pèlerins, des savants et des voyageurs. Les ressources d’un monde secondaire peuvent devenir aussi recherchées que celles de son berceau ducal."
+  ],
+  [
+   "p",
+   "Un contrat de livraison doit distinguer le prix de la marchandise, les frais de transport, les droits éventuels de passage et la responsabilité de ceux qui en assurent la garde. Les maisons qui partagent un même système peuvent échanger sans franchir de porte, ce qui facilite leur coopération. Il ne suffit cependant pas de partager un soleil pour partager les mêmes intérêts."
+  ],
+  [
+   "p",
+   "Les chemins de la Nacre noire intéressent tous les mondes. Le gisement attesté de Nacrel ne saurait garantir seul la prospérité de tout l’Imperium. D’autres réserves existent dans les archives des prospecteurs et pourraient être reconnues à mesure des découvertes. Les savants souhaitent améliorer les usages de cette matière ; les marchands s’attachent à sa circulation ; les seigneurs se disputent les engagements qui leur assurent un accès régulier."
+  ],
+  [
+   "h",
+   "Les frontières de la guerre"
+  ],
+  [
+   "p",
+   "Les anciennes guerres démontrèrent la différence entre la garde d'une porte et la souveraineté sur les mondes qu'elle dessert. La neutralisation des seuils par la Charte a mis fin à leur appropriation féodale. Les seigneurs peuvent encore contrôler les ports, les garnisons et les voies locales ; ils ne peuvent prendre possession de l'arche par une conquête planétaire."
+  ],
+  [
+   "p",
+   "Le contrôle des routes constitue un enjeu politique et militaire. Un monde disposant de plusieurs correspondances peut offrir des chemins alternatifs ; un système dont une seule liaison est connue est plus dépendant des engagements de ses voisins. Les demandes de passage, les obligations de protection, les contributions à l’entretien et les accords de neutralité sont donc l’objet de négociations constantes."
+  ],
+  [
+   "p",
+   "Lorsque des hostilités s’étendent à un système, les différents seigneurs planétaires peuvent soutenir leur suzerain, négocier leur neutralité ou rechercher une autre protection selon leurs engagements. Les navires, les approvisionnements et les légions demeurent soumis à leurs propres conditions de service. Un duc n’est pas assuré de disposer de tout ce que ses vassaux possèdent."
+  ],
+  [
+   "h",
+   "VII. Des mondes à confier"
+  ],
+  [
+   "h",
+   "La dignité d’un fief"
+  ],
+  [
+   "p",
+   "Dans les registres de Solance, un fief planétaire reçoit un nom, des limites reconnues — celles de la planète — et un titre. Les cités et les établissements peuvent relever de coutumes et d’administrations diverses. Les lunes, les stations et les droits sur les installations font l’objet de mentions séparées. La transmission du titre ne vaut pas nécessairement transfert de toutes les concessions particulières qui existent dans son orbite."
+  ],
+  [
+   "p",
+   "Les grandes Maisons possèdent leurs domaines historiques. Les Lords nouvellement reconnus sollicitent la protection de l’une des six Maisons ducales. Ils peuvent recevoir un droit d’établissement ou se voir proposer l’investiture d’une planète, selon les disponibilités et les engagements reconnus. Le seul fait de réunir des compagnons et de fonder une Maison ne suffit pas à déposséder le titulaire légitime d’un monde."
+  ],
+  [
+   "p",
+   "Les accords peuvent préciser la part de production due au suzerain, les services attendus, les protections garanties, les ressources nécessaires au développement et les conditions du passage. Un Lord peut un jour devenir Baron, puis Comte électeur et Duc par les allégeances que d’autres seigneurs lui consentent. Le registre de ses dignités et celui de ses mondes ne se confondent pas : posséder une planète ne suffit pas à obtenir le droit de commander d’autres Lords."
+  ],
+  [
+   "h",
+   "Les nouveaux établissements"
+  ],
+  [
+   "p",
+   "La reconnaissance d’un monde au-delà d’un seuil oublié n’est que le commencement de son histoire commune avec l’Imperium. Les compagnies doivent établir ce qu’elles ont découvert, rencontrer les habitants s’il en existe, examiner leurs engagements envers leurs mécènes et recueillir les renseignements nécessaires à la vie des futurs établissements."
+  ],
+  [
+   "p",
+   "Les chambres peuvent débattre des conditions de reconnaissance des nouvelles terres, des contributions aux expéditions, des droits des communautés et des titres. Les guildes négocient leurs propres intérêts ; les seigneurs recherchent des protecteurs et des vassaux ; les Ordres s’interrogent sur la garde des reliques. Une découverte dont tous ont souhaité le succès peut ainsi devenir l’objet de longues querelles."
+  ],
+  [
+   "h",
+   "Feuillet du registre d’un monde"
+  ],
+  [
+   "p",
+   "Nom de la planète et système :"
+  ],
+  [
+   "p",
+   "Seuil orbital desservant le système :"
+  ],
+  [
+   "p",
+   "Soleil ou soleils ; environnement et établissements connus :"
+  ],
+  [
+   "p",
+   "Population, coutumes et croyances attestées :"
+  ],
+  [
+   "p",
+   "Ressources, productions et besoins :"
+  ],
+  [
+   "p",
+   "Titre planétaire et détenteur reconnu :"
+  ],
+  [
+   "p",
+   "Allégeance féodale et engagements :"
+  ],
+  [
+   "p",
+   "Concessions et droits des guildes, des chapitres et des communautés :"
+  ],
+  [
+   "p",
+   "Ports, stations et droits de circulation locale :"
+  ],
+  [
+   "p",
+   "Prétentions, litiges et témoignages :"
+  ],
+  [
+   "p",
+   "Les cartographes et les hérauts enrichissent ensemble ces feuillets. Les premiers décrivent les mondes et leurs chemins ; les seconds conservent les actes qui établissent les droits. Les récits des habitants et des voyageurs peuvent compléter ces archives sans être confondus avec les jugements et les titres."
+  ],
+  [
+   "h",
+   "VIII. Les chemins que nous ignorons"
+  ],
+  [
+   "p",
+   "Notre carte des passages n’est pas achevée. Plusieurs seuils portent des inscriptions dont aucune école ne prétend avoir établi la signification. Les savants débattent de la possibilité que les portes aient été conçues pour une autre fin que les voyages. Les croyants y reconnaissent parfois un rappel de leurs Écritures. Les navigateurs cherchent des correspondances et les seigneurs songent déjà aux fiefs que de nouveaux chemins pourraient rendre accessibles."
+  ],
+  [
+   "p",
+   "Sur Tessyr, des relevés sont comparés aux archives conservées à Kareth. À Vespéra, des compagnies sollicitent de nouveaux accords d’étude. Les familles de Neris espèrent qu’une seconde liaison allégera leur dépendance envers Orvane. À Astréa, les gardiens discutent de la garde de documents antérieurs à la Concorde. Aucun de ces espoirs ne vaut certitude qu’un passage puisse effectivement être ouvert."
+  ],
+  [
+   "p",
+   "Au-delà des seuils muets, il pourrait exister des soleils auxquels les nôtres ne ressemblent en rien, des mondes dont les peuples ont oublié jusqu’au nom des Anciens, des communautés qui connaissent d’autres chemins ou des vestiges dépourvus de toute voix. Peut-être certaines de ces hypothèses ne seront-elles jamais vérifiées. Que nos cartes portent la marque de ce que nous savons, et non celle de tout ce que nous désirons croire."
+  ],
+  [
+   "h",
+   "Annales cartographiques — Répertoire des mondes"
+  ],
+  [
+   "p",
+   "Meros : Meros, Ilyne, Ronce, Sélas."
+  ],
+  [
+   "p",
+   "Veyr : Veyr, Dravenn, Ostel."
+  ],
+  [
+   "p",
+   "Halys : Halys, Névane, Caldris."
+  ],
+  [
+   "p",
+   "Astréa : Astréa, Luméa, Sépale."
+  ],
+  [
+   "p",
+   "Kareth : Kareth, Nacrel, Tessyr."
+  ],
+  [
+   "p",
+   "Orvane : Orvane, Vélune, Asterne."
+  ],
+  [
+   "p",
+   "Solance : Solance, Clairval."
+  ],
+  [
+   "p",
+   "Teras : Teras, Marn."
+  ],
+  [
+   "p",
+   "Neris : Neris, Vespéra."
+  ],
+  [
+   "p",
+   "Vingt-cinq mondes nommés dans neuf systèmes ; douze correspondances interstellaires attestées dans ce relevé. Les autres corps célestes, stations et installations ne sont pas inclus dans ce compte. Les registres seront complétés lorsque de nouveaux mondes et de nouveaux titres seront reconnus."
+  ],
+  [
+   "h",
+   "Épilogue — La place laissée au blanc"
+  ],
+  [
+   "p",
+   "Le cartographe de Meros avait laissé, autour des neuf cercles de sa carte, un espace considérable. Je lui demandai s’il avait manqué de temps pour le remplir. « Au contraire », me répondit-il. « C’est tout le temps qu’il reste à ceux qui viendront. »"
+  ],
+  [
+   "p",
+   "J’ai conservé sa carte telle qu’elle était. Les lignes qu’il y avait tracées indiquaient les chemins que nos prédécesseurs nous avaient transmis. L’espace blanc appartenait à ceux qui les franchiraient."
+  ],
+  [
+   "p",
+   "« Que le Souffle accompagne tes pas, et que ton retour donne aux cartes un nom qu’elles ne portaient pas hier. »"
+  ],
+  [
+   "p",
+   "Élias de Sève — Solance, an 612 de la Concorde"
+  ]
+ ]
+}

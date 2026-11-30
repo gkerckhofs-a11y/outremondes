@@ -17,3 +17,8 @@ coverage/
 # Fichiers système
 .DS_Store
 Thumbs.db
+
+.local/
+.env.local
+playwright-report/
+test-results/

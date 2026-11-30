@@ -1,0 +1,31 @@
+import data from '../data/catalogue.json'
+import { readFile, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+export const catalogue = data
+export const skills = new Map(data.skills.map((s) => [s.id, s]))
+export type Book = {
+  slug: string
+  category: 'guide' | 'monde'
+  title: string
+  body: [string, string][]
+}
+let cached: Promise<Book[]> | undefined
+export function books(): Promise<Book[]> {
+  return (cached ??= (async () => {
+    const dir = join(process.cwd(), 'data', 'books')
+    const names = (await readdir(dir)).filter((n) =>
+      /^(?:monde-[1-8]|regles-(?:i|ii|iii|iv|v|vi|vii))\.json$/.test(n),
+    )
+    const list: Book[] = await Promise.all(
+      names.map(async (n) => JSON.parse(await readFile(join(dir, n), 'utf8'))),
+    )
+    const order = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii']
+    return list.sort(
+      (a, b) =>
+        a.category.localeCompare(b.category) ||
+        (a.category === 'guide'
+          ? order.indexOf(a.slug.slice(7)) - order.indexOf(b.slug.slice(7))
+          : a.slug.localeCompare(b.slug)),
+    )
+  })())
+}

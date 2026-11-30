@@ -1,0 +1,867 @@
+{
+ "slug": "monde-2",
+ "category": "monde",
+ "title": "Le Livre des Maisons",
+ "body": [
+  [
+   "p",
+   "Lignages, alliances et couronnes de l’Imperium"
+  ],
+  [
+   "p",
+   "Par Élias de Sève, maître chroniqueur de la Guilde des Arts"
+  ],
+  [
+   "p",
+   "Archives de Solance — An 612 de la Concorde"
+  ],
+  [
+   "p",
+   "« Les terres changent de maîtres, les couronnes changent de fronts. Mais les enfants héritent parfois de guerres que leurs pères avaient juré de terminer. »"
+  ],
+  [
+   "h",
+   "Prologue — Les arbres aux racines mêlées"
+  ],
+  [
+   "p",
+   "À Solance, dans une salle dont les portes sont plus anciennes que la Concorde elle-même, les généalogistes de notre guilde conservent les registres des grandes familles. Les visiteurs s’attendent à y trouver six arbres dressés côte à côte, chacun fier de ses racines et jaloux de ses branches. Ils découvrent au contraire une forêt si étroitement enlacée qu’il est parfois impossible de suivre une lignée sans rencontrer le nom d’une autre."
+  ],
+  [
+   "p",
+   "Ainsi va la noblesse de l’Imperium. On épouse celui dont on a combattu le père. On protège le cousin auquel on dispute un héritage. On prête serment à un prince dont le grand-père a jadis couvert de honte sa propre famille. Les alliances de sang peuvent prévenir une guerre ; elles peuvent aussi donner naissance à deux prétendants au même fief."
+  ],
+  [
+   "p",
+   "Ce livre ne s’adresse pas seulement à ceux dont les ancêtres furent couronnés. Il est destiné à quiconque aspire à lever sa propre bannière. Nos anciennes dynasties ne furent pas toujours puissantes. Leurs fondateurs cherchèrent un protecteur, réunirent des compagnons, gagnèrent la confiance de leurs voisins. Un nom nouveau peut encore entrer dans les annales. Peut-être sera-t-il, dans quelques générations, celui que les ménestrels chanteront à la place du nôtre."
+  ],
+  [
+   "h",
+   "I. Du sang, du nom et de la parole"
+  ],
+  [
+   "h",
+   "Ce qui fait une Maison"
+  ],
+  [
+   "p",
+   "Une Maison est une communauté liée par une bannière, des engagements et une mémoire commune. Elle peut comprendre une famille de sang, ses parents par alliance, ses enfants adoptés, ses officiers, ses chevaliers, ses artisans et ceux qui ont choisi de la servir. Le lien du sang n’est ni le seul chemin vers la noblesse, ni une garantie de fidélité."
+  ],
+  [
+   "p",
+   "Le lignage désigne la filiation dont se réclame un individu ; la Maison désigne la communauté politique à laquelle il appartient. Un fils peut quitter la Maison de son père sans cesser d’être son fils. Une branche cadette peut adopter de nouvelles armes et jurer fidélité à un autre seigneur. Une personne peut être accueillie par une famille qui ne partage pas son sang et transmettre son nom aux générations suivantes."
+  ],
+  [
+   "p",
+   "Les six grandes Maisons ducales — Valdrenn, Varkhan, Sereïm, Aelys, Kryos et Ordan — constituent les anciens piliers de la noblesse. Chacune domine un ensemble de domaines, de lignées et de traditions. Elles ne possèdent aucun droit éternel de demeurer seules au sommet de l’Imperium. La grandeur d’une Maison dépend de ceux qui continuent de lui faire confiance."
+  ],
+  [
+   "h",
+   "Le premier hommage"
+  ],
+  [
+   "p",
+   "Celui qui arrive sans bannière cherche une Maison disposée à l’accueillir. Celui qui réunit cinq compagnons autour de lui peut demander reconnaissance de sa propre Maison et recevoir la dignité de Lord. Pour établir une nouvelle Maison, il se présente d’abord devant l’une des six grandes Maisons ducales et sollicite sa protection. Le premier hommage inscrit la nouvelle bannière dans l’ordre féodal."
+  ],
+  [
+   "p",
+   "Un duc peut offrir le droit d’établir une cour, l’usage d’un domaine, la protection de ses gens ou la possibilité d’exploiter de nouvelles terres. En retour, le Lord lui jure assistance et fidélité dans les termes convenus. Les conditions exactes sont consignées dans un acte de vassalité. La noblesse n’est donc pas un bien que l’on reçoit sans devoirs ; elle commence par une parole donnée."
+  ],
+  [
+   "p",
+   "Les dignités supérieures se construisent ensuite par de nouveaux serments. Trois Lords vassaux permettent de prétendre à la dignité de Baron ; deux Barons à celle de Comte électeur ; deux Comtes électeurs à celle de Duc. Plus une bannière rassemble de Lords fidèles, plus grandit son rayonnement. L’hommage initial n’interdit ni de gravir les degrés de la noblesse, ni de négocier une nouvelle place dans la hiérarchie. Les serments en vigueur ne disparaissent pas par la seule ambition de celui qui les a prononcés."
+  ],
+  [
+   "h",
+   "Les alliances de sang"
+  ],
+  [
+   "p",
+   "Un mariage dynastique n’unit pas seulement deux personnes. Il peut lier des familles, réconcilier des ennemis, garantir une dette, assurer la succession d’un domaine ou ouvrir une porte jusque-là interdite. Mais il ne vaut que par la volonté des intéressés et par la teneur des accords qu’ils concluent. Le seul échange de vœux ne transfère ni fief, ni armée, ni droit électoral sans disposition reconnue."
+  ],
+  [
+   "p",
+   "Il est d’usage de déposer auprès d’un héraut un acte précisant le nom des époux, leurs Maisons, les engagements réciproques, les biens éventuellement transmis et les arrangements de succession. Les clauses rendues publiques servent à la reconnaissance des droits. Les autres peuvent rester dans les archives des familles, jusqu’au jour où une querelle les contraint à les révéler."
+  ],
+  [
+   "p",
+   "Les adoptions, les pactes de fraternité, le parrainage d’un enfant et la reconnaissance d’une branche cadette peuvent également tisser des alliances. L’Imperium ne considère pas que le mariage soit la seule forme légitime de continuité d’une lignée. Les coutumes varient selon les mondes ; les hérauts veillent à conserver les actes qui font foi."
+  ],
+  [
+   "h",
+   "Le droit de succéder"
+  ],
+  [
+   "p",
+   "Un patrimoine peut comprendre des terres, un titre, des créances, une collection de sceaux ancestraux, des archives ou la garde d’une relique. Il faut distinguer ces biens des dignités qui reposent sur des serments actuels. Hériter d’un nom n’oblige pas les vassaux à renouveler leur fidélité. Une lame consacrée ne devient pas non plus une marchandise ordinaire du seul fait du décès de son porteur."
+  ],
+  [
+   "p",
+   "Les successions n’obéissent pas toutes à la même tradition. Certaines familles privilégient l’aîné, d’autres désignent un héritier lors d’un conseil, d’autres encore reconnaissent une branche adoptive. Quand plusieurs prétentions s’opposent, les parties peuvent négocier un partage ou soumettre leurs actes au jugement. Il est prudent de régler ces questions tant que le seigneur vit encore."
+  ],
+  [
+   "h",
+   "II. Les six bannières ducales"
+  ],
+  [
+   "p",
+   "Les filiations qui suivent remontent aux personnages dont les actes ont laissé une trace dans les archives. Elles ne constituent pas une liste des seigneurs actuellement en charge. Des générations intermédiaires sont omises lorsqu’elles ne sont pas nécessaires à la compréhension des alliances. Les noms des branches vivantes et des nouveaux vassaux sont destinés à rejoindre les registres à mesure que leurs actes seront déposés."
+  ],
+  [
+   "h",
+   "Maison Valdrenn — Le rempart des moissons"
+  ],
+  [
+   "p",
+   "Armes : cerf couronné d’or sur champ vert sombre. Couleurs : vert, ivoire et or. Berceau : Meros."
+  ],
+  [
+   "p",
+   "« Nul ne manque à notre table. »"
+  ],
+  [
+   "p",
+   "Les Valdrenn font remonter leur nom à Alren du Gué, protecteur des communautés fluviales de Meros durant le Long Isolement. On raconte qu’il partagea les dernières réserves de sa forteresse avec les villages qui lui avaient juré assistance. Les hérauts voient dans cet épisode l’origine de leur devise ; les adversaires de la famille rappellent qu’aucun registre de cette époque ne subsiste."
+  ],
+  [
+   "p",
+   "Sous le règne d’Yselle I, au premier siècle de la Concorde, la Maison fit reconnaître les droits de ses fournisseurs et de ses vassaux sur les récoltes. Les cours de Meros demeurent célèbres pour leurs tables communes, leurs conseils de fief et leurs cérémonies où le seigneur remercie publiquement ceux qui lui ont porté assistance. La Première Parole de Naëra y côtoie les cultes ancestraux."
+  ],
+  [
+   "h",
+   "Lignages et unions remarquables"
+  ],
+  [
+   "p",
+   "En 53, Mira Valdrenn épousa Hélian Sereïm. Leur fille Yselle, future impératrice Yselle I, conserva le nom Valdrenn ; la famille de son père lui ouvrit les réseaux des marchands d’Halys. Les deux lignées conclurent alors le Pacte des Granges et des Clefs, qui promettait un accès commercial privilégié aux récoltes de Meros en échange de financements."
+  ],
+  [
+   "p",
+   "En 228, Edran Valdrenn épousa Sana Varkhan. Leur fils Leor fonda la branche de Valdrenn-du-Pont, connue pour ses officiers et sa défense des passages. Ses descendants se divisèrent lors de la Révolte des Bannières : les uns suivirent leurs cousins de Veyr, les autres se rangèrent du côté des barons révoltés."
+  ],
+  [
+   "p",
+   "En 398, Naïve Valdrenn épousa Corven Noxar. Leur fille Elma fut accueillie sous la bannière du cerf après la Nuit des Sceaux brisés. Les héritiers issus de cette branche conservent des attaches avec les familles dispersées de Noxar. Certains cousins y voient une dette sacrée, d’autres un risque pour la réputation de Meros."
+  ],
+  [
+   "h",
+   "Les blessures que Meros n’oublie pas"
+  ],
+  [
+   "p",
+   "Sous Odran I, durant la Guerre des Trois Portes, la fermeture des passages fit perdre à plusieurs vassaux de Meros leurs débouchés et leurs réserves. Les Valdrenn reprochent encore à Varkhan d’avoir préféré ses forteresses à la sécurité des communautés. Maurel III aggrava la rancœur par ses levées de tribut et ses confiscations. En revanche, les Valdrenn n’ont pas oublié le soutien accordé par leurs parents de Veyr pendant la révolte."
+  ],
+  [
+   "p",
+   "Le Pacte des Granges et des Clefs rapproche Valdrenn et Sereïm, mais ses anciennes clauses sont interprétées différemment à Meros et à Halys. Les descendants des deux familles peuvent s’en réclamer pour demander des concessions opposées."
+  ],
+  [
+   "h",
+   "Sous la bannière du cerf"
+  ],
+  [
+   "p",
+   "Valdrenn accueille volontiers les Maisons désireuses de développer des domaines agricoles, de protéger des communautés ou de construire des alliances durables. Ses vassaux attendent du duc protection et respect des coutumes locales. En retour, ils peuvent être sollicités pour nourrir les domaines communs et défendre les routes de ravitaillement. L’hospitalité de Meros ne dispense personne de tenir ses comptes."
+  ],
+  [
+   "h",
+   "Maison Varkhan — Le fer des frontières"
+  ],
+  [
+   "p",
+   "Armes : tour noire surmontée d’une étoile d’argent sur champ rouge. Couleurs : rouge sombre, noir et argent. Berceau : Veyr."
+  ],
+  [
+   "p",
+   "« Tenir, quand les autres cèdent. »"
+  ],
+  [
+   "p",
+   "Les chroniques de Veyr attribuent leur unification à Varka la Vigie, maîtresse d’une forteresse qui aurait résisté à une succession de sièges avant la redécouverte des portes. Ses héritiers constituèrent des compagnies placées sous une autorité commune. De cette mémoire naquirent leur discipline, leur respect du commandement et la conviction que la sécurité des mondes exige des sacrifices."
+  ],
+  [
+   "p",
+   "Les Varkhan ne se réduisent pas à leurs légions. Ils forment des intendants, des diplomates et des juges militaires. Les ateliers de Veyr sont réputés pour leurs alliages et leurs équipements conventionnels. La Maison demeure divisée sur la question de l’obéissance : faut-il servir le trône sans réserve, ou défendre les droits de ses vassaux même contre le souverain ?"
+  ],
+  [
+   "h",
+   "Lignages et unions remarquables"
+  ],
+  [
+   "p",
+   "En 109, Elric Varkhan épousa Aéliane Aelys, issue d’une branche de gardiens de sanctuaires. Leur fils Maurel II reçut une éducation auprès des écoles d’Astréa avant de devenir Comte électeur, puis empereur. Les descendants de cette union entretiennent une relation privilégiée avec les chevaliers du Reliquaire, sans pouvoir leur imposer leurs décisions."
+  ],
+  [
+   "p",
+   "L’union de Sana Varkhan et d’Edran Valdrenn en 228 créa des parentés qui se révélèrent décisives lors de la Révolte des Bannières. Lorsque Maurel III exigea la mobilisation générale, plusieurs officiers de cette branche refusèrent de combattre leurs parents de Meros. Les maisons de Veyr se souviennent encore des deux camps."
+  ],
+  [
+   "p",
+   "En 502, Daren Varkhan épousa Isilde Kryos. Leur fille Arva hérita du patronage de plusieurs ateliers sans recevoir pour autant leurs secrets de fabrication. Leur alliance permit de moderniser des forteresses de Veyr ; elle nourrit aujourd’hui les débats sur les droits des savants à disposer de leurs découvertes."
+  ],
+  [
+   "h",
+   "Les blessures que Veyr n’oublie pas"
+  ],
+  [
+   "p",
+   "Varkhan considère que les fermetures de la Guerre des Trois Portes étaient nécessaires à sa protection. Sereïm en fit un symbole de tyrannie commerciale. La chute de Maurel III demeure le grand traumatisme de la famille : les descendants de ses soutiens estiment que les marchands et plusieurs princes d’Astréa profitèrent de la révolte pour affaiblir la couronne ; les héritiers des barons rebelles revendiquent au contraire la Grande Charte comme une victoire de l’honneur."
+  ],
+  [
+   "p",
+   "Sous Maurel IV, de nouvelles mesures de surveillance des confins furent négociées avec Ordan. Les explorateurs les considèrent toujours comme une tentative de placer leurs nouvelles routes sous tutelle."
+  ],
+  [
+   "h",
+   "Sous la bannière de la tour"
+  ],
+  [
+   "p",
+   "Les nouveaux Lords de Varkhan trouvent une tradition de service militaire, de protection mutuelle et de formation au commandement. Ils doivent être prêts à répondre aux demandes de mobilisation prévues dans leur serment. Les gens de métier y sont appréciés lorsqu’ils contribuent à la stabilité des forteresses et à la prospérité de leurs communautés."
+  ],
+  [
+   "h",
+   "Maison Sereïm — Les clefs d’or"
+  ],
+  [
+   "p",
+   "Armes : deux clefs croisées sur champ azur. Couleurs : bleu profond, or et ambre. Berceau : Halys."
+  ],
+  [
+   "p",
+   "« Toute porte a son prix, toute parole sa valeur. »"
+  ],
+  [
+   "p",
+   "Les premiers Sereïm protégèrent les caravanes d’Halys et établirent des maisons de dépôt autour des arches de passage. Sous Séréna I, leur fortune devint un instrument d’unification commerciale. La famille fut longtemps méprisée par des lignées qui jugeaient son origine trop marchande ; aujourd’hui encore, certains adversaires affectent de croire qu’une couronne achetée par des prêts ne saurait valoir une couronne gagnée par les armes."
+  ],
+  [
+   "p",
+   "À Halys, les contrats sont lus à voix haute devant les témoins et conservés dans les archives de la cour. On célèbre les bonnes affaires autant que les victoires militaires. La famille entretient des salons où les artistes et les savants rencontrent des mécènes. Sa proximité avec la Guilde du Commerce ne lui confère pas d’autorité sur cette institution indépendante."
+  ],
+  [
+   "h",
+   "Lignages et unions remarquables"
+  ],
+  [
+   "p",
+   "Les descendants de Hélian Sereïm et Mira Valdrenn sont liés à la cour de Meros par le Pacte des Granges et des Clefs. La branche de leur fils cadet Alis conserva les armes d’Halys et revendiqua longtemps des privilèges sur les transports de vivres."
+  ],
+  [
+   "p",
+   "En 315, Lysa Sereïm épousa Néran Ordan. Leur fils Taël adopta le nom d’Ordan et devint le protecteur de plusieurs compagnies d’exploration. Les descendants restés à Halys financèrent des voyages vers Orvane. Le Pacte des Horizons qui en résulta leur donna des droits sur certaines recettes, mais non la propriété de toutes les terres qui pourraient être découvertes."
+  ],
+  [
+   "p",
+   "En 431, Irian Sereïm épousa Maïa Kryos. Leurs deux enfants fondèrent des branches distinctes, l’une attachée aux comptoirs d’Halys, l’autre aux ateliers de Kareth. Les accords conclus autour de cette union prévoient un partage des bénéfices de plusieurs procédés industriels dont la durée de protection fait encore débat."
+  ],
+  [
+   "h",
+   "Les blessures que Halys n’oublie pas"
+  ],
+  [
+   "p",
+   "Sereïm conserve les copies des contrats rendus inexécutables par les fermetures de portes sous Odran I. La Maison conteste les restrictions que Varkhan présente comme des mesures de défense. Sous Cassian I, les privilèges commerciaux furent étendus ; Maurel III en suspendit plusieurs, et les créanciers d’Halys soutinrent largement les adversaires du souverain."
+  ],
+  [
+   "p",
+   "Après la Nuit des Sceaux brisés, Cassian II ordonna un examen des garanties déposées par les créanciers de Noxar. Certains y voient une restauration nécessaire de la confiance ; d’autres accusent Halys d’avoir obtenu à cette occasion des avantages indus. Les exilés Noxar tiennent toujours des copies des actes qu’ils espèrent faire réexaminer."
+  ],
+  [
+   "h",
+   "Sous la bannière des clefs"
+  ],
+  [
+   "p",
+   "Les Lords désireux de développer un comptoir, une ville de transit ou des activités diplomatiques trouvent à Halys de nombreux partenaires. Ils peuvent négocier crédit, accès aux marchés et patronage culturel. Leur protecteur attend d’eux la fidélité aux accords et le respect des garanties données, même lorsque d’autres offres se révèlent plus lucratives."
+  ],
+  [
+   "h",
+   "Maison Aelys — La couronne de silence"
+  ],
+  [
+   "p",
+   "Armes : cercle ouvert entouré de trois étoiles sur champ blanc. Couleurs : blanc, violet et argent. Berceau : Astréa."
+  ],
+  [
+   "p",
+   "« Ce qui nous dépasse nous oblige. »"
+  ],
+  [
+   "p",
+   "Les Aelys descendirent, selon leurs propres annales, des gardiens qui préservèrent les sanctuaires d’Astréa durant l’isolement. Plusieurs de leurs ancêtres contribuèrent à établir les cérémonies de la Concorde. Ils ont souvent exercé leur influence par les études religieuses, l’hospitalité des pèlerins, la justice et les médiations."
+  ],
+  [
+   "p",
+   "Les Aelys ne professent pas tous la même foi. Les disciples de Naëra dominent une partie des chapelles ; ceux d’Éren conservent leurs propres écoles ; des savants attachés à la tradition d’Ilyr ont parfois trouvé refuge à Astréa. Cette diversité fit la grandeur de leur cour autant qu’elle provoqua ses divisions pendant les croisades."
+  ],
+  [
+   "h",
+   "Lignages et unions remarquables"
+  ],
+  [
+   "p",
+   "Aéliane Aelys, épouse d’Elric Varkhan, transmit à leur descendance une tradition de protection des sanctuaires. Ses frères demeurés à Astréa obtinrent en échange des garanties de passage pour les pèlerins. Des siècles plus tard, certaines familles de Veyr et d’Astréa rappellent ces garanties lors de querelles de circulation."
+  ],
+  [
+   "p",
+   "En 338, Sélène Aelys épousa Évar Ordan pendant les guerres de la Révélation. Le couple défendit l’ouverture des sanctuaires aux pèlerins des différentes traditions. Leurs fils Maran et Avel choisirent des fidélités distinctes : le premier resta à Astréa, le second rejoignit les siens sur Orvane. Cette branche d’Aelys est connue sous le nom des Trois Lampes."
+  ],
+  [
+   "p",
+   "En 454, Lior Aelys épousa Théa Kryos. Ils fondèrent une bibliothèque dont les manuscrits furent confiés à des gardiens issus des deux familles. Leurs descendants se querellent aujourd’hui sur la portée du droit d’étude accordé aux chercheurs."
+  ],
+  [
+   "h",
+   "Les blessures qu’Astréa n’oublie pas"
+  ],
+  [
+   "p",
+   "Sous Séverin I, les croisades divisèrent durablement les familles. Une partie d’Aelys réclama la garde exclusive des reliques ; les Trois Lampes soutinrent les traditions ouvertes aux autres confessions. Ardan II contribua à établir la Paix des Trois Voix, mais les partisans de l’ancienne garde affirment qu’il favorisa les intérêts d’Orvane au détriment d’Astréa."
+  ],
+  [
+   "p",
+   "Les querelles avec Kryos sur la bibliothèque commune et les recherches relatives aux lames sacrées rappellent que les alliances familiales ne suffisent pas à résoudre les conflits de croyance."
+  ],
+  [
+   "h",
+   "Sous la bannière du cercle"
+  ],
+  [
+   "p",
+   "Aelys offre un cadre privilégié aux Maisons qui souhaitent protéger des sanctuaires, cultiver le savoir, servir la justice ou accueillir des voyageurs. Les nouveaux Lords n’y sont pas tenus de partager une unique interprétation du Souffle. Ils devront en revanche respecter les protections et les engagements liés aux lieux qui leur sont confiés."
+  ],
+  [
+   "h",
+   "Maison Kryos — Les bâtisseurs du lendemain"
+  ],
+  [
+   "p",
+   "Armes : roue d’argent à six rayons sur champ noir. Couleurs : graphite, vert pâle et argent. Berceau : Kareth."
+  ],
+  [
+   "p",
+   "« Comprendre pour transmettre. »"
+  ],
+  [
+   "p",
+   "Kryos tire sa noblesse de la protection des ateliers de Kareth. Les traditions familiales attribuent à ses premiers savants la maîtrise des propriétés de la Nacre noire. Que cette priorité historique soit contestée à Halys ne diminue pas le rôle considérable joué par Kareth dans la renaissance des passages."
+  ],
+  [
+   "p",
+   "Les princes de Kryos recherchent les compétences et l’innovation. Leurs cours reçoivent des artisans, des médecins, des ingénieurs et des chercheurs venus de tous les mondes. Une partie des lignées reconnaît Ilyr comme maître spirituel ; d’autres considèrent que la science ne doit être subordonnée à aucune révélation."
+  ],
+  [
+   "h",
+   "Lignages et unions remarquables"
+  ],
+  [
+   "p",
+   "En 187, Véra Kryos épousa Astan Ordan. Leur fille Nyel conserva le nom de Kryos et consacra ses travaux à la cartographie des passages. Son frère Orel rejoignit une branche d’Ordan ; leurs descendants continuèrent à échanger des relevés des confins. On attribue à cet héritage l’origine de la longue coopération entre Kareth et Orvane."
+  ],
+  [
+   "p",
+   "L’union de Maïa Kryos et d’Irian Sereïm en 431 permit la construction d’ateliers financés par des capitaux d’Halys. Celle de Théa Kryos et de Lior Aelys en 454 rapprocha les archives scientifiques et religieuses sans abolir leurs désaccords."
+  ],
+  [
+   "p",
+   "Isilde Kryos, épouse de Daren Varkhan en 502, donna naissance à une branche étroitement liée aux commandes de Veyr. Des parents de Kareth refusent pourtant que cette proximité transforme les découvertes de leurs savants en privilège militaire réservé."
+  ],
+  [
+   "h",
+   "Les blessures que Kareth n’oublie pas"
+  ],
+  [
+   "p",
+   "Les mesures de Maurel III firent peser sur les savants des réquisitions et des interdictions de circulation. Les héritiers de Liora II leur attribuent une part des difficultés de recherche qui précédèrent les croisades. Durant celles-ci, des découvertes furent mises sous scellés au nom de la préservation des sanctuaires. Kryos continue à demander que les droits d’étude soient définis en commun plutôt qu’abandonnés au bon vouloir des gardiens locaux."
+  ],
+  [
+   "p",
+   "Ses rivalités avec Aelys et Varkhan sont donc autant des disputes sur l’usage du savoir que des luttes entre territoires. Kareth dépend néanmoins de leurs alliances, des récoltes de Valdrenn et du crédit des marchands."
+  ],
+  [
+   "h",
+   "Sous la bannière de la roue"
+  ],
+  [
+   "p",
+   "Une Maison nouvelle peut chercher à Kryos une protection pour ses ateliers, ses domaines miniers ou ses projets savants. Les vassaux sont encouragés à établir des relations avec la Guilde des Sciences. Le duc attend des garanties sur les ressources et les découvertes auxquelles il contribue ; les nouveaux Lords ont tout intérêt à faire consigner ces conditions avant de s’engager."
+  ],
+  [
+   "h",
+   "Maison Ordan — Au-delà de la dernière étoile"
+  ],
+  [
+   "p",
+   "Armes : étoile à huit branches au-dessus d’une ligne d’horizon. Couleurs : orange brûlé, gris et bleu nuit. Berceau : Orvane."
+  ],
+  [
+   "p",
+   "« L’horizon n’est pas une frontière. »"
+  ],
+  [
+   "p",
+   "Les Ordan descendent de familles insulaires et de capitaines qui explorèrent les arches dispersées sur Orvane. Leurs seigneurs se plaisent à rappeler que beaucoup de leurs ancêtres n’étaient pas nés nobles : ils avaient rassemblé des équipages, trouvé des routes et protégé des établissements isolés."
+  ],
+  [
+   "p",
+   "L’accueil des nouveaux venus et la conquête de terres inconnues constituent le cœur de leur légende. Cependant, toutes les familles d’Orvane ne partagent pas les mêmes ambitions. Certaines veulent bâtir des cités paisibles, d’autres établir des postes de passage et d’autres encore cherchent à s’émanciper de toute tutelle extérieure."
+  ],
+  [
+   "h",
+   "Lignages et unions remarquables"
+  ],
+  [
+   "p",
+   "Astan Ordan, époux de Véra Kryos en 187, transmit à ses descendants une tradition de coopération avec les savants. Une branche issue de leur fils Orel établit des archives de navigation sur Orvane."
+  ],
+  [
+   "p",
+   "Taël Ordan, fils de Lysa Sereïm et Néran Ordan, défendit le Pacte des Horizons contre les familles qui voulaient réserver les routes découvertes aux seuls habitants d’Orvane. Ses descendants sont encore partagés sur la frontière entre le droit des investisseurs et celui des explorateurs."
+  ],
+  [
+   "p",
+   "Avel, fils de Sélène Aelys et d’Évar Ordan, protégea des pèlerins de plusieurs confessions durant les dernières années des croisades. Sa descendance rejoignit durablement les bannières d’Orvane. Certaines de ses branches conservent des droits anciens autour des sanctuaires revendiqués par Aelys."
+  ],
+  [
+   "h",
+   "Les blessures qu’Orvane n’oublie pas"
+  ],
+  [
+   "p",
+   "La première Guerre des Trois Portes se déroula pendant le règne d’Odran I. Le souverain, issu d’une branche électorale d’Ordan, échoua à rétablir les échanges et renonça à la couronne lors de la paix. Une partie de ses parents accuse encore les seigneurs de Veyr et les créanciers d’Halys d’avoir rendu son arbitrage impossible."
+  ],
+  [
+   "p",
+   "Le règne d’Ardan II reste associé à la fin des croisades ; les descendants de plusieurs croisés refusent de considérer ses concessions comme pleinement légitimes. Plus récemment, les dispositions négociées sous Maurel IV concernant la surveillance des confins ont réveillé la vieille inquiétude d’Ordan : découvrir des mondes pour les voir administrés par d’autres."
+  ],
+  [
+   "h",
+   "Sous la bannière de l’étoile"
+  ],
+  [
+   "p",
+   "Ordan attire les Lords qui veulent fonder de nouveaux établissements, protéger des explorateurs et négocier des droits sur des mondes encore inconnus. Ses vassaux peuvent espérer des perspectives de colonisation, mais aucune découverte n’est sans obligations envers les compagnons, les mécènes et les peuples concernés. Il faut savoir partir, mais aussi savoir revenir."
+  ],
+  [
+   "h",
+   "III. Les lignées dispersées de Noxar"
+  ],
+  [
+   "p",
+   "Toutes les anciennes bannières n’ont pas conservé leur dignité ducale. Noxar en est le témoignage le plus douloureux. Ses princes furent des négociateurs recherchés, des maîtres des archives et des confidents de la cour. Ils tirèrent leur influence de leur connaissance des engagements et des intérêts de chacun. L’élection de Sévran I, issu d’une branche électorale de Noxar, fut l’apogée de leur puissance."
+  ],
+  [
+   "p",
+   "En 412, la Nuit des Sceaux brisés entraîna la déchéance de plusieurs dignitaires. Le souverain renonça à la couronne ; les jugements qui suivirent furent rendus contre des personnes et des engagements précis. Ils ne condamnèrent pas indistinctement tous ceux qui portaient le nom de Noxar. Néanmoins, la défiance fut telle que leurs anciens vassaux cherchèrent d’autres protecteurs."
+  ],
+  [
+   "p",
+   "L’union de Corven Noxar et de Naïve Valdrenn en 398 donna naissance à Elma, recueillie à Meros après la chute de sa famille paternelle. Ses descendants portent différents noms selon les branches. Certains préservent les anciens livres de comptes de Noxar, d’autres ont rompu avec cet héritage. Plusieurs réclament l’examen des garanties qui furent confisquées ou des créances transférées après 412."
+  ],
+  [
+   "p",
+   "Il n’existe plus de bannière ducale Noxar reconnue en tant que telle parmi les six grandes Maisons. Mais ses descendants peuvent chercher protection auprès de l’une d’entre elles et fonder une Maison nouvelle. Ceux qui aspirent à restaurer le nom devront réunir des compagnons, gagner des allégeances et faire reconnaître leurs droits. Le souvenir d’un ancêtre couronné ne suffit pas à rétablir une dignité perdue."
+  ],
+  [
+   "h",
+   "IV. Le registre des unions et des dettes anciennes"
+  ],
+  [
+   "p",
+   "Les actes suivants sont parmi les plus cités dans les cours. Ils expliquent pourquoi une querelle entre deux familles ne saurait jamais être comprise sans consulter leurs généalogies. Une parenté ouvre une discussion ; seul un titre, un contrat ou un serment reconnu établit un droit. Les dates indiquent l’année des unions, non celle de la naissance de leurs enfants."
+  ],
+  [
+   "h",
+   "Les grands croisements"
+  ],
+  [
+   "p",
+   "An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement."
+  ],
+  [
+   "p",
+   "An 109 — Elric Varkhan et Aéliane Aelys. Descendance : Maurel II Varkhan. Héritage : patronage des sanctuaires, garanties de passage des pèlerins."
+  ],
+  [
+   "p",
+   "An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins."
+  ],
+  [
+   "p",
+   "An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières."
+  ],
+  [
+   "p",
+   "An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations."
+  ],
+  [
+   "p",
+   "An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane."
+  ],
+  [
+   "p",
+   "An 398 — Naïve Valdrenn et Corven Noxar. Descendance : Elma, accueillie à Meros. Héritage : protection des descendants de Noxar et mémoire des jugements de 412."
+  ],
+  [
+   "p",
+   "An 431 — Irian Sereïm et Maïa Kryos. Descendance : deux branches, attachées respectivement à Halys et à Kareth. Héritage : financement et partage de revenus industriels."
+  ],
+  [
+   "p",
+   "An 454 — Lior Aelys et Théa Kryos. Héritage : bibliothèque commune, droits de garde et d’étude disputés."
+  ],
+  [
+   "p",
+   "An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes."
+  ],
+  [
+   "h",
+   "Les alliances qui résistent aux siècles"
+  ],
+  [
+   "p",
+   "Entre Valdrenn et Sereïm, les récoltes et le crédit constituent une relation de dépendance que les anciennes unions ont renforcée. Les liens ne sont pas exempts de tensions : quel prix doit payer Halys pour le privilège de transporter les vivres de Meros ? Les descendants de Mira et Hélian se réclament d’un même héritage pour défendre des réponses différentes."
+  ],
+  [
+   "p",
+   "Entre Kryos et Ordan, la science et l’exploration ont tissé des solidarités durables. Les deux Maisons n’ont cependant pas toujours les mêmes objectifs. Les savants désirent conserver et étudier les découvertes ; les capitaines souhaitent en faire de nouveaux établissements et en distribuer les droits à ceux qui les ont accompagnés."
+  ],
+  [
+   "p",
+   "Entre Varkhan et Aelys, des siècles de patronage des sanctuaires ont rapproché des familles et des ordres. Les conflits du règne de Maurel III et des croisades ont laissé des blessures dans cette alliance. Lorsque la parole du trône et les devoirs de protection entrent en contradiction, les parents eux-mêmes peuvent s’opposer."
+  ],
+  [
+   "h",
+   "Les rancœurs qui traversent les alliances"
+  ],
+  [
+   "p",
+   "Valdrenn et Varkhan : les fermetures de portes et la Révolte des Bannières opposent encore ceux qui défendent les droits de leurs fiefs et ceux qui invoquent la défense commune. Les branches issues du mariage de 228 refusent parfois les récits simplificateurs de leurs aînés."
+  ],
+  [
+   "p",
+   "Sereïm et Varkhan : les anciens droits de péage de Teras et les privilèges commerciaux suspendus par Maurel III ne sont pas oubliés. Une guerre sur les tarifs suffit parfois à réveiller la mémoire de l’empereur déchu."
+  ],
+  [
+   "p",
+   "Aelys et Ordan : la Croisade des Cendres et la Paix des Trois Voix demeurent au cœur des revendications sur les sanctuaires. Les descendants de Sélène et Évar offrent des voies de médiation, mais leur parenté peut également servir des prétentions concurrentes."
+  ],
+  [
+   "p",
+   "Aelys et Kryos : la garde des reliques et la liberté de la recherche s’opposent sans rendre toute coopération impossible. La bibliothèque commune constitue à la fois un pont et un enjeu de pouvoir."
+  ],
+  [
+   "p",
+   "Ordan et Varkhan : les dispositions relatives à la surveillance des confins opposent l’autonomie des explorateurs aux prétentions des défenseurs de l’ordre impérial."
+  ],
+  [
+   "p",
+   "Les héritiers de Noxar et leurs anciens créanciers : les jugements de 412 ne font pas disparaître les questions relatives aux transferts de terres, de garanties et de créances. La demande d’un nouvel examen peut être interprétée comme une quête de justice ou une tentative de restauration politique."
+  ],
+  [
+   "p",
+   "Aucune de ces querelles n’oblige les descendants à reproduire les choix de leurs ancêtres. Il arrive qu’un nouveau seigneur rompe avec des siècles de rivalité. Il arrive aussi qu’une réconciliation célébrée à grand bruit ne survive pas au premier désaccord sur un héritage."
+  ],
+  [
+   "h",
+   "V. Les couronnes de l’Imperium"
+  ],
+  [
+   "h",
+   "De l’élection impériale"
+  ],
+  [
+   "p",
+   "Depuis la Concorde, la couronne de l’Imperium est une dignité élective. Les Comtes électeurs choisissent le souverain parmi leurs pairs. Les six grandes Maisons ne possèdent donc aucun droit de succession au trône du seul fait de leur ancienneté. Plusieurs souverains furent issus de branches cadettes, et Noxar, aujourd’hui dispersée, donna elle aussi un empereur à l’Imperium."
+  ],
+  [
+   "p",
+   "Les règnes qui suivent sont classés selon l’année de prise de couronne et l’année de transmission. Une année commune à deux règnes indique que la succession intervint cette année-là. Les hérauts ont conservé les noms de règne plutôt que tous les prénoms de naissance. L’appartenance dynastique n’implique pas que le souverain ait été personnellement chef de la Maison ducale au moment de son élection."
+  ],
+  [
+   "h",
+   "Les fondateurs et les bâtisseurs"
+  ],
+  [
+   "h",
+   "0–32 — Ardan I Ordan, le Concordant"
+  ],
+  [
+   "p",
+   "Premier souverain choisi par les électeurs après le Congrès de Solance. Il établit la cour commune et entreprit de faire reconnaître mutuellement les serments. Les familles d’Halys lui reprochèrent de privilégier la protection des routes nouvellement ouvertes ; Ordan célèbre encore son refus de transformer les mondes unis en un domaine privé de l’Empereur."
+  ],
+  [
+   "h",
+   "32–63 — Séréna I Sereïm, la Main ouverte"
+  ],
+  [
+   "p",
+   "Elle fit reconnaître les premiers accords communs de transit et de crédit. Les ateliers de Kareth bénéficièrent des échanges ; certaines familles de Veyr dénoncèrent les privilèges concédés aux marchands. Les descendants de Sereïm voient dans son règne la preuve que la prospérité protège parfois mieux que les forteresses."
+  ],
+  [
+   "h",
+   "63–91 — Maurel I Varkhan, le Gardien"
+  ],
+  [
+   "p",
+   "Il renforça la défense des passages et soutint la reconnaissance des premiers ordres chevaleresques. Les coûts de ces dispositions provoquèrent des tensions avec Meros. Les hérauts de Veyr le distinguent soigneusement de Maurel III : il aurait considéré l’obéissance comme un devoir partagé et non comme une soumission sans limite."
+  ],
+  [
+   "h",
+   "91–117 — Yselle I Valdrenn, la Nourricière"
+  ],
+  [
+   "p",
+   "Fille de Mira Valdrenn et Hélian Sereïm, elle favorisa la stabilité des approvisionnements et la reconnaissance des droits des communautés protégées. Son règne est devenu une référence pour les défenseurs des obligations réciproques. Les seigneurs qui convoitaient des prélèvements plus importants lui reprochèrent de renforcer les prétentions des vassaux."
+  ],
+  [
+   "h",
+   "117–147 — Élian I Aelys, le Pèlerin"
+  ],
+  [
+   "p",
+   "Il fit reconnaître des protections pour les pèlerins et encouragea la conservation des archives anciennes. Des savants de Kareth contestèrent certaines restrictions d’accès aux sanctuaires. À Astréa, on célèbre sa patience ; les premiers partisans d’un accès universel aux vestiges lui reprochaient de préserver trop jalousement le rôle des gardiens."
+  ],
+  [
+   "h",
+   "147–176 — Maurel II Varkhan, le Prince des Vigies"
+  ],
+  [
+   "p",
+   "Fils d’Elric Varkhan et d’Aéliane Aelys. Il rapprocha la garde des routes des institutions religieuses, établit des accords de passage pour les pèlerins et encouragea les fortifications. Des familles de commerçants d’Halys conservèrent la mémoire de droits supplémentaires exigés sur certains passages."
+  ],
+  [
+   "h",
+   "176–204 — Liora I Kryos, la Cartographe"
+  ],
+  [
+   "p",
+   "Elle favorisa l’étude des arches et les échanges entre écoles savantes. La noblesse d’Orvane s’enrichit des nouvelles liaisons. Les gardiens d’Astréa disputèrent aux savants la maîtrise des inventaires de reliques ; les querelles relatives aux droits de transit s’aggravèrent durant les dernières années de son règne."
+  ],
+  [
+   "h",
+   "La couronne à l’épreuve des barons"
+  ],
+  [
+   "h",
+   "204–211 — Odran I Ordan, le Médiateur malheureux"
+  ],
+  [
+   "p",
+   "Son règne coïncida avec la Guerre des Trois Portes. Incapable de réconcilier Varkhan, Valdrenn et Sereïm, il renonça à la couronne lors des accords de 211. À Orvane, la mémoire de son abdication demeure une blessure ; Halys et Veyr se rejettent encore la responsabilité de l’échec."
+  ],
+  [
+   "h",
+   "211–240 — Yselle II Valdrenn, la Restauratrice"
+  ],
+  [
+   "p",
+   "Elle favorisa la reprise des échanges et la reconstitution des réserves. Les liens établis en 228 entre Meros et Veyr furent célébrés comme une promesse de paix. Mais le règlement des anciennes revendications de Teras resta incomplet. Les familles lésées par les fermetures demandèrent des réparations que les accords ne leur accordèrent pas toutes."
+  ],
+  [
+   "h",
+   "240–263 — Cassian I Sereïm, le Comptable des mondes"
+  ],
+  [
+   "p",
+   "Il renforça la reconnaissance des contrats et les privilèges de circulation. Les finances communes se redressèrent, mais des barons de Veyr estimèrent que le trône favorisait excessivement les créanciers. Sa succession se joua sur la promesse d’un pouvoir impérial plus ferme."
+  ],
+  [
+   "h",
+   "263–271 — Maurel III Varkhan, le Briseur de serments"
+  ],
+  [
+   "p",
+   "Ce surnom fut imposé par ses adversaires, qui le rendirent responsable des confiscations de droits et de l’augmentation des tributs. Ses partisans le nommaient le Rassembleur. La Révolte des Bannières opposa ses soutiens à des barons révoltés, appuyés par des guildes et d’autres princes. En 271, Maurel dut accepter la Grande Charte des Sceaux, puis renonça à la couronne. Cette abdication a laissé des divisions jusque dans sa propre Maison."
+  ],
+  [
+   "h",
+   "271–304 — Élian II Aelys, le Juriste"
+  ],
+  [
+   "p",
+   "Il présida aux premières années de la double ratification impériale. Il s’efforça de préserver la légitimité du trône et le droit des deux chambres à délibérer. Les anciens partisans de Maurel III l’accusèrent de consacrer leur humiliation ; les défenseurs de la Charte lui attribuèrent la survie de l’Imperium."
+  ],
+  [
+   "h",
+   "304–327 — Liora II Kryos, l’Érudite"
+  ],
+  [
+   "p",
+   "Elle favorisa les recherches sur les vestiges anciens, en dialogue avec les autorités religieuses. Les disputes concernant l’accès aux sanctuaires d’Astréa ne furent pas résolues. Les adversaires des savants interprétèrent certaines découvertes comme une menace contre la Première Parole ; ses partisans dénoncèrent l’instrumentalisation de la foi."
+  ],
+  [
+   "h",
+   "Les siècles des croisades et des sceaux"
+  ],
+  [
+   "h",
+   "327–347 — Séverin I Aelys, le Dévot"
+  ],
+  [
+   "p",
+   "Le début des Guerres de la Révélation marqua son règne. Il reconnut des revendications du Reliquaire sur certains sanctuaires, mais ne parvint pas à imposer une paix entre les confessions. Des branches d’Aelys contestèrent ses décisions ; Ordan conserva la mémoire des atteintes aux droits de ses pèlerins. Les fidèles de Naëra ne s’accordent toujours pas sur le jugement à porter sur lui."
+  ],
+  [
+   "h",
+   "347–369 — Ardan II Ordan, le Passeur de paix"
+  ],
+  [
+   "p",
+   "Il hérita des guerres religieuses et multiplia les médiations entre les Maisons, les guildes et les ordres. La Croisade des Cendres se poursuivit au début de son règne. La Paix des Trois Voix conclue en 369 reconnut la coexistence des grandes traditions. Certains héritiers des croisés lui reprochent encore d’avoir abandonné des droits sur des lieux sacrés."
+  ],
+  [
+   "h",
+   "369–397 — Yselle III Valdrenn, la Réconciliatrice"
+  ],
+  [
+   "p",
+   "Elle encouragea la reconstruction des domaines éprouvés et le rétablissement des liens entre les familles divisées. Les ménestrels célèbrent les banquets où se rencontrèrent d’anciens adversaires. La paix n’effaça pas les dettes de guerre ni les contestations territoriales ; plusieurs barons estimèrent n’avoir jamais reçu les compensations promises."
+  ],
+  [
+   "h",
+   "397–412 — Sévran I Noxar, le Confident"
+  ],
+  [
+   "p",
+   "Son accession fut favorisée par des alliances entre branches de plusieurs lignées. Il confia de nombreuses missions de médiation à des parents et à des hommes de confiance. La Nuit des Sceaux brisés mit fin à son règne : il renonça à la couronne dans un contexte de contestation de ses proches. Les jugements qui suivirent ne prouvent pas que chaque membre de Noxar ait pris part aux parjures. Cette distinction, souvent oubliée dans les chansons, est capitale pour les familles dispersées."
+  ],
+  [
+   "h",
+   "412–445 — Cassian II Sereïm, le Rétablisseur"
+  ],
+  [
+   "p",
+   "Il fit réexaminer de nombreux engagements et encouragea la restauration de la confiance commerciale. Les créanciers reconnurent la nécessité de ces décisions ; certains descendants de Noxar contestèrent les transferts de garanties et les cessions de biens qui en résultèrent. Des copies d’actes circulent encore entre les hérauts de Meros et d’Halys."
+  ],
+  [
+   "h",
+   "445–479 — Liora III Kryos, la Gardienne des archives"
+  ],
+  [
+   "p",
+   "Elle favorisa la conservation commune de documents scientifiques et religieux. L’alliance de Lior Aelys et Théa Kryos en 454 illustra cette recherche de rapprochement. Les disputes concernant la garde et l’étude des manuscrits communs montrent que la réconciliation intellectuelle ne fut jamais parfaite."
+  ],
+  [
+   "h",
+   "Le réveil des confins"
+  ],
+  [
+   "h",
+   "479–510 — Ardan III Ordan, le Découvreur"
+  ],
+  [
+   "p",
+   "Son règne s’ouvrit sur la confirmation de nouvelles portes aux frontières connues. Il encouragea les expéditions, dont le financement associa fréquemment plusieurs Maisons et guildes. Des revendications concurrentes apparurent sur les établissements créés au-delà des passages. La question de la propriété des mondes retrouvés devint un sujet permanent de délibération."
+  ],
+  [
+   "h",
+   "510–542 — Maurel IV Varkhan, la Vigie des confins"
+  ],
+  [
+   "p",
+   "Il négocia des mesures de protection et de surveillance des routes nouvellement découvertes. Les partisans d’une défense commune le soutinrent ; les princes d’Orvane y virent une menace pour leur autonomie. Les familles issues de l’union Varkhan–Kryos contribuèrent à moderniser les infrastructures, ce qui raviva les débats sur la propriété des connaissances."
+  ],
+  [
+   "h",
+   "542–573 — Yselle IV Valdrenn, la Tisserande"
+  ],
+  [
+   "p",
+   "Elle favorisa les accords de protection, l’approvisionnement des nouveaux établissements et le règlement de litiges entre seigneurs. Les chroniques louent sa capacité à réunir des adversaires autour d’une même table, mais plusieurs princes contestèrent la répartition des contributions communes aux domaines de frontière."
+  ],
+  [
+   "h",
+   "573–598 — Séréna II Sereïm, la Dame des contrats"
+  ],
+  [
+   "p",
+   "Elle développa les accords entre investisseurs, explorateurs et producteurs. Les bénéfices des passages retrouvés enrichirent certaines familles. Des vassaux dénoncèrent cependant des concessions qu’ils jugeaient trop durables. Les débats actuels sur les chartes de colonisation doivent beaucoup aux accords de son règne."
+  ],
+  [
+   "h",
+   "598–612 et au-delà — Élian III Aelys, le Pacificateur"
+  ],
+  [
+   "p",
+   "Le souverain actuellement reconnu, issu d’une branche électorale d’Astréa, s’est donné pour tâche de maintenir l’équilibre entre les institutions et les confessions. À Solance, les chambres discutent des privilèges de passage, du financement des explorations et de la garde des reliques. Les partisans d’un pouvoir impérial plus ferme et les défenseurs de l’autonomie des Maisons y trouvent des raisons différentes de contester ses arbitrages. Son règne n’a pas encore livré sa dernière page."
+  ],
+  [
+   "h",
+   "VI. Les bannières qui restent à lever"
+  ],
+  [
+   "p",
+   "Les grandes Maisons reçoivent à leurs cours des familles dont le nom ne figure pas encore dans les annales. Certaines viennent avec des compagnons qui leur ont juré fidélité ; d’autres descendent de branches oubliées, de marchands anoblis, de capitaines ou de communautés qui cherchent une nouvelle protection. Le registre des hérauts n’exige pas que toute nouvelle Maison prétende descendre d’un souverain."
+  ],
+  [
+   "p",
+   "Une nouvelle bannière peut se réclamer d’un métier, d’une cause, d’une tradition religieuse, d’un domaine ou d’un engagement commun. Les cinq compagnons du fondateur peuvent être parents, conseillers, chevaliers, artistes, marchands, artisans ou fidèles. Le premier suzerain est choisi parmi les six grandes Maisons ducales. Ce choix n’impose pas nécessairement leur culte, leurs alliances familiales ou leur manière de désigner les futurs héritiers : les actes d’hommage en précisent les conditions."
+  ],
+  [
+   "p",
+   "Pour constituer ses archives, une Maison dépose auprès des hérauts son nom et ses armes, le nom de son fondateur, les personnes qui ont accepté de le suivre, l’identité de son premier protecteur, sa devise, ses engagements et l’histoire de sa fondation. Elle peut ensuite enrichir son registre au gré des naissances reconnues, adoptions, unions, changements d’allégeance, investitures et actes remarquables."
+  ],
+  [
+   "p",
+   "Les hérauts distinguent les actes établis des récits de famille. Une parenté revendiquée avec une vieille lignée ne devient pas certaine du seul fait qu’elle figure dans une ballade. Une nouvelle Maison n’a pas besoin d’une ascendance illustre pour obtenir sa place ; elle peut acquérir sa renommée par ses propres actes."
+  ],
+  [
+   "h",
+   "Feuillet à déposer aux archives"
+  ],
+  [
+   "p",
+   "Nom et armes de la Maison :"
+  ],
+  [
+   "p",
+   "Devise :"
+  ],
+  [
+   "p",
+   "Fondateur ou fondatrice :"
+  ],
+  [
+   "p",
+   "Compagnons fondateurs :"
+  ],
+  [
+   "p",
+   "Maison ducale protectrice :"
+  ],
+  [
+   "p",
+   "Acte d’hommage et engagements :"
+  ],
+  [
+   "p",
+   "Origine, traditions et croyances :"
+  ],
+  [
+   "p",
+   "Lignage et alliances reconnues :"
+  ],
+  [
+   "p",
+   "Domaine et droits consignés :"
+  ],
+  [
+   "p",
+   "Première chronique :"
+  ],
+  [
+   "p",
+   "Ces feuillets ne constituent pas les dernières pages de notre livre, mais les premières d’une histoire qui n’a pas encore été chantée. Les Valdrenn, Varkhan, Sereïm, Aelys, Kryos et Ordan furent autrefois des noms nouveaux eux aussi. Que nul ne pense la grandeur réservée à ceux qui nous ont précédés."
+  ],
+  [
+   "p",
+   "« Tu ne choisiras pas toujours les dettes de tes ancêtres. Mais tu peux encore choisir les promesses que tes descendants auront à tenir. »"
+  ],
+  [
+   "p",
+   "Élias de Sève — Solance, an 612 de la Concorde"
+  ]
+ ]
+}

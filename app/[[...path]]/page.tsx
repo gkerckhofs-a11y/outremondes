@@ -1,0 +1,125 @@
+import { cookies } from 'next/headers'
+import { notFound, redirect } from 'next/navigation'
+import { session } from '../../lib/auth'
+import { safePath } from '../../lib/db'
+import { Home, Discover, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
+import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboarding'
+import { Terminal, Help, Contributions, Recruiting } from '../../ui/workspace'
+import { AuthPage } from '../../ui/auth'
+import { Canon } from '../../ui/canon'
+import { Staff } from '../../ui/staff'
+import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
+type Props = {
+  params: Promise<{ path?: string[] }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+export default async function Screen({ params, searchParams }: Props) {
+  const path = (await params).path || [],
+    [route = '', id, third] = path,
+    raw = await searchParams
+  const q: Search = Object.fromEntries(
+    Object.entries(raw).filter((v): v is [string, string] => typeof v[1] === 'string'),
+  )
+  const jar = await cookies(),
+    a = await session(jar.get('om_session')?.value)
+  const privatePage = () => {
+    if (!a) redirect('/connexion?suite=' + encodeURIComponent(safePath('/' + path.join('/'))))
+    return a
+  }
+  async function content() {
+    switch (route) {
+      case '':
+        return <Home a={a} />
+      case 'decouvrir':
+        return <Discover />
+      case 'maisons':
+        if (id && third === 'lignage') return <Lineage id={id} />
+        return <Houses id={id} a={a} q={q} />
+      case 'personnages':
+        if (!id) notFound()
+        return <Profile id={id} />
+      case 'atlas':
+        return <Atlas id={id} systemId={id === 'systemes' ? third : undefined} />
+      case 'regles':
+      case 'bibliotheque':
+        if (route === 'bibliotheque' && id === 'lignages' && third) return <Lineage id={third} />
+        if (route === 'bibliotheque' && id === 'contribuer')
+          return <Contributions a={privatePage()} q={q} />
+        return <Library path={path} q={q} />
+      case 'accueil':
+        return <Dashboard a={privatePage()} />
+      case 'recrutement':
+        return <Recruiting a={privatePage()} />
+      case 'fondation':
+        return <Foundation id={id === 'nouveau' ? undefined : id} a={privatePage()} />
+      case 'personnage':
+        return <Character a={privatePage()} q={q} />
+      case 'jeu':
+        if (id === 'personnage') return <Character a={privatePage()} q={q} />
+        if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
+        return <Terminal a={privatePage()} section={id} />
+      case 'regie':
+        if (id === 'editions') return <Canon a={privatePage()} slug={third} />
+        return <Staff a={privatePage()} />
+      case 'aide':
+      case 'contact':
+        return <Help a={a} suivi={q.suivi} />
+      case 'compte': {
+        const who = privatePage()
+        return (
+          <Page title="Mon compte" kicker={who.alias}>
+            <Panel>
+              <a href="/mot-de-passe-oublie">Renouveler mon mot de passe</a>
+              <Form action="déconnexion" back="/compte">
+                <Btn quiet>Se déconnecter</Btn>
+              </Form>
+            </Panel>
+          </Page>
+        )
+      }
+      case 'invitation':
+        if (!id) notFound()
+        return <Invitation raw={id} a={a} />
+      case 'invitation-creee':
+        return <Invitation raw={jar.get('om_invite')?.value || ''} a={privatePage()} created />
+      case 'inscription':
+      case 'connexion':
+      case 'nouveau-mot-de-passe':
+      case 'mot-de-passe-oublie':
+      case 'confirmer-compte':
+        return <AuthPage path={route} q={q} />
+      case 'gazette':
+      case 'offres':
+      case 'rencontres':
+      case 'confidentialite':
+      case 'conditions':
+      case 'securite':
+        return <Info path={route} />
+      default:
+        notFound()
+    }
+  }
+  if (
+    path.length > 3 ||
+    (third &&
+      !['bibliotheque', 'regles'].includes(route) &&
+      !(route === 'atlas' && id === 'systemes') &&
+      !(route === 'regie' && id === 'editions') &&
+      !(route === 'maisons' && third === 'lignage') &&
+      !(route === 'jeu' && id === 'ma-maison' && third === 'lignage'))
+  )
+    notFound()
+  return (
+    <>
+      {(q.erreur || q.info) && (
+        <p
+          className={'wrap notice ' + (q.erreur ? 'error' : '')}
+          role={q.erreur ? 'alert' : 'status'}
+        >
+          {(q.erreur || q.info).slice(0, 350)}
+        </p>
+      )}
+      {await content()}
+    </>
+  )
+}

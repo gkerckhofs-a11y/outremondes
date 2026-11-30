@@ -1,0 +1,45 @@
+{
+  "name": "outremondes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:local": "node scripts/local-db.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts migrate",
+    "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts seed",
+    "db:backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.ts",
+    "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:e2e": "node --import tsx scripts/recette.ts",
+    "db:reference": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts reference",
+    "db:staff": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts staff"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/source-sans-3": "5.3.1",
+    "next": "16.4.6",
+    "nodemailer": "10.6.2",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "embedded-postgres": "18.7.0-beta.19",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,415 @@
+{
+ "slug": "regles-iv",
+ "category": "guide",
+ "title": "Livre IV — L’Économie des Mondes",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "Pour les intendants, négociants, banquiers, artisans, Passeurs et Lords. L’économie d’Outremondes est un réseau de dépendances : aucun fief ne doit nécessairement tout produire. Le commerce, les contrats et la logistique donnent aux métiers une place centrale, même lorsque les armées restent immobiles."
+  ],
+  [
+   "p",
+   "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+  ],
+  [
+   "h",
+   "1. Comprendre les comptes et les fiefs"
+  ],
+  [
+   "h",
+   "Règle 48. Les comptes et les possessions"
+  ],
+  [
+   "p",
+   "Le jeu distingue quatre types de patrimoine : le compte personnel du personnage, le trésor et les stocks de sa Maison, les biens de sa guilde ou compagnie et le trésor impérial. Les stocks de ressources physiques sont localisés sur un fief, dans un dépôt ou dans un convoi. Chaque transfert indique son origine, sa destination et la personne qui l’a autorisé. Les crédits sont comptables et peuvent être transférés à distance."
+  ],
+  [
+   "p",
+   "Toute dépense exige le mandat approprié et un solde suffisant. Les chefs et délégués peuvent préparer des actions, mais aucun compte ne peut dépenser deux fois une ressource réservée. Les quantités sont des entiers positifs ; les soldes ne deviennent jamais négatifs. Les montants promis, les stocks disponibles, les stocks réservés et les biens en transit sont affichés séparément. Un paiement personnel n’entame pas automatiquement le trésor collectif."
+  ],
+  [
+   "h",
+   "Règle 49. Les quatre ressources"
+  ],
+  [
+   "p",
+   "Crédit (C) : monnaie commune de l’Imperium. Sert aux contrats, aux soldes, aux investissements et aux frais de service."
+  ],
+  [
+   "p",
+   "Vivres (V) : approvisionnement des forces et réserve alimentaire. Servent principalement à l’entretien des légions et des flottilles ainsi qu’aux secours prévus par les événements."
+  ],
+  [
+   "p",
+   "Alliages (A) : matériaux de production, de recrutement, de construction et de recherche. Les équipements militaires ordinaires sont compris dans les coûts de formation des unités."
+  ],
+  [
+   "p",
+   "Nacre noire (N), ou Érébium, dite Larmes des Anciens par les Passeurs : matière rare utilisée pour éveiller les portes, la communion chevaleresque et certains travaux scientifiques. La Guilde des Passeurs achète la Nacre aux producteurs ou négociants et la consomme lors des passages ; les clients règlent le service en crédits. Les chercheurs et chapitres achètent leurs propres quantités lorsqu’un projet ou une communion l’exige. Aucune Nacre n’est nécessaire à la propulsion locale des vaisseaux. Une dépense de Nacre ne suffit pas à fabriquer librement une lame ou un champ."
+  ],
+  [
+   "p",
+   "Les matières existent uniquement sous forme d’unités de jeu. Aucune valeur monétaire réelle n’est attachée à un crédit ou à une unité. La ressource rare est conçue pour créer une interdépendance, non pour imposer des achats réels."
+  ],
+  [
+   "h",
+   "Règle 50. Les fiefs planétaires"
+  ],
+  [
+   "p",
+   "Une planète entière constitue le territoire élémentaire. Le registre distingue son titulaire légitime, son contrôleur militaire, son système, sa spécialisation, ses infrastructures, son compte de production et les droits des communautés et établissements qu’elle héberge. Les lunes et stations sont des installations ou lieux particuliers et ne constituent pas automatiquement des fiefs supplémentaires."
+  ],
+  [
+   "p",
+   "Une Maison peut détenir plusieurs planètes, chacune administrée indépendamment ; un duc n’est pas propriétaire des fiefs de ses vassaux. Les mondes réservés aux nouvelles Maisons, les mondes neutres explicitement ouverts à la conquête, les mondes habités avec titulaire reconnu et les mondes encore inconnus sont distingués. Les portes orbitales sont des installations neutres de la Guilde des Passeurs, non des fiefs ni des objectifs d’annexion. Les zones orbitales territoriales et les positions militaires restent des objectifs séparés."
+  ],
+  [
+   "h",
+   "Règle 51. Production de base par cycle"
+  ],
+  [
+   "p",
+   "Les productions sont versées une fois à l’ouverture du cycle sur l’état publié à la clôture précédente. Les crédits représentent les recettes communes d’un fief productif ; les matières représentent sa spécialité. Les rendements proposés sont les suivants, avant développement, frais d’administration et taxes :"
+  ],
+  [
+   "p",
+   "Fief agricole : 4 C + 6 V."
+  ],
+  [
+   "p",
+   "Fief industriel : 4 C + 4 A."
+  ],
+  [
+   "p",
+   "Fief minier rare : 4 C + 4 N."
+  ],
+  [
+   "p",
+   "Fief mixte : 4 C + 2 V + 1 A. Un fief stratégique stérile : 0 C, 0 V, 0 A et 0 N ; sa valeur provient de sa position, des droits de stationnement et des services ou contrats qu’il permet de négocier."
+  ],
+  [
+   "p",
+   "Le profil est fixé par la régie selon l’Atlas et ne peut pas être choisi à nouveau à chaque tour. Les fiefs spécialisés produisent une seule matière commercialisable ; les fiefs mixtes conservent leurs deux productions modestes. Sur un fief industriel ou minier contrôlé par son titulaire, la première légion du titulaire stationnée sur place bénéficie d’une ration de subsistance locale couvrant 1 V de son entretien, sans création d’une unité de vivres stockable, vendable ou transférable. Cette ration ne nourrit ni une escadre ni une légion stationnée ailleurs ; elle disparaît si elle n’est pas utilisée. Les fiefs agricoles, mixtes, occupés et stériles n’obtiennent pas cette ration. Les événements peuvent modifier une production pour une durée annoncée. Les fiefs supplémentaires acquittent les frais de la règle 107."
+  ],
+  [
+   "p",
+   "Un fief productif occupé par une autre Maison que son titulaire légitime ne produit que 2 C pour l’occupant et aucune matière ; un fief stérile occupé ne produit rien. Le titulaire ne reçoit pas une seconde production. Les mondes sans titre joueur ne produisent pour aucune Maison avant attribution reconnue. Après une conquête autorisée d’un monde neutre investissable, le nouveau titre reconnu à la publication ouvre la production normale au cycle suivant (règle 108). Les taxes s’appliquent aux versements nets des frais d’administration productifs."
+  ],
+  [
+   "h",
+   "Règle 52. Stocks, trésorerie et réserves"
+  ],
+  [
+   "p",
+   "Les crédits n’ont pas de plafond de stockage. Chaque fief dispose d’une capacité initiale de 20 V, 20 A et 10 N. Les stocks réservés pour un contrat ou un ordre comptent dans cette capacité. L’excédent d’une production à l’ouverture ne peut être encaissé au-delà de la capacité ; il est perdu et signalé dans le bilan. Les convois arrivant dans un dépôt plein attendent à quai, à la charge de leur propriétaire ; aucun bien n’est dupliqué."
+  ],
+  [
+   "p",
+   "Pour une nouvelle Maison recevant un fief initial, le paquet de départ proposé est de 6 C au trésor, 4 V, 2 A et 1 N sur le fief, et une légion stationnée sur la planète. Le premier fief est inscrit comme fief ancestral de la Maison selon la règle 72. Ce paquet et cette désignation sont accordés une seule fois après validation de la fondation, non à chaque changement de chef ou de nom. Une Maison provisoirement sans fief reçoit le même trésor de 6 C et 3 C par cycle d’attente au maximum pendant deux cycles, mais ni ressources physiques ni légion ; elle reste prioritaire pour une investiture. À réception de son premier fief, elle obtient le volet physique du paquet et la désignation ancestrale, sans recevoir une deuxième fois les 6 C."
+  ],
+  [
+   "h",
+   "Les cinq profils de production — aide-mémoire"
+  ],
+  [
+   "p",
+   "Agricole : 4 C + 6 V. Industriel : 4 C + 4 A. Minier rare : 4 C + 4 N. Mixte : 4 C + 2 V + 1 A. Stérile stratégique : aucune production. Une ration locale non stockable peut couvrir 1 V d’une légion admissible sur un fief industriel ou minier. Les crédits et les stocks ne sont pas interchangeables, et une charge administrative s’applique aux fiefs supplémentaires selon la règle 107."
+  ],
+  [
+   "h",
+   "Exemple de prévision"
+  ],
+  [
+   "p",
+   "Une Maison possède un fief agricole et une légion entretenue. La production de base du cycle apporte 4 C et 6 V ; l’entretien d’une légion coûte 1 C et 1 V. Avant autres opérations, taxes ou obligations, le flux net correspondant est de 3 C et 5 V. L’intendant peut conserver des vivres, proposer une vente ou financer un projet selon les droits de la Maison. Une deuxième légion augmente l’entretien ; elle ne se recrute pas gratuitement."
+  ],
+  [
+   "h",
+   "2. Développer, entretenir et gérer les risques"
+  ],
+  [
+   "h",
+   "Règle 53. Les projets des fiefs"
+  ],
+  [
+   "p",
+   "Chaque fief contrôlé par son titulaire peut engager un seul projet par cycle. Les ressources sont réservées à la clôture, consommées si le projet est validé, et les effets deviennent disponibles au cycle suivant. Les projets de croissance exigent un Pass stratégique actif ; la réparation et le remplacement de forces dans la limite de conservation restent accessibles à tous. Un établissement autonome de guilde peut être autorisé selon la règle 25. Un fief occupé n’engage que l’entretien, la réparation ou la pacification autorisée. Un projet ne confère jamais de bonus dans la bataille du même cycle."
+  ],
+  [
+   "p",
+   "Recruter une légion : 2 C + 2 A."
+  ],
+  [
+   "p",
+   "Construire une fortification planétaire : 4 C + 3 A ; une seule fortification active par fief, +1 en défense."
+  ],
+  [
+   "p",
+   "Développer une production : 6 C + 4 A ; +1 unité de la matière spécialisée par cycle (V ou A choisi au lancement pour un fief mixte) ; deux niveaux au maximum au total. Un monde stérile ne devient pas productif par ce projet."
+  ],
+  [
+   "p",
+   "Construire un entrepôt : 3 C + 2 A ; +10 à chaque capacité de stockage ; un seul entrepôt supplémentaire."
+  ],
+  [
+   "p",
+   "Ouvrir un établissement professionnel : 3 C + 2 A ; accord du titulaire et d’un maître habilité."
+  ],
+  [
+   "p",
+   "Construire un chantier naval : 5 C + 4 A ; autorise la construction d’escadres dans ce système si la Maison dispose des droits orbitaux."
+  ],
+  [
+   "p",
+   "Construire une escadre : 3 C + 3 A ; exige un chantier naval actif et un emplacement orbital disponible."
+  ],
+  [
+   "p",
+   "Réparer une infrastructure endommagée : 2 C + 1 A ; rétablit son fonctionnement au prochain cycle."
+  ],
+  [
+   "p",
+   "Le projet de recrutement est refusé si la légion ou l’escadre ne peut être placée à l’achèvement dans un groupe du propriétaire ou un emplacement libre autorisé, ou si le plafond de conservation applicable serait dépassé. Les ressources sont libérées. Le plafond de trois unités par groupe s’applique. Les nouveaux ouvrages sont publiés à l’ouverture suivante ; ils ne sont pas des bonus rétroactifs."
+  ],
+  [
+   "h",
+   "Règle 56. L’entretien et les tributs"
+  ],
+  [
+   "p",
+   "Chaque légion ou escadre active, qu’elle tienne sa position, se déplace ou combatte, coûte 1 C et 1 V par cycle. Les vivres sont prélevés sur la réserve logistique affectée au groupe : un fief du système pour une flotte, un fief du système ou un dépôt autorisé pour une armée. Une ration locale au sens de la règle 51 peut couvrir le V de la première légion admissible, sans modifier les stocks. Les réserves peuvent être approvisionnées par contrat ou convoi. Chaque groupe identifie sa source avant la clôture."
+  ],
+  [
+   "p",
+   "Les obligations automatiques échues, impôts non déjà prélevés et tributs sont traités avant l’entretien des forces. Viennent ensuite les réserves nécessaires aux occupations en cours, aux replis préparés, puis les actions et projets nouveaux, conformément à la règle 69. Les séquestres et garanties contractuellement indisponibles ne peuvent être détournés. Pour chaque catégorie, le propriétaire définit ses priorités avant la clôture ; en l’absence de priorité, les échéances puis la date de création la plus ancienne et l’identifiant stable départagent les demandes. Un paiement partiel n’est exécuté que si le contrat le prévoit. Le terminal affiche une prévision de l’entretien et des engagements du prochain cycle ; une réserve prévisionnelle facultative protège les fonds contre les dépenses nouvelles sans les soustraire aux obligations prioritaires déjà reconnues."
+  ],
+  [
+   "p",
+   "Pour chaque unité dont l’entretien est impayé, cette unité est indisponible pour le cycle : elle ne contribue ni aux mouvements, ni à la force, ni aux soutiens. Le propriétaire désigne les unités entretenues ; à défaut, les unités les plus anciennes sont payées en premier, à ressources égales. L’ordre est valide seulement si le groupe dispose d’au moins une unité entretenue. Une unité impayée pendant deux clôtures consécutives est dissoute. Dès que son entretien est payé, le compteur d’impayé revient à zéro."
+  ],
+  [
+   "p",
+   "Une planète occupée exige également 1 C d’entretien d’occupation par cycle et une légion entretenue sur place. L’occupant réserve ce crédit avant les nouvelles actions ; une nouvelle occupation exige une réserve d’un crédit avec l’ordre d’attaque, consommée seulement si la prise est effective. Si, en fin de résolution, l’occupation ne dispose pas du crédit réservé ou d’une légion entretenue sur place, le contrôle revient au titulaire légitime ou à l’administration provisoire. Une force qui ne dispose plus d’un droit de stationnement doit se retirer conformément aux règles de repli ; à défaut de destination légale, ses unités sont dissoutes. La perte d’un contrôle ne transfère pas automatiquement les biens privés."
+  ],
+  [
+   "h",
+   "Règle 107. Une carte vivante et les coûts d’administration"
+  ],
+  [
+   "p",
+   "Les neuf systèmes et vingt-cinq mondes historiques constituent le premier noyau de l’Atlas. Le moteur distingue cinq situations : fief réservé à l’accueil, fief reconnu à un titulaire, monde neutre connu ouvert à la conquête, monde connu non investissable ou indépendant protégé par des droits particuliers, monde ou correspondance encore inconnu. Le statut neutre ne signifie ni absence d’habitants ni absence de droits. Seuls les mondes explicitement ouverts sont des cibles ordinaires de l’expansion neutre."
+  ],
+  [
+   "p",
+   "Pour la première campagne, préparer à titre d’hypothèse au moins un monde neutre ouvert à l’expansion par Maison de joueurs active, plus une réserve comparable de mondes à révéler progressivement. Les fiefs d’accueil sont une réserve distincte, non conquérable tant qu’ils sont réservés. La régie anticipe l’extension si les fiefs d’accueil libres sont moins de trois ou représentent au plus 25 % des fiefs ouverts aux joueurs. Pour la frontière de conquête, compter les mondes neutres ouverts, distincts et accessibles par au moins une route connue et légalement praticable par une Maison en expansion, hors fiefs d’accueil et mondes protégés. La régie suit aussi leur distribution par région et les possibilités des petites Maisons. Seuil d’alerte proposé : préparer une nouvelle vague dès que le nombre de cibles accessibles atteint 1,5 par Maison en expansion ou que la tendance des deux derniers cycles prévoit un passage sous une cible par Maison dans les deux prochains cycles. Objectif indicatif à l’ouverture de la vague : revenir à au moins une cible accessible par Maison en expansion. Si aucune Maison n’est en expansion, aucun ratio n’est calculé. La régie prépare des pistes, commandes et financements avant épuisement, sans garantir une conquête individuelle ni une génération illimitée. Les quantités et le seuil 1,5 restent à tester."
+  ],
+  [
+   "p",
+   "La carte s’enrichit par les découvertes des Explorateurs, les études savantes et les actes impériaux. Les nouveaux systèmes ne sont pas vendus séparément. Les mondes réservés au recrutement ne peuvent être accaparés avant attribution. La régie peut publier des chartes d’expansion réservées pendant une durée annoncée aux Maisons nouvelles ou modestes, selon des critères de nombre de fiefs, non de richesse réelle. Les conditions ne sont jamais changées rétroactivement après une conquête légitime. Les grandes Maisons peuvent toujours négocier avec les nouveaux groupes et leurs vassaux."
+  ],
+  [
+   "p",
+   "Toute Maison conserve un fief de référence exempt de charge supplémentaire : le plus ancien fief dont elle détient encore le titre. Chaque autre fief légitime contrôlé coûte 1 C d’administration par cycle. Pour un fief productif, la charge est automatiquement déduite des 4 C de recettes avant taxes ; il reste donc 3 C de recette de base et sa production matérielle. Un fief stérile supplémentaire doit être financé à hauteur de 1 C par la trésorerie à la clôture. Les possessions occupées dont la Maison n’est pas titulaire acquittent le coût d’occupation de la règle 76, sans double charge d’administration. Les titres légitimes perdus militairement ne produisent pas pour leur titulaire et ne lui coûtent pas de charge de fief contrôlé."
+  ],
+  [
+   "p",
+   "Si la charge d’un fief stérile supplémentaire ne peut être réglée, celui-ci est signalé en administration insuffisante au cycle suivant. La Maison conserve son titre et peut tenir, défendre, soutenir une défense ou évacuer ses forces ; aucun nouveau projet ni ordre d’expansion ou soutien offensif ne peut partir de ce monde jusqu’à une clôture où sa charge a été payée. Aucun solde négatif, aucune révolte automatique et aucune confiscation ne sont créés par ce défaut. Les vivres, légions, distances, droits de passage et coûts d’occupation demeurent les autres contraintes de croissance. Une planète stérile peut être précieuse par son port, sa position et ses accords de stationnement ou de transit militaire ; elle ne confère pas un monopole sur la porte."
+  ],
+  [
+   "h",
+   "L’intendant avant la clôture"
+  ],
+  [
+   "p",
+   "Vérifiez les obligations et les séquestres, les dépenses d’entretien, le dépôt de ravitaillement de chaque force, les réserves de repli, les frais d’occupation et la charge des fiefs stériles. Examinez ensuite les projets et dépenses autorisées. Le Conseil détermine les grandes orientations ; les intendants exécutent les mandats. En conservation, la Maison exploite son patrimoine et peut réparer ou remplacer dans ses plafonds, mais ne peut engager des projets de croissance interdits."
+  ],
+  [
+   "h",
+   "3. Commercer avec les autres mondes"
+  ],
+  [
+   "h",
+   "Règle 54. Les marchés"
+  ],
+  [
+   "p",
+   "Le marché présente les offres des personnages et organisations habilités : quantité, prix en crédits, lieu de remise, durée de validité et conditions éventuelles. Les prix sont libres entre joueurs ; une offre n’est pas une vente avant acceptation. Le vendeur réserve ses biens, l’acheteur réserve le prix et les frais qui lui incombent. Les biens remis dans le même dépôt sont transférés immédiatement par une opération indivisible. Les ventes à distance donnent lieu à un convoi."
+  ],
+  [
+   "p",
+   "Le marché impérial de secours permet à chaque Maison d’acheter au maximum 2 V et 2 A par cycle, à 3 C par unité, à retirer immédiatement sur un fief qu’elle contrôle et dont elle détient le titre reconnu. Les achats sont ouverts dès le versement de la production et clos avant la résolution ; ils sont payés avec les crédits disponibles, dans les limites du stockage. Ce service constitue une source limitée de ressources et un débouché de crédits ; il est volontairement coûteux. La Nacre noire n’y est pas vendue automatiquement. L’organisation peut publier un lot exceptionnel de Nacre ou d’autres ressources dont le volume et les conditions sont annoncés. Aucun achat de secours n’est ajouté après la clôture pour sauver rétroactivement une unité impayée."
+  ],
+  [
+   "p",
+   "Un impôt ou une contribution commerciale voté s’ajoute selon le modèle applicable ; le terminal affiche le montant total avant confirmation. Les offres fictives, annulations répétées visant à bloquer les stocks et transactions entre comptes contrôlés par une même personne sont examinées comme abus. Les cadeaux entre personnages restent possibles et enregistrés."
+  ],
+  [
+   "h",
+   "Règle 55. Les prêts et le mécénat"
+  ],
+  [
+   "p",
+   "Un prêt précise le principal, l’échéance, le montant total à rembourser, les remboursements successifs, les garanties et les conditions de défaut. Les crédits du prêteur sont réellement transférés lors de l’acceptation. Le remboursement automatique est exécuté à la clôture si l’échéance, l’autorisation et le solde le permettent. Le défaut ne crée pas de crédits négatifs. Il est enregistré, les garanties restent réservées jusqu’à libération ou décision et les droits convenus peuvent être réclamés."
+  ],
+  [
+   "p",
+   "Les prêteurs peuvent convenir d’une remise de dette, d’un rééchelonnement ou d’une nouvelle garantie. La banque ne prend pas automatiquement possession du fief d’un débiteur sans acte de cession ou jugement reconnu. Le prix d’un service bancaire est libre, mais aucune créance ne peut porter sur des paiements réels."
+  ],
+  [
+   "p",
+   "Le mécénat finance une œuvre, une recherche, une expédition ou un établissement. L’accord distingue la contribution, le résultat attendu, les droits de diffusion et la répartition des bénéfices. La reconnaissance culturelle ou scientifique ne peut être garantie par l’argent versé : les conditions de validation demeurent nécessaires."
+  ],
+  [
+   "h",
+   "Règle 58. Les convois commerciaux"
+  ],
+  [
+   "p",
+   "Un convoi transporte jusqu’à huit unités de ressources, toutes catégories confondues, pour une même origine, une même destination et un même trajet. Plusieurs commandes, y compris de ressources différentes, peuvent partager un convoi lorsque leurs parties acceptent le regroupement, la même date de départ et les conditions de livraison. Chaque ligne conserve sa quantité, son propriétaire et son séquestre ; le coût de fret n’est payé qu’une fois et sa répartition est prévue par contrat. Le convoi est préparé par le détenteur des biens, un négociant ou un navigateur mandaté. Les ressources quittent leur dépôt au départ et restent réservées en transit jusqu’à livraison. Le terminal indique le remplissage, le prix total, les frais et l’échéance estimée."
+  ],
+  [
+   "p",
+   "Un transport entre deux fiefs du même système coûte 1 C par convoi et arrive à la clôture. Un franchissement entre systèmes adjacents coûte le tarif des Passeurs, proposé à 3 C pour un convoi de huit unités au maximum, plus contributions ou droits légalement applicables. Les Passeurs consomment 1 N de leur réserve commune par service effectivement exécuté. Le convoi avance d’une liaison par cycle ; les déplacements locaux vers et depuis le seuil sont inclus dans le tarif intersystème. Les escales sont des dépôts orbitaux. Les droits et le coût complet sont affichés avant réservation."
+  ],
+  [
+   "p",
+   "Les parties réservent les crédits du prix et des frais convenus. Le tarif de la traversée est transféré à la Guilde des Passeurs et la Nacre est débitée de sa réserve une seule fois lors du service effectué. Les frais locaux de base sont retirés du jeu ; contributions et rémunérations contractuelles sont versées aux bénéficiaires. Les frais non engagés sont libérés si le trajet est annulé valablement. Un droit ou tarif modifié requiert une nouvelle acceptation du complément avant l’étape concernée. Les négociants peuvent organiser des cargaisons groupées et facturer leur prestation en crédits. Aucun professionnel connecté à l’instant du passage n’est exigé : les barèmes et mandats permanents des Passeurs autorisent l’exécution automatique."
+  ],
+  [
+   "p",
+   "La liaison doit être fonctionnelle et le service réservé selon la règle 110. Les convois civils bénéficient du transit commun, sans autorisation militaire territoriale, sous réserve d’un embargo reconnu sur leur origine, leur destination ou les biens concernés ; l’occupation d’une zone orbitale ne ferme pas la porte. Si un droit applicable ou une disponibilité manque à l’exécution, le convoi attend à son emplacement précédent, sans consommation de Nacre ni paiement du passage non effectué. Le trajet peut être modifié au cycle suivant. Un dépôt final plein retarde la remise complète du convoi sans dupliquer les biens ; les traversées déjà exécutées ne sont pas remboursées."
+  ],
+  [
+   "p",
+   "Dans une vente avec livraison, le paiement du prix est conservé sous séquestre jusqu’à réception complète des biens de la ligne concernée, puis transféré au vendeur. Un convoi groupé est remis au dépôt final en une opération indivisible, avec règlement de chacune de ses lignes et enregistrement des taxes applicables. Si un contrat est annulé valablement, le prix restant et les biens disponibles sont restitués selon l’accord ; un bien en transit est restitué à son emplacement réel, sans téléportation. Aucun vol, perte ou saisie de cargaison n’est automatique dans cette version ; une mission ou un événement validé peut introduire un effet annoncé et traçable."
+  ],
+  [
+   "h",
+   "Exemple de contrat de vente"
+  ],
+  [
+   "p",
+   "Un négociant propose un lot d’alliages à une autre Maison : quantité, prix en crédits, dépôt de remise, date, payeur du transport et conditions de retard. Si les biens sont au même dépôt, le transfert et le paiement sont atomiques. Sinon, préparer un convoi et les séquestres. Le paiement du prix n’est libéré qu’à la livraison reconnue de la ligne. Le groupage de plusieurs commandes compatibles permet de répartir les frais sans mélanger leurs propriétaires."
+  ],
+  [
+   "h",
+   "Organiser une foire commerciale"
+  ],
+  [
+   "p",
+   "Invitez fournisseurs, acheteurs, banquiers et Passeurs ; affichez des offres clairement datées et proposez des commandes groupées. Chaque interlocuteur doit connaître son mandat et ses stocks. Une rencontre sociale ne nécessite pas d’arbitre ; les accords sont exécutés uniquement par le marché et les contrats reconnus. Les biens et crédits réels ne font jamais partie des comptes fictionnels."
+  ],
+  [
+   "h",
+   "4. La carte et les traversées"
+  ],
+  [
+   "h",
+   "Règle 57. La carte et ses trois échelles"
+  ],
+  [
+   "p",
+   "La carte impériale est un graphe de systèmes reliés par des portes. Les positions relatives des soleils dans l’univers ne sont pas connues. Dans chaque système, les planètes-fiefs sont accessibles par navires locaux. Les portes orbitales relient uniquement certaines paires de systèmes, et non toutes les destinations possibles."
+  ],
+  [
+   "p",
+   "Les neuf systèmes et leurs douze liaisons attestées au départ sont : Solance—Meros, Solance—Veyr, Solance—Halys, Solance—Astréa, Meros—Halys, Meros—Teras, Veyr—Teras, Veyr—Kareth, Halys—Kareth, Astréa—Orvane, Kareth—Orvane, Orvane—Neris. Chaque liaison est réciproque lorsque les deux seuils sont fonctionnels. Les noms des vingt-cinq planètes et leurs profils narratifs sont décrits dans l’Atlas."
+  ],
+  [
+   "p",
+   "Le moteur conserve séparément la disponibilité technique de la liaison, le statut neutre de chaque porte, le contrôleur de la zone orbitale territoriale, les droits de passage et les connaissances de chaque organisation. Une porte muette ne peut être utilisée, même avec un traité. Les Passeurs autorisent et exécutent les traversées selon les règles 109 et 110. Les droits territoriaux sur les planètes et les zones orbitales ne permettent pas de confisquer l’arche. Les correspondances non encore reconnues ne deviennent pas accessibles par une simple déclaration."
+  ],
+  [
+   "h",
+   "Règle 109. La Guilde des Passeurs : neutralité et double autorisation"
+  ],
+  [
+   "p",
+   "Conformément aux articles 64 et 65 de la Grande Charte, la Guilde des Passeurs garde et exploite exclusivement les portes orbitales. Ses installations protégées ne peuvent être annexées, occupées ni utilisées comme base militaire féodale ordinaire. L’Ordre du Seuil défend cette neutralité et les réserves ; ses chevaliers ne servent pas de mercenaires aux Maisons. Les zones orbitales territoriales et planètes restent disputables selon le Wargame. Leur contrôle ne transfère jamais le commandement d’une porte."
+  ],
+  [
+   "p",
+   "Les Passeurs achètent l’Érébium, dit Nacre noire, aux Maisons productrices ou à la Guilde du Commerce. Ils ne disposent d’aucun droit automatique sur les gisements. Leurs revenus proviennent des traversées et prestations autorisées. Le trésor de la Guilde est distinct des patrimoines de ses membres et des Maisons auxquelles ils appartiennent. Les joueurs mandatés négocient les achats, les conventions de volume, les approvisionnements et les barèmes publics ; ils ne choisissent pas arbitrairement leurs clients ou les vainqueurs d’une guerre."
+  ],
+  [
+   "p",
+   "Les personnages qui voyagent pour le RP bénéficient d’une consommation abstraite, selon les routes connues et la disponibilité générale. Ils ne peuvent transporter une cargaison stratégique, une légion, une escadre ou un stock caché sous couvert de déplacement personnel gratuit. Les trajets dans un même système ne consomment pas de Nacre ; les convois et mouvements militaires locaux conservent leurs coûts ordinaires."
+  ],
+  [
+   "p",
+   "Pour un convoi civil intersystème, une autorisation technique des Passeurs est requise ; les échanges sont ouverts par défaut sous réserve d’un embargo reconnu et des droits commerciaux applicables. Pour un mouvement militaire intersystème, une double autorisation est requise : celle de la Guilde et celle des contrôleurs territoriaux dont les domaines sont traversés, selon la règle 66. L’assaut n’exige pas l’accord de sa cible ; les domaines tiers restent soumis à leur propre consentement. Les Maisons peuvent conclure des traités durables de transit, et les Passeurs proposer des conventions valables pour plusieurs traversées. Le terminal calcule automatiquement les droits et n’exige une nouvelle négociation que lorsqu’un accord manque."
+  ],
+  [
+   "p",
+   "La Guilde applique des critères publics identiques aux prestations comparables : routes reconnues, disponibilité technique, autorisations territoriales exigibles, réserve de Nacre, capacité et paiement. Un refus est motivé dans le registre. La Guilde peut suspendre une liaison pour une indisponibilité technique ou une décision légalement reconnue ; elle ne ferme pas une arche pour favoriser un camp. Les litiges relèvent de la Cour des Sceaux. L’organisation peut superviser ou assurer par mandat PNJ les services réguliers lorsque les joueurs habilités sont absents, sans injecter de ressources gratuites."
+  ],
+  [
+   "h",
+   "Règle 110. Le service de traversée et les réserves"
+  ],
+  [
+   "p",
+   "Une traversée stratégique est une opération abstraite d’une liaison par cycle. Barème de test : un convoi de huit unités au maximum, une armée ou une flottille de une à trois unités consomment chacun 1 N de la réserve des Passeurs par liaison exécutée. Une projection militaire intersystème qui revient sur sa position après un assaut ou soutien est traitée comme un seul service abstrait. Les replis intersystèmes nécessitent leur propre service réservé. Une traversée non exécutée ne consomme aucune Nacre."
+  ],
+  [
+   "p",
+   "Tarif de référence proposé : 3 C par service pour un prix d’achat de Nacre de 2 C par unité. Ce tarif est versé au trésor de la Guilde ; il ne s’ajoute à aucun débit de Nacre chez le client. Les mouvements militaires paient aussi leur coût de mobilisation de 1 C. Les transports locaux conservent leur coût de 1 C, consommé par le moteur. Les contributions impériales autorisées, tarifs territoriaux militaires contractuels et rémunérations supplémentaires des prestataires sont affichés distinctement. Un tarif est annoncé avant ouverture du cycle et identique pour une prestation comparable ; toute variation de prix ou convention de volume respecte les critères publics et les lois impériales. Le modèle proposé de marge est un paramètre de test, non un tarif définitif."
+  ],
+  [
+   "p",
+   "Pour simplifier le premier moteur, les Passeurs disposent d’une réserve commune de Nacre et d’un compte de trésorerie uniques. Les producteurs livrent effectivement leur matière à un dépôt de la Guilde par transaction locale ou convoi ; la matière ne devient utilisable qu’après réception et règlement. Les stocks remis dans un dépôt de Passeurs sont intégrés à la réserve commune à l’ouverture suivante : l’acheminement interne entre arches est abstrait pour le prototype. Aucun stock privé n’est téléporté par cette règle. Les livraisons à distance nécessitent les droits et moyens ordinaires ; une Maison productrice peut aussi livrer à un dépôt neutre dans son propre système, ce qui évite de devoir consommer une Nacre de passage pour chaque approvisionnement de la Guilde. La gestion des réserves localisées par porte sera une variante ultérieure à tester."
+  ],
+  [
+   "p",
+   "La régie fixe et inscrit les réserves de départ des Passeurs, leur coût ou origine, sans production illimitée. Au lancement, estimer les besoins par cycle à partir du nombre de Maisons, des routes, des convois et des forces attendus, et non d’un pourcentage imposé de mines. À chaque clôture, calculer une demande de référence D : le maximum entre la moyenne des demandes de services effectivement admissibles et financées des quatre derniers cycles (y compris les refus pour manque de Nacre, sans doublons) et la prévision documentée des demandes du prochain cycle ; arrondir D au supérieur. À défaut d’historique, employer la prévision initiale. Proposer une réserve d’alerte de 2 × D et une cible d’approvisionnement de 3 × D. Si le stock disponible et les livraisons fermement attendues sont inférieurs au seuil, déclencher une alerte et des commandes dans la limite de la trésorerie et de l’offre ; aucun stock négatif ni achat automatique non financé. Le stock réellement utilisable est distingué des livraisons attendues. La cible n’est ni un plafond de stock ni une création de ressources. Les paramètres 2 et 3 cycles doivent être testés sous trafic élevé. La production minière de 4 N reste le barème de départ ; sa distribution et la demande de communion et de recherche sont surveillées."
+  ],
+  [
+   "p",
+   "Avant la résolution, chaque demande de service précise le groupe ou convoi, la liaison, le titulaire du mandat, le payeur, les autorisations et le tarif. L’acheteur réserve ses crédits ; la Guilde réserve une seule unité de Nacre par service admissible. Les demandes de repli intersystème légalement préparées sont prioritaires, à raison d’un service réservé par groupe au maximum. Sur la Nacre restante, réserver d’abord la moitié arrondie au supérieur aux demandes civiles, le reste aux demandes militaires ; un reliquat d’une catégorie est proposé à l’autre. Dans une catégorie, servir les demandes les plus anciennes ; les demandes déposées pour le même cycle sont départagées selon un ordre tournant des organisations fixé par cycle, puis identifiant stable. Le résultat ne dépend pas du nombre de connexions et un commandant ne peut réserver deux traversées pour le même ordre."
+  ],
+  [
+   "p",
+   "Les clients dont la demande ne peut être financée ou autorisée reçoivent un motif. Le convoi peut attendre à son dépôt ou escale et conserver son séquestre selon le contrat ; un ordre militaire non couvert est invalide et doit être renouvelé au cycle suivant. Les réservations non utilisées sont libérées à la clôture, sans nouvelle allocation qui modifierait les assauts déjà sélectionnés. Les tarifs ne sont transférés et les unités de Nacre consommées qu’au service effectif. Un changement de droits territoriaux entre les phases peut annuler le passage militaire sans fermer les services civils. Une comptabilité auditable permet de reconstituer le stock, les achats, les réservations, les consommations et les paiements."
+  ],
+  [
+   "h",
+   "Trois coûts à ne pas confondre"
+  ],
+  [
+   "p",
+   "Le fret local coûte 1 C par convoi ; il ne consomme aucune Nacre. Une traversée intersystème coûte 3 C de référence au client, auxquels peuvent s’ajouter les droits applicables ; les Passeurs débitent 1 N de leur propre réserve. Un groupe militaire intersystème paie en outre 1 C de mobilisation. Le tarif proposé et le rendement de Nacre ne sont pas des prix figés à long terme. Les Passeurs achètent leur matière auprès des producteurs ou négociants, sans droit de confiscation."
+  ],
+  [
+   "h",
+   "Exemple de réservation"
+  ],
+  [
+   "p",
+   "Un marchand souhaite franchir une liaison avec un convoi de huit unités au maximum. Il réserve le tarif et les droits éventuels ; les Passeurs vérifient l’autorisation technique et la réserve de Nacre. Le paiement de 3 C et le débit de 1 N n’ont lieu qu’une fois le service effectué. Si la liaison est indisponible, le convoi attend à son emplacement précédent, sans création d’une deuxième cargaison. L’embargo civil éventuel doit être reconnu. Les armées suivent en plus les droits territoriaux."
+  ],
+  [
+   "h",
+   "5. Recherches, exploration et investissements"
+  ],
+  [
+   "p",
+   "Les professionnels et mécènes peuvent financer une étude, un relevé ou un projet d’atelier, selon les conditions du Livre III (règles 59, 60, 111 et 112). Un dossier géographique exploitable et non exclusif est proposé à 4 C à titre indicatif ; les prix restent négociables. Le dossier apporte une connaissance et non un titre de propriété. Les projets qui développent une Maison nécessitent le mode Expansion, tandis que les guildes peuvent conduire des activités autonomes sans servir de prête-nom."
+  ],
+  [
+   "h",
+   "Le rôle de la régie économique"
+  ],
+  [
+   "p",
+   "Le suivi des réserves de Nacre doit distinguer le stock disponible des livraisons attendues. La règle 110 propose une alerte sous deux cycles de demande de référence et une cible de trois cycles. Les seuils restent à tester en régime interstellaire soutenu. La régie surveille également les fiefs d’accueil et les mondes neutres accessibles ; elle prépare des commandes de découverte avant épuisement, sans créer de crédits ou de terres par simple décision d’un agent."
+  ],
+  [
+   "p",
+   "Lectures complémentaires : Livre II pour les autorisations collectives et les contrats ; Livre III pour les métiers ; Livre V pour l’entretien stratégique et les conquêtes ; Livre VII pour les marchés et rencontres autonomes."
+  ]
+ ]
+}

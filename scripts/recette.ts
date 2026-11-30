@@ -1,0 +1,290 @@
+import { chromium, expect, request, type APIRequestContext } from '@playwright/test'
+import { spawn } from 'node:child_process'
+import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { TOTP } from 'otpauth'
+import { freePort, startCluster } from '../tests/cluster'
+import { migrate, seed } from '../lib/setup'
+import { pool } from '../lib/db'
+import { setTimeout as wait } from 'node:timers/promises'
+
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+const local = await mkdtemp(join(tmpdir(), 'outremondes-recette-'))
+process.env.OUTREMONDES_LOCAL_DIR = local
+const cluster = await startCluster(),
+  port = await freePort(),
+  base = 'http://127.0.0.1:' + port
+Object.assign(process.env, {
+  DATABASE_URL: cluster.url,
+  CAMPAIGN_KIND: 'test',
+  APP_URL: base,
+  MAIL_MODE: 'file',
+  NEXT_TELEMETRY_DISABLED: '1',
+})
+const dir = '.local/recette'
+await mkdir(dir, { recursive: true })
+type Account = { email: string; password: string; otp?: string }
+type Result = {
+  ok: boolean
+  destination: string
+  invitation?: string
+  code?: string
+  message?: string
+}
+const results: string[] = []
+const success = (text: string) => {
+  results.push(text)
+  console.log('✓ ' + text)
+}
+const headers = { origin: base, accept: 'application/json' }
+async function action(
+  ctx: APIRequestContext,
+  name: string,
+  form: Record<string, string> = {},
+  valid = true,
+) {
+  const r = await ctx.post(base + '/action/' + encodeURIComponent(name), { headers, form })
+  const out = (await r.json()) as Result
+  if (valid) expect(out.ok, `Action ${name}. ${out.message || ''}`).toBe(true)
+  else expect(out.ok, `Refus attendu pour ${name}`).toBe(false)
+  return out
+}
+const contexts: APIRequestContext[] = []
+async function apiLogin(acc: Account) {
+  const ctx = await request.newContext()
+  contexts.push(ctx)
+  await action(ctx, 'connexion', {
+    email: acc.email,
+    password: acc.password,
+    code: acc.otp ? new TOTP({ secret: acc.otp }).generate() : '',
+  })
+  return ctx
+}
+async function mailbox(email: string) {
+  for (const name of (await readdir(join(local, 'courrier'))).sort().reverse()) {
+    const m = JSON.parse(await readFile(join(local, 'courrier', name), 'utf8'))
+    if (m.to === email) return m.body as string
+  }
+  throw Error('Message de test absent')
+}
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+})
+let server: ReturnType<typeof spawn> | undefined
+try {
+  await migrate()
+  await seed()
+  const files = (await readdir(local)).filter((x) => x.startsWith('comptes-test-')).sort()
+  const accounts: Account[] = JSON.parse(await readFile(join(local, files.at(-1)!), 'utf8'))
+  const find = (name: string) => accounts.find((a) => a.email === name + '@outremondes.test')!
+  server = spawn(
+    process.execPath,
+    ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)],
+    { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] },
+  )
+  let logs = ''
+  server.stderr?.on('data', (d) => (logs += d))
+  server.stdout?.on('data', (d) => (logs += d))
+  let ready = false
+  for (let i = 0; i < 100; i++) {
+    try {
+      if ((await fetch(base)).ok) {
+        ready = true
+        break
+      }
+    } catch {}
+    await wait(200)
+  }
+  if (!ready) throw Error('Démarrage du serveur : ' + logs)
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 960 } })
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    deviceScaleFactor: 1,
+    hasTouch: true,
+  })
+  const p = await desktop.newPage(),
+    m = await mobile.newPage()
+  p.setDefaultTimeout(8000)
+  m.setDefaultTimeout(8000)
+  const errors: string[] = []
+  for (const page of [p, m]) page.on('pageerror', (e) => errors.push(e.message))
+  await p.goto(base)
+  await expect(p.getByRole('heading', { name: 'Les Complaintes d’Outremondes' })).toBeVisible()
+  expect(await p.locator('.house-row .house-cell').count()).toBe(6)
+  await p.screenshot({ path: dir + '/portail-ordinateur.png', fullPage: true })
+  await m.goto(base)
+  await expect(m.getByRole('link', { name: 'Rejoindre l’Imperium' })).toBeVisible()
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  await m.screenshot({ path: dir + '/portail-mobile.png', fullPage: true })
+  await p.keyboard.press('Tab')
+  await expect(p.getByText('Aller au contenu')).toBeFocused()
+  await p.goto(base + '/regles')
+  expect(await p.locator('.listing a').count()).toBe(7)
+  await p.goto(base + '/regles/regles-i')
+  await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
+  await p.goto(base + '/bibliotheque/monde-8')
+  expect(await p.locator('main').innerText()).not.toMatch(/Seconde partie|archives scellées/i)
+  await p.goto(base + '/regles/regles-viii')
+  await expect(p.getByText('Page indisponible')).toBeVisible()
+  await p.goto(base + '/atlas')
+  expect(await p.locator('.atlas-map line').count()).toBe(12)
+  await p.goto(base + '/atlas/systemes/meros')
+  await expect(p.getByRole('link', { name: /Ronce/ })).toBeVisible()
+  await p.goto(base + '/bibliotheque/lignages/valdrenn')
+  await expect(p.getByRole('heading', { name: 'Lignage de la Maison Valdrenn' })).toBeVisible()
+  await p.getByRole('link', { name: 'Yselle I Valdrenn', exact: true }).first().click()
+  await expect(p.getByRole('heading', { name: 'Yselle I Valdrenn', exact: true })).toBeVisible()
+  success(
+    'Portail ordinateur et mobile, six blasons, bibliothèque, règles, atlas et navigation clavier',
+  )
+  const email = 'joueur-' + randomUUID() + '@example.test',
+    password = 'Un-compte-de-test-2026'
+  await m.goto(base + '/maisons/valdrenn')
+  await m.getByRole('link', { name: /Créer mon compte pour candidater/ }).click()
+  await m.getByLabel('Votre pseudonyme').fill('Recrue mobile')
+  await m.getByLabel('Adresse électronique').fill(email)
+  await m.getByLabel(/Mot de passe/).fill(password)
+  await m.getByRole('checkbox').check()
+  await m.getByRole('button', { name: 'Créer mon compte gratuit' }).click()
+  await expect(m.getByRole('heading', { name: /Confirmer mon adresse/ })).toBeVisible()
+  await p.goto(await mailbox(email))
+  await p.getByRole('button', { name: 'Confirmer mon adresse' }).click()
+  await p.getByLabel('Adresse électronique').fill(email)
+  await p.getByLabel('Mot de passe', { exact: true }).fill(password)
+  await p.getByRole('button', { name: 'Se connecter' }).click()
+  await expect(p).toHaveURL(/maisons\/valdrenn/)
+  await p.getByLabel(/Votre message au recruteur/).fill('Prêt à rejoindre la cour.')
+  await p.getByRole('button', { name: 'Déposer ma candidature' }).click()
+  const recruiter = await apiLogin(find('recruteur')),
+    staff = await apiLogin(find('regie'))
+  const pageFor = async (ctx: APIRequestContext) => {
+    const state = await ctx.storageState()
+    const c = await browser.newContext({ storageState: state })
+    return c.newPage()
+  }
+  const rp = await pageFor(recruiter),
+    sp = await pageFor(staff)
+  await rp.goto(base + '/recrutement')
+  await rp.getByRole('button', { name: 'Proposer une place' }).click()
+  await p.reload()
+  await p.getByRole('button', { name: 'Confirmer ma place' }).click()
+  await p.getByLabel('Nom du personnage').fill('Ariane de Meros')
+  await p.getByLabel('Monde d’origine').fill('Meros')
+  await p.getByLabel('Présentation publique').fill('Chroniqueuse de test')
+  await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
+  await p.getByLabel(/Histoire du personnage/).fill('Récit réservé de la recette')
+  await p.getByLabel(/Ambition · privée/).fill('Écrire une complainte')
+  await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
+  await p.getByLabel('Métier civil').selectOption('DIPLOMATE')
+  await p.getByLabel('Compétence complémentaire').selectOption('HERALDIQUE')
+  for (const [i, box] of (await p.getByLabel('Texte de la rumeur').all()).entries())
+    await box.fill('Rumeur privée ' + i)
+  await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
+  await p.getByRole('checkbox').check()
+  await p.getByRole('button', { name: 'Soumettre à la régie' }).click()
+  await sp.goto(base + '/regie')
+  await sp.locator('#fiches details summary').filter({ hasText: 'Ariane de Meros' }).click()
+  await sp.getByRole('button', { name: 'Approuver la fiche' }).click()
+  await p.goto(base + '/jeu')
+  await expect(p.getByRole('heading', { name: 'Ariane de Meros' })).toBeVisible()
+  await p.screenshot({ path: dir + '/terminal.png', fullPage: true })
+  await p.goto(base + '/personnage')
+  await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  expect(await p.locator('main').innerText()).not.toContain('Rumeur privée')
+  success(
+    'Inscription mobile, confirmation sur un second appareil, candidature, quatre étapes de fiche et terminal personnel',
+  )
+  const founder = await apiLogin(find('fondateur')),
+    fc = await pageFor(founder)
+  await fc.goto(base + '/fondation')
+  await fc.getByLabel('Nom de la Maison').fill('Les Veilleurs du pilote')
+  await fc.getByLabel('Devise', { exact: true }).fill('Toujours debout')
+  await fc.getByLabel('Couleurs de la Maison').fill('Ivoire et or')
+  await fc.getByLabel('Description des armes').fill('Une étoile de test')
+  await fc.getByLabel('Présentation de la Maison').fill('Famille de test')
+  await fc.getByLabel('Maison ducale protectrice').selectOption('valdrenn')
+  await fc.getByRole('button', { name: 'Ouvrir le projet de Maison' }).click()
+  await expect(fc).toHaveURL(/\/fondation\/[0-9a-f-]+/)
+  const houseURL = new URL(fc.url()),
+    hid = houseURL.pathname.split('/').at(-1)!
+  const pages = [fc],
+    clients = [founder]
+  for (let i = 1; i <= 5; i++) {
+    const c = await apiLogin(find('compagnon' + i))
+    clients.push(c)
+    const inv = await action(founder, 'inviter', { maison: hid })
+    const raw = inv.invitation!.split('/').at(-1)!
+    await action(c, 'rejoindre', { jeton: raw })
+    await action(c, 'rejoindre', { jeton: raw }, false)
+    pages.push(await pageFor(c))
+  }
+  await fc.goto(base + houseURL.pathname)
+  await fc
+    .getByLabel('Protection, obligations, durée et révision')
+    .fill('Protection de Valdrenn et révision mutuelle.')
+  await fc.getByRole('button', { name: 'Proposer cette version' }).click()
+  await rp.goto(base + '/recrutement')
+  await rp.getByRole('button', { name: 'Accepter cette version' }).click()
+  for (let i = 0; i < 6; i++) {
+    const g = pages[i]
+    await g.goto(base + '/personnage')
+    const revision = await g
+      .locator('form[action="/action/fiche"] input[name="revision"]')
+      .inputValue()
+    await action(clients[i], 'fiche', {
+      choix: 'soumettre',
+      revision,
+      nom: 'Fondateur numéro ' + i,
+      origine: 'Meros',
+      présentation: 'Présentation de test',
+      histoire: 'Réservé',
+      ambition: 'Fonder',
+      métier: 'DIPLOMATE',
+      complément: 'HERALDIQUE',
+      rumeur1: 'A',
+      rumeur2: 'B',
+      rumeur3: 'C',
+      cercle1: 'Régie',
+      cercle2: 'Maison',
+      cercle3: 'Public RP',
+    })
+  }
+  await sp.goto(base + '/regie')
+  for (let i = 0; i < 6; i++) {
+    const detail = sp.locator('#fiches details').filter({ hasText: 'Fondateur numéro ' + i })
+    await detail.locator('summary').click()
+    await detail.getByRole('button', { name: 'Approuver la fiche' }).click()
+  }
+  await fc.goto(base + houseURL.pathname)
+  expect(await fc.locator('input[name="membres"]:checked').count()).toBe(6)
+  await fc.getByRole('button', { name: 'Soumettre le dossier' }).click()
+  await sp.goto(base + '/regie')
+  const proof = sp.locator('#fondations details').filter({ hasText: '6 fiches' })
+  await proof.locator('summary').click()
+  await proof.getByLabel('Premier fief').selectOption('ronce')
+  await proof.getByRole('button', { name: 'Reconnaître la Maison' }).click()
+  for (const g of pages) {
+    await g.goto(base + '/jeu')
+    await expect(g.getByText('Préparation de la campagne')).toBeVisible()
+    await expect(g.getByText(/Fief ancestral · Ronce/)).toBeVisible()
+  }
+  await sp.goto(base + '/regie')
+  await sp.locator('#actes summary').filter({ hasText: 'reconnaissance' }).click()
+  await expect(sp.locator('#actes details[open]').getByText(/Hommage version 1/)).toBeVisible()
+  success(
+    'Fondation, cinq liens individuels, hommage, six fiches distinctes, investiture de Ronce et six terminaux',
+  )
+  expect(errors).toEqual([])
+  await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
+} finally {
+  await Promise.all(contexts.map((c) => c.dispose()))
+  await browser.close()
+  if (server && !server.killed) server.kill('SIGTERM')
+  await pool().end()
+  await cluster.stop()
+  await rm(local, { recursive: true, force: true })
+}

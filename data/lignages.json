@@ -1,0 +1,552 @@
+{
+  "people": [
+    {
+      "id": "9f866aba-d4d6-5377-a76f-925e9eeef74f",
+      "name": "Ardan I Ordan",
+      "house": "ordan",
+      "description": "Le Concordant. Règne 0–32. Premier souverain choisi par les électeurs après le Congrès de Solance. Il établit la cour commune et entreprit de faire reconnaître mutuellement les serments. Les familles d’Halys lui reprochèrent de privilégier la protection des routes nouvellement ouvertes ; Ordan célèbre encore son refus de transformer les mondes unis en un domaine privé de l’Empereur.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "583a04ab-6824-5113-8331-5266fed44f41",
+      "name": "Séréna I Sereïm",
+      "house": "sereim",
+      "description": "La Main ouverte. Règne 32–63. Elle fit reconnaître les premiers accords communs de transit et de crédit. Les ateliers de Kareth bénéficièrent des échanges ; certaines familles de Veyr dénoncèrent les privilèges concédés aux marchands. Les descendants de Sereïm voient dans son règne la preuve que la prospérité protège parfois mieux que les forteresses.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "81333bdc-b5d2-5e39-8ca0-0230a7312fa8",
+      "name": "Maurel I Varkhan",
+      "house": "varkhan",
+      "description": "Le Gardien. Règne 63–91. Il renforça la défense des passages et soutint la reconnaissance des premiers ordres chevaleresques. Les coûts de ces dispositions provoquèrent des tensions avec Meros. Les hérauts de Veyr le distinguent soigneusement de Maurel III : il aurait considéré l’obéissance comme un devoir partagé et non comme une soumission sans limite.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "14e79fbd-b430-5174-af53-69f64195128e",
+      "name": "Yselle I Valdrenn",
+      "house": "valdrenn",
+      "description": "La Nourricière. Règne 91–117. Fille de Mira Valdrenn et Hélian Sereïm, elle favorisa la stabilité des approvisionnements et la reconnaissance des droits des communautés protégées. Son règne est devenu une référence pour les défenseurs des obligations réciproques. Les seigneurs qui convoitaient des prélèvements plus importants lui reprochèrent de renforcer les prétentions des vassaux.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "a7124623-a9d7-5202-8c90-dc94d9a5de40",
+      "name": "Élian I Aelys",
+      "house": "aelys",
+      "description": "Le Pèlerin. Règne 117–147. Il fit reconnaître des protections pour les pèlerins et encouragea la conservation des archives anciennes. Des savants de Kareth contestèrent certaines restrictions d’accès aux sanctuaires. À Astréa, on célèbre sa patience ; les premiers partisans d’un accès universel aux vestiges lui reprochaient de préserver trop jalousement le rôle des gardiens.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "5ed5e5f9-4bf4-5e1a-8269-49c0edf07d5d",
+      "name": "Maurel II Varkhan",
+      "house": "varkhan",
+      "description": "Le Prince des Vigies. Règne 147–176. Fils d’Elric Varkhan et d’Aéliane Aelys. Il rapprocha la garde des routes des institutions religieuses, établit des accords de passage pour les pèlerins et encouragea les fortifications. Des familles de commerçants d’Halys conservèrent la mémoire de droits supplémentaires exigés sur certains passages.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "2324615a-cc5d-5af2-8ceb-30b471884851",
+      "name": "Liora I Kryos",
+      "house": "kryos",
+      "description": "La Cartographe. Règne 176–204. Elle favorisa l’étude des arches et les échanges entre écoles savantes. La noblesse d’Orvane s’enrichit des nouvelles liaisons. Les gardiens d’Astréa disputèrent aux savants la maîtrise des inventaires de reliques ; les querelles relatives aux droits de transit s’aggravèrent durant les dernières années de son règne.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "a6e22440-9361-5534-99b4-3b4ed8dbbbd9",
+      "name": "Odran I Ordan",
+      "house": "ordan",
+      "description": "Le Médiateur malheureux. Règne 204–211. Son règne coïncida avec la Guerre des Trois Portes. Incapable de réconcilier Varkhan, Valdrenn et Sereïm, il renonça à la couronne lors des accords de 211. À Orvane, la mémoire de son abdication demeure une blessure ; Halys et Veyr se rejettent encore la responsabilité de l’échec.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "0a18eafc-5551-529b-92f6-2eef7cd75d64",
+      "name": "Yselle II Valdrenn",
+      "house": "valdrenn",
+      "description": "La Restauratrice. Règne 211–240. Elle favorisa la reprise des échanges et la reconstitution des réserves. Les liens établis en 228 entre Meros et Veyr furent célébrés comme une promesse de paix. Mais le règlement des anciennes revendications de Teras resta incomplet. Les familles lésées par les fermetures demandèrent des réparations que les accords ne leur accordèrent pas toutes.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "c07b575b-e916-57d5-89fd-b95df397548c",
+      "name": "Cassian I Sereïm",
+      "house": "sereim",
+      "description": "Le Comptable des mondes. Règne 240–263. Il renforça la reconnaissance des contrats et les privilèges de circulation. Les finances communes se redressèrent, mais des barons de Veyr estimèrent que le trône favorisait excessivement les créanciers. Sa succession se joua sur la promesse d’un pouvoir impérial plus ferme.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "debe0400-9473-5c98-b319-325d30077a13",
+      "name": "Maurel III Varkhan",
+      "house": "varkhan",
+      "description": "Le Briseur de serments. Règne 263–271. Ce surnom fut imposé par ses adversaires, qui le rendirent responsable des confiscations de droits et de l’augmentation des tributs. Ses partisans le nommaient le Rassembleur. La Révolte des Bannières opposa ses soutiens à des barons révoltés, appuyés par des guildes et d’autres princes. En 271, Maurel dut accepter la Grande Charte des Sceaux, puis renonça à la couronne. Cette abdication a laissé des divisions jusque dans sa propre Maison.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "6acba217-c198-5eb1-bae9-00836a83fc0c",
+      "name": "Élian II Aelys",
+      "house": "aelys",
+      "description": "Le Juriste. Règne 271–304. Il présida aux premières années de la double ratification impériale. Il s’efforça de préserver la légitimité du trône et le droit des deux chambres à délibérer. Les anciens partisans de Maurel III l’accusèrent de consacrer leur humiliation ; les défenseurs de la Charte lui attribuèrent la survie de l’Imperium.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "6b005341-891e-59c2-aa91-46340e73ddfd",
+      "name": "Liora II Kryos",
+      "house": "kryos",
+      "description": "L’Érudite. Règne 304–327. Elle favorisa les recherches sur les vestiges anciens, en dialogue avec les autorités religieuses. Les disputes concernant l’accès aux sanctuaires d’Astréa ne furent pas résolues. Les adversaires des savants interprétèrent certaines découvertes comme une menace contre la Première Parole ; ses partisans dénoncèrent l’instrumentalisation de la foi.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "bcaa1e26-597c-5c09-9a1c-378ba6870125",
+      "name": "Séverin I Aelys",
+      "house": "aelys",
+      "description": "Le Dévot. Règne 327–347. Le début des Guerres de la Révélation marqua son règne. Il reconnut des revendications du Reliquaire sur certains sanctuaires, mais ne parvint pas à imposer une paix entre les confessions. Des branches d’Aelys contestèrent ses décisions ; Ordan conserva la mémoire des atteintes aux droits de ses pèlerins. Les fidèles de Naëra ne s’accordent toujours pas sur le jugement à porter sur lui.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "c1b6c813-9e7d-5d03-8989-2065c0357f3d",
+      "name": "Ardan II Ordan",
+      "house": "ordan",
+      "description": "Le Passeur de paix. Règne 347–369. Il hérita des guerres religieuses et multiplia les médiations entre les Maisons, les guildes et les ordres. La Croisade des Cendres se poursuivit au début de son règne. La Paix des Trois Voix conclue en 369 reconnut la coexistence des grandes traditions. Certains héritiers des croisés lui reprochent encore d’avoir abandonné des droits sur des lieux sacrés.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "b46adcb4-50fb-50a1-902c-690db09a6b4c",
+      "name": "Yselle III Valdrenn",
+      "house": "valdrenn",
+      "description": "La Réconciliatrice. Règne 369–397. Elle encouragea la reconstruction des domaines éprouvés et le rétablissement des liens entre les familles divisées. Les ménestrels célèbrent les banquets où se rencontrèrent d’anciens adversaires. La paix n’effaça pas les dettes de guerre ni les contestations territoriales ; plusieurs barons estimèrent n’avoir jamais reçu les compensations promises.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "dbd5580d-8fdc-52c2-9a9c-9ab330b0bbff",
+      "name": "Cassian II Sereïm",
+      "house": "sereim",
+      "description": "Le Rétablisseur. Règne 412–445. Il fit réexaminer de nombreux engagements et encouragea la restauration de la confiance commerciale. Les créanciers reconnurent la nécessité de ces décisions ; certains descendants de Noxar contestèrent les transferts de garanties et les cessions de biens qui en résultèrent. Des copies d’actes circulent encore entre les hérauts de Meros et d’Halys.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "37bf3086-3551-5e0b-997f-a05cf87d925a",
+      "name": "Liora III Kryos",
+      "house": "kryos",
+      "description": "La Gardienne des archives. Règne 445–479. Elle favorisa la conservation commune de documents scientifiques et religieux. L’alliance de Lior Aelys et Théa Kryos en 454 illustra cette recherche de rapprochement. Les disputes concernant la garde et l’étude des manuscrits communs montrent que la réconciliation intellectuelle ne fut jamais parfaite.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "2b04cfa9-e26c-5102-8237-4c066493fd3a",
+      "name": "Ardan III Ordan",
+      "house": "ordan",
+      "description": "Le Découvreur. Règne 479–510. Son règne s’ouvrit sur la confirmation de nouvelles portes aux frontières connues. Il encouragea les expéditions, dont le financement associa fréquemment plusieurs Maisons et guildes. Des revendications concurrentes apparurent sur les établissements créés au-delà des passages. La question de la propriété des mondes retrouvés devint un sujet permanent de délibération.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "d3182833-34e9-5618-b1e1-fdb64c6ea9e0",
+      "name": "Maurel IV Varkhan",
+      "house": "varkhan",
+      "description": "La Vigie des confins. Règne 510–542. Il négocia des mesures de protection et de surveillance des routes nouvellement découvertes. Les partisans d’une défense commune le soutinrent ; les princes d’Orvane y virent une menace pour leur autonomie. Les familles issues de l’union Varkhan–Kryos contribuèrent à moderniser les infrastructures, ce qui raviva les débats sur la propriété des connaissances.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "2f836522-b4e2-549b-abe7-89eea6b4ccc2",
+      "name": "Yselle IV Valdrenn",
+      "house": "valdrenn",
+      "description": "La Tisserande. Règne 542–573. Elle favorisa les accords de protection, l’approvisionnement des nouveaux établissements et le règlement de litiges entre seigneurs. Les chroniques louent sa capacité à réunir des adversaires autour d’une même table, mais plusieurs princes contestèrent la répartition des contributions communes aux domaines de frontière.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "b4ada041-a1d4-5b0d-ba2f-9fd7c67707d9",
+      "name": "Séréna II Sereïm",
+      "house": "sereim",
+      "description": "La Dame des contrats. Règne 573–598. Elle développa les accords entre investisseurs, explorateurs et producteurs. Les bénéfices des passages retrouvés enrichirent certaines familles. Des vassaux dénoncèrent cependant des concessions qu’ils jugeaient trop durables. Les débats actuels sur les chartes de colonisation doivent beaucoup aux accords de son règne.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "a07824d1-8de5-5445-b96d-69c4b8f04618",
+      "name": "Élian III Aelys",
+      "house": "aelys",
+      "description": "Le Pacificateur. Règne 598–612 et au-delà. Le souverain actuellement reconnu, issu d’une branche électorale d’Astréa, s’est donné pour tâche de maintenir l’équilibre entre les institutions et les confessions. À Solance, les chambres discutent des privilèges de passage, du financement des explorations et de la garde des reliques. Les partisans d’un pouvoir impérial plus ferme et les défenseurs de l’autonomie des Maisons y trouvent des raisons différentes de contester ses arbitrages. Son règne n’a pas encore livré sa dernière page.",
+      "source": "Les Maisons de l’Imperium, V. Les couronnes de l’Imperium."
+    },
+    {
+      "id": "6b2cf343-fb57-5d90-87a4-472a0d1cd3ae",
+      "name": "Mira Valdrenn",
+      "house": "valdrenn",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement."
+    },
+    {
+      "id": "0c405b86-5e01-51d1-ac90-7828b6254388",
+      "name": "Hélian Sereïm",
+      "house": "sereim",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement."
+    },
+    {
+      "id": "5bbcf71e-b118-5f26-8039-679404a99b1d",
+      "name": "Alis Sereïm",
+      "house": "sereim",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 53 — Mira Valdrenn et Hélian Sereïm. Descendance : Yselle I Valdrenn et Alis Sereïm. Héritage : Pacte des Granges et des Clefs ; commerce des vivres et privilèges de financement."
+    },
+    {
+      "id": "1faabab2-9d22-5302-a09f-ea5fdda7ca30",
+      "name": "Elric Varkhan",
+      "house": "varkhan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 109 — Elric Varkhan et Aéliane Aelys. Descendance : Maurel II Varkhan. Héritage : patronage des sanctuaires, garanties de passage des pèlerins.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 109 — Elric Varkhan et Aéliane Aelys. Descendance : Maurel II Varkhan. Héritage : patronage des sanctuaires, garanties de passage des pèlerins."
+    },
+    {
+      "id": "6e7f07fd-3df9-5a61-9406-767ab1651ace",
+      "name": "Aéliane Aelys",
+      "house": "aelys",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 109 — Elric Varkhan et Aéliane Aelys. Descendance : Maurel II Varkhan. Héritage : patronage des sanctuaires, garanties de passage des pèlerins.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 109 — Elric Varkhan et Aéliane Aelys. Descendance : Maurel II Varkhan. Héritage : patronage des sanctuaires, garanties de passage des pèlerins."
+    },
+    {
+      "id": "d364597f-35fe-5028-a9d8-db4f6fb6c0e5",
+      "name": "Véra Kryos",
+      "house": "kryos",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins."
+    },
+    {
+      "id": "94e58d58-730a-5405-9033-b03e785e51cb",
+      "name": "Astan Ordan",
+      "house": "ordan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins."
+    },
+    {
+      "id": "8dd262b2-a75d-558a-b1a4-3035c5bed299",
+      "name": "Nyel Kryos",
+      "house": "kryos",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins."
+    },
+    {
+      "id": "9ed4ca4c-4dd9-5c29-8261-b7f499a99e6b",
+      "name": "Orel Ordan",
+      "house": "ordan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 187 — Véra Kryos et Astan Ordan. Descendance : Nyel Kryos et Orel Ordan. Héritage : relevés des passages et coopération savante aux confins."
+    },
+    {
+      "id": "c94d1b7c-ecf1-56a2-aeba-96a82233ec99",
+      "name": "Edran Valdrenn",
+      "house": "valdrenn",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières."
+    },
+    {
+      "id": "872dc78d-83a1-59a6-9bf9-f8f731deb1d3",
+      "name": "Sana Varkhan",
+      "house": "varkhan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières."
+    },
+    {
+      "id": "036d9845-18cf-578a-9030-40c76d6a06a0",
+      "name": "Leor Valdrenn-du-Pont",
+      "house": "valdrenn",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 228 — Edran Valdrenn et Sana Varkhan. Descendance : Leor Valdrenn-du-Pont. Héritage : obligations de protection, loyautés partagées durant la Révolte des Bannières."
+    },
+    {
+      "id": "6d9e12ad-6362-5164-b6ed-9a7ddcce994e",
+      "name": "Lysa Sereïm",
+      "house": "sereim",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations."
+    },
+    {
+      "id": "0e49dedf-e07e-5b5e-b010-27de60b5cf61",
+      "name": "Néran Ordan",
+      "house": "ordan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations."
+    },
+    {
+      "id": "d3f78c09-dd3f-5e91-aed9-b61f90c04530",
+      "name": "Taël Ordan",
+      "house": "ordan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 315 — Lysa Sereïm et Néran Ordan. Descendance : Taël Ordan. Héritage : Pacte des Horizons, droits et bénéfices des explorations."
+    },
+    {
+      "id": "4cd60e06-9025-51c5-9f15-21b0698bb483",
+      "name": "Sélène Aelys",
+      "house": "aelys",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane."
+    },
+    {
+      "id": "696bd638-c3ec-501e-b546-c7ca2258b545",
+      "name": "Évar Ordan",
+      "house": "ordan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane."
+    },
+    {
+      "id": "4a1d0287-3e74-598b-a1e3-970b3233b87c",
+      "name": "Maran Aelys des Trois Lampes",
+      "house": "aelys",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane."
+    },
+    {
+      "id": "707e1f83-4338-5f9e-b4f6-fc12a955a79d",
+      "name": "Avel Ordan",
+      "house": "ordan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 338 — Sélène Aelys et Évar Ordan. Descendance : Maran Aelys des Trois Lampes et Avel Ordan. Héritage : médiation religieuse et revendications sur les sanctuaires d’Orvane."
+    },
+    {
+      "id": "81a63315-0b67-5823-ae39-d52d1b9ff20d",
+      "name": "Irian Sereïm",
+      "house": "sereim",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 431 — Irian Sereïm et Maïa Kryos. Descendance : deux branches, attachées respectivement à Halys et à Kareth. Héritage : financement et partage de revenus industriels.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 431 — Irian Sereïm et Maïa Kryos. Descendance : deux branches, attachées respectivement à Halys et à Kareth. Héritage : financement et partage de revenus industriels."
+    },
+    {
+      "id": "57afb49d-bd4e-57f7-a25a-d41dcba70334",
+      "name": "Maïa Kryos",
+      "house": "kryos",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 431 — Irian Sereïm et Maïa Kryos. Descendance : deux branches, attachées respectivement à Halys et à Kareth. Héritage : financement et partage de revenus industriels.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 431 — Irian Sereïm et Maïa Kryos. Descendance : deux branches, attachées respectivement à Halys et à Kareth. Héritage : financement et partage de revenus industriels."
+    },
+    {
+      "id": "4eb589e6-ed7f-5d4e-8c32-888b61807e6b",
+      "name": "Lior Aelys",
+      "house": "aelys",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 454 — Lior Aelys et Théa Kryos. Héritage : bibliothèque commune, droits de garde et d’étude disputés.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 454 — Lior Aelys et Théa Kryos. Héritage : bibliothèque commune, droits de garde et d’étude disputés."
+    },
+    {
+      "id": "01da0273-cd1d-5a22-bf8a-90c1de25b15c",
+      "name": "Théa Kryos",
+      "house": "kryos",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 454 — Lior Aelys et Théa Kryos. Héritage : bibliothèque commune, droits de garde et d’étude disputés.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 454 — Lior Aelys et Théa Kryos. Héritage : bibliothèque commune, droits de garde et d’étude disputés."
+    },
+    {
+      "id": "4033e46f-9ac4-5eaa-ba03-426df114d3ad",
+      "name": "Daren Varkhan",
+      "house": "varkhan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes."
+    },
+    {
+      "id": "21361801-140e-5a77-82b1-452edc17f7f8",
+      "name": "Isilde Kryos",
+      "house": "kryos",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes."
+    },
+    {
+      "id": "ab1d5491-74e0-5769-8e15-ede9f8e0b6c5",
+      "name": "Arva Varkhan",
+      "house": "varkhan",
+      "description": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes.",
+      "source": "Les Maisons de l’Imperium, IV. Le registre des unions et des dettes anciennes. An 502 — Daren Varkhan et Isilde Kryos. Descendance : Arva Varkhan. Héritage : patronage des ateliers et débat sur l’usage militaire des découvertes."
+    }
+  ],
+  "links": [
+    {
+      "id": "a1de3ce8-f916-5533-8357-e9edb918e621",
+      "a": "0c405b86-5e01-51d1-ac90-7828b6254388",
+      "b": "6b2cf343-fb57-5d90-87a4-472a0d1cd3ae",
+      "kind": "union",
+      "source": "An 53 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "3aa90772-4cf4-58a3-9ad5-b3ba657fe107",
+      "a": "6b2cf343-fb57-5d90-87a4-472a0d1cd3ae",
+      "b": "14e79fbd-b430-5174-af53-69f64195128e",
+      "kind": "filiation",
+      "source": "An 53 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "cb363d06-df14-5aac-aae8-2ea772bad91e",
+      "a": "0c405b86-5e01-51d1-ac90-7828b6254388",
+      "b": "14e79fbd-b430-5174-af53-69f64195128e",
+      "kind": "filiation",
+      "source": "An 53 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "b7e7b5a6-1cc4-5606-8b19-62db5b6e2aaf",
+      "a": "6b2cf343-fb57-5d90-87a4-472a0d1cd3ae",
+      "b": "5bbcf71e-b118-5f26-8039-679404a99b1d",
+      "kind": "filiation",
+      "source": "An 53 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "e7d80f74-a7cf-5e78-8f8e-79356d5f6099",
+      "a": "0c405b86-5e01-51d1-ac90-7828b6254388",
+      "b": "5bbcf71e-b118-5f26-8039-679404a99b1d",
+      "kind": "filiation",
+      "source": "An 53 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "57c0ac24-d245-5dba-8e1c-29814672f31a",
+      "a": "1faabab2-9d22-5302-a09f-ea5fdda7ca30",
+      "b": "6e7f07fd-3df9-5a61-9406-767ab1651ace",
+      "kind": "union",
+      "source": "An 109 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "b86acc48-db7c-5b70-92dc-883d4962a1a1",
+      "a": "1faabab2-9d22-5302-a09f-ea5fdda7ca30",
+      "b": "5ed5e5f9-4bf4-5e1a-8269-49c0edf07d5d",
+      "kind": "filiation",
+      "source": "An 109 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "557fe13e-192c-5a8e-8889-4397bf7ee11e",
+      "a": "6e7f07fd-3df9-5a61-9406-767ab1651ace",
+      "b": "5ed5e5f9-4bf4-5e1a-8269-49c0edf07d5d",
+      "kind": "filiation",
+      "source": "An 109 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "31c2ba38-3bcb-5ed9-aa8d-9e0ca6efabc2",
+      "a": "94e58d58-730a-5405-9033-b03e785e51cb",
+      "b": "d364597f-35fe-5028-a9d8-db4f6fb6c0e5",
+      "kind": "union",
+      "source": "An 187 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "237a164d-93a5-57ad-9d17-e18b513af403",
+      "a": "d364597f-35fe-5028-a9d8-db4f6fb6c0e5",
+      "b": "8dd262b2-a75d-558a-b1a4-3035c5bed299",
+      "kind": "filiation",
+      "source": "An 187 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "f56c620d-c81f-5c00-9f1d-81d7afff2597",
+      "a": "94e58d58-730a-5405-9033-b03e785e51cb",
+      "b": "8dd262b2-a75d-558a-b1a4-3035c5bed299",
+      "kind": "filiation",
+      "source": "An 187 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "d54cc816-fc8c-5230-8fab-8148f7ef4afe",
+      "a": "d364597f-35fe-5028-a9d8-db4f6fb6c0e5",
+      "b": "9ed4ca4c-4dd9-5c29-8261-b7f499a99e6b",
+      "kind": "filiation",
+      "source": "An 187 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "d96af61d-a9ac-5a97-8eb0-1470630ab1a0",
+      "a": "94e58d58-730a-5405-9033-b03e785e51cb",
+      "b": "9ed4ca4c-4dd9-5c29-8261-b7f499a99e6b",
+      "kind": "filiation",
+      "source": "An 187 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "2d2a433d-73dc-5f8e-a248-7a688f513819",
+      "a": "872dc78d-83a1-59a6-9bf9-f8f731deb1d3",
+      "b": "c94d1b7c-ecf1-56a2-aeba-96a82233ec99",
+      "kind": "union",
+      "source": "An 228 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "9b0f6080-0963-5f93-975b-226bf1602beb",
+      "a": "c94d1b7c-ecf1-56a2-aeba-96a82233ec99",
+      "b": "036d9845-18cf-578a-9030-40c76d6a06a0",
+      "kind": "filiation",
+      "source": "An 228 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "6ab21380-b32e-58cb-9425-7941e4d68997",
+      "a": "872dc78d-83a1-59a6-9bf9-f8f731deb1d3",
+      "b": "036d9845-18cf-578a-9030-40c76d6a06a0",
+      "kind": "filiation",
+      "source": "An 228 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "b8825d70-27c7-5431-b278-e03c5445e90a",
+      "a": "0e49dedf-e07e-5b5e-b010-27de60b5cf61",
+      "b": "6d9e12ad-6362-5164-b6ed-9a7ddcce994e",
+      "kind": "union",
+      "source": "An 315 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "ff0afb98-9ace-5819-a1a7-d3f0fb9b4dd6",
+      "a": "6d9e12ad-6362-5164-b6ed-9a7ddcce994e",
+      "b": "d3f78c09-dd3f-5e91-aed9-b61f90c04530",
+      "kind": "filiation",
+      "source": "An 315 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "12cbba9c-d9d7-5873-9471-342723f9f744",
+      "a": "0e49dedf-e07e-5b5e-b010-27de60b5cf61",
+      "b": "d3f78c09-dd3f-5e91-aed9-b61f90c04530",
+      "kind": "filiation",
+      "source": "An 315 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "03350c56-53f7-597c-b00b-0eab462123ab",
+      "a": "4cd60e06-9025-51c5-9f15-21b0698bb483",
+      "b": "696bd638-c3ec-501e-b546-c7ca2258b545",
+      "kind": "union",
+      "source": "An 338 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "e616549d-5c02-5189-a909-37c7a6dc9180",
+      "a": "4cd60e06-9025-51c5-9f15-21b0698bb483",
+      "b": "4a1d0287-3e74-598b-a1e3-970b3233b87c",
+      "kind": "filiation",
+      "source": "An 338 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "3306851f-f2b1-53f5-9830-1207b84ff419",
+      "a": "696bd638-c3ec-501e-b546-c7ca2258b545",
+      "b": "4a1d0287-3e74-598b-a1e3-970b3233b87c",
+      "kind": "filiation",
+      "source": "An 338 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "ac6c8232-e50d-52f1-a61f-bc544cc7f29d",
+      "a": "4cd60e06-9025-51c5-9f15-21b0698bb483",
+      "b": "707e1f83-4338-5f9e-b4f6-fc12a955a79d",
+      "kind": "filiation",
+      "source": "An 338 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "5ca78b79-6e91-5e36-b0e8-cb0ecbb07fc0",
+      "a": "696bd638-c3ec-501e-b546-c7ca2258b545",
+      "b": "707e1f83-4338-5f9e-b4f6-fc12a955a79d",
+      "kind": "filiation",
+      "source": "An 338 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "a013bca2-e477-54dc-89ef-5ce1bf3dfd67",
+      "a": "57afb49d-bd4e-57f7-a25a-d41dcba70334",
+      "b": "81a63315-0b67-5823-ae39-d52d1b9ff20d",
+      "kind": "union",
+      "source": "An 431 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "e65d58ad-7858-5bdd-8f7f-90cb5df5a895",
+      "a": "01da0273-cd1d-5a22-bf8a-90c1de25b15c",
+      "b": "4eb589e6-ed7f-5d4e-8c32-888b61807e6b",
+      "kind": "union",
+      "source": "An 454 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "ce68fc57-9c10-5521-a8d7-d297b0be83de",
+      "a": "21361801-140e-5a77-82b1-452edc17f7f8",
+      "b": "4033e46f-9ac4-5eaa-ba03-426df114d3ad",
+      "kind": "union",
+      "source": "An 502 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "cbd4de10-1b45-5a1b-95f4-352d03dade8f",
+      "a": "4033e46f-9ac4-5eaa-ba03-426df114d3ad",
+      "b": "ab1d5491-74e0-5769-8e15-ede9f8e0b6c5",
+      "kind": "filiation",
+      "source": "An 502 · Les Maisons de l’Imperium, chapitre IV."
+    },
+    {
+      "id": "c40584eb-756c-5e9c-aae4-fd787d26b41a",
+      "a": "21361801-140e-5a77-82b1-452edc17f7f8",
+      "b": "ab1d5491-74e0-5769-8e15-ede9f8e0b6c5",
+      "kind": "filiation",
+      "source": "An 502 · Les Maisons de l’Imperium, chapitre IV."
+    }
+  ]
+}
