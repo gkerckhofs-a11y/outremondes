@@ -1,3 +1,4 @@
+import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
 import { catalogue } from './catalogue'
 import {
   audit,
@@ -55,7 +56,7 @@ export async function activate(db: Db, account: string, houseId: string, source:
     'La spécialisation ne correspond pas au métier.',
   )
   await db.query(
-    "UPDATE people SET state='actif',profession=$2,skills=$3,rules='V0.4',active_at=now(),revision=revision+1 WHERE id=$1",
+    "UPDATE people SET state='actif',profession=$2,skills=$3,rules=(SELECT reference_rules FROM campaign),active_at=now(),revision=revision+1 WHERE id=$1",
     [p.id, job.id, [...job.initial, p.sheet.complément]],
   )
   await db.query("UPDATE seats SET state='actif' WHERE account=$1", [account])
@@ -73,6 +74,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     'revision_obsolète',
     'Rechargez votre fiche pour reprendre sa dernière version.',
   )
+  rejectDirectGrant(f)
   const publish = f.choix === 'soumettre'
   if (p.state === 'actif') {
     const revised = { ...p.sheet, présentation: field(f, 'présentation', 1400, false) }
@@ -91,6 +93,9 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     'fiche_verrouillée',
     'Cette version est en cours d’examen.',
   )
+  if (f.situation) await declareStatus(db, a, p.id, f)
+  else if (publish && !(await latestDeclaration(db, p.id)))
+    await declareStatus(db, a, p.id, { situation: 'RETINUE' })
   const sheet: Record<string, string> = { ...p.sheet }
   const limits: Record<string, number> = {
     nom: 80,
@@ -148,11 +153,17 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     'UPDATE people SET sheet=$2,state=$3,revision=revision+1,published=CASE WHEN $4 THEN $5 ELSE published END WHERE id=$1',
     [p.id, sheet, publish ? 'soumis' : 'brouillon', publish, f.publication === 'oui'],
   )
-  if (publish)
+  if (publish) {
+    const declaration = await latestDeclaration(db, p.id)
     await db.query(
       "INSERT INTO sheet_versions(person,revision,sheet,state) VALUES($1,$2,$3,'soumis')",
-      [p.id, p.revision + 1, sheet],
+      [
+        p.id,
+        p.revision + 1,
+        { ...sheet, déclarationRevision: declaration?.revision, référentiel: 'V0.5' },
+      ],
     )
+  }
   await recalc(db, s.house)
   if (publish) await audit(db, a.id, 'fiche.soumettre', p.id)
 }

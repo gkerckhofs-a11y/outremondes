@@ -1,3 +1,4 @@
+import { PublicNobility } from './nobility'
 import { AtlasMap } from './atlas-map'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
@@ -185,7 +186,12 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
             </label>
             <label>
               Métier recherché
-              <input name="metier" defaultValue={q.metier} />
+              <input name="metier" list="catalogue-metiers" defaultValue={q.metier} />
+              <datalist id="catalogue-metiers">
+                {catalogue.jobs.map((j) => (
+                  <option key={j.id} value={j.name} />
+                ))}
+              </datalist>
             </label>
             <label>
               Style de jeu
@@ -283,7 +289,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
                 ? 'Personnage historique'
                 : p.lord
                   ? 'Lord de la Maison'
-                  : 'Membre',
+                  : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre',
             }))}
           />
         ) : (
@@ -324,6 +330,7 @@ export async function Profile({ id }: { id: string }) {
         <a href={'/maisons/' + p.house}>{p.maison}</a> · {p.lord ? 'Lord · ' : ''}
         {catalogue.jobs.find((j) => j.id === p.profession)?.name} {p.origine}
       </p>
+      <PublicNobility eligible={p.eligible} kinds={p.public_kinds} />
       {p.source && <p>Source · {p.source}</p>}
       <Panel title="Liens reconnus">
         <FamilyList items={await publicFamily(db, id, true)} />
@@ -484,7 +491,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     return (
       <Page
         title={book.title}
-        kicker={rules ? 'Édition joueurs · V0.4' : 'Grande Bibliothèque impériale'}
+        kicker={rules ? 'Édition joueurs · V0.5' : 'Grande Bibliothèque impériale'}
       >
         <article className="panel book">
           <a href={rules ? '/regles' : '/bibliotheque/mondes'}>← Retour à la collection</a>
@@ -506,10 +513,16 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
           {book.body.map(([type, t], i) =>
             chapter !== null && (i < chapter || i >= until) ? null : type === 'h' ? (
               <h2 id={'p' + i} key={i}>
-                {t}
+                {book.slug === 'regles-ii' && t.startsWith('1 bis.') ? (
+                  <span id="noblesse">{t}</span>
+                ) : (
+                  t
+                )}
               </h2>
             ) : (
-              <p key={i}>{t}</p>
+              <p id={'p' + i} key={i}>
+                {t}
+              </p>
             ),
           )}
         </article>
@@ -521,7 +534,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     return (
       <Page
         title="Les règles du jeu"
-        kicker="Édition joueurs · V0.4"
+        kicker="Édition joueurs · V0.5"
         intro="Pour votre première partie, commencez par le Livre I. Consultez ensuite les ouvrages qui concernent votre rôle."
       >
         <LinkBtn href="/regles/regles-i">Lire le guide pour débuter</LinkBtn>

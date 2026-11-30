@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -14,6 +14,10 @@
   [
    "p",
    "Référence : Livre des Règles intégral V0.4, en particulier règles 39 et 81 à 98. Les procédures d’accueil, invitations et clôture de rencontre sont des modalités pratiques proposées ; aucun effet mécanique nouveau n’est créé sans validation du règlement."
+  ],
+  [
+   "p",
+   "Mise à jour — Livre des Règles V0.5 : La lame et le bouclier nobiliaires peuvent être représentés en costume par tout noble reconnu, avec l’accord du lieu et de l’hôte ; une représentation symbolique suffit. Le défi d’honneur, les excuses et la médiation peuvent être joués sans régie ni combat. Toute phase physique de lames, noble ou chevaleresque, requiert autorisation spécifique, arbitre, protections et briefing. Aucun tir réel sur un porteur de champ actif, aucune mesure de vitesse ou pénétration réelle. Le comptage pilote est de 2 points par duelliste admissible, sans bonus de champ ; première touche si format annoncé et accepté. Refuser ou interrompre n’entraîne aucune sanction automatique."
   ],
   [
    "h",
@@ -253,6 +257,98 @@
   ],
   [
    "h",
+   "Le bal des Maisons — 3 à 4 heures"
+  ],
+  [
+   "p",
+   "Objectif : favoriser les rencontres entre personnages et délégations. Hôte : tout joueur actif en son nom, ou mandataire d’une organisation. Préparer un carton RP, le programme, l’accueil par un héraut si disponible, le carnet de bal, quelques danses accessibles et un espace de conversation. La danse reste facultative ; aucune compétence ni tenue coûteuse ne conditionne la participation."
+  ],
+  [
+   "p",
+   "Exemple pour trois heures : 20 min d’accueil et présentation des délégations ; 10 min d’ouverture solennelle ; 40 min de danses libres ou collectives facultatives et d’entretiens au salon ; 20 min d’entracte et d’œuvres ; 60 min de rencontres et discussions ; 20 min de clôture et salutations ; 10 min de marge. Les horaires sont des suggestions. Les personnes peuvent choisir un entretien plutôt qu’une danse, se retirer ou venir sans partenaire. Aucun contact n’est présumé consenti."
+  ],
+  [
+   "p",
+   "Le carnet de bal propose des créneaux libres, demandes, acceptations et annulations. On peut le tenir sur papier : inscrire seulement les rendez-vous convenus, sans noter les confidences d’autrui. Les accords politiques et actes éventuels sont enregistrés séparément selon leurs règles. Aucun score de popularité ou bonus pour le nombre de danses."
+  ],
+  [
+   "h",
+   "Le mariage dynastique — 2 à 4 heures"
+  ],
+  [
+   "p",
+   "Préparation : accord explicite des deux joueurs concernés, choix de la tradition et de l’officiant, témoins volontaires, invitation et publication éventuelle des fiançailles, projet d’acte d’union et clauses distinctes. Les familles peuvent discuter d’alliances ou de patrimoine ; aucun vote, promesse ou titre ne contraint les personnes à accepter. L’annonce et les détails privés sont validés par les deux parties. En cas de retrait, adapter ou annuler la cérémonie sans sanction automatique."
+  ],
+  [
+   "p",
+   "Exemple : accueil et présentation des lignées ; lecture des engagements choisis ; paroles des époux et confirmation de l’acte ; rite de la Maison (rubans, cartes, objet symbolique, livre ou autre représentation volontaire) ; banquet et conversations. Les hérauts instruisent l’acte et mettent à jour l’arbre après reconnaissance. Une union ne donne pas automatiquement noblesse, titre, voix ou patrimoine. L’admission au lignage, la succession, les transferts et les alliances nécessitent leurs actes propres."
+  ],
+  [
+   "h",
+   "Les funérailles — 1 à 2 heures"
+  ],
+  [
+   "p",
+   "Préparation : vérifier la mort narrative reconnue et les éléments que les personnes concernées souhaitent publier ; en cas de retrait sans décès, choisir une cérémonie de départ ou un hommage. Prévoir le faire-part, un portrait ou siège vide, les armes de la Maison, une oraison éventuelle, les témoignages et le repas de mémoire. Aucun corps, cercueil, jeu de souffrance ou révélation d’un deuil réel n’est exigé."
+  ],
+  [
+   "p",
+   "Exemple : accueil et cartes de condoléances ; lecture du nom et des actes reconnus ; oraison ou complainte ; témoignages facultatifs et rite de la Maison ; clôture et réception. L’hôte peut inviter un chroniqueur à proposer une notice à la Bibliothèque. Les sceaux personnels du défunt sont des reliques inactives. Un Conseil distinct traite la succession : aucune investiture ou transmission automatique par la cérémonie."
+  ],
+  [
+   "h",
+   "L’audience seigneuriale — environ une heure"
+  ],
+  [
+   "p",
+   "Objectif : recevoir des requêtes, propositions ou demandes de réparation. L’hôte annonce la personne qui reçoit et ses mandats, le programme et la durée. Prévoir des créneaux courts, un héraut si souhaité, une salle ou un salon RP et une voie écrite pour les personnes absentes. Une audience peut aboutir à une réponse, une proposition ou un acte à signer, pas à une justice arbitraire. Les requêtes d’honneur et litiges suivent les procédures reconnues ; aucun noble n’obtient de pouvoir de jugement par sa seule place."
+  ],
+  [
+   "h",
+   "La visite de courtoisie — 20 à 40 minutes"
+  ],
+  [
+   "p",
+   "Objectif : entretenir les relations. Une Maison ou un personnage reçoit un autre personnage ou une délégation autour d’une conversation, d’une carte de visite et d’une question ouverte. Le visiteur peut demander un entretien, offrir une lettre ou présenter un nouveau compagnon. Un refus ou une absence ne vaut ni rupture d’alliance ni faute d’honneur. Ce format existe aussi par missive ou en ligne."
+  ],
+  [
+   "h",
+   "L’investiture et la présentation des nouveaux — 45 à 120 minutes"
+  ],
+  [
+   "p",
+   "Une investiture célèbre une dignité ou un hommage reconnu, ou présente une demande qui demeure en attente ; elle ne confère pas le titre par le seul rite. Une réception de débutants présente les noms, métiers et ambitions, fait découvrir les coutumes et permet de rencontrer des compagnons. Aucun test de protocole obligatoire, aucune initiation imposée, aucun bonus d’accueil. Les nouveaux peuvent choisir la suite, un lignage reconnu ou une voie professionnelle selon les règles de création."
+  ],
+  [
+   "h",
+   "Le salon littéraire"
+  ],
+  [
+   "p",
+   "Le Jardin des Arts constitue le modèle de salon : 90 à 120 minutes, lectures, présentations, échanges et mécénat. Les œuvres ordinaires sont libres ; les effets de prestige, distinctions et publications éditoriales suivent leurs circuits. Les invités peuvent contribuer à distance."
+  ],
+  [
+   "h",
+   "La boîte à outils du maître de cérémonie"
+  ],
+  [
+   "p",
+   "Avant la rencontre : choisir un modèle et une tradition de cour (ou une coutume locale), annoncer l’objectif, le titre et la qualité des délégations, le lieu autorisé, les frais éventuels, la tenue indicative, les conditions d’accessibilité et le contact HRP. Préparer les réponses, le programme, les places et les éventuels actes. Le professionnel de Protocole, Cérémonial ou Héraldique peut aider, sur commande en crédits fictifs, sans monopole ni validation obligatoire de régie."
+  ],
+  [
+   "p",
+   "Supports à générer ou imprimer gratuitement : carton d’invitation signé, carte de visite RP, programme de réception, carnet de bal (créneaux danse ou entretien et accords), plan de table et marque-places, faire-part d’union ou de deuil, carte de condoléances, texte de cérémonie et compte rendu. Utiliser uniquement le nom, les armes, le titre, le portrait et les données publiables et autorisées ; ne pas imprimer une adresse privée sur une carte destinée au public. La version numérique et une version papier simple sont équivalentes comme supports d’ambiance."
+  ],
+  [
+   "p",
+   "Plan de table : identifier l’hôte, les places honorifiques, le prédicat et la qualité de représentation, puis appliquer les usages annoncés du Cérémonial. La droite de l’hôte est sa droite réelle lorsqu’il est assis. Un plan suggéré reste éditable, y compris les exceptions liées à un invité d’honneur, une coutume, une préférence ou un besoin d’accessibilité. Ne jamais afficher de données sensibles pour justifier une place. Une place ou invitation ne confère ni vote, ni titre, ni bonus de prestige."
+  ],
+  [
+   "p",
+   "Après la rencontre : les personnes habilitées enregistrent les actes, œuvres ou propositions dans les modules habituels. Le chroniqueur peut raconter la réception ; l’hôte peut envoyer une missive de remerciement et archiver le programme. Une présence, un rendez-vous confirmé ou un faire-part ne donne aucun crédit, sceau, marque ou prestige automatique. Les coutumes détaillées des six grandes Maisons figurent dans Le Cérémonial des six Maisons ; elles sont adaptables aux branches et ne constituent pas une obligation HRP."
+  ],
+  [
+   "h",
    "5. L’hôte, les participants et les actes reconnus"
   ],
   [
@@ -293,7 +389,7 @@
   ],
   [
    "p",
-   "Chaque Maison est encouragée à porter ses couleurs, son blason et ses sceaux collectifs sur une bannière ou des éléments de costume. Les distinctions personnelles, l’insigne d’un Ordre et le signe d’une guilde peuvent se côtoyer. Les armures et accessoires ne valent pas preuve de la dignité d’un personnage : celle-ci est inscrite dans le registre. Aucun achat réel ne confère une compétence, une unité ou un rang."
+   "Chaque Maison est encouragée à porter ses couleurs, son blason et ses sceaux collectifs sur une bannière ou des éléments de costume. Les distinctions personnelles, l’insigne d’un Ordre et le signe d’une guilde peuvent se côtoyer. Les armures et accessoires ne valent pas preuve de la dignité d’un personnage : celle-ci est inscrite dans le registre. Les nobles peuvent représenter leur lame au fourreau et leur bouclier par un signe symbolique ; les coutumes locales et l’autorisation réelle du lieu priment. Aucun achat réel ne confère une compétence, une unité, un rang ou un droit de combat."
   ],
   [
    "p",
@@ -389,11 +485,11 @@
   ],
   [
    "p",
-   "Les combats conventionnels sont représentés, lorsque l’organisation les autorise, par des Gel Blasters approuvés pour l’événement. Les combats chevaleresques sont représentés par des lames lumineuses conçues et validées pour la pratique du GN. Les accessoires purement décoratifs ne sont pas utilisables pour porter des touches. Aucun équipement réel dangereux ni arme non autorisée n’est admis en jeu."
+   "Les combats conventionnels sont représentés, lorsque l’organisation les autorise, par des Gel Blasters approuvés pour l’événement. Les combats à la lame, nobiliaires ou chevaleresques, sont représentés par des accessoires conçus et validés pour la pratique du GN. L’autorisation fictionnelle de port n’est pas une autorisation d’affrontement physique. Les accessoires purement décoratifs ne sont pas utilisables pour porter des touches. Aucun équipement réel dangereux ni arme non autorisée n’est admis en jeu."
   ],
   [
    "p",
-   "Les phases de tir et de mêlée sont physiquement séparées dans le temps ou dans l’espace, sous le contrôle des arbitres. Il n’est jamais nécessaire de tirer sur un chevalier pour constater son invulnérabilité fictionnelle. Les scènes où un chevalier intervient contre des soldats sont résolues par une mission distincte, un arbitrage ou une conséquence annoncée sur les objectifs. Les participants ne mélangent pas les modes de combat en improvisant des interactions."
+   "Les phases de tir et de mêlée sont physiquement séparées dans le temps ou dans l’espace, sous le contrôle des arbitres. Il n’est jamais nécessaire de tirer sur un noble ou un chevalier pour constater son invulnérabilité fictionnelle. Les scènes où une personne protégée intervient contre des soldats sont résolues par une mission distincte, un arbitrage ou une conséquence annoncée sur les objectifs. Aucun test de vitesse, de pénétration ou de résistance physique du bouclier n’est effectué. Les participants ne mélangent pas les modes de combat en improvisant des interactions."
   ],
   [
    "p",
@@ -417,19 +513,27 @@
   ],
   [
    "h",
-   "Règle 90. Le champ chevaleresque et la lame sacrée"
+   "Règle 90. Le privilège de la lame, les boucliers et le champ chevaleresque"
   ],
   [
    "p",
-   "Dans la fiction, un chevalier dont l’armure énergétique est active est insensible aux projectiles conventionnels ; seule une lame énergétique peut traverser son champ. L’activation exige une dignité reconnue, les droits sur l’équipement et une communion de la Lame valide selon la règle 113. Une armure décorative ne procure aucun avantage. Les protections réelles et la séparation physique des phases restent obligatoires ; l’imprégnation est exclusivement fictionnelle."
+   "Dans la fiction, le bouclier nobiliaire dévie les projectiles conventionnels et les impacts trop rapides ; seules les lames adaptées, dont la pénétration est réputée contrôlée, peuvent franchir le champ. Ce bouclier technologique ordinaire et le droit de porter une lame nobiliaire sont réservés aux nobles reconnus, quelle que soit leur forme de noblesse. Le droit est un attribut de statut, non une nouvelle compétence ; il ne requiert ni communion, ni Nacre, ni Pass. Pour le prototype, une déclaration d’équipement ordinaire reconnue suffit au registre ; aucun prix ou coût de cycle supplémentaire n’est fixé, aucun objet rare n’est créé. La tenue de cour peut représenter le dispositif par une broche, un bracelet, une ceinture ou un boîtier inoffensif."
   ],
   [
    "p",
-   "Pour les duels et phases de lames autorisés, chaque chevalier dispose de 2 points d’intégrité. Une touche énergétique valide retire un point. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité. Une touche ne vaut pas blessure réelle et n’implique aucune obligation de mise à mort RP. Les duels peuvent être arbitrés à la première touche valide si les parties et l’arbitre ont choisi ce format avant la rencontre."
+   "Le champ chevaleresque est une technologie sacrée distincte, liée à la lame et à l’armure reconnues, à la dignité, aux droits de garde, au chapitre et à la communion valide de la règle 113. Il protège également contre les projectiles conventionnels et exige une lame énergétique compatible pour être franchi. Le noble ordinaire ne reçoit ni champ sacré, ni privilège d’imprégnation, ni bonus de champion. Un chevalier sans communion peut utiliser le bouclier ordinaire s’il satisfait à ses conditions, jamais le champ sacré. Les deux protections ne s’additionnent pas. Une armure décorative ne prouve aucun droit. Les protections réelles et la séparation des phases restent obligatoires."
   ],
   [
    "p",
-   "Les avantages liés au champ dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un chevalier peut, par exemple, recevoir le droit de participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+   "Pour les duels et phases de lames autorisés, chaque noble admissible, chevalier ou non, dispose de 2 points d’intégrité. Une touche valide selon les consignes retire un point, sans mesurer la vitesse ni chercher à reproduire une pénétration réelle. Proposition de comptage pour le pilote : une lame nobiliaire déclarée compatible avec les champs du format et une lame sacrée reconnue suivent les mêmes règles de touches ; aucun bonus d’intégrité du bouclier ou du champ. La compatibilité fictionnelle des équipements est annoncée avant la phase et ne constitue jamais une validation du matériel réel. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité ; aucun décès ou transfert de bien automatique. Format à la première touche possible si annoncé, accepté et arbitré avant la rencontre. Un participant peut toujours choisir une résolution symbolique ou se retirer sans sanction HRP ou RP automatique."
+  ],
+  [
+   "p",
+   "Les avantages liés aux champs dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un noble admissible peut, par exemple, participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun porteur de champ actif ne participe comme cible à une phase de tir pour éprouver ce champ ; il peut choisir un autre rôle ou une phase conventionnelle autorisée sans champ actif. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+  ],
+  [
+   "p",
+   "Le duel d’honneur est un usage du Cérémonial : demander réparation, proposer excuses, médiation ou défi, désigner témoins, convenir librement d’un format symbolique ou d’une phase physique spécifiquement approuvée. Un défi ne crée pas une obligation de combattre. Le refus, retrait ou choix d’une alternative ne coûte aucun sceau ni prestige automatiquement ; seuls des actes et conséquences reconnus suivent les règles ordinaires. Aucun duel improvisé au banquet, aucune issue imposée, aucune cession de fief ou condamnation automatique."
   ],
   [
    "h",

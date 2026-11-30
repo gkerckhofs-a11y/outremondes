@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -14,6 +14,10 @@
   [
    "p",
    "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+  ],
+  [
+   "p",
+   "Mise à jour — Livre des Règles V0.5 : Les hérauts enregistrent séparément les trois motifs de noblesse, leurs actes et leur état. Le lignage noble reconnu ouvre le privilège aux cadets et adoptés, la dignité féodale au titulaire, l’adoubement ou l’anoblissement impérial exceptionnel la noblesse personnelle de mérite non héréditaire. Une union ne suffit pas sans admission reconnue. Toutes les noblesses permettent la lame et le bouclier ordinaires ; aucun privilège de vote au Conseil, titre ou droit de conquête n’en découle. Voir le Cérémonial pour l’étiquette et la réparation de l’honneur."
   ],
   [
    "h",
@@ -57,7 +61,7 @@
   ],
   [
    "p",
-   "Les filiations, adoptions, unions et pactes de fraternité sont proposés par les joueurs concernés et enregistrés par les hérauts. Les liens ne sont pas imposés aux personnes réelles. Un accord peut comprendre des droits de succession, un partage de biens ou une alliance, si les parties disposent de ces droits. Une union ne transfère pas automatiquement les terres, les voix ou les sceaux."
+   "Les filiations, adoptions, unions et pactes de fraternité sont proposés par les joueurs concernés et enregistrés par les hérauts. Les liens ne sont pas imposés aux personnes réelles. Un accord peut comprendre des droits de succession, un partage de biens ou une alliance, si les parties disposent de ces droits. Une union ne transfère pas automatiquement les terres, les voix, les sceaux, un titre ni la noblesse. La filiation, l’adoption et l’admission explicite dans une lignée noble sont enregistrées par acte consenti et reconnu ; la noblesse de lignage suit cet acte. La noblesse de mérite ne se transmet pas aux descendants par elle-même."
   ],
   [
    "p",
@@ -73,7 +77,7 @@
   ],
   [
    "p",
-   "Le nom d’un personnage dans un arbre public ouvre sa fiche RP publique : nom, portrait, métier, titre reconnu, description, liens publiables et événements de sa chronique. Les hérauts valident les filiations ; aucun article ni prophétie ne crée un lien sans acte. Une union ne transfère ni titre, ni ressource, ni sceau. Les personnes décédées conservent une place historique sans exposer de données réelles. Un lien confidentiel n’apparaît pas dans la vue publique."
+   "Le nom d’un personnage dans un arbre public ouvre sa fiche RP publique : nom, portrait, métier, titre reconnu, description, liens publiables et événements de sa chronique. Les hérauts valident les filiations et admissions de lignage ; aucun article ni prophétie ne crée un lien ou une noblesse sans acte. Une union ne transfère ni titre, ni ressource, ni sceau, ni noblesse sans acte d’admission reconnu. Les personnes décédées conservent une place historique sans exposer de données réelles. Un lien confidentiel n’apparaît pas dans la vue publique."
   ],
   [
    "p",
@@ -90,6 +94,86 @@
   [
    "p",
    "Invitez les cinq compagnons ou davantage. Écrivez ensemble une devise et une ambition pour l’année ; choisissez la bannière ducale à laquelle prêter hommage ; identifiez les liens familiaux acceptés ; répartissez les métiers et préparez l’acte fondateur. Désignez un second et prévoyez un moyen simple de se réunir. L’arbre familial représente des personnes ; l’arbre de vassalité représente des Maisons. N’ajoutez pas un personnage secondaire ou historique pour atteindre un seuil."
+  ],
+  [
+   "h",
+   "1 bis. La noblesse dans l’Imperium"
+  ],
+  [
+   "p",
+   "Naître dans une famille noble, porter un titre et être anobli pour son mérite sont trois choses différentes. La noblesse est un statut reconnu du personnage, non un métier, un niveau de puissance ou une condition de participation. Les dispositions de ce chapitre rassemblent les règles 6, 16, 22, 26, 82, 90 et 103 du Livre des Règles V0.5 ; les usages de cour figurent dans le Cérémonial des six Maisons. La Grande Charte des Sceaux constitue leur cadre fictionnel."
+  ],
+  [
+   "h",
+   "Les trois noblesses"
+  ],
+  [
+   "p",
+   "Noblesse de sang, ou de lignage : appartenance reconnue à une lignée noble, par filiation RP, adoption ou admission explicite. Un enfant, un cadet, une sœur ou un cousin reconnu peut être noble sans être titulaire d’un fief ou d’une dignité féodale. Le nom de famille seul, un mariage ou un lien de fraternité ne suffisent pas. Aucun lien réel n’est exigé."
+  ],
+  [
+   "p",
+   "Noblesse titrée : détention d’une dignité féodale reconnue, Lord, baron, comte électeur ou duc. Le titre n’appartient pas indistinctement à tous les membres du lignage ; il relève de l’acte d’investiture ou de succession et des conditions féodales applicables. Un noble titré peut également être noble de lignage ou de mérite."
+  ],
+  [
+   "p",
+   "Noblesse de mérite : qualité personnelle et non héréditaire, acquise notamment par adoubement reconnu ou anoblissement impérial exceptionnel pour services rendus. Elle n’accorde pas un titre féodal, ni une aptitude chevaleresque à une personne qui n’a pas été investie chevalier. Les descendants ne reçoivent pas cette qualité du seul fait de l’anoblissement."
+  ],
+  [
+   "p",
+   "Les trois motifs peuvent coexister. La perte ou la fin reconnue d’un titre n’efface pas automatiquement les autres motifs. Une modification de nom, de métier, d’allégeance, de prestige ou d’honneur ne crée ni ne retire à elle seule une noblesse. Toute reconnaissance ou révocation passe par l’autorité et l’acte compétents."
+  ],
+  [
+   "h",
+   "À la création : le lignage et la suite"
+  ],
+  [
+   "p",
+   "Le joueur propose l’une des situations suivantes à sa Maison d’accueil : membre du lignage noble (parent, descendant, branche cadette, adopté ou admis) ; membre de la suite (artisan, intendant, conseiller, compagnon, etc.) ; noble extérieur issu d’un autre lignage reconnu. Le métier reste un choix distinct. Ces choix décrivent une situation RP souhaitée, pas un droit déjà acquis. L’origine du motif noble et les consentements doivent être constatés par les hérauts ou la régie habilitée. La Maison d’accueil ne peut pas attribuer sans autorité une noblesse d’un lignage tiers."
+  ],
+  [
+   "p",
+   "Lors de la fondation à six joueurs distincts au minimum, le dossier versionné identifie le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles. Le fondateur reçoit le titre de Lord à la reconnaissance, et le motif de lignage lorsqu’il est reconnu dans ce lignage. Les autres compagnons peuvent être nobles de lignage, nobles extérieurs reconnus ou membres non nobles de la suite. Il n’existe pas de quota de nobles. La reconnaissance du lignage peut intervenir même en attendant le premier fief ; elle ne renouvelle aucune dotation. Les membres de la suite comptent dans le seuil de fondation et disposent des mêmes voix au Conseil."
+  ],
+  [
+   "p",
+   "Exemple fictif : Alexandre de Montclerc est Lord fondateur et membre reconnu du lignage ; Victoria, sa sœur, Édouard, son fils, et Charlotte, sa cousine, appartiennent au même lignage. Théodore, intendant, et Octave, Gardien des Cérémonials, appartiennent à la suite sans motif noble reconnu. Les quatre premiers sont nobles ; seul Alexandre est Lord. Les six membres reconnus ont chacun une voix. Si Octave est plus tard adoubé, il devient noble de mérite sans devenir Lord ni perdre son métier."
+  ],
+  [
+   "h",
+   "Les privilèges et leurs limites"
+  ],
+  [
+   "p",
+   "Tout noble reconnu, avec ou sans titre, bénéficie du droit fictionnel de porter la lame et le bouclier nobiliaire ordinaire. Le dispositif repousse, dans la fiction, les projectiles conventionnels et les impacts trop rapides ; une lame adaptée peut franchir son champ. La déclaration d’équipement ordinaire ne coûte ni crédit, ni Nacre, ni action de cycle, ni Pass selon le prototype. Elle ne donne aucun bonus de wargame. L’équipement peut être représenté par un signe symbolique facultatif. Le champ sacré, les lames consacrées et le bonus de champion restent soumis aux conditions chevaleresques des règles 26, 67, 90 et 113."
+  ],
+  [
+   "p",
+   "À la cour, le protocole distingue les titres effectivement détenus, les charges et les qualités de représentation. Un cadet noble ne reçoit pas pour autant le prédicat du duc ; un professionnel de la suite peut être invité d’honneur ou représentant d’une guilde. Le Gardien des Cérémonials conseille l’hôte, sans pouvoir imposer une place, une sanction, un duel ou un titre. La préséance cérémonielle ne modifie aucun quorum, droit de vote, mandat ou droit de justice. Les lames restent au fourreau, au repos symbolique ou absentes selon les consignes du lieu. Toute phase physique requiert une autorisation spécifique ; aucun test réel de bouclier, aucune obligation de combattre."
+  ],
+  [
+   "h",
+   "Devenir noble au fil de sa vie"
+  ],
+  [
+   "p",
+   "Une personne non noble peut entrer dans un lignage par adoption ou admission consentie et reconnue, accéder à un titre par une fondation ou investiture admissible, ou recevoir une noblesse de mérite par l’adoubement. Un mariage seul n’entraîne aucune admission, aucun titre ni transfert de biens ; les accords correspondants sont distincts et consentis."
+  ],
+  [
+   "p",
+   "L’anoblissement impérial exceptionnel célèbre un service rendu à l’Imperium. Le souverain confère la noblesse personnelle de mérite par un acte motivé, reconnu au registre et validé par la régie. Une cérémonie peut le proclamer devant témoins, avec le Gardien des Cérémonials et le héraut ; la proclamation ne remplace jamais l’acte. Le prix, le prestige, l’honneur ou le nombre de rencontres ne donnent pas droit automatiquement à cet acte. Le circuit détaillé d’autorisation est à recevoir au lot 2 avant que cette voie soit utilisable dans le terminal."
+  ],
+  [
+   "p",
+   "Un personnage qui reste non noble peut atteindre la maîtrise de son métier, diriger une organisation selon mandat, siéger comme représentant lorsque les règles le permettent, exercer une influence culturelle et politique, négocier des contrats et organiser toute la saison mondaine. Il ne perd aucune compétence ni droit ordinaire en raison de son statut. La noblesse n’est ni un objectif obligatoire, ni une récompense à acheter."
+  ],
+  [
+   "h",
+   "Ce que le registre reconnaît"
+  ],
+  [
+   "p",
+   "Le terminal distingue statut de membre de Maison, lignage reconnu, titre, reconnaissance de mérite, métier et mandat. Les motifs de noblesse conservent leur source, date et état ; une prétention en attente ne donne pas le droit de port. Le profil montre le titre véritable et les éléments de noblesse publiables ; l’arbitre vérifie le droit de port sans accéder à une filiation confidentielle. Les hérauts et autorités habilités instruisent les actes ; une généalogie racontée, une carte de visite ou un accessoire acheté ne suffit pas. Le joueur peut demander une correction ou faire valoir une preuve par les procédures reconnues."
   ],
   [
    "h",

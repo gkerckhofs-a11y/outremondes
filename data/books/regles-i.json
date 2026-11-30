@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -14,6 +14,10 @@
   [
    "p",
    "Ce guide s’adresse à tous les nouveaux joueurs. Il suffit de le lire pour comprendre comment entrer dans le monde, construire son personnage et commencer à jouer. Les autres livres sont des guides spécialisés. Le Livre des Règles intégral V0.4 conserve la numérotation des règles et demeure la référence en cas de difficulté. Les exemples et conseils RP de cette édition ne créent pas de pouvoirs ni de récompenses supplémentaires."
+  ],
+  [
+   "p",
+   "Mise à jour — Livre des Règles V0.5 : Vous pouvez incarner un noble de lignage reconnu (y compris une adoption ou admission reconnue), un noble titré ou un noble de mérite après adoubement ou, exceptionnellement, anoblissement impérial reconnu. Les trois formes donnent le privilège de la lame et du bouclier nobiliaire ordinaire, indépendamment du métier et du Pass. Un membre de la suite n’est pas automatiquement noble ; un conjoint doit être admis au lignage par acte reconnu. À la création, proposez votre position : membre du lignage, membre de la suite ou noble extérieur. Lors de la fondation, le lignage fondateur et ses membres sont reconnus explicitement ; le Lord reçoit également le motif titré. Un noble extérieur peut servir une autre Maison sans perdre son lignage d’origine. Aucun quota de nobles ne s’applique, mais une prétention doit être vérifiée et les liens consentis. L’anoblissement impérial de mérite ne donne ni titre féodal ni aptitude chevaleresque. Le port est symbolique et facultatif, et ne crée ni titre, ni voix, ni force. Voir le Cérémonial des six Maisons pour les prédicats et duels d’honneur."
   ],
   [
    "h",
@@ -65,7 +69,7 @@
   ],
   [
    "p",
-   "Une Maison est d’abord une famille, avec ses proches et sa suite. Vous pouvez incarner un enfant adulte, un frère, une sœur, un conjoint, un cousin, une personne adoptée, un conseiller, un intendant ou un artiste attaché à la bannière. Tout lien concernant un personnage joué requiert l’accord des personnes concernées. L’arbre généalogique et l’arbre de vassalité sont deux choses différentes."
+   "Une Maison est d’abord une famille, avec ses proches et sa suite. Vous pouvez incarner un enfant adulte, un frère, une sœur, un conjoint, un cousin, une personne adoptée, un conseiller, un intendant ou un artiste attaché à la bannière. Tout lien concernant un personnage joué requiert l’accord des personnes concernées. L’admission reconnue au lignage noble ouvre le privilège de la lame et du bouclier ordinaire ; une simple appartenance à la suite ne l’ouvre pas. L’arbre généalogique et l’arbre de vassalité sont deux choses différentes."
   ],
   [
    "h",
@@ -93,7 +97,7 @@
   ],
   [
    "p",
-   "Les métiers de gouvernement : intendant, diplomate, héraut et généalogiste, courtisan et conseiller, officier de Maison. Les métiers des guildes : négociant, banquier ou courtier, chercheur et archiviste des Anciens, ingénieur et artisan, médecin, navigateur et passeur, explorateur, ménestrel et artiste, chroniqueur, éclaireur ou courtier de l’information. Les métiers de foi : desservant et maître spirituel, écuyer. La dignité de chevalier se gagne après apprentissage ; elle ne se sélectionne pas comme un métier initial."
+   "Les métiers de gouvernement : intendant, diplomate, héraut et généalogiste, courtisan et conseiller, Gardien des Cérémonials, officier de Maison. Le Gardien transmet les usages de cour et prépare les réceptions, sans monopole ni pouvoir de sanction. Les métiers des guildes : négociant, banquier ou courtier, chercheur et archiviste des Anciens, ingénieur et artisan, médecin, navigateur et passeur, explorateur, ménestrel et artiste, chroniqueur, éclaireur ou courtier de l’information. Les métiers de foi : desservant et maître spirituel, écuyer. La dignité de chevalier se gagne après apprentissage ; elle ne se sélectionne pas comme un métier initial."
   ],
   [
    "p",

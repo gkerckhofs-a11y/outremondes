@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -14,6 +14,10 @@
   [
    "p",
    "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+  ],
+  [
+   "p",
+   "Mise à jour — Livre des Règles V0.5 : Les nobles de lignage, de titre et de mérite peuvent porter une lame et un bouclier nobiliaires ordinaires, sans communion. L’adoubement confère la noblesse de mérite, personnelle et non héréditaire. La lame sacrée et le champ chevaleresque demeurent distincts : droits de garde, chapitre, équipement reconnu et communion. Sans communion, le chevalier peut toujours porter et déclarer l’équipement ordinaire mais ne bénéficie pas du champ sacré ni du +1 stratégique. Les champs ne s’additionnent pas."
   ],
   [
    "h",
@@ -61,7 +65,7 @@
   ],
   [
    "p",
-   "Les quatre Ordres établis sont le Reliquaire, les Veilleurs, l’Aube et le Seuil. Leurs vœux sont consignés dans le Livre des Lames. Un novice choisit un maître, convient des engagements de son apprentissage et accomplit un parcours. La dignité n’est ni héréditaire ni achetable avec de l’argent réel ou des crédits du jeu. L’Ordre du Seuil protège les arches et les réserves de la Guilde des Passeurs ; ses chevaliers ne servent pas de champions ou de mercenaires dans les guerres féodales."
+   "Les quatre Ordres établis sont le Reliquaire, les Veilleurs, l’Aube et le Seuil. Leurs vœux sont consignés dans le Livre des Lames. Un novice choisit un maître, convient des engagements de son apprentissage et accomplit un parcours. La dignité n’est ni héréditaire ni achetable avec de l’argent réel ou des crédits du jeu. L’adoubement reconnu confère une noblesse personnelle de mérite, non héréditaire. L’Ordre du Seuil protège les arches et les réserves de la Guilde des Passeurs ; ses chevaliers ne servent pas de champions ou de mercenaires dans les guerres féodales."
   ],
   [
    "p",
@@ -69,7 +73,7 @@
   ],
   [
    "p",
-   "Un personnage peut être chevalier sans détenir actuellement une lame reconnue ou un équipement énergétique. Pour les utiliser, il doit disposer des droits de garde correspondants, d’une communion de la Lame valide selon la règle 113 et de la validation de l’accessoire lors d’un événement physique. Les lames anciennes possèdent leur registre de porteurs, leurs actes de garde et leurs serments. Elles ne sont pas des consommables commerciaux ordinaires."
+   "Un personnage peut être chevalier sans détenir actuellement une lame sacrée ou une armure chevaleresque reconnue. Pour utiliser ces équipements sacrés, il doit disposer des droits de garde, d’une communion valide selon la règle 113 et de la validation de l’accessoire lors d’un événement physique. Il peut bénéficier du privilège nobiliaire ordinaire sans communion. Les lames anciennes possèdent leur registre de porteurs, leurs actes de garde et leurs serments. Elles ne sont pas des consommables commerciaux ordinaires."
   ],
   [
    "p",
@@ -101,19 +105,27 @@
   ],
   [
    "h",
-   "Règle 90. Le champ chevaleresque et la lame sacrée"
+   "Règle 90. Le privilège de la lame, les boucliers et le champ chevaleresque"
   ],
   [
    "p",
-   "Dans la fiction, un chevalier dont l’armure énergétique est active est insensible aux projectiles conventionnels ; seule une lame énergétique peut traverser son champ. L’activation exige une dignité reconnue, les droits sur l’équipement et une communion de la Lame valide selon la règle 113. Une armure décorative ne procure aucun avantage. Les protections réelles et la séparation physique des phases restent obligatoires ; l’imprégnation est exclusivement fictionnelle."
+   "Dans la fiction, le bouclier nobiliaire dévie les projectiles conventionnels et les impacts trop rapides ; seules les lames adaptées, dont la pénétration est réputée contrôlée, peuvent franchir le champ. Ce bouclier technologique ordinaire et le droit de porter une lame nobiliaire sont réservés aux nobles reconnus, quelle que soit leur forme de noblesse. Le droit est un attribut de statut, non une nouvelle compétence ; il ne requiert ni communion, ni Nacre, ni Pass. Pour le prototype, une déclaration d’équipement ordinaire reconnue suffit au registre ; aucun prix ou coût de cycle supplémentaire n’est fixé, aucun objet rare n’est créé. La tenue de cour peut représenter le dispositif par une broche, un bracelet, une ceinture ou un boîtier inoffensif."
   ],
   [
    "p",
-   "Pour les duels et phases de lames autorisés, chaque chevalier dispose de 2 points d’intégrité. Une touche énergétique valide retire un point. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité. Une touche ne vaut pas blessure réelle et n’implique aucune obligation de mise à mort RP. Les duels peuvent être arbitrés à la première touche valide si les parties et l’arbitre ont choisi ce format avant la rencontre."
+   "Le champ chevaleresque est une technologie sacrée distincte, liée à la lame et à l’armure reconnues, à la dignité, aux droits de garde, au chapitre et à la communion valide de la règle 113. Il protège également contre les projectiles conventionnels et exige une lame énergétique compatible pour être franchi. Le noble ordinaire ne reçoit ni champ sacré, ni privilège d’imprégnation, ni bonus de champion. Un chevalier sans communion peut utiliser le bouclier ordinaire s’il satisfait à ses conditions, jamais le champ sacré. Les deux protections ne s’additionnent pas. Une armure décorative ne prouve aucun droit. Les protections réelles et la séparation des phases restent obligatoires."
   ],
   [
    "p",
-   "Les avantages liés au champ dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un chevalier peut, par exemple, recevoir le droit de participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+   "Pour les duels et phases de lames autorisés, chaque noble admissible, chevalier ou non, dispose de 2 points d’intégrité. Une touche valide selon les consignes retire un point, sans mesurer la vitesse ni chercher à reproduire une pénétration réelle. Proposition de comptage pour le pilote : une lame nobiliaire déclarée compatible avec les champs du format et une lame sacrée reconnue suivent les mêmes règles de touches ; aucun bonus d’intégrité du bouclier ou du champ. La compatibilité fictionnelle des équipements est annoncée avant la phase et ne constitue jamais une validation du matériel réel. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité ; aucun décès ou transfert de bien automatique. Format à la première touche possible si annoncé, accepté et arbitré avant la rencontre. Un participant peut toujours choisir une résolution symbolique ou se retirer sans sanction HRP ou RP automatique."
+  ],
+  [
+   "p",
+   "Les avantages liés aux champs dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un noble admissible peut, par exemple, participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun porteur de champ actif ne participe comme cible à une phase de tir pour éprouver ce champ ; il peut choisir un autre rôle ou une phase conventionnelle autorisée sans champ actif. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+  ],
+  [
+   "p",
+   "Le duel d’honneur est un usage du Cérémonial : demander réparation, proposer excuses, médiation ou défi, désigner témoins, convenir librement d’un format symbolique ou d’une phase physique spécifiquement approuvée. Un défi ne crée pas une obligation de combattre. Le refus, retrait ou choix d’une alternative ne coûte aucun sceau ni prestige automatiquement ; seuls des actes et conséquences reconnus suivent les règles ordinaires. Aucun duel improvisé au banquet, aucune issue imposée, aucune cession de fief ou condamnation automatique."
   ],
   [
    "h",
@@ -121,7 +133,7 @@
   ],
   [
    "p",
-   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales."
+   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales. Le privilège de la lame et du bouclier nobiliaires ne donne aucun bonus de force stratégique."
   ],
   [
    "p",
@@ -129,7 +141,7 @@
   ],
   [
    "h",
-   "Le chevalier n’est pas invincible dans le jeu physique"
+   "Ni le noble ni le chevalier ne sont invincibles dans le jeu physique"
   ],
   [
    "p",
@@ -153,7 +165,7 @@
   ],
   [
    "p",
-   "Barème pilote proposé : un chevalier souhaitant activer son champ pour un cycle doit disposer d’une lame et d’une armure reconnues, de l’autorisation du chapitre et d’une communion validée. Le chapitre ou un mécène fournit 1 N de sa propre réserve fictionnelle par chevalier et par cycle d’usage actif. Le coût est enregistré une seule fois avant les combats de ce cycle, y compris si le chevalier participe à plusieurs activités autorisées ; il ne doit pas être redébité lors d’une rencontre. L’état expire à la prochaine ouverture. L’absence de communion n’enlève pas le titre chevaleresque, mais empêche l’usage du champ et le bonus de champion. La chevalerie et l’usage défensif restent accessibles sans Pass de Maison, sauf restrictions de l’Ordre du Seuil. Ce coût s’ajoute à la demande de Nacre des Passeurs et des recherches : il doit être éprouvé avant mise en production."
+   "Barème pilote proposé : un chevalier souhaitant activer son champ pour un cycle doit disposer d’une lame et d’une armure reconnues, de l’autorisation du chapitre et d’une communion validée. Le chapitre ou un mécène fournit 1 N de sa propre réserve fictionnelle par chevalier et par cycle d’usage actif. Le coût est enregistré une seule fois avant les combats de ce cycle, y compris si le chevalier participe à plusieurs activités autorisées ; il ne doit pas être redébité lors d’une rencontre. L’état expire à la prochaine ouverture. L’absence de communion n’enlève pas le titre chevaleresque ni la noblesse de mérite, mais empêche l’usage du champ sacré et le bonus de champion. Le bouclier nobiliaire ordinaire ne demande aucune communion et ne permet jamais ce bonus. La chevalerie et l’usage défensif restent accessibles sans Pass de Maison, sauf restrictions de l’Ordre du Seuil. Ce coût s’ajoute à la demande de Nacre des Passeurs et des recherches : il doit être éprouvé avant mise en production."
   ],
   [
    "p",

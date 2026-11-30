@@ -243,6 +243,10 @@ export async function leave(db: Db, a: Actor) {
       (a IN (SELECT id FROM people WHERE account=$1) OR b IN (SELECT id FROM people WHERE account=$1))`,
       [m.account],
     )
+    await db.query(
+      "UPDATE lineage_declarations SET status='SUPERSEDED' WHERE person IN (SELECT id FROM people WHERE account=$1) AND status='PENDING'",
+      [m.account],
+    )
     await notify(db, m.account, `Votre place préparatoire chez ${h.name} a été libérée.`)
   }
   await recalc(db, h.id)

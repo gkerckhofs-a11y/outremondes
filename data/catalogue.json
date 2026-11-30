@@ -562,6 +562,20 @@
     "THEOLOGIE",
     "NAVIGATION"
    ]
+  },
+  {
+   "id": "GARDIEN_CEREMONIALS",
+   "name": "Gardien des Cérémonials",
+   "initial": [
+    "PROTOCOLE",
+    "CEREMONIAL",
+    "HERALDIQUE"
+   ],
+   "options": [
+    "ARTS",
+    "CONTRATS",
+    "CHRONIQUE"
+   ]
   }
  ],
  "skills": [

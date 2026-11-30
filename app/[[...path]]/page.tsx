@@ -8,6 +8,7 @@ import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboardin
 import { Terminal, Help, Contributions, Recruiting } from '../../ui/workspace'
 import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
+import { NobilityDesk } from '../../ui/nobility'
 import { Staff } from '../../ui/staff'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
@@ -63,6 +64,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
         return <Staff a={privatePage()} />
       case 'aide':

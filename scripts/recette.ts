@@ -141,6 +141,23 @@ try {
   success(
     'Portail ordinateur et mobile, six blasons, bibliothèque, règles, atlas et navigation clavier',
   )
+  for (const page of [p, m]) {
+    await page.goto(base + '/bibliotheque/mondes')
+    await page.getByRole('link', { name: /Cérémonial des six Maisons/ }).click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Cérémonial des six Maisons/ }),
+    ).toBeVisible()
+    expect(await page.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(
+      true,
+    )
+    await page.goto(base + '/regles/regles-ii#noblesse')
+    await expect(page.locator('#noblesse')).toHaveText(/La noblesse dans l’Imperium/)
+    await page.goto(base + '/regles/regles-iii')
+    await expect(
+      page.getByRole('heading', { name: 'Gardien des Cérémonials', exact: true }),
+    ).toBeVisible()
+  }
+  success('Neuvième Livre du Monde et guides joueurs V0.5 sur ordinateur et mobile')
   const email = 'joueur-' + randomUUID() + '@example.test',
     password = 'Un-compte-de-test-2026'
   await m.goto(base + '/maisons/valdrenn')
@@ -184,8 +201,8 @@ try {
   await p.getByLabel(/Histoire du personnage/).fill('Récit réservé de la recette')
   await p.getByLabel(/Ambition · privée/).fill('Écrire une complainte')
   await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
-  await p.getByLabel('Métier civil').selectOption('DIPLOMATE')
-  await p.getByLabel('Compétence complémentaire').selectOption('HERALDIQUE')
+  await p.getByLabel('Métier civil').selectOption('GARDIEN_CEREMONIALS')
+  await p.getByLabel('Compétence complémentaire').selectOption('ARTS')
   for (const [i, box] of (await p.getByLabel('Texte de la rumeur').all()).entries())
     await box.fill('Rumeur privée ' + i)
   await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
@@ -202,6 +219,31 @@ try {
   expect(await p.locator('main').innerText()).not.toContain('Rumeur privée')
   success(
     'Inscription mobile, confirmation sur un second appareil, candidature, quatre étapes de fiche et terminal personnel',
+  )
+  await p.goto(base + '/personnage')
+  await p.getByText('Déclarer ou actualiser ma situation', { exact: true }).click()
+  await p.getByLabel('Situation déclarée').selectOption('EXTERNAL_NOBLE')
+  await p.getByLabel('Lignage extérieur').selectOption('sereim')
+  await p
+    .getByLabel('Provenance RP et référence à examiner')
+    .fill('Déposition confidentielle sur Ariane')
+  await p.getByLabel(/Je consens à présenter/).check()
+  await p.getByRole('button', { name: 'Enregistrer ma déclaration' }).click()
+  await p.goto(base + '/jeu')
+  await expect(p.getByText(/Aucun droit de port nobiliaire reconnu/)).toBeVisible()
+  await sp.goto(base + '/regie/noblesse')
+  const claim = sp.locator('details.record').filter({ hasText: 'Ariane de Meros' })
+  await claim.locator('summary').click()
+  await claim
+    .getByLabel('Attestation motivée de l’autorité du lignage')
+    .fill('Admission examinée par la régie')
+  await claim.getByRole('button', { name: 'Reconnaître cette admission' }).click()
+  await p.goto(base + '/personnage')
+  await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  await expect(p.getByText(/Droit de port reconnu pour la lame/)).toBeVisible()
+  expect(await p.content()).not.toContain('Déposition confidentielle sur Ariane')
+  success(
+    'Noble extérieur en régie, admission indépendante de la Maison d’accueil et motif confidentiel',
   )
   const founder = await apiLogin(find('fondateur')),
     fc = await pageFor(founder)
@@ -244,6 +286,12 @@ try {
       choix: 'soumettre',
       revision,
       nom: 'Fondateur numéro ' + i,
+      situation: i < 4 ? 'LINEAGE' : 'RETINUE',
+      fondement: 'ADMISSION',
+      provenance: 'Acte confidentiel de test nobiliaire',
+      consentement: 'oui',
+      visibilité: i === 0 ? 'PUBLIC' : 'PRIVATE',
+      publication: 'oui',
       origine: 'Meros',
       présentation: 'Présentation de test',
       histoire: 'Réservé',
@@ -266,16 +314,24 @@ try {
   }
   await fc.goto(base + houseURL.pathname)
   expect(await fc.locator('input[name="membres"]:checked').count()).toBe(6)
+  const claimants = fc.locator('input[name="nobles"]')
+  expect(await claimants.count()).toBe(4)
+  for (const c of await claimants.all()) await c.check()
   await fc.getByRole('button', { name: 'Soumettre le dossier' }).click()
   await sp.goto(base + '/regie')
   const proof = sp.locator('#fondations details').filter({ hasText: '6 fiches' })
   await proof.locator('summary').click()
   await proof.getByLabel('Premier fief').selectOption('ronce')
   await proof.getByRole('button', { name: 'Reconnaître la Maison' }).click()
-  for (const g of pages) {
+  for (const [i, g] of pages.entries()) {
     await g.goto(base + '/jeu')
     await expect(g.getByText('Préparation de la campagne')).toBeVisible()
     await expect(g.getByText(/Fief ancestral · Ronce/)).toBeVisible()
+    await expect(
+      g.getByText(
+        i < 4 ? /Droit de port reconnu pour la lame/ : /Aucun droit de port nobiliaire reconnu/,
+      ),
+    ).toBeVisible()
   }
   await sp.goto(base + '/regie')
   await sp.locator('#actes summary').filter({ hasText: 'reconnaissance' }).click()
@@ -283,6 +339,24 @@ try {
   success(
     'Fondation, cinq liens individuels, hommage, six fiches distinctes, investiture de Ronce et six terminaux',
   )
+  await fc.goto(base + '/jeu/ma-maison')
+  await fc.getByText('Publication et recrutement de la Maison').click()
+  await fc.getByLabel('Publier la Maison dans l’annuaire.').check()
+  await fc.getByRole('button', { name: 'Enregistrer les préférences' }).click()
+  const cadet = pages[1]
+  await cadet.goto(base + '/personnage')
+  await cadet.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  const anon = await browser.newContext()
+  const visiteur = await anon.newPage()
+  await visiteur.goto(cadet.url())
+  await expect(visiteur.getByText(/Droit de port reconnu pour la lame/)).toBeVisible()
+  expect(await visiteur.content()).not.toMatch(
+    /Acte confidentiel de test nobiliaire|Motifs publics · Noblesse de lignage|<[^>]+>Lord de la Maison/,
+  )
+  await visiteur.goto(base + '/regie/noblesse')
+  await expect(visiteur.getByRole('heading', { name: 'Se connecter' })).toBeVisible()
+  await anon.close()
+  success('Quatre nobles, deux membres de suite et confidentialité du motif sur une fiche publique')
   expect(errors).toEqual([])
   await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
 } finally {

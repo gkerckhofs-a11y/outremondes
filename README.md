@@ -26,12 +26,14 @@ Le [guide du pilote](docs/pilote.md) explique comment démarrer PostgreSQL, char
 
 ![Portail du pilote sur ordinateur](docs/apercu-portail.webp)
 
+Le [compte rendu du correctif V0.5](docs/recette-correctif-lot-1.md) présente la migration, les cas de noblesse et les parcours vérifiés.
+
 ## Documents de conception
 
 Le Ludificateur, dossier des 29 et 30 novembre 2026. Les documents de travail sont conservés dans le [dossier Développement](https://drive.google.com/drive/folders/1mxvuC9M85gGQXKEe2dWw7gufd6jUe9gu).
 
 - [Cahier des charges général V0.2](https://docs.google.com/document/d/1OmssP_hMEOXy9hFOynpBfOYtlewLS7XnofI8HxkwzSw/edit?usp=drivesdk) et [audit des sept lots et conditions de lancement V1.0](https://docs.google.com/document/d/1nmSSd7uFtQeFHFA-5K12w10Hrr0yyNFUb7l-fVemt4s/edit?usp=drivesdk).
-- [Bible de l’univers V0.1](https://docs.google.com/document/d/1XM1lBUBqrlJIetW8wUGhmMlSwd5AbEMvogPQ1dVORv8/edit?usp=drivesdk) et [Livre des Règles V0.4](https://docs.google.com/document/d/1zyEitsQrZstrftt2Hl4K7qmaTIkeTDEKxx_dPiKe86E/edit?usp=drivesdk).
+- [Bible de l’univers V0.1](https://docs.google.com/document/d/1XM1lBUBqrlJIetW8wUGhmMlSwd5AbEMvogPQ1dVORv8/edit?usp=drivesdk) et [Livre des Règles V0.5](https://docs.google.com/document/d/1v_nLsFoU7dffPXm92QPy143L9ICt5N8pKdMFyZy8eOA/edit?usp=drivesdk).
 - [Référentiel des compétences et interactions RP V0.1](https://docs.google.com/document/d/1gxhPMNF4dVfR6tcseDYrzWu5ZIVR9gglGuvJNIA8T7M/edit?usp=drivesdk) et [proposition de charte graphique V0.2](https://drive.google.com/file/d/1ftN93R9eqJtjeA2wQ-8CG8hFdtJM_vRB/view?usp=drivesdk).
 
 | Lot | Cahier des charges |

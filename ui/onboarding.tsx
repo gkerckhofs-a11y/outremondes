@@ -19,6 +19,9 @@ import {
   type R,
   type Search,
 } from './shared'
+import { latestDeclaration } from '../lib/nobility'
+import { situationNames, claimStates } from '../lib/nobility-labels'
+import { ClaimEditor, PrivateNobility } from './nobility'
 import { JobPicker } from './jobs'
 export async function Dashboard({ a }: { a: Actor }) {
   const db = pool(),
@@ -112,6 +115,9 @@ export async function Dashboard({ a }: { a: Actor }) {
         {access.some((x) =>
           ['régie', 'support', 'modération', 'comptes', 'éditer'].includes(x.role),
         ) && <a href="/regie">Régie</a>}
+        {access.some((x) => x.role === 'héraut') && (
+          <a href="/regie/noblesse">Mes dossiers de lignage</a>
+        )}
         <a href="/compte">Mon compte</a>
       </nav>
     </Page>
@@ -233,6 +239,13 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
   const hom = await one(db, 'SELECT * FROM homages WHERE house=$1 ORDER BY version DESC LIMIT 1', [
     id,
   ])
+  const claimants = lead
+    ? await rows(
+        db,
+        `SELECT p.id,p.sheet->>'nom' nom FROM people p JOIN LATERAL (SELECT * FROM lineage_declarations WHERE person=p.id ORDER BY revision DESC LIMIT 1) d ON true WHERE p.house=$1 AND p.state='approuvé' AND d.lineage=$1 AND d.situation='LINEAGE' AND d.consent AND d.status='PENDING' ORDER BY nom`,
+        [id],
+      )
+    : []
   const invites = lead
     ? await rows(
         db,
@@ -350,6 +363,26 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
                   </label>
                 ))}
               </fieldset>
+              <Input
+                name="nomLignage"
+                label="Nom du lignage fondateur"
+                value={h.name}
+                max={100}
+                required
+              />
+              <fieldset>
+                <legend>Membres nobles proposés pour le lignage initial</legend>
+                <p>
+                  Cochez individuellement les demandes consenties à inclure dans l’acte. Une liste
+                  vide est recevable.
+                </p>
+                {claimants.map((m) => (
+                  <label className="check" key={m.id}>
+                    <input type="checkbox" name="nobles" value={m.id} />
+                    {m.nom}
+                  </label>
+                ))}
+              </fieldset>
               <Btn>Soumettre le dossier</Btn>
             </Form>
           </Panel>
@@ -434,9 +467,10 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   const sh = p.sheet,
     step = Math.max(1, Math.min(4, parseInt(q.etape) || 1)),
     labels = ['Identité', 'Histoire et famille', 'Métier et rumeurs', 'Relecture']
+  const declaration = step === 4 ? await latestDeclaration(db, p.id) : null
   if (p.state === 'actif') {
     const h = await one(db, 'SELECT name,listed FROM houses WHERE id=$1', [p.house])
-    const title = await one(db, 'SELECT 1 FROM titles WHERE person=$1', [p.id])
+    const title = await one(db, 'SELECT 1 FROM titles WHERE person=$1 AND ended_at IS NULL', [p.id])
     const grant = await one(
       db,
       "SELECT goods FROM grants WHERE kind='personnage' AND beneficiary=$1",
@@ -500,6 +534,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             <ImageForm back="/personnage" />
           </Panel>
         </div>
+        <PrivateNobility person={p.id} home={p.house} edit />
         <FamilyForms a={a} p={p} />
       </Page>
     )
@@ -518,6 +553,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
           </p>
           <a href="/accueil">Retrouver mon parcours</a>
         </Panel>
+        <PrivateNobility person={p.id} home={p.house} edit />
         <FamilyForms a={a} p={p} />
       </Page>
     )
@@ -576,6 +612,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   items={beliefs}
                   value={sh.croyance}
                 />
+                <ClaimEditor person={p.id} home={p.house} />
                 <Area label="Histoire du personnage · privée" name="histoire" value={sh.histoire} />
                 <Area label="Ambition · privée" name="ambition" value={sh.ambition} />
                 <Area
@@ -622,6 +659,16 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               </>
             ) : (
               <>
+                <h3>Ma déclaration de situation</h3>
+                <p>
+                  {declaration
+                    ? (situationNames[declaration.situation as keyof typeof situationNames] ||
+                        'Ancienne prétention') +
+                      ' · ' +
+                      claimStates[declaration.status]
+                    : 'Suite par défaut'}
+                </p>
+                <a href="/personnage?etape=2">Revoir ma déclaration privée</a>
                 <h3>Aperçu de la fiche publique</h3>
                 <label className="check">
                   <input
@@ -650,7 +697,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   ))}
                 </details>
                 <p>
-                  Règles V0.4 · Compétence complémentaire{' '}
+                  Règles V0.5 · Compétence complémentaire{' '}
                   {skills.get(sh.complément)?.name || 'à choisir'}.
                 </p>
               </>

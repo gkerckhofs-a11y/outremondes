@@ -12,6 +12,7 @@ import {
   type Fields,
 } from './db'
 import { house, recalc, changeTerms } from './recruit'
+import { foundingRoster, registerFoundation } from './nobility'
 import { activate } from './characters'
 
 export async function homage(db: Db, a: Actor, f: Fields) {
@@ -96,7 +97,14 @@ export async function submitHouse(db: Db, a: Actor, f: Fields) {
     'Rechargez le dossier du fondateur.',
   )
   const ids = [...new Set((f.membres || '').split(',').filter(Boolean))]
-  const snapshot = await dossier(db, h, ids)
+  const proof = await dossier(db, h, ids)
+  const nobles = await foundingRoster(
+    db,
+    h.id,
+    proof.members.map((m) => m.person),
+    (f.nobles || '').split(',').filter(Boolean),
+  )
+  const snapshot = { ...proof, nobles, lineageName: field(f, 'nomLignage', 100, false) || h.name }
   await db.query(
     "UPDATE houses SET state='soumis',selected=$2,snapshot=$3,revision=revision+1 WHERE id=$1",
     [h.id, ids, snapshot],
@@ -149,7 +157,35 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
     await notify(db, h.founder, `Fondation · ${f.choix}. ${reason}`)
   } else {
     requireThat(f.choix === 'reconnu', 'décision', 'Décision invalide.')
-    const proof = await dossier(db, h, h.selected)
+    requireThat(
+      Array.isArray(h.snapshot.nobles) && h.snapshot.lineageName,
+      'revision_obsolète',
+      'Renvoyez le dossier au fondateur pour présenter la version V0.5 et sa liste de lignage.',
+    )
+    const core = await dossier(db, h, h.selected)
+    requireThat(
+      !core.members.some((m) => m.id === a.id),
+      'mandat_absent',
+      'Une autre personne habilitée doit reconnaître cette fondation.',
+    )
+    const nobles = await foundingRoster(
+      db,
+      h.id,
+      core.members.map((m) => m.person),
+      h.snapshot.nobles.map((x: { person: string }) => x.person),
+    )
+    const proof = { ...core, nobles, lineageName: h.snapshot.lineageName }
+    requireThat(
+      nobles.length === h.snapshot.nobles.length &&
+        nobles.every(
+          (n, i) =>
+            n.person === h.snapshot.nobles[i].person &&
+            n.revision === h.snapshot.nobles[i].revision &&
+            n.visibility === h.snapshot.nobles[i].visibility,
+        ),
+      'revision_obsolète',
+      'Le dossier de lignage doit être présenté à nouveau.',
+    )
     requireThat(
       proof.homage === h.snapshot.homage &&
         proof.members.every(
@@ -172,6 +208,15 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
     await db.query(
       'INSERT INTO titles(house,person,act) SELECT $1,id,$3 FROM people WHERE account=$2',
       [h.id, h.founder, act!.id],
+    )
+    await registerFoundation(
+      db,
+      a,
+      act!.id,
+      h.id,
+      proof.lineageName,
+      proof.members.find((m) => m.id === h.founder)!.person,
+      nobles,
     )
     await db.query("INSERT INTO grants(kind,beneficiary,goods,source) VALUES('trésor',$1,$2,$3)", [
       h.id,

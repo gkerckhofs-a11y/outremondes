@@ -1,4 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
+import {
+  attestLegacyLineage,
+  proposeHistorical,
+  declareStatus,
+  reviewDeclaration,
+  revokeRecognition,
+} from '../../../lib/nobility'
 import sharp from 'sharp'
 import { askLink, consume, digest, login, origin, register, session } from '../../../lib/auth'
 import {
@@ -67,7 +74,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     const form = await req.formData(),
       f: Fields = {}
     for (const [key, value] of form) if (typeof value === 'string') f[key] = value
-    if (form.has('membres')) f.membres = form.getAll('membres').join(',')
+    for (const key of ['membres', 'nobles']) if (form.has(key)) f[key] = form.getAll(key).join(',')
     back = localReturn(f.retour)
     dest = back
     switch (name) {
@@ -127,6 +134,24 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'déclaration-lignage': {
+              const p = await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
+              requireThat(p, 'personnage', 'Votre personnage est nécessaire.')
+              await declareStatus(db, a, p.id, f)
+              break
+            }
+            case 'examiner-lignage':
+              await reviewDeclaration(db, a, f)
+              break
+            case 'révoquer-noblesse':
+              await revokeRecognition(db, a, f)
+              break
+            case 'sourcer-archive':
+              await proposeHistorical(db, a, f)
+              break
+            case 'attester-lignage':
+              await attestLegacyLineage(db, a, f)
+              break
             case 'canon':
               await canonEdit(db, a, f)
               break

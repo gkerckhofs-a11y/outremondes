@@ -1,5 +1,6 @@
 import { helpReply } from '../lib/help'
 import { notFound } from 'next/navigation'
+import { PrivateNobility } from './nobility'
 import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
@@ -70,7 +71,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const fief = await one(db, 'SELECT name FROM fiefs WHERE ancestral=$1', [h.id])
   const members = await rows(
     db,
-    `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
+    `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
     [h.id],
   )
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
@@ -80,6 +81,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       kicker="Terminal de l’Imperium"
     >
       <GameNav />
+      {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
       {section !== 'ma-maison' && (
         <div className="cols">
           <Panel title="Aujourd’hui">

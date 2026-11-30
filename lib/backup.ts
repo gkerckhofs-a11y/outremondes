@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
 const tables = [
   'accounts',
@@ -24,20 +25,34 @@ const tables = [
   'editorial_notes',
   'canon_editions',
   'public_support',
+  'lineage_declarations',
+  'nobility_acts',
+  'nobility_recognitions',
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
   try {
     await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
     const data: Record<string, unknown[]> = {}
-    for (const t of tables)
-      data[t] = (
-        await rows(c, `SELECT to_jsonb(x) AS record FROM "${t}" x ORDER BY to_jsonb(x)::text`)
-      ).map((x) => x.record)
     const migrations = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map(
       (x) => x.name,
     )
-    const campaign = await one(c, 'SELECT kind,rules FROM campaign')
+    const modern = migrations.includes('005-noblesse-v05.sql')
+    const included = modern
+      ? tables
+      : tables.filter(
+          (t) => !['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t),
+        )
+    for (const t of included)
+      data[t] = (
+        await rows(c, `SELECT to_jsonb(x) AS record FROM "${t}" x ORDER BY to_jsonb(x)::text`)
+      ).map((x) => x.record)
+    const campaign = await one(
+      c,
+      modern
+        ? 'SELECT kind,rules,reference_rules FROM campaign'
+        : 'SELECT kind,rules FROM campaign',
+    )
     await c.query('COMMIT')
     return { format: 1, campaign, migrations, data }
   } catch (e) {
@@ -52,7 +67,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
   try {
     await c.query('BEGIN')
     await c.query("SELECT pg_advisory_xact_lock(hashtext('outremondes:campaign:write'))")
-    const kind = await one(c, 'SELECT kind,rules FROM campaign')
+    const kind = await one(c, 'SELECT kind,rules,reference_rules FROM campaign')
     requireThat(
       copy.format === 1 &&
         kind?.kind === copy.campaign?.kind &&
@@ -61,8 +76,14 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       'La campagne et le format doivent correspondre.',
     )
     const schema = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map((x) => x.name)
+    const fix = '005-noblesse-v05.sql'
+    const legacy =
+      schema.at(-1) === fix &&
+      JSON.stringify(schema.slice(0, -1)) === JSON.stringify(copy.migrations)
     requireThat(
-      JSON.stringify(schema) === JSON.stringify(copy.migrations),
+      (JSON.stringify(schema) === JSON.stringify(copy.migrations) &&
+        kind?.reference_rules === copy.campaign?.reference_rules) ||
+        legacy,
       'schéma',
       'Les migrations doivent correspondre.',
     )
@@ -86,12 +107,15 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
+        continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(copy.data[t])],
       )
     }
+    if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
     await c.query(
       `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,
     )

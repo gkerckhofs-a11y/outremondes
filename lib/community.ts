@@ -259,7 +259,7 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
     case 'mandat': {
       await permit(db, a, 'régie')
       requireThat(
-        ['recruter', 'hommage', 'éditer'].includes(f.rôle),
+        ['recruter', 'hommage', 'héraut', 'éditer'].includes(f.rôle),
         'mandat',
         'Ce mandat doit être configuré par l’exploitant.',
       )
@@ -331,8 +331,8 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
   await audit(db, a.id, 'régie.' + f.choix, f.compte || f.maison || f.ouvrage || f.id, reason)
 }
 export const publicPeople = `SELECT p.id,p.house,h.name maison,p.historical,p.sheet->>'nom' nom,p.sheet->>'présentation' présentation,
-  p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,p.profession, t.person IS NOT NULL AS lord
-  FROM people p JOIN houses h ON h.id=p.house LEFT JOIN titles t ON t.person=p.id
+  p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,p.profession, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
+  FROM people p JOIN houses h ON h.id=p.house LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
   WHERE p.published AND h.listed AND p.state IN ('actif','historique') AND h.state IN ('historique','reconnu')`
 export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,
   COALESCE(p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version

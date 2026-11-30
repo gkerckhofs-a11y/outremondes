@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -14,6 +14,10 @@
   [
    "p",
    "Référence : Livre des Règles intégral V0.4. Les règles numérotées ci-dessous reprennent le référentiel ; les exemples RP et modèles de rencontre sont des conseils d’interprétation et ne donnent aucun bonus supplémentaire. Les activités nécessitant un module non ouvert restent indisponibles mécaniquement."
+  ],
+  [
+   "p",
+   "Mise à jour — Livre des Règles V0.5 : La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 18 métiers, 23 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
   ],
   [
    "h",
@@ -86,6 +90,22 @@
   [
    "p",
    "À jouer : Invitez des personnages aux ambitions différentes à un salon, proposez un sujet de débat ou réunissez les contributions d’un mécène pour une œuvre. Utilisez le protocole pour valoriser les personnes, sans imposer de hiérarchie réelle ni de relation personnelle."
+  ],
+  [
+   "h",
+   "Gardien des Cérémonials"
+  ],
+  [
+   "p",
+   "Il préserve et transmet les usages des cours, prépare les préséances, les réceptions, les Conseils, les bals, les mariages, les funérailles, les investitures et les défis d’honneur. Compétences : Protocole, Cérémonial, Héraldique. Complément : Arts, Contrats ou Chronique. Il conseille l’hôte et peut exercer une prestation rémunérée en crédits fictifs selon un contrat reconnu. Il n’a ni monopole des rencontres, ni pouvoir de sanction, de validation de titre, d’adoubement, de jugement ou d’arbitrage par son seul métier. Les mandats, consentements et procédures ordinaires restent nécessaires. Le Cérémonial des six Maisons est son livre de référence."
+  ],
+  [
+   "p",
+   "À jouer : un Lord vous commande un bal. Vous préparez ses cartons, vérifiez les prédicats et la qualité des délégations, proposez un plan de table et présentez les usages des six cours. Pendant la réception, vous accueillez les invités, annoncez les moments du programme et aidez à résoudre un impair par la parole. Vous pouvez également préparer une union, un hommage funèbre ou une audience. Les actes sont confirmés par leurs parties et mandataires. La présence, le nombre de cérémonies et la réputation ne donnent pas de récompense automatique."
+  ],
+  [
+   "p",
+   "Carrière : l’apprenti assiste un maître ou une école ; le compagnon peut se présenter comme Gardien des Cérémonials de Maison ; le maître, après le parcours réglementaire de maîtrise, peut porter la fonction de maître des cérémonies dans son domaine. La charge éventuelle de Grand Gardien des Cérémonials de la Cour impériale exige une nomination reconnue distincte du grade. Une académie ou une école peut enseigner les usages, sans créer automatiquement une nouvelle guilde ou un siège impérial."
   ],
   [
    "h",
@@ -437,7 +457,7 @@
   ],
   [
    "p",
-   "Aptitudes réservées à la dignité de chevalier. Elles autorisent uniquement les interactions prévues pour les lames et protections fictives, dans les phases de jeu et avec les accessoires approuvés. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
+   "Aptitudes sacrées réservées à la dignité de chevalier. Elles concernent la lame consacrée et le champ sacré, distincts des équipements nobiliaires ordinaires. Elles autorisent uniquement les interactions prévues, dans les phases de jeu et avec les accessoires approuvés. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
   ],
   [
    "p",

@@ -30,6 +30,13 @@ import {
   publicWorks,
 } from '../lib/community'
 import { canonEdit } from '../lib/publication'
+import {
+  proposeHistorical,
+  declareStatus,
+  latestDeclaration,
+  reviewDeclaration,
+  revokeRecognition,
+} from '../lib/nobility'
 import { historicalReferences } from '../lib/history'
 import { snapshot, restore } from '../lib/backup'
 
@@ -157,16 +164,16 @@ after(async () => {
   if (cluster) await cluster.stop()
   if (local) await rm(local, { recursive: true, force: true })
 })
-test('T01, T63–65 · sept guides, huit livres publics et aucun chapitre scellé', async () => {
+test('T01, T63–65 · sept guides, neuf livres publics et aucun chapitre scellé', async () => {
   const library = await books()
   assert.equal(library.filter((b) => b.category === 'guide').length, 7)
-  assert.equal(library.filter((b) => b.category === 'monde').length, 8)
+  assert.equal(library.filter((b) => b.category === 'monde').length, 9)
   assert.equal(library.filter((b) => b.slug === 'regles-viii').length, 0)
   assert.doesNotMatch(
     JSON.stringify(library.find((b) => b.slug === 'monde-8')),
     /Seconde partie|archives scellées/i,
   )
-  assert.equal(catalogue.jobs.length, 17)
+  assert.equal(catalogue.jobs.length, 18)
   for (const job of catalogue.jobs) {
     assert.equal(new Set([...job.initial, ...job.options]).size, 6)
   }
@@ -593,6 +600,315 @@ test('T48–49 · les lignages attestés relient les Maisons et peuvent être r�
     (await rows(db(), 'SELECT * FROM grants WHERE beneficiary=$1', [ancestor.id])).length,
     0,
   )
+})
+
+async function projectForNobility() {
+  const founder = await makeActor('Origine du projet'),
+    id = await makeFoundation(founder),
+    actors = [founder]
+  for (let i = 1; i < 6; i++) {
+    const a = await makeActor('Compagnon ' + i)
+    await add(id, founder, a)
+    actors.push(a)
+  }
+  await approvedHomage(id, founder)
+  const people = []
+  for (const a of actors) {
+    await sheet(a)
+    people.push((await getPerson(db(), a.id))!.id as string)
+  }
+  return { id, actors, people, founder }
+}
+async function claimFor(a: Actor, fields: Fields) {
+  const p = (await getPerson(db(), a.id))!,
+    old = await latestDeclaration(db(), p.id)
+  return tx((c) =>
+    declareStatus(c, a, p.id, {
+      situation: 'LINEAGE',
+      fondement: 'ADMISSION',
+      provenance: 'Acte RP confidentiel N05',
+      consentement: 'oui',
+      déclarationRevision: String(old?.revision || 0),
+      ...fields,
+    }),
+  )
+}
+const projection = (person: string) => one(db(), publicPeople + ' AND p.id=$1', [person])
+const currentStatus = async (person: string) =>
+  Boolean(
+    (await one(db(), 'SELECT eligible FROM public_nobility WHERE person=$1', [person]))?.eligible,
+  )
+async function familyLink(a: Actor, b: Actor, kind: string) {
+  const pb = (await getPerson(db(), b.id))!
+  await tx((c) =>
+    familyAction(c, a, { choix: 'proposer', personne: pb.id, lien: kind, sens: 'parent' }),
+  )
+  const value = (await one(
+    db(),
+    "SELECT id FROM family WHERE proposed_by=$1 AND state='proposé' AND kind=$2",
+    [a.id, kind],
+  ))!
+  await tx((c) => familyAction(c, b, { choix: 'accepter', id: value.id }))
+  await tx((c) => familyAction(c, admin, { choix: 'reconnaître', id: value.id }))
+  return value.id as string
+}
+
+test('N01–N03 · six voix, quatre nobles explicites, deux motifs du Lord et aucun droit du seul mariage', async () => {
+  for (const immediate of [false, true]) {
+    const { id, actors, people, founder } = await projectForNobility()
+    await tx((c) => directorySettings(c, founder, { maison: id, visible: 'oui' }))
+    await claimFor(founder, { visibilité: 'PUBLIC' })
+    const kin = await familyLink(founder, actors[1], 'filiation'),
+      adoption = await familyLink(founder, actors[2], 'adoption')
+    await familyLink(founder, actors[4], 'union')
+    await claimFor(actors[1], { fondement: 'FILIATION', parenté: kin, visibilité: 'PRIVATE' })
+    await claimFor(actors[2], { fondement: 'ADOPTION', parenté: adoption, visibilité: 'PUBLIC' })
+    await claimFor(actors[3], {})
+    await assert.rejects(
+      claimFor(actors[4], { fondement: 'FILIATION', parenté: kin }),
+      /vous concernant/,
+    )
+    const payload = {
+      maison: id,
+      membres: actors.map((x) => x.id).join(','),
+      nobles: people.slice(0, 4).join(','),
+      nomLignage: 'Lignée du registre de test',
+      revision: await current(id),
+    }
+    await tx((c) => submitHouse(c, founder, payload))
+    let revision = await current(id)
+    await claimFor(actors[3], { provenance: 'Amendement de consentement' })
+    await assert.rejects(
+      tx((c) => recognize(c, admin, { maison: id, choix: 'reconnu', revision })),
+      /changé/,
+    )
+    const amended = await current(id)
+    await tx((c) => submitHouse(c, founder, { ...payload, revision: amended }))
+    revision = await current(id)
+    const fief = (await one(
+      db(),
+      "SELECT id FROM fiefs WHERE kind='fermé' AND holder IS NULL ORDER BY id LIMIT 1",
+    ))!.id
+    if (immediate)
+      await tx((c) => fiefAdmin(c, admin, { choix: 'accueil', fief, motif: 'Recette V0.5' }))
+    const f = { maison: id, choix: 'reconnu', revision, fief: immediate ? fief : '' }
+    await Promise.all([tx((c) => recognize(c, admin, f)), tx((c) => recognize(c, admin, f))])
+    for (const [i, person] of people.entries()) assert.equal(await currentStatus(person), i < 4)
+    const counts = await one(
+      db(),
+      `SELECT (SELECT count(*)::int FROM seats WHERE house=$1 AND state='actif') membres,
+      (SELECT count(*)::int FROM titles WHERE house=$1 AND ended_at IS NULL) titres,
+      (SELECT count(*)::int FROM grants WHERE beneficiary=$1 AND kind='trésor') trésor,
+      (SELECT count(*)::int FROM nobility_recognitions n JOIN people p ON p.id=n.person WHERE p.house=$1 AND kind='LINEAGE') lignage,
+      (SELECT count(*)::int FROM fiefs WHERE ancestral=$1) fiefs`,
+      [id],
+    )
+    assert.deepEqual(counts, {
+      membres: 6,
+      titres: 1,
+      trésor: 1,
+      lignage: 4,
+      fiefs: immediate ? 1 : 0,
+    })
+    assert.deepEqual((await projection(people[0]))?.public_kinds, ['LINEAGE', 'TITLE'])
+    const pub = (await projection(people[1]))!
+    assert.equal(pub.eligible, true)
+    assert.equal(pub.lord, false)
+    assert.deepEqual(pub.public_kinds, [])
+    assert.doesNotMatch(
+      JSON.stringify([
+        pub,
+        await publicFamily(db(), id),
+        await rows(db(), 'SELECT body FROM notifications WHERE account=$1', [actors[1].id]),
+      ]),
+      /Acte RP confidentiel|Amendement de consentement/,
+    )
+    assert.deepEqual((await projection(people[2]))?.public_kinds, ['LINEAGE'])
+    const src = (await one(
+      db(),
+      "SELECT source FROM nobility_recognitions WHERE person=$1 AND kind='TITLE'",
+      [people[0]],
+    ))!.source
+    const revoke = { nature: 'TITLE', acte: src, personne: people[0], motif: 'Fin du titre' }
+    await tx((c) => revokeRecognition(c, admin, revoke))
+    await tx((c) => revokeRecognition(c, admin, revoke))
+    assert.deepEqual((await projection(people[0]))?.public_kinds, ['LINEAGE'])
+    assert.equal((await projection(people[0]))?.lord, false)
+    await tx((c) => revokeRecognition(c, admin, { ...revoke, nature: 'LINEAGE' }))
+    await tx((c) => recognize(c, admin, f))
+    assert.equal(await currentStatus(people[0]), false)
+  }
+})
+
+test('N01 · lignage extérieur, mandats ciblés, consentement et acte personnel de mérite', async () => {
+  const { id, actors, people, founder } = await projectForNobility()
+  const herald = await makeActor('Héraut indépendant')
+  await db().query("INSERT INTO mandates(account,role,scope) VALUES($1,'héraut','sereim')", [
+    herald.id,
+  ])
+  await assert.rejects(claimFor(actors[1], { situation: 'EXTERNAL_NOBLE', lignage: 'inconnu' }))
+  await assert.rejects(
+    claimFor(actors[1], { situation: 'EXTERNAL_NOBLE', lignage: 'sereim', consentement: '' }),
+  )
+  await assert.rejects(claimFor(actors[1], { situation: 'DUC' }))
+  await assert.rejects(claimFor(actors[1], { isNoble: 'true' }))
+  const rev = await claimFor(actors[1], { situation: 'EXTERNAL_NOBLE', lignage: 'sereim' })
+  const decision = {
+    personne: people[1],
+    déclarationRevision: String(rev),
+    choix: 'reconnaître',
+    attestation: 'Acte du héraut de Sereïm',
+  }
+  await assert.rejects(tx((c) => reviewDeclaration(c, duke, decision)))
+  await db().query("INSERT INTO mandates(account,role,scope) VALUES($1,'héraut','sereim')", [
+    actors[1].id,
+  ])
+  await assert.rejects(tx((c) => reviewDeclaration(c, actors[1], decision)))
+  await assert.rejects(
+    tx((c) => reviewDeclaration(c, herald, { ...decision, sourceActId: randomUUID() })),
+  )
+  await assert.rejects(tx((c) => reviewDeclaration(c, herald, { ...decision, attestation: '' })))
+  await Promise.all([
+    tx((c) => reviewDeclaration(c, herald, decision)),
+    tx((c) => reviewDeclaration(c, herald, decision)),
+  ])
+  await claimFor(actors[2], {})
+  await submit(id, founder, actors)
+  const approval = { maison: id, revision: await current(id), choix: 'reconnu' }
+  await tx((c) => recognize(c, admin, approval))
+  assert.equal(await currentStatus(people[1]), true)
+  assert.equal(await currentStatus(people[2]), false)
+  const receipt = (await one(db(), 'SELECT source FROM nobility_recognitions WHERE person=$1', [
+    people[1],
+  ]))!.source
+  await assert.rejects(
+    db().query(
+      "INSERT INTO nobility_recognitions(person,kind,source,visibility) VALUES($1,'MERIT',$2,'PUBLIC')",
+      [people[2], receipt],
+    ),
+    /provenance/,
+  )
+  // A signed act supplied by a future module, never issued by a pilot action.
+  const merit = (await one(
+    db(),
+    "INSERT INTO nobility_acts(act_type,person,signer,attest) VALUES('IMPERIAL_ENNOBLEMENT',$1,$2,'Acte d’essai d’un module futur') RETURNING id",
+    [people[3], admin.id],
+  ))!.id
+  await db().query(
+    "INSERT INTO nobility_recognitions(person,kind,source,visibility) VALUES($1,'MERIT',$2,'PRIVATE')",
+    [people[3], merit],
+  )
+  await familyLink(actors[3], actors[4], 'filiation')
+  assert.equal(await currentStatus(people[3]), true)
+  assert.equal(await currentStatus(people[4]), false)
+  const child = (await getPerson(db(), actors[4].id))!,
+    honored = (await getPerson(db(), actors[3].id))!
+  assert.equal(honored.skills.length, 4)
+  assert.equal(child.skills.length, 4)
+  assert.ok(!honored.skills.includes('CHAMP_CHEVALERESQUE'))
+  assert.equal((await rows(db(), 'SELECT * FROM titles WHERE person=$1', [honored.id])).length, 0)
+  assert.equal(
+    (await rows(db(), 'SELECT * FROM grants WHERE beneficiary=$1', [honored.id])).length,
+    1,
+  )
+})
+
+test('N03 · un personnage historique nécessite un passage publié et une seconde autorité', async () => {
+  await tx(historicalReferences)
+  const p = (await one(
+    db(),
+    "SELECT id FROM people WHERE historical AND sheet->>'nom'='Yselle I Valdrenn'",
+  ))!
+  const source = (await books())
+    .find((b) => b.slug === 'monde-2')!
+    .body.find(
+      ([, s]) => s.includes('Mira Valdrenn et Hélian Sereïm') && s.includes('Yselle I Valdrenn'),
+    )!
+  const f = { personne: p.id, lignage: 'valdrenn', livre: 'monde-2', citation: source[1] }
+  await assert.rejects(tx((c) => proposeHistorical(c, editor, f)))
+  await assert.rejects(tx((c) => proposeHistorical(c, admin, { ...f, livre: 'regles-viii' })))
+  await assert.rejects(
+    tx((c) =>
+      proposeHistorical(c, admin, {
+        ...f,
+        citation: 'Texte qui ne figure dans aucun acte public.',
+      }),
+    ),
+  )
+  await tx((c) => proposeHistorical(c, admin, f))
+  assert.equal(await currentStatus(p.id), false)
+  const d = (await latestDeclaration(db(), p.id))!
+  const decision = {
+    personne: p.id,
+    déclarationRevision: String(d.revision),
+    choix: 'reconnaître',
+    attestation: 'Sources dynastiques examinées pour la recette.',
+  }
+  await assert.rejects(tx((c) => reviewDeclaration(c, admin, decision)))
+  const reviewer = { ...(await makeActor('Régie des archives')), elevated: true }
+  await tx((c) => setStaff(c, reviewer.id))
+  await tx((c) => reviewDeclaration(c, reviewer, decision))
+  assert.equal(await currentStatus(p.id), true)
+  assert.deepEqual((await projection(p.id))?.public_kinds, [])
+  assert.equal((await rows(db(), 'SELECT 1 FROM titles WHERE person=$1', [p.id])).length, 0)
+})
+
+test('C01 et C02 · les 18 métiers, leurs 54 combinaisons et le Gardien des Cérémonials en jeu', async () => {
+  const sacred = ['LAME_ENERGETIQUE', 'CHAMP_CHEVALERESQUE']
+  assert.equal(catalogue.skills.filter((s) => !sacred.includes(s.id)).length, 23)
+  assert.equal(catalogue.skills.filter((s) => sacred.includes(s.id)).length, 2)
+  const guard = catalogue.jobs.find((j) => j.id === 'GARDIEN_CEREMONIALS')!
+  assert.deepEqual(guard.initial, ['PROTOCOLE', 'CEREMONIAL', 'HERALDIQUE'])
+  assert.deepEqual(guard.options, ['ARTS', 'CONTRATS', 'CHRONIQUE'])
+  for (const j of catalogue.jobs)
+    for (const extra of j.options) {
+      const a = await makeActor(j.name)
+      await tx((c) => apply(c, a, { maison: 'valdrenn' }))
+      const req = (await one(db(), 'SELECT id FROM applications WHERE account=$1', [a.id]))!
+      await tx((c) => application(c, duke, { id: req.id, choix: 'proposée' }))
+      await tx((c) => application(c, a, { id: req.id, choix: 'confirmer' }))
+      const p = (await getPerson(db(), a.id))!,
+        f = {
+          ...readyFields,
+          choix: 'soumettre',
+          revision: String(p.revision),
+          métier: j.id,
+          complément: extra,
+        }
+      await assert.rejects(
+        tx((c) => saveSheet(c, a, { ...f, complément: sacred[0] })),
+        /compétences/,
+      )
+      await assert.rejects(
+        tx((c) => saveSheet(c, a, { ...f, complément: j.initial[0] })),
+        /compétences/,
+      )
+      await tx((c) => saveSheet(c, a, f))
+      const submitted = (await getPerson(db(), a.id))!
+      await tx((c) =>
+        reviewSheet(c, admin, {
+          id: p.id,
+          choix: 'approuvé',
+          revision: String(submitted.revision),
+        }),
+      )
+      const active = (await getPerson(db(), a.id))!
+      assert.deepEqual(active.skills, [...j.initial, extra])
+      assert.equal(active.rules, 'V0.5')
+      await tx((c) =>
+        saveSheet(c, a, {
+          métier: 'AUTRE',
+          revision: String(active.revision),
+          présentation: 'Texte autorisé',
+        }),
+      )
+      assert.equal((await getPerson(db(), a.id))?.profession, j.id)
+      assert.equal(
+        (await rows(db(), 'SELECT 1 FROM grants WHERE beneficiary=$1', [p.id])).length,
+        1,
+      )
+      assert.equal(await currentStatus(p.id), false)
+    }
 })
 
 test('T37–44 · éditions publiques, sauvegarde cohérente, restauration sur une base distincte', async () => {

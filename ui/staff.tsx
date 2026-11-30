@@ -71,6 +71,12 @@ export async function Staff({ a }: { a: Actor }) {
         `SELECT x.id,x.kind,x.created_at,x.details,x.rules,h.name,a.alias FROM acts x JOIN houses h ON h.id=x.house JOIN accounts a ON a.id=x.actor ORDER BY x.created_at DESC`,
       )
     : []
+  const claims = reg
+    ? await rows(
+        db,
+        `SELECT d.person,d.revision,d.basis,d.visibility,d.provenance,p.sheet->>'nom' nom FROM lineage_declarations d JOIN people p ON p.id=d.person JOIN houses h ON h.id=p.house WHERE h.state='soumis' AND d.lineage=h.id AND d.status='PENDING'`,
+      )
+    : []
   const allocations = reg ? await rows(db, 'SELECT source,kind,goods FROM grants') : []
   const selections = houses.filter((h) => ['historique', 'reconnu'].includes(h.state))
   const publicWorks = mod
@@ -91,6 +97,7 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="#fiefs">Fiefs</a>
             <a href="#mandats">Mandats</a>
             <a href="#actes">Actes</a>
+            <a href="/regie/noblesse">Registre de la noblesse</a>
             <a href="#journal">Journal</a>
           </>
         )}
@@ -156,6 +163,25 @@ export async function Staff({ a }: { a: Actor }) {
                         .join(', ')}
                       .
                     </p>
+                    <p>
+                      Lignage proposé · {h.snapshot.lineageName || 'Dossier antérieur à reprendre'}
+                    </p>
+                    {h.snapshot.nobles?.length ? (
+                      <ul>
+                        {h.snapshot.nobles.map((n: { person: string; revision: number }) => {
+                          const d = claims.find(
+                            (c) => c.person === n.person && c.revision === n.revision,
+                          )
+                          return (
+                            <li key={n.person}>
+                              {d?.nom} · {d?.basis} · Révision {n.revision} · {d?.provenance}
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    ) : (
+                      <p>Aucun membre noble proposé au titre du lignage.</p>
+                    )}
                     <p>
                       La reconnaissance active la Maison en Conservation, le Lord et les personnages
                       inclus. Elle inscrit 6 crédits. L’investiture inscrit également 4 vivres, 2
@@ -323,7 +349,7 @@ export async function Staff({ a }: { a: Actor }) {
                   <Select
                     name="rôle"
                     label="Mandat"
-                    items={['recruter', 'hommage', 'éditer']}
+                    items={['recruter', 'hommage', 'héraut', 'éditer']}
                     required
                   />
                   <Select

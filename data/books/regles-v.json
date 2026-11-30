@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -14,6 +14,10 @@
   [
    "p",
    "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+  ],
+  [
+   "p",
+   "Mise à jour — Livre des Règles V0.5 : Le bouclier nobiliaire et la lame ordinaire sont des privilèges de statut, pas des unités ni des bonus de wargame. Seul un chevalier reconnu avec garde de la lame sacrée, armure et communion active peut prétendre au +1 de champion selon les règles 26, 67 et 113, dans les plafonds existants. Un noble titré ou de lignage n’est pas un champion du seul fait de son équipement. Un duel d’honneur n’entraîne aucun changement de titre, unité, contrôle ou fief hors acte ou mission reconnue."
   ],
   [
    "h",
@@ -237,7 +241,7 @@
   ],
   [
    "p",
-   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales."
+   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales. Le privilège de la lame et du bouclier nobiliaires ne donne aucun bonus de force stratégique."
   ],
   [
    "p",
