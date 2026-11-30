@@ -1,2 +1,37 @@
-# outremondes
-Les Complaintes d’Outremondes — application web du jeu de rôle grandeur nature de l’Imperium, de l’accueil des joueurs aux rencontres.
+# Les Complaintes d’Outremondes
+
+Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
+
+## Premier jalon
+
+Le [pilote gratuit — Première Maison](https://github.com/gkerckhofs-a11y/outremondes/milestone/1) réunit les travaux à réaliser en environnement de test. Deux parcours servent de référence.
+
+- Un joueur arrive seul, rejoint une Maison qui recrute, crée son personnage et entre dans son terminal.
+- Un fondateur réunit cinq compagnons. Chacun prépare sa fiche. Après acceptation de l’hommage et reconnaissance par la régie, la Maison et les personnages admissibles deviennent actifs.
+
+La régie doit pouvoir retrouver l’acte de fondation, vérifier qu’une seconde validation n’a pas doublé la dotation et restaurer le même état à partir d’une sauvegarde.
+
+**Pour commencer**, ouvrir le [ticket nº 1 — Préparer l’environnement de test](https://github.com/gkerckhofs-a11y/outremondes/issues/1). Le cahier général propose TypeScript, Next.js et PostgreSQL. Le choix de la pile de test et du service d’authentification relève de ce ticket.
+
+```sh
+git clone https://github.com/gkerckhofs-a11y/outremondes.git
+cd outremondes
+```
+
+## Documents de conception
+
+Le Ludificateur, dossier des 29 et 30 novembre 2026. Les documents de travail sont conservés dans le [dossier Développement](https://drive.google.com/drive/folders/1mxvuC9M85gGQXKEe2dWw7gufd6jUe9gu).
+
+- [Cahier des charges général V0.2](https://docs.google.com/document/d/1OmssP_hMEOXy9hFOynpBfOYtlewLS7XnofI8HxkwzSw/edit?usp=drivesdk) et [audit des sept lots et conditions de lancement V1.0](https://docs.google.com/document/d/1nmSSd7uFtQeFHFA-5K12w10Hrr0yyNFUb7l-fVemt4s/edit?usp=drivesdk).
+- [Bible de l’univers V0.1](https://docs.google.com/document/d/1XM1lBUBqrlJIetW8wUGhmMlSwd5AbEMvogPQ1dVORv8/edit?usp=drivesdk) et [Livre des Règles V0.4](https://docs.google.com/document/d/1zyEitsQrZstrftt2Hl4K7qmaTIkeTDEKxx_dPiKe86E/edit?usp=drivesdk).
+- [Référentiel des compétences et interactions RP V0.1](https://docs.google.com/document/d/1gxhPMNF4dVfR6tcseDYrzWu5ZIVR9gglGuvJNIA8T7M/edit?usp=drivesdk) et [proposition de charte graphique V0.2](https://drive.google.com/file/d/1ftN93R9eqJtjeA2wQ-8CG8hFdtJM_vRB/view?usp=drivesdk).
+
+| Lot | Cahier des charges |
+| --- | --- |
+| 1 | [Portail, recrutement et personnages](https://docs.google.com/document/d/1_qDeXvvghSY_RmQoxm3a7w-UKPCCsR1TT6_roaehMPc/edit?usp=drivesdk) |
+| 2 | [Vie sociale et pouvoir](https://docs.google.com/document/d/1dXcbjQwaRfmpDV7bpriaO7yDb8OO3H5fJ1jo7UcoA1s/edit?usp=drivesdk) |
+| 3 | [Les Mondes et l’économie](https://docs.google.com/document/d/17Q2YR5xR4zp6XNeOLGfrwocjntdE6_I8H-EHcT3MjhY/edit?usp=drivesdk) |
+| 4 | [Les Guerres de l’Imperium](https://docs.google.com/document/d/1CkkEJid2CNHYsgKhhmxK9czJLu8MR4eK8sxqrD6MVJc/edit?usp=drivesdk) |
+| 5 | [Professions, guildes, Ordres et exploration](https://docs.google.com/document/d/1dLTlQTG2pyOs5rcnRntOInyoXWBtNw-MpsBV2fDJUtg/edit?usp=drivesdk) |
+| 6 | [Rencontres grandeur nature et régie mobile](https://docs.google.com/document/d/1wOvcC-hQXYp8ics1YJkfE8fubV-wQyrhBcT3JlosiX8/edit?usp=drivesdk) |
+| 7 | [Monétisation, Pass stratégique et offres commerciales](https://docs.google.com/document/d/1xjHdImXN3jhdhKb93PVz_CnScBO-Z8kKJs5RIdghO-U/edit?usp=drivesdk) |

@@ -1,0 +1,19 @@
+# Configuration locale et secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dépendances et sorties de développement
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Fichiers système
+.DS_Store
+Thumbs.db
