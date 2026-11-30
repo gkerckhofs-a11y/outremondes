@@ -1,3 +1,4 @@
+import { shareMetadata } from '../../lib/metadata'
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { session } from '../../lib/auth'
@@ -12,6 +13,9 @@ import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
   params: Promise<{ path?: string[] }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+export async function generateMetadata({ params }: Props) {
+  return shareMetadata((await params).path || [])
 }
 export default async function Screen({ params, searchParams }: Props) {
   const path = (await params).path || [],

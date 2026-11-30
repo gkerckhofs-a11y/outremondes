@@ -240,12 +240,16 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         <Panel title="Sous sa bannière">
           <Emblem id={id} name={h.name} image={h.image} />
           <p>{h.description}</p>
+          {original?.about && <p>{original.about}</p>}
           <p>
             {h.arms} · {h.colors}
           </p>
           {original && (
             <a
-              href={'/atlas/' + original.home.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()}
+              href={
+                '/atlas/systemes/' +
+                original.home.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+              }
             >
               Berceau de {original.home} ↗
             </a>

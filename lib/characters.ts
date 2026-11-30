@@ -37,6 +37,11 @@ export const beliefs = [
 export async function activate(db: Db, account: string, houseId: string, source: string) {
   const p = await getPerson(db, account)
   if (p?.state === 'actif' && p.house === houseId) return
+  requireThat(
+    await one(db, 'SELECT 1 FROM accounts WHERE id=$1 AND verified AND NOT suspended', [account]),
+    'compte_indisponible',
+    'L’activation nécessite un compte vérifié et disponible.',
+  )
   const s = await seat(db, account)
   requireThat(
     p?.state === 'approuvé' && s?.house === houseId && p?.house === houseId,

@@ -252,6 +252,29 @@ test('T08–14, T28–36 · candidatures concurrentes, métier, examen et patrim
     /préparatoire/,
   )
 })
+test('T03 · une suspension pendant la relecture empêche l’activation individuelle', async () => {
+  const a = await makeActor('Compte en relecture')
+  await tx((c) => apply(c, a, { maison: 'valdrenn' }))
+  const applicationId = (await one(db(), 'SELECT id FROM applications WHERE account=$1', [a.id]))!
+    .id
+  await tx((c) => application(c, duke, { id: applicationId, choix: 'proposée' }))
+  await tx((c) => application(c, a, { id: applicationId, choix: 'confirmer' }))
+  const p = (await getPerson(db(), a.id))!
+  await tx((c) =>
+    saveSheet(c, a, { ...readyFields, choix: 'soumettre', revision: String(p.revision) }),
+  )
+  await db().query('UPDATE accounts SET suspended=true WHERE id=$1', [a.id])
+  const next = (await getPerson(db(), a.id))!
+  await assert.rejects(
+    tx((c) =>
+      reviewSheet(c, admin, { id: p.id, revision: String(next.revision), choix: 'approuvé' }),
+    ),
+    /compte vérifié/,
+  )
+  assert.equal((await getPerson(db(), a.id))!.state, 'soumis')
+  assert.equal((await rows(db(), 'SELECT 1 FROM grants WHERE beneficiary=$1', [p.id])).length, 0)
+})
+
 test('T09, T11, T13, T14 · retrait, expiration, relance et conservation du brouillon', async () => {
   const a = await makeActor('Candidat')
   await tx((c) => apply(c, a, { maison: 'valdrenn' }))

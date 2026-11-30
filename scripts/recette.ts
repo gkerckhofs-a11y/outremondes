@@ -144,6 +144,11 @@ try {
   const email = 'joueur-' + randomUUID() + '@example.test',
     password = 'Un-compte-de-test-2026'
   await m.goto(base + '/maisons/valdrenn')
+  await expect(m.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Maison Valdrenn')
+  await expect(m.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    base + '/maisons/valdrenn',
+  )
   await m.getByRole('link', { name: /Créer mon compte pour candidater/ }).click()
   await m.getByLabel('Votre pseudonyme').fill('Recrue mobile')
   await m.getByLabel('Adresse électronique').fill(email)

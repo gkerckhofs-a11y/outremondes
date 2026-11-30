@@ -32,6 +32,18 @@ export async function Staff({ a }: { a: Actor }) {
           `SELECT a.id,a.alias,a.verified,a.suspended,s.house,p.state FROM accounts a LEFT JOIN seats s ON s.account=a.id LEFT JOIN people p ON p.account=a.id ORDER BY a.alias`,
         )
       : []
+  const indicator =
+    reg || accounts
+      ? await one(
+          db,
+          `WITH eligible AS (
+    SELECT a.id,a.verified,p.state,s.house FROM accounts a LEFT JOIN seats s ON s.account=a.id LEFT JOIN people p ON p.account=a.id WHERE NOT a.suspended AND (a.kind='player' OR (a.kind='test' AND (SELECT kind FROM campaign)='test')))
+    SELECT count(*) comptes,count(*) FILTER(WHERE verified) vérifiés,
+    count(*) FILTER(WHERE EXISTS(SELECT 1 FROM applications x WHERE x.account=e.id AND x.state IN ('envoyée','précision','proposée'))) candidatures,
+    count(*) FILTER(WHERE house IS NOT NULL) places,count(*) FILTER(WHERE state IN ('approuvé','actif')) approuvés,
+    count(*) FILTER(WHERE state='actif') actifs FROM eligible e`,
+        )
+      : null
   const links = reg
     ? await rows(
         db,
@@ -342,6 +354,23 @@ export async function Staff({ a }: { a: Actor }) {
       )}
       {(accounts || mod) && (
         <Panel title="Comptes et parcours">
+          {indicator && (
+            <dl className="facts">
+              {Object.entries({
+                comptes: 'Comptes',
+                vérifiés: 'Adresses vérifiées',
+                candidatures: 'Personnes en candidature',
+                places: 'Places confirmées',
+                approuvés: 'Fiches approuvées',
+                actifs: 'Personnages actifs',
+              }).map(([key, label]) => (
+                <div key={key}>
+                  <dt>{label}</dt>
+                  <dd>{indicator[key]}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <details>
             <summary>Consulter les parcours ({recruits.length})</summary>
             {recruits.map((c) => (
