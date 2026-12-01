@@ -5,6 +5,7 @@ import { type Rule } from '../lib/rulebook'
 import { LibraryShelf, BookNavigation } from './library-navigation'
 import type { Book } from '../lib/catalogue'
 import { Page } from './shared'
+import { BookIllustration } from './book-illustrations'
 export function RuleRegister({
   rules,
   id,
@@ -77,6 +78,7 @@ export function RuleRegister({
                 </p>
               </section>
             )}
+            <BookIllustration passage={'Règle ' + current.number + '. ' + current.title} />
             {current.body.map(([kind, t], i) => {
               const id = 'p' + i
               if (kind === 'h') {

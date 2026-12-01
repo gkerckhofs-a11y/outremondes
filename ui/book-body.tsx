@@ -7,7 +7,7 @@ import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
 import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
-import { WorldFresco } from './world-frescoes'
+import { BookIllustration } from './book-illustrations'
 const jobForHeading = new Map(Object.entries(jobNotes).map(([id, [label]]) => [label, id]))
 export function BookBody({
   book,
@@ -48,7 +48,7 @@ export function BookBody({
           <Fragment key={id}>
             <p id={id}>{description}</p>
             {book.body[i - 1]?.[0] === 'h' && (
-              <WorldFresco book={book.slug} heading={book.body[i - 1][1]} />
+              <BookIllustration passage={book.slug + '/' + book.body[i - 1][1]} />
             )}
           </Fragment>
         )
@@ -90,9 +90,12 @@ export function BookBody({
           </details>
         )
       return (
-        <p key={id} id={id}>
-          {linked(t)}
-        </p>
+        <Fragment key={id}>
+          <p id={id}>{linked(t)}</p>
+          {book.body[i - 1]?.[0] === 'h' && (
+            <BookIllustration passage={book.slug + '/' + book.body[i - 1][1]} />
+          )}
+        </Fragment>
       )
     }
     const ch = chapterHeading(t),
@@ -130,6 +133,7 @@ export function BookBody({
           {reviewed && plainRule[rule[1]] && (
             <p className="book-summary">{linked(plainRule[rule[1]])}</p>
           )}
+          <BookIllustration passage={t} />
         </Fragment>
       )
     }
