@@ -1,5 +1,6 @@
 const config = {
   poweredByHeader: false,
+  outputFileTracingIncludes: { '/*': ['./public/art/armorial/*.svg'] },
   serverExternalPackages: ['pg', 'nodemailer', 'sharp'],
   async headers() {
     return [

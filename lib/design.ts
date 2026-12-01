@@ -1,5 +1,6 @@
 import sharp from 'sharp'
-import { validArms, shieldSvg, contrast } from './armorial'
+import { validArms, contrast } from './armorial'
+import { shieldSvg } from './armorial-server'
 import { one, field, requireThat, type Fields, type Actor, type Db } from './db'
 export async function saveDesign(db: Db, a: Actor, house: string, f: Fields) {
   if (f.composition) {

@@ -1,4 +1,4 @@
-import engravings from '../data/figures-gravees.json'
+import { charges, type Drawings } from './figures'
 
 export const shields: Record<string, string> = {
   Français: 'M10 7H110V62Q110 104 60 128Q10 104 10 62Z',
@@ -33,7 +33,8 @@ export const tinctures: Record<string, string> = {
   Sable: '#20272c',
   Pourpre: '#664277',
 }
-const figures: Record<string, string> = {
+// Original paths of seven-field seals, retained for houses founded with the first editor.
+const legacyFigures: Record<string, string> = {
   Faucon: 'M4 35L25 44L36 33L42 25L54 26L61 32L49 33L45 44L57 43L46 51L34 50L21 60L25 48L4 42Z',
   Poisson: 'M4 34Q22 10 45 29L59 19V48L45 38Q21 60 4 34Z',
   Loup: 'M8 46L18 27L23 10L32 21L44 14L41 28L58 35L50 43L36 42L26 56Z',
@@ -56,22 +57,6 @@ const figures: Record<string, string> = {
   Mont: 'M2 53L20 25L28 35L41 10L62 53Z',
   Livre: 'M4 13Q17 9 30 18V53Q18 44 4 48ZM34 18Q47 9 60 13V48Q45 44 34 53Z',
 }
-const engraved: Record<string, string> = engravings
-export const families: Record<string, string[]> = {
-  Bestiaire: [
-    'Faucon',
-    'Lion rampant',
-    'Loup',
-    'Cerf stellaire',
-    'Serpent',
-    'Poisson',
-    'Nautile céleste',
-  ],
-  Astres: ['Comète', 'Monde annelé', 'Étoile', 'Soleil', 'Croissant'],
-  Instruments: ['Astrolabe', 'Nef solaire', 'Ancre', 'Roue', 'Livre', 'Coupe', 'Cloche'],
-  Nature: ['Rose sidérale', 'Feuille', 'Sapin', 'Trèfle', 'Fleur', 'Mont'],
-}
-export const charges = Object.values(families).flat()
 export const layouts = ['Au centre', 'En chef et en pointe', 'En quartiers alternés'] as const
 export const skyPatterns = ['Aucun', 'Orbites', 'Constellation'] as const
 export const sizes = ['Petite', 'Moyenne', 'Grande'] as const
@@ -137,7 +122,7 @@ export function validArms(v: unknown): v is Arms {
   )
     return false
   if (!Object.hasOwn(a, 'studio'))
-    return Object.keys(a).length === 7 && Object.hasOwn(figures, a.charge)
+    return Object.keys(a).length === 7 && Object.hasOwn(legacyFigures, a.charge)
   const st = a.studio
   return (
     Object.keys(a).length === 8 &&
@@ -180,14 +165,6 @@ export function contrast(a: Arms) {
   const metals = st && st.layout !== 'Au centre' ? [a.metal, st.companionColor] : [a.metal]
   return Math.min(...grounds.flatMap((g) => metals.map((m) => ratio(g, m))))
 }
-function motif(name: string) {
-  if (Object.hasOwn(engraved, name)) return `<path d="${engraved[name]}" fill-rule="evenodd"/>`
-  return `<path transform="scale(4)" d="${figures[name]}" fill-rule="evenodd"/>`
-}
-export function figureThumbnail(name: string) {
-  if (!charges.includes(name)) throw Error('Figure inconnue')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#292e38">${motif(name)}</svg>`
-}
 function skyPattern(sky: string) {
   if (sky === 'Orbites')
     return '<g transform="rotate(-27 60 64)" fill="none" stroke="currentColor" stroke-width=".65"><ellipse cx="60" cy="64" rx="68" ry="19"/><ellipse cx="60" cy="64" rx="75" ry="28"/><circle cx="106" cy="50" r="2" fill="currentColor"/></g>'
@@ -210,7 +187,11 @@ function skyPattern(sky: string) {
     )
   return ''
 }
-function engravedShield(a: Arms, st: NonNullable<Arms['studio']>) {
+function engravedShield(a: Arms, st: NonNullable<Arms['studio']>, drawings: Drawings) {
+  const motif = (name: string) => {
+    if (!drawings[name]) throw Error('Gravure manquante')
+    return `<path d="${drawings[name]}" fill-rule="evenodd"/>`
+  }
   type Slot = [x: number, y: number, width: number, secondary?: boolean]
   const quarter = a.shape === 'Losange' ? 16 : 21
   const slots: Slot[] =
@@ -238,8 +219,8 @@ function engravedShield(a: Arms, st: NonNullable<Arms['studio']>) {
   const outline = shields[a.shape]
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${outline}"/></clipPath><g id="first">${motif(a.charge)}</g>${slots.length > 1 ? `<g id="second">${motif(st.companion)}</g>` : ''}</defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/>${partitions[a.partition] ? `<path d="${partitions[a.partition]}" fill="${tinctures[a.second]}"/>` : ''}<g color="#edd59c" opacity=".46">${skyPattern(st.sky)}</g>${ordinaries[a.ordinary] ? `<path d="${ordinaries[a.ordinary]}" fill="${tinctures[st.ordinaryColor]}"/>` : ''}${marks}</g><path d="${outline}" fill="none" stroke="#b19762" stroke-width="2.3"/></svg>`
 }
-export function shieldSvg(a: Arms) {
+export function composeShield(a: Arms, drawings: Drawings) {
   if (!validArms(a)) throw Error('Composition inconnue')
-  if (a.studio) return engravedShield(a, a.studio)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${shields[a.shape]}"/></clipPath></defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/><path d="${partitions[a.partition]}" fill="${tinctures[a.second]}"/><path d="${ordinaries[a.ordinary]}" fill="${tinctures[a.metal]}"/><path transform="translate(24 27) scale(1.12)" d="${figures[a.charge]}" fill-rule="evenodd" fill="${tinctures[a.metal]}" stroke="${tinctures[a.field]}" stroke-width="1.5"/></g><path d="${shields[a.shape]}" fill="none" stroke="#b09a6a" stroke-width="3"/></svg>`
+  if (a.studio) return engravedShield(a, a.studio, drawings)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${shields[a.shape]}"/></clipPath></defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/><path d="${partitions[a.partition]}" fill="${tinctures[a.second]}"/><path d="${ordinaries[a.ordinary]}" fill="${tinctures[a.metal]}"/><path transform="translate(24 27) scale(1.12)" d="${legacyFigures[a.charge]}" fill-rule="evenodd" fill="${tinctures[a.metal]}" stroke="${tinctures[a.field]}" stroke-width="1.5"/></g><path d="${shields[a.shape]}" fill="none" stroke="#b09a6a" stroke-width="3"/></svg>`
 }
