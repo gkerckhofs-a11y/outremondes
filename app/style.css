@@ -2013,3 +2013,104 @@ details > summary {
   display: block;
   scroll-margin-block-start: 1.2rem;
 }
+.emblem.emblem-large {
+  width: clamp(8.5rem, 15vw, 13rem);
+  height: auto;
+  margin: 0.25rem auto 1rem;
+}
+.imperial-arms {
+  display: grid;
+  grid-template-columns: minmax(5rem, 24%) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: center;
+  margin: 0 0 1.6rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-block: 1px solid var(--line);
+  background: var(--ivory);
+}
+.book .imperial-arms {
+  margin-top: 1rem;
+}
+.imperial-arms img {
+  display: block;
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+  margin-inline: auto;
+}
+.imperial-arms figcaption strong,
+.ducal-gallery strong {
+  font: 600 1.55rem/1.1 var(--serif);
+}
+.imperial-arms figcaption p {
+  margin: 0.5rem 0;
+}
+.heraldic-section {
+  margin: 1.7rem 0 2.4rem;
+}
+.ducal-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.ducal-gallery > a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 1.1rem 0.5rem 0.85rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--ivory);
+  border: 1px solid var(--line);
+}
+.ducal-gallery > a:hover,
+.ducal-gallery > a:focus-visible {
+  border-color: var(--gold);
+}
+.ducal-gallery .emblem {
+  width: min(100%, 8rem);
+  height: 9.2rem;
+  margin-bottom: 0.35rem;
+}
+.ducal-gallery span,
+.heraldic-plate figcaption,
+.book-banner figcaption {
+  font-size: 0.94rem;
+}
+.heraldic-plate {
+  margin: 1rem 0 1.5rem;
+}
+.heraldic-plate img {
+  display: block;
+  width: 100%;
+  max-width: 51rem;
+  height: auto;
+}
+.heraldic-plate figcaption {
+  margin-top: 0.45rem;
+}
+.book-banner {
+  margin: 0.5rem 0 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.book-banner .emblem {
+  width: 5rem;
+  height: 5.7rem;
+}
+@media (max-width: 580px) {
+  .ducal-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .ducal-gallery .emblem {
+    height: 7rem;
+  }
+  .imperial-arms {
+    grid-template-columns: minmax(4rem, 24%) minmax(0, 1fr);
+  }
+}

@@ -2,6 +2,7 @@ import { JobPortrait } from './job-portrait'
 import { ReadingText } from './glossary'
 import { makeReader } from '../lib/lecture'
 import portraits from '../data/portraits-metiers.json'
+import { armsRegister } from '../lib/figures'
 import { notFound } from 'next/navigation'
 import { catalogue, skills, type Book } from '../lib/catalogue'
 import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
@@ -166,6 +167,9 @@ export function ProfessionGuide({
               <div>
                 <h2>Ce que vous pouvez faire</h2>
                 <p>{linked(skill.description, 'role')}</p>
+                {skill.id === 'HERALDIQUE' && (
+                  <a href={armsRegister}>Consulter l’armorial illustré</a>
+                )}
               </div>
               <JobPortrait id={skill.id} priority />
             </div>

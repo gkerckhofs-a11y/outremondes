@@ -18,8 +18,45 @@ import {
 } from '../lib/armorial'
 import { counterchanged, fitFigure, layoutChoices, type Cell } from '../lib/armorial-layout'
 import { drawingsFor, shieldSvg } from '../lib/armorial-server'
+import { families, searchFigures } from '../lib/figures'
 
 const base = studioArms({ ...defaultArms, charge: 'Griffon' })
+
+test('Les treize figures ducales conservent leurs détails et leurs émaux dans les deux positions', async () => {
+  const ducal = families['Héritage ducal']
+  assert.equal(ducal.length, 13)
+  assert.ok(searchFigures('Sereim clés').includes('Deux clefs croisées'))
+  assert.ok(searchFigures('roue 6 rayons').includes('Roue à six rayons'))
+  for (const [i, charge] of ducal.entries()) {
+    const companion = ducal[(i + 1) % ducal.length]
+    const design = {
+      ...base,
+      charge,
+      partition: 'Parti',
+      field: 'Azur',
+      second: 'Argent',
+      studio: {
+        ...base.studio,
+        companion,
+        companionColor: 'Pourpre',
+        companionOrientation: 'Contournée' as const,
+      },
+    }
+    assert.ok(validArms(design))
+    const drawings = drawingsFor(design)
+    for (const name of [charge, companion]) {
+      assert.ok(drawings[name].outline && drawings[name].ink && drawings[name].shade, name)
+    }
+    const svg = shieldSvg(design)
+    assert.doesNotMatch(svg, /<image|\/art\//)
+    assert.equal((svg.match(/fill="currentColor"/g) || []).length, 4)
+    const raster = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer()
+    for (const which of ['Or', 'Pourpre']) {
+      const tone = Buffer.from(tinctures[which].slice(1) + 'ff', 'hex')
+      assert.ok(raster.includes(tone), which + ' · ' + charge)
+    }
+  }
+})
 const counts: Record<string, number> = {
   Uni: 1,
   Parti: 2,

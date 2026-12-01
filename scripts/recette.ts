@@ -342,6 +342,28 @@ try {
     await p.goto(base)
   }
   success('DA03 · six blasons, devises et liens de Maison')
+  await p.goto(base + '/bibliotheque/monde-1')
+  await p.getByRole('link', { name: 'Ouvrir l’armorial illustré' }).click()
+  await expect(p.locator('.ducal-gallery a')).toHaveCount(6)
+  await expect(p.getByRole('img', { name: 'Blason de l’Imperium d’Outreciel' })).toBeVisible()
+  await p.getByRole('link', { name: 'Essayer les figures dans l’atelier' }).click()
+  await expect(p.locator('.arms-tiles button')).toHaveCount(13)
+  await p.getByRole('button', { name: 'Roue à six rayons', exact: true }).click()
+  await p.getByLabel('Partition', { exact: true }).selectOption('Parti')
+  await p.getByRole('button', { name: 'Figure secondaire', exact: true }).click()
+  await p.getByRole('searchbox').fill('clefs croisées')
+  await p.getByRole('button', { name: 'Deux clefs croisées', exact: true }).click()
+  await expect(p.locator('.arms-caption')).toContainText('Deux clefs croisées')
+  await expect(p.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
+    'href',
+    /^data:image\/svg/,
+  )
+  await m.goto(base + '/bibliotheque/monde-2/p24')
+  await expect(m.locator('figure.heraldic-plate img')).toBeVisible()
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  success(
+    'Armorial ducal illustré, armes impériales et composition des nouvelles gravures dans l’atelier public',
+  )
   const beforeAtlas = await pool().query(
     'SELECT (SELECT count(*)::int FROM world_reservations) réservations,(SELECT count(*)::int FROM grants) dotations,(SELECT count(*)::int FROM acts) actes',
   )
@@ -644,6 +666,8 @@ try {
   )
   await search.fill('licorne')
   await fc.getByRole('button', { name: 'Licorne', exact: true }).click()
+  await search.fill('Valdrenn')
+  await fc.getByRole('button', { name: 'Cerf couronné', exact: true }).click()
   await fc.getByLabel('Couleur de la quatrième figure').selectOption('Argent')
   await fc.getByLabel('Fond céleste').selectOption('Orbites')
   const designBefore = await fc.locator('input[name="composition"]').inputValue()
@@ -651,7 +675,7 @@ try {
   expect(JSON.parse(designBefore).studio.companion).toBe('Chêne arraché')
   expect(JSON.parse(designBefore).studio.linkedSizes).toBe(true)
   expect(JSON.parse(designBefore).studio.third.charge).toBe('Nef solaire')
-  expect(JSON.parse(designBefore).studio.fourth.charge).toBe('Licorne')
+  expect(JSON.parse(designBefore).studio.fourth.charge).toBe('Cerf couronné')
   await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
     'href',
     /^data:image\/svg/,

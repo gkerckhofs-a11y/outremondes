@@ -332,14 +332,18 @@ function engravedShield(a: Arms, st: NonNullable<Arms['studio']>, drawings: Draw
   const figures = [...new Set(cells.map((c) => c.figure))]
   const defs = figures
     .map((index) => {
-      const path = drawings[palette[index].charge]
-      if (!path) throw Error('Gravure manquante')
-      return `<g id="${ids[index]}"><path d="${path}" fill-rule="evenodd"/></g>`
+      const drawing = drawings[palette[index].charge]
+      if (!drawing) throw Error('Gravure manquante')
+      const tone = (d: string | undefined, opacity: number) =>
+        d
+          ? `<path d="${d}" fill-rule="evenodd" fill="currentColor" opacity="${opacity}" stroke="none"/>`
+          : ''
+      return `<g id="${ids[index]}"><path d="${drawing.outline}" fill-rule="evenodd"/>${tone(drawing.shade, 0.34)}${tone(drawing.ink, 0.9)}</g>`
     })
     .join('')
   const fits = cells.map((cell) => {
     const figure = palette[cell.figure]
-    const fit = fitFigure(cell, drawings[figure.charge], figure.size)
+    const fit = fitFigure(cell, drawings[figure.charge].outline, figure.size)
     return { cell, figure, ...fit }
   })
   // Match the visible extent of the two figures, including repeats, within the tightest cell.
@@ -353,7 +357,9 @@ function engravedShield(a: Arms, st: NonNullable<Arms['studio']>, drawings: Draw
       const scale =
         sharedSpan !== undefined && cell.figure < 2 ? sharedSpan / ink.visibleSpan : fitted
       const sx = figure.orientation === 'Contournée' ? -scale : scale
-      return `<use href="#${id}" xlink:href="#${id}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sx.toFixed(5)} ${scale.toFixed(5)}) translate(${-ink.x} ${-ink.y})" fill="${tinctures[figureColor(a, cell, figure)]}" stroke="#292e38" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke fill"/>`
+      const color = figureColor(a, cell, figure)
+      const engravingColor = light(color) < 0.12 ? '#eee1c6' : '#282724'
+      return `<use href="#${id}" xlink:href="#${id}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sx.toFixed(5)} ${scale.toFixed(5)}) translate(${-ink.x} ${-ink.y})" fill="${tinctures[color]}" color="${engravingColor}" stroke="#292e38" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke fill"/>`
     })
     .join('')
   const outline = shields[a.shape]
