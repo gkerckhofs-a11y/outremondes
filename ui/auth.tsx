@@ -1,6 +1,9 @@
+import { apercu } from '../lib/apercu'
+import { redirect } from 'next/navigation'
 import { safePath } from '../lib/db'
 import { Btn, Form, Input, Page, Panel, type Search } from './shared'
 export function AuthPage({ path, q }: { path: string; q: Search }) {
+  if (apercu()) redirect('/apercu')
   const suite = safePath(q.suite)
   if (path === 'inscription')
     return (

@@ -1,3 +1,4 @@
+import { apercu } from '../../../lib/apercu'
 import { manageReception, worldEdition } from '../../../lib/reception'
 import { NextRequest, NextResponse } from 'next/server'
 import {
@@ -94,6 +95,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       'taille',
       'Le fichier est trop volumineux.',
     )
+    if (apercu() && ['inscrire','connexion','renvoyer','récupérer','réinitialiser','confirmer','aide-publique'].includes(name)) {
+      return NextResponse.redirect(new URL('/apercu', origin()), 303)
+    }
     await checkCampaign()
     const form = await req.formData(),
       f: Fields = {}

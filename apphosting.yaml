@@ -1,0 +1,19 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 1
+  cpu: 1
+  memoryMiB: 1024
+  concurrency: 12
+scripts:
+  buildCommand: npm run build
+  runCommand: node --import tsx scripts/apercu.ts
+outputFiles:
+  serverApp:
+    include: [.next, node_modules, lib, data, public, migrations, scripts/apercu.ts, package.json, next.config.mjs, tsconfig.json]
+env:
+  - variable: APP_URL
+    value: https://outreciel-lot1--outreciel-4dd0d.europe-west4.hosted.app
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_APERCU
+    value: '1'
+    availability: [RUNTIME]

@@ -745,3 +745,7 @@ details > summary {
   font-weight: 700;
   text-decoration: underline;
 }
+
+.preview-note { background: #e6dbc5; color: #312a22; font-size: .9rem; }
+.preview-note .wrap { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding-block: .45rem; }
+.preview-note a { color: inherit; text-decoration: underline; }

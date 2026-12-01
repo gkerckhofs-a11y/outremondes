@@ -4,10 +4,13 @@ export type Db = Pick<PoolClient, 'query'>
 const shared = globalThis as typeof globalThis & { outremondesDb?: pg.Pool }
 export function pool() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL est requis.')
-  return (shared.outremondesDb ??= new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 12,
-  }))
+  if (!shared.outremondesDb) {
+    const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 12 })
+    // An idle client can disconnect when the instance stops. The pool replaces it on demand.
+    db.on('error', () => console.error('Une connexion PostgreSQL inactive a été fermée.'))
+    shared.outremondesDb = db
+  }
+  return shared.outremondesDb
 }
 export async function rows<T extends QueryResultRow = QueryResultRow>(
   db: Db,

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { apercu } from '../lib/apercu'
 import { cookies } from 'next/headers'
 import { checkCampaign } from '../lib/db'
 import { session } from '../lib/auth'
@@ -54,6 +55,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             </details>
           </div>
         </header>
+        {apercu() && <aside className="preview-note"><div className="wrap">Campagne d’essai · Données temporaires <a href="/apercu">Essayer le terminal ou la fondation</a></div></aside>}
         {children}
         <footer className="foot">
           <div className="wrap">
