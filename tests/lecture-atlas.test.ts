@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import frescoes from '../data/fresques-du-monde.json'
+import military from '../data/illustrations-combats.json'
 import { books, catalogue } from '../lib/catalogue'
 import { currentRules, orderedRules, privateReference, publicRuleEdition } from '../lib/rulebook'
 import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
@@ -22,6 +23,30 @@ test('Chaque fresque accompagne un passage public identifiable du Livre du Monde
     assert.ok(scene.alt && scene.caption && scene.width > 0 && scene.height > 0)
     for (const suffix of ['', '-lecture', '-vignette'])
       await access('public/art/fresques/' + scene.file + suffix + '.webp')
+  }
+})
+
+test('Les illustrations des légions, de la cour et des duels sont reliées aux pages de lecture et aux fiches publiques', async () => {
+  const collection = await books()
+  const pages = new Set([
+    ...collection.flatMap((b) =>
+      b.body.filter(([k]) => k === 'h').map(([, h]) => b.slug + '/' + h),
+    ),
+    ...orderedRules(collection).map((r) => 'Règle ' + r.number + '. ' + r.title),
+    ...jobLinks.map((l) => l.href),
+    ...skillLinks.map((l) => l.href),
+  ])
+  const used = new Set(frescoes.map((f) => f.book + '/' + f.heading))
+  for (const scene of military) {
+    assert.ok(scene.passages.length && scene.caption && scene.alt)
+    for (const passage of scene.passages) {
+      assert.ok(pages.has(passage) && !used.has(passage), passage)
+      used.add(passage)
+    }
+    const base = 'public/art/fresques/' + scene.file
+    await access(base + '.webp')
+    if (scene.width > 360) await access(base + '-vignette.webp')
+    if (scene.width > 960) await access(base + '-lecture.webp')
   }
 })
 

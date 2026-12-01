@@ -16,7 +16,7 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { BookBody } from './book-body'
-import { IllustratedWorldBooks } from './world-frescoes'
+import { IllustratedWorldBooks } from './book-illustrations'
 import { ProfessionGuide } from './profession-guide'
 import { jobNotes } from '../lib/profession-guide'
 import { RuleRegister } from './rule-register'

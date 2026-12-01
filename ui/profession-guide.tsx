@@ -1,4 +1,5 @@
 import { JobPortrait } from './job-portrait'
+import { BookIllustration } from './book-illustrations'
 import { ReadingText } from './glossary'
 import { makeReader } from '../lib/lecture'
 import portraits from '../data/portraits-metiers.json'
@@ -152,6 +153,7 @@ export function ProfessionGuide({
               <section className="first-move" id="scene">
                 <h2>Pour votre première scène</h2>
                 <p>{linked(play[1].replace(/^À jouer\s*:\s*/i, ''), 'scene')}</p>
+                <BookIllustration passage={readingUrl} />
                 {job.id === 'CHERCHEUR_ARCHIVISTE' && <JobPortrait id="observer-le-ciel" />}
                 {job.id === 'NAVIGATEUR_PASSEUR' && <JobPortrait id="sur-les-quais" />}
               </section>
@@ -176,6 +178,7 @@ export function ProfessionGuide({
             <section className="first-move" id="exemple">
               <h2>Un exemple en jeu</h2>
               <p>{linked(skillExample[skill.id], 'exemple')}</p>
+              <BookIllustration passage={readingUrl} />
             </section>
             {(['initial', 'options'] as const).map((key) => {
               const jobs = catalogue.jobs.filter((j) => j[key].includes(skill.id))

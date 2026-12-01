@@ -2148,7 +2148,7 @@ details > summary {
 .world-fresco.fresco-portrait {
   max-width: 25rem;
 }
-.world-fresco a {
+.world-fresco > a {
   display: block;
   cursor: zoom-in;
 }
@@ -2163,6 +2163,11 @@ details > summary {
   color: var(--slate);
   font: italic 500 1.18rem/1.3 var(--serif);
   text-align: center;
+}
+.fresco-rule {
+  display: block;
+  margin-top: 0.3rem;
+  font: normal 0.93rem/1.3 var(--sans);
 }
 @media (max-width: 580px) {
   .ducal-gallery {
