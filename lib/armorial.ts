@@ -1,3 +1,5 @@
+import engravings from '../data/figures-gravees.json'
+
 export const shields: Record<string, string> = {
   Français: 'M10 7H110V62Q110 104 60 128Q10 104 10 62Z',
   Ibérique: 'M10 7H110V75A50 50 0 0 1 10 75Z',
@@ -54,7 +56,26 @@ const figures: Record<string, string> = {
   Mont: 'M2 53L20 25L28 35L41 10L62 53Z',
   Livre: 'M4 13Q17 9 30 18V53Q18 44 4 48ZM34 18Q47 9 60 13V48Q45 44 34 53Z',
 }
-export const charges = Object.keys(figures)
+const engraved: Record<string, string> = engravings
+export const families: Record<string, string[]> = {
+  Bestiaire: [
+    'Faucon',
+    'Lion rampant',
+    'Loup',
+    'Cerf stellaire',
+    'Serpent',
+    'Poisson',
+    'Nautile céleste',
+  ],
+  Astres: ['Comète', 'Monde annelé', 'Étoile', 'Soleil', 'Croissant'],
+  Instruments: ['Astrolabe', 'Nef solaire', 'Ancre', 'Roue', 'Livre', 'Coupe', 'Cloche'],
+  Nature: ['Rose sidérale', 'Feuille', 'Sapin', 'Trèfle', 'Fleur', 'Mont'],
+}
+export const charges = Object.values(families).flat()
+export const layouts = ['Au centre', 'En chef et en pointe', 'En quartiers alternés'] as const
+export const skyPatterns = ['Aucun', 'Orbites', 'Constellation'] as const
+export const sizes = ['Petite', 'Moyenne', 'Grande'] as const
+export const orientations = ['Naturelle', 'Contournée'] as const
 export type Arms = {
   shape: string
   partition: string
@@ -63,6 +84,15 @@ export type Arms = {
   field: string
   second: string
   metal: string
+  studio?: {
+    layout: (typeof layouts)[number]
+    companion: string
+    companionColor: string
+    ordinaryColor: string
+    orientation: (typeof orientations)[number]
+    size: (typeof sizes)[number]
+    sky: (typeof skyPatterns)[number]
+  }
 }
 export const defaultArms: Arms = {
   shape: 'Français',
@@ -73,21 +103,57 @@ export const defaultArms: Arms = {
   second: 'Gueules',
   metal: 'Or',
 }
+export function studioArms(a: Arms) {
+  return {
+    ...a,
+    studio: a.studio ?? {
+      layout: 'Au centre' as const,
+      companion: 'Comète',
+      companionColor: a.metal,
+      ordinaryColor: a.metal,
+      orientation: 'Naturelle' as const,
+      size: 'Moyenne' as const,
+      sky: 'Aucun' as const,
+    },
+  }
+}
 export function validArms(v: unknown): v is Arms {
-  if (!v || typeof v !== 'object') return false
-  const obj = v as Arms
-  if (Object.keys(obj).length !== 7) return false
-  return Object.entries({
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false
+  const a = v as Arms
+  const options = {
     shape: shields,
     partition: partitions,
     ordinary: ordinaries,
-    charge: figures,
     field: tinctures,
     second: tinctures,
     metal: tinctures,
-  }).every(
-    ([k, options]) =>
-      typeof obj[k as keyof Arms] === 'string' && Object.hasOwn(options, obj[k as keyof Arms]),
+  }
+  if (
+    !Object.entries(options).every(([key, opts]) => {
+      const value = a[key as keyof typeof options]
+      return typeof value === 'string' && Object.hasOwn(opts, value)
+    }) ||
+    !charges.includes(a.charge)
+  )
+    return false
+  if (!Object.hasOwn(a, 'studio'))
+    return Object.keys(a).length === 7 && Object.hasOwn(figures, a.charge)
+  const st = a.studio
+  return (
+    Object.keys(a).length === 8 &&
+    !!st &&
+    typeof st === 'object' &&
+    !Array.isArray(st) &&
+    Object.keys(st).length === 7 &&
+    charges.includes(st.companion) &&
+    typeof st.companionColor === 'string' &&
+    Object.hasOwn(tinctures, st.companionColor) &&
+    typeof st.ordinaryColor === 'string' &&
+    Object.hasOwn(tinctures, st.ordinaryColor) &&
+    layouts.includes(st.layout) &&
+    orientations.includes(st.orientation) &&
+    sizes.includes(st.size) &&
+    skyPatterns.includes(st.sky)
   )
 }
 function light(name: string) {
@@ -98,16 +164,82 @@ function light(name: string) {
     .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722
 }
+function ratio(a: string, b: string) {
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
 export function contrast(a: Arms) {
+  const st = a.studio
+  if (st?.layout === 'En quartiers alternés' && a.partition === 'Écartelé') {
+    return Math.min(ratio(a.field, a.metal), ratio(a.second, st.companionColor))
+  }
+  if (st?.layout === 'En chef et en pointe' && a.partition === 'Coupé') {
+    return Math.min(ratio(a.field, a.metal), ratio(a.second, st.companionColor))
+  }
   const grounds = a.partition === 'Uni' ? [a.field] : [a.field, a.second]
-  return Math.min(
-    ...grounds.map((x) => {
-      const [hi, lo] = [light(x), light(a.metal)].sort((a, b) => b - a)
-      return (hi + 0.05) / (lo + 0.05)
-    }),
-  )
+  const metals = st && st.layout !== 'Au centre' ? [a.metal, st.companionColor] : [a.metal]
+  return Math.min(...grounds.flatMap((g) => metals.map((m) => ratio(g, m))))
+}
+function motif(name: string) {
+  if (Object.hasOwn(engraved, name)) return `<path d="${engraved[name]}" fill-rule="evenodd"/>`
+  return `<path transform="scale(4)" d="${figures[name]}" fill-rule="evenodd"/>`
+}
+export function figureThumbnail(name: string) {
+  if (!charges.includes(name)) throw Error('Figure inconnue')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="#292e38">${motif(name)}</svg>`
+}
+function skyPattern(sky: string) {
+  if (sky === 'Orbites')
+    return '<g transform="rotate(-27 60 64)" fill="none" stroke="currentColor" stroke-width=".65"><ellipse cx="60" cy="64" rx="68" ry="19"/><ellipse cx="60" cy="64" rx="75" ry="28"/><circle cx="106" cy="50" r="2" fill="currentColor"/></g>'
+  if (sky === 'Constellation')
+    return (
+      '<path d="M5 46L20 26L39 33L60 13L75 24L99 18L115 41M12 88L27 68L46 83L68 76L90 99L108 89" stroke="currentColor" stroke-width=".65" fill="none"/>' +
+      [
+        [20, 26],
+        [39, 33],
+        [60, 13],
+        [75, 24],
+        [99, 18],
+        [27, 68],
+        [46, 83],
+        [68, 76],
+        [90, 99],
+      ]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="currentColor"/>`)
+        .join('')
+    )
+  return ''
+}
+function engravedShield(a: Arms, st: NonNullable<Arms['studio']>) {
+  type Slot = [x: number, y: number, width: number, secondary?: boolean]
+  const quarter = a.shape === 'Losange' ? 16 : 21
+  const slots: Slot[] =
+    st.layout === 'Au centre'
+      ? [[60, 60, a.shape === 'Losange' ? 65 : 79]]
+      : st.layout === 'En chef et en pointe'
+        ? [
+            [60, 40, 49],
+            [60, 83, 40, true],
+          ]
+        : [
+            [60 - quarter, 39, 33],
+            [60 + quarter, 39, 33, true],
+            [60 - quarter, 79, 31, true],
+            [60 + quarter, 79, 31],
+          ]
+  const scale = { Petite: 0.78, Moyenne: 1, Grande: 1.13 }[st.size]
+  const marks = slots
+    .map(([x, y, w, secondary]) => {
+      const size = w * scale,
+        mirror = st.orientation === 'Contournée' && !secondary
+      return `<use href="#${secondary ? 'second' : 'first'}" xlink:href="#${secondary ? 'second' : 'first'}" transform="translate(${x} ${y}) scale(${mirror ? -size / 256 : size / 256} ${size / 256}) translate(-128 -128)" fill="${tinctures[secondary ? st.companionColor : a.metal]}" stroke="#292e38" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke fill"/>`
+    })
+    .join('')
+  const outline = shields[a.shape]
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${outline}"/></clipPath><g id="first">${motif(a.charge)}</g>${slots.length > 1 ? `<g id="second">${motif(st.companion)}</g>` : ''}</defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/>${partitions[a.partition] ? `<path d="${partitions[a.partition]}" fill="${tinctures[a.second]}"/>` : ''}<g color="#edd59c" opacity=".46">${skyPattern(st.sky)}</g>${ordinaries[a.ordinary] ? `<path d="${ordinaries[a.ordinary]}" fill="${tinctures[st.ordinaryColor]}"/>` : ''}${marks}</g><path d="${outline}" fill="none" stroke="#b19762" stroke-width="2.3"/></svg>`
 }
 export function shieldSvg(a: Arms) {
   if (!validArms(a)) throw Error('Composition inconnue')
+  if (a.studio) return engravedShield(a, a.studio)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${shields[a.shape]}"/></clipPath></defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/><path d="${partitions[a.partition]}" fill="${tinctures[a.second]}"/><path d="${ordinaries[a.ordinary]}" fill="${tinctures[a.metal]}"/><path transform="translate(24 27) scale(1.12)" d="${figures[a.charge]}" fill-rule="evenodd" fill="${tinctures[a.metal]}" stroke="${tinctures[a.field]}" stroke-width="1.5"/></g><path d="${shields[a.shape]}" fill="none" stroke="#b09a6a" stroke-width="3"/></svg>`
 }

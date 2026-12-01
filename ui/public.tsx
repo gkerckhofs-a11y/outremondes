@@ -1,3 +1,4 @@
+import { LibraryShelf, collectionEntries } from './library-navigation'
 import { publicCousins } from '../lib/genealogy'
 import { WorldRecord } from './reception'
 import { rankLabel } from '../lib/identity'
@@ -483,44 +484,48 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     )
     return (
       <Page title={w.title} kicker={w.category}>
-        <article className="panel book">
-          <p className="meta">
-            {w.auteur} · Édition {w.version} ·{' '}
-            {new Date(w.published_at).toLocaleDateString('fr-BE')}
-          </p>
-          <div className="prose">{w.body}</div>
-          <p>Sources et nature du récit · {w.sources}</p>
-          {w.refs.length > 0 && (
-            <Listing
-              items={await Promise.all(
-                w.refs.map(async (ref: string) => {
-                  const p = await one(db, publicPeople + ' AND p.id::text=$1', [ref])
-                  if (p) return { href: '/personnages/' + ref, title: p.nom }
-                  const h = await one(
-                    db,
-                    "SELECT name FROM houses WHERE listed AND id=$1 AND state IN ('historique','reconnu','projet','correction','soumis')",
-                    [ref],
-                  )
-                  return h
-                    ? { href: '/maisons/' + ref, title: h.name }
-                    : {
-                        href: '/atlas/' + ref,
-                        title: catalogue.planets.find((x) => x.id === ref)?.name || '',
-                      }
-                }),
-              ).then((items) => items.filter((item) => item.title))}
-            />
-          )}
-          <details>
-            <summary>Historique des éditions</summary>
-            {history.map((e) => (
-              <p key={e.version}>
-                {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
-              </p>
-            ))}
-          </details>
-          <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
-        </article>
+        <LibraryShelf
+          entries={collectionEntries(w.category === 'Complainte' ? 'complaintes' : 'articles')}
+        >
+          <article className="panel book">
+            <p className="meta">
+              {w.auteur} · Édition {w.version} ·{' '}
+              {new Date(w.published_at).toLocaleDateString('fr-BE')}
+            </p>
+            <div className="prose">{w.body}</div>
+            <p>Sources et nature du récit · {w.sources}</p>
+            {w.refs.length > 0 && (
+              <Listing
+                items={await Promise.all(
+                  w.refs.map(async (ref: string) => {
+                    const p = await one(db, publicPeople + ' AND p.id::text=$1', [ref])
+                    if (p) return { href: '/personnages/' + ref, title: p.nom }
+                    const h = await one(
+                      db,
+                      "SELECT name FROM houses WHERE listed AND id=$1 AND state IN ('historique','reconnu','projet','correction','soumis')",
+                      [ref],
+                    )
+                    return h
+                      ? { href: '/maisons/' + ref, title: h.name }
+                      : {
+                          href: '/atlas/' + ref,
+                          title: catalogue.planets.find((x) => x.id === ref)?.name || '',
+                        }
+                  }),
+                ).then((items) => items.filter((item) => item.title))}
+              />
+            )}
+            <details>
+              <summary>Historique des éditions</summary>
+              {history.map((e) => (
+                <p key={e.version}>
+                  {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
+                </p>
+              ))}
+            </details>
+            <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
+          </article>
+        </LibraryShelf>
       </Page>
     )
   }
@@ -538,44 +543,45 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       chapter === null
         ? book.body.length
         : (index.find((x) => x.i > chapter)?.i ?? book.body.length)
+    const bookUrl = '/' + path[0] + '/' + book.slug
+    const chapters = index.map((x) => ({
+      href: chapter === null ? '#p' + x.i : bookUrl + '/p' + x.i,
+      label: x.text,
+      current: chapter === x.i,
+    }))
     return (
       <Page
         title={book.title}
         kicker={rules ? 'Édition joueurs · V0.5' : 'Grande Bibliothèque impériale'}
       >
-        <article className="panel book">
-          <a href={rules ? '/regles' : '/bibliotheque/mondes'}>← Retour à la collection</a>
-          <p className="meta">
-            {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
-          </p>
-          {index.length > 0 && (
-            <details>
-              <summary>Sommaire</summary>
-              <nav>
-                {index.map((x) => (
-                  <div key={x.i}>
-                    <a href={'/' + path[0] + '/' + book.slug + '/p' + x.i}>{x.text}</a>
-                  </div>
-                ))}
-              </nav>
-            </details>
-          )}
-          {book.body.map(([type, t], i) =>
-            chapter !== null && (i < chapter || i >= until) ? null : type === 'h' ? (
-              <h2 id={'p' + i} key={i}>
-                {book.slug === 'regles-ii' && t.startsWith('1 bis.') ? (
-                  <span id="noblesse">{t}</span>
-                ) : (
-                  t
-                )}
-              </h2>
-            ) : (
-              <p id={'p' + i} key={i}>
-                {t}
-              </p>
-            ),
-          )}
-        </article>
+        <LibraryShelf
+          entries={[
+            { href: bookUrl, label: 'Lire le livre entier', current: chapter === null },
+            ...chapters,
+          ]}
+        >
+          <article className="panel book">
+            <a href={rules ? '/regles' : '/bibliotheque/mondes'}>← Retour à la collection</a>
+            <p className="meta">
+              {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
+            </p>
+            {book.body.map(([type, t], i) =>
+              chapter !== null && (i < chapter || i >= until) ? null : type === 'h' ? (
+                <h2 id={'p' + i} key={i}>
+                  {book.slug === 'regles-ii' && t.startsWith('1 bis.') ? (
+                    <span id="noblesse">{t}</span>
+                  ) : (
+                    t
+                  )}
+                </h2>
+              ) : (
+                <p id={'p' + i} key={i}>
+                  {t}
+                </p>
+              ),
+            )}
+          </article>
+        </LibraryShelf>
       </Page>
     )
   }
@@ -587,8 +593,10 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         kicker="Édition joueurs · V0.5"
         intro="Pour votre première partie, commencez par le Livre I. Consultez ensuite les ouvrages qui concernent votre rôle."
       >
-        <LinkBtn href="/regles/regles-i">Lire le guide pour débuter</LinkBtn>
-        <Listing items={guides.map((b) => ({ href: '/regles/' + b.slug, title: b.title }))} />
+        <LibraryShelf entries={collectionEntries('regles')}>
+          <LinkBtn href="/regles/regles-i">Lire le guide pour débuter</LinkBtn>
+          <Listing items={guides.map((b) => ({ href: '/regles/' + b.slug, title: b.title }))} />
+        </LibraryShelf>
       </Page>
     )
   const term = (q.q || '').trim().slice(0, 120),
@@ -647,41 +655,62 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   ] as const
   return (
     <Page title="La Grande Bibliothèque impériale" kicker="Archives de Solance">
-      <form className="search">
-        <input
-          aria-label="Rechercher dans la bibliothèque"
-          name="q"
-          defaultValue={term}
-          placeholder="Rechercher un livre, un personnage, un récit…"
-        />
-        <button className="button">Rechercher</button>
-      </form>
-      <nav className="subnav">
-        {groups.map(([k, t]) => (
-          <a key={k} href={'/bibliotheque/' + k}>
-            {t}
-          </a>
-        ))}
-        <a href="/regles">Règles du jeu</a>
-        <a href="/bibliotheque/contribuer">Contribuer</a>
-      </nav>
-      <div className="cols">
-        {groups
-          .filter(([k]) => !filter || k === filter)
-          .map(([k, title, items]) => (
-            <Panel key={k} title={title}>
-              {items.length ? (
-                <Listing items={[...items]} />
-              ) : (
-                <Empty>
-                  {term
-                    ? 'Aucun résultat pour cette recherche.'
-                    : 'Aucune publication pour le moment.'}
-                </Empty>
-              )}
-            </Panel>
-          ))}
-      </div>
+      <LibraryShelf entries={collectionEntries(filter, term)}>
+        {!filter && !term && (
+          <figure className="library-hero">
+            <img
+              src="/art/bibliotheque/solance.webp"
+              alt="Une archiviste consulte un grand livre sous la verrière orbitale des archives."
+              width="1280"
+              height="853"
+              fetchPriority="high"
+            />
+            <figcaption>La salle de lecture de Solance</figcaption>
+          </figure>
+        )}
+        <form className="search">
+          <input
+            aria-label="Rechercher dans la bibliothèque"
+            name="q"
+            defaultValue={term}
+            placeholder="Rechercher un livre, un personnage, un récit…"
+          />
+          <button className="button">Rechercher</button>
+        </form>
+        <div className={filter ? 'library-collection' : 'library-collections'}>
+          {groups
+            .filter(([k]) => !filter || k === filter)
+            .map(([k, title, items]) => (
+              <section className="panel library-section" key={k}>
+                {(k === 'mondes' || k === 'lignages') && (
+                  <figure>
+                    <img
+                      src={'/art/bibliotheque/' + (k === 'mondes' ? 'atlas' : 'lignages') + '.webp'}
+                      loading="lazy"
+                      width="880"
+                      height="587"
+                      alt={
+                        k === 'mondes'
+                          ? 'Une cartographe règle une sphère armillaire au-dessus de son atlas.'
+                          : 'Les portraits d’un lignage et ses sceaux sur un registre déplié.'
+                      }
+                    />
+                  </figure>
+                )}
+                <h2>{title}</h2>
+                {items.length ? (
+                  <Listing items={[...items]} />
+                ) : (
+                  <Empty>
+                    {term
+                      ? 'Aucun résultat pour cette recherche.'
+                      : 'Aucune publication pour le moment.'}
+                  </Empty>
+                )}
+              </section>
+            ))}
+        </div>
+      </LibraryShelf>
     </Page>
   )
 }

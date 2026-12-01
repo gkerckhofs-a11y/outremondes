@@ -45,7 +45,10 @@ async function action(
   form: Record<string, string> = {},
   valid = true,
 ) {
-  const r = await ctx.post(base + '/action/' + encodeURIComponent(name), { headers, form })
+  const r = await ctx.post(base + '/action/' + encodeURIComponent(name), {
+    headers,
+    form,
+  })
   const out = (await r.json()) as Result
   if (valid) expect(out.ok, `Action ${name}. ${out.message || ''}`).toBe(true)
   else expect(out.ok, `Refus attendu pour ${name}`).toBe(false)
@@ -100,7 +103,9 @@ try {
     await wait(200)
   }
   if (!ready) throw Error('Démarrage du serveur : ' + logs)
-  const desktop = await browser.newContext({ viewport: { width: 1440, height: 960 } })
+  const desktop = await browser.newContext({
+    viewport: { width: 1440, height: 960 },
+  })
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -129,6 +134,22 @@ try {
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
   await p.goto(base + '/bibliotheque/monde-8')
   expect(await p.locator('main').innerText()).not.toMatch(/Seconde partie|archives scellées/i)
+  const rail = p.getByRole('navigation', { name: 'Sommaire' })
+  const railBox = await rail.boundingBox(),
+    textBox = await p.locator('article.book').boundingBox()
+  expect(railBox!.x).toBeGreaterThanOrEqual(textBox!.x + textBox!.width)
+  const firstChapter = rail.locator('a[href^="#p"]').first()
+  const anchor = (await firstChapter.getAttribute('href'))!
+  await firstChapter.click()
+  expect(new URL(p.url()).hash).toBe(anchor)
+  await m.goto(base + '/bibliotheque/monde-8')
+  await expect(m.locator('details.index-mobile')).not.toHaveAttribute('open', '')
+  await m.getByText('Sommaire', { exact: true }).filter({ visible: true }).click()
+  await expect(m.getByRole('navigation', { name: 'Sommaire' })).toBeVisible()
+  await m.goto(base + '/bibliotheque')
+  await expect(m.locator('.library-hero img')).toBeVisible()
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  success('Bibliothèque illustrée, sommaire à droite sur ordinateur et dépliable sur mobile')
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()
   await p.goto(base + '/atlas')
@@ -148,7 +169,10 @@ try {
     await page.goto(base + '/bibliotheque/mondes')
     await page.getByRole('link', { name: /Cérémonial des six Maisons/ }).click()
     await expect(
-      page.getByRole('heading', { level: 1, name: /Cérémonial des six Maisons/ }),
+      page.getByRole('heading', {
+        level: 1,
+        name: /Cérémonial des six Maisons/,
+      }),
     ).toBeVisible()
     expect(await page.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(
       true,
@@ -157,7 +181,10 @@ try {
     await expect(page.locator('#noblesse')).toHaveText(/La noblesse dans l’Imperium/)
     await page.goto(base + '/regles/regles-iii')
     await expect(
-      page.getByRole('heading', { name: 'Gardien des Cérémonials', exact: true }),
+      page.getByRole('heading', {
+        name: 'Gardien des Cérémonials',
+        exact: true,
+      }),
     ).toBeVisible()
   }
   success('Neuvième Livre du Monde et guides joueurs V0.5 sur ordinateur et mobile')
@@ -265,7 +292,22 @@ try {
   await fc.getByLabel('Couleurs de la Maison').fill('Ivoire et or')
   await fc.getByLabel('Description des armes').fill('Une étoile de test')
   await fc.getByLabel('Présentation de la Maison').fill('Famille de test')
-  await fc.getByRole('combobox', { name: /^Figure/ }).selectOption('Croissant')
+  await fc.getByRole('button', { name: 'Lion rampant', exact: true }).click()
+  await fc.getByLabel('Disposition des figures').selectOption('En quartiers alternés')
+  await fc.getByLabel('Partition', { exact: true }).selectOption('Écartelé')
+  await fc.getByLabel('Seconde couleur').selectOption('Argent')
+  await fc.getByRole('button', { name: 'Figure secondaire', exact: true }).click()
+  await fc.getByRole('button', { name: 'Astres', exact: true }).click()
+  await fc.getByRole('button', { name: 'Monde annelé', exact: true }).click()
+  await fc.getByLabel('Couleur de la figure secondaire').selectOption('Azur')
+  await fc.getByLabel('Orientation de la figure principale').selectOption('Contournée')
+  await fc.getByLabel('Fond céleste').selectOption('Orbites')
+  const designBefore = await fc.locator('input[name="composition"]').inputValue()
+  expect(JSON.parse(designBefore).charge).toBe('Lion rampant')
+  expect(JSON.parse(designBefore).studio.companion).toBe('Monde annelé')
+  const exportBefore = await fc
+    .getByRole('link', { name: /Exporter le blason/ })
+    .getAttribute('href')
   await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
     'href',
     /^data:image\/svg/,
@@ -276,6 +318,14 @@ try {
   await expect(fc).toHaveURL(/\/fondation\/[0-9a-f-]+/)
   const houseURL = new URL(fc.url()),
     hid = houseURL.pathname.split('/').at(-1)!
+  await fc.goto(base + '/fondation/' + hid + '?etape=1')
+  expect(JSON.parse(await fc.locator('input[name="composition"]').inputValue())).toEqual(JSON.parse(designBefore))
+  await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
+    'href',
+    exportBefore!,
+  )
+  await fc.goto(houseURL.href)
+  success('Armorial gravé, couleurs par quartier, orientation, enregistrement et réouverture')
   await fc.getByLabel('Nom de famille ou de lignage').fill('Lignée des Veilleurs')
   await fc.getByLabel('Histoire des origines').fill('Archives de Meros')
   await fc.getByRole('button', { name: 'Enregistrer et continuer' }).click()
@@ -286,9 +336,11 @@ try {
   })
     .png()
     .toBuffer()
-  await fc
-    .locator('input[name="image"]')
-    .setInputFiles({ name: 'blason-original.png', mimeType: 'image/png', buffer: customImage })
+  await fc.locator('input[name="image"]').setInputFiles({
+    name: 'blason-original.png',
+    mimeType: 'image/png',
+    buffer: customImage,
+  })
   await fc.getByLabel(/Je dispose des droits de diffusion/).check()
   await fc.getByRole('button', { name: 'Enregistrer l’image' }).click()
   await expect(fc.getByText('Blason importé en attente de relecture.')).toBeVisible()
