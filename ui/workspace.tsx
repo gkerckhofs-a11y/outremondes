@@ -82,8 +82,16 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       title={section === 'ma-maison' ? 'Maison ' + h.name : p.sheet.nom}
       kicker="Terminal de l’Imperium"
     >
+      {section !== 'ma-maison' && (
+        <div className="terminal-signature">
+          <Emblem id={h.id} name={h.name} image={h.image} />
+          <div>
+            <a href="/jeu/ma-maison">Maison {h.name}</a>
+            <span>◆ Personnage actif</span>
+          </div>
+        </div>
+      )}
       <GameNav />
-      {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
       {section !== 'ma-maison' && (
         <div className="cols">
           <Panel title="Aujourd’hui">
@@ -108,6 +116,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
           </Panel>
         </div>
       )}
+      {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
       <Panel title={'Maison ' + h.name}>
         <Emblem id={h.id} name={h.name} image={h.image} />
         <p>

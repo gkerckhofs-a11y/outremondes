@@ -578,11 +578,9 @@ try {
   await expect(fc.getByRole('heading', { name: 'Les compagnons' })).toBeVisible()
   await capture(fc, '09-compagnons')
   await fc.getByRole('link', { name: '3. Identité héraldique' }).click()
-  const customImage = await sharp({
-    create: { width: 64, height: 64, channels: 3, background: '#43335a' },
-  })
-    .png()
-    .toBuffer()
+  const lantern =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120" viewBox="0 0 100 120"><path fill="#302b50" stroke="#dfc58d" stroke-width="4" d="M5 5h90v50c0 25-16 46-45 60C21 101 5 80 5 55Z"/><g fill="#e2c47d"><path d="m50 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm0 17 18 13H32Zm-16 17h32l-7 32H41Zm5 36h22v5H39Z"/><path fill="#302b50" d="m40 55 5 23h3V55Zm12 0v23h3l5-23Z"/></g></svg>'
+  const customImage = await sharp(Buffer.from(lantern)).png().toBuffer()
   await fc.locator('input[name="image"]').setInputFiles({
     name: 'blason-original.png',
     mimeType: 'image/png',
@@ -690,6 +688,13 @@ try {
   success(
     'Fondation, cinq liens individuels, hommage, six fiches distinctes, investiture d’Aulnève et six terminaux',
   )
+  await expect(fc.locator('.terminal-signature img')).toBeVisible()
+  await expect(fc.locator('.terminal-signature')).toContainText('Personnage actif')
+  const mainAction = fc
+    .locator('.actions')
+    .getByRole('link', { name: 'Mon personnage', exact: true })
+  await mainAction.focus()
+  await expect(mainAction).toBeFocused()
   await capture(fc, '11-terminal')
   await fc.goto(base + '/jeu/ma-maison')
   await fc.getByText('Publication et recrutement de la Maison').click()

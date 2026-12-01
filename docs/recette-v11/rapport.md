@@ -4,7 +4,7 @@ Le Ludificateur · Correctif V1.1 du 1ᵉʳ décembre 2026. Vérifications techn
 
 ## Parcours vérifié
 
-Le compte fondateur a choisi Valdrenn puis Aulnève avant de donner un nom à sa Maison. Il a composé et exporté ses armes. Après l’accord de cinq compagnons, l’approbation de six fiches et l’acceptation de l’hommage, la régie a investi le groupe sur Aulnève. Les six terminaux ont affiché le même fief ancestral. La proposition de capitale et de palais est devenue visible dans l’Atlas après sa publication par la régie de test.
+Le compte fondateur a choisi Valdrenn puis Aulnève avant de donner un nom à sa Maison. Il a composé et exporté ses armes. Après l’accord de cinq compagnons, l’approbation de six fiches et l’acceptation de l’hommage, la régie a investi le groupe sur Aulnève. Les six terminaux ont affiché le même fief ancestral. Sur mobile, le nom du personnage, l’écu de sa Maison et son état actif précèdent la commande principale. La proposition de capitale et de palais est devenue visible dans l’Atlas après sa publication par la régie de test.
 
 L’option « Même taille que la principale » est le réglage initial des nouvelles compositions à deux figures. L’ajustement commun tient compte du contour réellement dessiné et de la place dans chaque champ. Un essai raster compare notamment une épée et un monde annelé. Les compositions antérieures gardent leur disposition à la réouverture et peuvent activer la liaison.
 
