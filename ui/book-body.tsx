@@ -7,7 +7,9 @@ import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
 import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
-import { BookIllustration } from './book-illustrations'
+import { BookIllustration, illustrationFor } from './book-illustrations'
+import { RelatedReadings } from './related-readings'
+import { readingKey, type ReadingIndex } from '../lib/related-readings'
 const jobForHeading = new Map(Object.entries(jobNotes).map(([id, [label]]) => [label, id]))
 export function BookBody({
   book,
@@ -15,16 +17,27 @@ export function BookBody({
   reviewed,
   until,
   url,
+  readings,
 }: {
   book: Book
   reviewed: boolean
   chapter: number | null
   until: number
   url: string
+  readings: ReadingIndex
 }) {
   const guide = book.category === 'guide',
     reader = makeReader(),
     page = url + (chapter !== null ? '/p' + chapter : '')
+  const shown = new Set<string>()
+  function illustration(passage: string, start: number) {
+    const scene = illustrationFor(passage)
+    const links = readings.get(readingKey(passage))
+    const compact = chapter !== start
+    if (!scene || shown.has(scene.file)) return <RelatedReadings links={links} compact={compact} />
+    shown.add(scene.file)
+    return <BookIllustration passage={passage} scene={scene} links={links} compact={compact} />
+  }
   function block(i: number, vocabulary = reader) {
     const [kind, t] = book.body[i]
     const id = 'p' + i,
@@ -47,9 +60,8 @@ export function BookBody({
         return (
           <Fragment key={id}>
             <p id={id}>{description}</p>
-            {book.body[i - 1]?.[0] === 'h' && (
-              <BookIllustration passage={book.slug + '/' + book.body[i - 1][1]} />
-            )}
+            {book.body[i - 1]?.[0] === 'h' &&
+              illustration(book.slug + '/' + book.body[i - 1][1], i - 1)}
           </Fragment>
         )
       }
@@ -92,9 +104,8 @@ export function BookBody({
       return (
         <Fragment key={id}>
           <p id={id}>{linked(t)}</p>
-          {book.body[i - 1]?.[0] === 'h' && (
-            <BookIllustration passage={book.slug + '/' + book.body[i - 1][1]} />
-          )}
+          {book.body[i - 1]?.[0] === 'h' &&
+            illustration(book.slug + '/' + book.body[i - 1][1], i - 1)}
         </Fragment>
       )
     }
@@ -133,7 +144,7 @@ export function BookBody({
           {reviewed && plainRule[rule[1]] && (
             <p className="book-summary">{linked(plainRule[rule[1]])}</p>
           )}
-          <BookIllustration passage={t} />
+          {illustration(t, i)}
         </Fragment>
       )
     }

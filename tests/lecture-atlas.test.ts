@@ -3,10 +3,12 @@ import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import frescoes from '../data/fresques-du-monde.json'
 import military from '../data/illustrations-combats.json'
+import ceremonies from '../data/illustrations-ceremonies.json'
 import { books, catalogue } from '../lib/catalogue'
 import { currentRules, orderedRules, privateReference, publicRuleEdition } from '../lib/rulebook'
 import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
 import { shortestRoutes, neighbours, gates, systems } from '../lib/gate-network'
+import { readingKey, readingTopics, relatedReadings } from '../lib/related-readings'
 
 test('Chaque fresque accompagne un passage public identifiable du Livre du Monde', async () => {
   const volumes = (await books()).filter((book) => book.category === 'monde')
@@ -26,7 +28,7 @@ test('Chaque fresque accompagne un passage public identifiable du Livre du Monde
   }
 })
 
-test('Les illustrations des légions, de la cour et des duels sont reliées aux pages de lecture et aux fiches publiques', async () => {
+test('Les illustrations des cérémonies, de la cour et des légions conservent chacune leur passage et leurs formats de lecture', async () => {
   const collection = await books()
   const pages = new Set([
     ...collection.flatMap((b) =>
@@ -37,8 +39,12 @@ test('Les illustrations des légions, de la cour et des duels sont reliées aux 
     ...skillLinks.map((l) => l.href),
   ])
   const used = new Set(frescoes.map((f) => f.book + '/' + f.heading))
-  for (const scene of military) {
+  const files = new Set(frescoes.map((scene) => scene.file))
+  assert.equal(ceremonies.length, 9)
+  for (const scene of [...military, ...ceremonies]) {
     assert.ok(scene.passages.length && scene.caption && scene.alt)
+    assert.ok(!files.has(scene.file), scene.file)
+    files.add(scene.file)
     for (const passage of scene.passages) {
       assert.ok(pages.has(passage) && !used.has(passage), passage)
       used.add(passage)
@@ -48,6 +54,68 @@ test('Les illustrations des légions, de la cour et des duels sont reliées aux 
     if (scene.width > 360) await access(base + '-vignette.webp')
     if (scene.width > 960) await access(base + '-lecture.webp')
   }
+})
+
+test('Les renvois associent chaque métier et chaque compétence à des passages publics dans les deux sens', async () => {
+  const collection = await books()
+  const links = relatedReadings(collection, orderedRules(collection))
+  for (const key of new Set(readingTopics.flat())) assert.ok(links.has(key), String(key))
+  for (const sheet of [...jobLinks, ...skillLinks]) {
+    const destinations = links.get(sheet.href)!
+    assert.ok(
+      destinations.some((d) => d.group === 'monde'),
+      sheet.label,
+    )
+    assert.ok(
+      destinations.some((d) => d.group === 'regles'),
+      sheet.label,
+    )
+    for (const dest of destinations) {
+      const rule = /^\/regles\/numeros\/(\d+)$/.exec(dest.href)
+      const section = /^\/(?:bibliotheque|regles)\/([\w-]+)\/p(\d+)$/.exec(dest.href)
+      const book = section && collection.find((b) => b.slug === section[1])
+      const key = rule
+        ? Number(rule[1])
+        : book && book.slug + '/' + book.body[Number(section![2])][1]
+      assert.ok(
+        key && links.get(key)?.some((back) => back.href === sheet.href),
+        sheet.href + ' ↔ ' + dest.href,
+      )
+    }
+  }
+  for (const [source, destinations] of links) {
+    const hrefs = destinations.map((d) => d.href)
+    assert.equal(new Set(hrefs).size, hrefs.length, String(source))
+    for (const chapter of hrefs) assert.notEqual(chapter, source)
+  }
+})
+
+test('Les lectures suivent les intertitres et les numéros dans la version publiée', async () => {
+  const collection = await books(),
+    current = structuredClone(collection)
+  const world = current.find((b) => b.slug === 'monde-9')!
+  const title = 'Le bal des Maisons',
+    home = '/regles/metiers/gardien-ceremonials'
+  const page = world.body.findIndex(([k, t]) => k === 'h' && t === title)
+  assert.ok(page >= 0)
+  world.body.unshift(['p', 'Avant-propos de la nouvelle édition.'])
+  const rules = orderedRules(current)
+  rules.find((r) => r.number === 81)!.title = 'Le temps des réceptions'
+  const readings = () => relatedReadings(current, rules).get(home)!
+  assert.ok(
+    readings().some((l) => l.href === '/bibliotheque/monde-9/p' + (page + 1) && l.label === title),
+  )
+  assert.ok(
+    readings().some(
+      (l) => l.href === '/regles/numeros/81' && l.label.includes('Le temps des réceptions'),
+    ),
+  )
+  assert.equal(readingKey('Règle 81. Le temps des réceptions'), 81)
+  world.body.push(['h', title])
+  assert.ok(!readings().some((l) => l.label === title))
+  world.body.pop()
+  world.body[page + 1][1] = 'Une autre réception'
+  assert.ok(!readings().some((l) => l.label === title))
 })
 
 test('Le registre public couvre les 114 règles dans leur ordre et rattache les intertitres à leur règle', async () => {
