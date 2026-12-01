@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import pg from 'pg'
-import { startCluster } from './cluster'
+import { closeTestPool, startCluster } from './cluster'
 import { restore, snapshot } from '../lib/backup'
 import { one, rows } from '../lib/db'
 
@@ -146,7 +146,7 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
       await assert.rejects(restore(dest, backup), /neuve/)
     }
   } finally {
-    for (const t of targets) await t.end()
+    await Promise.all(targets.map(closeTestPool))
     await cluster.stop()
   }
 })

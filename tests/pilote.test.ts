@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises'
 import pg from 'pg'
-import { startCluster } from './cluster'
+import { closeTestPool, startCluster } from './cluster'
 import { books, catalogue } from '../lib/catalogue'
 import { allowed, one, pool, rows, transaction, safePath, type Actor, type Fields } from '../lib/db'
 import { digest, register, consume, login, session, askLink, TERMS } from '../lib/auth'
@@ -178,7 +178,7 @@ before(async () => {
   })
 })
 after(async () => {
-  await pool().end()
+  await closeTestPool(pool())
   if (cluster) await cluster.stop()
   if (local) await rm(local, { recursive: true, force: true })
 })
@@ -1390,6 +1390,6 @@ test('T37–44 · éditions publiques, sauvegarde cohérente, restauration sur u
     await assert.rejects(restore(target, copy), /neuve/)
     assert.equal((await one(target, 'SELECT count(*)::int n FROM sessions'))!.n, 0)
   } finally {
-    await target.end()
+    await closeTestPool(target)
   }
 })

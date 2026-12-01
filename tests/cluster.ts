@@ -1,4 +1,5 @@
 import EmbeddedPostgres from 'embedded-postgres'
+import type { Pool } from 'pg'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,6 +11,22 @@ export async function freePort() {
   const p = (srv.address() as { port: number }).port
   await new Promise<void>((r) => srv.close(() => r()))
   return p
+}
+// Pool.end() may resolve before the sockets finish closing. Wait for every
+// removal before stopping the temporary server, including on assertion failures.
+export async function closeTestPool(pool: Pool) {
+  let remaining = pool.totalCount
+  const closed = new Promise<void>((resolve) => {
+    if (!remaining) return resolve()
+    function onRemove() {
+      if (--remaining === 0) {
+        pool.off('remove', onRemove)
+        resolve()
+      }
+    }
+    pool.on('remove', onRemove)
+  })
+  await Promise.all([closed, pool.end()])
 }
 export async function startCluster() {
   const dir = await mkdtemp(join(tmpdir(), 'outremondes-pg-')),
