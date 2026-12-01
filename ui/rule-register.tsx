@@ -6,13 +6,17 @@ import { LibraryShelf, BookNavigation } from './library-navigation'
 import type { Book } from '../lib/catalogue'
 import { Page } from './shared'
 import { BookIllustration } from './book-illustrations'
+import type { ReadingIndex } from '../lib/related-readings'
+import { RelatedReadings } from './related-readings'
 export function RuleRegister({
   rules,
   id,
   jump,
   books,
+  readings,
 }: {
   books: Book[]
+  readings: ReadingIndex
   rules: Rule[]
   id?: string
   jump?: string
@@ -95,6 +99,7 @@ export function RuleRegister({
                 </p>
               )
             })}
+            <RelatedReadings links={readings.get(current.number)} />
             {current.source && (
               <a href={'/regles/' + current.source.slug + '/p' + current.source.index}>
                 Lire dans le guide thématique · {current.source.title}

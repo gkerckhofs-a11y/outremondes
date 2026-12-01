@@ -2169,6 +2169,51 @@ details > summary {
   margin-top: 0.3rem;
   font: normal 0.93rem/1.3 var(--sans);
 }
+.related-readings {
+  margin: 1.15rem 0 1.5rem;
+  padding: 0.8rem 1rem;
+  border-inline-start: 2px solid var(--gold);
+  background: #f4efe4;
+  overflow-wrap: anywhere;
+}
+.related-readings > h3,
+.related-readings > summary {
+  margin: 0;
+  color: var(--ink);
+  font: 600 1.35rem/1.22 var(--serif);
+}
+details.related-readings {
+  margin-block: 0.55rem 1rem;
+  padding-block: 0.45rem;
+}
+.related-readings > summary {
+  cursor: pointer;
+  color: var(--wine);
+  font: 600 1rem/1.4 var(--sans);
+}
+.related-readings .reading-destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.8rem 1.4rem;
+  max-height: none;
+  overflow: visible;
+  margin: 0.6rem 0 0;
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+.reading-destinations ul {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.reading-destinations li + li {
+  margin-top: 0.5rem;
+}
+.reading-destinations small {
+  display: block;
+  color: var(--slate);
+  font-size: 0.84rem;
+}
 @media (max-width: 580px) {
   .ducal-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));

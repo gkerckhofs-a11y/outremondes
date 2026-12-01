@@ -1,0 +1,143 @@
+[
+  {
+    "file": "hommage-sous-les-bannieres",
+    "caption": "L’hommage est reçu devant les témoins des Maisons.",
+    "alt": "Une femme agenouillée tend les mains vers le seigneur en cape rouge. Une scribe consigne la cérémonie à leur côté.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-6/Article 7 — Le premier hommage",
+      "regles-ii/Une cérémonie d’hommage",
+      "Règle 19. L’hommage et le contrat féodal"
+    ],
+    "lectures": [
+      "monde-2/Le premier hommage",
+      "/regles/metiers/heraut",
+      "/regles/competences/ceremonial"
+    ]
+  },
+  {
+    "file": "remise-d-une-distinction",
+    "caption": "La cour assiste à la remise d’une distinction.",
+    "alt": "Une dignitaire assise tend un médaillon étoilé à une femme agenouillée. À sa droite, un homme tient un livre ouvert.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-7/La couronne de renommée",
+      "Règle 32. Les cinq distinctions de renommée"
+    ],
+    "lectures": [
+      "/regles/metiers/chroniqueur"
+    ]
+  },
+  {
+    "file": "adoubement-devant-le-chapitre",
+    "caption": "La chevalière présente la lame devant les témoins de l’adoubement.",
+    "alt": "Une chevalière en armure touche de sa lame l’épaule d’un aspirant agenouillé. À côté d’elle, un témoin porte un coussin bleu.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-3/L’entrée dans un Ordre",
+      "regles-vi/Organiser une cérémonie d’adoubement",
+      "/regles/metiers/ecuyer"
+    ],
+    "lectures": [
+      "monde-4/L’adoubement",
+      26
+    ]
+  },
+  {
+    "file": "union-devant-les-lignages",
+    "caption": "Les époux se donnent la main devant leurs lignages.",
+    "alt": "Deux personnes vêtues de blanc et d’or se tiennent par les mains devant un officiant. Les témoins les entourent sous les bannières.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-9/Le mariage : deux paroles, deux lignées",
+      "regles-vii/Le mariage dynastique — 2 à 4 heures",
+      "Règle 22. Lignages, unions et succession"
+    ],
+    "lectures": [
+      "monde-3/L’union des lignages",
+      "/regles/metiers/desservant"
+    ]
+  },
+  {
+    "file": "veillee-funebre",
+    "caption": "Les proches se rassemblent autour du cercueil pour honorer la mémoire du défunt.",
+    "alt": "Une femme en deuil s’agenouille au pied d’un cercueil drapé de bleu. Une lame, des fleurs et des lanternes entourent la veillée.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-3/Les funérailles et la mémoire des noms",
+      "monde-9/Les funérailles : rendre le nom à la mémoire",
+      "regles-vii/Les funérailles — 1 à 2 heures"
+    ],
+    "lectures": [
+      93,
+      "/regles/metiers/menestrel-artiste"
+    ]
+  },
+  {
+    "file": "bal-sous-les-etoiles",
+    "caption": "Au bal des Maisons, les conversations se poursuivent autour de la piste.",
+    "alt": "Des couples dansent sous les lanternes et les bannières. Au premier plan, trois invités discutent autour d’une table.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-9/Le bal des Maisons",
+      "regles-vii/Le bal des Maisons — 3 à 4 heures",
+      "/regles/metiers/gardien-ceremonials"
+    ],
+    "lectures": [
+      81,
+      "/regles/competences/protocole"
+    ]
+  },
+  {
+    "file": "banquet-des-delegations",
+    "caption": "Le pain passe de main en main à la table des délégations.",
+    "alt": "À une grande table dressée, deux convives se passent un pain rond. Des musiciens jouent derrière eux, près de la baie.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-7/Le banquet des deux bannières",
+      "regles-vii/Le banquet diplomatique — environ trois heures"
+    ],
+    "lectures": [
+      "monde-9/Qui a préséance ce soir ?",
+      39,
+      "/regles/metiers/courtisan"
+    ]
+  },
+  {
+    "file": "accord-sous-les-sceaux",
+    "caption": "Deux délégations apposent leur signature au même acte.",
+    "alt": "Deux signataires se penchent sur un parchemin portant deux sceaux. Des témoins assistent à la signature autour de la table.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-6/Article 51 — Des promesses garanties",
+      "Règle 44. Le registre des contrats",
+      "/regles/metiers/diplomate"
+    ],
+    "lectures": [
+      "/regles/competences/contrats"
+    ]
+  },
+  {
+    "file": "parole-devant-l-assemblee",
+    "caption": "Une oratrice prend la parole devant l’assemblée.",
+    "alt": "Un livre à la main, une oratrice se tourne vers les délégués installés en gradins. Le trône se dresse derrière elle.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-6/Article 29 — Du droit de proposition",
+      "Règle 41. Proposer et voter une loi"
+    ],
+    "lectures": [
+      "monde-1/Le trône, les chambres et la Grande Charte",
+      "/regles/metiers/courtisan"
+    ]
+  }
+]

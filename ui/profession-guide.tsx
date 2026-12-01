@@ -1,5 +1,7 @@
 import { JobPortrait } from './job-portrait'
 import { BookIllustration } from './book-illustrations'
+import type { ReadingIndex } from '../lib/related-readings'
+import { RelatedReadings } from './related-readings'
 import { ReadingText } from './glossary'
 import { makeReader } from '../lib/lecture'
 import portraits from '../data/portraits-metiers.json'
@@ -14,8 +16,10 @@ export function ProfessionGuide({
   slug,
   book,
   books,
+  readings,
 }: {
   books: Book[]
+  readings: ReadingIndex
   group: 'metiers' | 'competences'
   slug?: string
   book: Book
@@ -143,6 +147,10 @@ export function ProfessionGuide({
               </div>
               <JobPortrait id={job.id} priority />
             </div>
+            <RelatedReadings
+              links={readings.get(readingUrl)}
+              title="Exercer ce métier dans l’Imperium"
+            />
             <h2 id="depart">Vos trois compétences de départ</h2>
             <p>Votre personnage les reçoit dès sa création.</p>
             {skillCards(job.initial, 'depart')}
@@ -175,6 +183,10 @@ export function ProfessionGuide({
               </div>
               <JobPortrait id={skill.id} priority />
             </div>
+            <RelatedReadings
+              links={readings.get(readingUrl)}
+              title="Situer cette compétence dans l’Imperium"
+            />
             <section className="first-move" id="exemple">
               <h2>Un exemple en jeu</h2>
               <p>{linked(skillExample[skill.id], 'exemple')}</p>

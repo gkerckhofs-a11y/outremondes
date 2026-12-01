@@ -16,6 +16,7 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { BookBody } from './book-body'
+import { relatedReadings } from '../lib/related-readings'
 import { IllustratedWorldBooks } from './book-illustrations'
 import { ProfessionGuide } from './profession-guide'
 import { jobNotes } from '../lib/profession-guide'
@@ -433,6 +434,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   if (rules && (path[1] === 'metiers' || path[1] === 'competences')) {
     return (
       <ProfessionGuide
+        readings={relatedReadings(list, currentRules(baseBooks, list))}
         group={path[1]}
         slug={path[2]}
         books={list}
@@ -445,7 +447,15 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     const register = currentRules(baseBooks, list)
     if (path[1] === 'lexique')
       return <Glossary books={list} rules={register} id={path[2]} q={q.q} back={q.retour} />
-    return <RuleRegister books={list} rules={register} id={path[2]} jump={q.numero} />
+    return (
+      <RuleRegister
+        books={list}
+        rules={register}
+        readings={relatedReadings(list, register)}
+        id={path[2]}
+        jump={q.numero}
+      />
+    )
   }
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
@@ -580,6 +590,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
               </p>
             )}
             <BookBody
+              readings={relatedReadings(list, currentRules(baseBooks, list))}
               book={book}
               reviewed={reviewed}
               chapter={chapter}

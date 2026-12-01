@@ -1,7 +1,10 @@
 import frescoes from '../data/fresques-du-monde.json'
 import military from '../data/illustrations-combats.json'
+import ceremonies from '../data/illustrations-ceremonies.json'
 import type { Book } from '../lib/catalogue'
 import { ruleHeading } from '../lib/rulebook'
+import { readingKey, type Reading, type ReadingKey } from '../lib/related-readings'
+import { RelatedReadings } from './related-readings'
 
 const art = '/art/fresques/'
 type Illustration = Pick<
@@ -10,15 +13,28 @@ type Illustration = Pick<
 > & {
   passages?: string[]
 }
-const illustrations = new Map<string, Illustration>(
+const illustrations = new Map<ReadingKey, Illustration>(
   frescoes.map((scene) => [scene.book + '/' + scene.heading, scene]),
 )
-for (const scene of military)
-  for (const passage of scene.passages) illustrations.set(passage, scene)
+for (const scene of [...military, ...ceremonies])
+  for (const passage of scene.passages) illustrations.set(readingKey(passage), scene)
 
-export function BookIllustration({ passage }: { passage: string }) {
-  const scene = illustrations.get(passage)
-  if (!scene) return null
+export function illustrationFor(passage: string) {
+  return illustrations.get(readingKey(passage))
+}
+
+export function BookIllustration({
+  passage,
+  scene = illustrationFor(passage),
+  links,
+  compact = false,
+}: {
+  passage: string
+  scene?: Illustration
+  links?: Reading[]
+  compact?: boolean
+}) {
+  if (!scene) return <RelatedReadings links={links} compact={compact} />
   const base = art + scene.file
   const portrait = scene.height > scene.width
   const variants = [
@@ -27,36 +43,44 @@ export function BookIllustration({ passage }: { passage: string }) {
     base + '.webp ' + scene.width + 'w',
   ]
   const rule = passage.startsWith('monde-') && scene.passages?.map(ruleHeading).find(Boolean)
+  const ruleUrl = rule && '/regles/numeros/' + rule[1]
+  const ruleLink = ruleUrl && links?.find((link) => link.href === ruleUrl)
   return (
-    <figure
-      className={'world-fresco' + (portrait ? ' fresco-portrait' : '')}
-      style={{ width: 'min(100%, ' + scene.width + 'px)' }}
-    >
-      <a href={base + '.webp'} aria-label={'Voir la fresque en grand · ' + scene.caption}>
-        <img
-          src={base + (scene.width > 960 ? '-lecture.webp' : '.webp')}
-          srcSet={variants.join(', ')}
-          sizes={
-            portrait
-              ? '(max-width: 500px) 86vw, 25rem'
-              : '(max-width: 760px) 86vw, (max-width: 1100px) 60vw, 43rem'
-          }
-          width={scene.width}
-          height={scene.height}
-          alt={scene.alt}
-          loading="lazy"
-          decoding="async"
-        />
-      </a>
-      <figcaption>
-        {scene.caption}
-        {rule && (
-          <a className="fresco-rule" href={'/regles/numeros/' + rule[1]}>
-            Règle {rule[1]} · {rule[2]}
-          </a>
-        )}
-      </figcaption>
-    </figure>
+    <>
+      <figure
+        className={'world-fresco' + (portrait ? ' fresco-portrait' : '')}
+        style={{ width: 'min(100%, ' + scene.width + 'px)' }}
+      >
+        <a href={base + '.webp'} aria-label={'Voir la fresque en grand · ' + scene.caption}>
+          <img
+            src={base + (scene.width > 960 ? '-lecture.webp' : '.webp')}
+            srcSet={variants.join(', ')}
+            sizes={
+              portrait
+                ? '(max-width: 500px) 86vw, 25rem'
+                : '(max-width: 760px) 86vw, (max-width: 1100px) 60vw, 43rem'
+            }
+            width={scene.width}
+            height={scene.height}
+            alt={scene.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <figcaption>
+          {scene.caption}
+          {ruleLink && (
+            <a className="fresco-rule" href={ruleLink.href}>
+              {ruleLink.label}
+            </a>
+          )}
+        </figcaption>
+      </figure>
+      <RelatedReadings
+        links={ruleLink ? links?.filter((link) => link !== ruleLink) : links}
+        compact={compact}
+      />
+    </>
   )
 }
 
