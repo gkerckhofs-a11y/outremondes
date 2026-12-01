@@ -43,7 +43,12 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     const entity =
       id === 'systemes'
         ? catalogue.systems.find((x) => x.id === sub)
-        : catalogue.planets.find((x) => x.id === id)
+        : catalogue.planets.find((x) => x.id === id) ||
+          (await one(
+            pool(),
+            "SELECT coalesce(nullif(e.name,''),f.name) name FROM fiefs f JOIN world_editions e ON e.fief=f.id WHERE f.id=$1 AND e.status='publié'",
+            [id],
+          ))
     if (!entity) return privateView
     title = entity.name + ' · Atlas d’Outreciel'
   } else if ((section === 'regles' || section === 'bibliotheque') && id) {

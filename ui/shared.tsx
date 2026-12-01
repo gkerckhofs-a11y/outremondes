@@ -255,7 +255,7 @@ export function FamilyList({ items }: { items: R[] }) {
   }
   const roots = [...nodes.keys()].filter((id) => !hasParent.has(id)),
     visited = new Set<string>()
-  function renderBranch(id: string, relation?: string): ReactNode {
+  function renderBranch(id: string, relation?: string, branch?: string): ReactNode {
     const node = nodes.get(id)!
     const branches = visited.has(id) ? [] : children.get(id) || []
     visited.add(id)
@@ -264,6 +264,7 @@ export function FamilyList({ items }: { items: R[] }) {
         {relation && <small>{relation === 'adoption' ? 'Enfant adopté' : 'Enfant'}</small>}
         <a href={'/personnages/' + id}>{node.name}</a>
         {node.lord && <small>{rankLabel('LORD', node.address)}</small>}
+        {branch && <small>Branche {branch}</small>}
         {node.historical && <small>Historique</small>}
         {peers.get(id)?.map((peer) => (
           <span className="family-peer" key={peer.id + peer.kind}>
@@ -271,7 +272,7 @@ export function FamilyList({ items }: { items: R[] }) {
             <a href={'/personnages/' + peer.id}>{nodes.get(peer.id)?.name}</a>
           </span>
         ))}
-        {branches.length > 0 && <ul>{branches.map((l) => renderBranch(l.b, l.kind))}</ul>}
+        {branches.length > 0 && <ul>{branches.map((l) => renderBranch(l.b, l.kind, l.branch))}</ul>}
       </li>
     )
   }

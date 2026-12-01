@@ -1,3 +1,4 @@
+import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
 import { catalogue } from './catalogue'
@@ -100,6 +101,10 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   else if (publish && !(await latestDeclaration(db, p.id)))
     await declareStatus(db, a, p.id, { situation: 'RETINUE' })
   const sheet: Record<string, string> = { ...p.sheet, ...identity }
+  if ('naissance' in f) {
+    const y = fictionalYear(f.naissance)
+    sheet.naissance = y === null ? '' : String(y)
+  }
   const limits: Record<string, number> = {
     nom: 80,
     origine: 120,

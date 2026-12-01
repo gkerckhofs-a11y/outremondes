@@ -1,3 +1,4 @@
+import { WorldRecord } from './reception'
 import { rankLabel } from '../lib/identity'
 import { helpReply } from '../lib/help'
 import { notFound } from 'next/navigation'
@@ -69,7 +70,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const h = (await one(db, 'SELECT * FROM houses WHERE id=$1', [p.house]))!
   const my = await rows(db, 'SELECT goods FROM grants WHERE beneficiary=$1', [p.id])
   const theirs = await rows(db, 'SELECT kind,goods FROM grants WHERE beneficiary=$1', [h.id])
-  const fief = await one(db, 'SELECT name FROM fiefs WHERE ancestral=$1', [h.id])
+  const fief = await one(db, 'SELECT id,name FROM fiefs WHERE ancestral=$1', [h.id])
   const members = await rows(
     db,
     `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
@@ -112,6 +113,16 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         <p>
           « {h.motto} » · {h.mode}
         </p>
+        {h.image && (
+          <a href={'/media/' + h.image} download="blason.webp">
+            Télécharger le blason de la Maison
+          </a>
+        )}
+        {h.snapshot?.charter?.origins && (
+          <p>
+            {h.snapshot.charter.branch} · {h.snapshot.charter.origins}
+          </p>
+        )}
         <p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
         <div className="facts">
           {theirs.flatMap((v) =>
@@ -133,8 +144,10 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             </li>
           ))}
         </ul>
+        <a href="/jeu/registre">Actes du registre généalogique</a>
         <FamilyList items={await publicFamily(db, h.id)} />
       </Panel>
+      {fief && section === 'ma-maison' && <WorldRecord id={fief.id} member />}
       {h.founder === a.id && <DirectoryForm h={h} back="/jeu/ma-maison" />}
       <nav className="subnav">
         {perms.some((x) => x.role === 'recruter' || x.role === 'hommage') && (

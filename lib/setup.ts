@@ -93,6 +93,9 @@ export async function seed() {
     if (newAccounts.length) {
       await db.query("UPDATE houses SET open=true WHERE id='valdrenn'")
       await db.query(
+        "INSERT INTO reception_policies(fief,viable,reason) VALUES('ronce',true,'Profil du scénario de recette') ON CONFLICT DO NOTHING",
+      )
+      await db.query(
         "UPDATE fiefs SET kind='accueil' WHERE id='ronce' AND holder IS NULL AND kind='fermé'",
       )
     }

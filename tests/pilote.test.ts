@@ -1,3 +1,6 @@
+import { manageReception, worldEdition, availableWorlds } from '../lib/reception'
+import { defaultArms, shieldSvg, validArms, contrast } from '../lib/armorial'
+import { publicCousins } from '../lib/genealogy'
 import { rankLabel } from '../lib/identity'
 import { before, after, test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -104,6 +107,19 @@ async function sheet(a: Actor, identity: Fields = {}) {
       motif: '',
     }),
   )
+}
+async function qualify(id: string) {
+  await tx((c) =>
+    manageReception(c, admin, {
+      choix: 'profil',
+      fief: id,
+      viable: 'oui',
+      motif: 'Comparabilité vérifiée en recette',
+    }),
+  )
+}
+async function reserveFor(id: string) {
+  return tx((c) => manageReception(c, admin, { choix: 'tirer', maison: id }))
 }
 async function add(h: string, founder: Actor, actor: Actor) {
   const token = await tx((c) => invite(c, founder, { maison: h }))
@@ -352,6 +368,8 @@ test('T15–26, T45, T58–61 · fondation à six, septième en attente, double 
   )
   assert.equal((await one(db(), 'SELECT mode FROM houses WHERE id=$1', [h]))!.mode, 'Conservation')
   await tx((c) => fiefAdmin(c, admin, { choix: 'accueil', fief: 'ronce', motif: 'Essai' }))
+  await qualify('ronce')
+  await reserveFor(h)
   await Promise.all([1, 2].map(() => tx((c) => invest(c, admin, h, 'ronce'))))
   assert.deepEqual(
     (await one(db(), "SELECT goods FROM grants WHERE beneficiary=$1 AND kind='premier-fief'", [h]))!
@@ -435,6 +453,8 @@ test('T46–49, T56 · consentements facultatifs, absence de cycles et profils h
     await tx((c) => familyAction(c, receiver, { choix: 'accepter', id: link.id }))
   }
   const links = await rows(db(), "SELECT id FROM family WHERE state='consenti'")
+  for (const l of links)
+    await tx((c) => familyAction(c, a, { choix: 'accord-maison', maison: ha, id: l.id }))
   const results = await Promise.allSettled(
     links.map((l) => tx((c) => familyAction(c, admin, { choix: 'reconnaître', id: l.id }))),
   )
@@ -512,11 +532,15 @@ test('T23, T26 · deux régisseurs investissent le même fief pour deux Maisons,
     await submit(maison, founder, group)
     applicants.push({ maison, revision: await current(maison), choix: 'reconnu' })
   }
-  const planet = (await one(db(), "SELECT id FROM fiefs WHERE kind='fermé' ORDER BY id LIMIT 1"))!
-    .id
+  const planet = (await one(
+    db(),
+    "SELECT id FROM fiefs WHERE kind='fermé' AND system_name='Meros' ORDER BY id LIMIT 1",
+  ))!.id
   await tx((c) =>
     fiefAdmin(c, admin, { choix: 'accueil', fief: planet, motif: 'Recette de concurrence' }),
   )
+  await qualify(planet)
+  await Promise.all(applicants.map((x) => reserveFor(x.maison)))
   const attempts = await Promise.allSettled(
     applicants.map((f, i) =>
       tx((c) => recognize(c, i ? secondReg : admin, { ...f, fief: planet })),
@@ -651,6 +675,14 @@ async function familyLink(a: Actor, b: Actor, kind: string) {
     [a.id, kind],
   ))!
   await tx((c) => familyAction(c, b, { choix: 'accepter', id: value.id }))
+  const holder = (await one(db(), 'SELECT founder FROM houses WHERE id=$1', [pb.house]))!.founder
+  await tx((c) =>
+    familyAction(
+      c,
+      { id: holder, elevated: false },
+      { choix: 'accord-maison', maison: pb.house, id: value.id },
+    ),
+  )
   await tx((c) => familyAction(c, admin, { choix: 'reconnaître', id: value.id }))
   return value.id as string
 }
@@ -689,10 +721,14 @@ test('N01–N03 · six voix, quatre nobles explicites, deux motifs du Lord et au
     revision = await current(id)
     const fief = (await one(
       db(),
-      "SELECT id FROM fiefs WHERE kind='fermé' AND holder IS NULL ORDER BY id LIMIT 1",
+      "SELECT id FROM fiefs WHERE kind='fermé' AND holder IS NULL AND system_name='Meros' ORDER BY id LIMIT 1",
     ))!.id
     if (immediate)
       await tx((c) => fiefAdmin(c, admin, { choix: 'accueil', fief, motif: 'Recette V0.5' }))
+    if (immediate) {
+      await qualify(fief)
+      await reserveFor(id)
+    }
     const f = { maison: id, choix: 'reconnu', revision, fief: immediate ? fief : '' }
     await Promise.all([tx((c) => recognize(c, admin, f)), tx((c) => recognize(c, admin, f))])
     for (const [i, person] of people.entries()) assert.equal(await currentStatus(person), i < 4)
@@ -913,44 +949,6 @@ test('C01 et C02 · les 18 métiers, leurs 54 combinaisons et le Gardien des Cé
     }
 })
 
-test('T37–44 · éditions publiques, sauvegarde cohérente, restauration sur une base distincte', async () => {
-  const copy = await snapshot(db())
-  assert.ok(copy.data.events.length)
-  await tx((c) =>
-    canonEdit(c, admin, {
-      livre: 'regles-i',
-      choix: 'proposer',
-      titre: 'Brouillon privé',
-      texte: 'Exemple de texte réservé au test',
-      base: '0',
-    }),
-  )
-  assert.equal((await rows(db(), "SELECT 1 FROM canon_editions WHERE state='publié'")).length, 0)
-  await assert.rejects(
-    tx((c) => canonEdit(c, admin, { livre: 'regles-i', choix: 'publier', version: '1' })),
-  )
-  await cluster.pg.createDatabase('restauration')
-  const target = new pg.Pool({
-    connectionString: cluster.url.replace(/\/postgres$/, '/restauration'),
-  })
-  try {
-    await target.query(
-      'CREATE TABLE migrations(name text PRIMARY KEY,applied_at timestamptz DEFAULT now())',
-    )
-    for (const m of copy.migrations) {
-      await target.query(await readFile('migrations/' + m, 'utf8'))
-      await target.query('INSERT INTO migrations(name) VALUES($1)', [m])
-    }
-    await target.query("INSERT INTO campaign(kind) VALUES('test')")
-    await restore(target, copy)
-    assert.deepEqual(await snapshot(target), copy)
-    await assert.rejects(restore(target, copy), /neuve/)
-    assert.equal((await one(target, 'SELECT count(*)::int n FROM sessions'))!.n, 0)
-  } finally {
-    await target.end()
-  }
-})
-
 test('Identité RP · formes de titre et désignations neutres des sept rangs', () => {
   const ranks = [
     'LORD',
@@ -1044,5 +1042,354 @@ test('Identité RP · même fondation, métier, compétences et droits dans les 
       tx((c) => saveSheet(c, founder, { revision: String(edited.revision), formeAdresse: 'DUC' })),
       /inconnu/,
     )
+  }
+})
+
+test('Armorial · composition structurée, image exportable, contraste et réservation des figures historiques', async () => {
+  const actor = await makeActor('Dessinatrice')
+  const fields = {
+    nom: 'Maison de la Comète',
+    devise: 'Nos étoiles',
+    présentation: 'Société test',
+    armes: 'Comète',
+    couleurs: 'Or et azur',
+    suzerain: 'valdrenn',
+    composition: JSON.stringify({ ...defaultArms, charge: 'Comète' }),
+    origines: 'Archives du premier jour',
+    branche: 'Meros',
+    lignage: 'Auréal',
+  }
+  const id = await tx((c) => foundation(c, actor, fields))
+  const d = await one(
+    db(),
+    'SELECT d.*,m.bytes FROM founding_designs d JOIN houses h ON h.id=d.house JOIN media m ON m.id=h.image WHERE h.id=$1',
+    [id],
+  )
+  assert.equal(d?.composition.charge, 'Comète')
+  assert.equal(d?.bytes.toString('ascii', 8, 12), 'WEBP')
+  assert.equal(d?.lineage, 'Auréal')
+  assert.ok(shieldSvg(d?.composition).startsWith('<svg'))
+  assert.ok(contrast(d?.composition) >= 3)
+  assert.equal(validArms({ ...defaultArms, charge: 'Cerf couronné de Valdrenn' }), false)
+  const revision = await current(id)
+  await assert.rejects(
+    tx((c) =>
+      foundation(c, actor, {
+        ...fields,
+        maison: id,
+        revision,
+        composition: JSON.stringify({ ...defaultArms, field: 'Or' }),
+      }),
+    ),
+    /contrastées/,
+  )
+  assert.equal((await rows(db(), 'SELECT * FROM titles WHERE house=$1', [id])).length, 0)
+})
+test('Premier fief · priorités, passage, réservation persistante, exception motivée et publication cosmétique', async () => {
+  const { id, founder, actors } = await projectForNobility()
+  const makeReserve = async (name: string, system: string) => {
+    await tx((c) =>
+      manageReception(c, admin, {
+        choix: 'inscrire-réserve',
+        nom: name,
+        système: system,
+        motif: 'Acte de création en recette',
+        profil: 'Profil commun approuvé',
+      }),
+    )
+    const f = (await one(db(), 'SELECT id FROM fiefs WHERE name=$1', [name]))!.id
+    await qualify(f)
+    await tx((c) => fiefAdmin(c, admin, { fief: f, choix: 'accueil', motif: 'Réserve approuvée' }))
+    return f
+  }
+  const local = await makeReserve('Accueil de Meros', 'Meros'),
+    adjacent = await makeReserve('Accueil de Halys', 'Halys')
+  const pass = {
+    choix: 'passage',
+    suzerain: 'valdrenn',
+    destination: 'Halys',
+    fonctionnelle: 'oui',
+    autorisé: 'oui',
+    motif: 'Mandat de passage',
+  }
+  assert.ok(!(await availableWorlds(db(), id, 'valdrenn')).some((x) => x.id === adjacent))
+  await tx((c) => manageReception(c, admin, pass))
+  assert.ok((await availableWorlds(db(), id, 'valdrenn')).some((x) => x.id === adjacent))
+  await submit(id, founder, actors)
+  const initial = await one(
+    db(),
+    "SELECT * FROM reception_draws WHERE house=$1 AND state='réservé'",
+    [id],
+  )
+  assert.equal(initial!.fief, local)
+  await Promise.all([reserveFor(id), reserveFor(id)])
+  assert.equal((await rows(db(), 'SELECT * FROM reception_draws WHERE house=$1', [id])).length, 1)
+  await assert.rejects(
+    tx((c) =>
+      recognize(c, admin, { maison: id, revision: String(1), choix: 'reconnu', fief: adjacent }),
+    ),
+  )
+  await assert.rejects(
+    tx((c) =>
+      manageReception(c, founder, {
+        choix: 'invalider',
+        tirage: initial!.id,
+        motif: 'Autre préférence',
+      }),
+    ),
+  )
+  await tx((c) =>
+    manageReception(c, admin, { choix: 'profil', fief: local, motif: 'Profil suspendu' }),
+  )
+  await tx((c) =>
+    manageReception(c, admin, {
+      choix: 'invalider',
+      tirage: initial!.id,
+      motif: 'Profil devenu non viable',
+    }),
+  )
+  await reserveFor(id)
+  const rev = await current(id)
+  await assert.rejects(
+    tx((c) => recognize(c, admin, { maison: id, revision: rev, choix: 'reconnu', fief: local })),
+    /réservé/,
+  )
+  await tx((c) => manageReception(c, admin, { ...pass, autorisé: '' }))
+  await assert.rejects(
+    tx((c) => recognize(c, admin, { maison: id, revision: rev, choix: 'reconnu', fief: adjacent })),
+    /éligible/,
+  )
+  await tx((c) => manageReception(c, admin, pass))
+  await tx((c) =>
+    recognize(c, admin, { maison: id, revision: rev, choix: 'reconnu', fief: adjacent }),
+  )
+  const holdings = await one(db(), 'SELECT * FROM fiefs WHERE id=$1', [adjacent])
+  await tx((c) =>
+    worldEdition(c, actors[1], {
+      choix: 'proposer',
+      fief: adjacent,
+      nom: 'Clairciel',
+      capitale: 'Équinoxe',
+      palais: 'Le Zénith',
+      récit: 'Récit de la Maison',
+    }),
+  )
+  const edition = await one(db(), 'SELECT * FROM world_editions WHERE fief=$1', [adjacent])
+  assert.equal(edition!.status, 'soumis')
+  await tx((c) =>
+    worldEdition(c, admin, {
+      choix: 'publier',
+      fief: adjacent,
+      id: edition!.id,
+      motif: 'Canon vérifié',
+    }),
+  )
+  assert.deepEqual(await one(db(), 'SELECT * FROM fiefs WHERE id=$1', [adjacent]), holdings)
+  assert.equal(
+    (await rows(db(), "SELECT 1 FROM grants WHERE beneficiary=$1 AND kind='premier-fief'", [id]))
+      .length,
+    1,
+  )
+  await assert.rejects(
+    tx((c) =>
+      worldEdition(c, firstGroup[0], {
+        choix: 'proposer',
+        fief: 'ronce',
+        nom: 'Autre nom',
+        récit: 'Recette',
+      }),
+    ),
+    /officiel/,
+  )
+})
+test('Registre · actes inter-Maisons, chronologie, secret, révélation et recours versionné', async () => {
+  const a = firstGroup[0],
+    p = (await getPerson(db(), a.id))!
+  const house2 = await projectForNobility(),
+    b = house2.founder,
+    q = (await getPerson(db(), b.id))!
+  await tx((c) => directorySettings(c, b, { maison: house2.id, visible: 'oui' }))
+  await submit(house2.id, b, house2.actors)
+  const rev = await current(house2.id)
+  await tx((c) => recognize(c, admin, { maison: house2.id, revision: rev, choix: 'reconnu' }))
+  await tx((c) =>
+    familyAction(c, a, {
+      choix: 'proposer',
+      lien: 'filiation',
+      personne: q.id,
+      sens: 'parent',
+      secret: 'oui',
+      branche: 'Branche de test privée',
+    }),
+  )
+  const link = (await one(db(), 'SELECT id FROM family WHERE a=$1 AND b=$2', [p.id, q.id]))!.id
+  const act = (who: Actor, choice: string, extra: Fields = {}) =>
+    tx((c) => familyAction(c, who, { choix: choice, id: link, version: '1', ...extra }))
+  await act(b, 'accepter')
+  await act(a, 'accord-maison', { maison: p.house })
+  await assert.rejects(act(admin, 'reconnaître'), /Maisons/)
+  await act(b, 'accord-maison', { maison: q.house })
+  await db().query(
+    "UPDATE people SET sheet=sheet||jsonb_build_object('naissance',CASE WHEN id=$1 THEN '30' ELSE '20' END) WHERE id IN ($1,$2)",
+    [p.id, q.id],
+  )
+  await assert.rejects(act(admin, 'reconnaître'), /naissance/)
+  await db().query('UPDATE people SET sheet=sheet||\'{"naissance":"10"}\' WHERE id=$1', [p.id])
+  await act(admin, 'reconnaître')
+  assert.ok(!(await publicFamily(db(), q.id, true)).some((x) => x.a === p.id))
+  await act(b, 'révéler', { motif: 'Note confidentielle du dossier' })
+  await assert.rejects(act(b, 'accepter'), /version/)
+  for (const who of [a, b]) await act(who, 'accepter', { version: '2' })
+  await act(a, 'accord-maison', { version: '2', maison: p.house })
+  await act(b, 'accord-maison', { version: '2', maison: q.house })
+  await act(admin, 'reconnaître', { version: '2' })
+  const projected = await publicFamily(db(), q.id, true)
+  assert.ok(projected.some((x) => x.a === p.id))
+  assert.doesNotMatch(JSON.stringify(projected), /Note confidentielle/)
+  await act(a, 'contester', { version: '2', motif: 'Contradiction de source' })
+  assert.ok(!(await publicFamily(db(), q.id, true)).some((x) => x.a === p.id))
+  assert.equal(
+    (await one(db(), 'SELECT count(*)::int n FROM titles WHERE person=$1', [q.id]))!.n,
+    1,
+  )
+  const proof = await rows(db(), 'SELECT decision FROM family_history WHERE link=$1', [link])
+  assert.ok(proof.some((x) => x.decision === 'révéler'))
+})
+test('Ancêtres et cousinage · revue indépendante, mêmes noms distincts, fermeture de toute dérivation confidentielle', async () => {
+  const leader = firstGroup[0]
+  await tx((c) =>
+    familyAction(c, leader, {
+      choix: 'proposer-ancêtre',
+      maison: firstHouse,
+      nom: 'Astrel',
+      présentation: 'Source de test',
+      naissance: '210',
+      décès: '267',
+    }),
+  )
+  const proposal = await one(
+    db(),
+    'SELECT * FROM ancestor_proposals WHERE author=$1 ORDER BY name LIMIT 1',
+    [leader.id],
+  )
+  await assert.rejects(
+    tx((c) =>
+      familyAction(c, leader, {
+        choix: 'approuver-ancêtre',
+        id: proposal!.id,
+        motif: 'Auto-approbation',
+      }),
+    ),
+  )
+  await tx((c) =>
+    familyAction(c, admin, {
+      choix: 'approuver-ancêtre',
+      id: proposal!.id,
+      motif: 'Source historique contrôlée',
+    }),
+  )
+  const root = (await one(db(), 'SELECT person FROM ancestor_proposals WHERE id=$1', [
+    proposal!.id,
+  ]))!.person
+  const ids = [root]
+  for (let i = 0; i < 4; i++) {
+    const p = await one(
+      db(),
+      "INSERT INTO people(historical,state,published,house,sheet) VALUES(true,'historique',true,$1,$2) RETURNING id",
+      [firstHouse, { nom: 'Astrel', naissance: '2' + (30 + i * 10) }],
+    )
+    ids.push(p!.id)
+  }
+  async function connect(parent: number, child: number, secret = false) {
+    await tx((c) =>
+      familyAction(c, leader, {
+        choix: 'proposer',
+        originePersonne: ids[parent],
+        personne: ids[child],
+        lien: 'filiation',
+        sens: 'parent',
+        secret: secret ? 'oui' : '',
+      }),
+    )
+    const l = (await one(db(), 'SELECT id FROM family WHERE a=$1 AND b=$2', [
+      ids[parent],
+      ids[child],
+    ]))!
+    await tx((c) =>
+      familyAction(c, leader, { choix: 'accord-maison', id: l.id, maison: firstHouse }),
+    )
+    await tx((c) => familyAction(c, admin, { choix: 'reconnaître', id: l.id }))
+    return l.id
+  }
+  await connect(0, 1)
+  await connect(0, 2)
+  await connect(1, 3)
+  const hidden = await connect(2, 4, true)
+  assert.equal((await publicCousins(db(), ids[3])).length, 0)
+  await tx((c) =>
+    familyAction(c, leader, { choix: 'révéler', id: hidden, motif: 'Autorisation de publication' }),
+  )
+  await tx((c) =>
+    familyAction(c, leader, {
+      choix: 'accord-maison',
+      id: hidden,
+      version: '2',
+      maison: firstHouse,
+    }),
+  )
+  await tx((c) => familyAction(c, admin, { choix: 'reconnaître', id: hidden, version: '2' }))
+  assert.deepEqual(
+    (await publicCousins(db(), ids[3])).map((p) => p.id),
+    [ids[4]],
+  )
+  assert.equal(
+    (await rows(db(), 'SELECT person FROM titles WHERE person=ANY($1::uuid[])', [ids])).length,
+    0,
+  )
+})
+
+test('T37–44 · éditions publiques, sauvegarde cohérente, restauration sur une base distincte', async () => {
+  const copy = await snapshot(db())
+  for (const table of [
+    'events',
+    'reception_draws',
+    'world_editions',
+    'family_history',
+    'founding_designs',
+    'ancestor_proposals',
+  ])
+    assert.ok(copy.data[table].length, table)
+  await tx((c) =>
+    canonEdit(c, admin, {
+      livre: 'regles-i',
+      choix: 'proposer',
+      titre: 'Brouillon privé',
+      texte: 'Exemple de texte réservé au test',
+      base: '0',
+    }),
+  )
+  assert.equal((await rows(db(), "SELECT 1 FROM canon_editions WHERE state='publié'")).length, 0)
+  await assert.rejects(
+    tx((c) => canonEdit(c, admin, { livre: 'regles-i', choix: 'publier', version: '1' })),
+  )
+  await cluster.pg.createDatabase('restauration')
+  const target = new pg.Pool({
+    connectionString: cluster.url.replace(/\/postgres$/, '/restauration'),
+  })
+  try {
+    await target.query(
+      'CREATE TABLE migrations(name text PRIMARY KEY,applied_at timestamptz DEFAULT now())',
+    )
+    for (const m of copy.migrations) {
+      await target.query(await readFile('migrations/' + m, 'utf8'))
+      await target.query('INSERT INTO migrations(name) VALUES($1)', [m])
+    }
+    await target.query("INSERT INTO campaign(kind) VALUES('test')")
+    await restore(target, copy)
+    assert.deepEqual(await snapshot(target), copy)
+    await assert.rejects(restore(target, copy), /neuve/)
+    assert.equal((await one(target, 'SELECT count(*)::int n FROM sessions'))!.n, 0)
+  } finally {
+    await target.end()
   }
 })

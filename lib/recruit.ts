@@ -1,3 +1,4 @@
+import { saveDesign } from './design'
 import { randomUUID } from 'node:crypto'
 import { token, digest } from './auth'
 import {
@@ -90,6 +91,7 @@ export async function foundation(db: Db, a: Actor, f: Fields) {
     )
     await takeSeat(db, a.id, id)
   }
+  await saveDesign(db, a, id, f)
   await audit(db, a.id, 'fondation.préparer', id)
   return id
 }
@@ -250,6 +252,11 @@ export async function leave(db: Db, a: Actor) {
     await notify(db, m.account, `Votre place préparatoire chez ${h.name} a été libérée.`)
   }
   await recalc(db, h.id)
+  if (h.founder === a.id)
+    await db.query(
+      "UPDATE reception_draws SET state='invalidé',reason='Abandon du projet' WHERE house=$1 AND state='réservé'",
+      [h.id],
+    )
   if (h.founder === a.id) await db.query("UPDATE houses SET state='abandonné' WHERE id=$1", [h.id])
   await audit(db, a.id, 'place.libérer', h.id)
 }

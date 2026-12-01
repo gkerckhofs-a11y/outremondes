@@ -1,3 +1,4 @@
+import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
 import { allowed, audit, one, pool, rows, type Actor } from '../lib/db'
@@ -22,6 +23,18 @@ export async function Staff({ a }: { a: Actor }) {
     ? await rows(
         db,
         `SELECT h.*,p.sheet->>'formeAdresse' AS address FROM houses h LEFT JOIN people p ON p.account=h.founder ORDER BY h.name`,
+      )
+    : []
+  const draws = reg
+    ? await rows(
+        db,
+        "SELECT d.house,d.fief,f.name FROM reception_draws d JOIN fiefs f ON f.id=d.fief WHERE d.state='réservé'",
+      )
+    : []
+  const designs = reg
+    ? await rows(
+        db,
+        'SELECT d.*,h.name FROM founding_designs d JOIN houses h ON h.id=d.house WHERE pending_image IS NOT NULL',
       )
     : []
   const fiefs = reg ? await rows(db, 'SELECT * FROM fiefs ORDER BY system_name,name') : []
@@ -53,7 +66,7 @@ export async function Staff({ a }: { a: Actor }) {
   const links = reg
     ? await rows(
         db,
-        `SELECT f.*,pa.sheet->>'nom' nom_a,pb.sheet->>'nom' nom_b FROM family f JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b WHERE f.state IN ('proposé','consenti')`,
+        `SELECT f.*,coalesce(c.version,1) version,pa.sheet->>'nom' nom_a,pb.sheet->>'nom' nom_b FROM family f LEFT JOIN family_cases c ON c.link=f.id JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b WHERE f.state IN ('proposé','consenti')`,
       )
     : []
   const tickets = support
@@ -162,6 +175,14 @@ export async function Staff({ a }: { a: Actor }) {
                     <p>
                       {h.description} · {h.arms} · {h.motto}
                     </p>
+                    {h.snapshot.image && (
+                      <img width="100" alt="Blason soumis" src={'/media/' + h.snapshot.image} />
+                    )}
+                    {h.snapshot.charter?.origins && (
+                      <p>
+                        {h.snapshot.charter.branch} · {h.snapshot.charter.origins}
+                      </p>
+                    )}
                     <p>
                       Hommage version {h.snapshot.homage} accepté. Personnages inclus ·{' '}
                       {h.selected
@@ -203,16 +224,7 @@ export async function Staff({ a }: { a: Actor }) {
                         name="fief"
                         label="Premier fief"
                         empty="Établissement provisoire, attribution ultérieure"
-                        items={fiefs
-                          .filter(
-                            (f) =>
-                              f.kind === 'accueil' &&
-                              !f.holder &&
-                              (!f.reserved_for ||
-                                f.reserved_for === h.id ||
-                                new Date(f.reserved_until) <= new Date()),
-                          )
-                          .map((f) => [f.id, f.name])}
+                        items={draws.filter((d) => d.house === h.id).map((d) => [d.fief, d.name])}
                       />
                       <Area name="motif" label="Motif de la décision" />
                       <div className="actions">
@@ -240,6 +252,27 @@ export async function Staff({ a }: { a: Actor }) {
             </Panel>
           </section>
           <section id="fiefs">
+            <ReceptionDesk houses={houses} fiefs={fiefs} />
+            {designs.map((d) => (
+              <Panel key={d.house} title={'Blason à examiner · ' + d.name}>
+                <img width="150" src={'/media/' + d.pending_image} alt="Blason proposé" />
+                <Form
+                  action="examiner-blason"
+                  back="/regie"
+                  values={{ maison: d.house, image: d.pending_image }}
+                >
+                  <Area
+                    name="motif"
+                    label="Contrôle des droits, de la lisibilité et des armes historiques"
+                    required
+                  />
+                  <Btn choice="approuver">Approuver le blason</Btn>
+                  <Btn choice="refuser" quiet>
+                    Refuser le blason
+                  </Btn>
+                </Form>
+              </Panel>
+            ))}
             <Panel title="Registre des fiefs">
               <p>
                 <b>{reserve.length}</b> fiefs d’accueil disponibles.{' '}
@@ -249,7 +282,7 @@ export async function Staff({ a }: { a: Actor }) {
                   : ''}
               </p>
               <details className="record">
-                <summary>Ouvrir, réserver ou investir un fief</summary>
+                <summary>Classer les mondes de la réserve</summary>
                 <Form action="fief" back={back}>
                   <Select
                     name="fief"
@@ -260,17 +293,11 @@ export async function Staff({ a }: { a: Actor }) {
                     ])}
                     required
                   />
-                  <Select
-                    name="maison"
-                    label="Maison ou projet (pour une réservation ou investiture)"
-                    items={houses
-                      .filter((h) => h.state !== 'historique' && h.state !== 'abandonné')
-                      .map((h) => [h.id, h.name])}
-                  />
+
                   <Select
                     name="choix"
                     label="Opération"
-                    items={['accueil', 'fermé', 'protégé', 'neutre', 'réserver', 'investir']}
+                    items={['accueil', 'fermé', 'protégé', 'neutre']}
                     required
                   />
                   <Input name="motif" label="Motif" required />
@@ -292,8 +319,14 @@ export async function Staff({ a }: { a: Actor }) {
             </Panel>
           </section>
           <Panel title="Liens familiaux et personnages historiques">
+            <a href="/jeu/registre">Accords des Maisons, archives et recours</a>
             {links.map((l) => (
-              <Form key={l.id} action="famille" back={back} values={{ id: l.id }}>
+              <Form
+                key={l.id}
+                action="famille"
+                back={back}
+                values={{ id: l.id, version: l.version }}
+              >
                 <p>
                   {l.nom_a} · {l.kind} · {l.nom_b} · {l.state}
                 </p>

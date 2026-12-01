@@ -1,0 +1,191 @@
+import { allowed, one, pool, rows, type Actor } from '../lib/db'
+import { publicPeople } from '../lib/community'
+import { Area, Btn, Form, Input, Page, Panel, Select, Empty } from './shared'
+const back = '/jeu/registre'
+export async function Registry({ a }: { a: Actor }) {
+  const db = pool(),
+    staff = await allowed(db, a, 'régie'),
+    me = await one(db, 'SELECT id,house FROM people WHERE account=$1', [a.id])
+  const houses = await rows(
+    db,
+    `SELECT h.id,h.name,EXISTS(SELECT FROM mandates m WHERE m.scope=h.id AND m.role='héraut' AND m.account=$1) herald FROM houses h WHERE EXISTS(SELECT FROM genealogy_delegates d WHERE d.house=h.id AND d.account=$1)`,
+    [a.id],
+  )
+  const scopes = houses.map((h) => h.id)
+  const links = await rows(
+    db,
+    `SELECT f.*,c.secret,coalesce(c.version,1) version,c.approved_a,c.approved_b,c.branch,pa.house home_a,pb.house home_b,pa.sheet->>'nom' nom_a,pb.sheet->>'nom' nom_b FROM family f
+ JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b LEFT JOIN family_cases c ON c.link=f.id
+ WHERE ($1 OR pa.account=$2 OR pb.account=$2 OR pa.house=ANY($3) OR pb.house=ANY($3)) ORDER BY nom_a,nom_b`,
+    [staff, a.id, scopes],
+  )
+  const ancestors = await rows(
+    db,
+    `SELECT p.*,h.name maison FROM ancestor_proposals p JOIN houses h ON h.id=p.house WHERE $1 OR author=$2 OR p.house=ANY($3) ORDER BY name`,
+    [staff, a.id, scopes],
+  )
+  const historic = scopes.length
+    ? await rows(
+        db,
+        "SELECT id,sheet->>'nom' nom FROM people WHERE historical AND published AND house=ANY($1) ORDER BY nom",
+        [scopes],
+      )
+    : []
+  const targets = historic.length ? await rows(db, publicPeople + ' ORDER BY nom') : []
+  const history = await rows(
+    db,
+    "SELECT link,version,decision,details->>'note' note,created_at FROM family_history WHERE link=ANY($1::uuid[]) ORDER BY created_at",
+    [links.map((x) => x.id)],
+  )
+  return (
+    <Page title="Registre généalogique impérial" kicker="Lignages de l’Imperium">
+      <a href="/bibliotheque/lignages">Consulter les lignages publics</a>
+      <Panel title="Actes qui vous concernent">
+        {!links.length && <Empty>Aucun dossier à examiner.</Empty>}
+        {links.map((l) => (
+          <details key={l.id}>
+            <summary>
+              {l.nom_a} · {l.kind} · {l.nom_b}
+            </summary>
+            <p>
+              {l.state} · Version {l.version} ·{' '}
+              {l.secret ? 'Confidentiel' : 'Publication après reconnaissance'} {l.branch}
+            </p>
+            <p>{l.source}</p>
+            {['proposé', 'consenti'].includes(l.state) && (
+              <>
+                {[...new Set([l.home_a, l.home_b])].map((h, i) => (
+                  <div key={h}>
+                    <p>
+                      {h} ·{' '}
+                      {(i === 0 ? l.approved_a : l.approved_b) ? 'Accord reçu' : 'Accord attendu'}
+                    </p>
+                    {scopes.includes(h) && (
+                      <Form
+                        action="famille"
+                        back={back}
+                        values={{ id: l.id, version: l.version, maison: h, choix: 'accord-maison' }}
+                      >
+                        <Btn>Consentir pour cette Maison</Btn>
+                      </Form>
+                    )}
+                  </div>
+                ))}
+                {(me?.id === l.a || me?.id === l.b) && (
+                  <Form action="famille" back={back} values={{ id: l.id, version: l.version }}>
+                    <Btn choice="accepter">Consentir au lien personnel</Btn>
+                    <Btn choice="refuser" quiet>
+                      Refuser le lien
+                    </Btn>
+                  </Form>
+                )}
+                {(staff || houses.some((h) => h.herald && [l.home_a, l.home_b].includes(h.id))) && (
+                  <Form
+                    action="famille"
+                    back={back}
+                    values={{ id: l.id, version: l.version, choix: 'reconnaître' }}
+                  >
+                    <Btn>Reconnaître cette version</Btn>
+                  </Form>
+                )}
+              </>
+            )}
+            {(l.state === 'reconnu' || (staff && l.state === 'contesté')) && (
+              <Form action="famille" back={back} values={{ id: l.id, version: l.version }}>
+                <Area name="motif" label="Motif du réexamen" required />
+                <label>
+                  <input name="secret" type="checkbox" value="oui" defaultChecked={l.secret} />
+                  Maintenir le lien confidentiel
+                </label>
+                {l.state === 'reconnu' && (
+                  <Btn choice="contester" quiet>
+                    Contester auprès de la régie
+                  </Btn>
+                )}
+                {l.secret && (
+                  <Btn choice="révéler" quiet>
+                    Proposer une révélation
+                  </Btn>
+                )}
+                <Btn choice="rectifier">Ouvrir une nouvelle version</Btn>
+              </Form>
+            )}
+            <ul>
+              {history
+                .filter((e) => e.link === l.id)
+                .map((e, i) => (
+                  <li key={i}>
+                    Version {e.version} · {e.decision} {e.note}
+                  </li>
+                ))}
+            </ul>
+          </details>
+        ))}
+      </Panel>
+      {historic.length > 0 && (
+        <Panel title="Raccorder un ancêtre existant">
+          <Form action="famille" back={back} values={{ choix: 'proposer', sens: 'parent' }}>
+            <Select
+              name="originePersonne"
+              label="Ancêtre de votre Maison"
+              items={historic.map((p) => [p.id, p.nom])}
+              required
+            />
+            <Select
+              name="personne"
+              label="Personnage à raccorder"
+              items={targets.map((p) => [p.id, p.nom + ' · ' + p.maison])}
+              required
+            />
+            <Select
+              name="lien"
+              label="Nature du lien"
+              items={['filiation', 'adoption', 'union']}
+              required
+            />
+            <Input name="branche" label="Branche cadette éventuelle" />
+            <label>
+              <input type="checkbox" name="secret" value="oui" />
+              Lien confidentiel
+            </label>
+            <Btn>Proposer le raccordement</Btn>
+          </Form>
+        </Panel>
+      )}
+      {(me?.house || houses.length > 0) && (
+        <Panel title="Proposer un ancêtre historique">
+          <Form action="famille" back={back} values={{ choix: 'proposer-ancêtre' }}>
+            <Select
+              name="maison"
+              label="Maison de l’ancêtre"
+              items={[...new Set([...scopes, ...(me?.house ? [me.house] : [])])]}
+              required
+            />
+            <Input name="nom" label="Nom de l’ancêtre" required />
+            <Input name="naissance" label="Année de naissance RP (facultative)" />
+            <Input name="décès" label="Année du décès RP (facultative)" />
+            <Area name="présentation" label="Notice historique et source" required />
+            <Btn>Soumettre l’ancêtre à la régie</Btn>
+          </Form>
+        </Panel>
+      )}
+      {ancestors.map((p) => (
+        <Panel key={p.id} title={p.name}>
+          <p>
+            {p.maison} · {p.state}
+          </p>
+          <p>{p.story}</p>
+          {staff && p.state === 'soumis' && (
+            <Form action="famille" back={back} values={{ id: p.id }}>
+              <Input name="motif" label="Motif de la décision" required />
+              <Btn choice="approuver-ancêtre">Inscrire cet ancêtre</Btn>
+              <Btn quiet choice="refuser-ancêtre">
+                Refuser
+              </Btn>
+            </Form>
+          )}
+        </Panel>
+      ))}
+    </Page>
+  )
+}

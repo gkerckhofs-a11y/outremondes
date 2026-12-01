@@ -9,9 +9,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const m = await one(
     pool(),
     `SELECT bytes FROM media m WHERE id::text=$1 AND (owner=$2 OR
+    EXISTS(SELECT FROM houses h JOIN seats s ON s.house=h.id WHERE s.account=$2 AND h.image=m.id) OR
+    EXISTS(SELECT 1 FROM world_editions e WHERE e.image=m.id AND e.status='publié') OR
+    ($3 AND EXISTS(SELECT FROM mandates WHERE account=$2 AND role='régie' AND scope='') AND
+      (EXISTS(SELECT FROM founding_designs WHERE pending_image=m.id) OR EXISTS(SELECT FROM houses WHERE image=m.id AND state='soumis') OR EXISTS(SELECT FROM world_editions WHERE image=m.id AND status='soumis'))) OR
     EXISTS(SELECT 1 FROM people p JOIN houses h ON h.id=p.house WHERE h.listed AND p.published AND p.state='actif' AND p.sheet->>'portrait'=m.id::text) OR
     EXISTS(SELECT 1 FROM houses h WHERE h.listed AND h.state IN ('historique','reconnu','projet','correction','soumis') AND h.image=m.id))`,
-    [id, a?.id || null],
+    [id, a?.id || null, a?.elevated || false],
   )
   return m
     ? new Response(new Uint8Array(m.bytes), {

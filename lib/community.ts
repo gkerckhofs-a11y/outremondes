@@ -1,3 +1,4 @@
+import { ancestorAction, familyDecision, represents } from './genealogy'
 import {
   allowed,
   audit,
@@ -24,6 +25,7 @@ export const editorial: Record<string, string> = {
 }
 export async function familyAction(db: Db, a: Actor, f: Fields) {
   const me = await getPerson(db, a.id)
+  if (f.choix?.endsWith('-ancêtre')) return ancestorAction(db, a, f)
   if (f.choix === 'historique') {
     await permit(db, a, 'régie')
     requireThat(
@@ -42,82 +44,66 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
     return
   }
   if (f.choix === 'proposer') {
-    requireThat(me?.house, 'personnage', 'Préparez votre personnage au préalable.')
+    const origin = f.originePersonne
+      ? await one(db, 'SELECT * FROM people WHERE id=$1 AND historical AND published', [
+          f.originePersonne,
+        ])
+      : me
+    requireThat(
+      origin?.house && (!f.originePersonne || (await represents(db, a, origin.house))),
+      'personnage',
+      'Préparez votre personnage au préalable.',
+    )
     const other = await one(
       db,
       `SELECT id,house,historical FROM people WHERE id=$1 AND ((published AND state IN ('actif','historique') AND EXISTS(SELECT 1 FROM houses h WHERE h.id=people.house AND h.listed)) OR house=$2)`,
-      [f.personne, me.house],
+      [f.personne, origin.house],
     )
     requireThat(
       other &&
-        other.id !== me.id &&
+        other.id !== origin.id &&
         ['filiation', 'adoption', 'union', 'fraternité jurée'].includes(f.lien),
       'lien',
       'Choisissez une personne et un lien distincts.',
     )
-    let first = me.id,
+    let first = origin.id,
       second = other.id
     if (
       (['filiation', 'adoption'].includes(f.lien) && f.sens === 'enfant') ||
       (['union', 'fraternité jurée'].includes(f.lien) && first > second)
     ) {
       first = other.id
-      second = me.id
+      second = origin.id
     }
+    const link = await one(
+      db,
+      `INSERT INTO family(a,b,kind,proposed_by,consent_a,consent_b) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [
+        first,
+        second,
+        f.lien,
+        a.id,
+        !origin.historical && first === origin.id,
+        !origin.historical && second === origin.id,
+      ],
+    )
     await db.query(
-      `INSERT INTO family(a,b,kind,proposed_by,consent_a,consent_b) VALUES($1,$2,$3,$4,$5,$6)`,
-      [first, second, f.lien, a.id, first === me.id, second === me.id],
+      'INSERT INTO family_cases(link,secret,branch,house_a,house_b) VALUES($1,$2,$3,$4,$5)',
+      [
+        link!.id,
+        f.secret === 'oui',
+        field(f, 'branche', 100, false),
+        first === origin.id ? origin.house : other.house,
+        second === origin.id ? origin.house : other.house,
+      ],
+    )
+    await db.query(
+      "INSERT INTO family_history(link,version,actor,decision,details) SELECT link,version,$2,'proposer',to_jsonb(c) FROM family_cases c WHERE link=$1",
+      [link!.id, a.id],
     )
     return
   }
-  const l = await one(
-    db,
-    `SELECT l.*,pa.historical ha,pb.historical hb,pa.account aa,pb.account ab FROM family l JOIN people pa ON pa.id=l.a JOIN people pb ON pb.id=l.b WHERE l.id=$1`,
-    [f.id],
-  )
-  requireThat(
-    l && ['proposé', 'consenti'].includes(l.state),
-    'lien_fermé',
-    'Ce lien a déjà été traité.',
-  )
-  const staff = await allowed(db, a, 'régie')
-  if (f.choix === 'reconnaître') {
-    requireThat(
-      staff && (l.ha || l.consent_a) && (l.hb || l.consent_b),
-      'consentement',
-      'Les deux personnes jouées doivent avoir consenti.',
-    )
-    if (['filiation', 'adoption'].includes(l.kind)) {
-      const cycle = await one(
-        db,
-        `WITH RECURSIVE descendants(id) AS (
-        SELECT $1::uuid UNION SELECT f.b FROM family f JOIN descendants d ON f.a=d.id
-        WHERE f.state='reconnu' AND f.kind IN ('filiation','adoption')) SELECT 1 FROM descendants WHERE id=$2`,
-        [l.b, l.a],
-      )
-      requireThat(!cycle, 'cycle_familial', 'Cette filiation créerait un cycle dans le lignage.')
-    }
-    await db.query("UPDATE family SET state='reconnu' WHERE id=$1", [l.id])
-  } else {
-    requireThat(
-      me && (me.id === l.a || me.id === l.b),
-      'lien_privé',
-      'Cette proposition est privée.',
-    )
-    requireThat(
-      ['accepter', 'refuser', 'retirer'].includes(f.choix),
-      'décision',
-      'Décision inconnue.',
-    )
-    if (f.choix === 'accepter')
-      await db.query(
-        `UPDATE family SET consent_a=consent_a OR a=$2,consent_b=consent_b OR b=$2,
-      state=CASE WHEN (consent_a OR a=$2) AND (consent_b OR b=$2) THEN 'consenti' ELSE state END WHERE id=$1`,
-        [l.id, me.id],
-      )
-    else await db.query("UPDATE family SET state='retiré' WHERE id=$1", [l.id])
-  }
-  await audit(db, a.id, 'lignage.' + f.choix, l.id)
+  await familyDecision(db, a, f)
 }
 export async function editWork(db: Db, a: Actor, f: Fields) {
   const existing = f.ouvrage ? await one(db, 'SELECT * FROM works WHERE id=$1', [f.ouvrage]) : null
@@ -340,8 +326,8 @@ export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.so
 export async function publicFamily(db: Db, id: string, byPerson = false) {
   return rows(
     db,
-    `WITH public AS (${publicPeople}) SELECT f.kind,f.source,a.id a,a.nom nom_a,a.lord lord_a,a.identity->>'formeAdresse' address_a,a.historical hist_a,b.id b,b.nom nom_b,b.lord lord_b,b.identity->>'formeAdresse' address_b,b.historical hist_b FROM family f
-    JOIN public a ON a.id=f.a JOIN public b ON b.id=f.b WHERE f.state='reconnu' AND (${byPerson ? 'a.id::text=$1 OR b.id::text=$1' : 'a.house=$1 OR b.house=$1'}) ORDER BY a.nom,b.nom`,
+    `WITH public AS (${publicPeople}) SELECT f.kind,f.source,c.branch,a.id a,a.nom nom_a,a.lord lord_a,a.identity->>'formeAdresse' address_a,a.historical hist_a,b.id b,b.nom nom_b,b.lord lord_b,b.identity->>'formeAdresse' address_b,b.historical hist_b FROM family f LEFT JOIN family_cases c ON c.link=f.id
+    JOIN public a ON a.id=f.a JOIN public b ON b.id=f.b WHERE f.state='reconnu' AND NOT coalesce(c.secret,false) AND (${byPerson ? 'a.id::text=$1 OR b.id::text=$1' : 'a.house=$1 OR b.house=$1'}) ORDER BY a.nom,b.nom`,
     [id],
   )
 }

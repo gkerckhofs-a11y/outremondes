@@ -1,3 +1,5 @@
+import { Armorial } from './armorial'
+import { FirstSteps } from './founding-steps'
 import { rankLabel } from '../lib/identity'
 import { IdentityFields, IdentityDetails } from './identity'
 import { notFound } from 'next/navigation'
@@ -196,17 +198,30 @@ function HouseFields({ h }: { h?: R }) {
       <Input label="Couleurs de la Maison" name="couleurs" value={h?.colors} required />
       <Area label="Description des armes" name="armes" value={h?.arms} required />
       <Area label="Présentation de la Maison" name="présentation" value={h?.description} required />
-      <Select
-        name="suzerain"
-        label="Maison ducale protectrice"
-        items={catalogue.houses.map((h) => [h.id, h.name])}
-        value={h?.overlord}
-        required
-      />
+      <Armorial initial={h?.composition} />
     </>
   )
 }
-export async function Foundation({ id, a }: { id?: string; a: Actor }) {
+function Allegiance({ h }: { h?: R }) {
+  return (
+    <Select
+      name="suzerain"
+      label="Maison ducale protectrice"
+      items={catalogue.houses.map((h) => [h.id, h.name])}
+      value={h?.overlord}
+      required
+    />
+  )
+}
+export async function Foundation({
+  id,
+  a,
+  requested,
+}: {
+  id?: string
+  a: Actor
+  requested?: string
+}) {
   const db = pool(),
     s = await seat(db, a.id)
   if (!id)
@@ -215,19 +230,25 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
         <div className="narrow">
           <Panel>
             <Form back="/fondation" action="fondation">
-              <HouseFields />
-              <Btn>Ouvrir le projet de Maison</Btn>
+              <FirstSteps identity={<HouseFields />} allegiance={<Allegiance />} />
             </Form>
           </Panel>
         </div>
       </Page>
     )
-  const h = await one(db, 'SELECT * FROM houses WHERE id=$1', [id])
+  const h = await one(
+    db,
+    'SELECT h.*,d.composition,d.lineage,d.branch,d.origins,d.pending_image FROM houses h LEFT JOIN founding_designs d ON d.house=h.id WHERE h.id=$1',
+    [id],
+  )
   if (!h) notFound()
   if (publicStates.includes(h.state))
     return (
       <Page title={'Maison ' + h.name}>
-        <LinkBtn href={'/maisons/' + h.id}>Ouvrir la fiche de Maison</LinkBtn>
+        {h.listed && <LinkBtn href={'/maisons/' + h.id}>Ouvrir la fiche de Maison</LinkBtn>}
+        {s?.house === h.id && (
+          <LinkBtn href="/jeu/ma-maison">Rejoindre le terminal de la Maison</LinkBtn>
+        )}
       </Page>
     )
   if (s?.house !== id && !(await allowed(db, a, 'régie'))) notFound()
@@ -255,97 +276,181 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
         [id],
       )
     : []
+  const draw = await one(
+    db,
+    "SELECT f.name FROM reception_draws d JOIN fiefs f ON f.id=d.fief WHERE d.house=$1 AND d.state='réservé'",
+    [id],
+  )
+  const step = Math.max(1, Math.min(6, parseInt(requested || '3', 10) || 3))
+  const names = ['Identité', 'Allégeance', 'Lignage', 'Compagnons', 'Hommage', 'Investiture']
+  const stepUrl = (n: number) => back + '?etape=' + n
   return (
     <Page
       title={h.name}
       kicker="Fondation"
       intro={'État du dossier · ' + h.state + (h.reason ? ' · ' + h.reason : '')}
     >
-      <div className="cols">
-        <Panel title="Les compagnons">
-          <p>
-            <strong>
-              {members.filter((m) => m.admissible && m.agreement === h.terms_revision).length} / 6
-            </strong>{' '}
-            personnes confirmées au minimum.
-          </p>
-          {members.map((m) => (
-            <p key={m.account}>
-              {m.nom || m.alias} · {m.state}
-              {m.agreement !== h.terms_revision ? ' · à reconfirmer' : ''}
-              {m.account === h.founder
-                ? ' · À la fondation de la Maison · Titre proposé : ' + rankLabel('LORD', m.address)
-                : ''}
-            </p>
-          ))}
-          <a href="/personnage">Préparer mon personnage</a>
-          {s && s.agreement !== h.terms_revision && (
+      <nav className="subnav steps" aria-label="Étapes de fondation">
+        {names.map((n, i) => (
+          <a key={n} aria-current={step === i + 1 ? 'step' : undefined} href={stepUrl(i + 1)}>
+            {i + 1}. {n}
+          </a>
+        ))}
+      </nav>
+      {step <= 3 && (
+        <Panel title={names[step - 1]}>
+          {lead ? (
             <Form
-              action="reconfirmer"
-              back={back}
-              values={{ maison: id, termes: h.terms_revision }}
+              action="étape-fondation"
+              back={stepUrl(step)}
+              values={{ maison: id, revision: h.revision, étape: step }}
             >
-              <p>Le suzerain ou les clauses ont changé. Relisez l’hommage de cette page.</p>
-              <Btn>Reconfirmer ma place</Btn>
+              {step === 1 ? (
+                <HouseFields h={h} />
+              ) : step === 2 ? (
+                <Allegiance h={h} />
+              ) : (
+                <>
+                  <Input
+                    name="lignage"
+                    label="Nom de famille ou de lignage"
+                    value={h.lineage || h.name}
+                  />
+                  <Input name="branche" label="Branche éventuelle" value={h.branch} />
+                  <Area name="origines" label="Histoire des origines" value={h.origins} />
+                  <a href="/personnage?etape=2">Proposer des liens dans le registre généalogique</a>
+                </>
+              )}
+              <Btn>Enregistrer et continuer</Btn>
             </Form>
-          )}
-          {lead && (
-            <>
-              <hr />
-              <Form action="inviter" back={back} values={{ maison: id }}>
-                <Input
-                  name="email"
-                  type="email"
-                  label="Réserver le lien à une adresse (facultatif)"
-                />
-                <Btn>Créer une invitation individuelle</Btn>
-              </Form>
-              {invites
-                .filter((i) => !i.revoked && !i.used_by && new Date(i.expires) > new Date())
-                .map((i) => (
-                  <Form
-                    key={i.id}
-                    action="inviter"
-                    back={back}
-                    values={{ maison: id, révoquer: i.id }}
-                  >
-                    <Btn quiet>Révoquer le lien {i.id.slice(0, 6)}</Btn>
-                  </Form>
-                ))}
-            </>
-          )}
-        </Panel>
-        <Panel title="L’hommage ducal">
-          {hom ? (
-            <>
-              <p>
-                Version {hom.version} · {hom.decision}
-              </p>
-              <p className="prose">{hom.clauses}</p>
-              {hom.reason && <p>{hom.reason}</p>}
-            </>
           ) : (
-            <Empty>Aucun hommage proposé.</Empty>
+            <p>
+              {step === 1
+                ? h.description
+                : step === 2
+                  ? h.overlord
+                  : h.origins || 'Lignage en préparation.'}
+            </p>
           )}
-          {lead && (
-            <Form action="hommage" back={back} values={{ maison: id, revision: h.revision }}>
-              <Area
-                name="clauses"
-                label="Protection, obligations, durée et révision"
-                value={hom?.clauses}
-                required
-              />
-              <Btn choice="proposer">Proposer cette version</Btn>
-            </Form>
+          {step === 1 && lead && (
+            <>
+              <ImageForm back={stepUrl(1)} house={id} />
+              {h.pending_image && <p>Blason importé en attente de relecture.</p>}
+            </>
           )}
         </Panel>
+      )}
+      <div className="cols">
+        {step === 4 && (
+          <Panel title="Les compagnons">
+            <p>
+              <strong>
+                {members.filter((m) => m.admissible && m.agreement === h.terms_revision).length} / 6
+              </strong>{' '}
+              personnes confirmées au minimum.
+            </p>
+            {members.map((m) => (
+              <p key={m.account}>
+                {m.nom || m.alias} · {m.state}
+                {m.agreement !== h.terms_revision ? ' · à reconfirmer' : ''}
+                {m.account === h.founder
+                  ? ' · À la fondation de la Maison · Titre proposé : ' +
+                    rankLabel('LORD', m.address)
+                  : ''}
+              </p>
+            ))}
+            <a href="/personnage">Préparer mon personnage</a>
+            {s && s.agreement !== h.terms_revision && (
+              <Form
+                action="reconfirmer"
+                back={back}
+                values={{ maison: id, termes: h.terms_revision }}
+              >
+                <p>Le suzerain ou les clauses ont changé. Relisez l’hommage de cette page.</p>
+                <Btn>Reconfirmer ma place</Btn>
+              </Form>
+            )}
+            {lead && (
+              <>
+                <hr />
+                <Form action="inviter" back={stepUrl(4)} values={{ maison: id }}>
+                  <Input
+                    name="email"
+                    type="email"
+                    label="Réserver le lien à une adresse (facultatif)"
+                  />
+                  <Btn>Créer une invitation individuelle</Btn>
+                </Form>
+                {invites
+                  .filter((i) => !i.revoked && !i.used_by && new Date(i.expires) > new Date())
+                  .map((i) => (
+                    <Form
+                      key={i.id}
+                      action="inviter"
+                      back={back}
+                      values={{ maison: id, révoquer: i.id }}
+                    >
+                      <Btn quiet>Révoquer le lien {i.id.slice(0, 6)}</Btn>
+                    </Form>
+                  ))}
+              </>
+            )}
+          </Panel>
+        )}
+        {step === 5 && (
+          <Panel title="L’hommage ducal">
+            {hom ? (
+              <>
+                <p>
+                  Version {hom.version} · {hom.decision}
+                </p>
+                <p className="prose">{hom.clauses}</p>
+                {hom.reason && <p>{hom.reason}</p>}
+              </>
+            ) : (
+              <Empty>Aucun hommage proposé.</Empty>
+            )}
+            {lead && (
+              <Form
+                action="hommage"
+                back={stepUrl(5)}
+                values={{ maison: id, revision: h.revision }}
+              >
+                <Area
+                  name="clauses"
+                  label="Protection, obligations, durée et révision"
+                  value={hom?.clauses}
+                  required
+                />
+                <Btn choice="proposer">Proposer cette version</Btn>
+              </Form>
+            )}
+          </Panel>
+        )}
       </div>
-      {lead && (
+      {step === 6 && (
+        <Panel title="Premier fief">
+          <p>
+            {draw
+              ? 'Réservation du tirage · ' + draw.name
+              : 'En attente d’un profil disponible et d’un tirage validé.'}
+          </p>
+          <p>
+            En accueil provisoire, le délai cible est de deux cycles après le lancement du moteur.
+          </p>
+        </Panel>
+      )}
+      {step === 6 && !lead && (
+        <Panel title="Investiture">
+          <p>{h.state}</p>
+        </Panel>
+      )}
+      {step === 6 && lead && (
         <>
           <Panel title="Présenter la Maison à la régie">
             <Form
               action="soumettre-maison"
-              back={back}
+              back={stepUrl(6)}
               values={{ maison: id, revision: h.revision }}
             >
               <fieldset>
@@ -370,7 +475,7 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
               <Input
                 name="nomLignage"
                 label="Nom du lignage fondateur"
-                value={h.name}
+                value={h.lineage || h.name}
                 max={100}
                 required
               />
@@ -390,14 +495,6 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
               <Btn>Soumettre le dossier</Btn>
             </Form>
           </Panel>
-          <details className="record">
-            <summary>Identité et blason de la Maison</summary>
-            <Form action="fondation" back={back} values={{ maison: id, revision: h.revision }}>
-              <HouseFields h={h} />
-              <Btn>Enregistrer les modifications</Btn>
-            </Form>
-            <ImageForm back={back} house={id} />
-          </details>
           <DirectoryForm h={h} back={back} />
           <a href="/recrutement">Traiter les candidatures au projet</a>
         </>
@@ -451,6 +548,13 @@ export function ImageForm({ back, house }: { back: string; house?: string }) {
         {house ? 'Blason' : 'Portrait'} (JPEG, PNG ou WebP, 5 Mo maximum)
         <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required />
       </label>
+      {house && (
+        <label>
+          <input type="checkbox" name="droits" value="oui" required />
+          Je dispose des droits de diffusion de ce blason original et respecte les armes historiques
+          réservées.
+        </label>
+      )}
       <Btn quiet>Enregistrer l’image</Btn>
     </Form>
   )
@@ -586,6 +690,11 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
           >
             {step === 1 ? (
               <>
+                <Input
+                  label="Année de naissance RP (facultative)"
+                  name="naissance"
+                  value={sh.naissance}
+                />
                 <Input label="Nom du personnage" name="nom" value={sh.nom} />
                 <Input
                   label="Monde d’origine"
@@ -741,11 +850,12 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
     )
   const links = await rows(
     db,
-    `SELECT f.*,coalesce(pa.sheet->>'nom','Compagnon') nom_a,coalesce(pb.sheet->>'nom','Compagnon') nom_b FROM family f JOIN people pa ON f.a=pa.id JOIN people pb ON f.b=pb.id WHERE f.a=$1 OR f.b=$1`,
+    `SELECT f.*,coalesce(c.version,1) version,coalesce(pa.sheet->>'nom','Compagnon') nom_a,coalesce(pb.sheet->>'nom','Compagnon') nom_b FROM family f LEFT JOIN family_cases c ON c.link=f.id JOIN people pa ON f.a=pa.id JOIN people pb ON f.b=pb.id WHERE f.a=$1 OR f.b=$1`,
     [p.id],
   )
   return (
     <Panel title="Famille et lignage">
+      <a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
       <p>
         Chaque personne choisit librement son lien. Une proposition en attente laisse la fondation
         se poursuivre.
@@ -772,6 +882,11 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
               ['enfant', 'L’enfant'],
             ]}
           />
+          <Input name="branche" label="Branche cadette éventuelle" />
+          <label>
+            <input type="checkbox" name="secret" value="oui" /> Garder le lien confidentiel après
+            reconnaissance
+          </label>
           <Btn>Proposer le lien</Btn>
         </Form>
       )}
@@ -781,7 +896,11 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
             {l.nom_a} · {l.kind} · {l.nom_b} ({l.state})
           </p>
           {['proposé', 'consenti'].includes(l.state) && (
-            <Form action="famille" back="/personnage?etape=2" values={{ id: l.id }}>
+            <Form
+              action="famille"
+              back="/personnage?etape=2"
+              values={{ id: l.id, version: l.version }}
+            >
               <div className="actions">
                 {l.proposed_by !== a.id && <Btn choice="accepter">Accepter</Btn>}
                 <Btn choice="refuser" quiet>

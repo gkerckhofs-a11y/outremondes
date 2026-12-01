@@ -1,6 +1,18 @@
 import pg from 'pg'
 import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
+const extension = [
+  'reception_register',
+  'founding_designs',
+  'reception_policies',
+  'reception_passages',
+  'reception_draws',
+  'world_editions',
+  'family_cases',
+  'family_history',
+  'ancestor_proposals',
+] as const
+const migration = '007-fondation-registre.sql'
 const tables = [
   'accounts',
   'media',
@@ -28,6 +40,7 @@ const tables = [
   'lineage_declarations',
   'nobility_acts',
   'nobility_recognitions',
+  ...extension,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -43,7 +56,9 @@ export async function snapshot(db: pg.Pool) {
       : tables.filter(
           (t) => !['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t),
         )
-    for (const t of included)
+    for (const t of included.filter(
+      (t) => migrations.includes(migration) || !extension.some((x) => x === t),
+    ))
       data[t] = (
         await rows(c, `SELECT to_jsonb(x) AS record FROM "${t}" x ORDER BY to_jsonb(x)::text`)
       ).map((x) => x.record)
@@ -81,7 +96,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     const legacy = pending.includes(fix)
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
-        pending.every((name) => [fix, '006-identite-rp.sql'].includes(name)) &&
+        pending.every((name) => [fix, '006-identite-rp.sql', migration].includes(name)) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
       'Les migrations doivent correspondre.',
@@ -106,6 +121,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (pending.includes(migration) && extension.some((x) => x === t)) continue
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')

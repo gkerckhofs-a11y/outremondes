@@ -1,3 +1,4 @@
+import { Registry } from '../../ui/registry'
 import { shareMetadata } from '../../lib/metadata'
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
@@ -56,10 +57,17 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'recrutement':
         return <Recruiting a={privatePage()} />
       case 'fondation':
-        return <Foundation id={id === 'nouveau' ? undefined : id} a={privatePage()} />
+        return (
+          <Foundation
+            requested={third === 'hommage' ? '5' : q.etape}
+            id={id === 'nouveau' ? undefined : id}
+            a={privatePage()}
+          />
+        )
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
@@ -110,6 +118,7 @@ export default async function Screen({ params, searchParams }: Props) {
     (third &&
       !['bibliotheque', 'regles'].includes(route) &&
       !(route === 'atlas' && id === 'systemes') &&
+      !(route === 'fondation' && id && third === 'hommage') &&
       !(route === 'regie' && id === 'editions') &&
       !(route === 'maisons' && third === 'lignage') &&
       !(route === 'jeu' && id === 'ma-maison' && third === 'lignage'))

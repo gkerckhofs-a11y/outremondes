@@ -1,3 +1,4 @@
+import { drawWorld, availableWorlds } from './reception'
 import { rankLabel } from './identity'
 import {
   audit,
@@ -105,11 +106,23 @@ export async function submitHouse(db: Db, a: Actor, f: Fields) {
     proof.members.map((m) => m.person),
     (f.nobles || '').split(',').filter(Boolean),
   )
-  const snapshot = { ...proof, nobles, lineageName: field(f, 'nomLignage', 100, false) || h.name }
+  const charter = await one(
+    db,
+    'SELECT lineage,branch,origins,composition FROM founding_designs WHERE house=$1',
+    [h.id],
+  )
+  const snapshot = {
+    ...proof,
+    charter: charter || {},
+    image: h.image,
+    nobles,
+    lineageName: field(f, 'nomLignage', 100, false) || h.name,
+  }
   await db.query(
     "UPDATE houses SET state='soumis',selected=$2,snapshot=$3,revision=revision+1 WHERE id=$1",
     [h.id, ids, snapshot],
   )
+  await drawWorld(db, a, h.id)
   await audit(db, a.id, 'fondation.soumettre', h.id)
 }
 export async function invest(db: Db, a: Actor, houseId: string, planet: string) {
@@ -121,6 +134,17 @@ export async function invest(db: Db, a: Actor, houseId: string, planet: string) 
     requireThat(assigned.id === planet, 'fief_déjà_attribué', 'La Maison a déjà un fief ancestral.')
     return
   }
+  const draw = await one(
+    db,
+    "SELECT id FROM reception_draws WHERE house=$1 AND fief=$2 AND suzerain=$3 AND state='réservé'",
+    [h.id, planet, h.overlord],
+  )
+  requireThat(
+    draw && (await availableWorlds(db, h.id, h.overlord)).some((p) => p.id === planet),
+    'tirage',
+    'Confirmez uniquement le résultat réservé et toujours éligible.',
+  )
+  await db.query("UPDATE reception_draws SET state='investi' WHERE id=$1", [draw.id])
   const f = await one(
     db,
     `UPDATE fiefs SET holder=$1,controller=$1,ancestral=$1,reserved_for=NULL,reserved_until=NULL
@@ -163,6 +187,15 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       'revision_obsolète',
       'Renvoyez le dossier au fondateur pour présenter la version V0.5 et sa liste de lignage.',
     )
+    requireThat(
+      !(await one(
+        db,
+        'SELECT 1 FROM founding_designs WHERE house=$1 AND pending_image IS NOT NULL',
+        [h.id],
+      )),
+      'blason',
+      'Examinez le blason importé avant la reconnaissance.',
+    )
     const core = await dossier(db, h, h.selected)
     requireThat(
       !core.members.some((m) => m.id === a.id),
@@ -175,7 +208,13 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       core.members.map((m) => m.person),
       h.snapshot.nobles.map((x: { person: string }) => x.person),
     )
-    const proof = { ...core, nobles, lineageName: h.snapshot.lineageName }
+    const proof = {
+      ...core,
+      charter: h.snapshot.charter || {},
+      image: h.snapshot.image || null,
+      nobles,
+      lineageName: h.snapshot.lineageName,
+    }
     requireThat(
       nobles.length === h.snapshot.nobles.length &&
         nobles.every(
@@ -247,34 +286,25 @@ export async function fiefAdmin(db: Db, a: Actor, f: Fields) {
   if (f.choix === 'investir') return invest(db, a, f.maison, f.fief)
   const p = await one(db, 'SELECT * FROM fiefs WHERE id=$1', [f.fief])
   requireThat(p && !p.holder, 'fief_indisponible', 'Ce monde est déjà attribué.')
-  if (f.choix === 'réserver') {
-    const h = await house(db, f.maison)
-    requireThat(
-      ['projet', 'soumis', 'correction', 'reconnu'].includes(h.state) &&
-        p.kind === 'accueil' &&
-        (!p.reserved_for || p.reserved_for === h.id || new Date(p.reserved_until) <= new Date()),
-      'réservation',
-      'Cette réservation est indisponible.',
-    )
-    await db.query(
-      "UPDATE fiefs SET reserved_for=$2,reserved_until=now()+interval '48 hours' WHERE id=$1",
-      [p.id, h.id],
-    )
-  } else {
-    requireThat(
-      ['accueil', 'fermé', 'protégé', 'neutre'].includes(f.choix),
-      'statut',
-      'Statut inconnu.',
-    )
-    requireThat(
-      !p.reserved_for || new Date(p.reserved_until) <= new Date(),
-      'réservation',
-      'Une réservation est en cours.',
-    )
-    await db.query('UPDATE fiefs SET kind=$2,reserved_for=NULL,reserved_until=NULL WHERE id=$1', [
-      p.id,
-      f.choix,
-    ])
-  }
+  requireThat(f.choix !== 'réserver', 'tirage', 'Utilisez le tirage encadré pour réserver un fief.')
+  requireThat(
+    !(await one(db, "SELECT 1 FROM reception_draws WHERE fief=$1 AND state='réservé'", [p.id])),
+    'réservation',
+    'Invalidez d’abord le tirage avec motif.',
+  )
+  requireThat(
+    ['accueil', 'fermé', 'protégé', 'neutre'].includes(f.choix),
+    'statut',
+    'Statut inconnu.',
+  )
+  requireThat(
+    !p.reserved_for || new Date(p.reserved_until) <= new Date(),
+    'réservation',
+    'Une réservation est en cours.',
+  )
+  await db.query('UPDATE fiefs SET kind=$2,reserved_for=NULL,reserved_until=NULL WHERE id=$1', [
+    p.id,
+    f.choix,
+  ])
   await audit(db, a.id, 'fief.' + f.choix, p.id, field(f, 'motif', 500))
 }

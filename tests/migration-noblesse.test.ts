@@ -137,7 +137,11 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
       await restore(dest, backup)
       const recovered = await snapshot(dest)
       assert.equal(recovered.campaign?.reference_rules, 'V0.5')
-      assert.deepEqual(recovered, upgraded)
+      assert.deepEqual(recovered.migrations, names)
+      for (const [table, data] of Object.entries(upgraded.data))
+        assert.deepEqual(recovered.data[table], data, table)
+      for (const [table, data] of Object.entries(recovered.data))
+        if (!(table in upgraded.data)) assert.deepEqual(data, [], table)
       assert.equal((await one(dest, 'SELECT rules FROM people WHERE id=$1', [p]))?.rules, 'V0.4')
       await assert.rejects(restore(dest, backup), /neuve/)
     }

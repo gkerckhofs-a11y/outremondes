@@ -1,3 +1,4 @@
+import { manageReception, worldEdition } from '../../../lib/reception'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   attestLegacyLineage,
@@ -14,6 +15,7 @@ import {
   field,
   one,
   player,
+  permit,
   pool,
   Refus,
   requireThat,
@@ -37,6 +39,28 @@ import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding
 import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
+
+async function imageBytes(file: FormDataEntryValue | null) {
+  requireThat(
+    file instanceof File && file.size > 0 && file.size <= 5_000_000,
+    'image',
+    'Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.',
+  )
+  const source = sharp(Buffer.from(await file.arrayBuffer()), {
+    limitInputPixels: 20_000_000,
+  })
+  const meta = await source.metadata()
+  requireThat(
+    ['jpeg', 'png', 'webp'].includes(meta.format || ''),
+    'format',
+    'Format d’image non reconnu.',
+  )
+  return source
+    .rotate()
+    .resize({ width: 850, height: 850, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer()
+}
 
 export const runtime = 'nodejs'
 const authPaths = [
@@ -173,6 +197,39 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await leave(db, a)
               dest = '/accueil'
               break
+            case 'étape-fondation': {
+              const h = await house(db, f.maison)
+              requireThat(
+                h.founder === a.id &&
+                  ['projet', 'correction', 'refusé'].includes(h.state) &&
+                  ['1', '2', '3'].includes(f.étape),
+                'projet',
+                'Le projet doit être modifiable.',
+              )
+              const existing = {
+                nom: h.name,
+                devise: h.motto,
+                présentation: h.description,
+                armes: h.arms,
+                couleurs: h.colors,
+                suzerain: h.overlord,
+              }
+              const keys =
+                f.étape === '1'
+                  ? ['nom', 'devise', 'présentation', 'armes', 'couleurs', 'composition']
+                  : f.étape === '2'
+                    ? ['suzerain']
+                    : ['origines', 'branche', 'lignage']
+              const changes = Object.fromEntries(keys.filter((k) => k in f).map((k) => [k, f[k]]))
+              await foundation(db, a, {
+                ...existing,
+                ...changes,
+                maison: h.id,
+                revision: f.revision,
+              })
+              dest = '/fondation/' + h.id + '?etape=' + (Number(f.étape) + 1)
+              break
+            }
             case 'fondation':
               dest = '/fondation/' + (await foundation(db, a, f))
               break
@@ -228,27 +285,45 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                 a.id,
               ])
               break
+            case 'accueil-fief':
+              await manageReception(db, a, f)
+              break
+            case 'édition-monde': {
+              const file = form.get('illustration')
+              let image: string | undefined
+              if (f.choix === 'proposer' && file instanceof File && file.size) {
+                const m = await one(
+                  db,
+                  'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id',
+                  [a.id, await imageBytes(file)],
+                )
+                image = m!.id
+              }
+              await worldEdition(db, a, f, image)
+              break
+            }
+            case 'examiner-blason': {
+              await permit(db, a, 'régie')
+              const d = await one(
+                db,
+                'SELECT d.pending_image FROM founding_designs d JOIN houses h ON d.house=h.id WHERE house=$1 AND pending_image=$2 AND h.founder<>$3',
+                [f.maison, f.image, a.id],
+              )
+              requireThat(
+                d && ['approuver', 'refuser'].includes(f.choix),
+                'blason',
+                'Proposition indisponible.',
+              )
+              if (f.choix === 'approuver')
+                await db.query('UPDATE houses SET image=$2 WHERE id=$1', [f.maison, f.image])
+              await db.query('UPDATE founding_designs SET pending_image=NULL WHERE house=$1', [
+                f.maison,
+              ])
+              await audit(db, a.id, 'blason.' + f.choix, f.maison, field(f, 'motif', 800))
+              break
+            }
             case 'image': {
-              const file = form.get('image')
-              requireThat(
-                file instanceof File && file.size > 0 && file.size <= 5_000_000,
-                'image',
-                'Choisissez une image JPEG, PNG ou WebP de 5 Mo maximum.',
-              )
-              const source = sharp(Buffer.from(await file.arrayBuffer()), {
-                limitInputPixels: 20_000_000,
-              })
-              const meta = await source.metadata()
-              requireThat(
-                ['jpeg', 'png', 'webp'].includes(meta.format || ''),
-                'format',
-                'Format d’image non reconnu.',
-              )
-              const bytes = await source
-                .rotate()
-                .resize({ width: 850, height: 850, fit: 'inside', withoutEnlargement: true })
-                .webp({ quality: 80 })
-                .toBuffer()
+              const bytes = await imageBytes(form.get('image'))
               if (f.maison) {
                 const h = await house(db, f.maison)
                 requireThat(
@@ -261,10 +336,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                   'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id',
                   [a.id, bytes],
                 )
-                await db.query('UPDATE houses SET image=$2,revision=revision+1 WHERE id=$1', [
-                  h.id,
-                  m!.id,
-                ])
+                requireThat(
+                  f.droits === 'oui',
+                  'droits',
+                  'Confirmez vos droits de diffusion et l’originalité du blason.',
+                )
+                await db.query('UPDATE houses SET revision=revision+1 WHERE id=$1', [h.id])
+                await db.query(
+                  'INSERT INTO founding_designs(house,pending_image) VALUES($1,$2) ON CONFLICT(house) DO UPDATE SET pending_image=excluded.pending_image',
+                  [h.id, m!.id],
+                )
               } else {
                 const p = await one(
                   db,

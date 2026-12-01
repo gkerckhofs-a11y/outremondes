@@ -1,3 +1,5 @@
+import { publicCousins } from '../lib/genealogy'
+import { WorldRecord } from './reception'
 import { rankLabel } from '../lib/identity'
 import { IdentityDetails } from './identity'
 import { PublicNobility } from './nobility'
@@ -247,6 +249,11 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
       <div className="cols">
         <Panel title="Sous sa bannière">
           <Emblem id={id} name={h.name} image={h.image} />
+          {h.image && (
+            <a href={'/media/' + h.image} download="blason.webp">
+              Télécharger le blason
+            </a>
+          )}
           <p>{h.description}</p>
           {original?.about && <p>{original.about}</p>}
           <p>
@@ -320,6 +327,7 @@ export async function Profile({ id }: { id: string }) {
   const db = pool(),
     p = await one(db, publicPeople + ' AND p.id::text=$1', [id])
   if (!p) notFound()
+  const cousins = await publicCousins(db, id)
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
   return (
     <Page
@@ -338,6 +346,12 @@ export async function Profile({ id }: { id: string }) {
       {p.source && <p>Source · {p.source}</p>}
       <Panel title="Liens reconnus">
         <FamilyList items={await publicFamily(db, id, true)} />
+        {cousins.length > 0 && (
+          <>
+            <h3>Cousinage attesté</h3>
+            <Listing items={cousins.map((p) => ({ href: '/personnages/' + p.id, title: p.nom }))} />
+          </>
+        )}
       </Panel>
       <a href={'/maisons/' + p.house + '/lignage'}>Voir le lignage de la Maison</a>
       {related.length > 0 && (
@@ -349,6 +363,20 @@ export async function Profile({ id }: { id: string }) {
   )
 }
 export async function Atlas({ id, systemId }: { id?: string; systemId?: string }) {
+  const additions = await rows(
+    pool(),
+    `SELECT f.id,f.system_name,coalesce(nullif(e.name,''),f.name) name FROM world_editions e JOIN fiefs f ON f.id=e.fief WHERE e.status='publié' AND NOT(f.id=ANY($1)) ORDER BY name`,
+    [catalogue.planets.map((p) => p.id)],
+  )
+  const worlds = [
+    ...catalogue.planets,
+    ...additions.map((p) => ({
+      id: p.id,
+      name: p.name,
+      system: p.system_name,
+      tag: 'Fief investi',
+    })),
+  ]
   if (systemId) {
     const s = catalogue.systems.find((x) => x.id === systemId)
     if (!s) notFound()
@@ -356,7 +384,7 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
       <Page title={'Système de ' + s.name} kicker="Atlas">
         <Panel title="Planètes">
           <Listing
-            items={catalogue.planets
+            items={worlds
               .filter((p) => p.system === s.name)
               .map((p) => ({ title: p.name, detail: p.tag, href: '/atlas/' + p.id }))}
           />
@@ -372,11 +400,25 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
     )
   }
   const p = catalogue.planets.find((x) => x.id === id)
-  if (id && !p) notFound()
+  if (id && !p) {
+    const custom = await one(
+      pool(),
+      "SELECT f.name,f.system_name,e.name display FROM fiefs f JOIN world_editions e ON e.fief=f.id AND e.status='publié' WHERE f.id=$1",
+      [id],
+    )
+    if (!custom) notFound()
+    return (
+      <Page title={custom.display || custom.name} kicker={'Atlas · ' + custom.system_name}>
+        <WorldRecord id={id} />
+        <a href="/atlas">Retour à l’Atlas</a>
+      </Page>
+    )
+  }
   if (p) {
     const system = catalogue.systems.find((x) => x.name === p.system)!
     return (
       <Page title={p.name} kicker={'Atlas · Système de ' + p.system} intro={p.tag}>
+        <WorldRecord id={id!} />
         <Panel>
           <p>{p.description}</p>
           <p>La Porte du Ciel de ce système donne accès à {system.links.join(', ')}.</p>
@@ -389,7 +431,11 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
     <Page
       title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
-      intro="Neuf systèmes, vingt-cinq mondes connus et douze liaisons entre les Portes du Ciel."
+      intro={
+        'Neuf systèmes, ' +
+        worlds.length +
+        ' mondes connus et douze liaisons entre les Portes du Ciel.'
+      }
     >
       <AtlasMap />
       <div className="tiles">
@@ -397,7 +443,7 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
           <Panel key={s.id} title={s.name}>
             <p>Portes vers {s.links.join(', ')}.</p>
             <Listing
-              items={catalogue.planets
+              items={worlds
                 .filter((p) => p.system === s.name)
                 .map((p) => ({ href: '/atlas/' + p.id, title: p.name, detail: p.tag }))}
             />

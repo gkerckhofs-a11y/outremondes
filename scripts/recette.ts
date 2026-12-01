@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
@@ -264,11 +265,47 @@ try {
   await fc.getByLabel('Couleurs de la Maison').fill('Ivoire et or')
   await fc.getByLabel('Description des armes').fill('Une étoile de test')
   await fc.getByLabel('Présentation de la Maison').fill('Famille de test')
+  await fc.getByRole('combobox', { name: /^Figure/ }).selectOption('Croissant')
+  await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
+    'href',
+    /^data:image\/svg/,
+  )
+  await fc.getByRole('button', { name: 'Continuer vers l’allégeance' }).click()
   await fc.getByLabel('Maison ducale protectrice').selectOption('valdrenn')
   await fc.getByRole('button', { name: 'Ouvrir le projet de Maison' }).click()
   await expect(fc).toHaveURL(/\/fondation\/[0-9a-f-]+/)
   const houseURL = new URL(fc.url()),
     hid = houseURL.pathname.split('/').at(-1)!
+  await fc.getByLabel('Nom de famille ou de lignage').fill('Lignée des Veilleurs')
+  await fc.getByLabel('Histoire des origines').fill('Archives de Meros')
+  await fc.getByRole('button', { name: 'Enregistrer et continuer' }).click()
+  await expect(fc.getByRole('heading', { name: 'Les compagnons' })).toBeVisible()
+  await fc.getByRole('link', { name: '1. Identité' }).click()
+  const customImage = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: '#43335a' },
+  })
+    .png()
+    .toBuffer()
+  await fc
+    .locator('input[name="image"]')
+    .setInputFiles({ name: 'blason-original.png', mimeType: 'image/png', buffer: customImage })
+  await fc.getByLabel(/Je dispose des droits de diffusion/).check()
+  await fc.getByRole('button', { name: 'Enregistrer l’image' }).click()
+  await expect(fc.getByText('Blason importé en attente de relecture.')).toBeVisible()
+  await sp.goto(base + '/regie')
+  const imageURL = await sp.getByAltText('Blason proposé', { exact: true }).getAttribute('src')
+  const publicHttp = await request.newContext()
+  try {
+    expect((await publicHttp.get(base + imageURL)).status()).toBe(404)
+  } finally {
+    await publicHttp.dispose()
+  }
+  await sp
+    .getByLabel(/Contrôle des droits, de la lisibilité/)
+    .fill('Droits et originalité vérifiés pour la recette.')
+  await sp.getByRole('button', { name: 'Approuver le blason' }).click()
+  await expect(sp.getByAltText('Blason proposé', { exact: true })).toHaveCount(0)
+  success('Assistant de fondation, export héraldique et modération d’un blason original')
   const pages = [fc],
     clients = [founder]
   for (let i = 1; i <= 5; i++) {
@@ -280,7 +317,7 @@ try {
     await action(c, 'rejoindre', { jeton: raw }, false)
     pages.push(await pageFor(c))
   }
-  await fc.goto(base + houseURL.pathname)
+  await fc.goto(base + houseURL.pathname + '?etape=5')
   await fc
     .getByLabel('Protection, obligations, durée et révision')
     .fill('Protection de Valdrenn et révision mutuelle.')
@@ -326,7 +363,7 @@ try {
     await detail.locator('summary').click()
     await detail.getByRole('button', { name: 'Approuver la fiche' }).click()
   }
-  await fc.goto(base + houseURL.pathname)
+  await fc.goto(base + houseURL.pathname + '?etape=6')
   expect(await fc.locator('input[name="membres"]:checked').count()).toBe(6)
   const claimants = fc.locator('input[name="nobles"]')
   expect(await claimants.count()).toBe(4)
@@ -357,6 +394,23 @@ try {
   await fc.getByText('Publication et recrutement de la Maison').click()
   await fc.getByLabel('Publier la Maison dans l’annuaire.').check()
   await fc.getByRole('button', { name: 'Enregistrer les préférences' }).click()
+  await fc.goto(base + '/jeu/ma-maison')
+  await fc.getByText('Personnaliser le premier fief', { exact: true }).click()
+  await fc.getByLabel('Capitale', { exact: true }).fill('Camp de l’Aube')
+  await fc.getByLabel('Palais', { exact: true }).fill('La Citadelle rouge')
+  await fc
+    .getByLabel('Récit du fief', { exact: true })
+    .fill('Les Veilleurs ont dressé le premier camp.')
+  await fc.getByRole('button', { name: 'Soumettre à la régie' }).click()
+  await m.goto(base + '/atlas/ronce')
+  await expect(m.locator('main')).not.toContainText('La Citadelle rouge')
+  await sp.goto(base + '/regie')
+  await sp.getByText(/Proposition pour ronce/).click()
+  await sp.getByLabel('Examen du canon et des droits').fill('Noms et récit validés.')
+  await sp.getByRole('button', { name: 'Publier cette version' }).click()
+  await m.reload()
+  await expect(m.locator('main')).toContainText('La Citadelle rouge')
+  success('Premier fief tiré, investiture et publication de la capitale et du palais dans l’Atlas')
   const cadet = pages[1]
   await cadet.goto(base + '/personnage')
   await cadet.getByRole('link', { name: 'Voir ma fiche publique' }).click()
