@@ -227,7 +227,7 @@ export async function Foundation({
   if (!id)
     return (
       <Page title="Fonder une Maison" kicker="Le premier hommage">
-        <div className="narrow">
+        <div className="foundation-editor">
           <Panel>
             <Form back="/fondation" action="fondation">
               <FirstSteps identity={<HouseFields />} allegiance={<Allegiance />} />
