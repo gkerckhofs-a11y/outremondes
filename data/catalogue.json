@@ -582,127 +582,127 @@
   {
    "id": "GESTION",
    "name": "Gestion",
-   "description": "Préparer un projet ou un budget pour une organisation mandatante, sans pouvoir dépenser seul."
+   "description": "À la demande d’une Maison ou d’une guilde, préparez un projet ou un budget. Il faut une autorisation distincte pour engager la dépense."
   },
   {
    "id": "COMPTES",
    "name": "Comptes",
-   "description": "Lire et rapprocher les écritures autorisées, produire un relevé et préparer un échéancier."
+   "description": "Consultez les comptes auxquels vous avez accès, vérifiez que les sommes correspondent et indiquez ce qu’il reste à payer et à quelle date."
   },
   {
    "id": "CONTRATS",
    "name": "Contrats",
-   "description": "Rédiger les actes officiels pour des mandants, à partir de modèles reconnus."
+   "description": "Lorsqu’une personne vous charge d’écrire un accord pour elle, partez d’un modèle reconnu et mettez ses engagements par écrit."
   },
   {
    "id": "PROTOCOLE",
    "name": "Protocole",
-   "description": "Connaître les usages des Maisons et institutions et mettre en scène une audience ou une réception."
+   "description": "Préparez une audience ou une réception selon les usages des Maisons et des institutions qui y participent."
   },
   {
    "id": "NEGOCE",
    "name": "Négoce",
-   "description": "Organiser des offres et ventes professionnelles, rechercher des clients et regrouper des commandes."
+   "description": "Cherchez des clients, proposez un prix et organisez une vente. Vous pouvez aussi réunir plusieurs commandes."
   },
   {
    "id": "LOGISTIQUE",
    "name": "Logistique",
-   "description": "Préparer l’acheminement et le ravitaillement dans les limites des droits de circulation."
+   "description": "Organisez une livraison ou le ravitaillement d’un groupe. Avant le départ, vérifiez où le convoi a le droit de passer."
   },
   {
    "id": "HERALDIQUE",
    "name": "Héraldique",
-   "description": "Préparer la mémoire familiale, les blasons et les titres sans décider des investitures."
+   "description": "Retrouvez les liens de famille, les blasons et les titres, puis préparez leur inscription au registre. L’attribution d’un fief relève de l’autorité qui prononce l’investiture."
   },
   {
    "id": "ARCHIVES",
    "name": "Archives",
-   "description": "Rechercher des documents autorisés et établir leur provenance ; lire des notes spécialisées prévues sur des supports."
+   "description": "Retrouvez un document que vous avez le droit de consulter et établissez d’où il vient. Certains documents comportent des notes que cette compétence permet de lire."
   },
   {
    "id": "ARTS",
    "name": "Arts",
-   "description": "Créer et soumettre une œuvre à reconnaissance culturelle, éventuellement à effet de prestige."
+   "description": "Créez une œuvre et présentez-la pour qu’elle soit reconnue. Elle peut alors faire évoluer le prestige de la personne ou de la Maison qu’elle évoque."
   },
   {
    "id": "CHRONIQUE",
    "name": "Chronique",
-   "description": "Raconter l’histoire vivante, recueillir des témoignages et proposer des œuvres de mémoire."
+   "description": "Interrogez les témoins d’un événement, écrivez-en le récit et proposez votre chronique pour en garder la mémoire."
   },
   {
    "id": "MECENAT",
    "name": "Mécénat",
-   "description": "Financer une œuvre, une recherche ou une expédition et construire des partenariats entre métiers."
+   "description": "Financez une œuvre, une recherche ou une expédition et réunissez les personnes dont le projet a besoin."
   },
   {
    "id": "RECHERCHE",
    "name": "Recherche",
-   "description": "Conduire ou contribuer à une entreprise savante reconnue."
+   "description": "Lancez une étude reconnue dans l’Imperium ou rejoignez une équipe qui en mène déjà une."
   },
   {
    "id": "ANALYSE",
    "name": "Analyse",
-   "description": "Examiner un objet, une ressource, une inscription ou un état de jeu identifié et obtenir une information préparée."
+   "description": "Examinez un objet, une ressource, une inscription ou un état signalé dans le jeu. Sa fiche ou l’arbitre vous communique ce que votre personnage peut en apprendre."
   },
   {
    "id": "INGENIERIE",
    "name": "Ingénierie",
-   "description": "Préparer les projets techniques et interpréter les mécanismes fictifs."
+   "description": "Préparez un projet technique ou expliquez comment fonctionne un mécanisme décrit dans une scène."
   },
   {
    "id": "ATELIER",
    "name": "Atelier",
-   "description": "Réaliser des commandes de production ou réparation reconnues dans un établissement habilité."
+   "description": "Dans un établissement autorisé, fabriquez ou réparez ce qui a été commandé, selon les conditions reconnues pour cet atelier."
   },
   {
    "id": "NAVIGATION",
    "name": "Navigation",
-   "description": "Préparer les routes, les passages et les conditions techniques de déplacement."
+   "description": "Choisissez une route, repérez les passages et vérifiez les conditions du voyage avant le départ."
   },
   {
    "id": "CARTOGRAPHIE",
    "name": "Cartographie",
-   "description": "Préparer et documenter les relevés d’exploration, partager les connaissances selon leurs droits."
+   "description": "Consignez ce qu’une expédition a observé. Avant de partager le relevé, vérifiez qui a le droit de le consulter ou de le transmettre."
   },
   {
    "id": "RENSEIGNEMENTS",
    "name": "Renseignements",
-   "description": "Obtenir un rapport fictionnel borné ou collecter des informations par échanges RP."
+   "description": "Posez des questions aux autres personnages ou demandez un rapport sur une cible autorisée. Le rapport couvre un sujet précis, à une date donnée."
   },
   {
    "id": "COMMANDEMENT",
    "name": "Commandement",
-   "description": "Préparer et transmettre des ordres au nom du propriétaire habilité."
+   "description": "Quand la personne qui contrôle les forces vous en charge, préparez et transmettez des ordres en son nom."
   },
   {
    "id": "PREMIERS_SOINS",
    "name": "Premiers soins",
-   "description": "Stabiliser une blessure fictive déclarée dans un cadre autorisé."
+   "description": "Pendant une scène qui le prévoit, jouez les gestes indiqués pour stabiliser la blessure fictive d’un personnage."
   },
   {
    "id": "MEDECINE",
    "name": "Médecine",
-   "description": "Identifier ou traiter un état médical fictif connu selon sa fiche, sans pratique médicale réelle."
+   "description": "Consultez la fiche du personnage pour identifier une maladie ou une blessure fictive et jouer le traitement prévu."
   },
   {
    "id": "THEOLOGIE",
    "name": "Théologie",
-   "description": "Étudier les textes sacrés et interpréter les signes de foi dans le cadre fictionnel."
+   "description": "Étudiez les textes sacrés de l’Imperium et proposez une interprétation des signes que votre personnage observe."
   },
   {
    "id": "CEREMONIAL",
    "name": "Cérémonial",
-   "description": "Préparer et attester une cérémonie reconnue dans les limites de ses mandats."
+   "description": "Si l’on vous en confie la charge, préparez une cérémonie reconnue et attestez qu’elle a eu lieu."
   },
   {
    "id": "LAME_ENERGETIQUE",
    "name": "Lame énergétique",
-   "description": "Aptitude réservée : utiliser une lame reconnue dans une phase chevaleresque validée."
+   "description": "Cette aptitude permet aux personnages qui y ont droit d’utiliser une lame reconnue pendant une scène chevaleresque autorisée."
   },
   {
    "id": "CHAMP_CHEVALERESQUE",
    "name": "Champ chevaleresque",
-   "description": "Aptitude réservée : activer un champ fictionnel et, sous conditions, servir de champion terrestre."
+   "description": "Cette aptitude permet à un chevalier qui remplit les conditions requises d’activer son champ de protection. Sous certaines conditions, il peut aussi représenter une armée comme champion."
   }
  ]
 }
