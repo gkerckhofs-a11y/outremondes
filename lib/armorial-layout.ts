@@ -292,8 +292,32 @@ export function distributionChoices(cells: Cell[]): readonly Distribution[] {
     : distributions.filter((v) => v !== counterchanged)
 }
 
-type Bounds = { x: number; y: number; width: number; height: number }
+type Bounds = { x: number; y: number; width: number; height: number; visibleSpan: number }
 const measurements = new Map<string, Bounds>()
+// Extremes of a cubic Bézier occur at an endpoint or a zero of its derivative.
+function cubicExtremes(p: number, q: number, r: number, s: number) {
+  const a = -p + 3 * q - 3 * r + s,
+    b = 2 * (p - 2 * q + r),
+    c = q - p
+  const roots =
+    a === 0
+      ? b === 0
+        ? []
+        : [-c / b]
+      : [
+          (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a),
+          (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a),
+        ]
+  return [
+    s,
+    ...roots
+      .filter((t) => t > 0 && t < 1)
+      .map((t) => {
+        const u = 1 - t
+        return u ** 3 * p + 3 * u ** 2 * t * q + 3 * u * t ** 2 * r + t ** 3 * s
+      }),
+  ]
+}
 function drawingBounds(d: string): Bounds {
   const cached = measurements.get(d)
   if (cached) return cached
@@ -310,11 +334,31 @@ function drawingBounds(d: string): Bounds {
     top = Math.min(top, numbers[i + 1])
     bottom = Math.max(bottom, numbers[i + 1])
   }
+  // Sizing uses the curve itself. Fitting still uses the conservative bounds above.
+  const min = [Infinity, Infinity],
+    max = [-Infinity, -Infinity],
+    point = [0, 0]
+  for (const [, command, args] of d.matchAll(/([MLC])([^A-Za-z]*)/g)) {
+    const coords = args.match(/-?\d+(?:\.\d+)?/g)!.map(Number)
+    for (let i = 0; i < coords.length; i += command === 'C' ? 6 : 2) {
+      for (let axis = 0; axis < 2; axis++) {
+        const k = i + axis
+        const extrema =
+          command === 'C'
+            ? cubicExtremes(point[axis], coords[k], coords[k + 2], coords[k + 4])
+            : [coords[k]]
+        min[axis] = Math.min(min[axis], ...extrema)
+        max[axis] = Math.max(max[axis], ...extrema)
+        point[axis] = extrema[0]
+      }
+    }
+  }
   const bounds = {
     x: (left + right) / 2,
     y: (top + bottom) / 2,
     width: right - left + 2,
     height: bottom - top + 2,
+    visibleSpan: Math.max(max[0] - min[0], max[1] - min[1]) + 1.7,
   }
   measurements.set(d, bounds)
   return bounds

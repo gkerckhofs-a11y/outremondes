@@ -14,6 +14,7 @@ import {
   studioArms,
   tinctures,
   validArms,
+  type Arms,
 } from '../lib/armorial'
 import { counterchanged, fitFigure, layoutChoices, type Cell } from '../lib/armorial-layout'
 import { drawingsFor, shieldSvg } from '../lib/armorial-server'
@@ -28,6 +29,83 @@ const counts: Record<string, number> = {
   Chevron: 3,
   Écartelé: 4,
 }
+
+function scalesOf(a: Arms) {
+  return [...shieldSvg(a).matchAll(/<use\b[^>]*?scale\([-\d.]+ ([\d.]+)\)/g)].map((m) =>
+    Number(m[1]),
+  )
+}
+
+test('À taille liée, chaque répétition occupe la même place sur les quatre formes d’écu', () => {
+  for (const shape of Object.keys(shields))
+    for (const partition of Object.keys(partitions))
+      for (const layout of layoutChoices(partition)) {
+        const a = {
+          ...base,
+          shape,
+          partition,
+          studio: { ...base.studio, layout, distribution: 'Même figure' as const },
+        }
+        const scales = scalesOf(a)
+        assert.equal(scales.length, cellsFor(a).length)
+        assert.ok(scales[0] > 0)
+        assert.equal(new Set(scales).size, 1, `${shape}, ${partition}, ${layout}`)
+      }
+
+  const pair = { ...base, partition: 'Tranché', studio: { ...base.studio, companion: base.charge } }
+  const [normal] = scalesOf(pair)
+  let a = editFigure(pair, 0, { size: 'Grande' })
+  const [large, secondary] = scalesOf(a)
+  assert.ok(large > normal)
+  assert.equal(secondary, large)
+  a = editFigure(a, 1, { color: 'Argent', orientation: 'Contournée' })
+  assert.deepEqual(scalesOf(a), [large, large])
+  a = editFigure(a, 1, { size: 'Petite' })
+  assert.equal(a.studio.linkedSizes, false)
+  const independent = scalesOf(a)
+  assert.ok(independent[0] > independent[1])
+  const changed = editFigure(a, 0, { size: 'Moyenne' })
+  assert.equal(scalesOf(changed)[1], independent[1])
+  const { linkedSizes: _linkedSizes, ...oldStudio } = changed.studio
+  const old = { ...changed, studio: oldStudio }
+  assert.ok(validArms(old))
+  assert.equal(shieldSvg(old), shieldSvg(changed))
+  const relinked = { ...old, studio: { ...old.studio, linkedSizes: true } }
+  assert.ok(validArms(relinked))
+  assert.deepEqual(scalesOf(JSON.parse(JSON.stringify(relinked))), [normal, normal])
+  assert.equal(validArms({ ...old, studio: { ...oldStudio, linkedSizes: 'oui' } }), false)
+})
+
+test('La gravure large et la gravure fine ont la même envergure visible, seules les deux premières tailles sont liées', async () => {
+  const a = prepareArrangement({
+    ...base,
+    charge: 'Monde annelé',
+    partition: 'Écartelé',
+    studio: { ...base.studio, companion: 'Épée', distribution: 'Chaque emplacement' },
+  })
+  const independent = { ...a, studio: { ...a.studio, linkedSizes: false } }
+  assert.deepEqual(scalesOf(a).slice(2), scalesOf(independent).slice(2))
+  const pair = {
+    ...a,
+    partition: 'Taillé',
+    studio: { ...a.studio, distribution: 'Par champ' as const },
+  }
+  const svg = shieldSvg(pair)
+  const defs = svg.match(/<defs>.*?<\/defs>/)![0]
+  const spans = await Promise.all(
+    svg.match(/<use\b[^>]+\/>/g)!.map(async (mark) => {
+      const isolated = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="804" viewBox="0 0 120 134">${defs}${mark}</svg>`
+      const { info } = await sharp(Buffer.from(isolated))
+        .trim({ threshold: 1 })
+        .png()
+        .toBuffer({ resolveWithObject: true })
+      return Math.max(info.width, info.height)
+    }),
+  )
+  assert.equal(spans.length, 2)
+  assert.ok(spans[0] > 80)
+  assert.ok(Math.abs(spans[0] - spans[1]) <= 3, `Envergures en pixels : ${spans}`)
+})
 
 test('Placement automatique · les gravures restent entièrement dans leur champ au format maximal', async () => {
   const rgb = (name: string) => Buffer.from(tinctures[name].slice(1), 'hex')

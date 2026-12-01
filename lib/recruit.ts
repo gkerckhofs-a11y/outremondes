@@ -1,3 +1,4 @@
+import { activeChoice, releaseChoice, verifiedFounder } from './reservations'
 import { saveDesign } from './design'
 import { randomUUID } from 'node:crypto'
 import { token, digest } from './auth'
@@ -23,6 +24,10 @@ export async function house(db: Db, id: string) {
   return h
 }
 export async function recalc(db: Db, id: string) {
+  await db.query(
+    "UPDATE world_reservations SET review_until=NULL WHERE house=$1 AND status='active' AND review_until IS NOT NULL AND EXISTS(SELECT FROM houses WHERE id=$1 AND state='soumis')",
+    [id],
+  )
   await db.query(
     `UPDATE houses SET revision=revision+1,state=CASE WHEN state='soumis' THEN 'projet' ELSE state END,
     selected='{}',snapshot='{}' WHERE id=$1 AND state IN ('projet','soumis','correction','refusé')`,
@@ -55,12 +60,14 @@ async function takeSeat(db: Db, account: string, h: string) {
 export async function foundation(db: Db, a: Actor, f: Fields) {
   const h = await house(db, field(f, 'suzerain', 90))
   requireThat(h.state === 'historique', 'suzerain', 'Choisissez une Maison ducale.')
-  const name = field(f, 'nom', 64),
-    motto = field(f, 'devise', 160),
-    description = field(f, 'présentation', 2400),
-    arms = field(f, 'armes', 280),
-    colors = field(f, 'couleurs', 160)
+  await verifiedFounder(db, a)
   const id = f.maison || randomUUID()
+  const explicitIdentity = !!f.nom && f.étape !== '1'
+  const name = explicitIdentity ? field(f, 'nom', 64) : 'Projet ' + id,
+    motto = field(f, 'devise', 160, false),
+    description = field(f, 'présentation', 2400, false),
+    arms = field(f, 'armes', 280, false),
+    colors = field(f, 'couleurs', 160, false)
   if (f.maison) {
     const prior = await house(db, id)
     requireThat(
@@ -72,15 +79,40 @@ export async function foundation(db: Db, a: Actor, f: Fields) {
       'Rechargez le projet avant de le modifier.',
     )
     if (prior.overlord !== h.id) {
+      await releaseChoice(db, id, 'Changement de bannière confirmé')
+      await db.query('DELETE FROM welcome_waitlist WHERE house=$1', [id])
       await changeTerms(db, id, a.id)
       await db.query(
         "UPDATE homages SET decision='remplacé' WHERE house=$1 AND decision IN ('accepté','proposé')",
         [id],
       )
     }
+    const renamed = explicitIdentity && prior.name !== 'Projet ' + id && prior.name !== name
+    if (renamed && prior.overlord === h.id) {
+      await changeTerms(db, id, a.id)
+      await db.query(
+        "UPDATE homages SET decision='remplacé' WHERE house=$1 AND decision IN ('accepté','proposé')",
+        [id],
+      )
+    }
+    if (f.étape === '3' || f.étape === '4')
+      requireThat(
+        (await activeChoice(db, id))?.status === 'active' ||
+          (await one(db, 'SELECT 1 FROM welcome_waitlist WHERE house=$1 AND protected', [id])),
+        'monde',
+        'Choisissez d’abord votre monde fondateur.',
+      )
     await db.query(
       `UPDATE houses SET name=$2,motto=$3,description=$4,arms=$5,colors=$6,overlord=$7,state='projet' WHERE id=$1`,
-      [id, name, motto, description, arms, colors, h.id],
+      [
+        id,
+        explicitIdentity ? name : prior.name,
+        'devise' in f ? motto : prior.motto,
+        'présentation' in f ? description : prior.description,
+        'armes' in f ? arms : prior.arms,
+        'couleurs' in f ? colors : prior.colors,
+        h.id,
+      ],
     )
     await recalc(db, id)
   } else {
@@ -91,6 +123,11 @@ export async function foundation(db: Db, a: Actor, f: Fields) {
     )
     await takeSeat(db, a.id, id)
   }
+  if ('capitale' in f || 'palais' in f)
+    await db.query(
+      'INSERT INTO founding_places(house,capital,palace) VALUES($1,$2,$3) ON CONFLICT(house) DO UPDATE SET capital=excluded.capital,palace=excluded.palace',
+      [id, field(f, 'capitale', 100, false), field(f, 'palais', 100, false)],
+    )
   await saveDesign(db, a, id, f)
   await audit(db, a.id, 'fondation.préparer', id)
   return id
@@ -129,6 +166,11 @@ export async function directorySettings(db: Db, a: Actor, f: Fields) {
     h.founder === a.id || (await allowed(db, a, 'régie')),
     'accès',
     'Cette Maison est administrée par sa régie ou son fondateur.',
+  )
+  requireThat(
+    h.name !== 'Projet ' + h.id || f.visible !== 'oui',
+    'identité',
+    'Complétez le nom de la Maison avant de publier le projet.',
   )
   const prefs = {
     langue: field(f, 'langue', 70, false),
@@ -252,11 +294,10 @@ export async function leave(db: Db, a: Actor) {
     await notify(db, m.account, `Votre place préparatoire chez ${h.name} a été libérée.`)
   }
   await recalc(db, h.id)
-  if (h.founder === a.id)
-    await db.query(
-      "UPDATE reception_draws SET state='invalidé',reason='Abandon du projet' WHERE house=$1 AND state='réservé'",
-      [h.id],
-    )
+  if (h.founder === a.id) {
+    await releaseChoice(db, h.id, 'Abandon du projet')
+    await db.query('DELETE FROM welcome_waitlist WHERE house=$1', [h.id])
+  }
   if (h.founder === a.id) await db.query("UPDATE houses SET state='abandonné' WHERE id=$1", [h.id])
   await audit(db, a.id, 'place.libérer', h.id)
 }

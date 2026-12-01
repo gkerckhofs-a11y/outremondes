@@ -1,12 +1,14 @@
 import sharp from 'sharp'
-import { chromium, expect, request, type APIRequestContext } from '@playwright/test'
+import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { TOTP } from 'otpauth'
-import { freePort, startCluster } from '../tests/cluster'
+import { closeTestPool, freePort, startCluster } from '../tests/cluster'
 import { migrate, seed } from '../lib/setup'
 import { pool } from '../lib/db'
+import { catalogue } from '../lib/catalogue'
+import { welcomeRecords } from '../lib/welcome-catalogue'
 import { setTimeout as wait } from 'node:timers/promises'
 
 import { tmpdir } from 'node:os'
@@ -32,6 +34,34 @@ type Result = {
   invitation?: string
   code?: string
   message?: string
+}
+async function capture(page: Page, slug: string) {
+  const dir = process.env.OUTRECIEL_CAPTURES
+  if (!dir) return
+  await mkdir(dir, { recursive: true })
+  const original = page.viewportSize()
+  for (const [device, width, height] of [
+    ['ordinateur', 1440, 900],
+    ['mobile', 390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all(
+        [...document.images]
+          .filter((i) => i.loading !== 'lazy')
+          .map((i) => i.decode().catch(() => {})),
+      )
+    })
+    expect(
+      await page.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth),
+      slug + ' ' + device,
+    ).toBe(true)
+    await sharp(await page.screenshot({ animations: 'disabled' }))
+      .webp({ quality: 79 })
+      .toFile(join(dir, slug + '-' + device + '.webp'))
+  }
+  if (original) await page.setViewportSize(original)
 }
 const results: string[] = []
 const success = (text: string) => {
@@ -152,12 +182,136 @@ try {
   success('Bibliothèque illustrée, sommaire à droite sur ordinateur et dépliable sur mobile')
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()
+  await p.goto(base)
+  await capture(p, '01-portail')
+  const theme = await p.evaluate(() => {
+    const root = getComputedStyle(document.documentElement)
+    return {
+      colors: ['--ink', '--ivory', '--gold', '--wine', '--slate'].map((v) =>
+        root.getPropertyValue(v).trim(),
+      ),
+      body: getComputedStyle(document.body).fontFamily,
+      title: getComputedStyle(document.querySelector('h1')!).fontFamily,
+    }
+  })
+  expect(theme.colors).toEqual(['#17232f', '#f3ede0', '#c5ab79', '#743644', '#46535a'])
+  expect(theme.body).toContain('Source Sans 3')
+  expect(theme.title).toContain('Cormorant Garamond')
+  const luminance = (hex: string) => {
+    const cs = hex
+      .slice(1)
+      .match(/../g)!
+      .map((x) => parseInt(x, 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return cs[0] * 0.2126 + cs[1] * 0.7152 + cs[2] * 0.0722
+  }
+  const ratio = (a: string, b: string) => {
+    const [hi, lo] = [a, b].map(luminance).sort((a, b) => b - a)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+  for (const [a, b] of [
+    [0, 1],
+    [0, 2],
+    [3, 1],
+    [4, 1],
+  ])
+    expect(ratio(theme.colors[a], theme.colors[b])).toBeGreaterThan(4.5)
+  await p.keyboard.press('Tab')
+  await expect(p.getByRole('link', { name: /contenu/i }).first()).toBeFocused()
+  success('DA01 · typographies, cinq couleurs et quatre contrastes de texte mesurés')
+  for (const h of catalogue.houses) {
+    const link = p.locator('.house-cell').filter({ hasText: h.name })
+    await expect(link.locator('img')).toHaveAttribute('src', '/art/' + h.id + '.png')
+    await link.click()
+    await expect(p.locator('main')).toContainText(h.motto)
+    await p.getByText('Signe de livrée et version monochrome').click()
+    for (const suffix of ['', '-monochrome']) {
+      const img = p.locator('.livery img[src$="' + h.id + suffix + '.svg"]')
+      await expect(img).toBeVisible()
+      expect(
+        await img.evaluate((el: HTMLImageElement) => el.decode().then(() => el.naturalWidth > 0)),
+      ).toBe(true)
+    }
+    await p.goto(base)
+  }
+  success('DA03 · six blasons, devises et liens de Maison')
+  const beforeAtlas = await pool().query(
+    'SELECT (SELECT count(*)::int FROM world_reservations) réservations,(SELECT count(*)::int FROM grants) dotations,(SELECT count(*)::int FROM acts) actes',
+  )
   await p.goto(base + '/atlas')
   await expect(p.getByRole('heading', { name: 'L’Atlas d’Outreciel' })).toBeVisible()
   await expect(p.locator('main')).toContainText('Portes du Ciel')
-  expect(await p.locator('.atlas-map line').count()).toBe(12)
+  expect(await p.locator('.atlas-map svg a[aria-label^="Porte du Ciel"]').count()).toBe(12)
+  await expect(p.locator('main')).toContainText('121 mondes publics')
+  await capture(p, '02-atlas')
+  const stars = p.locator('.atlas-map svg a[aria-label^="Explorer"]')
+  await expect(stars).toHaveCount(9)
+  await p.getByLabel('Agrandir', { exact: true }).click()
+  await p.getByRole('button', { name: 'Recentrer' }).click()
+  await p.getByLabel('Explorer le système de Meros').focus()
+  await p.keyboard.press('Enter')
+  await expect(p).toHaveURL(/systemes\/meros$/)
+  await capture(p, '03-systeme')
+  await p.locator('.local-chart').scrollIntoViewIfNeeded()
+  await capture(p, '12-carte-locale')
+  await p.getByLabel('Rechercher un monde').fill('aulneve')
+  await p.locator('.local-chart a').first().click()
+  await expect(p.getByRole('heading', { name: 'Aulnève', exact: true })).toBeVisible()
+  await capture(p, '04-monde')
+  await p.getByRole('link', { name: 'Revenir à la carte précédente' }).click()
+  await expect(p.getByLabel('Rechercher un monde')).toHaveValue('aulneve')
+  await p.locator('.local-chart a').first().click()
+  await p.getByRole('link', { name: 'Ronce', exact: true }).click()
+  await expect(p.getByRole('heading', { name: 'Ronce', exact: true })).toBeVisible()
+  await p
+    .getByRole('navigation', { name: 'Destinations par la Porte du Ciel' })
+    .locator('a')
+    .first()
+    .click()
+  await expect(p).toHaveURL(/atlas\/systemes\//)
+  const hidden = welcomeRecords.find((w) => w.opening === 'réserve')!
+  const anonAtlas = await request.newContext()
+  for (const path of ['/atlas', '/atlas/systemes/meros', '/atlas/acc-aulneve']) {
+    const response = await anonAtlas.get(base + path)
+    expect(response.status()).toBe(200)
+    expect(await response.text()).not.toContain(hidden.name)
+  }
+  for (const id of [hidden.id, 'inconnue']) {
+    const r = await anonAtlas.get(base + '/planche/p/' + id)
+    expect(r.status()).toBe(404)
+    expect(await r.body()).toHaveLength(0)
+    expect(r.headers()['cache-control']).toContain('no-store')
+    expect((await anonAtlas.get(base + '/atlas/' + id)).status()).toBe(404)
+  }
+  for (const path of ['/planche/s/meros', '/planche/p/acc-aulneve']) {
+    const img = await anonAtlas.get(base + path)
+    expect(img.headers()['content-type']).toBe('image/webp')
+    const data = await sharp(await img.body()).metadata()
+    expect(data.width).toBe(720)
+  }
+  await anonAtlas.dispose()
+  const afterAtlas = await pool().query(
+    'SELECT (SELECT count(*)::int FROM world_reservations) réservations,(SELECT count(*)::int FROM grants) dotations,(SELECT count(*)::int FROM acts) actes',
+  )
+  expect(afterAtlas.rows).toEqual(beforeAtlas.rows)
+  await m.goto(base + '/atlas')
+  await m.emulateMedia({ reducedMotion: 'reduce' })
+  const control = m.getByRole('button', { name: 'Agrandir' })
+  await control.tap()
+  expect(
+    await m
+      .locator('.map-transform')
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration),
+  ).toBe('0s')
+  await m.getByLabel('Explorer le système de Meros').tap()
+  await expect(m.getByRole('heading', { name: 'Système de Meros' })).toBeVisible()
+  success(
+    'AT06/DA02 · accès direct anonyme, planches, réserve cachée, intégrité des registres et carte tactile',
+  )
+  success('AT01–AT05 · cartes, clavier, filtres, zoom, fiches et passage entre systèmes')
   await p.goto(base + '/atlas/systemes/meros')
-  await expect(p.getByRole('link', { name: /Ronce/ })).toBeVisible()
+  await expect(p.getByRole('link', { name: 'Ronce', exact: true }).first()).toBeVisible()
   await p.goto(base + '/bibliotheque/lignages/valdrenn')
   await expect(p.getByRole('heading', { name: 'Lignage de la Maison Valdrenn' })).toBeVisible()
   await p.getByRole('link', { name: 'Yselle I Valdrenn', exact: true }).first().click()
@@ -287,6 +441,18 @@ try {
   const founder = await apiLogin(find('fondateur')),
     fc = await pageFor(founder)
   await fc.goto(base + '/fondation')
+  await capture(fc, '05-allegeance')
+  await fc.getByLabel('Maison ducale protectrice').selectOption('valdrenn')
+  await fc.getByRole('button', { name: 'Ouvrir le projet de Maison' }).click()
+  const notice = fc
+    .locator('.world-choice')
+    .filter({ has: fc.locator('summary', { hasText: 'Aulnève' }) })
+  await notice.locator('summary').click()
+  await capture(fc, '06-choix')
+  await notice.getByRole('checkbox').check()
+  await notice.getByRole('button', { name: 'Choisir ce monde · Aulnève' }).click()
+  await expect(fc.getByRole('heading', { name: 'Monde fondateur · Aulnève' })).toBeVisible()
+  await capture(fc, '07-heraldique')
   await fc.getByLabel('Nom de la Maison').fill('Les Veilleurs du pilote')
   await fc.getByLabel('Devise', { exact: true }).fill('Toujours debout')
   await fc.getByLabel('Couleurs de la Maison').fill('Ivoire et or')
@@ -313,6 +479,27 @@ try {
     'aria-description',
     'Bas droit',
   )
+  await fc.getByRole('button', { name: 'Figure secondaire', exact: true }).click()
+  await expect(fc.getByLabel('Taille de la figure secondaire')).toHaveValue(
+    'Même taille que la principale',
+  )
+  await distribution.selectOption('Même figure, couleurs inversées')
+  const repeatSize = fc.getByLabel('Taille des motifs répétés')
+  await expect(repeatSize).toHaveValue('Même taille partout')
+  const drawnScales = async () => {
+    const url = await fc.getByRole('link', { name: /Exporter le blason/ }).getAttribute('href')
+    return [...decodeURIComponent(url!).matchAll(/<use\b[^>]*?scale\([-\d.]+ ([\d.]+)\)/g)].map(
+      (m) => Number(m[1]),
+    )
+  }
+  const linked = await drawnScales()
+  expect(linked).toHaveLength(2)
+  expect(linked[0]).toBe(linked[1])
+  await repeatSize.selectOption('Adapter à chaque emplacement')
+  const separate = await drawnScales()
+  expect(separate[0]).toBeGreaterThan(separate[1])
+  await repeatSize.selectOption('Même taille partout')
+  await distribution.selectOption('Par champ')
   await partition.selectOption('Taillé')
   await expect(fc.getByRole('button', { name: 'Figure secondaire', exact: true })).toHaveAttribute(
     'aria-description',
@@ -332,6 +519,10 @@ try {
   await fc.getByLabel('Couleur de la figure secondaire').selectOption('Azur')
   await fc.getByLabel('Orientation de la figure secondaire').selectOption('Contournée')
   await fc.getByLabel('Taille de la figure secondaire').selectOption('Petite')
+  await expect(fc.getByLabel('Taille de la figure secondaire')).toHaveValue('Petite')
+  await fc
+    .getByLabel('Taille de la figure secondaire')
+    .selectOption('Même taille que la principale')
   await fc.getByRole('button', { name: 'Troisième figure', exact: true }).click()
   await search.fill('nef solaire')
   await fc.getByRole('button', { name: 'Nef solaire', exact: true }).click()
@@ -351,23 +542,25 @@ try {
   const designBefore = await fc.locator('input[name="composition"]').inputValue()
   expect(JSON.parse(designBefore).charge).toBe('Griffon')
   expect(JSON.parse(designBefore).studio.companion).toBe('Chêne arraché')
+  expect(JSON.parse(designBefore).studio.linkedSizes).toBe(true)
   expect(JSON.parse(designBefore).studio.third.charge).toBe('Nef solaire')
   expect(JSON.parse(designBefore).studio.fourth.charge).toBe('Licorne')
   await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
     'href',
     /^data:image\/svg/,
   )
+  await fc.locator('.arms-stage').scrollIntoViewIfNeeded()
+  await capture(fc, '13-atelier')
   const exportBefore = await fc
     .getByRole('link', { name: /Exporter le blason/ })
     .getAttribute('href')
   expect(decodeURIComponent(exportBefore!)).not.toContain('/art/armorial/')
-  await fc.getByRole('button', { name: 'Continuer vers l’allégeance' }).click()
-  await fc.getByLabel('Maison ducale protectrice').selectOption('valdrenn')
-  await fc.getByRole('button', { name: 'Ouvrir le projet de Maison' }).click()
-  await expect(fc).toHaveURL(/\/fondation\/[0-9a-f-]+/)
+  await fc.getByRole('button', { name: 'Enregistrer et continuer' }).click()
+  await expect(fc).toHaveURL(/etape=4/)
+  await capture(fc, '08-lignage')
   const houseURL = new URL(fc.url()),
     hid = houseURL.pathname.split('/').at(-1)!
-  await fc.goto(base + '/fondation/' + hid + '?etape=1')
+  await fc.goto(base + '/fondation/' + hid + '?etape=3')
   expect(JSON.parse(await fc.locator('input[name="composition"]').inputValue())).toEqual(
     JSON.parse(designBefore),
   )
@@ -376,12 +569,15 @@ try {
     exportBefore!,
   )
   await fc.goto(houseURL.href)
-  success('Armorial gravé, placements automatiques en diagonale, couleurs inversées et quatre quartiers indépendants enregistrés puis rouverts')
+  success(
+    'Armorial gravé, placements automatiques en diagonale, couleurs inversées et quatre quartiers indépendants enregistrés puis rouverts',
+  )
   await fc.getByLabel('Nom de famille ou de lignage').fill('Lignée des Veilleurs')
   await fc.getByLabel('Histoire des origines').fill('Archives de Meros')
   await fc.getByRole('button', { name: 'Enregistrer et continuer' }).click()
   await expect(fc.getByRole('heading', { name: 'Les compagnons' })).toBeVisible()
-  await fc.getByRole('link', { name: '1. Identité' }).click()
+  await capture(fc, '09-compagnons')
+  await fc.getByRole('link', { name: '3. Identité héraldique' }).click()
   const customImage = await sharp({
     create: { width: 64, height: 64, channels: 3, background: '#43335a' },
   })
@@ -420,7 +616,7 @@ try {
     await action(c, 'rejoindre', { jeton: raw }, false)
     pages.push(await pageFor(c))
   }
-  await fc.goto(base + houseURL.pathname + '?etape=5')
+  await fc.goto(base + houseURL.pathname + '?etape=6')
   await fc
     .getByLabel('Protection, obligations, durée et révision')
     .fill('Protection de Valdrenn et révision mutuelle.')
@@ -468,6 +664,7 @@ try {
   }
   await fc.goto(base + houseURL.pathname + '?etape=6')
   expect(await fc.locator('input[name="membres"]:checked').count()).toBe(6)
+  await capture(fc, '10-hommage')
   const claimants = fc.locator('input[name="nobles"]')
   expect(await claimants.count()).toBe(4)
   for (const c of await claimants.all()) await c.check()
@@ -475,12 +672,12 @@ try {
   await sp.goto(base + '/regie')
   const proof = sp.locator('#fondations details').filter({ hasText: '6 fiches' })
   await proof.locator('summary').click()
-  await proof.getByLabel('Premier fief').selectOption('ronce')
+  await expect(proof).toContainText('Aulnève')
   await proof.getByRole('button', { name: 'Reconnaître la Maison' }).click()
   for (const [i, g] of pages.entries()) {
     await g.goto(base + '/jeu')
     await expect(g.getByText('Préparation de la campagne')).toBeVisible()
-    await expect(g.getByText(/Fief ancestral · Ronce/)).toBeVisible()
+    await expect(g.getByText(/Fief ancestral · Aulnève/)).toBeVisible()
     await expect(
       g.getByText(
         i < 4 ? /Droit de port reconnu pour la lame/ : /Aucun droit de port nobiliaire reconnu/,
@@ -491,8 +688,9 @@ try {
   await sp.locator('#actes summary').filter({ hasText: 'reconnaissance' }).click()
   await expect(sp.locator('#actes details[open]').getByText(/Hommage version 1/)).toBeVisible()
   success(
-    'Fondation, cinq liens individuels, hommage, six fiches distinctes, investiture de Ronce et six terminaux',
+    'Fondation, cinq liens individuels, hommage, six fiches distinctes, investiture d’Aulnève et six terminaux',
   )
+  await capture(fc, '11-terminal')
   await fc.goto(base + '/jeu/ma-maison')
   await fc.getByText('Publication et recrutement de la Maison').click()
   await fc.getByLabel('Publier la Maison dans l’annuaire.').check()
@@ -505,15 +703,17 @@ try {
     .getByLabel('Récit du fief', { exact: true })
     .fill('Les Veilleurs ont dressé le premier camp.')
   await fc.getByRole('button', { name: 'Soumettre à la régie' }).click()
-  await m.goto(base + '/atlas/ronce')
+  await m.goto(base + '/atlas/acc-aulneve')
   await expect(m.locator('main')).not.toContainText('La Citadelle rouge')
   await sp.goto(base + '/regie')
-  await sp.getByText(/Proposition pour ronce/).click()
+  await sp.getByText(/Proposition pour acc-aulneve/).click()
   await sp.getByLabel('Examen du canon et des droits').fill('Noms et récit validés.')
   await sp.getByRole('button', { name: 'Publier cette version' }).click()
   await m.reload()
   await expect(m.locator('main')).toContainText('La Citadelle rouge')
-  success('Premier fief tiré, investiture et publication de la capitale et du palais dans l’Atlas')
+  success(
+    'Premier fief choisi, investiture et publication de la capitale et du palais dans l’Atlas',
+  )
   const cadet = pages[1]
   await cadet.goto(base + '/personnage')
   await cadet.getByRole('link', { name: 'Voir ma fiche publique' }).click()
@@ -548,8 +748,12 @@ try {
 } finally {
   await Promise.all(contexts.map((c) => c.dispose()))
   await browser.close()
-  if (server && !server.killed) server.kill('SIGTERM')
-  await pool().end()
+  if (server && server.exitCode === null && !server.killed) {
+    const stopped = new Promise((resolve) => server!.once('exit', resolve))
+    server.kill('SIGTERM')
+    await Promise.race([stopped, wait(3500)])
+  }
+  await closeTestPool(pool())
   await cluster.stop()
   await rm(local, { recursive: true, force: true })
 }

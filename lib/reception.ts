@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { catalogue } from './catalogue'
 import {
   audit,
@@ -12,54 +12,24 @@ import {
   type Fields,
 } from './db'
 
-export async function availableWorlds(db: Db, house: string, suzerain: string) {
-  const home = catalogue.houses.find((h) => h.id === suzerain)?.home
-  const neighbours = catalogue.systems.find((s) => s.name === home)?.links || []
-  return rows(
-    db,
-    `SELECT f.id,f.system_name FROM fiefs f
-    JOIN reception_policies p ON p.fief=f.id AND p.viable
-    LEFT JOIN reception_passages g ON g.suzerain=$2 AND g.destination=f.system_name
-    WHERE f.kind='accueil' AND f.holder IS NULL AND (f.reserved_for IS NULL OR f.reserved_for=$1 OR f.reserved_until<=now())
-      AND NOT EXISTS(SELECT FROM reception_draws d WHERE d.fief=f.id AND d.house<>$1 AND d.state<>'invalidé')
-      AND (f.system_name=$3 OR (f.system_name=ANY($4) AND g.functional AND g.permitted))
-    ORDER BY f.id`,
-    [house, suzerain, home, neighbours],
-  )
-}
+export { availableWorlds } from './reservations'
+import { reviewChoice } from './reservations'
 
-export async function drawWorld(db: Db, actor: Actor, house: string) {
-  const h = await one(
-    db,
-    "SELECT * FROM houses WHERE id=$1 AND state IN ('soumis','reconnu') FOR UPDATE",
-    [house],
-  )
-  requireThat(
-    h && !(await one(db, 'SELECT 1 FROM fiefs WHERE ancestral=$1', [house])),
-    'tirage',
-    'Dossier soumis ou Maison en attente requis.',
-  )
-  const prior = await one(db, "SELECT * FROM reception_draws WHERE house=$1 AND state='réservé'", [
-    house,
-  ])
-  if (prior) return prior
-  const pool = await availableWorlds(db, house, h.overlord)
-  const home = catalogue.houses.find((x) => x.id === h.overlord)?.home
-  const local = pool.filter((x) => x.system_name === home)
-  const eligible = local.length ? local : pool
-  if (!eligible.length) return null
-  const world = eligible[randomInt(eligible.length)].id
-  const drawn = await one(
-    db,
-    'INSERT INTO reception_draws(house,fief,suzerain,actor,candidates) VALUES($1,$2,$3,$4,$5) RETURNING *',
-    [house, world, h.overlord, actor.id, JSON.stringify(eligible.map((x) => x.id))],
-  )
-  await audit(db, actor.id, 'fief.tirage', house, world)
-  return drawn
-}
 export async function manageReception(db: Db, a: Actor, f: Fields) {
   await permit(db, a, 'régie')
-  if (f.choix === 'tirer') return drawWorld(db, a, f.maison)
+  if (
+    [
+      'ouvrir',
+      'suspendre',
+      'nettoyer',
+      'délai',
+      'invalider',
+      'illustration',
+      'renommer-officiel',
+    ].includes(f.choix)
+  )
+    return reviewChoice(db, a, f)
+  requireThat(f.choix !== 'tirer', 'choix', 'Le premier fief est choisi par son fondateur.')
   const reason = field(f, 'motif', 800)
   if (f.choix === 'inscrire-réserve') {
     const system = field(f, 'système', 80),
@@ -88,14 +58,7 @@ export async function manageReception(db: Db, a: Actor, f: Fields) {
     await audit(db, a.id, 'fief.inscrire_réserve', id, reason)
     return
   }
-  if (f.choix === 'invalider') {
-    const changed = await one(
-      db,
-      "UPDATE reception_draws SET state='invalidé',reason=$2 WHERE id=$1 AND state='réservé' RETURNING house",
-      [f.tirage, reason],
-    )
-    requireThat(changed, 'tirage', 'Cette réservation est close.')
-  } else if (f.choix === 'passage') {
+  if (f.choix === 'passage') {
     const home = catalogue.houses.find((h) => h.id === f.suzerain)?.home
     requireThat(
       catalogue.systems.find((s) => s.name === home)?.links.includes(f.destination),

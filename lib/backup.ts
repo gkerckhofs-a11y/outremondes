@@ -1,4 +1,6 @@
 import pg from 'pg'
+import { installReferenceWorlds } from './setup'
+import { installWelcome, welcomeRecords } from './welcome-catalogue'
 import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
 const extension = [
@@ -12,6 +14,16 @@ const extension = [
   'family_history',
   'ancestor_proposals',
 ] as const
+const atlasTables = [
+  'welcome_worlds',
+  'atlas_reviews',
+  'world_reservations',
+  'welcome_waitlist',
+  'founding_places',
+  'welcome_settings',
+  'official_name_history',
+] as const
+const atlasMigration = '008-mondes-fondateurs.sql'
 const migration = '007-fondation-registre.sql'
 const tables = [
   'accounts',
@@ -41,6 +53,7 @@ const tables = [
   'nobility_acts',
   'nobility_recognitions',
   ...extension,
+  ...atlasTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -57,7 +70,9 @@ export async function snapshot(db: pg.Pool) {
           (t) => !['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t),
         )
     for (const t of included.filter(
-      (t) => migrations.includes(migration) || !extension.some((x) => x === t),
+      (t) =>
+        (migrations.includes(migration) || !extension.some((x) => x === t)) &&
+        (migrations.includes(atlasMigration) || !atlasTables.some((x) => x === t)),
     ))
       data[t] = (
         await rows(c, `SELECT to_jsonb(x) AS record FROM "${t}" x ORDER BY to_jsonb(x)::text`)
@@ -96,12 +111,39 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     const legacy = pending.includes(fix)
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
-        pending.every((name) => [fix, '006-identite-rp.sql', migration].includes(name)) &&
+        pending.every((name) =>
+          [fix, '006-identite-rp.sql', migration, atlasMigration].includes(name),
+        ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
       'Les migrations doivent correspondre.',
     )
+    const atlas = schema.includes(atlasMigration)
+    if (atlas) {
+      const ids = welcomeRecords.map((p) => p.id)
+      requireThat(
+        !(await one(
+          c,
+          "SELECT 1 FROM welcome_worlds WHERE NOT(fief=ANY($1)) OR opening<>record->>'opening' OR published",
+          [ids],
+        )) &&
+          !(await one(
+            c,
+            'SELECT 1 FROM reception_policies WHERE NOT(fief=ANY($1)) OR NOT viable OR NOT official',
+            [ids],
+          )) &&
+          !(await one(
+            c,
+            'SELECT 1 FROM welcome_settings WHERE initial_days<>7 OR renewal_days<>7 OR review_days<>7',
+          )),
+        'cible_non_vide',
+        'La restauration requiert une base neuve.',
+      )
+    }
     for (const t of tables) {
+      if (!atlas && atlasTables.some((x) => x === t)) continue
+      if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
+        continue
       if (t === 'houses' || t === 'fiefs') continue
       requireThat(
         !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
@@ -113,14 +155,21 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       !(await one(c, "SELECT 1 FROM houses WHERE state<>'historique' OR open")) &&
         !(await one(
           c,
-          "SELECT 1 FROM fiefs WHERE holder IS NOT NULL OR reserved_for IS NOT NULL OR kind<>'fermé'",
+          "SELECT 1 FROM fiefs WHERE holder IS NOT NULL OR reserved_for IS NOT NULL OR (kind<>'fermé' AND NOT(id=ANY($1) AND kind='accueil'))",
+          [atlas ? welcomeRecords.map((p) => p.id) : []],
         )),
       'cible_non_vide',
       'La base cible contient une configuration de jeu.',
     )
+    if (atlas) {
+      await c.query('DELETE FROM welcome_worlds')
+      await c.query('DELETE FROM reception_policies')
+      await c.query('DELETE FROM welcome_settings')
+    }
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if ((!atlas || pending.includes(atlasMigration)) && atlasTables.some((x) => x === t)) continue
       if (pending.includes(migration) && extension.some((x) => x === t)) continue
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
@@ -129,6 +178,12 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(copy.data[t])],
       )
+    }
+    if (pending.includes(atlasMigration)) {
+      await c.query('INSERT INTO welcome_settings DEFAULT VALUES')
+      await installReferenceWorlds(c)
+      await installWelcome(c)
+      await c.query('SELECT import_legacy_reception()')
     }
     if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
     await c.query(

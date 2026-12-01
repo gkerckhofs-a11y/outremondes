@@ -1,0 +1,772 @@
+{
+  "s/solance": [
+    "solance",
+    0,
+    11816
+  ],
+  "s/meros": [
+    "meros",
+    0,
+    12332
+  ],
+  "s/veyr": [
+    "veyr",
+    0,
+    11006
+  ],
+  "s/halys": [
+    "halys",
+    0,
+    11214
+  ],
+  "s/astrea": [
+    "astrea",
+    0,
+    11182
+  ],
+  "s/kareth": [
+    "kareth",
+    0,
+    11428
+  ],
+  "s/orvane": [
+    "orvane",
+    0,
+    10962
+  ],
+  "s/teras": [
+    "teras",
+    0,
+    11240
+  ],
+  "s/neris": [
+    "neris",
+    0,
+    11606
+  ],
+  "p/meros": [
+    "meros",
+    12332,
+    11844
+  ],
+  "p/ilyne": [
+    "meros",
+    24176,
+    11468
+  ],
+  "p/ronce": [
+    "meros",
+    35644,
+    12568
+  ],
+  "p/selas": [
+    "meros",
+    48212,
+    13090
+  ],
+  "p/veyr": [
+    "veyr",
+    11006,
+    11926
+  ],
+  "p/dravenn": [
+    "veyr",
+    22932,
+    11472
+  ],
+  "p/ostel": [
+    "veyr",
+    34404,
+    10626
+  ],
+  "p/halys": [
+    "halys",
+    11214,
+    11476
+  ],
+  "p/nevane": [
+    "halys",
+    22690,
+    11326
+  ],
+  "p/caldris": [
+    "halys",
+    34016,
+    12914
+  ],
+  "p/astrea": [
+    "astrea",
+    11182,
+    11796
+  ],
+  "p/lumea": [
+    "astrea",
+    22978,
+    11378
+  ],
+  "p/sepale": [
+    "astrea",
+    34356,
+    12308
+  ],
+  "p/kareth": [
+    "kareth",
+    11428,
+    13152
+  ],
+  "p/nacrel": [
+    "kareth",
+    24580,
+    11030
+  ],
+  "p/tessyr": [
+    "kareth",
+    35610,
+    11900
+  ],
+  "p/orvane": [
+    "orvane",
+    10962,
+    11538
+  ],
+  "p/velune": [
+    "orvane",
+    22500,
+    13244
+  ],
+  "p/asterne": [
+    "orvane",
+    35744,
+    13140
+  ],
+  "p/solance": [
+    "solance",
+    11816,
+    11506
+  ],
+  "p/clairval": [
+    "solance",
+    23322,
+    13188
+  ],
+  "p/teras": [
+    "teras",
+    11240,
+    13286
+  ],
+  "p/marn": [
+    "teras",
+    24526,
+    11748
+  ],
+  "p/neris": [
+    "neris",
+    11606,
+    11662
+  ],
+  "p/vespera": [
+    "neris",
+    23268,
+    11978
+  ],
+  "p/acc-aulneve": [
+    "meros",
+    61302,
+    13260
+  ],
+  "p/acc-bellecorce": [
+    "meros",
+    74562,
+    10148
+  ],
+  "p/acc-saumelle": [
+    "meros",
+    84710,
+    12606
+  ],
+  "p/acc-verrieres-damont": [
+    "meros",
+    97316,
+    11842
+  ],
+  "p/acc-prevaine": [
+    "meros",
+    109158,
+    13152
+  ],
+  "p/acc-ferreve": [
+    "meros",
+    122310,
+    12524
+  ],
+  "p/acc-lustrac": [
+    "meros",
+    134834,
+    12394
+  ],
+  "p/acc-tisseronde": [
+    "meros",
+    147228,
+    13966
+  ],
+  "p/acc-bief-des-songes": [
+    "meros",
+    161194,
+    13676
+  ],
+  "p/acc-courmaillon": [
+    "meros",
+    174870,
+    10998
+  ],
+  "p/acc-dorvigne": [
+    "meros",
+    185868,
+    11650
+  ],
+  "p/acc-clairlimon": [
+    "meros",
+    197518,
+    13142
+  ],
+  "p/acc-vaudrille": [
+    "meros",
+    210660,
+    12002
+  ],
+  "p/acc-mirelune": [
+    "meros",
+    222662,
+    13556
+  ],
+  "p/acc-chantemerle": [
+    "meros",
+    236218,
+    12406
+  ],
+  "p/acc-ormeval": [
+    "meros",
+    248624,
+    13338
+  ],
+  "p/acc-cresselle": [
+    "meros",
+    261962,
+    14244
+  ],
+  "p/acc-tourbevieille": [
+    "meros",
+    276206,
+    12560
+  ],
+  "p/acc-lorbeille": [
+    "meros",
+    288766,
+    11888
+  ],
+  "p/acc-val-aux-oris": [
+    "meros",
+    300654,
+    13564
+  ],
+  "p/acc-sablierne": [
+    "veyr",
+    45030,
+    12662
+  ],
+  "p/acc-givrehaut": [
+    "veyr",
+    57692,
+    10928
+  ],
+  "p/acc-briselotte": [
+    "veyr",
+    68620,
+    12832
+  ],
+  "p/acc-epinegarde": [
+    "veyr",
+    81452,
+    12196
+  ],
+  "p/acc-fauvegreve": [
+    "veyr",
+    93648,
+    12786
+  ],
+  "p/acc-orgefer": [
+    "veyr",
+    106434,
+    10966
+  ],
+  "p/acc-bastille-de-verre": [
+    "veyr",
+    117400,
+    12366
+  ],
+  "p/acc-rivelame": [
+    "veyr",
+    129766,
+    12422
+  ],
+  "p/acc-vigie-sourde": [
+    "veyr",
+    142188,
+    12632
+  ],
+  "p/acc-haute-goupille": [
+    "veyr",
+    154820,
+    12404
+  ],
+  "p/acc-brumescorie": [
+    "veyr",
+    167224,
+    11604
+  ],
+  "p/acc-sept-veilles": [
+    "veyr",
+    178828,
+    10482
+  ],
+  "p/acc-ardoisiere-basse": [
+    "veyr",
+    189310,
+    12850
+  ],
+  "p/acc-fendrelac": [
+    "veyr",
+    202160,
+    12338
+  ],
+  "p/acc-nuit-du-cairn": [
+    "veyr",
+    214498,
+    11714
+  ],
+  "p/acc-anserac": [
+    "veyr",
+    226212,
+    14312
+  ],
+  "p/acc-bourg-des-braises": [
+    "veyr",
+    240524,
+    11070
+  ],
+  "p/acc-oriflamme-basse": [
+    "veyr",
+    251594,
+    13908
+  ],
+  "p/acc-sornepasse": [
+    "veyr",
+    265502,
+    11148
+  ],
+  "p/acc-lanterive": [
+    "veyr",
+    276650,
+    14536
+  ],
+  "p/acc-ambrevoie": [
+    "halys",
+    46930,
+    13234
+  ],
+  "p/acc-osseline": [
+    "halys",
+    60164,
+    11386
+  ],
+  "p/acc-port-aux-orges": [
+    "halys",
+    71550,
+    12836
+  ],
+  "p/acc-saillambre": [
+    "halys",
+    84386,
+    12330
+  ],
+  "p/acc-brin-de-jade": [
+    "halys",
+    96716,
+    14740
+  ],
+  "p/acc-cadenciel": [
+    "halys",
+    111456,
+    12200
+  ],
+  "p/acc-vitresil": [
+    "halys",
+    123656,
+    11358
+  ],
+  "p/acc-bordepente": [
+    "halys",
+    135014,
+    12094
+  ],
+  "p/acc-scellemont": [
+    "halys",
+    147108,
+    11110
+  ],
+  "p/acc-bassin-aux-toles": [
+    "halys",
+    158218,
+    12146
+  ],
+  "p/acc-cendrebourse": [
+    "halys",
+    170364,
+    11642
+  ],
+  "p/acc-chalique": [
+    "halys",
+    182006,
+    13132
+  ],
+  "p/acc-orsenne": [
+    "halys",
+    195138,
+    11638
+  ],
+  "p/acc-voeu-de-sel": [
+    "halys",
+    206776,
+    11538
+  ],
+  "p/acc-perligue": [
+    "halys",
+    218314,
+    14098
+  ],
+  "p/acc-ecluse-franche": [
+    "halys",
+    232412,
+    12642
+  ],
+  "p/acc-jaspehalle": [
+    "halys",
+    245054,
+    12818
+  ],
+  "p/acc-vannerac": [
+    "halys",
+    257872,
+    11926
+  ],
+  "p/acc-trait-dunion": [
+    "halys",
+    269798,
+    13044
+  ],
+  "p/acc-marches-de-nacre": [
+    "halys",
+    282842,
+    13776
+  ],
+  "p/acc-lumenval": [
+    "astrea",
+    46664,
+    12776
+  ],
+  "p/acc-niveole": [
+    "astrea",
+    59440,
+    10424
+  ],
+  "p/acc-mirande-des-eaux": [
+    "astrea",
+    69864,
+    13630
+  ],
+  "p/acc-tillebrune": [
+    "astrea",
+    83494,
+    11512
+  ],
+  "p/acc-feuillargent": [
+    "astrea",
+    95006,
+    11992
+  ],
+  "p/acc-chantiviere": [
+    "astrea",
+    106998,
+    12530
+  ],
+  "p/acc-clairvitrail": [
+    "astrea",
+    119528,
+    12458
+  ],
+  "p/acc-velinor": [
+    "astrea",
+    131986,
+    12862
+  ],
+  "p/acc-aubecreuse": [
+    "astrea",
+    144848,
+    12544
+  ],
+  "p/acc-carillon-dambre": [
+    "astrea",
+    157392,
+    11334
+  ],
+  "p/acc-lazuronde": [
+    "astrea",
+    168726,
+    12804
+  ],
+  "p/acc-cratere-sourd": [
+    "astrea",
+    181530,
+    11668
+  ],
+  "p/acc-lysandre-des-glaces": [
+    "astrea",
+    193198,
+    10838
+  ],
+  "p/acc-oree-cendree": [
+    "astrea",
+    204036,
+    12012
+  ],
+  "p/acc-seraphane": [
+    "astrea",
+    216048,
+    13028
+  ],
+  "p/acc-mousseclaire": [
+    "astrea",
+    229076,
+    12128
+  ],
+  "p/acc-parvis-detain": [
+    "astrea",
+    241204,
+    13066
+  ],
+  "p/acc-sainte-orbe": [
+    "astrea",
+    254270,
+    13910
+  ],
+  "p/acc-val-des-sceaux": [
+    "astrea",
+    268180,
+    11454
+  ],
+  "p/acc-dormance": [
+    "astrea",
+    279634,
+    12614
+  ],
+  "p/acc-fevegrise": [
+    "kareth",
+    47510,
+    11584
+  ],
+  "p/acc-houlegrise": [
+    "kareth",
+    59094,
+    12050
+  ],
+  "p/acc-roselac": [
+    "kareth",
+    71144,
+    12736
+  ],
+  "p/acc-coteau-des-loupes": [
+    "kareth",
+    83880,
+    12350
+  ],
+  "p/acc-puits-dorge": [
+    "kareth",
+    96230,
+    11802
+  ],
+  "p/acc-tremail": [
+    "kareth",
+    108032,
+    12286
+  ],
+  "p/acc-verrouil": [
+    "kareth",
+    120318,
+    12074
+  ],
+  "p/acc-calderine": [
+    "kareth",
+    132392,
+    12612
+  ],
+  "p/acc-blanc-epure": [
+    "kareth",
+    145004,
+    10552
+  ],
+  "p/acc-pignon-de-brume": [
+    "kareth",
+    155556,
+    11480
+  ],
+  "p/acc-etain-dombre": [
+    "kareth",
+    167036,
+    11136
+  ],
+  "p/acc-lentille-rousse": [
+    "kareth",
+    178172,
+    11162
+  ],
+  "p/acc-virelame": [
+    "kareth",
+    189334,
+    11330
+  ],
+  "p/acc-lac-des-sondes": [
+    "kareth",
+    200664,
+    13582
+  ],
+  "p/acc-fourmiliere-donyx": [
+    "kareth",
+    214246,
+    11514
+  ],
+  "p/acc-papeterre": [
+    "kareth",
+    225760,
+    12994
+  ],
+  "p/acc-ferme-aux-roues": [
+    "kareth",
+    238754,
+    12520
+  ],
+  "p/acc-souffleval": [
+    "kareth",
+    251274,
+    11932
+  ],
+  "p/acc-tremblequai": [
+    "kareth",
+    263206,
+    13758
+  ],
+  "p/acc-paume-de-craie": [
+    "kareth",
+    276964,
+    12194
+  ],
+  "p/acc-brassevent": [
+    "orvane",
+    48884,
+    13474
+  ],
+  "p/acc-amande-aux-ecumes": [
+    "orvane",
+    62358,
+    11082
+  ],
+  "p/acc-galetfroid": [
+    "orvane",
+    73440,
+    10892
+  ],
+  "p/acc-rucher-lointain": [
+    "orvane",
+    84332,
+    12072
+  ],
+  "p/acc-escalune": [
+    "orvane",
+    96404,
+    12184
+  ],
+  "p/acc-coquevive": [
+    "orvane",
+    108588,
+    13366
+  ],
+  "p/acc-fanal-oblique": [
+    "orvane",
+    121954,
+    11550
+  ],
+  "p/acc-mat-de-cuivre": [
+    "orvane",
+    133504,
+    11934
+  ],
+  "p/acc-porte-des-vents": [
+    "orvane",
+    145438,
+    12318
+  ],
+  "p/acc-carene-noire": [
+    "orvane",
+    157756,
+    10838
+  ],
+  "p/acc-ecueil-dopale": [
+    "orvane",
+    168594,
+    11828
+  ],
+  "p/acc-boussole-seche": [
+    "orvane",
+    180422,
+    11564
+  ],
+  "p/acc-moraine-debene": [
+    "orvane",
+    191986,
+    11330
+  ],
+  "p/acc-rive-des-prismes": [
+    "orvane",
+    203316,
+    14366
+  ],
+  "p/acc-vire-astrale": [
+    "orvane",
+    217682,
+    12162
+  ],
+  "p/acc-moulin-de-houle": [
+    "orvane",
+    229844,
+    13514
+  ],
+  "p/acc-balise-des-pres": [
+    "orvane",
+    243358,
+    14164
+  ],
+  "p/acc-anse-des-cordiers": [
+    "orvane",
+    257522,
+    12864
+  ],
+  "p/acc-amont-perdu": [
+    "orvane",
+    270386,
+    11504
+  ],
+  "p/acc-dernier-sillage": [
+    "orvane",
+    281890,
+    13312
+  ]
+}

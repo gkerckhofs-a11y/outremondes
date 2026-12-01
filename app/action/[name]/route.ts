@@ -35,6 +35,7 @@ import {
   redeem,
 } from '../../../lib/recruit'
 import { reviewSheet, saveSheet } from '../../../lib/characters'
+import { chooseWorld } from '../../../lib/reservations'
 import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding'
 import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
@@ -202,7 +203,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               requireThat(
                 h.founder === a.id &&
                   ['projet', 'correction', 'refusé'].includes(h.state) &&
-                  ['1', '2', '3'].includes(f.étape),
+                  ['1', '3', '4'].includes(f.étape),
                 'projet',
                 'Le projet doit être modifiable.',
               )
@@ -215,23 +216,33 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                 suzerain: h.overlord,
               }
               const keys =
-                f.étape === '1'
+                f.étape === '3'
                   ? ['nom', 'devise', 'présentation', 'armes', 'couleurs', 'composition']
-                  : f.étape === '2'
+                  : f.étape === '1'
                     ? ['suzerain']
-                    : ['origines', 'branche', 'lignage']
+                    : ['origines', 'branche', 'lignage', 'capitale', 'palais']
               const changes = Object.fromEntries(keys.filter((k) => k in f).map((k) => [k, f[k]]))
               await foundation(db, a, {
                 ...existing,
                 ...changes,
+                étape: f.étape,
                 maison: h.id,
                 revision: f.revision,
               })
               dest = '/fondation/' + h.id + '?etape=' + (Number(f.étape) + 1)
               break
             }
+            case 'monde-fondateur':
+              await chooseWorld(db, a, f)
+              dest =
+                '/fondation/' +
+                f.maison +
+                '?etape=' +
+                (['réserver', 'protégé'].includes(f.choix) ? 3 : 2)
+              break
             case 'fondation':
-              dest = '/fondation/' + (await foundation(db, a, f))
+              dest =
+                '/fondation/' + (await foundation(db, a, { suzerain: f.suzerain })) + '?etape=2'
               break
             case 'inviter':
               secret = await invite(db, a, f)

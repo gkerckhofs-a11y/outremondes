@@ -139,9 +139,26 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
       assert.equal(recovered.campaign?.reference_rules, 'V0.5')
       assert.deepEqual(recovered.migrations, names)
       for (const [table, data] of Object.entries(upgraded.data))
-        assert.deepEqual(recovered.data[table], data, table)
+        if (table === 'houses' || table === 'fiefs') {
+          const original = new Set(data.map((r: any) => r.id))
+          assert.deepEqual(
+            recovered.data[table].filter((r: any) => original.has(r.id)),
+            data,
+            table,
+          )
+        } else assert.deepEqual(recovered.data[table], data, table)
       for (const [table, data] of Object.entries(recovered.data))
-        if (!(table in upgraded.data)) assert.deepEqual(data, [], table)
+        if (!(table in upgraded.data))
+          assert.equal(
+            data.length,
+            (
+              { welcome_worlds: 120, reception_policies: 120, welcome_settings: 1 } as Record<
+                string,
+                number
+              >
+            )[table] || 0,
+            table,
+          )
       assert.equal((await one(dest, 'SELECT rules FROM people WHERE id=$1', [p]))?.rules, 'V0.4')
       await assert.rejects(restore(dest, backup), /neuve/)
     }

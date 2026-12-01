@@ -59,7 +59,8 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'fondation':
         return (
           <Foundation
-            requested={third === 'hommage' ? '5' : q.etape}
+            q={q}
+            requested={third === 'hommage' ? '6' : q.etape}
             id={id === 'nouveau' ? undefined : id}
             a={privatePage()}
           />

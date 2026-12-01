@@ -28,7 +28,7 @@ export async function Staff({ a }: { a: Actor }) {
   const draws = reg
     ? await rows(
         db,
-        "SELECT d.house,d.fief,f.name FROM reception_draws d JOIN fiefs f ON f.id=d.fief WHERE d.state='réservé'",
+        "SELECT d.house,d.fief,f.name FROM world_reservations d JOIN fiefs f ON f.id=d.fief WHERE d.status='active' AND coalesce(review_until,expires_at)>now()",
       )
     : []
   const designs = reg
@@ -38,12 +38,7 @@ export async function Staff({ a }: { a: Actor }) {
       )
     : []
   const fiefs = reg ? await rows(db, 'SELECT * FROM fiefs ORDER BY system_name,name') : []
-  const reserve = fiefs.filter(
-    (x) =>
-      x.kind === 'accueil' &&
-      !x.holder &&
-      (!x.reserved_for || new Date(x.reserved_until) <= new Date()),
-  )
+
   const recruits =
     reg || accounts || mod
       ? await rows(
@@ -220,12 +215,14 @@ export async function Staff({ a }: { a: Actor }) {
                       back={back}
                       values={{ maison: h.id, revision: h.revision }}
                     >
-                      <Select
-                        name="fief"
-                        label="Premier fief"
-                        empty="Établissement provisoire, attribution ultérieure"
-                        items={draws.filter((d) => d.house === h.id).map((d) => [d.fief, d.name])}
-                      />
+                      <p>
+                        {h.snapshot?.world
+                          ? 'Monde choisi · ' +
+                            (draws.find((d) => d.house === h.id)?.name || 'Réservation à revoir')
+                          : h.snapshot?.protectedIntake
+                            ? 'Accueil protégé consenti'
+                            : 'Le fondateur doit présenter son choix.'}
+                      </p>
                       <Area name="motif" label="Motif de la décision" />
                       <div className="actions">
                         <Btn choice="reconnu">Reconnaître la Maison</Btn>
@@ -274,36 +271,6 @@ export async function Staff({ a }: { a: Actor }) {
               </Panel>
             ))}
             <Panel title="Registre des fiefs">
-              <p>
-                <b>{reserve.length}</b> fiefs d’accueil disponibles.{' '}
-                {reserve.length < 3 ||
-                reserve.length <= fiefs.filter((f) => f.kind === 'accueil').length * 0.25
-                  ? 'Réserve d’accueil en alerte.'
-                  : ''}
-              </p>
-              <details className="record">
-                <summary>Classer les mondes de la réserve</summary>
-                <Form action="fief" back={back}>
-                  <Select
-                    name="fief"
-                    label="Monde"
-                    items={fiefs.map((f) => [
-                      f.id,
-                      f.name + ' · ' + f.kind + (f.holder ? ' · attribué' : ''),
-                    ])}
-                    required
-                  />
-
-                  <Select
-                    name="choix"
-                    label="Opération"
-                    items={['accueil', 'fermé', 'protégé', 'neutre']}
-                    required
-                  />
-                  <Input name="motif" label="Motif" required />
-                  <Btn>Enregistrer l’opération</Btn>
-                </Form>
-              </details>
               <details>
                 <summary>Consulter les titres et le contrôle</summary>
                 {fiefs.map((f) => (
@@ -312,7 +279,8 @@ export async function Staff({ a }: { a: Actor }) {
                     {houses.find((h) => h.id === f.holder)?.name || '—'} · Contrôle{' '}
                     {houses.find((h) => h.id === f.controller)?.name || '—'} · Ancestral{' '}
                     {houses.find((h) => h.id === f.ancestral)?.name || '—'} · Réservation{' '}
-                    {houses.find((h) => h.id === f.reserved_for)?.name || '—'}
+                    {houses.find((h) => h.id === draws.find((d) => d.fief === f.id)?.house)?.name ||
+                      '—'}
                   </p>
                 ))}
               </details>

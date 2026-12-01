@@ -1,8 +1,13 @@
+import { expireChoices } from '../lib/reservations'
 import { migrate, seed, staff } from '../lib/setup'
 import { historicalReferences } from '../lib/history'
-import { pool, transaction } from '../lib/db'
+import { checkCampaign, pool, transaction } from '../lib/db'
 try {
   switch (process.argv[2]) {
+    case 'expire':
+      await checkCampaign()
+      console.log(await transaction(expireChoices), 'réservations échues libérées.')
+      break
     case 'migrate':
       await migrate()
       console.log('Migrations et références appliquées.')
