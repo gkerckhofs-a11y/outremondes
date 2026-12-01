@@ -202,7 +202,9 @@ try {
   await expect(
     m
       .locator('article section')
-      .filter({ has: m.getByRole('heading', { name: /choisir en complément/ }) })
+      .filter({
+        has: m.getByRole('heading', { name: /choisir en complément/ }),
+      })
       .getByRole('link', { name: 'Intendant' }),
   ).toBeVisible()
   await m.locator('.index-mobile > summary').click()
@@ -238,6 +240,52 @@ try {
   expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
   success(
     'Lecture numérique continue, fiches métiers et compétences, changement de livre, ramifications des portes et navigation familiale',
+  )
+  await p.goto(base + '/regles')
+  await p.getByRole('link', { name: 'Faire mes premiers pas' }).click()
+  const opening = p.locator('.chapter-opening').first()
+  await expect(opening).toContainText('Vous arrivez à la cour')
+  await opening.getByRole('link', { name: 'Maison', exact: true }).click()
+  await expect(p.getByRole('heading', { name: 'Maison', level: 1 })).toBeVisible()
+  await p.getByRole('link', { name: 'Revenir au passage' }).click()
+  await expect(p).toHaveURL(/regles-i\/p4#p4$/)
+  await p.goto(base + '/regles/regles-ii/p4')
+  const detail = p.locator('.rule-detail').first()
+  await detail.locator('summary').click()
+  const definitionInDetail = detail.locator('.lex-word').first()
+  const returnTo = new URL((await definitionInDetail.getAttribute('href'))!, base).searchParams.get(
+    'retour',
+  )!
+  await definitionInDetail.click()
+  await p.getByRole('link', { name: 'Revenir au passage' }).click()
+  await expect(p).toHaveURL(base + returnTo)
+  await expect(p.locator(':target')).toBeVisible()
+  await p.goto(base + '/regles/numeros/28')
+  await expect(p.locator('#en-clair')).toContainText('Votre honneur mesure')
+  await p.locator('#en-clair').getByRole('link', { name: 'prestige', exact: true }).click()
+  await expect(p.getByRole('heading', { name: 'Prestige', level: 1 })).toBeVisible()
+  await p.getByRole('link', { name: 'Revenir au passage' }).click()
+  await expect(p).toHaveURL(/numeros\/28#en-clair$/)
+  await m.goto(base + '/regles/lexique')
+  await m.getByRole('searchbox').fill('erebium')
+  await m.getByRole('button', { name: 'Rechercher' }).click()
+  await m.locator('.gloss-index').getByRole('link', { name: 'Nacre', exact: true }).click()
+  await expect(m.locator('article')).toContainText('Larmes des Anciens')
+  await m.getByRole('link', { name: 'Revenir aux résultats' }).click()
+  await expect(m.getByRole('searchbox')).toHaveValue('erebium')
+  await m.goto(base + '/regles/metiers')
+  await expect(m.locator('.job-directory img')).toHaveCount(18)
+  await m.locator('.job-directory').getByRole('link', { name: 'Intendant', exact: true }).click()
+  const portrait = m.locator('article .job-portrait').first()
+  await expect(portrait).toBeVisible()
+  expect(
+    await portrait.evaluate((el: HTMLImageElement) =>
+      el.decode().then(() => el.naturalWidth > 300),
+    ),
+  ).toBe(true)
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  success(
+    'Parcours de première lecture, lexique mobile avec alias, retour au passage exact et portraits de métier',
   )
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()

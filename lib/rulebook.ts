@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { plainRule } from './lecture'
 import register from '../data/regles-complements.json'
 import revisions from '../data/versions-regles.json'
 import type { Book } from './catalogue'
@@ -38,6 +39,7 @@ export function endOfSection(book: Book, start: number) {
 }
 export type Rule = {
   number: number
+  summary?: string
   title: string
   body: Book['body']
   source?: { slug: string; index: number; title: string }
@@ -61,4 +63,19 @@ export function orderedRules(books: Book[]): Rule[] {
     })
   }
   return [...rules.values()].sort((a, b) => a.number - b.number)
+}
+
+export function currentRules(reference: Book[], published: Book[]): Rule[] {
+  const baseline = new Map(orderedRules(reference).map((rule) => [rule.number, rule]))
+  const effective = new Map(orderedRules(published).map((rule) => [rule.number, rule]))
+  for (const [number, rule] of effective) if (!baseline.has(number)) baseline.set(number, rule)
+  return [...baseline.values()]
+    .map((original) => {
+      const current = effective.get(original.number) ?? original
+      const reviewed =
+        current.title === original.title &&
+        JSON.stringify(current.body) === JSON.stringify(original.body)
+      return { ...current, summary: reviewed ? plainRule[current.number] : undefined }
+    })
+    .sort((a, b) => a.number - b.number)
 }

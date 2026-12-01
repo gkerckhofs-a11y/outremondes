@@ -1,4 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
+import { makeReader } from '../lib/lecture'
+import { ReadingText } from './glossary'
 import { type Rule } from '../lib/rulebook'
 import { LibraryShelf, BookNavigation } from './library-navigation'
 import type { Book } from '../lib/catalogue'
@@ -42,9 +44,14 @@ export function RuleRegister({
   const nearby = current
     ? groups.find((g) => g.some((r) => r.number === current.number))
     : undefined
-  const shelf = <BookNavigation books={books} />
+  const shelf = (
+    <BookNavigation books={books} readingPath={current ? url(current.number) : '/regles/numeros'} />
+  )
   if (current) {
-    const i = rules.indexOf(current)
+    const i = rules.indexOf(current),
+      reader = makeReader(),
+      back = url(current.number),
+      summary = current.summary
     return (
       <Page title={current.title} kicker={'Règle ' + current.number + ' sur ' + rules.length}>
         <LibraryShelf
@@ -62,9 +69,30 @@ export function RuleRegister({
             <a href="/regles/numeros">Sommaire numérique</a>
           </nav>
           <article className="panel book rule-article">
-            {current.body.map(([kind, t], i) =>
-              kind === 'h' ? <h2 key={i}>{t}</h2> : <p key={i}>{t}</p>,
+            {summary && (
+              <section className="rule-opening" id="en-clair">
+                <h2>En quelques mots</h2>
+                <p>
+                  <ReadingText tokens={reader.read(summary)} back={back + '#en-clair'} />
+                </p>
+              </section>
             )}
+            {current.body.map(([kind, t], i) => {
+              const id = 'p' + i
+              if (kind === 'h') {
+                reader.newSection()
+                return (
+                  <h2 id={id} key={i}>
+                    {t}
+                  </h2>
+                )
+              }
+              return (
+                <p key={i} id={id}>
+                  <ReadingText tokens={reader.read(t)} back={back + '#' + id} />
+                </p>
+              )
+            })}
             {current.source && (
               <a href={'/regles/' + current.source.slug + '/p' + current.source.index}>
                 Lire dans le guide thématique · {current.source.title}

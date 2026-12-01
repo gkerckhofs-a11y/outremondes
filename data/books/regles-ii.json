@@ -9,11 +9,11 @@
   ],
   [
    "p",
-   "Ce livre s’adresse aux familles, nobles, diplomates, intendants, hérauts, conseillers et représentants. Une Maison existe grâce aux relations de ses membres, à ses serments et à ses décisions. Elle ne se réduit ni à son Lord, ni à ses fiefs, ni à ses armées."
+   "Qui décide au nom de votre Maison ? Qui peut porter sa parole ou hériter de son nom ? Suivez la vie d’une famille, depuis la création de son lignage jusqu’aux affaires qu’elle défend à la cour impériale."
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.5. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes s’appliquent aux opérations ouvertes dans la campagne."
+   "Les exemples de ce livre peuvent servir de point de départ à une scène. Les règles numérotées précisent quelles décisions changent les droits d’une Maison."
   ],
   [
    "p",
@@ -25,7 +25,7 @@
   ],
   [
    "p",
-   "Une famille peut avoir des traditions, des cérémonies, des querelles et un projet commun. Le premier objectif d’un fondateur n’est pas de recruter des chiffres, mais de donner une raison à six personnes de se retrouver. Discutez de votre devise, de vos ambitions, des places familiales et des responsabilités. Les compagnons qui ne font pas partie du lignage sont des membres à part entière. Chaque lien impliquant un personnage joué reste consenti."
+   "Pour fonder une Maison, commencez par réunir six personnes qui ont envie de jouer ensemble. Choisissez votre devise, vos ambitions et les responsabilités de chacun. Une personne peut servir la Maison sans faire partie de sa famille. Toute parenté entre personnages joués demande l’accord des personnes concernées."
   ],
   [
    "h",
@@ -145,7 +145,7 @@
   ],
   [
    "p",
-   "Tout noble reconnu, avec ou sans titre, bénéficie du droit fictionnel de porter la lame et le bouclier nobiliaire ordinaire. Le dispositif repousse, dans la fiction, les projectiles conventionnels et les impacts trop rapides ; une lame adaptée peut franchir son champ. La déclaration d’équipement ordinaire ne coûte ni crédit, ni Nacre, ni action de cycle, ni activation du mode Expansion. Elle ne donne aucun bonus de wargame. L’équipement peut être représenté par un signe symbolique facultatif. Le champ sacré, les lames consacrées et le bonus de champion restent soumis aux conditions chevaleresques des règles 26, 67, 90 et 113."
+   "Tout noble reconnu, avec ou sans titre, bénéficie du droit fictionnel de porter la lame et le bouclier nobiliaire ordinaire. Le dispositif repousse, dans la fiction, les projectiles conventionnels et les impacts trop rapides ; une lame adaptée peut franchir son champ. La déclaration d’équipement ordinaire ne coûte ni crédit, ni Nacre, ni action de cycle, ni activation du mode Expansion. Elle ne donne aucun avantage sur la carte. L’équipement peut être représenté par un signe symbolique facultatif. Le champ sacré, les lames consacrées et le bonus de champion restent soumis aux conditions chevaleresques des règles 26, 67, 90 et 113."
   ],
   [
    "p",
@@ -197,7 +197,7 @@
   ],
   [
    "p",
-   "Procédure proposée : vote asynchrone d’au moins trois jours, après une délibération annoncée ; liste des membres figée à l’ouverture ; une voix par compte, pour, contre ou abstention, sans procuration. Le quorum est la moitié des inscrits arrondie au supérieur, abstentions comprises. Si le quorum est atteint, la proposition est adoptée lorsqu’il y a strictement plus de pour que de contre et au moins un pour. Une égalité, une absence de voix favorable ou un quorum insuffisant ne valent pas adoption. Le Lord n’a ni seconde voix ni veto. Le bulletin est modifiable jusqu’à la clôture ; choix individuels secrets par défaut, résultats agrégés consultables par la Maison. Ces modalités de scrutin restent à confirmer après le pilote."
+   "Procédure proposée : vote auquel chacun répond à son moment d’au moins trois jours, après une délibération annoncée ; liste des membres figée à l’ouverture ; une voix par compte, pour, contre ou abstention, sans procuration. Le quorum est la moitié des inscrits arrondie au supérieur, abstentions comprises. Si le quorum est atteint, la proposition est adoptée lorsqu’il y a strictement plus de pour que de contre et au moins un pour. Une égalité, une absence de voix favorable ou un quorum insuffisant ne valent pas adoption. Le Lord n’a ni seconde voix ni veto. Le bulletin est modifiable jusqu’à la clôture ; choix individuels secrets par défaut, résultats agrégés consultables par la Maison. Ces modalités de scrutin restent à confirmer après le pilote."
   ],
   [
    "p",
@@ -249,7 +249,7 @@
   ],
   [
    "p",
-   "Le moteur vérifie les seuils et présente les demandes d’investiture à la régie. Une promotion ne détruit pas les engagements inférieurs : le nouveau Baron conserve sa Maison et ses Lords, et le nouveau Duc conserve les allégeances qui avaient fondé sa qualité électorale. Un vassal devenu plus élevé en dignité que son protecteur doit négocier une nouvelle situation féodale ; aucun lien circulaire n’est autorisé."
+   "Le registre vérifie les seuils et présente les demandes d’investiture à la régie. Une promotion ne détruit pas les engagements inférieurs : le nouveau Baron conserve sa Maison et ses Lords, et le nouveau Duc conserve les allégeances qui avaient fondé sa qualité électorale. Un vassal devenu plus élevé en dignité que son protecteur doit négocier une nouvelle situation féodale ; aucun lien circulaire n’est autorisé."
   ],
   [
    "p",
@@ -273,7 +273,7 @@
   ],
   [
    "p",
-   "Un vassal peut changer d’allégeance par libération réciproque, expiration, jugement ou rupture unilatérale reconnue, après décision collective pour les actes qui en relèvent. L’acceptation d’un nouveau suzerain fait l’objet d’un acte valide. Le moteur met à jour le lien sans double suzeraineté ni boucle ; la faute éventuelle est traitée séparément. Nul joueur ne peut être retenu dans un groupe contre sa volonté réelle."
+   "Un vassal peut changer d’allégeance par libération réciproque, expiration, jugement ou rupture unilatérale reconnue, après décision collective pour les actes qui en relèvent. L’acceptation d’un nouveau suzerain fait l’objet d’un acte valide. Le registre met à jour le lien sans double suzeraineté ni boucle ; la faute éventuelle est traitée séparément. Nul joueur ne peut être retenu dans un groupe contre sa volonté réelle."
   ],
   [
    "h",
@@ -353,7 +353,7 @@
   ],
   [
    "p",
-   "Un engagement ordinaire tenu ne rapporte pas de sceau supplémentaire. Un acte exceptionnel peut valoir un sceau : protection coûteuse d’un vassal, réparation reconnue, service rendu au péril de ses biens ou respect d’un engagement particulièrement difficile. La demande précise le fait, son enjeu et les témoins ou résultats du moteur qui l’établissent. La régie valide les demandes objectivement attestées ; les jugements contestés suivent la procédure de justice. Un seul sceau peut être gagné par personnage et par cycle, jusqu’au plafond de six."
+   "Un engagement ordinaire tenu ne rapporte pas de sceau supplémentaire. Un acte exceptionnel peut valoir un sceau : protection coûteuse d’un vassal, réparation reconnue, service rendu au péril de ses biens ou respect d’un engagement particulièrement difficile. La demande précise le fait, son enjeu et les témoins ou résultats inscrits au registre qui l’établissent. La régie valide les demandes objectivement attestées ; les jugements contestés suivent la procédure de justice. Un seul sceau peut être gagné par personnage et par cycle, jusqu’au plafond de six."
   ],
   [
    "p",

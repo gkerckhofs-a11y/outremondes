@@ -10,9 +10,11 @@ export function BookNavigation({
   books,
   current,
   showSheets = true,
+  readingPath,
 }: {
   books: BookLink[]
   current?: BookLink
+  readingPath?: string
   showSheets?: boolean
 }) {
   const shelf = books.filter((b) => b.category === current?.category)
@@ -21,6 +23,11 @@ export function BookNavigation({
     <nav className="book-switcher" aria-label="Changer de livre">
       <h3>Changer de livre</h3>
       <a href="/regles/numeros">Index des règles par numéro</a>
+      <a
+        href={'/regles/lexique' + (readingPath ? '?retour=' + encodeURIComponent(readingPath) : '')}
+      >
+        Lexique de l’Imperium
+      </a>
       {showSheets &&
         current?.slug === 'regles-iii' &&
         [
@@ -163,6 +170,7 @@ export function collectionEntries(current = '', search = '') {
       current: current === key,
     })),
     { href: '/regles', label: 'Règles du jeu', current: current === 'regles' },
+    { href: '/regles/lexique', label: 'Lexique de l’Imperium' },
     { href: '/bibliotheque/contribuer', label: 'Contribuer' },
   ]
 }

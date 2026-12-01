@@ -1,0 +1,161 @@
+import { Fragment, type ReactNode } from 'react'
+import type { Book } from '../lib/catalogue'
+import { chapterOpenings, makeReader, plainRule } from '../lib/lecture'
+import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
+import { jobNotes, entryUrl } from '../lib/profession-guide'
+import { ReadingText } from './glossary'
+import { JobPortrait } from './job-portrait'
+const jobForHeading = new Map(Object.entries(jobNotes).map(([id, [label]]) => [label, id]))
+export function BookBody({
+  book,
+  chapter,
+  reviewed,
+  until,
+  url,
+}: {
+  book: Book
+  reviewed: boolean
+  chapter: number | null
+  until: number
+  url: string
+}) {
+  const guide = book.category === 'guide',
+    reader = makeReader(),
+    page = url + (chapter !== null ? '/p' + chapter : '')
+  function block(i: number, vocabulary = reader) {
+    const [kind, t] = book.body[i]
+    const id = 'p' + i,
+      back = page + '#' + id
+    const linked = (text: string, definitions = true) => (
+      <ReadingText tokens={vocabulary.read(text, definitions)} back={back} />
+    )
+    if (!guide)
+      return kind === 'h' ? (
+        <h2 key={id} id={id}>
+          {t}
+        </h2>
+      ) : (
+        <p key={id} id={id}>
+          {t}
+        </p>
+      )
+    if (kind === 'p') {
+      if (i === 0 && t.startsWith('Édition joueurs'))
+        return (
+          <p className="edition-credit" key={id} id={id}>
+            {t}
+          </p>
+        )
+      if (i === 3 && /nobl|bouclier|lame/i.test(t))
+        return (
+          <details className="reading-note" key={id} id={id}>
+            <summary>Précisions sur la noblesse et l’équipement</summary>
+            <p>
+              <ReadingText tokens={makeReader().read(t, false)} back={back} />
+            </p>
+          </details>
+        )
+      return (
+        <p key={id} id={id}>
+          {linked(t)}
+        </p>
+      )
+    }
+    const ch = chapterHeading(t),
+      rule = ruleHeading(t)
+    if (ch) {
+      reader.newChapter()
+      const intro = chapterOpenings[book.slug]?.[ch[1]]
+      return (
+        <Fragment key={id}>
+          {chapter === i ? (
+            <span id={id} className="reading-start">
+              {ch[1] === '1 bis' && <span id="noblesse" />}
+            </span>
+          ) : (
+            <h2 id={id}>
+              {book.slug === 'regles-ii' && ch[1] === '1 bis' ? (
+                <span id="noblesse">{headingLabel(t)}</span>
+              ) : (
+                headingLabel(t)
+              )}
+            </h2>
+          )}
+          {intro && <p className="chapter-opening">{linked(intro)}</p>}
+        </Fragment>
+      )
+    }
+    if (rule) {
+      reader.newSection()
+      return (
+        <Fragment key={id}>
+          <h3 id={id} className="book-rule">
+            <a href={'/regles/numeros/' + rule[1]}>Règle {rule[1]}</a>
+            {rule[2]}
+          </h3>
+          {reviewed && plainRule[rule[1]] && (
+            <p className="book-summary">{linked(plainRule[rule[1]])}</p>
+          )}
+        </Fragment>
+      )
+    }
+    if (t === 'Titres et usages dans l’Imperium d’Outreciel') {
+      reader.newChapter()
+      return (
+        <Fragment key={id}>
+          <h2 id={id}>{t}</h2>
+          <p className="chapter-opening">
+            {linked(
+              'À la cour, une forme d’adresse sert à accueillir la personne qui porte un titre. Retrouvez ici les usages du registre avant de présenter un personnage ou de rédiger une invitation.',
+            )}
+          </p>
+        </Fragment>
+      )
+    }
+    const job = book.slug === 'regles-iii' && jobForHeading.get(t)
+    return job ? (
+      <div className="job-in-book" key={id}>
+        <a href={entryUrl('metiers', job)} aria-label={'Voir la fiche de ' + t}>
+          <JobPortrait id={job} small />
+        </a>
+        <div>
+          <h3 id={id}>{t}</h3>
+          <a className="sheet-link" href={entryUrl('metiers', job)}>
+            Fiche métier ↗
+          </a>
+        </div>
+      </div>
+    ) : (
+      <h3 key={id} id={id}>
+        {t}
+      </h3>
+    )
+  }
+  const blocks: ReactNode[] = []
+  for (let i = chapter ?? 0; i < until; i++) {
+    blocks.push(block(i))
+    const [kind, t] = book.body[i],
+      rule = guide && kind === 'h' && ruleHeading(t)
+    if (
+      !rule ||
+      !reviewed ||
+      !plainRule[rule[1]] ||
+      (Number(rule[1]) >= 86 && Number(rule[1]) <= 93)
+    )
+      continue
+    let j = i + 1
+    while (j < until && book.body[j][0] === 'p') j++
+    if (j === i + 1) continue
+    const details: ReactNode[] = [],
+      detailReader = makeReader()
+    for (let n = i + 1; n < j; n++) details.push(block(n, detailReader))
+    blocks.push(
+      <details className="rule-detail" key={'detail-' + i} open={chapter === i}>
+        <summary>Lire le détail de la règle {rule[1]}</summary>
+        {details}
+      </details>,
+    )
+    i = j - 1
+  }
+  return blocks
+}

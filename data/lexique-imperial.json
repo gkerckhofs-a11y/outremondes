@@ -1,0 +1,1076 @@
+[
+  {
+    "id": "imperium",
+    "term": "Imperium",
+    "aliases": [],
+    "short": "empire auquel appartiennent les Maisons",
+    "definition": "Ses institutions réunissent la couronne, la Chambre des Lords et la Chambre des Guildes. Les affaires qui concernent une seule Maison relèvent d’abord de son Conseil.",
+    "rules": [
+      40,
+      103
+    ]
+  },
+  {
+    "id": "maison",
+    "term": "Maison",
+    "aliases": [
+      "Maisons"
+    ],
+    "short": "famille et personnes réunies à son service",
+    "definition": "On peut y servir comme médecin ou diplomate sans appartenir au lignage. Une Maison reconnue parle et agit par les personnes qu’elle mandate.",
+    "rules": [
+      6,
+      16
+    ]
+  },
+  {
+    "id": "maison-ducale",
+    "term": "Maison ducale",
+    "aliases": [
+      "Maisons ducales",
+      "Maison historique",
+      "Maisons historiques"
+    ],
+    "short": "grande Maison dirigée par un duc ou une duchesse",
+    "definition": "Les six grandes Maisons historiques offrent aux nouvelles dynasties une première allégeance et une place dans l’Imperium.",
+    "rules": [
+      18,
+      19
+    ]
+  },
+  {
+    "id": "lignage",
+    "term": "Lignage",
+    "aliases": [
+      "lignages"
+    ],
+    "short": "famille et liens de parenté reconnus",
+    "definition": "Une adoption peut faire entrer un personnage dans le lignage. Le registre familial permet de suivre les liens rendus publics d’une personne à l’autre.",
+    "rules": [
+      22,
+      104
+    ]
+  },
+  {
+    "id": "suite",
+    "term": "Suite d’une Maison",
+    "aliases": [
+      "membre de la suite",
+      "membres de la suite",
+      "gens de la suite"
+    ],
+    "short": "personnes qui servent la Maison",
+    "definition": "Une intendante ou un héraut peuvent siéger et agir au sein d’une Maison sans devenir membres de sa famille.",
+    "rules": [
+      6,
+      22
+    ]
+  },
+  {
+    "id": "conseil",
+    "term": "Conseil de Maison",
+    "aliases": [
+      "Conseil de la Maison",
+      "Conseils de Maison",
+      "Conseils de Maisons",
+      "Conseil familial"
+    ],
+    "short": "assemblée des membres de la Maison",
+    "definition": "Le Lord ou la Lady préside. Les membres proposent des décisions et prennent part au vote selon les droits reconnus.",
+    "rules": [
+      103
+    ]
+  },
+  {
+    "id": "lord",
+    "term": "Lord ou Lady",
+    "aliases": [
+      "Lord",
+      "Lady",
+      "Lords",
+      "Ladies",
+      "Lord/Lady"
+    ],
+    "short": "personne qui dirige une Maison reconnue",
+    "definition": "Lord et Lady désignent le même rang. La personne qui le détient préside le Conseil de sa Maison.",
+    "rules": [
+      17,
+      103
+    ]
+  },
+  {
+    "id": "baron",
+    "term": "Baron ou baronne",
+    "aliases": [
+      "Baron",
+      "Baronne",
+      "Barons",
+      "Baronnes",
+      "Baron/Baronne"
+    ],
+    "short": "rang féodal au-dessus de Lord ou Lady",
+    "definition": "Il faut réunir les serments directs d’au moins trois Lords ou Ladies reconnus pour accéder à ce rang.",
+    "rules": [
+      17
+    ]
+  },
+  {
+    "id": "comte",
+    "term": "Comte électeur ou comtesse électrice",
+    "aliases": [
+      "Comte électeur",
+      "Comtes électeurs",
+      "Comtesse électrice",
+      "Comtesses électrices"
+    ],
+    "short": "rang qui donne voix à l’élection impériale",
+    "definition": "Ce rang suppose au moins deux serments directs de barons ou baronnes reconnus.",
+    "rules": [
+      17
+    ]
+  },
+  {
+    "id": "duc",
+    "term": "Duc ou duchesse",
+    "aliases": [
+      "duc",
+      "ducs",
+      "duchesse",
+      "duchesses",
+      "Duc/Duchesse"
+    ],
+    "short": "plus haut rang féodal sous la couronne",
+    "definition": "Il faut réunir les serments directs d’au moins deux comtes électeurs ou comtesses électrices reconnus pour demander ce rang.",
+    "rules": [
+      17
+    ]
+  },
+  {
+    "id": "hommage",
+    "term": "Hommage",
+    "aliases": [
+      "hommages"
+    ],
+    "short": "engagement réciproque entre deux Maisons",
+    "definition": "L’acte précise ce que l’une doit fournir à l’autre et la protection qu’elle reçoit. Les deux parties le signent.",
+    "rules": [
+      19
+    ]
+  },
+  {
+    "id": "allegeance",
+    "term": "Allégeance",
+    "aliases": [
+      "allégeances",
+      "serment d’allégeance",
+      "serments d’allégeance"
+    ],
+    "short": "engagement par lequel une Maison se rattache à une autre",
+    "definition": "Le registre distingue les Maisons directement liées et celles qui appartiennent à leur réseau par un autre serment.",
+    "rules": [
+      19,
+      21
+    ]
+  },
+  {
+    "id": "suzerain",
+    "term": "Suzerain",
+    "aliases": [
+      "suzeraine",
+      "suzerains",
+      "suzeraines"
+    ],
+    "short": "seigneur ou dame qui reçoit un hommage",
+    "definition": "La protection promise et les services attendus sont fixés par l’acte d’hommage. Le suzerain ne devient pas propriétaire des fiefs de ses vassaux.",
+    "rules": [
+      19,
+      50
+    ]
+  },
+  {
+    "id": "vassal",
+    "term": "Vassal",
+    "aliases": [
+      "vassale",
+      "vassaux",
+      "vassales"
+    ],
+    "short": "seigneur ou dame qui prête hommage",
+    "definition": "Un vassal conserve sa Maison et ses propres responsabilités. Son serment précise ses engagements envers son suzerain.",
+    "rules": [
+      19
+    ]
+  },
+  {
+    "id": "mandat",
+    "term": "Mandat",
+    "aliases": [
+      "mandats"
+    ],
+    "short": "autorisation d’agir au nom d’un autre",
+    "definition": "Avant de signer une livraison au nom de votre Maison, vérifiez qui vous a confié ce pouvoir, sa durée et les dépenses qu’il couvre.",
+    "rules": [
+      44,
+      103
+    ]
+  },
+  {
+    "id": "mandataire",
+    "term": "Mandataire",
+    "aliases": [
+      "mandataires"
+    ],
+    "short": "personne autorisée à représenter une autre partie",
+    "definition": "Une diplomate peut discuter d’une alliance. Elle peut engager sa Maison si elle a reçu le mandat de signer.",
+    "rules": [
+      44
+    ]
+  },
+  {
+    "id": "investiture",
+    "term": "Investiture",
+    "aliases": [
+      "investitures"
+    ],
+    "short": "acte officiel qui accorde un titre ou un fief",
+    "definition": "Une Maison peut occuper une planète sans en avoir reçu l’investiture. Le registre fait foi pour le titre.",
+    "rules": [
+      16,
+      76
+    ]
+  },
+  {
+    "id": "titulaire",
+    "term": "Titulaire légitime",
+    "aliases": [
+      "titulaire légitime",
+      "titulaires légitimes"
+    ],
+    "short": "personne ou Maison à qui le titre est reconnu",
+    "definition": "Lorsqu’une autre Maison occupe militairement la planète, le registre distingue encore titulaire et occupant.",
+    "rules": [
+      50,
+      76
+    ]
+  },
+  {
+    "id": "honneur",
+    "term": "Honneur",
+    "aliases": [
+      "honneur personnel"
+    ],
+    "short": "valeur reconnue de la parole donnée",
+    "definition": "Il est représenté par des sceaux rouges. Un personnage commence avec trois sceaux et peut en engager pour garantir une promesse.",
+    "rules": [
+      28,
+      29
+    ]
+  },
+  {
+    "id": "sceau",
+    "term": "Sceau d’honneur",
+    "aliases": [
+      "sceaux d’honneur",
+      "sceau personnel",
+      "sceaux personnels",
+      "sceaux rouges"
+    ],
+    "short": "gage que l’on peut engager sur sa parole",
+    "definition": "Les parties précisent l’obligation et son échéance. Le registre garde la trace des sceaux disponibles et des sceaux engagés.",
+    "rules": [
+      28,
+      29
+    ]
+  },
+  {
+    "id": "prestige",
+    "term": "Prestige",
+    "aliases": [],
+    "short": "estime publique accordée à un personnage ou à une organisation",
+    "definition": "Une œuvre reconnue peut modifier le prestige de son sujet. C’est une mesure distincte de l’honneur personnel.",
+    "rules": [
+      28,
+      31
+    ]
+  },
+  {
+    "id": "rayonnement",
+    "term": "Rayonnement féodal",
+    "aliases": [
+      "rayonnement",
+      "renommée féodale"
+    ],
+    "short": "étendue du réseau des Maisons liées",
+    "definition": "Le décompte prend en compte les Maisons reconnues du réseau, qu’elles soient liées directement ou par d’autres Maisons. Chacune compte une fois.",
+    "rules": [
+      21,
+      28
+    ]
+  },
+  {
+    "id": "heraut",
+    "term": "Héraut",
+    "aliases": [
+      "hérauts"
+    ],
+    "short": "officiant qui présente les personnes et tient la mémoire des lignages",
+    "definition": "Il peut préparer un hommage, présenter les délégations ou documenter une parenté reconnue.",
+    "rules": [
+      8,
+      104
+    ]
+  },
+  {
+    "id": "guilde",
+    "term": "Guilde",
+    "aliases": [
+      "guildes"
+    ],
+    "short": "organisation réunie autour d’une activité ou d’un savoir",
+    "definition": "Les guildes ont leurs propres chartes. Le Commerce, les Sciences et les Arts siègent à la Chambre des Guildes au début de la campagne.",
+    "rules": [
+      23,
+      40
+    ]
+  },
+  {
+    "id": "metier",
+    "term": "Métier civil",
+    "aliases": [
+      "métiers civils"
+    ],
+    "short": "profession exercée au quotidien",
+    "definition": "Votre métier donne trois compétences de départ et vous propose trois compléments. Vous choisissez l’un d’eux à la création.",
+    "rules": [
+      7,
+      12
+    ]
+  },
+  {
+    "id": "competence",
+    "term": "Compétence",
+    "aliases": [
+      "compétences"
+    ],
+    "short": "savoir-faire reconnu du personnage",
+    "definition": "Une compétence indique ce que vous pouvez préparer ou réaliser. Votre mandat détermine pour qui vous pouvez agir.",
+    "rules": [
+      12,
+      13
+    ]
+  },
+  {
+    "id": "ban",
+    "term": "Ban",
+    "aliases": [
+      "fonction de ban",
+      "fonctions de ban"
+    ],
+    "short": "service de la Maison lors d’une mobilisation",
+    "definition": "La fonction de ban indique le rôle que vous acceptez lors d’une mobilisation ou d’une rencontre autorisée. Vous pouvez choisir de rester non-combattant.",
+    "rules": [
+      7,
+      11
+    ]
+  },
+  {
+    "id": "mecenat",
+    "term": "Mécénat",
+    "aliases": [],
+    "short": "soutien apporté à une œuvre ou à un projet",
+    "definition": "Le mécène peut financer une commande ou réunir ses contributeurs. Les parties précisent les droits et les conditions convenus.",
+    "rules": [
+      13,
+      55
+    ]
+  },
+  {
+    "id": "jardin",
+    "term": "Jardin des Arts",
+    "aliases": [
+      "Jardins des Arts"
+    ],
+    "short": "rencontre consacrée aux œuvres et à leurs auteurs",
+    "definition": "On peut y présenter un récit ou une chanson. Une œuvre qui sollicite un effet sur le prestige suit la procédure de reconnaissance.",
+    "rules": [
+      31
+    ]
+  },
+  {
+    "id": "complainte",
+    "term": "Complainte",
+    "aliases": [
+      "complaintes"
+    ],
+    "short": "œuvre qui transmet une histoire ou une mémoire",
+    "definition": "Elle peut conserver la trace d’un serment, d’une fête ou d’une défaite. Sa publication dans la collection de la Bibliothèque suit les usages de la Guilde des Arts.",
+    "rules": [
+      31
+    ]
+  },
+  {
+    "id": "cycle",
+    "term": "Cycle",
+    "aliases": [
+      "cycles"
+    ],
+    "short": "période de quatorze jours",
+    "definition": "Le calendrier annonce l’ouverture et la clôture. Les Maisons se servent de cet intervalle pour négocier, préparer leurs ordres et connaître leurs résultats.",
+    "rules": [
+      34
+    ]
+  },
+  {
+    "id": "cloture",
+    "term": "Clôture du cycle",
+    "aliases": [
+      "clôture",
+      "clôture de cycle",
+      "clôtures"
+    ],
+    "short": "échéance où les choix du cycle sont arrêtés",
+    "definition": "Les ordres et les engagements enregistrés à cette échéance servent au calcul des résultats. L’heure est annoncée dans le terminal.",
+    "rules": [
+      34,
+      69
+    ]
+  },
+  {
+    "id": "terminal",
+    "term": "Terminal",
+    "aliases": [
+      "terminaux"
+    ],
+    "short": "registre en ligne du personnage",
+    "definition": "Vous y retrouvez vos droits, votre correspondance et les actes que vos fonctions vous autorisent à consulter ou à signer.",
+    "rules": [
+      35
+    ]
+  },
+  {
+    "id": "agora",
+    "term": "Agora",
+    "aliases": [],
+    "short": "lieu public de discussion de l’Imperium",
+    "definition": "Un discours à l’Agora est public. Pour s’adresser à des destinataires précis, les personnages disposent de conseils, d’ambassades et de salons à accès limité.",
+    "rules": [
+      36
+    ]
+  },
+  {
+    "id": "action-cycle",
+    "term": "Action personnelle de cycle",
+    "aliases": [
+      "action personnelle",
+      "actions personnelles",
+      "action de cycle",
+      "actions de cycle"
+    ],
+    "short": "action importante qu’un personnage peut engager chaque cycle",
+    "definition": "Commander un rapport ou soumettre une œuvre à effet culturel peut utiliser cette action. Les conversations, les signatures et les votes ordinaires restent possibles.",
+    "rules": [
+      37
+    ]
+  },
+  {
+    "id": "chambre-lords",
+    "term": "Chambre des Lords",
+    "aliases": [],
+    "short": "assemblée des grandes Maisons ducales",
+    "definition": "Chaque grande Maison ducale reconnue y dispose d’un siège. Cette chambre et celle des Guildes doivent se prononcer sur les lois impériales.",
+    "rules": [
+      40,
+      41
+    ]
+  },
+  {
+    "id": "chambre-guildes",
+    "term": "Chambre des Guildes",
+    "aliases": [],
+    "short": "assemblée des guildes impériales reconnues",
+    "definition": "Chaque guilde impériale reconnue y dispose d’un siège. Elle prend part à la décision sur les lois avec la Chambre des Lords.",
+    "rules": [
+      40,
+      41
+    ]
+  },
+  {
+    "id": "fief",
+    "term": "Fief",
+    "aliases": [
+      "fiefs",
+      "planète-fief",
+      "planètes-fiefs",
+      "fief planétaire",
+      "fiefs planétaires"
+    ],
+    "short": "planète sur laquelle un titre est reconnu",
+    "definition": "Sa fiche indique qui en détient le titre, qui en assure le contrôle militaire et quelles ressources elle produit.",
+    "rules": [
+      4,
+      50
+    ]
+  },
+  {
+    "id": "fief-ancestral",
+    "term": "Fief ancestral",
+    "aliases": [
+      "fiefs ancestraux"
+    ],
+    "short": "premier fief reconnu d’une Maison",
+    "definition": "Son bonus défensif s’applique lorsque la planète est sous le contrôle de son titulaire légitime.",
+    "rules": [
+      72
+    ]
+  },
+  {
+    "id": "monde-neutre",
+    "term": "Monde neutre",
+    "aliases": [
+      "mondes neutres"
+    ],
+    "short": "monde sans titulaire féodal reconnu",
+    "definition": "Avant d’envisager une expédition, consultez sa fiche. Elle indique si le monde est ouvert à la conquête et quelles conditions s’y appliquent.",
+    "rules": [
+      107,
+      108
+    ]
+  },
+  {
+    "id": "credit",
+    "term": "Crédit",
+    "aliases": [
+      "crédits"
+    ],
+    "short": "monnaie de l’Imperium",
+    "definition": "La lettre C dans un barème représente un crédit. Les contrats, les soldes et les services de passage s’expriment dans cette monnaie.",
+    "rules": [
+      49
+    ]
+  },
+  {
+    "id": "vivres",
+    "term": "Vivres",
+    "aliases": [],
+    "short": "réserves alimentaires",
+    "definition": "La lettre V représente une unité de vivres. Ces réserves servent notamment à l’entretien des forces.",
+    "rules": [
+      49,
+      56
+    ]
+  },
+  {
+    "id": "alliages",
+    "term": "Alliages",
+    "aliases": [
+      "alliage"
+    ],
+    "short": "matériaux de construction et de fabrication",
+    "definition": "La lettre A représente une unité d’alliages. Un chantier doit disposer des matériaux requis avant de lancer son projet.",
+    "rules": [
+      49,
+      53
+    ]
+  },
+  {
+    "id": "nacre",
+    "term": "Nacre",
+    "aliases": [
+      "Érébium",
+      "Nacre noire",
+      "Larmes des Anciens"
+    ],
+    "short": "matière consommée par les Portes du Ciel",
+    "definition": "La lettre N représente une unité de Nacre. Les Passeurs en dépensent pour les traversées. Son usage rituel par les chevaliers suit d’autres conditions.",
+    "rules": [
+      49,
+      110,
+      113
+    ]
+  },
+  {
+    "id": "tribut",
+    "term": "Tribut",
+    "aliases": [
+      "tributs"
+    ],
+    "short": "versement dû en vertu d’un engagement",
+    "definition": "La nature, le montant et l’échéance du tribut sont fixés dans l’acte qui lie les Maisons.",
+    "rules": [
+      19,
+      56
+    ]
+  },
+  {
+    "id": "sequestre",
+    "term": "Séquestre",
+    "aliases": [
+      "séquestres"
+    ],
+    "short": "biens ou crédits réservés jusqu’aux conditions de l’accord",
+    "definition": "Pour une vente, les parties identifient les biens promis et les conditions de leur remise. Une somme déjà réservée ne peut pas financer une deuxième commande.",
+    "rules": [
+      44,
+      54
+    ]
+  },
+  {
+    "id": "convoi",
+    "term": "Convoi",
+    "aliases": [
+      "convois"
+    ],
+    "short": "transport groupé de marchandises",
+    "definition": "Des commandes peuvent voyager ensemble si elles ont un trajet et des conditions compatibles. Le convoi a une capacité limitée.",
+    "rules": [
+      58
+    ]
+  },
+  {
+    "id": "systeme",
+    "term": "Système",
+    "aliases": [
+      "systèmes stellaires",
+      "système stellaire",
+      "systèmes"
+    ],
+    "short": "ensemble de mondes desservis par une même Porte",
+    "definition": "Dans l’Atlas, ouvrez d’abord le système, puis la planète qui vous intéresse. Un trajet local et une traversée entre deux systèmes n’ont pas les mêmes coûts.",
+    "rules": [
+      4,
+      57
+    ]
+  },
+  {
+    "id": "portes",
+    "term": "Porte du Ciel",
+    "aliases": [
+      "Portes du Ciel"
+    ],
+    "short": "passage reliant deux systèmes de l’Imperium",
+    "definition": "La carte indique les liaisons connues. Les installations des Passeurs sont neutres. Les zones orbitales et les planètes ont leurs propres titulaires et contrôleurs.",
+    "rules": [
+      57,
+      109
+    ]
+  },
+  {
+    "id": "passeurs",
+    "term": "Guilde des Passeurs",
+    "aliases": [
+      "Passeurs"
+    ],
+    "short": "guilde neutre chargée du service des Portes",
+    "definition": "Pour une traversée stratégique, obtenez le service des Passeurs et vérifiez les droits territoriaux sur le trajet.",
+    "rules": [
+      66,
+      109
+    ]
+  },
+  {
+    "id": "explorateurs",
+    "term": "Guilde des Explorateurs",
+    "aliases": [],
+    "short": "guilde qui organise les expéditions et conserve leurs relevés",
+    "definition": "Elle peut faire vérifier une découverte et en vendre les renseignements. Acheter un relevé ne confère pas un titre sur le monde décrit.",
+    "rules": [
+      111,
+      112
+    ]
+  },
+  {
+    "id": "transit",
+    "term": "Droit de transit",
+    "aliases": [
+      "droits de transit",
+      "droit de passage",
+      "droits de passage"
+    ],
+    "short": "autorisation de circuler sur un territoire",
+    "definition": "Pour une traversée entre systèmes, le service de la Porte et l’autorisation des territoires concernés sont examinés séparément.",
+    "rules": [
+      66,
+      109
+    ]
+  },
+  {
+    "id": "orbite",
+    "term": "Zone orbitale",
+    "aliases": [
+      "zones orbitales",
+      "nœud orbital",
+      "nœuds orbitaux",
+      "nœud territorial"
+    ],
+    "short": "position militaire dans l’espace d’un système",
+    "definition": "Une flottille peut y être stationnée. Le contrôle de cette zone ne donne pas celui de l’installation neutre des Passeurs.",
+    "rules": [
+      62,
+      109
+    ]
+  },
+  {
+    "id": "legion",
+    "term": "Légion",
+    "aliases": [
+      "légions"
+    ],
+    "short": "unité des forces terrestres",
+    "definition": "Les légions sont réunies en armées. Leur disponibilité dépend notamment des crédits et des vivres affectés à leur entretien.",
+    "rules": [
+      56,
+      63
+    ]
+  },
+  {
+    "id": "escadre",
+    "term": "Escadre",
+    "aliases": [
+      "escadres"
+    ],
+    "short": "unité des forces orbitales",
+    "definition": "Les escadres sont réunies en flottilles. Elles interviennent à l’échelle des zones orbitales.",
+    "rules": [
+      62,
+      63
+    ]
+  },
+  {
+    "id": "flottille",
+    "term": "Flottille",
+    "aliases": [
+      "flottilles"
+    ],
+    "short": "groupe d’escadres agissant en orbite",
+    "definition": "Sa zone de stationnement détermine les endroits où elle peut agir ou soutenir une opération.",
+    "rules": [
+      62,
+      63
+    ]
+  },
+  {
+    "id": "soutien",
+    "term": "Soutien",
+    "aliases": [
+      "ordre de soutien"
+    ],
+    "short": "ordre d’appuyer l’opération d’un autre groupe",
+    "definition": "Le commandant identifie le groupe principal et sa cible. Une promesse diplomatique devient un soutien lorsque l’ordre remplit les conditions de la règle.",
+    "rules": [
+      65,
+      72
+    ]
+  },
+  {
+    "id": "repli",
+    "term": "Repli",
+    "aliases": [
+      "replis"
+    ],
+    "short": "retrait d’une force vers une position autorisée",
+    "definition": "Le commandant peut indiquer à l’avance des lieux de repli. La résolution vérifie s’ils restent accessibles.",
+    "rules": [
+      68,
+      75
+    ]
+  },
+  {
+    "id": "conservation",
+    "term": "Mode Conservation",
+    "aliases": [
+      "en conservation"
+    ],
+    "short": "mode de Maison centré sur les droits déjà acquis",
+    "definition": "La Maison peut notamment défendre ses fiefs, commercer et fournir les soutiens autorisés. La règle précise aussi ses droits pour la reprise d’un fief légitime.",
+    "rules": [
+      105,
+      106
+    ]
+  },
+  {
+    "id": "expansion",
+    "term": "Mode Expansion",
+    "aliases": [
+      "en expansion"
+    ],
+    "short": "mode de Maison qui permet d’étendre son domaine",
+    "definition": "Le Conseil peut choisir ce mode pour conquérir un nouveau fief ou développer les forces. Chaque opération exige encore les ressources et les autorisations ordinaires.",
+    "rules": [
+      105,
+      106
+    ]
+  },
+  {
+    "id": "ordre-chevalerie",
+    "term": "Ordre chevaleresque",
+    "aliases": [
+      "Ordres chevaleresques",
+      "ordre de chevalerie",
+      "ordres de chevalerie"
+    ],
+    "short": "communauté de chevaliers réunie par des vœux",
+    "definition": "Le Reliquaire, les Veilleurs, l’Aube et le Seuil suivent chacun leurs engagements. Un chevalier conserve aussi son métier civil.",
+    "rules": [
+      26
+    ]
+  },
+  {
+    "id": "adoubement",
+    "term": "Adoubement",
+    "aliases": [
+      "adoubements"
+    ],
+    "short": "cérémonie par laquelle un personnage devient chevalier",
+    "definition": "Le parcours passe par le service et la reconnaissance d’un Ordre. Une personne peut jouer un écuyer avant d’accéder à la dignité de chevalier.",
+    "rules": [
+      26
+    ]
+  },
+  {
+    "id": "relique",
+    "term": "Relique",
+    "aliases": [
+      "reliques"
+    ],
+    "short": "objet reconnu dont la garde peut être confiée",
+    "definition": "Un objet présenté comme ancien n’accorde à lui seul aucun pouvoir. Sa fiche et son acte de garde précisent les droits de son dépositaire.",
+    "rules": [
+      26,
+      84
+    ]
+  },
+  {
+    "id": "champ",
+    "term": "Champ chevaleresque",
+    "aliases": [
+      "champ sacré",
+      "champs chevaleresques"
+    ],
+    "short": "protection sacrée réservée aux chevaliers habilités",
+    "definition": "La lame, l’armure, l’autorisation du chapitre et la communion doivent être reconnues pour le cycle concerné.",
+    "rules": [
+      90,
+      113
+    ]
+  },
+  {
+    "id": "communion",
+    "term": "Communion de la Lame",
+    "aliases": [
+      "communion"
+    ],
+    "short": "rite chevaleresque lié à l’Érébium",
+    "definition": "Le rite est représenté dans la fiction. Sa reconnaissance et sa durée conditionnent l’activation du champ chevaleresque.",
+    "rules": [
+      113
+    ]
+  },
+  {
+    "id": "baiser",
+    "term": "Baiser de l’Abîme",
+    "aliases": [],
+    "short": "marque fictive associée à la communion",
+    "definition": "Dans les récits de l’Imperium, ce nom désigne la marque noire des lèvres. Une marque observée ne prouve pas une faute.",
+    "rules": [
+      113
+    ]
+  },
+  {
+    "id": "cour-sceaux",
+    "term": "Cour des Sceaux",
+    "aliases": [],
+    "short": "institution chargée de juger les litiges relevant de l’Imperium",
+    "definition": "Les parties y présentent leurs actes et leurs témoignages. La décision motivée précise les faits retenus et les conséquences reconnues.",
+    "rules": [
+      46
+    ]
+  },
+  {
+    "id": "regie",
+    "term": "Régie",
+    "aliases": [],
+    "short": "équipe qui arbitre et valide le jeu",
+    "definition": "Elle confirme les effets annoncés d’une mission et intervient pour les contestations ou les décisions qui exigent un arbitrage.",
+    "rules": [
+      98,
+      99
+    ]
+  },
+  {
+    "id": "gn",
+    "term": "Grandeur nature",
+    "aliases": [
+      "GN",
+      "jeu de rôle grandeur nature"
+    ],
+    "short": "rencontre où chacun incarne son personnage en présence des autres",
+    "definition": "Un repas de Maison ou une audience peut être l’occasion d’une première rencontre. Le format précise ce que l’hôte et les participants peuvent y jouer.",
+    "rules": [
+      1,
+      81
+    ]
+  },
+  {
+    "id": "pnj",
+    "term": "Personnage non joueur",
+    "aliases": [
+      "PNJ",
+      "personnages non joueurs"
+    ],
+    "short": "rôle confié à l’organisation pour faire vivre une scène",
+    "definition": "Ce personnage peut représenter un témoin ou une autorité de l’Imperium. Un personnage joueur est celui qu’incarne un participant pour son propre parcours.",
+    "rules": [
+      4
+    ]
+  },
+  {
+    "id": "mecene",
+    "term": "Mécène",
+    "aliases": [
+      "mécènes"
+    ],
+    "short": "personne qui soutient un projet ou une œuvre",
+    "definition": "Un mécène peut financer une recherche ou commander une complainte. Le contrat précise sa contribution et les droits convenus.",
+    "rules": [
+      55,
+      31
+    ]
+  },
+  {
+    "id": "quorum",
+    "term": "Quorum",
+    "aliases": [],
+    "short": "nombre minimum de membres qui doivent participer au vote",
+    "definition": "Vérifiez la règle de votre assemblée avant le scrutin. Un nombre suffisant de voix favorables et une participation suffisante sont deux conditions différentes.",
+    "rules": [
+      103,
+      41
+    ]
+  },
+  {
+    "id": "dotation",
+    "term": "Dotation de fondation",
+    "aliases": [
+      "dotation",
+      "dotations"
+    ],
+    "short": "biens attribués au départ à une Maison",
+    "definition": "Le premier fief et les ressources de fondation sont consignés au registre. Une réinstallation ne renouvelle pas cette dotation.",
+    "rules": [
+      16,
+      52,
+      76
+    ]
+  },
+  {
+    "id": "arbitre",
+    "term": "Arbitre",
+    "aliases": [
+      "arbitres"
+    ],
+    "short": "personne chargée de faire appliquer les règles d’une rencontre",
+    "definition": "Elle veille aux conditions de la scène, peut l’interrompre et valide les résultats prévus par la mission.",
+    "rules": [
+      98
+    ]
+  },
+  {
+    "id": "integrite",
+    "term": "Intégrité",
+    "aliases": [],
+    "short": "points qui indiquent si un personnage peut encore participer à une phase",
+    "definition": "Quand cette réserve atteint zéro, le personnage est hors d’action. La règle distingue cet état de la mort narrative.",
+    "rules": [
+      89,
+      93
+    ]
+  },
+  {
+    "id": "estafette",
+    "term": "Estafette",
+    "aliases": [
+      "estafettes"
+    ],
+    "short": "messager entre deux groupes",
+    "definition": "Entre les phases d’une rencontre, une estafette peut transmettre les nouvelles et les messages prévus par le scénario.",
+    "rules": [
+      96
+    ]
+  },
+  {
+    "id": "personnage-joueur",
+    "term": "Personnage joueur",
+    "aliases": [
+      "personnages joueurs",
+      "PJ"
+    ],
+    "short": "personnage que vous choisissez d’incarner",
+    "definition": "Il a ses propres relations, son métier et ses objectifs dans l’Imperium.",
+    "rules": [
+      4,
+      5
+    ]
+  },
+  {
+    "id": "arbitrage",
+    "term": "Arbitrage",
+    "aliases": [],
+    "short": "décision rendue sur un résultat ou un désaccord",
+    "definition": "Les parties suivent la procédure prévue pour le différend ou la mission en cours.",
+    "rules": [
+      46,
+      98
+    ]
+  },
+  {
+    "id": "compagnie",
+    "term": "Compagnie",
+    "aliases": [
+      "compagnies"
+    ],
+    "short": "organisation professionnelle réunie autour de projets communs",
+    "definition": "Vérifiez la charte et les mandats avant de proposer un contrat ou de disposer de ses biens.",
+    "rules": [
+      23,
+      48
+    ]
+  },
+  {
+    "id": "charte",
+    "term": "Grande Charte des Sceaux",
+    "aliases": [
+      "Grande Charte"
+    ],
+    "short": "texte qui fixe les règles du gouvernement impérial",
+    "definition": "Les Chambres et la couronne doivent respecter les pouvoirs et les limites que le texte leur attribue.",
+    "rules": [
+      40,
+      41
+    ]
+  },
+  {
+    "id": "intendance",
+    "term": "Intendant",
+    "aliases": [
+      "intendante",
+      "intendants",
+      "intendantes"
+    ],
+    "short": "personne qui prépare les comptes et les budgets de la Maison",
+    "definition": "Un intendant peut comparer les dépenses et proposer deux budgets au Conseil. Sa compétence ne lui donne pas le pouvoir de puiser seul dans le trésor.",
+    "rules": [
+      8
+    ]
+  },
+  {
+    "id": "double-autorisation",
+    "term": "Double autorisation",
+    "aliases": [],
+    "short": "service de la Porte et droit de traverser le territoire",
+    "definition": "Pour une traversée stratégique, les Passeurs fournissent le service de passage et les contrôleurs concernés accordent le transit selon la règle.",
+    "rules": [
+      66,
+      109
+    ]
+  }
+]
