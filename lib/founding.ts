@@ -1,4 +1,4 @@
-import { drawWorld, availableWorlds } from './reception'
+import { activeChoice, availableWorlds } from './reservations'
 import { rankLabel } from './identity'
 import {
   audit,
@@ -108,10 +108,35 @@ export async function submitHouse(db: Db, a: Actor, f: Fields) {
   )
   const charter = await one(
     db,
-    'SELECT lineage,branch,origins,composition FROM founding_designs WHERE house=$1',
+    'SELECT d.lineage,d.branch,d.origins,d.composition,p.capital,p.palace FROM founding_designs d LEFT JOIN founding_places p USING(house) WHERE d.house=$1',
     [h.id],
   )
+  const reservation = await activeChoice(db, h.id)
+  const protectedIntake = await one(
+    db,
+    'SELECT 1 FROM welcome_waitlist WHERE house=$1 AND banner=$2 AND protected',
+    [h.id, h.overlord],
+  )
+  requireThat(
+    (reservation?.status === 'active' &&
+      (await availableWorlds(db, h.id, h.overlord)).some((x) => x.id === reservation.fief)) ||
+      protectedIntake,
+    'monde',
+    'Confirmez votre monde fondateur ou votre accueil protégé.',
+  )
+  requireThat(
+    h.motto && h.arms && h.colors && h.description,
+    'identité',
+    'Complétez l’identité héraldique de la Maison.',
+  )
+  if (reservation)
+    await db.query(
+      'UPDATE world_reservations SET review_until=now()+make_interval(days=>(SELECT review_days FROM welcome_settings)) WHERE id=$1',
+      [reservation.id],
+    )
   const snapshot = {
+    world: reservation?.fief ?? null,
+    protectedIntake: !!protectedIntake,
     ...proof,
     charter: charter || {},
     image: h.image,
@@ -122,7 +147,6 @@ export async function submitHouse(db: Db, a: Actor, f: Fields) {
     "UPDATE houses SET state='soumis',selected=$2,snapshot=$3,revision=revision+1 WHERE id=$1",
     [h.id, ids, snapshot],
   )
-  await drawWorld(db, a, h.id)
   await audit(db, a.id, 'fondation.soumettre', h.id)
 }
 export async function invest(db: Db, a: Actor, houseId: string, planet: string) {
@@ -134,17 +158,16 @@ export async function invest(db: Db, a: Actor, houseId: string, planet: string) 
     requireThat(assigned.id === planet, 'fief_déjà_attribué', 'La Maison a déjà un fief ancestral.')
     return
   }
-  const draw = await one(
-    db,
-    "SELECT id FROM reception_draws WHERE house=$1 AND fief=$2 AND suzerain=$3 AND state='réservé'",
-    [h.id, planet, h.overlord],
-  )
+  const choice = await activeChoice(db, h.id)
   requireThat(
-    draw && (await availableWorlds(db, h.id, h.overlord)).some((p) => p.id === planet),
-    'tirage',
-    'Confirmez uniquement le résultat réservé et toujours éligible.',
+    choice?.status === 'active' &&
+      choice.fief === planet &&
+      choice.banner === h.overlord &&
+      (await availableWorlds(db, h.id, h.overlord)).some((w) => w.id === planet),
+    'réservation',
+    'Le monde choisi doit être réservé, confirmé et éligible.',
   )
-  await db.query("UPDATE reception_draws SET state='investi' WHERE id=$1", [draw.id])
+  await db.query("UPDATE world_reservations SET status='consommée' WHERE id=$1", [choice.id])
   const f = await one(
     db,
     `UPDATE fiefs SET holder=$1,controller=$1,ancestral=$1,reserved_for=NULL,reserved_until=NULL
@@ -161,6 +184,7 @@ export async function invest(db: Db, a: Actor, houseId: string, planet: string) 
     "INSERT INTO grants(kind,beneficiary,goods,source) VALUES('premier-fief',$1,$2,$3)",
     [h.id, { vivres: 4, alliages: 2, Nacre: 1, légion: 1 }, act!.id],
   )
+  await db.query('DELETE FROM welcome_waitlist WHERE house=$1', [h.id])
   await audit(db, a.id, 'fief.investir', h.id, planet)
 }
 export async function recognize(db: Db, a: Actor, f: Fields) {
@@ -179,6 +203,10 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       f.choix,
       reason,
     ])
+    await db.query(
+      "UPDATE world_reservations SET expires_at=greatest(expires_at,coalesce(review_until,expires_at)),review_until=NULL WHERE house=$1 AND status='active'",
+      [h.id],
+    )
     await notify(db, h.founder, `Fondation · ${f.choix}. ${reason}`)
   } else {
     requireThat(f.choix === 'reconnu', 'décision', 'Décision invalide.')
@@ -238,7 +266,16 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
     const act = await one(
       db,
       `INSERT INTO acts(house,kind,actor,details) VALUES($1,'reconnaissance',$2,$3) RETURNING id`,
-      [h.id, a.id, { ...proof, suzerain: h.overlord }],
+      [
+        h.id,
+        a.id,
+        {
+          ...proof,
+          suzerain: h.overlord,
+          monde: h.snapshot.world || null,
+          accueilProtégé: !!h.snapshot.protectedIntake,
+        },
+      ],
     )
     await db.query(
       "UPDATE houses SET state='reconnu',mode='Conservation',revision=revision+1 WHERE id=$1",
@@ -277,7 +314,23 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       "INSERT INTO mandates(account,role,scope) VALUES($1,'recruter',$2) ON CONFLICT DO NOTHING",
       [h.founder, h.id],
     )
-    if (f.fief) await invest(db, a, h.id, f.fief)
+    const selection = await activeChoice(db, h.id)
+    if (h.snapshot.world) {
+      requireThat(
+        selection?.fief === h.snapshot.world && (!f.fief || f.fief === h.snapshot.world),
+        'réservation',
+        'Investissez uniquement le monde réservé au dossier.',
+      )
+      await invest(db, a, h.id, h.snapshot.world)
+    } else {
+      requireThat(
+        !f.fief &&
+          h.snapshot.protectedIntake &&
+          (await one(db, 'SELECT 1 FROM welcome_waitlist WHERE house=$1 AND protected', [h.id])),
+        'protection',
+        'Un accueil protégé exige un accord explicite du groupe.',
+      )
+    }
   }
   await audit(db, a.id, 'fondation.' + f.choix, h.id, reason)
 }
@@ -286,11 +339,15 @@ export async function fiefAdmin(db: Db, a: Actor, f: Fields) {
   if (f.choix === 'investir') return invest(db, a, f.maison, f.fief)
   const p = await one(db, 'SELECT * FROM fiefs WHERE id=$1', [f.fief])
   requireThat(p && !p.holder, 'fief_indisponible', 'Ce monde est déjà attribué.')
-  requireThat(f.choix !== 'réserver', 'tirage', 'Utilisez le tirage encadré pour réserver un fief.')
   requireThat(
-    !(await one(db, "SELECT 1 FROM reception_draws WHERE fief=$1 AND state='réservé'", [p.id])),
-    'réservation',
-    'Invalidez d’abord le tirage avec motif.',
+    !(await one(db, 'SELECT 1 FROM welcome_worlds WHERE fief=$1', [p.id])),
+    'catalogue',
+    'Utilisez le tableau du catalogue pour ce monde d’accueil.',
+  )
+  requireThat(
+    f.choix !== 'accueil' && f.choix !== 'réserver',
+    'catalogue',
+    'Un monde historique ne devient pas un monde d’accueil.',
   )
   requireThat(
     ['accueil', 'fermé', 'protégé', 'neutre'].includes(f.choix),

@@ -1,10 +1,12 @@
 import { Armorial } from './armorial'
 import { defaultArms, studioArms } from '../lib/armorial'
 import { drawingsFor } from '../lib/armorial-server'
-import { FirstSteps } from './founding-steps'
+import { steps, WorldSelection, AllegianceCards } from './founding-steps'
+import { activeChoice } from '../lib/reservations'
+import { Plate } from './world-atlas'
 import { rankLabel } from '../lib/identity'
 import { IdentityFields, IdentityDetails } from './identity'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { catalogue, skills } from '../lib/catalogue'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { seat, publicStates } from '../lib/recruit'
@@ -220,20 +222,35 @@ export async function Foundation({
   id,
   a,
   requested,
+  q = {},
 }: {
   id?: string
   a: Actor
   requested?: string
+  q?: Search
 }) {
   const db = pool(),
     s = await seat(db, a.id)
+  if (!id && s) {
+    const mine = await one(db, 'SELECT founder FROM houses WHERE id=$1', [s.house])
+    if (mine?.founder === a.id) redirect('/fondation/' + s.house)
+    return (
+      <Page title="Votre Maison">
+        <p>Vous occupez déjà une place dans une Maison.</p>
+        <LinkBtn href="/accueil">Mon parcours</LinkBtn>
+      </Page>
+    )
+  }
   if (!id)
     return (
       <Page title="Fonder une Maison" kicker="Le premier hommage">
         <div className="foundation-editor">
           <Panel>
             <Form back="/fondation" action="fondation">
-              <FirstSteps identity={<HouseFields />} allegiance={<Allegiance />} />
+              <p className="eyebrow">Étape 1 sur 6 · Allégeance</p>
+              <AllegianceCards />
+              <Allegiance />
+              <Btn>Ouvrir le projet de Maison</Btn>
             </Form>
           </Panel>
         </div>
@@ -245,15 +262,31 @@ export async function Foundation({
     [id],
   )
   if (!h) notFound()
-  if (publicStates.includes(h.state))
+  if (publicStates.includes(h.state)) {
+    const title = await one(db, 'SELECT id,name FROM fiefs WHERE ancestral=$1', [id])
+    if (s?.house === h.id && !title && h.founder === a.id)
+      return (
+        <Page title={h.name} kicker="Accueil protégé">
+          <WorldSelection h={h} lead q={q} />
+          <LinkBtn href="/jeu">Ouvrir le terminal</LinkBtn>
+        </Page>
+      )
     return (
       <Page title={'Maison ' + h.name}>
+        {s?.house === h.id && title && (
+          <Panel title="Votre domaine ancestral">
+            <p>
+              Votre Maison est investie sur <a href={'/atlas/' + title.id}>{title.name}</a>.
+            </p>
+          </Panel>
+        )}
         {h.listed && <LinkBtn href={'/maisons/' + h.id}>Ouvrir la fiche de Maison</LinkBtn>}
         {s?.house === h.id && (
           <LinkBtn href="/jeu/ma-maison">Rejoindre le terminal de la Maison</LinkBtn>
         )}
       </Page>
     )
+  }
   if (s?.house !== id && !(await allowed(db, a, 'régie'))) notFound()
   const lead = h.founder === a.id,
     back = '/fondation/' + h.id
@@ -279,17 +312,16 @@ export async function Foundation({
         [id],
       )
     : []
-  const draw = await one(
-    db,
-    "SELECT f.name FROM reception_draws d JOIN fiefs f ON f.id=d.fief WHERE d.house=$1 AND d.state='réservé'",
-    [id],
-  )
-  const step = Math.max(1, Math.min(6, parseInt(requested || '3', 10) || 3))
-  const names = ['Identité', 'Allégeance', 'Lignage', 'Compagnons', 'Hommage', 'Investiture']
+  const draw = await activeChoice(db, id),
+    waiting = await one(db, 'SELECT protected FROM welcome_waitlist WHERE house=$1', [id])
+  const places = await one(db, 'SELECT * FROM founding_places WHERE house=$1', [id])
+  const suggested = draw?.status === 'active' || waiting?.protected ? (h.motto ? 4 : 3) : 2
+  const step = Math.max(1, Math.min(6, Number(requested) || suggested))
+  const names = steps
   const stepUrl = (n: number) => back + '?etape=' + n
   return (
     <Page
-      title={h.name}
+      title={h.name === 'Projet ' + h.id ? 'Fonder une Maison' : h.name}
       kicker="Fondation"
       intro={'État du dossier · ' + h.state + (h.reason ? ' · ' + h.reason : '')}
     >
@@ -300,51 +332,92 @@ export async function Foundation({
           </a>
         ))}
       </nav>
-      {step <= 3 && (
-        <Panel title={names[step - 1]}>
-          {lead ? (
-            <Form
-              action="étape-fondation"
-              back={stepUrl(step)}
-              values={{ maison: id, revision: h.revision, étape: step }}
-            >
-              {step === 1 ? (
-                <HouseFields h={h} />
-              ) : step === 2 ? (
-                <Allegiance h={h} />
-              ) : (
-                <>
-                  <Input
-                    name="lignage"
-                    label="Nom de famille ou de lignage"
-                    value={h.lineage || h.name}
-                  />
-                  <Input name="branche" label="Branche éventuelle" value={h.branch} />
-                  <Area name="origines" label="Histoire des origines" value={h.origins} />
-                  <a href="/personnage?etape=2">Proposer des liens dans le registre généalogique</a>
-                </>
-              )}
-              <Btn>Enregistrer et continuer</Btn>
-            </Form>
-          ) : (
-            <p>
-              {step === 1
-                ? h.description
-                : step === 2
-                  ? h.overlord
-                  : h.origins || 'Lignage en préparation.'}
-            </p>
+      {step >= 4 && draw && (
+        <aside className="founding-context">
+          {draw.record?.image && <Plate id={draw.fief} alt={draw.record.alt} />}
+          <div>
+            <strong>{draw.name}</strong>
+            <p>{draw.system_name} · Monde fondateur</p>
+          </div>
+        </aside>
+      )}
+      {step === 2 && <WorldSelection h={h} lead={lead} q={q} />}
+      {step === 3 && draw && (
+        <Panel title={'Monde fondateur · ' + draw.name}>
+          {draw.record && (
+            <div className="atlas-spread">
+              {draw.record.image && <Plate id={draw.fief} alt={draw.record.alt} />}
+              <div>
+                <p>{draw.record.custom}</p>
+                <p>{draw.record.dress}</p>
+                <p>
+                  Suggestions libres · {draw.record.palette?.join(', ')} ·{' '}
+                  {draw.record.figures?.join(', ')}
+                </p>
+                {draw.record.image && (
+                  <a href={'/atlas/' + draw.fief}>Consulter la fiche du monde</a>
+                )}
+              </div>
+            </div>
           )}
-          {step === 1 && lead && (
+        </Panel>
+      )}
+      {[1, 3, 4].includes(step) && (
+        <Panel title={names[step - 1]}>
+          {lead && ['projet', 'correction', 'refusé'].includes(h.state) ? (
+            step !== 1 && draw?.status !== 'active' && !waiting?.protected ? (
+              <a href={stepUrl(2)}>Choisir le monde fondateur</a>
+            ) : (
+              <Form
+                action="étape-fondation"
+                back={stepUrl(step)}
+                values={{ maison: id, revision: h.revision, étape: step }}
+              >
+                {step === 1 ? (
+                  <>
+                    <AllegianceCards />
+                    <Allegiance h={h} />
+                  </>
+                ) : step === 3 ? (
+                  <HouseFields h={{ ...h, name: h.name === 'Projet ' + h.id ? '' : h.name }} />
+                ) : (
+                  <>
+                    <Input
+                      name="lignage"
+                      label="Nom de famille ou de lignage"
+                      value={h.lineage || h.name}
+                    />
+                    <Input name="branche" label="Branche éventuelle" value={h.branch} />
+                    <Area name="origines" label="Histoire des origines" value={h.origins} />
+                    <Input name="capitale" label="Capitale projetée" value={places?.capital} />
+                    <Input name="palais" label="Palais projeté" value={places?.palace} />
+                    <a href="/personnage?etape=2">
+                      Proposer des liens dans le registre généalogique
+                    </a>
+                  </>
+                )}
+                <Btn>Enregistrer et continuer</Btn>
+              </Form>
+            )
+          ) : (
+            <p>{step === 1 ? h.overlord : step === 3 ? h.description : h.origins}</p>
+          )}
+          {step === 3 && lead && (draw?.status === 'active' || waiting?.protected) && (
             <>
-              <ImageForm back={stepUrl(1)} house={id} />
+              <ImageForm back={stepUrl(3)} house={id} />
               {h.pending_image && <p>Blason importé en attente de relecture.</p>}
             </>
           )}
         </Panel>
       )}
+      {step === 5 && (
+        <p>
+          Monde du projet ·{' '}
+          {draw?.name || (waiting?.protected ? 'Accueil protégé accepté' : 'Choix à confirmer')}
+        </p>
+      )}
       <div className="cols">
-        {step === 4 && (
+        {step === 5 && (
           <Panel title="Les compagnons">
             <p>
               <strong>
@@ -376,7 +449,7 @@ export async function Foundation({
             {lead && (
               <>
                 <hr />
-                <Form action="inviter" back={stepUrl(4)} values={{ maison: id }}>
+                <Form action="inviter" back={stepUrl(5)} values={{ maison: id }}>
                   <Input
                     name="email"
                     type="email"
@@ -400,7 +473,7 @@ export async function Foundation({
             )}
           </Panel>
         )}
-        {step === 5 && (
+        {step === 6 && (
           <Panel title="L’hommage ducal">
             {hom ? (
               <>
@@ -416,7 +489,7 @@ export async function Foundation({
             {lead && (
               <Form
                 action="hommage"
-                back={stepUrl(5)}
+                back={stepUrl(6)}
                 values={{ maison: id, revision: h.revision }}
               >
                 <Area
@@ -435,8 +508,10 @@ export async function Foundation({
         <Panel title="Premier fief">
           <p>
             {draw
-              ? 'Réservation du tirage · ' + draw.name
-              : 'En attente d’un profil disponible et d’un tirage validé.'}
+              ? 'Monde choisi · ' + draw.name
+              : waiting?.protected
+                ? 'Accueil protégé accepté.'
+                : 'Le choix du monde doit être confirmé.'}
           </p>
           <p>
             En accueil provisoire, le délai cible est de deux cycles après le lancement du moteur.

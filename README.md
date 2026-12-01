@@ -7,9 +7,13 @@ Application web du jeu de rôle grandeur nature de space opera féodal conçu pa
 Le [pilote gratuit — Première Maison](https://github.com/gkerckhofs-a11y/outremondes/milestone/1) réunit les travaux à réaliser en environnement de test. Deux parcours servent de référence.
 
 - Un joueur arrive seul, rejoint une Maison qui recrute, crée son personnage et entre dans son terminal.
-- Un fondateur réunit cinq compagnons. Chacun prépare sa fiche. Après acceptation de l’hommage et reconnaissance par la régie, la Maison et les personnages admissibles deviennent actifs.
+- Le fondateur choisit une bannière ducale puis réserve un monde de cette bannière. Il compose ses armes, renseigne le lignage et réunit cinq compagnons vérifiés. À l’issue de l’hommage, la régie investit le groupe sur le monde présenté.
 
 La régie doit pouvoir retrouver l’acte de fondation, vérifier qu’une seconde validation n’a pas doublé la dotation et restaurer le même état à partir d’une sauvegarde.
+
+## Monde fondateur et Atlas · lot 1 V1.1
+
+La carte publique relie neuf systèmes et douze correspondances. Chaque monde a une adresse partageable. Le catalogue de préparation comprend 120 notices supplémentaires, dont 96 proposées à l’ouverture du pilote et 24 en réserve. La régie examine chaque planche avant son ouverture au public. La taille liée du générateur s’applique aux figures principales et secondaires. [Recette, captures et simulation](docs/recette-v11/rapport.md)
 
 ## Identité RP et titres
 

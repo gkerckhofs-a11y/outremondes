@@ -95,6 +95,7 @@ export type Arms = {
     size: (typeof sizes)[number]
     sky: (typeof skyPatterns)[number]
     distribution?: Distribution
+    linkedSizes?: boolean
     companionSize?: FigureStyle['size']
     companionOrientation?: FigureStyle['orientation']
     third?: FigureStyle
@@ -120,6 +121,7 @@ export function studioArms(a: Arms): Arms & { studio: NonNullable<Arms['studio']
       ordinaryColor: a.metal,
       orientation: 'Naturelle' as const,
       size: 'Moyenne' as const,
+      linkedSizes: true,
       sky: 'Aucun' as const,
     },
   }
@@ -140,7 +142,7 @@ export function figurePalette(a: Arms, cells: Cell[]): FigureStyle[] {
     charge: st.companion,
     color: st.companionColor,
     orientation: st.companionOrientation ?? 'Naturelle',
-    size: st.companionSize ?? st.size,
+    size: st.linkedSizes ? st.size : (st.companionSize ?? st.size),
   }
   const pair = [primary, secondary]
   return [
@@ -183,7 +185,7 @@ export function editFigure(a: StudioArms, index: number, patch: Partial<FigureSt
         ...st,
         size: figure.size,
         orientation: figure.orientation,
-        ...(patch.size ? { companionSize: st.companionSize ?? st.size } : {}),
+        ...(patch.size && !st.linkedSizes ? { companionSize: st.companionSize ?? st.size } : {}),
       },
     }
   if (index === 1)
@@ -193,7 +195,7 @@ export function editFigure(a: StudioArms, index: number, patch: Partial<FigureSt
         ...st,
         companion: figure.charge,
         companionColor: figure.color,
-        companionSize: figure.size,
+        ...(patch.size ? { companionSize: patch.size, linkedSizes: false } : {}),
         companionOrientation: figure.orientation,
       },
     }
@@ -220,6 +222,7 @@ const studioKeys = new Set([
   'size',
   'sky',
   'distribution',
+  'linkedSizes',
   'companionSize',
   'companionOrientation',
   'third',
@@ -254,6 +257,7 @@ export function validArms(v: unknown): v is Arms {
     !Array.isArray(st) &&
     Object.keys(st).every((k) => studioKeys.has(k)) &&
     (!Object.hasOwn(st, 'distribution') || distributions.includes(st.distribution!)) &&
+    (!Object.hasOwn(st, 'linkedSizes') || typeof st.linkedSizes === 'boolean') &&
     (!Object.hasOwn(st, 'companionSize') || sizes.includes(st.companionSize!)) &&
     (!Object.hasOwn(st, 'companionOrientation') ||
       orientations.includes(st.companionOrientation!)) &&
@@ -333,11 +337,21 @@ function engravedShield(a: Arms, st: NonNullable<Arms['studio']>, drawings: Draw
       return `<g id="${ids[index]}"><path d="${path}" fill-rule="evenodd"/></g>`
     })
     .join('')
-  const marks = cells
-    .map((cell) => {
-      const figure = palette[cell.figure],
-        id = ids[cell.figure]
-      const { x, y, scale, ink } = fitFigure(cell, drawings[figure.charge], figure.size)
+  const fits = cells.map((cell) => {
+    const figure = palette[cell.figure]
+    const fit = fitFigure(cell, drawings[figure.charge], figure.size)
+    return { cell, figure, ...fit }
+  })
+  // Match the visible extent of the two figures, including repeats, within the tightest cell.
+  const sharedSpan =
+    st.linkedSizes && fits.length > 1
+      ? Math.min(...fits.filter((f) => f.cell.figure < 2).map((f) => f.ink.visibleSpan * f.scale))
+      : undefined
+  const marks = fits
+    .map(({ cell, figure, x, y, scale: fitted, ink }) => {
+      const id = ids[cell.figure]
+      const scale =
+        sharedSpan !== undefined && cell.figure < 2 ? sharedSpan / ink.visibleSpan : fitted
       const sx = figure.orientation === 'Contournée' ? -scale : scale
       return `<use href="#${id}" xlink:href="#${id}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sx.toFixed(5)} ${scale.toFixed(5)}) translate(${-ink.x} ${-ink.y})" fill="${tinctures[figureColor(a, cell, figure)]}" stroke="#292e38" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke fill"/>`
     })

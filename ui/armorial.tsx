@@ -37,6 +37,8 @@ const layerNames = [
 ]
 const svgUrl = (svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
 const tones = Object.keys(tinctures)
+const sameAsPrimary = 'Même taille que la principale'
+const repeatSizes = ['Même taille partout', 'Adapter à chaque emplacement'] as const
 function Choice<T extends string>({
   label,
   value,
@@ -255,6 +257,14 @@ export function Armorial({
                 change={(distribution) => configure({ ...a, studio: { ...st, distribution } })}
               />
             )}
+            {cells.length > 1 && indices.length === 1 && (
+              <Choice
+                label="Taille des motifs répétés"
+                value={st.linkedSizes ? repeatSizes[0] : repeatSizes[1]}
+                options={repeatSizes}
+                change={(choice) => update('linkedSizes', choice === repeatSizes[0])}
+              />
+            )}
             <Choice
               label="Fond céleste"
               value={st.sky}
@@ -368,9 +378,11 @@ export function Armorial({
           />
           <Choice
             label={'Taille de la ' + description}
-            value={figure.size}
-            options={sizes}
-            change={(size) => modify({ size })}
+            value={active === 1 && st.linkedSizes ? sameAsPrimary : figure.size}
+            options={active === 1 ? [sameAsPrimary, ...sizes] : sizes}
+            change={(size) =>
+              size === sameAsPrimary ? update('linkedSizes', true) : modify({ size })
+            }
           />
         </div>
       </fieldset>

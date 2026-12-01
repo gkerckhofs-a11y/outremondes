@@ -1,3 +1,5 @@
+import { availableWorlds } from '../lib/reservations'
+import { profiles } from '../lib/welcome-catalogue'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows } from '../lib/db'
 import { Area, Form, Input, Btn, Panel, Select, type R } from './shared'
@@ -5,7 +7,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
   const db = pool(),
     draws = await rows(
       db,
-      "SELECT d.*,f.name world,h.name family FROM reception_draws d JOIN houses h ON h.id=d.house JOIN fiefs f ON f.id=d.fief WHERE d.state='réservé' ORDER BY drawn_at",
+      "SELECT d.*,f.name world,h.name family FROM world_reservations d JOIN houses h ON h.id=d.house JOIN fiefs f ON f.id=d.fief WHERE d.status IN ('active','héritée') ORDER BY coalesce(d.review_until,d.expires_at)",
     )
   const editions = await rows(
     db,
@@ -13,12 +15,157 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
   )
   const policies = await rows(db, 'SELECT * FROM reception_policies ORDER BY fief'),
     passages = await rows(db, 'SELECT * FROM reception_passages ORDER BY suzerain,destination')
+  const worlds = await rows(
+    db,
+    'SELECT w.*,f.name,f.holder FROM welcome_worlds w JOIN fiefs f ON f.id=w.fief ORDER BY w.banner,f.name',
+  )
+  const waiting = await rows(
+    db,
+    'SELECT l.*,h.name FROM welcome_waitlist l JOIN houses h ON h.id=l.house ORDER BY joined_at',
+  )
+  const free = new Set(
+    (await Promise.all(catalogue.houses.map((h) => availableWorlds(db, '', h.id))))
+      .flat()
+      .map((x) => x.id),
+  )
+  const opened = worlds.filter((w) => w.opening === 'ouvert' && w.published).length
+  const reviews = await rows(db, 'SELECT * FROM atlas_reviews ORDER BY asset')
   return (
     <Panel title="Attribution du premier fief">
       <p>
-        Validez les profils de départ comparables. Le serveur privilégie le système du suzerain,
-        puis ses voisins dont le passage est autorisé.
+        {free.size} mondes libres parmi {opened} fiches d’accueil ouvertes et publiées, y compris
+        les réservations et titres dans le dénominateur.{' '}
+        {free.size < 3 || free.size <= opened * 0.25 ? '⚑ Alerte globale de disponibilité.' : ''}
       </p>
+      <table className="welcome-stats">
+        <caption>
+          Disponibilités par bannière et profil · libres / réservés / attribués / réserve fermée
+        </caption>
+        <thead>
+          <tr>
+            <th>Bannière</th>
+            {profiles.map((v) => (
+              <th key={v}>{v}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {catalogue.houses.map((h) => (
+            <tr key={h.id}>
+              <th>
+                {h.name}{' '}
+                {worlds.filter((w) => w.banner === h.id && free.has(w.fief)).length <= 2
+                  ? '⚑ Seuil régional'
+                  : ''}
+              </th>
+              {profiles.map((p) => {
+                const ws = worlds.filter((w) => w.banner === h.id && w.profile === p),
+                  n = ws.filter((w) => free.has(w.fief)).length
+                return (
+                  <td key={p}>
+                    {n} /{' '}
+                    {
+                      ws.filter((w) =>
+                        draws.some(
+                          (d) =>
+                            d.fief === w.fief &&
+                            new Date(d.review_until || d.expires_at) > new Date(),
+                        ),
+                      ).length
+                    }{' '}
+                    / {ws.filter((w) => w.holder).length} /{' '}
+                    {ws.filter((w) => w.opening === 'réserve').length} {n === 0 ? '⚑ Épuisé' : ''}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <details>
+        <summary>Liste d’attente et ouvertures</summary>
+        {waiting.map((w) => (
+          <p key={w.house}>
+            {w.name} · {w.banner} · {w.protected ? 'accueil protégé' : 'alerte demandée'}
+          </p>
+        ))}
+        <Form action="accueil-fief" back="/regie">
+          <Select
+            name="fief"
+            label="Monde de la vague"
+            items={worlds.map((w) => [
+              w.fief,
+              w.name + ' · ' + w.opening + ' · v' + w.content_version,
+            ])}
+          />
+          <Select
+            name="bannière"
+            label="Bannière de la vague"
+            items={catalogue.houses.map((h) => [h.id, h.name])}
+          />
+          <label className="check">
+            <input name="vague" value="oui" type="checkbox" /> Ouvrir un monde de réserve par profil
+          </label>
+          <Input name="motif" label="Motif de la décision" required />
+          <Btn choice="ouvrir">Ouvrir au choix</Btn>
+          <Btn choice="suspendre">Suspendre ce monde</Btn>
+        </Form>
+      </details>
+      <details>
+        <summary>Relecture des illustrations</summary>
+        <p>
+          Vérifiez le motif propre au monde, la fiche et les droits indiqués dans l’inventaire. Les
+          validations de la campagne de test sont simulées.
+        </p>
+        {[
+          ...catalogue.systems.map((x) => ['s/' + x.id, x.name]),
+          ...fiefs.map((x) => ['p/' + x.id, x.name]),
+        ].map(([key, name]) => (
+          <details key={key}>
+            <summary>
+              {name} ·{' '}
+              {reviews.find((x) => x.asset === key)?.approved
+                ? 'validée pour cette campagne'
+                : 'à recevoir'}
+            </summary>
+            <a href={'/planche/' + key}>Examiner la planche · {name}</a>
+            <Form
+              action="accueil-fief"
+              back="/regie"
+              values={{ choix: 'illustration', asset: key }}
+            >
+              <label className="check">
+                <input name="approuver" type="checkbox" value="oui" /> Approuver cette illustration
+              </label>
+              <Input name="motif" label="Observation de relecture" required />
+              <Btn>Consigner la décision</Btn>
+            </Form>
+          </details>
+        ))}
+      </details>
+      <details>
+        <summary>Révision exceptionnelle d’un nom officiel</summary>
+        <Form action="accueil-fief" back="/regie" values={{ choix: 'renommer-officiel' }}>
+          <Select name="fief" label="Monde à renommer" items={fiefs.map((w) => [w.id, w.name])} />
+          <Input name="nom" label="Nouveau nom officiel" required />
+          <Input name="motif" label="Motif de la révision du canon" required />
+          <label className="check">
+            <input type="checkbox" name="confirmer" value="oui" required /> Je confirme cette
+            révision et son inscription au registre.
+          </label>
+          <Btn>Inscrire le changement de nom</Btn>
+        </Form>
+      </details>
+      <details>
+        <summary>Échéances et nettoyage</summary>
+        <Form
+          action="accueil-fief"
+          back="/regie"
+          values={{ choix: 'nettoyer', motif: 'Nettoyage demandé en régie' }}
+        >
+          <Btn>Libérer les réservations échues</Btn>
+        </Form>
+      </details>
       <details>
         <summary>Inscrire une réserve attestée</summary>
         <Form action="accueil-fief" back="/regie" values={{ choix: 'inscrire-réserve' }}>
@@ -92,28 +239,27 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
           <Btn>Enregistrer le passage</Btn>
         </Form>
       </details>
-      <Form action="accueil-fief" back="/regie" values={{ choix: 'tirer' }}>
-        <Select
-          name="maison"
-          label="Dossier en attente de tirage"
-          items={houses
-            .filter(
-              (h) =>
-                ['soumis', 'reconnu'].includes(h.state) &&
-                !fiefs.some((f) => f.ancestral === h.id) &&
-                !draws.some((d) => d.house === h.id),
-            )
-            .map((h) => [h.id, h.name])}
-          required
-        />
-        <Btn>Tirer et réserver le premier fief</Btn>
-      </Form>
       {draws.map((d) => (
         <details key={d.id}>
           <summary>
             {d.family} · {d.world} réservé
           </summary>
-          <p>{d.candidates.length} profil(s) éligible(s) lors du tirage.</p>
+          <p>
+            {d.status} · échéance{' '}
+            {new Date(d.review_until || d.expires_at).toLocaleString('fr-BE', {
+              timeZone: 'Europe/Brussels',
+            })}
+          </p>
+          {d.review_until && (
+            <Form
+              action="accueil-fief"
+              back="/regie"
+              values={{ choix: 'délai', réservation: d.id }}
+            >
+              <Input name="motif" label="Motif de prolongation de l’examen" required />
+              <Btn>Prolonger l’examen</Btn>
+            </Form>
+          )}
           {houses.some((h) => h.id === d.house && h.state === 'reconnu') && (
             <Form
               action="fief"
@@ -123,7 +269,11 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
               <Btn>Confirmer l’investiture</Btn>
             </Form>
           )}
-          <Form action="accueil-fief" back="/regie" values={{ choix: 'invalider', tirage: d.id }}>
+          <Form
+            action="accueil-fief"
+            back="/regie"
+            values={{ choix: 'invalider', réservation: d.id }}
+          >
             <Input name="motif" label="Cause technique ou réglementaire" required />
             <Btn quiet>Invalider la réservation</Btn>
           </Form>
@@ -169,6 +319,9 @@ export async function WorldRecord({ id, member = false }: { id: string; member?:
   if (!p?.ancestral) return null
   const e = await one(db, "SELECT * FROM world_editions WHERE fief=$1 AND status='publié'", [id])
   if (!member && !e) return null
+  const project = member
+    ? await one(db, 'SELECT capital,palace FROM founding_places WHERE house=$1', [p.ancestral])
+    : undefined
   const last = member
     ? await one(
         db,
@@ -197,8 +350,8 @@ export async function WorldRecord({ id, member = false }: { id: string; member?:
               {!p.official && (
                 <Input name="nom" label="Nom proposé pour le monde" value={e?.name} />
               )}
-              <Input name="capitale" label="Capitale" value={e?.capital} />
-              <Input name="palais" label="Palais" value={e?.palace} />
+              <Input name="capitale" label="Capitale" value={e?.capital ?? project?.capital} />
+              <Input name="palais" label="Palais" value={e?.palace ?? project?.palace} />
               <Area name="récit" label="Récit du fief" value={e?.story} required />
               <label>
                 Illustration facultative

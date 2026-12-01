@@ -3,10 +3,23 @@ import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { TOTP, Secret } from 'otpauth'
 import { historicalReferences } from './history'
+import { installWelcome, seedAtlasReview } from './welcome-catalogue'
 import { catalogue } from './catalogue'
 import { audit, one, requireThat, transaction, type Db } from './db'
 import { passwordHash, TERMS } from './auth'
 
+export async function installReferenceWorlds(db: Db) {
+  for (const h of catalogue.houses)
+    await db.query(
+      `INSERT INTO houses(id,name,motto,description,arms,colors,state,mode,listed) VALUES($1,$2,$3,$4,$5,$6,'historique','Conservation',true) ON CONFLICT(id) DO NOTHING`,
+      [h.id, h.name, h.motto, h.description, h.arms, h.colors],
+    )
+  for (const p of catalogue.planets)
+    await db.query(
+      'INSERT INTO fiefs(id,name,system_name) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING',
+      [p.id, p.name, p.system],
+    )
+}
 export async function migrate() {
   const kind = process.env.CAMPAIGN_KIND
   requireThat(kind === 'test' || kind === 'production', 'campagne', 'Définissez CAMPAIGN_KIND.')
@@ -26,16 +39,8 @@ export async function migrate() {
       'campagne',
       'Cette base appartient à un autre environnement.',
     )
-    for (const h of catalogue.houses)
-      await db.query(
-        `INSERT INTO houses(id,name,motto,description,arms,colors,state,mode,listed) VALUES($1,$2,$3,$4,$5,$6,'historique','Conservation',true) ON CONFLICT(id) DO NOTHING`,
-        [h.id, h.name, h.motto, h.description, h.arms, h.colors],
-      )
-    for (const p of catalogue.planets)
-      await db.query(
-        'INSERT INTO fiefs(id,name,system_name) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING',
-        [p.id, p.name, p.system],
-      )
+    await installReferenceWorlds(db)
+    await installWelcome(db)
   })
 }
 export async function setStaff(db: Db, id: string) {
@@ -59,6 +64,7 @@ export async function seed() {
       'Le jeu de démonstration requiert une base de test.',
     )
     await historicalReferences(db)
+    await seedAtlasReview(db)
     const newAccounts = []
     for (const id of [
       'solo',
@@ -92,12 +98,6 @@ export async function seed() {
     }
     if (newAccounts.length) {
       await db.query("UPDATE houses SET open=true WHERE id='valdrenn'")
-      await db.query(
-        "INSERT INTO reception_policies(fief,viable,reason) VALUES('ronce',true,'Profil du scénario de recette') ON CONFLICT DO NOTHING",
-      )
-      await db.query(
-        "UPDATE fiefs SET kind='accueil' WHERE id='ronce' AND holder IS NULL AND kind='fermé'",
-      )
     }
     return newAccounts
   })

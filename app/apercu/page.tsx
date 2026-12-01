@@ -22,8 +22,8 @@ export default function Apercu() {
         </Panel>
         <Panel title="Fonder une Maison">
           <p>
-            Commencez avec un personnage libre. Choisissez un suzerain, composez
-            vos armes et préparez votre dossier de fondation.
+            Choisissez votre bannière ducale et votre monde fondateur, puis composez
+            les armes de votre Maison et préparez son lignage.
           </p>
           <form action="/apercu/entrer" method="post">
             <input type="hidden" name="profil" value="fondation" />
@@ -31,9 +31,10 @@ export default function Apercu() {
           </form>
         </Panel>
       </div>
-      <p>
-        <a href="/">Explorer le portail public</a>
-      </p>
+      <nav className="actions" aria-label="Explorer Outreciel">
+        <a href="/atlas">Explorer l’Atlas impérial</a>
+        <a href="/">Ouvrir le portail public</a>
+      </nav>
     </Page>
   )
 }

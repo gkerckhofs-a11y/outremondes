@@ -1,10 +1,8 @@
 import { LibraryShelf, collectionEntries } from './library-navigation'
 import { publicCousins } from '../lib/genealogy'
-import { WorldRecord } from './reception'
 import { rankLabel } from '../lib/identity'
 import { IdentityDetails } from './identity'
 import { PublicNobility } from './nobility'
-import { AtlasMap } from './atlas-map'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
@@ -82,9 +80,13 @@ export async function Home({ a }: { a: Actor | null }) {
             <h2>Votre première entrée à la cour</h2>
             <p>
               Vous pouvez arriver seul et demander une place dans une Maison. Si vous venez avec
-              cinq compagnons, vous pouvez fonder la vôtre et prêter hommage à un suzerain.
+              cinq compagnons, choisissez votre bannière ducale et votre monde fondateur avant de
+              composer vos armes.
             </p>
             <a href="/regles/regles-i">Lire le guide pour débuter ↗</a>
+            <p>
+              <a href="/atlas">Explorer l’Atlas impérial ↗</a>
+            </p>
           </div>
           <div>
             <h2>La Grande Bibliothèque</h2>
@@ -250,6 +252,24 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
       <div className="cols">
         <Panel title="Sous sa bannière">
           <Emblem id={id} name={h.name} image={h.image} />
+          {original && (
+            <details className="livery">
+              <summary>Signe de livrée et version monochrome</summary>
+              <div>
+                {['', '-monochrome'].map((ext) => (
+                  <a key={ext} href={'/art/livrees/' + original.id + ext + '.svg'} download>
+                    <img
+                      width={64}
+                      height={69}
+                      alt={'Livrée de ' + original.name + (ext ? ' en monochrome' : ' en couleurs')}
+                      src={'/art/livrees/' + original.id + ext + '.svg'}
+                    />
+                    {ext ? 'Monochrome' : 'Couleurs'}
+                  </a>
+                ))}
+              </div>
+            </details>
+          )}
           {h.image && (
             <a href={'/media/' + h.image} download="blason.webp">
               Télécharger le blason
@@ -363,97 +383,7 @@ export async function Profile({ id }: { id: string }) {
     </Page>
   )
 }
-export async function Atlas({ id, systemId }: { id?: string; systemId?: string }) {
-  const additions = await rows(
-    pool(),
-    `SELECT f.id,f.system_name,coalesce(nullif(e.name,''),f.name) name FROM world_editions e JOIN fiefs f ON f.id=e.fief WHERE e.status='publié' AND NOT(f.id=ANY($1)) ORDER BY name`,
-    [catalogue.planets.map((p) => p.id)],
-  )
-  const worlds = [
-    ...catalogue.planets,
-    ...additions.map((p) => ({
-      id: p.id,
-      name: p.name,
-      system: p.system_name,
-      tag: 'Fief investi',
-    })),
-  ]
-  if (systemId) {
-    const s = catalogue.systems.find((x) => x.id === systemId)
-    if (!s) notFound()
-    return (
-      <Page title={'Système de ' + s.name} kicker="Atlas">
-        <Panel title="Planètes">
-          <Listing
-            items={worlds
-              .filter((p) => p.system === s.name)
-              .map((p) => ({ title: p.name, detail: p.tag, href: '/atlas/' + p.id }))}
-          />
-        </Panel>
-        <Panel title="Portes du Ciel connues">
-          <Listing
-            items={catalogue.systems
-              .filter((x) => s.links.includes(x.name))
-              .map((x) => ({ title: x.name, href: '/atlas/systemes/' + x.id }))}
-          />
-        </Panel>
-      </Page>
-    )
-  }
-  const p = catalogue.planets.find((x) => x.id === id)
-  if (id && !p) {
-    const custom = await one(
-      pool(),
-      "SELECT f.name,f.system_name,e.name display FROM fiefs f JOIN world_editions e ON e.fief=f.id AND e.status='publié' WHERE f.id=$1",
-      [id],
-    )
-    if (!custom) notFound()
-    return (
-      <Page title={custom.display || custom.name} kicker={'Atlas · ' + custom.system_name}>
-        <WorldRecord id={id} />
-        <a href="/atlas">Retour à l’Atlas</a>
-      </Page>
-    )
-  }
-  if (p) {
-    const system = catalogue.systems.find((x) => x.name === p.system)!
-    return (
-      <Page title={p.name} kicker={'Atlas · Système de ' + p.system} intro={p.tag}>
-        <WorldRecord id={id!} />
-        <Panel>
-          <p>{p.description}</p>
-          <p>La Porte du Ciel de ce système donne accès à {system.links.join(', ')}.</p>
-          <a href="/atlas">Retour à l’Atlas</a>
-        </Panel>
-      </Page>
-    )
-  }
-  return (
-    <Page
-      title="L’Atlas d’Outreciel"
-      kicker="Les chemins de l’Imperium"
-      intro={
-        'Neuf systèmes, ' +
-        worlds.length +
-        ' mondes connus et douze liaisons entre les Portes du Ciel.'
-      }
-    >
-      <AtlasMap />
-      <div className="tiles">
-        {catalogue.systems.map((s) => (
-          <Panel key={s.id} title={s.name}>
-            <p>Portes vers {s.links.join(', ')}.</p>
-            <Listing
-              items={worlds
-                .filter((p) => p.system === s.name)
-                .map((p) => ({ href: '/atlas/' + p.id, title: p.name, detail: p.tag }))}
-            />
-          </Panel>
-        ))}
-      </div>
-    </Page>
-  )
-}
+export { Atlas } from './world-atlas'
 export async function Library({ path, q }: { path: string[]; q: Search }) {
   const db = pool(),
     rules = path[0] === 'regles',
