@@ -1,3 +1,4 @@
+import { rankLabel } from '../lib/identity'
 import type { ReactNode } from 'react'
 import { catalogue } from '../lib/catalogue'
 export const homePath = '/accueil'
@@ -100,13 +101,13 @@ export function Select({
   items: (string | [string, string])[]
   value?: string
   required?: boolean
-  empty?: string
+  empty?: string | null
 }) {
   return (
     <label>
       {label}
       <select name={name} defaultValue={value} required={required}>
-        <option value="">{empty}</option>
+        {empty !== null && <option value="">{empty}</option>}
         {items.map((x) => {
           const [v, l] = typeof x === 'string' ? [x, x] : x
           return (
@@ -224,13 +225,26 @@ export function GameNav() {
 }
 export function FamilyList({ items }: { items: R[] }) {
   if (!items.length) return <Empty>Aucun lien reconnu à afficher.</Empty>
-  const nodes = new Map<string, { name: string; lord: boolean; historical: boolean }>(),
+  const nodes = new Map<
+      string,
+      { name: string; lord: boolean; address?: string; historical: boolean }
+    >(),
     children = new Map<string, R[]>(),
     hasParent = new Set<string>(),
     peers = new Map<string, { id: string; kind: string }[]>()
   for (const link of items) {
-    nodes.set(link.a, { name: link.nom_a, lord: link.lord_a, historical: link.hist_a })
-    nodes.set(link.b, { name: link.nom_b, lord: link.lord_b, historical: link.hist_b })
+    nodes.set(link.a, {
+      name: link.nom_a,
+      lord: link.lord_a,
+      address: link.address_a,
+      historical: link.hist_a,
+    })
+    nodes.set(link.b, {
+      name: link.nom_b,
+      lord: link.lord_b,
+      address: link.address_b,
+      historical: link.hist_b,
+    })
     if (link.kind === 'filiation' || link.kind === 'adoption') {
       children.set(link.a, [...(children.get(link.a) || []), link])
       hasParent.add(link.b)
@@ -249,7 +263,7 @@ export function FamilyList({ items }: { items: R[] }) {
       <li key={id}>
         {relation && <small>{relation === 'adoption' ? 'Enfant adopté' : 'Enfant'}</small>}
         <a href={'/personnages/' + id}>{node.name}</a>
-        {node.lord && <small>Lord</small>}
+        {node.lord && <small>{rankLabel('LORD', node.address)}</small>}
         {node.historical && <small>Historique</small>}
         {peers.get(id)?.map((peer) => (
           <span className="family-peer" key={peer.id + peer.kind}>

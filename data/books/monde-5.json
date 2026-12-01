@@ -1,7 +1,7 @@
 {
  "slug": "monde-5",
  "category": "monde",
- "title": "L’Atlas d’Outremondes",
+ "title": "L’Atlas d’Outreciel",
  "body": [
   [
    "p",
@@ -49,7 +49,7 @@
   ],
   [
    "p",
-   "Nul ne saurait donc affirmer que deux mondes reliés par une porte appartiennent à des étoiles voisines. Peut-être sont-ils séparés par des distances modestes ; peut-être se trouvent-ils aux extrémités d’une même galaxie, ou au-delà de ses limites. Le réseau des Anciens rapproche ce que nos instruments ne savent situer. Le nom d’Outremondes convient à cette immensité dont nous n’apercevons que les seuils."
+   "Nul ne saurait donc affirmer que deux mondes reliés par une porte appartiennent à des étoiles voisines. Peut-être sont-ils séparés par des distances modestes ; peut-être se trouvent-ils aux extrémités d’une même galaxie, ou au-delà de ses limites. Le réseau des Anciens rapproche ce que nos instruments ne savent situer. Le nom d’Outreciel convient à cette immensité dont nous n’apercevons que les seuils."
   ],
   [
    "p",
@@ -85,7 +85,7 @@
   ],
   [
    "p",
-   "Dans les anciennes complaintes, on lit que des voyageurs se présentaient devant les arches de sanctuaires ou que des anneaux furent retrouvés sur les rivages d’Orvane. Les cartographes distinguent aujourd’hui ces vestiges de surface, leurs stations de commande et leurs anciens relais des grandes portes orbitales qui assurent les traversées entre systèmes. Les ruines au sol n’en sont pas moins précieuses : certaines pourraient conserver des inscriptions relatives à l’usage du réseau. Les récits anciens ne permettent pas toujours de déterminer leur fonction."
+   "Dans les anciennes complaintes, on lit que des voyageurs se présentaient devant les arches de sanctuaires ou que des anneaux furent retrouvés sur les rivages d’Orvane. Les cartographes distinguent aujourd’hui ces vestiges de surface, leurs stations de commande et leurs anciens relais des grandes Portes du Ciel qui assurent les traversées entre systèmes. Les ruines au sol n’en sont pas moins précieuses : certaines pourraient conserver des inscriptions relatives à l’usage du réseau. Les récits anciens ne permettent pas toujours de déterminer leur fonction."
   ],
   [
    "p",
@@ -113,11 +113,11 @@
   ],
   [
    "p",
-   "L'Érébium, communément appelé Nacre noire pour ses reflets irisés, est une substance cristalline dont les propriétés restent imparfaitement comprises. Les écoles de Kareth et les prospecteurs d'Halys revendiquent sa redécouverte. Les Passeurs l'appellent les Larmes des Anciens : ils la préparent et la consomment pour éveiller les portes orbitales. Les gisements appartiennent aux domaines et concessions reconnus ; la Guilde doit donc acheter ses réserves auprès des producteurs ou des négociants. Les vaisseaux voyageant dans un seul système n'en consomment pas pour leur propulsion."
+   "L'Érébium, communément appelé Nacre noire pour ses reflets irisés, est une substance cristalline dont les propriétés restent imparfaitement comprises. Les écoles de Kareth et les prospecteurs d'Halys revendiquent sa redécouverte. Les Passeurs l'appellent les Larmes des Anciens : ils la préparent et la consomment pour éveiller les Portes du Ciel. Les gisements appartiennent aux domaines et concessions reconnus ; la Guilde doit donc acheter ses réserves auprès des producteurs ou des négociants. Les vaisseaux voyageant dans un seul système n'en consomment pas pour leur propulsion."
   ],
   [
    "p",
-   "La garde des grandes portes orbitales appartient à la Guilde des Passeurs, sous la protection de l'Ordre du Seuil et les obligations de neutralité de la Concorde. Les Maisons gardent leurs droits sur les planètes, les ports locaux et les voies militaires de leur domaine ; elles ne peuvent confisquer une arche ni commander aux Passeurs. Une autorisation de la Guilde ne dispense pas de l'accord territorial nécessaire au transit militaire. Les accords permanents peuvent éviter de renégocier chaque traversée. Les tarifs et la disponibilité des portes ne dépendent pas de la seule volonté du seigneur du monde principal."
+   "La garde des grandes Portes du Ciel appartient à la Guilde des Passeurs, sous la protection de l'Ordre du Seuil et les obligations de neutralité de la Concorde. Les Maisons gardent leurs droits sur les planètes, les ports locaux et les voies militaires de leur domaine ; elles ne peuvent confisquer une arche ni commander aux Passeurs. Une autorisation de la Guilde ne dispense pas de l'accord territorial nécessaire au transit militaire. Les accords permanents peuvent éviter de renégocier chaque traversée. Les tarifs et la disponibilité des portes ne dépendent pas de la seule volonté du seigneur du monde principal."
   ],
   [
    "p",
@@ -782,6 +782,14 @@
   [
    "p",
    "Élias de Sève — Solance, an 612 de la Concorde"
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

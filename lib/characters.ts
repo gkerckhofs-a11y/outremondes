@@ -1,3 +1,4 @@
+import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
 import { catalogue } from './catalogue'
 import {
@@ -15,7 +16,7 @@ import {
 import { house, publicStates, recalc, seat } from './recruit'
 
 export const getPerson = (db: Db, id: string) =>
-  one(db, 'SELECT * FROM people WHERE account=$1', [id])
+  one(db, 'SELECT *,public_rp_identity(sheet) public_identity FROM people WHERE account=$1', [id])
 export const banRoles = [
   'Fantassin',
   'Éclaireur',
@@ -75,15 +76,17 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     'Rechargez votre fiche pour reprendre sa dernière version.',
   )
   rejectDirectGrant(f)
+  const identity = identityChanges(p.sheet, f)
   const publish = f.choix === 'soumettre'
   if (p.state === 'actif') {
-    const revised = { ...p.sheet, présentation: field(f, 'présentation', 1400, false) }
+    const revised = { ...p.sheet, ...identity }
+    if ('présentation' in f) revised.présentation = field(f, 'présentation', 1400, false)
     if (f.portrait && ['duc', 'chevalier', 'emissaires', ''].includes(f.portrait))
       revised.portrait = f.portrait
     await db.query('UPDATE people SET sheet=$2,published=$3,revision=revision+1 WHERE id=$1', [
       p.id,
       revised,
-      f.publication === 'oui',
+      'publication' in f || 'présentation' in f ? f.publication === 'oui' : p.published,
     ])
     await audit(db, a.id, 'fiche.présentation', p.id)
     return
@@ -96,12 +99,11 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   if (f.situation) await declareStatus(db, a, p.id, f)
   else if (publish && !(await latestDeclaration(db, p.id)))
     await declareStatus(db, a, p.id, { situation: 'RETINUE' })
-  const sheet: Record<string, string> = { ...p.sheet }
+  const sheet: Record<string, string> = { ...p.sheet, ...identity }
   const limits: Record<string, number> = {
     nom: 80,
     origine: 120,
     présentation: 1400,
-    pronoms: 50,
     croyance: 100,
     histoire: 3500,
     ambition: 1200,

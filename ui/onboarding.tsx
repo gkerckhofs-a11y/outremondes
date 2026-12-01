@@ -1,3 +1,5 @@
+import { rankLabel } from '../lib/identity'
+import { IdentityFields, IdentityDetails } from './identity'
 import { notFound } from 'next/navigation'
 import { catalogue, skills } from '../lib/catalogue'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -233,7 +235,7 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
     back = '/fondation/' + h.id
   const members = await rows(
     db,
-    "SELECT s.account,s.agreement,a.alias,(a.verified AND NOT a.suspended AND (a.kind='player' OR (a.kind='test' AND (SELECT kind FROM campaign)='test'))) admissible,p.state,p.sheet->>'nom' nom FROM seats s JOIN accounts a ON a.id=s.account LEFT JOIN people p ON p.account=s.account WHERE s.house=$1 ORDER BY s.confirmed_at",
+    "SELECT s.account,s.agreement,a.alias,public_rp_identity(p.sheet)->>'formeAdresse' address,(a.verified AND NOT a.suspended AND (a.kind='player' OR (a.kind='test' AND (SELECT kind FROM campaign)='test'))) admissible,p.state,p.sheet->>'nom' nom FROM seats s JOIN accounts a ON a.id=s.account LEFT JOIN people p ON p.account=s.account WHERE s.house=$1 ORDER BY s.confirmed_at",
     [id],
   )
   const hom = await one(db, 'SELECT * FROM homages WHERE house=$1 ORDER BY version DESC LIMIT 1', [
@@ -271,7 +273,9 @@ export async function Foundation({ id, a }: { id?: string; a: Actor }) {
             <p key={m.account}>
               {m.nom || m.alias} · {m.state}
               {m.agreement !== h.terms_revision ? ' · à reconfirmer' : ''}
-              {m.account === h.founder ? ' · Fondateur' : ''}
+              {m.account === h.founder
+                ? ' · À la fondation de la Maison · Titre proposé : ' + rankLabel('LORD', m.address)
+                : ''}
             </p>
           ))}
           <a href="/personnage">Préparer mon personnage</a>
@@ -484,12 +488,13 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             <Portrait id={sh.portrait} name={sh.nom} />
             <h3>
               {h?.name}
-              {title ? ' · Lord' : ''}
+              {title ? ' · ' + rankLabel('LORD', sh.formeAdresse) : ''}
             </h3>
             <p>
               {sh.origine} · {catalogue.jobs.find((j) => j.id === p.profession)?.name}
             </p>
             <p>{sh.présentation}</p>
+            <IdentityDetails identity={sh} />
             <p>Croyance · {sh.croyance || 'Non renseignée'}</p>
             <p>Fonction de ban · {sh.ban || 'Aucune'}</p>
             <h3>Fiche privée</h3>
@@ -519,6 +524,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
           </Panel>
           <Panel title="Modifier ma présentation">
             <Form action="fiche" back="/personnage" values={{ revision: p.revision }}>
+              <IdentityFields sheet={sh} />
               <Area name="présentation" label="Présentation publique" value={sh.présentation} />
               <label className="check">
                 <input
@@ -587,7 +593,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   value={sh.origine}
                   placeholder="Un monde de l’Atlas ou une origine à examiner"
                 />
-                <Input label="Pronoms (facultatif)" name="pronoms" value={sh.pronoms} />
+                <IdentityFields sheet={sh} />
                 <Area label="Présentation publique" name="présentation" value={sh.présentation} />
                 <Select
                   name="portrait"
@@ -686,6 +692,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   {catalogue.jobs.find((j) => j.id === sh.métier)?.name}
                 </p>
                 <p>{sh.présentation}</p>
+                <IdentityDetails identity={p.public_identity} />
                 <details>
                   <summary>Contenu privé transmis à la régie</summary>
                   <p>{sh.histoire}</p>

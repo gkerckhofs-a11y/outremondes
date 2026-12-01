@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -13,7 +13,7 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+   "Référence : Livre des Règles intégral V0.5. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
   ],
   [
    "p",
@@ -37,7 +37,7 @@
   ],
   [
    "p",
-   "Après vérification des comptes et acceptation du premier hommage, le fondateur reçoit la dignité de Lord. Le groupe désigne un second habilité à assurer les tâches ordinaires en cas d’absence du chef. Une Maison reçoit, selon les disponibilités, un fief initial à administrer ou un établissement protégé en attente d’investiture. La régie prépare une solution de repli avant de reconnaître une fondation sans fief : le délai cible d’attribution est de deux cycles maximum. La réserve de fiefs prévue à la règle 101 permet d’anticiper les inscriptions ; aucun monde déjà reconnu n’est confisqué pour satisfaire une nouvelle inscription. L’accès au premier fief ne dépend pas exclusivement d’une exploration réussie."
+   "Après vérification des comptes et acceptation du premier hommage, le fondateur reçoit la dignité de Lord. Lors de la reconnaissance initiale de la Maison, la régie constate le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles, à partir de leurs fiches, liens consentis et actes. Le fondateur reconnu dans ce lignage possède les motifs de lignage et de titre. Ses compagnons ne deviennent pas tous nobles automatiquement ; les membres de la suite restent membres à part entière. La reconnaissance du lignage peut intervenir avec la fondation, sans attendre l’attribution d’un fief ; elle est traçable et ne donne ni dotation ni titre supplémentaire. Le groupe désigne un second habilité à assurer les tâches ordinaires en cas d’absence du chef. Une Maison reçoit, selon les disponibilités, un fief initial à administrer ou un établissement protégé en attente d’investiture. La régie prépare une solution de repli avant de reconnaître une fondation sans fief : le délai cible d’attribution est de deux cycles maximum. La réserve de fiefs prévue à la règle 101 permet d’anticiper les inscriptions ; aucun monde déjà reconnu n’est confisqué pour satisfaire une nouvelle inscription. L’accès au premier fief ne dépend pas exclusivement d’une exploration réussie."
   ],
   [
    "p",
@@ -61,7 +61,7 @@
   ],
   [
    "p",
-   "Les filiations, adoptions, unions et pactes de fraternité sont proposés par les joueurs concernés et enregistrés par les hérauts. Les liens ne sont pas imposés aux personnes réelles. Un accord peut comprendre des droits de succession, un partage de biens ou une alliance, si les parties disposent de ces droits. Une union ne transfère pas automatiquement les terres, les voix, les sceaux, un titre ni la noblesse. La filiation, l’adoption et l’admission explicite dans une lignée noble sont enregistrées par acte consenti et reconnu ; la noblesse de lignage suit cet acte. La noblesse de mérite ne se transmet pas aux descendants par elle-même."
+   "Les filiations, adoptions, unions et pactes de fraternité sont proposés par les joueurs concernés et enregistrés par les hérauts. Les liens ne sont pas imposés aux personnes réelles. Un accord peut comprendre des droits de succession, un partage de biens ou une alliance, si les parties disposent de ces droits. Une union ne transfère pas automatiquement les terres, les voix, les sceaux, un titre ni la noblesse. La filiation, l’adoption et l’admission explicite dans une lignée noble sont enregistrées par acte consenti et reconnu ; la noblesse de lignage suit cet acte. La noblesse de mérite ne se transmet pas aux descendants par elle-même. Outre l’adoubement, un anoblissement impérial exceptionnel pour services rendus à l’Imperium peut conférer la noblesse personnelle de mérite : il fait l’objet d’un acte impérial motivé, reconnu par les hérauts et validé par la régie. Il peut être célébré lors d’une cérémonie consentie ; il ne crée ni titre féodal, ni fief, ni mandat, ni voix, ni aptitude chevaleresque. Il ne s’achète pas et n’est pas attribué automatiquement sur la base de l’honneur, du prestige ou d’une récompense. La procédure détaillée et les autorités de signature seront spécifiées au lot 2, avant son ouverture. La noblesse titrée suit le titulaire de la dignité ; la succession exige sa reconnaissance."
   ],
   [
    "p",
@@ -77,11 +77,11 @@
   ],
   [
    "p",
-   "Le nom d’un personnage dans un arbre public ouvre sa fiche RP publique : nom, portrait, métier, titre reconnu, description, liens publiables et événements de sa chronique. Les hérauts valident les filiations et admissions de lignage ; aucun article ni prophétie ne crée un lien ou une noblesse sans acte. Une union ne transfère ni titre, ni ressource, ni sceau, ni noblesse sans acte d’admission reconnu. Les personnes décédées conservent une place historique sans exposer de données réelles. Un lien confidentiel n’apparaît pas dans la vue publique."
+   "Le nom d’un personnage dans un arbre public ouvre sa fiche RP publique : nom, portrait, métier, titre reconnu, description, liens publiables et événements de sa chronique. Les hérauts valident les filiations et les admissions de lignage ; aucun article ni prophétie ne crée un lien ni une noblesse sans acte. La fiche indique les formes de noblesse reconnues et publiables, sans révéler une filiation confidentielle. Le droit de port peut être vérifié sans divulguer sa source privée. Une union ne transfère ni titre, ni ressource, ni sceau, ni noblesse sans l’acte reconnu applicable. Les personnes décédées conservent une place historique sans exposer de données réelles. Un lien confidentiel n’apparaît pas dans la vue publique."
   ],
   [
    "p",
-   "La Grande Bibliothèque impériale de Solance est gratuite et contributive. Elle comprend les Livres du Monde, les Lignages, les Articles de l’Encyclopédie et les Complaintes. Tout personnage peut proposer une contribution ou correction. Les mandats éditoriaux sont séparés des droits mécaniques : les Arts valident les complaintes et œuvres ; les Sciences les articles savants et cartographiques ; les hérauts et chroniqueurs mandatés les lignages et articles historiques. La création éventuelle d’une Confrérie ou Guilde des Archivistes et sa représentation restent ouvertes ; aucun siège supplémentaire n’est automatique."
+   "La Grande Bibliothèque impériale de Solance est gratuite et contributive. Elle comprend les Livres du Monde (neuf, dont le Cérémonial des six Maisons ; seule la partie publique du Livre des Ordres secrets est accessible aux joueurs), les Lignages, les Articles de l’Encyclopédie et les Complaintes. Le guide de régie et les archives scellées ne font pas partie du corpus public. Tout personnage peut proposer une contribution ou correction. Les mandats éditoriaux sont séparés des droits mécaniques : les Arts valident les complaintes et œuvres ; les Sciences les articles savants et cartographiques ; les hérauts et chroniqueurs mandatés les lignages et articles historiques. La création éventuelle d’une Confrérie ou Guilde des Archivistes et sa représentation restent ouvertes ; aucun siège supplémentaire n’est automatique."
   ],
   [
    "p",
@@ -245,7 +245,7 @@
   ],
   [
    "p",
-   "Lord : dirige une Maison réunissant au moins les conditions reconnues de fondation. Baron : réunit au moins trois serments d’allégeance directe de Lords reconnus. Comte électeur : réunit au moins deux serments d’allégeance directe de Barons reconnus et obtient la qualité électorale. Duc : réunit au moins deux serments d’allégeance directe de Comtes électeurs reconnus. Empereur : élu parmi les Comtes électeurs selon la Grande Charte."
+   "Lord/Lady : dirige une Maison réunissant au moins les conditions reconnues de fondation. Baron/Baronne : réunit au moins trois serments d’allégeance directe de Lords reconnus. Comte électeur/Comtesse électrice : réunit au moins deux serments d’allégeance directe de Barons reconnus et obtient la qualité électorale. Duc/Duchesse : réunit au moins deux serments d’allégeance directe de Comtes électeurs reconnus. Empereur/Impératrice : élu parmi les Comtes électeurs selon la Grande Charte."
   ],
   [
    "p",
@@ -301,7 +301,7 @@
   ],
   [
    "p",
-   "Lord : fondateur et cinq autres joueurs distincts. Baron : trois Lords vassaux directs. Comte électeur : deux Barons vassaux directs. Duc : deux Comtes électeurs vassaux directs. Sous l’hypothèse de branches disjointes et minimales, cela représente des réseaux de 6, 24, 72 et 216 personnes. Les conditions de reconnaissance, de maintien et de rang restent celles des règles 17 à 21. Les personnages historiques et secondaires ne comptent pas dans les seuils joueurs."
+   "Lord/Lady : fondateur et cinq autres joueurs distincts. Baron/Baronne : trois Lords vassaux directs. Comte électeur/Comtesse électrice : deux Barons vassaux directs. Duc/Duchesse : deux Comtes électeurs vassaux directs. Sous l’hypothèse de branches disjointes et minimales, cela représente des réseaux de 6, 24, 72 et 216 personnes. Les conditions de reconnaissance, de maintien et de rang restent celles des règles 17 à 21. Les personnages historiques et secondaires ne comptent pas dans les seuils joueurs."
   ],
   [
    "h",
@@ -578,6 +578,18 @@
   [
    "p",
    "Lectures complémentaires : Livre III pour les Arts et métiers, Livre IV pour les comptes et contrats économiques, Livre V pour les campagnes et le Pass, Livre VII pour les rencontres autonomes."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "Lord et Lady, Baron et Baronne, Comte électeur et Comtesse électrice, Duc et Duchesse désignent les mêmes rangs : les seuils de fondation, d’investiture, d’allégeance, le droit de vote et les mandats sont identiques."
   ]
  ]
 }

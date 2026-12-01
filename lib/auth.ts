@@ -110,7 +110,7 @@ export async function register(f: Fields) {
   if (raw)
     await sendMail(
       email,
-      'Confirmez votre compte Outremondes',
+      'Confirmez votre compte Outreciel',
       `${origin()}/confirmer-compte?jeton=${raw}`,
     )
 }

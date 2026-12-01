@@ -1,3 +1,4 @@
+import { rankLabel } from './identity'
 import {
   audit,
   field,
@@ -208,6 +209,16 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
     await db.query(
       'INSERT INTO titles(house,person,act) SELECT $1,id,$3 FROM people WHERE account=$2',
       [h.id, h.founder, act!.id],
+    )
+    const founder = await one(
+      db,
+      "SELECT sheet->>'formeAdresse' address FROM people WHERE account=$1",
+      [h.founder],
+    )
+    await notify(
+      db,
+      h.founder,
+      `Votre titre est reconnu · ${rankLabel('LORD', founder?.address)} de la Maison ${h.name}.`,
     )
     await registerFoundation(
       db,

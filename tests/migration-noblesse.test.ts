@@ -27,7 +27,7 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
     }
     await schema(
       legacy,
-      names.filter((n) => n !== migration),
+      names.filter((n) => n < migration),
     )
     const reg = randomUUID(),
       a = randomUUID(),
@@ -56,6 +56,7 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
           account,
           {
             nom: person === p ? 'Lord ancien' : 'Cadet présumé',
+            pronoms: 'Anciens pronoms privés',
             prétention: person === q ? 'Prétention ambiguë privée' : '',
           },
         ],
@@ -110,10 +111,24 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
     assert.deepEqual(await rows(legacy, "SELECT * FROM noble_lineages WHERE id='ancienne'"), [])
     await legacy.query(sql)
     assert.deepEqual(await snapshot(legacy), after)
-    // Restore both generations to separate, empty migrated targets.
+    const identityMigration = '006-identite-rp.sql'
+    const identitySql = await readFile('migrations/' + identityMigration, 'utf8')
+    await legacy.query(identitySql)
+    await legacy.query('INSERT INTO migrations(name) VALUES($1)', [identityMigration])
+    const upgraded = await snapshot(legacy)
+    assert.deepEqual(upgraded.data, after.data)
+    assert.deepEqual(
+      (await one(legacy, 'SELECT public_rp_identity(sheet) identity FROM people WHERE id=$1', [p]))
+        ?.identity,
+      {},
+    )
+    await legacy.query(identitySql)
+    assert.deepEqual(await snapshot(legacy), upgraded)
+    // Restore all three generations to separate, empty migrated targets.
     for (const [name, backup] of [
       ['restore_old', before],
       ['restore_new', after],
+      ['restore_identity', upgraded],
     ] as const) {
       await cluster.pg.createDatabase(name)
       const dest = new pg.Pool({ connectionString: cluster.url.replace(/\/postgres$/, '/' + name) })
@@ -122,7 +137,7 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
       await restore(dest, backup)
       const recovered = await snapshot(dest)
       assert.equal(recovered.campaign?.reference_rules, 'V0.5')
-      assert.deepEqual(recovered, after)
+      assert.deepEqual(recovered, upgraded)
       assert.equal((await one(dest, 'SELECT rules FROM people WHERE id=$1', [p]))?.rules, 'V0.4')
       await assert.rejects(restore(dest, backup), /neuve/)
     }

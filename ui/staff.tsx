@@ -1,3 +1,4 @@
+import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
 import { allowed, audit, one, pool, rows, type Actor } from '../lib/db'
 import { Form, Input, Area, Select, Btn, Page, Panel, Empty } from './shared'
@@ -17,7 +18,12 @@ export async function Staff({ a }: { a: Actor }) {
         `SELECT p.id,p.revision,p.sheet,h.name maison FROM people p JOIN houses h ON h.id=p.house WHERE p.state='soumis' ORDER BY p.id`,
       )
     : []
-  const houses = reg ? await rows(db, 'SELECT * FROM houses ORDER BY name') : []
+  const houses = reg
+    ? await rows(
+        db,
+        `SELECT h.*,p.sheet->>'formeAdresse' AS address FROM houses h LEFT JOIN people p ON p.account=h.founder ORDER BY h.name`,
+      )
+    : []
   const fiefs = reg ? await rows(db, 'SELECT * FROM fiefs ORDER BY system_name,name') : []
   const reserve = fiefs.filter(
     (x) =>
@@ -68,7 +74,7 @@ export async function Staff({ a }: { a: Actor }) {
   const acts = reg
     ? await rows(
         db,
-        `SELECT x.id,x.kind,x.created_at,x.details,x.rules,h.name,a.alias FROM acts x JOIN houses h ON h.id=x.house JOIN accounts a ON a.id=x.actor ORDER BY x.created_at DESC`,
+        `SELECT x.id,x.kind,x.created_at,x.details,x.rules,h.name,a.alias,tp.id AS title_person,tp.sheet->>'nom' AS title_name,tp.sheet->>'formeAdresse' AS title_address,t.ended_at FROM acts x JOIN houses h ON h.id=x.house JOIN accounts a ON a.id=x.actor LEFT JOIN titles t ON t.act=x.id LEFT JOIN people tp ON tp.id=t.person ORDER BY x.created_at DESC`,
       )
     : []
   const claims = reg
@@ -183,9 +189,10 @@ export async function Staff({ a }: { a: Actor }) {
                       <p>Aucun membre noble proposé au titre du lignage.</p>
                     )}
                     <p>
-                      La reconnaissance active la Maison en Conservation, le Lord et les personnages
-                      inclus. Elle inscrit 6 crédits. L’investiture inscrit également 4 vivres, 2
-                      alliages, 1 Nacre et une légion.
+                      La reconnaissance attribue le titre de {rankLabel('LORD', h.address)} à la
+                      personne qui fonde la Maison, active les personnages inclus et place la Maison
+                      en Conservation. Elle inscrit 6 crédits. L’investiture inscrit également 4
+                      vivres, 2 alliages, 1 Nacre et une légion.
                     </p>
                     <Form
                       action="reconnaître"
@@ -499,6 +506,12 @@ export async function Staff({ a }: { a: Actor }) {
                 <p>
                   Acte {x.id} · Règles {x.rules} · Validé par {x.alias}
                 </p>
+                {x.title_person && (
+                  <p>
+                    Titre enregistré · {rankLabel('LORD', x.title_address)} · {x.title_name}
+                    {x.ended_at && ' · Titre terminé'}
+                  </p>
+                )}
                 {x.details.suzerain && (
                   <p>
                     Suzerain · {houses.find((h) => h.id === x.details.suzerain)?.name} · Hommage

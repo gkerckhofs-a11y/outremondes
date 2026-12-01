@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -13,7 +13,7 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.4, en particulier règles 39 et 81 à 98. Les procédures d’accueil, invitations et clôture de rencontre sont des modalités pratiques proposées ; aucun effet mécanique nouveau n’est créé sans validation du règlement."
+   "Référence : Livre des Règles intégral V0.5, en particulier règles 39 et 81 à 98. Les procédures d’accueil, invitations et clôture de rencontre sont des modalités pratiques proposées ; aucun effet mécanique nouveau n’est créé sans validation du règlement."
   ],
   [
    "p",
@@ -25,7 +25,7 @@
   ],
   [
    "p",
-   "Les rencontres entre joueurs sont le cœur de la vie physique d’Outremondes. Une Maison peut réunir sa famille, deux diplomates organiser une entrevue, les Arts inviter à un salon, les Sciences à un colloque ou les marchands à une foire. Les joueurs sont libres de proposer ces moments, même si leur Maison joue gratuitement. Le Ludificateur ne prélève aucune commission sur les rencontres communautaires."
+   "Les rencontres entre joueurs sont le cœur de la vie physique d’Outreciel. Une Maison peut réunir sa famille, deux diplomates organiser une entrevue, les Arts inviter à un salon, les Sciences à un colloque ou les marchands à une foire. Les joueurs sont libres de proposer ces moments, même si leur Maison joue gratuitement. Le Ludificateur ne prélève aucune commission sur les rencontres communautaires."
   ],
   [
    "h",
@@ -33,11 +33,11 @@
   ],
   [
    "p",
-   "Les Maisons, guildes et Ordres peuvent proposer des réunions, cérémonies, banquets, conseils, salons, tournois sans combat réel et autres rassemblements RP. Ils publient les conditions de participation et les invitations. Les résultats mécaniques d’un événement non supervisé sont limités aux actions ordinaires que le terminal permet déjà de réaliser, notamment les contrats, les votes autorisés et les œuvres. Aucune faction ne peut s’attribuer seule un résultat militaire ou une relique."
+   "Tout personnage actif peut organiser en son nom une rencontre sociale ou une intrigue locale ; un mandat est nécessaire pour représenter une Maison, une guilde ou un Ordre. La Saison mondaine réunit notamment les Conseils de Maison, bals, mariages, funérailles, banquets diplomatiques, salons littéraires, audiences seigneuriales, visites de courtoisie, investitures et réceptions des débutants. Les hôtes publient les conditions de participation et les invitations, choisissent librement leur programme et peuvent préparer des indices locaux selon la règle 84. Les coutumes de cour, les fiches du Livre VII et les services du Gardien des Cérémonials facilitent l’organisation ; aucun arbitre, Pass ou autorisation exceptionnelle de scénario n’est exigé pour une rencontre sociale sans effet extraordinaire. Les danses et scènes sont facultatives et consenties. Une présence, un rendez-vous, une place d’honneur ou une cérémonie ne donne aucune récompense automatique ; une union, succession ou dignité nécessite son acte reconnu. Les résultats mécaniques d’un événement non supervisé sont limités aux actions ordinaires que le terminal permet déjà de réaliser, notamment les contrats, les votes autorisés et les œuvres. Aucune faction ne peut s’attribuer seule un résultat militaire ou une relique."
   ],
   [
    "p",
-   "Les rencontres organisées librement par les joueurs constituent le cœur de la vie physique d’Outremondes. Le Ludificateur ne prélève pas de commission sur ces rencontres communautaires. Il peut proposer ponctuellement des événements officiels avec des conditions et un prix annoncés, par exemple une assemblée de délégations. Les activités sociales, politiques, professionnelles, commerciales ordinaires et défensives restent accessibles sans abonnement individuel ni Pass de Maison. Le Pass stratégique collectif ouvre l’expansion selon les règles 105 et 106 ; il n’achète ni ressource, ni titre, ni résultat."
+   "Les rencontres organisées librement par les joueurs constituent le cœur de la vie physique d’Outreciel. Le Ludificateur ne prélève pas de commission sur ces rencontres communautaires. Il peut proposer ponctuellement des événements officiels avec des conditions et un prix annoncés, par exemple une assemblée de délégations. Les activités sociales, politiques, professionnelles, commerciales ordinaires et défensives restent accessibles sans abonnement individuel ni Pass de Maison. Le Pass stratégique collectif ouvre l’expansion selon les règles 105 et 106 ; il n’achète ni ressource, ni titre, ni résultat."
   ],
   [
    "h",
@@ -373,7 +373,7 @@
   ],
   [
    "p",
-   "Outremondes peut prendre la forme d’une Cour impériale, d’un banquet de Maison, d’un Jardin des Arts, d’une assemblée, d’un tournoi, d’une expédition ou d’un grand rassemblement de campagne. Chaque événement officiel annonce son lieu, sa durée, son programme, ses conditions de participation, ses zones de jeu et ses possibilités d’action. Les événements peuvent accueillir des personnages qui ne possèdent aucune fonction militaire."
+   "Outreciel peut prendre la forme d’une Cour impériale, d’un banquet de Maison, d’un Jardin des Arts, d’une assemblée, d’un tournoi, d’une expédition ou d’un grand rassemblement de campagne. Chaque événement officiel annonce son lieu, sa durée, son programme, ses conditions de participation, ses zones de jeu et ses possibilités d’action. Les événements peuvent accueillir des personnages qui ne possèdent aucune fonction militaire."
   ],
   [
    "p",
@@ -389,7 +389,7 @@
   ],
   [
    "p",
-   "Chaque Maison est encouragée à porter ses couleurs, son blason et ses sceaux collectifs sur une bannière ou des éléments de costume. Les distinctions personnelles, l’insigne d’un Ordre et le signe d’une guilde peuvent se côtoyer. Les armures et accessoires ne valent pas preuve de la dignité d’un personnage : celle-ci est inscrite dans le registre. Les nobles peuvent représenter leur lame au fourreau et leur bouclier par un signe symbolique ; les coutumes locales et l’autorisation réelle du lieu priment. Aucun achat réel ne confère une compétence, une unité, un rang ou un droit de combat."
+   "Chaque Maison est encouragée à porter ses couleurs, son blason et ses sceaux collectifs sur une bannière ou des éléments de costume. Les distinctions personnelles, l’insigne d’un Ordre et le signe d’une guilde peuvent se côtoyer. Les armures et accessoires ne valent pas preuve de la dignité d’un personnage : celle-ci est inscrite dans le registre. La lame nobiliaire portée au fourreau et le boîtier de bouclier intégré au costume sont des signes du privilège reconnu ; la coutume locale peut imposer le dépôt symbolique des lames, leur scellement ou une tenue sans accessoire. Le port réel d’un accessoire, même décoratif, dépend toujours du lieu, de l’autorisation de l’hôte et des consignes HRP. Une représentation visuelle ou symbolique gratuite suffit ; aucun achat réel ne confère une compétence, une unité, un rang ou un droit de combat."
   ],
   [
    "p",
@@ -413,7 +413,7 @@
   ],
   [
    "p",
-   "Les personnages, lieux, reliques et équipements peuvent recevoir une identité numérique unique, représentée par un QR code ou un autre identifiant remis par l’organisation. Le scan ouvre les seules informations et actions autorisées. Il ne permet pas de copier un objet, de changer son détenteur sans confirmation ou de valider un résultat dont les conditions n’ont pas été établies."
+   "Les personnages, lieux, reliques et équipements reconnus peuvent recevoir une identité numérique unique. Les supports de consultation, représentés par un QR code, un code court ou un document autorisé, relèvent de trois niveaux. A : l’hôte peut créer des indices d’ambiance propres à sa rencontre, avec une description commune et des notes par compétence ; aucun effet exceptionnel, titre, ressource ou fait canonique nouveau. B : il peut instancier un modèle reconnu de régie, sans modifier ses révélations protégées ou ajouter d’effet. C : un objet ou une mission officielle relève du registre et de la validation prévus. La lecture d’un indice préparé est gratuite, n’utilise pas d’action personnelle et ne récompense pas la présence ; l’analyse approfondie suit la règle 37. Le serveur ne remet que les informations auxquelles le personnage a droit. Le scan ne copie pas un objet, ne change pas sa garde, ne prouve pas une présence et ne valide pas un résultat dont les conditions n’ont pas été établies. Des fiches papier autorisées constituent une alternative pour les rencontres locales."
   ],
   [
    "p",
@@ -682,6 +682,14 @@
   [
    "p",
    "Livre I — Débuter dans l’Imperium ; Livre III — Les Métiers et les Guildes ; Livre V — Les Guerres de l’Imperium ; Livre VI — La Lame et le Souffle. Les actes et compétences suivent toujours leur propre règle."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

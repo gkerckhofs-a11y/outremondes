@@ -89,7 +89,7 @@
   ],
   [
    "p",
-   "Le Commerce, les Sciences et les Arts comptent parmi les corporations dont la représentation impériale est historiquement reconnue. Autour d’elles gravitent des confréries de passeurs, des compagnies d’exploration, des associations d’artisans et d’autres métiers qui disposent de droits divers. Certaines revendiquent une charte autonome. D’autres préfèrent conserver leur rattachement à une corporation plus vaste ou leurs accords locaux."
+   "Le Commerce, les Sciences et les Arts comptent parmi les corporations dont la représentation impériale est historiquement reconnue. Les Passeurs et les Explorateurs constituent deux guildes autonomes reconnues, sans siège impérial automatique. Les associations d’artisans et autres compagnies disposent de droits divers et peuvent solliciter leurs propres chartes. Certaines préfèrent conserver leur rattachement à une corporation plus vaste ou leurs accords locaux."
   ],
   [
    "p",
@@ -593,7 +593,7 @@
   ],
   [
    "h",
-   "VI. Les confréries et les compagnies"
+   "VI. Les guildes autonomes, confréries et compagnies"
   ],
   [
    "p",
@@ -613,7 +613,7 @@
   ],
   [
    "p",
-   "La Guilde des Passeurs, constituée en corps autonome après les Guerres des Trois Portes et confirmée par le pacte de neutralité de 271, détient la garde exclusive des portes orbitales reconnues. Aucun seigneur ne possède une arche du seul fait de gouverner un monde voisin. La Guilde n'est pas vassale des Maisons ; elle répond devant la Concorde et la Cour des Sceaux. Ses tarifs et conditions de service sont publics pour des prestations comparables. Les trois sièges historiques du Commerce, des Sciences et des Arts ne préjugent pas de la représentation nouvelle des Passeurs, laquelle relève d'un acte impérial distinct."
+   "La Guilde des Passeurs, constituée en corps autonome après les Guerres des Trois Portes et confirmée par le pacte de neutralité de 271, détient la garde exclusive des Portes du Ciel reconnues. Aucun seigneur ne possède une arche du seul fait de gouverner un monde voisin. La Guilde n'est pas vassale des Maisons ; elle répond devant la Concorde et la Cour des Sceaux. Ses tarifs et conditions de service sont publics pour des prestations comparables. Les trois sièges historiques du Commerce, des Sciences et des Arts ne préjugent pas de la représentation nouvelle des Passeurs, laquelle relève d'un acte impérial distinct."
   ],
   [
    "p",
@@ -657,7 +657,7 @@
   ],
   [
    "p",
-   "Orvane et Kareth accueillent de nombreuses compagnies. Depuis le réveil des confins, plusieurs d’entre elles demandent une charte qui protégerait la reconnaissance de leurs travaux et leur liberté de choisir leurs mécènes. Leur avenir institutionnel demeure ouvert."
+   "Orvane et Kareth accueillent de nombreuses compagnies. La Guilde autonome des Explorateurs protège la reconnaissance de leurs travaux et leur liberté de choisir leurs mécènes. Ses membres négocient des dossiers géographiques reconnus, des études et des droits de connaissance ; une vente de dossier n’est jamais une investiture. Sa représentation impériale exige un acte distinct : les trois sièges historiques ne sont pas modifiés par sa reconnaissance."
   ],
   [
    "h",
@@ -721,7 +721,7 @@
   ],
   [
    "p",
-   "Une contribution destinée à l’entretien des passages pourrait être soutenue par des seigneurs qui en assurent la garde. Le Commerce pourrait craindre son effet sur les prix et les livraisons. Les Sciences pourraient demander qu’une part des recettes finance les travaux nécessaires. Les artistes pourraient rappeler les engagements pris envers les pèlerins et les communautés des confins. Les Passeurs pourraient présenter leurs propres relevés et proposer des conditions de service."
+   "Une contribution destinée à l’entretien des passages pourrait être soutenue par les Passeurs et les seigneurs qui utilisent leurs services ; les seigneurs n’en assurent pas la garde. Le Commerce pourrait craindre son effet sur les prix et les livraisons. Les Sciences pourraient demander qu’une part des recettes finance les travaux nécessaires. Les artistes pourraient rappeler les engagements pris envers les pèlerins et les communautés des confins. Les Passeurs pourraient présenter leurs propres relevés et proposer des conditions de service."
   ],
   [
    "p",
@@ -1006,6 +1006,14 @@
   [
    "p",
    "Élias de Sève — Solance, an 612 de la Concorde"
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

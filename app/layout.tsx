@@ -9,9 +9,9 @@ import '@fontsource/source-sans-3/latin-400.css'
 import '@fontsource/source-sans-3/latin-600.css'
 import './style.css'
 export const metadata: Metadata = {
-  title: { default: 'Les Complaintes d’Outremondes', template: '%s · Outremondes' },
+  title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
-    'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium.',
+    'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.',
 }
 export const dynamic = 'force-dynamic'
 export default async function Layout({ children }: { children: ReactNode }) {
@@ -34,12 +34,12 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </a>
         <header className="mast">
           <div className="wrap mast-inner">
-            <a className="brand" href="/" aria-label="Les Complaintes d’Outremondes, accueil">
+            <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
               <span className="brand-star" aria-hidden="true">
                 ✷
               </span>
               <span>
-                Les Complaintes<strong>d’Outremondes</strong>
+                Les Complaintes<strong>d’Outreciel</strong>
               </span>
             </a>
             <nav className="desktop-nav" aria-label="Navigation principale">
@@ -58,7 +58,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <footer className="foot">
           <div className="wrap">
             <a className="foot-title" href="/">
-              Les Complaintes d’Outremondes
+              Les Complaintes d’Outreciel
             </a>
             <span>Un jeu de rôle du Ludificateur</span>
             <nav>

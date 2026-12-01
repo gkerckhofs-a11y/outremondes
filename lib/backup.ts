@@ -77,13 +77,12 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     )
     const schema = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map((x) => x.name)
     const fix = '005-noblesse-v05.sql'
-    const legacy =
-      schema.at(-1) === fix &&
-      JSON.stringify(schema.slice(0, -1)) === JSON.stringify(copy.migrations)
+    const pending = schema.slice(copy.migrations.length)
+    const legacy = pending.includes(fix)
     requireThat(
-      (JSON.stringify(schema) === JSON.stringify(copy.migrations) &&
-        kind?.reference_rules === copy.campaign?.reference_rules) ||
-        legacy,
+      JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
+        pending.every((name) => [fix, '006-identite-rp.sql'].includes(name)) &&
+        (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
       'Les migrations doivent correspondre.',
     )

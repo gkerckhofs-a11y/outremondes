@@ -1,3 +1,5 @@
+import { rankLabel } from '../lib/identity'
+import { IdentityDetails } from './identity'
 import { PublicNobility } from './nobility'
 import { AtlasMap } from './atlas-map'
 import { notFound } from 'next/navigation'
@@ -33,11 +35,11 @@ export async function Home({ a }: { a: Actor | null }) {
         />
         <div className="wrap hero-inner">
           <div className="hero-copy">
-            <p className="eyebrow">Le jeu de rôle de l’Imperium</p>
+            <p className="eyebrow">Le jeu de rôle de l’Imperium d’Outreciel</p>
             <h1>
               Les Complaintes
               <br />
-              d’Outremondes
+              d’Outreciel
             </h1>
             <p>
               Rejoignez une Maison, siégez à son Conseil et écrivez avec d’autres joueurs l’histoire
@@ -127,7 +129,7 @@ export function Discover() {
             title: 'Les Guildes du Commerce, des Sciences et des Arts',
           },
           { href: '/bibliotheque/monde-4', title: 'Les quatre Ordres de chevalerie' },
-          { href: '/atlas', title: 'Les mondes et les portes' },
+          { href: '/atlas', title: 'Les mondes et les Portes du Ciel' },
           { href: '/gazette', title: 'La Gazette impériale' },
         ]}
       />
@@ -288,7 +290,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               detail: p.historical
                 ? 'Personnage historique'
                 : p.lord
-                  ? 'Lord de la Maison'
+                  ? rankLabel('LORD', p.identity.formeAdresse) + ' de la Maison'
                   : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre',
             }))}
           />
@@ -327,9 +329,11 @@ export async function Profile({ id }: { id: string }) {
     >
       <Portrait id={p.portrait} name={p.nom} />
       <p>
-        <a href={'/maisons/' + p.house}>{p.maison}</a> · {p.lord ? 'Lord · ' : ''}
+        <a href={'/maisons/' + p.house}>{p.maison}</a> ·{' '}
+        {p.lord ? rankLabel('LORD', p.identity.formeAdresse) + ' · ' : ''}
         {catalogue.jobs.find((j) => j.id === p.profession)?.name} {p.origine}
       </p>
+      <IdentityDetails identity={p.identity} />
       <PublicNobility eligible={p.eligible} kinds={p.public_kinds} />
       {p.source && <p>Source · {p.source}</p>}
       <Panel title="Liens reconnus">
@@ -357,7 +361,7 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
               .map((p) => ({ title: p.name, detail: p.tag, href: '/atlas/' + p.id }))}
           />
         </Panel>
-        <Panel title="Portes connues">
+        <Panel title="Portes du Ciel connues">
           <Listing
             items={catalogue.systems
               .filter((x) => s.links.includes(x.name))
@@ -375,7 +379,7 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
       <Page title={p.name} kicker={'Atlas · Système de ' + p.system} intro={p.tag}>
         <Panel>
           <p>{p.description}</p>
-          <p>La porte du système relie {system.links.join(', ')}.</p>
+          <p>La Porte du Ciel de ce système donne accès à {system.links.join(', ')}.</p>
           <a href="/atlas">Retour à l’Atlas</a>
         </Panel>
       </Page>
@@ -383,9 +387,9 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
   }
   return (
     <Page
-      title="L’Atlas d’Outremondes"
+      title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
-      intro="Neuf systèmes, vingt-cinq mondes connus et douze liaisons entre les portes."
+      intro="Neuf systèmes, vingt-cinq mondes connus et douze liaisons entre les Portes du Ciel."
     >
       <AtlasMap />
       <div className="tiles">
@@ -421,7 +425,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             edition: e.version,
             date: new Date(e.updated_at).toLocaleDateString('fr-BE'),
           }
-        : { ...b, edition: 0, date: b.category === 'guide' ? '30/11/2026' : '29–30/11/2026' }
+        : { ...b, edition: 0, date: '01/12/2026' }
     })
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
@@ -573,7 +577,11 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       'Lignages de l’Imperium',
       [
         ...hs.map((h) => ({ href: '/maisons/' + h.id + '/lignage', title: 'Maison ' + h.name })),
-        ...people.map((p) => ({ href: '/personnages/' + p.id, title: p.nom })),
+        ...people.map((p) => ({
+          href: '/personnages/' + p.id,
+          title: p.nom,
+          detail: p.lord ? rankLabel('LORD', p.identity.formeAdresse) : undefined,
+        })),
       ],
     ],
     [

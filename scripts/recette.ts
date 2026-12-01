@@ -113,7 +113,7 @@ try {
   const errors: string[] = []
   for (const page of [p, m]) page.on('pageerror', (e) => errors.push(e.message))
   await p.goto(base)
-  await expect(p.getByRole('heading', { name: 'Les Complaintes d’Outremondes' })).toBeVisible()
+  await expect(p.getByRole('heading', { name: 'Les Complaintes d’Outreciel' })).toBeVisible()
   expect(await p.locator('.house-row .house-cell').count()).toBe(6)
   await p.screenshot({ path: dir + '/portail-ordinateur.png', fullPage: true })
   await m.goto(base)
@@ -131,6 +131,8 @@ try {
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()
   await p.goto(base + '/atlas')
+  await expect(p.getByRole('heading', { name: 'L’Atlas d’Outreciel' })).toBeVisible()
+  await expect(p.locator('main')).toContainText('Portes du Ciel')
   expect(await p.locator('.atlas-map line').count()).toBe(12)
   await p.goto(base + '/atlas/systemes/meros')
   await expect(p.getByRole('link', { name: /Ronce/ })).toBeVisible()
@@ -195,6 +197,12 @@ try {
   await p.reload()
   await p.getByRole('button', { name: 'Confirmer ma place' }).click()
   await p.getByLabel('Nom du personnage').fill('Ariane de Meros')
+  await p.getByRole('combobox', { name: /Genre du personnage/ }).selectOption('autre')
+  await p.getByLabel(/Autodésignation si/).fill('Identité personnelle de recette')
+  await p.getByLabel(/Pronoms du personnage/).fill('Pronom privé de recette')
+  await p.getByLabel('Forme d’adresse des titres').selectOption('masculine')
+  await p.getByRole('button', { name: 'Enregistrer le brouillon' }).click()
+  await expect(p.getByLabel(/Autodésignation si/)).toHaveValue('Identité personnelle de recette')
   await p.getByLabel('Monde d’origine').fill('Meros')
   await p.getByLabel('Présentation publique').fill('Chroniqueuse de test')
   await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
@@ -216,7 +224,10 @@ try {
   await p.screenshot({ path: dir + '/terminal.png', fullPage: true })
   await p.goto(base + '/personnage')
   await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
-  expect(await p.locator('main').innerText()).not.toContain('Rumeur privée')
+  expect(await p.content()).not.toMatch(
+    /Rumeur privée|Identité personnelle de recette|Pronom privé de recette/,
+  )
+  await expect(p).toHaveTitle(/Outreciel/)
   success(
     'Inscription mobile, confirmation sur un second appareil, candidature, quatre étapes de fiche et terminal personnel',
   )
@@ -286,6 +297,9 @@ try {
       choix: 'soumettre',
       revision,
       nom: 'Fondateur numéro ' + i,
+      genre: i === 0 ? 'femme' : 'homme',
+      formeAdresse: i === 0 ? 'féminine' : 'masculine',
+      diffusionAdresse: 'publique',
       situation: i < 4 ? 'LINEAGE' : 'RETINUE',
       fondement: 'ADMISSION',
       provenance: 'Acte confidentiel de test nobiliaire',
@@ -352,6 +366,21 @@ try {
   await expect(visiteur.getByText(/Droit de port reconnu pour la lame/)).toBeVisible()
   expect(await visiteur.content()).not.toMatch(
     /Acte confidentiel de test nobiliaire|Motifs publics · Noblesse de lignage|<[^>]+>Lord de la Maison/,
+  )
+  await visiteur.goto(base + '/maisons/' + hid)
+  await expect(visiteur.getByText('Lady de la Maison', { exact: true })).toBeVisible()
+  await visiteur.getByRole('link', { name: /Fondateur numéro 0/ }).click()
+  await expect(visiteur.locator('main')).toContainText('Lady')
+  await fc.goto(base + '/jeu')
+  await expect(fc.getByText(/Titre féodal · Lady/)).toBeVisible()
+  await fc.goto(base + '/personnage')
+  await fc.getByLabel('Visibilité de la forme d’adresse').selectOption('privée')
+  await fc.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await visiteur.reload()
+  await expect(visiteur.locator('main')).toContainText('Titulaire de la seigneurie')
+  await expect(visiteur.locator('main')).not.toContainText('Lady')
+  success(
+    'Identité RP en brouillon, Lady fondatrice et changement de visibilité sur la fiche publique',
   )
   await visiteur.goto(base + '/regie/noblesse')
   await expect(visiteur.getByRole('heading', { name: 'Se connecter' })).toBeVisible()

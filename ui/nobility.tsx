@@ -1,3 +1,4 @@
+import { rankLabel } from '../lib/identity'
 import { books } from '../lib/catalogue'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -78,7 +79,7 @@ export async function PrivateNobility({
     ),
     one(
       db,
-      'SELECT h.name FROM titles t JOIN houses h ON h.id=t.house WHERE t.person=$1 AND t.ended_at IS NULL',
+      `SELECT h.name,p.sheet->>'formeAdresse' address FROM titles t JOIN people p ON p.id=t.person JOIN houses h ON h.id=t.house WHERE t.person=$1 AND t.ended_at IS NULL`,
       [person],
     ),
     rows(
@@ -90,7 +91,10 @@ export async function PrivateNobility({
   const active = grounds.filter((g) => g.status === 'ACTIVE')
   return (
     <Panel title="Noblesse et droits reconnus">
-      <p>Titre féodal · {title ? 'Lord de la Maison ' + title.name : 'Aucun titre'}</p>
+      <p>
+        Titre féodal ·{' '}
+        {title ? rankLabel('LORD', title.address) + ' de la Maison ' + title.name : 'Aucun titre'}
+      </p>
       <p>Mandats · {[...new Set(mandates.map((m) => m.role))].join(', ') || 'Aucun mandat'}</p>
       <PublicNobility
         eligible={active.length > 0}
@@ -148,7 +152,7 @@ export async function NobilityDesk({ a }: { a: Actor }) {
   )
   const grounds = await rows(
     db,
-    `SELECT n.person,n.kind,n.source,n.visibility,p.sheet->>'nom' nom,h.name FROM nobility_recognitions n JOIN nobility_acts a ON a.id=n.source JOIN people p ON p.id=n.person LEFT JOIN houses h ON h.id=a.house WHERE n.status='ACTIVE' AND ($1 OR (n.kind='LINEAGE' AND a.house=ANY($2::text[]))) ORDER BY nom,n.kind`,
+    `SELECT n.person,n.kind,n.source,n.visibility,CASE WHEN $1 THEN p.sheet->>'formeAdresse' ELSE public_rp_identity(p.sheet)->>'formeAdresse' END address,p.sheet->>'nom' nom,h.name FROM nobility_recognitions n JOIN nobility_acts a ON a.id=n.source JOIN people p ON p.id=n.person LEFT JOIN houses h ON h.id=a.house WHERE n.status='ACTIVE' AND ($1 OR (n.kind='LINEAGE' AND a.house=ANY($2::text[]))) ORDER BY nom,n.kind`,
     [staff, scopes],
   )
   const old = staff
@@ -283,7 +287,9 @@ export async function NobilityDesk({ a }: { a: Actor }) {
         {grounds.map((g) => (
           <details className="record" key={g.person + g.kind + g.source}>
             <summary>
-              {g.nom} · {kindNames[g.kind]} · {g.name}
+              {g.nom} · {kindNames[g.kind]} ·{' '}
+              {g.kind === 'TITLE' && rankLabel('LORD', g.address) + ' · '}
+              {g.name}
             </summary>
             <p>
               Acte {g.source} · {g.visibility === 'PUBLIC' ? 'Public' : 'Confidentiel'}

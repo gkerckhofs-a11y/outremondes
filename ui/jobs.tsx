@@ -19,6 +19,10 @@ export function JobPicker({
     get = (s: string) => skills.find((o) => o.id === s)
   return (
     <>
+      <p>
+        Tous les métiers, compétences et fonctions de ban sont ouverts à chaque personnage, quel que
+        soit son genre.
+      </p>
       <label>
         Métier civil
         <select

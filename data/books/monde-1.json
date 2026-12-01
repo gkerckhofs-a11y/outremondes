@@ -281,7 +281,7 @@
   ],
   [
    "p",
-   "Le champ énergétique d’une armure chevaleresque repousse les projectiles conventionnels. Seule une lame énergétique peut traverser cette protection. La Charte réserve le port de ces armures aux chevaliers reconnus. C’est pourquoi les légions et les chevaliers occupent des places distinctes dans les guerres des Maisons. La chevalerie n’est pourtant ni un droit du sang ni un commerce de privilèges : elle exige une investiture et un serment."
+   "Les nobles reconnus, de lignage, de titre ou de mérite, jouissent du privilège de la lame et du bouclier ordinaires : le champ ordinaire repousse les projectiles et les impacts trop rapides, et une lame adaptée peut le franchir. Le champ énergétique consacré d’une armure chevaleresque repousse également les projectiles conventionnels ; seule une lame énergétique compatible peut le franchir. La Charte réserve les armures consacrées aux chevaliers reconnus. L’adoubement ou un anoblissement exceptionnel par acte impérial confère une noblesse personnelle de mérite ; l’anoblissement ne confère pas l’armure sacrée. C’est pourquoi les légions et les chevaliers occupent des places distinctes dans les guerres des Maisons. La chevalerie n’est pourtant ni un droit du sang ni un commerce de privilèges : elle exige une investiture et un serment."
   ],
   [
    "h",
@@ -533,7 +533,7 @@
   ],
   [
    "p",
-   "La Guilde des Passeurs détient depuis le pacte de neutralité de 271 la garde des grandes portes orbitales ; l'Ordre du Seuil protège ses installations sans servir les guerres des Maisons. Les autres corporations, confréries et compagnies, notamment artisans, cartographes, explorateurs et maîtres de compagnies libres, négocient leurs propres chartes. La représentation de toute corporation supplémentaire demeure soumise aux dispositions communes des deux chambres."
+   "La Guilde des Passeurs détient depuis le pacte de neutralité de 271 la garde des grandes Portes du Ciel ; l'Ordre du Seuil protège ses installations sans servir les guerres des Maisons. Les Explorateurs disposent aujourd’hui d’une guilde autonome ; leur reconnaissance ne leur donne pas de siège impérial automatique. Les autres corporations, notamment artisans et compagnies libres, négocient leurs propres chartes. La représentation de toute corporation supplémentaire demeure soumise aux dispositions communes des deux chambres."
   ],
   [
    "h",
@@ -561,7 +561,7 @@
   ],
   [
    "p",
-   "La Grande Charte protège les privilèges reconnus, soumet le trône à la parole donnée et affirme le droit d’être entendu avant une déchéance. Elle ne rend pas les mondes identiques : chaque Maison conserve ses traditions, ses obligations et ses usages dans les limites des lois communes. La loi impériale règle les affaires qui dépassent les frontières des fiefs ; les juges et les chambres en disputent parfois l’interprétation."
+   "La Grande Charte protège les privilèges reconnus, soumet le trône à la parole donnée et affirme le droit d’être entendu avant une déchéance. Les hérauts distinguent le lignage, le titre et le mérite personnel. Les Gardiens des Cérémonials transmettent les usages propres aux cours, dont les bals, unions, funérailles et visites ; le Cérémonial des six Maisons en conserve les formes. Les dignités et les voix ne se déduisent pas d’une place d’honneur au banquet. Elle ne rend pas les mondes identiques : chaque Maison conserve ses traditions, ses obligations et ses usages dans les limites des lois communes. La loi impériale règle les affaires qui dépassent les frontières des fiefs ; les juges et les chambres en disputent parfois l’interprétation."
   ],
   [
    "h",
@@ -589,7 +589,7 @@
   ],
   [
    "p",
-   "Il est des temps de paix plus inquiétants que les années de guerre. À Solance, les chambres discutent des privilèges commerciaux, du droit de coloniser les mondes retrouvés et du financement des explorations. Chaque Maison craint que les lois de demain n’accordent à ses rivales ce qu’elle n’a pu obtenir autrefois."
+   "Il est des temps de paix plus inquiétants que les années de guerre. Les marchands redoutent les pirates des confins et les corsaires, dont certains reçoivent secrètement l’argent d’une Maison pour troubler le commerce d’une autre. La justice examine les preuves et les lettres de course ; la rumeur ne suffit pas à condamner le mandant. À Solance, les chambres discutent des privilèges commerciaux, du droit de coloniser les mondes retrouvés et du financement des explorations. Chaque Maison craint que les lois de demain n’accordent à ses rivales ce qu’elle n’a pu obtenir autrefois."
   ],
   [
    "p",
@@ -650,6 +650,14 @@
   [
    "p",
    "An 612 — Présente édition des Chroniques de Solance."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

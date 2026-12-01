@@ -1,3 +1,4 @@
+import { rankLabel } from '../lib/identity'
 import { before, after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -83,11 +84,12 @@ const readyFields: Fields = {
   cercle3: 'Public RP',
   publication: 'oui',
 }
-async function sheet(a: Actor) {
+async function sheet(a: Actor, identity: Fields = {}) {
   const p = (await getPerson(db(), a.id))!
   await tx((c) =>
     saveSheet(c, a, {
       ...readyFields,
+      ...identity,
       nom: 'Nom ' + a.id.slice(0, 8),
       choix: 'soumettre',
       revision: String(p.revision),
@@ -602,7 +604,7 @@ test('T48–49 · les lignages attestés relient les Maisons et peuvent être r�
   )
 })
 
-async function projectForNobility() {
+async function projectForNobility(identities: Fields[] = []) {
   const founder = await makeActor('Origine du projet'),
     id = await makeFoundation(founder),
     actors = [founder]
@@ -613,8 +615,8 @@ async function projectForNobility() {
   }
   await approvedHomage(id, founder)
   const people = []
-  for (const a of actors) {
-    await sheet(a)
+  for (const [i, a] of actors.entries()) {
+    await sheet(a, identities[i])
     people.push((await getPerson(db(), a.id))!.id as string)
   }
   return { id, actors, people, founder }
@@ -946,5 +948,101 @@ test('T37–44 · éditions publiques, sauvegarde cohérente, restauration sur u
     assert.equal((await one(target, 'SELECT count(*)::int n FROM sessions'))!.n, 0)
   } finally {
     await target.end()
+  }
+})
+
+test('Identité RP · formes de titre et désignations neutres des sept rangs', () => {
+  const ranks = [
+    'LORD',
+    'BARON',
+    'COMTE',
+    'COMTE_ELECTEUR',
+    'DUC',
+    'EMPEREUR',
+    'CHEVALIER',
+  ] as const
+  assert.deepEqual(
+    ranks.map((r) => rankLabel(r, 'féminine')),
+    ['Lady', 'Baronne', 'Comtesse', 'Comtesse électrice', 'Duchesse', 'Impératrice', 'Chevalière'],
+  )
+  for (const rank of ranks) {
+    assert.equal(rankLabel(rank), rankLabel(rank, 'neutre'))
+    assert.notEqual(rankLabel(rank, 'neutre'), rankLabel(rank, 'masculine'))
+  }
+})
+
+test('Identité RP · même fondation, métier, compétences et droits dans les quatre parcours', async () => {
+  for (const form of ['masculine', 'féminine']) {
+    const { id, actors, people, founder } = await projectForNobility([
+      {
+        genre: form === 'féminine' ? 'femme' : 'homme',
+        formeAdresse: form,
+        diffusionAdresse: 'publique',
+        pronoms: 'Pronom réservé',
+        diffusionIdentité: 'privée',
+      },
+      { genre: 'homme', formeAdresse: 'féminine' },
+      { genre: 'femme' },
+      { genre: 'autre', autodésignation: 'Autre identité RP', diffusionIdentité: 'publique' },
+      { genre: '' },
+      {},
+    ])
+    await tx((c) => directorySettings(c, founder, { maison: id, visible: 'oui' }))
+    await submit(id, founder, actors)
+    const revision = await current(id)
+    await tx((c) => recognize(c, admin, { maison: id, choix: 'reconnu', revision }))
+    const profiles = await rows(db(), 'SELECT profession,skills,state FROM people WHERE house=$1', [
+      id,
+    ])
+    assert.equal(profiles.length, 6)
+    for (const profile of profiles) assert.deepEqual(profile, profiles[0])
+    assert.equal(profiles[0].state, 'actif')
+    assert.deepEqual((await projection(people[0]))?.identity, { formeAdresse: form })
+    assert.deepEqual((await projection(people[1]))?.identity, {})
+    assert.deepEqual((await projection(people[3]))?.identity, {
+      genre: 'autre',
+      autodésignation: 'Autre identité RP',
+    })
+    const mechanics = async () => ({
+      titles: await rows(db(), 'SELECT * FROM titles WHERE house=$1', [id]),
+      grants: await rows(
+        db(),
+        'SELECT * FROM grants WHERE beneficiary=ANY($1) ORDER BY beneficiary,kind',
+        [[id, ...people]],
+      ),
+      mandates: await rows(db(), 'SELECT * FROM mandates WHERE account=$1', [founder.id]),
+      account: await one(db(), 'SELECT * FROM accounts WHERE id=$1', [founder.id]),
+      seat: await seat(db(), founder.id),
+    })
+    const before = await mechanics()
+    assert.equal(before.titles.length, 1)
+    assert.equal(before.titles[0].person, people[0])
+    assert.equal(await allowed(db(), founder, 'recruter', id), true)
+    assert.equal(await allowed(db(), actors[1], 'recruter', id), false)
+    const p = (await getPerson(db(), founder.id))!
+    const link = await familyLink(founder, actors[1], 'filiation')
+    assert.ok(link)
+    assert.equal((await publicFamily(db(), people[0], true))[0].address_a, form)
+    await tx((c) =>
+      saveSheet(c, founder, {
+        revision: String(p.revision),
+        genre: 'autre',
+        autodésignation: 'Identité confidentielle',
+        formeAdresse: 'neutre',
+        diffusionAdresse: 'privée',
+      }),
+    )
+    assert.deepEqual((await projection(people[0]))?.identity, {})
+    assert.equal((await publicFamily(db(), people[0], true))[0].address_a, null)
+    assert.equal((await projection(people[0]))?.lord, true)
+    assert.deepEqual(await mechanics(), before)
+    const edited = (await getPerson(db(), founder.id))!
+    assert.deepEqual(edited.skills, p.skills)
+    assert.equal(edited.sheet.pronoms, 'Pronom réservé')
+    assert.equal(edited.sheet.présentation, p.sheet.présentation)
+    await assert.rejects(
+      tx((c) => saveSheet(c, founder, { revision: String(edited.revision), formeAdresse: 'DUC' })),
+      /inconnu/,
+    )
   }
 })

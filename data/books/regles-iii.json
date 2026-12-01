@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -13,7 +13,7 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.4. Les règles numérotées ci-dessous reprennent le référentiel ; les exemples RP et modèles de rencontre sont des conseils d’interprétation et ne donnent aucun bonus supplémentaire. Les activités nécessitant un module non ouvert restent indisponibles mécaniquement."
+   "Référence : Livre des Règles intégral V0.5. Les règles numérotées ci-dessous reprennent le référentiel ; les exemples RP et modèles de rencontre sont des conseils d’interprétation et ne donnent aucun bonus supplémentaire. Les activités nécessitant un module non ouvert restent indisponibles mécaniquement."
   ],
   [
    "p",
@@ -457,7 +457,7 @@
   ],
   [
    "p",
-   "Aptitudes sacrées réservées à la dignité de chevalier. Elles concernent la lame consacrée et le champ sacré, distincts des équipements nobiliaires ordinaires. Elles autorisent uniquement les interactions prévues, dans les phases de jeu et avec les accessoires approuvés. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
+   "Aptitudes sacrées réservées à la dignité de chevalier. Elles autorisent uniquement les interactions prévues pour la lame sacrée et le champ chevaleresque, dans les phases de jeu et avec les accessoires approuvés. Le port de la lame et du bouclier nobiliaires ordinaires découle du statut noble (règles 6 et 90), non de ces aptitudes. Il n’ajoute aucune compétence au catalogue. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
   ],
   [
    "p",
@@ -509,11 +509,11 @@
   ],
   [
    "p",
-   "Le joueur peut demander une marque d’accomplissement par cycle pour une contribution significative : ouvrage reconnu, recherche achevée, contrat de métier mené à bien, service collectif ou mission accomplie. L’action doit être attestée par un résultat du moteur ou un témoin habilité ; la répétition de tâches fictives sans enjeu ne suffit pas. Les marques ne sont pas achetables."
+   "Le joueur peut demander une marque d’accomplissement par cycle pour une contribution significative : ouvrage reconnu, recherche achevée, contrat de métier mené à bien, service collectif ou mission accomplie. L’action doit être attestée par un résultat du moteur ou un témoin habilité distinct du bénéficiaire ; la répétition de tâches fictives sans enjeu, la présence à une rencontre et le scan d’un indice ne suffisent pas. Une seule marque peut être attribuée pour le cycle du fait, même si sa reconnaissance intervient ultérieurement. Les marques sont personnelles, non transférables et non achetables."
   ],
   [
    "p",
-   "Trois marques permettent d’apprendre une nouvelle compétence civile auprès d’un maître disposé à transmettre son savoir, avec reconnaissance de la formation. Une compétence déjà détenue n’est pas achetable une seconde fois. Le joueur peut conserver ses marques pour plus tard ; aucune obligation de progresser ne lui est imposée. Les titres professionnels et chevaleresques exigent leurs propres conditions."
+   "Trois marques disponibles et une formation reconnue auprès d’un maître habilité disposé à transmettre son savoir permettent d’apprendre une nouvelle compétence civile. Le formateur possède la compétence ; il atteste la formation et l’élève confirme. La formation peut se tenir en ligne ou en rencontre. Les trois marques sont consommées une seule fois à la reconnaissance de l’acquisition, jamais par la seule demande. Une rémunération volontaire en crédits fictifs ne remplace ni les marques ni la formation. Une compétence déjà détenue ne peut être attribuée une seconde fois. Le joueur peut conserver ses marques pour plus tard ; aucune obligation de progresser ne lui est imposée. Les titres professionnels et chevaleresques exigent leurs propres conditions."
   ],
   [
    "p",
@@ -794,6 +794,18 @@
   [
    "p",
    "Pour approfondir les modalités d’utilisation numérique, RP et hybride, consulter le Référentiel fonctionnel des compétences et interactions RP V0.1. Il détaille le futur terminal, les 25 fiches, l’apprentissage et les supports d’indices. Ces propositions techniques ne modifient pas les règles V0.4."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "Le catalogue des métiers est unique et non genré : toutes les personnes peuvent accéder aux mêmes métiers et compétences dans les mêmes conditions."
   ]
  ]
 }

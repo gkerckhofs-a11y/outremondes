@@ -5,10 +5,10 @@ import { publicPeople, publicWorks } from './community'
 import { one, pool } from './db'
 
 const sections: Record<string, string> = {
-  '': 'Les Complaintes d’Outremondes',
+  '': 'Les Complaintes d’Outreciel',
   decouvrir: 'Découvrir l’Imperium',
   maisons: 'Les Maisons de l’Imperium',
-  atlas: 'Atlas impérial',
+  atlas: 'L’Atlas d’Outreciel',
   gazette: 'La Gazette impériale',
   rencontres: 'Les rencontres',
   bibliotheque: 'Grande Bibliothèque impériale',
@@ -18,13 +18,13 @@ const sections: Record<string, string> = {
 export async function shareMetadata(path: string[]): Promise<Metadata> {
   const [section = '', id, sub] = path
   const privateView = {
-    title: 'Les Complaintes d’Outremondes',
+    title: 'Les Complaintes d’Outreciel',
     robots: { index: false, follow: false },
   }
   if (!Object.hasOwn(sections, section) && section !== 'personnages') return privateView
   let title = sections[section],
     description =
-      'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium.'
+      'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
   if (section === 'maisons' && id) {
     const h = await one(
       pool(),
@@ -45,7 +45,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
         ? catalogue.systems.find((x) => x.id === sub)
         : catalogue.planets.find((x) => x.id === id)
     if (!entity) return privateView
-    title = entity.name + ' · Atlas impérial'
+    title = entity.name + ' · Atlas d’Outreciel'
   } else if ((section === 'regles' || section === 'bibliotheque') && id) {
     if (id === 'articles' && sub) {
       const w = await one(pool(), publicWorks + ' AND w.id::text=$1', [sub])

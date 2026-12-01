@@ -121,7 +121,7 @@ export async function staff(email: string) {
       'Compte vérifié requis, sans second facteur déjà initialisé.',
     )
     const otp = new TOTP({
-      issuer: 'Outremondes',
+      issuer: 'Outreciel',
       label: a.email,
       secret: new Secret({ size: 20 }),
     })

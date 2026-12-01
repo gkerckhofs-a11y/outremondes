@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -13,7 +13,7 @@
   ],
   [
    "p",
-   "Ce guide s’adresse à tous les nouveaux joueurs. Il suffit de le lire pour comprendre comment entrer dans le monde, construire son personnage et commencer à jouer. Les autres livres sont des guides spécialisés. Le Livre des Règles intégral V0.4 conserve la numérotation des règles et demeure la référence en cas de difficulté. Les exemples et conseils RP de cette édition ne créent pas de pouvoirs ni de récompenses supplémentaires."
+   "Ce guide s’adresse à tous les nouveaux joueurs. Il suffit de le lire pour comprendre comment entrer dans le monde, construire son personnage et commencer à jouer. Les autres livres sont des guides spécialisés. Le Livre des Règles intégral V0.5 conserve la numérotation des règles et demeure la référence en cas de difficulté. Les exemples et conseils RP de cette édition ne créent pas de pouvoirs ni de récompenses supplémentaires. Le chapitre 1 bis du Livre II détaille la noblesse ; le Cérémonial des six Maisons est le neuvième Livre du Monde. La Saison mondaine et les indices locaux permettent aux joueurs d’organiser leurs propres rencontres sans intervention systématique de la régie."
   ],
   [
    "p",
@@ -33,7 +33,7 @@
   ],
   [
    "p",
-   "Outremondes est un monde permanent. Une négociation sur votre téléphone peut déboucher sur un accord lors d’un banquet ; une découverte vécue lors d’une rencontre peut enrichir l’histoire du monde. Les personnages, engagements et biens reconnus restent les mêmes, en ligne et en grandeur nature. Il n’existe pas de victoire finale : chacun peut poursuivre de nouvelles ambitions, même après un revers."
+   "Outreciel est un monde permanent. Une négociation sur votre téléphone peut déboucher sur un accord lors d’un banquet ; une découverte vécue lors d’une rencontre peut enrichir l’histoire du monde. Les personnages, engagements et biens reconnus restent les mêmes, en ligne et en grandeur nature. Il n’existe pas de victoire finale : chacun peut poursuivre de nouvelles ambitions, même après un revers."
   ],
   [
    "h",
@@ -109,7 +109,7 @@
   ],
   [
    "p",
-   "La fonction de ban décrit votre rôle lors d’une mobilisation : fantassin, éclaireur, officier, secouriste de campagne, estafette ou champion, selon vos droits. Vous pouvez rester non-combattant. Cette fonction ne donne pas de compétence civile gratuite et ne vous oblige jamais à participer à un affrontement physique."
+   "La fonction de ban décrit votre rôle lors d’une mobilisation : fantassin, éclaireur, officier, secouriste de campagne, estafette, duelliste nobiliaire ou champion, selon vos droits. Le duelliste participe aux phases de lames autorisées ; la fonction de champion stratégique demeure réservée aux chevaliers répondant aux conditions des règles 26 et 67. Vous pouvez rester non-combattant. Cette fonction ne donne pas de compétence civile gratuite et ne vous oblige jamais à participer à un affrontement physique."
   ],
   [
    "h",
@@ -201,7 +201,7 @@
   ],
   [
    "p",
-   "Vous progressez par des réalisations, des relations, des titres et des apprentissages, pas par un niveau général de puissance. Une contribution significative attestée peut donner une marque d’accomplissement, au maximum une par cycle. Trois marques et une formation reconnue auprès d’un maître permettent d’apprendre une nouvelle compétence civile. Vous ne pouvez pas acheter de marques ni répéter artificiellement une tâche pour en obtenir."
+   "Vous progressez par des réalisations, des relations, des titres et des apprentissages, pas par un niveau général de puissance. Une contribution significative attestée peut donner une marque d’accomplissement, au maximum une par cycle. Trois marques disponibles et une formation reconnue auprès d’un maître habilité permettent d’apprendre une nouvelle compétence civile. Le maître atteste la formation et vous la confirmez ; les trois marques sont consommées lors de la reconnaissance de l’acquisition. Une marque est attribuable au maximum par cycle du fait, même en cas d’attestation tardive. Vous ne pouvez ni acheter ni transférer de marques ; la simple présence ou lecture d’un indice ne suffit pas."
   ],
   [
    "h",
@@ -301,11 +301,23 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.4, notamment règles 1 à 7, 11 à 15, 16, 22, 28 à 39, 82, 87, 100 et 103 à 106."
+   "Référence : Livre des Règles intégral V0.5, notamment règles 1 à 7, 11 à 15, 16, 22, 28 à 39, 82, 87, 100 et 103 à 106."
   ],
   [
    "p",
    "La règle essentielle : les personnes réelles passent avant le personnage. Le signal STOP JEU peut être utilisé à tout moment. Aucune scène, aucun serment et aucune victoire ne priment sur la sécurité et le consentement."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "À la création, choisir librement le genre RP du personnage ou ne pas le préciser, sa forme d’adresse de titre et éventuellement ses pronoms ; le métier, les compétences, les charges et les titres reconnus ne sont pas conditionnés par ce choix. Le genre réel du joueur n’est pas demandé à cette fin."
   ]
  ]
 }

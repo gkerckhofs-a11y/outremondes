@@ -45,11 +45,11 @@
   ],
   [
    "p",
-   "Une Maison est une communauté liée par une bannière, des engagements et une mémoire commune. Elle peut comprendre une famille de sang, ses parents par alliance, ses enfants adoptés, ses officiers, ses chevaliers, ses artisans et ceux qui ont choisi de la servir. Le lien du sang n’est ni le seul chemin vers la noblesse, ni une garantie de fidélité."
+   "Une Maison est une communauté liée par une bannière, des engagements et une mémoire commune. Elle peut comprendre une famille de sang, ses parents par alliance, ses enfants adoptés, ses officiers, ses chevaliers, ses artisans et ceux qui ont choisi de la servir. Le lien du sang n’est ni le seul chemin vers la noblesse, ni une garantie de fidélité. Les hérauts distinguent trois noblesses : celle du lignage, reconnue à ses membres par filiation, adoption ou acte d’admission ; celle de la dignité féodale, attachée à celui ou celle qui reçoit le titre ; celle du mérite, personnelle et non héréditaire, que l’adoubement ou l’anoblissement impérial exceptionnel peut conférer même à un enfant de la suite. Ces qualités peuvent se réunir chez un même individu. Le fils cadet d’un Lord est noble s’il appartient à sa lignée reconnue, mais n’est pas Lord pour autant. Un compagnon au service de cette famille n’est pas noble de ce seul fait."
   ],
   [
    "p",
-   "Le lignage désigne la filiation dont se réclame un individu ; la Maison désigne la communauté politique à laquelle il appartient. Un fils peut quitter la Maison de son père sans cesser d’être son fils. Une branche cadette peut adopter de nouvelles armes et jurer fidélité à un autre seigneur. Une personne peut être accueillie par une famille qui ne partage pas son sang et transmettre son nom aux générations suivantes."
+   "Le lignage désigne la filiation dont se réclame un individu ; la Maison désigne la communauté politique à laquelle il appartient. Un fils peut quitter la Maison de son père sans cesser d’être son fils. Une branche cadette peut adopter de nouvelles armes et jurer fidélité à un autre seigneur. Une personne peut être accueillie par une famille qui ne partage pas son sang et transmettre son nom aux générations suivantes. Les hérauts inscrivent les admissions au lignage ; une union n’accorde pas automatiquement cette reconnaissance. Le nom, le titre et la noblesse de mérite ne se transmettent pas tous par les mêmes actes. Un noble extérieur peut servir une autre bannière sans renoncer à son lignage reconnu. Lors de la fondation, les hérauts constatent le lignage initial et ses membres ; la suite ne devient pas noble par la seule reconnaissance de la Maison. Aucun nombre maximal de nobles n’est fixé."
   ],
   [
    "p",
@@ -65,7 +65,7 @@
   ],
   [
    "p",
-   "Un duc peut offrir le droit d’établir une cour, l’usage d’un domaine, la protection de ses gens ou la possibilité d’exploiter de nouvelles terres. En retour, le Lord lui jure assistance et fidélité dans les termes convenus. Les conditions exactes sont consignées dans un acte de vassalité. La noblesse n’est donc pas un bien que l’on reçoit sans devoirs ; elle commence par une parole donnée."
+   "Un duc peut offrir le droit d’établir une cour, l’usage d’un domaine, la protection de ses gens ou la possibilité d’exploiter de nouvelles terres. En retour, le Lord lui jure assistance et fidélité dans les termes convenus. Les conditions exactes sont consignées dans un acte de vassalité. La noblesse n’est donc pas un bien que l’on reçoit sans devoirs ; elle commence par une parole donnée. Tout noble reconnu jouit du privilège de la lame et du bouclier nobiliaire. Un cadet sans fief peut ainsi paraître à la cour avec la lame au fourreau et le boîtier du champ à sa ceinture ; il n’acquiert aucune autorité sur les vassaux ou les légions. Les lames consacrées et les armures chevaleresques restent soumises aux serments et gardes des Ordres. Le Cérémonial des six Maisons décrit les usages du port de la lame, du défi d’honneur et de la Saison mondaine : Conseil, bal, union, funérailles, réception et visite. Le Gardien des Cérémonials conseille les cours et transmet leurs traditions, sans disposer d’une autorité de jugement par son métier."
   ],
   [
    "p",
@@ -862,6 +862,18 @@
   [
    "p",
    "Élias de Sève — Solance, an 612 de la Concorde"
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "Les dignités de la Maison sont ouvertes à tous genres : une Lady, Baronne, Comtesse (électrice le cas échéant), Duchesse ou Impératrice possède exactement les droits, devoirs et conditions de reconnaissance correspondant au même rang masculin. La forme d’adresse ne crée ni titre nouveau ni privilège. Les métiers et charges de la suite sont également accessibles à toutes et tous."
   ]
  ]
 }

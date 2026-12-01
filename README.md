@@ -1,4 +1,4 @@
-# Les Complaintes d’Outremondes
+# Les Complaintes d’Outreciel
 
 Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
 
@@ -10,6 +10,14 @@ Le [pilote gratuit — Première Maison](https://github.com/gkerckhofs-a11y/outr
 - Un fondateur réunit cinq compagnons. Chacun prépare sa fiche. Après acceptation de l’hommage et reconnaissance par la régie, la Maison et les personnages admissibles deviennent actifs.
 
 La régie doit pouvoir retrouver l’acte de fondation, vérifier qu’une seconde validation n’a pas doublé la dotation et restaurer le même état à partir d’une sauvegarde.
+
+## Identité RP et titres
+
+À la première étape de création du personnage, le genre, les pronoms et la forme d’adresse sont facultatifs. Une fiche active permet de les modifier. Le joueur choisit séparément de partager ses pronoms et son genre, ou la forme de ses titres. Un titre privé dans sa forme reste présenté aux autres par sa désignation neutre. Seule la reconnaissance en jeu attribue le rang.
+
+La migration `006-identite-rp.sql` conserve les fiches et versions existantes. Les anciens pronoms restent privés. Les instantanés antérieurs du pilote restent restaurables selon le [guide du pilote](docs/pilote.md).
+
+[Le Ludificateur, cahier des charges du lot 1, correctif CHR-02 du 1ᵉʳ décembre 2026](https://docs.google.com/document/d/1_qDeXvvghSY_RmQoxm3a7w-UKPCCsR1TT6_roaehMPc/edit)
 
 ## Lancer le pilote
 

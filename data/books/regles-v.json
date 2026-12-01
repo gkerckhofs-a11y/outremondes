@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.4 complétée par la V0.5 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
   ],
   [
    "p",
@@ -13,7 +13,7 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.4. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+   "Référence : Livre des Règles intégral V0.5. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
   ],
   [
    "p",
@@ -241,7 +241,7 @@
   ],
   [
    "p",
-   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales. Le privilège de la lame et du bouclier nobiliaires ne donne aucun bonus de force stratégique."
+   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales. Le privilège de la lame et du bouclier nobiliaires ne donne aucun bonus de force stratégique et ne permet pas de désigner un champion sans toutes les conditions chevaleresques."
   ],
   [
    "p",
@@ -582,6 +582,14 @@
   [
    "p",
    "Lectures complémentaires : Livre II pour les mandats et traités ; Livre III pour les renseignements et l’exploration ; Livre IV pour les ressources et les passages ; Livre VI pour les champions ; Livre VII pour les rencontres physiques."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

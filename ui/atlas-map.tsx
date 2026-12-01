@@ -58,7 +58,9 @@ export function AtlasMap() {
           </a>
         ))}
       </svg>
-      <figcaption>Réseau des portes connues · Les distances ne sont pas à l’échelle.</figcaption>
+      <figcaption>
+        Réseau des Portes du Ciel connues · Les distances ne sont pas à l’échelle.
+      </figcaption>
     </figure>
   )
 }

@@ -1,3 +1,4 @@
+import { rankLabel } from '../lib/identity'
 import { helpReply } from '../lib/help'
 import { notFound } from 'next/navigation'
 import { PrivateNobility } from './nobility'
@@ -71,7 +72,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const fief = await one(db, 'SELECT name FROM fiefs WHERE ancestral=$1', [h.id])
   const members = await rows(
     db,
-    `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
+    `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
     [h.id],
   )
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
@@ -126,7 +127,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
           {members.map((m) => (
             <li key={m.id}>
               {m.published && h.listed ? <a href={'/personnages/' + m.id}>{m.nom}</a> : m.nom} ·{' '}
-              {m.lord ? 'Lord' : catalogue.jobs.find((j) => j.id === m.profession)?.name}
+              {m.lord
+                ? rankLabel('LORD', m.id === p.id ? p.sheet.formeAdresse : m.address)
+                : catalogue.jobs.find((j) => j.id === m.profession)?.name}
             </li>
           ))}
         </ul>
@@ -159,7 +162,7 @@ export async function Recruiting({ a }: { a: Actor }) {
   if (!role.length && !projects.length) notFound()
   const apps = await rows(
     db,
-    `SELECT x.*,ac.alias,h.name FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account WHERE (EXISTS(SELECT 1 FROM mandates m WHERE m.scope=h.id AND m.role='recruter' AND m.account=$1) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
+    `SELECT x.*,ac.alias,h.name,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (EXISTS(SELECT 1 FROM mandates m WHERE m.scope=h.id AND m.role='recruter' AND m.account=$1) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
     [a.id],
   )
   const acts = await rows(
@@ -174,7 +177,10 @@ export async function Recruiting({ a }: { a: Actor }) {
           {!apps.length && <Empty>Aucune candidature en attente.</Empty>}
           {apps.map((x) => (
             <div className="article" key={x.id}>
-              <h3>{x.alias}</h3>
+              <h3>
+                {x.alias}
+                {x.lord && ' · ' + rankLabel('LORD', x.address)}
+              </h3>
               <p>
                 {x.name} · {x.state}
               </p>
