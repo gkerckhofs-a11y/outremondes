@@ -1,3 +1,4 @@
+import { privateReference } from './rulebook'
 import { books } from './catalogue'
 import { one, permit, field, requireThat, audit, type Actor, type Db, type Fields } from './db'
 export async function canonEdit(db: Db, a: Actor, f: Fields) {
@@ -18,6 +19,12 @@ export async function canonEdit(db: Db, a: Actor, f: Fields) {
       [book.slug],
     )
     const raw = field(f, 'texte', 200000)
+    if (book.category === 'guide')
+      requireThat(
+        !privateReference.test(raw + '\n' + f.titre),
+        'édition',
+        'Reformulez les références extérieures au règlement public.',
+      )
     const body = raw
       .split('\n')
       .map((x) => x.trim())
@@ -39,6 +46,13 @@ export async function canonEdit(db: Db, a: Actor, f: Fields) {
       'Une autre personne habilitée doit valider la version courante.',
     )
     requireThat(['publier', 'refuser'].includes(f.choix), 'décision', 'Décision inconnue.')
+    if (f.choix === 'publier' && book.category === 'guide')
+      requireThat(
+        !privateReference.test(edit.title) &&
+          !edit.body.some(([, t]: string[]) => privateReference.test(t)),
+        'édition',
+        'Révisez cette proposition avant publication dans le règlement public.',
+      )
     if (f.choix === 'publier')
       await db.query("UPDATE canon_editions SET state='archivé' WHERE slug=$1 AND state='publié'", [
         book.slug,

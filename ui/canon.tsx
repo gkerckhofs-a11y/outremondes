@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { publicRuleEdition } from '../lib/rulebook'
 import { books } from '../lib/catalogue'
 import { allowed, pool, rows, type Actor } from '../lib/db'
 import { Page, Panel, Form, Input, Area, Btn, Listing } from './shared'
@@ -18,17 +19,25 @@ export async function Canon({ a, slug }: { a: Actor; slug?: string }) {
     [slug],
   )
   const current = edits.find((e) => e.state === 'publié'),
+    displayed =
+      current &&
+      (book.category === 'guide' ? publicRuleEdition(book, current.title, current.body) : current),
     back = '/regie/editions/' + slug
   return (
     <Page title={book.title} kicker="Éditions publiques">
       <Panel title="Proposer une rédaction">
         <Form action="canon" back={back} values={{ livre: slug!, base: current?.version || 0 }}>
-          <Input name="titre" label="Titre public" value={current?.title || book.title} required />
+          <Input
+            name="titre"
+            label="Titre public"
+            value={displayed?.title || book.title}
+            required
+          />
           <Area
             name="texte"
             label="Texte public. Commencer un intertitre par # suivi d’une espace."
             rows={12}
-            value={(current?.body || book.body)
+            value={(displayed?.body || book.body)
               .map(([type, text]: string[]) => (type === 'h' ? '# ' : '') + text)
               .join('\n')}
             required

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { publicWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
 import { pool } from '../lib/db'
+import { gates, neighbours, networkUrl, systemById, systems } from '../lib/gate-network'
 import { yields } from '../lib/welcome-catalogue'
 import { AtlasTravel, AtlasBack, AtlasMap, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
@@ -74,15 +75,16 @@ function Neighbours({ system }: { system: (typeof catalogue.systems)[number] }) 
   return (
     <nav className="gate-links" aria-label="Destinations par la Porte du Ciel">
       <strong>Porte du Ciel</strong>
-      {system.links.map((n) => (
-        <a key={n} href={'/atlas/systemes/' + catalogue.systems.find((s) => s.name === n)!.id}>
-          {n} ↗
+      {neighbours.get(system.id)!.map((id) => (
+        <a key={id} href={'/atlas/systemes/' + id}>
+          {systemById.get(id)!.name} ↗
         </a>
       ))}
+      <a href={networkUrl(system.id)}>Voir toutes les ramifications</a>
     </nav>
   )
 }
-const lean = ({ id, name, art, biome, profile, status, system, banner }: AtlasWorld): MapItem => ({
+const lean = ({
   id,
   name,
   art,
@@ -91,12 +93,85 @@ const lean = ({ id, name, art, biome, profile, status, system, banner }: AtlasWo
   status,
   system,
   banner,
+  record,
+}: AtlasWorld): MapItem => ({
+  id,
+  name,
+  formerName: record.formerName,
+  art,
+  biome,
+  profile,
+  status,
+  system,
+  banner,
 })
-export async function Atlas({ id, systemId }: { id?: string; systemId?: string }) {
+export async function Atlas({
+  id,
+  systemId,
+  departure,
+  arrival,
+}: {
+  id?: string
+  systemId?: string
+  departure?: string
+  arrival?: string
+}) {
   const db = pool(),
     [worlds, art] = await Promise.all([publicWorlds(db), approvedSystems(db)])
   const s = catalogue.systems.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
+  if (id === 'reseau')
+    return (
+      <Page
+        title="Le réseau des Portes du Ciel"
+        kicker="Atlas impérial"
+        intro={`${systems.length} systèmes et ${gates.length} liaisons publiques. Chaque trait relie deux portes dans les deux sens.`}
+      >
+        <AtlasTravel />
+        <a className="network-back" href="/atlas">
+          ← Revenir à l’Atlas
+        </a>
+        <AtlasMap art={art} extended departure={departure} arrival={arrival} />
+        <section className="system-branches" aria-labelledby="ramifications">
+          <h2 id="ramifications">Ramifications par système</h2>
+          <p>Ouvrez un système pour retrouver ses portes voisines et ses mondes publics.</p>
+          <div className="branch-grid">
+            {systems.map((system) => {
+              const local = worlds.filter((w) => w.system === system.name)
+              const adjacent = neighbours.get(system.id)!
+              return (
+                <details key={system.id} className="branch" open={system.id === departure}>
+                  <summary>
+                    <strong>{system.name}</strong>{' '}
+                    <span>
+                      {adjacent.length} liaison{adjacent.length > 1 ? 's' : ''} · {local.length}{' '}
+                      monde{local.length > 1 ? 's' : ''}
+                    </span>
+                  </summary>
+                  <h3>Portes voisines</h3>
+                  <ul className="branch-links">
+                    {adjacent.map((id) => (
+                      <li key={id}>
+                        <a href={networkUrl(system.id, id)}>{systemById.get(id)!.name}</a>
+                      </li>
+                    ))}
+                  </ul>
+                  <h3>Mondes du système</h3>
+                  <ul className="branch-links">
+                    {local.map((w) => (
+                      <li key={w.id}>
+                        <a href={'/atlas/' + w.id}>{w.name}</a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={'/atlas/systemes/' + system.id}>Ouvrir la carte de {system.name}</a>
+                </details>
+              )
+            })}
+          </div>
+        </section>
+      </Page>
+    )
   if (id && !s && !p) notFound()
   if (p) {
     const sys = catalogue.systems.find((x) => x.name === p.system)!,
@@ -194,7 +269,7 @@ export async function Atlas({ id, systemId }: { id?: string; systemId?: string }
     <Page
       title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
-      intro={'Neuf systèmes, ' + worlds.length + ' mondes publics et douze correspondances.'}
+      intro={`${systems.length} systèmes, ${worlds.length} mondes publics et ${gates.length} liaisons entre les Portes du Ciel.`}
     >
       <AtlasTravel />
       <AtlasMap art={art} />

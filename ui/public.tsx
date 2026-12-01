@@ -1,4 +1,22 @@
-import { LibraryShelf, collectionEntries } from './library-navigation'
+import { LineageDirectory, relativesUrl } from './lineage-explorer'
+import {
+  BookNavigation,
+  LibraryShelf,
+  collectionEntries,
+  type ShelfEntry,
+} from './library-navigation'
+import {
+  chapterHeading,
+  endOfSection,
+  headingLabel,
+  orderedRules,
+  publicRuleEdition,
+  ruleHeading,
+} from '../lib/rulebook'
+import { ProfessionGuide } from './profession-guide'
+import { entryUrl, jobNotes } from '../lib/profession-guide'
+import { RuleRegister } from './rule-register'
+import practicalNotes from '../data/consignes-rencontres.json'
 import { publicCousins } from '../lib/genealogy'
 import { rankLabel } from '../lib/identity'
 import { IdentityDetails } from './identity'
@@ -330,20 +348,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
     </Page>
   )
 }
-export async function Lineage({ id }: { id: string }) {
-  const h = await one(
-    pool(),
-    "SELECT name FROM houses WHERE listed AND id=$1 AND state IN ('historique','reconnu')",
-    [id],
-  )
-  if (!h) notFound()
-  return (
-    <Page title={'Lignage de la Maison ' + h.name} kicker="Registre impérial">
-      <a href={'/maisons/' + id}>Voir la Maison</a>
-      <FamilyList items={await publicFamily(pool(), id)} />
-    </Page>
-  )
-}
+export { Lineage } from './lineage-explorer'
 export async function Profile({ id }: { id: string }) {
   const db = pool(),
     p = await one(db, publicPeople + ' AND p.id::text=$1', [id])
@@ -374,7 +379,9 @@ export async function Profile({ id }: { id: string }) {
           </>
         )}
       </Panel>
-      <a href={'/maisons/' + p.house + '/lignage'}>Voir le lignage de la Maison</a>
+      <a href={relativesUrl(p.house, p.id)}>
+        Situer {p.nom} dans le lignage de la Maison {p.maison}
+      </a>
       {related.length > 0 && (
         <Listing
           items={related.map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title }))}
@@ -385,6 +392,8 @@ export async function Profile({ id }: { id: string }) {
 }
 export { Atlas } from './world-atlas'
 export async function Library({ path, q }: { path: string[]; q: Search }) {
+  if (path[0] === 'bibliotheque' && path[1] === 'lignages')
+    return <LineageDirectory search={q.q || ''} />
   const db = pool(),
     rules = path[0] === 'regles',
     baseBooks = await books(),
@@ -394,16 +403,40 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     ),
     list = baseBooks.map((b) => {
       const e = edits.find((e) => e.slug === b.slug)
-      return e
+      const edition = e && (b.category === 'guide' ? publicRuleEdition(b, e.title, e.body) : e)
+      return edition
         ? {
             ...b,
-            title: e.title,
-            body: e.body as [string, string][],
+            title: edition.title,
+            body: edition.body as [string, string][],
             edition: e.version,
             date: new Date(e.updated_at).toLocaleDateString('fr-BE'),
           }
         : { ...b, edition: 0, date: '01/12/2026' }
     })
+  if (rules && (path[1] === 'metiers' || path[1] === 'competences')) {
+    return (
+      <ProfessionGuide
+        group={path[1]}
+        slug={path[2]}
+        books={list}
+        book={list.find((b) => b.slug === 'regles-iii')!}
+      />
+    )
+  }
+  if (rules && path[1] === 'numeros') {
+    const effective = orderedRules(list)
+    const byNumber = new Map(orderedRules(baseBooks).map((r) => [r.number, r]))
+    for (const r of effective) byNumber.set(r.number, r)
+    return (
+      <RuleRegister
+        books={list}
+        rules={[...byNumber.values()].sort((a, b) => a.number - b.number)}
+        id={path[2]}
+        jump={q.numero}
+      />
+    )
+  }
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
     if (!w) notFound()
@@ -469,22 +502,31 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       .filter((x) => x.type === 'h')
     const chapter = path[2] ? Number(path[2].replace(/^p/, '')) : null
     if (chapter !== null && !index.some((x) => x.i === chapter)) notFound()
-    const until =
-      chapter === null
-        ? book.body.length
-        : (index.find((x) => x.i > chapter)?.i ?? book.body.length)
+    const until = chapter === null ? book.body.length : endOfSection(book, chapter)
     const bookUrl = '/' + path[0] + '/' + book.slug
-    const chapters = index.map((x) => ({
-      href: chapter === null ? '#p' + x.i : bookUrl + '/p' + x.i,
-      label: x.text,
-      current: chapter === x.i,
-    }))
+    const chapters: ShelfEntry[] = []
+    let group: ShelfEntry | undefined
+    const jobHeadings = new Set(Object.values(jobNotes).map((v) => v[0]))
+    for (const x of index) {
+      if (book.slug === 'regles-iii' && jobHeadings.has(x.text)) continue
+      const entry: ShelfEntry = {
+        href: chapter === null ? '#p' + x.i : bookUrl + '/p' + x.i,
+        label: rules ? headingLabel(x.text) : x.text,
+        current: chapter === x.i,
+      }
+      if (rules && chapterHeading(x.text)) {
+        group = { ...entry, children: [] }
+        chapters.push(group)
+      } else if (group) group.children!.push(entry)
+      else chapters.push(entry)
+    }
     return (
       <Page
         title={book.title}
         kicker={rules ? 'Édition joueurs · V0.5' : 'Grande Bibliothèque impériale'}
       >
         <LibraryShelf
+          bookNavigation={<BookNavigation books={list} current={book} />}
           entries={[
             { href: bookUrl, label: 'Lire le livre entier', current: chapter === null },
             ...chapters,
@@ -492,14 +534,41 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         >
           <article className="panel book">
             <a href={rules ? '/regles' : '/bibliotheque/mondes'}>← Retour à la collection</a>
+            {book.slug === 'regles-iii' && (
+              <nav className="rule-entry" aria-label="Métiers et compétences">
+                <LinkBtn href="/regles/metiers">Choisir un métier</LinkBtn>
+                <a href="/regles/competences">Consulter une compétence</a>
+              </nav>
+            )}
             <p className="meta">
               {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
             </p>
             {book.body.map(([type, t], i) =>
-              chapter !== null && (i < chapter || i >= until) ? null : type === 'h' ? (
+              chapter !== null && (i < chapter || i >= until) ? null : type === 'h' &&
+                rules &&
+                ruleHeading(t) ? (
+                <h3 id={'p' + i} key={i} className="book-rule">
+                  <a href={'/regles/numeros/' + ruleHeading(t)![1]}>Règle {ruleHeading(t)![1]}</a>
+                  {ruleHeading(t)![2]}
+                </h3>
+              ) : type === 'h' && rules && !chapterHeading(t) ? (
+                <div key={i}>
+                  <h3 id={'p' + i}>{t}</h3>
+                  {book.slug === 'regles-iii' &&
+                    Object.entries(jobNotes)
+                      .filter(([, v]) => v[0] === t)
+                      .map(([id]) => (
+                        <a key={id} className="sheet-link" href={entryUrl('metiers', id)}>
+                          Fiche métier ↗
+                        </a>
+                      ))}
+                </div>
+              ) : type === 'h' ? (
                 <h2 id={'p' + i} key={i}>
                   {book.slug === 'regles-ii' && t.startsWith('1 bis.') ? (
-                    <span id="noblesse">{t}</span>
+                    <span id="noblesse">{headingLabel(t)}</span>
+                  ) : rules ? (
+                    headingLabel(t)
                   ) : (
                     t
                   )}
@@ -524,7 +593,15 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         intro="Pour votre première partie, commencez par le Livre I. Consultez ensuite les ouvrages qui concernent votre rôle."
       >
         <LibraryShelf entries={collectionEntries('regles')}>
-          <LinkBtn href="/regles/regles-i">Lire le guide pour débuter</LinkBtn>
+          <div className="rule-entry">
+            <LinkBtn href="/regles/numeros/1">Lire les règles dans l’ordre</LinkBtn>
+            <a href="/regles/numeros">Sommaire des 114 règles</a>
+          </div>
+          <p>
+            <a href="/regles/metiers">Choisir un métier et découvrir ses compétences</a>
+          </p>
+          <h2>Les sept guides thématiques</h2>
+          <a href="/regles/regles-i">Lire le guide pour débuter</a>
           <Listing items={guides.map((b) => ({ href: '/regles/' + b.slug, title: b.title }))} />
         </LibraryShelf>
       </Page>
@@ -629,7 +706,21 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
                 )}
                 <h2>{title}</h2>
                 {items.length ? (
-                  <Listing items={[...items]} />
+                  <>
+                    <Listing
+                      items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
+                    />
+                    {k === 'lignages' && (
+                      <a
+                        className="collection-more"
+                        href={
+                          '/bibliotheque/lignages' + (term ? '?q=' + encodeURIComponent(term) : '')
+                        }
+                      >
+                        Explorer le registre des lignages →
+                      </a>
+                    )}
+                  </>
                 ) : (
                   <Empty>
                     {term
@@ -689,6 +780,15 @@ export async function Info({ path }: { path: string }) {
     <Page title={title}>
       <Panel>
         {text[path] && <p>{text[path]}</p>}
+        {path === 'securite' &&
+          Object.entries(practicalNotes).map(([title, notes]) => (
+            <details className="record" key={title}>
+              <summary>{title}</summary>
+              {notes.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+            </details>
+          ))}
         {works.length ? (
           <Listing
             items={works.map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title }))}

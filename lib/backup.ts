@@ -185,6 +185,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       await installWelcome(c)
       await c.query('SELECT import_legacy_reception()')
     }
+    if (atlas && !pending.includes(atlasMigration)) await installWelcome(c)
     if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
     await c.query(
       `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,

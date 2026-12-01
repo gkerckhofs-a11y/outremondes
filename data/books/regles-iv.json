@@ -13,11 +13,11 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.5. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes de prototype restent soumis aux essais et à l’ouverture des modules."
+   "Référence : Livre des Règles intégral V0.5. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes s’appliquent aux opérations ouvertes dans la campagne."
   ],
   [
    "p",
-   "Mise à jour — Livre des Règles V0.5 : La noblesse et les équipements nobiliaires ordinaires n’introduisent aucun coût de ressources, consommation de Nacre, rendement, bonus stratégique ni avantage lié au Pass. Aucun changement de barème économique dans cette version. Le champ sacré conserve la consommation pilote de la règle 113 ; les pirates et corsaires restent une extension distincte à équilibrer."
+   "La noblesse et les équipements nobiliaires ordinaires ne modifient ni les coûts de ressources, ni la consommation de Nacre, ni le rendement, ni la force stratégique d’une Maison. Le champ sacré conserve la consommation prévue par la règle 113."
   ],
   [
    "h",
@@ -141,7 +141,7 @@
   ],
   [
    "p",
-   "Chaque fief contrôlé par son titulaire peut engager un seul projet par cycle. Les ressources sont réservées à la clôture, consommées si le projet est validé, et les effets deviennent disponibles au cycle suivant. Les projets de croissance exigent un Pass stratégique actif ; la réparation et le remplacement de forces dans la limite de conservation restent accessibles à tous. Un établissement autonome de guilde peut être autorisé selon la règle 25. Un fief occupé n’engage que l’entretien, la réparation ou la pacification autorisée. Un projet ne confère jamais de bonus dans la bataille du même cycle."
+   "Chaque fief contrôlé par son titulaire peut engager un seul projet par cycle. Les ressources sont réservées à la clôture, consommées si le projet est validé, et les effets deviennent disponibles au cycle suivant. Les projets de croissance exigent le mode Expansion ; la réparation et le remplacement de forces dans la limite de conservation restent accessibles à tous. Un établissement autonome de guilde peut être autorisé selon la règle 25. Un fief occupé n’engage que l’entretien, la réparation ou la pacification autorisée. Un projet ne confère jamais de bonus dans la bataille du même cycle."
   ],
   [
    "p",
@@ -289,7 +289,7 @@
   ],
   [
    "p",
-   "Dans une vente avec livraison, le paiement du prix est conservé sous séquestre jusqu’à réception complète des biens de la ligne concernée, puis transféré au vendeur. Un convoi groupé est remis au dépôt final en une opération indivisible, avec règlement de chacune de ses lignes et enregistrement des taxes applicables. Si un contrat est annulé valablement, le prix restant et les biens disponibles sont restitués selon l’accord ; un bien en transit est restitué à son emplacement réel, sans téléportation. Aucun vol, perte ou saisie de cargaison n’est automatique dans le moteur de base V0.5 ; une mission ou un événement validé peut introduire un effet annoncé et traçable. L’introduction de pirates et corsaires exclusivement PNJ, et la possibilité pour une Maison de financer secrètement une opération corsaire contre les routes commerciales d’une rivale, sont des orientations validées. Le complément Pirates et corsaires — Extension PNJ des convois décrit les mécanismes proposés. Risques, tarifs, plafonds, éligibilité des mandants, lettres de course et clauses de livraison doivent être arbitrés puis testés avant toute activation des incidents automatiques. Ni les portes neutres ni le résolveur militaire ne sont modifiés par ce principe ; le pilotage individuel reste différé."
+   "Dans une vente avec livraison, le paiement du prix est conservé sous séquestre jusqu’à réception complète des biens de la ligne concernée, puis transféré au vendeur. Un convoi groupé est remis au dépôt final en une opération indivisible, avec règlement de chacune de ses lignes et enregistrement des taxes applicables. Si un contrat est annulé valablement, le prix restant et les biens disponibles sont restitués selon l’accord ; un bien en transit est restitué à son emplacement réel, sans téléportation. Aucun vol, perte ou saisie de cargaison n’est automatique dans la règle de base ; une mission ou un événement validé peut introduire un effet annoncé et traçable. L’introduction de pirates et corsaires exclusivement PNJ, et la possibilité pour une Maison de financer secrètement une opération corsaire contre les routes commerciales d’une rivale, sont des orientations validées. Le complément Pirates et corsaires — Extension PNJ des convois décrit les mécanismes proposés. Risques, tarifs, plafonds, éligibilité des mandants, lettres de course et clauses de livraison doivent être arbitrés puis testés avant toute activation des incidents automatiques. Ni les portes neutres ni le résolveur militaire ne sont modifiés par ce principe ; le pilotage individuel reste différé."
   ],
   [
    "h",
@@ -341,7 +341,7 @@
   ],
   [
    "p",
-   "Les personnages qui voyagent pour le RP bénéficient d’une consommation abstraite, selon les routes connues et la disponibilité générale. Ils ne peuvent transporter une cargaison stratégique, une légion, une escadre ou un stock caché sous couvert de déplacement personnel gratuit. Les trajets dans un même système ne consomment pas de Nacre ; les convois et mouvements militaires locaux conservent leurs coûts ordinaires."
+   "Les personnages qui voyagent à titre personnel bénéficient d’une consommation abstraite, selon les routes connues et la disponibilité générale. Ils ne peuvent transporter une cargaison stratégique, une légion, une escadre ou un stock caché sous couvert de déplacement personnel gratuit. Les trajets dans un même système ne consomment pas de Nacre ; les convois et mouvements militaires locaux conservent leurs coûts ordinaires."
   ],
   [
    "p",
@@ -365,7 +365,7 @@
   ],
   [
    "p",
-   "Pour simplifier le premier moteur, les Passeurs disposent d’une réserve commune de Nacre et d’un compte de trésorerie uniques. Les producteurs livrent effectivement leur matière à un dépôt de la Guilde par transaction locale ou convoi ; la matière ne devient utilisable qu’après réception et règlement. Les stocks remis dans un dépôt de Passeurs sont intégrés à la réserve commune à l’ouverture suivante : l’acheminement interne entre arches est abstrait pour le prototype. Aucun stock privé n’est téléporté par cette règle. Les livraisons à distance nécessitent les droits et moyens ordinaires ; une Maison productrice peut aussi livrer à un dépôt neutre dans son propre système, ce qui évite de devoir consommer une Nacre de passage pour chaque approvisionnement de la Guilde. La gestion des réserves localisées par porte sera une variante ultérieure à tester."
+   "Pour simplifier le premier moteur, les Passeurs disposent d’une réserve commune de Nacre et d’un compte de trésorerie uniques. Les producteurs livrent effectivement leur matière à un dépôt de la Guilde par transaction locale ou convoi ; la matière ne devient utilisable qu’après réception et règlement. Les stocks remis dans un dépôt de Passeurs sont intégrés à la réserve commune à l’ouverture suivante : l’acheminement interne entre arches est abstrait dans ce format. Aucun stock privé n’est téléporté par cette règle. Les livraisons à distance nécessitent les droits et moyens ordinaires ; une Maison productrice peut aussi livrer à un dépôt neutre dans son propre système, ce qui évite de devoir consommer une Nacre de passage pour chaque approvisionnement de la Guilde. La gestion des réserves localisées par porte sera une variante ultérieure à tester."
   ],
   [
    "p",
@@ -421,7 +421,7 @@
   ],
   [
    "p",
-   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

@@ -123,6 +123,25 @@ test('CF02 · import répétable après suspension, réservation et révision du
     1,
   )
 })
+test('Les anciens noms restent recherchables et la migration garde la réservation et sa date', async () => {
+  const w = welcomeRecords.find((w) => w.name === 'Medros')!,
+    g = await project(w.banner)
+  await command(g, 'réserver', w.id)
+  const reservation = await activeChoice(db(), g.h)
+  await db().query('UPDATE fiefs SET name=$2 WHERE id=$1', [w.id, w.formerName])
+  await db().query(
+    "UPDATE welcome_worlds SET content_version='1.1', record=(record-'formerName')||jsonb_build_object('name',$2::text) WHERE fief=$1",
+    [w.id, w.formerName],
+  )
+  await migrate()
+  await migrate()
+  const after = await activeChoice(db(), g.h)
+  assert.equal(after?.id, reservation?.id)
+  assert.deepEqual(after?.expires_at, reservation?.expires_at)
+  const [world] = await publicWorlds(db(), w.id)
+  assert.equal(world.name, 'Medros')
+  assert.equal(world.record.formerName, w.formerName)
+})
 test('CF03 · contrôle serveur de huit motifs d’inéligibilité', async () => {
   const g = await project('kryos'),
     foreign = welcomeRecords.find((w) => w.banner !== g.banner)!,

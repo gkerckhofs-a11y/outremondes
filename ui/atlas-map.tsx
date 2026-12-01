@@ -1,19 +1,41 @@
 'use client'
 import { useRef, useState, useEffect, type ReactNode } from 'react'
 import catalogue from '../data/catalogue.json'
-const points: Record<string, [number, number]> = {
-  Meros: [137, 96],
-  Veyr: [220, 262],
-  Halys: [339, 66],
-  Astréa: [531, 258],
-  Kareth: [451, 163],
-  Orvane: [604, 95],
-  Solance: [335, 189],
-  Teras: [67, 237],
-  Neris: [700, 47],
+import {
+  gateId,
+  gates,
+  neighbours,
+  networkUrl,
+  shortestRoutes,
+  systemById,
+  systems,
+} from '../lib/gate-network'
+
+// Two projections of the same network keep system names legible at phone width.
+const landscape: Record<string, [number, number]> = {
+  meros: [102, 150],
+  teras: [110, 371],
+  halys: [322, 58],
+  solance: [319, 250],
+  astrea: [480, 215],
+  orvane: [629, 140],
+  neris: [689, 257],
+  kareth: [828, 58],
+  veyr: [830, 344],
 }
-const toSystem = (name: string) =>
-  '/atlas/systemes/' + catalogue.systems.find((s) => s.name === name)!.id
+const portrait: Record<string, [number, number]> = {
+  meros: [126, 48],
+  teras: [312, 52],
+  halys: [48, 178],
+  solance: [192, 197],
+  astrea: [149, 291],
+  orvane: [101, 381],
+  neris: [218, 394],
+  kareth: [43, 502],
+  veyr: [307, 504],
+}
+const systemHref = (id: string) => '/atlas/systemes/' + id
+const systemName = (id: string) => systemById.get(id)!.name
 function useAtlasView<T>(key: string, initial: T) {
   const [value, setValue] = useState(initial)
   useEffect(() => {
@@ -28,7 +50,7 @@ function useAtlasView<T>(key: string, initial: T) {
           Array.isArray(parsed) &&
           parsed.length === 2 &&
           parsed.every(
-            (n: unknown) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 300,
+            (n: unknown) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 10000,
           ))
       )
         setValue(parsed)
@@ -87,11 +109,23 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
   const [zoom, set] = useAtlasView('zoom', 1),
     [pan, setPan] = useAtlasView('centre', [0, 0])
   const drag = useRef<{ x: number; y: number; start: number[] } | null>(null)
-  const move = (x: number, y: number) =>
-    setPan((p) => [
-      Math.max(-300, Math.min(300, p[0] + x)),
-      Math.max(-180, Math.min(180, p[1] + y)),
-    ])
+  const viewport = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState([0, 0])
+  useEffect(() => {
+    if (!viewport.current) return
+    const observer = new ResizeObserver(([entry]) =>
+      setSize([entry.contentRect.width, entry.contentRect.height]),
+    )
+    observer.observe(viewport.current)
+    return () => observer.disconnect()
+  }, [])
+  const bounded = (position: number[]) =>
+    position.map((n, i) => {
+      const limit = (size[i] * (zoom - 1)) / 2
+      return Math.max(-limit, Math.min(limit, n))
+    })
+  const [x, y] = bounded(pan)
+  const move = (dx: number, dy: number) => setPan(bounded([x + dx, y + dy]))
   return (
     <div className="map-window">
       <div role="group" aria-label="Commandes de carte" className="map-controls">
@@ -122,6 +156,7 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
         </button>
       </div>
       <div
+        ref={viewport}
         className="map-viewport"
         tabIndex={0}
         role="group"
@@ -140,7 +175,7 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
         }}
         onPointerDown={(e) => {
           if (zoom <= 1 || (e.target as Element).closest('a,button')) return
-          drag.current = { x: e.clientX, y: e.clientY, start: pan }
+          drag.current = { x: e.clientX, y: e.clientY, start: [x, y] }
           e.currentTarget.setPointerCapture(e.pointerId)
         }}
         onPointerUp={() => {
@@ -152,17 +187,14 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
         onPointerMove={(e) => {
           if (drag.current) {
             const d = drag.current
-            setPan([
-              Math.max(-300, Math.min(300, d.start[0] + e.clientX - d.x)),
-              Math.max(-180, Math.min(180, d.start[1] + e.clientY - d.y)),
-            ])
+            setPan(bounded([d.start[0] + e.clientX - d.x, d.start[1] + e.clientY - d.y]))
           }
         }}
         style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
       >
         <div
           className="map-transform"
-          style={{ transform: 'translate(' + pan[0] + 'px,' + pan[1] + 'px) scale(' + zoom + ')' }}
+          style={{ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')' }}
         >
           {children}
         </div>
@@ -170,127 +202,284 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
     </div>
   )
 }
-export function AtlasMap({ art }: { art: string[] }) {
-  const [gate, select] = useAtlasView('porte', ''),
-    [star, setStar] = useState('')
-  const routes = catalogue.systems.flatMap((s) =>
-    s.links.filter((t) => s.name < t).map((t) => [s.name, t]),
-  )
+export function AtlasMap({
+  art,
+  extended = false,
+  departure = '',
+  arrival = '',
+}: {
+  art: string[]
+  extended?: boolean
+  departure?: string
+  arrival?: string
+}) {
+  const [gate, selectGate] = useAtlasView('porte', '')
+  const [routeIndex, setRouteIndex] = useState(-1)
+  const frame = useRef<HTMLDivElement>(null)
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    if (!frame.current) return
+    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 600))
+    observer.observe(frame.current)
+    return () => observer.disconnect()
+  }, [])
+  const from = systemById.get(departure),
+    to = systemById.get(arrival)
+  const routes = shortestRoutes(departure, arrival)
+  const selectedRoutes = routes[routeIndex] ? [routes[routeIndex]] : routes
+  const traced = new Set<string>()
+  for (const route of selectedRoutes) {
+    for (let i = 1; i < route.length; i++)
+      traced.add(gateId(systemName(route[i - 1]), systemName(route[i])))
+  }
+  const direct = from ? neighbours.get(from.id)! : []
+  const active = gates.find((g) => g.key === gate)
+  const coords = narrow ? portrait : landscape
   return (
-    <figure className="atlas-map">
-      <MapWindow label="Carte impériale">
-        <svg viewBox="0 0 760 320" aria-label="Carte des Portes du Ciel">
-          {routes.map(([a, b]) => (
-            <a
-              href={'#porte-' + a + '-' + b}
-              key={a + b}
-              aria-label={'Porte du Ciel de ' + a + ' à ' + b}
-              onClick={(e) => {
-                e.preventDefault()
-                select(a + '|' + b)
-              }}
-            >
-              <line
-                x1={points[a][0]}
-                y1={points[a][1]}
-                x2={points[b][0]}
-                y2={points[b][1]}
-                stroke="transparent"
-                strokeWidth="14"
-              />
-              <line
-                x1={points[a][0]}
-                y1={points[a][1]}
-                x2={points[b][0]}
-                y2={points[b][1]}
-                stroke="currentColor"
-                strokeDasharray={gate === a + '|' + b ? '' : '3 3'}
-              />
+    <div className={extended ? 'network-spread' : 'network-overview'}>
+      <figure className="atlas-map" ref={frame}>
+        <div className="chart-heading">
+          <h2>{extended ? 'Carte des liaisons' : 'Réseau des Portes du Ciel'}</h2>
+          {!extended && (
+            <a className="chart-expand" href={networkUrl(active?.a, active?.b)}>
+              Déployer la carte <span aria-hidden="true">↗</span>
             </a>
-          ))}
-          {catalogue.systems.map((s) => {
-            const [x, y] = points[s.name],
-              h = catalogue.houses.find((h) => h.home === s.name)
-            return (
-              <a
-                key={s.id}
-                href={toSystem(s.name)}
-                onFocus={() => setStar(s.name)}
-                onPointerEnter={() => setStar(s.name)}
-                aria-label={'Explorer le système de ' + s.name}
-              >
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={star === s.name ? 23 : 20}
-                  fill="#17232f"
-                  stroke="#c5ab79"
-                />
-                {art.includes(s.id) && (
-                  <image
-                    x={x - 19}
-                    y={y - 18}
-                    width="38"
-                    height="36"
-                    preserveAspectRatio="xMidYMid slice"
-                    style={{ clipPath: 'circle(48%)' }}
-                    href={'/planche/s/' + s.id}
-                  />
-                )}
-                <text x={x} y={y + 34} textAnchor="middle">
-                  {s.name}
-                </text>
-                {h && (
-                  <image
-                    href={'/art/livrees/' + h.id + '.svg'}
-                    width="19"
-                    height="22"
-                    x={x + 16}
-                    y={y - 22}
-                  />
-                )}
-              </a>
-            )
-          })}
-        </svg>
-      </MapWindow>
-      {star && (
-        <div className="gate-card">
-          Système de {star} ·{' '}
-          {catalogue.houses.find((h) => h.home === star)?.name ||
-            (star === 'Solance' ? 'Siège impérial' : 'Atlas impérial')}{' '}
-          <a href={toSystem(star)}>Entrer dans le système</a>
+          )}
         </div>
+        <MapWindow label="Carte impériale">
+          <svg
+            viewBox={narrow ? '0 0 360 560' : '0 0 932 432'}
+            aria-label="Carte des Portes du Ciel"
+          >
+            {gates.map(({ key, a, b }) => {
+              const [x1, y1] = coords[a],
+                [x2, y2] = coords[b]
+              const isDirect = from && !to && (a === from.id || b === from.id)
+              const state =
+                key === gate ? 'inspected' : traced.has(key) ? 'traced' : isDirect ? 'adjacent' : ''
+              return (
+                <a
+                  key={key}
+                  href={networkUrl(a, b)}
+                  aria-label={'Porte du Ciel de ' + systemName(a) + ' à ' + systemName(b)}
+                  className={'gate-edge ' + state}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    selectGate(key)
+                  }}
+                >
+                  <title>{systemName(a) + ' ↔ ' + systemName(b)}</title>
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth="20" />
+                  <line className="gate-stroke" x1={x1} y1={y1} x2={x2} y2={y2} />
+                </a>
+              )
+            })}
+            {systems.map((s) => {
+              const [x, y] = coords[s.id],
+                house = catalogue.houses.find((h) => h.home === s.name)
+              const radius = narrow ? 15 : 21
+              const endpoint = s.id === departure || s.id === arrival
+              return (
+                <a
+                  key={s.id}
+                  aria-label={'Explorer le système de ' + s.name}
+                  href={systemHref(s.id)}
+                  className="chart-system"
+                >
+                  <title>{s.name + ' · ' + neighbours.get(s.id)!.length + ' liaisons'}</title>
+                  {endpoint && <circle className="chart-endpoint" cx={x} cy={y} r={radius + 5} />}
+                  <circle className="chart-orbit" cx={x} cy={y} r={radius} />
+                  {art.includes(s.id) && (
+                    <>
+                      <clipPath id={'disc-' + s.id}>
+                        <circle cx={x} cy={y} r={radius - 2} />
+                      </clipPath>
+                      <image
+                        x={x - radius}
+                        y={y - radius}
+                        width={2 * radius}
+                        height={2 * radius}
+                        clipPath={'url(#disc-' + s.id + ')'}
+                        preserveAspectRatio="xMidYMid slice"
+                        href={'/planche/s/' + s.id}
+                      />
+                    </>
+                  )}
+                  {house && (
+                    <image
+                      href={'/art/livrees/' + house.id + '.svg'}
+                      x={x + radius - 3}
+                      y={y - radius - 4}
+                      width={narrow ? 12 : 17}
+                      height={narrow ? 15 : 21}
+                    />
+                  )}
+                  <text x={x} y={y + radius + (narrow ? 17 : 22)} textAnchor="middle">
+                    {s.name}
+                  </text>
+                </a>
+              )
+            })}
+          </svg>
+        </MapWindow>
+        <figcaption className="gate-legend">
+          <span>
+            <i />
+            Liaison directe
+          </span>
+          {from && !to && (
+            <span>
+              <i className="adjacent" />
+              Depuis {from.name}
+            </span>
+          )}
+          {traced.size > 0 && (
+            <span>
+              <i className="traced" />
+              Itinéraire
+            </span>
+          )}
+          {active && (
+            <span>
+              <i className="inspected" />
+              Liaison sélectionnée
+            </span>
+          )}
+        </figcaption>
+        <label className="gate-picker">
+          Correspondance
+          <select value={active?.key ?? ''} onChange={(e) => selectGate(e.target.value)}>
+            <option value="">Choisir une liaison</option>
+            {gates.map(({ a, b, key }) => (
+              <option key={key} value={key}>
+                {systemName(a)} ↔ {systemName(b)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {active && (
+          <div className="gate-card" aria-live="polite">
+            <a href={systemHref(active.a)}>{systemName(active.a)}</a>
+            <span aria-hidden="true">↔</span>
+            <a href={systemHref(active.b)}>{systemName(active.b)}</a>
+            <span>État opérationnel non publié.</span>
+            <a href={networkUrl(active.a, active.b)}>Voir les ramifications</a>
+          </div>
+        )}
+      </figure>
+      {extended && (
+        <section className="route-desk" aria-labelledby="itineraires">
+          <h2 id="itineraires">Préparer un itinéraire</h2>
+          <form action="/atlas/reseau" method="get">
+            <label>
+              Porte de départ
+              <select name="depart" defaultValue={from?.id || ''} required>
+                <option value="">Choisir un système</option>
+                {systems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Porte d’arrivée
+              <select name="arrivee" defaultValue={to?.id || ''}>
+                <option value="">Toutes les voisines</option>
+                {systems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="button">Tracer sur la carte</button>
+            {(from || to) && <a href={networkUrl()}>Effacer le tracé</a>}
+          </form>
+          {from && (
+            <div className="route-result">
+              <h3>Depuis {from.name}</h3>
+              <p>Portes directement reliées</p>
+              <ul className="neighbour-chips">
+                {direct.map((id) => (
+                  <li key={id}>
+                    <a href={networkUrl(from.id, id)}>{systemName(id)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {from && to && (
+            <div className="route-result" aria-live="polite">
+              {from.id === to.id ? (
+                <p>Ces deux portes désignent le même système. Aucune traversée.</p>
+              ) : !routes.length ? (
+                <p>Aucun itinéraire public entre ces portes.</p>
+              ) : (
+                <>
+                  <h3>
+                    {routes[0].length === 2
+                      ? '1 traversée directe'
+                      : routes[0].length - 1 + ' traversées au minimum'}
+                  </h3>
+                  {routes.length > 1 ? (
+                    <fieldset className="route-options">
+                      <legend>Itinéraires les plus courts</legend>
+                      <label>
+                        <input
+                          type="radio"
+                          name="trace"
+                          checked={routeIndex === -1}
+                          onChange={() => {
+                            setRouteIndex(-1)
+                            selectGate('')
+                          }}
+                        />
+                        Tous les tracés ({routes.length})
+                      </label>
+                      {routes.map((r, i) => (
+                        <label key={r.join('|')}>
+                          <input
+                            type="radio"
+                            name="trace"
+                            checked={routeIndex === i}
+                            onChange={() => {
+                              setRouteIndex(i)
+                              selectGate('')
+                            }}
+                          />
+                          {r.map(systemName).join(' → ')}
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : (
+                    <p>{routes[0].map(systemName).join(' → ')}</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          <details className="reading-rules">
+            <summary>Soutiens et traversées</summary>
+            <p>
+              Une armée soutient un fief de son système. Une flottille peut soutenir une opération
+              dans une zone orbitale voisine. Les Portes du Ciel sont neutres.
+            </p>
+            <p>
+              Une traversée intersystème exige le service des Passeurs et les droits de transit
+              applicables. Un ordre franchit au plus une liaison par tour.
+            </p>
+            <a href="/regles/regles-v/p38">Lire les ordres dans le Livre V</a>
+          </details>
+        </section>
       )}
-      <figcaption>
-        Carte de consultation. Les traits indiquent les correspondances publiques des Portes du
-        Ciel. Leur longueur ne mesure ni distance ni coût.
-      </figcaption>
-      <label>
-        Correspondance{' '}
-        <select value={gate} onChange={(e) => select(e.target.value)}>
-          <option value="">Choisir une porte</option>
-          {routes.map(([a, b]) => (
-            <option key={a + b} value={a + '|' + b}>
-              {a} ↔ {b}
-            </option>
-          ))}
-        </select>
-      </label>
-      {routes.some(([a, b]) => a + '|' + b === gate) && (
-        <div className="gate-card" aria-live="polite">
-          Porte du Ciel · état opérationnel non publié.{' '}
-          {gate.split('|').map((s) => (
-            <a key={s} href={toSystem(s)}>
-              {s}
-            </a>
-          ))}
-        </div>
-      )}
-    </figure>
+    </div>
   )
 }
+
 export type MapItem = {
+  formerName?: string
   id: string
   name: string
   art: boolean
@@ -322,9 +511,13 @@ export function WorldBrowser({
       (!sys || w.system === sys) &&
       (!banner || w.banner === banner) &&
       norm(
-        [w.name, w.system, w.profile, catalogue.houses.find((h) => h.id === w.banner)?.name].join(
-          ' ',
-        ),
+        [
+          w.name,
+          w.formerName,
+          w.system,
+          w.profile,
+          catalogue.houses.find((h) => h.id === w.banner)?.name,
+        ].join(' '),
       ).includes(norm(term)),
   )
   const link = (id: string) => '/atlas/' + id + context

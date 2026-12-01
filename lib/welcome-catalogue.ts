@@ -72,7 +72,7 @@ export async function installWelcome(db: Db) {
     requireThat(
       (!name || name.id === p.id) &&
         (!id ||
-          ((id.name === p.name || id.name === exceptions.get(id.id)) &&
+          ((id.name === p.name || id.name === p.formerName || id.name === exceptions.get(id.id)) &&
             id.system_name === p.system &&
             id.banner === p.banner &&
             id.profile === p.profile)),
@@ -81,6 +81,20 @@ export async function installWelcome(db: Db) {
     )
   }
   const input = JSON.stringify(records)
+  // Catalogue names may evolve. Preserve individual acts, publication decisions and reservations.
+  await db.query(
+    `UPDATE fiefs f SET name=j.name FROM jsonb_to_recordset($1) AS j(id text,name text,"formerName" text)
+     WHERE f.id=j.id AND f.name=j."formerName" AND NOT EXISTS (SELECT FROM official_name_history WHERE fief=f.id)`,
+    [input],
+  )
+  await db.query(
+    `UPDATE welcome_worlds w SET content_version='1.2', record=w.record || jsonb_strip_nulls(jsonb_build_object(
+        'name',f.name,'formerName',j."formerName", 'alt', CASE WHEN j."formerName" IS NOT NULL
+          THEN replace(w.record->>'alt',j."formerName",f.name) ELSE w.record->>'alt' END))
+     FROM jsonb_to_recordset($1) AS j(id text,name text,"formerName" text) JOIN fiefs f ON f.id=j.id
+     WHERE w.fief=j.id AND w.content_version='1.1'`,
+    [input],
+  )
   await db.query(
     `INSERT INTO fiefs(id,name,system_name,kind) SELECT j->>'id',j->>'name',j->>'system','accueil' FROM jsonb_array_elements($1) j ON CONFLICT(id) DO NOTHING`,
     [input],
@@ -91,7 +105,7 @@ export async function installWelcome(db: Db) {
   )
   await db.query(
     `INSERT INTO welcome_worlds(fief,banner,profile,opening,record,content_version)
-    SELECT j->>'id', j->>'banner',j->>'profile',j->>'opening',j,'1.1' FROM jsonb_array_elements($1) j ON CONFLICT DO NOTHING`,
+    SELECT j->>'id', j->>'banner',j->>'profile',j->>'opening',j,'1.2' FROM jsonb_array_elements($1) j ON CONFLICT DO NOTHING`,
     [input],
   )
 }

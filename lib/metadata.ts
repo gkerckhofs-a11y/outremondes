@@ -1,6 +1,8 @@
 import { publicWorlds } from './atlas'
 import type { Metadata } from 'next'
 import { origin } from './auth'
+import { jobLinks, skillLinks } from './profession-guide'
+import { orderedRules, publicRuleEdition } from './rulebook'
 import { books, catalogue } from './catalogue'
 import { publicPeople, publicWorks } from './community'
 import { one, pool } from './db'
@@ -40,6 +42,8 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     if (!p) return privateView
     title = p.nom
     description = p.présentation
+  } else if (section === 'atlas' && id === 'reseau' && !sub) {
+    title = 'Le réseau des Portes du Ciel'
   } else if (section === 'atlas' && id) {
     const entity =
       id === 'systemes'
@@ -47,12 +51,24 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
         : (await publicWorlds(pool(), id))[0]
     if (!entity) return privateView
     title = entity.name + ' · Atlas d’Outreciel'
+  } else if (section === 'regles' && (id === 'metiers' || id === 'competences')) {
+    const links = id === 'metiers' ? jobLinks : skillLinks
+    const entry = links.find((e) => e.href === '/regles/' + id + '/' + sub)
+    if (sub && !entry) return privateView
+    title =
+      entry?.label ||
+      (id === 'metiers' ? 'Les métiers de l’Imperium' : 'Les compétences de l’Imperium')
+  } else if (section === 'regles' && id === 'numeros') {
+    const rule = sub && orderedRules(await books()).find((r) => String(r.number) === sub)
+    if (sub && !rule) return privateView
+    title = rule ? `Règle ${rule.number} · ${rule.title}` : 'Les règles dans l’ordre'
   } else if ((section === 'regles' || section === 'bibliotheque') && id) {
     if (id === 'articles' && sub) {
       const w = await one(pool(), publicWorks + ' AND w.id::text=$1', [sub])
       if (!w) return privateView
       title = w.title
     } else if (id === 'lignages' && sub) return shareMetadata(['maisons', sub, 'lignage'])
+    else if (id === 'lignages') title = 'Lignages de l’Imperium'
     else if (!['mondes', 'articles', 'complaintes', 'lignages'].includes(id)) {
       const b = (await books()).find(
         (b) => b.slug === id && b.category === (section === 'regles' ? 'guide' : 'monde'),
@@ -60,10 +76,13 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       if (!b) return privateView
       const current = await one(
         pool(),
-        "SELECT title FROM canon_editions WHERE slug=$1 AND state='publié'",
+        "SELECT title,body FROM canon_editions WHERE slug=$1 AND state='publié'",
         [id],
       )
-      title = current?.title || b.title
+      const edited =
+        current &&
+        (b.category === 'guide' ? publicRuleEdition(b, current.title, current.body) : current)
+      title = edited?.title || b.title
     }
   }
   if (!title) return privateView
