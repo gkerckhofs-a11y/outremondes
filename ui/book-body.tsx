@@ -7,6 +7,7 @@ import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
 import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
+import { WorldFresco } from './world-frescoes'
 const jobForHeading = new Map(Object.entries(jobNotes).map(([id, [label]]) => [label, id]))
 export function BookBody({
   book,
@@ -44,9 +45,12 @@ export function BookBody({
               )
             : t
         return (
-          <p key={id} id={id}>
-            {description}
-          </p>
+          <Fragment key={id}>
+            <p id={id}>{description}</p>
+            {book.body[i - 1]?.[0] === 'h' && (
+              <WorldFresco book={book.slug} heading={book.body[i - 1][1]} />
+            )}
+          </Fragment>
         )
       }
       const house =

@@ -2102,6 +2102,68 @@ details > summary {
   width: 5rem;
   height: 5.7rem;
 }
+.world-volumes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.world-volumes li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+.volume-thumbnail {
+  flex: 0 0 clamp(5rem, 10vw, 7rem);
+}
+.volume-thumbnail img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--gold);
+}
+.volume-title {
+  color: var(--ink);
+  font: 600 1.45rem/1.1 var(--serif);
+  text-decoration: none;
+}
+.volume-title:hover,
+.volume-title:focus-visible {
+  text-decoration: underline;
+}
+.volume-passage {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.93rem;
+  line-height: 1.25;
+}
+.world-fresco {
+  max-width: 43rem;
+  margin: 1.25rem auto 1.8rem;
+}
+.world-fresco.fresco-portrait {
+  max-width: 25rem;
+}
+.world-fresco a {
+  display: block;
+  cursor: zoom-in;
+}
+.world-fresco img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--gold);
+}
+.world-fresco figcaption {
+  margin-top: 0.45rem;
+  color: var(--slate);
+  font: italic 500 1.18rem/1.3 var(--serif);
+  text-align: center;
+}
 @media (max-width: 580px) {
   .ducal-gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
