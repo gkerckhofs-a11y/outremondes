@@ -305,21 +305,58 @@ try {
   await fc.getByRole('button', { name: 'Créatures fabuleuses', exact: true }).click()
   await fc.getByRole('button', { name: 'Griffon', exact: true }).click()
   await fc.setViewportSize({ width: 1440, height: 960 })
-  await fc.getByLabel('Disposition des figures').selectOption('En quartiers alternés')
-  await fc.getByLabel('Partition', { exact: true }).selectOption('Écartelé')
+  const partition = fc.getByLabel('Partition', { exact: true })
+  const distribution = fc.getByLabel('Répartition des motifs')
+  await partition.selectOption('Tranché')
+  await expect(fc.getByLabel('Disposition des figures')).toHaveValue('Suivre la partition')
+  await expect(fc.getByRole('button', { name: 'Figure secondaire', exact: true })).toHaveAttribute(
+    'aria-description',
+    'Bas droit',
+  )
+  await partition.selectOption('Taillé')
+  await expect(fc.getByRole('button', { name: 'Figure secondaire', exact: true })).toHaveAttribute(
+    'aria-description',
+    'Bas gauche',
+  )
+  await partition.selectOption('Parti')
   await fc.getByLabel('Seconde couleur').selectOption('Argent')
+  await distribution.selectOption('Même figure, couleurs inversées')
+  await expect(fc.getByText('Chaque motif reprend la couleur du champ opposé.')).toBeVisible()
+  await partition.selectOption('Écartelé')
+  await distribution.selectOption('Chaque emplacement')
   await fc.getByRole('button', { name: 'Figure secondaire', exact: true }).click()
   await fc.getByRole('button', { name: 'Astres', exact: true }).click()
   await fc.getByRole('button', { name: 'Monde annelé', exact: true }).click()
   await search.fill('chene arrache')
   await fc.getByRole('button', { name: 'Chêne arraché', exact: true }).click()
   await fc.getByLabel('Couleur de la figure secondaire').selectOption('Azur')
-  await fc.getByLabel('Orientation de la figure principale').selectOption('Contournée')
+  await fc.getByLabel('Orientation de la figure secondaire').selectOption('Contournée')
+  await fc.getByLabel('Taille de la figure secondaire').selectOption('Petite')
+  await fc.getByRole('button', { name: 'Troisième figure', exact: true }).click()
+  await search.fill('nef solaire')
+  await fc.getByRole('button', { name: 'Nef solaire', exact: true }).click()
+  await fc.getByLabel('Couleur de la troisième figure').selectOption('Gueules')
+  await fc
+    .locator('.arms-hit polygon')
+    .filter({ has: fc.locator('title', { hasText: 'Bas droit' }) })
+    .click()
+  await expect(fc.getByRole('button', { name: 'Quatrième figure', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await search.fill('licorne')
+  await fc.getByRole('button', { name: 'Licorne', exact: true }).click()
+  await fc.getByLabel('Couleur de la quatrième figure').selectOption('Argent')
   await fc.getByLabel('Fond céleste').selectOption('Orbites')
   const designBefore = await fc.locator('input[name="composition"]').inputValue()
   expect(JSON.parse(designBefore).charge).toBe('Griffon')
   expect(JSON.parse(designBefore).studio.companion).toBe('Chêne arraché')
-  await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute('href', /^data:image\/svg/)
+  expect(JSON.parse(designBefore).studio.third.charge).toBe('Nef solaire')
+  expect(JSON.parse(designBefore).studio.fourth.charge).toBe('Licorne')
+  await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
+    'href',
+    /^data:image\/svg/,
+  )
   const exportBefore = await fc
     .getByRole('link', { name: /Exporter le blason/ })
     .getAttribute('href')
@@ -331,13 +368,15 @@ try {
   const houseURL = new URL(fc.url()),
     hid = houseURL.pathname.split('/').at(-1)!
   await fc.goto(base + '/fondation/' + hid + '?etape=1')
-  expect(JSON.parse(await fc.locator('input[name="composition"]').inputValue())).toEqual(JSON.parse(designBefore))
+  expect(JSON.parse(await fc.locator('input[name="composition"]').inputValue())).toEqual(
+    JSON.parse(designBefore),
+  )
   await expect(fc.getByRole('link', { name: /Exporter le blason/ })).toHaveAttribute(
     'href',
     exportBefore!,
   )
   await fc.goto(houseURL.href)
-  success('Armorial gravé, couleurs par quartier, orientation, enregistrement et réouverture')
+  success('Armorial gravé, placements automatiques en diagonale, couleurs inversées et quatre quartiers indépendants enregistrés puis rouverts')
   await fc.getByLabel('Nom de famille ou de lignage').fill('Lignée des Veilleurs')
   await fc.getByLabel('Histoire des origines').fill('Archives de Meros')
   await fc.getByRole('button', { name: 'Enregistrer et continuer' }).click()

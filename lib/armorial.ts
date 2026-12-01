@@ -1,4 +1,16 @@
 import { charges, type Drawings } from './figures'
+import {
+  chevron,
+  counterchanged,
+  distributionChoices,
+  distributions,
+  fitFigure,
+  layoutChoices,
+  placement,
+  type Cell,
+  type Distribution,
+  type Layout,
+} from './armorial-layout'
 
 export const shields: Record<string, string> = {
   Français: 'M10 7H110V62Q110 104 60 128Q10 104 10 62Z',
@@ -57,10 +69,15 @@ const legacyFigures: Record<string, string> = {
   Mont: 'M2 53L20 25L28 35L41 10L62 53Z',
   Livre: 'M4 13Q17 9 30 18V53Q18 44 4 48ZM34 18Q47 9 60 13V48Q45 44 34 53Z',
 }
-export const layouts = ['Au centre', 'En chef et en pointe', 'En quartiers alternés'] as const
 export const skyPatterns = ['Aucun', 'Orbites', 'Constellation'] as const
 export const sizes = ['Petite', 'Moyenne', 'Grande'] as const
 export const orientations = ['Naturelle', 'Contournée'] as const
+export type FigureStyle = {
+  charge: string
+  color: string
+  orientation: (typeof orientations)[number]
+  size: (typeof sizes)[number]
+}
 export type Arms = {
   shape: string
   partition: string
@@ -70,13 +87,18 @@ export type Arms = {
   second: string
   metal: string
   studio?: {
-    layout: (typeof layouts)[number]
+    layout: Layout
     companion: string
     companionColor: string
     ordinaryColor: string
     orientation: (typeof orientations)[number]
     size: (typeof sizes)[number]
     sky: (typeof skyPatterns)[number]
+    distribution?: Distribution
+    companionSize?: FigureStyle['size']
+    companionOrientation?: FigureStyle['orientation']
+    third?: FigureStyle
+    fourth?: FigureStyle
   }
 }
 export const defaultArms: Arms = {
@@ -88,11 +110,11 @@ export const defaultArms: Arms = {
   second: 'Gueules',
   metal: 'Or',
 }
-export function studioArms(a: Arms) {
+export function studioArms(a: Arms): Arms & { studio: NonNullable<Arms['studio']> } {
   return {
     ...a,
     studio: a.studio ?? {
-      layout: 'Au centre' as const,
+      layout: 'Suivre la partition' as const,
       companion: 'Comète',
       companionColor: a.metal,
       ordinaryColor: a.metal,
@@ -102,6 +124,107 @@ export function studioArms(a: Arms) {
     },
   }
 }
+type StudioArms = ReturnType<typeof studioArms>
+export function cellsFor(a: Arms) {
+  return placement(
+    a.shape,
+    a.partition,
+    a.studio?.layout ?? 'Suivre la partition',
+    a.studio?.distribution,
+  )
+}
+export function figurePalette(a: Arms, cells: Cell[]): FigureStyle[] {
+  const st = a.studio!
+  const primary = { charge: a.charge, color: a.metal, orientation: st.orientation, size: st.size }
+  const secondary = {
+    charge: st.companion,
+    color: st.companionColor,
+    orientation: st.companionOrientation ?? 'Naturelle',
+    size: st.companionSize ?? st.size,
+  }
+  const pair = [primary, secondary]
+  return [
+    ...pair,
+    st.third ?? pair[cells.find((c) => c.figure === 2)?.base ?? 0],
+    st.fourth ?? pair[cells.find((c) => c.figure === 3)?.base ?? 0],
+  ]
+}
+export function prepareArrangement(a: StudioArms): StudioArms {
+  const cells = cellsFor(a),
+    st = a.studio
+  if (st.distribution === counterchanged && !distributionChoices(cells).includes(counterchanged))
+    return { ...a, studio: { ...st, distribution: 'Même figure' } }
+  if (st.distribution !== 'Chaque emplacement') return a
+  const palette = figurePalette(a, cells),
+    indices = cells.map((c) => c.figure)
+  return {
+    ...a,
+    studio: {
+      ...st,
+      ...(indices.includes(2) && !st.third ? { third: palette[2] } : {}),
+      ...(indices.includes(3) && !st.fourth ? { fourth: palette[3] } : {}),
+    },
+  }
+}
+function figureColor(a: Arms, cell: Cell, selected: FigureStyle) {
+  if (a.studio?.distribution === counterchanged) return cell.fields[0] === 0 ? a.second : a.field
+  return selected.color
+}
+export function editFigure(a: StudioArms, index: number, patch: Partial<FigureStyle>): StudioArms {
+  const current = figurePalette(a, cellsFor(a))[index]
+  const figure = { ...current, ...patch }
+  const st = a.studio
+  if (index === 0)
+    return {
+      ...a,
+      charge: figure.charge,
+      metal: figure.color,
+      studio: {
+        ...st,
+        size: figure.size,
+        orientation: figure.orientation,
+        ...(patch.size ? { companionSize: st.companionSize ?? st.size } : {}),
+      },
+    }
+  if (index === 1)
+    return {
+      ...a,
+      studio: {
+        ...st,
+        companion: figure.charge,
+        companionColor: figure.color,
+        companionSize: figure.size,
+        companionOrientation: figure.orientation,
+      },
+    }
+  return { ...a, studio: { ...st, [index === 2 ? 'third' : 'fourth']: figure } }
+}
+function validFigure(f: unknown): f is FigureStyle {
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return false
+  const v = f as FigureStyle
+  return (
+    Object.keys(f).length === 4 &&
+    charges.includes(v.charge) &&
+    typeof v.color === 'string' &&
+    Object.hasOwn(tinctures, v.color) &&
+    orientations.includes(v.orientation) &&
+    sizes.includes(v.size)
+  )
+}
+const studioKeys = new Set([
+  'layout',
+  'companion',
+  'companionColor',
+  'ordinaryColor',
+  'orientation',
+  'size',
+  'sky',
+  'distribution',
+  'companionSize',
+  'companionOrientation',
+  'third',
+  'fourth',
+])
 export function validArms(v: unknown): v is Arms {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
   const a = v as Arms
@@ -129,16 +252,25 @@ export function validArms(v: unknown): v is Arms {
     !!st &&
     typeof st === 'object' &&
     !Array.isArray(st) &&
-    Object.keys(st).length === 7 &&
+    Object.keys(st).every((k) => studioKeys.has(k)) &&
+    (!Object.hasOwn(st, 'distribution') || distributions.includes(st.distribution!)) &&
+    (!Object.hasOwn(st, 'companionSize') || sizes.includes(st.companionSize!)) &&
+    (!Object.hasOwn(st, 'companionOrientation') ||
+      orientations.includes(st.companionOrientation!)) &&
+    (!Object.hasOwn(st, 'third') || validFigure(st.third)) &&
+    (!Object.hasOwn(st, 'fourth') || validFigure(st.fourth)) &&
     charges.includes(st.companion) &&
     typeof st.companionColor === 'string' &&
     Object.hasOwn(tinctures, st.companionColor) &&
     typeof st.ordinaryColor === 'string' &&
     Object.hasOwn(tinctures, st.ordinaryColor) &&
-    layouts.includes(st.layout) &&
+    (layoutChoices(a.partition).includes(st.layout) ||
+      ['Au centre', 'En chef et en pointe', 'En quartiers alternés'].includes(st.layout)) &&
     orientations.includes(st.orientation) &&
     sizes.includes(st.size) &&
-    skyPatterns.includes(st.sky)
+    skyPatterns.includes(st.sky) &&
+    (st.distribution !== counterchanged ||
+      distributionChoices(cellsFor(a)).includes(counterchanged))
   )
 }
 function light(name: string) {
@@ -154,16 +286,18 @@ function ratio(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05)
 }
 export function contrast(a: Arms) {
-  const st = a.studio
-  if (st?.layout === 'En quartiers alternés' && a.partition === 'Écartelé') {
-    return Math.min(ratio(a.field, a.metal), ratio(a.second, st.companionColor))
-  }
-  if (st?.layout === 'En chef et en pointe' && a.partition === 'Coupé') {
-    return Math.min(ratio(a.field, a.metal), ratio(a.second, st.companionColor))
-  }
-  const grounds = a.partition === 'Uni' ? [a.field] : [a.field, a.second]
-  const metals = st && st.layout !== 'Au centre' ? [a.metal, st.companionColor] : [a.metal]
-  return Math.min(...grounds.flatMap((g) => metals.map((m) => ratio(g, m))))
+  if (!a.studio)
+    return Math.min(
+      ...(a.partition === 'Uni' ? [a.field] : [a.field, a.second]).map((g) => ratio(g, a.metal)),
+    )
+  const cells = cellsFor(a),
+    palette = figurePalette(a, cells),
+    grounds = [a.field, a.second]
+  return Math.min(
+    ...cells.flatMap((c) =>
+      c.fields.map((field) => ratio(grounds[field], figureColor(a, c, palette[c.figure]))),
+    ),
+  )
 }
 function skyPattern(sky: string) {
   if (sky === 'Orbites')
@@ -188,36 +322,29 @@ function skyPattern(sky: string) {
   return ''
 }
 function engravedShield(a: Arms, st: NonNullable<Arms['studio']>, drawings: Drawings) {
-  const motif = (name: string) => {
-    if (!drawings[name]) throw Error('Gravure manquante')
-    return `<path d="${drawings[name]}" fill-rule="evenodd"/>`
-  }
-  type Slot = [x: number, y: number, width: number, secondary?: boolean]
-  const quarter = a.shape === 'Losange' ? 16 : 21
-  const slots: Slot[] =
-    st.layout === 'Au centre'
-      ? [[60, 60, a.shape === 'Losange' ? 65 : 79]]
-      : st.layout === 'En chef et en pointe'
-        ? [
-            [60, 40, 49],
-            [60, 83, 40, true],
-          ]
-        : [
-            [60 - quarter, 39, 33],
-            [60 + quarter, 39, 33, true],
-            [60 - quarter, 79, 31, true],
-            [60 + quarter, 79, 31],
-          ]
-  const scale = { Petite: 0.78, Moyenne: 1, Grande: 1.13 }[st.size]
-  const marks = slots
-    .map(([x, y, w, secondary]) => {
-      const size = w * scale,
-        mirror = st.orientation === 'Contournée' && !secondary
-      return `<use href="#${secondary ? 'second' : 'first'}" xlink:href="#${secondary ? 'second' : 'first'}" transform="translate(${x} ${y}) scale(${mirror ? -size / 256 : size / 256} ${size / 256}) translate(-128 -128)" fill="${tinctures[secondary ? st.companionColor : a.metal]}" stroke="#292e38" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke fill"/>`
+  const cells = cellsFor(a),
+    palette = figurePalette(a, cells)
+  const ids = ['first', 'second', 'third', 'fourth']
+  const figures = [...new Set(cells.map((c) => c.figure))]
+  const defs = figures
+    .map((index) => {
+      const path = drawings[palette[index].charge]
+      if (!path) throw Error('Gravure manquante')
+      return `<g id="${ids[index]}"><path d="${path}" fill-rule="evenodd"/></g>`
+    })
+    .join('')
+  const marks = cells
+    .map((cell) => {
+      const figure = palette[cell.figure],
+        id = ids[cell.figure]
+      const { x, y, scale, ink } = fitFigure(cell, drawings[figure.charge], figure.size)
+      const sx = figure.orientation === 'Contournée' ? -scale : scale
+      return `<use href="#${id}" xlink:href="#${id}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sx.toFixed(5)} ${scale.toFixed(5)}) translate(${-ink.x} ${-ink.y})" fill="${tinctures[figureColor(a, cell, figure)]}" stroke="#292e38" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke fill"/>`
     })
     .join('')
   const outline = shields[a.shape]
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${outline}"/></clipPath><g id="first">${motif(a.charge)}</g>${slots.length > 1 ? `<g id="second">${motif(st.companion)}</g>` : ''}</defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/>${partitions[a.partition] ? `<path d="${partitions[a.partition]}" fill="${tinctures[a.second]}"/>` : ''}<g color="#edd59c" opacity=".46">${skyPattern(st.sky)}</g>${ordinaries[a.ordinary] ? `<path d="${ordinaries[a.ordinary]}" fill="${tinctures[st.ordinaryColor]}"/>` : ''}${marks}</g><path d="${outline}" fill="none" stroke="#b19762" stroke-width="2.3"/></svg>`
+  const division = a.partition === 'Chevron' ? chevron(a.shape).path : partitions[a.partition]
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="402" viewBox="0 0 120 134"><defs><clipPath id="shield"><path d="${outline}"/></clipPath>${defs}</defs><g clip-path="url(#shield)"><rect width="120" height="134" fill="${tinctures[a.field]}"/>${division ? `<path d="${division}" fill="${tinctures[a.second]}"/>` : ''}<g color="#edd59c" opacity=".46">${skyPattern(st.sky)}</g>${ordinaries[a.ordinary] ? `<path d="${ordinaries[a.ordinary]}" fill="${tinctures[st.ordinaryColor]}"/>` : ''}${marks}</g><path d="${outline}" fill="none" stroke="#b19762" stroke-width="2.3"/></svg>`
 }
 export function composeShield(a: Arms, drawings: Drawings) {
   if (!validArms(a)) throw Error('Composition inconnue')
