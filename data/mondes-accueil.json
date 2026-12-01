@@ -26,7 +26,7 @@
   },
   {
     "id": "acc-bellecorce",
-    "name": "Bellécorce",
+    "name": "Belis",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Agricole",
@@ -47,11 +47,12 @@
     "viability": "Les terrasses fruitières fournissent des conserves de longue garde.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-bellecorce",
-    "alt": "Vue orbitale illustrée · Bellécorce · forêt."
+    "alt": "Vue orbitale illustrée · Belis · forêt.",
+    "formerName": "Bellécorce"
   },
   {
     "id": "acc-saumelle",
-    "name": "Saumelle",
+    "name": "Soria",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Agricole",
@@ -72,11 +73,12 @@
     "viability": "Les bassins saumâtres livrent des algues comestibles séchées.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-saumelle",
-    "alt": "Vue orbitale illustrée · Saumelle · littoral."
+    "alt": "Vue orbitale illustrée · Soria · littoral.",
+    "formerName": "Saumelle"
   },
   {
     "id": "acc-verrieres-damont",
-    "name": "Verrières-d’Amont",
+    "name": "Vaël",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Agricole",
@@ -97,11 +99,12 @@
     "viability": "Les conduites de chaleur des sources assurent deux cultures sous verre.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-verrieres-damont",
-    "alt": "Vue orbitale illustrée · Verrières-d’Amont · montagne."
+    "alt": "Vue orbitale illustrée · Vaël · montagne.",
+    "formerName": "Verrières-d’Amont"
   },
   {
     "id": "acc-prevaine",
-    "name": "Prévaine",
+    "name": "Isora",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Agricole",
@@ -122,11 +125,12 @@
     "viability": "La rotation des céréales et des légumineuses protège la réserve de graines.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-prevaine",
-    "alt": "Vue orbitale illustrée · Prévaine · prairie."
+    "alt": "Vue orbitale illustrée · Isora · prairie.",
+    "formerName": "Prévaine"
   },
   {
     "id": "acc-ferreve",
-    "name": "Ferrève",
+    "name": "Feran",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Industriel",
@@ -147,7 +151,8 @@
     "viability": "Les ateliers coulent les ferrures agricoles commandées dans Meros.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-ferreve",
-    "alt": "Vue orbitale illustrée · Ferrève · vallée."
+    "alt": "Vue orbitale illustrée · Feran · vallée.",
+    "formerName": "Ferrève"
   },
   {
     "id": "acc-lustrac",
@@ -176,7 +181,7 @@
   },
   {
     "id": "acc-tisseronde",
-    "name": "Tisseronde",
+    "name": "Tellis",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Industriel",
@@ -197,11 +202,12 @@
     "viability": "Les haleurs fabriquent les chaînes et métiers des ateliers mécanisés.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-tisseronde",
-    "alt": "Vue orbitale illustrée · Tisseronde · plaine."
+    "alt": "Vue orbitale illustrée · Tellis · plaine.",
+    "formerName": "Tisseronde"
   },
   {
     "id": "acc-bief-des-songes",
-    "name": "Bief-des-Songes",
+    "name": "Oméra",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Industriel",
@@ -222,11 +228,12 @@
     "viability": "Les fonderies livrent des pompes et des pièces calibrées aux écluses.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-bief-des-songes",
-    "alt": "Vue orbitale illustrée · Bief-des-Songes · delta."
+    "alt": "Vue orbitale illustrée · Oméra · delta.",
+    "formerName": "Bief-des-Songes"
   },
   {
     "id": "acc-courmaillon",
-    "name": "Courmaillon",
+    "name": "Corven",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Industriel",
@@ -247,11 +254,12 @@
     "viability": "Les ateliers de traction disposent de presses et de commandes de treuils.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-courmaillon",
-    "alt": "Vue orbitale illustrée · Courmaillon · plateau."
+    "alt": "Vue orbitale illustrée · Corven · plateau.",
+    "formerName": "Courmaillon"
   },
   {
     "id": "acc-dorvigne",
-    "name": "Dorvigne",
+    "name": "Delnar",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Minier rare",
@@ -272,11 +280,12 @@
     "viability": "Les galeries étayées et leur laverie traitent le minerai rare.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-dorvigne",
-    "alt": "Vue orbitale illustrée · Dorvigne · canyon."
+    "alt": "Vue orbitale illustrée · Delnar · canyon.",
+    "formerName": "Dorvigne"
   },
   {
     "id": "acc-clairlimon",
-    "name": "Clairlimon",
+    "name": "Nival",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Minier rare",
@@ -297,11 +306,12 @@
     "viability": "Les sédiments rares passent dans une chaîne de lavage en circuit fermé.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-clairlimon",
-    "alt": "Vue orbitale illustrée · Clairlimon · marais."
+    "alt": "Vue orbitale illustrée · Nival · marais.",
+    "formerName": "Clairlimon"
   },
   {
     "id": "acc-vaudrille",
-    "name": "Vaudrille",
+    "name": "Urdas",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Minier rare",
@@ -322,11 +332,12 @@
     "viability": "Les veines profondes alimentent une unité de tri reliée au dépôt orbital.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-vaudrille",
-    "alt": "Vue orbitale illustrée · Vaudrille · montagne."
+    "alt": "Vue orbitale illustrée · Urdas · montagne.",
+    "formerName": "Vaudrille"
   },
   {
     "id": "acc-mirelune",
-    "name": "Mirelune",
+    "name": "Milane",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Minier rare",
@@ -347,11 +358,12 @@
     "viability": "Une concession lacustre exploite les concentrés rares au moyen de barges ancrées.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-mirelune",
-    "alt": "Vue orbitale illustrée · Mirelune · lac."
+    "alt": "Vue orbitale illustrée · Milane · lac.",
+    "formerName": "Mirelune"
   },
   {
     "id": "acc-chantemerle",
-    "name": "Chantemerle",
+    "name": "Aldor",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Minier rare",
@@ -372,11 +384,12 @@
     "viability": "Le retraitement des haldes fournit du minerai rare sans défrichage nouveau.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-chantemerle",
-    "alt": "Vue orbitale illustrée · Chantemerle · forêt."
+    "alt": "Vue orbitale illustrée · Aldor · forêt.",
+    "formerName": "Chantemerle"
   },
   {
     "id": "acc-ormeval",
-    "name": "Ormeval",
+    "name": "Lorean",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Mixte",
@@ -397,11 +410,12 @@
     "viability": "Les troupeaux alimentent les caves, les ateliers réparent caisses et outils.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-ormeval",
-    "alt": "Vue orbitale illustrée · Ormeval · vallée."
+    "alt": "Vue orbitale illustrée · Lorean · vallée.",
+    "formerName": "Ormeval"
   },
   {
     "id": "acc-cresselle",
-    "name": "Cresselle",
+    "name": "Coris",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Mixte",
@@ -422,11 +436,12 @@
     "viability": "Les bassins nourriciers et les petits chantiers assurent la production mixte.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-cresselle",
-    "alt": "Vue orbitale illustrée · Cresselle · delta."
+    "alt": "Vue orbitale illustrée · Coris · delta.",
+    "formerName": "Cresselle"
   },
   {
     "id": "acc-tourbevieille",
-    "name": "Tourbevieille",
+    "name": "Téven",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Mixte",
@@ -447,11 +462,12 @@
     "viability": "Les jardins sur buttes approvisionnent les halles, les fours cuisent leurs contenants.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-tourbevieille",
-    "alt": "Vue orbitale illustrée · Tourbevieille · marais."
+    "alt": "Vue orbitale illustrée · Téven · marais.",
+    "formerName": "Tourbevieille"
   },
   {
     "id": "acc-lorbeille",
-    "name": "Lorbeille",
+    "name": "Balor",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Mixte",
@@ -472,11 +488,12 @@
     "viability": "Les ruches donnent des denrées, les petits fondeurs travaillent à la cire.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-lorbeille",
-    "alt": "Vue orbitale illustrée · Lorbeille · forêt."
+    "alt": "Vue orbitale illustrée · Balor · forêt.",
+    "formerName": "Lorbeille"
   },
   {
     "id": "acc-val-aux-oris",
-    "name": "Val-aux-Oris",
+    "name": "Aziel",
     "banner": "valdrenn",
     "system": "Meros",
     "profile": "Mixte",
@@ -497,11 +514,12 @@
     "viability": "Graines alimentaires et pièces de moulins proviennent de deux filières distinctes.",
     "route": "Accès local depuis la Porte du Ciel de Meros.",
     "image": "acc-val-aux-oris",
-    "alt": "Vue orbitale illustrée · Val-aux-Oris · plaine."
+    "alt": "Vue orbitale illustrée · Aziel · plaine.",
+    "formerName": "Val-aux-Oris"
   },
   {
     "id": "acc-sablierne",
-    "name": "Sablierne",
+    "name": "Sadar",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Agricole",
@@ -522,11 +540,12 @@
     "viability": "Les cultures irriguées ont un approvisionnement souterrain mesuré.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-sablierne",
-    "alt": "Vue orbitale illustrée · Sablierne · aride."
+    "alt": "Vue orbitale illustrée · Sadar · aride.",
+    "formerName": "Sablierne"
   },
   {
     "id": "acc-givrehaut",
-    "name": "Givrehaut",
+    "name": "Hadrak",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Agricole",
@@ -547,11 +566,12 @@
     "viability": "Élevage sous abri et cultures fourragères chaudes soutiennent les rations.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-givrehaut",
-    "alt": "Vue orbitale illustrée · Givrehaut · polaire."
+    "alt": "Vue orbitale illustrée · Hadrak · polaire.",
+    "formerName": "Givrehaut"
   },
   {
     "id": "acc-briselotte",
-    "name": "Briselotte",
+    "name": "Briska",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Agricole",
@@ -572,11 +592,12 @@
     "viability": "Les viviers et les fumoirs assurent la conservation des prises.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-briselotte",
-    "alt": "Vue orbitale illustrée · Briselotte · littoral."
+    "alt": "Vue orbitale illustrée · Briska · littoral.",
+    "formerName": "Briselotte"
   },
   {
     "id": "acc-epinegarde",
-    "name": "Épinegarde",
+    "name": "Vorak",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Agricole",
@@ -597,11 +618,12 @@
     "viability": "Baies et céréales forestières convergent vers des silos protégés.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-epinegarde",
-    "alt": "Vue orbitale illustrée · Épinegarde · forêt."
+    "alt": "Vue orbitale illustrée · Vorak · forêt.",
+    "formerName": "Épinegarde"
   },
   {
     "id": "acc-fauvegreve",
-    "name": "Fauvegrève",
+    "name": "Keld",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Agricole",
@@ -622,11 +644,12 @@
     "viability": "Des relais d’élevage et des greniers fourragers maintiennent les livraisons.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-fauvegreve",
-    "alt": "Vue orbitale illustrée · Fauvegrève · prairie."
+    "alt": "Vue orbitale illustrée · Keld · prairie.",
+    "formerName": "Fauvegrève"
   },
   {
     "id": "acc-orgefer",
-    "name": "Orgefer",
+    "name": "Odran",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Industriel",
@@ -647,11 +670,12 @@
     "viability": "Les fours et ateliers de laminage produisent des alliages normés.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-orgefer",
-    "alt": "Vue orbitale illustrée · Orgefer · montagne."
+    "alt": "Vue orbitale illustrée · Odran · montagne.",
+    "formerName": "Orgefer"
   },
   {
     "id": "acc-bastille-de-verre",
-    "name": "Bastille-de-Verre",
+    "name": "Brann",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Industriel",
@@ -672,11 +696,12 @@
     "viability": "Les ateliers assemblent miroirs techniques et leurs cadres de précision.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-bastille-de-verre",
-    "alt": "Vue orbitale illustrée · Bastille-de-Verre · aride."
+    "alt": "Vue orbitale illustrée · Brann · aride.",
+    "formerName": "Bastille-de-Verre"
   },
   {
     "id": "acc-rivelame",
-    "name": "Rivelame",
+    "name": "Besk",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Industriel",
@@ -697,11 +722,12 @@
     "viability": "Des filières de sciage et d’ajustage approvisionnent les chantiers civils.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-rivelame",
-    "alt": "Vue orbitale illustrée · Rivelame · vallée."
+    "alt": "Vue orbitale illustrée · Besk · vallée.",
+    "formerName": "Rivelame"
   },
   {
     "id": "acc-vigie-sourde",
-    "name": "Vigie-Sourde",
+    "name": "Iskar",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Industriel",
@@ -722,11 +748,12 @@
     "viability": "Les brigades fabriquent signaux optiques et bâtis de remplacement.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-vigie-sourde",
-    "alt": "Vue orbitale illustrée · Vigie-Sourde · plateau."
+    "alt": "Vue orbitale illustrée · Iskar · plateau.",
+    "formerName": "Vigie-Sourde"
   },
   {
     "id": "acc-haute-goupille",
-    "name": "Haute-Goupille",
+    "name": "Kadro",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Industriel",
@@ -747,11 +774,12 @@
     "viability": "Les presses et leurs équipes qualifiées livrent pièces de levage et attaches.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-haute-goupille",
-    "alt": "Vue orbitale illustrée · Haute-Goupille · canyon."
+    "alt": "Vue orbitale illustrée · Kadro · canyon.",
+    "formerName": "Haute-Goupille"
   },
   {
     "id": "acc-brumescorie",
-    "name": "Brumescorie",
+    "name": "Skarn",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Minier rare",
@@ -772,11 +800,12 @@
     "viability": "Les déblais recensés et la laverie fermée assurent la chaîne minière.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-brumescorie",
-    "alt": "Vue orbitale illustrée · Brumescorie · volcanique."
+    "alt": "Vue orbitale illustrée · Skarn · volcanique.",
+    "formerName": "Brumescorie"
   },
   {
     "id": "acc-sept-veilles",
-    "name": "Sept-Veilles",
+    "name": "Noxis",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Minier rare",
@@ -797,11 +826,12 @@
     "viability": "Des galeries isolées et des dépôts de repli soutiennent l’extraction rare.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-sept-veilles",
-    "alt": "Vue orbitale illustrée · Sept-Veilles · polaire."
+    "alt": "Vue orbitale illustrée · Noxis · polaire.",
+    "formerName": "Sept-Veilles"
   },
   {
     "id": "acc-ardoisiere-basse",
-    "name": "Ardoisière-Basse",
+    "name": "Azgar",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Minier rare",
@@ -822,11 +852,12 @@
     "viability": "La roche encaissante donne accès à des lentilles de matière rare analysées.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-ardoisiere-basse",
-    "alt": "Vue orbitale illustrée · Ardoisière-Basse · vallée."
+    "alt": "Vue orbitale illustrée · Azgar · vallée.",
+    "formerName": "Ardoisière-Basse"
   },
   {
     "id": "acc-fendrelac",
-    "name": "Fendrelac",
+    "name": "Dorsa",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Minier rare",
@@ -847,11 +878,12 @@
     "viability": "Les sondes et la station de décantation traitent les dépôts profonds.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-fendrelac",
-    "alt": "Vue orbitale illustrée · Fendrelac · lac."
+    "alt": "Vue orbitale illustrée · Dorsa · lac.",
+    "formerName": "Fendrelac"
   },
   {
     "id": "acc-nuit-du-cairn",
-    "name": "Nuit-du-Cairn",
+    "name": "Namar",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Minier rare",
@@ -872,7 +904,8 @@
     "viability": "Les galeries de versant et un câble de transport alimentent le dépôt rare.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-nuit-du-cairn",
-    "alt": "Vue orbitale illustrée · Nuit-du-Cairn · montagne."
+    "alt": "Vue orbitale illustrée · Namar · montagne.",
+    "formerName": "Nuit-du-Cairn"
   },
   {
     "id": "acc-anserac",
@@ -901,7 +934,7 @@
   },
   {
     "id": "acc-bourg-des-braises",
-    "name": "Bourg-des-Braises",
+    "name": "Boros",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Mixte",
@@ -922,11 +955,12 @@
     "viability": "Maraîchage chauffé et briques de four assurent une production complémentaire.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-bourg-des-braises",
-    "alt": "Vue orbitale illustrée · Bourg-des-Braises · volcanique."
+    "alt": "Vue orbitale illustrée · Boros · volcanique.",
+    "formerName": "Bourg-des-Braises"
   },
   {
     "id": "acc-oriflamme-basse",
-    "name": "Oriflamme-Basse",
+    "name": "Farok",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Mixte",
@@ -947,11 +981,12 @@
     "viability": "Graines de bouche et ateliers de voilure amortissent les saisons irrégulières.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-oriflamme-basse",
-    "alt": "Vue orbitale illustrée · Oriflamme-Basse · prairie."
+    "alt": "Vue orbitale illustrée · Farok · prairie.",
+    "formerName": "Oriflamme-Basse"
   },
   {
     "id": "acc-sornepasse",
-    "name": "Sornepasse",
+    "name": "Torvek",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Mixte",
@@ -972,11 +1007,12 @@
     "viability": "Élevage de plateau et forge de ferrures fournissent vivres et alliages.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-sornepasse",
-    "alt": "Vue orbitale illustrée · Sornepasse · montagne."
+    "alt": "Vue orbitale illustrée · Torvek · montagne.",
+    "formerName": "Sornepasse"
   },
   {
     "id": "acc-lanterive",
-    "name": "Lanterive",
+    "name": "Othar",
     "banner": "varkhan",
     "system": "Veyr",
     "profile": "Mixte",
@@ -997,11 +1033,12 @@
     "viability": "Les barges potagères et l’atelier de pompes desservent tout l’estuaire.",
     "route": "Accès local depuis la Porte du Ciel de Veyr.",
     "image": "acc-lanterive",
-    "alt": "Vue orbitale illustrée · Lanterive · delta."
+    "alt": "Vue orbitale illustrée · Othar · delta.",
+    "formerName": "Lanterive"
   },
   {
     "id": "acc-ambrevoie",
-    "name": "Ambrevoie",
+    "name": "Almar",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Agricole",
@@ -1022,11 +1059,12 @@
     "viability": "Les parcelles inondables et les barges-greniers assurent la collecte.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-ambrevoie",
-    "alt": "Vue orbitale illustrée · Ambrevoie · delta."
+    "alt": "Vue orbitale illustrée · Almar · delta.",
+    "formerName": "Ambrevoie"
   },
   {
     "id": "acc-osseline",
-    "name": "Osseline",
+    "name": "Ossa",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Agricole",
@@ -1047,11 +1085,12 @@
     "viability": "Les pressoirs et les fruitiers alimentent une filière de denrées grasses.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-osseline",
-    "alt": "Vue orbitale illustrée · Osseline · forêt."
+    "alt": "Vue orbitale illustrée · Ossa · forêt.",
+    "formerName": "Osseline"
   },
   {
     "id": "acc-port-aux-orges",
-    "name": "Port-aux-Orges",
+    "name": "Palar",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Agricole",
@@ -1072,11 +1111,12 @@
     "viability": "Les greniers ventilés regroupent les récoltes insulaires et limitent les pertes.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-port-aux-orges",
-    "alt": "Vue orbitale illustrée · Port-aux-Orges · littoral."
+    "alt": "Vue orbitale illustrée · Palar · littoral.",
+    "formerName": "Port-aux-Orges"
   },
   {
     "id": "acc-saillambre",
-    "name": "Saillambre",
+    "name": "Selka",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Agricole",
@@ -1097,11 +1137,12 @@
     "viability": "Dattes et fèves des jardins irrigués disposent de réserves souterraines.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-saillambre",
-    "alt": "Vue orbitale illustrée · Saillambre · aride."
+    "alt": "Vue orbitale illustrée · Selka · aride.",
+    "formerName": "Saillambre"
   },
   {
     "id": "acc-brin-de-jade",
-    "name": "Brin-de-Jade",
+    "name": "Jadir",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Agricole",
@@ -1122,11 +1163,12 @@
     "viability": "L’horticulture flottante livre des vivres par les criées du lac.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-brin-de-jade",
-    "alt": "Vue orbitale illustrée · Brin-de-Jade · lac."
+    "alt": "Vue orbitale illustrée · Jadir · lac.",
+    "formerName": "Brin-de-Jade"
   },
   {
     "id": "acc-cadenciel",
-    "name": "Cadenciel",
+    "name": "Cédris",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Industriel",
@@ -1147,11 +1189,12 @@
     "viability": "L’usinage mécanique dispose d’étalons partagés et d’un atelier de pièces.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-cadenciel",
-    "alt": "Vue orbitale illustrée · Cadenciel · plateau."
+    "alt": "Vue orbitale illustrée · Cédris · plateau.",
+    "formerName": "Cadenciel"
   },
   {
     "id": "acc-vitresil",
-    "name": "Vitrésil",
+    "name": "Sidra",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Industriel",
@@ -1172,11 +1215,12 @@
     "viability": "La silice qualifiée et les fours fixes alimentent les verreries de service.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-vitresil",
-    "alt": "Vue orbitale illustrée · Vitrésil · aride."
+    "alt": "Vue orbitale illustrée · Sidra · aride.",
+    "formerName": "Vitrésil"
   },
   {
     "id": "acc-bordepente",
-    "name": "Bordepente",
+    "name": "Bodane",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Industriel",
@@ -1197,11 +1241,12 @@
     "viability": "Les ateliers reconstruisent cabestans et guides pour les quais d’Halys.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-bordepente",
-    "alt": "Vue orbitale illustrée · Bordepente · canyon."
+    "alt": "Vue orbitale illustrée · Bodane · canyon.",
+    "formerName": "Bordepente"
   },
   {
     "id": "acc-scellemont",
-    "name": "Scellemont",
+    "name": "Remis",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Industriel",
@@ -1222,11 +1267,12 @@
     "viability": "Les ateliers de précision produisent matrices et outils de presse.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-scellemont",
-    "alt": "Vue orbitale illustrée · Scellemont · montagne."
+    "alt": "Vue orbitale illustrée · Remis · montagne.",
+    "formerName": "Scellemont"
   },
   {
     "id": "acc-bassin-aux-toles",
-    "name": "Bassin-aux-Tôles",
+    "name": "Meride",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Industriel",
@@ -1247,11 +1293,12 @@
     "viability": "Les laminoirs riverains livrent des tôles prêtes aux chantiers.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-bassin-aux-toles",
-    "alt": "Vue orbitale illustrée · Bassin-aux-Tôles · lac."
+    "alt": "Vue orbitale illustrée · Meride · lac.",
+    "formerName": "Bassin-aux-Tôles"
   },
   {
     "id": "acc-cendrebourse",
-    "name": "Cendrebourse",
+    "name": "Cérune",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Minier rare",
@@ -1272,11 +1319,12 @@
     "viability": "Les bancs rares identifiés et les installations de séparation garantissent les lots.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-cendrebourse",
-    "alt": "Vue orbitale illustrée · Cendrebourse · volcanique."
+    "alt": "Vue orbitale illustrée · Cérune · volcanique.",
+    "formerName": "Cendrebourse"
   },
   {
     "id": "acc-chalique",
-    "name": "Chalique",
+    "name": "Jalek",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Minier rare",
@@ -1297,7 +1345,8 @@
     "viability": "Le dragage contrôlé et le tri à quai fournissent des concentrés rares.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-chalique",
-    "alt": "Vue orbitale illustrée · Chalique · littoral."
+    "alt": "Vue orbitale illustrée · Jalek · littoral.",
+    "formerName": "Chalique"
   },
   {
     "id": "acc-orsenne",
@@ -1326,7 +1375,7 @@
   },
   {
     "id": "acc-voeu-de-sel",
-    "name": "Vœu-de-Sel",
+    "name": "Lithos",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Minier rare",
@@ -1347,11 +1396,12 @@
     "viability": "Des saumures analysées livrent des éléments rares après décantation.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-voeu-de-sel",
-    "alt": "Vue orbitale illustrée · Vœu-de-Sel · aride."
+    "alt": "Vue orbitale illustrée · Lithos · aride.",
+    "formerName": "Vœu-de-Sel"
   },
   {
     "id": "acc-perligue",
-    "name": "Perligue",
+    "name": "Pélin",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Minier rare",
@@ -1372,11 +1422,12 @@
     "viability": "Les sondages des îlots et le tri embarqué soutiennent l’extraction rare.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-perligue",
-    "alt": "Vue orbitale illustrée · Perligue · lac."
+    "alt": "Vue orbitale illustrée · Pélin · lac.",
+    "formerName": "Perligue"
   },
   {
     "id": "acc-ecluse-franche",
-    "name": "Écluse-Franche",
+    "name": "Édane",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Mixte",
@@ -1397,11 +1448,12 @@
     "viability": "Les parcelles irriguées et les ateliers de maintenance disposent de débouchés distincts.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-ecluse-franche",
-    "alt": "Vue orbitale illustrée · Écluse-Franche · delta."
+    "alt": "Vue orbitale illustrée · Édane · delta.",
+    "formerName": "Écluse-Franche"
   },
   {
     "id": "acc-jaspehalle",
-    "name": "Jaspehalle",
+    "name": "Tazir",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Mixte",
@@ -1422,11 +1474,12 @@
     "viability": "Fèves séchées et machines de sciage alimentent le marché de proximité.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-jaspehalle",
-    "alt": "Vue orbitale illustrée · Jaspehalle · plaine."
+    "alt": "Vue orbitale illustrée · Tazir · plaine.",
+    "formerName": "Jaspehalle"
   },
   {
     "id": "acc-vannerac",
-    "name": "Vannerac",
+    "name": "Vano",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Mixte",
@@ -1447,11 +1500,12 @@
     "viability": "Les viviers et la fabrication de grilles produisent vivres et matériel.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-vannerac",
-    "alt": "Vue orbitale illustrée · Vannerac · marais."
+    "alt": "Vue orbitale illustrée · Vano · marais.",
+    "formerName": "Vannerac"
   },
   {
     "id": "acc-trait-dunion",
-    "name": "Trait-d’Union",
+    "name": "Ilko",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Mixte",
@@ -1472,11 +1526,12 @@
     "viability": "Les récoltes et la ferronnerie des contenants assurent une activité mixte.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-trait-dunion",
-    "alt": "Vue orbitale illustrée · Trait-d’Union · vallée."
+    "alt": "Vue orbitale illustrée · Ilko · vallée.",
+    "formerName": "Trait-d’Union"
   },
   {
     "id": "acc-marches-de-nacre",
-    "name": "Marches-de-Nacre",
+    "name": "Suhel",
     "banner": "sereim",
     "system": "Halys",
     "profile": "Mixte",
@@ -1497,11 +1552,12 @@
     "viability": "Les jardins côtiers et les fixations de navires soutiennent la production ; le nom vient des coquillages.",
     "route": "Accès local depuis la Porte du Ciel de Halys.",
     "image": "acc-marches-de-nacre",
-    "alt": "Vue orbitale illustrée · Marches-de-Nacre · littoral."
+    "alt": "Vue orbitale illustrée · Suhel · littoral.",
+    "formerName": "Marches-de-Nacre"
   },
   {
     "id": "acc-lumenval",
-    "name": "Lumenval",
+    "name": "Saïa",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Agricole",
@@ -1522,11 +1578,12 @@
     "viability": "Les jardins et les séchoirs donnent des denrées végétales de garde.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-lumenval",
-    "alt": "Vue orbitale illustrée · Lumenval · vallée."
+    "alt": "Vue orbitale illustrée · Saïa · vallée.",
+    "formerName": "Lumenval"
   },
   {
     "id": "acc-niveole",
-    "name": "Nivéole",
+    "name": "Nyrel",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Agricole",
@@ -1547,11 +1604,12 @@
     "viability": "Les serres chauffées réservent une partie de leurs récoltes aux hameaux éloignés.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-niveole",
-    "alt": "Vue orbitale illustrée · Nivéole · polaire."
+    "alt": "Vue orbitale illustrée · Nyrel · polaire.",
+    "formerName": "Nivéole"
   },
   {
     "id": "acc-mirande-des-eaux",
-    "name": "Mirande-des-Eaux",
+    "name": "Miral",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Agricole",
@@ -1572,11 +1630,12 @@
     "viability": "L’élevage lacustre et les réserves de grains assurent les livraisons.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-mirande-des-eaux",
-    "alt": "Vue orbitale illustrée · Mirande-des-Eaux · lac."
+    "alt": "Vue orbitale illustrée · Miral · lac.",
+    "formerName": "Mirande-des-Eaux"
   },
   {
     "id": "acc-tillebrune",
-    "name": "Tillebrune",
+    "name": "Tilia",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Agricole",
@@ -1597,11 +1656,12 @@
     "viability": "Arboriculture et ruchers alimentent des ateliers de conservation.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-tillebrune",
-    "alt": "Vue orbitale illustrée · Tillebrune · forêt."
+    "alt": "Vue orbitale illustrée · Tilia · forêt.",
+    "formerName": "Tillebrune"
   },
   {
     "id": "acc-feuillargent",
-    "name": "Feuillargent",
+    "name": "Olwen",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Agricole",
@@ -1622,11 +1682,12 @@
     "viability": "Les légumineuses du plateau sont protégées du vent et stockées à sec.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-feuillargent",
-    "alt": "Vue orbitale illustrée · Feuillargent · plateau."
+    "alt": "Vue orbitale illustrée · Olwen · plateau.",
+    "formerName": "Feuillargent"
   },
   {
     "id": "acc-chantiviere",
-    "name": "Chantivière",
+    "name": "Atria",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Industriel",
@@ -1647,11 +1708,12 @@
     "viability": "La fonderie acoustique livre cloches, pièces creuses et bâtis.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-chantiviere",
-    "alt": "Vue orbitale illustrée · Chantivière · vallée."
+    "alt": "Vue orbitale illustrée · Atria · vallée.",
+    "formerName": "Chantivière"
   },
   {
     "id": "acc-clairvitrail",
-    "name": "Clairvitrail",
+    "name": "Elune",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Industriel",
@@ -1672,7 +1734,8 @@
     "viability": "Les fours de silice et l’atelier de cadres produisent vitrages et fixations.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-clairvitrail",
-    "alt": "Vue orbitale illustrée · Clairvitrail · aride."
+    "alt": "Vue orbitale illustrée · Elune · aride.",
+    "formerName": "Clairvitrail"
   },
   {
     "id": "acc-velinor",
@@ -1701,7 +1764,7 @@
   },
   {
     "id": "acc-aubecreuse",
-    "name": "Aubecreuse",
+    "name": "Erda",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Industriel",
@@ -1722,11 +1785,12 @@
     "viability": "Les ateliers de réflecteurs et d’alliages légers disposent de chaînes protégées.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-aubecreuse",
-    "alt": "Vue orbitale illustrée · Aubecreuse · canyon."
+    "alt": "Vue orbitale illustrée · Erda · canyon.",
+    "formerName": "Aubecreuse"
   },
   {
     "id": "acc-carillon-dambre",
-    "name": "Carillon-d’Ambre",
+    "name": "Rimal",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Industriel",
@@ -1747,11 +1811,12 @@
     "viability": "La mécanique de suspension et les fonderies alimentent les ateliers régionaux.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-carillon-dambre",
-    "alt": "Vue orbitale illustrée · Carillon-d’Ambre · montagne."
+    "alt": "Vue orbitale illustrée · Rimal · montagne.",
+    "formerName": "Carillon-d’Ambre"
   },
   {
     "id": "acc-lazuronde",
-    "name": "Lazuronde",
+    "name": "Azura",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Minier rare",
@@ -1772,11 +1837,12 @@
     "viability": "Les couches de l’île et les stations d’essai fournissent des matières rares triées.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-lazuronde",
-    "alt": "Vue orbitale illustrée · Lazuronde · lac."
+    "alt": "Vue orbitale illustrée · Azura · lac.",
+    "formerName": "Lazuronde"
   },
   {
     "id": "acc-cratere-sourd",
-    "name": "Cratère-Sourd",
+    "name": "Eosel",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Minier rare",
@@ -1797,11 +1863,12 @@
     "viability": "Les veines stables cartographiées et l’atelier de tri soutiennent la mine.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-cratere-sourd",
-    "alt": "Vue orbitale illustrée · Cratère-Sourd · volcanique."
+    "alt": "Vue orbitale illustrée · Eosel · volcanique.",
+    "formerName": "Cratère-Sourd"
   },
   {
     "id": "acc-lysandre-des-glaces",
-    "name": "Lysandre-des-Glaces",
+    "name": "Lysar",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Minier rare",
@@ -1822,11 +1889,12 @@
     "viability": "Les galeries dans le socle rocheux desservent une raffinerie abritée.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-lysandre-des-glaces",
-    "alt": "Vue orbitale illustrée · Lysandre-des-Glaces · polaire."
+    "alt": "Vue orbitale illustrée · Lysar · polaire.",
+    "formerName": "Lysandre-des-Glaces"
   },
   {
     "id": "acc-oree-cendree",
-    "name": "Orée-Cendrée",
+    "name": "Ivrane",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Minier rare",
@@ -1847,11 +1915,12 @@
     "viability": "Les puits ciblés rejoignent une veine rare sans abattre le couvert.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-oree-cendree",
-    "alt": "Vue orbitale illustrée · Orée-Cendrée · forêt."
+    "alt": "Vue orbitale illustrée · Ivrane · forêt.",
+    "formerName": "Orée-Cendrée"
   },
   {
     "id": "acc-seraphane",
-    "name": "Séraphane",
+    "name": "Séphir",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Minier rare",
@@ -1872,11 +1941,12 @@
     "viability": "Les fronts miniers balisés et le poste de classement livrent des lots rares.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-seraphane",
-    "alt": "Vue orbitale illustrée · Séraphane · aride."
+    "alt": "Vue orbitale illustrée · Séphir · aride.",
+    "formerName": "Séraphane"
   },
   {
     "id": "acc-mousseclaire",
-    "name": "Mousseclaire",
+    "name": "Maelis",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Mixte",
@@ -1897,11 +1967,12 @@
     "viability": "Les jardins humides et la réparation de pompes fournissent vivres et alliages.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-mousseclaire",
-    "alt": "Vue orbitale illustrée · Mousseclaire · marais."
+    "alt": "Vue orbitale illustrée · Maelis · marais.",
+    "formerName": "Mousseclaire"
   },
   {
     "id": "acc-parvis-detain",
-    "name": "Parvis-d’Étain",
+    "name": "Tavir",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Mixte",
@@ -1922,11 +1993,12 @@
     "viability": "Les récoltes de plaine et le travail d’étamage desservent les cuisines du système.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-parvis-detain",
-    "alt": "Vue orbitale illustrée · Parvis-d’Étain · prairie."
+    "alt": "Vue orbitale illustrée · Tavir · prairie.",
+    "formerName": "Parvis-d’Étain"
   },
   {
     "id": "acc-sainte-orbe",
-    "name": "Sainte-Orbe",
+    "name": "Orel",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Mixte",
@@ -1947,11 +2019,12 @@
     "viability": "Les algues séchées et les ferrures de quai forment deux filières attestées.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-sainte-orbe",
-    "alt": "Vue orbitale illustrée · Sainte-Orbe · littoral."
+    "alt": "Vue orbitale illustrée · Orel · littoral.",
+    "formerName": "Sainte-Orbe"
   },
   {
     "id": "acc-val-des-sceaux",
-    "name": "Val-des-Sceaux",
+    "name": "Amaré",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Mixte",
@@ -1972,11 +2045,12 @@
     "viability": "Les caves d’affinage et la fabrication de matrices assurent la production mixte.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-val-des-sceaux",
-    "alt": "Vue orbitale illustrée · Val-des-Sceaux · montagne."
+    "alt": "Vue orbitale illustrée · Amaré · montagne.",
+    "formerName": "Val-des-Sceaux"
   },
   {
     "id": "acc-dormance",
-    "name": "Dormance",
+    "name": "Ilara",
     "banner": "aelys",
     "system": "Astréa",
     "profile": "Mixte",
@@ -1997,11 +2071,12 @@
     "viability": "Vergers alimentaires et chaudronnerie se partagent les mêmes canaux.",
     "route": "Accès local depuis la Porte du Ciel d’Astréa.",
     "image": "acc-dormance",
-    "alt": "Vue orbitale illustrée · Dormance · vallée."
+    "alt": "Vue orbitale illustrée · Ilara · vallée.",
+    "formerName": "Dormance"
   },
   {
     "id": "acc-fevegrise",
-    "name": "Fèvegrise",
+    "name": "Fidran",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Agricole",
@@ -2022,11 +2097,12 @@
     "viability": "Les cultures de fèves et les greniers ventilés assurent des lots alimentaires stables.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-fevegrise",
-    "alt": "Vue orbitale illustrée · Fèvegrise · plateau."
+    "alt": "Vue orbitale illustrée · Fidran · plateau.",
+    "formerName": "Fèvegrise"
   },
   {
     "id": "acc-houlegrise",
-    "name": "Houlegrise",
+    "name": "Haum",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Agricole",
@@ -2047,11 +2123,12 @@
     "viability": "Les cultures marines et les séchoirs à marée fournissent des denrées régulières.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-houlegrise",
-    "alt": "Vue orbitale illustrée · Houlegrise · littoral."
+    "alt": "Vue orbitale illustrée · Haum · littoral.",
+    "formerName": "Houlegrise"
   },
   {
     "id": "acc-roselac",
-    "name": "Roselac",
+    "name": "Roska",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Agricole",
@@ -2072,11 +2149,12 @@
     "viability": "Poisson de bassin et maraîchage lacustre disposent de pontons de collecte.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-roselac",
-    "alt": "Vue orbitale illustrée · Roselac · lac."
+    "alt": "Vue orbitale illustrée · Roska · lac.",
+    "formerName": "Roselac"
   },
   {
     "id": "acc-coteau-des-loupes",
-    "name": "Coteau-des-Loupes",
+    "name": "Méria",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Agricole",
@@ -2097,11 +2175,12 @@
     "viability": "Les arbres de coteau et les fruiteries sous roche soutiennent la production.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-coteau-des-loupes",
-    "alt": "Vue orbitale illustrée · Coteau-des-Loupes · montagne."
+    "alt": "Vue orbitale illustrée · Méria · montagne.",
+    "formerName": "Coteau-des-Loupes"
   },
   {
     "id": "acc-puits-dorge",
-    "name": "Puits-d’Orge",
+    "name": "Turgan",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Agricole",
@@ -2122,11 +2201,12 @@
     "viability": "Les greniers secs et les puits partagés alimentent une culture céréalière sous abri.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-puits-dorge",
-    "alt": "Vue orbitale illustrée · Puits-d’Orge · aride."
+    "alt": "Vue orbitale illustrée · Turgan · aride.",
+    "formerName": "Puits-d’Orge"
   },
   {
     "id": "acc-tremail",
-    "name": "Trémail",
+    "name": "Térik",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Industriel",
@@ -2147,11 +2227,12 @@
     "viability": "Les chaînes produisent des filtres et tamis calibrés pour les chantiers.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-tremail",
-    "alt": "Vue orbitale illustrée · Trémail · vallée."
+    "alt": "Vue orbitale illustrée · Térik · vallée.",
+    "formerName": "Trémail"
   },
   {
     "id": "acc-verrouil",
-    "name": "Verrouil",
+    "name": "Kedra",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Industriel",
@@ -2172,11 +2253,12 @@
     "viability": "Les ateliers de précision produisent attaches et composants interchangeables.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-verrouil",
-    "alt": "Vue orbitale illustrée · Verrouil · canyon."
+    "alt": "Vue orbitale illustrée · Kedra · canyon.",
+    "formerName": "Verrouil"
   },
   {
     "id": "acc-calderine",
-    "name": "Caldérine",
+    "name": "Caldor",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Industriel",
@@ -2197,11 +2279,12 @@
     "viability": "Les fours à chaleur récupérée et les presses fournissent des alliages ouvrés.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-calderine",
-    "alt": "Vue orbitale illustrée · Caldérine · volcanique."
+    "alt": "Vue orbitale illustrée · Caldor · volcanique.",
+    "formerName": "Caldérine"
   },
   {
     "id": "acc-blanc-epure",
-    "name": "Blanc-Épure",
+    "name": "Daxil",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Industriel",
@@ -2222,11 +2305,12 @@
     "viability": "Les ateliers isolés assemblent trains de roulements et outillage de précision.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-blanc-epure",
-    "alt": "Vue orbitale illustrée · Blanc-Épure · polaire."
+    "alt": "Vue orbitale illustrée · Daxil · polaire.",
+    "formerName": "Blanc-Épure"
   },
   {
     "id": "acc-pignon-de-brume",
-    "name": "Pignon-de-Brume",
+    "name": "Pellor",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Industriel",
@@ -2247,11 +2331,12 @@
     "viability": "Les fonderies de pignons et les bancs de montage répondent aux commandes régionales.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-pignon-de-brume",
-    "alt": "Vue orbitale illustrée · Pignon-de-Brume · forêt."
+    "alt": "Vue orbitale illustrée · Pellor · forêt.",
+    "formerName": "Pignon-de-Brume"
   },
   {
     "id": "acc-etain-dombre",
-    "name": "Étain-d’Ombre",
+    "name": "Rul",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Minier rare",
@@ -2272,11 +2357,12 @@
     "viability": "Les inclusions sont séparées dans une chaîne de tri déjà équipée.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-etain-dombre",
-    "alt": "Vue orbitale illustrée · Étain-d’Ombre · montagne."
+    "alt": "Vue orbitale illustrée · Rul · montagne.",
+    "formerName": "Étain-d’Ombre"
   },
   {
     "id": "acc-lentille-rousse",
-    "name": "Lentille-Rousse",
+    "name": "Torgal",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Minier rare",
@@ -2297,11 +2383,12 @@
     "viability": "Les carrières qualifiées et la station de lavage économe assurent le concentré rare.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-lentille-rousse",
-    "alt": "Vue orbitale illustrée · Lentille-Rousse · aride."
+    "alt": "Vue orbitale illustrée · Torgal · aride.",
+    "formerName": "Lentille-Rousse"
   },
   {
     "id": "acc-virelame",
-    "name": "Virelame",
+    "name": "Modra",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Minier rare",
@@ -2322,11 +2409,12 @@
     "viability": "Les veines étroites sont accessibles par des galeries reliées au câble de fret.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-virelame",
-    "alt": "Vue orbitale illustrée · Virelame · canyon."
+    "alt": "Vue orbitale illustrée · Modra · canyon.",
+    "formerName": "Virelame"
   },
   {
     "id": "acc-lac-des-sondes",
-    "name": "Lac-des-Sondes",
+    "name": "Dénos",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Minier rare",
@@ -2347,11 +2435,12 @@
     "viability": "Les strates mesurées sous le lac sont exploitées depuis une base de traitement.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-lac-des-sondes",
-    "alt": "Vue orbitale illustrée · Lac-des-Sondes · lac."
+    "alt": "Vue orbitale illustrée · Dénos · lac.",
+    "formerName": "Lac-des-Sondes"
   },
   {
     "id": "acc-fourmiliere-donyx",
-    "name": "Fourmilière-d’Onyx",
+    "name": "Onyr",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Minier rare",
@@ -2372,11 +2461,12 @@
     "viability": "Les galeries cartographiées et l’atelier de contrôle stabilisent les expéditions rares.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-fourmiliere-donyx",
-    "alt": "Vue orbitale illustrée · Fourmilière-d’Onyx · plateau."
+    "alt": "Vue orbitale illustrée · Onyr · plateau.",
+    "formerName": "Fourmilière-d’Onyx"
   },
   {
     "id": "acc-papeterre",
-    "name": "Papeterre",
+    "name": "Damar",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Mixte",
@@ -2397,11 +2487,12 @@
     "viability": "Les parcelles nourricières et la fabrication des presses se complètent.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-papeterre",
-    "alt": "Vue orbitale illustrée · Papeterre · delta."
+    "alt": "Vue orbitale illustrée · Damar · delta.",
+    "formerName": "Papeterre"
   },
   {
     "id": "acc-ferme-aux-roues",
-    "name": "Ferme-aux-Roues",
+    "name": "Alrik",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Mixte",
@@ -2422,11 +2513,12 @@
     "viability": "Les troupeaux et les pièces de charrue alimentent deux registres de production.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-ferme-aux-roues",
-    "alt": "Vue orbitale illustrée · Ferme-aux-Roues · prairie."
+    "alt": "Vue orbitale illustrée · Alrik · prairie.",
+    "formerName": "Ferme-aux-Roues"
   },
   {
     "id": "acc-souffleval",
-    "name": "Souffleval",
+    "name": "Lovar",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Mixte",
@@ -2447,11 +2539,12 @@
     "viability": "Les bergeries et les turbines d’atelier approvisionnent le bassin local.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-souffleval",
-    "alt": "Vue orbitale illustrée · Souffleval · vallée."
+    "alt": "Vue orbitale illustrée · Lovar · vallée.",
+    "formerName": "Souffleval"
   },
   {
     "id": "acc-tremblequai",
-    "name": "Tremblequai",
+    "name": "Ulan",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Mixte",
@@ -2472,11 +2565,12 @@
     "viability": "Les vergers côtiers et les articulations de ponton ont des débouchés attestés.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-tremblequai",
-    "alt": "Vue orbitale illustrée · Tremblequai · littoral."
+    "alt": "Vue orbitale illustrée · Ulan · littoral.",
+    "formerName": "Tremblequai"
   },
   {
     "id": "acc-paume-de-craie",
-    "name": "Paume-de-Craie",
+    "name": "Paros",
     "banner": "kryos",
     "system": "Kareth",
     "profile": "Mixte",
@@ -2497,11 +2591,12 @@
     "viability": "Les cultures sous abri et la remise en état des pièces d’acier soutiennent la production mixte.",
     "route": "Accès local depuis la Porte du Ciel de Kareth.",
     "image": "acc-paume-de-craie",
-    "alt": "Vue orbitale illustrée · Paume-de-Craie · plateau."
+    "alt": "Vue orbitale illustrée · Paros · plateau.",
+    "formerName": "Paume-de-Craie"
   },
   {
     "id": "acc-brassevent",
-    "name": "Brassevent",
+    "name": "Farène",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Agricole",
@@ -2522,11 +2617,12 @@
     "viability": "Les terrasses abritées et les silos ventilés rendent les récoltes transportables.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-brassevent",
-    "alt": "Vue orbitale illustrée · Brassevent · littoral."
+    "alt": "Vue orbitale illustrée · Farène · littoral.",
+    "formerName": "Brassevent"
   },
   {
     "id": "acc-amande-aux-ecumes",
-    "name": "Amande-aux-Écumes",
+    "name": "Medros",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Agricole",
@@ -2547,11 +2643,12 @@
     "viability": "Des vergers et pressoirs locaux produisent huile et denrées de garde.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-amande-aux-ecumes",
-    "alt": "Vue orbitale illustrée · Amande-aux-Écumes · forêt."
+    "alt": "Vue orbitale illustrée · Medros · forêt.",
+    "formerName": "Amande-aux-Écumes"
   },
   {
     "id": "acc-galetfroid",
-    "name": "Galetfroid",
+    "name": "Eskel",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Agricole",
@@ -2572,11 +2669,12 @@
     "viability": "Aquaculture abritée et conserveries au quai livrent les vivres.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-galetfroid",
-    "alt": "Vue orbitale illustrée · Galetfroid · polaire."
+    "alt": "Vue orbitale illustrée · Eskel · polaire.",
+    "formerName": "Galetfroid"
   },
   {
     "id": "acc-rucher-lointain",
-    "name": "Rucher-Lointain",
+    "name": "Naïs",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Agricole",
@@ -2597,11 +2695,12 @@
     "viability": "Les ruchers et cultures oléagineuses assurent les réserves alimentaires.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-rucher-lointain",
-    "alt": "Vue orbitale illustrée · Rucher-Lointain · prairie."
+    "alt": "Vue orbitale illustrée · Naïs · prairie.",
+    "formerName": "Rucher-Lointain"
   },
   {
     "id": "acc-escalune",
-    "name": "Escalune",
+    "name": "Lior",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Agricole",
@@ -2622,11 +2721,12 @@
     "viability": "Les légumineuses montagnardes sont stockées dans des caves sèches accessibles au fret.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-escalune",
-    "alt": "Vue orbitale illustrée · Escalune · montagne."
+    "alt": "Vue orbitale illustrée · Lior · montagne.",
+    "formerName": "Escalune"
   },
   {
     "id": "acc-coquevive",
-    "name": "Coquevive",
+    "name": "Cova",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Industriel",
@@ -2647,11 +2747,12 @@
     "viability": "L’usinage des coques et des membrures alimente les chantiers d’Orvane.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-coquevive",
-    "alt": "Vue orbitale illustrée · Coquevive · littoral."
+    "alt": "Vue orbitale illustrée · Cova · littoral.",
+    "formerName": "Coquevive"
   },
   {
     "id": "acc-fanal-oblique",
-    "name": "Fanal-Oblique",
+    "name": "Nabal",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Industriel",
@@ -2672,11 +2773,12 @@
     "viability": "Les ateliers de balises livrent optiques montées et socles métalliques.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-fanal-oblique",
-    "alt": "Vue orbitale illustrée · Fanal-Oblique · plateau."
+    "alt": "Vue orbitale illustrée · Nabal · plateau.",
+    "formerName": "Fanal-Oblique"
   },
   {
     "id": "acc-mat-de-cuivre",
-    "name": "Mât-de-Cuivre",
+    "name": "Oryx",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Industriel",
@@ -2697,11 +2799,12 @@
     "viability": "Les bancs de montage fournissent des mâts et structures de transport.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-mat-de-cuivre",
-    "alt": "Vue orbitale illustrée · Mât-de-Cuivre · vallée."
+    "alt": "Vue orbitale illustrée · Oryx · vallée.",
+    "formerName": "Mât-de-Cuivre"
   },
   {
     "id": "acc-porte-des-vents",
-    "name": "Porte-des-Vents",
+    "name": "Simar",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Industriel",
@@ -2722,11 +2825,12 @@
     "viability": "Les souffleries et les presses produisent vannes, pompes et conduits.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-porte-des-vents",
-    "alt": "Vue orbitale illustrée · Porte-des-Vents · canyon."
+    "alt": "Vue orbitale illustrée · Simar · canyon.",
+    "formerName": "Porte-des-Vents"
   },
   {
     "id": "acc-carene-noire",
-    "name": "Carène-Noire",
+    "name": "Hérax",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Industriel",
@@ -2747,11 +2851,12 @@
     "viability": "Les fonderies et les presses hydrauliques fournissent des tôles navales.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-carene-noire",
-    "alt": "Vue orbitale illustrée · Carène-Noire · volcanique."
+    "alt": "Vue orbitale illustrée · Hérax · volcanique.",
+    "formerName": "Carène-Noire"
   },
   {
     "id": "acc-ecueil-dopale",
-    "name": "Écueil-d’Opale",
+    "name": "Pérak",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Minier rare",
@@ -2772,11 +2877,12 @@
     "viability": "Des fronts rocheux analysés et des barges de tri soutiennent la production minière.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-ecueil-dopale",
-    "alt": "Vue orbitale illustrée · Écueil-d’Opale · littoral."
+    "alt": "Vue orbitale illustrée · Pérak · littoral.",
+    "formerName": "Écueil-d’Opale"
   },
   {
     "id": "acc-boussole-seche",
-    "name": "Boussole-Sèche",
+    "name": "Avel",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Minier rare",
@@ -2797,11 +2903,12 @@
     "viability": "Les inclusions qualifiées et le tri mobile fournissent un minerai rare régulier.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-boussole-seche",
-    "alt": "Vue orbitale illustrée · Boussole-Sèche · aride."
+    "alt": "Vue orbitale illustrée · Avel · aride.",
+    "formerName": "Boussole-Sèche"
   },
   {
     "id": "acc-moraine-debene",
-    "name": "Moraine-d’Ébène",
+    "name": "Nolys",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Minier rare",
@@ -2822,11 +2929,12 @@
     "viability": "Les fronts rocheux sous moraine et la station abritée sécurisent la collecte rare.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-moraine-debene",
-    "alt": "Vue orbitale illustrée · Moraine-d’Ébène · polaire."
+    "alt": "Vue orbitale illustrée · Nolys · polaire.",
+    "formerName": "Moraine-d’Ébène"
   },
   {
     "id": "acc-rive-des-prismes",
-    "name": "Rive-des-Prismes",
+    "name": "Viride",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Minier rare",
@@ -2847,11 +2955,12 @@
     "viability": "Les veines riveraines sont extraites sous contrôle et triées sur la berge.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-rive-des-prismes",
-    "alt": "Vue orbitale illustrée · Rive-des-Prismes · lac."
+    "alt": "Vue orbitale illustrée · Viride · lac.",
+    "formerName": "Rive-des-Prismes"
   },
   {
     "id": "acc-vire-astrale",
-    "name": "Vire-Astrale",
+    "name": "Norim",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Minier rare",
@@ -2872,11 +2981,12 @@
     "viability": "Les sondages des crêtes et la voie de service relient les veines au dépôt rare.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-vire-astrale",
-    "alt": "Vue orbitale illustrée · Vire-Astrale · montagne."
+    "alt": "Vue orbitale illustrée · Norim · montagne.",
+    "formerName": "Vire-Astrale"
   },
   {
     "id": "acc-moulin-de-houle",
-    "name": "Moulin-de-Houle",
+    "name": "Elsar",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Mixte",
@@ -2897,11 +3007,12 @@
     "viability": "Les viviers et la fabrication des roues métalliques alimentent le marché local.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-moulin-de-houle",
-    "alt": "Vue orbitale illustrée · Moulin-de-Houle · littoral."
+    "alt": "Vue orbitale illustrée · Elsar · littoral.",
+    "formerName": "Moulin-de-Houle"
   },
   {
     "id": "acc-balise-des-pres",
-    "name": "Balise-des-Prés",
+    "name": "Kaïro",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Mixte",
@@ -2922,11 +3033,12 @@
     "viability": "Élevage et assemblage d’outillage partagent des accès de fret fiables.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-balise-des-pres",
-    "alt": "Vue orbitale illustrée · Balise-des-Prés · prairie."
+    "alt": "Vue orbitale illustrée · Kaïro · prairie.",
+    "formerName": "Balise-des-Prés"
   },
   {
     "id": "acc-anse-des-cordiers",
-    "name": "Anse-des-Cordiers",
+    "name": "Séran",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Mixte",
@@ -2947,11 +3059,12 @@
     "viability": "Les bassins fournissent le poisson, les ateliers forgent les attaches de gréement.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-anse-des-cordiers",
-    "alt": "Vue orbitale illustrée · Anse-des-Cordiers · delta."
+    "alt": "Vue orbitale illustrée · Séran · delta.",
+    "formerName": "Anse-des-Cordiers"
   },
   {
     "id": "acc-amont-perdu",
-    "name": "Amont-Perdu",
+    "name": "Anko",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Mixte",
@@ -2972,11 +3085,12 @@
     "viability": "Les jardins et les pièces de treuil disposent d’un débouché commun au relais.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-amont-perdu",
-    "alt": "Vue orbitale illustrée · Amont-Perdu · vallée."
+    "alt": "Vue orbitale illustrée · Anko · vallée.",
+    "formerName": "Amont-Perdu"
   },
   {
     "id": "acc-dernier-sillage",
-    "name": "Dernier-Sillage",
+    "name": "Edras",
     "banner": "ordan",
     "system": "Orvane",
     "profile": "Mixte",
@@ -2997,6 +3111,7 @@
     "viability": "Les bassins d’élevage et l’atelier de pontons livrent vivres et matériel.",
     "route": "Accès local depuis la Porte du Ciel d’Orvane.",
     "image": "acc-dernier-sillage",
-    "alt": "Vue orbitale illustrée · Dernier-Sillage · lac."
+    "alt": "Vue orbitale illustrée · Edras · lac.",
+    "formerName": "Dernier-Sillage"
   }
 ]

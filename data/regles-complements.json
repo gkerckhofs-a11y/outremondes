@@ -1,0 +1,168 @@
+{
+  "complements": [
+    {
+      "number": 1,
+      "title": "Le concept",
+      "body": [
+        "Outreciel est un jeu de rôle grandeur nature et un jeu de civilisation féodal persistant. Les joueurs font vivre un même univers, qu’ils se rencontrent en costume, qu’ils préparent un conseil depuis leur ordinateur ou qu’ils négocient un contrat sur leur téléphone. Il ne s’agit pas de juxtaposer un GN et un jeu vidéo : les événements des deux formes de jeu modifient la même histoire.",
+        "Les activités se répartissent entre le jeu social et politique, l’économie et les métiers, le jeu stratégique des armées et des fiefs, et les aventures grandeur nature. Chacune doit avoir une raison d’exister même en temps de paix. Un seigneur sans allié, un chevalier sans cause, un savant sans mécène ou un ménestrel sans auditoire auront besoin des autres pour progresser.",
+        "Le jeu ne possède pas de condition de victoire finale. On peut gagner une bataille, faire prospérer une Maison, obtenir une charge, découvrir un monde, remporter un concours, restaurer son honneur ou devenir un grand maître. L’histoire ne s’arrête pas à la réussite de ces ambitions. L’échec d’une entreprise doit créer de nouvelles possibilités de jeu, non éliminer définitivement un participant."
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Les règles au service de l’interprétation",
+      "body": [
+        "Le joueur interprète réellement ce qui peut être accompli sans danger : discuter, écrire, convaincre, chanter, négocier, résoudre une énigme ou présenter un ouvrage. La compétence sert à représenter les capacités ou actions qui ne peuvent pas être exercées réellement, ou dont le résultat doit être reconnu de façon équitable. Une compétence Charisme ne force pas un autre joueur à obéir ; une aptitude médicale ne donne aucun droit de pratiquer un acte médical réel.",
+        "Le terminal Outreciel est l’outil officiel de constatation des actes, des droits et des ressources. Une déclaration n’est pas à elle seule une modification de l’état du monde. Une promesse signée, une transaction confirmée, une décision de justice ou un résultat de mission validé peut avoir un effet mécanique. Un événement raconté mais non reconnu reste un récit, une rumeur ou une intention."
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Ce que nous attendons des participants",
+      "body": [
+        "Chacun choisit les scènes auxquelles il participe et peut se retirer à tout moment. Une absence ou un retrait laisse intacts l’honneur, la renommée, les biens et les droits du personnage.",
+        "Les rivalités, unions et serments engagent les personnages dans les limites convenues entre les participants."
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Les termes utiles",
+      "body": [
+        "Un personnage joueur est incarné par un participant. Un personnage non joueur représente une personne ou une autorité de l’Imperium confiée à l’organisation.",
+        "Un cycle dure quatorze jours. Un fief est une planète dont le titre est reconnu. Un système regroupe les planètes desservies par une Porte du Ciel.",
+        "Le sceau d’honneur garantit une parole. Le prestige mesure la considération publique. La renommée féodale exprime l’importance du réseau de Maisons réuni sous une bannière."
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Créer son personnage",
+      "body": [
+        "Un compte correspond à une personne réelle. Pour la première campagne, chacun dispose d’un seul personnage actif ayant des droits économiques, politiques et stratégiques. L’organisation peut autoriser des rôles secondaires ponctuels, mais ceux-ci ne comptent pas dans les seuils féodaux, ne disposent pas de ressources autonomes et ne peuvent servir à contourner les règles de confidentialité.",
+        "Le joueur découvre le site, le Monde et les Règles, crée son compte gratuit, puis rejoint une Maison ou participe à un projet de fondation. Il crée ensuite son personnage : nom, monde d’origine, Maison, lignage et éventuels liens familiaux consentis, métier civil, spécialisation complémentaire, fonction de ban facultative, croyances, parcours, relation et ambition. Après reconnaissance de la Maison et validation de la fiche, il accède au terminal. Les prétentions exceptionnelles ne deviennent effectives qu’après reconnaissance. Aucun paiement ne conditionne ces étapes.",
+        "Création — identité de genre : le personnage peut être femme, homme ou se définir autrement, ou laisser son genre non précisé ; le joueur choisit librement la forme d’adresse et, s’il le souhaite, les pronoms du personnage. Ce choix est indépendant de l’identité réelle du participant et ne conditionne ni l’accès à une Maison, ni le choix du métier, des compétences, d’un Ordre, d’une fonction militaire, d’un titre ou d’une charge. Les titres se féminisent ou se masculinisent selon la forme d’adresse choisie, sans créer de rang distinct ; une désignation descriptive neutre est possible. Aucun titre n’est attribué par le choix du genre seul. Les dignités et mandats demeurent soumis aux mêmes règles de reconnaissance.",
+        "Le personnage rédige trois rumeurs : une rumeur plutôt favorable, une rumeur ambiguë et une rumeur susceptible de provoquer du jeu. Elles peuvent être vraies ou fausses. Il indique les cercles dans lesquels chacune peut circuler. L’organisation peut les adapter avec son accord. Elles ne doivent pas concerner des faits privés relatifs au joueur réel.",
+        "Le personnage débute avec 3 sceaux d’honneur disponibles, 3 points de prestige personnel, 3 crédits personnels, son métier et ses compétences initiales. L’argent de la Maison, de la guilde ou du fief n’appartient pas à son chef à titre personnel. Les dignités et patrimoines de départ particuliers sont attribués séparément par la régie."
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Les appartenances",
+      "body": [
+        "Tout joueur arrivant seul rejoint une Maison. Le fondateur accompagné de cinq autres joueurs distincts peut demander la création d’une nouvelle Maison, initialement vassale d’une des six grandes Maisons ducales. À cette appartenance politique peuvent s’ajouter une guilde, une compagnie ou un Ordre reconnu. Un joueur n’est pas obligé de devenir noble pour exercer une responsabilité importante.",
+        "La Maison est d’abord une famille, une dynastie et son entourage. L’appartenance à la Maison est distincte du lien de parenté : on peut incarner le conjoint, le frère, la sœur, un enfant ou un parent du Lord, un adopté, un compagnon, un intendant ou un artiste sans porter son nom. Les liens sont consentis, reconnus et représentés dans un arbre généalogique relié aux fiches publiques. La parenté réelle n’est jamais requise. Une guilde conserve son autonomie à travers les frontières féodales.",
+        "Les trois noblesses sont distinctes et cumulables : noblesse de sang, ou de lignage, pour les membres d’une lignée noble reconnue (filiation ou adoption reconnue, ou admission explicite dans le lignage par acte) ; noblesse titrée pour les titulaires d’une dignité féodale reconnue ; noblesse de mérite, personnelle et non héréditaire, acquise notamment par l’adoubement reconnu. Être membre de la suite, employé, vassal, conjoint ou porteur du nom d’une Maison ne suffit pas à lui seul : le registre constate l’admission dans le lignage et les éventuels droits. Un conjoint peut rejoindre le lignage par un acte consenti et reconnu ; une union seule n’en vaut pas admission. Le lignage est fictionnel et ne suppose aucun lien réel. À la création, le joueur propose sa position : membre d’un lignage noble reconnu (de naissance, adopté ou admis par acte), membre de la suite, ou noble extérieur au lignage de sa Maison d’accueil. Le héraut ou la régie habilitée examine la source de noblesse, avec consentement des personnes concernées et accord de l’autorité du lignage lorsqu’une admission est nécessaire. Une prétention en attente ne donne pas le privilège nobiliaire. Un noble extérieur conserve son motif reconnu, indépendamment de son affiliation politique. Aucun quota de nobles par Maison n’est fixé.",
+        "Les trois formes ouvrent le même privilège nobiliaire de port de la lame et du bouclier ordinaire (règles 82 et 90), sans ouvrir de titre, voix, ressource, priorité militaire, mandat ou droit d’expansion supplémentaire. Un noble sans titre peut exercer tout métier ; un membre non noble de la Maison conserve exactement ses droits politiques de membre. L’honneur, le prestige, l’argent réel ou fictif, le costume et une simple mention dans un récit ne suffisent pas à créer ou supprimer une noblesse. Le registre conserve les motifs reconnus et leurs dates ; la perte d’un motif ne retire pas les autres."
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Les fonctions de ban",
+      "body": [
+        "Tout personnage peut rester non-combattant. Le joueur qui souhaite combattre choisit une fonction de ban et suit les consignes et validations de sécurité de l’événement. Les fonctions de ban sont des responsabilités pendant une mobilisation ; elles n’ajoutent pas de compétences civiles gratuites.",
+        "Fantassin : participation aux phases de tir conventionnel autorisées. Éclaireur : participation aux missions de reconnaissance balisées. Officier : coordination et transmission des ordres au sein du jeu. Secouriste de campagne : simulation des premiers soins si le personnage possède la compétence correspondante. Estafette : transmission des messages et résultats entre les états-majors et les arbitres. Duelliste nobiliaire : participation aux phases de lames si la noblesse, l’équipement et les conditions de l’événement le permettent ; cette possibilité ne constitue ni une compétence civile supplémentaire ni un champion stratégique. Champion : désignation d’un chevalier selon les règles 26 et 67. La participation aux duels n’exige pas de désignation comme champion.",
+        "La fonction de ban n’oblige jamais un participant à prendre part à un affrontement réel. Les missions de diplomatie, de soin simulé, d’approvisionnement, de chronique et d’arbitrage permettent de contribuer à une campagne sans combattre."
+      ]
+    },
+    {
+      "number": 34,
+      "title": "Le calendrier de quatorze jours",
+      "body": [
+        "Jour 1 : ouverture du cycle, publication des résultats précédents, production des fiefs et annonces publiques. Jours 1 à 10 : discussions, échanges, propositions de projets, recrutements et négociations. Jours 11 à 13 : finalisation des engagements, des commandes, des votes et des ordres. Jour 14 : clôture à l’heure annoncée, simulation et résolution. La date de publication du nouveau cycle est indiquée dans le terminal.",
+        "Le calendrier réel est publié par la régie, avec pauses annoncées si nécessaire. Les débats et la messagerie restent accessibles en dehors des périodes de résolution. Il n’existe pas de prime à celui qui se connecte le plus tôt ou le plus souvent. Les ordres peuvent être modifiés jusqu’à leur clôture. Les joueurs peuvent déléguer des responsabilités ou programmer un ordre permanent."
+      ]
+    },
+    {
+      "number": 99,
+      "title": "Une administration supervisée",
+      "body": [
+        "Les productions, transferts, échéances, votes et ordres sont consignés et résolus une seule fois par cycle. Les contestations, titres et résultats exceptionnels font l’objet d’une vérification. Les effets d’une correction sont communiqués aux personnes concernées.",
+        "Les mandats déterminent quels registres une personne peut consulter. Les rapports publics respectent le secret des correspondances et des missions."
+      ]
+    },
+    {
+      "number": 101,
+      "title": "La première campagne",
+      "body": [
+        "La première campagne prévoit quatre cycles de quatorze jours. Les rencontres des Maisons sont facultatives. Trois à six nouvelles Maisons peuvent prendre part à l’ouverture, avec des arrivants recrutés individuellement.",
+        "Les neuf systèmes et vingt-cinq planètes de l’Atlas constituent le socle historique, non une limite de la campagne. La régie distingue les fiefs d’accueil réservés, les mondes neutres connus ouverts à l’expansion, les mondes déjà titrés, les mondes non investissables et les mondes ou liaisons à découvrir. Elle prépare les extensions selon les critères des règles 107 et 108, les profils de production et le débit nécessaire de Nacre. Elle fixe les contrôleurs territoriaux et les réserves initiales des Passeurs, sans distribuer les portes aux Maisons. Les mondes non ouverts ne produisent pas. L’accueil d’une nouvelle famille ne dépend pas exclusivement d’une expédition réussie.",
+        "Les nouvelles Maisons disposent d’un paquet de départ équivalent. Les ressources des grandes Maisons historiques et du trésor impérial sont fixées avant le lancement et publiées aux personnes habilitées. Elles ne peuvent produire à volonté des ressources ou des unités pour intervenir dans la concurrence entre joueurs. Les premières missions privilégient l’établissement de relations, la création de contrats, les projets collectifs et les démonstrations du fonctionnement des règles. Les commandes de recherche, de transport, de mécénat et d’œuvres sont publiables dès le premier cycle, avec des modèles de contrats, une échéance et un budget. Les paiements entre joueurs redistribuent les crédits ; seuls les coûts explicitement consommés, les taxes affectées et les dépenses de secours les retirent du compte concerné. Aucun prélèvement civil supplémentaire n’est imposé avant de mesurer les besoins et la circulation des ressources en campagne."
+      ]
+    },
+    {
+      "number": 102,
+      "title": "Les critères de réussite",
+      "body": [
+        "À chaque clôture sont suivis les accords signés, les œuvres reconnues, les recherches, les échanges, les réserves et les services de passage. Les registres distinguent les fiefs titrés des fiefs effectivement contrôlés. Les alertes des règles 107 et 110 sont recalculées.",
+        "Un indicateur ne confère aucun titre, ne crée aucune ressource et ne fonde aucune confiscation. Toute modification du règlement est motivée et annoncée avant son entrée en vigueur."
+      ]
+    },
+    {
+      "number": 114,
+      "title": "Les affiliations secrètes",
+      "body": [
+        "Un personnage peut accepter une affiliation secrète et des missions individuelles. Seules les informations rendues publiques peuvent figurer dans les chroniques ordinaires.",
+        "Une cellule ne reçoit par sa seule existence ni siège impérial, ni ressource, ni sceau, ni pouvoir sur les ordres d’autrui. Ses projets suivent les règles communes des contrats, œuvres, enquêtes et missions.",
+        "Une révélation ou une accusation ne vaut pas jugement. Les actes reconnus contraires à la Grande Charte peuvent être portés en justice."
+      ]
+    }
+  ],
+  "intertitres": {
+    "65": [
+      "Tenir",
+      "Défendre",
+      "Marcher ou naviguer",
+      "Attaquer",
+      "Soutenir",
+      "Assiéger",
+      "Réorganiser"
+    ],
+    "8": [
+      "Intendant",
+      "Diplomate",
+      "Héraut et généalogiste",
+      "Courtisan et conseiller",
+      "Gardien des Cérémonials",
+      "Officier de Maison"
+    ],
+    "9": [
+      "Négociant",
+      "Banquier ou courtier",
+      "Chercheur et archiviste des Anciens",
+      "Ingénieur et artisan",
+      "Médecin",
+      "Navigateur et passeur",
+      "Explorateur",
+      "Ménestrel et artiste",
+      "Chroniqueur",
+      "Éclaireur ou courtier de l’information"
+    ],
+    "10": [
+      "Desservant et maître spirituel",
+      "Écuyer",
+      "Chevalier"
+    ],
+    "13": [
+      "Gestion et Comptes",
+      "Contrats et Protocole",
+      "Négoce et Logistique",
+      "Héraldique et Archives",
+      "Arts, Chronique et Mécénat",
+      "Recherche et Analyse",
+      "Ingénierie et Atelier",
+      "Navigation et Cartographie",
+      "Renseignements",
+      "Commandement",
+      "Premiers soins et Médecine",
+      "Théologie et Cérémonial",
+      "Lame énergétique et Champ chevaleresque"
+    ],
+    "32": [
+      "Le Laurier",
+      "Le Lys",
+      "Le Soleil",
+      "La Plume",
+      "La Rose"
+    ]
+  }
+}

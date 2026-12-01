@@ -147,7 +147,8 @@ try {
   p.setDefaultTimeout(8000)
   m.setDefaultTimeout(8000)
   const errors: string[] = []
-  for (const page of [p, m]) page.on('pageerror', (e) => errors.push(e.message))
+  for (const page of [p, m])
+    page.on('pageerror', (e) => errors.push(new URL(page.url()).pathname + ' · ' + e.message))
   await p.goto(base)
   await expect(p.getByRole('heading', { name: 'Les Complaintes d’Outreciel' })).toBeVisible()
   expect(await p.locator('.house-row .house-cell').count()).toBe(6)
@@ -180,6 +181,64 @@ try {
   await expect(m.locator('.library-hero img')).toBeVisible()
   expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
   success('Bibliothèque illustrée, sommaire à droite sur ordinateur et dépliable sur mobile')
+  await m.goto(base + '/regles/regles-iii')
+  await m.locator('.index-mobile > summary').click()
+  const mobileShelf = m.locator('.index-mobile')
+  await mobileShelf.getByText('Fiches métiers', { exact: true }).click()
+  await mobileShelf.getByRole('link', { name: 'Intendant', exact: true }).click()
+  await expect(m.getByRole('heading', { name: 'Intendant', level: 1 })).toBeVisible()
+  await expect(m.locator('.skill-cards').first().getByRole('heading')).toHaveText([
+    'Gestion',
+    'Comptes',
+    'Contrats',
+  ])
+  await expect(m.locator('.skill-cards').nth(1).getByRole('heading')).toHaveText([
+    'Négoce',
+    'Logistique',
+    'Héraldique',
+  ])
+  await m.locator('.skill-cards').getByRole('link', { name: 'Logistique' }).click()
+  await expect(m.getByRole('heading', { name: 'Un exemple en jeu' })).toBeVisible()
+  await expect(
+    m
+      .locator('article section')
+      .filter({ has: m.getByRole('heading', { name: /choisir en complément/ }) })
+      .getByRole('link', { name: 'Intendant' }),
+  ).toBeVisible()
+  await m.locator('.index-mobile > summary').click()
+  await m.locator('.index-mobile').getByText('Livres du Monde', { exact: true }).click()
+  await m
+    .locator('.index-mobile')
+    .getByRole('link', { name: /Cérémonial des six Maisons/ })
+    .click()
+  await expect(m).toHaveURL(/bibliotheque\/monde-9$/)
+  for (const n of [1, 36, 113]) {
+    await p.goto(base + '/regles/numeros/' + n)
+    await p.locator('.rule-pager a[rel=next]').click()
+    await expect(p).toHaveURL(new RegExp('/regles/numeros/' + (n + 1) + '$'))
+  }
+  await expect(p.locator('.rule-pager a[rel=next]')).toHaveCount(0)
+  await p.goto(base + '/atlas/reseau')
+  await p.getByLabel('Porte de départ').selectOption('solance')
+  await p.getByLabel('Porte d’arrivée').selectOption('kareth')
+  await p.getByRole('button', { name: 'Tracer sur la carte' }).click()
+  await expect(p.getByRole('heading', { name: '2 traversées au minimum' })).toBeVisible()
+  await p.getByRole('radio', { name: 'Solance → Halys → Kareth' }).check()
+  await expect(p.getByRole('radio', { name: 'Solance → Halys → Kareth' })).toBeChecked()
+  await expect(p.locator('.system-branches details')).toHaveCount(9)
+  await p.goto(base + '/atlas/systemes/orvane')
+  await p.getByLabel('Rechercher un monde').fill('Amande-aux-Écumes')
+  await p.locator('.local-chart a').first().click()
+  await expect(p.getByRole('heading', { name: 'Medros', exact: true })).toBeVisible()
+  await m.goto(base + '/bibliotheque/lignages?q=yselle')
+  await m.getByRole('link', { name: 'Voir l’entourage de Yselle I Valdrenn' }).click()
+  await expect(m.getByRole('heading', { name: 'Parents', exact: true })).toBeVisible()
+  await m.locator('#entourage').getByRole('link', { name: 'Mira Valdrenn', exact: true }).click()
+  await expect(m.getByRole('heading', { name: 'Enfants', exact: true })).toBeVisible()
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  success(
+    'Lecture numérique continue, fiches métiers et compétences, changement de livre, ramifications des portes et navigation familiale',
+  )
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()
   await p.goto(base)

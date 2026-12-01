@@ -13,11 +13,11 @@
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.5. Les règles numérotées ci-dessous reprennent le référentiel ; les exemples RP et modèles de rencontre sont des conseils d’interprétation et ne donnent aucun bonus supplémentaire. Les activités nécessitant un module non ouvert restent indisponibles mécaniquement."
+   "Un métier donne trois compétences de départ. Vous choisissez la quatrième parmi trois compléments. Chaque fiche décrit ces six compétences et propose une première scène. Les règles numérotées renvoient au règlement intégral V0.5."
   ],
   [
    "p",
-   "Mise à jour — Livre des Règles V0.5 : La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 18 métiers, 23 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
+   "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 18 métiers, 23 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
   ],
   [
    "h",
@@ -133,7 +133,7 @@
   ],
   [
    "p",
-   "À jouer : Publiez une offre d’alliages ou recherchez plusieurs acheteurs pour regrouper un convoi. Lors d’une foire, discutez des prix, des délais et des dépôts. Confirmez les opérations dans le registre ; l’accessoire RP n’est pas à lui seul une ressource."
+   "À jouer : Publiez une offre d’alliages ou recherchez plusieurs acheteurs pour regrouper un convoi. Lors d’une foire, discutez des prix, des délais et des dépôts. Confirmez les opérations dans le registre ; l’accessoire n’est pas à lui seul une ressource."
   ],
   [
    "h",
@@ -181,7 +181,7 @@
   ],
   [
    "p",
-   "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse RP et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé."
+   "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé."
   ],
   [
    "h",
@@ -193,7 +193,7 @@
   ],
   [
    "p",
-   "À jouer : Préparez une carte des liaisons connues, examinez les droits et chiffrez le coût d’un transport. Pour un Passeurs habilité, négociez un approvisionnement en Nacre ou une convention de volume. Le droit technique de la Guilde est distinct du droit territorial militaire."
+   "À jouer : Préparez une carte des liaisons connues, examinez les droits et chiffrez le coût d’un transport. Pour le mode Expansioneurs habilité, négociez un approvisionnement en Nacre ou une convention de volume. Le droit technique de la Guilde est distinct du droit territorial militaire."
   ],
   [
    "h",
@@ -217,7 +217,7 @@
   ],
   [
    "p",
-   "À jouer : Présentez un poème, une image, une chanson, une courte scène ou un récit. Demandez l’accord de vos collaborateurs et choisissez si votre création est purement RP ou soumise à un effet de prestige. Organisez un Jardin des Arts et cherchez deux reconnaissances indépendantes si nécessaire."
+   "À jouer : Présentez un poème, une image, une chanson, une courte scène ou un récit. Demandez l’accord de vos collaborateurs et choisissez si votre création est destinée au récit ou soumise à un effet de prestige. Organisez un Jardin des Arts et cherchez deux reconnaissances indépendantes si nécessaire."
   ],
   [
    "h",
@@ -229,7 +229,7 @@
   ],
   [
    "p",
-   "À jouer : Interrogez plusieurs témoins d’un Conseil, distinguez les faits reconnus des interprétations, puis rédigez un article attribué. Vous pouvez faire circuler une rumeur RP sans la présenter comme un acte authentique. L’autorisation de publier des images réelles est distincte."
+   "À jouer : Interrogez plusieurs témoins d’un Conseil, distinguez les faits reconnus des interprétations, puis rédigez un article attribué. Vous pouvez faire circuler une rumeur sans la présenter comme un acte authentique."
   ],
   [
    "h",
@@ -237,7 +237,7 @@
   ],
   [
    "p",
-   "Compétences : Renseignements, Cartographie, Archives. Complément : Navigation, Contrats ou Chronique. Il recherche des informations par les canaux autorisés, les interactions RP et les actions de jeu prévues. Aucun accès aux comptes, fichiers ou conversations privées réels ne lui est conféré."
+   "Compétences initiales : Renseignements, Cartographie, Archives. Complément : Navigation, Contrats ou Chronique. Le courtier interroge des témoins, consulte les documents auxquels il a accès et peut demander un rapport dans les conditions prévues par sa compétence. Les correspondances restent réservées à leurs destinataires."
   ],
   [
    "p",
@@ -361,7 +361,7 @@
   ],
   [
    "p",
-   "Arts : proposer une œuvre reconnue au cycle culturel. Chronique : recueillir, écrire et publier des récits, ou soumettre une œuvre de chronique aux mêmes règles de reconnaissance. Mécénat : publier des commandes, réunir des contributions et négocier les droits sur une œuvre ou une entreprise. Toute personne peut créer du contenu RP ; seuls les effets mécaniques suivent les procédures décrites."
+   "Arts : proposer une œuvre reconnue au cycle culturel. Chronique : recueillir, écrire et publier des récits, ou soumettre une œuvre de chronique aux mêmes règles de reconnaissance. Mécénat : publier des commandes, réunir des contributions et négocier les droits sur une œuvre ou une entreprise. Toute personne peut créer des récits ; seuls les effets mécaniques suivent les procédures décrites."
   ],
   [
    "p",
@@ -389,7 +389,7 @@
   ],
   [
    "p",
-   "Exemple pratique : Ingénierie : préparez un projet de développement ou de restauration. Atelier : réalisez une commande reconnue de réparation si les matériaux et droits sont disponibles. Un dessin ou une maquette sont de bons supports RP, pas un moyen de créer des ressources sans opération."
+   "Exemple pratique : Ingénierie : préparez un projet de développement ou de restauration. Atelier : réalisez une commande reconnue de réparation si les matériaux et droits sont disponibles. Un dessin ou une maquette sont de bons supports de jeu, pas un moyen de créer des ressources sans opération."
   ],
   [
    "h",
@@ -409,7 +409,7 @@
   ],
   [
    "p",
-   "Permet de demander un rapport de renseignement par cycle, selon les cibles et les coûts prévus au chapitre VII. Le joueur peut également obtenir des informations par les échanges RP ordinaires. Aucun accès technique à un compte ou à une conversation privée n’est autorisé. Les résultats décrivent des informations fictionnelles prévues par le moteur."
+   "Vous pouvez demander un rapport de renseignement par cycle, selon les cibles et les coûts prévus au chapitre VII. Vous pouvez aussi questionner vos interlocuteurs et recouper leurs récits. Le rapport porte sur la cible autorisée et respecte le secret des correspondances."
   ],
   [
    "p",
@@ -469,7 +469,7 @@
   ],
   [
    "p",
-   "Chaque personnage dispose d’une action personnelle significative par cycle : demander un rapport de renseignement, conduire ou contribuer à une recherche, conduire une analyse approfondie, réaliser une commande professionnelle qui exige une résolution, ou soumettre une œuvre à effet culturel. Une action est choisie dans le terminal ; elle peut être modifiée jusqu’à la clôture. Les dialogues, publications ordinaires, transactions, signatures, réunions, votes et activités RP sans effet automatique ne consomment pas cette action."
+   "Chaque personnage dispose d’une action personnelle significative par cycle : demander un rapport de renseignement, conduire ou contribuer à une recherche, conduire une analyse approfondie, réaliser une commande professionnelle qui exige une résolution, ou soumettre une œuvre à effet culturel. Une action est choisie dans le terminal ; elle peut être modifiée jusqu’à la clôture. Les dialogues, publications ordinaires, transactions, signatures, réunions, votes et activités sans effet automatique ne consomment pas cette action."
   ],
   [
    "p",
@@ -489,7 +489,7 @@
   ],
   [
    "p",
-   "Les informations sont datées et peuvent devenir obsolètes. Les joueurs peuvent les transmettre, les monnayer ou les déformer en RP. Le terminal distingue les rapports émis par le moteur des documents fabriqués dans la fiction. Une falsification n’autorise pas à modifier réellement le registre officiel ni à tromper l’organisation."
+   "Les renseignements sont datés et peuvent devenir obsolètes. Les personnages peuvent les transmettre, les monnayer ou les déformer. Le registre distingue un rapport authentifié d’une copie ou d’un récit. Seuls les rédacteurs habilités peuvent rectifier une écriture officielle."
   ],
   [
    "h",
@@ -533,7 +533,7 @@
   ],
   [
    "p",
-   "La Guilde du Commerce, dite aussi Guilde des Marchands, la Guilde des Sciences et la Guilde des Arts disposent chacune d’une charte reconnue et d’un siège historique à la Chambre des Guildes. La Guilde des Passeurs exerce le monopole neutre des portes prévu à la Charte. La Guilde des Explorateurs organise les découvertes et la vente de renseignements géographiques. Leurs sièges impériaux éventuels sont soumis à une reconnaissance distincte ; le prototype conserve les trois sièges historiques tant qu’aucune nouvelle représentation n’est reconnue. Artisans, Compagnies de service et Archivistes peuvent constituer des confréries ou corporations. Les mandats éditoriaux des Archivistes ne créent pas un siège automatique."
+   "La Guilde du Commerce, dite aussi Guilde des Marchands, la Guilde des Sciences et la Guilde des Arts disposent chacune d’une charte reconnue et d’un siège historique à la Chambre des Guildes. La Guilde des Passeurs exerce le monopole neutre des portes prévu à la Charte. La Guilde des Explorateurs organise les découvertes et la vente de renseignements géographiques. Leurs sièges impériaux éventuels sont soumis à une reconnaissance distincte ; la campagne conserve les trois sièges historiques tant qu’aucune nouvelle représentation n’est reconnue. Artisans, Compagnies de service et Archivistes peuvent constituer des confréries ou corporations. Les mandats éditoriaux des Archivistes ne créent pas un siège automatique."
   ],
   [
    "p",
@@ -561,7 +561,7 @@
   ],
   [
    "p",
-   "Une guilde ou un maître habilité peut ouvrir un comptoir, une école, un atelier ou un salon par accord avec le détenteur des droits locaux. Pour le prototype, un établissement est créé par un projet coûtant 3 C et 2 A. Les Maisons en expansion peuvent financer leurs propres établissements ; une guilde peut financer un établissement professionnel autonome même chez une Maison en conservation, sans lui créer une infrastructure de production, une unité ou un droit de conquête. Le projet utilise le créneau du fief avec l’accord de son Conseil ou de son mandataire. Il devient actif au cycle suivant. L’établissement n’est pas un fief supplémentaire et ses revenus proviennent des prestations et accords conclus."
+   "Une guilde ou un maître habilité peut ouvrir un comptoir, une école, un atelier ou un salon par accord avec le détenteur des droits locaux. Pour la première campagne, un établissement est créé par un projet coûtant 3 C et 2 A. Les Maisons en expansion peuvent financer leurs propres établissements ; une guilde peut financer un établissement professionnel autonome même chez une Maison en conservation, sans lui créer une infrastructure de production, une unité ou un droit de conquête. Le projet utilise le créneau du fief avec l’accord de son Conseil ou de son mandataire. Il devient actif au cycle suivant. L’établissement n’est pas un fief supplémentaire et ses revenus proviennent des prestations et accords conclus."
   ],
   [
    "p",
@@ -573,7 +573,7 @@
   ],
   [
    "p",
-   "Commanditaire ; professionnel responsable ; service attendu ; compétence et mandat nécessaires ; échéance ; prix et ressources fictives ; éléments de preuve ou résultat reconnu ; modalités de livraison ; droit éventuel de publication ; conditions de retard ou d’annulation. Préparez le texte en RP, puis utilisez le contrat adéquat. Un prix réel payé pour un accessoire ne crée pas une commande fictionnelle."
+   "Commanditaire ; professionnel responsable ; service attendu ; compétence et mandat nécessaires ; échéance ; prix et ressources fictives ; éléments de preuve ou résultat reconnu ; modalités de livraison ; droit éventuel de publication ; conditions de retard ou d’annulation. Rédigez le texte au nom de votre personnage, puis utilisez le contrat adéquat. Un prix réel payé pour un accessoire ne crée pas une commande fictionnelle."
   ],
   [
    "h",
@@ -601,7 +601,7 @@
   ],
   [
    "p",
-   "Tout joueur peut créer et proposer une œuvre RP. Sa publication dans la collection des Complaintes de la Grande Bibliothèque requiert une validation éditoriale de la Guilde des Arts. Les personnages possédant Arts ou Chronique peuvent soumettre une œuvre à effet mécanique par cycle. Ils identifient un sujet, la nature de l’effet demandé et les faits ou traditions auxquels l’œuvre se rapporte. Une œuvre ne peut attribuer que +1 ou −1 prestige à un seul personnage ou à une seule organisation. La validation éditoriale ne remplace pas les reconnaissances indépendantes ; une création de mémoire, sans demande d’effet, reste libre et n’utilise pas ce droit."
+   "Tout personnage peut créer et proposer une œuvre. Sa publication dans la collection des Complaintes de la Grande Bibliothèque requiert une validation éditoriale de la Guilde des Arts. Les personnages possédant Arts ou Chronique peuvent soumettre une œuvre à effet mécanique par cycle. Ils identifient un sujet, la nature de l’effet demandé et les faits ou traditions auxquels l’œuvre se rapporte. Une œuvre ne peut attribuer que +1 ou −1 prestige à un seul personnage ou à une seule organisation. La validation éditoriale ne remplace pas les reconnaissances indépendantes ; une création de mémoire, sans demande d’effet, reste libre et n’utilise pas ce droit."
   ],
   [
    "p",
@@ -613,7 +613,7 @@
   ],
   [
    "p",
-   "Les œuvres peuvent célébrer ou critiquer les personnages, jamais attaquer les personnes réelles. Une satire ne constitue pas un jugement de parjure. Les reconnaissances de complaisance, les échanges systématiques de votes et l’usage de comptes secondaires sont examinés par la régie. Les décisions mécaniques sont traçables et contestables hors jeu."
+   "Les œuvres peuvent célébrer ou critiquer les personnages, jamais attaquer les personnes réelles. Une satire ne constitue pas un jugement de parjure. Les reconnaissances de complaisance, les échanges systématiques de votes et l’usage de comptes secondaires sont examinés par la régie. Chaque décision est consignée et peut faire l’objet d’un recours."
   ],
   [
    "h",
@@ -621,7 +621,7 @@
   ],
   [
    "p",
-   "Pour perpétuer la tradition d’Outreterre, la Guilde des Arts conserve cinq emblèmes que les hérauts peuvent inscrire à la chronique des personnages, Maisons et organisations. Ces distinctions dorées sont distinctes des sceaux rouges d’honneur."
+   "La Guilde des Arts conserve cinq emblèmes que les hérauts peuvent inscrire à la chronique des personnages, Maisons et organisations. Ces distinctions dorées sont distinctes des sceaux rouges d’honneur."
   ],
   [
    "h",
@@ -685,7 +685,7 @@
   ],
   [
    "p",
-   "Invitez les artistes et le public, annoncez le thème et le format des contributions, prévoyez un présentateur, puis donnez un temps de parole à chacun. Les œuvres peuvent être lues, jouées, exposées ou envoyées à distance. Les représentants habilités des organisations enregistrent leurs reconnaissances dans le terminal avant la clôture. Un vote de popularité peut être joué en RP, mais ne remplace ni les deux reconnaissances indépendantes ni la validation de la Guilde des Arts. Aucun insigne doré n’est distribué comme distinction mécanique sans procédure reconnue."
+   "Invitez les artistes et le public, annoncez le thème et le format des contributions, prévoyez un présentateur, puis donnez un temps de parole à chacun. Les œuvres peuvent être lues, jouées, exposées ou envoyées à distance. Les représentants habilités des organisations enregistrent leurs reconnaissances dans le terminal avant la clôture. Un vote de popularité peut être organisé pendant la rencontre, mais ne remplace ni les deux reconnaissances indépendantes ni la validation de la Guilde des Arts. Aucun insigne doré n’est distribué comme distinction mécanique sans procédure reconnue."
   ],
   [
    "h",
@@ -709,7 +709,7 @@
   ],
   [
    "p",
-   "Modèles initiaux : amélioration agricole (+1 V pour un fief agricole), industrielle (+1 A pour un fief industriel), procédé de Nacre (+1 N pour un fief rare), relevé de vestige ou étude de liaison. Une amélioration de production est plafonnée à une seule par fief, indépendamment des deux niveaux de développement ; sa mise en œuvre exige le Pass de la Maison bénéficiaire et un projet validé. Les guildes et personnages peuvent mener des recherches autonomes sans Pass, y compris pour documenter des connaissances ou proposer une découverte. Les droits d’exploitation sont négociés. Aucun bonus militaire cumulatif de recherche n’est prévu."
+   "Modèles initiaux : amélioration agricole (+1 V pour un fief agricole), industrielle (+1 A pour un fief industriel), procédé de Nacre (+1 N pour un fief rare), relevé de vestige ou étude de liaison. Une amélioration de production est plafonnée à une seule par fief, indépendamment des deux niveaux de développement ; sa mise en œuvre exige le mode Expansion de la Maison bénéficiaire et un projet validé. Les guildes et personnages peuvent mener des recherches autonomes même en mode Conservation, y compris pour documenter des connaissances ou proposer une découverte. Les droits d’exploitation sont négociés. Aucun bonus militaire cumulatif de recherche n’est prévu."
   ],
   [
    "p",
@@ -721,7 +721,7 @@
   ],
   [
    "p",
-   "L’exploration est une activité de la Guilde des Explorateurs, en coopération avec les Sciences et les Passeurs. Elle peut être déclenchée par un indice, un appel à projets ou une mission physique. Un explorateur ou cartographe prépare un relevé ; un navigateur valide les conditions de passage ; un chercheur peut contribuer à l’étude ; un mécène fournit les ressources. Les guildes peuvent financer une exploration autonome et vendre ses renseignements. Une Maison doit posséder le Pass si elle commande une expédition à des fins d’expansion ou revendique un nouveau fief ; les autres peuvent acheter des renseignements, faire de la recherche non expansive et participer professionnellement. Voir règle 111."
+   "L’exploration est une activité de la Guilde des Explorateurs, en coopération avec les Sciences et les Passeurs. Elle peut être déclenchée par un indice, un appel à projets ou une mission physique. Un explorateur ou cartographe prépare un relevé ; un navigateur valide les conditions de passage ; un chercheur peut contribuer à l’étude ; un mécène fournit les ressources. Les guildes peuvent financer une exploration autonome et vendre ses renseignements. Une Maison doit être en mode Expansion si elle commande une expédition à des fins d’expansion ou revendique un nouveau fief ; les autres peuvent acheter des renseignements, faire de la recherche non expansive et participer professionnellement. Voir règle 111."
   ],
   [
    "p",
@@ -749,7 +749,7 @@
   ],
   [
    "p",
-   "Une Maison en expansion peut acheter ou faire financer une mission afin de préparer sa conquête. Une Maison en conservation peut acheter un relevé pour la diplomatie, commercer, contribuer à une mission à titre professionnel ou revendre une information dont elle dispose, mais elle ne peut commander une colonisation ou acquérir le nouveau fief avant réactivation du Pass. Les Explorateurs peuvent rechercher des clients concurrents, des mécènes et des alliances : leur revenu repose sur le savoir, pas sur la possession de toutes les terres."
+   "Une Maison en expansion peut acheter ou faire financer une mission afin de préparer sa conquête. Une Maison en conservation peut acheter un relevé pour la diplomatie, commercer, contribuer à une mission à titre professionnel ou revendre une information dont elle dispose, mais elle ne peut commander une colonisation ou acquérir le nouveau fief avant réactivation du mode Expansion. Les Explorateurs peuvent rechercher des clients concurrents, des mécènes et des alliances : leur revenu repose sur le savoir, pas sur la possession de toutes les terres."
   ],
   [
    "h",
@@ -761,7 +761,7 @@
   ],
   [
    "p",
-   "Pour le prototype, une exclusivité ne dépasse pas deux cycles sauf accord de régie motivé. Elle ne s’étend pas aux informations devenues publiques par un autre acte légitime. Les découvertes exploitables peuvent rester confidentielles auprès des organisations qui les ont acquises, mais la carte publique révèle au plus tard un monde lorsqu’une investiture, une ouverture publique ou une occupation y est officiellement reconnue. Une publication encyclopédique ne dévoile pas les routes et dossiers encore confidentiels. Le registre de connaissances indique quelles routes et planètes chaque Maison est autorisée à sélectionner ; une URL devinée ne suffit pas à lancer un ordre."
+   "Pour la première campagne, une exclusivité ne dépasse pas deux cycles sauf accord de régie motivé. Elle ne s’étend pas aux informations devenues publiques par un autre acte légitime. Les découvertes exploitables peuvent rester confidentielles auprès des organisations qui les ont acquises, mais la carte publique révèle au plus tard un monde lorsqu’une investiture, une ouverture publique ou une occupation y est officiellement reconnue. Une publication encyclopédique ne dévoile pas les routes et dossiers encore confidentiels. Le registre de connaissances indique quelles routes et planètes chaque Maison est autorisée à sélectionner ; une URL devinée ne suffit pas à lancer un ordre."
   ],
   [
    "p",
@@ -781,7 +781,7 @@
   ],
   [
    "p",
-   "Un joueur peut accueillir un petit atelier RP sans validation préalable d’une mission extraordinaire. Choisissez un thème, invitez les personnes, prévoyez les documents de jeu et annoncez que les résultats seront enregistrés par les personnes habilitées. Privilégiez la discussion et la présentation d’ouvrages, plutôt qu’une suite de formulaires sur téléphone."
+   "Un joueur peut accueillir un petit atelier sans validation préalable d’une mission extraordinaire. Choisissez un thème, invitez les personnes, prévoyez les documents de jeu et annoncez que les résultats seront enregistrés par les personnes habilitées. Privilégiez la discussion et la présentation d’ouvrages, plutôt qu’une suite de formulaires sur téléphone."
   ],
   [
    "p",
@@ -793,7 +793,7 @@
   ],
   [
    "p",
-   "Pour approfondir les modalités d’utilisation numérique, RP et hybride, consulter le Référentiel fonctionnel des compétences et interactions RP V0.1. Il détaille le futur terminal, les 25 fiches, l’apprentissage et les supports d’indices. Ces propositions techniques ne modifient pas les règles V0.4."
+   "Pour choisir une compétence, comparez son action de départ, ses conditions et les actes qu’elle permet de faire reconnaître."
   ],
   [
    "h",
@@ -801,7 +801,7 @@
   ],
   [
    "p",
-   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ],
   [
    "p",

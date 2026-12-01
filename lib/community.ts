@@ -326,7 +326,7 @@ export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.so
 export async function publicFamily(db: Db, id: string, byPerson = false) {
   return rows(
     db,
-    `WITH public AS (${publicPeople}) SELECT f.kind,f.source,c.branch,a.id a,a.nom nom_a,a.lord lord_a,a.identity->>'formeAdresse' address_a,a.historical hist_a,b.id b,b.nom nom_b,b.lord lord_b,b.identity->>'formeAdresse' address_b,b.historical hist_b FROM family f LEFT JOIN family_cases c ON c.link=f.id
+    `WITH public AS (${publicPeople}) SELECT f.kind,f.source,c.branch,a.house house_a,a.maison maison_a,b.house house_b,b.maison maison_b,a.id a,a.nom nom_a,a.lord lord_a,a.identity->>'formeAdresse' address_a,a.historical hist_a,b.id b,b.nom nom_b,b.lord lord_b,b.identity->>'formeAdresse' address_b,b.historical hist_b FROM family f LEFT JOIN family_cases c ON c.link=f.id
     JOIN public a ON a.id=f.a JOIN public b ON b.id=f.b WHERE f.state='reconnu' AND NOT coalesce(c.secret,false) AND (${byPerson ? 'a.id::text=$1 OR b.id::text=$1' : 'a.house=$1 OR b.house=$1'}) ORDER BY a.nom,b.nom`,
     [id],
   )

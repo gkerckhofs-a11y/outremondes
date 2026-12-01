@@ -1,27 +1,131 @@
 import type { ReactNode } from 'react'
+import { jobLinks, skillLinks } from '../lib/profession-guide'
+import type { Book } from '../lib/catalogue'
 
-type Entry = { href: string; label: string; current?: boolean }
+export type ShelfEntry = { href: string; label: string; current?: boolean; children?: ShelfEntry[] }
+type BookLink = Pick<Book, 'slug' | 'category' | 'title'>
+const bookHref = (b: BookLink) => (b.category === 'guide' ? '/regles/' : '/bibliotheque/') + b.slug
+
+export function BookNavigation({
+  books,
+  current,
+  showSheets = true,
+}: {
+  books: BookLink[]
+  current?: BookLink
+  showSheets?: boolean
+}) {
+  const shelf = books.filter((b) => b.category === current?.category)
+  const position = shelf.findIndex((b) => b.slug === current?.slug)
+  return (
+    <nav className="book-switcher" aria-label="Changer de livre">
+      <h3>Changer de livre</h3>
+      <a href="/regles/numeros">Index des règles par numéro</a>
+      {showSheets &&
+        current?.slug === 'regles-iii' &&
+        [
+          { label: 'Fiches métiers', links: jobLinks },
+          { label: 'Fiches compétences', links: skillLinks },
+        ].map(({ label, links }) => (
+          <details key={label}>
+            <summary>{label}</summary>
+            <ul>
+              {links.map((e) => (
+                <li key={e.href}>
+                  <a href={e.href}>{e.label}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      {current && (
+        <div className="book-step">
+          {shelf[position - 1] && (
+            <a rel="prev" href={bookHref(shelf[position - 1])} title={shelf[position - 1].title}>
+              ← Précédent
+            </a>
+          )}
+          {shelf[position + 1] && (
+            <a rel="next" href={bookHref(shelf[position + 1])} title={shelf[position + 1].title}>
+              Suivant →
+            </a>
+          )}
+        </div>
+      )}
+      {(['monde', 'guide'] as const).map((category) => (
+        <details key={category}>
+          <summary>{category === 'monde' ? 'Livres du Monde' : 'Livres des Règles'}</summary>
+          <ul>
+            {books
+              .filter((b) => b.category === category)
+              .map((b) => (
+                <li key={b.slug}>
+                  <a
+                    href={bookHref(b)}
+                    aria-current={current?.slug === b.slug ? 'page' : undefined}
+                  >
+                    {b.title}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </details>
+      ))}
+    </nav>
+  )
+}
 export function LibraryShelf({
   children,
   entries,
   title = 'Sommaire',
+  bookNavigation,
+  sectionTitle = 'Dans cet ouvrage',
 }: {
   children: ReactNode
-  entries: Entry[]
+  entries: ShelfEntry[]
   title?: string
+  sectionTitle?: string
+  bookNavigation?: ReactNode
 }) {
   const links = (
-    <nav aria-label={title}>
-      <ul>
-        {entries.map((e) => (
-          <li key={e.href}>
-            <a aria-current={e.current ? 'page' : undefined} href={e.href}>
-              {e.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      {bookNavigation}
+      {bookNavigation && <h3>{sectionTitle}</h3>}
+      <nav aria-label={title}>
+        <ul>
+          {entries.map((e) => (
+            <li key={e.href}>
+              {e.children?.length ? (
+                <details
+                  className="chapter-menu"
+                  open={e.current || e.children.some((s) => s.current)}
+                >
+                  <summary>{e.label}</summary>
+                  <ul>
+                    <li>
+                      <a href={e.href} aria-current={e.current ? 'page' : undefined}>
+                        Lire le chapitre
+                      </a>
+                    </li>
+                    {e.children.map((s) => (
+                      <li key={s.href}>
+                        <a href={s.href} aria-current={s.current ? 'page' : undefined}>
+                          {s.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : (
+                <a aria-current={e.current ? 'page' : undefined} href={e.href}>
+                  {e.label}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   )
   return (
     <div className="library-layout">

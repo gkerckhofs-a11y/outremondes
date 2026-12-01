@@ -1,0 +1,211 @@
+import { notFound } from 'next/navigation'
+import { catalogue, skills, type Book } from '../lib/catalogue'
+import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
+import { BookNavigation, LibraryShelf } from './library-navigation'
+import { Page } from './shared'
+export function ProfessionGuide({
+  group,
+  slug,
+  book,
+  books,
+}: {
+  books: Book[]
+  group: 'metiers' | 'competences'
+  slug?: string
+  book: Book
+}) {
+  const isJob = group === 'metiers',
+    job = isJob && catalogue.jobs.find((j) => entryUrl(group, j.id).endsWith('/' + slug)),
+    skill = !isJob && catalogue.skills.find((s) => entryUrl(group, s.id).endsWith('/' + slug))
+  if (slug && !job && !skill) notFound()
+  const links = isJob ? jobLinks : skillLinks
+  const title = job
+    ? job.name
+    : skill
+      ? skill.name
+      : isJob
+        ? 'Les métiers de l’Imperium'
+        : 'Les compétences de l’Imperium'
+  function skillCards(ids: string[]) {
+    return (
+      <div className="skill-cards">
+        {ids.map((id) => {
+          const s = skills.get(id)!
+          return (
+            <section key={id}>
+              <h3>
+                <a href={entryUrl('competences', id)}>{s.name}</a>
+              </h3>
+              <p>{s.description}</p>
+              <p>
+                <strong>En jeu.</strong> {skillExample[id]}
+              </p>
+            </section>
+          )
+        })}
+      </div>
+    )
+  }
+  const civilSkills = new Set(
+    catalogue.jobs
+      .flatMap((j) => [...j.initial, ...j.options])
+      .map((id) => entryUrl('competences', id)),
+  )
+  const skillSections = [
+    { label: 'Les compétences civiles', links: skillLinks.filter((l) => civilSkills.has(l.href)) },
+    {
+      label: 'Les aptitudes chevaleresques',
+      links: skillLinks.filter((l) => !civilSkills.has(l.href)),
+    },
+  ]
+  const jobSections = [
+    {
+      label: 'Conseiller et représenter une Maison',
+      ids: ['INTENDANT', 'DIPLOMATE', 'HERAUT', 'COURTISAN', 'GARDIEN_CEREMONIALS'],
+    },
+    {
+      label: 'Produire, négocier et financer',
+      ids: ['NEGOCIANT', 'BANQUIER_COURTIER', 'INGENIEUR_ARTISAN'],
+    },
+    {
+      label: 'Explorer, enquêter et soigner',
+      ids: [
+        'NAVIGATEUR_PASSEUR',
+        'EXPLORATEUR',
+        'ECLAIREUR_COURTIER',
+        'CHERCHEUR_ARCHIVISTE',
+        'MEDECIN',
+      ],
+    },
+    {
+      label: 'Transmettre la culture et la foi',
+      ids: ['MENESTREL_ARTISTE', 'CHRONIQUEUR', 'DESSERVANT'],
+    },
+    { label: 'Servir le ban ou un Ordre', ids: ['OFFICIER', 'ECUYER'] },
+  ].map((section) => ({
+    label: section.label,
+    links: section.ids.map((id) => ({
+      href: entryUrl('metiers', id),
+      label: catalogue.jobs.find((j) => j.id === id)!.name,
+    })),
+  }))
+  const entry = job && book.body.findIndex(([k, t]) => k === 'h' && t === jobNotes[job.id][0])
+  const following = typeof entry === 'number' && entry >= 0 ? book.body.slice(entry + 1) : []
+  const play = following
+    .slice(
+      0,
+      following.findIndex(([k]) => k === 'h') < 0
+        ? undefined
+        : following.findIndex(([k]) => k === 'h'),
+    )
+    .find(([, t]) => /^À jouer\s*:/i.test(t))
+  return (
+    <Page title={title} kicker="Livre III · Les Métiers et les Guildes">
+      <nav className="reader-crumb">
+        <a href="/regles/regles-iii">Livre III</a>
+        <a href="/regles/metiers">Tous les métiers</a>
+        <a href="/regles/competences">Toutes les compétences</a>
+      </nav>
+      <LibraryShelf
+        title="Sommaire"
+        sectionTitle={isJob ? 'Fiches métiers' : 'Fiches compétences'}
+        bookNavigation={<BookNavigation books={books} current={book} showSheets={false} />}
+        entries={links.map((e) => ({ ...e, current: e.href === '/regles/' + group + '/' + slug }))}
+      >
+        {job && (
+          <article className="panel profession-sheet">
+            <p className="intro">{jobNotes[job.id][1]}</p>
+            <nav className="sheet-sections" aria-label="Dans cette fiche">
+              <a href="#depart">Compétences de départ</a>
+              <a href="#complement">Compléments au choix</a>
+              {play && <a href="#scene">Première scène</a>}
+            </nav>
+            <h2 id="depart">Vos trois compétences de départ</h2>
+            <p>Votre personnage les reçoit dès sa création.</p>
+            {skillCards(job.initial)}
+            <h2 id="complement">Votre quatrième compétence</h2>
+            <p>Choisissez une seule des trois options selon ce que vous souhaitez faire en jeu.</p>
+            {skillCards(job.options)}
+            {play && (
+              <section className="first-move" id="scene">
+                <h2>Pour votre première scène</h2>
+                <p>{play[1].replace(/^À jouer\s*:\s*/i, '')}</p>
+              </section>
+            )}
+          </article>
+        )}
+        {skill && (
+          <article className="panel profession-sheet">
+            <h2>Ce que vous pouvez faire</h2>
+            <p>{skill.description}</p>
+            <section className="first-move">
+              <h2>Un exemple en jeu</h2>
+              <p>{skillExample[skill.id]}</p>
+            </section>
+            {(['initial', 'options'] as const).map((key) => {
+              const jobs = catalogue.jobs.filter((j) => j[key].includes(skill.id))
+              return (
+                jobs.length > 0 && (
+                  <section key={key}>
+                    <h2>
+                      {key === 'initial'
+                        ? 'Métiers qui la reçoivent au départ'
+                        : 'Métiers qui peuvent la choisir en complément'}
+                    </h2>
+                    <ul className="branch-links">
+                      {jobs.map((j) => (
+                        <li key={j.id}>
+                          <a href={entryUrl('metiers', j.id)}>{j.name}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )
+              )
+            })}
+            {!catalogue.jobs.some(
+              (j) => j.initial.includes(skill.id) || j.options.includes(skill.id),
+            ) && (
+              <p>
+                Cette aptitude suit le parcours chevaleresque.{' '}
+                <a href="/regles/regles-vi">Consulter le Livre VI</a>
+              </p>
+            )}
+          </article>
+        )}
+        {!job && !skill && (
+          <section className="panel profession-sheet">
+            <h2>{isJob ? 'Choisir son métier' : 'Comprendre une compétence'}</h2>
+            <p>
+              <strong>Le métier</strong> décrit le rôle que vous voulez jouer.{' '}
+              <strong>Une compétence</strong> précise ce que votre personnage sait faire. Votre
+              métier vous donne trois compétences. À la création, vous en choisissez une quatrième
+              parmi les trois compléments de sa fiche.
+            </p>
+            <p>
+              Par exemple, <a href="/regles/metiers/intendant">l’intendant</a> reçoit Gestion,
+              Comptes et Contrats. Pour organiser lui-même un convoi, il peut choisir Logistique en
+              complément.
+            </p>
+            {(isJob ? jobSections : skillSections).map((s) => (
+              <section key={s.label}>
+                <h3>{s.label}</h3>
+                <ul className="guide-directory">
+                  {s.links.map((e) => (
+                    <li key={e.href}>
+                      <a href={e.href}>{e.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <p>
+              Chevalier est une dignité acquise par adoubement. Un chevalier conserve son métier
+              civil. <a href="/regles/regles-vi">Lire le parcours chevaleresque</a>
+            </p>
+          </section>
+        )}
+      </LibraryShelf>
+    </Page>
+  )
+}

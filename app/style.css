@@ -1372,6 +1372,460 @@ details > summary {
   font-size: 1rem;
 }
 
+/* The wide atlas and the catalogue share the same chart and keyboard controls. */
+.wrap.page:has(.network-spread) {
+  width: min(1540px, calc(100% - clamp(24px, 5vw, 84px)));
+}
+.network-back {
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+.network-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 28px);
+}
+.network-spread .atlas-map,
+.network-overview .atlas-map {
+  min-width: 0;
+  border-radius: 5px;
+}
+.chart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.chart-heading h2 {
+  margin: 0;
+  font: 600 clamp(1.4rem, 2.6vw, 2rem) var(--serif);
+  color: var(--ivory);
+}
+.chart-expand {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.48rem 0.8rem;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  color: var(--ivory);
+  text-decoration: none;
+}
+.chart-expand:hover {
+  color: white;
+  background: #39414b;
+}
+.atlas-map svg {
+  max-height: none;
+}
+.atlas-map .gate-stroke {
+  pointer-events: none;
+  stroke: #b6a887;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.atlas-map .gate-edge.adjacent .gate-stroke {
+  stroke: #8ad9d7;
+  stroke-width: 3;
+  stroke-dasharray: 8 4;
+}
+.atlas-map .gate-edge.traced .gate-stroke {
+  stroke: #ffce75;
+  stroke-width: 4;
+}
+.atlas-map .gate-edge.inspected .gate-stroke {
+  stroke: #fff7e2;
+  stroke-width: 4;
+  stroke-dasharray: 3 3;
+}
+.atlas-map .gate-edge:is(:hover, :focus-visible) .gate-stroke {
+  stroke: white;
+  stroke-width: 4;
+}
+.chart-orbit {
+  fill: #17232f;
+  stroke: #dfc995;
+  stroke-width: 2.3;
+}
+.chart-endpoint {
+  fill: none;
+  stroke: #ffce75;
+  stroke-width: 3;
+}
+.chart-system:is(:hover, :focus-visible) .chart-orbit {
+  stroke: white;
+  stroke-width: 4;
+}
+.atlas-map svg text {
+  font-size: 19px;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.atlas-map .gate-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin: 0.75rem 0;
+}
+.gate-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.gate-legend i {
+  width: 1.6rem;
+  border-top: 2px solid #b6a887;
+}
+.gate-legend i.traced {
+  border-top: 4px solid #ffce75;
+}
+.gate-legend i.adjacent {
+  border-top: 3px dashed #8ad9d7;
+}
+.gate-legend i.inspected {
+  border-top: 3px dotted #fff7e2;
+}
+.gate-picker {
+  max-width: 22rem;
+  color: var(--ivory);
+}
+.gate-card a {
+  color: var(--ivory);
+}
+.route-desk,
+.branch {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: 4px;
+  padding: clamp(0.85rem, 1.6vw, 1.25rem);
+}
+.route-desk h2,
+.system-branches h2 {
+  margin: 0 0 0.7rem;
+  font: 600 1.7rem var(--serif);
+}
+.route-desk form {
+  display: grid;
+  gap: 0.75rem;
+}
+.route-desk form .button {
+  justify-self: start;
+}
+.route-result,
+.reading-rules {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+}
+.route-result h3,
+.branch h3 {
+  margin: 0 0 0.4rem;
+  font: 600 1.3rem var(--serif);
+}
+.route-result p {
+  margin: 0.5rem 0;
+}
+.neighbour-chips,
+.branch-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  list-style: none;
+  margin: 0.35rem 0 0.65rem;
+  padding: 0;
+}
+.neighbour-chips a {
+  display: inline-block;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.route-options {
+  padding: 0.45rem 0.65rem;
+}
+.route-options label {
+  display: flex;
+  align-items: baseline;
+  font-weight: 400;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.route-options input {
+  width: auto;
+  min-height: 0;
+  flex: none;
+  accent-color: var(--wine);
+}
+.system-branches {
+  margin: 1.7rem 0;
+}
+.branch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+.branch summary,
+.reading-rules summary,
+.book-switcher summary {
+  cursor: pointer;
+}
+.branch summary strong {
+  font: 600 1.35rem var(--serif);
+}
+.branch summary span {
+  display: block;
+  margin-left: 1rem;
+  color: var(--slate);
+  font-size: 0.9rem;
+}
+.branch[open] h3 {
+  margin-top: 0.8rem;
+}
+.book-switcher {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+.library-index {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.library-index nav {
+  max-height: none;
+  overflow: visible;
+}
+.library-index h3 {
+  margin: 0.8rem 0 0.35rem;
+  font: 600 1.22rem var(--serif);
+}
+.book-switcher details {
+  margin: 0.35rem 0;
+}
+.book-switcher details ul {
+  padding-left: 0.65rem;
+}
+.book-switcher summary {
+  color: var(--wine);
+  padding: 0.25rem 0;
+}
+.book-step {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.book-step a {
+  font-weight: 600;
+}
+.book-step [rel='next'] {
+  margin-left: auto;
+}
+@media (max-width: 940px) {
+  .network-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .library-index {
+    max-height: none;
+    overflow: visible;
+  }
+  .index-mobile[open] {
+    max-height: 67dvh;
+    overflow-y: auto;
+  }
+  .atlas-map svg text {
+    font-size: 16px;
+  }
+}
+.reader-crumb,
+.rule-entry,
+.rule-pager,
+.rule-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.4rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.rule-jump {
+  align-items: end;
+}
+.rule-jump input {
+  width: 6rem;
+}
+.rule-pager {
+  justify-content: space-between;
+}
+.rule-pager a {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 0.65rem 0.85rem;
+}
+.rule-pager a[rel='next'] {
+  margin-left: auto;
+}
+.rule-index {
+  max-width: 56rem;
+}
+.rule-index details {
+  border-bottom: 1px solid var(--line);
+  padding: 0.75rem 0.5rem;
+}
+.rule-index summary {
+  cursor: pointer;
+  font: 600 1.3rem var(--serif);
+}
+.rule-index li {
+  padding: 0.28rem 0.3rem;
+}
+.panel.book .book-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1.55rem;
+  font: 600 1.45rem var(--serif);
+}
+.book-rule a {
+  font: 600 0.85rem var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--wine);
+}
+.book :is(h2, h3, p)[id] {
+  scroll-margin-top: 1rem;
+}
+.skill-cards {
+  display: grid;
+  gap: 0.7rem;
+}
+.skill-cards section,
+.first-move {
+  border-left: 3px solid var(--gold);
+  padding: 0.15rem 0.85rem;
+  background: #efe8d9;
+}
+.skill-cards section h3,
+.skill-cards section p {
+  margin: 0.4rem 0;
+}
+.profession-sheet h2 {
+  margin: 1.6rem 0 0.45rem;
+}
+.profession-sheet h2:first-child {
+  margin-top: 0;
+}
+.first-move {
+  margin-top: 1.3rem;
+  padding: 0.7rem 1rem;
+}
+.sheet-link {
+  display: inline-block;
+  font: 600 0.85rem var(--sans);
+  margin-left: 0.7rem;
+}
+.guide-directory {
+  columns: 2 13rem;
+  padding-left: 1.25rem;
+}
+.guide-directory li {
+  padding: 0.28rem;
+  break-inside: avoid;
+}
+.lineage-houses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.lineage-houses .panel {
+  margin: 0;
+}
+.lineage-house header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+.lineage-house header img,
+.lineage-house header svg {
+  width: 2.6rem;
+  height: 3.4rem;
+  object-fit: contain;
+}
+.lineage-house header h2,
+.profession-sheet h3 {
+  margin-top: 0;
+}
+.lineage-members {
+  list-style: none;
+  padding: 0;
+}
+.lineage-members li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.lineage-members li small {
+  display: block;
+}
+.relative-link {
+  white-space: nowrap;
+  font-size: 0.92em;
+}
+.lineage-branch,
+.kin-panel {
+  scroll-margin-top: 5rem;
+}
+.lineage-branch > h3 {
+  margin-top: 0;
+}
+.lineage-branch > details,
+.kin-panel section {
+  margin-top: 1.2rem;
+}
+.lineage-branch summary {
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .lineage-members li {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.7rem;
+  }
+  .lineage-houses {
+    grid-template-columns: 1fr;
+  }
+}
+.sheet-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.3rem;
+  margin: 1.2rem 0 2rem;
+}
+.profession-sheet [id],
+.rule-index details {
+  scroll-margin-top: 5rem;
+}
+.chapter-menu summary {
+  cursor: pointer;
+  padding: 0.4rem 0;
+  font-weight: 600;
+}
+.chapter-menu ul {
+  padding-inline-start: 1rem;
+}
+.collection-more {
+  display: inline-block;
+  margin-top: 0.85rem;
+}
+
 .preview-note {
   background: #e6dbc5;
   color: #312a22;

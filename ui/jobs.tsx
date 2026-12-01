@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { entryUrl } from '../lib/profession-guide'
 type Job = { id: string; name: string; initial: string[]; options: string[] }
 type Skill = { id: string; name: string; description: string }
 export function JobPicker({
@@ -43,6 +44,9 @@ export function JobPicker({
       </label>
       {j && (
         <>
+          <a target="_blank" rel="noreferrer" href={entryUrl('metiers', j.id)}>
+            Lire la fiche métier · {j.name} (nouvel onglet)
+          </a>
           <fieldset>
             <legend>Compétences initiales</legend>
             {j.initial.map((s) => (
@@ -62,6 +66,7 @@ export function JobPicker({
               ))}
             </select>
           </label>
+          {choice && <p>{get(choice)?.description}</p>}
         </>
       )}
     </>

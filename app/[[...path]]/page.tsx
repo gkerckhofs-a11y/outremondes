@@ -39,16 +39,24 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'decouvrir':
         return <Discover />
       case 'maisons':
-        if (id && third === 'lignage') return <Lineage id={id} />
+        if (id && third === 'lignage') return <Lineage id={id} q={q} />
         return <Houses id={id} a={a} q={q} />
       case 'personnages':
         if (!id) notFound()
         return <Profile id={id} />
       case 'atlas':
-        return <Atlas id={id} systemId={id === 'systemes' ? third : undefined} />
+        return (
+          <Atlas
+            id={id}
+            systemId={id === 'systemes' ? third : undefined}
+            departure={q.depart}
+            arrival={q.arrivee}
+          />
+        )
       case 'regles':
       case 'bibliotheque':
-        if (route === 'bibliotheque' && id === 'lignages' && third) return <Lineage id={third} />
+        if (route === 'bibliotheque' && id === 'lignages' && third)
+          return <Lineage id={third} q={q} />
         if (route === 'bibliotheque' && id === 'contribuer')
           return <Contributions a={privatePage()} q={q} />
         return <Library path={path} q={q} />
