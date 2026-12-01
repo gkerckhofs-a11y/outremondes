@@ -964,6 +964,26 @@ details > summary {
   width: 56px;
   height: 56px;
 }
+.arms-search {
+  display: grid;
+  gap: 3px;
+  max-width: 32rem;
+  margin: 0.4rem 0 0.8rem;
+}
+.arms-results {
+  margin: 0.4rem 0;
+  color: var(--slate);
+}
+.arms-results button {
+  border: 0;
+  background: transparent;
+  color: var(--wine);
+  text-decoration: underline;
+  padding: 0.2rem;
+}
+.arms-stage [role] {
+  color: var(--ivory);
+}
 .arms-check {
   margin: 0.75rem 0 0;
   font-size: 0.95rem;

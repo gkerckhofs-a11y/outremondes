@@ -1,4 +1,6 @@
 import { Armorial } from './armorial'
+import { defaultArms, studioArms } from '../lib/armorial'
+import { drawingsFor } from '../lib/armorial-server'
 import { FirstSteps } from './founding-steps'
 import { rankLabel } from '../lib/identity'
 import { IdentityFields, IdentityDetails } from './identity'
@@ -191,6 +193,7 @@ export async function Invitation({
   )
 }
 function HouseFields({ h }: { h?: R }) {
+  const arms = studioArms(h?.composition ?? defaultArms)
   return (
     <>
       <Input label="Nom de la Maison" name="nom" max={64} value={h?.name} required />
@@ -198,7 +201,7 @@ function HouseFields({ h }: { h?: R }) {
       <Input label="Couleurs de la Maison" name="couleurs" value={h?.colors} required />
       <Area label="Description des armes" name="armes" value={h?.arms} required />
       <Area label="Présentation de la Maison" name="présentation" value={h?.description} required />
-      <Armorial initial={h?.composition} />
+      <Armorial initial={arms} initialDrawings={drawingsFor(arms)} />
     </>
   )
 }

@@ -1,5 +1,7 @@
 import { manageReception, worldEdition, availableWorlds } from '../lib/reception'
-import { defaultArms, shieldSvg, validArms, contrast } from '../lib/armorial'
+import { defaultArms, studioArms, validArms, contrast } from '../lib/armorial'
+import { shieldSvg } from '../lib/armorial-server'
+import { charges, searchFigures } from '../lib/figures'
 import { publicCousins } from '../lib/genealogy'
 import { rankLabel } from '../lib/identity'
 import { before, after, test } from 'node:test'
@@ -1043,6 +1045,27 @@ test('Identité RP · même fondation, métier, compétences et droits dans les 
       /inconnu/,
     )
   }
+})
+
+test('Armorial · chaque figure du catalogue possède une gravure exportable dans les deux positions', () => {
+  assert.equal(new Set(charges).size, charges.length)
+  assert.ok(searchFigures('fleur de lys').includes('Fleur'))
+  assert.ok(searchFigures('phoenix').includes('Phénix'))
+  assert.ok(searchFigures('chene arrache').includes('Chêne arraché'))
+  const base = studioArms(defaultArms)
+  const outlines = new Set<string>()
+  for (const [index, charge] of charges.entries()) {
+    const companion = charges[(index + 1) % charges.length]
+    const composition = { ...base, charge, studio: { ...base.studio, companion, layout: 'En quartiers alternés' as const } }
+    assert.ok(validArms(composition), charge)
+    const svg = shieldSvg(composition)
+    const first = /<g id="first"><path d="([^"]+)"/.exec(svg)?.[1]
+    assert.ok(first, charge)
+    outlines.add(first)
+    assert.match(svg, /<g id="second"><path d="M/)
+    assert.doesNotMatch(svg, /\/art\/armorial|undefined/)
+  }
+  assert.equal(outlines.size, charges.length)
 })
 
 test('Armorial · composition structurée, image exportable, contraste et réservation des figures historiques', async () => {
