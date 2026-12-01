@@ -1,9 +1,29 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { access } from 'node:fs/promises'
+import frescoes from '../data/fresques-du-monde.json'
 import { books, catalogue } from '../lib/catalogue'
 import { currentRules, orderedRules, privateReference, publicRuleEdition } from '../lib/rulebook'
 import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
 import { shortestRoutes, neighbours, gates, systems } from '../lib/gate-network'
+
+test('Chaque fresque accompagne un passage public identifiable du Livre du Monde', async () => {
+  const volumes = (await books()).filter((book) => book.category === 'monde')
+  assert.deepEqual(new Set(frescoes.map((f) => f.book)), new Set(volumes.map((b) => b.slug)))
+  assert.equal(new Set(frescoes.map((f) => f.file)).size, frescoes.length)
+  assert.equal(new Set(frescoes.map((f) => f.book + '/' + f.heading)).size, frescoes.length)
+  for (const scene of frescoes) {
+    const body = volumes.find((b) => b.slug === scene.book)!.body
+    const matches = body.flatMap(([kind, text], i) =>
+      kind === 'h' && text === scene.heading ? [i] : [],
+    )
+    assert.equal(matches.length, 1, scene.heading)
+    assert.equal(body[matches[0] + 1]?.[0], 'p', scene.heading)
+    assert.ok(scene.alt && scene.caption && scene.width > 0 && scene.height > 0)
+    for (const suffix of ['', '-lecture', '-vignette'])
+      await access('public/art/fresques/' + scene.file + suffix + '.webp')
+  }
+})
 
 test('Le registre public couvre les 114 règles dans leur ordre et rattache les intertitres à leur règle', async () => {
   const sources = await books(),

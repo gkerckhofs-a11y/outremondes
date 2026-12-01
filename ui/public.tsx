@@ -16,6 +16,7 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { BookBody } from './book-body'
+import { IllustratedWorldBooks } from './world-frescoes'
 import { ProfessionGuide } from './profession-guide'
 import { jobNotes } from '../lib/profession-guide'
 import { RuleRegister } from './rule-register'
@@ -698,7 +699,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             .filter(([k]) => !filter || k === filter)
             .map(([k, title, items]) => (
               <section className="panel library-section" key={k}>
-                {(k === 'mondes' || k === 'lignages') && (
+                {((k === 'mondes' && !filter) || k === 'lignages') && (
                   <figure>
                     <img
                       src={'/art/bibliotheque/' + (k === 'mondes' ? 'atlas' : 'lignages') + '.webp'}
@@ -716,9 +717,13 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
                 <h2>{title}</h2>
                 {items.length ? (
                   <>
-                    <Listing
-                      items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
-                    />
+                    {k === 'mondes' && filter === 'mondes' ? (
+                      <IllustratedWorldBooks books={world} />
+                    ) : (
+                      <Listing
+                        items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
+                      />
+                    )}
                     {k === 'lignages' && (
                       <a
                         className="collection-more"
