@@ -52,6 +52,9 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
         : (await publicWorlds(pool(), id))[0]
     if (!entity) return privateView
     title = entity.name + ' · Atlas d’Outreciel'
+  } else if (section === 'bibliotheque' && id === 'armorial') {
+    if (path.length > 3 || (sub && sub !== 'atelier')) return privateView
+    title = sub ? 'L’atelier du blason' : 'L’Armorial de l’Imperium'
   } else if (section === 'regles' && id === 'lexique') {
     const term = sub && termsById.get(sub)
     if (sub && !term) return privateView

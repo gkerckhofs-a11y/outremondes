@@ -1,3 +1,4 @@
+export const armsRegister = '/bibliotheque/armorial'
 export const families: Record<string, string[]> = {
   Bestiaire: [
     'Faucon',
@@ -79,6 +80,21 @@ export const families: Record<string, string[]> = {
     'Phare',
     'Mont',
   ],
+  'Héritage ducal': [
+    'Cerf passant',
+    'Couronne fleuronnée',
+    'Cerf couronné',
+    'Tour ducale',
+    'Étoile à cinq rais',
+    'Clef tréflée',
+    'Deux clefs croisées',
+    'Cercle ouvert',
+    'Trois étoiles',
+    'Roue à six rayons',
+    'Étoile à huit rais',
+    'Ligne d’horizon',
+    'Étoile des horizons',
+  ],
 }
 export const charges = Object.values(families).flat()
 
@@ -100,6 +116,19 @@ const aliases: Record<string, string> = {
   'Sphère armillaire': 'globe',
   Hippocampe: 'cheval marin',
   'Moucheture d’hermine': 'queue fourrure',
+  'Cerf passant': 'Valdrenn animal cervidé',
+  'Couronne fleuronnée': 'Valdrenn couronne ducale',
+  'Cerf couronné': 'Valdrenn animal cervidé',
+  'Tour ducale': 'Varkhan tour crénelée porte fortifiée',
+  'Étoile à cinq rais': 'Varkhan cinq branches 5 pointes',
+  'Clef tréflée': 'Sereïm clé clés treflée',
+  'Deux clefs croisées': 'Sereïm clés croisées deux clés sautoir',
+  'Cercle ouvert': 'Aelys cercle brisé croissant',
+  'Trois étoiles': 'Aelys constellation trois étoiles à quatre branches',
+  'Roue à six rayons': 'Kryos roue six 6 rayons',
+  'Étoile à huit rais': 'Ordan Imperium étoile à huit branches 8 pointes',
+  'Ligne d’horizon': 'Ordan arc horizon',
+  'Étoile des horizons': 'Ordan étoile à huit branches et horizon',
 }
 export const figureLabel = (name: string) => names[name] ?? name
 export const familyOf = (name: string) =>
@@ -125,9 +154,13 @@ export function figureUrl(name: string) {
   if (!charges.includes(name)) throw Error('Figure inconnue')
   return '/art/armorial/' + normalize(name).replaceAll(' ', '-') + '.svg'
 }
-export type Drawings = Record<string, string>
-export function engravingPath(svg: string) {
+export type Engraving = { outline: string; shade?: string; ink?: string }
+export type Drawings = Record<string, Engraving>
+export function readEngraving(svg: string): Engraving {
   const outline = /<path\b[^>]*\bd="(M[0-9MLCZ .,-]+)"/.exec(svg)?.[1]
   if (!outline) throw Error('Gravure illisible')
-  return outline
+  const layers: Engraving = { outline }
+  for (const [, layer, d] of svg.matchAll(/<path data-layer="(shade|ink)" d="(M[0-9MLCZ .,-]+)"/g))
+    layers[layer as 'shade' | 'ink'] = d
+  return layers
 }

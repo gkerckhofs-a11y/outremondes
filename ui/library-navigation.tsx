@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { armsRegister } from '../lib/figures'
 import { jobLinks, skillLinks } from '../lib/profession-guide'
 import type { Book } from '../lib/catalogue'
 
@@ -22,6 +23,7 @@ export function BookNavigation({
   return (
     <nav className="book-switcher" aria-label="Changer de livre">
       <h3>Changer de livre</h3>
+      {current?.category !== 'guide' && <a href={armsRegister}>Armorial illustré</a>}
       <a href="/regles/numeros">Index des règles par numéro</a>
       <a
         href={'/regles/lexique' + (readingPath ? '?retour=' + encodeURIComponent(readingPath) : '')}
@@ -170,6 +172,7 @@ export function collectionEntries(current = '', search = '') {
       current: current === key,
     })),
     { href: '/regles', label: 'Règles du jeu', current: current === 'regles' },
+    { href: armsRegister, label: 'Armorial illustré' },
     { href: '/regles/lexique', label: 'Lexique de l’Imperium' },
     { href: '/bibliotheque/contribuer', label: 'Contribuer' },
   ]

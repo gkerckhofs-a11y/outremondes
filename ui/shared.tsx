@@ -189,11 +189,25 @@ export function Panel({ title, children }: { title?: string; children: ReactNode
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>
 }
-export function Emblem({ id, name, image }: { id: string; name: string; image?: string }) {
-  return image ? (
-    <img className="emblem" src={'/media/' + image} alt={'Blason de ' + name} />
-  ) : catalogue.houses.some((h) => h.id === id) ? (
-    <img className="emblem" src={'/art/' + id + '.png'} alt={'Blason de ' + name} />
+export function Emblem({
+  id,
+  name,
+  image,
+  large = false,
+}: {
+  id: string
+  name: string
+  image?: string
+  large?: boolean
+}) {
+  const official = catalogue.houses.find((h) => h.id === id)
+  const src = official ? '/art/' + id + '.png' : image ? '/media/' + image : undefined
+  return src ? (
+    <img
+      className={large ? 'emblem emblem-large' : 'emblem'}
+      src={src}
+      alt={official ? 'Blason de ' + name + ' · ' + official.emblem : 'Blason de ' + name}
+    />
   ) : (
     <span className="seal" aria-label={name}>
       {name.slice(0, 1)}

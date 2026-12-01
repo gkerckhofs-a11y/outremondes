@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   charges,
-  engravingPath,
+  readEngraving,
+  armsRegister,
   families,
   familyOf,
   figureLabel,
@@ -116,7 +117,7 @@ export function Armorial({
     async function load(name: string) {
       const response = await fetch(figureUrl(name), { signal: controller.signal })
       if (!response.ok) throw Error('Gravure indisponible')
-      return [name, engravingPath(await response.text())] as const
+      return [name, readEngraving(await response.text())] as const
     }
     Promise.all(missing.map(load))
       .then((entries) => {
@@ -332,6 +333,11 @@ export function Armorial({
             </button>
           ))}
         </div>
+        {!searching && family === 'Héritage ducal' && (
+          <a href={armsRegister + '#figures'} target="_blank" rel="noreferrer">
+            Voir la planche des figures ducales (nouvel onglet)
+          </a>
+        )}
         {searching && (
           <p className="arms-results" role="status">
             {visible.length === 0

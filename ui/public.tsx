@@ -1,3 +1,5 @@
+import { ImperialArmorial, ImperialArms } from './imperial-armorial'
+import { armsRegister } from '../lib/figures'
 import { LineageDirectory, relativesUrl } from './lineage-explorer'
 import {
   BookNavigation,
@@ -192,6 +194,11 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         kicker="Armorial"
         intro="Consultez leurs armes, leur histoire et leurs possibilités d’accueil."
       >
+        <p>
+          <a href={armsRegister + '#maisons-ducales'}>
+            Voir l’armorial illustré des six Maisons ducales
+          </a>
+        </p>
         <details className="record">
           <summary>Filtrer les Maisons</summary>
           <form className="form">
@@ -270,7 +277,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
     >
       <div className="cols">
         <Panel title="Sous sa bannière">
-          <Emblem id={id} name={h.name} image={h.image} />
+          <Emblem id={id} name={h.name} image={h.image} large={!!original} />
           {original && (
             <details className="livery">
               <summary>Signe de livrée et version monochrome</summary>
@@ -289,8 +296,11 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               </div>
             </details>
           )}
-          {h.image && (
-            <a href={'/media/' + h.image} download="blason.webp">
+          {(original || h.image) && (
+            <a
+              href={original ? '/art/' + id + '.png' : '/media/' + h.image}
+              download={original ? 'blason-' + id + '.png' : 'blason.webp'}
+            >
               Télécharger le blason
             </a>
           )}
@@ -395,6 +405,10 @@ export { Atlas } from './world-atlas'
 export async function Library({ path, q }: { path: string[]; q: Search }) {
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
+  if (path[0] === 'bibliotheque' && path[1] === 'armorial') {
+    if (path.length > 3 || (path[2] && path[2] !== 'atelier')) notFound()
+    return <ImperialArmorial books={await books()} atelier={path[2] === 'atelier'} />
+  }
   const db = pool(),
     rules = path[0] === 'regles',
     baseBooks = await books(),
@@ -549,6 +563,10 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         >
           <article className="panel book">
             <a href={rules ? '/regles' : '/bibliotheque/mondes'}>← Retour à la collection</a>
+            {['monde-1', 'monde-6'].includes(book.slug) &&
+              (chapter === null ||
+                book.body[chapter][1].startsWith('Prologue') ||
+                book.body[chapter][1] === 'Article 1 — L’Imperium') && <ImperialArms />}
             {book.slug === 'regles-iii' && (
               <nav className="rule-entry" aria-label="Métiers et compétences">
                 <LinkBtn href="/regles/metiers">Choisir un métier</LinkBtn>
@@ -653,6 +671,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   return (
     <Page title="La Grande Bibliothèque impériale" kicker="Archives de Solance">
       <LibraryShelf entries={collectionEntries(filter, term)}>
+        {filter === 'mondes' && !term && <ImperialArms />}
         {!filter && !term && (
           <figure className="library-hero">
             <img

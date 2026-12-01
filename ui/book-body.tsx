@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
-import type { Book } from '../lib/catalogue'
+import { catalogue, type Book } from '../lib/catalogue'
+import { DucalPlate } from './imperial-armorial'
+import { Emblem } from './shared'
 import { chapterOpenings, makeReader, plainRule } from '../lib/lecture'
 import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
 import { jobNotes, entryUrl } from '../lib/profession-guide'
@@ -29,16 +31,44 @@ export function BookBody({
     const linked = (text: string, definitions = true) => (
       <ReadingText tokens={vocabulary.read(text, definitions)} back={back} />
     )
-    if (!guide)
-      return kind === 'h' ? (
-        <h2 key={id} id={id}>
-          {t}
-        </h2>
-      ) : (
-        <p key={id} id={id}>
-          {t}
-        </p>
+    if (!guide) {
+      if (kind !== 'h') {
+        const description =
+          ['monde-1', 'monde-2'].includes(book.slug) &&
+          /^Armes : (une )?tour noire surmontée d’une étoile d’argent,? sur champ rouge\. Couleurs : rouge sombre, noir et argent\. Berceau : Veyr\.$/.test(
+            t,
+          )
+            ? t.replace(
+                'tour noire surmontée d’une étoile d’argent',
+                'tour d’argent surmontée d’une étoile du même métal',
+              )
+            : t
+        return (
+          <p key={id} id={id}>
+            {description}
+          </p>
+        )
+      }
+      const house =
+        ['monde-1', 'monde-2'].includes(book.slug) &&
+        catalogue.houses.find((h) => t.startsWith('Maison ' + h.name + ' —'))
+      return (
+        <Fragment key={id}>
+          <h2 id={id}>{t}</h2>
+          {house && (
+            <figure className="book-banner">
+              <a href={'/maisons/' + house.id}>
+                <Emblem id={house.id} name={house.name} />
+              </a>
+              <figcaption>
+                {house.emblem} · <a href={'/maisons/' + house.id}>Maison {house.name}</a>
+              </figcaption>
+            </figure>
+          )}
+          {book.slug === 'monde-2' && t === 'II. Les six bannières ducales' && <DucalPlate />}
+        </Fragment>
       )
+    }
     if (kind === 'p') {
       if (i === 0 && t.startsWith('Édition joueurs'))
         return (

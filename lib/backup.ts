@@ -24,6 +24,7 @@ const atlasTables = [
   'official_name_history',
 ] as const
 const atlasMigration = '008-mondes-fondateurs.sql'
+const armorialMigration = '009-armorial-ducal.sql'
 const migration = '007-fondation-registre.sql'
 const tables = [
   'accounts',
@@ -112,7 +113,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -187,6 +188,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     }
     if (atlas && !pending.includes(atlasMigration)) await installWelcome(c)
     if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
+    if (pending.includes(armorialMigration))
+      await c.query(await readFile('migrations/' + armorialMigration, 'utf8'))
     await c.query(
       `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,
     )
