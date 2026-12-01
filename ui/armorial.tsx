@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   charges,
   engravingPath,
@@ -18,12 +18,23 @@ import {
   tinctures,
   contrast,
   composeShield,
-  layouts,
+  cellsFor,
+  figurePalette,
+  editFigure,
+  prepareArrangement,
+  type FigureStyle,
   orientations,
   sizes,
   skyPatterns,
   type Arms,
 } from '../lib/armorial'
+import { counterchanged, distributionChoices, layoutChoices } from '../lib/armorial-layout'
+const layerNames = [
+  'Figure principale',
+  'Figure secondaire',
+  'Troisième figure',
+  'Quatrième figure',
+]
 const svgUrl = (svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
 const tones = Object.keys(tinctures)
 function Choice<T extends string>({
@@ -56,27 +67,48 @@ export function Armorial({
   initialDrawings: Drawings
 }) {
   const [a, set] = useState(() => studioArms(initial))
-  const [layer, setLayer] = useState<'principale' | 'secondaire'>('principale')
+  const [layer, setLayer] = useState(0)
+  const layerTabs = useRef<HTMLDivElement>(null)
   const [family, setFamily] = useState(() => familyOf(a.charge))
   const [query, setQuery] = useState('')
   const searching = Boolean(query.trim())
   const visible = searching ? searchFigures(query) : families[family]
-  const st = a.studio,
-    secondary = layer === 'secondaire' && st.layout !== 'Au centre'
-  const current = secondary ? st.companion : a.charge
-  const change = (
-    key: 'shape' | 'partition' | 'ordinary' | 'field' | 'second' | 'metal' | 'charge',
-    val: string,
-  ) => set((prev) => ({ ...prev, [key]: val }))
+  const st = a.studio
+  const cells = cellsFor(a),
+    palette = figurePalette(a, cells)
+  const indices = [...new Set(cells.map((c) => c.figure))].sort((a, b) => a - b)
+  const active = indices.includes(layer) ? layer : indices[0]
+  const figure = palette[active],
+    current = figure.charge
+  const description = layerNames[active].toLocaleLowerCase('fr')
+  const selectFigure = (index: number) => {
+    setLayer(index)
+    setQuery('')
+    setFamily(familyOf(palette[index].charge))
+  }
+  const change = (key: 'shape' | 'ordinary' | 'field' | 'second', val: string) =>
+    set((prev) => ({ ...prev, [key]: val }))
   const update = <K extends keyof typeof st>(key: K, val: (typeof st)[K]) =>
     set((prev) => ({ ...prev, studio: { ...prev.studio, [key]: val } }))
+  const modify = (patch: Partial<FigureStyle>) => set((prev) => editFigure(prev, active, patch))
+  function configure(changes: typeof a) {
+    const next = prepareArrangement(changes)
+    const nextCells = cellsFor(next)
+    if (!nextCells.some((c) => c.figure === active)) {
+      const index = nextCells[0].figure
+      setLayer(index)
+      setQuery('')
+      setFamily(familyOf(figurePalette(next, nextCells)[index].charge))
+    }
+    set(next)
+  }
   const [drawings, setDrawings] = useState(initialDrawings)
   const [failedSelection, setFailedSelection] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const companion = st.layout === 'Au centre' ? '' : st.companion
-  const selection = [a.charge, companion].join('|')
+  const displayedNames = [...new Set(indices.map((index) => palette[index].charge))]
+  const selection = displayedNames.join('|')
   useEffect(() => {
-    const missing = [...new Set([a.charge, companion])].filter((name) => name && !drawings[name])
+    const missing = selection.split('|').filter((name) => !drawings[name])
     if (!missing.length) return
     const controller = new AbortController()
     async function load(name: string) {
@@ -93,11 +125,11 @@ export function Armorial({
         if (!controller.signal.aborted) setFailedSelection(selection)
       })
     return () => controller.abort()
-  }, [a.charge, companion, drawings, selection, attempt])
+  }, [drawings, selection, attempt])
   const source = useMemo(() => {
-    if (!drawings[a.charge] || (companion && !drawings[companion])) return null
+    if (selection.split('|').some((name) => !drawings[name])) return null
     return svgUrl(composeShield(a, drawings))
-  }, [a, companion, drawings])
+  }, [a, selection, drawings])
   return (
     <fieldset className="armorial">
       <legend>Composer le blason</legend>
@@ -105,12 +137,37 @@ export function Armorial({
         <div className="arms-display">
           <div className="arms-stage">
             {source ? (
-              <img
-                src={source}
-                width="240"
-                height="268"
-                alt="Aperçu de votre composition héraldique"
-              />
+              <div className="arms-interactive">
+                <img
+                  src={source}
+                  width="240"
+                  height="268"
+                  alt="Aperçu de votre composition héraldique"
+                />
+                {indices.length > 1 && (
+                  <svg
+                    className="arms-hit"
+                    viewBox="0 0 120 134"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    {cells.map((c) => (
+                      <polygon
+                        key={c.label}
+                        points={c.polygon.map((p) => p.join(',')).join(' ')}
+                        onClick={() => {
+                          selectFigure(c.figure)
+                          layerTabs.current
+                            ?.querySelector<HTMLButtonElement>(`[data-figure="${c.figure}"]`)
+                            ?.focus()
+                        }}
+                      >
+                        <title>{`Modifier ${figureLabel(palette[c.figure].charge)} · ${c.label}`}</title>
+                      </polygon>
+                    ))}
+                  </svg>
+                )}
+              </div>
             ) : failedSelection === selection ? (
               <div role="alert">
                 <p>La gravure n’a pas pu être chargée.</p>
@@ -128,9 +185,11 @@ export function Armorial({
               <span role="status">Chargement de la gravure…</span>
             )}
           </div>
+          {indices.length > 1 && (
+            <p className="arms-hint">Sélectionnez une zone de l’écu pour modifier sa figure.</p>
+          )}
           <p className="arms-caption">
-            {figureLabel(a.charge)}
-            {st.layout !== 'Au centre' && ' et ' + figureLabel(st.companion)}
+            {new Intl.ListFormat('fr').format(displayedNames.map(figureLabel))}
           </p>
           {source && (
             <a download="blason.svg" href={source}>
@@ -150,7 +209,9 @@ export function Armorial({
               label="Partition"
               value={a.partition}
               options={Object.keys(partitions)}
-              change={(v) => change('partition', v)}
+              change={(v) =>
+                configure({ ...a, partition: v, studio: { ...st, layout: 'Suivre la partition' } })
+              }
             />
             <Choice
               label="Champ"
@@ -183,16 +244,17 @@ export function Armorial({
             <Choice
               label="Disposition des figures"
               value={st.layout}
-              options={layouts}
-              change={(v) => {
-                update('layout', v)
-                if (v === 'Au centre') {
-                  setQuery('')
-                  setLayer('principale')
-                  setFamily(familyOf(a.charge))
-                }
-              }}
+              options={layoutChoices(a.partition, st.layout)}
+              change={(layout) => configure({ ...a, studio: { ...st, layout } })}
             />
+            {cells.length > 1 && (
+              <Choice
+                label="Répartition des motifs"
+                value={st.distribution ?? 'Par champ'}
+                options={distributionChoices(cells)}
+                change={(distribution) => configure({ ...a, studio: { ...st, distribution } })}
+              />
+            )}
             <Choice
               label="Fond céleste"
               value={st.sky}
@@ -204,22 +266,33 @@ export function Armorial({
       </div>
       <fieldset className="arms-catalog">
         <legend>Figures héraldiques</legend>
-        {st.layout !== 'Au centre' && (
-          <div className="arms-tabs" role="group" aria-label="Figure à modifier">
-            {(['principale', 'secondaire'] as const).map((l) => (
-              <button
-                type="button"
-                aria-pressed={layer === l}
-                key={l}
-                onClick={() => {
-                  setQuery('')
-                  setLayer(l)
-                  setFamily(familyOf(l === 'principale' ? a.charge : st.companion))
-                }}
-              >
-                Figure {l}
-              </button>
-            ))}
+        {indices.length > 1 && (
+          <div
+            ref={layerTabs}
+            className="arms-tabs arms-layers"
+            role="group"
+            aria-label="Figure à modifier"
+          >
+            {indices.map((index) => {
+              const where = cells
+                .filter((c) => c.figure === index)
+                .map((c) => c.label)
+                .join(' / ')
+              return (
+                <button
+                  type="button"
+                  key={index}
+                  data-figure={index}
+                  aria-label={layerNames[index]}
+                  aria-description={where}
+                  aria-pressed={active === index}
+                  onClick={() => selectFigure(index)}
+                >
+                  <span>{layerNames[index]}</span>
+                  <small>{where}</small>
+                </button>
+              )
+            })}
           </div>
         )}
         <label className="arms-search">
@@ -269,7 +342,7 @@ export function Armorial({
               key={v}
               type="button"
               aria-pressed={v === current}
-              onClick={() => (secondary ? update('companion', v) : change('charge', v))}
+              onClick={() => modify({ charge: v })}
             >
               <img alt="" src={figureUrl(v)} width="64" height="64" loading="lazy" />
               <span>{figureLabel(v)}</span>
@@ -277,25 +350,27 @@ export function Armorial({
           ))}
         </div>
         <div className="arms-grid">
+          {st.distribution === counterchanged ? (
+            <p className="arms-auto-colors">Chaque motif reprend la couleur du champ opposé.</p>
+          ) : (
+            <Choice
+              label={'Couleur de la ' + description}
+              value={figure.color}
+              options={tones}
+              change={(color) => modify({ color })}
+            />
+          )}
           <Choice
-            label={
-              secondary ? 'Couleur de la figure secondaire' : 'Couleur de la figure principale'
-            }
-            value={secondary ? st.companionColor : a.metal}
-            options={tones}
-            change={(v) => (secondary ? update('companionColor', v) : change('metal', v))}
-          />
-          <Choice
-            label="Orientation de la figure principale"
-            value={st.orientation}
+            label={'Orientation de la ' + description}
+            value={figure.orientation}
             options={orientations}
-            change={(v) => update('orientation', v)}
+            change={(orientation) => modify({ orientation })}
           />
           <Choice
-            label="Taille des figures"
-            value={st.size}
+            label={'Taille de la ' + description}
+            value={figure.size}
             options={sizes}
-            change={(v) => update('size', v)}
+            change={(size) => modify({ size })}
           />
         </div>
       </fieldset>
