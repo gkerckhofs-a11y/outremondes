@@ -1,8 +1,9 @@
+import { termsById } from './lecture'
 import { publicWorlds } from './atlas'
 import type { Metadata } from 'next'
 import { origin } from './auth'
 import { jobLinks, skillLinks } from './profession-guide'
-import { orderedRules, publicRuleEdition } from './rulebook'
+import { chapterHeading, headingLabel, orderedRules, publicRuleEdition } from './rulebook'
 import { books, catalogue } from './catalogue'
 import { publicPeople, publicWorks } from './community'
 import { one, pool } from './db'
@@ -51,6 +52,11 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
         : (await publicWorlds(pool(), id))[0]
     if (!entity) return privateView
     title = entity.name + ' · Atlas d’Outreciel'
+  } else if (section === 'regles' && id === 'lexique') {
+    const term = sub && termsById.get(sub)
+    if (sub && !term) return privateView
+    title = term ? term.term + ' · Lexique de l’Imperium' : 'Lexique de l’Imperium'
+    if (term) description = term.definition
   } else if (section === 'regles' && (id === 'metiers' || id === 'competences')) {
     const links = id === 'metiers' ? jobLinks : skillLinks
     const entry = links.find((e) => e.href === '/regles/' + id + '/' + sub)
@@ -83,6 +89,11 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
         current &&
         (b.category === 'guide' ? publicRuleEdition(b, current.title, current.body) : current)
       title = edited?.title || b.title
+      if (section === 'regles' && sub && /^p\d+$/.test(sub)) {
+        const part = (edited?.body || b.body)[Number(sub.slice(1))]
+        if (part?.[0] === 'h' && chapterHeading(part[1]))
+          title = headingLabel(part[1]) + ' · ' + title
+      }
     }
   }
   if (!title) return privateView

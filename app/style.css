@@ -1825,6 +1825,194 @@ details > summary {
   display: inline-block;
   margin-top: 0.85rem;
 }
+.chapter-opening,
+.rule-opening {
+  border-inline-start: 3px solid var(--gold);
+  padding: 0.7rem 1rem;
+  margin: 0 0 1.25rem;
+  background: #f1e9d8;
+}
+.book .chapter-opening,
+.rule-opening p {
+  font-size: 1.13rem;
+  line-height: 1.57;
+  color: var(--ink);
+}
+.rule-opening h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.45rem;
+}
+.rule-opening p {
+  margin: 0;
+}
+.book .edition-credit {
+  color: var(--slate);
+  font-size: 0.87rem;
+}
+.reading-note {
+  margin: 1rem 0 1.6rem;
+}
+.reading-note summary {
+  color: var(--wine);
+  cursor: pointer;
+}
+.lex-word {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  color: inherit;
+}
+.lex-word:hover,
+.lex-word:focus-visible {
+  color: var(--wine);
+  text-decoration-style: solid;
+}
+.word-note {
+  color: var(--slate);
+}
+.rule-reference {
+  color: var(--wine);
+  text-underline-offset: 0.15em;
+}
+.glossary-search {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.glossary-search label {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.gloss-entry h2:first-child,
+.gloss-entry .intro {
+  margin-top: 0;
+}
+.gloss-index section {
+  scroll-margin: 1rem;
+  margin: 1.2rem 0;
+}
+.gloss-index section h2 {
+  color: var(--wine);
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+.gloss-index dl {
+  margin: 0;
+}
+.gloss-index dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.7fr) 1.3fr;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.gloss-index dd {
+  margin: 0;
+}
+.portrait-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 31%);
+  gap: clamp(0.8rem, 2.4vw, 2rem);
+  align-items: center;
+  margin-bottom: 1.8rem;
+}
+.job-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.portrait-head .intro {
+  margin-top: 0;
+}
+.portrait-head .sheet-sections {
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0.8rem 0 0;
+  gap: 0.2rem;
+}
+.first-move .job-portrait {
+  max-width: 14rem;
+  margin: 1rem 0;
+}
+.job-directory {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.6rem;
+}
+.job-directory a,
+.job-in-book {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.job-directory a {
+  padding: 0.35rem;
+  background: #f2ecdf;
+  text-decoration: none;
+}
+.job-directory a:hover span,
+.job-directory a:focus-visible span {
+  text-decoration: underline;
+}
+.job-thumbnail {
+  display: block;
+  width: 3.3rem;
+  height: 4.15rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.job-in-book {
+  margin: 1.3rem 0 0.3rem;
+}
+.job-in-book h3,
+.job-in-book .sheet-link {
+  margin: 0;
+}
+@media (max-width: 550px) {
+  .gloss-index dl > div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+  .portrait-head {
+    grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 32%);
+    gap: 0.8rem;
+  }
+  .portrait-head .intro {
+    font-size: 1.05rem;
+  }
+  .portrait-head:has(.job-portrait) h2 {
+    font-size: 1.42rem;
+  }
+  .job-directory {
+    grid-template-columns: 1fr;
+  }
+  .book .chapter-opening {
+    font-size: 1.05rem;
+  }
+}
+.rule-detail {
+  margin: 0.35rem 0 1.15rem;
+  border-inline-start: 1px solid var(--line);
+  padding-left: 0.8rem;
+}
+.rule-detail > summary {
+  cursor: pointer;
+  color: var(--wine);
+  font-weight: 600;
+}
+.book .book-summary {
+  margin: 0.45rem 0;
+  font-size: 1.04rem;
+}
+.reading-start {
+  display: block;
+  scroll-margin-block-start: 1.2rem;
+}
 
 .preview-note {
   background: #e6dbc5;

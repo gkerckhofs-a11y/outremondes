@@ -9,12 +9,13 @@ import {
   chapterHeading,
   endOfSection,
   headingLabel,
-  orderedRules,
+  currentRules,
   publicRuleEdition,
-  ruleHeading,
 } from '../lib/rulebook'
+import { Glossary } from './glossary'
+import { BookBody } from './book-body'
 import { ProfessionGuide } from './profession-guide'
-import { entryUrl, jobNotes } from '../lib/profession-guide'
+import { jobNotes } from '../lib/profession-guide'
 import { RuleRegister } from './rule-register'
 import practicalNotes from '../data/consignes-rencontres.json'
 import { publicCousins } from '../lib/genealogy'
@@ -424,18 +425,12 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       />
     )
   }
-  if (rules && path[1] === 'numeros') {
-    const effective = orderedRules(list)
-    const byNumber = new Map(orderedRules(baseBooks).map((r) => [r.number, r]))
-    for (const r of effective) byNumber.set(r.number, r)
-    return (
-      <RuleRegister
-        books={list}
-        rules={[...byNumber.values()].sort((a, b) => a.number - b.number)}
-        id={path[2]}
-        jump={q.numero}
-      />
-    )
+  if (rules && (path[1] === 'numeros' || path[1] === 'lexique')) {
+    if (path.length > 3) notFound()
+    const register = currentRules(baseBooks, list)
+    if (path[1] === 'lexique')
+      return <Glossary books={list} rules={register} id={path[2]} q={q.q} back={q.retour} />
+    return <RuleRegister books={list} rules={register} id={path[2]} jump={q.numero} />
   }
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
@@ -504,6 +499,14 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     if (chapter !== null && !index.some((x) => x.i === chapter)) notFound()
     const until = chapter === null ? book.body.length : endOfSection(book, chapter)
     const bookUrl = '/' + path[0] + '/' + book.slug
+    const readingPath = bookUrl + (chapter === null ? '' : '/p' + chapter)
+    const chapterTitle =
+      rules && chapter !== null && chapterHeading(book.body[chapter][1])
+        ? headingLabel(book.body[chapter][1])
+        : undefined
+    const reference = baseBooks.find((b) => b.slug === book.slug)!
+    const reviewed =
+      book.edition === 0 || JSON.stringify(reference.body) === JSON.stringify(book.body)
     const chapters: ShelfEntry[] = []
     let group: ShelfEntry | undefined
     const jobHeadings = new Set(Object.values(jobNotes).map((v) => v[0]))
@@ -522,11 +525,23 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     }
     return (
       <Page
-        title={book.title}
-        kicker={rules ? 'Édition joueurs · V0.5' : 'Grande Bibliothèque impériale'}
+        title={chapterTitle || book.title}
+        kicker={
+          chapterTitle
+            ? book.title
+            : rules
+              ? 'Édition joueurs · V0.5'
+              : 'Grande Bibliothèque impériale'
+        }
       >
         <LibraryShelf
-          bookNavigation={<BookNavigation books={list} current={book} />}
+          bookNavigation={
+            <BookNavigation
+              books={list}
+              current={book}
+              readingPath={rules ? readingPath : undefined}
+            />
+          }
           entries={[
             { href: bookUrl, label: 'Lire le livre entier', current: chapter === null },
             ...chapters,
@@ -540,45 +555,18 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
                 <a href="/regles/competences">Consulter une compétence</a>
               </nav>
             )}
-            <p className="meta">
-              {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
-            </p>
-            {book.body.map(([type, t], i) =>
-              chapter !== null && (i < chapter || i >= until) ? null : type === 'h' &&
-                rules &&
-                ruleHeading(t) ? (
-                <h3 id={'p' + i} key={i} className="book-rule">
-                  <a href={'/regles/numeros/' + ruleHeading(t)![1]}>Règle {ruleHeading(t)![1]}</a>
-                  {ruleHeading(t)![2]}
-                </h3>
-              ) : type === 'h' && rules && !chapterHeading(t) ? (
-                <div key={i}>
-                  <h3 id={'p' + i}>{t}</h3>
-                  {book.slug === 'regles-iii' &&
-                    Object.entries(jobNotes)
-                      .filter(([, v]) => v[0] === t)
-                      .map(([id]) => (
-                        <a key={id} className="sheet-link" href={entryUrl('metiers', id)}>
-                          Fiche métier ↗
-                        </a>
-                      ))}
-                </div>
-              ) : type === 'h' ? (
-                <h2 id={'p' + i} key={i}>
-                  {book.slug === 'regles-ii' && t.startsWith('1 bis.') ? (
-                    <span id="noblesse">{headingLabel(t)}</span>
-                  ) : rules ? (
-                    headingLabel(t)
-                  ) : (
-                    t
-                  )}
-                </h2>
-              ) : (
-                <p id={'p' + i} key={i}>
-                  {t}
-                </p>
-              ),
+            {(!rules || book.edition > 0) && (
+              <p className="meta">
+                {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
+              </p>
             )}
+            <BookBody
+              book={book}
+              reviewed={reviewed}
+              chapter={chapter}
+              until={until}
+              url={bookUrl}
+            />
           </article>
         </LibraryShelf>
       </Page>
@@ -590,11 +578,13 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       <Page
         title="Les règles du jeu"
         kicker="Édition joueurs · V0.5"
-        intro="Pour votre première partie, commencez par le Livre I. Consultez ensuite les ouvrages qui concernent votre rôle."
+        intro="Vous arrivez dans un empire gouverné par de grandes Maisons. Pour prendre part à son histoire, commencez par une personne à rencontrer, un métier à exercer et une première promesse à tenir."
       >
         <LibraryShelf entries={collectionEntries('regles')}>
           <div className="rule-entry">
-            <LinkBtn href="/regles/numeros/1">Lire les règles dans l’ordre</LinkBtn>
+            <LinkBtn href="/regles/regles-i/p4">Faire mes premiers pas</LinkBtn>
+            <a href="/regles/lexique">Lexique de l’Imperium</a>
+            <a href="/regles/numeros/1">Lire les règles dans l’ordre</a>
             <a href="/regles/numeros">Sommaire des 114 règles</a>
           </div>
           <p>

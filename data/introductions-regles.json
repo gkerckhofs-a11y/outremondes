@@ -1,0 +1,66 @@
+{
+  "regles-i": {
+    "1": "Vous arrivez à la cour de l’Imperium. Quelqu’un vous demande quelle Maison vous servez. Vous pouvez encore chercher votre place. Commencez par découvrir ce qui unit ces familles et ce que vous aimeriez faire parmi elles.",
+    "2": "Demain, votre personnage se présentera pour la première fois. Quel nom donnera-t-il ? À qui voudra-t-il parler ? Suivez les étapes dans l’ordre pour choisir sa Maison, son métier et une raison d’aller vers les autres.",
+    "3": "Une délégation attend devant la salle du Conseil. Vous pouvez lui souhaiter la bienvenue, lui poser une question ou lui porter un message. Voici comment passer d’une conversation à une promesse, puis, si les deux parties le souhaitent, à un acte reconnu.",
+    "4": "Vous promettez une livraison et un ménestrel chante vos louanges. La promesse engage votre honneur. La complainte peut faire grandir votre prestige. Apprenez ce que le registre garde de l’un et de l’autre.",
+    "5": "Le Conseil attend une réponse et vous serez absent plusieurs jours. Consultez le calendrier du cycle pour savoir quand négocier, quand faire enregistrer une décision et à qui confier votre charge.",
+    "6": "Votre Maison possède déjà un monde. Son Conseil veut-il défendre ce qu’il a ou s’étendre vers un autre fief ? Ce chapitre explique les droits de la Maison dans ces deux situations et la place que chacun peut prendre dans sa vie quotidienne.",
+    "7": "Un repas peut suffire pour réunir une cour. Choisissez une question à discuter et invitez des personnages qui ont chacun une raison d’y répondre. Vous trouverez ici ce que l’hôte peut organiser lui-même.",
+    "8": "Pour vos premiers quatorze jours, donnez-vous un objectif à votre portée. Vous pourriez rencontrer un fournisseur, vous proposer comme témoin ou présenter une œuvre. Ce chapitre vous aide à choisir une première démarche et à en garder une trace.",
+    "9": "Vous connaissez désormais les usages les plus courants. Votre prochaine lecture dépend de votre envie de jeu. Un héritier cherchera le registre des familles, une navigatrice la carte des passages et un hôte le guide des rencontres."
+  },
+  "regles-ii": {
+    "1": "Deux convives portent les mêmes couleurs. L’une appartient à la famille, l’autre sert la Maison comme médecin. Découvrez qui compose une Maison et comment proposer un lien familial aux personnes concernées.",
+    "1 bis": "À la cour, on vous demande de présenter une nouvelle venue. Pour lui donner le bon titre, il faut savoir si sa noblesse vient de sa famille, de sa charge ou d’une distinction reconnue. Vous trouverez ici ce que chacune de ces origines lui permet.",
+    "2": "La Maison doit choisir entre deux projets. Même sans présider le Conseil, vous pouvez porter une proposition. Suivez son parcours depuis la première discussion jusqu’au vote, puis à la désignation de la personne chargée d’agir.",
+    "3": "Une Maison voisine demande votre protection. Si les deux Maisons s’accordent, un hommage fixe ce que chacune promet à l’autre. Ce chapitre suit le serment, les services convenus et les titres auxquels ces alliances peuvent conduire.",
+    "4": "À la table des négociations, on vous demande une garantie. Vous pouvez engager un sceau d’honneur sur une promesse précise. Avant de le faire, convenez de l’échéance et de ce qui prouvera que vous avez tenu parole.",
+    "5": "Une Maison amie promet de laisser passer votre convoi. Qui peut signer pour elle et que se passe-t-il si le passage ferme ? Préparez l’accord en identifiant les mandataires, les conditions et le registre où le déposer.",
+    "6": "Plusieurs Maisons souhaitent modifier une contribution impériale. Leur demande doit arriver devant les deux Chambres. Découvrez qui peut porter le texte et comment il devient une loi applicable à tous.",
+    "7": "Deux Maisons revendiquent la même livraison. Réunissez le contrat et les témoignages, puis cherchez quelle autorité peut entendre le différend. Ce chapitre explique comment demander une décision et reprendre le jeu après le jugement."
+  },
+  "regles-iii": {
+    "1": "Imaginez votre première réception. Allez-vous présenter une délégation, négocier des vivres ou chanter l’histoire d’une famille ? Partez de ce que vous aimeriez faire autour de la table. Chaque fiche métier vous montre comment commencer.",
+    "2": "Votre Maison veut envoyer des vivres à une alliée. Une personne peut rédiger le contrat, une autre préparer le convoi. Cherchez ici la compétence qui correspond au geste que vous voulez accomplir et vérifiez de qui vous devez recevoir l’autorisation.",
+    "3": "Un apprenti vient de livrer son premier ouvrage. Pour le faire reconnaître et poursuivre sa formation, il lui faut des traces de son travail et des personnes qui puissent en témoigner. Voici comment se construit un parcours professionnel.",
+    "4": "Quelqu’un chante les hauts faits d’une Maison dans un Jardin des Arts. L’œuvre peut rester un souvenir ou être présentée pour faire évoluer le prestige de son sujet. Suivez-la de la commande à sa reconnaissance.",
+    "5": "Une carte incomplète circule à la cour. Qui peut vérifier le relevé, financer une expédition et négocier l’accès à la découverte ? Suivez le travail des explorateurs et des chercheurs, puis les droits que leur travail permet de transmettre.",
+    "6": "Vous allez rencontrer un client ou un maître pour la première fois. Apportez un exemple de votre travail et préparez une question à lui poser. Les scènes de ce chapitre vous donnent un point de départ pour nouer une relation professionnelle."
+  },
+  "regles-iv": {
+    "1": "Au début du cycle, un intendant ouvre les livres de comptes. Où se trouvent les vivres ? À qui appartiennent les crédits ? Commencez par distinguer l’argent d’une personne, les biens de sa Maison et la production de chaque planète.",
+    "2": "Un atelier a besoin de réparations et une force attend son ravitaillement. Avant de promettre une dépense, vérifiez les réserves du fief et le moment où elles seront utilisées. Le chapitre explique comment financer et suivre ces engagements.",
+    "3": "Un acheteur d’un autre monde accepte votre prix. Reste à s’entendre sur la quantité, le lieu de remise et la date de livraison. Suivez une offre depuis sa mise au marché jusqu’au règlement du contrat.",
+    "4": "Une cargaison est prête à quitter le quai. Cherchez d’abord si sa destination se trouve dans le même système. Pour franchir une Porte du Ciel, il faudra aussi prévoir un passage avec les Passeurs et les autorisations du trajet.",
+    "5": "Un chercheur apporte un indice, mais il lui manque un atelier ou un financement. Découvrez comment réunir les partenaires d’un projet, répartir les dépenses et décider qui pourra consulter ou céder le résultat."
+  },
+  "regles-v": {
+    "1": "Le Conseil envisage de mobiliser une force. Avant de donner un ordre, vérifiez ce que la Maison a décidé, qui commande et comment les unités seront entretenues. Ces premières décisions déterminent les opérations qu’elle pourra entreprendre.",
+    "2": "Une Maison demande votre soutien. Repérez sur la carte le fief et la zone orbitale concernés. Le point de départ d’une armée ou d’une flottille détermine quelles opérations elle peut soutenir.",
+    "3": "Deux commandants se sont entendus pour agir ensemble. Chacun doit encore enregistrer son propre ordre avant la clôture du cycle. Suivez leurs engagements depuis la négociation jusqu’à la publication du résultat.",
+    "4": "Vous ouvrez un rapport de bataille et votre allié n’y figure pas parmi les soutiens. Pour comprendre le résultat, vérifiez quels groupes ont réellement pris part à l’opération, puis comment ont été calculés la force, les pertes et les replis.",
+    "5": "Une armée occupe une planète, mais le registre porte encore le nom de son ancien titulaire. Le contrôle militaire et le droit de gouverner suivent des règles distinctes. Voyez ce qu’un siège, un traité ou une investiture peut changer.",
+    "6": "Installez la carte sur la table du Conseil. Les exemples de Meros vous invitent à prévoir un résultat, puis à vérifier votre calcul. Reprenez le même cas en changeant un soutien ou le statut du fief.",
+    "7": "Votre commandant s’intéresse aux opérations dans l’espace autour des planètes. Avant d’y engager des forces, consultez le périmètre ouvert pour la campagne. Ce chapitre situe la place de l’orbite dans les opérations déjà reconnues."
+  },
+  "regles-vi": {
+    "1": "Au sortir d’une audience, deux personnages donnent des sens différents au même présage. Vous pouvez partager une conviction, la mettre en doute ou rester à l’écart. Commencez par choisir ce que croit votre personnage et ce dont il aimerait débattre.",
+    "2": "Votre personnage souhaite entrer au service d’un Ordre. Chacun porte ses propres vœux. Découvrez qui peut accueillir un novice, ce qu’un écuyer peut jouer et comment un adoubement se prépare.",
+    "3": "À la cour, un noble porte une lame à sa ceinture. Un chevalier a, lui, la garde d’une lame consacrée. Apprenez à reconnaître ces deux situations et les conditions qui permettent d’invoquer le champ chevaleresque.",
+    "4": "Dans les ports, les Passeurs parlent de Nacre. Dans les chapitres chevaleresques, on parle aussi d’Érébium. Ces noms désignent la même substance dans l’univers d’Outreciel. Son usage dans les Portes et sa place dans les rites obéissent à des règles différentes.",
+    "5": "Un personnage vous propose un serment dont il veut taire l’existence. Avant de répondre, voyez ce que votre personnage est libre d’accepter et ce qui peut être rendu public. Les mystères se découvrent au fil du jeu.",
+    "6": "Un chevalier a perdu la garde d’un objet. Ses compagnons doivent maintenant choisir comment l’aider. Une défaite peut ouvrir une nouvelle histoire de service, de réparation ou de recherche. Ce chapitre précise les conséquences possibles pour le personnage."
+  },
+  "regles-vii": {
+    "1": "Quelques invités, une table et une question qui divise le Conseil suffisent pour une première rencontre. Commencez par distinguer une soirée organisée par une Maison d’une mission dont l’issue engage la campagne.",
+    "2": "Vous recevez demain deux délégations qui cherchent un accord. Partez de ce qu’elles viennent discuter, puis préparez leurs invitations, leur accueil et une suite possible. Les sept étapes suivent le déroulement de votre soirée.",
+    "3": "Vous savez qui vous souhaitez réunir. Il vous reste à transmettre l’essentiel aux invités. Utilisez cette fiche pour indiquer le lieu, les raisons de venir, les rôles attendus et les conditions de la rencontre.",
+    "4": "Votre Maison aimerait ouvrir ses portes. Un banquet favorise les négociations, un salon accueille les récits et un marché réunit clients et artisans. Choisissez le format qui donne à vos invités une raison de se parler.",
+    "5": "La soirée touche à sa fin et deux délégations viennent de s’accorder. L’hôte peut consigner leur rencontre. Les mandataires habilités devront enregistrer eux-mêmes l’acte qui engage leurs Maisons. Découvrez qui fait quoi.",
+    "6": "Avant de recevoir vos invités, montrez-leur où se déroule la scène et comment la quitter. Convenez de la manière de reconnaître un indice, de respecter un refus et de demander une interruption. Chacun doit pouvoir choisir sa participation.",
+    "7": "Certaines rencontres comportent un affrontement fictif annoncé à l’avance. Avant d’y prendre un rôle, repérez les limites de la scène, le signal d’arrêt et la personne chargée de l’arbitrage. Vous pouvez aussi participer comme témoin ou messager.",
+    "8": "Une mission promet de changer le destin d’un fief. Avant son ouverture, ses participants doivent connaître les objectifs et les effets reconnus. Suivez une mission depuis son annonce jusqu’à l’inscription du résultat dans la campagne.",
+    "9": "La réception va commencer. Retrouvez ici les derniers repères à vérifier et les passages à consulter si une question surgit pendant la rencontre."
+  }
+}

@@ -9,15 +9,15 @@
   ],
   [
    "p",
-   "Le Wargame des Maisons. Ce livre s’adresse aux Lords, officiers, commandants, intendants et diplomates qui préparent des campagnes. Il décrit le jeu stratégique permanent, pas les combats physiques : ceux-ci sont traités dans le Livre VII."
+   "Ce livre décrit les décisions que les Maisons prennent sur la carte. Pour comprendre un rapport de campagne, repérez d’abord où se trouvent les forces et ce que leurs commandants ont demandé. Les rencontres en présence des joueurs sont détaillées dans le Livre VII."
   ],
   [
    "p",
-   "Référence : Livre des Règles intégral V0.5. Les passages numérotés reprennent les règles de référence ; les conseils et exemples n’ajoutent aucun droit ni bonus. Les barèmes s’appliquent aux opérations ouvertes dans la campagne."
+   "Les exemples se déroulent sur les mêmes planètes que celles de l’Atlas. Gardez la carte à portée de main pour suivre les trajets et comparer les soutiens."
   ],
   [
    "p",
-   "Le bouclier nobiliaire et la lame ordinaire sont des privilèges de statut, pas des unités ni des bonus de wargame. Seul un chevalier reconnu avec garde de la lame sacrée, armure et communion active peut prétendre au +1 de champion selon les règles 26, 67 et 113, dans les plafonds existants. Un noble titré ou de lignage n’est pas un champion du seul fait de son équipement. Un duel d’honneur n’entraîne aucun changement de titre, unité, contrôle ou fief hors acte ou mission reconnue."
+   "Le bouclier nobiliaire et la lame ordinaire sont des privilèges de statut, pas des unités ni des avantage sur la carte. Seul un chevalier reconnu avec garde de la lame sacrée, armure et communion active peut prétendre au +1 de champion selon les règles 26, 67 et 113, dans les plafonds existants. Un noble titré ou de lignage n’est pas un champion du seul fait de son équipement. Un duel d’honneur n’entraîne aucun changement de titre, unité, contrôle ou fief hors acte ou mission reconnue."
   ],
   [
    "h",
@@ -153,7 +153,7 @@
   ],
   [
    "p",
-   "Imaginez trois éléments distincts dans un même système : la porte neutre des Passeurs ; une zone orbitale territoriale où peuvent être stationnées les escadres ; plusieurs planètes-fiefs, où se trouvent les armées. Une bataille pour la zone orbitale ne conquiert pas la porte ni les planètes. Chaque liaison connue relie deux portes disponibles ; le trajet ne se déduit pas de distances astronomiques."
+   "Dans un système, repérez trois lieux. La Porte des Passeurs assure le passage. La zone orbitale accueille les escadres. Sur les planètes se trouvent les armées. Une victoire en orbite concerne cette zone uniquement. Pour savoir quels systèmes communiquent, suivez les liaisons tracées sur la carte."
   ],
   [
    "h",
@@ -285,7 +285,7 @@
   ],
   [
    "p",
-   "À la clôture, le moteur fige un instantané des comptes, contrats, positions, contrôles et ordres. Les étapes sont les suivantes, toujours dans le même ordre."
+   "À la clôture, le registre conserve l’état des comptes, des contrats, des positions, des contrôles et des ordres au moment de la clôture. Les étapes sont les suivantes, toujours dans le même ordre."
   ],
   [
    "p",
@@ -329,7 +329,7 @@
   ],
   [
    "p",
-   "Le moteur vérifie le groupe, le droit du commandant, le mode de jeu, l’autorisation collective applicable, son entretien, la cible, le trajet et les réserves. Une action matériellement ou réglementairement invalide devient Tenir. Les coûts de mobilisation des attaques et soutiens valides sont consommés même si le groupe est retenu ou si le soutien ne contribue pas ; le tarif des Passeurs et leur Nacre ne sont consommés que pour un service réellement exécuté. Les assauts effectifs intersystèmes, même repoussés, constituent un service de projection aller-retour abstrait, facturé une seule fois. Les mouvements, soutiens et replis non exécutés libèrent leur réserve de passage. Les réserves d’occupation ne sont consommées que si l’occupation est effective. Un assaut étranger susceptible de créer une nouvelle occupation est invalide sans réserve de 1 C ; la reprise du titre légitime et un assaut orbital n’exigent pas cette réserve."
+   "Le registre vérifie le groupe, le droit du commandant, le mode de jeu, l’autorisation collective applicable, son entretien, la cible, le trajet et les réserves. Une action matériellement ou réglementairement invalide devient Tenir. Les coûts de mobilisation des attaques et soutiens valides sont consommés même si le groupe est retenu ou si le soutien ne contribue pas ; le tarif des Passeurs et leur Nacre ne sont consommés que pour un service réellement exécuté. Les assauts effectifs intersystèmes, même repoussés, constituent un service de projection aller-retour abstrait, facturé une seule fois. Les mouvements, soutiens et replis non exécutés libèrent leur réserve de passage. Les réserves d’occupation ne sont consommées que si l’occupation est effective. Un assaut étranger susceptible de créer une nouvelle occupation est invalide sans réserve de 1 C ; la reprise du titre légitime et un assaut orbital n’exigent pas cette réserve."
   ],
   [
    "p",
@@ -337,7 +337,7 @@
   ],
   [
    "h",
-   "Checklist du commandant"
+   "Avant d’envoyer un ordre"
   ],
   [
    "p",
@@ -349,7 +349,7 @@
   ],
   [
    "p",
-   "Les groupes donnent leurs ordres simultanément. Aucun avantage n’est accordé à celui qui se connecte le premier. Un assaut effectif peut retenir un groupe, interrompre son ordre ou couper un soutien. Les combats de rencontre permettent de traiter des attaques réciproques et circulaires sans attribuer arbitrairement un premier joueur."
+   "Tous les groupes remettent leurs ordres pour la même échéance. L’heure de connexion ne change pas la priorité. Un assaut peut retenir un groupe, interrompre son ordre ou couper son soutien. Les règles ci-dessous expliquent aussi comment traiter les groupes qui se visent mutuellement."
   ],
   [
    "h",
