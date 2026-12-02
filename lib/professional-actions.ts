@@ -1,0 +1,133 @@
+import { salonStaff, salon, sealAnalyses, settleAnalyses } from './professional-salons'
+import { proposeAward, recordAward, agenda } from './professional-awards'
+import { sealChapters, giftChapter, chapterStaff, novitiate, custody, communion, champion } from './professional-chapters'
+import { sealedStaff, sealedPlayer } from './professional-secrets'
+import { gift, facility, research, scientificModel, sealResearch, settleResearch } from './professional-sciences'
+import { catalogue } from './catalogue'
+import { audit, field, requireThat, type Actor, type Db, type Fields } from './db'
+import { affiliation, grantMandate, listing, visitor } from './professional'
+import { commission, sealContracts, settleContracts } from './professional-contracts'
+import { evidence, grade, lesson } from './professional-learning'
+import { administerLead, dossierSale, sealStudies, settleStudies, study } from './professional-exploration'
+import { arts, sealArts, settleArts } from './professional-arts'
+export async function professionalAction(db: Db, a: Actor, f: Fields) {
+  const p = await visitor(db, a)
+  switch (f.operation) {
+    case 'lire-invitation':
+    case 'quitter-cellule':
+    case 'répondre-mission':
+    case 'remettre-mission': return sealedPlayer(db, p, f)
+    case 'doter-chapitre': return giftChapter(db, a, p, f)
+    case 'demander-noviciat':
+    case 'accepter-noviciat':
+    case 'retirer-noviciat':
+    case 'demander-adoubement':
+    case 'avis-adoubement': return novitiate(db, p, f)
+    case 'confier-relique':
+    case 'accepter-relique':
+    case 'restituer-relique': return custody(db, p, f)
+    case 'demander-communion':
+    case 'autoriser-communion':
+    case 'financer-communion': return communion(db, a, p, f)
+    case 'désigner-champion':
+    case 'consentir-champion': return champion(db, p, f)
+    case 'ordre-du-jour': return agenda(db, a, p, f)
+    case 'proposer-distinction': return proposeAward(db, p, f)
+    case 'créer-salon':
+    case 'ouvrir-modèle':
+    case 'inviter-salon':
+    case 'retirer-invité':
+    case 'analyse-support':
+    case 'retirer-analyse': return salon(db, p, f)
+    case 'annonce':
+    case 'retirer-annonce': return listing(db, p, f)
+    case 'candidater':
+    case 'admission':
+    case 'retirer-affiliation':
+    case 'confirmer-affiliation': return affiliation(db, p, f)
+    case 'commander':
+    case 'signer-commande':
+    case 'livrer':
+    case 'recevoir':
+    case 'annuler-commande': return commission(db, a, p, f)
+    case 'déposer-preuve':
+    case 'examiner-preuve':
+    case 'recours': return evidence(db, a, p, f)
+    case 'solliciter':
+    case 'accepter-formation':
+    case 'attester-formation':
+    case 'confirmer-formation':
+    case 'acquérir':
+    case 'annuler-formation': return lesson(db, p, f)
+    case 'demander-grade':
+    case 'retirer-grade':
+    case 'avis-grade': return grade(db, p, f)
+    case 'proposer-étude':
+    case 'accepter-étude':
+    case 'annuler-étude': return study(db, a, p, f)
+    case 'offrir-dossier':
+    case 'acheter-dossier':
+    case 'retirer-cession': return dossierSale(db, a, p, f)
+    case 'présenter-œuvre':
+    case 'retirer-œuvre':
+    case 'reconnaître-œuvre':
+    case 'retirer-avis':
+    case 'avis-culturel-guilde':
+    case 'retirer-avis-guilde': return arts(db, p, f)
+    case 'verser-guilde': return gift(db, a, p, f)
+    case 'proposer-établissement':
+    case 'financer-établissement':
+    case 'accord-local':
+    case 'accès-laboratoire': return facility(db, a, p, f)
+    case 'proposer-recherche':
+    case 'financer-recherche':
+    case 'reprendre-recherche':
+    case 'annuler-recherche': return research(db, a, p, f)
+    case 'métier': {
+      requireThat(catalogue.jobs.some(j => j.id === f.metier), 'métier', 'Choisissez un métier du catalogue.')
+      await db.query(`UPDATE people SET sheet=CASE WHEN NOT(sheet?'métier') AND profession IS NOT NULL THEN jsonb_set(sheet,'{métier}',to_jsonb(profession)) ELSE sheet END,
+        profession=$2,revision=revision+1 WHERE id=$1 AND profession IS DISTINCT FROM $2`, [p.id, f.metier])
+      return
+    }
+    default: requireThat(false, 'opération', 'Action professionnelle inconnue.')
+  }
+}
+export async function professionalStaff(db: Db, a: Actor, f: Fields) {
+  const op = field(f, 'operation', 40)
+  if (['fonder-cellule', 'inviter-cellule', 'retirer-invitation', 'proposer-mission', 'clore-mission', 'retirer-mission'].includes(op))
+    return sealedStaff(db, a, f)
+  if (['constater-honneur', 'adoubement', 'investiture-attestée', 'inscrire-relique'].includes(op)) {
+    await chapterStaff(db, a, f)
+    await audit(db, a.id, 'profession.' + op, f.id || f.personne, 'Acte de chapitre')
+    return
+  }
+  if (op === 'modèle-scientifique')
+    return scientificModel(db, a, f)
+  if (['vérifier-distinction', 'proclamer-distinction'].includes(op))
+    return recordAward(db, a, f)
+  if (['modèle-salon', 'confier-modèle'].includes(op))
+    return salonStaff(db, a, f)
+  if (op === 'mandat')
+    return grantMandate(db, a, f)
+  if (op === 'examiner-preuve')
+    return evidence(db, a, undefined, f, true)
+  if (['préparer-piste', 'confier-piste', 'reconnaître-piste'].includes(op)) {
+    await administerLead(db, a, f)
+    await audit(db, a.id, 'profession.' + op, f.id, 'Campagne d’essai')
+    return
+  }
+  requireThat(false, 'opération', 'Action de régie inconnue.')
+}
+export async function freezeProfessions(db: Db, n: number) {
+  await sealContracts(db, n)
+  await sealStudies(db, n)
+  await sealArts(db, n)
+  await sealResearch(db, n)
+  await sealChapters(db, n)
+  await sealAnalyses(db, n)
+}
+export async function closeProfessions(db: Db, n: number) {
+  const commandes = await settleContracts(db, n), études = await settleStudies(db, n), œuvres = await settleArts(db, n), recherches = await settleResearch(db, n)
+  const analyses = await settleAnalyses(db, n)
+  return { commandes, études, œuvres, recherches, analyses }
+}

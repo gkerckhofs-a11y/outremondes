@@ -104,7 +104,7 @@ export async function freezeWar(db: Db, cycle: number) {
   }
   await db.query('INSERT INTO war_freezes VALUES($1,$2,$3)', [cycle, JSON.stringify(await warMap(db, cycle)), permissions])
 }
-export async function closeWar(db: Db, cycle: number) {
+export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<string> = new Set()) {
   if (!await warEnabled(db)) return
   const seal = await one(db, 'SELECT terrain,permissions FROM war_freezes WHERE cycle=$1', [cycle])
   requireThat(seal, 'gel', 'Le greffe doit avoir gelé les ordres et le plateau.')
@@ -164,7 +164,7 @@ export async function closeWar(db: Db, cycle: number) {
     if (reason) reasons.set(o.army, reason)
   }
   for (const g of armies) if (!orders[g.id]) orders[g.id] = { action: 'tenir', retreats: retreat.get(g.id) || [] }
-  const land = resolveLand(sites, armies, orders), contested = new Set(land.held)
+  const land = resolveLand(sites, armies, orders, champions), contested = new Set(land.held)
   const controlling = new Map(sites.map(s => [s.id, s.controller])), charges = new Map<string, number>()
   for (const [site, h] of Object.entries(land.captures)) {
     controlling.set(site, h)

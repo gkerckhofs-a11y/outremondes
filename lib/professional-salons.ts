@@ -1,0 +1,123 @@
+import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { economyTest, openForOrders } from './economy-ledger'
+import { civil, finishSlots, mayContact, profile, reserveSlot, uuid, type Professional } from './professional'
+async function describe(db: Db, id: string, owner: string | null, registrar: string | null, f: Fields) {
+  const title = field(f, 'titre', 150), brief = field(f, 'description', 1000), source = field(f, 'source', 300)
+  const technique = registrar ? f.technique || null : null
+  requireThat(!technique || ['ANALYSE', 'RENSEIGNEMENTS'].includes(technique), 'aptitude', 'Un modèle doit désigner son aptitude de lecture approfondie.')
+  const question = technique ? field(f, 'question', 500) : '', finding = technique ? field(f, 'resultat', 1200) : ''
+  const notes: {
+    skill: string
+    note: string
+  }[] = []
+  for (const k of [1, 2, 3]) {
+    if (!(f['competence' + k] || f['note' + k]))
+      continue
+    const skill = civil(f['competence' + k])
+    requireThat(!notes.some(x => x.skill === skill), 'note', 'Rassemblez les indications destinées à une même compétence.')
+    notes.push({ skill, note: field(f, 'note' + k, 1000) })
+  }
+  const prev = await one(db, 'SELECT * FROM pro_cards WHERE id=$1', [id])
+  if (prev) {
+    const sameNotes = await rows(db, 'SELECT skill,note FROM pro_notes WHERE card=$1 ORDER BY skill', [id])
+    const match = notes.length === sameNotes.length && notes.every(x => sameNotes.some(y => x.skill === y.skill && x.note === y.note))
+    requireThat(prev.owner === owner && prev.registrar === registrar && !prev.model && prev.title === title && prev.brief === brief && prev.source === source && prev.technique === technique && prev.question === question && prev.finding === finding && match, 'support', 'Ce support est déjà signé.')
+    return
+  }
+  await db.query('INSERT INTO pro_cards(id,owner,registrar,title,brief,source,technique,question,finding) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)', [id, owner, registrar, title, brief, source, technique, question, finding])
+  for (const x of notes)
+    await db.query('INSERT INTO pro_notes VALUES($1,$2,$3)', [id, x.skill, x.note])
+}
+export async function salonStaff(db: Db, a: Actor, f: Fields) {
+  await permit(db, a, 'régie')
+  requireThat(await economyTest(db), 'campagne', 'Campagne d’essai requise.')
+  const id = uuid(f.id)
+  if (f.operation === 'modèle-salon')
+    await describe(db, id, null, a.id, f)
+  else {
+    const p = uuid(f.personne)
+    requireThat(await profile(db, p) && await one(db, 'SELECT 1 FROM pro_cards WHERE id=$1 AND registrar IS NOT NULL', [id]), 'modèle', 'Un modèle reconnu et un hôte identifié sont nécessaires.')
+    await db.query('INSERT INTO pro_card_hosts VALUES($1,$2) ON CONFLICT DO NOTHING', [id, p])
+  }
+  await audit(db, a.id, 'profession.support', id, 'Acte réservé')
+}
+export async function salonCard(db: Db, person: string, id: string) {
+  const v = await one<{
+    id: string
+    owner: string
+    title: string
+    brief: string
+    source: string
+    model: string | null
+    technique: string
+    question: string
+  }>(db, `SELECT c.id,c.owner,c.title,c.brief,c.source,c.model,c.technique,c.question FROM pro_cards c JOIN pro_players p ON p.id=$1
+    WHERE c.id=$2 AND c.owner IS NOT NULL AND (c.owner=$1 OR EXISTS(SELECT FROM pro_guests g WHERE g.card=c.id AND g.person=$1 AND g.active))`, [person, id])
+  if (!v)
+    return
+  const notes = await rows(db, `SELECT n.skill,n.note FROM pro_notes n JOIN pro_players p ON p.id=$1 WHERE n.card=$2 AND
+    (n.skill=ANY(p.skills) OR $3 AND $4::uuid IS NULL) ORDER BY n.skill`, [person, v.model || v.id, v.owner === person, v.model])
+  const reading = await one(db, 'SELECT id,state,result FROM pro_analyses WHERE card=$1 AND person=$2 ORDER BY cycle DESC,id DESC LIMIT 1', [id, person])
+  return { ...v, notes, reading }
+}
+export async function salon(db: Db, p: Professional, f: Fields) {
+  const id = uuid(f.id), op = f.operation
+  if (op === 'créer-salon')
+    return describe(db, id, p.id, null, f)
+  if (op === 'ouvrir-modèle') {
+    const model = uuid(f.modele), source = await one(db, `SELECT c.* FROM pro_card_hosts h JOIN pro_cards c ON c.id=h.card WHERE h.person=$1 AND c.id=$2 AND c.registrar IS NOT NULL`, [p.id, model])
+    requireThat(source, 'support', 'Ce modèle est indisponible.')
+    const old = await one(db, 'SELECT owner,model FROM pro_cards WHERE id=$1', [id])
+    if (old) {
+      requireThat(old.owner === p.id && old.model === model, 'support', 'Ce support est déjà signé.')
+      return
+    }
+    await db.query('INSERT INTO pro_cards(id,owner,model,title,brief,source,technique,question) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [id, p.id, model, source.title, source.brief, source.source, source.technique, source.question])
+    return
+  }
+  const card = await salonCard(db, p.id, uuid(f.support))
+  requireThat(card, 'support', 'Ce support est indisponible.')
+  if (op === 'inviter-salon' || op === 'retirer-invité') {
+    const recipient = await profile(db, uuid(f.personne))
+    requireThat(card.owner === p.id && recipient && recipient.id !== p.id && (op === 'retirer-invité' || await mayContact(db, p.id, recipient.id)), 'invitation', 'L’hôte désigne un invité disponible.')
+    if (op === 'retirer-invité') {
+      await db.query('UPDATE pro_guests SET active=false WHERE card=$1 AND person=$2', [card.id, recipient.id])
+      return
+    }
+    const changed = await db.query('INSERT INTO pro_guests VALUES($1,$2,true) ON CONFLICT(card,person) DO UPDATE SET active=true WHERE NOT pro_guests.active', [card.id, recipient.id])
+    if (changed.rowCount)
+      await notify(db, recipient.account, 'Une invitation vous attend dans les Salons des Comptoirs professionnels.')
+    return
+  }
+  const n = await openForOrders(db, Number(f.cycle))
+  if (op === 'retirer-analyse') {
+    requireThat(await one(db, "UPDATE pro_analyses SET state='retirée' WHERE id=$1 AND card=$2 AND person=$3 AND cycle=$4 AND state='engagée' RETURNING id", [id, card.id, p.id, n]), 'analyse', 'Lecture indisponible.')
+    await finishSlots(db, n, 'analyse', id, false)
+    return
+  }
+  requireThat(op === 'analyse-support' && card.model && card.technique && p.skills.includes(card.technique), 'analyse', 'Ce modèle requiert une aptitude et une question préparée.')
+  const prev = await one(db, 'SELECT * FROM pro_analyses WHERE id=$1', [id])
+  if (prev) {
+    requireThat(prev.card === card.id && prev.person === p.id && prev.cycle === n, 'analyse', 'Référence déjà utilisée.')
+    return
+  }
+  requireThat(!await one(db, "SELECT 1 FROM pro_analyses WHERE card=$1 AND person=$2 AND state IN ('engagée','résolue')", [card.id, p.id]), 'analyse', 'Vous avez déjà engagé ou achevé cette lecture.')
+  await reserveSlot(db, n, [p.id], 'analyse', id)
+  await db.query('INSERT INTO pro_analyses(id,card,person,cycle) VALUES($1,$2,$3,$4)', [id, card.id, p.id, n])
+}
+export async function sealAnalyses(db: Db, n: number) {
+  for (const r of await rows(db, "SELECT * FROM pro_analyses WHERE cycle=$1 AND state='engagée' ORDER BY id", [n])) {
+    const card = await salonCard(db, r.person, r.card), actor = await profile(db, r.person), ok = Boolean(card && actor?.skills.includes(card.technique))
+    await db.query("INSERT INTO pro_seals VALUES($1,'analyse',$2,$3,$4)", [n, r.id, ok, ok ? '' : 'Le droit de lecture ou l’aptitude a changé.'])
+  }
+}
+export async function settleAnalyses(db: Db, n: number) {
+  const receipts = []
+  for (const r of await rows(db, `SELECT a.id,m.finding,s.accepted FROM pro_analyses a JOIN pro_cards c ON c.id=a.card JOIN pro_cards m ON m.id=c.model
+    JOIN pro_seals s ON s.kind='analyse' AND s.ref=a.id AND s.cycle=a.cycle WHERE a.cycle=$1 ORDER BY a.id`, [n])) {
+    await finishSlots(db, n, 'analyse', r.id, r.accepted)
+    await db.query('UPDATE pro_analyses SET state=$2,result=$3 WHERE id=$1', [r.id, r.accepted ? 'résolue' : 'écartée', r.accepted ? r.finding : ''])
+    receipts.push({ lecture: r.id, accomplie: r.accepted })
+  }
+  return receipts
+}

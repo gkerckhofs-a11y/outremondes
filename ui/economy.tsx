@@ -20,6 +20,7 @@ function EconomicNav({ active }: { active: string }) {
     <a href={stewardship} aria-current={active === stewardship ? 'page' : undefined}>Intendance</a>
     <a href={market} aria-current={active === market ? 'page' : undefined}>Comptoirs</a>
     <a href={freight} aria-current={active === freight ? 'page' : undefined}>Convois</a>
+    <a href="/jeu/professions">Comptoirs professionnels</a>
     <a href="/regles/regles-iv">Livre de l’économie</a>
   </nav>
 }
@@ -165,6 +166,7 @@ report = await transaction(async tx => {
       {problem && <p role="alert" className="notice error">{problem}</p>}
       {report && <div className="article"><h3>Bilan à blanc · cycle {n}</h3>
         <p>{report.production.length} fief(s) examiné(s) · {report.aides.length} aide(s) d’accueil · {report.charges.length} charge(s) à la clôture · {report.projets.length} projet(s) · {report.convois.length} convoi(s) traité(s).</p>
+        {'professions' in report && report.professions && <p>Activités professionnelles · {report.professions.commandes.length} commandes · {report.professions.études.length} études · {report.professions.œuvres.length} œuvres · {report.professions.recherches.length} recherches · {report.professions.analyses.length} lectures approfondies · {report.professions.communions.length} communions examinées.</p>}
         {'guerre' in report && report.guerre && <p>{report.guerre.terrain.battles.length} combat{report.guerre.terrain.battles.length>1 ? 's' : ''} · {report.guerre.entretien.filter(u=>u.payée).length} légions entretenues · {Object.keys(report.guerre.terrain.captures).length} {Object.keys(report.guerre.terrain.captures).length>1 ? 'prises terrestres' : 'prise terrestre'}.</p>}
         <ul className="eco-list">{report.totals.map(t => <li key={t.resource}><b>{title(t.resource)}</b><span>{t.created} créés · {t.consumed} consommés · {t.transferred} transférés depuis l’initialisation</span></li>)}</ul>
         <details className="record"><summary>Consulter les décisions calculées</summary>

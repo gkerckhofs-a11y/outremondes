@@ -1,0 +1,201 @@
+import { chromium, expect, type BrowserContext } from '@playwright/test'
+import { spawn } from 'node:child_process'
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { createInterface } from 'node:readline'
+import { once } from 'node:events'
+import { setTimeout as wait } from 'node:timers/promises'
+import { randomBytes, randomUUID } from 'node:crypto'
+import sharp from 'sharp'
+import { TOTP, Secret } from 'otpauth'
+import { pool, one } from '../lib/db'
+import { available, personalAccount } from '../lib/economy-ledger'
+import { professionFixture, greffe } from '../tests/campagne-professions'
+import { passwordHash } from '../lib/auth'
+import { migrate } from '../lib/setup'
+import { closeTestPool, startCluster, freePort } from '../tests/cluster'
+import { type FixtureActor } from '../tests/campagne-terrestre'
+const cluster = await startCluster(), port = await freePort(), base = 'http://127.0.0.1:' + port
+Object.assign(process.env, { CAMPAIGN_KIND: 'test', DATABASE_URL: cluster.url, APP_URL: base, NEXT_TELEMETRY_DISABLED: '1', MAIL_MODE: 'file' })
+let server: ReturnType<typeof spawn> | undefined, browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
+const checks: string[] = []
+function checked(label: string) { checks.push(label); console.log('✓ ' + label) }
+try {
+  await migrate()
+  const f = await professionFixture()
+  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], { stdio: 'ignore', env: process.env })
+  await expect.poll(async () => {
+    try {
+      return (await fetch(base)).status
+    }
+    catch {
+      return 0
+    }
+  }, { timeout: 30000 }).toBe(200)
+  if (process.argv.includes('--visite')) {
+    const roles: [
+      string,
+      FixtureActor
+    ][] = [['artiste', f.artist], ['cartographe', f.cartographer], ['maitre', f.scholar], ['temoin', f.peer], ['ambre', f.lord], ['opale', f.other], ['regie', f.staff]]
+    let staffSecret = ''
+    console.log('Campagne éphémère des Verrières · ' + base + '/jeu/professions')
+    console.log('Les comptes ci-dessous appartiennent uniquement à cette démonstration locale.')
+    for (const [role, a] of roles) {
+      const email = role + '@verrieres.example', pw = randomBytes(15).toString('base64url'), secret = a.elevated ? new Secret().base32 : null
+      await pool().query('UPDATE accounts SET email=$2,hash=$3,otp_secret=$4 WHERE id=$1', [a.id, email, await passwordHash(pw), secret])
+      console.log(email + '   ' + pw)
+      if (secret)
+        staffSecret = secret
+    }
+    const reader = createInterface({ input: process.stdin, output: process.stdout })
+    const showCode = () => console.log('Code temporaire de la régie · ' + new TOTP({ secret: staffSecret }).generate())
+    showCode()
+    console.log('Entrée renouvelle le code de régie. Ctrl+C ferme la campagne et efface les données d’essai.')
+    reader.on('line', showCode)
+    await Promise.race([once(process, 'SIGINT'), once(process, 'SIGTERM'), once(reader, 'close')])
+    reader.close()
+  }
+  else {
+    browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined, args: ['--disable-dev-shm-usage'] })
+    async function visit(a: FixtureActor, width: number): Promise<BrowserContext> {
+      const pw = randomBytes(24).toString('base64url'), secret = a.elevated ? new Secret().base32 : null
+      await pool().query('UPDATE accounts SET hash=$1,otp_secret=$2 WHERE id=$3', [await passwordHash(pw), secret, a.id])
+      const ctx = await browser!.newContext({ baseURL: base, viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'fr-BE' })
+      const login = await ctx.request.post('/action/connexion', { headers: { origin: base, accept: 'application/json' }, form: { email: a.id + '@example.test', password: pw, code: secret ? new TOTP({ secret }).generate() : '' } })
+      expect((await login.json()).ok).toBe(true)
+      return ctx
+    }
+    const adm = await visit(f.staff, 1440), carto = await visit(f.cartographer, 390), art = await visit(f.artist, 390), master = await visit(f.scholar, 1440), third = await visit(f.peer, 390)
+    const p = await carto.newPage(), q = await art.newPage(), g = await adm.newPage(), m = await master.newPage(), r = await third.newPage()
+    const screen = process.env.OUTRECIEL_CAPTURES
+    async function capture(page: typeof p, name: string, anchor: string) {
+      if (!screen)
+        return
+      await mkdir(screen, { recursive: true })
+      const subject = page.getByText(anchor, { exact: true }).first()
+      await subject.scrollIntoViewIfNeeded()
+      if ((page.viewportSize()?.width || 0) <= 600)
+        await subject.evaluate(element => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - 85))
+      await sharp(await page.screenshot({ animations: 'disabled' })).webp({ quality: 79 }).toFile(join(screen, name + '.webp'))
+    }
+    const desk = '/jeu/professions', tab = (v: string) => desk + '?vue=' + v
+    await p.goto('/jeu')
+    await p.getByRole('link', { name: 'Mes activités professionnelles' }).click()
+    await expect(p.getByRole('heading', { name: 'Comptoirs professionnels' })).toBeVisible()
+    await p.getByRole('combobox', { name: 'Compétence', exact: true }).selectOption('ARTS')
+    await p.getByRole('button', { name: 'Filtrer' }).click()
+    await expect(p.getByRole('heading', { name: 'Ariane des Verrières' })).toBeVisible()
+    expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await capture(p, 'annuaire-mobile', 'Trouver un professionnel')
+    checked('Téléphone de 390 px · annuaire accessible depuis le terminal, filtré par compétence')
+    const privateTitle = 'Élégie confidentielle des Verrières', proof = 'Manuscrit remis à la cartographe'
+    await p.getByText('Passer commande', { exact: true }).click()
+    await p.getByLabel('Travail attendu avant la clôture').fill(privateTitle)
+    await p.getByLabel('Prix convenu en crédits').fill('2')
+    await p.getByLabel('Engagement du prestataire').selectOption('cycle')
+    await p.getByRole('button', { name: 'Proposer la commande' }).click()
+    await q.goto(tab('commandes'))
+    await expect(q.getByRole('heading', { name: privateTitle })).toBeVisible()
+    await q.getByRole('button', { name: 'Signer et réserver mon action' }).click()
+    await q.getByLabel('Livrable ou preuve de remise').fill(proof)
+    await q.getByRole('button', { name: 'Remettre le travail' }).click()
+    await p.goto(tab('commandes'))
+    await p.getByRole('button', { name: 'Confirmer la remise pour la clôture' }).click()
+    await expect(p.getByText(/2 crédits · confirmée/)).toBeVisible()
+    checked('Commande sur mobile · signature du prestataire, remise, accusé du commanditaire et séquestre')
+    await r.goto(tab('commandes'))
+    expect(await r.content()).not.toContain(privateTitle)
+    expect(await r.content()).not.toContain(proof)
+    expect((await third.request.get('/regie/professions')).status()).toBe(404)
+    checked('Commande et greffe privés pour un tiers, y compris dans le HTML')
+    await q.goto(tab('annuaire') + '&type=formation')
+    await q.getByText('Demander une formation', { exact: true }).click()
+    await q.getByLabel('Ce que je souhaite apprendre').fill('Comparer les sceaux des deux actes')
+    await q.getByRole('button', { name: 'Envoyer ma demande' }).click()
+    await m.goto(tab('parcours'))
+    await m.getByRole('button', { name: 'Accepter l’élève' }).click()
+    await m.getByLabel('Travail réalisé avec l’élève').fill('Les deux sceaux sont identifiés et datés.')
+    await m.getByRole('button', { name: 'Attester la formation' }).click()
+    await q.goto(tab('parcours'))
+    await q.getByRole('button', { name: 'Confirmer que j’ai suivi la formation' }).click()
+    await expect(q.getByText(/à distance · confirmée/)).toBeVisible()
+    await q.getByRole('button', { name: 'Acquérir la compétence avec trois marques' }).click()
+    await expect(q.getByText(/Trois marques de trois cycles distincts/i)).toBeVisible()
+    await capture(q, 'apprentissage-mobile', 'Mes formations')
+    checked('Formation à distance sur deux appareils, double confirmation et contrôle des marques')
+    const clue = 'Trois feuilles du même atlas portent une marque en filigrane.', secretFinding = 'Les trois vues dessinent le relevé de la station des Iris.'
+    await p.goto(tab('expeditions'))
+    await expect(p.getByText(clue)).toBeVisible()
+    expect(await p.content()).not.toContain(secretFinding)
+    await r.goto(tab('expeditions'))
+    expect(await r.content()).not.toContain(clue)
+    checked('Indice pour les lecteurs autorisés et révélation future absente du navigateur')
+    await g.goto('/regie/professions')
+    await expect(g.getByRole('heading', { name: 'Greffe des professions' })).toBeVisible()
+    const cell = randomUUID(), invite = randomUUID(), privateHistory = 'Le carnet de velours repose dans la bibliothèque des Iris.'
+    await greffe(f.staff, { operation: 'fonder-cellule', id: cell, nom: 'Les lecteurs du velours', acte: 'Fiction créée pour la recette.' })
+    await greffe(f.staff, { operation: 'inviter-cellule', id: invite, cellule: cell, personne: f.artist.person, invitation: 'Recevrez-vous un pli du Conservatoire ?', histoire: privateHistory })
+    await q.goto(tab('plis'))
+    expect(await q.content()).not.toContain(privateHistory)
+    await q.getByLabel('Votre réponse').selectOption('accepter')
+    await q.getByRole('button', { name: 'Répondre à l’invitation' }).click()
+    await expect(q.getByText(privateHistory)).toBeVisible()
+    await r.goto(tab('plis') + '&id=' + invite)
+    expect(await r.content()).not.toContain(privateHistory)
+    expect(await r.content()).not.toContain('Les lecteurs du velours')
+    await q.getByText('Mettre fin à ma participation').click()
+    await q.getByRole('button', { name: 'Quitter le cercle' }).click()
+    expect(await q.content()).not.toContain(privateHistory)
+    checked('Pli scellé · consentement avant lecture, confidentialité face aux URL devinées et retrait')
+    await q.goto(tab('salons'))
+    await q.getByText('Recevoir mes invités dans un salon', { exact: true }).click()
+    await q.getByLabel('Titre du support').fill('Lecture des Iris sous verre')
+    await q.getByLabel('Description commune aux invités').fill('Une carte repose sous verre.')
+    await q.getByLabel('Provenance', { exact: true }).fill('Salon de la campagne locale')
+    await q.getByText('Note de lecture 1', { exact: true }).click()
+    await q.locator('[name=competence1]').selectOption('CARTOGRAPHIE')
+    await q.locator('[name=note1]').fill('La marge indique le méridien des Iris.')
+    await q.getByRole('button', { name: 'Préparer le support local' }).click()
+    await q.getByRole('link', { name: 'Lecture des Iris sous verre' }).click()
+    await q.getByText('Invitations du salon', { exact: true }).click()
+    await q.getByLabel('Invité du salon').selectOption(f.cartographer.person)
+    await q.getByRole('button', { name: 'Adresser l’invitation' }).click()
+    await p.goto(tab('annuaire'))
+    await p.getByText('Rubriques · Annuaire', { exact: true }).click()
+    await p.getByRole('link', { name: 'Salons et lectures', exact: true }).click()
+    await p.getByRole('link', { name: 'Lecture des Iris sous verre' }).click()
+    await p.getByRole('link', { name: 'Ouvrir ma fiche à imprimer' }).click()
+    await expect(p.getByText('La marge indique le méridien des Iris.')).toBeVisible()
+    await expect(p.getByRole('button', { name: 'Imprimer ma fiche' })).toBeVisible()
+    expect((await third.request.get(p.url())).status()).toBe(404)
+    checked('Salon animé par les joueurs, navigation mobile et lecture imprimable réservée à l’invité')
+    for (const [v, title] of [['guildes', 'Affiliations'], ['arts', 'Jardins des Arts'], ['sciences', 'Écoles, comptoirs et laboratoires'], ['chapitres', 'Chapitre des Ordres']]) {
+      await r.goto(tab(v))
+      await expect(r.locator('main')).toContainText(title, { ignoreCase: true })
+      expect(await r.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    }
+    checked('Navigation sans débordement sur les écrans de guilde, d’arts, de sciences et de chevalerie')
+    await g.goto('/regie/economie')
+    await g.getByRole('button', { name: 'Geler le cycle 1' }).click()
+    await g.getByRole('link', { name: 'Simuler la clôture du cycle 1' }).click()
+    await expect(g.getByText(/Activités professionnelles · 1 commandes?/)).toBeVisible()
+    expect(await available(pool(), personalAccount(f.artist.person), 'C')).toBe(3)
+    await capture(g, 'bilan-regie', 'Publier le bilan du cycle 1')
+    await g.getByRole('button', { name: 'Publier le bilan du cycle 1' }).click()
+    await q.goto(tab('commandes'))
+    await expect(q.getByText(/2 crédits · réglée/)).toBeVisible()
+    expect(await available(pool(), personalAccount(f.artist.person), 'C')).toBe(5)
+    checked('Régie sur ordinateur · gel, simulation sans débit et règlement unique à la publication')
+    console.log(checks.length + ' parcours et contrôles vérifiés.')
+  }
+}
+finally {
+  await browser?.close()
+  if (server && server.exitCode === null) {
+    const exited = new Promise(r => server!.once('exit', r))
+    server.kill('SIGTERM')
+    await Promise.race([exited, wait(3000)])
+  }
+  await closeTestPool(pool())
+  await cluster.stop()
+}

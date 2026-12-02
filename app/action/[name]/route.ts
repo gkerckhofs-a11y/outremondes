@@ -1,3 +1,4 @@
+import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
 import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
@@ -167,6 +168,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           switch (name) {
             case 'social':
               dest=await socialAction(db,a,f)
+              break
+            case 'profession':
+              await professionalAction(db,a,f)
+              msg = 'Votre acte professionnel a été enregistré.'
+              break
+            case 'régie-professions':
+              await professionalStaff(db,a,f)
+              msg = 'Le registre professionnel a été mis à jour.'
               break
             case 'guerre':
               await warAction(db,a,f)

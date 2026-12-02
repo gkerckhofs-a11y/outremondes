@@ -57,7 +57,7 @@ export function assignRetreats(requests: { id: string; choices: string[] }[], fr
   return assigned
 }
 
-export function resolveLand(sites: Site[], input: Army[], orders: Record<string, Order>) {
+export function resolveLand(sites: Site[], input: Army[], orders: Record<string, Order>, champions: ReadonlySet<string> = new Set()) {
   const armies = [...input].sort((a, b) => compare(a.id, b.id))
   const nodes = new Map(sites.map(s => [s.id, s])), at = new Map(armies.map(g => [g.origin, g]))
   const byId = new Map(armies.map(g => [g.id, g]))
@@ -79,7 +79,7 @@ export function resolveLand(sites: Site[], input: Army[], orders: Record<string,
     }).sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity) ||
       Math.min(2, paidCount(b)) - Math.min(2, paidCount(a)) || compare(a.id, b.id)).slice(0, 2)
     const supports = paidCount(g) ? candidates : []
-    return { group: g.id, strength: paidCount(g) + supports.reduce((n, s) => n + Math.min(2, paidCount(s)), 0), supports: supports.map(s => s.id) }
+    return { group: g.id, strength: paidCount(g) + Number(champions.has(g.id) && paidCount(g) > 0) + supports.reduce((n, s) => n + Math.min(2, paidCount(s)), 0), supports: supports.map(s => s.id) }
   }
   function lose(id: string | null) {
     if (!id) return

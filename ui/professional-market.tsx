@@ -1,0 +1,69 @@
+import { catalogue } from '../lib/catalogue'
+import { one, pool, rows } from '../lib/db'
+import { authority } from '../lib/economy-ledger'
+import { civilSkills, directory, hasMandate, skillName } from '../lib/professional'
+import { Empty, Panel, Select, type Search } from './shared'
+import { JobPortrait } from './job-portrait'
+import { Act, at, Note, type Desk, type Options } from './professional-common'
+
+export async function ProfessionalMarket({ p, a, cycle, q }: { q: Search } & Desk) {
+  const db = pool(), skill = q.competence || '', type = q.type || ''
+  const offers = await directory(db, p.id, skill, type), mine = await rows(db, 'SELECT * FROM pro_listings WHERE person=$1 ORDER BY kind,skill', [p.id])
+  const teach = await rows(db, `SELECT scope FROM pro_mandates WHERE person=$1 AND role='enseigner' AND active AND until_at>now() AND scope=ANY($2::text[]) ORDER BY scope`, [p.id, p.skills])
+  const funds: Options = [['personnel', 'Ma bourse']]
+  if ((await authority(db, a, p.house)).manage) funds.push(['maison', 'Trésorerie de ma Maison'])
+  const candidates = p.skills.filter(id => civilSkills.some(s => s.id === id) && !mine.some(m => m.skill === id && m.kind === 'service')).map(id => [id, skillName(id)] as [string, string])
+  const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
+  return <><Panel title="Trouver un professionnel"><form className="form pro-filter" method="get" action="/jeu/professions">
+    <input type="hidden" name="vue" value="annuaire" />
+    <Select name="competence" label="Compétence" empty="Toutes les compétences" value={skill} items={civilSkills.map(s => [s.id, s.name])} />
+    <Select name="type" label="Prestation" empty="Toutes les prestations" value={type} items={[['service', 'Service'], ['formation', 'Formation']]} />
+    <button className="button secondary" type="submit">Filtrer</button>
+  </form>
+    {!offers.length && <Empty>Aucune offre pour cette sélection.</Empty>}
+    <div className="pro-directory">{offers.map(l => <article className="pro-card" key={l.id}>
+      <div className="pro-byline"><JobPortrait id={l.profession} small /><div><small>{l.kind === 'formation' ? 'Formation' : 'Service'} · {skillName(l.skill)}</small><h3>{l.name}</h3></div></div>
+      <p>{l.description}</p><p className="muted">{l.availability}</p>
+      {l.person !== p.id && (l.kind === 'formation' ? !p.skills.includes(l.skill) && <details className="record"><summary>Demander une formation</summary>
+        <Act op="solliciter" values={{ annonce: l.id }} label="Envoyer ma demande">
+          <Note name="objet" label="Ce que je souhaite apprendre" max={600} />
+          <Select name="format" label="Forme du cours" items={['à distance', 'en présence', 'travail accompagné']} empty={null} /></Act></details> :
+        cycle?.trading && <details className="record"><summary>Passer commande</summary>
+          <Act op="commander" values={{ annonce: l.id, cycle: cycle.number }} label="Proposer la commande">
+            <Note name="livrable" label="Travail attendu avant la clôture" />
+            <label>Droits de publication<input required name="diffusion" maxLength={350} defaultValue="Remise privée au commanditaire" /></label>
+            <Select name="compte" label="Payeur" items={funds} empty={null} />
+            <label>Prix convenu en crédits<input type="number" min={0} max={1000000} name="prix" required defaultValue="0" /></label>
+            <Select name="portee" label="Engagement du prestataire" items={[['ordinaire', 'Service ordinaire'], ['cycle', 'Réalisation avec action du cycle']]} empty={null} />
+            <small>À la signature, le prix est mis en réserve. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
+          </Act></details>)}
+    </article>)}</div></Panel>
+    <Panel title="Mon étal">{mine.map(l => <details className="record" key={l.id}><summary>{skillName(l.skill)} · {l.kind} · {l.active ? 'visible' : 'retirée'}</summary>
+      <Act op="annonce" row={l} values={{ competence: l.skill, type: l.kind }} label={l.active ? 'Mettre à jour mon offre' : 'Rouvrir mon offre'}>
+        <label>Offre<textarea name="description" rows={2} maxLength={500} defaultValue={l.description} required /></label>
+        <label>Disponibilité<input name="disponibilite" defaultValue={l.availability} required maxLength={120} /></label></Act>
+      {l.active && <Act op="retirer-annonce" row={l} values={{ competence: l.skill, type: l.kind }} label="Retirer de l’annuaire" />}</details>)}
+      {([['service', candidates], ['formation', teachers]] as [string, Options][]).filter(([, opts]) => opts.length > 0).map(([kind, opts]) =>
+        <details className="record" key={kind}><summary>{kind === 'service' ? 'Proposer un service' : 'Proposer une formation'}</summary>
+          <Act op="annonce" values={{ type: kind }} label="Publier mon offre"><Select name="competence" label="Compétence proposée" items={opts} required />
+            <Note name="description" label="Ma proposition" max={500} /><label>Mes disponibilités<input name="disponibilite" required maxLength={120} /></label>
+            <small>Votre nom de personnage et cette offre seront visibles aux participants de la campagne.</small></Act></details>)}
+    </Panel></>
+}
+export async function ProfessionalOrders({ p, cycle }: Desk) {
+  const list = await rows(pool(), `SELECT c.*,pc.sheet->>'nom' customer,pp.sheet->>'nom' professional FROM pro_contracts c JOIN people pc ON pc.id=c.client
+   JOIN people pp ON pp.id=c.provider WHERE c.client=$1 OR c.provider=$1 ORDER BY c.cycle DESC,c.id`, [p.id])
+  return <Panel title="Mes commandes">{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
+    {list.map(c => {
+      const provider = c.provider === p.id, can = cycle?.trading && c.cycle === cycle.number, params = { cycle: c.cycle }
+      return <article className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}</small><h3>{c.terms}</h3>
+        <p>{c.customer} commande à {c.professional} · {c.price} crédit{c.price > 1 ? 's' : ''} · {c.state}.</p>
+        <p>{c.significant ? 'Mobilise l’action du prestataire au cycle de signature.' : 'Service ordinaire.'} {c.rights}.</p>
+        {c.delivery && <p><b>Remise</b> · {c.delivery}</p>}{c.reason && <p>{c.reason}</p>}
+        {can && provider && c.state === 'proposée' && <Act op="signer-commande" view="commandes" row={c} values={params} label={c.significant ? 'Signer et réserver mon action' : 'Signer la commande'} />}
+        {can && provider && c.state === 'signée' && <Act op="livrer" view="commandes" row={c} values={params} label="Remettre le travail"><Note name="preuve" label="Livrable ou preuve de remise" max={1600} /></Act>}
+        {can && !provider && c.state === 'livrée' && <Act op="recevoir" view="commandes" row={c} values={params} label={c.significant ? 'Confirmer la remise pour la clôture' : 'Confirmer et régler'} />}
+        {can && ['proposée', 'signée', 'livrée', 'confirmée'].includes(c.state) && <details className="record"><summary>Annulation</summary><Act op="annuler-commande" view="commandes" row={c} values={params} label="Annuler et libérer les réserves" /></details>}
+      </article>
+    })}</Panel>
+}
