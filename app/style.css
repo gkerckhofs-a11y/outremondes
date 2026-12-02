@@ -2293,3 +2293,16 @@ details.related-readings {
 .political-ledger li { border-bottom:1px solid var(--line); padding:.8rem 0; overflow-wrap:anywhere; }
 .political-ledger small { display:block; color:var(--slate); }
 .political-prose { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.shelf-directory { margin: 1.3rem 0 1.7rem; }
+.shelf-directory h2 { margin: 0; }
+.shelf-directory h2 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.shelf-directory p, .volume-shelf li p { margin: .4rem 0 .65rem; }
+.shelf-directory ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.shelf-directory li a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+.volume-shelf + .volume-shelf { margin-top: 1.8rem; }
+.volume-shelf h2 { margin-bottom: .5rem; }
+.volume-shelf li p { font-size: 1rem; line-height: 1.35; }
+@media (max-width: 700px) {
+  .shelf-directory li a, .volume-title { min-height: 44px; display: inline-flex; align-items: center; }
+}

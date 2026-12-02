@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { worldHeadingLevel } from '../lib/world-library'
 import { catalogue, type Book } from '../lib/catalogue'
 import { DucalPlate } from './imperial-armorial'
 import { Emblem } from './shared'
@@ -38,7 +39,7 @@ export function BookBody({
     shown.add(scene.file)
     return <BookIllustration passage={passage} scene={scene} links={links} compact={compact} />
   }
-  function block(i: number, vocabulary = reader) {
+  function block(i: number, vocabulary = reader, withReadings = true) {
     const [kind, t] = book.body[i]
     const id = 'p' + i,
       back = page + '#' + id
@@ -60,7 +61,7 @@ export function BookBody({
         return (
           <Fragment key={id}>
             <p id={id}>{description}</p>
-            {book.body[i - 1]?.[0] === 'h' &&
+            {withReadings && book.body[i - 1]?.[0] === 'h' &&
               illustration(book.slug + '/' + book.body[i - 1][1], i - 1)}
           </Fragment>
         )
@@ -68,9 +69,18 @@ export function BookBody({
       const house =
         ['monde-1', 'monde-2'].includes(book.slug) &&
         catalogue.houses.find((h) => t.startsWith('Maison ' + h.name + ' —'))
+      const level = worldHeadingLevel(book.slug, t)
+      const Heading = level === 1 ? 'h2' : level === 2 ? 'h3' : 'h4'
+      const passage = book.slug + '/' + t
+      const worldLinks = book.slug === 'monde-1'
+        ? readings.get(passage)?.filter((item) => item.group === 'monde' && !item.href.startsWith(url + '/'))
+        : undefined
+      const reference = worldLinks?.find((item) => item.label.replace(/^[IVX]+(?: bis)?\. /u, '') === t) || worldLinks?.[0]
       return (
         <Fragment key={id}>
-          <h2 id={id}>{t}</h2>
+          {chapter === i ? <span id={id} className="reading-start" /> : <Heading id={id}>{t}</Heading>}
+          {reference && <p className="reference-reading"><a href={reference.href}>Lire dans « {reference.source} »</a></p>}
+          {book.body[i+1]?.[0] !== 'p' && illustration(passage, i)}
           {house && (
             <figure className="book-banner">
               <a href={'/maisons/' + house.id}>
@@ -182,6 +192,21 @@ export function BookBody({
   }
   const blocks: ReactNode[] = []
   for (let i = chapter ?? 0; i < until; i++) {
+    const previous = book.body[i - 1]
+    if (book.slug === 'monde-1' && previous?.[0] === 'h' && previous[1].startsWith('Maison ') &&
+        book.body[i][1].startsWith('Armes :') && book.body[i + 1]?.[0] === 'p' && book.body[i + 1][1].startsWith('«')) {
+      blocks.push(
+        <Fragment key={'arms-' + i}>
+          <details className="reading-note">
+            <summary>Armes et devise</summary>
+            {block(i, reader, false)}{block(i + 1, reader, false)}
+          </details>
+          {illustration(book.slug + '/' + previous[1], i - 1)}
+        </Fragment>,
+      )
+      i++
+      continue
+    }
     blocks.push(block(i))
     const [kind, t] = book.body[i],
       rule = guide && kind === 'h' && ruleHeading(t)
