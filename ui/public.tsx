@@ -15,6 +15,7 @@ import {
   publicRuleEdition,
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
+import { findBookPassages } from '../lib/library-search'
 import { BookBody } from './book-body'
 import { relatedReadings } from '../lib/related-readings'
 import { IllustratedWorldBooks } from './book-illustrations'
@@ -411,6 +412,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     if (path.length > 3 || (path[2] && path[2] !== 'atelier')) notFound()
     return <ImperialArmorial books={await books()} atelier={path[2] === 'atelier'} />
   }
+  const term = (q.q || '').trim().slice(0, 120)
   const db = pool(),
     rules = path[0] === 'regles',
     baseBooks = await books(),
@@ -454,6 +456,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         readings={relatedReadings(list, register)}
         id={path[2]}
         jump={q.numero}
+        searchTerm={term}
       />
     )
   }
@@ -514,6 +517,12 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   }
   const filter = path[1] || ''
   const collections = ['mondes', 'lignages', 'articles', 'complaintes']
+  // Reconstruct return links from a known collection, never from an arbitrary URL.
+  const fromWorldShelf = filter === 'mondes' || q.rayon === 'mondes'
+  const params = new URLSearchParams({ q: term })
+  if (fromWorldShelf) params.set('rayon', 'mondes')
+  const context = term ? '?' + params.toString() : ''
+  const searchHome = '/bibliotheque' + (fromWorldShelf ? '/mondes' : '')
   if (filter && !collections.includes(filter)) {
     const book = list.find((b) => b.slug === filter && b.category === (rules ? 'guide' : 'monde'))
     if (!book) notFound()
@@ -538,7 +547,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     for (const x of index) {
       if (book.slug === 'regles-iii' && jobHeadings.has(x.text)) continue
       const entry: ShelfEntry = {
-        href: chapter === null ? '#p' + x.i : bookUrl + '/p' + x.i,
+        href: chapter === null ? '#p' + x.i : bookUrl + '/p' + x.i + context,
         label: rules ? headingLabel(x.text) : x.text,
         current: chapter === x.i,
       }
@@ -548,6 +557,11 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       } else if (group) group.children!.push(entry)
       else chapters.push(entry)
     }
+    const sections = rules && chapter !== null && chapterHeading(book.body[chapter][1])
+      ? index.filter((x) => chapterHeading(x.text))
+      : index
+    const previous = sections.findLast((x) => chapter !== null && x.i < chapter)
+    const next = sections.find((x) => x.i >= until)
     return (
       <Page
         title={chapterTitle || book.title}
@@ -560,6 +574,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         }
       >
         <LibraryShelf
+          reading
           bookNavigation={
             <BookNavigation
               books={list}
@@ -568,12 +583,16 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             />
           }
           entries={[
-            { href: bookUrl, label: 'Lire le livre entier', current: chapter === null },
+            { href: bookUrl + context, label: 'Lire le livre entier', current: chapter === null },
             ...chapters,
           ]}
         >
           <article className="panel book">
-            <a href={rules ? '/regles' : '/bibliotheque/mondes'}>← Retour à la collection</a>
+            <nav className="reader-actions" aria-label="Retour au catalogue">
+              {term && <a href={searchHome + '?q=' + encodeURIComponent(term)}>← Résultats pour « {term} »</a>}
+              <a href={rules ? '/regles' : '/bibliotheque/mondes'}>{rules ? 'Guides des règles' : 'Livres du Monde'}</a>
+              <a href="/bibliotheque">Grande Bibliothèque</a>
+            </nav>
             {['monde-1', 'monde-6'].includes(book.slug) &&
               (chapter === null ||
                 book.body[chapter][1].startsWith('Prologue') ||
@@ -598,6 +617,12 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
               url={bookUrl}
             />
           </article>
+          {chapter !== null && (
+            <nav className="rule-pager" aria-label="Poursuivre la lecture">
+              {previous && <a rel="prev" href={bookUrl + '/p' + previous.i + context}>← {headingLabel(previous.text)}</a>}
+              {next && <a rel="next" href={bookUrl + '/p' + next.i + context}>{headingLabel(next.text)} →</a>}
+            </nav>
+          )}
         </LibraryShelf>
       </Page>
     )
@@ -626,11 +651,14 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         </LibraryShelf>
       </Page>
     )
-  const term = (q.q || '').trim().slice(0, 120),
-    match = (s: string) => s.toLocaleLowerCase('fr').includes(term.toLocaleLowerCase('fr'))
-  const world = list.filter(
-    (b) => b.category === 'monde' && (match(b.title) || (term && b.body.some(([, s]) => match(s)))),
-  )
+  const world = list.filter((b) => b.category === 'monde')
+  const worldItems = term
+    ? findBookPassages(world, term, context)
+    : world.map((b) => ({ href: '/bibliotheque/' + b.slug, title: b.title }))
+  const guideItems = !filter && term ? findBookPassages(guides, term, context) : []
+  const numberQuery = !filter && /^(?:r[eè]gle\s*|n[°º]\s*)?(\d+)$/iu.exec(term)
+  const exactRule = numberQuery &&
+    currentRules(baseBooks, list).find((rule) => rule.number === Number(numberQuery[1]))
   const people = await rows(
     db,
     publicPeople + " AND (p.sheet->>'nom' ILIKE $1 OR h.name ILIKE $1) ORDER BY nom LIMIT 150",
@@ -649,10 +677,15 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   )
   const groups = [
     [
-      'mondes',
-      'Livres du Monde',
-      world.map((b) => ({ href: '/bibliotheque/' + b.slug, title: b.title })),
+      'numero',
+      'Règle par numéro',
+      exactRule ? [{
+        href: '/regles/numeros/' + exactRule.number + context,
+        title: 'Règle ' + exactRule.number + ' · ' + exactRule.title,
+      }] : [],
     ],
+    ['mondes', 'Livres du Monde', worldItems],
+    ['guides', 'Guides des règles', guideItems],
     [
       'lignages',
       'Lignages de l’Imperium',
@@ -680,9 +713,45 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
     ],
   ] as const
+  const scoped = groups.filter(([key]) =>
+    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero'),
+  )
+  const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
+  const total = visible.reduce((count, [, , items]) => count + items.length, 0)
+  const shelfName = groups.find(([key]) => key === filter)?.[1]
+  const catalogueUrl = '/bibliotheque' + (filter ? '/' + filter : '')
   return (
-    <Page title="La Grande Bibliothèque impériale" kicker="Archives de Solance">
-      <LibraryShelf entries={collectionEntries(filter, term)}>
+    <Page
+      title={shelfName || 'La Grande Bibliothèque impériale'}
+      kicker={filter ? 'Grande Bibliothèque impériale' : 'Archives de Solance'}
+    >
+      <LibraryShelf entries={collectionEntries(filter, term)} title="Collections et outils">
+        <form className="search" role="search" action={catalogueUrl}>
+          <input
+            type="search"
+            aria-label={shelfName ? 'Rechercher dans ' + shelfName : 'Rechercher dans la bibliothèque'}
+            name="q"
+            defaultValue={term}
+            maxLength={120}
+            placeholder={shelfName ? 'Rechercher dans cette collection…' : 'Livre, règle, personnage, récit…'}
+          />
+          <button className="button">Rechercher</button>
+        </form>
+        {term ? (
+          <p className="library-search-feedback" role="status">
+            {total ? total + (total === 1 ? ' résultat' : ' résultats') : 'Aucun résultat'} pour « {term} ».
+            {!total && ' Essayez un autre mot.'}
+            <a href={catalogueUrl}>Effacer la recherche</a>
+            {filter && <a href={'/bibliotheque?q=' + encodeURIComponent(term)}>Chercher dans toute la bibliothèque</a>}
+          </p>
+        ) : !filter && (
+          <nav className="library-shortcuts" aria-label="Accès directs">
+            <a href="/bibliotheque/mondes">Livres du Monde</a>
+            <a href="/regles">Règles du jeu</a>
+            <a href="/bibliotheque/lignages">Lignages</a>
+            <a href="/regles/lexique">Lexique</a>
+          </nav>
+        )}
         {filter === 'mondes' && !term && <ImperialArms />}
         {!filter && !term && (
           <figure className="library-hero">
@@ -696,65 +765,50 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             <figcaption>La salle de lecture de Solance</figcaption>
           </figure>
         )}
-        <form className="search">
-          <input
-            aria-label="Rechercher dans la bibliothèque"
-            name="q"
-            defaultValue={term}
-            placeholder="Rechercher un livre, un personnage, un récit…"
-          />
-          <button className="button">Rechercher</button>
-        </form>
         <div className={filter ? 'library-collection' : 'library-collections'}>
-          {groups
-            .filter(([k]) => !filter || k === filter)
-            .map(([k, title, items]) => (
-              <section className="panel library-section" key={k}>
-                {((k === 'mondes' && !filter) || k === 'lignages') && (
-                  <figure>
-                    <img
-                      src={'/art/bibliotheque/' + (k === 'mondes' ? 'atlas' : 'lignages') + '.webp'}
-                      loading="lazy"
-                      width="880"
-                      height="587"
-                      alt={
-                        k === 'mondes'
-                          ? 'Une cartographe règle une sphère armillaire au-dessus de son atlas.'
-                          : 'Les portraits d’un lignage et ses sceaux sur un registre déplié.'
-                      }
+          {visible.map(([k, title, items]) => (
+            <section className="panel library-section" key={k}>
+              {!term && ((k === 'mondes' && !filter) || k === 'lignages') && (
+                <figure>
+                  <img
+                    src={'/art/bibliotheque/' + (k === 'mondes' ? 'atlas' : 'lignages') + '.webp'}
+                    loading="lazy"
+                    width="880"
+                    height="587"
+                    alt={
+                      k === 'mondes'
+                        ? 'Une cartographe règle une sphère armillaire au-dessus de son atlas.'
+                        : 'Les portraits d’un lignage et ses sceaux sur un registre déplié.'
+                    }
+                  />
+                </figure>
+              )}
+              {!filter && <h2>{title}</h2>}
+              {items.length ? (
+                <>
+                  {k === 'mondes' && filter === 'mondes' && !term ? (
+                    <IllustratedWorldBooks books={world} />
+                  ) : (
+                    <Listing
+                      items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
                     />
-                  </figure>
-                )}
-                <h2>{title}</h2>
-                {items.length ? (
-                  <>
-                    {k === 'mondes' && filter === 'mondes' ? (
-                      <IllustratedWorldBooks books={world} />
-                    ) : (
-                      <Listing
-                        items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
-                      />
-                    )}
-                    {k === 'lignages' && (
-                      <a
-                        className="collection-more"
-                        href={
-                          '/bibliotheque/lignages' + (term ? '?q=' + encodeURIComponent(term) : '')
-                        }
-                      >
-                        Explorer le registre des lignages →
-                      </a>
-                    )}
-                  </>
-                ) : (
-                  <Empty>
-                    {term
-                      ? 'Aucun résultat pour cette recherche.'
-                      : 'Aucune publication pour le moment.'}
-                  </Empty>
-                )}
-              </section>
-            ))}
+                  )}
+                  {k === 'lignages' && (
+                    <a
+                      className="collection-more"
+                      href={
+                        '/bibliotheque/lignages' + (term ? '?q=' + encodeURIComponent(term) : '')
+                      }
+                    >
+                      Explorer le registre des lignages →
+                    </a>
+                  )}
+                </>
+              ) : (
+                <Empty>Aucune publication pour le moment.</Empty>
+              )}
+            </section>
+          ))}
         </div>
       </LibraryShelf>
     </Page>
