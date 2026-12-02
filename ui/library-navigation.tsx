@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { MobileLibraryIndex } from './mobile-library-index'
 import { armsRegister } from '../lib/figures'
 import { jobLinks, skillLinks } from '../lib/profession-guide'
 import type { Book } from '../lib/catalogue'
@@ -89,16 +90,23 @@ export function LibraryShelf({
   title = 'Sommaire',
   bookNavigation,
   sectionTitle = 'Dans cet ouvrage',
+  reading = false,
 }: {
   children: ReactNode
   entries: ShelfEntry[]
   title?: string
+  reading?: boolean
   sectionTitle?: string
   bookNavigation?: ReactNode
 }) {
   const links = (
     <>
-      {bookNavigation}
+      {reading && bookNavigation ? (
+        <details className="reader-tools">
+          <summary>Changer de livre et consulter les index</summary>
+          {bookNavigation}
+        </details>
+      ) : bookNavigation}
       {bookNavigation && <h3>{sectionTitle}</h3>}
       <nav aria-label={title}>
         <ul>
@@ -137,16 +145,15 @@ export function LibraryShelf({
     </>
   )
   return (
-    <div className="library-layout">
+    <div className={reading ? 'library-layout library-reader' : 'library-layout'}>
       <aside className="library-index">
         <div className="index-desktop">
           <h2>{title}</h2>
           {links}
         </div>
-        <details className="index-mobile">
-          <summary>{title}</summary>
+        <MobileLibraryIndex title={title}>
           {links}
-        </details>
+        </MobileLibraryIndex>
       </aside>
       <div className="library-content">{children}</div>
     </div>

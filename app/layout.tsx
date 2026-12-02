@@ -55,7 +55,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             </details>
           </div>
         </header>
-        {apercu() && <aside className="preview-note"><div className="wrap">Campagne d’essai · Données temporaires <a href="/apercu">Essayer le terminal ou la fondation</a></div></aside>}
+        {apercu() && <aside className="preview-note"><div className="wrap">Campagne d’essai · Données temporaires <a href="/apercu">Essayer le jeu</a></div></aside>}
         {children}
         <footer className="foot">
           <div className="wrap">
@@ -66,6 +66,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <nav>
               <a href="/regles">Règles</a>
               <a href="/gazette">Gazette</a>
+              <a href="/institutions">Cour impériale</a>
               <a href="/offres">Offres</a>
               <a href="/aide">Aide</a>
               <a href="/conditions">Conditions</a>

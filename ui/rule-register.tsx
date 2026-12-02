@@ -12,6 +12,7 @@ export function RuleRegister({
   rules,
   id,
   jump,
+  searchTerm,
   books,
   readings,
 }: {
@@ -19,6 +20,7 @@ export function RuleRegister({
   readings: ReadingIndex
   rules: Rule[]
   id?: string
+  searchTerm?: string
   jump?: string
 }) {
   const url = (n: number) => '/regles/numeros/' + n
@@ -60,6 +62,7 @@ export function RuleRegister({
     return (
       <Page title={current.title} kicker={'Règle ' + current.number + ' sur ' + rules.length}>
         <LibraryShelf
+          reading
           title="Sommaire"
           sectionTitle="Règles voisines"
           bookNavigation={shelf}
@@ -70,6 +73,7 @@ export function RuleRegister({
           }))}
         >
           <nav className="reader-crumb">
+            {searchTerm && <a href={'/bibliotheque?q=' + encodeURIComponent(searchTerm)}>← Résultats pour « {searchTerm} »</a>}
             <a href="/regles">Règles du jeu</a>
             <a href="/regles/numeros">Sommaire numérique</a>
           </nav>

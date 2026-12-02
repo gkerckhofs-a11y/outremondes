@@ -6,13 +6,15 @@ export async function POST(req: NextRequest) {
   if (!apercu()) return new Response(null, { status: 404 })
   if (req.headers.get('origin') !== origin())
     return new Response(null, { status: 403 })
-  const profil = (await req.formData()).get('profil')
+  const form = await req.formData()
+  const profil = form.get('profil')
   if (profil !== 'terminal' && profil !== 'fondation')
     return new Response(null, { status: 400 })
   const cookie = 'om_apercu_' + profil
   try {
     const raw = await visiter(profil, req.cookies.get(cookie)?.value)
-    const res = NextResponse.redirect(new URL(profils[profil], origin()), 303)
+    const destination = profil==='terminal' && form.get('destination')==='politique' ? '/jeu/politique' : profils[profil]
+    const res = NextResponse.redirect(new URL(destination, origin()), 303)
     const flags = {
       httpOnly: true,
       secure: origin().startsWith('https:'),

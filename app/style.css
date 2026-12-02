@@ -2242,3 +2242,54 @@ details.related-readings {
   color: inherit;
   text-decoration: underline;
 }
+
+.library-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.library-shortcuts a, .reader-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.reader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.library-search-feedback { margin-block: 0.75rem 1.25rem; }
+.library-search-feedback a { margin-inline-start: 0.65rem; }
+.reader-tools > summary {
+  padding: 0.6rem 0;
+  color: var(--wine);
+}
+.reader-tools .book-switcher h3 { display: none; }
+.library-reader .reader-tools > summary { font: inherit; }
+
+@media (max-width: 760px) {
+  .library-reader .library-index {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding-block: 0;
+  }
+  .library-reader .index-mobile > summary {
+    padding: 0.65rem 0;
+    min-height: 44px;
+  }
+  .library-reader .index-mobile a, .library-reader .index-mobile .chapter-menu > summary {
+    padding-block: 0.65rem;
+  }
+  .library-reader .book [id] { scroll-margin-block-start: 4.5rem; }
+  .library-reader .index-mobile[open] { overscroll-behavior: contain; }
+}
+
+.political-nav { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-block:1rem 2rem; }
+.political-nav a { padding:.65rem .3rem; }
+.political-nav [aria-current] { border-bottom:2px solid var(--wine); font-weight:700; }
+.political-ledger { list-style:none; margin:0; padding:0; }
+.political-ledger li { border-bottom:1px solid var(--line); padding:.8rem 0; overflow-wrap:anywhere; }
+.political-ledger small { display:block; color:var(--slate); }
+.political-prose { white-space:pre-wrap; overflow-wrap:anywhere; }

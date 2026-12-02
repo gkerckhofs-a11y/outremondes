@@ -231,6 +231,7 @@ export function GameNav() {
       <a href="/jeu">Aujourd’hui</a>
       <a href="/personnage">Mon personnage</a>
       <a href="/jeu/ma-maison">Ma Maison</a>
+      <a href="/jeu/politique">Vie politique</a>
       <a href="/jeu/notifications">Notifications</a>
       <a href="/bibliotheque">Bibliothèque</a>
       <a href="/atlas">Atlas</a>

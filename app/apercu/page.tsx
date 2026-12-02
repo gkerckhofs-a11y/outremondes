@@ -5,11 +5,19 @@ export default function Apercu() {
   if (!apercu()) notFound()
   return (
     <Page
-      title="Essayer le lot 1"
+      title="Essayer Outreciel"
       kicker="Les Complaintes d’Outreciel"
       intro="Explorez le jeu avec deux profils fictifs réservés à votre navigateur. Les essais sont effacés au redémarrage du serveur."
     >
       <div className="cols">
+        <Panel title="Entrer dans la vie politique">
+          <p>Avec votre personnage de Valdrenn, proposez une alliance, invitez un autre personnage à un banquet ou déposez une pétition devant les chambres.</p>
+          <form action="/apercu/entrer" method="post">
+            <input type="hidden" name="profil" value="terminal" />
+            <input type="hidden" name="destination" value="politique" />
+            <Btn>Rejoindre le Conseil</Btn>
+          </form>
+        </Panel>
         <Panel title="Jouer un personnage">
           <p>
             Entrez dans le terminal d’un diplomate de la Maison Valdrenn.
@@ -32,6 +40,8 @@ export default function Apercu() {
         </Panel>
       </div>
       <nav className="actions" aria-label="Explorer Outreciel">
+        <a href="/bibliotheque">Grande Bibliothèque</a>
+        <a href="/institutions">Cour impériale</a>
         <a href="/atlas">Explorer l’Atlas impérial</a>
         <a href="/">Ouvrir le portail public</a>
       </nav>

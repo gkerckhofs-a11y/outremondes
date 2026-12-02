@@ -13,6 +13,7 @@ const sections: Record<string, string> = {
   decouvrir: 'Découvrir l’Imperium',
   maisons: 'Les Maisons de l’Imperium',
   atlas: 'L’Atlas d’Outreciel',
+  institutions: 'Cour impériale',
   gazette: 'La Gazette impériale',
   rencontres: 'Les rencontres',
   bibliotheque: 'Grande Bibliothèque impériale',
