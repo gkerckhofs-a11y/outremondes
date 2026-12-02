@@ -1,0 +1,250 @@
+import { one, requireThat, rows, type Db } from './db'
+import { available, houseAccount, post, type Move } from './economy-ledger'
+import { commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
+import { assignRetreats, paidCount, resolveLand, type Army, type Order } from './war-resolver'
+
+export async function registerLegion(db: Db, cycle: number, house: string, place: string, source: string) {
+  if (await one(db, 'SELECT 1 FROM war_units WHERE source=$1', [source])) return
+  const at = await one(db, 'SELECT id,house FROM war_groups WHERE place=$1', [place])
+  requireThat(!at || at.house === house, 'station', 'Un autre groupe tient le lieu prévu.')
+  if (at) requireThat(Number((await one(db, 'SELECT count(*) AS n FROM war_units WHERE army=$1 AND retired IS NULL', [at.id]))!.n) < 3, 'station', 'La garnison est complète.')
+  const id = at?.id || 'garde-' + source
+  if (!at) await db.query('INSERT INTO war_groups VALUES($1,$2,$3,$3)', [id, house, place])
+  await db.query('INSERT INTO war_units(id,army,born,source) VALUES($1,$2,$3,$4)', ['légion-' + source, id, cycle, source])
+}
+export async function openWar(db: Db, cycle: number) {
+  if (!await warEnabled(db)) return
+  const imported: string[] = []
+  const grants = await rows(db, `SELECT g.beneficiary AS house,a.details->>'planète' place FROM grants g JOIN acts a
+    ON a.id::text=g.source AND a.kind='investiture' AND a.house=g.beneficiary
+    JOIN war_sites s ON s.fief=a.details->>'planète' JOIN fiefs f ON f.id=s.fief
+    WHERE g.kind='premier-fief' AND g.goods->>'légion'='1' AND f.holder=g.beneficiary AND f.controller=f.holder
+    AND NOT EXISTS(SELECT FROM war_units u WHERE u.source='dotation-'||g.beneficiary) ORDER BY g.beneficiary`)
+  for (const g of grants) {
+    await registerLegion(db, cycle, g.house, g.place, 'dotation-' + g.house)
+    imported.push(g.house)
+  }
+  for (const m of await rows(db, `SELECT m.house,old.mode AS previous FROM eco_modes m LEFT JOIN eco_modes old
+    ON old.house=m.house AND old.cycle=m.cycle-1 WHERE m.cycle=$1 AND m.mode='Conservation' ORDER BY m.house`, [cycle])) {
+    if (m.previous === 'Expansion') {
+      await db.query(`INSERT INTO war_caps SELECT $1,count(u.id)::int FROM war_units u JOIN war_groups g ON g.id=u.army
+        WHERE g.house=$1 AND u.retired IS NULL ON CONFLICT(house) DO UPDATE SET maximum=excluded.maximum`, [m.house])
+    } else await db.query('INSERT INTO war_caps VALUES($1,1) ON CONFLICT DO NOTHING', [m.house])
+  }
+  return { dotations: imported }
+}
+export async function militaryProjectBlock(db: Db, house: string, fief: string, cycle: number, task: string, building: string, ownId?: string) {
+  if (!await warEnabled(db) || !(await warMap(db, cycle)).some(s => s.id === fief && !s.protected)) return 'Ce fief ne participe pas à la campagne terrestre.'
+  if (building !== task) return 'Modèle de projet militaire inconnu.'
+  const mode = await one(db, 'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2', [cycle, house])
+  if (task === 'fortification') {
+    if (mode?.mode !== 'Expansion') return 'La construction d’une fortification requiert le mode Expansion.'
+    return await one(db, "SELECT 1 FROM eco_buildings WHERE fief=$1 AND kind='fortification'", [fief]) ? 'Une fortification existe déjà.' : ''
+  }
+  const station = await one(db, `SELECT g.house,count(u.id)::int size FROM war_groups g LEFT JOIN war_units u
+    ON u.army=g.id AND u.retired IS NULL WHERE g.place=$1 GROUP BY g.id`, [fief])
+  if (station && (station.house !== house || station.size >= 3)) return 'La garnison ne peut pas recevoir cette légion.'
+  if (mode?.mode !== 'Expansion') {
+    const cap = await one(db, `SELECT c.maximum,(SELECT count(*) FROM war_units u JOIN war_groups g ON g.id=u.army
+      WHERE g.house=c.house AND u.retired IS NULL)+(SELECT count(*) FROM eco_projects p
+      WHERE p.cycle=$1 AND p.house=c.house AND p.task='légion' AND p.state='exécuté' AND p.id IS DISTINCT FROM $3::uuid) AS used
+      FROM war_caps c WHERE house=$2`, [cycle, house, ownId || null])
+    if (!cap || Number(cap.used) >= cap.maximum) return 'Le plafond de remplacement en Conservation est atteint.'
+  }
+  return ''
+}
+
+type Submitted = { army: string; issuer: string; command_revision: number; warrant_revision: number; revision: number; instructions: Order & { depot: string }; priority: number; submitted: Date }
+type Funded = { amount: number; budget: number }
+type Station = { id: string; house: string; place: string; depot: string }
+async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSite>, groups: Station[], commands: Map<string, Submitted>, authorised: Map<string, boolean>) {
+  const sources = new Map<string, string>()
+  for (const g of groups) {
+    const choice = authorised.get(g.id) ? commands.get(g.id)?.instructions.depot : undefined
+    const legal = (id: string) => { const s = bySite.get(id); return s && !s.protected && s.holder === g.house && s.controller === g.house && s.system === bySite.get(g.place)?.system }
+    const depot = choice && legal(choice) ? choice : g.depot
+    if (legal(depot)) {
+      sources.set(g.id, depot)
+      if (depot !== g.depot) await db.query('UPDATE war_groups SET depot=$2 WHERE id=$1', [g.id, depot])
+    }
+  }
+  const upkeep: { unité: string; groupe: string; payée: boolean; ration: boolean; impayés: number }[] = []
+  const rations = new Set<string>()
+  const units = await rows(db, `SELECT u.*,g.house,g.place FROM war_units u JOIN war_groups g ON g.id=u.army
+    WHERE u.retired IS NULL ORDER BY u.born,u.id`)
+  for (const u of units) {
+    const n = bySite.get(u.place)!, depot = sources.get(u.army), owner = houseAccount(u.house)
+    const ration = n.holder === u.house && n.controller === u.house && !n.protected && ['Industriel', 'Minier rare'].includes(n.profile || '') && !rations.has(n.id)
+    if (ration) rations.add(n.id)
+    const paid = (ration || Boolean(depot && await available(db, owner, 'V', depot) > 0)) && await available(db, owner, 'C') > 0
+    const moves: Move[] = paid ? [{ asset: 'C', units: 1, from: owner, to: 'puits:entretien' }] : []
+    if (paid && !ration) moves.push({ asset: 'V', units: 1, fief: depot, from: owner, to: 'puits:entretien' })
+    const arrears = paid ? 0 : u.arrears + 1
+    await post(db, {
+      id: 'entretien/' + cycle + '/' + u.id, cycle, kind: 'entretien', label: 'Entretien de légion',
+      detail: { house: u.house, groupe: u.army, unité: u.id, dépôt: depot || null, paid, ration: paid && ration, impayés: arrears }
+    }, moves)
+    await db.query('UPDATE war_units SET arrears=$2,paid_at=$3,retired=$4 WHERE id=$1',
+      [u.id, arrears, paid ? cycle : u.paid_at, arrears === 2 ? 'deux impayés' : null])
+    upkeep.push({ unité: u.id, groupe: u.army, payée: paid, ration: paid && ration, impayés: arrears })
+  }
+  const armies: Army[] = groups.map(g => ({
+    id: g.id, house: g.house, origin: g.place, units: upkeep.filter(u => u.groupe === g.id && u.impayés < 2)
+      .map(u => ({ id: u.unité, paid: u.payée }))
+  })).filter(g => g.units.length)
+  return { sources, upkeep, armies }
+}
+
+export async function freezeWar(db: Db, cycle: number) {
+  if (!await warEnabled(db)) return
+  const permissions: Record<string, boolean> = {}
+  for (const o of await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY army', [cycle])) {
+    const c = await commandRight(db, o.issuer, o.army, cycle)
+    permissions[o.army] = Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
+  }
+  await db.query('INSERT INTO war_freezes VALUES($1,$2,$3)', [cycle, JSON.stringify(await warMap(db, cycle)), permissions])
+}
+export async function closeWar(db: Db, cycle: number) {
+  if (!await warEnabled(db)) return
+  const seal = await one(db, 'SELECT terrain,permissions FROM war_freezes WHERE cycle=$1', [cycle])
+  requireThat(seal, 'gel', 'Le greffe doit avoir gelé les ordres et le plateau.')
+  const sites: MapSite[] = seal.terrain, bySite = new Map(sites.map(s => [s.id, s]))
+  const groups = await rows<Station>(db, 'SELECT * FROM war_groups WHERE place IS NOT NULL ORDER BY id')
+  const submitted = await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY priority,submitted,army', [cycle])
+  const commands = new Map(submitted.map(o => [o.army, o]))
+  const authorised = new Map<string, boolean>(Object.entries(seal.permissions))
+  const { sources, upkeep, armies } = await maintainLegions(db, cycle, bySite, groups, commands, authorised)
+  const byGroup = new Map(armies.map(g => [g.id, g])), funds = new Map<string, Funded>()
+  const modes = new Map((await rows(db, 'SELECT house,mode FROM eco_modes WHERE cycle=$1', [cycle])).map(m => [m.house, m.mode]))
+  for (const h of new Set(sites.map(s => s.controller).filter(Boolean).concat(armies.map(g => g.house)))) {
+    const w = await one(db, 'SELECT credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [cycle, h])
+    funds.set(h, { amount: await available(db, houseAccount(h), 'C'), budget: w?.credits || 0 })
+  }
+  function reserve(h: string, n: number, budget = true) {
+    const f = funds.get(h)
+    if (!f || f.amount < n || budget && f.budget < n) return false
+    f.amount -= n
+    if (budget) f.budget -= n
+    return true
+  }
+  const maintained = new Set<string>(), retreat = new Map<string, string[]>(), quota = new Set<string>()
+  for (const s of sites) if (s.controller && s.holder && s.holder !== s.controller && reserve(s.controller, 1, false)) maintained.add(s.id)
+  for (const o of submitted) {
+    const g = byGroup.get(o.army)
+    if (!g || !authorised.get(g.id)) continue
+    const choices = (o.instructions.retreats || []).map(k => {
+      const s = bySite.get(k)
+      return s && s.id !== g.origin && !s.protected && s.controller === g.house && s.system === bySite.get(g.origin)?.system ? k : ''
+    })
+    if (choices.some(Boolean) && reserve(g.house, 1)) retreat.set(g.id, choices)
+  }
+  const orders: Record<string, Order> = {}, reasons = new Map<string, string>(), fees = new Map<string, number>()
+  for (const o of submitted) {
+    const g = byGroup.get(o.army), order = o.instructions
+    let reason = !g || !paidCount(g) ? 'Aucune légion entretenue.' : !authorised.get(o.army) ? 'Le mandat a pris fin.' : ''
+    if (g && !reason) {
+      reason = localReason(sites, g.origin, g.house, modes.get(g.house), order)
+      const target = bySite.get(order.target || '')
+      if (!reason && order.action === 'attaquer' && armies.some(p => p.origin === order.target && p.house === g.house)) reason = 'La cible est indisponible.'
+      if (!reason && order.action === 'soutenir') {
+        const main = byGroup.get(order.principal || '')
+        if (!main || main.id === g.id || bySite.get(main.origin)?.system !== target?.system) reason = 'Le soutien est sans destinataire admissible.'
+        if (!reason && order.side === 'attaque' && modes.get(g.house) === 'Conservation' && main!.house !== g.house &&
+          (modes.get(main!.house) !== 'Expansion' || quota.has(g.house))) reason = 'Le soutien offensif dépasse les droits de Conservation.'
+      }
+      const mobilise = Number(['attaquer', 'soutenir', 'marcher'].includes(order.action))
+      const occupation = Number(order.action === 'attaquer' && target?.holder !== g.house)
+      if (!reason && !reserve(g.house, mobilise + occupation)) reason = 'Réserves ou enveloppe insuffisantes après entretien.'
+      if (!reason) {
+        orders[g.id] = { ...order, retreats: retreat.get(g.id) || [] }
+        if (order.action === 'soutenir' && order.side === 'attaque' && modes.get(g.house) === 'Conservation' && byGroup.get(order.principal!)?.house !== g.house) quota.add(g.house)
+        if (order.action === 'attaquer' || order.action === 'soutenir') fees.set(g.id, 1)
+      }
+    }
+    if (reason) reasons.set(o.army, reason)
+  }
+  for (const g of armies) if (!orders[g.id]) orders[g.id] = { action: 'tenir', retreats: retreat.get(g.id) || [] }
+  const land = resolveLand(sites, armies, orders), contested = new Set(land.held)
+  const controlling = new Map(sites.map(s => [s.id, s.controller])), charges = new Map<string, number>()
+  for (const [site, h] of Object.entries(land.captures)) {
+    controlling.set(site, h)
+    if (bySite.get(site)!.holder !== h) charges.set(site, 1)
+  }
+  const restored: string[] = []
+  for (const s of sites) if (s.holder !== s.controller && s.holder && s.controller && !Object.hasOwn(land.captures, s.id)) {
+    const still = land.positions.some(p => p.place === s.id && byGroup.get(p.id)!.house === s.controller &&
+      byGroup.get(p.id)!.units.some(u => u.paid && p.units.includes(u.id)))
+    if (still && maintained.has(s.id)) charges.set(s.id, 1)
+    else { controlling.set(s.id, s.holder); restored.push(s.id) }
+  }
+  // A mixed group may leave unpaid units on the former occupation when its paid legions march.
+  const residualPlaces = new Map(land.positions.filter(p => p.residual.length).map(p => [p.id, p.origin]))
+  const stranded = land.positions.flatMap(p => {
+    const house = byGroup.get(p.id)!.house
+    if (p.place && restored.includes(p.place) && house !== controlling.get(p.place)) return [{ id: p.id, residual: false }]
+    if (p.residual.length && restored.includes(p.origin) && house !== controlling.get(p.origin)) return [{ id: p.id, residual: true }]
+    return []
+  })
+  const finalTaken = new Set([...land.positions.map(p => p.place), ...residualPlaces.values()].filter(Boolean))
+  const initialTaken = new Set(armies.map(g => g.origin))
+  const second = assignRetreats(stranded.map(p => ({ id: p.id, choices: retreat.get(p.id) || [] })), (id, dest) =>
+    !finalTaken.has(dest) && !initialTaken.has(dest) && !contested.has(dest) && controlling.get(dest) === byGroup.get(id)!.house)
+  const residualRetreats = new Set<string>()
+  for (const d of stranded) {
+    const p = land.positions.find(p => p.id === d.id)!, dest = second.get(p.id)
+    if (d.residual) {
+      if (dest) { residualPlaces.set(p.id, dest); residualRetreats.add(p.id) }
+      else { p.dissolved.push(...p.residual); p.residual = []; residualPlaces.delete(p.id) }
+    } else {
+      p.place = dest || null; p.retreat = p.place
+      if (!p.place) { p.dissolved.push(...p.units); p.units = [] }
+    }
+  }
+  for (const [id, controller] of controlling) if (bySite.get(id)!.controller !== controller) {
+    const start = bySite.get(id)!
+    const applied = await db.query('UPDATE fiefs SET controller=$2 WHERE id=$1 AND holder=$3 AND controller=$4', [id, controller, start.holder, start.controller])
+    requireThat(applied.rowCount === 1, 'contrôle', 'Un titre ou contrôle du plateau gelé a changé depuis le gel.')
+  }
+  for (const [site, n] of charges) {
+    const h = controlling.get(site)!
+    await post(db, { id: 'occupation/' + cycle + '/' + site, cycle, kind: 'occupation', label: 'Occupation du fief', detail: { house: h, fief: site } },
+      [{ asset: 'C', units: n, from: houseAccount(h), to: 'puits:occupation' }])
+  }
+  const reports = []
+  for (const g of groups) {
+    const p = land.positions.find(p => p.id === g.id), o = orders[g.id] || { action: 'tenir' }
+    const steps = (fees.get(g.id) || 0) + Number(o.action === 'marcher' && p?.place === o.target && !p?.retreat) + Number(Boolean(p?.retreat) || residualRetreats.has(g.id))
+    if (steps) await post(db, {
+      id: 'manœuvre/' + cycle + '/' + g.id, cycle, kind: 'manœuvre', label: 'Opérations terrestres',
+      detail: { house: g.house, groupe: g.id, action: o.action }
+    }, [{ asset: 'C', units: steps, from: houseAccount(g.house), to: 'puits:manœuvre' }])
+    await db.query('UPDATE war_groups SET place=$2 WHERE id=$1', [g.id, p?.place || null])
+    if (p?.lost.length) await db.query("UPDATE war_units SET retired='perte en bataille' WHERE id=ANY($1)", [p.lost])
+    if (p?.dissolved.length) await db.query("UPDATE war_units SET retired='repli impossible' WHERE id=ANY($1)", [p.dissolved])
+    if (p?.residual.length) {
+      const id = 'réserve-' + cycle + '-' + g.id
+      await db.query('INSERT INTO war_groups VALUES($1,$2,$3,$4)', [id, g.house, residualPlaces.get(g.id), sources.get(g.id) || g.depot])
+      await db.query('UPDATE war_units SET army=$1 WHERE id=ANY($2)', [id, p.residual])
+    }
+    const battle = land.battles.find(b => b.defenders?.group === g.id || b.attackers.some(s => s.group === g.id))
+    const result = {
+      ordre: o.action, version: commands.get(g.id)?.revision || 0, motif: reasons.get(g.id) || '', origine: g.place, position: p?.place || null,
+      entretenues: upkeep.filter(x => x.groupe === g.id && x.payée).length, impayées: upkeep.filter(x => x.groupe === g.id && !x.payée).length,
+      pertes: p?.lost.length || 0, dissoutes: (p?.dissolved.length || 0) + upkeep.filter(x => x.groupe === g.id && x.impayés === 2).length,
+      repli: p?.retreat || null, réserve: p?.residual.length ? residualPlaces.get(g.id) : null, mobilisation: steps, occupation: [...charges.keys()].filter(k => p?.place === k && controlling.get(k) === g.house).length, retenu: land.held.includes(g.place),
+      soutien: o.action === 'soutenir' ? land.battles.some(b => [...b.attackers, b.defenders].some(s => s?.supports.includes(g.id))) : null,
+      bataille: battle ? {
+        type: battle.type, issue: battle.winner === g.id ? 'victoire' : battle.winner ? 'repoussé' : 'contrôle maintenu',
+        force: (battle.defenders?.group === g.id ? battle.defenders : battle.attackers.find(s => s.group === g.id))?.strength || 0,
+        forcesAdverses: [...battle.attackers, battle.defenders].filter(s => s && s.group !== g.id).map(s => s!.strength)
+      } : null
+    }
+    await db.query('INSERT INTO war_reports VALUES($1,$2,$3,$4)', [cycle, g.id, g.house, result])
+    reports.push({ groupe: g.id, house: g.house, ...result })
+  }
+  const invalid = await one(db, `SELECT g.id FROM war_groups g LEFT JOIN war_units u ON u.army=g.id AND u.retired IS NULL
+    GROUP BY g.id HAVING count(u.id)>3 OR (g.place IS NULL)<>(count(u.id)=0) UNION ALL
+    SELECT min(id) FROM war_groups WHERE place IS NOT NULL GROUP BY place HAVING count(*)>1 LIMIT 1`)
+  requireThat(!invalid, 'plateau', 'Le plateau comporte une garnison incohérente.')
+  return { entretien: upkeep, terrain: land, restitutions: restored, rapports: reports }
+}

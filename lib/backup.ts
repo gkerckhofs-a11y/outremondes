@@ -23,6 +23,9 @@ const atlasTables = [
   'welcome_settings',
   'official_name_history',
 ] as const
+const warMigration = '012-guerres-terrestres.sql'
+const warTables = ['war_sites','war_caps','war_groups','war_units','war_warrants','war_commands','war_orders','war_freezes','war_reports'] as const
+const isWar = (table: string) => warTables.some(t=>t===table)
 const economyMigration = '011-intendance.sql'
 const economyTables = ['eco_cycles','eco_modes','eco_world_records','eco_operations','eco_moves','eco_buildings','eco_projects','eco_offers','eco_freight'] as const
 const isEconomy = (table: string) => economyTables.some(t=>t===table)
@@ -63,6 +66,7 @@ const tables = [
   ...atlasTables,
   ...politicsTables,
   ...economyTables,
+  ...warTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -80,6 +84,7 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(warMigration) || !isWar(t)) &&
         (migrations.includes(economyMigration) || !isEconomy(t)) &&
         (migrations.includes(politicsMigration) || !isPolitics(t)) &&
         (migrations.includes(migration) || !extension.some((x) => x === t)) &&
@@ -123,7 +128,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -152,6 +157,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isWar(t) && !schema.includes(warMigration)) continue
       if (isEconomy(t) && !schema.includes(economyMigration)) continue
       if (isPolitics(t) && !schema.includes(politicsMigration)) continue
       if (t === 'political_seats') {
@@ -187,6 +193,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isWar(t) && !copy.migrations.includes(warMigration)) continue
       if (isEconomy(t) && !copy.migrations.includes(economyMigration)) continue
       if (isPolitics(t) && !copy.migrations.includes(politicsMigration)) continue
       if ((!atlas || pending.includes(atlasMigration)) && atlasTables.some((x) => x === t)) continue

@@ -1,3 +1,4 @@
+import { militaryProjectBlock } from '../lib/war-cycle'
 import { freightList } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
@@ -46,6 +47,10 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
   const pending = projects.find(p => p.state === 'préparé')
   const candidates: [string, string][] = buildings.filter(b => b.damaged).map(b => ['réparer/' + b.kind, 'Réparer · ' + b.kind + ' (' + projectCosts.réparer.C + ' C et ' + projectCosts.réparer.A + ' A)'])
   if (mode?.mode === 'Expansion' && !buildings.some(b => b.kind === 'entrepôt')) candidates.push(['entrepôt/entrepôt', 'Construire un entrepôt (' + projectCosts.entrepôt.C + ' C et ' + projectCosts.entrepôt.A + ' A)'])
+  if (controlled && manage && cycle.trading) for (const task of ['légion','fortification'] as const) {
+    if (!await militaryProjectBlock(db,home,w.id,cycle.number,task,task))
+      candidates.push([task+'/'+task,(task==='légion' ? 'Recruter une légion' : 'Construire une fortification')+' ('+projectCosts[task].C+' C et '+projectCosts[task].A+' A)'])
+  }
   return <article key={w.id} className="article eco-depot"><h3>{w.name}</h3>
     <p>{w.profile || 'Profil à confirmer'} · {controlled ? 'Titre et contrôle réunis' : w.holder === home ? 'Titre conservé · contrôle extérieur' : 'Sous contrôle de la Maison'}
       {w.ancestral === home ? ' · Fief ancestral' : ''}{w.holder === home && w.dated && w.reference ? ' · Référence fiscale' : ''}</p>
@@ -153,13 +158,14 @@ report = await transaction(async tx => {
     FROM people p JOIN houses h ON h.id=p.house JOIN seats s ON s.account=p.account AND s.house=h.id
     WHERE p.state='actif' AND s.state='actif' ORDER BY h.name,name,p.id`)
   const prior = await rows(db, `SELECT number,state,starts,ends,result FROM eco_cycles ORDER BY number DESC LIMIT 10`)
-  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
+  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
     <Panel title="Calendrier des cycles"><CycleLine cycle={cycle} />
       {canSimulate ? <a className="button" href={office + '?simuler=oui'}>Simuler {step === 'ouvrir' ? 'l’ouverture' : 'la clôture'} du cycle {n}</a> :
         <Form action="régie-économie" back={office} values={{ operation: 'geler', cycle: cycle!.number }}><p>Le gel de l’essai ferme les achats et les offres du cycle. Il peut être déclenché avant l’échéance pour la recette.</p><Btn>Geler le cycle {cycle!.number}</Btn></Form>}
       {problem && <p role="alert" className="notice error">{problem}</p>}
       {report && <div className="article"><h3>Bilan à blanc · cycle {n}</h3>
         <p>{report.production.length} fief(s) examiné(s) · {report.aides.length} aide(s) d’accueil · {report.charges.length} charge(s) à la clôture · {report.projets.length} projet(s) · {report.convois.length} convoi(s) traité(s).</p>
+        {'guerre' in report && report.guerre && <p>{report.guerre.terrain.battles.length} combat{report.guerre.terrain.battles.length>1 ? 's' : ''} · {report.guerre.entretien.filter(u=>u.payée).length} légions entretenues · {Object.keys(report.guerre.terrain.captures).length} {Object.keys(report.guerre.terrain.captures).length>1 ? 'prises terrestres' : 'prise terrestre'}.</p>}
         <ul className="eco-list">{report.totals.map(t => <li key={t.resource}><b>{title(t.resource)}</b><span>{t.created} créés · {t.consumed} consommés · {t.transferred} transférés depuis l’initialisation</span></li>)}</ul>
         <details className="record"><summary>Consulter les décisions calculées</summary>
           {report.production.map(p => <p key={p.monde}>{p.monde} · {'résultat' in p ? p.résultat :

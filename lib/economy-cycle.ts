@@ -1,3 +1,4 @@
+import { openWar, closeWar, freezeWar, registerLegion } from './war-cycle'
 import { resolveFreight, checkFreight } from './economy-freight'
 import { createHash } from 'node:crypto'
 import { audit, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -14,7 +15,8 @@ async function openBooks(db: Db, n: number) {
     FROM houses WHERE state IN ('reconnu','historique')`, [n])
   const effects = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='exécuté' ORDER BY id", [n - 1])) {
-    if (p.task === 'réparer') await db.query('UPDATE eco_buildings SET damaged=false WHERE fief=$1 AND kind=$2', [p.fief, p.building])
+    if (p.task === 'légion') await registerLegion(db,n,p.house,p.fief,'projet-'+p.id)
+    else if (p.task === 'réparer') await db.query('UPDATE eco_buildings SET damaged=false WHERE fief=$1 AND kind=$2', [p.fief, p.building])
     else await db.query('INSERT INTO eco_buildings(fief,kind,active_from,source) VALUES($1,$2,$3,$4)', [p.fief, p.building, n, p.id])
     effects.push({ projet: p.id, ouvrage: p.building })
   }
@@ -52,7 +54,8 @@ async function openBooks(db: Db, n: number) {
       [{ asset: 'C', units: 3, from: 'source:accueil', to: houseAccount(h.house) }])
     aids.push(h.house)
   }
-  return { production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
+  const armées = await openWar(db,n)
+  return { ...(armées && { armées }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
 }
 async function closeBooks(db: Db, n: number) {
   const charges = []
@@ -66,9 +69,10 @@ async function closeBooks(db: Db, n: number) {
       paid ? [{ asset: 'C', units: 1, from: owner, to: 'puits:administration' }] : [])
     charges.push({ fief: d.fief, house: d.house, payée: paid })
   }
+  const guerre = await closeWar(db,n)
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
-  return { production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  return { ...(guerre && { guerre }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {
@@ -103,6 +107,7 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
   if (f.operation === 'geler') {
     requireThat(last?.number === n && last.state !== 'publié', 'cycle', 'Cycle indisponible.')
     if (last.state === 'gelé') return
+    await freezeWar(db,n)
     await db.query("UPDATE eco_cycles SET state='gelé' WHERE number=$1", [n])
     await db.query("UPDATE eco_offers SET state='expirée' WHERE cycle=$1 AND state='ouverte'", [n])
   } else {
