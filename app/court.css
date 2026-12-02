@@ -223,3 +223,36 @@ body {
   .eco-wallets .panel{padding:.75rem}
   .eco-wallets .panel h2{font-size:1.45rem}
 }
+
+/* Comptoirs professionnels */
+.pro-cycle { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem 1.3rem; padding:.85rem 1.1rem; border-inline-start:3px solid #aa8652; background:#ece7d9; color:#272c33 }
+.pro-cycle small { margin-inline-start:auto }
+.pro-nav { display:flex; flex-wrap:wrap; margin:1.1rem 0 1.4rem; border:1px solid #b1aa91; background:#f6f1e7 }
+.pro-nav a { flex:1 1 auto; padding:.72rem .8rem; text-decoration:none; text-align:center; color:#213c3c; line-height:1.25 }
+.pro-nav a[aria-current=page] { background:#234747; color:#fff9e6; font-weight:700 }
+.pro-nav a:focus-visible,.pro-nav a:hover { outline:2px solid #84704b; outline-offset:-3px }
+.pro-directory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1rem; margin-block:1rem }
+.pro-card { min-width:0; border:1px solid #c6bda8; border-block-start:3px solid var(--trim,#a58c64); padding:1rem; background:#faf6ec; overflow-wrap:anywhere }
+.pro-byline { display:flex; align-items:center; gap:1rem }
+.pro-byline img { width:3.1rem; height:3.8rem; object-fit:cover; flex:none }
+.pro-byline h3 { margin:.12rem 0 }
+.pro-filter { display:flex; gap:.65rem; flex-wrap:wrap; align-items:end }
+.pro-filter label { flex:1 1 11rem }
+.pro-check { display:flex; align-items:flex-start; gap:.6rem }
+.pro-check input { width:1.15rem; min-width:1.15rem; height:1.15rem }
+.pro-manuscript { white-space:pre-wrap; overflow-wrap:anywhere }
+@media(max-width:600px){ .pro-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) } .pro-cycle small { margin-inline-start:0; flex-basis:100% } }
+
+.pro-mobile-nav { display:none }
+.pro-paper { margin:2rem auto; max-width:42rem; padding:2rem; background:#fffaf0; color:#242d2b }
+.pro-paper nav { display:flex; flex-wrap:wrap; align-items:center; gap:1rem }
+@media(max-width:600px){
+  .pro-wide-nav { display:none }
+  .pro-mobile-nav { display:block; margin:.8rem 0 1.2rem; border:1px solid #b1aa91; background:#f6f1e7 }
+  .pro-mobile-nav summary { padding:.85rem 1rem; color:#173d3a; cursor:pointer; font-weight:700 }
+  .pro-mobile-nav .pro-nav { margin:0; border:0; border-top:1px solid #b1aa91 }
+}
+@media print{
+  body:has(.pro-paper) :is(nav,footer,button),body:has(.pro-paper) header:not(.pro-paper header) { display:none }
+  .pro-paper { max-width:none; padding:0; margin:0; background:white; color:black }
+}

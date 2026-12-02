@@ -1,3 +1,4 @@
+import { facilityBlock } from './professional-sciences'
 import { militaryProjectBlock } from './war-cycle'
 import { publicWorlds } from './atlas'
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -28,6 +29,10 @@ export async function projectBlock(db: Db, house: string, fief: string, cycle: n
   const existing = await one(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND kind=$2', [fief, building])
   if (task === 'réparer') {
     if (!existing?.damaged || existing.active_from > cycle) return 'Choisissez un ouvrage reconnu et endommagé.'
+  } else if (task === 'établissement') {
+    if (!ownId) return 'Les trois accords de l’établissement sont nécessaires.'
+    const reason=await facilityBlock(db,ownId,cycle)
+    if(reason)return reason
   } else if (task === 'légion' || task === 'fortification') {
     const reason = await militaryProjectBlock(db,house,fief,cycle,task,building,ownId)
     if (reason) return reason
@@ -60,7 +65,8 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
     return
   }
   if (f.operation === 'retirer-projet') {
-    await db.query("UPDATE eco_projects SET state='retiré' WHERE id=$1 AND fief=$2 AND house=$3 AND cycle=$4 AND state='préparé'", [id, fief, house, cycle])
+    const prior=await one(db,"UPDATE eco_projects SET state='retiré' WHERE id=$1 AND fief=$2 AND house=$3 AND cycle=$4 AND state='préparé' RETURNING task", [id, fief, house, cycle])
+    if(prior?.task==='établissement')await db.query("UPDATE pro_facilities SET state='écarté',revision=revision+1 WHERE id=$1",[id])
     return
   }
   requireThat(f.operation === 'projet', 'opération', 'Opération inconnue.')
@@ -82,7 +88,8 @@ export async function resolveProjects(db: Db, cycle: number) {
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='préparé' ORDER BY created_at,id", [cycle])) {
     let reason = await projectBlock(db, p.house, p.fief, cycle, p.task, p.building,p.id)
     if (!(await authority(db, { id: p.actor, elevated: false }, p.house)).manage) reason = 'Le mandat du porteur a pris fin.'
-    const cost = projectCosts[p.task as keyof typeof projectCosts], owner = houseAccount(p.house)
+    const registration=p.task==='établissement' ? await one(db,'SELECT owner FROM pro_facilities WHERE id=$1',[p.id]) : undefined
+    const cost = projectCosts[p.task as keyof typeof projectCosts], owner = registration?.owner || houseAccount(p.house)
     if (!reason && (await available(db, owner, 'C') < cost.C || await available(db, owner, 'A', p.fief) < cost.A)) reason = 'Le financement disponible est insuffisant.'
     if (!reason) await post(db, {      
 id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'Réparation d’un ouvrage' : p.task === 'légion' ? 'Recrutement de légion' : 'Construction · '+p.building,
@@ -91,6 +98,7 @@ id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'R�
       { asset: 'C', units: cost.C, from: owner, to: 'puits:ouvrage' },
       { asset: 'A', units: cost.A, from: owner, to: 'puits:ouvrage', fief: p.fief }])
     await db.query('UPDATE eco_projects SET state=$2,reason=$3 WHERE id=$1', [p.id, reason ? 'écarté' : 'exécuté', reason])
+    if(registration)await db.query('UPDATE pro_facilities SET state=$2,revision=revision+1 WHERE id=$1',[p.id,reason?'écarté':'construit'])
     results.push({ projet: p.id, résultat: reason || 'exécuté' })
   }
   return results

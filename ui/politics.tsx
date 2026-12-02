@@ -131,7 +131,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   }
   if(view==='lois'){
     const selected=chamber
-    const petitions=await rows(db,"SELECT id,title,body,document FROM political_petitions ORDER BY created_at DESC")
+    const petitions=await rows(db,"SELECT p.id,p.title,p.body,p.document,g.chamber,g.cycle FROM political_petitions p LEFT JOIN pro_agenda g ON g.petition=p.id ORDER BY p.created_at DESC")
     const seats=await rows(db,`SELECT s.*,CASE WHEN p.published OR p.account=$1 THEN p.sheet->>'nom' END name
       FROM political_seats s LEFT JOIN people p ON p.account=s.holder
       WHERE ($2::text IS NULL OR s.chamber=$2) ORDER BY s.chamber,s.seat`,[a.id,selected||null])
@@ -144,7 +144,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       <Panel title="Dossiers législatifs"><Dossiers items={documents.filter(d=>d.kind==='loi')}/></Panel>
       <Panel title="Sièges reconnus"><ul>{seats.map(s=><li key={s.seat}>{s.chamber === 'guildes' && societies[s.seat] ? <a href={'/institutions/' + s.seat}>{societies[s.seat].name}</a> : <a href={'/maisons/' + s.seat}>{label(s.seat)}</a>} · {s.name||(s.holder?'mandat reconnu':'vacant')}</li>)}</ul></Panel>
       <Panel title="Pétitions publiques">{petitions.length===0&&<Empty>Aucune pétition déposée.</Empty>}
-        {petitions.map(p=><article key={p.id}><h3>{p.title}</h3><p className="political-prose">{p.body}</p>
+        {petitions.map(p=><article key={p.id}><h3>{p.title}</h3>{p.chamber&&<p>Demande d’ordre du jour · {p.chamber==='lords'?'Chambre des Lords':'Chambre des Guildes'} · cycle {p.cycle}</p>}<p className="political-prose">{p.body}</p>
           {p.document?<span>Un texte a été transmis au contrôle législatif.</span>:(rep||sovereign)&&
             <Command op="proposer" values={{type:'loi',petition:p.id,titre:p.title,texte:p.body}}><Btn>Porter cette pétition devant les chambres</Btn></Command>}</article>)}
         <details><summary>Déposer une pétition</summary><Command op="pétition"><Input name="titre" label="Objet de la pétition publique" max={140} required/>

@@ -1,0 +1,75 @@
+import { SalonDesk, SalonOffice, ReadingSheet } from './professional-salons'
+import { HonorsDesk, HonorsOffice } from './professional-awards'
+import { LettersDesk, LettersOffice } from './professional-secrets'
+import { ChapterDesk, ChapterOffice } from './professional-chapters'
+import { SciencesDesk } from './professional-sciences'
+import { notFound } from 'next/navigation'
+import { allowed, one, pool, rows, type Actor } from '../lib/db'
+import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { civilSkills, guilds, chapters, skillName, type Professional } from '../lib/professional'
+import { rooms } from '../lib/court'
+import { Empty, Panel, Page, Select, type Search } from './shared'
+import { Act, at, Note } from './professional-common'
+import { ProfessionalMarket, ProfessionalOrders } from './professional-market'
+import { EvidenceReview, ProfessionalLearning } from './professional-learning'
+import { ArtsDesk, ExplorationDesk, GuildDesk } from './professional-societies'
+
+const areas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
+export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
+  const db = pool()
+  if (!await economyTest(db)) notFound()
+  const p = await one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [a.id])
+  if (!p) return <Page title="Comptoirs professionnels" room={rooms.guildes}><Panel>Rejoignez une Maison avec votre personnage actif pour accéder aux Comptoirs.</Panel></Page>
+  const cycle = await latestCycle(db), view = q.vue || 'annuaire'
+  if (!Object.hasOwn(areas, view)) notFound()
+  if (view === 'salons' && q.fiche === 'papier') return <ReadingSheet p={p} id={q.support || ''} />
+  const slot = cycle ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée'", [p.id, cycle.number]) : null
+  const desk = { p, a, cycle }
+  return <Page title="Comptoirs professionnels" kicker={p.name} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
+    <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a></nav>
+    <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
+      <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span>
+      {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
+    <details className="pro-mobile-nav"><summary>Rubriques · {areas[view as keyof typeof areas]}</summary><nav className="pro-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav></details>
+    <nav className="pro-nav pro-wide-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav>
+    {view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
+  </Page>
+}
+export async function ProfessionalOffice({ a }: { a: Actor }) {
+  const db = pool()
+  if (!await economyTest(db) || !await allowed(db, a, 'régie')) notFound()
+  const people = await rows(db, 'SELECT id,name FROM pro_players ORDER BY name,id')
+  const cycle = await latestCycle(db)
+  const proofs = await rows(db, `SELECT e.* FROM pro_evidence e WHERE state IN ('à examiner','en recours') AND witness IS DISTINCT FROM $1
+    AND NOT EXISTS(SELECT FROM people p WHERE p.account=$1 AND (p.id=e.person OR p.id=e.party)) ORDER BY cycle,id`, [a.id])
+  const leads = await rows(db, 'SELECT id,title,degree,recognition FROM pro_leads ORDER BY title,id')
+  const charges = await rows(db, `SELECT m.*,coalesce(p.sheet->>'nom','Personnage') name FROM pro_mandates m JOIN people p ON p.id=m.person
+    WHERE active AND until_at>now() ORDER BY name,role,scope`)
+  return <Page title="Greffe des professions" kicker="Campagne d’essai" room={rooms.guildes}>
+    <nav className="subnav"><a href="/regie/economie">Cycles et bilans à blanc</a><a href="/regie">Retour à la régie</a></nav>
+    <Panel title="Mandats professionnels">{charges.map(m => <p key={m.person + m.role + m.scope}>{m.name} · {m.role} · {guilds[m.scope] || chapters[m.scope] || skillName(m.scope)} · {m.source}</p>)}
+      {people.length > 0 && <details className="record"><summary>Consigner ou retirer un mandat</summary>{(['admettre', 'enseigner', 'attester', 'examiner', 'trésor-guilde', 'maître-chevalier', 'garde-chapitre'] as const).map(role =>
+        <details className="record" key={role}><summary>{({ admettre: 'Admissions de guilde', enseigner: 'Transmission du savoir', attester: 'Attestation des réalisations', examiner: 'Examen des maîtrises', 'trésor-guilde': 'Trésorerie de guilde', 'maître-chevalier': 'Noviciat chevaleresque', 'garde-chapitre': 'Garde du chapitre' })[role]}</summary>
+          <Act staff op="mandat" values={{ charge: role }} label="Enregistrer l’acte"><Select name="personne" label="Titulaire" items={people.map(p => [p.id, p.name])} required />
+            <Select name="domaine" label="Domaine du mandat" items={['admettre', 'trésor-guilde'].includes(role) ? Object.entries(guilds) : ['maître-chevalier', 'garde-chapitre'].includes(role) ? Object.entries(chapters) : civilSkills.map(s => [s.id, s.name])} required />
+            <Select name="choix" label="Décision" items={['accorder', 'retirer']} empty={null} />
+            <label>Échéance du mandat (jour UTC)<input name="fin" type="date" /></label><label>Acte de référence<input name="acte" required maxLength={350} /></label>
+          </Act></details>)}</details>}</Panel>
+    <Panel title="Accomplissements et recours">{proofs.length ? proofs.map(e => <EvidenceReview staff key={e.id} e={e} />) : <Empty>Aucune pièce en attente d’examen.</Empty>}</Panel>
+    <Panel title="Modèles scientifiques documentaires"><details className="record"><summary>Consigner un modèle</summary><Act staff op="modèle-scientifique" label="Enregistrer le modèle">
+      <Select name="type" label="Type de recherche" items={['relevé de vestige', 'étude de liaison']} required /><label>Intitulé<input name="titre" required maxLength={160} /></label>
+      <Note name="objet" label="Question accessible aux chercheurs" max={700} /><Note name="resultat" label="Résultat réservé aux participants après deux cycles" max={1200} />
+      <label>Référence du modèle<input name="source" required maxLength={300} /></label></Act></details></Panel>
+    <HonorsOffice /><SalonOffice people={people.map(p => [p.id, p.name])} />
+    <ChapterOffice people={people.map(p => [p.id, p.name])} cycle={cycle?.trading ? cycle.number : 0} />
+    <LettersOffice people={people.map(p => [p.id, p.name])} />
+    <Panel title="Pistes locales"><details className="record"><summary>Préparer une piste</summary><Act staff op="préparer-piste" label="Enregistrer le modèle privé">
+      <label>Titre connu des lecteurs autorisés<input name="titre" maxLength={180} required /></label><Note name="indice" label="Indice initial" />
+      <label>Source du scénario<input name="source" maxLength={300} required /></label>{[1, 2, 3].map(i => <Note key={i} name={'degre' + i} label={'Révélation préparée du degré ' + i} max={1200} />)}
+      <small>Étude locale sans franchissement de porte. Chaque révélation reste privée jusqu’à sa résolution.</small></Act></details>
+      {leads.map(l => <details key={l.id} className="record"><summary>{l.title} · degré {l.degree}/3</summary>
+        {people.length > 0 && <Act staff op="confier-piste" row={l} label="Confier l’indice à ce personnage"><Select name="personne" label="Lecteur autorisé" items={people.map(p => [p.id, p.name])} required /></Act>}
+        {l.degree === 3 && !l.recognition && <Act staff op="reconnaître-piste" row={l} label="Reconnaître le relevé"><Note name="reconnaissance" label="Conclusions attestées et degré de certitude" max={1300} /></Act>}
+        {l.recognition && <p>{l.recognition}</p>}</details>)}</Panel>
+  </Page>
+}
