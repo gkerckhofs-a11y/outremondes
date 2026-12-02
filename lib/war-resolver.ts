@@ -1,5 +1,5 @@
 /** Land phase, rules 65 and 71–75. The caller supplies only admissible, funded orders. */
-export type Site = { id: string; system: string; holder: string; controller: string; fort: boolean; ancestral: string | null }
+export type Site = { id: string; system: string; holder: string; controller: string; fort: boolean; ancestral: string | null; encounterEffect?: {kind:string;army:string|null} }
 export type Legion = { id: string; paid: boolean }
 export type Army = { id: string; house: string; origin: string; units: Legion[] }
 export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir'
@@ -90,9 +90,15 @@ export function resolveLand(sites: Site[], input: Army[], orders: Record<string,
     const node = nodes.get(target)!, defender = at.get(target)
     const d: Side = defender ? side(defender, target, 'défense') : { group: null, strength: 0, supports: [] }
     if (defender && paidCount(defender) && order(defender).action === 'défendre') d.strength++
-    if (node.fort) d.strength++
+    if (node.fort && node.encounterEffect?.kind !== 'neutralisation') d.strength++
     if (node.ancestral && node.ancestral === node.controller && node.holder === node.controller) d.strength++
     const attackers = origins.sort(compare).map(origin => side(at.get(origin)!, target, 'attaque'))
+    const bonus=node.encounterEffect
+    if(bonus?.kind==='avantage'&&bonus.army){
+      const contender=[d,...attackers].find(s=>s.group===bonus.army)
+      const army=byId.get(bonus.army)
+      if(contender&&army&&paidCount(army))contender.strength++
+    }
     const best = Math.max(...attackers.map(s => s.strength)), leaders = attackers.filter(s => s.strength === best)
     let winner: string | null = null
     if (best <= d.strength) {

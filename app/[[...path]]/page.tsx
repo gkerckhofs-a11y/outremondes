@@ -21,6 +21,8 @@ type Props = {
   params: Promise<{ path?: string[] }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
+import {Encounters} from '../../ui/encounters'
+import {EncounterOffice} from '../../ui/encounter-missions'
 export async function generateMetadata({ params }: Props) {
   return shareMetadata((await params).path || [])
 }
@@ -34,7 +36,11 @@ export default async function Screen({ params, searchParams }: Props) {
   const jar = await cookies(),
     a = await session(jar.get('om_session')?.value)
   const privatePage = () => {
-    if (!a) redirect('/connexion?suite=' + encodeURIComponent(safePath('/' + path.join('/'))))
+    if (!a) {
+      const suite=new URLSearchParams()
+      if(id==='rencontres')for(const [k,v] of Object.entries(q))if(['code','rencontre','vue','feuille'].includes(k)&&/^[a-zA-Z0-9é-]{1,40}$/.test(v))suite.set(k,v)
+      redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
+    }
     return a
   }
   async function content() {
@@ -84,6 +90,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
         if (id === 'intendance') return <Stewardship a={privatePage()} />
@@ -95,6 +102,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
