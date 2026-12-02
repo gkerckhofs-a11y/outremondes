@@ -1,5 +1,7 @@
 import { rankLabel } from '../lib/identity'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import type { Room } from '../lib/court'
+import { CourtLinks } from './court-navigation'
 import { catalogue } from '../lib/catalogue'
 export const homePath = '/accueil'
 export type Search = Record<string, string>
@@ -152,27 +154,30 @@ export function LinkBtn({
   return (
     <a className={'button ' + (quiet ? 'secondary' : '')} href={href}>
       {children}
-      <span aria-hidden="true">↗</span>
+      <span aria-hidden="true" className="link-arrow" />
     </a>
   )
 }
 export function Page({
-  title,
-  kicker,
-  intro,
-  children,
+  title, kicker, intro, room, children,
 }: {
   title: string
   kicker?: string
   intro?: string
+  room?: Room
   children?: ReactNode
 }) {
+  const theme = room ? { '--cloth': room.field, '--trim': room.trim } as CSSProperties : undefined
   return (
-    <main id="contenu" className="wrap page">
-      <header className="page-head">
-        {kicker && <p className="eyebrow">{kicker}</p>}
-        <h1>{title}</h1>
-        {intro && <p className="intro">{intro}</p>}
+    <main id="contenu" className={'wrap page' + (room ? ' room-page' : '')} style={theme}>
+      <header className={'page-head' + (room ? ' salon-head' : ' folio-head')}>
+        {room && <img className="salon-art" src={room.art} alt="" fetchPriority="high" />}
+        {room?.arms && <div className="salon-arms"><Emblem {...room.arms} large /></div>}
+        <div className="page-heading">
+          {kicker && <p className="eyebrow">{kicker}</p>}
+          <h1>{title}</h1>
+          {intro && <p className="intro">{intro}</p>}
+        </div>
       </header>
       {children}
     </main>
@@ -227,14 +232,8 @@ export function Portrait({ id, name }: { id?: string; name: string }) {
 }
 export function GameNav() {
   return (
-    <nav className="subnav" aria-label="Terminal">
-      <a href="/jeu">Aujourd’hui</a>
-      <a href="/personnage">Mon personnage</a>
-      <a href="/jeu/ma-maison">Ma Maison</a>
-      <a href="/jeu/politique">Vie politique</a>
-      <a href="/jeu/notifications">Notifications</a>
-      <a href="/bibliotheque">Bibliothèque</a>
-      <a href="/atlas">Atlas</a>
+    <nav className="subnav terminal-nav" aria-label="Terminal">
+      <CourtLinks game />
     </nav>
   )
 }
@@ -329,7 +328,7 @@ export function Listing({ items }: { items: { href: string; title: string; detai
             {x.title}
             {x.detail && <small>{x.detail}</small>}
           </span>
-          <b aria-hidden="true">↗</b>
+          <b aria-hidden="true" className="link-arrow" />
         </a>
       ))}
     </div>

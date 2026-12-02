@@ -1,3 +1,4 @@
+import { rooms } from '../../lib/court'
 import { notFound } from 'next/navigation'
 import { apercu } from '../../lib/apercu'
 import { Btn, Page, Panel } from '../../ui/shared'
@@ -6,6 +7,7 @@ export default function Apercu() {
   return (
     <Page
       title="Essayer Outreciel"
+      room={rooms.imperial}
       kicker="Les Complaintes d’Outreciel"
       intro="Explorez le jeu avec deux profils fictifs réservés à votre navigateur. Les essais sont effacés au redémarrage du serveur."
     >
@@ -41,7 +43,7 @@ export default function Apercu() {
       </div>
       <nav className="actions" aria-label="Explorer Outreciel">
         <a href="/bibliotheque">Grande Bibliothèque</a>
-        <a href="/institutions">Cour impériale</a>
+        <a href="/institutions">Impérium</a>
         <a href="/atlas">Explorer l’Atlas impérial</a>
         <a href="/">Ouvrir le portail public</a>
       </nav>

@@ -1,3 +1,5 @@
+import { houseRoom, societies } from '../lib/court'
+import { courtSeat } from '../lib/politics'
 import { WorldRecord } from './reception'
 import { rankLabel } from '../lib/identity'
 import { helpReply } from '../lib/help'
@@ -9,7 +11,6 @@ import { one, pool, rows, type Actor } from '../lib/db'
 import { editorial, publicFamily, publicWorks } from '../lib/community'
 import { getPerson } from '../lib/characters'
 import {
-  Emblem,
   Empty,
   FamilyList,
   Form,
@@ -77,21 +78,23 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     [h.id],
   )
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
+  const room = await houseRoom(db, h.id)
+  const seat = await courtSeat(db, a.id)
+  const guild = seat?.chamber === 'guildes' && societies[seat.seat]
   return (
     <Page
       title={section === 'ma-maison' ? 'Maison ' + h.name : p.sheet.nom}
-      kicker="Terminal de l’Imperium"
+      kicker={section === 'ma-maison' ? 'Tableau de Maison' : 'Maison ' + h.name + ' · Personnage actif'}
+      room={room}
+      intro={h.motto ? '« ' + h.motto + ' »' : undefined}
     >
-      {section !== 'ma-maison' && (
-        <div className="terminal-signature">
-          <Emblem id={h.id} name={h.name} image={h.image} />
-          <div>
-            <a href="/jeu/ma-maison">Maison {h.name}</a>
-            <span>◆ Personnage actif</span>
-          </div>
-        </div>
-      )}
       <GameNav />
+      {guild && <p className="seat-ribbon"><a href={'/institutions/' + seat!.seat}>{guild.name} · Mon siège impérial →</a></p>}
+      {section === 'ma-maison' && <nav className="salon-actions" aria-label="Dans ma Maison">
+        <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
+        <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
+        <a href="#compagnons">Retrouver les compagnons</a>
+      </nav>}
       {section !== 'ma-maison' && (
         <div className="cols">
           <Panel title="Aujourd’hui">
@@ -117,11 +120,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         </div>
       )}
       {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
-      <Panel title={'Maison ' + h.name}>
-        <Emblem id={h.id} name={h.name} image={h.image} />
-        <p>
-          « {h.motto} » · {h.mode}
-        </p>
+      <Panel title={section === 'ma-maison' ? 'Le registre de Maison' : 'Maison ' + h.name}>
+        {h.mode && <p>{h.mode}</p>}
         {h.image && (
           <a href={'/media/' + h.image} download="blason.webp">
             Télécharger le blason de la Maison
@@ -142,7 +142,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             )),
           )}
         </div>
-        <h3>Compagnons de la Maison</h3>
+        <h3 id="compagnons">Compagnons de la Maison</h3>
         <ul>
           {members.map((m) => (
             <li key={m.id}>

@@ -1,3 +1,4 @@
+import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { publicWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
@@ -267,6 +268,7 @@ export async function Atlas({
   }
   return (
     <Page
+      room={rooms.atlas}
       title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
       intro={`${systems.length} systèmes, ${worlds.length} mondes publics et ${gates.length} liaisons entre les Portes du Ciel.`}

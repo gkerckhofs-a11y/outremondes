@@ -1,3 +1,4 @@
+import { CourtLinks } from '../ui/court-navigation'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { apercu } from '../lib/apercu'
@@ -9,6 +10,7 @@ import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/source-sans-3/latin-400.css'
 import '@fontsource/source-sans-3/latin-600.css'
 import './style.css'
+import './court.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
@@ -18,15 +20,6 @@ export const dynamic = 'force-dynamic'
 export default async function Layout({ children }: { children: ReactNode }) {
   await checkCampaign()
   const a = await session((await cookies()).get('om_session')?.value)
-  const nav = (
-    <>
-      <a href="/decouvrir">Découvrir</a>
-      <a href="/bibliotheque">Bibliothèque</a>
-      <a href="/maisons">Maisons</a>
-      <a href="/atlas">Atlas</a>
-      <a href="/rencontres">Rencontres</a>
-    </>
-  )
   return (
     <html lang="fr">
       <body>
@@ -36,22 +29,20 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <header className="mast">
           <div className="wrap mast-inner">
             <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
-              <span className="brand-star" aria-hidden="true">
-                ✷
-              </span>
+              <img className="brand-arms" src="/art/heraldique/ecu-imperial.webp" alt="" width="43" height="51" />
               <span>
                 Les Complaintes<strong>d’Outreciel</strong>
               </span>
             </a>
             <nav className="desktop-nav" aria-label="Navigation principale">
-              {nav}
+              <CourtLinks />
             </nav>
             <a className="account-link" href={a ? '/accueil' : '/connexion'}>
-              {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true">↗</span>
+              {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true" className="link-arrow" />
             </a>
             <details className="mobile-menu">
               <summary>Menu</summary>
-              <nav aria-label="Navigation mobile">{nav}</nav>
+              <nav aria-label="Navigation mobile"><CourtLinks /></nav>
             </details>
           </div>
         </header>
@@ -63,10 +54,10 @@ export default async function Layout({ children }: { children: ReactNode }) {
               Les Complaintes d’Outreciel
             </a>
             <span>Un jeu de rôle du Ludificateur</span>
-            <nav>
+            <nav aria-label="Pied de page">
               <a href="/regles">Règles</a>
               <a href="/gazette">Gazette</a>
-              <a href="/institutions">Cour impériale</a>
+              <a href="/institutions">Impérium</a>
               <a href="/offres">Offres</a>
               <a href="/aide">Aide</a>
               <a href="/conditions">Conditions</a>
