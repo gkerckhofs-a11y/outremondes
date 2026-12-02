@@ -75,6 +75,7 @@ export async function LineageDirectory({ search }: { search: string }) {
           />
           <button className="button">Rechercher</button>
           {term && <a href={directory}>Tout afficher</a>}
+          {term && <a href={'/bibliotheque?q=' + encodeURIComponent(term)}>Chercher dans toute la bibliothèque</a>}
         </form>
         <div className="lineage-houses">
           {matches.map(({ h, people, found }) => (

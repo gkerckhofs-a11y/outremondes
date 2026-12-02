@@ -288,3 +288,28 @@ test('Les dix-huit métiers ont un portrait distinct et une miniature lisible', 
     assert.ok(thumb.width! <= 176)
   }
 })
+
+test('Les neuf livres ont un seul rayon et conservent leurs chapitres, leurs notices publiques et leurs usages', async () => {
+  const { worldShelves, worldHeadingLevel } = await import('../lib/world-library')
+  const { endOfSection, publicBookEdition, privateReference } = await import('../lib/rulebook')
+  const bySlug = new Map((await books()).map((book) => [book.slug, book]))
+  const ids = worldShelves.flatMap((shelf) => shelf.books.map(([slug]) => slug))
+  assert.equal(ids.length, 9)
+  assert.equal(new Set(ids).size, 9)
+  for (const id of ids) {
+    const book = bySlug.get(id)!
+    assert.ok(book.body.some(([, text]) => text.includes('Duc et Duchesse')))
+    assert.ok(book.body.every(([, text]) => !privateReference.test(text)))
+    book.body.forEach(([kind, title], index) => {
+      if (kind === 'h') assert.ok(book.body.slice(index + 1, endOfSection(book, index)).some(([type]) => type === 'p'), book.slug + ' · ' + title)
+    })
+  }
+  assert.equal(worldHeadingLevel('monde-3', 'I. De ce qui nous est confié'), 3)
+  assert.equal(endOfSection(bySlug.get('monde-1')!, 82), 122)
+  assert.equal(endOfSection(bySlug.get('monde-6')!, 39), 205)
+  const ceremony = bySlug.get('monde-9')!
+  const legacy: typeof ceremony.body = [['h', 'Repères de conception'], ['p', 'Notice actualisée par les archives.']]
+  assert.deepEqual(publicBookEdition(ceremony, ceremony.title, legacy)?.body, [
+    ['h', 'Les ouvrages des hérauts'], legacy[1],
+  ])
+})

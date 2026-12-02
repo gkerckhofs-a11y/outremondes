@@ -1,3 +1,4 @@
+import { worldShelves } from '../lib/world-library'
 import frescoes from '../data/fresques-du-monde.json'
 import military from '../data/illustrations-combats.json'
 import ceremonies from '../data/illustrations-ceremonies.json'
@@ -85,43 +86,50 @@ export function BookIllustration({
 }
 
 export function IllustratedWorldBooks({ books }: { books: Book[] }) {
-  return (
-    <ul className="world-volumes">
-      {books.map((book) => {
-        const url = '/bibliotheque/' + book.slug
-        const sections = new Map(
-          book.body.flatMap(([kind, title], index) =>
-            kind === 'h' ? [[title, index] as const] : [],
-          ),
-        )
-        const scene = frescoes.find((f) => f.book === book.slug && sections.has(f.heading))
-        return (
-          <li key={book.slug}>
-            {scene && (
-              <a className="volume-thumbnail" href={url} aria-hidden="true" tabIndex={-1}>
-                <img
-                  src={art + scene.file + '-vignette.webp'}
-                  alt=""
-                  width={scene.width}
-                  height={scene.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-            )}
-            <div>
-              <a className="volume-title" href={url}>
-                {book.title}
-              </a>
+  const bySlug = new Map(books.map((book) => [book.slug, book]))
+  return worldShelves.map((shelf) => (
+    <section className="volume-shelf" key={shelf.title}>
+      <h2>{shelf.title}</h2>
+      <ul className="world-volumes">
+        {shelf.books.map(([slug, purpose]) => {
+          const book = bySlug.get(slug)
+          if (!book) return null
+          const url = '/bibliotheque/' + book.slug
+          const sections = new Map(
+            book.body.flatMap(([kind, title], index) =>
+              kind === 'h' ? [[title, index] as const] : [],
+            ),
+          )
+          const scene = frescoes.find((f) => f.book === book.slug && sections.has(f.heading))
+          return (
+            <li key={book.slug}>
               {scene && (
-                <a className="volume-passage" href={url + '/p' + sections.get(scene.heading)}>
-                  {scene.heading} <span aria-hidden="true">↗</span>
+                <a className="volume-thumbnail" href={url} aria-hidden="true" tabIndex={-1}>
+                  <img
+                    src={art + scene.file + '-vignette.webp'}
+                    alt=""
+                    width={scene.width}
+                    height={scene.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </a>
               )}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
-  )
+              <div>
+                <a className="volume-title" href={url}>
+                  {book.title}
+                </a>
+                <p>{purpose}</p>
+                {scene && (
+                  <a className="volume-passage" href={url + '/p' + sections.get(scene.heading)}>
+                    {scene.heading} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  ))
 }
