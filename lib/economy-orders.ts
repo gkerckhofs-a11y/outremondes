@@ -1,0 +1,152 @@
+import { publicWorlds } from './atlas'
+import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { activeMember, authority, available, houseAccount, onDuty, openForOrders, post, recorded, storage, type JournalEntry } from './economy-ledger'
+import { materials, projectCosts, relief, type Material } from './economy-rules'
+
+function requestId(f: Fields) {
+  requireThat(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(f.id || ''), 'référence', 'Rechargez le formulaire.')
+  return f.id
+}
+function integer(raw: string, max = 2147483647) {
+  const n = Number(raw)
+  requireThat(/^\d+$/.test(raw) && Number.isSafeInteger(n) && n > 0 && n <= max, 'montant', 'Choisissez un entier positif dans la limite indiquée.')
+  return n
+}
+async function control(db: Db, house: string, fief: string) {
+  return one(db, 'SELECT 1 FROM fiefs WHERE id=$1 AND holder=$2 AND controller=$2', [fief, house])
+}
+export async function reliefUsed(db: Db, house: string, cycle: number) {
+  const used = { V: 0, A: 0 }
+  for (const r of await rows(db, `SELECT detail->>'asset' asset,sum((detail->>'units')::int)::int n FROM eco_operations
+    WHERE kind='secours' AND cycle=$1 AND detail->>'house'=$2 GROUP BY detail->>'asset'`, [cycle, house])) used[r.asset as 'V' | 'A'] = r.n
+  return used
+}
+export async function projectBlock(db: Db, house: string, fief: string, cycle: number, task: string, building: string) {
+  if (!await control(db, house, fief)) return 'Le titre et le contrôle de ce fief sont requis.'
+  const mode = await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [house, cycle])
+  const existing = await one(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND kind=$2', [fief, building])
+  if (task === 'réparer') {
+    if (!existing?.damaged || existing.active_from > cycle) return 'Choisissez un ouvrage reconnu et endommagé.'
+  } else {
+    if (task !== 'entrepôt' || building !== 'entrepôt') return 'Modèle de projet inconnu.'
+    if (mode?.mode !== 'Expansion') return 'La construction d’un entrepôt requiert le mode Expansion.'
+    if (existing) return 'Ce fief possède déjà un entrepôt.'
+  }
+  const last = await one(db, `SELECT detail->>'paid' AS paid FROM eco_operations
+    WHERE kind='charge-stérile' AND detail->>'fief'=$1 AND cycle=$2 ORDER BY id LIMIT 1`, [fief, cycle - 1])
+  if (last?.paid === 'false') return 'La charge administrative du cycle précédent est impayée.'
+  return ''
+}
+export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
+  const cycle = await openForOrders(db, integer(f.cycle))
+  const { member, owner } = await onDuty(db, a, true)
+  const id = requestId(f), house = member.house, fief = field(f, 'fief', 160)
+  requireThat(await control(db, house, fief), 'contrôle', 'Choisissez un fief titré et contrôlé par votre Maison.')
+  if (f.operation === 'secours') {
+    const asset = f.matière
+    requireThat(asset === 'V' || asset === 'A', 'secours', 'Le secours fournit des vivres et des alliages.')
+    const units = integer(f.quantité, relief.limit), cost = relief.unitPrice * units
+    const entry: JournalEntry = { id: 'secours/' + id, cycle, kind: 'secours', label: 'Marché impérial de secours', actor: a.id, detail: { house, fief, asset, units, cost } }
+    if (await recorded(db, entry)) return
+    requireThat((await reliefUsed(db, house, cycle))[asset] + units <= relief.limit, 'plafond', 'Le plafond de secours de la Maison est atteint pour cette matière.')
+    requireThat(await available(db, owner, 'C') >= cost, 'crédits', 'La trésorerie disponible ne couvre pas cet achat.')
+    const { used, cap } = await storage(db, fief, cycle)
+    requireThat(used[asset] + units <= cap[asset], 'capacité', 'Le dépôt ne peut pas recevoir tout le lot.')
+    await post(db, entry, [{ asset: 'C', units: cost, from: owner, to: 'puits:secours' }, { asset, units, from: 'source:secours', to: owner, fief }])
+    return
+  }
+  if (f.operation === 'retirer-projet') {
+    await db.query("UPDATE eco_projects SET state='retiré' WHERE id=$1 AND fief=$2 AND house=$3 AND cycle=$4 AND state='préparé'", [id, fief, house, cycle])
+    return
+  }
+  requireThat(f.operation === 'projet', 'opération', 'Opération inconnue.')
+  const [task, building, ...extra] = field(f, 'modèle', 100).split('/')
+  requireThat(Object.hasOwn(projectCosts, task) && ['entrepôt', 'fortification', 'exploitation'].includes(building) && !extra.length, 'projet', 'Modèle de projet inconnu.')
+  const existing = await one(db, 'SELECT * FROM eco_projects WHERE id=$1', [id])
+  if (existing) {
+    requireThat(existing.actor === a.id && existing.house === house && existing.fief === fief && existing.cycle === cycle &&
+      existing.task === task && existing.building === building, 'référence', 'Cette référence appartient à un autre projet.')
+    return
+  }
+  const block = await projectBlock(db, house, fief, cycle, task, building)
+  requireThat(!block, 'projet', block)
+  requireThat(!await one(db, "SELECT 1 FROM eco_projects WHERE fief=$1 AND cycle=$2 AND state IN ('préparé','exécuté')", [fief, cycle]), 'créneau', 'Un projet occupe déjà ce créneau.')
+  await db.query('INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building) VALUES($1,$2,$3,$4,$5,$6,$7)', [id, cycle, house, fief, a.id, task, building])
+}
+export async function resolveProjects(db: Db, cycle: number) {
+  const results = []
+  for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='préparé' ORDER BY created_at,id", [cycle])) {
+    let reason = await projectBlock(db, p.house, p.fief, cycle, p.task, p.building)
+    if (!(await authority(db, { id: p.actor, elevated: false }, p.house)).manage) reason = 'Le mandat du porteur a pris fin.'
+    const cost = projectCosts[p.task as keyof typeof projectCosts], owner = houseAccount(p.house)
+    if (!reason && (await available(db, owner, 'C') < cost.C || await available(db, owner, 'A', p.fief) < cost.A)) reason = 'Le financement disponible est insuffisant.'
+    if (!reason) await post(db, {      
+id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'Réparation d’un ouvrage' : 'Construction d’un entrepôt',
+      actor: p.actor, detail: { fief: p.fief, house: p.house, building: p.building, due: cycle + 1 }    
+}, [
+      { asset: 'C', units: cost.C, from: owner, to: 'puits:ouvrage' },
+      { asset: 'A', units: cost.A, from: owner, to: 'puits:ouvrage', fief: p.fief }])
+    await db.query('UPDATE eco_projects SET state=$2,reason=$3 WHERE id=$1', [p.id, reason ? 'écarté' : 'exécuté', reason])
+    results.push({ projet: p.id, résultat: reason || 'exécuté' })
+  }
+  return results
+}
+export async function publicDepots(db: Db) {
+  return (await publicWorlds(db)).map(w => w.id)
+}
+export async function localOffers(db: Db, cycle: number) {
+  const known = await publicDepots(db)
+  return rows(db, `SELECT o.*,f.name FROM eco_offers o JOIN fiefs f ON f.id=o.fief WHERE o.cycle=$1
+    AND o.state='ouverte' AND o.fief=ANY($2::text[]) ORDER BY o.created_at DESC,o.id`, [cycle, known])
+}
+export async function marketOrder(db: Db, a: Actor, f: Fields) {
+  const cycle = await openForOrders(db, integer(f.cycle)), id = requestId(f)
+  requireThat(['personnage', 'maison'].includes(f.compte), 'compte', 'Choisissez le propriétaire des fonds.')
+  const { owner } = await onDuty(db, a, f.compte === 'maison', f.operation === 'offrir')
+  const offer = await one(db, 'SELECT * FROM eco_offers WHERE id=$1', [id])
+  if (f.operation === 'offrir') {
+    const fief = field(f, 'fief', 160), asset = f.matière as Material
+    const units = integer(f.quantité), price = integer(f.prix)
+    requireThat(materials.includes(asset), 'matière', 'Matière inconnue.')
+    if (offer) {
+      requireThat(offer.actor === a.id && offer.cycle === cycle && offer.seller === owner && offer.fief === fief && offer.resource === asset &&
+        offer.quantity === units && offer.price === price, 'référence', 'Cette référence appartient à une autre offre.')
+      return
+    }
+    requireThat((await publicDepots(db)).includes(fief), 'dépôt', 'Choisissez un dépôt publié dans l’Atlas.')
+    requireThat(await available(db, owner, asset, fief) >= units, 'stock', 'Le stock disponible ne couvre pas ce lot.')
+    await db.query('INSERT INTO eco_offers(id,cycle,fief,seller,actor,resource,quantity,price) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [id, cycle, fief, owner, a.id, asset, units, price])
+    return
+  }
+  requireThat(offer && offer.cycle === cycle, 'offre', 'Offre indisponible.')
+  if (f.operation === 'retirer-offre') {
+    requireThat(offer.seller === owner && ['ouverte', 'retirée'].includes(offer.state), 'offre', 'Cette offre ne peut pas être retirée.')
+    await db.query("UPDATE eco_offers SET state='retirée' WHERE id=$1", [id])
+    return
+  }
+  requireThat(f.operation === 'acheter' && (await publicDepots(db)).includes(offer.fief), 'offre', 'Offre indisponible.')
+  if (offer.state === 'vendue' && offer.buyer === owner && offer.accepted_by === a.id) return
+  requireThat(offer.state === 'ouverte' && offer.seller !== owner, 'offre', 'Ce lot est indisponible.')
+  // Recheck the seller's authority even when the offer was published before revocation.
+  const seller = await activeMember(db, offer.actor)
+  requireThat(seller && (offer.seller === 'personne:' + seller.id ||
+    (offer.seller === houseAccount(seller.house) && seller.skills.includes('NEGOCE') &&
+      (await authority(db, { id: offer.actor, elevated: false }, seller.house)).manage)), 'mandat', 'Le vendeur doit renouveler son mandat.')
+  requireThat(await available(db, owner, 'C') >= offer.price, 'crédits', 'Les crédits disponibles sont insuffisants.')
+  await db.query("UPDATE eco_offers SET state='vendue',buyer=$2,accepted_by=$3 WHERE id=$1", [id, owner, a.id])
+  requireThat(await available(db, offer.seller, offer.resource, offer.fief) >= offer.quantity, 'stock', 'Le lot n’est plus couvert.')
+  await post(db, {    
+id: 'vente/' + id, kind: 'vente', cycle, label: 'Vente ferme au dépôt', actor: a.id,
+    detail: { offer: id, fief: offer.fief, price: offer.price, units: offer.quantity, asset: offer.resource }  
+}, [
+    { asset: 'C', units: offer.price, from: owner, to: offer.seller },
+    { asset: offer.resource, units: offer.quantity, from: offer.seller, to: owner, fief: offer.fief }])
+}
+export async function appointIntendant(db: Db, a: Actor, f: Fields) {
+  const person = await activeMember(db, f.personne)
+  requireThat(person && ['accorder', 'retirer'].includes(f.choix), 'mandat', 'Choisissez un membre actif et une décision.')
+  const reason = field(f, 'motif', 500)
+  if (f.choix === 'retirer') await db.query("DELETE FROM mandates WHERE account=$1 AND role='intendance' AND scope=$2", [f.personne, person.house])
+  else await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'intendance',$2) ON CONFLICT DO NOTHING", [f.personne, person.house])
+  await audit(db, a.id, 'économie.mandat', f.personne, person.house + ' · ' + reason)
+}

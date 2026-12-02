@@ -1,14 +1,10 @@
+import { yieldLabel } from './economy-rules'
 import records from '../data/mondes-accueil.json'
 import { catalogue } from './catalogue'
 import { charges } from './figures'
 import { type Db, one, requireThat } from './db'
 export const profiles = ['Agricole', 'Industriel', 'Minier rare', 'Mixte'] as const
-export const yields: Record<string, string> = {
-  Agricole: '4 C · 6 V',
-  Industriel: '4 C · 4 A',
-  'Minier rare': '4 C · 4 N',
-  Mixte: '4 C · 2 V · 1 A',
-}
+export const yields: Record<string, string> = Object.fromEntries(profiles.map(p => [p,yieldLabel(p)]))
 export const normalizedName = (s: string) =>
   s
     .normalize('NFD')

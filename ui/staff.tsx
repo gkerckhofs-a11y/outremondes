@@ -1,3 +1,4 @@
+import { economyTest } from '../lib/economy-ledger'
 import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
@@ -112,6 +113,7 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="#mandats">Mandats</a>
             <a href="#actes">Actes</a>
             <a href="/regie/politique">Régie politique</a>
+            {await economyTest(db) && <a href="/regie/economie">Régie économique</a>}
             <a href="/regie/noblesse">Registre de la noblesse</a>
             <a href="#journal">Journal</a>
           </>

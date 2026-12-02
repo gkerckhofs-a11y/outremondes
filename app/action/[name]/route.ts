@@ -1,3 +1,6 @@
+import { freightOrder } from '../../../lib/economy-freight'
+import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
+import { staffEconomy } from '../../../lib/economy-cycle'
 import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
 import { manageReception, worldEdition } from '../../../lib/reception'
@@ -163,6 +166,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           switch (name) {
             case 'social':
               dest=await socialAction(db,a,f)
+              break
+            case 'économie':
+              await supplyOrProject(db, a, f)
+              msg = f.operation === 'secours' ? 'Le secours a été versé au dépôt.' : f.operation === 'projet' ? 'Projet inscrit pour la clôture du cycle.' : 'Projet retiré.'
+              break
+            case 'convoi':
+              await freightOrder(db, a, f)
+              msg = f.operation === 'retirer' ? 'Convoi retiré et crédit libéré.' : 'Convoi inscrit pour la clôture du cycle.'
+              break
+            case 'comptoir':
+              await marketOrder(db, a, f)
+              msg = f.operation === 'acheter' ? 'Vente réglée et matières remises au dépôt.' : f.operation === 'offrir' ? 'Offre publiée et lot réservé.' : 'Offre retirée et stock libéré.'
+              break
+            case 'régie-économie':
+              await staffEconomy(db, a, f)
               break
             case 'politique':
               dest = await politicalAction(db, a, f)

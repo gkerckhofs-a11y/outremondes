@@ -1,3 +1,4 @@
+import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { houseRoom, societies } from '../lib/court'
 import { courtSeat } from '../lib/politics'
 import { WorldRecord } from './reception'
@@ -78,6 +79,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     [h.id],
   )
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
+  const economicPilot = await economyTest(db)
+  const cycle = economicPilot ? await latestCycle(db) : undefined
   const room = await houseRoom(db, h.id)
   const seat = await courtSeat(db, a.id)
   const guild = seat?.chamber === 'guildes' && societies[seat.seat]
@@ -93,15 +96,17 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       {section === 'ma-maison' && <nav className="salon-actions" aria-label="Dans ma Maison">
         <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
         <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
+        {economicPilot && <a href="/jeu/intendance">Intendance et dépôts</a>}
         <a href="#compagnons">Retrouver les compagnons</a>
       </nav>}
       {section !== 'ma-maison' && (
         <div className="cols">
           <Panel title="Aujourd’hui">
-            <p>Préparation de la campagne</p>
+            <p>{cycle ? 'Cycle économique '+cycle.number+' · '+cycle.state : 'Préparation de la campagne'}</p>
             <p>Retrouvez vos compagnons de Maison et découvrez les règles de votre métier.</p>
             <div className="actions">
               <LinkBtn href="/personnage">Mon personnage</LinkBtn>
+              {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
               <a href="/regles/regles-iii">Guide des métiers</a>
             </div>
           </Panel>
@@ -115,7 +120,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
                 )),
               )}
             </div>
-            <p>Patrimoine initial enregistré en lecture seule.</p>
+            <p>Dotation personnelle à l’activation.</p>
+            {economicPilot && <a href="/jeu/intendance">Consulter ma bourse</a>}
           </Panel>
         </div>
       )}
@@ -133,6 +139,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
           </p>
         )}
         <p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
+        {theirs.length>0 && <p>Dotation initiale de la Maison</p>}
         <div className="facts">
           {theirs.flatMap((v) =>
             Object.entries(v.goods).map(([k, n]) => (

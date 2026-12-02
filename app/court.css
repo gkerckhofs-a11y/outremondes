@@ -208,3 +208,18 @@ body {
   .salon-art, .page-head:after, .page-head:before { display:none; }
   .salon-head, .salon-head .eyebrow, .salon-head .intro { color:black; }
 }
+
+.eco-stocks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
+.eco-stocks>div {display:grid;gap:.12rem;padding:.7rem;border:1px solid var(--trim,#c5a45d);border-radius:.2rem}
+.eco-stocks strong,.eco-figure {font-family:var(--serif);font-size:1.75rem;line-height:1.15}
+.eco-stocks small,.eco-figure small,.eco-list small {display:block;font:inherit;font-size:.85rem}
+.eco-capacity {display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.92rem}
+.eco-list {padding:0;list-style:none}
+.eco-list li {display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid #aa936374}
+.eco-list b {font-variant-numeric:tabular-nums}
+@media(max-width:480px){.eco-stocks>div{padding:.45rem}.eco-stocks small{font-size:.77rem}.eco-list li{align-items:flex-start}}
+@media (min-width:340px) and (max-width:606px) {
+  .eco-wallets:has(section+section){grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .eco-wallets .panel{padding:.75rem}
+  .eco-wallets .panel h2{font-size:1.45rem}
+}
