@@ -81,6 +81,24 @@
     "height": 1024
   },
   {
+    "book": "monde-1",
+    "heading": "Les guerres des clefs",
+    "file": "bataille-des-clefs",
+    "caption": "Les Guerres des clefs. Entre deux vaisseaux qui échangent des tirs, un convoi tente de rejoindre la Porte en orbite.",
+    "alt": "Des cargos passent entre deux vaisseaux en combat et se dirigent vers un anneau qui flotte dans le vide. Un mince croissant planétaire apparaît au loin, à gauche.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "Les croisades et les terres saintes",
+    "file": "croisade-des-cendres",
+    "caption": "La Croisade des Cendres. Sur les marches d’un sanctuaire d’Orvane, deux compagnons d’autrefois croisent le fer.",
+    "alt": "Une chevalière en manteau ivoire et un chevalier en armure sombre croisent leurs lames. Derrière eux, les troupes gravissent les marches d’un sanctuaire battu par les vagues.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
     "book": "monde-2",
     "heading": "IV. Le registre des unions et des dettes anciennes",
     "file": "registre-des-unions",
