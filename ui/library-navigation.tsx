@@ -84,6 +84,29 @@ export function BookNavigation({
     </nav>
   )
 }
+function ShelfLinks({ entries }: { entries: ShelfEntry[] }) {
+  function containsCurrent(entry: ShelfEntry): boolean {
+    return !!entry.current || !!entry.children?.some(containsCurrent)
+  }
+  return (
+    <ul>
+      {entries.map((entry) => (
+        <li key={entry.href}>
+          {entry.children?.length ? (
+            <details className="chapter-menu" open={containsCurrent(entry)}>
+              <summary>{entry.label}</summary>
+              <ShelfLinks entries={[{ href: entry.href, label: 'Lire le chapitre', current: entry.current }, ...entry.children]} />
+            </details>
+          ) : (
+            <a href={entry.href} aria-current={entry.current ? 'page' : undefined}>
+              {entry.label}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
 export function LibraryShelf({
   children,
   entries,
@@ -104,38 +127,7 @@ export function LibraryShelf({
       {!reading && bookNavigation}
       {bookNavigation && <h3>{sectionTitle}</h3>}
       <nav aria-label={title}>
-        <ul>
-          {entries.map((e) => (
-            <li key={e.href}>
-              {e.children?.length ? (
-                <details
-                  className="chapter-menu"
-                  open={e.current || e.children.some((s) => s.current)}
-                >
-                  <summary>{e.label}</summary>
-                  <ul>
-                    <li>
-                      <a href={e.href} aria-current={e.current ? 'page' : undefined}>
-                        Lire le chapitre
-                      </a>
-                    </li>
-                    {e.children.map((s) => (
-                      <li key={s.href}>
-                        <a href={s.href} aria-current={s.current ? 'page' : undefined}>
-                          {s.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : (
-                <a aria-current={e.current ? 'page' : undefined} href={e.href}>
-                  {e.label}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
+        <ShelfLinks entries={entries} />
       </nav>
       {reading && bookNavigation && (
         <details className="reader-tools">
@@ -163,7 +155,7 @@ export function LibraryShelf({
 const collectionNames = [
   ['mondes', 'Livres du Monde'],
   ['lignages', 'Lignages de l’Imperium'],
-  ['articles', 'Articles du Monde'],
+  ['articles', 'Chroniques et articles'],
   ['complaintes', 'Complaintes'],
 ] as const
 export function collectionEntries(current = '', search = '') {
@@ -181,6 +173,7 @@ export function collectionEntries(current = '', search = '') {
     })),
     { href: '/regles', label: 'Règles du jeu', current: current === 'regles' },
     { href: armsRegister, label: 'Armorial illustré' },
+    { href: '/atlas', label: 'Atlas interactif' },
     { href: '/regles/lexique', label: 'Lexique de l’Imperium' },
     { href: '/bibliotheque/contribuer', label: 'Contribuer' },
   ]

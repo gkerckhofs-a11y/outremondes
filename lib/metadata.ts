@@ -4,7 +4,7 @@ import { publicWorlds } from './atlas'
 import type { Metadata } from 'next'
 import { origin } from './auth'
 import { jobLinks, skillLinks } from './profession-guide'
-import { chapterHeading, headingLabel, orderedRules, publicRuleEdition } from './rulebook'
+import { chapterHeading, headingLabel, orderedRules, publicBookEdition } from './rulebook'
 import { books, catalogue } from './catalogue'
 import { publicPeople, publicWorks } from './community'
 import { one, pool } from './db'
@@ -84,7 +84,10 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       title = w.title
     } else if (id === 'lignages' && sub) return shareMetadata(['maisons', sub, 'lignage'])
     else if (id === 'lignages') title = 'Lignages de l’Imperium'
-    else if (!['mondes', 'articles', 'complaintes', 'lignages'].includes(id)) {
+    else if (id === 'mondes') title = 'Livres du Monde'
+    else if (id === 'articles') title = 'Chroniques et articles'
+    else if (id === 'complaintes') title = 'Complaintes'
+    else {
       const b = (await books()).find(
         (b) => b.slug === id && b.category === (section === 'regles' ? 'guide' : 'monde'),
       )
@@ -96,11 +99,11 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       )
       const edited =
         current &&
-        (b.category === 'guide' ? publicRuleEdition(b, current.title, current.body) : current)
+        publicBookEdition(b, current.title, current.body)
       title = edited?.title || b.title
-      if (section === 'regles' && sub && /^p\d+$/.test(sub)) {
+      if (sub && /^p\d+$/.test(sub)) {
         const part = (edited?.body || b.body)[Number(sub.slice(1))]
-        if (part?.[0] === 'h' && chapterHeading(part[1]))
+        if (part?.[0] === 'h' && (b.category === 'monde' || chapterHeading(part[1])))
           title = headingLabel(part[1]) + ' · ' + title
       }
     }

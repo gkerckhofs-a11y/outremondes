@@ -13,10 +13,13 @@ import {
   endOfSection,
   headingLabel,
   currentRules,
-  publicRuleEdition,
+  publicBookEdition,
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
-import { findBookPassages } from '../lib/library-search'
+import { worldHeadingLevel } from '../lib/world-library'
+import { LibraryDirectory } from './library-directory'
+import { searchForm } from '../lib/lecture'
+import { findBookPassages, findLibraryTools, libraryNameMatches } from '../lib/library-search'
 import { BookBody } from './book-body'
 import { relatedReadings } from '../lib/related-readings'
 import { IllustratedWorldBooks } from './book-illustrations'
@@ -408,6 +411,16 @@ export async function Profile({ id }: { id: string }) {
   )
 }
 export { Atlas } from './world-atlas'
+function LibrarySearchForm({ url, term, shelf }: { url: string; term: string; shelf?: string }) {
+  return (
+    <form className="search" role="search" action={url}>
+      <input type="search" aria-label={shelf ? 'Rechercher dans ' + shelf : 'Rechercher dans la bibliothèque'}
+        name="q" defaultValue={term} maxLength={120}
+        placeholder={shelf ? 'Rechercher dans cette collection…' : 'Maison, métier, règle, personnage…'} />
+      <button className="button">Rechercher</button>
+    </form>
+  )
+}
 export async function Library({ path, q }: { path: string[]; q: Search }) {
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
@@ -416,6 +429,19 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     return <ImperialArmorial books={await books()} atelier={path[2] === 'atelier'} />
   }
   const term = (q.q || '').trim().slice(0, 120)
+  if (path[0] === 'bibliotheque' && !path[1] && !term)
+    return (
+      <Page title="La Grande Bibliothèque impériale" kicker="Archives de Solance">
+        <LibraryShelf entries={collectionEntries()} title="Collections et outils">
+          <LibrarySearchForm url="/bibliotheque" term="" />
+          <LibraryDirectory />
+          <figure className="library-hero">
+            <img src="/art/bibliotheque/solance.webp" alt="Une archiviste consulte un grand livre sous la verrière orbitale des archives." width="1280" height="853" loading="lazy" />
+            <figcaption>La salle de lecture de Solance</figcaption>
+          </figure>
+        </LibraryShelf>
+      </Page>
+    )
   const db = pool(),
     rules = path[0] === 'regles',
     baseBooks = await books(),
@@ -425,7 +451,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     ),
     list = baseBooks.map((b) => {
       const e = edits.find((e) => e.slug === b.slug)
-      const edition = e && (b.category === 'guide' ? publicRuleEdition(b, e.title, e.body) : e)
+      const edition = e && publicBookEdition(b, e.title, e.body)
       return edition
         ? {
             ...b,
@@ -434,7 +460,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             edition: e.version,
             date: new Date(e.updated_at).toLocaleDateString('fr-BE'),
           }
-        : { ...b, edition: 0, date: '01/12/2026' }
+        : { ...b, edition: 0, date: b.category === 'monde' ? '02/12/2026' : '01/12/2026' }
     })
   if (rules && (path[1] === 'metiers' || path[1] === 'competences')) {
     return (
@@ -538,14 +564,14 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     const bookUrl = '/' + path[0] + '/' + book.slug
     const readingPath = bookUrl + (chapter === null ? '' : '/p' + chapter)
     const chapterTitle =
-      rules && chapter !== null && chapterHeading(book.body[chapter][1])
+      chapter !== null && (!rules || chapterHeading(book.body[chapter][1]))
         ? headingLabel(book.body[chapter][1])
         : undefined
     const reference = baseBooks.find((b) => b.slug === book.slug)!
     const reviewed =
       book.edition === 0 || JSON.stringify(reference.body) === JSON.stringify(book.body)
     const chapters: ShelfEntry[] = []
-    let group: ShelfEntry | undefined
+    const parents: { level: number; entry: ShelfEntry }[] = []
     const jobHeadings = new Set(Object.values(jobNotes).map((v) => v[0]))
     for (const x of index) {
       if (book.slug === 'regles-iii' && jobHeadings.has(x.text)) continue
@@ -554,15 +580,18 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         label: rules ? headingLabel(x.text) : x.text,
         current: chapter === x.i,
       }
-      if (rules && chapterHeading(x.text)) {
-        group = { ...entry, children: [] }
-        chapters.push(group)
-      } else if (group) group.children!.push(entry)
+      const level = rules ? (chapterHeading(x.text) ? 1 : 2) : worldHeadingLevel(book.slug, x.text)
+      while (parents.length && parents[parents.length - 1].level >= level) parents.pop()
+      const parent = parents.at(-1)?.entry
+      if (parent) (parent.children ??= []).push(entry)
       else chapters.push(entry)
+      parents.push({ level, entry })
     }
     const sections = rules && chapter !== null && chapterHeading(book.body[chapter][1])
       ? index.filter((x) => chapterHeading(x.text))
-      : index
+      : chapter !== null && !rules
+        ? index.filter((x) => worldHeadingLevel(book.slug, x.text) <= worldHeadingLevel(book.slug, book.body[chapter][1]))
+        : index
     const previous = sections.findLast((x) => chapter !== null && x.i < chapter)
     const next = sections.find((x) => x.i >= until)
     return (
@@ -662,22 +691,22 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   const numberQuery = !filter && /^(?:r[eè]gle\s*|n[°º]\s*)?(\d+)$/iu.exec(term)
   const exactRule = numberQuery &&
     currentRules(baseBooks, list).find((rule) => rule.number === Number(numberQuery[1]))
-  const people = await rows(
+  const query = [searchForm(term).replaceAll('æ', 'ae')]
+  const people = !filter ? await rows(
     db,
-    publicPeople + " AND (p.sheet->>'nom' ILIKE $1 OR h.name ILIKE $1) ORDER BY nom LIMIT 150",
-    ['%' + term + '%'],
-  )
-  const hs = await rows(
+    publicPeople + ` AND (${libraryNameMatches("p.sheet->>'nom'")} OR ${libraryNameMatches("('Maison ' || h.name)")}) ORDER BY nom LIMIT 150`,
+    query,
+  ) : []
+  const hs = !filter ? await rows(
     db,
-    "SELECT id,name FROM houses WHERE listed AND state IN ('historique','reconnu') AND name ILIKE $1 ORDER BY name",
-    ['%' + term + '%'],
-  )
-  const works = await rows(
+    `SELECT id,name FROM houses WHERE listed AND state IN ('historique','reconnu') AND ${libraryNameMatches("('Maison ' || name)")} ORDER BY name`,
+    query,
+  ) : []
+  const works = filter !== 'mondes' ? await rows(
     db,
-    publicWorks +
-      ` AND (e.title ILIKE $1 OR e.body ILIKE $1 OR p.sheet->>'nom' ILIKE $1 OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND rp.nom ILIKE $1)) ORDER BY e.published_at DESC`,
-    ['%' + term + '%'],
-  )
+    publicWorks + ` AND (${libraryNameMatches('e.title')} OR ${libraryNameMatches('e.body')} OR ${libraryNameMatches("p.sheet->>'nom'")} OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND ${libraryNameMatches('rp.nom')})) ORDER BY e.published_at DESC`,
+    query,
+  ) : []
   const groups = [
     [
       'numero',
@@ -687,6 +716,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         title: 'Règle ' + exactRule.number + ' · ' + exactRule.title,
       }] : [],
     ],
+    ['outils', 'Métiers, compétences et lexique', !filter && term ? findLibraryTools(term) : []],
     ['mondes', 'Livres du Monde', worldItems],
     ['guides', 'Guides des règles', guideItems],
     [
@@ -703,7 +733,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     ],
     [
       'articles',
-      'Articles du Monde',
+      'Chroniques et articles',
       works
         .filter((w) => w.category.startsWith('Article'))
         .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
@@ -716,9 +746,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
     ],
   ] as const
-  const scoped = groups.filter(([key]) =>
-    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero'),
-  )
+  const scoped = groups.filter(([key]) => !filter || key === filter)
   const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)
   const shelfName = groups.find(([key]) => key === filter)?.[1]
@@ -729,17 +757,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       kicker={filter ? 'Grande Bibliothèque impériale' : 'Archives de Solance'}
     >
       <LibraryShelf entries={collectionEntries(filter, term)} title="Collections et outils">
-        <form className="search" role="search" action={catalogueUrl}>
-          <input
-            type="search"
-            aria-label={shelfName ? 'Rechercher dans ' + shelfName : 'Rechercher dans la bibliothèque'}
-            name="q"
-            defaultValue={term}
-            maxLength={120}
-            placeholder={shelfName ? 'Rechercher dans cette collection…' : 'Livre, règle, personnage, récit…'}
-          />
-          <button className="button">Rechercher</button>
-        </form>
+        <LibrarySearchForm url={catalogueUrl} term={term} shelf={shelfName} />
         {term ? (
           <p className="library-search-feedback" role="status">
             {total ? total + (total === 1 ? ' résultat' : ' résultats') : 'Aucun résultat'} pour « {term} ».
@@ -747,45 +765,12 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             <a href={catalogueUrl}>Effacer la recherche</a>
             {filter && <a href={'/bibliotheque?q=' + encodeURIComponent(term)}>Chercher dans toute la bibliothèque</a>}
           </p>
-        ) : !filter && (
-          <nav className="library-shortcuts" aria-label="Accès directs">
-            <a href="/bibliotheque/mondes">Livres du Monde</a>
-            <a href="/regles">Règles du jeu</a>
-            <a href="/bibliotheque/lignages">Lignages</a>
-            <a href="/regles/lexique">Lexique</a>
-          </nav>
-        )}
-        {filter === 'mondes' && !term && <ImperialArms />}
-        {!filter && !term && (
-          <figure className="library-hero">
-            <img
-              src="/art/bibliotheque/solance.webp"
-              alt="Une archiviste consulte un grand livre sous la verrière orbitale des archives."
-              width="1280"
-              height="853"
-              fetchPriority="high"
-            />
-            <figcaption>La salle de lecture de Solance</figcaption>
-          </figure>
-        )}
+        ) : null}
         <div className={filter ? 'library-collection' : 'library-collections'}>
           {visible.map(([k, title, items]) => (
             <section className="panel library-section" key={k}>
-              {!term && ((k === 'mondes' && !filter) || k === 'lignages') && (
-                <figure>
-                  <img
-                    src={'/art/bibliotheque/' + (k === 'mondes' ? 'atlas' : 'lignages') + '.webp'}
-                    loading="lazy"
-                    width="880"
-                    height="587"
-                    alt={
-                      k === 'mondes'
-                        ? 'Une cartographe règle une sphère armillaire au-dessus de son atlas.'
-                        : 'Les portraits d’un lignage et ses sceaux sur un registre déplié.'
-                    }
-                  />
-                </figure>
-              )}
+              {!term && k === 'articles' && <p>Les chroniques et les articles proposés aux archives paraissent ici après leur publication.</p>}
+              {!term && k === 'complaintes' && <p>Les chants et récits en vers publiés aux archives se lisent ici.</p>}
               {!filter && <h2>{title}</h2>}
               {items.length ? (
                 <>
@@ -793,7 +778,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
                     <IllustratedWorldBooks books={world} />
                   ) : (
                     <Listing
-                      items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
+                      items={[...items]}
                     />
                   )}
                   {k === 'lignages' && (
@@ -808,7 +793,10 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
                   )}
                 </>
               ) : (
-                <Empty>Aucune publication pour le moment.</Empty>
+                <>
+                  <Empty>Aucune publication pour le moment.</Empty>
+                  {(k === 'articles' || k === 'complaintes') && <a href="/bibliotheque/contribuer">Proposer {k === 'complaintes' ? 'une complainte' : 'une chronique ou un article'}</a>}
+                </>
               )}
             </section>
           ))}
