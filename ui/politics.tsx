@@ -8,7 +8,14 @@ import { Area, Btn, Empty, Form, GameNav, Input, Page, Panel, Select, type R, ty
 import { catalogue } from '../lib/catalogue'
 
 const home = '/jeu/politique'
-const sections = { conseil:'Conseil de Maison', lettre:'Correspondances', agora:'Agora', lois:'Deux chambres' }
+const sections = {
+  conseil: 'Conseil de Maison',
+  lettre: 'Correspondances',
+  agora: 'Agora',
+  saison: 'Saison mondaine',
+  lois: 'Deux chambres',
+  hrp: 'Hors-jeu',
+}
 const label = (id: string) => catalogue.houses.find(h=>h.id===id)?.name ||
   ({lords:'Chambre des Lords',guildes:'Chambre des Guildes',commerce:'Commerce',sciences:'Sciences',arts:'Arts'} as Record<string,string>)[id] || id
 const when = (date: Date) => new Date(date).toLocaleString('fr-BE',{timeZone:'Europe/Brussels',dateStyle:'medium',timeStyle:'short'})
