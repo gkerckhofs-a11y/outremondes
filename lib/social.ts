@@ -1,5 +1,7 @@
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
 import { member, memberSql, uuid } from './politics'
+import {randomUUID} from 'node:crypto'
+import {encounterAction} from './encounter-actions'
 
 export const receptionKinds = ['Conseil de Maison','Bal','Mariage','Funérailles','Banquet diplomatique',
   'Salon littéraire','Audience seigneuriale','Visite de courtoisie','Investiture','Réception des débutants']
@@ -46,6 +48,8 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     await db.query(`INSERT INTO social_receptions(id,host,kind,title,invitation,starts_at,practical)
       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING`,[id,a.id,f.format,field(f,'titre',140),field(f,'texte',2500),time.instant,field(f,'pratique',1200,false)])
   } else {
+    const extension=await one(db,'SELECT revision FROM gn_events WHERE event=$1',[id])
+    if(extension)return encounterAction(db,a,{...f,rencontre:id,version:f.version||String(extension.revision),requete:f.requete||randomUUID()})
     const event=await one(db,'SELECT *,starts_at>now() upcoming FROM social_receptions WHERE id=$1',[id])
     requireThat(event && !event.cancelled && event.upcoming,'social','Cette réception est close.')
     if(operation==='inviter'){

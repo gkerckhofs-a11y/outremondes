@@ -26,3 +26,4 @@ jobs:
       - run: npm run test:e2e
       - run: npm run test:guerres
       - run: npm run test:professions
+      - run: npm run test:rencontres

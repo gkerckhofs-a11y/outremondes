@@ -10,6 +10,7 @@ import '@fontsource/source-sans-3/latin-400.css'
 import '@fontsource/source-sans-3/latin-600.css'
 import './style.css'
 import './court.css'
+import './rencontres.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:

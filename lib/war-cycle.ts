@@ -1,5 +1,6 @@
 import { one, requireThat, rows, type Db } from './db'
 import { available, houseAccount, post, type Move } from './economy-ledger'
+import {effectAtFreeze} from './encounter-effects'
 import { commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
 import { assignRetreats, paidCount, resolveLand, type Army, type Order } from './war-resolver'
 
@@ -102,7 +103,12 @@ export async function freezeWar(db: Db, cycle: number) {
     const c = await commandRight(db, o.issuer, o.army, cycle)
     permissions[o.army] = Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
   }
-  await db.query('INSERT INTO war_freezes VALUES($1,$2,$3)', [cycle, JSON.stringify(await warMap(db, cycle)), permissions])
+  const terrain=await warMap(db,cycle)
+  for(const x of await effectAtFreeze(db,cycle)){
+    const site=terrain.find(s=>s.id===x.site&&!s.protected)
+    if(site)site.encounterEffect={kind:x.kind,army:x.army}
+  }
+  await db.query('INSERT INTO war_freezes VALUES($1,$2,$3)', [cycle, JSON.stringify(terrain), permissions])
 }
 export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<string> = new Set()) {
   if (!await warEnabled(db)) return

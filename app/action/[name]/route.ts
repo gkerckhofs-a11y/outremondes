@@ -1,3 +1,4 @@
+import {encounterAction} from '../../../lib/encounter-actions'
 import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
 import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
@@ -172,6 +173,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'profession':
               await professionalAction(db,a,f)
               msg = 'Votre acte professionnel a été enregistré.'
+              break
+            case 'rencontre':
+            case 'régie-rencontre':
+              dest=await encounterAction(db,a,f,name==='régie-rencontre')
               break
             case 'régie-professions':
               await professionalStaff(db,a,f)

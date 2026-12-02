@@ -52,11 +52,16 @@ export async function salonCard(db: Db, person: string, id: string) {
     technique: string
     question: string
   }>(db, `SELECT c.id,c.owner,c.title,c.brief,c.source,c.model,c.technique,c.question FROM pro_cards c JOIN pro_players p ON p.id=$1
-    WHERE c.id=$2 AND c.owner IS NOT NULL AND (c.owner=$1 OR EXISTS(SELECT FROM pro_guests g WHERE g.card=c.id AND g.person=$1 AND g.active))`, [person, id])
+    LEFT JOIN gn_editions d ON d.card=c.id LEFT JOIN gn_props x ON x.id=d.prop LEFT JOIN gn_events e ON e.event=x.event
+    LEFT JOIN social_receptions r ON r.id=e.event LEFT JOIN social_guests g ON g.reception=e.event AND g.guest=p.account
+    WHERE c.id=$2 AND c.owner IS NOT NULL AND (d.card IS NULL AND (c.owner=$1 OR EXISTS(SELECT FROM pro_guests z WHERE z.card=c.id AND z.person=$1 AND z.active))
+      OR d.card IS NOT NULL AND d.version=x.version AND x.active AND e.ends_at>statement_timestamp() AND NOT r.cancelled AND
+      (r.host=p.account AND e.state IN ('brouillon','publié') OR e.state='publié' AND g.reply='accepté' AND (x.early OR r.starts_at<=statement_timestamp() OR
+      EXISTS(SELECT FROM gn_delegations m WHERE m.event=e.event AND m.account=p.account AND m.scope='atelier' AND m.active AND m.until_at>statement_timestamp()))))`, [person, id])
   if (!v)
     return
-  const notes = await rows(db, `SELECT n.skill,n.note FROM pro_notes n JOIN pro_players p ON p.id=$1 WHERE n.card=$2 AND
-    (n.skill=ANY(p.skills) OR $3 AND $4::uuid IS NULL) ORDER BY n.skill`, [person, v.model || v.id, v.owner === person, v.model])
+  const notes = await rows(db, `SELECT n.skill,n.note,NOT(n.skill=ANY(p.skills)) AND EXISTS(SELECT FROM gn_shares s WHERE s.card=$5 AND s.person=p.id AND s.skill=n.skill) AS transmitted FROM pro_notes n JOIN pro_players p ON p.id=$1 WHERE n.card=$2 AND
+    (n.skill=ANY(p.skills) OR $3 AND $4::uuid IS NULL AND NOT EXISTS(SELECT FROM gn_editions WHERE card=$5) OR EXISTS(SELECT FROM gn_shares s WHERE s.card=$5 AND s.person=p.id AND s.skill=n.skill)) ORDER BY n.skill`, [person, v.model || v.id, v.owner === person, v.model, v.id])
   const reading = await one(db, 'SELECT id,state,result FROM pro_analyses WHERE card=$1 AND person=$2 ORDER BY cycle DESC,id DESC LIMIT 1', [id, person])
   return { ...v, notes, reading }
 }
@@ -75,9 +80,16 @@ export async function salon(db: Db, p: Professional, f: Fields) {
     await db.query('INSERT INTO pro_cards(id,owner,model,title,brief,source,technique,question) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [id, p.id, model, source.title, source.brief, source.source, source.technique, source.question])
     return
   }
+  if (op === 'retirer-analyse') {
+    const n = await openForOrders(db, Number(f.cycle))
+    requireThat(await one(db, "UPDATE pro_analyses SET state='retirée' WHERE id=$1 AND card=$2 AND person=$3 AND cycle=$4 AND state='engagée' RETURNING id", [id, uuid(f.support), p.id, n]), 'analyse', 'Lecture indisponible.')
+    await finishSlots(db, n, 'analyse', id, false)
+    return
+  }
   const card = await salonCard(db, p.id, uuid(f.support))
   requireThat(card, 'support', 'Ce support est indisponible.')
   if (op === 'inviter-salon' || op === 'retirer-invité') {
+    requireThat(!await one(db,'SELECT FROM gn_editions WHERE card=$1',[card.id]),'carton','Ce support utilise les cartons de la rencontre.')
     const recipient = await profile(db, uuid(f.personne))
     requireThat(card.owner === p.id && recipient && recipient.id !== p.id && (op === 'retirer-invité' || await mayContact(db, p.id, recipient.id)), 'invitation', 'L’hôte désigne un invité disponible.')
     if (op === 'retirer-invité') {
@@ -90,11 +102,6 @@ export async function salon(db: Db, p: Professional, f: Fields) {
     return
   }
   const n = await openForOrders(db, Number(f.cycle))
-  if (op === 'retirer-analyse') {
-    requireThat(await one(db, "UPDATE pro_analyses SET state='retirée' WHERE id=$1 AND card=$2 AND person=$3 AND cycle=$4 AND state='engagée' RETURNING id", [id, card.id, p.id, n]), 'analyse', 'Lecture indisponible.')
-    await finishSlots(db, n, 'analyse', id, false)
-    return
-  }
   requireThat(op === 'analyse-support' && card.model && card.technique && p.skills.includes(card.technique), 'analyse', 'Ce modèle requiert une aptitude et une question préparée.')
   const prev = await one(db, 'SELECT * FROM pro_analyses WHERE id=$1', [id])
   if (prev) {

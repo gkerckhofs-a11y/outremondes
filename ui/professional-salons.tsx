@@ -15,14 +15,15 @@ function CardFields({ model = false }: { model?: boolean }) {
 }
 export async function SalonDesk({ p, cycle, q }: Desk & { q: Search }) {
   const db = pool(), id = q.support || '', n = cycle?.number || 0
-  const list = await rows(db, `SELECT c.id,c.title FROM pro_cards c WHERE c.owner=$1 OR EXISTS(SELECT FROM pro_guests g WHERE g.card=c.id AND g.person=$1 AND g.active)
+  const list = await rows(db, `SELECT c.id,c.title FROM pro_cards c WHERE NOT EXISTS(SELECT FROM gn_editions d WHERE d.card=c.id) AND (c.owner=$1 OR EXISTS(SELECT FROM pro_guests g WHERE g.card=c.id AND g.person=$1 AND g.active))
     ORDER BY c.title,c.id`, [p.id])
   const card = list.some(x => x.id === id) ? await salonCard(db, p.id, id) : undefined
   const hosts = await rows(db, 'SELECT c.id,c.title FROM pro_card_hosts h JOIN pro_cards c ON c.id=h.card WHERE h.person=$1 ORDER BY c.title,c.id', [p.id])
   const canInvite = card?.owner === p.id
   const contacts = canInvite ? await rows(db, 'SELECT id,name FROM pro_players WHERE id<>$1 AND (published OR house=$2) ORDER BY name', [p.id, p.house]) : []
   const guests = canInvite ? await rows(db, 'SELECT p.id,p.name FROM pro_guests g JOIN pro_players p ON p.id=g.person WHERE g.card=$1 AND g.active ORDER BY p.name', [id]) : []
-  return <><Panel title="Salons et lectures">{list.length ? <ul>{list.map(v => <li key={v.id}><a href={at('salons') + '&support=' + v.id}>{v.title}</a></li>)}</ul> : <Empty>Aucun support ne vous attend pour l’instant.</Empty>}
+  const pending=cycle?.trading?await rows(db,"SELECT a.id,a.card FROM pro_analyses a JOIN gn_editions d ON d.card=a.card WHERE a.person=$1 AND a.cycle=$2 AND a.state='engagée'",[p.id,n]):[]
+  return <><Panel title="Salons et lectures">{pending.map(x=><Act key={x.id} op="retirer-analyse" view="salons" values={{id:x.id,support:x.card,cycle:n}} label="Libérer mon créneau de lecture de rencontre"/>)}{list.length ? <ul>{list.map(v => <li key={v.id}><a href={at('salons') + '&support=' + v.id}>{v.title}</a></li>)}</ul> : <Empty>Aucun support ne vous attend pour l’instant.</Empty>}
     {id && !card && <p>Ce support est indisponible.</p>}
     <details className="record"><summary>Recevoir mes invités dans un salon</summary><Act view="salons" op="créer-salon" label="Préparer le support local"><CardFields /><p>Les invités lisent une présentation commune et les notes destinées à leurs compétences.</p></Act></details>
     {hosts.length > 0 && <details className="record"><summary>Recevoir autour d’un modèle reconnu</summary><Act view="salons" op="ouvrir-modèle" label="Préparer la présentation"><Select name="modele" label="Modèle confié par le greffe" items={hosts.map(m => [m.id, m.title])} required /></Act></details>}</Panel>

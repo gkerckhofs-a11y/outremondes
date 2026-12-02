@@ -40,6 +40,10 @@ Le [guide du pilote](docs/pilote.md) explique comment démarrer PostgreSQL, char
 
 Le [compte rendu du correctif V0.5](docs/recette-correctif-lot-1.md) présente la migration, les cas de noblesse et les parcours vérifiés.
 
+## Rencontres grandeur nature · lot 6
+
+La Saison mondaine accueille le bal, l’enquête de salon et les missions sur cartes de la campagne d’essai. Le guide présente le parcours de l’hôte, les supports imprimables et la démonstration privée. [Guide des rencontres et de la régie mobile](docs/lot-6-rencontres.md)
+
 ## Documents de conception
 
 Le Ludificateur, dossier des 29 et 30 novembre 2026. Les documents de travail sont conservés dans le [dossier Développement](https://drive.google.com/drive/folders/1mxvuC9M85gGQXKEe2dWw7gufd6jUe9gu).

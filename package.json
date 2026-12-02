@@ -25,15 +25,19 @@
     "db:staff": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts staff",
     "test:professions": "node --import tsx scripts/recette-professions.ts",
     "essai:professions": "node --import tsx scripts/recette-professions.ts --visite",
-    "charge:professions": "node --import tsx scripts/charge-professions.ts"
+    "charge:professions": "node --import tsx scripts/charge-professions.ts",
+    "test:rencontres": "node --import tsx scripts/recette-rencontres.ts",
+    "essai:rencontres": "node --import tsx scripts/recette-rencontres.ts --visite"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "5.3.0",
     "@fontsource/source-sans-3": "5.3.1",
+    "jsqr": "1.4.0",
     "next": "16.4.6",
     "nodemailer": "10.6.2",
     "otpauth": "9.6.0",
     "pg": "8.23.1",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6"

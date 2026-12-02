@@ -23,6 +23,9 @@ const atlasTables = [
   'welcome_settings',
   'official_name_history',
 ] as const
+const encounterMigration = '014-rencontres.sql'
+const encounterTables = ['gn_events','gn_delegations','gn_guest_options','gn_programme','gn_appointments','gn_partners','gn_seats','gn_scenarios','gn_props','gn_editions','gn_shares','gn_messages','gn_incidents','gn_templates','gn_effect_plans','gn_template_events','gn_missions','gn_scene_cards','gn_treatments','gn_facts','gn_effects','gn_windows','gn_goals','gn_referees','gn_findings','gn_scores','gn_receipts'] as const
+const isEncounter = (table: string) => encounterTables.some(t=>t===table)
 const professionalMigration = '013-professions.sql'
 const professionalTables = ['pro_mandates','pro_affiliations','pro_listings','pro_contracts','pro_lessons','pro_evidence','pro_marks','pro_grades','pro_reviews','pro_leads','pro_lead_readers','pro_studies','pro_dossier_rights','pro_dossier_sales','pro_art','pro_art_votes','pro_art_counts','pro_prestige','pro_slots','pro_seals','pro_facilities','pro_lab_users','pro_science_models','pro_research','pro_knights','pro_honors','pro_novices','pro_knight_reviews','pro_relics','pro_custody','pro_communions','pro_champions','pro_chapter_seals','pro_cells','pro_confidences','pro_private_missions','pro_distinctions','pro_cards','pro_notes','pro_card_hosts','pro_guests','pro_analyses','pro_art_guild_votes','pro_house_dossiers','pro_agenda'] as const
 const isProfessional = (table: string) => professionalTables.some(t=>t===table)
@@ -71,6 +74,7 @@ const tables = [
   ...economyTables,
   ...warTables,
   ...professionalTables,
+  ...encounterTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -88,6 +92,7 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(encounterMigration) || !isEncounter(t)) &&
         (migrations.includes(professionalMigration) || !isProfessional(t)) &&
         (migrations.includes(warMigration) || !isWar(t)) &&
         (migrations.includes(economyMigration) || !isEconomy(t)) &&
@@ -133,7 +138,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -162,6 +167,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isEncounter(t) && !schema.includes(encounterMigration)) continue
       if (isProfessional(t) && !schema.includes(professionalMigration)) continue
       if (isWar(t) && !schema.includes(warMigration)) continue
       if (isEconomy(t) && !schema.includes(economyMigration)) continue
@@ -199,6 +205,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isEncounter(t) && !copy.migrations.includes(encounterMigration)) continue
       if (isProfessional(t) && !copy.migrations.includes(professionalMigration)) continue
       if (isWar(t) && !copy.migrations.includes(warMigration)) continue
       if (isEconomy(t) && !copy.migrations.includes(economyMigration)) continue

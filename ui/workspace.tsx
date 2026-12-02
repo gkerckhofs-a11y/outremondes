@@ -111,7 +111,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
               <LinkBtn href="/personnage">Mon personnage</LinkBtn>
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
               {landPilot && <a href="/jeu/armees">Mes armées</a>}
-              {economicPilot && <a href="/jeu/professions">Mes activités professionnelles</a>}
+              {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}
               <a href="/regles/regles-iii">Guide des métiers</a>
             </div>
           </Panel>
