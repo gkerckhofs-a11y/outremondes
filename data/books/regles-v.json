@@ -1,0 +1,595 @@
+{
+ "slug": "regles-v",
+ "category": "guide",
+ "title": "Livre V — Les Guerres de l’Imperium",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "Ce livre décrit les décisions que les Maisons prennent sur la carte. Pour comprendre un rapport de campagne, repérez d’abord où se trouvent les forces et ce que leurs commandants ont demandé. Les rencontres en présence des joueurs sont détaillées dans le Livre VII."
+  ],
+  [
+   "p",
+   "Les exemples se déroulent sur les mêmes planètes que celles de l’Atlas. Gardez la carte à portée de main pour suivre les trajets et comparer les soutiens."
+  ],
+  [
+   "p",
+   "Le bouclier nobiliaire et la lame ordinaire sont des privilèges de statut, pas des unités ni des avantage sur la carte. Seul un chevalier reconnu avec garde de la lame sacrée, armure et communion active peut prétendre au +1 de champion selon les règles 26, 67 et 113, dans les plafonds existants. Un noble titré ou de lignage n’est pas un champion du seul fait de son équipement. Un duel d’honneur n’entraîne aucun changement de titre, unité, contrôle ou fief hors acte ou mission reconnue."
+  ],
+  [
+   "h",
+   "1. Avant de mobiliser les forces"
+  ],
+  [
+   "p",
+   "Les Maisons peuvent vivre de leur diplomatie, de leurs activités économiques et de leurs services. Toutes conservent leurs droits défensifs et politiques. Une offensive d’expansion exige le mode Expansion, des forces entretenues, un mandat, des ressources, un trajet connu et les autorisations de circulation."
+  ],
+  [
+   "h",
+   "Règle 105. Deux modes de jeu, une seule communauté"
+  ],
+  [
+   "p",
+   "Chaque Maison peut fonder son lignage, réunir son Conseil, négocier, créer des œuvres et participer aux institutions, au commerce et aux rencontres. Toute Maison reconnue peut recevoir son premier fief et sa dotation selon les règles 16 et 52. La progression féodale dépend des allégeances et des effectifs."
+  ],
+  [
+   "p",
+   "Mode Conservation : posséder et exploiter les fiefs reconnus, conserver leurs revenus, commercer, réparer les ouvrages existants, entretenir ou remplacer les forces dans le plafond de la règle 106, tenir et défendre ses positions, reprendre ses fiefs dont le titre lui appartient encore, se replier, réorganiser ses forces dans les limites autorisées, soutenir la défense d’un allié et soutenir une offensive alliée limitée. Une Maison en conservation peut être riche, reconnue et politiquement puissante."
+  ],
+  [
+   "p",
+   "Mode Expansion : les mêmes droits, auxquels s’ajoutent les conquêtes de nouveaux fiefs et zones territoriales, l’accroissement des effectifs militaires, la construction d’infrastructures de croissance, le développement des productions, les implantations propres et la commande d’expéditions à finalité d’expansion. Les droits de passage, les coûts en crédits fictifs, les mandats, les conditions matérielles et les défenses adverses restent applicables."
+  ],
+  [
+   "p",
+   "L’Expansion s’applique à l’ensemble de la Maison. Son activation relève d’une décision de son Conseil."
+  ],
+  [
+   "p",
+   "Le mode Expansion autorise de nouveaux projets dans tous les systèmes ouverts. Une Maison doit réunir elle-même les mandats, les unités et les ressources nécessaires à chaque action. Les titres, les sceaux, le prestige et les voix restent acquis selon leurs règles propres."
+  ],
+  [
+   "p",
+   "En conservation, les ordres Attaquer et Assiéger sont permis seulement pour reprendre un fief dont la Maison reste titulaire légitime ; ils ne permettent ni conquête d’un monde neutre, ni acquisition d’une zone orbitale nouvelle, ni prise de possession chez un autre seigneur. Soutenir une défense reste autorisé selon les plafonds ordinaires. Pour une offensive alliée d’expansion, la Maison en conservation peut fournir un seul groupe de soutien par cycle, plafonné à +2 comme les autres soutiens ; le groupe principal doit être une Maison en expansion. Le soutien part d’un emplacement déjà autorisé, ne déplace pas les unités du groupe et n’accorde aucun titre, unité, nouvelle occupation ou promesse de cession future à la Maison en conservation. Les alliés peuvent négocier une rémunération en crédits ou ressources fictifs."
+  ],
+  [
+   "p",
+   "Les droits d’expansion et de commandement appartiennent à chaque Maison. Ni le suzerain, ni un vassal, un allié ou une guilde ne peut les prêter. Les acquisitions par prête-nom et les cessions destinées à contourner la conservation sont refusées. Les métiers restent ouverts dans les deux modes. Une guilde peut agir pour ses propres projets et biens sans acquérir de fief au bénéfice d’une Maison non autorisée."
+  ],
+  [
+   "h",
+   "Règle 106. Activer, résilier et conserver son patrimoine"
+  ],
+  [
+   "p",
+   "Le mode stratégique d’une Maison est fixé à l’ouverture du cycle de quatorze jours. L’activation de l’Expansion, autorisée par le Conseil, prend effet au prochain cycle annoncé. À son expiration, la Maison conserve les droits du cycle en cours, puis revient en Conservation."
+  ],
+  [
+   "p",
+   "À la transition, aucune planète, ressource, unité, infrastructure ou dignité reconnue n’est confisquée du seul fait du retour en conservation. Les occupations, guerres, dettes, frais, droits territoriaux, serments et procédures de justice continuent selon les règles ordinaires. La Maison ne reçoit aucune immunité nouvelle. Les opérations d’expansion déjà valablement résolues dans un cycle payé conservent leurs effets. Un projet ou une acquisition nouvelle non encore validé à la clôture de ce cycle n’est pas exécuté après désactivation ; une clause future incompatible est suspendue ou renégociée selon ses termes, sans effacer les obligations déjà nées."
+  ],
+  [
+   "p",
+   "Le plafond de conservation est fixé séparément pour les légions et les escadres. Pour une nouvelle Maison : une légion de départ, aucune escadre. Lors d’un retour à la conservation, figer le nombre d’unités existantes de chaque type à la clôture du dernier cycle en expansion, après pertes, dissolutions et projets régulièrement achevés ; les unités effectivement reconnues mais disponibles à l’ouverture suivante sont incluses une seule fois. La Maison conserve ce plafond tant qu’elle reste en conservation. Elle peut remplacer les pertes jusqu’à ce plafond, aux coûts et conditions normaux, sans recruter au-delà, ni créer de chantier ou de capacité nouvelle. Les unités existantes impayées comptent dans le plafond ; leur réorganisation ne permet aucun double recrutement."
+  ],
+  [
+   "p",
+   "Les forces en conservation peuvent tenir leurs positions déjà acquises, se replier selon la règle 75, se redéployer entre leurs fiefs légitimes et leurs zones orbitales déjà reconnues et accessibles, et rester sur des emplacements alliés déjà autorisés selon les traités en vigueur. Elles ne peuvent étendre leur réseau de stationnement militaire à des domaines étrangers nouveaux. Les remplacements sont réalisés sur leurs fiefs légitimes contrôlés et respectent les chantiers et places disponibles. Une Maison qui réactive le mode Expansion retrouve les droits d’expansion au cycle prévu, sans nouvelle dotation et sans réinitialiser ses engagements."
+  ],
+  [
+   "p",
+   "Une ancienne puissance peut donc perdre des fiefs au fil des conflits ou les conserver grâce à ses forces, ses ressources et ses alliances. Le déclin n’est ni automatique ni garanti. Le maintien de sa famille, de son réseau féodal, de ses membres et de ses droits politiques ne dépend pas du paiement. Les événements et produits commerciaux facultatifs ne donnent aucun droit supplémentaire de conquête."
+  ],
+  [
+   "h",
+   "Règle 61. Principe général"
+  ],
+  [
+   "p",
+   "Les commandants donnent leurs ordres en secret, négocient leurs soutiens et financent leurs forces. Les ordres se résolvent simultanément. Les forces disponibles et les décisions des commandants déterminent le résultat, sans jet de dé."
+  ],
+  [
+   "p",
+   "Le joueur n’incarne pas physiquement chaque soldat d’une légion. Les unités représentent des forces fictives dont la taille réelle n’est pas chiffrée. Les joueurs dirigent ces forces par les mandats de leur Maison ou de leur compagnie. Une perte stratégique ne tue pas automatiquement un personnage joueur."
+  ],
+  [
+   "h",
+   "Règle 62. Les deux niveaux du plateau"
+  ],
+  [
+   "p",
+   "Au niveau orbital, chaque système possède un nœud territorial militaire distinct de sa porte neutre. Une flottille y est stationnée ; elle peut tenir cette zone, rejoindre une zone adjacente, soutenir une opération ou en disputer le contrôle. La porte elle-même et les installations protégées des Passeurs ne sont jamais des cibles ordinaires. Le contrôleur de la zone peut accorder des droits de transit militaire ; il ne possède ni les arches ni toutes les planètes du système."
+  ],
+  [
+   "p",
+   "Au niveau planétaire, chaque fief est un emplacement distinct pour une armée. Les fiefs d’un même système sont adjacents pour les déplacements locaux. Une armée peut rejoindre un fief d’un système directement relié moyennant un service des Passeurs et les autorisations militaires territoriales prévues à la règle 66. Les navires de transport sont abstraits ; une flottille représente les moyens militaires de contrôle orbital, non tous les transports. Les nœuds neutres des portes n’accueillent pas de groupes de conquête."
+  ],
+  [
+   "p",
+   "Le moteur distingue le contrôle de chaque nœud et le propriétaire des forces stationnées. Un groupe peut se trouver dans un lieu ami avec l’accord de son contrôleur sans en devenir propriétaire. Chaque nœud planétaire ou orbital accueille un seul groupe principal à la fois, tous propriétaires confondus. Les groupes alliés coopèrent par des soutiens, non par empilement illimité."
+  ],
+  [
+   "h",
+   "Règle 63. Les groupes de forces"
+  ],
+  [
+   "p",
+   "Une légion vaut 1 point de force terrestre. Une escadre vaut 1 point de force orbitale. Une armée regroupe de 1 à 3 légions ; une flottille de 1 à 3 escadres. Les unités doivent être entretenues pour contribuer. Le commandant, le propriétaire et la source logistique sont enregistrés pour chaque groupe. Une Maison peut disposer de plusieurs groupes, à condition de pouvoir les financer et de disposer d’emplacements légaux."
+  ],
+  [
+   "p",
+   "Le nombre de groupes stationnés ne peut dépasser le nombre d’emplacements effectivement disponibles. Le recrutement ajoute une unité à un groupe du propriétaire ou crée un groupe dans un lieu libre. Un transfert d’unités entre deux groupes adjacents peut être réalisé en temps de paix comme ordre de réorganisation, avec accord des deux propriétaires s’ils sont distincts et paiement des frais de déplacement ; il ne peut dépasser le plafond de trois. Une réorganisation ne peut jamais être réalisée en même temps qu’une offensive ou un soutien du groupe."
+  ],
+  [
+   "p",
+   "Les forces terrestres n’attaquent pas directement une porte, et les forces orbitales ne conquièrent pas directement une planète. Une victoire orbitale peut modifier l’accès au système, ce qui facilite ou retarde une future campagne terrestre. Une flottille n’obtient aucun titre planétaire."
+  ],
+  [
+   "h",
+   "Règle 64. Le conseil de guerre"
+  ],
+  [
+   "p",
+   "Chaque Maison dispose d’un Conseil décisionnel, d’un espace de commandement privé, d’une carte des informations autorisées et d’un registre de mobilisation. Le Conseil fixe les orientations et les mandats d’engagement ; les commandants habilités programment les ordres dans ce cadre sans exiger un vote sur chaque clic. Le suzerain peut proposer des objectifs, des dates et des engagements de soutien, mais chaque Maison conserve la décision relative à ses propres forces. Les promesses de mobilisation restent distinctes des ordres effectivement saisis."
+  ],
+  [
+   "p",
+   "Le Lord peut désigner un officier et un suppléant pour chacun des groupes dans les limites des mandats collectifs. La dernière version validée par une personne habilitée avant la clôture fait foi ; l’historique identifie les modifications. Sans ordre transmis, le groupe exécute Tenir, sous réserve de son entretien. Un ordre permanent Tenir ou Défendre peut être enregistré."
+  ],
+  [
+   "h",
+   "Les deux modes en une minute"
+  ],
+  [
+   "p",
+   "Conservation : tenir, défendre, reprendre un fief dont on détient le titre, se replier, remplacer les forces dans le plafond, réorganiser dans les limites reconnues et soutenir les alliés. Expansion : ces droits, plus l’accroissement des forces, les projets de croissance et les nouvelles conquêtes. Le mode est fixé par cycle et la résiliation n’annule ni une dette ni une guerre."
+  ],
+  [
+   "h",
+   "2. Le plateau et les routes"
+  ],
+  [
+   "p",
+   "Dans un système, repérez trois lieux. La Porte des Passeurs assure le passage. La zone orbitale accueille les escadres. Sur les planètes se trouvent les armées. Une victoire en orbite concerne cette zone uniquement. Pour savoir quels systèmes communiquent, suivez les liaisons tracées sur la carte."
+  ],
+  [
+   "h",
+   "Règle 65. Les ordres"
+  ],
+  [
+   "p",
+   "Chaque groupe reçoit un seul ordre par cycle. Les projets des fiefs sont indépendants. Les ordres de conquête et d’expansion exigent le mode Expansion pour la Maison propriétaire ; les ordres de défense, reprise du titre légitime, soutien et conservation respectent les limites des règles 105 et 106. Les ordres visant une porte neutre sont refusés."
+  ],
+  [
+   "h",
+   "Tenir"
+  ],
+  [
+   "p",
+   "Conserver le lieu occupé. Aucune dépense de mouvement. Le groupe contribue avec sa force entretenue en cas d’attaque. Tenir constitue l’ordre par défaut."
+  ],
+  [
+   "h",
+   "Défendre"
+  ],
+  [
+   "p",
+   "Conserver le lieu et bénéficier de +1 en défense si le groupe est attaqué. Aucune dépense de mouvement. Le bonus ne s’applique pas au groupe qui a donné un autre ordre et se trouve retenu sur place."
+  ],
+  [
+   "h",
+   "Marcher ou naviguer"
+  ],
+  [
+   "p",
+   "Rejoindre un emplacement adjacent accessible, libre au début de la phase et autorisé. Une armée se déplace localement pour 1 C par groupe ; entre systèmes directement reliés, un groupe paie 1 C de mobilisation + le tarif des Passeurs (3 C de référence), plus les droits applicables. Une flottille suit les mêmes coûts intersystèmes. La Guilde consomme 1 N par service exécuté, indépendamment de la taille du groupe (1 à 3 unités). Un mouvement pacifique ne prend pas le contrôle d’un territoire étranger par surprise. Une Maison en conservation ne se redéploie que vers ses fiefs légitimes et zones déjà autorisées au sens de la règle 106."
+  ],
+  [
+   "h",
+   "Attaquer"
+  ],
+  [
+   "p",
+   "Tenter de prendre un nœud territorial étranger ou un monde neutre ouvert à l’expansion ; requiert le mode Expansion, sauf reprise d’un fief dont la Maison est déjà titulaire légitime. Les coûts sont ceux de Marcher ou Naviguer, auxquels s’ajoute la réserve d’occupation si requise. L’autorisation du contrôleur du nœud ciblé n’est pas exigée pour cet assaut ; les autres contrôleurs traversés et les Passeurs doivent avoir autorisé l’opération. Une flottille peut attaquer la zone orbitale territoriale adjacente, jamais l’arche. Un assaut sans opposition peut représenter une colonisation d’un monde neutre ouvert."
+  ],
+  [
+   "h",
+   "Soutenir"
+  ],
+  [
+   "p",
+   "Une armée peut soutenir un assaut ou une défense d’un fief dans son système ; une flottille peut soutenir une opération dans une zone orbitale adjacente. Le soutien désigne exactement le groupe principal et le nœud. Le groupe de soutien reste en place. Le coût de mobilisation est 1 C ; pour une projection orbitale intersystème, réserver également le service des Passeurs et les droits de transit applicables. Le service n’est payé et consommé que si le soutien contribue effectivement. Une Maison en conservation peut soutenir une défense selon les règles communes et un seul assaut d’expansion allié par cycle, depuis un emplacement déjà autorisé ; le bénéficiaire doit avoir le mode Expansion pour l’expansion. Aucun soutien ne transmet une unité ou un titre."
+  ],
+  [
+   "h",
+   "Assiéger"
+  ],
+  [
+   "p",
+   "Une armée peut consacrer un ordre à neutraliser la fortification d’un autre fief de son système. Cet ordre d’offensive exige le mode Expansion, sauf contre un fief dont la Maison reste titulaire légitime. L’armée demeure à son emplacement. L’ordre coûte 2 C + 1 A ; il est résolu après les combats terrestres et n’a d’effet que si l’armée n’a pas été retenue, si la cible n’a pas changé de contrôle et si la fortification était active. La fortification devient inactive au cycle suivant et peut être réparée. Un siège n’attribue aucun titre ni aucune occupation."
+  ],
+  [
+   "h",
+   "Réorganiser"
+  ],
+  [
+   "p",
+   "Transférer une ou plusieurs unités entretenues entre deux groupes adjacents du même propriétaire et du même niveau, ou vers un emplacement ami libre, en respectant les autorisations, les limites de groupe et les frais de déplacement. Les deux groupes existants acceptent l’ordre et n’accomplissent pas d’autre action. La réorganisation est traitée avec les déplacements pacifiques, après les batailles. Elle ne permet jamais de céder des unités à une autre Maison, de dépasser la capacité de conservation ou de créer des forces par prête-nom."
+  ],
+  [
+   "h",
+   "Règle 66. Les droits de passage et les ordres hostiles"
+  ],
+  [
+   "p",
+   "Pour franchir une liaison, une armée ou flottille doit disposer d’une réservation technique des Passeurs et des droits de transit militaire des contrôleurs territoriaux concernés : départ, zones traversées et arrivée. Le contrôleur d’une zone neutre ouverte applique le régime commun publié. L’accord du défenseur ciblé n’est pas requis pour l’assaut sur son domaine ; dans un assaut planétaire direct, si le contrôleur orbital d’arrivée est aussi le défenseur ciblé, son consentement n’est pas requis pour cette opération, mais un contrôleur tiers doit l’autoriser. Un traité permanent peut couvrir plusieurs déplacements. Les civils disposent du régime commun de transit, sous réserve d’embargos reconnus. Les règles 109 et 110 définissent les réservations et les critères de neutralité."
+  ],
+  [
+   "p",
+   "Les droits et réservations sont vérifiés sur l’état de début de phase. Après la phase orbitale, vérifier de nouveau les droits militaires des opérations terrestres ; si un droit précédemment valable est perdu, l’ordre est suspendu et les réserves du passage non effectué sont libérées. Les droits nouvellement acquis ne peuvent ouvrir un trajet militaire qui était interdit au début de la phase. Une conquête orbitale ne modifie ni la garde des portes ni le droit civil de transit. Les changements de droits techniques ou politiques prennent effet selon leur calendrier ; aucune traversée en cascade de plusieurs liaisons dans un tour n’est autorisée."
+  ],
+  [
+   "p",
+   "Une attaque non déclarée ou contraire à un traité peut être matériellement valide et juridiquement fautive. Le moteur constate le fait et les engagements concernés, sans bloquer automatiquement la trahison. Les ordres impossibles techniquement, les dépenses non couvertes et les actions hors périmètre du jeu sont en revanche refusés. Une attaque doit viser un nœud qui n’est pas contrôlé par le propriétaire du groupe, sans groupe appartenant à ce même propriétaire ; un nœud allié peut devenir une cible hostile par rupture d’engagement. Les attaques invalidées par un changement d’accès orbital sont écartées avant la sélection simultanée des assauts terrestres."
+  ],
+  [
+   "h",
+   "Règle 67. Les chevaliers dans la stratégie"
+  ],
+  [
+   "p",
+   "Un chevalier reconnu disposant de sa lame, de son champ et d’une communion valide pour ce cycle peut être affecté comme champion à une armée principale avec son accord. Un chevalier ne peut être affecté qu’à un groupe ; la Maison respecte son plafond de champions du chapitre V. Le champion confère +1 à la force terrestre de l’armée principale en attaque ou en défense si au moins une légion est entretenue. Les chevaliers du Seuil ne sont pas admissibles aux campagnes féodales. Le privilège de la lame et du bouclier nobiliaires ne donne aucun bonus de force stratégique et ne permet pas de désigner un champion sans toutes les conditions chevaleresques."
+  ],
+  [
+   "p",
+   "Le bonus est limité à +1 par camp dans une bataille. Il ne s’applique pas aux flottilles ni aux soutiens. Un chevalier affecté à une armée retenue sur place participe seulement à sa défense. Le résultat stratégique ne détermine pas automatiquement la blessure, la capture ou la mort de ce personnage. Des missions physiques particulières peuvent mettre en jeu d’autres effets annoncés et acceptés."
+  ],
+  [
+   "h",
+   "Règle 68. Préparer les ordres et les réserves"
+  ],
+  [
+   "p",
+   "Avant la clôture, le terminal indique la force du groupe, les droits connus, les dépenses estimées et les erreurs détectées. Le commandant peut choisir le groupe qu’il souhaite soutenir, une cible, les ressources affectées et jusqu’à deux lieux de repli autorisés. Pour une opération nécessitant des soutiens, le groupe principal peut classer les groupes de soutien prévus ; ce classement n’engage pas les commandants concernés."
+  ],
+  [
+   "p",
+   "Les ordres et engagements effectifs sont secrets jusqu’à la résolution. Un adversaire peut négocier, mentir, recueillir des rapports sur les forces connues ou observer les annonces publiques, mais il ne peut consulter les ordres privés d’un autre joueur. La régie dispose d’une vue d’ensemble pour la simulation et les contrôles."
+  ],
+  [
+   "h",
+   "Préparer une opération sans multiplier les démarches"
+  ],
+  [
+   "p",
+   "Le Conseil donne une orientation et un mandat. L’officier examine le trajet et vérifie les autorisations permanentes. Le navigateur ou Passeur habilité prépare la réservation technique. L’intendant vérifie les crédits, l’entretien des unités et les frais. Le commandant saisit l’ordre, la cible, les soutiens attendus, les deux replis possibles et, le cas échéant, le champion. Les traités permanents évitent de solliciter à nouveau chaque autorisation ; la cible d’un assaut n’a pas à consentir à sa propre attaque."
+  ],
+  [
+   "h",
+   "Les coûts à prévoir"
+  ],
+  [
+   "p",
+   "Une armée ou flottille compte une à trois unités. Chacune coûte 1 C et 1 V à l’entretien du cycle (ration locale admissible selon le profil du fief). Un mouvement militaire local coûte 1 C par groupe ; en intersystème, 1 C de mobilisation + tarif de référence 3 C des Passeurs, plus droits éventuels. La Guilde consomme sa propre unité de Nacre pour le service effectué. L’occupation étrangère exige sa réserve de 1 C et une légion entretenue. Pour les projets et autres coûts, consulter le Livre IV."
+  ],
+  [
+   "h",
+   "3. Un cycle stratégique, de la négociation au résultat"
+  ],
+  [
+   "h",
+   "Règle 69. L’ordre de résolution du cycle"
+  ],
+  [
+   "p",
+   "À la clôture, le registre conserve l’état des comptes, des contrats, des positions, des contrôles et des ordres au moment de la clôture. Les étapes sont les suivantes, toujours dans le même ordre."
+  ],
+  [
+   "p",
+   "A. Figer les comptes après productions, livraisons antérieures, achats de secours et transactions du cycle. Constater les droits et obligations échus ; exécuter taxes non déjà prélevées, tributs et paiements automatiques autorisés. Figer les modes de jeu des Maisons et les autorisations collectives ; ne pas dépenser les séquestres indisponibles."
+  ],
+  [
+   "p",
+   "B. Payer l’entretien et signaler ou dissoudre les unités impayées. Traiter les charges des fiefs stériles supplémentaires, réserver l’entretien des occupations et les frais des replis. Valider les ordres, projets, communions et convoyages selon ressources, mode de la Maison et mandats. La Guilde des Passeurs réserve ses unités de Nacre et les clients réservent leurs crédits selon la règle 110, sur le stock disponible avant la phase. Les livraisons de ce cycle ne peuvent financer un passage du même cycle. Refuser les dépenses ou passages non couverts."
+  ],
+  [
+   "p",
+   "C. Résoudre les rapports de renseignement à partir des positions après entretien, avant les mouvements."
+  ],
+  [
+   "p",
+   "D. Résoudre les opérations territoriales orbitales simultanées : assauts, soutiens, replis, déplacements et réorganisations ; comptabiliser les services effectivement exécutés. Aucune opération ne prend le contrôle de l’arche neutre."
+  ],
+  [
+   "p",
+   "E. Vérifier les droits militaires après la phase orbitale ; retirer les ordres terrestres devenus impossibles et libérer les réserves de passage non utilisées. Sélectionner les assauts terrestres selon la règle 71, résoudre les combats simultanément, les replis et déplacements, puis les sièges ; comptabiliser les services réellement exécutés."
+  ],
+  [
+   "p",
+   "F. Exécuter les convois civils réservés et encore possibles à raison d’une étape par convoi, constater les livraisons et régler leurs séquestres. Comptabiliser l’achat de Nacre effectivement livrée aux dépôts des Passeurs pour le prochain cycle. Vérifier les occupations et les réserves, traiter les replis nécessaires, reconnaître les conquêtes neutres admissibles, traiter les projets et recherches et enregistrer les résultats de missions reconnus. Aucune réserve ni production n’est dupliquée."
+  ],
+  [
+   "p",
+   "G. Résoudre les reconnaissances culturelles, constater les engagements stratégiques, les décisions collectives et les titres à régulariser. Vérifier les conditions de conservation après les pertes, préparer les modifications de mode de jeu et les rapports publics et privés. Les affiliations secrètes ne sont pas révélées par un rapport public."
+  ],
+  [
+   "p",
+   "H. Soumettre le résultat à la régie, publier une seule fois après validation, puis ouvrir le cycle suivant et verser les productions selon les nouveaux contrôles."
+  ],
+  [
+   "p",
+   "Les effets des lois, constructions et découvertes qui entrent en vigueur au prochain cycle ne changent pas rétroactivement les ordres déjà clos. Les décisions de justice sont inscrites à l’échéance prévue. Toute correction de la résolution doit être traçable et ne doit pas produire un second versement."
+  ],
+  [
+   "h",
+   "Règle 70. Les conditions de validation"
+  ],
+  [
+   "p",
+   "Le registre vérifie le groupe, le droit du commandant, le mode de jeu, l’autorisation collective applicable, son entretien, la cible, le trajet et les réserves. Une action matériellement ou réglementairement invalide devient Tenir. Les coûts de mobilisation des attaques et soutiens valides sont consommés même si le groupe est retenu ou si le soutien ne contribue pas ; le tarif des Passeurs et leur Nacre ne sont consommés que pour un service réellement exécuté. Les assauts effectifs intersystèmes, même repoussés, constituent un service de projection aller-retour abstrait, facturé une seule fois. Les mouvements, soutiens et replis non exécutés libèrent leur réserve de passage. Les réserves d’occupation ne sont consommées que si l’occupation est effective. Un assaut étranger susceptible de créer une nouvelle occupation est invalide sans réserve de 1 C ; la reprise du titre légitime et un assaut orbital n’exigent pas cette réserve."
+  ],
+  [
+   "p",
+   "Si plusieurs ordres ou projets prétendent consommer les mêmes réserves, les priorités définies avant la clôture s’appliquent ; à défaut, le moteur utilise la date de création la plus ancienne, puis l’identifiant stable de l’action. L’utilisateur peut voir les actions non couvertes. Il n’existe aucune création de ressources par solde négatif."
+  ],
+  [
+   "h",
+   "Avant d’envoyer un ordre"
+  ],
+  [
+   "p",
+   "Avant la clôture : vérifier les droits et le mode de la Maison, financer l’entretien, contrôler les unités et le plafond du groupe, identifier la cible, réserver les frais, confirmer les soutiens, préparer les replis. Le terminal affiche les erreurs connues ; une prévisualisation ne révèle pas les ordres adverses. Après publication, consultez le rapport de résolution avant de tirer des conclusions."
+  ],
+  [
+   "h",
+   "4. Comment une bataille est résolue"
+  ],
+  [
+   "p",
+   "Tous les groupes remettent leurs ordres pour la même échéance. L’heure de connexion ne change pas la priorité. Un assaut peut retenir un groupe, interrompre son ordre ou couper son soutien. Les règles ci-dessous expliquent aussi comment traiter les groupes qui se visent mutuellement."
+  ],
+  [
+   "h",
+   "Règle 71. Les assauts simultanés et les batailles de rencontre"
+  ],
+  [
+   "p",
+   "La résolution est effectuée séparément pour les niveaux orbital et planétaire, sur les positions du début de chaque phase, après validation matérielle des ordres. Pour éviter qu’un même groupe participe à plusieurs combats principaux, le moteur sélectionne d’abord les assauts effectivement engagés, sans appliquer encore leurs résultats. Il représente chaque ordre Attaquer valide par une flèche du nœud occupé par le groupe vers le nœud cible. Les attaques invalides, les simples promesses et les soutiens ne sont pas des flèches d’attaque."
+  ],
+  [
+   "p",
+   "Sélection par vagues : parmi les flèches encore en attente, toutes celles dont le nœud de départ n’est ciblé par aucune autre flèche en attente sont déclarées effectives simultanément. Le moteur retire ces flèches de la liste d’attente et annule les ordres Attaquer des groupes stationnés sur les nœuds effectivement ciblés ; ces groupes sont retenus pour défendre. Les flèches annulées ne retiennent plus leurs anciennes cibles. Le moteur répète cette sélection jusqu’à ce qu’aucune flèche ne reste ou qu’il n’existe plus de départ libre. Les assauts effectifs visant le même nœud sont réunis en un seul combat, même s’ils ont été sélectionnés lors de vagues différentes. Aucune perte, occupation ni retraite n’est appliquée entre les vagues."
+  ],
+  [
+   "p",
+   "Rencontres : lorsqu’il reste des flèches sans départ libre, elles forment des cycles fermés disjoints. Deux groupes qui s’attaquent mutuellement livrent une bataille de rencontre. Un cycle de trois groupes ou davantage forme une rencontre circulaire, représentant des offensives qui se heurtent sans qu’aucun groupe puisse entreprendre une occupation distincte. Tous les groupes de chaque cycle sont engagés une seule fois et restent sur leurs positions de départ. Le moteur fixe les assauts et rencontres avant de calculer les soutiens et les forces. Un groupe dont le nœud subit un assaut effectif est retenu : son autre ordre est annulé et il défend sans bonus Défendre, sauf s’il avait effectivement reçu cet ordre. Seule une attaque effective peut couper un soutien. Les frais de mobilisation des ordres valides demeurent dus ; les frais d’occupation inutilisés sont libérés."
+  ],
+  [
+   "h",
+   "Règle 72. Les soutiens et la force"
+  ],
+  [
+   "p",
+   "Le soutien doit désigner un groupe principal réellement engagé, le bon nœud et le bon type d’opération. Il n’est valable que si le groupe de soutien n’est pas retenu par un assaut effectif et dispose de ses moyens. Lors d’une rencontre, un ordre Soutenir une attaque est admissible s’il désigne le groupe participant et sa cible initiale, selon les conditions de proximité de la règle 65. Aucun soutien de défense n’est appliqué à une rencontre. Les soutiens incompatibles ne donnent aucun bonus et ne sont pas réaffectés. Une armée ou flottille peut soutenir un allié d’une autre Maison sans transférer ses unités au commandant principal."
+  ],
+  [
+   "p",
+   "Chaque soutien valide apporte le nombre de ses unités entretenues, limité à 2. Au maximum deux groupes de soutien contribuent à chaque camp. En cas d’excès, le moteur respecte le classement communiqué par le commandant principal ; à défaut, retient les deux plus forts, puis les identifiants stables en cas d’égalité. Les soutiens valides mobilisés paient leur coût même s’ils excèdent le plafond. Les forces de soutien ne subissent pas les pertes de la bataille principale dans ce format."
+  ],
+  [
+   "p",
+   "Force d’un attaquant = légions ou escadres entretenues du groupe principal + soutiens retenus + bonus de champion terrestre éventuel + éventuel bonus ponctuel de mission validé (au maximum +1)."
+  ],
+  [
+   "p",
+   "Force du défenseur = unités entretenues stationnées + soutiens retenus + 1 si ordre Défendre + 1 si fortification planétaire active + 1 si fief ancestral de la Maison qui le détient légitimement et le contrôle + bonus de champion terrestre éventuel + éventuel bonus ponctuel de mission validé (au maximum +1). Les bonus d’ordre Défendre et de champion exigent au moins une unité entretenue. La fortification et le bonus ancestral peuvent fournir une défense même sans armée ; un soutien à cette défense sans groupe principal n’est pas admis dans cette version. Une zone orbitale territoriale n’a ni bonus ancestral ni bonus de fortification planétaire ; une porte neutre ne peut être attaquée."
+  ],
+  [
+   "p",
+   "Pour une cible inoccupée, la défense vaut zéro, augmentée de 1 si la fortification planétaire est active et de 1 si le fief est ancestral et contrôlé par son titulaire. Un groupe sans unité entretenue ne donne aucune force. Les unités non entretenues n’entrent pas dans le calcul. Le bonus ancestral appartient au premier fief reconnu de chaque Maison, historique ou nouvelle, et ne dépend ni du mode Expansion ni du chef en fonction. Il est fixe, distinct de la fortification, non destructible par un siège et limité à un seul fief par Maison. Il s’applique uniquement à la défense du fief sous le contrôle de son titulaire légitime désigné ; il ne bénéficie pas à un occupant adverse, ne s’ajoute pas à un assaut de reprise et n’est pas utilisé lors d’une rencontre entre forces offensives. La reprise du contrôle légitime le réactive au cycle suivant. Le retour en conservation ne le modifie pas. Si la Maison perd définitivement le titre ancestral, l’ancienne désignation devient inactive ; lors d’une réinstallation reconnue conformément à la règle 76, la régie peut désigner un fief de remplacement si la Maison ne possède plus de fief légitime, sans double désignation active, nouvelle dotation ni transfert arbitraire du bonus."
+  ],
+  [
+   "h",
+   "Règle 73. Les assauts à deux ou plusieurs camps"
+  ],
+  [
+   "p",
+   "Chaque attaque effective constitue un camp distinct, avec un groupe principal et ses soutiens. Des commandants qui souhaitent agir ensemble choisissent avant la clôture un seul groupe principal ; les autres donnent Soutenir. Deux attaques autonomes contre le même lieu ne s’additionnent pas, même si leurs auteurs sont politiquement alliés."
+  ],
+  [
+   "p",
+   "Tous les assauts effectifs visant un même nœud sont résolus ensemble. Si un attaquant possède une force strictement supérieure à celle de chacun des autres camps et du défenseur, il gagne. Si le défenseur possède la force la plus élevée, y compris à égalité avec un ou plusieurs attaquants, il conserve le lieu. Si plusieurs attaquants sont à égalité en tête au-dessus du défenseur, aucun ne remporte le lieu ; le contrôle initial subsiste. Un nœud vide sans contrôle reste libre en cas d’égalité. L’identité du premier ordre transmis ne départage jamais une bataille. Dans une rencontre, chaque participant utilise sa force offensive (unités entretenues, soutiens valides, champion et bonus de mission éventuels), sans bonus de fortification ni d’ordre Défendre. Une force strictement supérieure à toutes les autres remporte la rencontre ; sinon il n’y a pas de vainqueur. Une rencontre ne modifie aucun contrôle et ne donne aucun bonus permanent. Elle affaiblit les groupes et prépare les négociations ou les campagnes ultérieures."
+  ],
+  [
+   "h",
+   "Règle 74. Les pertes"
+  ],
+  [
+   "p",
+   "Dans un assaut ordinaire, chaque groupe attaquant effectivement engagé qui ne gagne pas perd une unité entretenue. Le défenseur vaincu, s’il possède des unités entretenues, en perd une. Un attaquant vainqueur perd également une unité si sa force ne dépasse que d’un point la deuxième force la plus élevée, défenseur compris. Si le défenseur est de force zéro et qu’il n’existe aucun autre attaquant effectif, l’assaut est sans opposition et ne coûte aucune unité. Un défenseur vainqueur perd une unité si sa force est strictement supérieure d’un point à celle du meilleur attaquant ; à égalité, il n’en perd aucune. Dans une rencontre à deux ou plusieurs groupes, chaque participant non vainqueur perd une unité entretenue ; un vainqueur unique perd aussi une unité si l’écart avec la deuxième force est d’un point. En cas d’égalité en tête, tous les participants perdent une unité. Chaque perte est bornée par les unités entretenues du groupe. Les soutiens ne subissent pas les pertes du combat principal."
+  ],
+  [
+   "p",
+   "Une unité non entretenue n’est pas sacrifiée pour éviter la perte d’une unité entretenue. Les groupes dont toutes les unités entretenues ont disparu ne peuvent ni avancer ni occuper une cible. Les unités inactives restantes demeurent à leur emplacement lorsqu’il reste libre pour elles, ou se replient avec le groupe s’il est chassé et si une retraite est possible ; à défaut elles sont dissoutes. Les groupes retenus dont l’assaut a été annulé ne perdent pas d’unité pour cette offensive annulée, mais peuvent en perdre s’ils sont réellement attaqués."
+  ],
+  [
+   "p",
+   "Si le vainqueur d’un assaut perd sa dernière unité entretenue, il ne prend pas le lieu. Le défenseur vaincu doit néanmoins se replier s’il possède des survivants. Le contrôle initial demeure jusqu’à une occupation effective ultérieure. Cette règle évite qu’une force détruite revendique un territoire qu’elle ne peut occuper."
+  ],
+  [
+   "h",
+   "Règle 75. Les replis et les mouvements"
+  ],
+  [
+   "p",
+   "Une armée défensive vaincue peut se replier vers l’un des deux fiefs amis du même système indiqués avant clôture, libres au début de la phase et non pris ni contestés à son terme. Une flottille peut se replier vers une zone orbitale adjacente amie selon les mêmes conditions et les droits militaires ; elle doit avoir réservé 1 C + le service des Passeurs et les droits applicables, consommés seulement si ce repli est exécuté. Une armée réserve 1 C pour son repli local. Les réserves inutilisées sont libérées. Un groupe en conservation conserve ce droit de repli ; ce mouvement n’attribue aucun nouveau contrôle."
+  ],
+  [
+   "p",
+   "Les destinations de repli sont examinées simultanément, après attribution des occupations. Les premiers choix uniques et légaux sont réservés. Si plusieurs groupes réclament le même premier emplacement, aucun n’y est attribué au premier passage ; ils examinent leur deuxième choix, qui doit être légal et encore libre. Les groupes qui n’avaient pas de premier choix légal passent également au second choix. Si des conflits demeurent ou si aucun repli légal n’existe, les survivants concernés sont dissous dans ce format. Les groupes n’ont pas le droit de se replier dans un lieu occupé par un allié. Les replis des occupants dont le contrôle est restitué en fin de résolution utilisent la même procédure, sur les emplacements encore disponibles ; ils ne déplacent pas les groupes déjà attribués. La régie peut donner un résultat narratif aux personnes, sans attribuer de nouvelles unités."
+  ],
+  [
+   "p",
+   "Les attaquants qui échouent restent sur leur emplacement de départ s’ils possèdent des survivants et si celui-ci demeure disponible ; les groupes retenus n’avaient pas quitté cet emplacement. Les groupes engagés en rencontre demeurent également sur leur emplacement de départ, même si l’un d’eux a remporté la rencontre. Un assaut ordinaire victorieux déplace le groupe principal vers la cible, à condition qu’il conserve au moins une unité entretenue et puisse financer l’occupation lorsqu’elle est nécessaire. Les soutiens ne bougent pas."
+  ],
+  [
+   "p",
+   "Les mouvements pacifiques sont traités après les occupations et les replis. Ils ne visent qu’un emplacement libre au début de la phase, dont l’accès était autorisé et qui n’a pas été attribué à un vainqueur, un défenseur ou un groupe en repli. Si plusieurs mouvements réclament le même emplacement, ils sont tous suspendus. Les échanges de positions et chaînes vers des emplacements initialement occupés ne sont pas autorisés. Les réorganisations respectent les mêmes conditions ; elles ne créent pas d’unité supplémentaire ni de droit d’expansion."
+  ],
+  [
+   "h",
+   "Schéma d’une chaîne d’attaques"
+  ],
+  [
+   "p",
+   "A attaque B ; B attaque C ; C attaque D. A engage son assaut contre B. B est retenu et son ordre contre C est annulé. C peut donc engager son assaut contre D. B ne combat pas deux fois comme groupe principal. Si A et B s’attaquent réciproquement sans autre attaque effective, il s’agit d’une rencontre : ils restent sur place, avec les pertes prévues."
+  ],
+  [
+   "h",
+   "Schéma de la défense ancestrale"
+  ],
+  [
+   "p",
+   "Une armée de 2 légions entretenues tient son fief ancestral et a choisi Défendre : force 2 + 1 (ordre) + 1 (fief ancestral) = 4, sans fortification ni soutien. Sur un fief ordinaire : force 3. Une offensive de force 4 contre la défense ancestrale est à égalité, donc échoue. Le bonus ancestral ne bénéficie ni à un occupant adverse ni à l’attaquant qui reprend le fief ; il ne s’applique pas aux zones orbitales. Le fief ancestral reste conquérable."
+  ],
+  [
+   "h",
+   "5. Conquêtes, sièges et paix"
+  ],
+  [
+   "h",
+   "Règle 76. L’occupation, le siège et la paix"
+  ],
+  [
+   "p",
+   "Lorsqu’une armée victorieuse entre dans une planète ennemie, le moteur change le contrôleur militaire et conserve le titulaire légitime, sauf investiture d’un monde neutre ouvert selon la règle 108. L’occupant maintient une légion entretenue et paie 1 C dès la prise, puis à chaque cycle d’occupation ; il reçoit la production réduite au prochain cycle tant que le titre ne lui est pas reconnu. Le crédit est réservé avec l’ordre d’attaque et consommé uniquement si la prise est effective. La reprise de son propre fief ne déclenche pas ce coût. La fortification intacte reste au lieu. Une victoire n’octroie pas les ressources privées du vaincu."
+  ],
+  [
+   "p",
+   "Les stocks et crédits d’une Maison défaite ne sont pas transférés automatiquement au vainqueur. Les biens situés sur un fief occupé peuvent être bloqués dans leur dépôt jusqu’à un accord de retrait, une restitution ou une décision de justice. Une cession de ressources doit être enregistrée. Une Maison peut négocier un traité de paix, une indemnité, un changement d’allégeance ou le partage de droits."
+  ],
+  [
+   "p",
+   "Lorsqu’un siège aboutit, il rend la fortification inactive à l’ouverture suivante. Une flottille qui prend une zone orbitale territoriale modifie son contrôle militaire et ses droits de transit militaire ; elle ne confisque ni les planètes ni la porte des Passeurs. Si le contrôleur militaire quitte la zone ou n’y possède plus de flottille entretenue, le contrôle revient à l’autorité territoriale légitime enregistrée ou à l’administration neutre. Cette vérification a lieu à la fin de la phase orbitale. La garde et le fonctionnement civil de l’arche restent distincts."
+  ],
+  [
+   "p",
+   "La propriété légitime d’un fief peut changer par cession signée, traité de paix, jugement ou investiture d’un monde neutre ouvert. L’acquisition volontaire d’un nouveau fief par une Maison de joueurs nécessite le mode Expansion ; les restitutions et successions qui ne créent pas de nouvelle possession sont distinctes. Les transferts ne permettent pas de contourner la conservation. Une Maison en exil garde son nom, ses membres, son compte, ses relations et ses droits de solliciter une nouvelle protection. Pour éviter l’exclusion, elle reçoit pendant deux cycles une aide de 3 C par cycle, une fois pour cette période d’exil et non cumulable avec l’aide de fondation. Une réinstallation dans un premier fief disponible peut être reconnue même en mode Conservation, mais ne renouvelle pas la dotation de fondation. La réinstallation et la désignation ancestrale exceptionnelle suivent la règle 72 ; elles ne sont pas un moyen d’étendre le patrimoine."
+  ],
+  [
+   "h",
+   "Règle 108. Conquérir un monde neutre"
+  ],
+  [
+   "p",
+   "Chaque monde neutre ouvert possède une fiche de reconnaissance : système, accès, matière produite ou absence de production, résistance, éventuelle fortification, droits des habitants, statut de la charte d’investiture et conséquences annoncées. Des mondes non investissables peuvent être visités et étudiés, mais pas annexés par un ordre ordinaire. Les défenses neutres sont des forces PNJ identifiées, initialisées par la régie ; elles ne se multiplient pas à partir d’une économie fictive illimitée."
+  ],
+  [
+   "p",
+   "Barèmes de campagne : monde libre, défense 0 ; monde gardé, une légion de force 1 ; monde fortifié, deux légions et une fortification, force 3 avec ordre Tenir. Une défense particulière ou un ordre Défendre est indiqué dans la fiche de monde ou le rapport autorisé. Les forces neutres suivent les règles ordinaires de combat, de pertes et de repli prévu ; leurs moyens d’entretien sont déterminés par leur fiche, distincts des comptes joueurs. La régie ne crée pas de renforts surprises après gel des ordres."
+  ],
+  [
+   "p",
+   "Pour conquérir ou coloniser un monde neutre, une Maison en expansion doit connaître le relevé exploitable, disposer d’un groupe terrestre entretenu, obtenir les droits de passage, réserver les coûts normaux d’assaut et 1 C d’occupation, puis engager un ordre Attaquer ou Prendre possession selon le même résolveur. La prise de possession d’un monde de défense 0 est un assaut sans opposition ; elle ne donne aucune perte gratuite au conquérant. Plusieurs Maisons visant le même monde sont départagées par les règles 71 à 75. Un vainqueur sans légion entretenue restante ne reçoit aucun fief."
+  ],
+  [
+   "p",
+   "Si la charte du monde autorise l’investiture à l’issue d’une conquête, la régie constate le contrôle effectif, le paiement d’occupation et la présence de la légion à la fin de résolution ; elle reconnaît le titre au moment de la publication, sans décision arbitraire supplémentaire. La nouvelle planète produit normalement à l’ouverture suivante, avec frais d’administration le cas échéant. Les droits des communautés et concessions explicitement reconnus demeurent. Un monde déjà titré à une Maison ou à une autorité indépendante ne suit pas cette investiture automatique : la victoire crée une occupation, le titre exige un acte valide ou jugement reconnu."
+  ],
+  [
+   "p",
+   "Exemple : une Maison possédant un fief mixte manque d’alliages. Elle achète à un Explorateur un relevé de planète industrielle neutre, obtient les droits nécessaires, réserve une attaque et obtient la victoire avec une légion survivante. Si l’investiture est reconnue, le fief rapporte au cycle suivant 3 C nets de charge d’administration et 4 A, plus la ration locale éventuelle. Ces alliages peuvent financer de nouvelles légions ou être vendus. Le coût de conquête, l’entretien des forces et la disponibilité de mondes accessibles limitent l’expansion. Une Maison en conservation peut soutenir l’offensive, mais ne reçoit pas le nouveau titre par ce soutien."
+  ],
+  [
+   "h",
+   "Règle 80. Le coût d’une victoire"
+  ],
+  [
+   "p",
+   "Une occupation réduit les recettes, exige une présence militaire et bloque des ressources. Les forces coûtent des crédits et des vivres à chaque cycle. Les fiefs supplémentaires acquittent une charge d’administration ; les constructions et recherches sont plafonnées. Les soutiens sont limités et un vassal conserve ses propres armées. La conquête de mondes neutres ouvre des débouchés sans imposer des guerres entre joueurs ; la régie surveille la concentration du patrimoine et maintient des opportunités d’accueil et d’expansion. Ces mécanismes restent à tester à long terme."
+  ],
+  [
+   "p",
+   "Les grandes Maisons doivent pouvoir récompenser leurs vassaux, partager des conquêtes, négocier des concessions et maintenir leurs alliances. Les puissances qui accumulent des possessions sans tenir compte de leurs obligations peuvent voir leurs réseaux se fragmenter. Le moteur ne doit jamais confondre l’étendue d’une bannière avec la disponibilité automatique de toutes ses ressources."
+  ],
+  [
+   "h",
+   "Prendre un monde neutre ou un fief titré"
+  ],
+  [
+   "p",
+   "Un monde neutre ouvert peut être investi après victoire et présence d’une légion entretenue, selon les conditions de sa charte. Un fief déjà titré à une autre Maison ne devient pas automatiquement la propriété du vainqueur : il est occupé, avec les charges et la production réduite prévues. Le titre reste au titulaire jusqu’à un acte reconnu. Les fiefs réservés à l’accueil ne sont pas des objectifs de conquête. Les règles 107 et 112, présentées dans les Livres IV et III, encadrent la disponibilité des mondes et leurs découvertes."
+  ],
+  [
+   "h",
+   "6. Étudier des batailles avant de jouer"
+  ],
+  [
+   "h",
+   "Règle 77. Exemple de bataille à Meros"
+  ],
+  [
+   "p",
+   "Le Lord d’un fief de Teras dispose d’une armée de 3 légions et propose une attaque sur Meros. Il obtient la promesse de deux soutiens terrestres de 2 légions chacun, stationnés sur Ilyne et Ronce, dans le système de la cible. Il affecte un chevalier reconnu à son armée. Le défenseur de Meros possède 3 légions, a ordonné Défendre et dispose d’une fortification active."
+  ],
+  [
+   "p",
+   "Si le Lord a choisi le mode Expansion, le service de passage des Passeurs et les droits territoriaux nécessaires, et si les deux soutiens sont valides et non retenus, sa force vaut 3 + 2 + 2 + 1 = 8. Si Meros constitue un fief ordinaire de son défenseur, la défense vaut 3 + 1 + 1 = 5. L’attaque gagne avec trois points d’écart ; le défenseur perd une légion et replie ses deux survivantes si possible. L’attaquant ne perd aucune légion et occupe Meros sans en devenir automatiquement le titulaire. Si Meros est le fief ancestral du défenseur, sa force vaut 6 ; l’attaque gagne encore avec deux points d’écart. Les deux soutiens peuvent provenir de Maisons en conservation, chacune dans sa limite d’un soutien offensif par cycle."
+  ],
+  [
+   "p",
+   "Si l’un des soutiens a été retenu par un assaut effectif contre son propre fief, l’offensive tombe à 6. Contre une défense ordinaire de 5, l’attaquant gagne de justesse et perd une légion, comme le défenseur. Contre une défense ancestrale de 6, l’égalité favorise le défenseur : l’attaquant perd une légion, sans conquête. Si les deux soutiens manquent, l’offensive tombe à 4 ; contre une défense ordinaire de 5, chaque groupe principal perd une légion, tandis que contre une défense ancestrale de 6, seul l’attaquant perd une légion. Une attaque annulée ne coupe pas un soutien. L’exemple montre que la protection ancestrale renforce la défense sans rendre le fief invincible."
+  ],
+  [
+   "h",
+   "Règle 78. Exemple d’une bataille à trois camps"
+  ],
+  [
+   "p",
+   "Une planète ordinaire vide mais fortifiée a une force défensive de 1. Deux Maisons lancent séparément des assauts effectifs de force 4 et 4. Elles ne s’additionnent pas : les deux attaques sont à égalité au-dessus du défenseur, chacune perd une unité entretenue, et le contrôle initial demeure. Si la seconde avait donné Soutenir au groupe principal de la première au lieu d’Attaquer, la coalition aurait pu remporter le lieu. Dans une chaîne A attaque B, B attaque C et C attaque D, A attaque effectivement B, B est retenu et son ordre vers C est annulé ; C peut donc attaquer D. Si A attaque B et B attaque A sans autre attaque effective contre eux, ils se rencontrent : à force égale de 3 chacun, chacun perd une légion et reste sur place. À forces 3 et 1, le premier conserve ses trois légions et le second perd son unique légion. Aucun fief ne change de contrôle lors d’une rencontre."
+  ],
+  [
+   "h",
+   "Règle 79. Les résultats et les chroniques"
+  ],
+  [
+   "p",
+   "Chaque commandant reçoit son rapport privé : ordre accepté ou refusé, coûts, soutiens effectivement reçus, force calculée, pertes, mouvements et état final. Les informations publiques comprennent les changements de contrôle, les résultats annoncés des conflits et les faits que les règles rendent publics. Les ordres non exécutés et les réserves privées ne sont pas tous publiés. Les ménestrels et chroniqueurs peuvent ensuite interpréter les événements dans leurs œuvres."
+  ],
+  [
+   "p",
+   "Les engagements de soutien sont évalués selon leurs clauses. Un commandant qui a effectivement programmé le soutien mais en a été empêché par une attaque n’est pas automatiquement parjure ; il faut examiner ce qu’il avait promis. Un commandant qui a volontairement donné un ordre incompatible avec son engagement peut être appelé à répondre de sa parole."
+  ],
+  [
+   "h",
+   "Exercice de Conseil de guerre sans combat physique"
+  ],
+  [
+   "p",
+   "Réunissez vos officiers autour d’une carte et représentez avec des pions les forces connues. Examinez trois plans : défense, soutien d’un allié, expansion. Pour chacun, estimez les ressources, permissions, oppositions possibles et replis. Les échanges entre personnages restent libres ; seul le commandant mandaté transmet l’ordre officiel au terminal. Un exercice sur table n’attribue aucune conquête réelle ni perte stratégique."
+  ],
+  [
+   "h",
+   "7. Ouverture progressive des opérations orbitales"
+  ],
+  [
+   "p",
+   "La zone orbitale territoriale et la porte neutre sont distinctes. Les batailles, soutiens et replis orbitaux n’ont d’effet permanent que dans les campagnes où ces opérations sont ouvertes."
+  ],
+  [
+   "p",
+   "Lectures complémentaires : Livre II pour les mandats et traités ; Livre III pour les renseignements et l’exploration ; Livre IV pour les ressources et les passages ; Livre VI pour les champions ; Livre VII pour les rencontres physiques."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ]
+ ]
+}

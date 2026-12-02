@@ -1,0 +1,263 @@
+[
+  {
+    "book": "monde-1",
+    "heading": "Le Congrès de Solance — An 0",
+    "file": "congres-de-solance",
+    "caption": "Les délégations cherchent les termes de la Concorde.",
+    "alt": "Autour d’une table, une femme en vert prend la parole. Un écu et plusieurs bannières se détachent devant la baie orbitale.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-1",
+    "heading": "Prologue — À celui qui franchit le seuil",
+    "file": "seuil-de-l-imperium",
+    "caption": "Entrer à la cour de l’Imperium.",
+    "alt": "Un cortège traverse une galerie ouverte sur l’espace, sous une grande bannière bleue à l’étoile d’or.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-1",
+    "heading": "La Guilde des Arts",
+    "file": "tapisserie-de-cour",
+    "caption": "La cour telle que la conservent les tapisseries.",
+    "alt": "Une tapisserie aux tons de terre représente des dignitaires debout et assis sous les armes impériales.",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "book": "monde-1",
+    "heading": "La première traversée",
+    "file": "premiere-traversee",
+    "caption": "La Nacre noire éveille une Porte du Ciel. Sereïm et Kryos se disputent encore le récit de cette traversée.",
+    "alt": "Des mains gantées tiennent une pierre noire irisée. Derrière une vitre, des voyageurs regardent un petit vaisseau franchir l’arche éclairée.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "La Guerre des Trois Portes — Ans 204 à 211",
+    "file": "guerre-des-trois-portes",
+    "caption": "Aux quais, les convois attendent. Les droits de passage divisent Varkhan, Sereïm et Valdrenn.",
+    "alt": "Une famille attend derrière une barrière de fret. À côté des sacs de grain, un homme serre des contrats contre lui. Au loin se découpe la Porte orbitale.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "La Révolte des Bannières — Ans 263 à 271",
+    "file": "grande-charte-des-sceaux",
+    "caption": "En 271, Maurel III appose son sceau. Désormais, toute loi impériale requiert l’assentiment des deux Chambres.",
+    "alt": "Maurel III presse son sceau dans la cire devant une baronne et une représentante des métiers. Les témoins entourent la table.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "Les guerres de la Révélation — Ans 327 à 369",
+    "file": "paix-des-trois-voix",
+    "caption": "Après les guerres de la Révélation, la Paix des Trois Voix ouvre les sanctuaires communs aux fidèles des différentes traditions.",
+    "alt": "Sous deux soleils, des pèlerins gravissent les marches d’un sanctuaire de pierre claire. Un gardien tient la porte ouverte.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "La Nuit des Sceaux brisés — An 412",
+    "file": "nuit-des-sceaux-brises",
+    "caption": "À Solance, un héraut proclame la déchéance de dignitaires de Noxar. Leurs descendants en contestent encore les circonstances.",
+    "alt": "Dans la nuit, un héraut lit un acte sur le perron. Au premier plan, une femme et un jeune homme écoutent. Un sceau brisé repose sur la pierre.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "Le réveil des confins — Depuis l’an 479",
+    "file": "reveil-des-confins",
+    "caption": "Aux confins d’Ordan, les explorateurs relèvent la position d’une Porte absente des registres.",
+    "alt": "Une exploratrice observe l’arche à la longue-vue pendant que son compagnon reporte une position au compas sur une carte stellaire.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "Les guerres des clefs",
+    "file": "bataille-des-clefs",
+    "caption": "Les Guerres des clefs. Entre deux vaisseaux qui échangent des tirs, un convoi tente de rejoindre la Porte en orbite.",
+    "alt": "Des cargos passent entre deux vaisseaux en combat et se dirigent vers un anneau qui flotte dans le vide. Un mince croissant planétaire apparaît au loin, à gauche.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "Les croisades et les terres saintes",
+    "file": "croisade-des-cendres",
+    "caption": "La Croisade des Cendres. Sur les marches d’un sanctuaire d’Orvane, deux compagnons d’autrefois croisent le fer.",
+    "alt": "Une chevalière en manteau ivoire et un chevalier en armure sombre croisent leurs lames. Derrière eux, les troupes gravissent les marches d’un sanctuaire battu par les vagues.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-2",
+    "heading": "IV. Le registre des unions et des dettes anciennes",
+    "file": "registre-des-unions",
+    "caption": "Les archives familiales gardent la trace des alliances.",
+    "alt": "Plusieurs générations se penchent sur un grand parchemin. À côté du rouleau, une tablette affiche des portraits reliés entre eux.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-2",
+    "heading": "Le droit de succéder",
+    "file": "conseil-de-succession",
+    "caption": "Au conseil, la succession se discute sous le regard des ancêtres.",
+    "alt": "Devant des portraits de famille, cinq personnes examinent ensemble un arbre de parenté lumineux.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-2",
+    "heading": "Le premier hommage",
+    "file": "premier-hommage",
+    "caption": "Le premier hommage, devant témoins.",
+    "alt": "Un homme portant un cerf sur son manteau s’agenouille devant une femme qui tient un acte enroulé.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-2",
+    "heading": "De l’élection impériale",
+    "file": "portrait-de-la-couronne",
+    "caption": "Le titulaire de la couronne porte les couleurs de l’Imperium.",
+    "alt": "Un dignitaire en manteau bleu et or tient un rouleau sous la bannière impériale.",
+    "width": 1199,
+    "height": 1312
+  },
+  {
+    "book": "monde-3",
+    "heading": "L’accueil sous une bannière",
+    "file": "accueil-sous-une-banniere",
+    "caption": "L’hôte et le nouvel arrivant se présentent sous la même bannière.",
+    "alt": "Sur une tapisserie bordée d’or, un visiteur incline la tête devant une femme vêtue de bleu.",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "book": "monde-4",
+    "heading": "L’adoubement",
+    "file": "adoubement",
+    "caption": "La lame présentée au cours de l’adoubement.",
+    "alt": "Sur les marches, une lame s’étend vers l’épaule de l’aspirant agenouillé, devant les témoins.",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "book": "monde-4",
+    "heading": "De la naissance à l’investiture",
+    "file": "chemins-de-la-chevalerie",
+    "caption": "Des chemins différents peuvent mener à la chevalerie.",
+    "alt": "Quatre figures en habit de cour ou en armure se tiennent côte à côte sous une sphère céleste.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-5",
+    "heading": "Prologue — La carte qui ne ressemblait pas au ciel",
+    "file": "cartes-du-ciel",
+    "caption": "Relever les astres, tracer les routes.",
+    "alt": "Deux cartographes se penchent sur une table éclairée. Une carte du ciel et une sphère armillaire encadrent leur travail.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-5",
+    "heading": "Solance — Le siège de l’Imperium",
+    "file": "galerie-de-solance",
+    "caption": "Les délégations traversent les galeries de la capitale.",
+    "alt": "Des dignitaires en manteau de cérémonie passent sous les lauriers de la bannière impériale. Un anneau orbital apparaît au-delà des arches.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-5",
+    "heading": "Les navires et les ports du ciel",
+    "file": "port-du-ciel",
+    "caption": "Depuis la galerie, le port du ciel est à portée de regard.",
+    "alt": "Deux nobles en manteaux bleu et blanc se tiennent devant une baie donnant sur des vaisseaux et un anneau orbital.",
+    "width": 1199,
+    "height": 1312
+  },
+  {
+    "book": "monde-5",
+    "heading": "La dignité d’un fief",
+    "file": "terrasses-du-fief",
+    "caption": "Un seigneur sur les terrasses de son monde.",
+    "alt": "Un homme en cape rouge et bleue se détache devant les gradins d’une cité, avec un anneau dans le ciel.",
+    "width": 1199,
+    "height": 1312
+  },
+  {
+    "book": "monde-6",
+    "heading": "Article 24 — De la Chambre des Lords",
+    "file": "chambre-des-lords",
+    "caption": "Les grandes Maisons prennent la parole par la voix de leurs représentants.",
+    "alt": "Des dignitaires réunis derrière une table lèvent les yeux de leurs parchemins, sous l’étoile impériale.",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "book": "monde-6",
+    "heading": "Article 30 — De la délibération",
+    "file": "deliberation-des-chambres",
+    "caption": "Avant le vote vient le temps de la délibération.",
+    "alt": "Une tapisserie montre une assemblée en discussion autour d’une table où se dessinent des mondes lumineux.",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "book": "monde-7",
+    "heading": "Le ménestrel",
+    "file": "complainte-au-port",
+    "caption": "Une complainte peut naître dans un port aussi bien qu’à la cour.",
+    "alt": "Une musicienne tient un instrument à cordes au milieu d’un groupe. Une carte, des verres et un globe lumineux occupent la table.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-7",
+    "heading": "Le héraut et le généalogiste",
+    "file": "presentation-des-armes",
+    "caption": "Reconnaître une Maison à ses armes.",
+    "alt": "Quatre personnes examinent un écu vert au cerf doré, posé sur un chevalet entre des bannières.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-8",
+    "heading": "I. Les serments que l’on ne voit pas",
+    "file": "conversations-a-couvert",
+    "caption": "Dans les jardins, les conversations se tiennent à l’écart de la salle d’audience.",
+    "alt": "Deux personnes parlent un verre à la main au premier plan. D’autres petites assemblées se forment sous les arbres d’une cour.",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "book": "monde-9",
+    "heading": "La saison mondaine de l’Imperium",
+    "file": "reception-diplomatique",
+    "caption": "Recevoir une délégation au début d’une visite.",
+    "alt": "Sous une bannière étoilée, un dignitaire ouvre la main vers ses visiteurs. À ses côtés, une femme tient un livre.",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "book": "monde-9",
+    "heading": "Avant de franchir le seuil",
+    "file": "au-seuil-du-hall",
+    "caption": "Sur le seuil, avant que les noms soient annoncés.",
+    "alt": "Une femme en robe verte attend les mains jointes dans une galerie. D’autres silhouettes se tiennent au fond de la salle.",
+    "width": 1536,
+    "height": 1024
+  }
+]

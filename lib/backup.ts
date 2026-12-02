@@ -1,0 +1,215 @@
+import pg from 'pg'
+import { installReferenceWorlds } from './setup'
+import { installWelcome, welcomeRecords } from './welcome-catalogue'
+import { readFile } from 'node:fs/promises'
+import { rows, one, requireThat } from './db'
+const extension = [
+  'reception_register',
+  'founding_designs',
+  'reception_policies',
+  'reception_passages',
+  'reception_draws',
+  'world_editions',
+  'family_cases',
+  'family_history',
+  'ancestor_proposals',
+] as const
+const atlasTables = [
+  'welcome_worlds',
+  'atlas_reviews',
+  'world_reservations',
+  'welcome_waitlist',
+  'founding_places',
+  'welcome_settings',
+  'official_name_history',
+] as const
+const politicsMigration = '010-vie-politique.sql'
+const politicsTables = ['political_seats','political_texts','political_polls','political_voters','political_messages','social_receptions','social_guests','social_blocks','social_reports','political_petitions'] as const
+const isPolitics = (table: string) => politicsTables.some(t=>t===table)
+const atlasMigration = '008-mondes-fondateurs.sql'
+const armorialMigration = '009-armorial-ducal.sql'
+const migration = '007-fondation-registre.sql'
+const tables = [
+  'accounts',
+  'media',
+  'houses',
+  'mandates',
+  'seats',
+  'applications',
+  'invitations',
+  'homages',
+  'people',
+  'sheet_versions',
+  'family',
+  'fiefs',
+  'acts',
+  'titles',
+  'grants',
+  'notifications',
+  'events',
+  'support',
+  'works',
+  'editions',
+  'editorial_notes',
+  'canon_editions',
+  'public_support',
+  'lineage_declarations',
+  'nobility_acts',
+  'nobility_recognitions',
+  ...extension,
+  ...atlasTables,
+  ...politicsTables,
+] as const
+export async function snapshot(db: pg.Pool) {
+  const c = await db.connect()
+  try {
+    await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+    const data: Record<string, unknown[]> = {}
+    const migrations = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map(
+      (x) => x.name,
+    )
+    const modern = migrations.includes('005-noblesse-v05.sql')
+    const included = modern
+      ? tables
+      : tables.filter(
+          (t) => !['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t),
+        )
+    for (const t of included.filter(
+      (t) =>
+        (migrations.includes(politicsMigration) || !isPolitics(t)) &&
+        (migrations.includes(migration) || !extension.some((x) => x === t)) &&
+        (migrations.includes(atlasMigration) || !atlasTables.some((x) => x === t)),
+    ))
+      data[t] = (
+        await rows(c, `SELECT to_jsonb(x) AS record FROM "${t}" x ORDER BY to_jsonb(x)::text`)
+      ).map((x) => x.record)
+    const campaign = await one(
+      c,
+      modern
+        ? 'SELECT kind,rules,reference_rules FROM campaign'
+        : 'SELECT kind,rules FROM campaign',
+    )
+    await c.query('COMMIT')
+    return { format: 1, campaign, migrations, data }
+  } catch (e) {
+    await c.query('ROLLBACK')
+    throw e
+  } finally {
+    c.release()
+  }
+}
+export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof snapshot>>) {
+  const c = await target.connect()
+  try {
+    await c.query('BEGIN')
+    await c.query("SELECT pg_advisory_xact_lock(hashtext('outremondes:campaign:write'))")
+    const kind = await one(c, 'SELECT kind,rules,reference_rules FROM campaign')
+    requireThat(
+      copy.format === 1 &&
+        kind?.kind === copy.campaign?.kind &&
+        kind?.rules === copy.campaign?.rules,
+      'format',
+      'La campagne et le format doivent correspondre.',
+    )
+    const schema = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map((x) => x.name)
+    const fix = '005-noblesse-v05.sql'
+    const pending = schema.slice(copy.migrations.length)
+    const legacy = pending.includes(fix)
+    requireThat(
+      JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
+        pending.every((name) =>
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration].includes(name),
+        ) &&
+        (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
+      'schéma',
+      'Les migrations doivent correspondre.',
+    )
+    const atlas = schema.includes(atlasMigration)
+    if (atlas) {
+      const ids = welcomeRecords.map((p) => p.id)
+      requireThat(
+        !(await one(
+          c,
+          "SELECT 1 FROM welcome_worlds WHERE NOT(fief=ANY($1)) OR opening<>record->>'opening' OR published",
+          [ids],
+        )) &&
+          !(await one(
+            c,
+            'SELECT 1 FROM reception_policies WHERE NOT(fief=ANY($1)) OR NOT viable OR NOT official',
+            [ids],
+          )) &&
+          !(await one(
+            c,
+            'SELECT 1 FROM welcome_settings WHERE initial_days<>7 OR renewal_days<>7 OR review_days<>7',
+          )),
+        'cible_non_vide',
+        'La restauration requiert une base neuve.',
+      )
+    }
+    for (const t of tables) {
+      if (isPolitics(t) && !schema.includes(politicsMigration)) continue
+      if (t === 'political_seats') {
+        requireThat(!(await one(c,'SELECT 1 FROM political_seats WHERE holder IS NOT NULL')),'cible_non_vide','La cible comporte des sièges attribués.')
+        continue
+      }
+      if (!atlas && atlasTables.some((x) => x === t)) continue
+      if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
+        continue
+      if (t === 'houses' || t === 'fiefs') continue
+      requireThat(
+        !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
+        'cible_non_vide',
+        'La restauration requiert une base neuve, migrée et sans partie.',
+      )
+    }
+    requireThat(
+      !(await one(c, "SELECT 1 FROM houses WHERE state<>'historique' OR open")) &&
+        !(await one(
+          c,
+          "SELECT 1 FROM fiefs WHERE holder IS NOT NULL OR reserved_for IS NOT NULL OR (kind<>'fermé' AND NOT(id=ANY($1) AND kind='accueil'))",
+          [atlas ? welcomeRecords.map((p) => p.id) : []],
+        )),
+      'cible_non_vide',
+      'La base cible contient une configuration de jeu.',
+    )
+    if (atlas) {
+      await c.query('DELETE FROM welcome_worlds')
+      await c.query('DELETE FROM reception_policies')
+      await c.query('DELETE FROM welcome_settings')
+    }
+    if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
+    await c.query('DELETE FROM fiefs')
+    await c.query('DELETE FROM houses')
+    for (const t of tables) {
+      if (isPolitics(t) && !copy.migrations.includes(politicsMigration)) continue
+      if ((!atlas || pending.includes(atlasMigration)) && atlasTables.some((x) => x === t)) continue
+      if (pending.includes(migration) && extension.some((x) => x === t)) continue
+      if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
+        continue
+      requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
+      await c.query(
+        `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
+        [JSON.stringify(copy.data[t])],
+      )
+    }
+    if (pending.includes(atlasMigration)) {
+      await c.query('INSERT INTO welcome_settings DEFAULT VALUES')
+      await installReferenceWorlds(c)
+      await installWelcome(c)
+      await c.query('SELECT import_legacy_reception()')
+    }
+    if (atlas && !pending.includes(atlasMigration)) await installWelcome(c)
+    if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
+    if (pending.includes(armorialMigration))
+      await c.query(await readFile('migrations/' + armorialMigration, 'utf8'))
+    await c.query(
+      `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,
+    )
+    await c.query('COMMIT')
+  } catch (e) {
+    await c.query('ROLLBACK')
+    throw e
+  } finally {
+    c.release()
+  }
+}

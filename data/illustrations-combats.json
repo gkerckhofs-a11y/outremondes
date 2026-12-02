@@ -1,0 +1,109 @@
+[
+  {
+    "file": "conseil-de-guerre",
+    "caption": "Au conseil de guerre, la carte réunit les officiers de la Maison.",
+    "alt": "Un officier, les deux mains sur une carte lumineuse, écoute les personnes assises autour de la table.",
+    "width": 484,
+    "height": 316,
+    "passages": [
+      "Règle 64. Le conseil de guerre"
+    ]
+  },
+  {
+    "file": "duel-devant-temoins",
+    "caption": "Les deux champions se font face devant témoins.",
+    "alt": "Deux adversaires croisent leurs lames dans une galerie ouverte sur la cité. Des témoins se tiennent entre les colonnes.",
+    "width": 839,
+    "height": 316,
+    "passages": [
+      "monde-4/Le défi de la lame",
+      "monde-9/Le défi d’honneur",
+      "Règle 47. La portée du duel judiciaire",
+      "Règle 88. Les deux formes de combat"
+    ]
+  },
+  {
+    "file": "chevaliere-au-heaume",
+    "caption": "Une chevalière en tenue de cérémonie.",
+    "alt": "Une chevalière en cuirasse argentée tient son heaume sous le bras, devant une bannière bleue.",
+    "width": 343,
+    "height": 316,
+    "passages": [
+      "Règle 26. La chevalerie"
+    ]
+  },
+  {
+    "file": "legion-en-marche",
+    "caption": "Une colonne de légionnaires en marche sous ses bannières.",
+    "alt": "Les rangs de soldats suivent une route qui longe les fortifications. Des porte-étendards marchent à leur tête.",
+    "width": 866,
+    "height": 331,
+    "passages": [
+      "Règle 63. Les groupes de forces",
+      "monde-5/Les frontières de la guerre"
+    ]
+  },
+  {
+    "file": "alliance-des-lignages",
+    "caption": "Deux nobles sur les terrasses de la cité.",
+    "alt": "Un couple en tenue d’apparat regarde vers la cité et son grand anneau orbital.",
+    "width": 802,
+    "height": 331,
+    "passages": [
+      "monde-2/Les alliances de sang"
+    ]
+  },
+  {
+    "file": "officier-en-grande-tenue",
+    "caption": "L’officier commande les forces que leur détenteur lui confie.",
+    "alt": "Un officier en uniforme bleu brodé d’or et écharpe claire pose devant la baie d’un port orbital.",
+    "width": 1122,
+    "height": 1402,
+    "passages": [
+      "/regles/competences/commandement"
+    ]
+  },
+  {
+    "file": "officiere-de-maison",
+    "caption": "Une officière de Maison au poste de commandement.",
+    "alt": "Une officière en uniforme vert sombre, la main gantée sur une console, se tient devant une baie donnant sur des vaisseaux.",
+    "width": 1122,
+    "height": 1402,
+    "passages": [
+      "/regles/metiers/officier",
+      "regles-iii/Officier de Maison"
+    ]
+  },
+  {
+    "file": "champion-de-maison",
+    "caption": "Un chevalier peut servir une Maison comme champion.",
+    "alt": "Une silhouette en cuirasse et en cape bleue pose une main gantée sur la balustrade. Une bannière rouge flotte derrière elle.",
+    "width": 1122,
+    "height": 1402,
+    "passages": [
+      "monde-4/Le service d’une Maison",
+      "Règle 67. Les chevaliers dans la stratégie"
+    ]
+  },
+  {
+    "file": "lame-a-la-cour",
+    "caption": "Le port de la lame à la cour.",
+    "alt": "Une femme en armure et cape bordeaux porte une lame à sa ceinture dans la galerie d’un palais.",
+    "width": 1122,
+    "height": 1402,
+    "passages": [
+      "monde-9/La lame à la cour et la réparation de l’honneur",
+      "Règle 90. Le privilège de la lame, les boucliers et le champ chevaleresque"
+    ]
+  },
+  {
+    "file": "defile-imperial",
+    "caption": "Défilé sous les bannières de l’Imperium.",
+    "alt": "Trois dignitaires précèdent des rangs en uniforme sur une esplanade. Une enseigne étoilée et des vaisseaux dominent le cortège.",
+    "width": 1448,
+    "height": 1086,
+    "passages": [
+      "monde-6/Article 70 — Des guerres de l’Imperium"
+    ]
+  }
+]

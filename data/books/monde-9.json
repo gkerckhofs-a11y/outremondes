@@ -1,0 +1,391 @@
+{
+ "slug": "monde-9",
+ "category": "monde",
+ "title": "Le Cérémonial des six Maisons",
+ "body": [
+  [
+   "p",
+   "Des titres, des préséances et des usages de table dans l’Imperium"
+  ],
+  [
+   "p",
+   "Grande Bibliothèque impériale de Solance — Livres du Monde — Édition V0.2, 30 novembre 2026"
+  ],
+  [
+   "h",
+   "Avant de franchir le seuil"
+  ],
+  [
+   "p",
+   "Un héraut vous attend à la porte. « Quel nom dois-je annoncer, et au nom de qui venez-vous ? » Vous pouvez être la fille d’un duc et porter aujourd’hui la parole des tisserands. Donnez au héraut le nom que vous portez et la charge qui vous amène. Il saura laquelle annoncer en premier."
+  ],
+  [
+   "h",
+   "Parler à quelqu’un, parler de quelqu’un"
+  ],
+  [
+   "p",
+   "« Duchesse » est un titre. « Votre Grâce » est la formule qu’on adresse à celle qui le porte. Quand on l’annonce à la salle, on dit « Sa Grâce ». Si vous ignorez un usage, demandez simplement au seuil : « Sous quel titre votre cour souhaite-t-elle que je vous salue ? »"
+  ],
+  [
+   "p",
+   "Dignité : Empereur, Impératrice · En lui parlant : Votre Majesté · En l’annonçant : Sa Majesté impériale"
+  ],
+  [
+   "p",
+   "Dignité : Duc, Duchesse · En lui parlant : Votre Grâce · En l’annonçant : Sa Grâce, le duc / la duchesse…"
+  ],
+  [
+   "p",
+   "Dignité : Comte électeur, Comtesse électrice · En lui parlant : Monsieur le Comte, Madame la Comtesse · En l’annonçant : Le comte électeur / la comtesse électrice…"
+  ],
+  [
+   "p",
+   "Dignité : Baron, Baronne · En lui parlant : Monsieur le Baron, Madame la Baronne · En l’annonçant : Le baron / la baronne…"
+  ],
+  [
+   "p",
+   "Dignité : Lord à la tête d’une Maison · En lui parlant : Lord, puis le nom de la personne · En l’annonçant : Lord [nom], de la Maison…"
+  ],
+  [
+   "p",
+   "Pour un chevalier, on peut dire « Chevalier » ou « Chevalière » suivi du nom, en ajoutant l’ordre lors de l’annonce. Pour un émissaire de guilde, on annonce le mandat confié. « La voix de la Guilde des Sciences pour cette audience » honore la délégation et dit à chacun de quoi elle peut parler."
+  ],
+  [
+   "h",
+   "Six Maisons, six façons de recevoir"
+  ],
+  [
+   "h",
+   "Valdrenn de Meros | Le premier pain"
+  ],
+  [
+   "p",
+   "« Nul ne manque à notre table. » À Meros, on remercie déjà en public les gens qui ont porté assistance à la Maison. Pour ouvrir le banquet, le duc garde le pain entier devant lui. Il demande : « À qui devons-nous de manger ensemble ce soir ? » Quelqu’un peut alors nommer une personne présente et le service précis qu’elle a rendu."
+  ],
+  [
+   "p",
+   "Le duc rompt le pain, lui tend le premier morceau et l’invite à sa droite. Elle peut accepter ou partager cet honneur en nommant un compagnon. La personne qui aurait occupé ce siège selon son rang prend la gauche. Le héraut explique cet usage avant que quiconque s’assoie."
+  ],
+  [
+   "h",
+   "Varkhan de Veyr | La relève du seuil"
+  ],
+  [
+   "p",
+   "À la porte, l’officier d’accueil demande : « Qui répond de votre délégation ce soir ? » La personne désignée donne son nom et celui de qui prendra sa relève. Le héraut répète les deux devant la cour. Un jeune officier peut ainsi devenir l’interlocuteur d’un duc entré avec lui. Pour faire porter une demande à la délégation pendant la soirée, on s’adresse d’abord à la personne de garde."
+  ],
+  [
+   "h",
+   "Sereïm d’Halys | Les mots du témoin"
+  ],
+  [
+   "p",
+   "À Halys, on lit déjà les contrats à voix haute devant témoins. Au souper, une offre peut commencer par une phrase très simple : « Souhaitez-vous un témoin ou un peu de silence ? » Demander le silence invite l’autre à discuter en aparté. Demander un témoin amène une troisième chaise. L’invité qui s’y assied demande à chacun quels mots il peut répéter en quittant la table. Un accord éventuel pourra ensuite être consigné selon les formes."
+  ],
+  [
+   "h",
+   "D’Astréa aux confins"
+  ],
+  [
+   "h",
+   "Aelys d’Astréa | L’audience aux deux voix"
+  ],
+  [
+   "p",
+   "Pour une médiation, la duchesse pose entre les parties une coupe vide. La première personne parle, puis tourne la coupe vers l’autre. Avant de répondre, celle-ci reformule en une phrase ce qu’elle a entendu. La première peut corriger un mot. Ce n’est qu’alors que la médiatrice invite la seconde à formuler sa propre demande. Le moindre mot corrigé indique à la salle ce qui mérite vraiment d’être négocié."
+  ],
+  [
+   "h",
+   "Kryos de Kareth | La main qui a fait l’ouvrage"
+  ],
+  [
+   "p",
+   "Un dignitaire présente à la cour un ouvrage qu’il a financé. Il en pose une pièce, un dessin ou une maquette à portée de tous. L’hôte demande : « Quelle main peut nous l’expliquer ? » Le premier commentaire appartient à la personne qui l’a conçu, réparé ou étudié. Le mécène reprend ensuite la parole. Un apprenti peut ainsi faire entendre devant toute la cour un détail que son protecteur avait omis."
+  ],
+  [
+   "h",
+   "Ordan d’Orvane | La carte tournée vers l’arrivant"
+  ],
+  [
+   "p",
+   "L’hôte tourne une carte vers la personne qui franchit son seuil pour la première fois. « D’où venez-vous, et qui faut-il remercier de vous avoir conduit jusqu’ici ? » L’arrivant nomme un lieu puis, s’il le souhaite, un compagnon de route. L’hôte présente celui-ci à son tour. Un voyageur sans blason peut ainsi faire entrer dans la conversation quelqu’un qui attendait encore à la porte."
+  ],
+  [
+   "h",
+   "Une coutume de branche à essayer"
+  ],
+  [
+   "p",
+   "Pour une famille d’inspiration japonaise, on pourrait travailler le soin accordé à la manière de recevoir un nom. Un visiteur présente à deux mains une carte à ses armes, tournée pour être lisible depuis la place de l’hôte. Celui-ci prend le temps d’en lire le nom, puis demande : « Quel nom dois-je garder pour notre conversation ? » Le visiteur peut donner son prénom ou maintenir son titre. Ce petit rite propre à Outreciel reste à attribuer à une famille avec ses joueurs."
+  ],
+  [
+   "h",
+   "Placer un banquet et réparer un impair"
+  ],
+  [
+   "h",
+   "Qui a préséance ce soir ?"
+  ],
+  [
+   "p",
+   "À une réception impériale que préside la Couronne, le héraut installe le souverain au centre. À un banquet ducal, le duc ou la duchesse qui reçoit tient la place centrale. À l’ouverture d’une séance de chambre, la personne qui préside la séance donne la parole selon les usages de cette chambre. L’invitation indique en quelle qualité chaque personne est reçue."
+  ],
+  [
+   "p",
+   "Pour une table ducale ordinaire, la place d’honneur est à la droite de l’hôte, la suivante à sa gauche. On poursuit en alternant les côtés, à partir du centre. L’invité d’honneur nommé sur l’invitation prend la première place. On place ensuite les invités reçus au titre de leur dignité, dans l’ordre duc, comte électeur, baron, Lord. À rang égal, on convient du côté au seuil. Quand les mêmes délégations se retrouvent, elles peuvent échanger leurs places."
+  ],
+  [
+   "p",
+   "Le héraut annonce d’avance les sièges réservés par la coutume de la Maison ou par l’objet du repas. Si les deux chambres sont invitées à négocier, par exemple, l’hôte peut réserver ses côtés à leurs deux porte-parole. Un siège à dîner n’accorde aucune voix supplémentaire en séance."
+  ],
+  [
+   "h",
+   "Un couvert chez les Valdrenn"
+  ],
+  [
+   "p",
+   "Une duchesse en visite s’avance vers la droite du duc. Le pain est encore entier. Une convoyeuse se tient au bout de la table. Avant le service, un vassal nomme celle qui a ramené le dernier convoi. La duchesse peut alors tirer elle-même la chaise de la convoyeuse et lui demander : « Par quelle porte êtes-vous passée ? » Un hommage devient une occasion de négocier l’ouverture d’une route."
+  ],
+  [
+   "p",
+   "Si la duchesse s’est déjà assise, le héraut lui donne de quoi reprendre le geste avec élégance : « Votre Grâce, à Meros la première place va ce soir à qui nous a nourris. Me feriez-vous l’honneur de l’y conduire ? » Un personnage qui souhaite contester l’usage peut le faire ouvertement : « Je connais votre coutume. Je demande aujourd’hui que cette place revienne aux familles qui attendent encore leur convoi. » La tablée sait alors qu’elle assiste à un désaccord volontaire."
+  ],
+  [
+   "h",
+   "La lame à la cour et la réparation de l’honneur"
+  ],
+  [
+   "p",
+   "Lame au fourreau et bouclier à la ceinture : tels sont les signes du privilège commun aux trois noblesses, de lignage, de titre et de mérite. Un anoblissement impérial exceptionnel peut être proclamé lors d’une réception : le héraut lit l’acte motivé et reconnu, le Gardien des Cérémonials annonce le bénéficiaire sous son nom véritable. La cérémonie ne donne ni titre féodal ni aptitude sacrée, et ne remplace pas l’acte. Le cadet qui ne tient aucun fief, la duchesse investie et le chevalier issu des ateliers peuvent tous porter la lame nobiliaire. On ne donne pas un prédicat ducal à un cadet ni une dignité de chevalier à un noble qui n’a pas reçu l’adoubement. Les personnes de la suite qui ne sont pas nobles ne reçoivent pas le privilège de leur maître. Le bouclier ordinaire ne doit pas être confondu avec le champ sacré des chevaliers."
+  ],
+  [
+   "h",
+   "Les lames au seuil : six usages proposés"
+  ],
+  [
+   "p",
+   "Meros : le héraut invite les nobles à garder la lame au fourreau pendant le premier pain ; la parole d’hospitalité ouvre le repas."
+  ],
+  [
+   "p",
+   "Veyr : le responsable de la délégation confirme au seuil que les lames demeurent au repos pendant l’audience. Le port est un signe de discipline, jamais un droit de menacer."
+  ],
+  [
+   "p",
+   "Halys : avant une négociation sous la garantie d’un témoin, les parties déclarent symboliquement leurs lames sous la foi de l’accord ; le témoin atteste les mots convenus."
+  ],
+  [
+   "p",
+   "Astréa : la révérence est librement symbolisée, la lame demeure au fourreau et le champ ordinaire est déclaré au repos dans les sanctuaires. Une lame consacrée suit également les usages de son chapitre."
+  ],
+  [
+   "p",
+   "Kareth : les bijoux et dispositifs de cour sont reçus comme des ouvrages dont le porteur assume la garde ; une déclaration de mise au repos suffit, sans manipulation d’un appareil réel."
+  ],
+  [
+   "p",
+   "Orvane : la cour accueille le voyageur, lui annonce les usages du lieu et lui offre, s’il le souhaite, une représentation symbolique de son privilège lorsque les accessoires ne sont pas admis."
+  ],
+  [
+   "p",
+   "Ces usages locaux sont des conventions RP proposées, non des obligations réelles. Un hôte peut annoncer une réception sans accessoires. Un geste, une parole ou un insigne peut toujours tenir lieu de dépôt, scellement ou désactivation fictifs ; nul ne prend les biens réels d’un invité."
+  ],
+  [
+   "h",
+   "Le défi d’honneur"
+  ],
+  [
+   "p",
+   "Première démarche : demander réparation à la personne concernée, de préférence par l’entremise d’un héraut ou de témoins. Nommer la parole ou l’acte contesté, plutôt qu’injurier la personne réelle. Proposer des excuses, une rétractation ou une médiation. Si le différend demeure, un noble peut proposer un défi. Il ne dégaine jamais pour forcer une réponse."
+  ],
+  [
+   "p",
+   "Les parties choisissent librement leurs témoins, leur médiateur et les conditions du défi. Le règlement du litige peut être une déclaration devant la cour, une épreuve symbolique, un arbitrage ou un duel à la lame dans une activité physique séparée et expressément autorisée. Les conséquences sont convenues avant le résultat ; les parties n’engagent que leurs propres droits. Une victoire n’est pas à elle seule une preuve de parjure."
+  ],
+  [
+   "p",
+   "Exemple de demande : « Votre Grâce, je conteste les paroles prononcées contre mon lignage. Je demande que nous en convenions devant deux témoins. Une rétractation publique me suffira. » Si l’autre partie le souhaite : « Je propose une réparation devant le héraut. Convenons ensemble de la forme. »"
+  ],
+  [
+   "p",
+   "Un refus, un retrait ou une préférence pour une épreuve symbolique n’entraîne aucune perte automatique de sceau, de prestige ou de noblesse. Aucun défi ne contraint un joueur à combattre ou à accepter une scène sensible. Le port et le comptage des lames, les boucliers et les conditions de sécurité sont régis par le Livre des Règles V0.5, règles 6, 82, 87 à 90. Le Cérémonial ne donne pas de pouvoir mécanique supplémentaire."
+  ],
+  [
+   "h",
+   "La saison mondaine de l’Imperium"
+  ],
+  [
+   "p",
+   "« Il est des portes qui s’ouvrent avec une clef, d’autres avec une carte de visite. » — Maxime de salon attribuée aux hérauts de Solance."
+  ],
+  [
+   "p",
+   "La vie des cours ne s’arrête pas lorsque les légions rentrent dans leurs quartiers. Les Maisons se visitent, se convient à leurs bals, annoncent les unions, rendent hommage aux défunts et présentent les jeunes gens à leurs alliés. Une invitation peut renouer une amitié ; une place réservée à table peut mettre en présence deux rivaux ; une conversation au salon peut préparer un traité. L’importance de ces événements tient à ceux qui y prennent part et aux paroles qui y circulent."
+  ],
+  [
+   "p",
+   "On nomme saison mondaine l’ensemble de ces rendez-vous, que les cours annoncent librement au fil de l’année. Nul calendrier impérial n’oblige les familles à donner un bal chaque année ni à voyager pour chaque réception. Les usages de Solance offrent un langage commun ; les six Maisons et leurs branches cultivent leurs propres traditions. Les hérauts peuvent en consigner de nouvelles après reconnaissance éditoriale."
+  ],
+  [
+   "h",
+   "Le carton, la carte et la visite"
+  ],
+  [
+   "p",
+   "Un carton annonce les armes de l’hôte, son titre véritable, le nom de la réception, le moment, la tenue souhaitée et la manière de répondre. À une invitation personnelle on répond par missive, avec une acceptation, un regret ou une demande de précision. La réponse est une courtoisie, non un serment. Les informations pratiques réelles sont communiquées séparément aux invités habilités."
+  ],
+  [
+   "p",
+   "La carte de visite porte le nom RP, le blason ou le signe de livrée autorisé, le titre reconnu s’il existe et, si la personne le souhaite, sa charge ou son métier. Elle peut être remise à l’accueil, laissée au héraut ou jointe à une missive. La carte d’un artisan n’est pas inférieure en droit à celle d’un duc ; elle ne lui attribue simplement pas le même prédicat. Les cartes de deuil peuvent porter un liseré sombre et un signe de la famille."
+  ],
+  [
+   "p",
+   "Les visites de courtoisie suivent souvent une invitation, une investiture, une naissance fictionnelle, une union ou une perte. L’hôte peut annoncer une courte audience ou un jour de réception. Un visiteur peut remettre sa carte et solliciter un entretien ultérieur. Ne pas prendre une indisponibilité pour une offense. Les visites peuvent se faire en personne ou par correspondance."
+  ],
+  [
+   "h",
+   "Le Conseil de Maison"
+  ],
+  [
+   "p",
+   "Les membres se réunissent autour de leurs armes. Le Lord ouvre la séance, un héraut peut annoncer les présents, l’intendant expose les besoins et les conseillers présentent leurs propositions. La Maison peut inviter un professionnel, un témoin ou un émissaire pour une question précise, sans lui conférer une voix. La préséance organise la parole mais ne retire pas le droit de chaque membre reconnu à prendre part aux décisions. Un scrutin qui engage la Maison conserve sa procédure asynchrone, ses délais et ses droits des absents."
+  ],
+  [
+   "h",
+   "Le bal des Maisons"
+  ],
+  [
+   "p",
+   "Le maître de cérémonie annonce les délégations dans leur qualité véritable. L’hôte ouvre le bal par une marche ou une présentation solennelle ; suivent des danses simples, des salons de conversation, des lectures et des entractes. La danse peut n’être qu’une manière de se rencontrer. Toute personne peut proposer un entretien au salon plutôt qu’une danse, rester observatrice, accepter ou refuser une invitation. Aucun rôle n’est réservé selon le genre, le titre, le corps ou l’habileté réelle à danser."
+  ],
+  [
+   "p",
+   "Le carnet de bal réserve des moments convenus entre deux personnes ou petits groupes. On y inscrit une danse, un entretien, une présentation ou une audience courte. Une inscription ne vaut réservation qu’après accord des intéressés. Les sujets des conversations restent privés ; un rendez-vous peut être annulé. Ne jamais interpréter une danse comme une promesse amoureuse, une alliance ou un consentement à un contact."
+  ],
+  [
+   "p",
+   "Le premier bal d’une branche nouvelle est l’occasion de présenter ses couleurs, son lignage reconnu, ses professions et ses ambitions. Les invités de la suite, les guildes et les Ordres peuvent y avoir leurs propres fonctions : ambassadeurs, maîtres de danse, musiciens, artistes, hérauts, intendants ou invités d’honneur. Les présentations à la cour ne créent aucun titre."
+  ],
+  [
+   "h",
+   "Le mariage : deux paroles, deux lignées"
+  ],
+  [
+   "p",
+   "Les fiançailles peuvent être annoncées dans la Gazette si les deux personnages concernés et leurs joueurs le souhaitent. Les familles discutent des engagements éventuels, puis les époux désignent témoins et officiant. Le mariage est un acte volontaire entre personnages ; aucun chef de Maison, contrat politique ou vote ne peut y contraindre un joueur. Les traditions n’imposent ni échange de bague, ni contact, ni confession, ni rôle selon le genre."
+  ],
+  [
+   "p",
+   "L’officiant présente les parties et les témoins, lit les engagements acceptés, puis recueille les paroles libres des époux. Ceux-ci peuvent choisir une cérémonie religieuse de leur tradition ou une cérémonie civile devant un héraut. Le banquet célèbre l’union. Le registre familial ne change qu’après confirmation de l’acte par les personnes concernées et reconnaissance compétente. Un éventuel contrat d’alliance, transfert de biens, admission au lignage noble ou droit successoral fait l’objet d’un acte distinct. L’union ne confère pas d’elle-même noblesse, titre, voix ou patrimoine."
+  ],
+  [
+   "h",
+   "Les funérailles : rendre le nom à la mémoire"
+  ],
+  [
+   "p",
+   "Lorsque la mort narrative d’un personnage a été librement choisie et reconnue conformément aux règles, la famille peut annoncer les funérailles. Si le personnage est seulement retiré, absent ou disparu, choisir un hommage, une veillée d’attente ou une cérémonie de départ sans déclarer un décès. Le faire-part indique les seuls faits autorisés à être publiés. Aucun cercueil réel ni mise en scène corporelle n’est nécessaire : un portrait, un livre, un écu ou un siège vide suffit."
+  ],
+  [
+   "p",
+   "Le héraut rappelle la vie et les actes reconnus du défunt. Les proches, compagnons et adversaires qui le souhaitent déposent une carte de condoléances, lisent une lettre ou proposent un hommage. Un desservant peut prononcer un rite, un ménestrel une complainte. La famille peut recevoir les délégations lors d’une visite de condoléances ou d’un repas de mémoire. Les participants ne sont jamais tenus de jouer un deuil, de s’exprimer ou de révéler une expérience personnelle."
+  ],
+  [
+   "p",
+   "La succession est distincte du rite. Les mandats, biens transmissibles et dignités sont examinés selon la Grande Charte, les actes et le Conseil ; une cérémonie ne proclame pas à elle seule un successeur. Les sceaux personnels d’un défunt restent des reliques inactives. Une complainte ou notice historique peut être proposée à la Bibliothèque ; son édition et tout éventuel effet culturel suivent les règles ordinaires."
+  ],
+  [
+   "h",
+   "Six cours, six saisons"
+  ],
+  [
+   "p",
+   "Les coutumes suivantes appartiennent au répertoire des cours proposé pour Outreciel. Elles se jouent par la parole et des accessoires simples ; elles sont adaptables aux branches et aux convictions des personnages. Les noms, couleurs et traits des Maisons viennent du Livre des Maisons et de l’Atlas. Il ne s’agit pas de reconstitutions historiques de peuples réels."
+  ],
+  [
+   "h",
+   "Valdrenn de Meros — La table des moissons"
+  ],
+  [
+   "p",
+   "Conseil : le premier tour de parole revient à qui présente les besoins de la communauté ; l’intendant ouvre le livre des granges. Bal : Bal des Moissons, entrée aux couleurs vert, ivoire et or, présentation des invités autour du premier pain ; danses collectives et salon des alliances. Mariage : deux rubans aux armes des lignées sont posés ensemble sur la table ; chacun nomme un engagement libre envers l’autre. On rompt symboliquement le pain ou l’on partage une parole d’hospitalité. Funérailles : la dernière gerbe, réelle ou dessinée, accompagne le portrait ; chaque témoin peut nommer une personne que le défunt a nourrie ou protégée. La Maison peut offrir ensuite un repas de mémoire."
+  ],
+  [
+   "h",
+   "Varkhan de Veyr — La garde des serments"
+  ],
+  [
+   "p",
+   "Conseil : les délégations annoncent leur porte-parole et leur relève ; les décisions sont lues devant témoins. Bal : Bal des Bannières, entrée ordonnée des délégations, manteaux sombres et parements rouges ou argentés, ouverture solennelle puis conversations libres. Mariage : les témoins présentent les deux noms et gardent les textes de leurs engagements ; les époux prononcent leur propre parole, les lames demeurant au fourreau ou symbolisées. Funérailles : la relève du seuil ; un siège demeure vide, une personne volontaire reprend la lecture du nom et des services du défunt. Ce geste ne transmet ni grade ni commandement."
+  ],
+  [
+   "h",
+   "Sereïm d’Halys — La cour des clefs"
+  ],
+  [
+   "p",
+   "Conseil : distinguer proposition, témoin et acte signé ; chaque accord commercial est lu dans sa version consentie. Bal : Bal des Lanternes, tentures azur et ambre, petits salons de conversation et invitations au carnet de bal. Mariage : les deux parties présentent leurs noms et une promesse choisie ; les témoins lisent uniquement les clauses que les époux ont autorisées à rendre publiques. Deux clefs ornementales sont représentées sur le carton d’union, sans transfert automatique de biens. Funérailles : le Livre des dettes de gratitude recueille les services que chacun souhaite rappeler ; une créance réelle de jeu reste un acte distinct, jamais une dette inventée par l’hommage."
+  ],
+  [
+   "h",
+   "Aelys d’Astréa — Les deux voix"
+  ],
+  [
+   "p",
+   "Conseil : le médiateur invite chaque partie à reformuler ce qu’elle a entendu avant de répondre ; la coupe vide symbolise l’écoute. Bal : Bal des Deux Astres, soies ivoire et violet, présentation respectueuse des cartes à deux mains et alternance de musique, lecture et salons. Mariage : les époux peuvent échanger deux cartes portant leur nom RP ; chacun énonce la parole qu’il choisit de conserver de l’autre. Un desservant ou héraut conclut selon la tradition choisie. Funérailles : la Veille des Deux Voix ; une lecture rappelle la vie, une seconde la mémoire qu’en gardent les autres. Le silence est une possibilité, jamais une épreuve obligatoire."
+  ],
+  [
+   "h",
+   "Kryos de Kareth — Les mains de l’ouvrage"
+  ],
+  [
+   "p",
+   "Conseil : le professionnel responsable présente d’abord l’ouvrage ou son relevé, puis le mécène expose le financement. Bal : Bal des Inventeurs, graphite, vert pâle et argent ; exposition de maquettes et portraits des artisans, danses et entretiens. Mariage : un objet décoratif, dessin ou œuvre conjointe figure au centre de la table ; les époux choisissent une contribution à leur histoire commune. Aucun objet ne devient une infrastructure ou une relique officielle par ce rite. Funérailles : le Dernier Ouvrage, exposition symbolique des créations et découvertes reconnues ; apprentis et pairs peuvent dire ce qu’ils transmettront, sans acquérir de compétence automatiquement."
+  ],
+  [
+   "h",
+   "Ordan d’Orvane — Les routes et les horizons"
+  ],
+  [
+   "p",
+   "Conseil : une carte des routes connues oriente les débats, puis les voyageurs présentent leurs propositions. Bal : Bal des Horizons, étoffes orange brûlé, gris et bleu nuit, accueil des nouveaux venus et salon des explorateurs. Mariage : deux cartes sont tournées l’une vers l’autre ; chacun indique un lieu de son histoire RP et un horizon choisi ensemble. Aucune route secrète n’est révélée par obligation. Funérailles : La Dernière Traversée, carte ou étoile décorative et récit du dernier voyage reconnu ; les compagnons déposent une carte à la mémoire du défunt. Le rite ne ferme aucune porte et n’ouvre aucune nouvelle liaison."
+  ],
+  [
+   "h",
+   "Le métier de recevoir"
+  ],
+  [
+   "p",
+   "On nomme Gardien des Cérémonials celui ou celle qui choisit de consacrer son métier à la mémoire et à la transmission des usages de cour. Il peut servir une Maison, une guilde ou travailler à titre indépendant. Le maître de cérémonie prépare les cartons, listes de délégations, annonces, préséances, places, programme et rites. Le Gardien conseille et enseigne : il ne prononce aucun jugement par son seul métier. La maîtrise professionnelle et les charges officielles, dont une éventuelle charge de Grand Gardien de la Cour impériale, demeurent distinctes. Il vérifie les titres et usages publics, demande à l’hôte qui est l’invité d’honneur, explique les exceptions locales et propose des alternatives accessibles. Protocole, Cérémonial et Héraldique trouvent ici un rôle concret. Ce professionnel peut convenir d’une commande rémunérée en crédits fictifs, sans monopole sur l’organisation des rencontres. Un hôte ordinaire peut utiliser les modèles gratuitement."
+  ],
+  [
+   "p",
+   "Le plan de table est un langage de cour, non une hiérarchie des personnes réelles. Préparer les places honorifiques selon le rang, la qualité de représentation, la coutume annoncée et les invités d’honneur, tout en respectant les besoins pratiques et les préférences des personnes. Une modification de siège n’est pas une perte automatique d’honneur. Ne pas obliger un invité à s’asseoir près d’un personnage qu’il souhaite éviter. L’hôte choisit et confirme le plan ; le terminal ne tranche pas seul une querelle de préséance."
+  ],
+  [
+   "p",
+   "La réussite mondaine se lit dans les nouvelles relations, les missives reçues, les commandes, les alliances préparées et les œuvres que les invités choisissent de raconter. Il n’existe ni prime de présence, ni classement du nombre d’invitations, ni point de prestige automatique pour avoir organisé une soirée. Les Arts, actes et reconnaissances gardent leurs propres conditions."
+  ],
+  [
+   "h",
+   "Repères de conception"
+  ],
+  [
+   "p",
+   "Les six Maisons, leurs mondes et leurs traditions viennent du Livre des Maisons, II. Les dignités et les présidences relèvent de la Grande Charte des Sceaux, articles 8 et 28. Le rôle du héraut et le banquet de réconciliation figurent au Livre des Guildes, V et VIII. Les usages de cour et formats mondains constituent des créations fictionnelles approuvées comme orientations de jeu, à éprouver lors des premières rencontres. Inspiration HRP : Routledge’s Manual of Etiquette, sections consacrées aux invitations et aux bals (https://www.gutenberg.org/ebooks/12426) ; Isabella Beeton, The Book of Household Management, 1861, chapitre I, §§ 27–31, visites et condoléances (https://www.gutenberg.org/ebooks/10136). Les contraintes historiques de genre et de classe réelles ne sont pas reprises. Les modalités pratiques et les effets reconnus suivent le Livre VII et le règlement V0.5. Une maladresse de joueur se reprend dans la scène, sans perte de sceau."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "Le protocole et les cartons d’invitation emploient la forme d’adresse choisie du personnage (par exemple Lady, Duchesse, Comtesse électrice, Impératrice) ; la préséance suit le rang reconnu et non le genre. Les rôles cérémoniels sont accessibles à toutes et tous."
+  ]
+ ]
+}

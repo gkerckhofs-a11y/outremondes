@@ -1,0 +1,122 @@
+import catalogue from '../data/catalogue.json'
+export const jobNotes: Record<string, [string, string]> = {
+  INTENDANT: [
+    'Intendant',
+    'Vous préparez le budget de la Maison et aidez le Conseil à choisir ce qu’il peut financer.',
+  ],
+  DIPLOMATE: [
+    'Diplomate',
+    'Vous portez les propositions de votre Maison et cherchez un accord que vos mandataires pourront signer.',
+  ],
+  HERAUT: [
+    'Héraut et généalogiste',
+    'Vous reconnaissez les blasons, présentez les délégations et documentez les liens de famille.',
+  ],
+  COURTISAN: [
+    'Courtisan et conseiller',
+    'Vous réunissez les bons interlocuteurs à la cour et préparez les audiences de votre Maison.',
+  ],
+  OFFICIER: [
+    'Officier de Maison',
+    'Vous préparez les ordres et les besoins des forces que la Maison vous confie.',
+  ],
+  NEGOCIANT: [
+    'Négociant',
+    'Vous trouvez un acheteur ou un fournisseur et convenez du prix, de la livraison et des garanties.',
+  ],
+  BANQUIER_COURTIER: [
+    'Banquier ou courtier',
+    'Vous rapprochez un projet de ses financeurs et préparez les conditions du prêt en crédits.',
+  ],
+  CHERCHEUR_ARCHIVISTE: [
+    'Chercheur et archiviste des Anciens',
+    'Vous partez d’un indice reconnu, formulez une hypothèse et réunissez les moyens de l’étudier.',
+  ],
+  INGENIEUR_ARTISAN: [
+    'Ingénieur et artisan',
+    'Vous chiffrez un projet technique et organisez les matériaux, les mandats et les travaux nécessaires.',
+  ],
+  MEDECIN: [
+    'Médecin',
+    'Vous interprétez les états de santé fictifs décrits sur les fiches et proposez les soins prévus par le scénario.',
+  ],
+  NAVIGATEUR_PASSEUR: [
+    'Navigateur et passeur',
+    'Vous préparez la traversée d’un convoi et vérifiez la liaison, le service et les autorisations.',
+  ],
+  EXPLORATEUR: [
+    'Explorateur',
+    'Vous suivez une piste, faites reconnaître un relevé et négociez la transmission de votre découverte.',
+  ],
+  MENESTREL_ARTISTE: [
+    'Ménestrel et artiste',
+    'Vous composez, cherchez un mécène et présentez vos œuvres dans les cours et les Jardins des Arts.',
+  ],
+  CHRONIQUEUR: [
+    'Chroniqueur',
+    'Vous recueillez les témoignages et distinguez dans vos récits les faits attestés des rumeurs.',
+  ],
+  ECLAIREUR_COURTIER: [
+    'Éclaireur ou courtier de l’information',
+    'Vous cherchez un renseignement précis et négociez les conditions de sa transmission.',
+  ],
+  DESSERVANT: [
+    'Desservant et maître spirituel',
+    'Vous accompagnez les rites et les débats de foi dans les cours et les chapitres.',
+  ],
+  ECUYER: [
+    'Écuyer',
+    'Vous servez auprès d’un maître et préparez les services et les épreuves de votre parcours chevaleresque.',
+  ],
+  GARDIEN_CEREMONIALS: [
+    'Gardien des Cérémonials',
+    'Vous composez le programme d’une réception, présentez les invités et veillez aux usages des cours.',
+  ],
+}
+export const skillExample: Record<string, string> = {
+  GESTION:
+    'Préparez deux budgets pour le prochain Conseil et détaillez ce que chacun permet de financer.',
+  COMPTES: 'Comparez le solde de la Maison aux échéances d’un emprunt.',
+  CONTRATS:
+    'Mettez par écrit la quantité de vivres promise, son prix et la date de livraison pour les signataires.',
+  PROTOCOLE: 'Lors d’une audience, présentez les délégations et organisez les prises de parole.',
+  NEGOCE: 'Proposez quatre unités d’alliages à une Maison et discutez des conditions de vente.',
+  LOGISTIQUE:
+    'Regroupez plusieurs commandes dans un convoi et vérifiez sa capacité avant le départ.',
+  HERALDIQUE: 'Présentez au registre une filiation acceptée par les personnes concernées.',
+  ARCHIVES: 'Retrouvez la version datée d’une chronique pour éclairer un différend.',
+  ARTS: 'Composez une complainte à présenter au prochain Jardin des Arts.',
+  CHRONIQUE:
+    'Réunissez deux témoignages sur un banquet et indiquez les points sur lesquels ils divergent.',
+  MECENAT:
+    'Proposez à un artiste une commande qui précise son budget et les conditions de diffusion.',
+  RECHERCHE:
+    'Réunissez un responsable, un laboratoire et un financement pour étudier une inscription.',
+  ANALYSE: 'Choisissez un indice déjà reconnu et demandez le résultat prévu par sa fiche.',
+  INGENIERIE: 'Préparez le devis de restauration d’une infrastructure.',
+  ATELIER: 'Vérifiez les matériaux disponibles avant d’accepter une commande de réparation.',
+  NAVIGATION:
+    'Pour un convoi, identifiez les portes à franchir et les services de passage à réserver.',
+  CARTOGRAPHIE: 'Consignez une piste et présentez votre relevé à la Guilde des Explorateurs.',
+  RENSEIGNEMENTS: 'Demandez un rapport daté sur les forces approximatives d’un fief.',
+  COMMANDEMENT:
+    'Sur mandat de votre Lord ou Lady, préparez un ordre de défense pour le prochain cycle.',
+  PREMIERS_SOINS:
+    'Au cours d’une mission, jouez la stabilisation prévue sur la fiche d’un personnage blessé.',
+  MEDECINE:
+    'Consultez la fiche d’un état fictif et jouez le traitement autorisé avec l’accord du personnage concerné et de son interprète.',
+  THEOLOGIE: 'Lors d’un débat, confrontez une interprétation des Écritures à un indice reconnu.',
+  CEREMONIAL: 'Préparez les rôles du suzerain, du vassal et des témoins pour un hommage.',
+  LAME_ENERGETIQUE:
+    'Consultez les règles de votre dignité et de la rencontre avant un duel reconnu.',
+  CHAMP_CHEVALERESQUE:
+    'Vérifiez vos droits de garde, la lame, l’armure et la communion avant de demander l’activation du champ.',
+}
+export const entryUrl = (group: 'metiers' | 'competences', id: string) =>
+  '/regles/' + group + '/' + id.toLowerCase().replaceAll('_', '-')
+export const jobLinks = catalogue.jobs
+  .map((j) => ({ href: entryUrl('metiers', j.id), label: j.name }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
+export const skillLinks = catalogue.skills
+  .map((s) => ({ href: entryUrl('competences', s.id), label: s.name }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'fr'))

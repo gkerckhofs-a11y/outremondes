@@ -1,0 +1,594 @@
+'use client'
+import { useRef, useState, useEffect, type ReactNode } from 'react'
+import catalogue from '../data/catalogue.json'
+import {
+  gateId,
+  gates,
+  neighbours,
+  networkUrl,
+  shortestRoutes,
+  systemById,
+  systems,
+} from '../lib/gate-network'
+
+// Two projections of the same network keep system names legible at phone width.
+const landscape: Record<string, [number, number]> = {
+  meros: [102, 150],
+  teras: [110, 371],
+  halys: [322, 58],
+  solance: [319, 250],
+  astrea: [480, 215],
+  orvane: [629, 140],
+  neris: [689, 257],
+  kareth: [828, 58],
+  veyr: [830, 344],
+}
+const portrait: Record<string, [number, number]> = {
+  meros: [126, 48],
+  teras: [312, 52],
+  halys: [48, 178],
+  solance: [192, 197],
+  astrea: [149, 291],
+  orvane: [101, 381],
+  neris: [218, 394],
+  kareth: [43, 502],
+  veyr: [307, 504],
+}
+const systemHref = (id: string) => '/atlas/systemes/' + id
+const systemName = (id: string) => systemById.get(id)!.name
+function useAtlasView<T>(key: string, initial: T) {
+  const [value, setValue] = useState(initial)
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get(key)
+    if (!v) return
+    try {
+      const parsed = JSON.parse(v)
+      if (
+        (typeof initial === 'string' && typeof parsed === 'string') ||
+        (typeof initial === 'number' && Number.isFinite(parsed) && parsed >= 1 && parsed <= 2.5) ||
+        (Array.isArray(initial) &&
+          Array.isArray(parsed) &&
+          parsed.length === 2 &&
+          parsed.every(
+            (n: unknown) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 10000,
+          ))
+      )
+        setValue(parsed)
+    } catch {}
+  }, [key])
+  function change(v: T | ((previous: T) => T)) {
+    const next = typeof v === 'function' ? (v as (previous: T) => T)(value) : v
+    setValue(next)
+    const url = new URL(location.href)
+    if (JSON.stringify(next) === JSON.stringify(initial)) url.searchParams.delete(key)
+    else url.searchParams.set(key, JSON.stringify(next))
+    history.replaceState(history.state, '', url)
+  }
+  return [value, change] as const
+}
+const atlasPath = (path: string) =>
+  path === '/atlas' || path.startsWith('/atlas/') || path.startsWith('/fondation/')
+export function AtlasTravel() {
+  useEffect(() => {
+    const remember = (e: MouseEvent) => {
+      const anchor = (e.target as Element)?.closest?.('a')
+      if (!anchor || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+      const next = new URL(anchor.getAttribute('href') || '', location.href)
+      if (
+        next.origin === location.origin &&
+        atlasPath(next.pathname) &&
+        next.pathname !== location.pathname
+      ) {
+        try {
+          sessionStorage.setItem(
+            'atlas-retour',
+            JSON.stringify({ from: location.pathname + location.search, to: next.pathname }),
+          )
+        } catch {}
+      }
+    }
+    document.addEventListener('click', remember, true)
+    return () => document.removeEventListener('click', remember, true)
+  }, [])
+  return null
+}
+export function AtlasBack({ fallback, label }: { fallback: string; label: string }) {
+  const [back, setBack] = useState(fallback)
+  useEffect(() => {
+    try {
+      const trail = JSON.parse(sessionStorage.getItem('atlas-retour') || 'null')
+      if (trail?.to !== location.pathname) return
+      const from = new URL(trail.from, location.origin)
+      if (from.origin === location.origin && atlasPath(from.pathname))
+        setBack(from.pathname + from.search)
+    } catch {}
+  }, [fallback])
+  return <a href={back}>{label}</a>
+}
+function MapWindow({ children, label }: { children: ReactNode; label: string }) {
+  const [zoom, set] = useAtlasView('zoom', 1),
+    [pan, setPan] = useAtlasView('centre', [0, 0])
+  const drag = useRef<{ x: number; y: number; start: number[] } | null>(null)
+  const viewport = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState([0, 0])
+  useEffect(() => {
+    if (!viewport.current) return
+    const observer = new ResizeObserver(([entry]) =>
+      setSize([entry.contentRect.width, entry.contentRect.height]),
+    )
+    observer.observe(viewport.current)
+    return () => observer.disconnect()
+  }, [])
+  const bounded = (position: number[]) =>
+    position.map((n, i) => {
+      const limit = (size[i] * (zoom - 1)) / 2
+      return Math.max(-limit, Math.min(limit, n))
+    })
+  const [x, y] = bounded(pan)
+  const move = (dx: number, dy: number) => setPan(bounded([x + dx, y + dy]))
+  return (
+    <div className="map-window">
+      <div role="group" aria-label="Commandes de carte" className="map-controls">
+        <button
+          type="button"
+          onClick={() => set((z) => Math.min(2.5, z + 0.25))}
+          disabled={zoom >= 2.5}
+          aria-label="Agrandir"
+        >
+          ＋
+        </button>
+        <button
+          type="button"
+          onClick={() => set((z) => Math.max(1, z - 0.25))}
+          disabled={zoom <= 1}
+          aria-label="Réduire"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            set(1)
+            setPan([0, 0])
+          }}
+        >
+          Recentrer
+        </button>
+      </div>
+      <div
+        ref={viewport}
+        className="map-viewport"
+        tabIndex={0}
+        role="group"
+        aria-label={label + ' · flèches pour déplacer'}
+        onKeyDown={(e) => {
+          const delta: Record<string, [number, number]> = {
+            ArrowLeft: [36, 0],
+            ArrowRight: [-36, 0],
+            ArrowUp: [0, 28],
+            ArrowDown: [0, -28],
+          }
+          if (delta[e.key]) {
+            e.preventDefault()
+            move(...delta[e.key])
+          }
+        }}
+        onPointerDown={(e) => {
+          if (zoom <= 1 || (e.target as Element).closest('a,button')) return
+          drag.current = { x: e.clientX, y: e.clientY, start: [x, y] }
+          e.currentTarget.setPointerCapture(e.pointerId)
+        }}
+        onPointerUp={() => {
+          drag.current = null
+        }}
+        onPointerCancel={() => {
+          drag.current = null
+        }}
+        onPointerMove={(e) => {
+          if (drag.current) {
+            const d = drag.current
+            setPan(bounded([d.start[0] + e.clientX - d.x, d.start[1] + e.clientY - d.y]))
+          }
+        }}
+        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
+      >
+        <div
+          className="map-transform"
+          style={{ transform: 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')' }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}
+export function AtlasMap({
+  art,
+  extended = false,
+  departure = '',
+  arrival = '',
+}: {
+  art: string[]
+  extended?: boolean
+  departure?: string
+  arrival?: string
+}) {
+  const [gate, selectGate] = useAtlasView('porte', '')
+  const [routeIndex, setRouteIndex] = useState(-1)
+  const frame = useRef<HTMLDivElement>(null)
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    if (!frame.current) return
+    const observer = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < 600))
+    observer.observe(frame.current)
+    return () => observer.disconnect()
+  }, [])
+  const from = systemById.get(departure),
+    to = systemById.get(arrival)
+  const routes = shortestRoutes(departure, arrival)
+  const selectedRoutes = routes[routeIndex] ? [routes[routeIndex]] : routes
+  const traced = new Set<string>()
+  for (const route of selectedRoutes) {
+    for (let i = 1; i < route.length; i++)
+      traced.add(gateId(systemName(route[i - 1]), systemName(route[i])))
+  }
+  const direct = from ? neighbours.get(from.id)! : []
+  const active = gates.find((g) => g.key === gate)
+  const coords = narrow ? portrait : landscape
+  return (
+    <div className={extended ? 'network-spread' : 'network-overview'}>
+      <figure className="atlas-map" ref={frame}>
+        <div className="chart-heading">
+          <h2>{extended ? 'Carte des liaisons' : 'Réseau des Portes du Ciel'}</h2>
+          {!extended && (
+            <a className="chart-expand" href={networkUrl(active?.a, active?.b)}>
+              Déployer la carte <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+        <MapWindow label="Carte impériale">
+          <svg
+            viewBox={narrow ? '0 0 360 560' : '0 0 932 432'}
+            aria-label="Carte des Portes du Ciel"
+          >
+            {gates.map(({ key, a, b }) => {
+              const [x1, y1] = coords[a],
+                [x2, y2] = coords[b]
+              const isDirect = from && !to && (a === from.id || b === from.id)
+              const state =
+                key === gate ? 'inspected' : traced.has(key) ? 'traced' : isDirect ? 'adjacent' : ''
+              return (
+                <a
+                  key={key}
+                  href={networkUrl(a, b)}
+                  aria-label={'Porte du Ciel de ' + systemName(a) + ' à ' + systemName(b)}
+                  className={'gate-edge ' + state}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    selectGate(key)
+                  }}
+                >
+                  <title>{systemName(a) + ' ↔ ' + systemName(b)}</title>
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth="20" />
+                  <line className="gate-stroke" x1={x1} y1={y1} x2={x2} y2={y2} />
+                </a>
+              )
+            })}
+            {systems.map((s) => {
+              const [x, y] = coords[s.id],
+                house = catalogue.houses.find((h) => h.home === s.name)
+              const radius = narrow ? 15 : 21
+              const endpoint = s.id === departure || s.id === arrival
+              return (
+                <a
+                  key={s.id}
+                  aria-label={'Explorer le système de ' + s.name}
+                  href={systemHref(s.id)}
+                  className="chart-system"
+                >
+                  <title>{s.name + ' · ' + neighbours.get(s.id)!.length + ' liaisons'}</title>
+                  {endpoint && <circle className="chart-endpoint" cx={x} cy={y} r={radius + 5} />}
+                  <circle className="chart-orbit" cx={x} cy={y} r={radius} />
+                  {art.includes(s.id) && (
+                    <>
+                      <clipPath id={'disc-' + s.id}>
+                        <circle cx={x} cy={y} r={radius - 2} />
+                      </clipPath>
+                      <image
+                        x={x - radius}
+                        y={y - radius}
+                        width={2 * radius}
+                        height={2 * radius}
+                        clipPath={'url(#disc-' + s.id + ')'}
+                        preserveAspectRatio="xMidYMid slice"
+                        href={'/planche/s/' + s.id}
+                      />
+                    </>
+                  )}
+                  {house && (
+                    <image
+                      href={'/art/livrees/' + house.id + '.svg'}
+                      x={x + radius - 3}
+                      y={y - radius - 4}
+                      width={narrow ? 12 : 17}
+                      height={narrow ? 15 : 21}
+                    />
+                  )}
+                  <text x={x} y={y + radius + (narrow ? 17 : 22)} textAnchor="middle">
+                    {s.name}
+                  </text>
+                </a>
+              )
+            })}
+          </svg>
+        </MapWindow>
+        <figcaption className="gate-legend">
+          <span>
+            <i />
+            Liaison directe
+          </span>
+          {from && !to && (
+            <span>
+              <i className="adjacent" />
+              Depuis {from.name}
+            </span>
+          )}
+          {traced.size > 0 && (
+            <span>
+              <i className="traced" />
+              Itinéraire
+            </span>
+          )}
+          {active && (
+            <span>
+              <i className="inspected" />
+              Liaison sélectionnée
+            </span>
+          )}
+        </figcaption>
+        <label className="gate-picker">
+          Correspondance
+          <select value={active?.key ?? ''} onChange={(e) => selectGate(e.target.value)}>
+            <option value="">Choisir une liaison</option>
+            {gates.map(({ a, b, key }) => (
+              <option key={key} value={key}>
+                {systemName(a)} ↔ {systemName(b)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {active && (
+          <div className="gate-card" aria-live="polite">
+            <a href={systemHref(active.a)}>{systemName(active.a)}</a>
+            <span aria-hidden="true">↔</span>
+            <a href={systemHref(active.b)}>{systemName(active.b)}</a>
+            <span>État opérationnel non publié.</span>
+            <a href={networkUrl(active.a, active.b)}>Voir les ramifications</a>
+          </div>
+        )}
+      </figure>
+      {extended && (
+        <section className="route-desk" aria-labelledby="itineraires">
+          <h2 id="itineraires">Préparer un itinéraire</h2>
+          <form action="/atlas/reseau" method="get">
+            <label>
+              Porte de départ
+              <select name="depart" defaultValue={from?.id || ''} required>
+                <option value="">Choisir un système</option>
+                {systems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Porte d’arrivée
+              <select name="arrivee" defaultValue={to?.id || ''}>
+                <option value="">Toutes les voisines</option>
+                {systems.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="button">Tracer sur la carte</button>
+            {(from || to) && <a href={networkUrl()}>Effacer le tracé</a>}
+          </form>
+          {from && (
+            <div className="route-result">
+              <h3>Depuis {from.name}</h3>
+              <p>Portes directement reliées</p>
+              <ul className="neighbour-chips">
+                {direct.map((id) => (
+                  <li key={id}>
+                    <a href={networkUrl(from.id, id)}>{systemName(id)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {from && to && (
+            <div className="route-result" aria-live="polite">
+              {from.id === to.id ? (
+                <p>Ces deux portes désignent le même système. Aucune traversée.</p>
+              ) : !routes.length ? (
+                <p>Aucun itinéraire public entre ces portes.</p>
+              ) : (
+                <>
+                  <h3>
+                    {routes[0].length === 2
+                      ? '1 traversée directe'
+                      : routes[0].length - 1 + ' traversées au minimum'}
+                  </h3>
+                  {routes.length > 1 ? (
+                    <fieldset className="route-options">
+                      <legend>Itinéraires les plus courts</legend>
+                      <label>
+                        <input
+                          type="radio"
+                          name="trace"
+                          checked={routeIndex === -1}
+                          onChange={() => {
+                            setRouteIndex(-1)
+                            selectGate('')
+                          }}
+                        />
+                        Tous les tracés ({routes.length})
+                      </label>
+                      {routes.map((r, i) => (
+                        <label key={r.join('|')}>
+                          <input
+                            type="radio"
+                            name="trace"
+                            checked={routeIndex === i}
+                            onChange={() => {
+                              setRouteIndex(i)
+                              selectGate('')
+                            }}
+                          />
+                          {r.map(systemName).join(' → ')}
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : (
+                    <p>{routes[0].map(systemName).join(' → ')}</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          <details className="reading-rules">
+            <summary>Soutiens et traversées</summary>
+            <p>
+              Une armée soutient un fief de son système. Une flottille peut soutenir une opération
+              dans une zone orbitale voisine. Les Portes du Ciel sont neutres.
+            </p>
+            <p>
+              Une traversée intersystème exige le service des Passeurs et les droits de transit
+              applicables. Un ordre franchit au plus une liaison par tour.
+            </p>
+            <a href="/regles/regles-v/p38">Lire les ordres dans le Livre V</a>
+          </details>
+        </section>
+      )}
+    </div>
+  )
+}
+
+export type MapItem = {
+  formerName?: string
+  id: string
+  name: string
+  art: boolean
+  biome: string
+  profile: string
+  status: string
+  system: string
+  banner: string
+}
+export function WorldBrowser({
+  items,
+  local = false,
+  context = '',
+}: {
+  items: MapItem[]
+  local?: boolean
+  context?: string
+}) {
+  const [term, set] = useAtlasView('recherche', ''),
+    [profile, pick] = useAtlasView('profil', ''),
+    [biome, select] = useAtlasView('biome', ''),
+    [sys, system] = useAtlasView('systeme', ''),
+    [banner, setBanner] = useAtlasView('banniere', '')
+  const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const shown = items.filter(
+    (w) =>
+      (!profile || w.profile === profile) &&
+      (!biome || w.biome === biome) &&
+      (!sys || w.system === sys) &&
+      (!banner || w.banner === banner) &&
+      norm(
+        [
+          w.name,
+          w.formerName,
+          w.system,
+          w.profile,
+          catalogue.houses.find((h) => h.id === w.banner)?.name,
+        ].join(' '),
+      ).includes(norm(term)),
+  )
+  const link = (id: string) => '/atlas/' + id + context
+  return (
+    <>
+      <div className="atlas-filters">
+        <label>
+          Rechercher un monde
+          <input type="search" value={term} onChange={(e) => set(e.target.value)} />
+        </label>
+        <label>
+          Bannière d’accueil
+          <select value={banner} onChange={(e) => setBanner(e.target.value)}>
+            <option value="">Toutes les bannières</option>
+            {catalogue.houses
+              .filter((h) => items.some((w) => w.banner === h.id))
+              .map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        {(
+          [
+            ['Profil', 'Tous les profils', profile, pick, 'profile'],
+            ['Environnement', 'Tous les environnements', biome, select, 'biome'],
+            ['Système', 'Tous les systèmes', sys, system, 'system'],
+          ] as const
+        )
+          .filter((v) => !local || v[0] !== 'Système')
+          .map(([label, any, v, fn, k]) => (
+            <label key={k}>
+              {label}
+              <select value={v} onChange={(e) => fn(e.target.value)}>
+                <option value="">{any}</option>
+                {[...new Set(items.map((w) => w[k]).filter(Boolean))].sort().map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+      </div>
+      <p role="status">
+        {shown.length} monde{shown.length > 1 ? 's' : ''} à consulter.
+      </p>
+      {local && (
+        <MapWindow label="Carte locale des mondes">
+          <div className="local-chart">
+            <div className="local-star">
+              <span aria-hidden="true">✷</span> Étoile de {items[0]?.system}
+            </div>
+            {shown.map((w) => (
+              <a key={w.id} href={link(w.id)}>
+                {w.art && (
+                  <img src={'/planche/p/' + w.id} alt="" width="68" height="50" loading="lazy" />
+                )}
+                <span>{w.name}</span>
+              </a>
+            ))}
+          </div>
+        </MapWindow>
+      )}
+      <ul className="world-directory">
+        {shown.map((w) => (
+          <li key={w.id}>
+            <a href={link(w.id)}>{w.name}</a>
+            <span>{[w.profile || w.system, w.status].join(' · ')}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}

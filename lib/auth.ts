@@ -1,0 +1,203 @@
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import nodemailer from 'nodemailer'
+import { TOTP } from 'otpauth'
+import {
+  audit,
+  field,
+  one,
+  pool,
+  requireThat,
+  safePath,
+  transaction,
+  type Actor,
+  type Db,
+  type Fields,
+} from './db'
+
+const derive = promisify(scrypt)
+export const digest = (raw: string) => createHash('sha256').update(raw).digest('hex')
+export const token = () => randomBytes(32).toString('base64url')
+export const origin = () => new URL(process.env.APP_URL || 'http://localhost:3000').origin
+export const TERMS = 'pilote-2026-11'
+export async function passwordHash(password: string) {
+  requireThat(
+    password.length >= 12 && password.length <= 200,
+    'mot_de_passe',
+    'Utilisez entre 12 et 200 caractères pour votre mot de passe.',
+  )
+  const salt = randomBytes(16).toString('hex')
+  return `${salt}:${((await derive(password, salt, 64)) as Buffer).toString('hex')}`
+}
+const dummy = '00000000000000000000000000000000:' + '00'.repeat(64)
+async function matches(password: string, stored: string) {
+  const [salt, expected] = stored.split(':')
+  return timingSafeEqual(
+    (await derive(password.slice(0, 200), salt, 64)) as Buffer,
+    Buffer.from(expected, 'hex'),
+  )
+}
+function emailAddress(f: Fields) {
+  const email = field(f, 'email', 254).toLowerCase()
+  requireThat(
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+    'email',
+    'Indiquez une adresse électronique valide.',
+  )
+  return email
+}
+export async function limit(key: string, max: number, minutes: number) {
+  const d = await one(
+    pool(),
+    `INSERT INTO throttle(key,since,hits) VALUES($1,now(),1)
+    ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN throttle.since<now()-make_interval(mins=>$2) THEN 1 ELSE throttle.hits+1 END,
+    since=CASE WHEN throttle.since<now()-make_interval(mins=>$2) THEN now() ELSE throttle.since END RETURNING hits`,
+    [digest(key), minutes],
+  )
+  requireThat(d && d.hits <= max, 'fréquence', 'Trop de demandes. Réessayez dans quelques minutes.')
+}
+async function issue(db: Db, account: string, purpose: string) {
+  const raw = token()
+  await db.query('UPDATE tokens SET used=true WHERE account=$1 AND purpose=$2 AND NOT used', [
+    account,
+    purpose,
+  ])
+  await db.query(
+    `INSERT INTO tokens(digest,account,purpose,expires) VALUES($1,$2,$3,now()+make_interval(mins=>$4))`,
+    [digest(raw), account, purpose, purpose === 'verification' ? 1440 : 30],
+  )
+  return raw
+}
+export async function sendMail(to: string, subject: string, body: string) {
+  if (process.env.MAIL_MODE === 'file' && process.env.CAMPAIGN_KIND === 'test') {
+    const dir = join(process.env.OUTREMONDES_LOCAL_DIR || '.local', 'courrier')
+    await mkdir(dir, { recursive: true, mode: 0o700 })
+    await writeFile(
+      join(dir, `${Date.now()}-${randomBytes(5).toString('hex')}.json`),
+      JSON.stringify({ to, subject, body }, null, 2),
+      { mode: 0o600 },
+    )
+    return
+  }
+  requireThat(
+    process.env.SMTP_URL && process.env.MAIL_FROM,
+    'courrier',
+    'La messagerie doit être configurée. Vous pourrez demander un nouveau lien.',
+  )
+  await nodemailer
+    .createTransport(process.env.SMTP_URL)
+    .sendMail({ from: process.env.MAIL_FROM, to, subject, text: body })
+}
+export async function register(f: Fields) {
+  const email = emailAddress(f),
+    alias = field(f, 'pseudonyme', 60)
+  requireThat(f.conditions === 'oui', 'conditions', 'Lisez et acceptez les conditions du pilote.')
+  await limit('register:' + email, 5, 30)
+  const hash = await passwordHash(f.password || '')
+  const raw = await transaction(async (db) => {
+    const next = safePath(f.suite),
+      inv = next.match(/^\/invitation\/([\w-]{43})$/)
+    const a = await one(
+      db,
+      `INSERT INTO accounts(email,alias,hash,terms,resume,resume_digest) VALUES($1,$2,$3,$4,$5,$6)
+      ON CONFLICT(email) DO NOTHING RETURNING id`,
+      [email, alias, hash, TERMS, inv ? '/invitation/reprise' : next, inv ? digest(inv[1]) : null],
+    )
+    return a ? issue(db, a.id, 'verification') : null
+  })
+  if (raw)
+    await sendMail(
+      email,
+      'Confirmez votre compte Outreciel',
+      `${origin()}/confirmer-compte?jeton=${raw}`,
+    )
+}
+export async function askLink(f: Fields, purpose: 'verification' | 'reset') {
+  const email = emailAddress(f)
+  await limit(purpose + email, 4, 30)
+  const raw = await transaction(async (db) => {
+    const a = await one(db, 'SELECT * FROM accounts WHERE email=$1 AND NOT suspended', [email])
+    if (!a || (purpose === 'verification' && a.verified)) return null
+    return issue(db, a.id, purpose)
+  })
+  if (raw)
+    await sendMail(
+      email,
+      purpose === 'reset' ? 'Choisir un nouveau mot de passe' : 'Confirmer votre compte',
+      `${origin()}/${purpose === 'reset' ? 'nouveau-mot-de-passe' : 'confirmer-compte'}?jeton=${raw}`,
+    )
+}
+export async function consume(f: Fields, purpose: 'verification' | 'reset') {
+  const hash = purpose === 'reset' ? await passwordHash(f.password || '') : null
+  return transaction(async (db) => {
+    const t = await one(
+      db,
+      `UPDATE tokens SET used=true WHERE digest=$1 AND purpose=$2 AND NOT used AND expires>now() RETURNING account`,
+      [digest(f.jeton || ''), purpose],
+    )
+    requireThat(t, 'lien_expiré', 'Ce lien a expiré ou a déjà servi. Demandez un nouveau lien.')
+    if (hash) {
+      await db.query('UPDATE accounts SET hash=$1 WHERE id=$2', [hash, t.account])
+      await db.query('DELETE FROM sessions WHERE account=$1', [t.account])
+    } else await db.query('UPDATE accounts SET verified=true WHERE id=$1', [t.account])
+    await audit(db, t.account, purpose, t.account)
+    return (await one(db, 'SELECT resume FROM accounts WHERE id=$1', [t.account]))!.resume as string
+  })
+}
+export async function login(f: Fields) {
+  const email = emailAddress(f)
+  await limit('login:' + email, 15, 15)
+  const a = await one(pool(), 'SELECT * FROM accounts WHERE email=$1', [email])
+  const ok = await matches(f.password || '', a?.hash || dummy)
+  requireThat(
+    ok && a && !a.suspended,
+    'connexion',
+    'Les informations de connexion sont incorrectes ou le compte est indisponible.',
+  )
+  requireThat(
+    a.verified,
+    'non_vérifié',
+    'Confirmez votre adresse électronique avant de vous connecter.',
+  )
+  return transaction(async (db) => {
+    const live = await one(db, 'SELECT * FROM accounts WHERE id=$1 AND NOT suspended AND hash=$2', [
+      a.id,
+      a.hash,
+    ])
+    requireThat(live, 'connexion', 'Reconnectez-vous.')
+    let elevated = false
+    if (live.otp_secret) {
+      const totp = new TOTP({ secret: live.otp_secret })
+      const delta = totp.validate({ token: f.code || '', window: 1 })
+      const counter = Math.floor(Date.now() / 30000) + (delta ?? 0)
+      requireThat(
+        delta !== null && counter > Number(live.last_otp || 0),
+        'second_facteur',
+        'Entrez un code récent de votre application d’authentification.',
+      )
+      await db.query('UPDATE accounts SET last_otp=$1 WHERE id=$2', [counter, a.id])
+      elevated = true
+    }
+    const raw = token()
+    await db.query(
+      "INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,$3,now()+interval '7 days')",
+      [digest(raw), a.id, elevated],
+    )
+    await db.query('DELETE FROM throttle WHERE key=$1', [digest('login:' + email)])
+    const dest = safePath(f.suite && f.suite !== '/accueil' ? f.suite : live.resume)
+    await db.query("UPDATE accounts SET resume='/accueil' WHERE id=$1", [a.id])
+    return { raw, dest }
+  })
+}
+export async function session(raw?: string): Promise<(Actor & { alias: string }) | null> {
+  if (!raw) return null
+  const a = await one(
+    pool(),
+    `SELECT a.id,a.alias,s.elevated FROM sessions s JOIN accounts a ON a.id=s.account
+    WHERE s.digest=$1 AND s.expires>now() AND a.verified AND NOT a.suspended`,
+    [digest(raw)],
+  )
+  return (a as (Actor & { alias: string }) | undefined) || null
+}

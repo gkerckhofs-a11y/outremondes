@@ -1,0 +1,480 @@
+import { houseRoom, societies } from '../lib/court'
+import { courtSeat } from '../lib/politics'
+import { WorldRecord } from './reception'
+import { rankLabel } from '../lib/identity'
+import { helpReply } from '../lib/help'
+import { notFound } from 'next/navigation'
+import { PrivateNobility } from './nobility'
+import { DirectoryForm } from './onboarding'
+import { catalogue } from '../lib/catalogue'
+import { one, pool, rows, type Actor } from '../lib/db'
+import { editorial, publicFamily, publicWorks } from '../lib/community'
+import { getPerson } from '../lib/characters'
+import {
+  Empty,
+  FamilyList,
+  Form,
+  Input,
+  Area,
+  Select,
+  Btn,
+  LinkBtn,
+  Page,
+  Panel,
+  GameNav,
+  type Search,
+} from './shared'
+
+export async function Terminal({ a, section }: { a: Actor; section?: string }) {
+  const db = pool(),
+    p = await getPerson(db, a.id)
+  if (section === 'notifications') {
+    const n = await rows(
+      db,
+      'SELECT id,body,seen,created_at FROM notifications WHERE account=$1 ORDER BY created_at DESC',
+      [a.id],
+    )
+    return (
+      <Page title="Mes notifications">
+        {p?.state === 'actif' && <GameNav />}
+        <Panel>
+          {n.length ? (
+            n.map((x) => (
+              <div className="article" key={x.id}>
+                <p>{x.body}</p>
+                <small>
+                  {new Date(x.created_at).toLocaleString('fr-BE')} · {x.seen ? 'Lue' : 'Nouvelle'}
+                </small>
+                {!x.seen && (
+                  <Form action="lu" back="/jeu/notifications" values={{ id: x.id }}>
+                    <Btn quiet>Marquer comme lue</Btn>
+                  </Form>
+                )}
+              </div>
+            ))
+          ) : (
+            <Empty>Aucune notification.</Empty>
+          )}
+        </Panel>
+      </Page>
+    )
+  }
+  if (p?.state !== 'actif')
+    return (
+      <Page title="Votre terminal">
+        <Panel>
+          <p>Le terminal s’ouvre à l’activation de votre personnage.</p>
+          <LinkBtn href="/accueil">Reprendre mon parcours</LinkBtn>
+        </Panel>
+      </Page>
+    )
+  const h = (await one(db, 'SELECT * FROM houses WHERE id=$1', [p.house]))!
+  const my = await rows(db, 'SELECT goods FROM grants WHERE beneficiary=$1', [p.id])
+  const theirs = await rows(db, 'SELECT kind,goods FROM grants WHERE beneficiary=$1', [h.id])
+  const fief = await one(db, 'SELECT id,name FROM fiefs WHERE ancestral=$1', [h.id])
+  const members = await rows(
+    db,
+    `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
+    [h.id],
+  )
+  const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
+  const room = await houseRoom(db, h.id)
+  const seat = await courtSeat(db, a.id)
+  const guild = seat?.chamber === 'guildes' && societies[seat.seat]
+  return (
+    <Page
+      title={section === 'ma-maison' ? 'Maison ' + h.name : p.sheet.nom}
+      kicker={section === 'ma-maison' ? 'Tableau de Maison' : 'Maison ' + h.name + ' · Personnage actif'}
+      room={room}
+      intro={h.motto ? '« ' + h.motto + ' »' : undefined}
+    >
+      <GameNav />
+      {guild && <p className="seat-ribbon"><a href={'/institutions/' + seat!.seat}>{guild.name} · Mon siège impérial →</a></p>}
+      {section === 'ma-maison' && <nav className="salon-actions" aria-label="Dans ma Maison">
+        <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
+        <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
+        <a href="#compagnons">Retrouver les compagnons</a>
+      </nav>}
+      {section !== 'ma-maison' && (
+        <div className="cols">
+          <Panel title="Aujourd’hui">
+            <p>Préparation de la campagne</p>
+            <p>Retrouvez vos compagnons de Maison et découvrez les règles de votre métier.</p>
+            <div className="actions">
+              <LinkBtn href="/personnage">Mon personnage</LinkBtn>
+              <a href="/regles/regles-iii">Guide des métiers</a>
+            </div>
+          </Panel>
+          <Panel title="Mon patrimoine">
+            <div className="facts">
+              {my.flatMap((v) =>
+                Object.entries(v.goods).map(([k, n]) => (
+                  <span key={k}>
+                    <b>{String(n)}</b> {k}
+                  </span>
+                )),
+              )}
+            </div>
+            <p>Patrimoine initial enregistré en lecture seule.</p>
+          </Panel>
+        </div>
+      )}
+      {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
+      <Panel title={section === 'ma-maison' ? 'Le registre de Maison' : 'Maison ' + h.name}>
+        {h.mode && <p>{h.mode}</p>}
+        {h.image && (
+          <a href={'/media/' + h.image} download="blason.webp">
+            Télécharger le blason de la Maison
+          </a>
+        )}
+        {h.snapshot?.charter?.origins && (
+          <p>
+            {h.snapshot.charter.branch} · {h.snapshot.charter.origins}
+          </p>
+        )}
+        <p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
+        <div className="facts">
+          {theirs.flatMap((v) =>
+            Object.entries(v.goods).map(([k, n]) => (
+              <span key={k}>
+                {String(n)} {k}
+              </span>
+            )),
+          )}
+        </div>
+        <h3 id="compagnons">Compagnons de la Maison</h3>
+        <ul>
+          {members.map((m) => (
+            <li key={m.id}>
+              {m.published && h.listed ? <a href={'/personnages/' + m.id}>{m.nom}</a> : m.nom} ·{' '}
+              {m.lord
+                ? rankLabel('LORD', m.id === p.id ? p.sheet.formeAdresse : m.address)
+                : catalogue.jobs.find((j) => j.id === m.profession)?.name}
+            </li>
+          ))}
+        </ul>
+        <a href="/jeu/registre">Actes du registre généalogique</a>
+        <FamilyList items={await publicFamily(db, h.id)} />
+      </Panel>
+      {fief && section === 'ma-maison' && <WorldRecord id={fief.id} member />}
+      {h.founder === a.id && <DirectoryForm h={h} back="/jeu/ma-maison" />}
+      <nav className="subnav">
+        {perms.some((x) => x.role === 'recruter' || x.role === 'hommage') && (
+          <a href="/recrutement">Mes mandats de Maison</a>
+        )}
+        <a href="/bibliotheque/contribuer">Contribuer à la bibliothèque</a>
+        <a href="/jeu/notifications">Notifications</a>
+        <a href="/aide">Aide de la régie</a>
+      </nav>
+    </Page>
+  )
+}
+export async function Recruiting({ a }: { a: Actor }) {
+  const db = pool(),
+    role = await rows(
+      db,
+      "SELECT m.role,h.id,h.name FROM mandates m JOIN houses h ON h.id=m.scope WHERE account=$1 AND role IN ('recruter','hommage') ORDER BY h.name",
+      [a.id],
+    )
+  const projects = await rows(
+    db,
+    "SELECT id FROM houses WHERE founder=$1 AND state IN ('projet','correction','soumis')",
+    [a.id],
+  )
+  if (!role.length && !projects.length) notFound()
+  const apps = await rows(
+    db,
+    `SELECT x.*,ac.alias,h.name,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (EXISTS(SELECT 1 FROM mandates m WHERE m.scope=h.id AND m.role='recruter' AND m.account=$1) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
+    [a.id],
+  )
+  const acts = await rows(
+    db,
+    `SELECT h.name,t.* FROM homages t JOIN houses h ON h.id=t.house AND h.overlord=t.overlord JOIN mandates m ON m.scope=t.overlord AND m.role='hommage' AND m.account=$1 WHERE t.decision='proposé' AND h.state IN ('projet','soumis','correction','refusé') AND t.version=(SELECT max(u.version) FROM homages u WHERE u.house=t.house)`,
+    [a.id],
+  )
+  return (
+    <Page title="Les mandats de ma Maison">
+      <div className="cols">
+        <Panel title="Candidatures">
+          {!apps.length && <Empty>Aucune candidature en attente.</Empty>}
+          {apps.map((x) => (
+            <div className="article" key={x.id}>
+              <h3>
+                {x.alias}
+                {x.lord && ' · ' + rankLabel('LORD', x.address)}
+              </h3>
+              <p>
+                {x.name} · {x.state}
+              </p>
+              <p>{x.message}</p>
+              <Form action="candidature" back="/recrutement" values={{ id: x.id }}>
+                <Area label="Réponse au candidat" name="message" />
+                <div className="actions">
+                  <Btn choice="proposée">Proposer une place</Btn>
+                  <Btn quiet choice="précision">
+                    Demander une précision
+                  </Btn>
+                  <Btn quiet choice="refusée">
+                    Refuser
+                  </Btn>
+                  {x.state === 'proposée' && (
+                    <Btn quiet choice="retirée">
+                      Retirer l’offre
+                    </Btn>
+                  )}
+                </div>
+              </Form>
+            </div>
+          ))}
+          {role
+            .filter((x) => x.role === 'recruter')
+            .map((x) => (
+              <details className="record" key={x.id}>
+                <summary>Inviter chez {x.name}</summary>
+                <Form action="inviter" back="/recrutement" values={{ maison: x.id }}>
+                  <Input name="email" label="Adresse réservataire (facultative)" type="email" />
+                  <Btn>Créer le lien</Btn>
+                </Form>
+              </details>
+            ))}
+        </Panel>
+        <Panel title="Hommages à examiner">
+          {!acts.length && <Empty>Aucun hommage en attente.</Empty>}
+          {acts.map((t) => (
+            <div className="article" key={t.house}>
+              <h3>{t.name}</h3>
+              <p>Version {t.version}</p>
+              <p className="prose">{t.clauses}</p>
+              <Form
+                action="hommage"
+                back="/recrutement"
+                values={{ maison: t.house, acte: t.version }}
+              >
+                <Area name="motif" label="Motif en cas de correction ou de refus" />
+                <div className="actions">
+                  <Btn choice="accepté">Accepter cette version</Btn>
+                  <Btn quiet choice="correction">
+                    Demander un amendement
+                  </Btn>
+                  <Btn quiet choice="refusé">
+                    Refuser
+                  </Btn>
+                </div>
+              </Form>
+            </div>
+          ))}
+        </Panel>
+      </div>
+    </Page>
+  )
+}
+export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
+  const ticket = a
+    ? await rows(pool(), 'SELECT * FROM support WHERE account=$1 ORDER BY created_at DESC', [a.id])
+    : []
+  const receipt = suivi ? await helpReply(suivi) : null
+  return (
+    <Page title="Aide et contact" kicker="Hors jeu">
+      <Panel title="Trouver sa place">
+        <p>
+          Vous venez seul ? Consultez les Maisons ouvertes au recrutement. Une candidature refusée
+          ou retirée vous laisse libre de choisir une autre Maison. Pour une fondation, les cinq
+          compagnons doivent confirmer chacun leur place.
+        </p>
+        <a href="/regles/regles-i">Lire le guide de démarrage</a>
+      </Panel>
+      <Panel title="Écrire à la régie">
+        {a ? (
+          <Form action="aider" back="/aide">
+            <Select
+              name="objet"
+              label="Objet"
+              required
+              items={[
+                'Question sur mon parcours',
+                'Candidature sans réponse',
+                'Signalement',
+                'Retrait',
+                'Contestation éditoriale',
+                'Autre demande',
+              ]}
+            />
+            <Area name="message" label="Votre demande" required />
+            <Btn>Envoyer à la régie</Btn>
+          </Form>
+        ) : (
+          <Form action="aide-publique" back="/aide">
+            <p>
+              Vous pouvez contacter la régie même si votre compte est inaccessible. Vous recevrez le
+              lien de suivi par courriel.
+            </p>
+            <Input name="email" label="Adresse de réponse" type="email" required />
+            <Input name="objet" label="Objet" required />
+            <Area name="message" label="Votre demande privée" required />
+            <Btn>Envoyer ma demande</Btn>
+          </Form>
+        )}
+        {receipt && (
+          <div className="article">
+            <b>{receipt.subject}</b>
+            <p>{receipt.message}</p>
+            <p>{receipt.reply || 'En attente de la régie.'}</p>
+          </div>
+        )}
+        {ticket.map((t) => (
+          <div className="article" key={t.id}>
+            <b>{t.subject}</b>
+            <p>{t.message}</p>
+            <p>{t.reply || 'En attente d’une réponse.'}</p>
+          </div>
+        ))}
+      </Panel>
+    </Page>
+  )
+}
+export async function Contributions({ a, q }: { a: Actor; q: Search }) {
+  const db = pool(),
+    perms = await rows(db, "SELECT scope FROM mandates WHERE account=$1 AND role='éditer'", [a.id]),
+    scopes = perms.map((s) => s.scope)
+  const p = await getPerson(db, a.id)
+  if (p?.state !== 'actif' && !scopes.length)
+    return (
+      <Page title="Contribuer à la bibliothèque">
+        <p>Les contributions s’ouvrent à l’activation de votre personnage.</p>
+        <a href="/accueil">Mon parcours</a>
+      </Page>
+    )
+  const target = q.ouvrage
+    ? await one(db, publicWorks + ' AND w.id::text=$1', [q.ouvrage])
+    : undefined
+  const rr = await rows(
+    db,
+    `SELECT e.*,w.category,w.public_version FROM editions e JOIN works w ON w.id=e.work
+    WHERE e.author=$1 OR w.category=ANY($2::text[]) ORDER BY e.version DESC`,
+    [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
+  )
+  const picked = q.edition
+    ? rr.find((x) => x.work === q.ouvrage && String(x.version) === q.edition)
+    : undefined
+  const selected = picked || target
+  const notes = await rows(
+    db,
+    `SELECT n.work,n.version,n.body,n.created_at FROM editorial_notes n JOIN editions e
+    ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work WHERE e.author=$1 OR w.category=ANY($2::text[])
+    ORDER BY n.created_at`,
+    [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
+  )
+  return (
+    <Page title="Atelier de la bibliothèque" kicker="Contributions et relectures">
+      <Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
+        <Form
+          action="édition"
+          back="/bibliotheque/contribuer"
+          values={{
+            ouvrage: selected?.work || selected?.id || '',
+            base: selected?.public_version || target?.version || 0,
+          }}
+        >
+          {selected ? (
+            <p>{selected.category}</p>
+          ) : (
+            <Select
+              name="catégorie"
+              label="Collection"
+              items={Object.keys(editorial).filter(
+                (k) => editorial[k] !== 'rédaction' || scopes.includes('rédaction'),
+              )}
+              required
+            />
+          )}
+          <Input name="titre" label="Titre" value={selected?.title} required />
+          <Area name="texte" label="Texte" value={selected?.body} required rows={6} />
+          <Area
+            name="sources"
+            label="Sources et nature du récit"
+            value={selected?.sources}
+            required
+          />
+          <Input
+            name="références"
+            label="Identifiants de fiches publiques liées (séparés par une virgule)"
+            value={selected?.refs?.join(', ')}
+          />
+          <div className="actions">
+            <Btn choice="proposer">Soumettre à relecture</Btn>
+            <Btn choice="brouillon" quiet>
+              Garder en brouillon
+            </Btn>
+          </div>
+        </Form>
+      </Panel>
+      <Panel title="Versions accessibles">
+        {!rr.length && <Empty>Aucune contribution.</Empty>}
+        {rr.map((e) => (
+          <details className="record" key={e.work + e.version}>
+            <summary>
+              {e.title} · v{e.version} · {e.state}
+            </summary>
+            <p className="prose">{e.body}</p>
+            <p>Sources · {e.sources}</p>
+            {e.note && <p>{e.note}</p>}
+            <a href={'/bibliotheque/contribuer?ouvrage=' + e.work + '&edition=' + e.version}>
+              Reprendre cette rédaction
+            </a>
+            {e.author === a.id && e.state === 'brouillon' && (
+              <Form
+                action="édition"
+                back="/bibliotheque/contribuer"
+                values={{ ouvrage: e.work, version: e.version }}
+              >
+                <Btn choice="soumettre">Soumettre cette version</Btn>
+              </Form>
+            )}
+            {scopes.includes(editorial[e.category]) &&
+              e.author !== a.id &&
+              e.state === 'soumis' && (
+                <>
+                  <h3>Version actuellement publiée</h3>
+                  <p className="prose">
+                    {rr.find((v) => v.work === e.work && v.version === e.public_version)?.body ||
+                      'Première publication.'}
+                  </p>
+                  <Form
+                    action="édition"
+                    back="/bibliotheque/contribuer"
+                    values={{ ouvrage: e.work, version: e.version }}
+                  >
+                    <Area name="motif" label="Motif de correction ou de refus" />
+                    <div className="actions">
+                      <Btn choice="publier">Valider et publier</Btn>
+                      <Btn quiet choice="correction">
+                        Demander une correction
+                      </Btn>
+                      <Btn quiet choice="refuser">
+                        Refuser
+                      </Btn>
+                    </div>
+                  </Form>
+                </>
+              )}
+            {notes
+              .filter((n) => n.work === e.work && n.version === e.version)
+              .map((n, i) => (
+                <p key={i}>{n.body}</p>
+              ))}
+            <Form
+              action="édition"
+              back="/bibliotheque/contribuer"
+              values={{ ouvrage: e.work, version: e.version }}
+            >
+              <Input name="message" label="Discussion de relecture" required />
+              <Btn quiet choice="discuter">
+                Ajouter une note
+              </Btn>
+            </Form>
+          </details>
+        ))}
+      </Panel>
+    </Page>
+  )
+}

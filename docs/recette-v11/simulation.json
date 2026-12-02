@@ -1,0 +1,582 @@
+[
+  {
+    "scénario": "Uniforme",
+    "paramètres": {
+      "cycles": 4,
+      "preference": "uniforme",
+      "stagger": false,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 96,
+      "alternatives": 0,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 192,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 1,
+      "créditsParProfil": [
+        383,
+        385,
+        452,
+        373
+      ],
+      "partPremierProfil": 0.284,
+      "stocksFinaux": [
+        942,
+        668,
+        398
+      ],
+      "volumeExpédié": 148,
+      "volumeLivré": 126,
+      "franchissements": 65,
+      "tarifsRéglés": 195,
+      "fretLocal": 46,
+      "achatsNacre": 82,
+      "stockPasseurs": 41,
+      "trésorPasseurs": 79,
+      "cyclesAlerte": 3,
+      "refusFinancement": 22,
+      "attentesNacre": 0,
+      "enTransit": 11,
+      "duréeMoyenne": 1.35
+    }
+  },
+  {
+    "scénario": "Uniforme",
+    "paramètres": {
+      "cycles": 26,
+      "preference": "uniforme",
+      "stagger": false,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 96,
+      "alternatives": 0,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 1248,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 0,
+      "créditsParProfil": [
+        1698,
+        1413,
+        2335,
+        1810
+      ],
+      "partPremierProfil": 0.322,
+      "stocksFinaux": [
+        4124,
+        3312,
+        2050
+      ],
+      "volumeExpédié": 986,
+      "volumeLivré": 962,
+      "franchissements": 496,
+      "tarifsRéglés": 1488,
+      "fretLocal": 301,
+      "achatsNacre": 522,
+      "stockPasseurs": 50,
+      "trésorPasseurs": 492,
+      "cyclesAlerte": 16,
+      "refusFinancement": 131,
+      "attentesNacre": 0,
+      "enTransit": 12,
+      "duréeMoyenne": 1.47
+    }
+  },
+  {
+    "scénario": "Ruée minière, réorientation volontaire",
+    "paramètres": {
+      "cycles": 4,
+      "preference": "ruée minière",
+      "stagger": false,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 24,
+      "alternatives": 72,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 192,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 1,
+      "créditsParProfil": [
+        250,
+        410,
+        546,
+        383
+      ],
+      "partPremierProfil": 0.344,
+      "stocksFinaux": [
+        948,
+        668,
+        384
+      ],
+      "volumeExpédié": 162,
+      "volumeLivré": 144,
+      "franchissements": 76,
+      "tarifsRéglés": 228,
+      "fretLocal": 54,
+      "achatsNacre": 94,
+      "stockPasseurs": 42,
+      "trésorPasseurs": 88,
+      "cyclesAlerte": 3,
+      "refusFinancement": 15,
+      "attentesNacre": 0,
+      "enTransit": 9,
+      "duréeMoyenne": 1.39
+    }
+  },
+  {
+    "scénario": "Ruée minière, réorientation volontaire",
+    "paramètres": {
+      "cycles": 26,
+      "preference": "ruée minière",
+      "stagger": false,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 24,
+      "alternatives": 72,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 1248,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 0,
+      "créditsParProfil": [
+        943,
+        1890,
+        2552,
+        1825
+      ],
+      "partPremierProfil": 0.354,
+      "stocksFinaux": [
+        4110,
+        3312,
+        2031
+      ],
+      "volumeExpédié": 1022,
+      "volumeLivré": 994,
+      "franchissements": 521,
+      "tarifsRéglés": 1563,
+      "fretLocal": 314,
+      "achatsNacre": 551,
+      "stockPasseurs": 54,
+      "trésorPasseurs": 509,
+      "cyclesAlerte": 16,
+      "refusFinancement": 113,
+      "attentesNacre": 0,
+      "enTransit": 14,
+      "duréeMoyenne": 1.48
+    }
+  },
+  {
+    "scénario": "Ruée agricole, préférence stricte",
+    "paramètres": {
+      "cycles": 4,
+      "preference": "ruée agricole",
+      "stagger": false,
+      "alternatives": false,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 24,
+      "premierChoix": 24,
+      "alternatives": 0,
+      "attente": 72,
+      "profils": [
+        24,
+        0,
+        0,
+        0
+      ],
+      "rationsLocales": 0,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 6,
+      "créditsParProfil": [
+        432,
+        0,
+        0,
+        0
+      ],
+      "partPremierProfil": 1,
+      "stocksFinaux": [
+        576,
+        48,
+        24
+      ],
+      "volumeExpédié": 0,
+      "volumeLivré": 0,
+      "franchissements": 0,
+      "tarifsRéglés": 0,
+      "fretLocal": 0,
+      "achatsNacre": 0,
+      "stockPasseurs": 24,
+      "trésorPasseurs": 48,
+      "cyclesAlerte": 0,
+      "refusFinancement": 0,
+      "attentesNacre": 0,
+      "enTransit": 0,
+      "duréeMoyenne": 0
+    }
+  },
+  {
+    "scénario": "Ruée agricole, préférence stricte",
+    "paramètres": {
+      "cycles": 26,
+      "preference": "ruée agricole",
+      "stagger": false,
+      "alternatives": false,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 24,
+      "premierChoix": 24,
+      "alternatives": 0,
+      "attente": 72,
+      "profils": [
+        24,
+        0,
+        0,
+        0
+      ],
+      "rationsLocales": 0,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 6,
+      "créditsParProfil": [
+        2016,
+        0,
+        0,
+        0
+      ],
+      "partPremierProfil": 1,
+      "stocksFinaux": [
+        3216,
+        48,
+        24
+      ],
+      "volumeExpédié": 0,
+      "volumeLivré": 0,
+      "franchissements": 0,
+      "tarifsRéglés": 0,
+      "fretLocal": 0,
+      "achatsNacre": 0,
+      "stockPasseurs": 24,
+      "trésorPasseurs": 48,
+      "cyclesAlerte": 0,
+      "refusFinancement": 0,
+      "attentesNacre": 0,
+      "enTransit": 0,
+      "duréeMoyenne": 0
+    }
+  },
+  {
+    "scénario": "Ouvertures décalées, tribut de 1 C",
+    "paramètres": {
+      "cycles": 4,
+      "preference": "uniforme",
+      "stagger": true,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 1,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 96,
+      "alternatives": 0,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 112,
+      "défautsEntretien": 0,
+      "tributs": 240,
+      "créditsMinimum": 0,
+      "créditsParProfil": [
+        241,
+        238,
+        262,
+        226
+      ],
+      "partPremierProfil": 0.271,
+      "stocksFinaux": [
+        770,
+        490,
+        270
+      ],
+      "volumeExpédié": 76,
+      "volumeLivré": 60,
+      "franchissements": 30,
+      "tarifsRéglés": 90,
+      "fretLocal": 24,
+      "achatsNacre": 34,
+      "stockPasseurs": 28,
+      "trésorPasseurs": 70,
+      "cyclesAlerte": 2,
+      "refusFinancement": 18,
+      "attentesNacre": 0,
+      "enTransit": 8,
+      "duréeMoyenne": 1.27
+    }
+  },
+  {
+    "scénario": "Ouvertures décalées, tribut de 1 C",
+    "paramètres": {
+      "cycles": 26,
+      "preference": "uniforme",
+      "stagger": true,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 1,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 24,
+      "guildCash": 48,
+      "offerEvery": 4
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 96,
+      "alternatives": 0,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 1168,
+      "défautsEntretien": 0,
+      "tributs": 2352,
+      "créditsMinimum": 0,
+      "créditsParProfil": [
+        1163,
+        846,
+        1396,
+        1225
+      ],
+      "partPremierProfil": 0.302,
+      "stocksFinaux": [
+        3948,
+        3132,
+        2050
+      ],
+      "volumeExpédié": 782,
+      "volumeLivré": 770,
+      "franchissements": 361,
+      "tarifsRéglés": 1083,
+      "fretLocal": 250,
+      "achatsNacre": 358,
+      "stockPasseurs": 21,
+      "trésorPasseurs": 415,
+      "cyclesAlerte": 14,
+      "refusFinancement": 193,
+      "attentesNacre": 0,
+      "enTransit": 6,
+      "duréeMoyenne": 1.43
+    }
+  },
+  {
+    "scénario": "Trafic élevé, réserve initiale de 2 N",
+    "paramètres": {
+      "cycles": 4,
+      "preference": "uniforme",
+      "stagger": false,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 2,
+      "guildCash": 6,
+      "offerEvery": 2
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 96,
+      "alternatives": 0,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 192,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 0,
+      "créditsParProfil": [
+        310,
+        273,
+        267,
+        308
+      ],
+      "partPremierProfil": 0.268,
+      "stocksFinaux": [
+        900,
+        636,
+        421
+      ],
+      "volumeExpédié": 292,
+      "volumeLivré": 174,
+      "franchissements": 39,
+      "tarifsRéglés": 117,
+      "fretLocal": 73,
+      "achatsNacre": 37,
+      "stockPasseurs": 0,
+      "trésorPasseurs": 49,
+      "cyclesAlerte": 4,
+      "refusFinancement": 46,
+      "attentesNacre": 146,
+      "enTransit": 59,
+      "duréeMoyenne": 1.55
+    }
+  },
+  {
+    "scénario": "Trafic élevé, réserve initiale de 2 N",
+    "paramètres": {
+      "cycles": 26,
+      "preference": "uniforme",
+      "stagger": false,
+      "alternatives": true,
+      "tariff": 3,
+      "local": 1,
+      "tribute": 0,
+      "price": 1,
+      "nacrePrice": 2,
+      "guildStock": 2,
+      "guildCash": 6,
+      "offerEvery": 2
+    },
+    "résultat": {
+      "maisons": 96,
+      "premierChoix": 96,
+      "alternatives": 0,
+      "attente": 0,
+      "profils": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "rationsLocales": 1248,
+      "défautsEntretien": 0,
+      "tributs": 0,
+      "créditsMinimum": 0,
+      "créditsParProfil": [
+        1333,
+        802,
+        2899,
+        1393
+      ],
+      "partPremierProfil": 0.451,
+      "stocksFinaux": [
+        4104,
+        3310,
+        1408
+      ],
+      "volumeExpédié": 2058,
+      "volumeLivré": 2014,
+      "franchissements": 1080,
+      "tarifsRéglés": 3240,
+      "fretLocal": 610,
+      "achatsNacre": 1166,
+      "stockPasseurs": 88,
+      "trésorPasseurs": 914,
+      "cyclesAlerte": 19,
+      "refusFinancement": 219,
+      "attentesNacre": 295,
+      "enTransit": 22,
+      "duréeMoyenne": 1.79
+    }
+  }
+]

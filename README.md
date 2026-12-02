@@ -1,4 +1,4 @@
-# Les Complaintes d’Outremondes
+# Les Complaintes d’Outreciel
 
 Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
 
@@ -7,23 +7,45 @@ Application web du jeu de rôle grandeur nature de space opera féodal conçu pa
 Le [pilote gratuit — Première Maison](https://github.com/gkerckhofs-a11y/outremondes/milestone/1) réunit les travaux à réaliser en environnement de test. Deux parcours servent de référence.
 
 - Un joueur arrive seul, rejoint une Maison qui recrute, crée son personnage et entre dans son terminal.
-- Un fondateur réunit cinq compagnons. Chacun prépare sa fiche. Après acceptation de l’hommage et reconnaissance par la régie, la Maison et les personnages admissibles deviennent actifs.
+- Le fondateur choisit une bannière ducale puis réserve un monde de cette bannière. Il compose ses armes, renseigne le lignage et réunit cinq compagnons vérifiés. À l’issue de l’hommage, la régie investit le groupe sur le monde présenté.
 
 La régie doit pouvoir retrouver l’acte de fondation, vérifier qu’une seconde validation n’a pas doublé la dotation et restaurer le même état à partir d’une sauvegarde.
 
-**Pour commencer**, ouvrir le [ticket nº 1 — Préparer l’environnement de test](https://github.com/gkerckhofs-a11y/outremondes/issues/1). Le cahier général propose TypeScript, Next.js et PostgreSQL. Le choix de la pile de test et du service d’authentification relève de ce ticket.
+## Monde fondateur et Atlas · lot 1 V1.1
+
+La carte publique relie neuf systèmes et douze correspondances. Chaque monde a une adresse partageable. Le catalogue de préparation comprend 120 notices supplémentaires, dont 96 proposées à l’ouverture du pilote et 24 en réserve. La régie examine chaque planche avant son ouverture au public. La taille liée du générateur s’applique aux figures principales et secondaires. [Recette, captures et simulation](docs/recette-v11/rapport.md)
+
+## Identité RP et titres
+
+À la première étape de création du personnage, le genre, les pronoms et la forme d’adresse sont facultatifs. Une fiche active permet de les modifier. Le joueur choisit séparément de partager ses pronoms et son genre, ou la forme de ses titres. Un titre privé dans sa forme reste présenté aux autres par sa désignation neutre. Seule la reconnaissance en jeu attribue le rang.
+
+La migration `006-identite-rp.sql` conserve les fiches et versions existantes. Les anciens pronoms restent privés. Les instantanés antérieurs du pilote restent restaurables selon le [guide du pilote](docs/pilote.md).
+
+[Le Ludificateur, cahier des charges du lot 1, correctif CHR-02 du 1ᵉʳ décembre 2026](https://docs.google.com/document/d/1_qDeXvvghSY_RmQoxm3a7w-UKPCCsR1TT6_roaehMPc/edit)
+
+## Lancer le pilote
+
+La branche du lot 1 contient l’application Next.js et TypeScript, sa base PostgreSQL, les contenus publics et les scénarios de recette. Le compte joueur utilise une adresse électronique vérifiée. La régie dispose d’un second facteur.
 
 ```sh
 git clone https://github.com/gkerckhofs-a11y/outremondes.git
 cd outremondes
+git switch lot-1-portail-et-maisons
+npm ci
 ```
+
+Le [guide du pilote](docs/pilote.md) explique comment démarrer PostgreSQL, charger les comptes d’essai, essayer les deux parcours et vérifier la restauration. Le [jalon GitHub](https://github.com/gkerckhofs-a11y/outremondes/milestone/1) rassemble les six tickets.
+
+![Portail du pilote sur ordinateur](docs/apercu-portail.webp)
+
+Le [compte rendu du correctif V0.5](docs/recette-correctif-lot-1.md) présente la migration, les cas de noblesse et les parcours vérifiés.
 
 ## Documents de conception
 
 Le Ludificateur, dossier des 29 et 30 novembre 2026. Les documents de travail sont conservés dans le [dossier Développement](https://drive.google.com/drive/folders/1mxvuC9M85gGQXKEe2dWw7gufd6jUe9gu).
 
 - [Cahier des charges général V0.2](https://docs.google.com/document/d/1OmssP_hMEOXy9hFOynpBfOYtlewLS7XnofI8HxkwzSw/edit?usp=drivesdk) et [audit des sept lots et conditions de lancement V1.0](https://docs.google.com/document/d/1nmSSd7uFtQeFHFA-5K12w10Hrr0yyNFUb7l-fVemt4s/edit?usp=drivesdk).
-- [Bible de l’univers V0.1](https://docs.google.com/document/d/1XM1lBUBqrlJIetW8wUGhmMlSwd5AbEMvogPQ1dVORv8/edit?usp=drivesdk) et [Livre des Règles V0.4](https://docs.google.com/document/d/1zyEitsQrZstrftt2Hl4K7qmaTIkeTDEKxx_dPiKe86E/edit?usp=drivesdk).
+- [Bible de l’univers V0.1](https://docs.google.com/document/d/1XM1lBUBqrlJIetW8wUGhmMlSwd5AbEMvogPQ1dVORv8/edit?usp=drivesdk) et [Livre des Règles V0.5](https://docs.google.com/document/d/1v_nLsFoU7dffPXm92QPy143L9ICt5N8pKdMFyZy8eOA/edit?usp=drivesdk).
 - [Référentiel des compétences et interactions RP V0.1](https://docs.google.com/document/d/1gxhPMNF4dVfR6tcseDYrzWu5ZIVR9gglGuvJNIA8T7M/edit?usp=drivesdk) et [proposition de charte graphique V0.2](https://drive.google.com/file/d/1ftN93R9eqJtjeA2wQ-8CG8hFdtJM_vRB/view?usp=drivesdk).
 
 | Lot | Cahier des charges |

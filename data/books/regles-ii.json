@@ -1,0 +1,595 @@
+{
+ "slug": "regles-ii",
+ "category": "guide",
+ "title": "Livre II — Le Jeu des Maisons",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "Qui décide au nom de votre Maison ? Qui peut porter sa parole ou hériter de son nom ? Suivez la vie d’une famille, depuis la création de son lignage jusqu’aux affaires qu’elle défend à la cour impériale."
+  ],
+  [
+   "p",
+   "Les exemples de ce livre peuvent servir de point de départ à une scène. Les règles numérotées précisent quelles décisions changent les droits d’une Maison."
+  ],
+  [
+   "p",
+   "Les hérauts enregistrent séparément les trois motifs de noblesse, leurs actes et leur état. Le lignage noble reconnu ouvre le privilège aux cadets et adoptés, la dignité féodale au titulaire, l’adoubement ou l’anoblissement impérial exceptionnel la noblesse personnelle de mérite non héréditaire. Une union ne suffit pas sans admission reconnue. Toutes les noblesses permettent la lame et le bouclier ordinaires ; aucun privilège de vote au Conseil, titre ou droit de conquête n’en découle. Voir le Cérémonial pour l’étiquette et la réparation de l’honneur."
+  ],
+  [
+   "h",
+   "1. Faire vivre une famille"
+  ],
+  [
+   "p",
+   "Pour fonder une Maison, commencez par réunir six personnes qui ont envie de jouer ensemble. Choisissez votre devise, vos ambitions et les responsabilités de chacun. Une personne peut servir la Maison sans faire partie de sa famille. Toute parenté entre personnages joués demande l’accord des personnes concernées."
+  ],
+  [
+   "h",
+   "Règle 16. Fonder sa Maison"
+  ],
+  [
+   "p",
+   "Le fondateur vient avec cinq autres joueurs réels, chacun ayant accepté de rejoindre la Maison. Il dépose son nom, son blason, sa devise, ses couleurs, son histoire, la liste des compagnons et le choix d’une des six Maisons ducales historiques : Valdrenn, Varkhan, Sereïm, Aelys, Kryos ou Ordan. Un joueur ne compte qu’une fois dans les effectifs fondateurs. Les six personnes sont un minimum à la fondation, non un maximum."
+  ],
+  [
+   "p",
+   "Après vérification des comptes et acceptation du premier hommage, le fondateur reçoit la dignité de Lord. Lors de la reconnaissance initiale de la Maison, la régie constate le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles, à partir de leurs fiches, liens consentis et actes. Le fondateur reconnu dans ce lignage possède les motifs de lignage et de titre. Ses compagnons ne deviennent pas tous nobles automatiquement ; les membres de la suite restent membres à part entière. La reconnaissance du lignage peut intervenir avec la fondation, sans attendre l’attribution d’un fief ; elle est traçable et ne donne ni dotation ni titre supplémentaire. Le groupe désigne un second habilité à assurer les tâches ordinaires en cas d’absence du chef. Une Maison reçoit, selon les disponibilités, un fief initial à administrer ou un établissement protégé en attente d’investiture. La régie prépare une solution de repli avant de reconnaître une fondation sans fief : le délai cible d’attribution est de deux cycles maximum. La réserve de fiefs prévue à la règle 101 permet d’anticiper les inscriptions ; aucun monde déjà reconnu n’est confisqué pour satisfaire une nouvelle inscription. L’accès au premier fief ne dépend pas exclusivement d’une exploration réussie."
+  ],
+  [
+   "p",
+   "Le Lord préside le Conseil de Maison et peut nommer des conseillers, intendants, officiers et diplomates dans les limites des autorisations collectives et mandats définis à la règle 103. Tous les membres joueurs disposent d’une voix, sans privilège familial ni droit de veto. La fondation n’impose aucune confession, profession ou parenté réelle aux membres."
+  ],
+  [
+   "h",
+   "Règle 18. Les six Maisons historiques et les nouvelles dynasties"
+  ],
+  [
+   "p",
+   "Les six grandes Maisons ducales sont reconnues par leurs actes historiques et ne doivent pas recréer artificiellement leurs effectifs anciens. Au lancement, leur administration peut être confiée à des PNJ ou à des responsables validés ; leurs décisions et ressources sont identifiées comme telles. Elles disposent chacune d’un siège à la Chambre des Lords. Leurs titres historiques ne comptent pas comme des vassaux recrutés pour permettre à un joueur de franchir un seuil."
+  ],
+  [
+   "p",
+   "Les nouvelles Maisons ducales qui remplissent les conditions peuvent obtenir les mêmes droits de représentation. Les anciennes dynasties n’ont pas vocation à demeurer les seules puissances du monde. Les terres de départ et les ressources des autorités historiques sont paramétrées par la régie pour favoriser les nouvelles communautés sans constituer une réserve militaire illimitée."
+  ],
+  [
+   "h",
+   "Règle 22. Lignages, unions et succession"
+  ],
+  [
+   "p",
+   "Les filiations, adoptions, unions et pactes de fraternité sont proposés par les joueurs concernés et enregistrés par les hérauts. Les liens ne sont pas imposés aux personnes réelles. Un accord peut comprendre des droits de succession, un partage de biens ou une alliance, si les parties disposent de ces droits. Une union ne transfère pas automatiquement les terres, les voix, les sceaux, un titre ni la noblesse. La filiation, l’adoption et l’admission explicite dans une lignée noble sont enregistrées par acte consenti et reconnu ; la noblesse de lignage suit cet acte. La noblesse de mérite ne se transmet pas aux descendants par elle-même. Outre l’adoubement, un anoblissement impérial exceptionnel pour services rendus à l’Imperium peut conférer la noblesse personnelle de mérite : il fait l’objet d’un acte impérial motivé, reconnu par les hérauts et validé par la régie. Il peut être célébré lors d’une cérémonie consentie ; il ne crée ni titre féodal, ni fief, ni mandat, ni voix, ni aptitude chevaleresque. Il ne s’achète pas et n’est pas attribué automatiquement sur la base de l’honneur, du prestige ou d’une récompense. La procédure détaillée et les autorités de signature seront spécifiées au lot 2, avant son ouverture. La noblesse titrée suit le titulaire de la dignité ; la succession exige sa reconnaissance."
+  ],
+  [
+   "p",
+   "À la mort ou au retrait d’un personnage, ses biens transmissibles suivent les actes reconnus. La Maison demeure et désigne un successeur selon ses coutumes. Le successeur doit faire reconnaître les allégeances nécessaires à ses dignités. Le nouveau personnage n’hérite pas automatiquement de l’honneur ni des compétences de son prédécesseur. Les sceaux du défunt peuvent être conservés comme reliques inactives. La régie peut accompagner une transition pour préserver la continuité du groupe."
+  ],
+  [
+   "h",
+   "Règle 104. Les lignages et la Grande Bibliothèque impériale"
+  ],
+  [
+   "p",
+   "Dès la fondation, les membres peuvent créer leur arbre familial : unions, filiations, adoptions, branches et personnes historiques reconnues. Les liens concernant des personnages joués sont consentis par les personnes concernées. L’arbre n’est pas l’arbre de vassalité ; les membres de la suite peuvent appartenir à la Maison sans figurer dans sa filiation. Les personnages non joués ne comptent ni pour les seuils féodaux, ni pour les votes, ni pour les dotations."
+  ],
+  [
+   "p",
+   "Le nom d’un personnage dans un arbre public ouvre sa fiche publique : nom, portrait, métier, titre reconnu, description, liens publiables et événements de sa chronique. Les hérauts valident les filiations et les admissions de lignage ; aucun article ni prophétie ne crée un lien ni une noblesse sans acte. La fiche indique les formes de noblesse reconnues et publiables, sans révéler une filiation confidentielle. Le droit de port peut être vérifié sans divulguer sa source privée. Une union ne transfère ni titre, ni ressource, ni sceau, ni noblesse sans l’acte reconnu applicable. Les personnes décédées conservent une place historique sans exposer de données réelles. Un lien confidentiel n’apparaît pas dans la vue publique."
+  ],
+  [
+   "p",
+   "La Grande Bibliothèque impériale de Solance est gratuite et contributive. Elle comprend les Livres du Monde (neuf, dont le Cérémonial des six Maisons ; seule la partie publique du Livre des Ordres secrets est accessible aux joueurs), les Lignages, les Articles de l’Encyclopédie et les Complaintes. Le guide de régie et les archives scellées ne font pas partie du corpus public. Tout personnage peut proposer une contribution ou correction. Les mandats éditoriaux sont séparés des droits mécaniques : les Arts valident les complaintes et œuvres ; les Sciences les articles savants et cartographiques ; les hérauts et chroniqueurs mandatés les lignages et articles historiques. La création éventuelle d’une Confrérie ou Guilde des Archivistes et sa représentation restent ouvertes ; aucun siège supplémentaire n’est automatique."
+  ],
+  [
+   "p",
+   "Un article est versionné, relu par une personne habilitée distincte de son auteur, daté, attribué et lié à ses sources fictionnelles. Les textes fondateurs, actes attestés, hypothèses, récits partisans et rumeurs sont distingués. Plusieurs interprétations d’un événement peuvent coexister. La publication ne modifie pas le registre des titres, les stocks ni le résultat d’une bataille. Une complainte publiée ne rapporte pas automatiquement de prestige : la reconnaissance culturelle suit la règle 31. Les contributions portent sur les archives publiques. La révision du règlement suit une procédure éditoriale distincte."
+  ],
+  [
+   "h",
+   "Atelier de fondation"
+  ],
+  [
+   "p",
+   "Invitez les cinq compagnons ou davantage. Écrivez ensemble une devise et une ambition pour l’année ; choisissez la bannière ducale à laquelle prêter hommage ; identifiez les liens familiaux acceptés ; répartissez les métiers et préparez l’acte fondateur. Désignez un second et prévoyez un moyen simple de se réunir. L’arbre familial représente des personnes ; l’arbre de vassalité représente des Maisons. N’ajoutez pas un personnage secondaire ou historique pour atteindre un seuil."
+  ],
+  [
+   "h",
+   "1 bis. La noblesse dans l’Imperium"
+  ],
+  [
+   "p",
+   "Naître dans une famille noble, porter un titre et être anobli pour son mérite sont trois choses différentes. La noblesse est un statut reconnu du personnage, non un métier, un niveau de puissance ou une condition de participation. Les dispositions de ce chapitre rassemblent les règles 6, 16, 22, 26, 82, 90 et 103 du Livre des Règles V0.5 ; les usages de cour figurent dans le Cérémonial des six Maisons. La Grande Charte des Sceaux constitue leur cadre fictionnel."
+  ],
+  [
+   "h",
+   "Les trois noblesses"
+  ],
+  [
+   "p",
+   "Noblesse de sang, ou de lignage : appartenance reconnue à une lignée noble, par filiation, adoption ou admission explicite. Un enfant, un cadet, une sœur ou un cousin reconnu peut être noble sans être titulaire d’un fief ou d’une dignité féodale. Le nom de famille seul, un mariage ou un lien de fraternité ne suffisent pas. Aucun lien réel n’est exigé."
+  ],
+  [
+   "p",
+   "Noblesse titrée : détention d’une dignité féodale reconnue, Lord, baron, comte électeur ou duc. Le titre n’appartient pas indistinctement à tous les membres du lignage ; il relève de l’acte d’investiture ou de succession et des conditions féodales applicables. Un noble titré peut également être noble de lignage ou de mérite."
+  ],
+  [
+   "p",
+   "Noblesse de mérite : qualité personnelle et non héréditaire, acquise notamment par adoubement reconnu ou anoblissement impérial exceptionnel pour services rendus. Elle n’accorde pas un titre féodal, ni une aptitude chevaleresque à une personne qui n’a pas été investie chevalier. Les descendants ne reçoivent pas cette qualité du seul fait de l’anoblissement."
+  ],
+  [
+   "p",
+   "Les trois motifs peuvent coexister. La perte ou la fin reconnue d’un titre n’efface pas automatiquement les autres motifs. Une modification de nom, de métier, d’allégeance, de prestige ou d’honneur ne crée ni ne retire à elle seule une noblesse. Toute reconnaissance ou révocation passe par l’autorité et l’acte compétents."
+  ],
+  [
+   "h",
+   "À la création : le lignage et la suite"
+  ],
+  [
+   "p",
+   "Le joueur propose l’une des situations suivantes à sa Maison d’accueil : membre du lignage noble (parent, descendant, branche cadette, adopté ou admis) ; membre de la suite (artisan, intendant, conseiller, compagnon, etc.) ; noble extérieur issu d’un autre lignage reconnu. Le métier reste un choix distinct. Ces choix décrivent une situation du personnage souhaitée, pas un droit déjà acquis. L’origine du motif noble et les consentements doivent être constatés par les hérauts ou la régie habilitée. La Maison d’accueil ne peut pas attribuer sans autorité une noblesse d’un lignage tiers."
+  ],
+  [
+   "p",
+   "Lors de la fondation à six joueurs distincts au minimum, le dossier versionné identifie le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles. Le fondateur reçoit le titre de Lord à la reconnaissance, et le motif de lignage lorsqu’il est reconnu dans ce lignage. Les autres compagnons peuvent être nobles de lignage, nobles extérieurs reconnus ou membres non nobles de la suite. Il n’existe pas de quota de nobles. La reconnaissance du lignage peut intervenir même en attendant le premier fief ; elle ne renouvelle aucune dotation. Les membres de la suite comptent dans le seuil de fondation et disposent des mêmes voix au Conseil."
+  ],
+  [
+   "p",
+   "Exemple fictif : Alexandre de Montclerc est Lord fondateur et membre reconnu du lignage ; Victoria, sa sœur, Édouard, son fils, et Charlotte, sa cousine, appartiennent au même lignage. Théodore, intendant, et Octave, Gardien des Cérémonials, appartiennent à la suite sans motif noble reconnu. Les quatre premiers sont nobles ; seul Alexandre est Lord. Les six membres reconnus ont chacun une voix. Si Octave est plus tard adoubé, il devient noble de mérite sans devenir Lord ni perdre son métier."
+  ],
+  [
+   "h",
+   "Les privilèges et leurs limites"
+  ],
+  [
+   "p",
+   "Tout noble reconnu, avec ou sans titre, bénéficie du droit fictionnel de porter la lame et le bouclier nobiliaire ordinaire. Le dispositif repousse, dans la fiction, les projectiles conventionnels et les impacts trop rapides ; une lame adaptée peut franchir son champ. La déclaration d’équipement ordinaire ne coûte ni crédit, ni Nacre, ni action de cycle, ni activation du mode Expansion. Elle ne donne aucun avantage sur la carte. L’équipement peut être représenté par un signe symbolique facultatif. Le champ sacré, les lames consacrées et le bonus de champion restent soumis aux conditions chevaleresques des règles 26, 67, 90 et 113."
+  ],
+  [
+   "p",
+   "À la cour, le protocole distingue les titres effectivement détenus, les charges et les qualités de représentation. Un cadet noble ne reçoit pas pour autant le prédicat du duc ; un professionnel de la suite peut être invité d’honneur ou représentant d’une guilde. Le Gardien des Cérémonials conseille l’hôte, sans pouvoir imposer une place, une sanction, un duel ou un titre. La préséance cérémonielle ne modifie aucun quorum, droit de vote, mandat ou droit de justice. Les lames restent au fourreau, au repos symbolique ou absentes selon les consignes du lieu. Toute phase physique requiert une autorisation spécifique ; aucun test réel de bouclier, aucune obligation de combattre."
+  ],
+  [
+   "h",
+   "Devenir noble au fil de sa vie"
+  ],
+  [
+   "p",
+   "Une personne non noble peut entrer dans un lignage par adoption ou admission consentie et reconnue, accéder à un titre par une fondation ou investiture admissible, ou recevoir une noblesse de mérite par l’adoubement. Un mariage seul n’entraîne aucune admission, aucun titre ni transfert de biens ; les accords correspondants sont distincts et consentis."
+  ],
+  [
+   "p",
+   "L’anoblissement impérial exceptionnel célèbre un service rendu à l’Imperium. Le souverain confère la noblesse personnelle de mérite par un acte motivé, reconnu au registre et validé par la régie. Une cérémonie peut le proclamer devant témoins, avec le Gardien des Cérémonials et le héraut ; la proclamation ne remplace jamais l’acte. Le prix, le prestige, l’honneur ou le nombre de rencontres ne donnent pas droit automatiquement à cet acte. Le circuit détaillé d’autorisation est à recevoir au lot 2 avant que cette voie soit utilisable dans le terminal."
+  ],
+  [
+   "p",
+   "Un personnage qui reste non noble peut atteindre la maîtrise de son métier, diriger une organisation selon mandat, siéger comme représentant lorsque les règles le permettent, exercer une influence culturelle et politique, négocier des contrats et organiser toute la saison mondaine. Il ne perd aucune compétence ni droit ordinaire en raison de son statut. La noblesse n’est ni un objectif obligatoire, ni une récompense à acheter."
+  ],
+  [
+   "h",
+   "Ce que le registre reconnaît"
+  ],
+  [
+   "p",
+   "Le terminal distingue statut de membre de Maison, lignage reconnu, titre, reconnaissance de mérite, métier et mandat. Les motifs de noblesse conservent leur source, date et état ; une prétention en attente ne donne pas le droit de port. Le profil montre le titre véritable et les éléments de noblesse publiables ; l’arbitre vérifie le droit de port sans accéder à une filiation confidentielle. Les hérauts et autorités habilités instruisent les actes ; une généalogie racontée, une carte de visite ou un accessoire acheté ne suffit pas. Le joueur peut demander une correction ou faire valoir une preuve par les procédures reconnues."
+  ],
+  [
+   "h",
+   "2. Le Conseil de Maison"
+  ],
+  [
+   "p",
+   "Le Lord préside et représente la Maison, mais ses membres décident collectivement des grandes orientations. La conversation peut se tenir en costume, en ligne ou autour d’une table ; le vote reconnu doit respecter les droits des absents et les délais du règlement."
+  ],
+  [
+   "h",
+   "Règle 103. Le Conseil de Maison"
+  ],
+  [
+   "p",
+   "Le Lord est le chef reconnu et le président du Conseil, non le propriétaire de la volonté de ses membres. Chaque joueur membre reconnu de la Maison dispose d’une voix, y compris le Lord, les personnages sans charge et les membres sans lien de sang. Les candidats, invités, membres d’autres Maisons, PNJ et personnages secondaires ne votent pas. Une absence déclarée ou une période d’inactivité n’annule pas, à elle seule, le droit de vote d’un membre toujours reconnu. Le conseil de vassaux est une assemblée distincte de représentants : un duc ne vote pas à la place des membres de ses vassaux."
+  ],
+  [
+   "p",
+   "Le Lord convoque et préside. Chaque conseiller mandaté peut déposer un point à l’ordre du jour avec son contexte, la décision proposée et ses conséquences. Les autres membres peuvent adresser une demande ou pétition interne. Un point recevable ne peut être écarté silencieusement : report, demande de précision ou inscription sont motivés et visibles au proposant. Les débats peuvent avoir lieu en ligne ou lors d’une rencontre ; seule la décision enregistrée fait foi."
+  ],
+  [
+   "p",
+   "Procédure proposée : vote auquel chacun répond à son moment d’au moins trois jours, après une délibération annoncée ; liste des membres figée à l’ouverture ; une voix par compte, pour, contre ou abstention, sans procuration. Le quorum est la moitié des inscrits arrondie au supérieur, abstentions comprises. Si le quorum est atteint, la proposition est adoptée lorsqu’il y a strictement plus de pour que de contre et au moins un pour. Une égalité, une absence de voix favorable ou un quorum insuffisant ne valent pas adoption. Le Lord n’a ni seconde voix ni veto. Le bulletin est modifiable jusqu’à la clôture ; choix individuels secrets par défaut, résultats agrégés consultables par la Maison. Ces modalités de scrutin restent à confirmer après le pilote."
+  ],
+  [
+   "p",
+   "Exemple : six membres inscrits ; quatre votants, trois pour et un contre : adoption. Deux votants pour : quorum insuffisant. Trois votants, un pour, un contre, une abstention : rejet. Une admission après l’ouverture n’ajoute pas de voix à ce scrutin ; un départ retire le droit de déposer un nouveau bulletin, mais ne modifie pas un suffrage régulièrement émis auparavant. Un amendement substantiel impose une nouvelle version et un nouveau vote."
+  ],
+  [
+   "p",
+   "Les orientations collectives exigent une décision du Conseil : nouvel hommage ou rupture d’allégeance, alliance et traité engageant la Maison, guerre et paix, expansion ou conservation, mobilisation importante, investissements et budgets hors délégation, cession de fief, choix du représentant impérial, grandes règles internes et succession selon les coutumes reconnues. Les droits personnels, le consentement et les sceaux individuels ne peuvent être engagés par vote collectif. Le Conseil fixe le mode de la Maison pour le cycle."
+  ],
+  [
+   "p",
+   "Le Conseil peut déléguer des actes courants : recrutement, diplomatie, budget d’entretien, achats dans une enveloppe, commandement dans le cadre d’une campagne autorisée. Une délégation précise son titulaire, sa durée, ses plafonds et ses conditions de révocation. Le Lord, son second et les officiers exécutent les décisions sans demander un vote sur chaque ordre technique. L’autorisation ne remplace ni la signature d’un tiers, ni les conditions matérielles du moteur. Si le Lord refuse d’exécuter une décision adoptée, le Conseil peut désigner un mandataire dans les limites reconnues ; il n’annule pas le titre de Lord par un simple vote de désaccord."
+  ],
+  [
+   "p",
+   "Le registre conserve la version du texte voté, la liste des inscrits, la majorité, le résultat, les autorisations et les actes d’exécution. Le représentant impérial dispose toujours d’une seule voix par siège ; le Conseil peut lui donner un mandat politique sans réécrire un vote impérial clôturé. Les suffrages personnels secrets des Comtes électeurs restent distincts des scrutins de Maison."
+  ],
+  [
+   "h",
+   "Exemple de Conseil de 75 minutes"
+  ],
+  [
+   "p",
+   "Accueil et présentation des besoins par l’intendant ; discussion de deux propositions ; formulation du texte à soumettre au vote ; désignation du mandataire et échéance ; clôture. Les propositions déposées par les conseillers et les pétitions des autres membres alimentent l’ordre du jour. Le vote décisionnel se poursuit dans le terminal pendant au moins trois jours, selon la procédure proposée, avec quorum de moitié des inscrits arrondi au supérieur et majorité stricte des pour sur les contre. Une discussion unanime en salle n’efface pas les droits des membres absents. Prévoir un compte rendu court."
+  ],
+  [
+   "h",
+   "Fiche de proposition au Conseil"
+  ],
+  [
+   "p",
+   "Titre ; auteur ou conseiller ; problème à résoudre ; décision proposée ; conséquences, coûts et risques ; mandataire éventuel ; plafonds et durée ; échéance du débat et du vote. Une décision collective autorise des actes au nom de la Maison, pas les serments personnels des membres. Le choix du mode Expansion est une orientation collective."
+  ],
+  [
+   "h",
+   "3. Ascension féodale et hommages"
+  ],
+  [
+   "p",
+   "Les dignités naissent de relations de vassalité reconnues, non du nombre de planètes ou de crédits. Une Maison peut être modeste mais jouer un rôle important. Les allégeances créent des devoirs mutuels, pas un droit de commander automatiquement les biens et forces d’autrui."
+  ],
+  [
+   "h",
+   "Règle 17. Les titres féodaux"
+  ],
+  [
+   "p",
+   "Lord/Lady : dirige une Maison réunissant au moins les conditions reconnues de fondation. Baron/Baronne : réunit au moins trois serments d’allégeance directe de Lords reconnus. Comte électeur/Comtesse électrice : réunit au moins deux serments d’allégeance directe de Barons reconnus et obtient la qualité électorale. Duc/Duchesse : réunit au moins deux serments d’allégeance directe de Comtes électeurs reconnus. Empereur/Impératrice : élu parmi les Comtes électeurs selon la Grande Charte."
+  ],
+  [
+   "p",
+   "Le registre vérifie les seuils et présente les demandes d’investiture à la régie. Une promotion ne détruit pas les engagements inférieurs : le nouveau Baron conserve sa Maison et ses Lords, et le nouveau Duc conserve les allégeances qui avaient fondé sa qualité électorale. Un vassal devenu plus élevé en dignité que son protecteur doit négocier une nouvelle situation féodale ; aucun lien circulaire n’est autorisé."
+  ],
+  [
+   "p",
+   "Un joueur peut porter un titre supérieur tout en conservant ses dignités sous-jacentes valides. Une seule allégeance directe par Maison est reconnue à la fois. Pour vérifier le seuil d’un rang, le moteur compte des Maisons distinctes dont le titulaire possède la dignité requise ou la dignité supérieure qui l’inclut, à condition que l’allégeance soit directe, active et de rang inférieur au titre revendiqué. Aucun seigneur ne peut compter plusieurs fois le même vassal, sa propre Maison ou un vassal indirect."
+  ],
+  [
+   "p",
+   "Exemple : un Lord et cinq compagnons forment six personnes. Un Baron qui conserve sa propre Maison et rassemble trois Maisons de six personnes représente au minimum 24 personnes. Un Comte électeur qui conserve son réseau baronnial et reçoit deux Barons équivalents représente 72 personnes. Un Duc qui conserve son réseau comtal et reçoit deux Comtes équivalents représente 216 personnes. Ce sont des minima théoriques sous l’hypothèse de réseaux distincts et cumulés, pas des objectifs de recrutement garantis."
+  ],
+  [
+   "h",
+   "Règle 19. L’hommage et le contrat féodal"
+  ],
+  [
+   "p",
+   "Le suzerain et le vassal signent un acte qui précise les Maisons, fiefs, tributs, services, protections, durée, rupture, droits de passage et partage éventuel des conquêtes. Les décisions collectives requises sont approuvées par leurs Conseils de Maison avant signature. Chaque clause doit être comprise par ses parties. Les clauses quantifiables peuvent être exécutées par le moteur lorsqu’elles ont été acceptées comme automatiques ; les obligations de conduite ou de mobilisation demeurent contestables. Les droits personnels et sceaux ne sont pas engagés par le seul vote collectif."
+  ],
+  [
+   "p",
+   "Le suzerain ne peut déplacer les armées de ses vassaux ni vider leurs stocks sans mandat ou accord. Il leur adresse une demande de mobilisation précisant les forces attendues, la durée et les contreparties. Le vassal peut accepter, négocier, refuser ou donner un ordre différent de celui qu’il a promis, sous réserve des conséquences et juridiques."
+  ],
+  [
+   "p",
+   "Un vassal peut changer d’allégeance par libération réciproque, expiration, jugement ou rupture unilatérale reconnue, après décision collective pour les actes qui en relèvent. L’acceptation d’un nouveau suzerain fait l’objet d’un acte valide. Le registre met à jour le lien sans double suzeraineté ni boucle ; la faute éventuelle est traitée séparément. Nul joueur ne peut être retenu dans un groupe contre sa volonté réelle."
+  ],
+  [
+   "h",
+   "Règle 20. Le maintien des dignités"
+  ],
+  [
+   "p",
+   "Les effectifs et allégeances sont contrôlés à la clôture de chaque cycle. Pour la première campagne, un compte est considéré actif s’il a confirmé sa participation, accompli une action de jeu ou délégué officiellement ses tâches au cours des trois derniers cycles. Une absence déclarée peut être enregistrée sans sanction et compter pendant trois cycles supplémentaires. Les règles exactes d’activité seront adaptées aux retours de la campagne pilote."
+  ],
+  [
+   "p",
+   "Si un seuil n’est plus atteint, le titre est signalé en régularisation pendant deux cycles. Les droits déjà ouverts sont conservés pendant cette période, sauf suspension motivée par une règle distincte. À son terme, le moteur propose une révision du titre et des droits correspondants ; la régie valide les conséquences. Aucun fief, bien ou personnage n’est supprimé du seul fait de cette révision. Une personne en congé peut utiliser la délégation sans être pénalisée pour avoir manqué un tour."
+  ],
+  [
+   "h",
+   "Règle 21. Rayonnement et puissance"
+  ],
+  [
+   "p",
+   "Le rayonnement féodal d’une Maison est le nombre de Maisons reconnues dans son réseau, y compris les vassaux directs et indirects, comptées une seule fois. La fiche distingue ce chiffre du nombre de joueurs actifs, du nombre de fiefs, de l’honneur personnel de son chef et du prestige culturel. Une nouvelle allégeance augmente le rayonnement sans créer d’argent, d’unités ou de sceaux à partir de rien. La puissance stratégique provient des ressources et des soutiens que ce réseau peut réellement mobiliser."
+  ],
+  [
+   "h",
+   "Repère des dignités"
+  ],
+  [
+   "p",
+   "Lord/Lady : fondateur et cinq autres joueurs distincts. Baron/Baronne : trois Lords vassaux directs. Comte électeur/Comtesse électrice : deux Barons vassaux directs. Duc/Duchesse : deux Comtes électeurs vassaux directs. Sous l’hypothèse de branches disjointes et minimales, cela représente des réseaux de 6, 24, 72 et 216 personnes. Les conditions de reconnaissance, de maintien et de rang restent celles des règles 17 à 21. Les personnages historiques et secondaires ne comptent pas dans les seuils joueurs."
+  ],
+  [
+   "h",
+   "Une cérémonie d’hommage"
+  ],
+  [
+   "p",
+   "Un héraut présente les parties et les conditions du pacte. Le suzerain annonce la protection promise ; le vassal expose les devoirs acceptés. Les personnes habilitées confirment l’acte dans le terminal. La cérémonie peut être très simple et organisée par les joueurs, sans arbitre si aucun effet exceptionnel n’est demandé. Les droits de passage, les tributs et les mobilisations doivent être précisés : le seul hommage ne les invente pas."
+  ],
+  [
+   "h",
+   "4. La parole, les sceaux et la réputation"
+  ],
+  [
+   "h",
+   "Règle 28. Honneur personnel et prestige"
+  ],
+  [
+   "p",
+   "L’honneur mesure la valeur reconnue de la parole du personnage. Le prestige mesure l’estime publique dont il bénéficie. Le rayonnement féodal mesure l’étendue de son réseau de Maisons. Ces trois grandeurs sont distinctes : on peut être célèbre, déshonoré et puissant, ou pauvre, inconnu et digne de confiance."
+  ],
+  [
+   "p",
+   "L’honneur est représenté par un nombre entier de sceaux rouges, de 0 à 6. Le personnage commence à 3. À 6, il est légendaire ; à 5 exemplaire ; à 4 respecté ; à 3 honorable ; à 2 contesté ; à 1 déshonoré ; à 0 infâme. Le prestige personnel et celui des organisations utilisent également une échelle de 0 à 6 et commencent à 3, sauf situation historique particulière annoncée par la régie."
+  ],
+  [
+   "p",
+   "Les sceaux sont des insignes amovibles qui peuvent être arborés sur le costume. Le nombre inscrit au registre fait foi. Les sceaux personnels d’un mort peuvent être conservés comme reliques et distingués des sceaux actifs."
+  ],
+  [
+   "h",
+   "Règle 29. Engager ses sceaux"
+  ],
+  [
+   "p",
+   "Un personnage peut garantir un serment en engageant de 1 à 6 sceaux, sans dépasser le nombre dont il dispose. Le registre conserve le texte, les parties, l’échéance, le nombre de sceaux engagés et les conditions de libération. Les sceaux engagés restent visibles parmi les sceaux du personnage, mais ne peuvent plus servir à une autre garantie tant que le serment court."
+  ],
+  [
+   "p",
+   "Exemple : un Lord possédant 4 sceaux en engage 2 pour garantir une mobilisation. Il dispose encore de 2 sceaux libres. S’il remplit son engagement, les deux sceaux sont libérés. Si un parjure imputable est établi, les deux sceaux garantissant cet engagement sont retirés ; son honneur tombe à 2. Un simple retard contesté ne suffit pas à prononcer immédiatement cette perte."
+  ],
+  [
+   "p",
+   "Les engagements quantifiables peuvent être constatés automatiquement à leur échéance. Une condition non réalisée, une dispense ou une modification acceptée par les deux parties entraîne la libération de la garantie selon leurs actes. En cas de contestation, les sceaux restent réservés jusqu’à décision. Les tribunaux examinent les accusations selon le chapitre VIII."
+  ],
+  [
+   "h",
+   "Règle 30. Gagner et perdre de l’honneur"
+  ],
+  [
+   "p",
+   "Un engagement ordinaire tenu ne rapporte pas de sceau supplémentaire. Un acte exceptionnel peut valoir un sceau : protection coûteuse d’un vassal, réparation reconnue, service rendu au péril de ses biens ou respect d’un engagement particulièrement difficile. La demande précise le fait, son enjeu et les témoins ou résultats inscrits au registre qui l’établissent. La régie valide les demandes objectivement attestées ; les jugements contestés suivent la procédure de justice. Un seul sceau peut être gagné par personnage et par cycle, jusqu’au plafond de six."
+  ],
+  [
+   "p",
+   "Le manquement à un serment garanti peut entraîner la perte des sceaux engagés. Un parjure grave sans garantie préalable peut, après jugement, coûter un sceau disponible. Une même faute n’entraîne pas deux fois la perte des mêmes garanties. Une sanction ne peut rendre négatif le nombre de sceaux ni retirer des sceaux engagés auprès d’un tiers sans examen de ses droits."
+  ],
+  [
+   "p",
+   "Un personnage à zéro sceau peut continuer à négocier, commercer, gouverner s’il détient un titre valide, agir et rechercher une réparation. Il ne peut garantir un nouveau serment par son honneur tant qu’il ne possède pas de sceau disponible. Le déshonneur reste une situation du personnage, non une sanction contre le joueur."
+  ],
+  [
+   "h",
+   "Règle 33. L’utilité du prestige"
+  ],
+  [
+   "p",
+   "À partir de 4 points de prestige, un personnage ou une organisation peut demander l’inscription d’une question à l’ordre du jour d’une institution compétente, une fois par cycle. Cela ne lui donne ni voix supplémentaire ni assurance que sa proposition sera adoptée. À 5 ou 6, il peut parrainer une candidature à une charge pour laquelle un parrainage est demandé. À 0 ou 1, un parrain est nécessaire pour ces candidatures prestigieuses ; les droits électoraux, les droits de plainte et les titres déjà reconnus ne sont pas automatiquement supprimés."
+  ],
+  [
+   "p",
+   "Les institutions peuvent tenir compte du prestige dans leurs cérémonies, le patronage, les commandes et les invitations. Les artistes gagnent leur rémunération par les commandes, les dons et les contrats de mécénat ; les reconnaissances culturelles ne distribuent pas automatiquement de crédits."
+  ],
+  [
+   "h",
+   "Mettre sa parole en jeu"
+  ],
+  [
+   "p",
+   "Un diplomate promet une livraison à une échéance précise et engage un sceau personnel avec son accord. L’acte indique ce qui doit être accompli et ce qui libère la garantie. Si la livraison est retardée, les parties peuvent négocier une modification. La perte d’un sceau n’est prononcée que selon le constat ou la décision applicable. Porter un sceau sur son costume rend cet engagement visible à la cour sans modifier les droits inscrits dans le registre."
+  ],
+  [
+   "h",
+   "5. Diplomatie, contrats et conflits"
+  ],
+  [
+   "h",
+   "Règle 35. Le terminal"
+  ],
+  [
+   "p",
+   "Le terminal réunit votre identité, vos sceaux et la correspondance, ainsi que les comptes, fiefs, contrats, ordres, institutions, œuvres et rencontres auxquels vos fonctions donnent accès. Lors d’une rencontre, les actions et les lieux de la session s’ajoutent aux registres habituels."
+  ],
+  [
+   "p",
+   "Chaque personnage peut consulter ses obligations en cours, les échéances et les décisions qui requièrent sa réponse. Seuls les mandataires autorisés peuvent consulter et utiliser les ressources d’une organisation. Les mêmes limites protègent ses archives confidentielles."
+  ],
+  [
+   "h",
+   "Règle 36. Le forum et les correspondances"
+  ],
+  [
+   "p",
+   "L’Agora accueille les discussions publiques. Les conseils de Maison, conseils de vassaux, espaces de guilde, chapitres, ambassades et salons privés sont accessibles selon les droits accordés. Le Conseil de Maison décisionnel est régi par la règle 103. La correspondance privée est réservée à ses destinataires et aux officiants habilités en cas de recours. Les salons secrets peuvent être créés par invitation."
+  ],
+  [
+   "p",
+   "Les négociations peuvent se dérouler entièrement par écrit, lors d’un conseil vocal ou pendant une rencontre physique. Les décisions qui doivent modifier le monde sont consignées dans le terminal. Un accord discuté lors d’un banquet peut donc être proposé, signé et enregistré sans que l’organisation doive écrire elle-même toutes les intrigues."
+  ],
+  [
+   "p",
+   "La Gazette publie les résultats stratégiques accessibles, les lois, proclamations, œuvres et annonces. La Grande Bibliothèque impériale rassemble également les livres, lignages, articles contributifs et complaintes validées selon la règle 104. Une information privée ne devient publique que si sa divulgation est prévue par les règles, autorisée par les parties ou reconnue comme résultat de jeu."
+  ],
+  [
+   "h",
+   "Règle 44. Le registre des contrats"
+  ],
+  [
+   "p",
+   "Tout engagement formel identifie les parties, leur mandat, son texte, ses clauses quantifiables, ses échéances, les droits ou biens concernés, les garanties engagées, les conditions de révision et sa visibilité. Il est proposé, accepté par les parties, puis devient actif. Les versions signées ne sont pas réécrites : toute modification crée un avenant accepté."
+  ],
+  [
+   "p",
+   "Les contrats peuvent être publics, réservés à certaines organisations ou secrets entre parties et dépositaires habilités. Les clauses doivent être exécutables et licites au regard des règles de jeu. Un contrat ne peut porter sur de l’argent réel ou imposer une activité réelle à un participant."
+  ],
+  [
+   "p",
+   "Les principales formes sont le serment féodal, l’alliance militaire, la non-agression, l’autorisation de transit, le contrat d’approvisionnement, le prêt, le contrat de transport, le mécénat, l’accord de recherche, le service de compagnie, l’arbitrage et le traité de paix. Une promesse libre n’est pas automatiquement un contrat. Seules les obligations explicitement acceptées comme automatiques peuvent déclencher un transfert programmé."
+  ],
+  [
+   "h",
+   "Règle 45. Alliances et guerre"
+  ],
+  [
+   "p",
+   "Une alliance politique n’autorise pas le déplacement des forces d’un allié. Les droits de passage, les garanties de soutien et les règles de commandement sont précisés dans les actes ou ordres correspondants. Les Conseils autorisent les engagements majeurs de leur Maison. Une alliance peut rester secrète. Les bannières peuvent former une coalition pour une seule bataille. Une Maison en conservation peut soutenir un allié dans les limites de la règle 105 ; elle ne peut obtenir par prête-nom une conquête dont son propre mode de jeu lui interdit l’acquisition."
+  ],
+  [
+   "p",
+   "Une déclaration de guerre identifie publiquement les organisations concernées, ses motifs, les revendications et les conditions de paix envisagées. Elle n’oblige pas les vassaux à fournir des moyens qui n’étaient pas dus. Un commandant mandaté d’une Maison autorisée à l’offensive peut donner un ordre hostile sans déclaration ou en violation d’une promesse, si les conditions matérielles et les autorisations de jeu sont réunies ; le moteur enregistre alors un manquement potentiel. Une Maison en conservation ne peut lancer d’attaque d’expansion, mais peut reprendre un fief dont elle détient encore le titre. Les mandats militaires restent soumis aux droits d’expansion de la Maison et à la neutralité des portes."
+  ],
+  [
+   "h",
+   "Préparer une audience diplomatique"
+  ],
+  [
+   "p",
+   "Invitez deux délégations avec un sujet, un contact et une durée. Chaque délégation présente une demande, une offre et les limites de son mandat. Notez le texte et les contreparties avant de solliciter les signatures. Un accord de passage militaire doit identifier les contrôleurs territoriaux, les domaines traversés, sa durée et les restrictions ; la réservation technique des Passeurs reste distincte. Un échange oral ou un toast ne déplace aucune unité."
+  ],
+  [
+   "h",
+   "6. Le gouvernement de l’Imperium"
+  ],
+  [
+   "p",
+   "La Grande Charte des Sceaux décrit les institutions dans la fiction. Les règles suivantes déterminent comment leurs actes ont des effets en jeu. Le Conseil de Maison, la Chambre des Lords, la Chambre des Guildes et le collège électoral sont des organes distincts. Les Passeurs et Explorateurs exercent leurs mandats professionnels sans siège supplémentaire automatique."
+  ],
+  [
+   "h",
+   "Règle 40. La couronne et les deux chambres"
+  ],
+  [
+   "p",
+   "La Grande Charte des Sceaux est la référence politique de l’Imperium. La Chambre des Lords comprend un siège par grande Maison ducale reconnue, initialement les six Maisons historiques. La Chambre des Guildes comprend un siège par guilde impériale reconnue, initialement le Commerce, les Sciences et les Arts. Les délégations désignent leurs représentants et suppléants. Un représentant ne dispose que d’une voix pour son siège ; une même personne ne vote pas dans les deux chambres sur un même texte."
+  ],
+  [
+   "p",
+   "Les Comtes électeurs choisissent l’Empereur parmi leurs pairs. Chaque électeur reconnu dispose d’une voix, sans multiplication selon les possessions. Un Duc qui conserve sa qualité électorale garde sa voix. Lors du lancement, tant que les électeurs joueurs sont insuffisants pour un scrutin crédible, l’Empereur Élian III Aelys et les représentants historiques nécessaires sont administrés par la régie. L’ouverture d’une élection jouable est annoncée au préalable ; aucun compte PNJ ne compte dans la progression féodale des joueurs."
+  ],
+  [
+   "p",
+   "Les dispositions détaillées du scrutin, de la régence et de la destitution sont celles de la Grande Charte. Pour la première campagne, la couronne dure jusqu’à la mort, l’abdication ou une destitution reconnue. Les élections sont secrètes et exigent une majorité absolue des électeurs inscrits. En l’absence de majorité, un second scrutin oppose les deux candidats arrivés en tête après départage éventuel. Si le blocage persiste, la régence et de nouvelles délibérations sont ouvertes ; aucun tirage au sort ne désigne le souverain."
+  ],
+  [
+   "h",
+   "Règle 41. Proposer et voter une loi"
+  ],
+  [
+   "p",
+   "Un représentant de chambre ou l’Empereur dépose un projet comportant un titre, un texte, les paramètres de jeu concernés, les dates de débat et de vote, son entrée en vigueur et, s’il y a lieu, sa durée. Les autres personnages peuvent adresser une pétition ou solliciter un parrainage. Le projet est soumis à un contrôle de faisabilité et de conformité au règlement avant ouverture du vote. Les paramètres mécaniques doivent être compris par les votants et ne peuvent être modifiés après leur vote sans nouvelle ratification."
+  ],
+  [
+   "p",
+   "Pour une loi ordinaire, plus de la moitié des sièges reconnus doit voter pour dans chacune des chambres. Six sièges nécessitent donc quatre voix favorables ; trois sièges en nécessitent deux. Absences et abstentions ne sont pas des suffrages favorables. La ratification exige le même texte et les mêmes paramètres dans les deux chambres. Les amendements remplacent la version soumise et invalident les votes émis sur l’ancienne version."
+  ],
+  [
+   "p",
+   "Le délai ordinaire de débat et de vote s’inscrit dans un cycle de quatorze jours, avec au moins sept jours de délibération et trois jours de vote. Une loi peut être reportée au cycle suivant. L’Empereur peut demander une fois le réexamen du texte, dans les trois jours suivant sa transmission. S’il ne le fait pas, ou si les deux chambres confirment le texte, la Chancellerie le publie. Le moteur applique les paramètres à la prochaine ouverture de cycle compatible avec la date annoncée, jamais rétroactivement."
+  ],
+  [
+   "p",
+   "La révision de la Grande Charte exige au moins les deux tiers des sièges de chaque chambre, arrondis à l’entier supérieur. Une révision des droits électoraux ou des conditions d’élection et de destitution requiert également les deux tiers des électeurs inscrits. La destitution pour violation grave reconnue suit l’article 23 de la Charte. Aucun vote ne peut modifier les protections réelles des participants, les règles de sécurité, le contrôle des comptes ou les limites fondamentales nécessaires au fonctionnement du jeu."
+  ],
+  [
+   "h",
+   "Règle 42. Les modèles législatifs"
+  ],
+  [
+   "p",
+   "Les paramètres immédiatement prévus sont : taux de contribution sur les recettes des fiefs ; contribution sur les ventes ; droit de transit par liaison ; subvention à une recherche ou une œuvre ; budget et dépenses impériales ; reconnaissance d’une guilde ; durée d’un privilège ; autorisation de mobilisation de forces impériales ; règles de circulation ou d’attribution d’un nouveau monde. Les textes peuvent aussi organiser des dispositions narratives sans effet automatisé, après reconnaissance de leur portée."
+  ],
+  [
+   "p",
+   "Pour la première campagne, les prélèvements sur les ventes et recettes sont exprimés en pourcentage entier de 0 à 20, avec arrondi à l’entier inférieur par transaction ou versement. Un droit de transit est exprimé de 0 à 2 crédits par franchissement. Ces limites techniques et d’équilibrage ne sont pas modifiables par un simple vote. Elles pourront être revues par l’organisation après les tests."
+  ],
+  [
+   "h",
+   "Règle 43. Le trésor impérial"
+  ],
+  [
+   "p",
+   "Le trésor dispose de comptes distincts de ceux de l’Empereur et de sa Maison. Le Grand Argentier publie ses recettes, réserves, engagements et dépenses autorisées. Les prélèvements communs et les nouvelles dépenses nécessitent une double ratification. Les versements volontaires sont enregistrés avec leur affectation éventuelle. Un ordre de dépense doit respecter le budget, le mandat et le solde disponible."
+  ],
+  [
+   "p",
+   "Le budget peut financer des explorations, des recherches, des secours, des commandes culturelles ou des forces impériales. Les dépenses sont transférées vers les bénéficiaires ou consommées par les projets correspondants. Aucun crédit n’est émis par une décision politique sans modèle de création de ressources reconnu par le moteur."
+  ],
+  [
+   "h",
+   "Exemple de loi"
+  ],
+  [
+   "p",
+   "Des Explorateurs sollicitent une subvention pour ouvrir une nouvelle route. Un représentant dépose un projet chiffré, précise le budget, l’échéance et les bénéficiaires. Les chambres délibèrent puis ratifient le même texte selon leurs propres majorités. La dépense doit rester couverte et le moteur l’applique selon les conditions reconnues ; un vote ne crée pas de crédits sans modèle de financement."
+  ],
+  [
+   "h",
+   "7. Justice, désaccord et continuité"
+  ],
+  [
+   "h",
+   "Règle 46. La justice impériale"
+  ],
+  [
+   "p",
+   "Les Maisons, guildes et Ordres peuvent régler les différends relevant de leur autorité reconnue. Les litiges entre organisations, les parjures contestés, les droits impériaux et les conflits de compétence peuvent être soumis à la Cour des Sceaux. Toute personne peut déposer une plainte sans devoir posséder un certain rang de prestige ou d’honneur."
+  ],
+  [
+   "p",
+   "La requête identifie les faits, l’acte ou le droit invoqué, les témoins et la réparation souhaitée. La partie adverse reçoit notification et dispose, sauf accord de toutes les parties, d’au moins sept jours pour préparer sa réponse. Trois juges habilités et sans intérêt direct examinent l’affaire. Si le nombre de juges joueurs indépendants est insuffisant, la régie fournit des juges PNJ ou assure l’arbitrage neutre. Les juges reçoivent uniquement les documents utiles à l’affaire."
+  ],
+  [
+   "p",
+   "La décision, motivée et prise à la majorité, indique les faits reconnus et les conséquences : constat, restitution, libération de garantie, retrait de sceaux, perte d’une charge ou autre mesure prévue. Les effets sont saisis dans le registre et validés par la régie avant application. Aucune sanction ne peut toucher directement les personnes réelles ni s’étendre automatiquement à une Maison entière parce qu’un membre a fauté."
+  ],
+  [
+   "p",
+   "Une partie peut demander le réexamen dans les sept jours suivant notification. Il est confié à une nouvelle formation de juges indépendants. Les effets irréversibles contestés, tels que la déchéance ou la perte définitive de sceaux, sont suspendus jusqu’au jugement de réexamen ; les mesures conservatoires explicitement reconnues peuvent être maintenues. La Cour des Sceaux statue sur les litiges de l’Imperium, dans les limites de la Grande Charte."
+  ],
+  [
+   "h",
+   "Règle 47. La portée du duel judiciaire"
+  ],
+  [
+   "p",
+   "Deux parties peuvent accepter un arbitrage par champions pour une question dont elles disposent : reconnaissance d’une créance, cession d’un droit, réparation symbolique ou règlement d’une contestation. Les conséquences sont écrites et signées avant le duel, et un arbitre constate le résultat. Le duel ne prouve pas automatiquement la vérité d’une accusation et ne peut obliger un tiers non signataire à céder un droit. Le refus de participer à un combat physique n’est jamais sanctionné ; une résolution non physique peut être proposée."
+  ],
+  [
+   "h",
+   "Règle 100. Les absences et la continuité"
+  ],
+  [
+   "p",
+   "Un personnage peut déléguer une charge, confirmer une absence ou demander un ordre permanent. Un ordre permanent Tenir ou Défendre ne dispense pas de l’entretien, qui peut être organisé par l’intendant. Une absence n’autorise pas à usurper un compte ni à signer un engagement personnel au nom d’un autre personnage sans mandat."
+  ],
+  [
+   "p",
+   "Lorsque la régie suspend un cycle, les échéances stratégiques sont reportées selon une annonce commune. Les obligations contractuelles liées à un numéro de cycle sont reportées avec lui. La messagerie et les activités des personnages non dépendantes de la résolution peuvent rester ouvertes. Le calendrier de reprise est annoncé aux participants."
+  ],
+  [
+   "p",
+   "En cas de litige entre personnages, recherchez un accord explicite ou une médiation. Si le différend persiste, présentez une requête motivée à la Cour des Sceaux. Une défaite, une absence ou une rupture d’allégeance ne clôt pas le parcours du personnage."
+  ],
+  [
+   "p",
+   "Lectures complémentaires : Livre III pour les Arts et métiers, Livre IV pour les comptes et contrats économiques, Livre V pour les campagnes et le mode Expansion, Livre VII pour les rencontres autonomes."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "Lord et Lady, Baron et Baronne, Comte électeur et Comtesse électrice, Duc et Duchesse désignent les mêmes rangs : les seuils de fondation, d’investiture, d’allégeance, le droit de vote et les mandats sont identiques."
+  ]
+ ]
+}

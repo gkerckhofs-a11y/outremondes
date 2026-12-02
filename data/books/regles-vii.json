@@ -1,0 +1,695 @@
+{
+ "slug": "regles-vii",
+ "category": "guide",
+ "title": "Livre VII — Les Rencontres grandeur nature",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "Vous pouvez commencer par inviter quelques personnages autour d’une table. Ce livre aide l’hôte à donner un rôle aux invités, à ouvrir la scène et à garder une trace de ce qui s’y décide."
+  ],
+  [
+   "p",
+   "Les modèles d’invitation, de soirée et de compte rendu peuvent être repris par une Maison. Les effets possibles d’une rencontre sont détaillés aux règles 39 et 81 à 98."
+  ],
+  [
+   "p",
+   "La lame et le bouclier nobiliaires peuvent être représentés en costume par tout noble reconnu, avec l’accord du lieu et de l’hôte ; une représentation symbolique suffit. Le défi d’honneur, les excuses et la médiation peuvent être joués sans régie ni combat. Toute phase physique de lames, noble ou chevaleresque, requiert autorisation spécifique, arbitre, protections et briefing. Aucun tir réel sur un porteur de champ actif, aucune mesure de vitesse ou pénétration réelle. Le comptage proposé est de 2 points par duelliste admissible, sans bonus de champ ; première touche si format annoncé et accepté. Refuser ou interrompre n’entraîne aucune sanction automatique."
+  ],
+  [
+   "h",
+   "1. Votre monde n’attend pas un grand GN"
+  ],
+  [
+   "p",
+   "Une Maison peut réunir sa famille, deux diplomates organiser une entrevue, les Arts inviter à un salon et les marchands à une foire. Les personnages des Maisons en Conservation comme en Expansion peuvent proposer ces rencontres."
+  ],
+  [
+   "h",
+   "Règle 39. Les rencontres communautaires"
+  ],
+  [
+   "p",
+   "Tout personnage actif peut organiser en son nom une rencontre sociale ou une intrigue locale ; un mandat est nécessaire pour représenter une Maison, une guilde ou un Ordre. La Saison mondaine réunit notamment les Conseils de Maison, bals, mariages, funérailles, banquets diplomatiques, salons littéraires, audiences seigneuriales, visites de courtoisie, investitures et réceptions des débutants. Les hôtes publient les conditions de participation et les invitations, choisissent librement leur programme et peuvent préparer des indices locaux selon la règle 84. Les coutumes de cour, les fiches du Livre VII et les services du Gardien des Cérémonials facilitent l’organisation ; aucun arbitre ni aucune autorisation exceptionnelle de scénario n’est exigé pour une rencontre sociale sans effet extraordinaire. Les danses et scènes sont facultatives et consenties. Une présence, un rendez-vous, une place d’honneur ou une cérémonie ne donne aucune récompense automatique ; une union, succession ou dignité nécessite son acte reconnu. Les résultats mécaniques d’un événement non supervisé sont limités aux actions ordinaires que le terminal permet déjà de réaliser, notamment les contrats, les votes autorisés et les œuvres. Aucune faction ne peut s’attribuer seule un résultat militaire ou une relique."
+  ],
+  [
+   "p",
+   "Les personnages peuvent organiser une rencontre sociale, politique ou professionnelle. Les activités défensives restent accessibles en Conservation. L’Expansion suit les règles 105 et 106."
+  ],
+  [
+   "h",
+   "Trois formats pour ne pas compliquer la vie de l’hôte"
+  ],
+  [
+   "h",
+   "A. Rencontre sociale autonome — le format par défaut"
+  ],
+  [
+   "p",
+   "Conseil, banquet, audience, cérémonie non sensible, présentation de travaux, marché, Jardin des Arts, rencontre informelle. Pas d’arbitre obligatoire ni de demande de validation d’une mission pour une simple rencontre sociale. L’hôte veille au lieu, au programme, à l’accueil des invités. Les actes ordinaires restent enregistrables par leurs titulaires : contrats, signatures, œuvres et votes autorisés. Aucune découverte nouvelle, récompense stratégique ou compétence n’est obtenue par la seule présence."
+  ],
+  [
+   "h",
+   "B. Rencontre scénarisée, sans combat physique"
+  ],
+  [
+   "p",
+   "Enquête, débat, négociation avec documents fictifs, énigmes, épreuve symbolique, représentation de duel par arbitrage ou tirage prévu. L’hôte peut inventer une ambiance et des intrigues locales acceptées par les participants, tant que leurs résultats restent narratifs et ne créent pas de faits mécaniques ou d’objets extraordinaires. Si une mission doit modifier le monde permanent, produire un indice authentifié, une relique, une blessure de jeu durable ou un avantage stratégique, l’organisation doit préalablement valider la fiche de mission, ses effets et l’arbitre habilité. Une personne peut animer la scène sans disposer pour autant d’un mandat de régie."
+  ],
+  [
+   "h",
+   "C. Rencontre avec combat physique ou campagne officielle"
+  ],
+  [
+   "p",
+   "Toute utilisation d’accessoires de combat exige une validation spécifique de l’organisation, un site et un dispositif adaptés, un briefing, des arbitres identifiés et les protections et conditions de sécurité requises. Une rencontre communautaire déclarée ne vaut pas autorisation de combat. Sans validation et briefing, prévoir uniquement des scènes sociales ou une résolution symbolique. Les rencontres officielles du Ludificateur sont annoncées séparément, avec leurs conditions de participation."
+  ],
+  [
+   "p",
+   "En cas de doute sur le format, choisissez la version sociale ou symbolique. Un désaccord politique peut se résoudre autour d’une table ; aucun affrontement physique n’est nécessaire pour jouer une rivalité."
+  ],
+  [
+   "h",
+   "2. Organiser une rencontre sociale en sept étapes"
+  ],
+  [
+   "h",
+   "Étape 1 — Choisir un objectif de jeu"
+  ],
+  [
+   "p",
+   "Un bon objectif tient en une phrase : réunir le Conseil avant un vote, chercher un allié, faire connaître des œuvres, accueillir les nouveaux membres, présenter des projets savants, conclure une trêve. Il doit donner aux invités des raisons de venir, pas leur imposer une décision."
+  ],
+  [
+   "h",
+   "Étape 2 — Trouver un lieu et un créneau"
+  ],
+  [
+   "p",
+   "L’invitation donne rendez-vous aux délégations en un lieu et à une heure convenus. L’hôte précise qui est invité et par quel canal répondre."
+  ],
+  [
+   "h",
+   "Étape 3 — Créer l’invitation"
+  ],
+  [
+   "p",
+   "L’invitation porte le nom de la réception et de la Maison, de la guilde ou de l’Ordre qui reçoit. Elle indique la date, le lieu, les délégations attendues et la manière de répondre à l’hôte."
+  ],
+  [
+   "h",
+   "Étape 4 — Préparer une raison de jouer pour chaque invité"
+  ],
+  [
+   "p",
+   "Proposez une question à discuter, une petite mission volontaire, une commande, une lecture ou un interlocuteur à rencontrer. Ne demandez pas de lire tout le règlement. Indiquez le livre utile selon le rôle et dites clairement si la rencontre accueille des débutants. Une personne non combattante doit pouvoir trouver un rôle intéressant."
+  ],
+  [
+   "h",
+   "Étape 5 — Accueillir en quelques minutes"
+  ],
+  [
+   "p",
+   "L’hôte reçoit les délégations, présente les nouveaux venus et rappelle l’objet de la rencontre. Il indique quels mandataires pourront enregistrer les actes conclus."
+  ],
+  [
+   "h",
+   "Étape 6 — Laisser vivre les échanges"
+  ],
+  [
+   "p",
+   "L’hôte lance le sujet et distribue les occasions de prendre la parole. Les invités négocient et proposent leurs initiatives. Le terminal permet de constater les accords conclus. Une signature peut être différée si le Conseil, un mandataire ou une partie manque."
+  ],
+  [
+   "h",
+   "Étape 7 — Clore et garder une trace"
+  ],
+  [
+   "p",
+   "Terminez par une synthèse : décisions prises, propositions restant à discuter, actes à signer, œuvres à soumettre, prochaine rencontre éventuelle. Un compte rendu peut être confié à un chroniqueur. La présence ou un compte rendu ne confère pas automatiquement de crédit, de marque d’accomplissement, de distinction, de fief ou de sceau. Chaque résultat suit son propre circuit de validation. Les personnes absentes peuvent contribuer ensuite par le terminal selon leurs droits."
+  ],
+  [
+   "h",
+   "3. Fiche d’organisation réutilisable"
+  ],
+  [
+   "p",
+   "Titre : …"
+  ],
+  [
+   "p",
+   "Hôte et Maison / guilde / Ordre : …"
+  ],
+  [
+   "p",
+   "Objectif : …"
+  ],
+  [
+   "p",
+   "Date, horaires, lieu et accès : …"
+  ],
+  [
+   "p",
+   "Format : social autonome / scénarisé sans effet exceptionnel / scénario prévalidé / officiel autorisé."
+  ],
+  [
+   "p",
+   "Invités, capacité, inscription et accessibilité : …"
+  ],
+  [
+   "p",
+   "Réponses attendues et destinataire des missives : …"
+  ],
+  [
+   "p",
+   "Programme court : accueil, sujet de jeu, temps libre, clôture."
+  ],
+  [
+   "p",
+   "Conditions de la réception : audience publique ou privée, prise de parole libre ou sur invitation."
+  ],
+  [
+   "p",
+   "Éléments préparés : invitation, ordre du jour, bannière, documents de jeu publics ou destinés aux bons personnages ; boissons et repas ordinaires."
+  ],
+  [
+   "p",
+   "Résultats possibles : uniquement actes ordinaires des personnes habilitées, sauf fiche de mission prévalidée identifiée. Aucun gain automatique de présence."
+  ],
+  [
+   "h",
+   "Modèle d’invitation prêt à reprendre"
+  ],
+  [
+   "p",
+   "« La Maison [nom] a l’honneur de vous convier à [titre]. Nous souhaitons [objectif]. Les invités seront accueillis à [heure] le [date]. Au programme : [deux ou trois temps forts]. Merci de confirmer votre présence à [contact]. »"
+  ],
+  [
+   "p",
+   "« Merci de faire parvenir au maître de cérémonie le nom de votre représentant et la qualité en laquelle il prendra la parole. Les actes convenus seront consignés par les mandataires habilités. »"
+  ],
+  [
+   "h",
+   "4. Des rencontres faciles à animer"
+  ],
+  [
+   "h",
+   "Le Conseil familial — 60 à 90 minutes"
+  ],
+  [
+   "p",
+   "10 min : accueil et nouvelles de la famille ; 15 min : l’intendant présente les besoins ; 25 min : débat de deux propositions ; 15 min : préparation de décisions, mandats et échéances ; 10 min : compte rendu. Les votes décisionnels suivent la règle 103, notamment le délai et le quorum : un vote improvisé dans le salon ne prive pas les absents de leurs droits. Le Conseil peut préparer un scrutin asynchrone."
+  ],
+  [
+   "h",
+   "Le banquet diplomatique — environ trois heures"
+  ],
+  [
+   "p",
+   "Accueil et présentation des délégations ; repas et négociations libres ; lecture d’une proposition d’accord ; temps pour les échanges bilatéraux ; toast final, compte rendu ou annonce des signatures à préparer. Demandez à chaque délégation d’apporter une demande et une offre. Les contrats et garanties ne sont enregistrés que si les signataires sont habilités."
+  ],
+  [
+   "h",
+   "Le Jardin des Arts — 90 à 120 minutes"
+  ],
+  [
+   "p",
+   "Accueil, présentation d’un thème, lectures ou œuvres courtes, échanges avec le public, annonces. Prévoyez des contributions à distance pour les absents. Les Arts valident les publications et les reconnaissances mécaniques suivent la règle 31 ; un concours local ne peut attribuer lui-même un sceau ou un point de prestige."
+  ],
+  [
+   "h",
+   "Le marché des Guildes — deux heures"
+  ],
+  [
+   "p",
+   "Les négociants présentent leurs offres, les Passeurs leurs conditions de transport, les banquiers leurs financements, les Explorateurs leurs dossiers reconnus. Les clients discutent et groupent les commandes. Les accords sont enregistrés dans le terminal ; aucune marchandise physique ne représente un stock disponible sans registre."
+  ],
+  [
+   "h",
+   "Le colloque des Sciences — 90 minutes"
+  ],
+  [
+   "p",
+   "Un chercheur présente un indice déjà reconnu, plusieurs personnages proposent des hypothèses et des mécènes examinent les projets. L’animateur prépare les questions et les documents autorisés ; il n’invente pas de révélation des Anciens. Les projets et résultats suivent leurs fiches."
+  ],
+  [
+   "h",
+   "L’hommage ou l’adoubement — 45 à 90 minutes"
+  ],
+  [
+   "p",
+   "Une cérémonie prépare ou célèbre un acte reconnu : présentation du serment, témoignages, acceptation volontaire, lecture de l’acte, accueil des invités. L’hommage est signé selon les règles ; un adoubement ne confère une dignité que si le parcours et l’investiture ont été validés. Utilisez des accessoires décoratifs, sans combat."
+  ],
+  [
+   "h",
+   "L’enquête de salon — 90 minutes à deux heures"
+  ],
+  [
+   "p",
+   "L’hôte propose un mystère local, des rumeurs et des témoignages consentis. Les participants discutent, interrogent leurs personnages et présentent leurs conclusions. Si l’enquête s’appuie sur une révélation officielle, ses indices et conditions sont fournis par la régie. Sans cette validation, les conclusions restent un récit local, non une décision de justice ou un résultat mécanique."
+  ],
+  [
+   "p",
+   "Les durées ci-dessus sont indicatives. Les invités peuvent co-organiser, proposer une activité, assister sans jouer toute la soirée ou contribuer à distance. Le format le plus léger peut se limiter à trois personnes qui se retrouvent pour converser en incarnant leurs personnages."
+  ],
+  [
+   "h",
+   "Le bal des Maisons — 3 à 4 heures"
+  ],
+  [
+   "p",
+   "Objectif : favoriser les rencontres entre personnages et délégations. Hôte : tout joueur actif en son nom, ou mandataire d’une organisation. Préparer un carton, le programme, l’accueil par un héraut si disponible, le carnet de bal, quelques danses accessibles et un espace de conversation. La danse reste facultative ; aucune compétence ni tenue coûteuse ne conditionne la participation."
+  ],
+  [
+   "p",
+   "Exemple pour trois heures : 20 min d’accueil et présentation des délégations ; 10 min d’ouverture solennelle ; 40 min de danses libres ou collectives facultatives et d’entretiens au salon ; 20 min d’entracte et d’œuvres ; 60 min de rencontres et discussions ; 20 min de clôture et salutations ; 10 min de marge. Les horaires sont des suggestions. Les personnes peuvent choisir un entretien plutôt qu’une danse, se retirer ou venir sans partenaire. Aucun contact n’est présumé consenti."
+  ],
+  [
+   "p",
+   "Le carnet de bal propose des créneaux libres, demandes, acceptations et annulations. On peut le tenir sur papier : inscrire seulement les rendez-vous convenus, sans noter les confidences d’autrui. Les accords politiques et actes éventuels sont enregistrés séparément selon leurs règles. Aucun score de popularité ou bonus pour le nombre de danses."
+  ],
+  [
+   "h",
+   "Le mariage dynastique — 2 à 4 heures"
+  ],
+  [
+   "p",
+   "Préparation : accord explicite des deux joueurs concernés, choix de la tradition et de l’officiant, témoins volontaires, invitation et publication éventuelle des fiançailles, projet d’acte d’union et clauses distinctes. Les familles peuvent discuter d’alliances ou de patrimoine ; aucun vote, promesse ou titre ne contraint les personnes à accepter. L’annonce et les détails privés sont validés par les deux parties. En cas de retrait, adapter ou annuler la cérémonie sans sanction automatique."
+  ],
+  [
+   "p",
+   "Exemple : accueil et présentation des lignées ; lecture des engagements choisis ; paroles des époux et confirmation de l’acte ; rite de la Maison (rubans, cartes, objet symbolique, livre ou autre représentation volontaire) ; banquet et conversations. Les hérauts instruisent l’acte et mettent à jour l’arbre après reconnaissance. Une union ne donne pas automatiquement noblesse, titre, voix ou patrimoine. L’admission au lignage, la succession, les transferts et les alliances nécessitent leurs actes propres."
+  ],
+  [
+   "h",
+   "Les funérailles — 1 à 2 heures"
+  ],
+  [
+   "p",
+   "Préparation : vérifier la mort narrative reconnue et les éléments que les personnes concernées souhaitent publier ; en cas de retrait sans décès, choisir une cérémonie de départ ou un hommage. Prévoir le faire-part, un portrait ou siège vide, les armes de la Maison, une oraison éventuelle, les témoignages et le repas de mémoire. Aucun corps, cercueil, jeu de souffrance ou révélation d’un deuil réel n’est exigé."
+  ],
+  [
+   "p",
+   "Exemple : accueil et cartes de condoléances ; lecture du nom et des actes reconnus ; oraison ou complainte ; témoignages facultatifs et rite de la Maison ; clôture et réception. L’hôte peut inviter un chroniqueur à proposer une notice à la Bibliothèque. Les sceaux personnels du défunt sont des reliques inactives. Un Conseil distinct traite la succession : aucune investiture ou transmission automatique par la cérémonie."
+  ],
+  [
+   "h",
+   "L’audience seigneuriale — environ une heure"
+  ],
+  [
+   "p",
+   "Objectif : recevoir des requêtes, propositions ou demandes de réparation. L’hôte annonce la personne qui reçoit et ses mandats, le programme et la durée. Prévoir des créneaux courts, un héraut si souhaité, une salle ou un salon et une voie écrite pour les personnes absentes. Une audience peut aboutir à une réponse, une proposition ou un acte à signer, pas à une justice arbitraire. Les requêtes d’honneur et litiges suivent les procédures reconnues ; aucun noble n’obtient de pouvoir de jugement par sa seule place."
+  ],
+  [
+   "h",
+   "La visite de courtoisie — 20 à 40 minutes"
+  ],
+  [
+   "p",
+   "Objectif : entretenir les relations. Une Maison ou un personnage reçoit un autre personnage ou une délégation autour d’une conversation, d’une carte de visite et d’une question ouverte. Le visiteur peut demander un entretien, offrir une lettre ou présenter un nouveau compagnon. Un refus ou une absence ne vaut ni rupture d’alliance ni faute d’honneur. Ce format existe aussi par missive ou en ligne."
+  ],
+  [
+   "h",
+   "L’investiture et la présentation des nouveaux — 45 à 120 minutes"
+  ],
+  [
+   "p",
+   "Une investiture célèbre une dignité ou un hommage reconnu, ou présente une demande qui demeure en attente ; elle ne confère pas le titre par le seul rite. Une réception de débutants présente les noms, métiers et ambitions, fait découvrir les coutumes et permet de rencontrer des compagnons. Aucun test de protocole obligatoire, aucune initiation imposée, aucun bonus d’accueil. Les nouveaux peuvent choisir la suite, un lignage reconnu ou une voie professionnelle selon les règles de création."
+  ],
+  [
+   "h",
+   "Le salon littéraire"
+  ],
+  [
+   "p",
+   "Le Jardin des Arts constitue le modèle de salon : 90 à 120 minutes, lectures, présentations, échanges et mécénat. Les œuvres ordinaires sont libres ; les effets de prestige, distinctions et publications éditoriales suivent leurs circuits. Les invités peuvent contribuer à distance."
+  ],
+  [
+   "h",
+   "La boîte à outils du maître de cérémonie"
+  ],
+  [
+   "p",
+   "Avant la rencontre, annoncez l’objectif, le titre des délégations, le lieu, la tenue indicative et le nom de l’hôte. Préparez le programme, les places et les éventuels actes. Un professionnel du Protocole, du Cérémonial ou de l’Héraldique peut y contribuer sur commande en crédits."
+  ],
+  [
+   "p",
+   "Supports à générer ou imprimer gratuitement : carton d’invitation signé, carte de visite, programme de réception, carnet de bal (créneaux danse ou entretien et accords), plan de table et marque-places, faire-part d’union ou de deuil, carte de condoléances, texte de cérémonie et compte rendu. Utiliser uniquement le nom, les armes, le titre, le portrait et les données publiables et autorisées ; ne pas imprimer une adresse privée sur une carte destinée au public. La version numérique et une version papier simple sont équivalentes comme supports d’ambiance."
+  ],
+  [
+   "p",
+   "Plan de table : identifier l’hôte, les places honorifiques, le prédicat et la qualité de représentation, puis appliquer les usages annoncés du Cérémonial. La droite de l’hôte est sa droite réelle lorsqu’il est assis. Un plan suggéré reste éditable, y compris les exceptions liées à un invité d’honneur, une coutume, une préférence ou un besoin d’accessibilité. Ne jamais afficher de données sensibles pour justifier une place. Une place ou invitation ne confère ni vote, ni titre, ni bonus de prestige."
+  ],
+  [
+   "p",
+   "Après la rencontre : les personnes habilitées enregistrent les actes, œuvres ou propositions dans les modules habituels. Le chroniqueur peut raconter la réception ; l’hôte peut envoyer une missive de remerciement et archiver le programme. Une présence, un rendez-vous confirmé ou un faire-part ne donne aucun crédit, sceau, marque ou prestige automatique. Les coutumes détaillées des six grandes Maisons figurent dans Le Cérémonial des six Maisons ; chaque branche peut les adapter."
+  ],
+  [
+   "h",
+   "5. L’hôte, les participants et les actes reconnus"
+  ],
+  [
+   "p",
+   "L’hôte d’une rencontre sociale n’est pas automatiquement arbitre, juge, maître de guilde ou administrateur. Il gère l’invitation, le lieu et l’accueil. Les participants conservent leurs mandats habituels. Un arbitre habilité ne devient nécessaire que pour les effets qui l’exigent, et un résultat exceptionnel ne peut être promis sans fiche validée."
+  ],
+  [
+   "p",
+   "L’hôte peut convier en son nom. Pour parler au nom d’une Maison, d’une guilde ou d’un Ordre, il doit recevoir un mandat."
+  ],
+  [
+   "p",
+   "L’hôte informe les délégations de tout changement de date ou de programme. Les réponses aux invitations suivent le canal annoncé."
+  ],
+  [
+   "h",
+   "6. Cadre commun des rencontres"
+  ],
+  [
+   "h",
+   "Règle 81. Les formes de rencontre"
+  ],
+  [
+   "p",
+   "Outreciel peut prendre la forme d’une Cour impériale, d’un banquet de Maison, d’un Jardin des Arts, d’une assemblée, d’un tournoi, d’une expédition ou d’un grand rassemblement de campagne. Chaque événement officiel annonce son lieu, sa durée, son programme, ses conditions de participation, ses zones de jeu et ses possibilités d’action. Les événements peuvent accueillir des personnages qui ne possèdent aucune fonction militaire."
+  ],
+  [
+   "p",
+   "L’organisation précise les conséquences possibles sur le monde permanent avant chaque rencontre. Un événement peut donner lieu à des contrats, une découverte, une nouvelle correspondance, une œuvre reconnue, une transmission de relique ou un avantage stratégique limité. Il ne remet pas les patrimoines et les titres à zéro. Une Maison ne doit pas perdre l’ensemble de ses possessions parce que ses joueurs ne pouvaient pas participer à une seule rencontre."
+  ],
+  [
+   "h",
+   "Règle 82. L’immersion et les costumes"
+  ],
+  [
+   "p",
+   "Le style vestimentaire est celui d’une aristocratie interstellaire intemporelle : uniformes et redingotes d’inspiration impériale, manteaux, broderies, tissus nobles, insignes, pièces de protection aux lignes futuristes et accessoires technologiques intégrés avec discrétion. Les costumes doivent permettre de distinguer les appartenances sans obliger les joueurs à acquérir des équipements coûteux."
+  ],
+  [
+   "p",
+   "Chaque Maison est encouragée à porter ses couleurs, son blason et ses sceaux collectifs sur une bannière ou des éléments de costume. Les distinctions personnelles, l’insigne d’un Ordre et le signe d’une guilde peuvent se côtoyer. Les armures et accessoires ne valent pas preuve de la dignité d’un personnage : celle-ci est inscrite dans le registre. La lame nobiliaire portée au fourreau et le boîtier de bouclier intégré au costume sont des signes du privilège reconnu ; la coutume locale peut imposer le dépôt symbolique des lames, leur scellement ou une tenue sans accessoire."
+  ],
+  [
+   "p",
+   "Les participants peuvent consulter leur terminal pour confirmer un acte, recevoir une mission, vérifier un droit ou échanger des biens. Les longs calculs, la programmation stratégique et l’administration des groupes se font de préférence avant ou après les scènes. Les interactions physiques et les cérémonies doivent rester au premier plan."
+  ],
+  [
+   "h",
+   "Règle 83. Les zones de jeu"
+  ],
+  [
+   "p",
+   "La carte de la rencontre distingue les cours, les voies de circulation, les zones neutres et les lieux où les objectifs peuvent être disputés. Seuls les espaces annoncés appartiennent au scénario."
+  ],
+  [
+   "p",
+   "Les cours et les bivouacs accueillent les échanges politiques, culturels et économiques. Une trêve peut y être conclue. Une rupture d’accord entre Maisons ne change pas les limites des zones autorisées."
+  ],
+  [
+   "h",
+   "Règle 84. Les codes et les objets de jeu"
+  ],
+  [
+   "p",
+   "Les personnages, lieux, reliques et équipements reconnus peuvent recevoir une identité numérique unique. Les supports de consultation, représentés par un code à scanner, un code court ou un document autorisé, relèvent de trois niveaux. A : l’hôte peut créer des indices d’ambiance propres à sa rencontre, avec une description commune et des notes par compétence ; aucun effet exceptionnel, titre, ressource ou fait canonique nouveau. B : il peut instancier un modèle reconnu de régie, sans modifier ses révélations protégées ou ajouter d’effet. C : un objet ou une mission officielle relève du registre et de la validation prévus. La lecture d’un indice préparé est gratuite, n’utilise pas d’action personnelle et ne récompense pas la présence ; l’analyse approfondie suit la règle 37. Le serveur ne remet que les informations auxquelles le personnage a droit. Le scan ne copie pas un objet, ne change pas sa garde, ne prouve pas une présence et ne valide pas un résultat dont les conditions n’ont pas été établies. Des fiches papier autorisées constituent une alternative pour les rencontres locales."
+  ],
+  [
+   "p",
+   "Un objet identifiable peut être échangé selon les règles de son registre. Les accessoires, costumes, smartphones, équipements de protection et autres biens réels ne font jamais partie des prises de jeu. Une lame physique appartient à son propriétaire réel ; l’acte de transmission porte sur son identité et ses droits fictionnels. Tout prêt ou transfert de l’accessoire réel exige un accord distinct."
+  ],
+  [
+   "h",
+   "Règle 85. Les masques, les identités et les rumeurs"
+  ],
+  [
+   "p",
+   "Une voix, une livrée ou un vêtement peuvent éveiller un soupçon sur une identité masquée. Pour établir une accusation, le personnage présente des indices ou des témoignages obtenus au cours de la mission."
+  ],
+  [
+   "p",
+   "Une rumeur peut circuler librement en jeu si elle respecte les limites de la fiction. Les informations authentifiées et les documents officiels restent distincts des faux récits. Aucun joueur n’est autorisé à usurper un compte, modifier un code à scanner, accéder à un espace réservé ou enregistrer une personne à son insu pour obtenir un avantage."
+  ],
+  [
+   "h",
+   "Règle 86. Le vol, la capture et les scènes sensibles"
+  ],
+  [
+   "p",
+   "Le vol est représenté uniquement par une interaction prévue par la régie : un objet fictif expressément marqué comme volable, un scénario arbitré ou une action numérique autorisée. Un participant ne fouille jamais réellement les affaires, le costume, les poches ou le logement d’un autre. Les biens personnels, les protections et les équipements réels ne sont jamais volables."
+  ],
+  [
+   "p",
+   "Une capture est une scène consentie ou une situation de jeu arbitrée. Elle ne donne aucun droit de retenir physiquement un participant, de le ligoter, de lui barrer réellement l’accès à une sortie ou de prendre ses affaires. La durée maximale et les conséquences de la capture sont annoncées. Le joueur peut interrompre ou quitter la scène à tout moment. Une alternative peut être jouée par un rapport ou un échange de cartes."
+  ],
+  [
+   "p",
+   "Les scènes d’intimité, de torture, de maltraitance ou d’interrogatoire violent ne sont jamais mises en acte physiquement. Si un thème est accepté dans une intrigue, il est traité par ellipse, récit ou procédure abstraite validée et consentie. Aucun aveu réel, contact imposé ou pression sur une personne n’est nécessaire à sa résolution. Les relations et les mariages fictionnels ne créent aucune obligation relationnelle réelle."
+  ],
+  [
+   "h",
+   "Règle 87. Interrompre et reprendre une scène"
+  ],
+  [
+   "p",
+   "Une scène peut être interrompue à tout moment. Aucune Maison ne tire d’avantage de cette interruption."
+  ],
+  [
+   "p",
+   "Les objectifs et les échanges concernés restent suspendus jusqu’à la reprise annoncée par l’arbitre ou l’organisation."
+  ],
+  [
+   "p",
+   "Chacun peut choisir de rester non-combattant ou de recourir à une résolution symbolique. Le personnage conserve ses sceaux, son rang et ses crédits."
+  ],
+  [
+   "h",
+   "Les limites du mandat de l’hôte"
+  ],
+  [
+   "p",
+   "L’hôte rappelle quels actes peuvent engager les délégations. Les objets de jeu et les lieux désignés sont les seuls concernés par les objectifs de la rencontre."
+  ],
+  [
+   "h",
+   "7. Combats et effets fictifs — uniquement dans les formats autorisés"
+  ],
+  [
+   "p",
+   "Ces règles sont des règles de comptage fictionnel. Elles ne suffisent pas à organiser une activité de combat. Les rencontres sociales et les duels symboliques n’utilisent ni tir, ni frappe, ni contact imposé. L’hôte ne peut ouvrir une phase physique sans validation spécifique de l’organisation et les conditions de la règle 87."
+  ],
+  [
+   "h",
+   "Règle 88. Les deux formes de combat"
+  ],
+  [
+   "p",
+   "Les combats conventionnels sont représentés, lorsque l’organisation les autorise, par des Gel Blasters approuvés pour l’événement. Les combats à la lame, nobiliaires ou chevaleresques, sont représentés par des accessoires conçus et validés pour la pratique du GN. L’autorisation fictionnelle de port n’est pas une autorisation d’affrontement physique. Les accessoires purement décoratifs ne sont pas utilisables pour porter des touches. Aucun équipement réel dangereux ni arme non autorisée n’est admis en jeu."
+  ],
+  [
+   "p",
+   "Les phases de tir et de mêlée sont physiquement séparées dans le temps ou dans l’espace, sous le contrôle des arbitres. Il n’est jamais nécessaire de tirer sur un noble ou un chevalier pour constater son invulnérabilité fictionnelle. Les scènes où une personne protégée intervient contre des soldats sont résolues par une mission distincte, un arbitrage ou une conséquence annoncée sur les objectifs. Aucun test de vitesse, de pénétration ou de résistance physique du bouclier n’est effectué. Les participants ne mélangent pas les modes de combat en improvisant des interactions."
+  ],
+  [
+   "p",
+   "Les protections oculaires et faciales, les autres équipements de protection, les distances autorisées, les zones de touche et les conditions d’usage des accessoires sont définis et contrôlés par l’organisation pour chaque événement. Les tirs ou coups vers la tête, le cou et les zones interdites par le briefing sont proscrits. Aucun contact corporel, charge réelle, empoignade, coup d’estoc ou poursuite dans un espace non autorisé n’est permis. Un participant ne continue pas à utiliser un matériel dont la sécurité est douteuse."
+  ],
+  [
+   "h",
+   "Règle 89. L’intégrité du personnage"
+  ],
+  [
+   "p",
+   "Le système conventionnel utilise une intégrité de 2 points par personnage au début de la phase. Une protection conventionnelle de jeu, visuellement identifiable et reconnue par l’arbitre, ajoute un point au maximum. Cette protection fictive ne remplace jamais les protections réelles exigées pour tous. Chaque touche valide dans une zone autorisée retire un point. Une rafale non distinctement comptable est traitée comme une seule touche ; en cas de doute, l’arbitre applique les consignes annoncées et les joueurs privilégient le fair-play."
+  ],
+  [
+   "p",
+   "À zéro point, le personnage est hors d’action pour la phase. Il annonce son état selon le signal convenu et rejoint, à la demande de l’arbitre, une position sûre ou la zone de récupération. Il ne s’allonge pas dans un passage fréquenté et ne reste pas exposé à des tirs ou des coups. Il ne participe plus aux objectifs ni aux affrontements jusqu’à la remise en jeu autorisée. Aucun participant n’est autorisé à poursuivre un personnage hors d’action."
+  ],
+  [
+   "p",
+   "L’intégrité est remise à son maximum entre les phases, après passage dans la zone de récupération selon les consignes. Elle ne se confond pas avec les blessures narratives ou la survie à long terme. Aucun calcul de blessure stratégique ne retire des points d’intégrité à un joueur qui arrive à une nouvelle rencontre sans information préalable."
+  ],
+  [
+   "h",
+   "Règle 90. Le privilège de la lame, les boucliers et le champ chevaleresque"
+  ],
+  [
+   "p",
+   "Dans la fiction, le bouclier nobiliaire dévie les projectiles conventionnels et les impacts trop rapides ; seules les lames adaptées, dont la pénétration est réputée contrôlée, peuvent franchir le champ. Ce bouclier technologique ordinaire et le droit de porter une lame nobiliaire sont réservés aux nobles reconnus, quelle que soit leur forme de noblesse. Le droit est un attribut de statut, non une nouvelle compétence ; il ne requiert ni communion, ni Nacre, ni mode Expansion. Pour la première campagne, une déclaration d’équipement ordinaire reconnue suffit au registre ; aucun prix ou coût de cycle supplémentaire n’est fixé, aucun objet rare n’est créé. La tenue de cour peut représenter le dispositif par une broche, un bracelet, une ceinture ou un boîtier inoffensif."
+  ],
+  [
+   "p",
+   "Le champ chevaleresque est une technologie sacrée distincte, liée à la lame et à l’armure reconnues, à la dignité, aux droits de garde, au chapitre et à la communion valide de la règle 113. Il protège également contre les projectiles conventionnels et exige une lame énergétique compatible pour être franchi. Le noble ordinaire ne reçoit ni champ sacré, ni privilège d’imprégnation, ni bonus de champion. Un chevalier sans communion peut utiliser le bouclier ordinaire s’il satisfait à ses conditions, jamais le champ sacré. Les deux protections ne s’additionnent pas. Une armure décorative ne prouve aucun droit. Les protections réelles et la séparation des phases restent obligatoires."
+  ],
+  [
+   "p",
+   "Pour les duels et phases de lames autorisés, chaque noble admissible, chevalier ou non, dispose de 2 points d’intégrité. Une touche valide selon les consignes retire un point, sans mesurer la vitesse ni chercher à reproduire une pénétration réelle. Dans le format proposé, une lame nobiliaire déclarée compatible avec les champs du format et une lame sacrée reconnue suivent les mêmes règles de touches ; aucun bonus d’intégrité du bouclier ou du champ. La compatibilité fictionnelle des équipements est annoncée avant la phase et ne constitue jamais une validation du matériel réel. À zéro, le personnage a perdu l’affrontement et quitte la phase en sécurité ; aucun décès ou transfert de bien automatique. Format à la première touche possible si annoncé, accepté et arbitré avant la rencontre. Un participant peut toujours choisir une résolution symbolique ou se retirer sans pénalité automatique."
+  ],
+  [
+   "p",
+   "Les avantages liés aux champs dans les missions mixtes sont représentés par les objectifs, non par des tirs réels contre une personne supposée invulnérable. Un noble admissible peut, par exemple, participer à une épreuve de lames qui détermine l’accès à un objectif fictionnel ; son résultat est ensuite transmis à l’arbitre de la phase conventionnelle. Aucun porteur de champ actif ne participe comme cible à une phase de tir pour éprouver ce champ ; il peut choisir un autre rôle ou une phase conventionnelle autorisée sans champ actif. Aucun équipement réel n’est modifié pour simuler l’invulnérabilité."
+  ],
+  [
+   "p",
+   "Le duel d’honneur est un usage du Cérémonial : demander réparation, proposer excuses, médiation ou défi, désigner témoins, convenir librement d’un format symbolique ou d’une phase physique spécifiquement approuvée. Un défi ne crée pas une obligation de combattre. Le refus, retrait ou choix d’une alternative ne coûte aucun sceau ni prestige automatiquement ; seuls des actes et conséquences reconnus suivent les règles ordinaires. Aucun duel improvisé au banquet, aucune issue imposée, aucune cession de fief ou condamnation automatique."
+  ],
+  [
+   "h",
+   "Règle 91. Les premiers soins fictifs"
+  ],
+  [
+   "p",
+   "Les états médicaux sont des états de jeu. Un personnage hors d’action peut être déclaré blessé fictivement à l’issue d’une phase. Dans une zone sûre et avec son consentement, un personnage possédant Premiers soins peut consacrer une minute à une simulation verbale ou à une procédure sans geste médical réel, puis enregistrer la stabilisation. La compétence Médecine permet de traiter un état fictif reconnu et d’enregistrer sa résolution après deux minutes dans une zone sûre, ou selon la fiche de la mission. Ces délais ne s’appliquent qu’à la fiction."
+  ],
+  [
+   "p",
+   "Pour une bataille ordinaire, le retour en jeu reste soumis à la fin de la phase et à la décision de l’arbitre ; le soin simulé ne permet pas de réintégrer un combat en cours. Les blessures scénaristiques particulières peuvent entraîner des missions ou restrictions annoncées à l’avance, sans imposer de posture ou d’effort physique risqué."
+  ],
+  [
+   "p",
+   "En cas de douleur, malaise ou blessure réelle, le jeu s’arrête immédiatement. Les participants demandent l’assistance de l’organisation et des secours compétents. La compétence du personnage ne donne aucun droit d’effectuer un soin réel. Les médicaments, substances, aiguilles et instruments médicaux réels ne sont pas des accessoires de simulation."
+  ],
+  [
+   "h",
+   "Règle 92. Maladies, poisons et effets extraordinaires"
+  ],
+  [
+   "p",
+   "Une maladie fictive, une exposition à une substance imaginaire ou un effet mystique n’existe que s’il est décrit sur une fiche de mission ou validé par la régie. Le personnage reçoit une fiche indiquant ses symptômes, la durée de l’état, les éventuelles restrictions et les moyens de résolution. Il peut demander une adaptation ou refuser une interprétation qui lui pose problème."
+  ],
+  [
+   "p",
+   "Aucune substance ne doit être introduite dans les aliments ou boissons des participants. Aucun produit réel n’est nécessaire à la simulation d’un poison ou d’une maladie. Les effets n’exigent jamais de symptômes dangereux, de privation de sommeil, de nourriture ou de soins. Les découvertes médicales et mystiques sont des résultats fictionnels validés, sans diagnostic réel."
+  ],
+  [
+   "h",
+   "Règle 93. La mort et la continuité"
+  ],
+  [
+   "p",
+   "À zéro intégrité, un personnage est hors d’action ; il n’est pas mort par défaut. Les défaites stratégiques, captures et combats ordinaires ne provoquent pas automatiquement sa mort définitive. Une mort narrative, un sacrifice ou un retrait définitif est choisi par le joueur concerné et validé par l’organisation lorsque ses conséquences concernent le monde permanent."
+  ],
+  [
+   "p",
+   "Un décès peut entraîner des funérailles, des transmissions de biens, un changement de titulaire ou une nouvelle intrigue de succession. Les œuvres des ménestrels peuvent célébrer le personnage et ses actes. Le joueur peut créer un nouvel héritier, disciple ou personnage distinct. Aucun participant ne doit choisir de faire mourir son personnage sous pression ; le prestige n’est jamais conditionné à un sacrifice imposé."
+  ],
+  [
+   "h",
+   "Règle 94. Le code des batailles"
+  ],
+  [
+   "p",
+   "L’Imperium connaît des coutumes chevaleresques qui distinguent l’affrontement de l’acharnement. Dans une bataille régulière, il n’y a pas de déshonneur à s’avouer vaincu ; une personne hors d’action n’est plus un adversaire actif ; les engagements pris entre champions doivent être respectés. Ces principes peuvent être évoqués en jeu par les hérauts, les chevaliers et les ménestrels."
+  ],
+  [
+   "p",
+   "Une interruption, un retrait ou une demande d’aide laisse intacts les sceaux du personnage et le prestige de sa faction."
+  ],
+  [
+   "h",
+   "8. Campagnes, arbitrage et conséquences"
+  ],
+  [
+   "h",
+   "Règle 95. Une bataille d’objectifs"
+  ],
+  [
+   "p",
+   "Chaque bataille s’articule autour d’objectifs annoncés : contrôle d’une balise, protection d’une délégation, accès à un lieu, récupération d’une relique ou résultat d’un duel. Les participants reçoivent une carte de la zone fictive et des lieux autorisés. Les arbitres définissent le programme, les équipes, la durée et les modes de résolution."
+  ],
+  [
+   "p",
+   "Pour un premier format, l’organisation peut proposer trois objectifs de valeur égale, disputés durant trois fenêtres de jeu de 15 minutes chacune, séparées par des trêves d’au moins 30 minutes. Chaque fenêtre utilise exclusivement le mode autorisé pour cette phase : épreuve conventionnelle, duel de lames, mission non combattante ou arbitrage. Les paramètres peuvent être adaptés au site et aux participants avant l’événement."
+  ],
+  [
+   "p",
+   "Chaque objectif contrôlé ou accompli à la fin d’une fenêtre rapporte un point de campagne à la faction concernée, selon la condition de validation annoncée. Un objectif ne rapporte qu’une fois par fenêtre et ne change pas de propriétaire en dehors de celle-ci. Le total des points départage les factions ; en cas d’égalité, le résultat est un statu quo ou un accord narratif, selon le scénario publié. Les arbitres enregistrent les résultats ; aucune faction ne valide seule sa victoire."
+  ],
+  [
+   "h",
+   "Règle 96. Les conseils de guerre et les estafettes"
+  ],
+  [
+   "p",
+   "Entre les fenêtres, les états-majors peuvent réunir les représentants de leurs Maisons, demander des soutiens, préparer les ordres et négocier. Les estafettes transmettent les messages par le terminal ou les documents prévus. Les arbitres communiquent les créneaux et valident les ordres de mission. Les ordres ne peuvent jamais modifier les limites de sécurité, le terrain autorisé ou les consignes de l’événement."
+  ],
+  [
+   "p",
+   "Les trêves sont le temps des soins fictifs, des banquets, des œuvres, des échanges et des intrigues. Elles offrent aux participants qui ne combattent pas l’occasion d’influencer le déroulement de la campagne. Les rencontres politiques peuvent donner lieu à des traités immédiatement enregistrés, indépendamment du résultat militaire."
+  ],
+  [
+   "h",
+   "Règle 97. Les conséquences sur le monde permanent"
+  ],
+  [
+   "p",
+   "Avant un événement, la régie publie les effets stratégiques précis de chaque mission susceptible de modifier la campagne. Pour la première campagne, une victoire physique peut donner au maximum un avantage ponctuel de +1 à un seul camp d’une bataille stratégique identifiée, ou permettre la neutralisation d’une fortification pour un cycle, ou reconnaître une découverte prévue. Les effets ne se cumulent pas sur une même bataille et expirent après le cycle annoncé."
+  ],
+  [
+   "p",
+   "Une mission qui vise une porte ou une planète peut apporter une information, une condition de passage reconnue ou un résultat spécifique dans le scénario. La garde neutre des portes ne peut être transférée par une mission ordinaire. La conquête permanente reste soumise au moteur stratégique, à la reconnaissance du titre et au mode de jeu applicable. Une cession volontaire, un duel arbitré ou une exception annoncée ne peuvent contourner le mode Expansion, les droits d’un tiers ou les limites convenues de la rencontre. Le résultat physique ne confisque pas automatiquement les terres d’une Maison absente."
+  ],
+  [
+   "p",
+   "Les parties peuvent s’accorder avant une rencontre sur une conséquence plus importante, à condition que leurs mandats et leurs droits l’autorisent, que les conditions soient reconnues par la régie et que la participation demeure volontaire. Les ressources et résultats ne sont attribués qu’une seule fois dans le registre. Les joueurs non présents disposent d’alternatives pour contribuer à la préparation, à la diplomatie et à l’exploitation des résultats."
+  ],
+  [
+   "h",
+   "Règle 98. Le rôle des arbitres et des ménestrels"
+  ],
+  [
+   "p",
+   "Les arbitres supervisent les phases, les signaux de sécurité, les objectifs et les résultats. Ils peuvent arrêter une activité, invalider une action non conforme ou demander une résolution alternative. Les contestations de règles sont examinées en dehors de la scène, sans interdire de signaler immédiatement un danger. Leurs rapports permettent à la régie de valider les conséquences numériques."
+  ],
+  [
+   "p",
+   "Les ménestrels et chroniqueurs recueillent les événements dont ils peuvent rendre compte. Ils peuvent célébrer des vaincus qui ont tenu parole, des diplomates ayant évité un conflit ou des compagnies qui ont protégé leurs alliés. Une victoire n’attribue automatiquement ni un sceau rouge ni une distinction dorée. La reconnaissance suit les règles culturelles et les faits établis."
+  ],
+  [
+   "h",
+   "Fiche de mission prévalidée — à demander à la régie"
+  ],
+  [
+   "p",
+   "Identifiant de l’événement et de la mission ; organisateur et arbitre habilité ; participants et conditions de consentement ; objectif et éléments de jeu ; droits, ressources et compétences exigés ; zones et modes de résolution autorisés ; résultat attendu et limites ; effet mécanique exact s’il existe, cycle concerné, preuves et validation ; alternatives pour les absents ou non-combattants ; conditions de sécurité, interruption et recours. Aucun effet ne peut être attribué deux fois ni modifié rétroactivement par l’hôte."
+  ],
+  [
+   "h",
+   "Après une rencontre arbitrée"
+  ],
+  [
+   "p",
+   "L’arbitre remet le compte rendu prévu avec les identifiants de mission, résultats attestés et éventuelles contestations. La régie valide les conséquences reconnues une seule fois. Une blessure, un indice ou une transmission reste limité à ce qui a été autorisé. Les comptes rendus publics omettent les informations confidentielles."
+  ],
+  [
+   "h",
+   "9. Repères rapides"
+  ],
+  [
+   "p",
+   "Une rencontre sociale réunit une invitation, un programme et un compte rendu. La présence seule ne confère aucun gain."
+  ],
+  [
+   "p",
+   "Une rencontre scénarisée : même base ; validation préalable des effets de mission si ceux-ci modifient le monde permanent ; arbitre habilité si requis."
+  ],
+  [
+   "p",
+   "Une rencontre avec combat physique : validation et briefing obligatoires, dispositif spécifique, arbitres, protections, séparation des phases ; sans cela, aucun combat physique."
+  ],
+  [
+   "p",
+   "Livre I — Débuter dans l’Imperium ; Livre III — Les Métiers et les Guildes ; Livre V — Les Guerres de l’Imperium ; Livre VI — La Lame et le Souffle. Les actes et compétences suivent toujours leur propre règle."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ]
+ ]
+}

@@ -1,0 +1,323 @@
+{
+ "slug": "regles-i",
+ "category": "guide",
+ "title": "Livre I — Débuter dans l’Imperium",
+ "body": [
+  [
+   "p",
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
+  ],
+  [
+   "p",
+   "« La vie est éphémère. Le nom est éternel. »"
+  ],
+  [
+   "p",
+   "Le Livre I suit vos premiers pas, du choix de votre Maison à votre première rencontre. Vous pourrez ensuite ouvrir le livre qui correspond à ce que vous voulez faire. Pour retrouver un mot entendu à la cour, consultez le lexique."
+  ],
+  [
+   "p",
+   "Vous pouvez incarner un noble de lignage reconnu (y compris une adoption ou admission reconnue), un noble titré ou un noble de mérite après adoubement ou, exceptionnellement, anoblissement impérial reconnu. Les trois formes donnent le privilège de la lame et du bouclier nobiliaire ordinaire, indépendamment du métier et du mode Expansion. Un membre de la suite n’est pas automatiquement noble ; un conjoint doit être admis au lignage par acte reconnu. À la création, proposez votre position : membre du lignage, membre de la suite ou noble extérieur. Lors de la fondation, le lignage fondateur et ses membres sont reconnus explicitement ; le Lord reçoit également le motif titré. Un noble extérieur peut servir une autre Maison sans perdre son lignage d’origine. Aucun quota de nobles ne s’applique, mais une prétention doit être vérifiée et les liens consentis. L’anoblissement impérial de mérite ne donne ni titre féodal ni aptitude chevaleresque. Le port est symbolique et facultatif, et ne crée ni titre, ni voix, ni force. Voir le Cérémonial des six Maisons pour les prédicats et duels d’honneur."
+  ],
+  [
+   "h",
+   "1. Bienvenue dans l’Imperium"
+  ],
+  [
+   "p",
+   "Nous sommes en l’an 612 de la Concorde. De grandes familles gouvernent les mondes reliés par les portes des Anciens. Les comtes électeurs élisent l’Empereur parmi les leurs. Pour devenir loi, un texte doit être approuvé par la Chambre des Lords et la Chambre des Guildes. À vous de choisir où votre personnage prendra part à cette histoire."
+  ],
+  [
+   "p",
+   "Vous incarnez une personne de cet univers, avec son histoire, ses relations, son métier et ses ambitions. Peut-être cherchez-vous à faire prospérer votre famille, devenir un maître reconnu, composer une complainte que l’on chantera longtemps, découvrir un monde inconnu ou servir une cause chevaleresque."
+  ],
+  [
+   "p",
+   "Outreciel est un monde permanent. Une négociation sur votre téléphone peut déboucher sur un accord lors d’un banquet ; une découverte vécue lors d’une rencontre peut enrichir l’histoire du monde. Les personnages, engagements et biens reconnus restent les mêmes, en ligne et en grandeur nature. Il n’existe pas de victoire finale : chacun peut poursuivre de nouvelles ambitions, même après un revers."
+  ],
+  [
+   "h",
+   "Une société à faire vivre"
+  ],
+  [
+   "p",
+   "Même en temps de paix, chacun a besoin des autres. Une savante cherche un mécène, un artiste son public, une intendante un fournisseur de Nacre. Vous pouvez jouer sans combattre, sans titre de noblesse et avec une tenue simple. Vous choisissez les rencontres auxquelles vous participez."
+  ],
+  [
+   "h",
+   "2. Créer votre personnage, étape par étape"
+  ],
+  [
+   "h",
+   "Étape 1 — Découvrir et s’inscrire"
+  ],
+  [
+   "p",
+   "Consultez l’Atlas et les Maisons qui recrutent, puis créez votre compte. Chaque participant dispose d’un seul personnage actif ayant des droits économiques, politiques et stratégiques pendant la campagne. Les rôles secondaires autorisés séparément ne multiplient pas ces droits."
+  ],
+  [
+   "h",
+   "Étape 2 — Choisir une Maison"
+  ],
+  [
+   "p",
+   "Vous venez seul ? Choisissez une Maison existante dont les ambitions et les traditions vous intéressent ; prenez contact, proposez votre candidature et discutez de votre place dans la famille ou sa suite. Les six grandes Maisons historiques sont Valdrenn, Varkhan, Sereïm, Aelys, Kryos et Ordan."
+  ],
+  [
+   "p",
+   "Vous venez en groupe ? Choisissez une Maison ducale et découvrez les mondes disponibles sous sa bannière. Le fondateur réserve celui dont le profil et les traditions conviennent au groupe. Composez ensuite le blason, nommez votre Maison et préparez son lignage avec au moins cinq compagnons distincts et vérifiés. Une fois les fiches prêtes et l’hommage accepté, la régie peut investir la Maison sur le monde choisi. La personne qui fonde la Maison devient Lord ou Lady, selon sa forme d’adresse. Si la bannière est saturée, le groupe peut attendre ou consentir à un accueil protégé."
+  ],
+  [
+   "p",
+   "Une Maison est d’abord une famille, avec ses proches et sa suite. Vous pouvez incarner un enfant adulte, un frère, une sœur, un conjoint, un cousin, une personne adoptée, un conseiller, un intendant ou un artiste attaché à la bannière. Tout lien concernant un personnage joué requiert l’accord des personnes concernées. L’admission reconnue au lignage noble ouvre le privilège de la lame et du bouclier ordinaire ; une simple appartenance à la suite ne l’ouvre pas. L’arbre généalogique et l’arbre de vassalité sont deux choses différentes."
+  ],
+  [
+   "h",
+   "Étape 3 — Donner vie à votre identité"
+  ],
+  [
+   "p",
+   "Choisissez un nom, un monde d’origine, un lien avec votre Maison, une histoire, une conviction ou une absence de confession, une relation importante et une ambition. Votre personnage peut évoluer. Une fiche courte mais ouverte au jeu vaut mieux qu’une biographie qui décide déjà de toutes ses victoires."
+  ],
+  [
+   "p",
+   "Posez-vous cinq questions : de qui votre personnage est-il proche ? De quoi a-t-il besoin ? Que souhaite-t-il obtenir ? Quelle parole a-t-il donnée ? Quelle contradiction pourrait le mettre en difficulté ?"
+  ],
+  [
+   "p",
+   "Les titres, objets extraordinaires, lignages historiques et pouvoirs exceptionnels revendiqués dans un récit ne deviennent effectifs qu’après reconnaissance. N’écrivez pas à la place d’un autre joueur une relation ou un passé qui l’engage."
+  ],
+  [
+   "h",
+   "Étape 4 — Choisir un métier"
+  ],
+  [
+   "p",
+   "Votre métier civil détermine trois compétences initiales. Vous choisissez une quatrième compétence parmi les trois compléments proposés dans sa fiche. Votre métier n’est pas une classe rigide : vous pourrez apprendre de nouvelles compétences et changer de voie. Votre titre nobiliaire, une charge professionnelle ou une fonction militaire ne se confondent pas avec votre métier."
+  ],
+  [
+   "p",
+   "Les métiers de gouvernement : intendant, diplomate, héraut et généalogiste, courtisan et conseiller, Gardien des Cérémonials, officier de Maison. Le Gardien transmet les usages de cour et prépare les réceptions, sans monopole ni pouvoir de sanction. Les métiers des guildes : négociant, banquier ou courtier, chercheur et archiviste des Anciens, ingénieur et artisan, médecin, navigateur et passeur, explorateur, ménestrel et artiste, chroniqueur, éclaireur ou courtier de l’information. Les métiers de foi : desservant et maître spirituel, écuyer. La dignité de chevalier se gagne après apprentissage ; elle ne se sélectionne pas comme un métier initial."
+  ],
+  [
+   "p",
+   "Choisissez le métier dont les interactions vous attirent. Un diplomate négocie, un héraut documente les lignages, un navigateur prépare des trajets, un médecin traite des états fictifs, un artiste célèbre ou critique. Le Livre III présente chaque profil, ses compétences et des exemples d’actions."
+  ],
+  [
+   "h",
+   "Étape 5 — Choisir éventuellement une fonction de ban"
+  ],
+  [
+   "p",
+   "La fonction de ban décrit votre rôle lors d’une mobilisation : fantassin, éclaireur, officier, secouriste de campagne, estafette, duelliste nobiliaire ou champion, selon vos droits. Le duelliste participe aux phases de lames autorisées ; la fonction de champion stratégique demeure réservée aux chevaliers répondant aux conditions des règles 26 et 67. Vous pouvez rester non-combattant. Cette fonction ne donne pas de compétence civile gratuite et ne vous oblige jamais à participer à un affrontement physique."
+  ],
+  [
+   "h",
+   "Étape 6 — Écrire trois rumeurs"
+  ],
+  [
+   "p",
+   "Rédigez une rumeur favorable, une rumeur ambiguë et une rumeur qui pourrait provoquer du jeu. Elles peuvent être vraies ou fausses. Indiquez à quels cercles elles peuvent être communiquées. Ne mentionnez aucun fait privé concernant une personne réelle."
+  ],
+  [
+   "p",
+   "Exemple : « On dit qu’Ariane a sauvé les archives de son père lors d’un incendie. » « Elle aurait reçu une lettre scellée dont elle refuse de parler. » « Un créancier prétend que sa famille n’a pas tenu une promesse ancienne. » Ces phrases ouvrent des pistes ; elles n’établissent ni dette, ni pouvoir, ni culpabilité."
+  ],
+  [
+   "h",
+   "Étape 7 — Entrer en jeu"
+  ],
+  [
+   "p",
+   "Après reconnaissance de votre Maison et validation de la fiche, votre terminal devient votre point de départ. Le personnage commence avec 3 sceaux rouges d’honneur, 3 points de prestige, 3 crédits personnels et ses quatre compétences validées. Les biens de votre Maison et les fonds d’une guilde ne sont pas vos biens personnels."
+  ],
+  [
+   "h",
+   "3. Jouer son personnage au quotidien"
+  ],
+  [
+   "h",
+   "Prendre la parole au nom de sa Maison"
+  ],
+  [
+   "p",
+   "Votre personnage parle en son nom. Pour engager une Maison, une guilde ou un Ordre, il présente le mandat de ceux qu’il représente."
+  ],
+  [
+   "p",
+   "« Madame, ma Maison souhaite obtenir votre protection. Quelles garanties attendez-vous de nous ? » Votre interlocutrice peut ouvrir la négociation, poser ses conditions ou décliner."
+  ],
+  [
+   "h",
+   "Donner du jeu aux autres"
+  ],
+  [
+   "p",
+   "Le roleplay repose sur les choix, les échanges et les conséquences, pas sur des monologues imposés. Arrivez avec une demande, une information, une offre, un problème ou une invitation. Laissez à votre interlocuteur la possibilité d’accepter, de refuser ou de négocier."
+  ],
+  [
+   "p",
+   "Deux frères peuvent défendre des intérêts opposés. Convenez ensemble des raisons de leur rivalité et laissez à chacun le choix de ses paroles et de ses actes."
+  ],
+  [
+   "p",
+   "Un personnage peut mentir, faire circuler une rumeur ou contester un témoignage. Seuls les actes inscrits au registre et les rapports authentifiés font foi. La consultation des correspondances et la modification des écritures exigent une habilitation."
+  ],
+  [
+   "h",
+   "Que faire pendant une soirée ou sur le terminal ?"
+  ],
+  [
+   "p",
+   "Un courtisan peut inviter deux familles à une audience. Un négociant propose un lot de marchandises. Un ménestrel recueille les témoignages d’une querelle et rédige une complainte. Un écuyer demande à servir un maître. Un explorateur cherche un mécène. Un Lord soumet un projet à son Conseil. Ce sont des actions de jeu à part entière, même sans confrontation militaire."
+  ],
+  [
+   "p",
+   "Les paroles et les interactions ordinaires sont libres : discuter, écrire, convaincre, composer, négocier, résoudre une énigme ou présenter un ouvrage. Une compétence ne remplace jamais le consentement, le talent réel du joueur ni la décision de son interlocuteur. Elle donne accès à des actions reconnues lorsqu’un résultat doit être constaté."
+  ],
+  [
+   "h",
+   "De la parole au résultat"
+  ],
+  [
+   "p",
+   "Un accord oral crée une intention. Un acte reconnu, signé et enregistré peut engager des ressources, un droit de passage ou des sceaux. Avant de conclure, demandez-vous : qui a compétence pour signer ? Quels biens ou droits sont concernés ? Quel événement ou quelle échéance doit être constaté ? L’enregistrement dans le terminal ne dispense pas de l’accord des personnes qui disposent des droits."
+  ],
+  [
+   "p",
+   "Exemple : vous convenez lors d’un banquet que deux Maisons s’entraideront. Leurs représentants préparent l’acte, leurs Conseils autorisent les engagements requis, les personnes habilitées le signent. Un simple toast ne déplace aucune armée."
+  ],
+  [
+   "h",
+   "4. Honneur, prestige et progression"
+  ],
+  [
+   "p",
+   "Vos sceaux rouges représentent la valeur reconnue de votre parole, sur une échelle de 0 à 6. Vous pouvez en engager pour garantir un serment. Ils restent réservés tant que l’obligation court. Si elle est tenue, ils sont libérés ; un parjure établi peut entraîner leur perte. Décliner une scène ou manquer une rencontre laisse vos sceaux intacts. Vous pouvez porter des reproductions de sceaux approuvées ; le registre fait foi."
+  ],
+  [
+   "p",
+   "Le prestige mesure la considération publique, également de 0 à 6. Les œuvres reconnues peuvent l’influencer. À partir de 4, vous pouvez solliciter une inscription à l’ordre du jour d’une institution compétente une fois par cycle. Les distinctions dorées (Laurier, Lys, Soleil, Plume et Rose) célèbrent des actes marquants ; elles ne sont pas des bonus militaires."
+  ],
+  [
+   "p",
+   "Vous progressez par des réalisations, des relations, des titres et des apprentissages, pas par un niveau général de puissance. Une contribution significative attestée peut donner une marque d’accomplissement, au maximum une par cycle. Trois marques disponibles et une formation reconnue auprès d’un maître habilité permettent d’apprendre une nouvelle compétence civile. Le maître atteste la formation et vous la confirmez ; les trois marques sont consommées lors de la reconnaissance de l’acquisition. Une marque est attribuable au maximum par cycle du fait, même en cas d’attestation tardive. Vous ne pouvez ni acheter ni transférer de marques ; la simple présence ou lecture d’un indice ne suffit pas."
+  ],
+  [
+   "h",
+   "5. Le rythme du monde"
+  ],
+  [
+   "p",
+   "Le cycle dure quatorze jours. Le premier jour, les fiefs reçoivent leur production et les résultats précédents sont publiés. Du jour 1 au jour 10, discutez, proposez vos projets et cherchez des partenaires. Du jour 11 au jour 13, finalisez votes, commandes, engagements et ordres. Au jour 14, les choix sont arrêtés à l’heure annoncée. La régie vérifie les résultats avant leur publication."
+  ],
+  [
+   "p",
+   "Chaque personnage peut préparer une action personnelle significative par cycle : rapport de renseignement, recherche, analyse approfondie, commande professionnelle nécessitant une résolution ou œuvre à effet culturel. Les réunions, conversations, signatures, votes, publications ordinaires et transactions ne consomment pas cette action. Les projets des fiefs et les ordres des armées disposent de leurs propres limites."
+  ],
+  [
+   "p",
+   "Le calendrier de campagne indique les échéances. Vous pouvez déclarer une absence, déléguer une charge ou enregistrer un ordre permanent dans les limites reconnues."
+  ],
+  [
+   "h",
+   "6. Deux modes de jeu, une communauté"
+  ],
+  [
+   "p",
+   "Le mode Conservation donne accès à votre personnage, votre Maison, sa vie sociale et politique, ses activités professionnelles, les guildes, le commerce, les rencontres communautaires, les fiefs reconnus, la défense, la reprise de vos titres légitimes et les soutiens autorisés."
+  ],
+  [
+   "p",
+   "Le Conseil de Maison choisit le mode Expansion, qui ouvre les conquêtes, le développement des fiefs et l’accroissement des forces. Son activation ne confère directement ni ressource, ni légion, ni voix, ni dignité."
+  ],
+  [
+   "p",
+   "Le mode est fixé par cycle. Lors du retour en conservation, la Maison conserve ses titres, ses biens et ses obligations. Les guerres en cours se poursuivent. Le bonus défensif du fief ancestral est identique dans les deux modes."
+  ],
+  [
+   "h",
+   "7. Organiser une rencontre entre joueurs"
+  ],
+  [
+   "p",
+   "Vous n’avez pas besoin d’attendre un grand événement officiel. Invitez votre Maison pour un Conseil, organisez un banquet diplomatique, une cérémonie, un salon d’art, un marché ou une réunion professionnelle. Le format le plus simple est une rencontre sociale sans combat ni résultat extraordinaire. Chacun peut enregistrer ses propres actes, votes, contrats ou publications dans les limites du terminal."
+  ],
+  [
+   "p",
+   "L’invitation nomme l’hôte, les délégations attendues, la date et le lieu. Précisez l’objet de la rencontre et les actes que les mandataires pourront y signer."
+  ],
+  [
+   "p",
+   "Exemple de rencontre simple : « La Maison vous convie à un banquet de réconciliation. Vendredi 19 h, lieu communiqué aux inscrits. Au programme : accueil, négociation d’un pacte, lecture de deux complaintes et repas. »"
+  ],
+  [
+   "p",
+   "Le Livre VII fournit des formats prêts à l’emploi, les responsabilités de l’hôte et le cadre des activités nécessitant une validation ou un arbitre."
+  ],
+  [
+   "h",
+   "8. Votre premier cycle"
+  ],
+  [
+   "p",
+   "Jour de votre arrivée : lisez votre fiche, présentez-vous dans votre Maison et identifiez les personnes qui peuvent vous aider. Avant la clôture, prenez part à une discussion, proposez un échange ou un service correspondant à votre métier, et choisissez si vous souhaitez utiliser votre action personnelle. Une petite contribution réelle au jeu suffit."
+  ],
+  [
+   "p",
+   "Exemple de personnage débutant : Ariane, chroniqueuse d’une Maison de Meros, possède Chronique, Archives, Renseignements et Arts en complément. Elle rencontre un intendant qui souhaite faire connaître une livraison de vivres, vérifie les faits accessibles, rédige une chronique et propose sa publication. Si elle souhaite un effet de prestige, elle suit la procédure des Arts et consacre son action personnelle. Elle peut aussi participer à un banquet sans que sa contribution soit conditionnée à une récompense."
+  ],
+  [
+   "p",
+   "Ne cherchez pas à apprendre toutes les règles avant de commencer. Consultez le livre correspondant à ce que vous souhaitez faire. Les joueurs plus expérimentés, les maîtres de métier et la régie peuvent vous orienter."
+  ],
+  [
+   "h",
+   "9. Les lectures qui vous seront utiles"
+  ],
+  [
+   "p",
+   "Livre II — Le Jeu des Maisons : famille, Conseil, féodalité, engagements et institutions."
+  ],
+  [
+   "p",
+   "Livre III — Les Métiers et les Guildes : catalogue des profils, compétences, actions, progression et services."
+  ],
+  [
+   "p",
+   "Livre IV — L’Économie des Mondes : ressources, fiefs, marchés et traversées."
+  ],
+  [
+   "p",
+   "Livre V — Les Guerres de l’Imperium : ordres, conquêtes, batailles et replis."
+  ],
+  [
+   "p",
+   "Livre VI — La Lame et le Souffle : foi, apprentissage chevaleresque, communion et reliques."
+  ],
+  [
+   "p",
+   "Livre VII — Les Rencontres grandeur nature : organiser, participer, arbitrer et assurer la sécurité."
+  ],
+  [
+   "p",
+   "Référence : Livre des Règles intégral V0.5, notamment règles 1 à 7, 11 à 15, 16, 22, 28 à 39, 82, 87, 100 et 103 à 106."
+  ],
+  [
+   "p",
+   "Chaque personne est libre de se retirer d’une scène. L’interruption ne coûte ni sceau ni droit au personnage."
+  ],
+  [
+   "h",
+   "Titres et usages dans l’Imperium d’Outreciel"
+  ],
+  [
+   "p",
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+  ],
+  [
+   "p",
+   "À la création, vous pouvez indiquer le genre de votre personnage, ses pronoms et la forme d’adresse de son titre. Tous les métiers, compétences, charges et titres reconnus lui sont ouverts."
+  ]
+ ]
+}

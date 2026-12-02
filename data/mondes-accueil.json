@@ -1,0 +1,3117 @@
+[
+  {
+    "id": "acc-aulneve",
+    "name": "Aulnève",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Des greniers à pilotis suivent les bras changeants du fleuve.",
+    "history": "Après la rupture de la digue nord, trois villages mirent leur semence en commun.",
+    "custom": "La première miche est découpée sur une rame.",
+    "dress": "Tabliers de lin indigo, épaulettes de jonc tressé.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Gerbe de blé",
+      "Ancre"
+    ],
+    "viability": "Les rizières en eau douce alimentent un séchoir à roue.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-aulneve",
+    "alt": "Vue orbitale illustrée · Aulnève · delta."
+  },
+  {
+    "id": "acc-bellecorce",
+    "name": "Belis",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Les vergers en gradins entourent un amphithéâtre de pierres rondes.",
+    "history": "Un hiver de gel fit remplacer les jardins privés par une pépinière collective.",
+    "custom": "On greffe une branche pour chaque première invitation à table.",
+    "dress": "Gilets de drap prune fermés par des noyaux polis.",
+    "palette": [
+      "Pourpre",
+      "Or"
+    ],
+    "figures": [
+      "Grenade",
+      "Branche d’olivier"
+    ],
+    "viability": "Les terrasses fruitières fournissent des conserves de longue garde.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-bellecorce",
+    "alt": "Vue orbitale illustrée · Belis · forêt.",
+    "formerName": "Bellécorce"
+  },
+  {
+    "id": "acc-saumelle",
+    "name": "Soria",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Un cordon de dunes protège des bassins vert pâle et leurs chaussées pavées.",
+    "history": "Les paludiers ouvrirent leurs canaux aux éleveurs après une saison de marées mortes.",
+    "custom": "On échange des cuillers gravées lors des veillées de récolte.",
+    "dress": "Blouses écrues à parements d’écaille en céramique.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Poisson",
+      "Coupe"
+    ],
+    "viability": "Les bassins saumâtres livrent des algues comestibles séchées.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-saumelle",
+    "alt": "Vue orbitale illustrée · Soria · littoral.",
+    "formerName": "Saumelle"
+  },
+  {
+    "id": "acc-verrieres-damont",
+    "name": "Vaël",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Des serres en éventail occupent les replats ensoleillés au-dessus des nuages.",
+    "history": "Les foyers rebâtirent une verrière après l’averse de grêle dite des Sept Vitres.",
+    "custom": "Les apprentis offrent leur premier fruit aux réparateurs de toitures.",
+    "dress": "Mantelets vert bouteille, cols rabattus de laine.",
+    "palette": [
+      "Sinople",
+      "Or"
+    ],
+    "figures": [
+      "Soleil",
+      "Mont"
+    ],
+    "viability": "Les conduites de chaleur des sources assurent deux cultures sous verre.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-verrieres-damont",
+    "alt": "Vue orbitale illustrée · Vaël · montagne.",
+    "formerName": "Verrières-d’Amont"
+  },
+  {
+    "id": "acc-prevaine",
+    "name": "Isora",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Agricole",
+    "opening": "réserve",
+    "biome": "Prairie",
+    "geography": "Des sillons radiaux relient les granges basses à une place de battage.",
+    "history": "Les premiers arpenteurs enroulaient leurs plans dans des flûtes de berger.",
+    "custom": "À la moisson, les familles jouent le tracé de leur ancien champ.",
+    "dress": "Vestes de chanvre rayées de bleu, guêtres de feutre.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Cor de chasse",
+      "Gerbe de blé"
+    ],
+    "viability": "La rotation des céréales et des légumineuses protège la réserve de graines.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-prevaine",
+    "alt": "Vue orbitale illustrée · Isora · prairie.",
+    "formerName": "Prévaine"
+  },
+  {
+    "id": "acc-ferreve",
+    "name": "Feran",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Des martinets hydrauliques s’alignent sous un aqueduc de brique.",
+    "history": "Les maîtres de forge partagèrent une prise d’eau à l’issue du procès des Vannes.",
+    "custom": "Un ouvrage livré reçoit deux marques, celle du fondeur et celle de l’éclusier.",
+    "dress": "Tabliers lie-de-vin et lourdes attaches de cuivre.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Roue",
+      "Pont fortifié"
+    ],
+    "viability": "Les ateliers coulent les ferrures agricoles commandées dans Meros.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-ferreve",
+    "alt": "Vue orbitale illustrée · Feran · vallée.",
+    "formerName": "Ferrève"
+  },
+  {
+    "id": "acc-lustrac",
+    "name": "Lustrac",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Des ateliers blanchis à la chaux s’étagent au bord d’un lac laiteux.",
+    "history": "Un lot de verre initialement refusé servit aux premières lentilles de tri.",
+    "custom": "Les artisans boivent à travers le verre qu’ils ont soufflé.",
+    "dress": "Pourpoints ambre, manchettes amovibles brodées.",
+    "palette": [
+      "Or",
+      "Sable"
+    ],
+    "figures": [
+      "Coupe",
+      "Soleil"
+    ],
+    "viability": "Les fours vitriers et le laminage des cadres alimentent les chantiers locaux.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-lustrac",
+    "alt": "Vue orbitale illustrée · Lustrac · lac."
+  },
+  {
+    "id": "acc-tisseronde",
+    "name": "Tellis",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Plaine",
+    "geography": "Une enceinte circulaire protège des halles à charpente torsadée.",
+    "history": "Deux corporations réunirent leurs roues après l’incendie des halles basses.",
+    "custom": "Chaque nouvelle machine est couverte d’un tissu offert par le voisinage.",
+    "dress": "Surcots de laine à damier brun et ivoire.",
+    "palette": [
+      "Sable",
+      "Argent"
+    ],
+    "figures": [
+      "Roue",
+      "Chêne arraché"
+    ],
+    "viability": "Les haleurs fabriquent les chaînes et métiers des ateliers mécanisés.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-tisseronde",
+    "alt": "Vue orbitale illustrée · Tellis · plaine.",
+    "formerName": "Tisseronde"
+  },
+  {
+    "id": "acc-bief-des-songes",
+    "name": "Oméra",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Les îles d’argile portent des fabriques de pompes sur socles flottants.",
+    "history": "Des passeurs de crue inventèrent un clapet que les ateliers perfectionnèrent.",
+    "custom": "Les familles gravent le niveau des eaux sur leurs boucles de ceinture.",
+    "dress": "Redingotes courtes, revers d’un bleu d’ardoise.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Clef",
+      "Dauphin"
+    ],
+    "viability": "Les fonderies livrent des pompes et des pièces calibrées aux écluses.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-bief-des-songes",
+    "alt": "Vue orbitale illustrée · Oméra · delta.",
+    "formerName": "Bief-des-Songes"
+  },
+  {
+    "id": "acc-courmaillon",
+    "name": "Corven",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Industriel",
+    "opening": "réserve",
+    "biome": "Plateau",
+    "geography": "Un chemin en lacets dessert quatre cours d’assemblage encastrées dans la craie.",
+    "history": "Les maillons d’une ancienne grue furent redistribués aux foyers d’ouvriers.",
+    "custom": "On suspend un maillon à la porte du nouveau contremaître.",
+    "dress": "Vestes ivoire à boutons de fer plat.",
+    "palette": [
+      "Argent",
+      "Sinople"
+    ],
+    "figures": [
+      "Herse",
+      "Main appaumée"
+    ],
+    "viability": "Les ateliers de traction disposent de presses et de commandes de treuils.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-courmaillon",
+    "alt": "Vue orbitale illustrée · Corven · plateau.",
+    "formerName": "Courmaillon"
+  },
+  {
+    "id": "acc-dorvigne",
+    "name": "Delnar",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Canyon",
+    "geography": "Des vires couleur de miel strient les parois d’un ravin sec.",
+    "history": "Une vendange perdue fit découvrir aux vignerons des filons dans les soutènements.",
+    "custom": "On scelle de cire les cahiers d’extraction pendant la fête des anciens ceps.",
+    "dress": "Longs gilets ocre, capes de toile à poches de cordage.",
+    "palette": [
+      "Or",
+      "Pourpre"
+    ],
+    "figures": [
+      "Grenade",
+      "Mont"
+    ],
+    "viability": "Les galeries étayées et leur laverie traitent le minerai rare.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-dorvigne",
+    "alt": "Vue orbitale illustrée · Delnar · canyon.",
+    "formerName": "Dorvigne"
+  },
+  {
+    "id": "acc-clairlimon",
+    "name": "Nival",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Marais",
+    "geography": "Des nappes de limon argenté émergent entre des bosquets de roseaux.",
+    "history": "Les riverains firent déplacer les cribles pour protéger leur cours d’eau.",
+    "custom": "Lors des joutes orales, chacun doit défendre la rive opposée.",
+    "dress": "Bottes à revers, manteaux gris doublés de vert.",
+    "palette": [
+      "Argent",
+      "Sinople"
+    ],
+    "figures": [
+      "Balance",
+      "Poisson"
+    ],
+    "viability": "Les sédiments rares passent dans une chaîne de lavage en circuit fermé.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-clairlimon",
+    "alt": "Vue orbitale illustrée · Nival · marais.",
+    "formerName": "Clairlimon"
+  },
+  {
+    "id": "acc-vaudrille",
+    "name": "Urdas",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Des puits obliques débouchent sur un balcon de pierre rouge.",
+    "history": "Une corde de sauvetage fut conservée au beffroi après une fracture de galerie.",
+    "custom": "Le silence ouvre chaque banquet de relève jusqu’au retour du dernier attelage.",
+    "dress": "Cols de cuir roux et tresses de laine blanche.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Cloche",
+      "Bélier passant"
+    ],
+    "viability": "Les veines profondes alimentent une unité de tri reliée au dépôt orbital.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-vaudrille",
+    "alt": "Vue orbitale illustrée · Urdas · montagne.",
+    "formerName": "Vaudrille"
+  },
+  {
+    "id": "acc-mirelune",
+    "name": "Milane",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Dans un cirque sombre, des embarcadères en bois longent un lac d’encre.",
+    "history": "Les plongeurs établirent leur propre table de profondeur après la perte des anciennes jauges.",
+    "custom": "On remercie les équipes par un bol d’eau claire et une pierre polie.",
+    "dress": "Capes bleu nuit à agrafes lunaires.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Croissant",
+      "Ancre"
+    ],
+    "viability": "Une concession lacustre exploite les concentrés rares au moyen de barges ancrées.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-mirelune",
+    "alt": "Vue orbitale illustrée · Milane · lac.",
+    "formerName": "Mirelune"
+  },
+  {
+    "id": "acc-chantemerle",
+    "name": "Aldor",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Minier rare",
+    "opening": "réserve",
+    "biome": "Forêt",
+    "geography": "Des haldes anciennes forment des îlots entre de hautes futaies.",
+    "history": "Des gardes forestiers récupérèrent les registres d’abattage pour localiser les vieux puits.",
+    "custom": "Les apprentis plantent un arbre pour chaque galerie scellée.",
+    "dress": "Mantes de feutre mousse et plastrons de châtaignier.",
+    "palette": [
+      "Sinople",
+      "Sable"
+    ],
+    "figures": [
+      "Corbeau",
+      "Pomme de pin"
+    ],
+    "viability": "Le retraitement des haldes fournit du minerai rare sans défrichage nouveau.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-chantemerle",
+    "alt": "Vue orbitale illustrée · Aldor · forêt.",
+    "formerName": "Chantemerle"
+  },
+  {
+    "id": "acc-ormeval",
+    "name": "Lorean",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Les prés d’altitude descendent vers une bourgade bâtie en ardoise.",
+    "history": "Une avalanche isola les éleveurs, qui transformèrent une ancienne scierie en laiterie.",
+    "custom": "On présente ensemble à la foire une meule et sa boîte de transport.",
+    "dress": "Vestes d’ardoise aux parements couleur crème.",
+    "palette": [
+      "Sable",
+      "Argent"
+    ],
+    "figures": [
+      "Bélier passant",
+      "Roue"
+    ],
+    "viability": "Les troupeaux alimentent les caves, les ateliers réparent caisses et outils.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-ormeval",
+    "alt": "Vue orbitale illustrée · Lorean · vallée.",
+    "formerName": "Ormeval"
+  },
+  {
+    "id": "acc-cresselle",
+    "name": "Coris",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Des cressonnières débouchent sur des chantiers de barques plates.",
+    "history": "Une pénurie de coques imposa la mise en commun des cales de halage.",
+    "custom": "Chaque embarcation quitte le quai sous un bouquet d’herbes fraîches.",
+    "dress": "Bonnet de toile, tunique vert d’eau, ceinture de charpentier.",
+    "palette": [
+      "Sinople",
+      "Or"
+    ],
+    "figures": [
+      "Nef solaire",
+      "Feuille"
+    ],
+    "viability": "Les bassins nourriciers et les petits chantiers assurent la production mixte.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-cresselle",
+    "alt": "Vue orbitale illustrée · Coris · delta.",
+    "formerName": "Cresselle"
+  },
+  {
+    "id": "acc-tourbevieille",
+    "name": "Téven",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Marais",
+    "geography": "Des villages de briques sèches bordent un plateau spongieux.",
+    "history": "Les premiers fours communaux changèrent de combustible après un incendie de tourbière.",
+    "custom": "Les voisins marquent ensemble les chemins encore portants.",
+    "dress": "Longues surchemises brunes et broches d’argile bleue.",
+    "palette": [
+      "Sable",
+      "Azur"
+    ],
+    "figures": [
+      "Flambeau",
+      "Gerbe de blé"
+    ],
+    "viability": "Les jardins sur buttes approvisionnent les halles, les fours cuisent leurs contenants.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-tourbevieille",
+    "alt": "Vue orbitale illustrée · Téven · marais.",
+    "formerName": "Tourbevieille"
+  },
+  {
+    "id": "acc-lorbeille",
+    "name": "Balor",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Des ruchers suspendus dominent des ateliers ouverts au fond d’une combe.",
+    "history": "Une guilde d’apiculteurs conçut les premiers moules à cire perdue du vallon.",
+    "custom": "Un essaim nouveau reçoit le nom d’un outil transmis.",
+    "dress": "Collets jaune pâle sur laine noire et voiles amovibles.",
+    "palette": [
+      "Or",
+      "Sable"
+    ],
+    "figures": [
+      "Abeille",
+      "Coupe"
+    ],
+    "viability": "Les ruches donnent des denrées, les petits fondeurs travaillent à la cire.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-lorbeille",
+    "alt": "Vue orbitale illustrée · Balor · forêt.",
+    "formerName": "Lorbeille"
+  },
+  {
+    "id": "acc-val-aux-oris",
+    "name": "Aziel",
+    "banner": "valdrenn",
+    "system": "Meros",
+    "profile": "Mixte",
+    "opening": "réserve",
+    "biome": "Plaine",
+    "geography": "Des terrasses de lin descendent jusqu’aux moulins sous voûte.",
+    "history": "Le registre des tisserands commença comme livre de prêts de semences.",
+    "custom": "La nappe de fête montre un fil de chaque atelier de la vallée.",
+    "dress": "Tuniques à cordons écrus et manches interchangeables.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Fleur",
+      "Roue"
+    ],
+    "viability": "Graines alimentaires et pièces de moulins proviennent de deux filières distinctes.",
+    "route": "Accès local depuis la Porte du Ciel de Meros.",
+    "image": "acc-val-aux-oris",
+    "alt": "Vue orbitale illustrée · Aziel · plaine.",
+    "formerName": "Val-aux-Oris"
+  },
+  {
+    "id": "acc-sablierne",
+    "name": "Sadar",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "De longues galeries fraîches abritent des jardins sous des tours à vent.",
+    "history": "Les garnisons cédèrent leurs citernes aux habitants durant la saison des poussières.",
+    "custom": "Les hôtes apportent une gourde pleine au gardien du puits.",
+    "dress": "Voiles couleur brique et manteaux de lin à col droit.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Sablier",
+      "Tour crénelée"
+    ],
+    "viability": "Les cultures irriguées ont un approvisionnement souterrain mesuré.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-sablierne",
+    "alt": "Vue orbitale illustrée · Sadar · aride.",
+    "formerName": "Sablierne"
+  },
+  {
+    "id": "acc-givrehaut",
+    "name": "Hadrak",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Des étables chauffées bordent une crevasse dont les bords fument.",
+    "history": "Les éleveurs sauvèrent les archives de veille en chauffant le dépôt une nuit entière.",
+    "custom": "Au dégel, on dépose une clochette sur le premier pont praticable.",
+    "dress": "Pelisses bleu fer, bottes doublées de feutre.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Cloche",
+      "Ours rampant"
+    ],
+    "viability": "Élevage sous abri et cultures fourragères chaudes soutiennent les rations.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-givrehaut",
+    "alt": "Vue orbitale illustrée · Hadrak · polaire.",
+    "formerName": "Givrehaut"
+  },
+  {
+    "id": "acc-briselotte",
+    "name": "Briska",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Des digues de basalte découpent les eaux en viviers étroits.",
+    "history": "Après une tempête, les anciens postes de guet furent transformés en sècheries.",
+    "custom": "Les vigies annoncent les bancs de poisson avec des bannières cousues à la main.",
+    "dress": "Cabans à épaules carmin, vareuses cirées.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Poisson",
+      "Phare"
+    ],
+    "viability": "Les viviers et les fumoirs assurent la conservation des prises.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-briselotte",
+    "alt": "Vue orbitale illustrée · Briska · littoral.",
+    "formerName": "Briselotte"
+  },
+  {
+    "id": "acc-epinegarde",
+    "name": "Vorak",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Les lisières sont découpées en clairières à palissades basses.",
+    "history": "Une compagnie démobilisée acclimata des céréales à l’ombre des grands arbres.",
+    "custom": "Le repas de garde se prend avec le dernier arrivant servi en premier.",
+    "dress": "Tuniques vert sapin, boutons de corne.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Sapin",
+      "Herse"
+    ],
+    "viability": "Baies et céréales forestières convergent vers des silos protégés.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-epinegarde",
+    "alt": "Vue orbitale illustrée · Vorak · forêt.",
+    "formerName": "Épinegarde"
+  },
+  {
+    "id": "acc-fauvegreve",
+    "name": "Keld",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Agricole",
+    "opening": "réserve",
+    "biome": "Prairie",
+    "geography": "Les herbages secs rejoignent un vaste quai de pierre blonde.",
+    "history": "Les troupeaux autrefois dispersés se regroupèrent autour d’abreuvoirs creusés par les veilleurs.",
+    "custom": "La fête des marques autorise l’échange d’une cloche entre troupeaux.",
+    "dress": "Manteaux fauves, baudriers de laine grenat.",
+    "palette": [
+      "Or",
+      "Gueules"
+    ],
+    "figures": [
+      "Cheval cabré",
+      "Cor de chasse"
+    ],
+    "viability": "Des relais d’élevage et des greniers fourragers maintiennent les livraisons.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-fauvegreve",
+    "alt": "Vue orbitale illustrée · Keld · prairie.",
+    "formerName": "Fauvegrève"
+  },
+  {
+    "id": "acc-orgefer",
+    "name": "Odran",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Une ville de terrasses noires ceint des fours en contrebas.",
+    "history": "La charte locale naquit d’un accord sur les heures de chauffe nocturne.",
+    "custom": "Les ateliers tiennent leur audience au pied des cheminées éteintes.",
+    "dress": "Habits anthracite à poignets écarlates.",
+    "palette": [
+      "Sable",
+      "Gueules"
+    ],
+    "figures": [
+      "Salamandre",
+      "Tour crénelée"
+    ],
+    "viability": "Les fours et ateliers de laminage produisent des alliages normés.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-orgefer",
+    "alt": "Vue orbitale illustrée · Odran · montagne.",
+    "formerName": "Orgefer"
+  },
+  {
+    "id": "acc-bastille-de-verre",
+    "name": "Brann",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "Un escarpement translucide reflète les verrières de grandes halles.",
+    "history": "Des opticiens de veille installèrent leurs bancs dans des casemates désaffectées.",
+    "custom": "On signe les commandes à travers une lentille étalon.",
+    "dress": "Pourpoints gris perle et épingles rubis.",
+    "palette": [
+      "Argent",
+      "Gueules"
+    ],
+    "figures": [
+      "Étoile",
+      "Astrolabe"
+    ],
+    "viability": "Les ateliers assemblent miroirs techniques et leurs cadres de précision.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-bastille-de-verre",
+    "alt": "Vue orbitale illustrée · Brann · aride.",
+    "formerName": "Bastille-de-Verre"
+  },
+  {
+    "id": "acc-rivelame",
+    "name": "Besk",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Une cluse étroite conduit à des ateliers de découpe en gradins.",
+    "history": "La crue qui arracha le vieux pont força la construction de deux ateliers autonomes.",
+    "custom": "Les deux rives échangent leurs gabarits le jour de la pesée.",
+    "dress": "Tabards rouge sombre à doublures de toile écrue.",
+    "palette": [
+      "Gueules",
+      "Sable"
+    ],
+    "figures": [
+      "Pont fortifié",
+      "Roue"
+    ],
+    "viability": "Des filières de sciage et d’ajustage approvisionnent les chantiers civils.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-rivelame",
+    "alt": "Vue orbitale illustrée · Besk · vallée.",
+    "formerName": "Rivelame"
+  },
+  {
+    "id": "acc-vigie-sourde",
+    "name": "Iskar",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Plateau",
+    "geography": "Des antennes immobiles ponctuent des plaines de schiste et de vastes ateliers bas.",
+    "history": "Une panne prolongée donna naissance à des brigades de messagers optiques.",
+    "custom": "Les invitations de bal passent encore de miroir en miroir.",
+    "dress": "Vestes nuit à cols d’argent mat.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Flambeau",
+      "Corbeau"
+    ],
+    "viability": "Les brigades fabriquent signaux optiques et bâtis de remplacement.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-vigie-sourde",
+    "alt": "Vue orbitale illustrée · Iskar · plateau.",
+    "formerName": "Vigie-Sourde"
+  },
+  {
+    "id": "acc-haute-goupille",
+    "name": "Kadro",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Industriel",
+    "opening": "réserve",
+    "biome": "Canyon",
+    "geography": "Des passerelles de service suspendues relient des alvéoles de production.",
+    "history": "Les ouvriers sauvèrent leurs presses en les hissant par un puits abandonné.",
+    "custom": "Chaque formation commence par monter un treuil en équipe.",
+    "dress": "Gilets de toile rouge, larges ceintures d’atelier.",
+    "palette": [
+      "Gueules",
+      "Or"
+    ],
+    "figures": [
+      "Clef",
+      "Main appaumée"
+    ],
+    "viability": "Les presses et leurs équipes qualifiées livrent pièces de levage et attaches.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-haute-goupille",
+    "alt": "Vue orbitale illustrée · Kadro · canyon.",
+    "formerName": "Haute-Goupille"
+  },
+  {
+    "id": "acc-brumescorie",
+    "name": "Skarn",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Volcanique",
+    "geography": "Des terrils roux affleurent sous un brouillard de cendres anciennes.",
+    "history": "Une cartographe montra que les résidus de fonte contenaient un minerai jusque-là ignoré.",
+    "custom": "Son relevé est déroulé à chaque ouverture de concession.",
+    "dress": "Manteaux de cendre, brassards cuivre.",
+    "palette": [
+      "Sable",
+      "Or"
+    ],
+    "figures": [
+      "Mont",
+      "Livre"
+    ],
+    "viability": "Les déblais recensés et la laverie fermée assurent la chaîne minière.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-brumescorie",
+    "alt": "Vue orbitale illustrée · Skarn · volcanique.",
+    "formerName": "Brumescorie"
+  },
+  {
+    "id": "acc-sept-veilles",
+    "name": "Noxis",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Sept refuges jalonnent une falaise de glace bleu sombre.",
+    "history": "Les équipes repérèrent les veines exploitables au cours de longues campagnes d’hiver.",
+    "custom": "Chaque relève confie une lampe allumée à celle qui la suit.",
+    "dress": "Grandes capes prune à doublures claires.",
+    "palette": [
+      "Pourpre",
+      "Argent"
+    ],
+    "figures": [
+      "Flambeau",
+      "Étoile"
+    ],
+    "viability": "Des galeries isolées et des dépôts de repli soutiennent l’extraction rare.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-sept-veilles",
+    "alt": "Vue orbitale illustrée · Noxis · polaire.",
+    "formerName": "Sept-Veilles"
+  },
+  {
+    "id": "acc-ardoisiere-basse",
+    "name": "Azgar",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "De minces bancs d’ardoise plongent sous un lac vert.",
+    "history": "Les exploitants changèrent leurs galeries en voies suspendues après une inondation.",
+    "custom": "Un morceau d’ardoise gravé accompagne le contrat d’apprentissage.",
+    "dress": "Capelines vert sombre, tabliers feuilletés.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Livre",
+      "Mont"
+    ],
+    "viability": "La roche encaissante donne accès à des lentilles de matière rare analysées.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-ardoisiere-basse",
+    "alt": "Vue orbitale illustrée · Azgar · vallée.",
+    "formerName": "Ardoisière-Basse"
+  },
+  {
+    "id": "acc-fendrelac",
+    "name": "Dorsa",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Des fissures en étoile entaillent une grande dalle lacustre.",
+    "history": "Une équipe de sondeurs transforma les sillons noyés en itinéraires d’extraction.",
+    "custom": "Les familles offrent des cartes sans nom aux nouveaux sondeurs à leur première sortie.",
+    "dress": "Cabans ardoise et cordons rouges.",
+    "palette": [
+      "Azur",
+      "Gueules"
+    ],
+    "figures": [
+      "Étoile",
+      "Ancre"
+    ],
+    "viability": "Les sondes et la station de décantation traitent les dépôts profonds.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-fendrelac",
+    "alt": "Vue orbitale illustrée · Dorsa · lac.",
+    "formerName": "Fendrelac"
+  },
+  {
+    "id": "acc-nuit-du-cairn",
+    "name": "Namar",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Minier rare",
+    "opening": "réserve",
+    "biome": "Montagne",
+    "geography": "Des cairns blancs suivent une crête sombre jusqu’aux puits de versant.",
+    "history": "Des équipes rivales réunirent leur matériel pour préserver une seule voie praticable.",
+    "custom": "On porte en procession les anciens numéros des treuils.",
+    "dress": "Vestes blanches, revers en laine noire.",
+    "palette": [
+      "Argent",
+      "Sable"
+    ],
+    "figures": [
+      "Mont",
+      "Cloche"
+    ],
+    "viability": "Les galeries de versant et un câble de transport alimentent le dépôt rare.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-nuit-du-cairn",
+    "alt": "Vue orbitale illustrée · Namar · montagne.",
+    "formerName": "Nuit-du-Cairn"
+  },
+  {
+    "id": "acc-anserac",
+    "name": "Ansérac",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Un ancien fort surveille des bancs coquilliers et des ateliers navals.",
+    "history": "Les gardes ouvrirent leurs cales aux familles frappées par la rupture d’un brise-lames.",
+    "custom": "Les barques portent le prénom d’un artisan de l’autre rive.",
+    "dress": "Cabans vert sombre, brandebourgs de fil écru.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Coquille Saint-Jacques",
+      "Tour crénelée"
+    ],
+    "viability": "Coquillages d’élevage et pièces de coque soutiennent deux circuits locaux.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-anserac",
+    "alt": "Vue orbitale illustrée · Ansérac · littoral."
+  },
+  {
+    "id": "acc-bourg-des-braises",
+    "name": "Boros",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Volcanique",
+    "geography": "Des jardins thermiques entourent un quartier de briquetiers.",
+    "history": "Les fournées nocturnes permirent les premières cultures sous cloche.",
+    "custom": "Chaque four offre sa chaleur restante au jardin voisin.",
+    "dress": "Tabliers garance et foulards ivoire.",
+    "palette": [
+      "Gueules",
+      "Or"
+    ],
+    "figures": [
+      "Salamandre",
+      "Feuille"
+    ],
+    "viability": "Maraîchage chauffé et briques de four assurent une production complémentaire.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-bourg-des-braises",
+    "alt": "Vue orbitale illustrée · Boros · volcanique.",
+    "formerName": "Bourg-des-Braises"
+  },
+  {
+    "id": "acc-oriflamme-basse",
+    "name": "Farok",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Prairie",
+    "geography": "Des rangées de séchoirs découpent une plaine de lin rougeâtre.",
+    "history": "En temps de pénurie, les familles de tisserands reconvertirent leurs réserves de semences.",
+    "custom": "Un drapeau miniature est offert pour chaque métier remis en marche.",
+    "dress": "Gilets vermillon bordés de lin naturel.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Gerbe de blé",
+      "Nef solaire"
+    ],
+    "viability": "Graines de bouche et ateliers de voilure amortissent les saisons irrégulières.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-oriflamme-basse",
+    "alt": "Vue orbitale illustrée · Farok · prairie.",
+    "formerName": "Oriflamme-Basse"
+  },
+  {
+    "id": "acc-sornepasse",
+    "name": "Torvek",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Des tunnels de service s’ouvrent entre des prés à murets secs.",
+    "history": "Les muletiers devinrent arbitres du partage d’eau entre éleveurs et forgerons.",
+    "custom": "Leur foire s’ouvre par une pesée publique des outils.",
+    "dress": "Mantes brunes à bandes dorées.",
+    "palette": [
+      "Sable",
+      "Or"
+    ],
+    "figures": [
+      "Balance",
+      "Cheval cabré"
+    ],
+    "viability": "Élevage de plateau et forge de ferrures fournissent vivres et alliages.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-sornepasse",
+    "alt": "Vue orbitale illustrée · Torvek · montagne.",
+    "formerName": "Sornepasse"
+  },
+  {
+    "id": "acc-lanterive",
+    "name": "Othar",
+    "banner": "varkhan",
+    "system": "Veyr",
+    "profile": "Mixte",
+    "opening": "réserve",
+    "biome": "Delta",
+    "geography": "Des jardins flottants dérivent entre de petites tours de briques.",
+    "history": "La première flottille de secours apporta ensemble semences et enclumes.",
+    "custom": "À la nuit des hautes eaux, les voisins échangent des lanternes de fenêtre à fenêtre.",
+    "dress": "Capes bleu rivière, ourlets de cuivre.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Flambeau",
+      "Roue"
+    ],
+    "viability": "Les barges potagères et l’atelier de pompes desservent tout l’estuaire.",
+    "route": "Accès local depuis la Porte du Ciel de Veyr.",
+    "image": "acc-lanterive",
+    "alt": "Vue orbitale illustrée · Othar · delta.",
+    "formerName": "Lanterive"
+  },
+  {
+    "id": "acc-ambrevoie",
+    "name": "Almar",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Des quais de roseau dessinent des chambres autour des rizières.",
+    "history": "Les porteurs d’eau obtinrent une voix aux marchés après avoir sauvé les semences d’une crue.",
+    "custom": "Les convives nouent un contrat symbolique autour de leur serviette.",
+    "dress": "Vestes azur à cordons safran.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Clef",
+      "Gerbe de blé"
+    ],
+    "viability": "Les parcelles inondables et les barges-greniers assurent la collecte.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-ambrevoie",
+    "alt": "Vue orbitale illustrée · Almar · delta.",
+    "formerName": "Ambrevoie"
+  },
+  {
+    "id": "acc-osseline",
+    "name": "Ossa",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Des allées de noyers convergent vers des pressoirs de calcaire.",
+    "history": "Les premières huiles furent admises en paiement d’une réparation de portique.",
+    "custom": "Les marchés ouvrent à la dégustation de l’huile nouvelle.",
+    "dress": "Mantelets vert olive fermés par des anneaux de bois.",
+    "palette": [
+      "Sinople",
+      "Or"
+    ],
+    "figures": [
+      "Branche d’olivier",
+      "Coupe"
+    ],
+    "viability": "Les pressoirs et les fruitiers alimentent une filière de denrées grasses.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-osseline",
+    "alt": "Vue orbitale illustrée · Ossa · forêt.",
+    "formerName": "Osseline"
+  },
+  {
+    "id": "acc-port-aux-orges",
+    "name": "Palar",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Un quai à degrés distribue les greniers entre les baies abritées.",
+    "history": "Les courtiers négocièrent le même boisseau pour toutes les îles.",
+    "custom": "Chaque délégation dépose une poignée d’orge dans la mesure publique.",
+    "dress": "Vestes bleu clair, boutonnières de corde écrue.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Nef solaire",
+      "Gerbe de blé"
+    ],
+    "viability": "Les greniers ventilés regroupent les récoltes insulaires et limitent les pertes.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-port-aux-orges",
+    "alt": "Vue orbitale illustrée · Palar · littoral.",
+    "formerName": "Port-aux-Orges"
+  },
+  {
+    "id": "acc-saillambre",
+    "name": "Selka",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "Des jardins d’ombre s’abritent derrière des murs de sel doré.",
+    "history": "La restauration d’un qanat ancien réunit les tenanciers jusque-là isolés.",
+    "custom": "À la première eau, toutes les portes du quartier restent ouvertes.",
+    "dress": "Tuniques amples sable et bleu, épingles en os poli.",
+    "palette": [
+      "Or",
+      "Azur"
+    ],
+    "figures": [
+      "Porte fortifiée",
+      "Grenade"
+    ],
+    "viability": "Dattes et fèves des jardins irrigués disposent de réserves souterraines.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-saillambre",
+    "alt": "Vue orbitale illustrée · Selka · aride.",
+    "formerName": "Saillambre"
+  },
+  {
+    "id": "acc-brin-de-jade",
+    "name": "Jadir",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Agricole",
+    "opening": "réserve",
+    "biome": "Lac",
+    "geography": "Des jardins en radeaux occupent les marges d’un lac vert profond.",
+    "history": "Un scribe du marché fit enregistrer les radeaux comme parcelles mobiles.",
+    "custom": "On échange des plants avec le voisin d’amarrage à chaque changement de rive.",
+    "dress": "Chemises vert sombre et cols de paille tissée.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Feuille",
+      "Ancre"
+    ],
+    "viability": "L’horticulture flottante livre des vivres par les criées du lac.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-brin-de-jade",
+    "alt": "Vue orbitale illustrée · Jadir · lac.",
+    "formerName": "Brin-de-Jade"
+  },
+  {
+    "id": "acc-cadenciel",
+    "name": "Cédris",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Plateau",
+    "geography": "Un quartier d’horlogers domine une place coupée en méridiennes.",
+    "history": "Les changeurs commandèrent ensemble les premières balances à compensation.",
+    "custom": "Le banquet des étalons commence dès que trois horloges s’accordent.",
+    "dress": "Redingotes bleu encre avec chaînettes d’argent.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Balance",
+      "Sablier"
+    ],
+    "viability": "L’usinage mécanique dispose d’étalons partagés et d’un atelier de pièces.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-cadenciel",
+    "alt": "Vue orbitale illustrée · Cédris · plateau.",
+    "formerName": "Cadenciel"
+  },
+  {
+    "id": "acc-vitresil",
+    "name": "Sidra",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "De grands fours clairs sont enfoncés dans des dunes immobiles.",
+    "history": "Une caravane de verriers obtint jadis l’usage d’une carrière de silice.",
+    "custom": "Les mariés échangent des morceaux de verre inachevé.",
+    "dress": "Manteaux sable à boutonnières de verre fumé.",
+    "palette": [
+      "Or",
+      "Sable"
+    ],
+    "figures": [
+      "Coupe",
+      "Éclipse"
+    ],
+    "viability": "La silice qualifiée et les fours fixes alimentent les verreries de service.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-vitresil",
+    "alt": "Vue orbitale illustrée · Sidra · aride.",
+    "formerName": "Vitrésil"
+  },
+  {
+    "id": "acc-bordepente",
+    "name": "Bodane",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Canyon",
+    "geography": "Des ascenseurs de charge relient les galeries superposées d’une falaise.",
+    "history": "Les commis reprirent les monte-charges après la faillite du concessionnaire.",
+    "custom": "Le premier colis de la journée voyage sans prix entre ateliers.",
+    "dress": "Tuniques bleu pétrole à galons en zigzag.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Roue",
+      "Pont fortifié"
+    ],
+    "viability": "Les ateliers reconstruisent cabestans et guides pour les quais d’Halys.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-bordepente",
+    "alt": "Vue orbitale illustrée · Bodane · canyon.",
+    "formerName": "Bordepente"
+  },
+  {
+    "id": "acc-scellemont",
+    "name": "Remis",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Une ville de graveurs s’accroche à des terrasses de pierre pâle.",
+    "history": "La perte d’un sceau collectif obligea les ateliers à inventer des matrices jumelles.",
+    "custom": "Chacun signe ses invitations par une empreinte et son contre-sceau.",
+    "dress": "Collets ivoire, poignets de velours violet.",
+    "palette": [
+      "Argent",
+      "Pourpre"
+    ],
+    "figures": [
+      "Clef",
+      "Main appaumée"
+    ],
+    "viability": "Les ateliers de précision produisent matrices et outils de presse.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-scellemont",
+    "alt": "Vue orbitale illustrée · Remis · montagne.",
+    "formerName": "Scellemont"
+  },
+  {
+    "id": "acc-bassin-aux-toles",
+    "name": "Meride",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Industriel",
+    "opening": "réserve",
+    "biome": "Lac",
+    "geography": "Des halles de métal se reflètent dans un bassin carré aux berges étayées.",
+    "history": "Les maîtres de radoub ouvrirent un apprentissage commun après le gel des traversées.",
+    "custom": "Les contrats importants sont lus depuis un ponton mobile.",
+    "dress": "Caban lie-de-vin à attaches d’étain.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Ancre",
+      "Roue"
+    ],
+    "viability": "Les laminoirs riverains livrent des tôles prêtes aux chantiers.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-bassin-aux-toles",
+    "alt": "Vue orbitale illustrée · Meride · lac.",
+    "formerName": "Bassin-aux-Tôles"
+  },
+  {
+    "id": "acc-cendrebourse",
+    "name": "Cérune",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Volcanique",
+    "geography": "Des couches de cendres violettes apparaissent dans des escaliers de carrière.",
+    "history": "Les changeurs financèrent l’arpentage quand les cendres recouvrirent les bornes.",
+    "custom": "Les concessions se transmettent avec un échantillon de leur strate.",
+    "dress": "Surcots prune à doublures de toile grise.",
+    "palette": [
+      "Pourpre",
+      "Argent"
+    ],
+    "figures": [
+      "Balance",
+      "Mont"
+    ],
+    "viability": "Les bancs rares identifiés et les installations de séparation garantissent les lots.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-cendrebourse",
+    "alt": "Vue orbitale illustrée · Cérune · volcanique.",
+    "formerName": "Cendrebourse"
+  },
+  {
+    "id": "acc-chalique",
+    "name": "Jalek",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Une côte en croissant enferme des vasières cuivrées entre deux caps.",
+    "history": "Un naufrage de prospection amena les familles à construire un pavillon de sauvetage.",
+    "custom": "Les adjudications commencent en nommant les équipages de relève.",
+    "dress": "Vareuses cuivre à col bleu d’encre.",
+    "palette": [
+      "Or",
+      "Azur"
+    ],
+    "figures": [
+      "Croissant",
+      "Nef solaire"
+    ],
+    "viability": "Le dragage contrôlé et le tri à quai fournissent des concentrés rares.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-chalique",
+    "alt": "Vue orbitale illustrée · Jalek · littoral.",
+    "formerName": "Chalique"
+  },
+  {
+    "id": "acc-orsenne",
+    "name": "Orsenne",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Plateau",
+    "geography": "Sous des dalles couleur ivoire s’ouvrent de longues galeries sèches.",
+    "history": "Les gardiens du dépôt remplacèrent les numéros de lots par un registre à doubles témoins.",
+    "custom": "Chaque visiteur reçoit un jeton témoin rendu au départ.",
+    "dress": "Tuniques écrues, revers verts et cordons de jetons.",
+    "palette": [
+      "Argent",
+      "Sinople"
+    ],
+    "figures": [
+      "Clef",
+      "Livre"
+    ],
+    "viability": "Les chambres minéralisées sont desservies par des convoyeurs sous dalle.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-orsenne",
+    "alt": "Vue orbitale illustrée · Orsenne · plateau."
+  },
+  {
+    "id": "acc-voeu-de-sel",
+    "name": "Lithos",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "Une cuvette blanche s’étire entre des collines couleur de rouille.",
+    "history": "Les anciens négociants firent sceller les puits les moins stables.",
+    "custom": "Les familles déposent du sel sous le seuil avant les grands départs.",
+    "dress": "Capuches de toile claire et parements grenat.",
+    "palette": [
+      "Argent",
+      "Gueules"
+    ],
+    "figures": [
+      "Coquille Saint-Jacques",
+      "Sablier"
+    ],
+    "viability": "Des saumures analysées livrent des éléments rares après décantation.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-voeu-de-sel",
+    "alt": "Vue orbitale illustrée · Lithos · aride.",
+    "formerName": "Vœu-de-Sel"
+  },
+  {
+    "id": "acc-perligue",
+    "name": "Pélin",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Minier rare",
+    "opening": "réserve",
+    "biome": "Lac",
+    "geography": "Des affleurements sombres séparent un chapelet de lacs turquoise.",
+    "history": "Les pêcheurs vendirent leurs premières cartes aux sondeurs contre des quais partagés.",
+    "custom": "On porte au tribunal une bille de pierre de son lac.",
+    "dress": "Manteaux bleu-vert à boutons concentriques.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Nautile céleste",
+      "Balance"
+    ],
+    "viability": "Les sondages des îlots et le tri embarqué soutiennent l’extraction rare.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-perligue",
+    "alt": "Vue orbitale illustrée · Pélin · lac.",
+    "formerName": "Perligue"
+  },
+  {
+    "id": "acc-ecluse-franche",
+    "name": "Édane",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Des écluses jumelles commandent des parcelles fertiles et des ateliers d’outillage.",
+    "history": "Un tarif abusif provoqua la création d’un guichet commun aux deux rives.",
+    "custom": "Le jour de la révision des prix, les éclusiers servent le pain.",
+    "dress": "Mantelets sinople à manches rayées ivoire.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Clef",
+      "Pont fortifié"
+    ],
+    "viability": "Les parcelles irriguées et les ateliers de maintenance disposent de débouchés distincts.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-ecluse-franche",
+    "alt": "Vue orbitale illustrée · Édane · delta.",
+    "formerName": "Écluse-Franche"
+  },
+  {
+    "id": "acc-jaspehalle",
+    "name": "Tazir",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Plaine",
+    "geography": "Une grande halle rouge se dresse entre champs de fèves et scieries.",
+    "history": "Les menuisiers protégèrent les semences dans leurs coffres pendant une longue grêle.",
+    "custom": "Les nouvelles familles reçoivent un banc à finir ensemble.",
+    "dress": "Vestes rouges à boutons de bois pâle.",
+    "palette": [
+      "Gueules",
+      "Or"
+    ],
+    "figures": [
+      "Gerbe de blé",
+      "Main appaumée"
+    ],
+    "viability": "Fèves séchées et machines de sciage alimentent le marché de proximité.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-jaspehalle",
+    "alt": "Vue orbitale illustrée · Tazir · plaine.",
+    "formerName": "Jaspehalle"
+  },
+  {
+    "id": "acc-vannerac",
+    "name": "Vano",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Marais",
+    "geography": "Des allées de saules courent entre des bassins de poissons et de petits fours.",
+    "history": "La confrérie des porteurs de paniers finança les premières grilles de bassin.",
+    "custom": "Les voisins échangent un panier vide contre un récit de voyage.",
+    "dress": "Gilets d’osier souple portés sur du lin bleu.",
+    "palette": [
+      "Azur",
+      "Sinople"
+    ],
+    "figures": [
+      "Poisson",
+      "Herse"
+    ],
+    "viability": "Les viviers et la fabrication de grilles produisent vivres et matériel.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-vannerac",
+    "alt": "Vue orbitale illustrée · Vano · marais.",
+    "formerName": "Vannerac"
+  },
+  {
+    "id": "acc-trait-dunion",
+    "name": "Ilko",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Un long pont couvert joint les vignobles aux ateliers de ferrures.",
+    "history": "Une alliance entre tonneliers et vignerons entretint le passage pendant une fermeture commerciale.",
+    "custom": "À la fête du pont, les deux rives échangent leurs enseignes.",
+    "dress": "Pourpoints moitié prune moitié écru et capes courtes.",
+    "palette": [
+      "Pourpre",
+      "Argent"
+    ],
+    "figures": [
+      "Pont fortifié",
+      "Grenade"
+    ],
+    "viability": "Les récoltes et la ferronnerie des contenants assurent une activité mixte.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-trait-dunion",
+    "alt": "Vue orbitale illustrée · Ilko · vallée.",
+    "formerName": "Trait-d’Union"
+  },
+  {
+    "id": "acc-marches-de-nacre",
+    "name": "Suhel",
+    "banner": "sereim",
+    "system": "Halys",
+    "profile": "Mixte",
+    "opening": "réserve",
+    "biome": "Littoral",
+    "geography": "Des escaliers de coquillage fossile descendent vers des potagers et des cales.",
+    "history": "L’ancien quai aux enchères devint une cantine de chantier.",
+    "custom": "On remet une cuiller gravée au premier apprenti de l’année.",
+    "dress": "Blouses nacrées, ceintures de laine bleu nuit.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Coquille Saint-Jacques",
+      "Ancre"
+    ],
+    "viability": "Les jardins côtiers et les fixations de navires soutiennent la production ; le nom vient des coquillages.",
+    "route": "Accès local depuis la Porte du Ciel de Halys.",
+    "image": "acc-marches-de-nacre",
+    "alt": "Vue orbitale illustrée · Suhel · littoral.",
+    "formerName": "Marches-de-Nacre"
+  },
+  {
+    "id": "acc-lumenval",
+    "name": "Saïa",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Des jardins en spirale suivent l’ombre d’une longue galerie ouverte.",
+    "history": "Les jardiniers relevèrent la course de l’ombre pour échelonner les semis.",
+    "custom": "On cueille les premières feuilles sans parole, puis on en chante le nom.",
+    "dress": "Mantes claires à ourlets vert sauge.",
+    "palette": [
+      "Argent",
+      "Sinople"
+    ],
+    "figures": [
+      "Feuille",
+      "Soleil"
+    ],
+    "viability": "Les jardins et les séchoirs donnent des denrées végétales de garde.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-lumenval",
+    "alt": "Vue orbitale illustrée · Saïa · vallée.",
+    "formerName": "Lumenval"
+  },
+  {
+    "id": "acc-niveole",
+    "name": "Nyrel",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Des coupoles basses émergent d’une étendue de neige bleutée.",
+    "history": "Des hospitaliers transformèrent leurs jardins de convalescence en serres nourricières.",
+    "custom": "Les hôtes suspendent une fleur de tissu à l’entrée des serres.",
+    "dress": "Surcots blancs matelassés, gants bleu nuit.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Fleur",
+      "Croissant"
+    ],
+    "viability": "Les serres chauffées réservent une partie de leurs récoltes aux hameaux éloignés.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-niveole",
+    "alt": "Vue orbitale illustrée · Nyrel · polaire.",
+    "formerName": "Nivéole"
+  },
+  {
+    "id": "acc-mirande-des-eaux",
+    "name": "Miral",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Un bassin peu profond entoure des cloîtres sur pieux.",
+    "history": "Les cuisines de pèlerinage tinrent les premiers cahiers piscicoles.",
+    "custom": "Au soir de la récolte, chaque table garde une place tournée vers le lac.",
+    "dress": "Capes bleu perle et cols en éventail.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Poisson",
+      "Cygne"
+    ],
+    "viability": "L’élevage lacustre et les réserves de grains assurent les livraisons.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-mirande-des-eaux",
+    "alt": "Vue orbitale illustrée · Miral · lac.",
+    "formerName": "Mirande-des-Eaux"
+  },
+  {
+    "id": "acc-tillebrune",
+    "name": "Tilia",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Des terrasses de sous-bois portent des ruches et des vergers spontanés.",
+    "history": "Un ancien hospice acquit les vergers pour nourrir les longues marches.",
+    "custom": "L’assemblée commence par partager du miel sans distinguer le rang.",
+    "dress": "Robes-manteaux brunes et cordons dorés.",
+    "palette": [
+      "Or",
+      "Sinople"
+    ],
+    "figures": [
+      "Abeille",
+      "Chêne arraché"
+    ],
+    "viability": "Arboriculture et ruchers alimentent des ateliers de conservation.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-tillebrune",
+    "alt": "Vue orbitale illustrée · Tilia · forêt.",
+    "formerName": "Tillebrune"
+  },
+  {
+    "id": "acc-feuillargent",
+    "name": "Olwen",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Agricole",
+    "opening": "réserve",
+    "biome": "Plateau",
+    "geography": "Des champs gris-vert ondulent sous de hautes voiles d’ombrage.",
+    "history": "Les archives décrivent les premières voiles comme d’anciennes tentures de cérémonie.",
+    "custom": "Les enfants choisissent la couleur des pièces de raccommodage.",
+    "dress": "Voiles d’épaule argentés et tabliers lilas.",
+    "palette": [
+      "Argent",
+      "Pourpre"
+    ],
+    "figures": [
+      "Feuille",
+      "Gerbe de blé"
+    ],
+    "viability": "Les légumineuses du plateau sont protégées du vent et stockées à sec.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-feuillargent",
+    "alt": "Vue orbitale illustrée · Olwen · plateau.",
+    "formerName": "Feuillargent"
+  },
+  {
+    "id": "acc-chantiviere",
+    "name": "Atria",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Des ateliers d’instruments s’alignent de part et d’autre d’une chute étroite.",
+    "history": "Une école de chant sauva les moules d’une fonderie de cloches.",
+    "custom": "Chaque objet neuf résonne une fois devant l’équipe qui l’a produit.",
+    "dress": "Manteaux bleu sombre et boutons en bronze mat.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Cloche",
+      "Flambeau"
+    ],
+    "viability": "La fonderie acoustique livre cloches, pièces creuses et bâtis.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-chantiviere",
+    "alt": "Vue orbitale illustrée · Atria · vallée.",
+    "formerName": "Chantivière"
+  },
+  {
+    "id": "acc-clairvitrail",
+    "name": "Elune",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "Une verrière horizontale projette des ombres colorées sur les rues basses.",
+    "history": "Des verriers ambulants se fixèrent autour du seul four qui conservait sa chaleur la nuit.",
+    "custom": "Les fenêtres d’audience portent un motif choisi par un apprenti.",
+    "dress": "Tuniques ivoire et parements couleur rubis.",
+    "palette": [
+      "Argent",
+      "Gueules"
+    ],
+    "figures": [
+      "Soleil",
+      "Fleur"
+    ],
+    "viability": "Les fours de silice et l’atelier de cadres produisent vitrages et fixations.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-clairvitrail",
+    "alt": "Vue orbitale illustrée · Elune · aride.",
+    "formerName": "Clairvitrail"
+  },
+  {
+    "id": "acc-velinor",
+    "name": "Velinor",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Plaine",
+    "geography": "Des séchoirs à papier alternent avec des bâtiments de cuivre étamé.",
+    "history": "Les relieurs mirent leurs presses en commun pour refaire un registre noyé.",
+    "custom": "On lègue à ses proches une feuille encore vierge.",
+    "dress": "Redingotes crème à cols de velours marine.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Livre",
+      "Roue"
+    ],
+    "viability": "Les presses et leurs pièces d’assemblage assurent la spécialité industrielle.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-velinor",
+    "alt": "Vue orbitale illustrée · Velinor · plaine."
+  },
+  {
+    "id": "acc-aubecreuse",
+    "name": "Erda",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Canyon",
+    "geography": "Une enfilade de puits de lumière éclaire des ateliers souterrains.",
+    "history": "Des mécaniciens du sanctuaire ouvrirent leurs galeries aux habitants d’un quartier effondré.",
+    "custom": "On remet une petite lucarne gravée aux foyers nouvellement établis.",
+    "dress": "Gilets noirs à plastron blanc cassé.",
+    "palette": [
+      "Sable",
+      "Argent"
+    ],
+    "figures": [
+      "Éclipse",
+      "Clef"
+    ],
+    "viability": "Les ateliers de réflecteurs et d’alliages légers disposent de chaînes protégées.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-aubecreuse",
+    "alt": "Vue orbitale illustrée · Erda · canyon.",
+    "formerName": "Aubecreuse"
+  },
+  {
+    "id": "acc-carillon-dambre",
+    "name": "Rimal",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Industriel",
+    "opening": "réserve",
+    "biome": "Montagne",
+    "geography": "Une cité suspend ses ateliers entre des aiguilles de pierre ocre.",
+    "history": "Le grand carillon primitif servait à synchroniser les cordées de fret.",
+    "custom": "Les passants s’immobilisent un instant à la note de relève.",
+    "dress": "Capelines ambre et manteaux sans brandebourgs.",
+    "palette": [
+      "Or",
+      "Pourpre"
+    ],
+    "figures": [
+      "Cloche",
+      "Mont"
+    ],
+    "viability": "La mécanique de suspension et les fonderies alimentent les ateliers régionaux.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-carillon-dambre",
+    "alt": "Vue orbitale illustrée · Rimal · montagne.",
+    "formerName": "Carillon-d’Ambre"
+  },
+  {
+    "id": "acc-lazuronde",
+    "name": "Azura",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Un lac d’un bleu profond entoure une île de schiste clair.",
+    "history": "Des pèlerins enregistrèrent les premiers échantillons conservés par les laboratoires.",
+    "custom": "Les nouveaux sondeurs empruntent un livre vide et le rendent annoté.",
+    "dress": "Chapes azur à doublure écrue.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Livre",
+      "Monde annelé"
+    ],
+    "viability": "Les couches de l’île et les stations d’essai fournissent des matières rares triées.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-lazuronde",
+    "alt": "Vue orbitale illustrée · Azura · lac.",
+    "formerName": "Lazuronde"
+  },
+  {
+    "id": "acc-cratere-sourd",
+    "name": "Eosel",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Volcanique",
+    "geography": "Les parois d’un ancien cratère enferment des galeries rayonnantes.",
+    "history": "Une campagne d’écoute du sous-sol fit abandonner les puits les plus instables.",
+    "custom": "Les conseils se tiennent sans musique pour entendre les cloches de galerie.",
+    "dress": "Surcots gris, fermoirs d’obsidienne polie.",
+    "palette": [
+      "Sable",
+      "Or"
+    ],
+    "figures": [
+      "Mont",
+      "Cloche"
+    ],
+    "viability": "Les veines stables cartographiées et l’atelier de tri soutiennent la mine.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-cratere-sourd",
+    "alt": "Vue orbitale illustrée · Eosel · volcanique.",
+    "formerName": "Cratère-Sourd"
+  },
+  {
+    "id": "acc-lysandre-des-glaces",
+    "name": "Lysar",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Une chaîne d’escarpements violets surgit d’une calotte blanche.",
+    "history": "Les abris de recueillement devinrent des postes de secours pour les équipes de forage.",
+    "custom": "À chaque retour, on noue au seuil un ruban de sa couleur de veille.",
+    "dress": "Pelisses crème, broches améthyste et capuches amples.",
+    "palette": [
+      "Pourpre",
+      "Argent"
+    ],
+    "figures": [
+      "Fleur",
+      "Mont"
+    ],
+    "viability": "Les galeries dans le socle rocheux desservent une raffinerie abritée.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-lysandre-des-glaces",
+    "alt": "Vue orbitale illustrée · Lysar · polaire.",
+    "formerName": "Lysandre-des-Glaces"
+  },
+  {
+    "id": "acc-oree-cendree",
+    "name": "Ivrane",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Des puits épars se dissimulent dans une forêt de troncs pâles.",
+    "history": "Les propriétaires d’origine firent consigner le tracé des racines avant tout étaiement.",
+    "custom": "Les anciennes cartes forestières sont dépliées dans les cérémonies de passage.",
+    "dress": "Mantelets gris clair, collets de laine mousse.",
+    "palette": [
+      "Argent",
+      "Sinople"
+    ],
+    "figures": [
+      "Chêne arraché",
+      "Astrolabe"
+    ],
+    "viability": "Les puits ciblés rejoignent une veine rare sans abattre le couvert.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-oree-cendree",
+    "alt": "Vue orbitale illustrée · Ivrane · forêt.",
+    "formerName": "Orée-Cendrée"
+  },
+  {
+    "id": "acc-seraphane",
+    "name": "Séphir",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Minier rare",
+    "opening": "réserve",
+    "biome": "Aride",
+    "geography": "Des prismes rocheux projettent de longues ombres sur les campements.",
+    "history": "Les tailleurs de pierre ouvrirent au public les carnets des premières veines.",
+    "custom": "La veillée du retour raconte une trouvaille et une erreur.",
+    "dress": "Kaftans de laine fine, galons sable et aubergine.",
+    "palette": [
+      "Or",
+      "Pourpre"
+    ],
+    "figures": [
+      "Étoile",
+      "Sablier"
+    ],
+    "viability": "Les fronts miniers balisés et le poste de classement livrent des lots rares.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-seraphane",
+    "alt": "Vue orbitale illustrée · Séphir · aride.",
+    "formerName": "Séraphane"
+  },
+  {
+    "id": "acc-mousseclaire",
+    "name": "Maelis",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Marais",
+    "geography": "Des pontons de pierre noire surplombent des jardins spongieux.",
+    "history": "Les herboristes accueillirent les fondeurs chassés des terres inondées.",
+    "custom": "Les ateliers prêtent leur étalon de mesure aux marchés de légumes.",
+    "dress": "Tuniques mousse, larges ceintures noires.",
+    "palette": [
+      "Sinople",
+      "Sable"
+    ],
+    "figures": [
+      "Feuille",
+      "Balance"
+    ],
+    "viability": "Les jardins humides et la réparation de pompes fournissent vivres et alliages.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-mousseclaire",
+    "alt": "Vue orbitale illustrée · Maelis · marais.",
+    "formerName": "Mousseclaire"
+  },
+  {
+    "id": "acc-parvis-detain",
+    "name": "Tavir",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Prairie",
+    "geography": "Une grande dalle grise sert de place entre halles et potagers.",
+    "history": "Une communauté de pèlerins transforma le tribunal abandonné en marché.",
+    "custom": "On installe au parvis une table accessible de chacun de ses quatre côtés.",
+    "dress": "Pourpoints étain avec manches crème.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Coupe",
+      "Gerbe de blé"
+    ],
+    "viability": "Les récoltes de plaine et le travail d’étamage desservent les cuisines du système.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-parvis-detain",
+    "alt": "Vue orbitale illustrée · Tavir · prairie.",
+    "formerName": "Parvis-d’Étain"
+  },
+  {
+    "id": "acc-sainte-orbe",
+    "name": "Orel",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Un quai circulaire enferme les bassins d’algues et le radoub.",
+    "history": "Les pêcheurs convertirent les portes d’un ancien hangar en digues mobiles.",
+    "custom": "Une lampe passe de bateau en bateau lors de la bénédiction des outils.",
+    "dress": "Cabans bleu nuit ornés d’un disque de nacre ordinaire.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Sphère armillaire",
+      "Ancre"
+    ],
+    "viability": "Les algues séchées et les ferrures de quai forment deux filières attestées.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-sainte-orbe",
+    "alt": "Vue orbitale illustrée · Orel · littoral.",
+    "formerName": "Sainte-Orbe"
+  },
+  {
+    "id": "acc-val-des-sceaux",
+    "name": "Amaré",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Des granges basses serrent les murs d’un atelier de matrices.",
+    "history": "Le premier sceau de la vallée identifiait les lots de fromage plutôt que les actes.",
+    "custom": "Les enfants pressent eux-mêmes les cachets de la fête d’automne.",
+    "dress": "Capes courtes ivoire, fermoirs grenat en métal mat.",
+    "palette": [
+      "Argent",
+      "Gueules"
+    ],
+    "figures": [
+      "Clef",
+      "Bélier passant"
+    ],
+    "viability": "Les caves d’affinage et la fabrication de matrices assurent la production mixte.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-val-des-sceaux",
+    "alt": "Vue orbitale illustrée · Amaré · montagne.",
+    "formerName": "Val-des-Sceaux"
+  },
+  {
+    "id": "acc-dormance",
+    "name": "Ilara",
+    "banner": "aelys",
+    "system": "Astréa",
+    "profile": "Mixte",
+    "opening": "réserve",
+    "biome": "Vallée",
+    "geography": "Une roseraie de fond de vallée est coupée par des rigoles d’atelier.",
+    "history": "Les jardiniers relancèrent un atelier d’alambics pour sauver les récoltes après une pluie froide.",
+    "custom": "Au souper de clôture on offre une rose en cuivre aux équipes de nuit.",
+    "dress": "Étoffes pourpres et tabliers de lin couleur écru.",
+    "palette": [
+      "Pourpre",
+      "Or"
+    ],
+    "figures": [
+      "Rose sidérale",
+      "Coupe"
+    ],
+    "viability": "Vergers alimentaires et chaudronnerie se partagent les mêmes canaux.",
+    "route": "Accès local depuis la Porte du Ciel d’Astréa.",
+    "image": "acc-dormance",
+    "alt": "Vue orbitale illustrée · Ilara · vallée.",
+    "formerName": "Dormance"
+  },
+  {
+    "id": "acc-fevegrise",
+    "name": "Fidran",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Plateau",
+    "geography": "Des champs expérimentaux dessinent des damiers au pied d’une école de mesure.",
+    "history": "Une récolte conservée hors registre permit de retrouver une variété résistante.",
+    "custom": "Les graines sont transmises avec le récit des récoltes ratées.",
+    "dress": "Vestes de drap gris à broderies vert pâle.",
+    "palette": [
+      "Argent",
+      "Sinople"
+    ],
+    "figures": [
+      "Gerbe de blé",
+      "Livre"
+    ],
+    "viability": "Les cultures de fèves et les greniers ventilés assurent des lots alimentaires stables.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-fevegrise",
+    "alt": "Vue orbitale illustrée · Fidran · plateau.",
+    "formerName": "Fèvegrise"
+  },
+  {
+    "id": "acc-houlegrise",
+    "name": "Haum",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Des haies marines composent un damier sombre dans un golfe calme.",
+    "history": "Les élèves d’une école navale établirent les premiers jardins d’algues permanents.",
+    "custom": "Les diplômés entretiennent une parcelle avant de quitter le port.",
+    "dress": "Vareuses ardoise et cordons turquoise.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Nautile céleste",
+      "Feuille"
+    ],
+    "viability": "Les cultures marines et les séchoirs à marée fournissent des denrées régulières.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-houlegrise",
+    "alt": "Vue orbitale illustrée · Haum · littoral.",
+    "formerName": "Houlegrise"
+  },
+  {
+    "id": "acc-roselac",
+    "name": "Roska",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Des roseaux pourpres cachent des fermes sur hauts soubassements.",
+    "history": "Un relevé des vents permit de déplacer les parcelles flottantes avant les tempêtes.",
+    "custom": "Les hôtes corrigent ensemble la girouette du débarcadère.",
+    "dress": "Chemises de lin prune et cols en éventail.",
+    "palette": [
+      "Pourpre",
+      "Argent"
+    ],
+    "figures": [
+      "Poisson",
+      "Rose sidérale"
+    ],
+    "viability": "Poisson de bassin et maraîchage lacustre disposent de pontons de collecte.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-roselac",
+    "alt": "Vue orbitale illustrée · Roska · lac.",
+    "formerName": "Roselac"
+  },
+  {
+    "id": "acc-coteau-des-loupes",
+    "name": "Méria",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "Des vergers en espalier tapissent les murs d’anciens laboratoires.",
+    "history": "Les botanistes cédèrent leurs plants aux cultivateurs après la fermeture d’une chaire.",
+    "custom": "Les nouveaux greffeurs portent la loupe d’un prédécesseur.",
+    "dress": "Mantelets vert terre et étuis de cuir brun.",
+    "palette": [
+      "Sinople",
+      "Or"
+    ],
+    "figures": [
+      "Branche d’olivier",
+      "Astrolabe"
+    ],
+    "viability": "Les arbres de coteau et les fruiteries sous roche soutiennent la production.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-coteau-des-loupes",
+    "alt": "Vue orbitale illustrée · Méria · montagne.",
+    "formerName": "Coteau-des-Loupes"
+  },
+  {
+    "id": "acc-puits-dorge",
+    "name": "Turgan",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Agricole",
+    "opening": "réserve",
+    "biome": "Aride",
+    "geography": "Des colonnes d’aération strient un haut désert semé de patios frais.",
+    "history": "Une cohorte d’arpentage mit en commun ses relevés aquifères.",
+    "custom": "La première cruche d’une saison est apportée au maître des semences.",
+    "dress": "Tuniques ocre clair et voiles cobalt.",
+    "palette": [
+      "Or",
+      "Azur"
+    ],
+    "figures": [
+      "Gerbe de blé",
+      "Clef"
+    ],
+    "viability": "Les greniers secs et les puits partagés alimentent une culture céréalière sous abri.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-puits-dorge",
+    "alt": "Vue orbitale illustrée · Turgan · aride.",
+    "formerName": "Puits-d’Orge"
+  },
+  {
+    "id": "acc-tremail",
+    "name": "Térik",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Des chaînes d’ateliers longent une rivière aux berges noires.",
+    "history": "Les monteurs sauvèrent leurs gabarits en les fixant au plafond durant la crue.",
+    "custom": "Les premières pièces de série rejoignent une bibliothèque d’objets.",
+    "dress": "Gilets gris, boutons différents pour chaque atelier.",
+    "palette": [
+      "Sable",
+      "Argent"
+    ],
+    "figures": [
+      "Herse",
+      "Livre"
+    ],
+    "viability": "Les chaînes produisent des filtres et tamis calibrés pour les chantiers.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-tremail",
+    "alt": "Vue orbitale illustrée · Térik · vallée.",
+    "formerName": "Trémail"
+  },
+  {
+    "id": "acc-verrouil",
+    "name": "Kedra",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Canyon",
+    "geography": "Une cité de serruriers occupe des porches creusés dans le grès.",
+    "history": "Un ancien concours de précision est devenu la foire des petits mécanismes.",
+    "custom": "Les nouveaux associés échangent deux clefs dont chacun garde la moitié du plan.",
+    "dress": "Pourpoints ocre doublés de velours vert.",
+    "palette": [
+      "Or",
+      "Sinople"
+    ],
+    "figures": [
+      "Clef",
+      "Roue"
+    ],
+    "viability": "Les ateliers de précision produisent attaches et composants interchangeables.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-verrouil",
+    "alt": "Vue orbitale illustrée · Kedra · canyon.",
+    "formerName": "Verrouil"
+  },
+  {
+    "id": "acc-calderine",
+    "name": "Caldor",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Volcanique",
+    "geography": "Des galeries refroidies relient les hauts fours à des terrasses de basalte.",
+    "history": "Des laveurs de pierre récupérèrent les premiers conduits de chaleur profonde.",
+    "custom": "Les journées de repos commencent par une tournée des soupapes.",
+    "dress": "Vestes noir mat et foulards rouges.",
+    "palette": [
+      "Gueules",
+      "Sable"
+    ],
+    "figures": [
+      "Salamandre",
+      "Roue"
+    ],
+    "viability": "Les fours à chaleur récupérée et les presses fournissent des alliages ouvrés.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-calderine",
+    "alt": "Vue orbitale illustrée · Caldor · volcanique.",
+    "formerName": "Caldérine"
+  },
+  {
+    "id": "acc-blanc-epure",
+    "name": "Daxil",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Un quadrillage de bâtiments blancs se serre contre une moraine sombre.",
+    "history": "Les ingénieurs sauvèrent des archives techniques en les imprimant sur feuilles métalliques.",
+    "custom": "Les copies des plans sont remises à l’équipe suivante lors d’un repas public.",
+    "dress": "Pelisses crème, poches plates à plans et gants anthracite.",
+    "palette": [
+      "Argent",
+      "Sable"
+    ],
+    "figures": [
+      "Livre",
+      "Mont"
+    ],
+    "viability": "Les ateliers isolés assemblent trains de roulements et outillage de précision.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-blanc-epure",
+    "alt": "Vue orbitale illustrée · Daxil · polaire.",
+    "formerName": "Blanc-Épure"
+  },
+  {
+    "id": "acc-pignon-de-brume",
+    "name": "Pellor",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Industriel",
+    "opening": "réserve",
+    "biome": "Forêt",
+    "geography": "Des scieries à étages émergent au-dessus d’une forêt humide.",
+    "history": "Les premières roues métalliques remplacèrent les engrenages gonflés par l’humidité.",
+    "custom": "Le maître d’œuvre offre à chaque apprenti une dent du vieux mécanisme.",
+    "dress": "Manteaux vert sombre, plastrons de cuir huilé.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Roue",
+      "Sapin"
+    ],
+    "viability": "Les fonderies de pignons et les bancs de montage répondent aux commandes régionales.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-pignon-de-brume",
+    "alt": "Vue orbitale illustrée · Pellor · forêt.",
+    "formerName": "Pignon-de-Brume"
+  },
+  {
+    "id": "acc-etain-dombre",
+    "name": "Rul",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Montagne",
+    "geography": "De fines terrasses minérales se perdent dans l’ombre d’une falaise.",
+    "history": "Un laboratoire itinérant démontra la présence d’inclusions rares dans les déblais.",
+    "custom": "Toute expertise est lue par un second atelier avant les enchères.",
+    "dress": "Manteaux gris bleuté et épingles jumelles.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Balance",
+      "Mont"
+    ],
+    "viability": "Les inclusions sont séparées dans une chaîne de tri déjà équipée.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-etain-dombre",
+    "alt": "Vue orbitale illustrée · Rul · montagne.",
+    "formerName": "Étain-d’Ombre"
+  },
+  {
+    "id": "acc-lentille-rousse",
+    "name": "Torgal",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "De grandes lentilles de grès affleurent dans un désert rouge.",
+    "history": "Les anciens alignements de bornes servirent aux premières cartes de prospection.",
+    "custom": "Les pisteurs dessinent leurs itinéraires d’essai sur des plateaux de sable.",
+    "dress": "Kaftans roux à bandes de toile noire.",
+    "palette": [
+      "Gueules",
+      "Sable"
+    ],
+    "figures": [
+      "Astrolabe",
+      "Sablier"
+    ],
+    "viability": "Les carrières qualifiées et la station de lavage économe assurent le concentré rare.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-lentille-rousse",
+    "alt": "Vue orbitale illustrée · Torgal · aride.",
+    "formerName": "Lentille-Rousse"
+  },
+  {
+    "id": "acc-virelame",
+    "name": "Modra",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Canyon",
+    "geography": "Des vires blanches coupent les remparts naturels d’un ravin d’ombre.",
+    "history": "Une cordée transmit le passage sûr à une corporation voisine en échange d’un treuil.",
+    "custom": "La corde inaugurale de chaque galerie est conservée au dépôt commun.",
+    "dress": "Harnais de cuir clair sur veste violette.",
+    "palette": [
+      "Argent",
+      "Pourpre"
+    ],
+    "figures": [
+      "Mont",
+      "Pont fortifié"
+    ],
+    "viability": "Les veines étroites sont accessibles par des galeries reliées au câble de fret.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-virelame",
+    "alt": "Vue orbitale illustrée · Modra · canyon.",
+    "formerName": "Virelame"
+  },
+  {
+    "id": "acc-lac-des-sondes",
+    "name": "Dénos",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Des plateformes de sondage forment un arc au-dessus des eaux sombres.",
+    "history": "Une sonde remontée sans échantillon révéla le déplacement d’un banc minéral.",
+    "custom": "Les équipes disputent une course annuelle à la rame entre les plateformes.",
+    "dress": "Cabans bleu nuit, revers safran et gants courts.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Ancre",
+      "Astrolabe"
+    ],
+    "viability": "Les strates mesurées sous le lac sont exploitées depuis une base de traitement.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-lac-des-sondes",
+    "alt": "Vue orbitale illustrée · Dénos · lac.",
+    "formerName": "Lac-des-Sondes"
+  },
+  {
+    "id": "acc-fourmiliere-donyx",
+    "name": "Onyr",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Minier rare",
+    "opening": "réserve",
+    "biome": "Plateau",
+    "geography": "Des buttes de roche noire recouvrent des chambres minérales ramifiées.",
+    "history": "Les galeries furent renumérotées après l’échange accidentel de deux plans.",
+    "custom": "Les habitants donnent aux carrefours des noms de gestes d’atelier.",
+    "dress": "Habits noirs à coutures ivoire visibles.",
+    "palette": [
+      "Sable",
+      "Argent"
+    ],
+    "figures": [
+      "Clef",
+      "Étoile"
+    ],
+    "viability": "Les galeries cartographiées et l’atelier de contrôle stabilisent les expéditions rares.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-fourmiliere-donyx",
+    "alt": "Vue orbitale illustrée · Onyr · plateau.",
+    "formerName": "Fourmilière-d’Onyx"
+  },
+  {
+    "id": "acc-papeterre",
+    "name": "Damar",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Des hameaux de papetiers dominent un damier de jardins d’eau.",
+    "history": "Lors d’une crue, les séchoirs à papier furent ouverts aux semences du voisinage.",
+    "custom": "On fait circuler à table une feuille portant la recette de l’année.",
+    "dress": "Chemises ivoire avec cordons bleu ardoise.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Livre",
+      "Feuille"
+    ],
+    "viability": "Les parcelles nourricières et la fabrication des presses se complètent.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-papeterre",
+    "alt": "Vue orbitale illustrée · Damar · delta.",
+    "formerName": "Papeterre"
+  },
+  {
+    "id": "acc-ferme-aux-roues",
+    "name": "Alrik",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Prairie",
+    "geography": "Chaque grange donne sur une cour de travail aux dalles circulaires.",
+    "history": "Une entente entre éleveurs et mécaniciens évita l’abandon des terres hautes.",
+    "custom": "Le banquet de printemps s’ouvre par la réparation collective d’un outil.",
+    "dress": "Gilets verts et sangle de cuir à la taille.",
+    "palette": [
+      "Sinople",
+      "Or"
+    ],
+    "figures": [
+      "Roue",
+      "Bélier passant"
+    ],
+    "viability": "Les troupeaux et les pièces de charrue alimentent deux registres de production.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-ferme-aux-roues",
+    "alt": "Vue orbitale illustrée · Alrik · prairie.",
+    "formerName": "Ferme-aux-Roues"
+  },
+  {
+    "id": "acc-souffleval",
+    "name": "Lovar",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Des souffleries d’essai surplombent des pâturages en terrasses.",
+    "history": "Les bergers négocièrent les horaires de test pour traverser les galeries au calme.",
+    "custom": "Les ingénieurs offrent le premier tour de foire aux guides des troupeaux.",
+    "dress": "Mantelets gris clair, cols garnis de laine brune.",
+    "palette": [
+      "Argent",
+      "Sable"
+    ],
+    "figures": [
+      "Cor de chasse",
+      "Roue"
+    ],
+    "viability": "Les bergeries et les turbines d’atelier approvisionnent le bassin local.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-souffleval",
+    "alt": "Vue orbitale illustrée · Lovar · vallée.",
+    "formerName": "Souffleval"
+  },
+  {
+    "id": "acc-tremblequai",
+    "name": "Ulan",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Un quai de pontons articulés borde des vergers salins.",
+    "history": "Les réparateurs du premier ponton fondèrent une caisse commune avec les arboriculteurs.",
+    "custom": "Les foyers peignent leur embarcadère aux couleurs du dernier fruit cueilli.",
+    "dress": "Vestes bleu vert à manches de voile rapiécées.",
+    "palette": [
+      "Azur",
+      "Sinople"
+    ],
+    "figures": [
+      "Ancre",
+      "Grenade"
+    ],
+    "viability": "Les vergers côtiers et les articulations de ponton ont des débouchés attestés.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-tremblequai",
+    "alt": "Vue orbitale illustrée · Ulan · littoral.",
+    "formerName": "Tremblequai"
+  },
+  {
+    "id": "acc-paume-de-craie",
+    "name": "Paros",
+    "banner": "kryos",
+    "system": "Kareth",
+    "profile": "Mixte",
+    "opening": "réserve",
+    "biome": "Plateau",
+    "geography": "Une falaise claire abrite des caves alimentaires sous des tours d’outillage.",
+    "history": "Un hiver de fermeture donna naissance à la première école de réparation du plateau.",
+    "custom": "À l’atelier on enseigne un geste avant de remettre un outil.",
+    "dress": "Surcots de toile blanche à boutons de fer.",
+    "palette": [
+      "Argent",
+      "Gueules"
+    ],
+    "figures": [
+      "Main appaumée",
+      "Gerbe de blé"
+    ],
+    "viability": "Les cultures sous abri et la remise en état des pièces d’acier soutiennent la production mixte.",
+    "route": "Accès local depuis la Porte du Ciel de Kareth.",
+    "image": "acc-paume-de-craie",
+    "alt": "Vue orbitale illustrée · Paros · plateau.",
+    "formerName": "Paume-de-Craie"
+  },
+  {
+    "id": "acc-brassevent",
+    "name": "Farène",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Des champs en bandes étroites s’adossent à des paravents de pierre.",
+    "history": "Des équipages en escale prêtèrent leurs voiles pour sauver la première récolte.",
+    "custom": "Les fermiers cousent à leurs manches un lambeau de voile à la moisson.",
+    "dress": "Vestes bleu marin à ourlets de toile blanche.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Nef solaire",
+      "Gerbe de blé"
+    ],
+    "viability": "Les terrasses abritées et les silos ventilés rendent les récoltes transportables.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-brassevent",
+    "alt": "Vue orbitale illustrée · Farène · littoral.",
+    "formerName": "Brassevent"
+  },
+  {
+    "id": "acc-amande-aux-ecumes",
+    "name": "Medros",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Forêt",
+    "geography": "Des bois fruitiers descendent jusqu’à des falaises de galets pâles.",
+    "history": "Les guides aménagèrent la première piste continue entre les pressoirs côtiers.",
+    "custom": "Un rameau accompagne le départ des messagers de la côte.",
+    "dress": "Capes amande sombre, broderies en vagues ivoire.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Branche d’olivier",
+      "Coquille Saint-Jacques"
+    ],
+    "viability": "Des vergers et pressoirs locaux produisent huile et denrées de garde.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-amande-aux-ecumes",
+    "alt": "Vue orbitale illustrée · Medros · forêt.",
+    "formerName": "Amande-aux-Écumes"
+  },
+  {
+    "id": "acc-galetfroid",
+    "name": "Eskel",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Un archipel glacé abrite des viviers sous des abris bas.",
+    "history": "Un hiver long obligea les marins à aménager des cloches d’air dans les bassins.",
+    "custom": "Les premières prises sont portées aux maisons qui entretiennent les balises.",
+    "dress": "Pelisses ardoise et gants à lacets orange.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Poisson",
+      "Phare"
+    ],
+    "viability": "Aquaculture abritée et conserveries au quai livrent les vivres.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-galetfroid",
+    "alt": "Vue orbitale illustrée · Eskel · polaire.",
+    "formerName": "Galetfroid"
+  },
+  {
+    "id": "acc-rucher-lointain",
+    "name": "Naïs",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Agricole",
+    "opening": "ouvert",
+    "biome": "Prairie",
+    "geography": "Une steppe de fleurs basses s’étend entre des relais en pierre sèche.",
+    "history": "Des éclaireurs laissèrent des ruches à chaque relais pour nourrir les convois immobilisés.",
+    "custom": "On remet une cuiller de miel aux voyageurs qui rapportent une carte corrigée.",
+    "dress": "Mantes de laine blond pâle à col bleu.",
+    "palette": [
+      "Or",
+      "Azur"
+    ],
+    "figures": [
+      "Abeille",
+      "Astrolabe"
+    ],
+    "viability": "Les ruchers et cultures oléagineuses assurent les réserves alimentaires.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-rucher-lointain",
+    "alt": "Vue orbitale illustrée · Naïs · prairie.",
+    "formerName": "Rucher-Lointain"
+  },
+  {
+    "id": "acc-escalune",
+    "name": "Lior",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Agricole",
+    "opening": "réserve",
+    "biome": "Montagne",
+    "geography": "Des cultures étroites dessinent des croissants sur les versants.",
+    "history": "Les familles récupérèrent la pierre des vieux refuges pour retenir leurs terres.",
+    "custom": "Chaque terrasse nouvelle porte le nom de celle ou celui qui en posa la dernière dalle.",
+    "dress": "Longs gilets grenat et foulards écrus.",
+    "palette": [
+      "Gueules",
+      "Argent"
+    ],
+    "figures": [
+      "Croissant",
+      "Mont"
+    ],
+    "viability": "Les légumineuses montagnardes sont stockées dans des caves sèches accessibles au fret.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-escalune",
+    "alt": "Vue orbitale illustrée · Lior · montagne.",
+    "formerName": "Escalune"
+  },
+  {
+    "id": "acc-coquevive",
+    "name": "Cova",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Un immense bassin de radoub dessine une anse artificielle dans la roche.",
+    "history": "Au retour d’une mission lointaine, les charpentiers fondèrent une école ouverte aux apprentis du rivage.",
+    "custom": "Le premier rivet de chaque coque passe de main en main.",
+    "dress": "Cabans indigo aux boutons de bronze.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Nef solaire",
+      "Main appaumée"
+    ],
+    "viability": "L’usinage des coques et des membrures alimente les chantiers d’Orvane.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-coquevive",
+    "alt": "Vue orbitale illustrée · Cova · littoral.",
+    "formerName": "Coquevive"
+  },
+  {
+    "id": "acc-fanal-oblique",
+    "name": "Nabal",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Plateau",
+    "geography": "Des phares d’essai s’alignent sur un plateau balayé de poussière.",
+    "history": "Les lentilles d’un ancien observatoire servirent au premier atelier de balisage.",
+    "custom": "Un jour par an, les phares signalent uniquement les prénoms des apprentis.",
+    "dress": "Vestes noires à galons en diagonale ivoire.",
+    "palette": [
+      "Sable",
+      "Argent"
+    ],
+    "figures": [
+      "Phare",
+      "Étoile"
+    ],
+    "viability": "Les ateliers de balises livrent optiques montées et socles métalliques.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-fanal-oblique",
+    "alt": "Vue orbitale illustrée · Nabal · plateau.",
+    "formerName": "Fanal-Oblique"
+  },
+  {
+    "id": "acc-mat-de-cuivre",
+    "name": "Oryx",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Des tours de charge s’élèvent au-dessus de halles longues et basses.",
+    "history": "Les habitants relevèrent le plus ancien mât pour en faire un portique d’assemblage.",
+    "custom": "On suspend des rubans aux outils rendus après un prêt.",
+    "dress": "Tabards brun cuivre et poignets bleu ardoise.",
+    "palette": [
+      "Or",
+      "Azur"
+    ],
+    "figures": [
+      "Roue",
+      "Ancre"
+    ],
+    "viability": "Les bancs de montage fournissent des mâts et structures de transport.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-mat-de-cuivre",
+    "alt": "Vue orbitale illustrée · Oryx · vallée.",
+    "formerName": "Mât-de-Cuivre"
+  },
+  {
+    "id": "acc-porte-des-vents",
+    "name": "Simar",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Industriel",
+    "opening": "ouvert",
+    "biome": "Canyon",
+    "geography": "Deux arches de pierre encadrent une file d’ateliers de pompes.",
+    "history": "Les galeries furent percées pour livrer des pièces malgré les tempêtes du plateau.",
+    "custom": "Les portes d’atelier restent entrouvertes lors des repas de relève.",
+    "dress": "Manteaux courts sable et boutons violets.",
+    "palette": [
+      "Or",
+      "Pourpre"
+    ],
+    "figures": [
+      "Porte fortifiée",
+      "Foudre"
+    ],
+    "viability": "Les souffleries et les presses produisent vannes, pompes et conduits.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-porte-des-vents",
+    "alt": "Vue orbitale illustrée · Simar · canyon.",
+    "formerName": "Porte-des-Vents"
+  },
+  {
+    "id": "acc-carene-noire",
+    "name": "Hérax",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Industriel",
+    "opening": "réserve",
+    "biome": "Volcanique",
+    "geography": "Des loges de fondeurs occupent les terrasses de lave refroidie.",
+    "history": "Une coque abandonnée servit longtemps de salle commune avant d’être remplacée par une halle.",
+    "custom": "Au retour d’un voyage on ajoute une rivure au mur des départs.",
+    "dress": "Capes noir mat, longues ceintures rouge brique.",
+    "palette": [
+      "Sable",
+      "Gueules"
+    ],
+    "figures": [
+      "Nef solaire",
+      "Salamandre"
+    ],
+    "viability": "Les fonderies et les presses hydrauliques fournissent des tôles navales.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-carene-noire",
+    "alt": "Vue orbitale illustrée · Hérax · volcanique.",
+    "formerName": "Carène-Noire"
+  },
+  {
+    "id": "acc-ecueil-dopale",
+    "name": "Pérak",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Des récifs pâles encerclent un bassin accessible par une unique brèche.",
+    "history": "L’ancienne carte des naufrages montra aux prospecteurs l’alignement d’une veine rare.",
+    "custom": "On confie la première traversée de relève à deux pilotes de générations différentes.",
+    "dress": "Cabans ivoire, parements bleu lagon.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Coquille Saint-Jacques",
+      "Astrolabe"
+    ],
+    "viability": "Des fronts rocheux analysés et des barges de tri soutiennent la production minière.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-ecueil-dopale",
+    "alt": "Vue orbitale illustrée · Pérak · littoral.",
+    "formerName": "Écueil-d’Opale"
+  },
+  {
+    "id": "acc-boussole-seche",
+    "name": "Avel",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Aride",
+    "geography": "Un champ de pierres rouges encadre un promontoire de fer sombre.",
+    "history": "Des guides consignèrent les erreurs de compas qui menèrent à la découverte d’inclusions rares.",
+    "custom": "Les routes nouvelles sont d’abord racontées à voix haute à la veillée.",
+    "dress": "Kaftans ocre, cols de coton bleu foncé.",
+    "palette": [
+      "Or",
+      "Azur"
+    ],
+    "figures": [
+      "Astrolabe",
+      "Mont"
+    ],
+    "viability": "Les inclusions qualifiées et le tri mobile fournissent un minerai rare régulier.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-boussole-seche",
+    "alt": "Vue orbitale illustrée · Avel · aride.",
+    "formerName": "Boussole-Sèche"
+  },
+  {
+    "id": "acc-moraine-debene",
+    "name": "Nolys",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Polaire",
+    "geography": "Des blocs noirs sillonnent la glace jusqu’à une moraine en arc.",
+    "history": "Deux expéditions autrefois concurrentes établirent ensemble une station de pesée.",
+    "custom": "La première pesée du jour est faite en silence en souvenir des absents.",
+    "dress": "Manteaux écrus à capuches anthracite.",
+    "palette": [
+      "Argent",
+      "Sable"
+    ],
+    "figures": [
+      "Balance",
+      "Ours rampant"
+    ],
+    "viability": "Les fronts rocheux sous moraine et la station abritée sécurisent la collecte rare.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-moraine-debene",
+    "alt": "Vue orbitale illustrée · Nolys · polaire.",
+    "formerName": "Moraine-d’Ébène"
+  },
+  {
+    "id": "acc-rive-des-prismes",
+    "name": "Viride",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Minier rare",
+    "opening": "ouvert",
+    "biome": "Lac",
+    "geography": "Une promenade de bois longe des escarpements prismatiques au bord d’une eau noire.",
+    "history": "Les guides de rive retrouvèrent les premiers échantillons dans des ancres anciennes.",
+    "custom": "Chaque nouveau guide choisit une pierre qu’il rend au lac à sa retraite.",
+    "dress": "Mantelets bleu nuit à brandebourgs de verre.",
+    "palette": [
+      "Azur",
+      "Pourpre"
+    ],
+    "figures": [
+      "Ancre",
+      "Étoile"
+    ],
+    "viability": "Les veines riveraines sont extraites sous contrôle et triées sur la berge.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-rive-des-prismes",
+    "alt": "Vue orbitale illustrée · Viride · lac.",
+    "formerName": "Rive-des-Prismes"
+  },
+  {
+    "id": "acc-vire-astrale",
+    "name": "Norim",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Minier rare",
+    "opening": "réserve",
+    "biome": "Montagne",
+    "geography": "Une vire en spirale conduit aux galeries au-dessus d’une mer de nuages.",
+    "history": "Les arpenteurs réunirent leurs cartes divergentes sur une grande table tournante.",
+    "custom": "Pour entrer dans une équipe on doit savoir expliquer une carte à un novice.",
+    "dress": "Gilets gris violacé et broches circulaires.",
+    "palette": [
+      "Pourpre",
+      "Argent"
+    ],
+    "figures": [
+      "Sphère armillaire",
+      "Mont"
+    ],
+    "viability": "Les sondages des crêtes et la voie de service relient les veines au dépôt rare.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-vire-astrale",
+    "alt": "Vue orbitale illustrée · Norim · montagne.",
+    "formerName": "Vire-Astrale"
+  },
+  {
+    "id": "acc-moulin-de-houle",
+    "name": "Elsar",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Littoral",
+    "geography": "Des moulins à marée séparent des viviers et des ateliers d’ajustage.",
+    "history": "Une année sans grand vent accéléra la conversion des moulins au mouvement de l’eau.",
+    "custom": "Les meuniers offrent aux charpentiers le premier repas de relève.",
+    "dress": "Vestes bleu vert, boutons en bois blond.",
+    "palette": [
+      "Azur",
+      "Or"
+    ],
+    "figures": [
+      "Roue",
+      "Poisson"
+    ],
+    "viability": "Les viviers et la fabrication des roues métalliques alimentent le marché local.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-moulin-de-houle",
+    "alt": "Vue orbitale illustrée · Elsar · littoral.",
+    "formerName": "Moulin-de-Houle"
+  },
+  {
+    "id": "acc-balise-des-pres",
+    "name": "Kaïro",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Prairie",
+    "geography": "Un fanal blanc marque le milieu de prés parcourus de petits canaux.",
+    "history": "Un dépôt de matériel de secours devint un atelier de machines agricoles.",
+    "custom": "Les gardiens du fanal donnent chaque année un outil aux nouveaux fermiers.",
+    "dress": "Surcots vert sombre et cols relevés ivoire.",
+    "palette": [
+      "Sinople",
+      "Argent"
+    ],
+    "figures": [
+      "Phare",
+      "Bélier passant"
+    ],
+    "viability": "Élevage et assemblage d’outillage partagent des accès de fret fiables.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-balise-des-pres",
+    "alt": "Vue orbitale illustrée · Kaïro · prairie.",
+    "formerName": "Balise-des-Prés"
+  },
+  {
+    "id": "acc-anse-des-cordiers",
+    "name": "Séran",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Delta",
+    "geography": "Des corderies sur pilotis bordent les bassins plantés de joncs.",
+    "history": "Les cordiers et les pêcheurs fondèrent ensemble un refuge pour les embarcations perdues.",
+    "custom": "Les invités nouent un morceau de corde au registre du port.",
+    "dress": "Blouses écrues à ceinture tressée bleu marine.",
+    "palette": [
+      "Argent",
+      "Azur"
+    ],
+    "figures": [
+      "Ancre",
+      "Main appaumée"
+    ],
+    "viability": "Les bassins fournissent le poisson, les ateliers forgent les attaches de gréement.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-anse-des-cordiers",
+    "alt": "Vue orbitale illustrée · Séran · delta.",
+    "formerName": "Anse-des-Cordiers"
+  },
+  {
+    "id": "acc-amont-perdu",
+    "name": "Anko",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Mixte",
+    "opening": "ouvert",
+    "biome": "Vallée",
+    "geography": "Un défilé humide conduit à une vallée de jardins et de petits ateliers de treuils.",
+    "history": "Des marcheurs y rouvrirent un chemin que les anciens registres avaient mal situé.",
+    "custom": "La fête des retrouvailles se tient chaque année sur une autre portion du sentier.",
+    "dress": "Capes brunes et rouge sombre avec poches de carte.",
+    "palette": [
+      "Gueules",
+      "Or"
+    ],
+    "figures": [
+      "Pont fortifié",
+      "Feuille"
+    ],
+    "viability": "Les jardins et les pièces de treuil disposent d’un débouché commun au relais.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-amont-perdu",
+    "alt": "Vue orbitale illustrée · Anko · vallée.",
+    "formerName": "Amont-Perdu"
+  },
+  {
+    "id": "acc-dernier-sillage",
+    "name": "Edras",
+    "banner": "ordan",
+    "system": "Orvane",
+    "profile": "Mixte",
+    "opening": "réserve",
+    "biome": "Lac",
+    "geography": "Des bateaux-granges restent amarrés entre des pontons métalliques.",
+    "history": "Les premiers ateliers naquirent d’un entrepôt démonté puis reconstruit sur l’eau.",
+    "custom": "Les naissances sont annoncées en faisant circuler une lanterne d’une grange à l’autre.",
+    "dress": "Cabans bleu nuit et parements d’argent mat.",
+    "palette": [
+      "Azur",
+      "Argent"
+    ],
+    "figures": [
+      "Nef solaire",
+      "Flambeau"
+    ],
+    "viability": "Les bassins d’élevage et l’atelier de pontons livrent vivres et matériel.",
+    "route": "Accès local depuis la Porte du Ciel d’Orvane.",
+    "image": "acc-dernier-sillage",
+    "alt": "Vue orbitale illustrée · Edras · lac.",
+    "formerName": "Dernier-Sillage"
+  }
+]
