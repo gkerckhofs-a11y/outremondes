@@ -1,3 +1,4 @@
+import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
 import {CommercialOffice} from '../../ui/commerce-office'
 import {allowed,pool} from '../../lib/db'
@@ -107,6 +108,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='pilote')return <PilotDesk a={privatePage()} q={q}/>
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />

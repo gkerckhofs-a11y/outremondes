@@ -48,6 +48,10 @@ La Saison mondaine accueille le bal, l’enquête de salon et les missions sur c
 
 Le Conseil choisit le mode de jeu et un volontaire souscrit pour la Maison dans la campagne d’essai. [Parcours, réception du lot et conditions d’ouverture](docs/lot-7-pass-strategique.md).
 
+## Pilote de quatre cycles
+
+Depuis la régie, sélectionner trois à six nouvelles Maisons et suivre leur situation à chaque ouverture et clôture. [Essayer le suivi et lire les indicateurs](docs/pilote-quatre-cycles.md).
+
 ## Documents de conception
 
 Le Ludificateur, dossier des 29 et 30 novembre 2026. Les documents de travail sont conservés dans le [dossier Développement](https://drive.google.com/drive/folders/1mxvuC9M85gGQXKEe2dWw7gufd6jUe9gu).

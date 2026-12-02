@@ -23,6 +23,9 @@ const atlasTables = [
   'welcome_settings',
   'official_name_history',
 ] as const
+const pilotMigration='017-observation-pilote.sql'
+const pilotTables=['pilot_sessions','pilot_houses','pilot_readings','pilot_reviews'] as const
+const isPilot=(t:string)=>pilotTables.some(p=>p===t)
 const passMigration='016-pass-de-maison.sql'
 const passTables=['eco_published_reports','pass_control','pass_decisions','pass_ballots','pass_orders','pass_periods','pass_receipts','pass_receipt_conflicts','pass_modes','pass_tickets','pass_partners','pass_admin_log'] as const
 const isPass=(t:string)=>passTables.some(p=>p===t)
@@ -83,6 +86,7 @@ const tables = [
   ...encounterTables,
   ...reviewTables,
   ...passTables,
+  ...pilotTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -100,6 +104,7 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(pilotMigration) || !isPilot(t)) &&
         (migrations.includes(passMigration) || !isPass(t)) &&
         (migrations.includes(reviewMigration) || !isReview(t)) &&
         (migrations.includes(encounterMigration) || !isEncounter(t)) &&
@@ -148,7 +153,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -177,6 +182,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isPilot(t) && !schema.includes(pilotMigration)) continue
       if (isPass(t) && !schema.includes(passMigration)) continue
       if (isReview(t) && !schema.includes(reviewMigration)) continue
       if (isEncounter(t) && !schema.includes(encounterMigration)) continue
@@ -217,6 +223,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isPilot(t) && !copy.migrations.includes(pilotMigration)) continue
       if (isPass(t) && !copy.migrations.includes(passMigration)) continue
       if (isReview(t) && !copy.migrations.includes(reviewMigration)) continue
       if (isEncounter(t) && !copy.migrations.includes(encounterMigration)) continue

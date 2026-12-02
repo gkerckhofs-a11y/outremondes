@@ -1,3 +1,4 @@
+import { observePublication } from './pilot-observation'
 import { projectModes } from './pass-mode'
 import { resolveCommunions } from './professional-chapters'
 import { freezeProfessions, closeProfessions } from './professional-actions'
@@ -138,6 +139,7 @@ id: key, cycle: n, kind: 'cycle', label: step === 'ouvrir' ? 'Ouverture du cycle
       actor: a.id, detail: { hash: report.hash, totals: report.totals }    
 }, [])
     await db.query('INSERT INTO eco_published_reports(cycle,step,report) VALUES($1,$2,$3)', [n,step,report])
+    await observePublication(db, n, step, report.hash)
     if (step === 'publier') await db.query("UPDATE eco_cycles SET state='publié',result=$2 WHERE number=$1", [n, report.hash])
   }
   await audit(db, a.id, 'économie.' + f.operation, String(n), 'Campagne d’essai')

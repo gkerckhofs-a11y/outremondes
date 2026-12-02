@@ -1,3 +1,4 @@
+import {pilotAction} from '../../../lib/pilot-observation'
 import {commerce,commercialStaff} from '../../../lib/pass-actions'
 import {encounterAction} from '../../../lib/encounter-actions'
 import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     const form = await req.formData(),
       f: Fields = {}
     for (const [key, value] of form) if (typeof value === 'string') f[key] = value
-    for (const key of ['membres', 'nobles']) if (form.has(key)) f[key] = form.getAll(key).join(',')
+    for (const key of ['membres', 'nobles', 'maisons']) if (form.has(key)) f[key] = form.getAll(key).join(',')
     back = localReturn(f.retour)
     dest = back
     switch (name) {
@@ -170,6 +171,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           switch (name) {
             case 'commerce':
               dest=await commerce(db,a,f);break
+            case 'suivi-pilote':
+              dest=await pilotAction(db,a,f)
+              break
             case 'régie-commerce':
               dest=await commercialStaff(db,a,f);break
             case 'social':

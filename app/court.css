@@ -256,3 +256,12 @@ body {
   body:has(.pro-paper) :is(nav,footer,button),body:has(.pro-paper) header:not(.pro-paper header) { display:none }
   .pro-paper { max-width:none; padding:0; margin:0; background:white; color:black }
 }
+
+.pilot-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem 1rem;
+}
+.pilot-metrics div { border-top: 1px solid currentColor; padding-top: .45rem; }
+.pilot-metrics dt { font-size: .94rem; }
+.pilot-metrics dd { margin: .2rem 0 0; font-size: 1.25rem; font-weight: 600; }
