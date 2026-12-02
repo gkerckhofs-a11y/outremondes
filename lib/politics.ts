@@ -1,0 +1,218 @@
+import { createHash } from 'node:crypto'
+import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
+
+export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,
+  t.person IS NOT NULL lord FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house
+  JOIN accounts a ON a.id=p.account JOIN houses h ON h.id=p.house
+  LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL
+  WHERE p.state='actif' AND s.state='actif' AND h.state IN ('historique','reconnu')
+  AND a.kind<>'npc' AND a.verified AND NOT a.suspended`
+
+export const member = (db: Db, account: string) => one(db, memberSql + ' AND p.account=$1', [account])
+export const totals = `SELECT count(*)::int registered,count(ballot)::int turnout,
+  count(*) FILTER(WHERE ballot='pour')::int yes,count(*) FILTER(WHERE ballot='contre')::int no,
+  count(*) FILTER(WHERE ballot='abstention')::int abstentions FROM political_voters WHERE poll=$1`
+export const courtSeat = (db: Db, id: string) => one(db,'SELECT * FROM political_seats WHERE holder=$1',[id])
+export const canConvene = async (db: Db, a: Actor, m: { house: string; lord?: boolean }) =>
+  !!m.lord || await allowed(db,a,'conseiller',m.house)
+export const uuid = (id: string) => /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
+export function visibleText(doc: { kind: string; state: string; author: string; first_house: string; second_house: string }, account: string, house?: string, staff=false) {
+  return doc.kind === 'alliance' ? house === doc.first_house || house === doc.second_house :
+    doc.state !== 'contrôle' || doc.author === account || staff
+}
+function need(condition: unknown, message: string): asserts condition {
+  requireThat(condition,'politique',message)
+}
+function idField(f: Fields,key: string) {
+  const id = field(f,key,36)
+  need(uuid(id),'Identifiant de dossier invalide.')
+  return id
+}
+
+async function chamberPolls(db: Db, doc: string, round: number) {
+  for (const chamber of ['lords','guildes']) {
+    const poll = await one(db,`INSERT INTO political_polls(document,constituency,round,closes_at)
+      VALUES($1,$2,$3,now()+interval '3 days') RETURNING id`,[doc,chamber,round])
+    await db.query(`INSERT INTO political_voters(poll,seat,account)
+      SELECT $1,s.seat,m.account FROM political_seats s LEFT JOIN (${memberSql}) m ON m.account=s.holder
+      WHERE s.chamber=$2`,[poll!.id,chamber])
+  }
+}
+
+// Called inside the same serialized campaign transaction as voting. Only expired ballots close.
+export async function settlePolitics(db: Db) {
+  const due = await rows(db,`SELECT p.*,t.kind FROM political_polls p JOIN political_texts t ON t.id=p.document
+    WHERE p.result IS NULL AND p.closes_at<=now() AND t.state IN ('vote','débat') ORDER BY p.document,p.constituency`)
+  for (const p of due) {
+    const count = (await one(db,totals,[p.id]))!
+    const accepted = p.kind === 'loi' ? count.yes > count.registered / 2 :
+      count.registered > 0 && count.turnout >= Math.ceil(count.registered/2) && count.yes > count.no
+    await db.query('UPDATE political_polls SET result=$2 WHERE id=$1',[p.id,accepted?'adopté':'rejeté'])
+    await audit(db,null,'politique.clôture',p.id,accepted?'adopté':'rejeté')
+  }
+  for (const doc of new Set(due.map(p=>p.document))) {
+    const text = (await one(db,'SELECT * FROM political_texts WHERE id=$1',[doc]))!
+    const polls = await rows(db,'SELECT * FROM political_polls WHERE document=$1 AND round=$2',[doc,text.reexamined?2:1])
+    if (polls.some(p=>p.result==='rejeté')) {
+      await db.query("UPDATE political_texts SET state='rejeté',decision_at=now() WHERE id=$1",[doc])
+      await db.query("UPDATE political_polls SET result='caduc' WHERE document=$1 AND result IS NULL",[doc])
+    } else if (text.kind==='loi' && polls.length===2 && polls.every(p=>p.result==='adopté')) {
+      await db.query(`UPDATE political_texts SET state=CASE WHEN reexamined THEN 'publié' ELSE 'ratifié' END,
+        decision_at=now(),review_until=now()+interval '3 days' WHERE id=$1`,[doc])
+    }
+  }
+  await db.query("UPDATE political_texts SET state='publié',decision_at=now() WHERE state='ratifié' AND review_until<=now()")
+}
+
+export async function politicalAction(db: Db,a: Actor,f: Fields) {
+  await settlePolitics(db)
+  const op = field(f,'operation',40)
+  const m = await member(db,a.id)
+  const staff = await allowed(db,a,'régie')
+  if (op==='siège' || op==='charge') {
+    await permit(db,a,'régie')
+    const who = f.personne ? idField(f,'personne') : null
+    const target = who ? await member(db,who) : undefined
+    need(!who || target,'Le titulaire doit être un personnage joueur actif.')
+    const scope = field(f,'siege',60)
+    if (op==='siège') {
+      const seat = await one(db,'SELECT * FROM political_seats WHERE seat=$1',[scope])
+      need(seat,'Siège inconnu.')
+      need(!who || seat!.chamber!=='lords' || target!.house===scope,'Le représentant doit appartenir à la Maison du siège.')
+      need(!who || !(await one(db,'SELECT 1 FROM political_seats WHERE holder=$1 AND seat<>$2',[who,scope])),'Ce personnage représente déjà un siège.')
+      await db.query('UPDATE political_seats SET holder=$1,appointed_at=now() WHERE seat=$2',[who,scope])
+    } else {
+      need(['souverain','chancelier','conseiller'].includes(scope),'Charge inconnue.')
+      need(f.choix!=='retirer' || scope==='conseiller','Pour une charge impériale, choisissez « Laisser vacant ».')
+      if (scope==='conseiller') {
+        need(who && target,'Choisissez un membre actif.')
+        if (f.choix==='retirer') await db.query("DELETE FROM mandates WHERE account=$1 AND role='conseiller' AND scope=$2",[who,target!.house])
+        else await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'conseiller',$2) ON CONFLICT DO NOTHING",[who,target!.house])
+      } else {
+        await db.query("DELETE FROM mandates WHERE role=$1 AND scope=''",[scope])
+        if (who) await db.query('INSERT INTO mandates(account,role) VALUES($1,$2)',[who,scope])
+      }
+    }
+    await audit(db,a.id,'politique.mandat',scope,field(f,'motif',500))
+    return '/regie/politique'
+  }
+  const docId = idField(f,'document')
+  const doc = await one(db,'SELECT * FROM political_texts WHERE id=$1',[docId])
+  if (op==='examiner') {
+    await permit(db,a,'régie')
+    need(doc?.kind==='loi' && doc.state==='contrôle','Aucun texte en attente de contrôle.')
+    need(f.choix==='recevoir' || f.choix==='refuser','Décision de contrôle inconnue.')
+    const ok = f.choix==='recevoir'
+    await db.query(`UPDATE political_texts SET state=$2,reason=$3,debate_until=CASE WHEN $4 THEN now()+interval '7 days' END WHERE id=$1`,
+      [docId,ok?'débat':'rejeté',field(f,'motif',1000),ok])
+    await audit(db,a.id,'politique.contrôle',docId)
+    return '/regie/politique'
+  }
+  need(m,'Un personnage actif est nécessaire.')
+  const home='/jeu/politique'
+  if (op==='message') {
+    const mode=field(f,'canal',20)
+    const recipient=mode==='lettre'?idField(f,'destinataire'):null
+    if (recipient) need(!await one(db,'SELECT 1 FROM social_blocks WHERE (owner=$1 AND contact=$2) OR (owner=$2 AND contact=$1)',[a.id,recipient]) && await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2)',[recipient,m.house]),'Destinataire indisponible.')
+    const thread=mode==='débat'?idField(f,'sujet'):null
+    if (thread) {
+      const subject=await one(db,'SELECT * FROM political_texts WHERE id=$1',[thread])
+      need(subject && subject.state==='débat' && visibleText(subject as Parameters<typeof visibleText>[0],a.id,m.house),'Débat indisponible.')
+    }
+    need(['lettre','débat','agora','conseil','hrp'].includes(mode),'Espace inconnu.')
+    const forum=mode==='conseil'?m.house:mode==='agora'||mode==='hrp'?mode:null
+    const added=await one(db,`INSERT INTO political_messages(id,author,recipient,document,forum,title,body)
+      VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING RETURNING id`,
+      [docId,a.id,recipient,thread,forum,field(f,'titre',140),field(f,'texte',5000)])
+    if (recipient && added) await notify(db,recipient,'Une missive vous attend dans les Correspondances.')
+    return thread?home+'?dossier='+thread:home+'?vue='+mode
+  }
+  if(op==='pétition') {
+    await db.query('INSERT INTO political_petitions(id,author,title,body) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO NOTHING',
+      [docId,a.id,field(f,'titre',140),field(f,'texte',5000)])
+    return home+'?vue=lois'
+  }
+  const rep=await courtSeat(db,a.id)
+  const sovereign=await allowed(db,a,'souverain')
+  if (op==='proposer' || op==='amender') {
+    const kind=field(f,'type',12)
+    need(['loi','alliance'].includes(kind),'Type de texte inconnu.')
+    need(kind!=='loi' || rep || sovereign,'La proposition d’une loi exige un siège ou la Couronne.')
+    const previous=op==='amender'?await one(db,'SELECT * FROM political_texts WHERE id=$1',[idField(f,'precedent')]):null
+    if (op==='amender') {
+      need(previous && previous.kind===kind && ['contrôle','débat','vote','rejeté'].includes(previous.state),'Cette version ne peut plus être amendée.')
+      need(kind==='loi' ? (previous.state!=='contrôle' || previous.author===a.id) :
+        (m.house===previous.first_house || m.house===previous.second_house) &&
+        (a.id===previous.author || await canConvene(db,a,{house:m.house,lord:m.lord})), 'Amendement indisponible.')
+    }
+    const first=kind==='alliance'?(previous?.first_house||m.house):null
+    const second=kind==='alliance'?(previous?.second_house||field(f,'maison',90)):null
+    if(second) need(second!==first && await one(db,"SELECT 1 FROM houses WHERE id=$1 AND listed AND state IN ('historique','reconnu')",[second]),'Choisissez une autre Maison reconnue.')
+    const title = field(f,'titre',140)
+    const body = field(f,'texte',10000)
+    const fingerprint = createHash('sha256').update(JSON.stringify([kind,first,second,title,body])).digest('hex')
+    const created=await one(db,`INSERT INTO political_texts(id,kind,author,title,body,first_house,second_house,state,previous,version,fingerprint)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(id) DO NOTHING RETURNING id`,
+      [docId,kind,a.id,title,body,first,second,kind==='loi'?'contrôle':'débat',previous?.id||null,(previous?.version||0)+1,fingerprint])
+    need(created || doc?.author===a.id && doc?.fingerprint===fingerprint,'Ce formulaire a déjà servi pour un autre texte.')
+    if(created && f.petition) {
+      need(kind==='loi' && !previous,'Une pétition doit introduire une nouvelle proposition de loi.')
+      const promoted=await one(db,'UPDATE political_petitions SET document=$1 WHERE id=$2 AND document IS NULL RETURNING id',[docId,idField(f,'petition')])
+      need(promoted,'La pétition est indisponible ou a déjà été reprise.')
+    }
+    if(created && previous) {
+      await db.query("UPDATE political_texts SET state='remplacé' WHERE id=$1",[previous.id])
+      await db.query("UPDATE political_polls SET result='caduc' WHERE document=$1 AND result IS NULL",[previous.id])
+    }
+    if(created) await audit(db,a.id,'politique.proposition',docId)
+    return home+'?dossier='+docId
+  }
+  need(doc && visibleText(doc as Parameters<typeof visibleText>[0],a.id,m.house,staff),'Dossier indisponible.')
+  if (op==='ouvrir') {
+    need(doc.state==='débat','Le texte doit être en délibération.')
+    if(doc.kind==='alliance') {
+      need(await canConvene(db,a,{house:m.house,lord:m.lord}),'La présidence ou un conseiller doit convoquer le Conseil.')
+      const delegate=idField(f,'diplomate')
+      need((await member(db,delegate))?.house===m.house,'Choisissez un mandataire de votre Maison.')
+      const days=Number(field(f,'jours',3))
+      need(Number.isInteger(days)&&days>=1&&days<=365,'Choisissez une durée de mandat entre 1 et 365 jours.')
+      const poll=await one(db,`INSERT INTO political_polls(document,constituency,closes_at,delegate,mandate_until)
+        VALUES($1,$2,now()+interval '3 days',$3,now()+interval '3 days'+make_interval(days=>$4)) ON CONFLICT DO NOTHING RETURNING id`,[docId,m.house,delegate,days])
+      if(poll) await db.query(`INSERT INTO political_voters(poll,seat,account) SELECT $1,account::text,account FROM (${memberSql}) m WHERE house=$2`,[poll.id,m.house])
+    } else {
+      need(rep || sovereign,'Un représentant habilité doit ouvrir le vote.')
+      need(await one(db,'SELECT 1 FROM political_texts WHERE id=$1 AND debate_until<=now()',[docId]),'Le débat dure au moins sept jours.')
+      await chamberPolls(db,docId,1)
+      await db.query("UPDATE political_texts SET state='vote' WHERE id=$1",[docId])
+    }
+  } else if(op==='voter') {
+    const choice=field(f,'choix',12)
+    need(['pour','contre','abstention'].includes(choice) && ['vote','débat'].includes(doc.state),'Vote indisponible.')
+    const vote=await one(db,`UPDATE political_voters v SET ballot=$1 FROM political_polls p
+      WHERE p.id=$2 AND p.document=$3 AND v.poll=p.id AND v.account=$4 AND p.result IS NULL AND p.closes_at>now()
+      AND ((p.constituency=$5 AND $6='alliance') OR ($6='loi' AND EXISTS(
+        SELECT 1 FROM political_seats s WHERE s.seat=v.seat AND s.holder=v.account AND (s.chamber<>'lords' OR s.seat=$5))))
+      RETURNING v.seat`,[choice,idField(f,'scrutin'),docId,a.id,m.house,doc.kind])
+    need(vote,'Vous ne disposez pas de voix dans ce scrutin ouvert.')
+    return home+'?dossier='+docId
+  } else if(op==='signer') {
+    need(doc.kind==='alliance' && ['débat','signé'].includes(doc.state),'La signature est indisponible.')
+    const existing = await one(db,'SELECT signer FROM political_polls WHERE document=$1 AND constituency=$2 AND signed_at IS NOT NULL',[docId,m.house])
+    if (existing?.signer===a.id) return home+'?dossier='+docId
+    const sign=await one(db,`UPDATE political_polls SET signed_at=now(),signer=$1
+      WHERE document=$2 AND constituency=$3 AND delegate=$1 AND result='adopté'
+      AND signed_at IS NULL AND mandate_until>now() RETURNING id`,[a.id,docId,m.house])
+    need(sign,'Seul le mandataire désigné par ce Conseil peut signer pendant son mandat.')
+    const n=await one(db,'SELECT count(*)::int n FROM political_polls WHERE document=$1 AND signed_at IS NOT NULL',[docId])
+    if(n?.n===2) await db.query("UPDATE political_texts SET state='signé',decision_at=coalesce(decision_at,now()) WHERE id=$1",[docId])
+  } else if(op==='réexaminer') {
+    need(sovereign && doc.kind==='loi' && doc.state==='ratifié' && !doc.reexamined,'Réexamen indisponible.')
+    await db.query("UPDATE political_texts SET reexamined=true,state='vote',reason=$2 WHERE id=$1",[docId,field(f,'motif',1000)])
+    await chamberPolls(db,docId,2)
+  } else if(op==='promulguer') {
+    need(doc.kind==='loi' && doc.state==='ratifié' && sovereign,'La promulgation anticipée exige la double ratification et le souverain.')
+    await db.query("UPDATE political_texts SET state='publié',decision_at=now() WHERE id=$1",[docId])
+  } else need(false,'Opération inconnue.')
+  await audit(db,a.id,'politique.'+op,docId)
+  return home+'?dossier='+docId
+}

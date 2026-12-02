@@ -111,6 +111,7 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="#fiefs">Fiefs</a>
             <a href="#mandats">Mandats</a>
             <a href="#actes">Actes</a>
+            <a href="/regie/politique">Régie politique</a>
             <a href="/regie/noblesse">Registre de la noblesse</a>
             <a href="#journal">Journal</a>
           </>

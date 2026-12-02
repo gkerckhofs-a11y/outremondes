@@ -23,6 +23,9 @@ const atlasTables = [
   'welcome_settings',
   'official_name_history',
 ] as const
+const politicsMigration = '010-vie-politique.sql'
+const politicsTables = ['political_seats','political_texts','political_polls','political_voters','political_messages','social_receptions','social_guests','social_blocks','social_reports','political_petitions'] as const
+const isPolitics = (table: string) => politicsTables.some(t=>t===table)
 const atlasMigration = '008-mondes-fondateurs.sql'
 const armorialMigration = '009-armorial-ducal.sql'
 const migration = '007-fondation-registre.sql'
@@ -55,6 +58,7 @@ const tables = [
   'nobility_recognitions',
   ...extension,
   ...atlasTables,
+  ...politicsTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -72,6 +76,7 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(politicsMigration) || !isPolitics(t)) &&
         (migrations.includes(migration) || !extension.some((x) => x === t)) &&
         (migrations.includes(atlasMigration) || !atlasTables.some((x) => x === t)),
     ))
@@ -113,7 +118,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -142,6 +147,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isPolitics(t) && !schema.includes(politicsMigration)) continue
+      if (t === 'political_seats') {
+        requireThat(!(await one(c,'SELECT 1 FROM political_seats WHERE holder IS NOT NULL')),'cible_non_vide','La cible comporte des sièges attribués.')
+        continue
+      }
       if (!atlas && atlasTables.some((x) => x === t)) continue
       if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
         continue
@@ -167,9 +177,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       await c.query('DELETE FROM reception_policies')
       await c.query('DELETE FROM welcome_settings')
     }
+    if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isPolitics(t) && !copy.migrations.includes(politicsMigration)) continue
       if ((!atlas || pending.includes(atlasMigration)) && atlasTables.some((x) => x === t)) continue
       if (pending.includes(migration) && extension.some((x) => x === t)) continue
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))

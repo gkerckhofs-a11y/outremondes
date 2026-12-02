@@ -64,6 +64,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
             <nav>
               <a href="/regles">Règles</a>
               <a href="/gazette">Gazette</a>
+              <a href="/institutions">Cour impériale</a>
               <a href="/offres">Offres</a>
               <a href="/aide">Aide</a>
               <a href="/conditions">Conditions</a>

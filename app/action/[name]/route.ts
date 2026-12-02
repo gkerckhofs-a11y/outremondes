@@ -1,3 +1,5 @@
+import { socialAction } from '../../../lib/social'
+import { politicalAction } from '../../../lib/politics'
 import { manageReception, worldEdition } from '../../../lib/reception'
 import { NextRequest, NextResponse } from 'next/server'
 import {
@@ -159,6 +161,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'social':
+              dest=await socialAction(db,a,f)
+              break
+            case 'politique':
+              dest = await politicalAction(db, a, f)
+              break
             case 'déclaration-lignage': {
               const p = await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
               requireThat(p, 'personnage', 'Votre personnage est nécessaire.')
