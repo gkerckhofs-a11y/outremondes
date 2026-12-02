@@ -101,12 +101,7 @@ export function LibraryShelf({
 }) {
   const links = (
     <>
-      {reading && bookNavigation ? (
-        <details className="reader-tools">
-          <summary>Changer de livre et consulter les index</summary>
-          {bookNavigation}
-        </details>
-      ) : bookNavigation}
+      {!reading && bookNavigation}
       {bookNavigation && <h3>{sectionTitle}</h3>}
       <nav aria-label={title}>
         <ul>
@@ -142,6 +137,12 @@ export function LibraryShelf({
           ))}
         </ul>
       </nav>
+      {reading && bookNavigation && (
+        <details className="reader-tools">
+          <summary>Changer de livre et consulter les index</summary>
+          {bookNavigation}
+        </details>
+      )}
     </>
   )
   return (

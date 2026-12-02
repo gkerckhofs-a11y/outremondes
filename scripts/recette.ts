@@ -857,8 +857,8 @@ try {
   success(
     'Fondation, cinq liens individuels, hommage, six fiches distinctes, investiture d’Aulnève et six terminaux',
   )
-  await expect(fc.locator('.terminal-signature img')).toBeVisible()
-  await expect(fc.locator('.terminal-signature')).toContainText('Personnage actif')
+  await expect(fc.locator('.salon-arms img')).toBeVisible()
+  await expect(fc.locator('.salon-head')).toContainText('Personnage actif')
   const mainAction = fc
     .locator('.actions')
     .getByRole('link', { name: 'Mon personnage', exact: true })
@@ -936,6 +936,17 @@ try {
   await visiteur.goto(base + '/institutions')
   await expect(visiteur.getByRole('heading', { name: 'Chambre des Guildes' })).toBeVisible()
   await expect(visiteur.locator('main')).not.toContainText('Traité de la bibliothèque')
+  await expect(visiteur.getByRole('heading', { name: 'Impérium', exact: true })).toBeVisible()
+  await expect(visiteur.locator('.salon-card')).toHaveCount(7)
+  const guildLink = visiteur.locator('.salon-card').filter({ hasText: 'Guilde des Sciences' })
+  await guildLink.click()
+  await expect(visiteur.getByRole('heading', { name: 'Guilde des Sciences' })).toBeVisible()
+  await expect(visiteur.locator('.salon-head')).toContainText('Que le savoir soit éprouvé')
+  await visiteur.getByRole('link', { name: 'Les métiers des Sciences', exact: true }).click()
+  await expect(visiteur.locator('article.book')).toContainText('Les métiers des Sciences')
+  const activeTab = fc.getByRole('navigation', { name: 'Vie politique', exact: true }).locator('[aria-current]')
+  expect(await activeTab.evaluate(el => [getComputedStyle(el).textDecorationLine, getComputedStyle(el).borderBottomWidth])).toEqual(['none', '0px'])
+  success('Salons de l’Impérium, sources des guildes et repère de navigation unique')
   await fc.getByRole('link', {name:'Saison mondaine'}).click()
   await fc.getByText('Organiser une réception', {exact:true}).click()
   await fc.getByLabel('Type de réception').selectOption('Banquet diplomatique')

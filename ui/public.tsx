@@ -1,3 +1,4 @@
+import { gallery, houseRoom, rooms } from '../lib/court'
 import { ImperialArmorial, ImperialArms } from './imperial-armorial'
 import { armsRegister } from '../lib/figures'
 import { LineageDirectory, relativesUrl } from './lineage-explorer'
@@ -54,8 +55,8 @@ export async function Home({ a }: { a: Actor | null }) {
       <section className="hero">
         <img
           className="hero-art"
-          src="/art/cour.webp"
-          alt="Trois dignitaires de l’Imperium réunis autour d’un acte de cour."
+          src={gallery}
+          alt="Dans une galerie aux hautes fenêtres, les invités de la cour observent un vaisseau au-dessus d’une planète bleue."
           fetchPriority="high"
         />
         <div className="wrap hero-inner">
@@ -88,7 +89,7 @@ export async function Home({ a }: { a: Actor | null }) {
       <section className="wrap section">
         <div className="section-head">
           <h2>Les Maisons ducales</h2>
-          <a href="/maisons">Consulter l’annuaire ↗</a>
+          <a href="/maisons">Consulter l’annuaire <span aria-hidden="true" className="link-arrow" /></a>
         </div>
         <div className="house-row">
           {catalogue.houses.map((h) => (
@@ -99,7 +100,7 @@ export async function Home({ a }: { a: Actor | null }) {
             </a>
           ))}
         </div>
-        <div className="cols">
+        <div className="cols portal-guides">
           <div>
             <h2>Votre première entrée à la cour</h2>
             <p>
@@ -107,9 +108,9 @@ export async function Home({ a }: { a: Actor | null }) {
               cinq compagnons, choisissez votre bannière ducale et votre monde fondateur avant de
               composer vos armes.
             </p>
-            <a href="/regles/regles-i">Lire le guide pour débuter ↗</a>
+            <a href="/regles/regles-i">Lire le guide pour débuter <span aria-hidden="true" className="link-arrow" /></a>
             <p>
-              <a href="/atlas">Explorer l’Atlas impérial ↗</a>
+              <a href="/atlas">Explorer l’Atlas impérial <span aria-hidden="true" className="link-arrow" /></a>
             </p>
           </div>
           <div>
@@ -118,7 +119,7 @@ export async function Home({ a }: { a: Actor | null }) {
               Les chroniques, les lignages et les complaintes conservent la mémoire de l’Imperium.
               Ces collections se consultent librement.
             </p>
-            <a href="/bibliotheque">Entrer dans la bibliothèque ↗</a>
+            <a href="/bibliotheque">Entrer dans la bibliothèque <span aria-hidden="true" className="link-arrow" /></a>
           </div>
         </div>
       </section>
@@ -129,6 +130,7 @@ export function Discover() {
   return (
     <Page
       title="Découvrir l’Imperium"
+      room={rooms.imperial}
       kicker="Le jeu de rôle"
       intro="Entre deux rencontres grandeur nature, vos personnages continuent de faire vivre leurs Maisons en ligne."
     >
@@ -195,6 +197,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
       <Page
         title="Les Maisons de l’Imperium"
         kicker="Armorial"
+        room={rooms.salle}
         intro="Consultez leurs armes, leur histoire et leurs possibilités d’accueil."
       >
         <p>
@@ -275,12 +278,12 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   return (
     <Page
       title={'Maison ' + h.name}
+      room={await houseRoom(db, h.id)}
       kicker={original?.tag || (h.state === 'reconnu' ? 'Maison reconnue' : 'Maison en formation')}
       intro={'« ' + h.motto + ' »'}
     >
       <div className="cols">
         <Panel title="Sous sa bannière">
-          <Emblem id={id} name={h.name} image={h.image} large={!!original} />
           {original && (
             <details className="livery">
               <summary>Signe de livrée et version monochrome</summary>
@@ -319,7 +322,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
                 original.home.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
               }
             >
-              Berceau de {original.home} ↗
+              Berceau de {original.home} <span aria-hidden="true" className="link-arrow" />
             </a>
           )}
         </Panel>

@@ -1,3 +1,5 @@
+import { houseRoom, rooms, societies } from '../lib/court'
+import { SocietyDirectory } from './societies'
 import { SocialCalendar } from './social-calendar'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
@@ -13,7 +15,7 @@ const sections = {
   lettre: 'Correspondances',
   agora: 'Agora',
   saison: 'Saison mondaine',
-  lois: 'Deux chambres',
+  lois: 'Impérium',
   hrp: 'Hors-jeu',
 }
 const label = (id: string) => catalogue.houses.find(h=>h.id===id)?.name ||
@@ -69,7 +71,13 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const view=current?(current.kind==='loi'?'lois':'conseil'):(q.vue||'conseil')
   if(!Object.hasOwn(sections,view))notFound()
   const houseMembers=await rows(db,memberSql+' AND p.house=$1 ORDER BY name',[m.house])
-  const layout=(children:ReactNode)=><Page title={current?.title||sections[view as keyof typeof sections]} kicker="Vie sociale et pouvoir">
+  const chamber = view === 'lois' && (q.chambre === 'lords' || q.chambre === 'guildes') ? q.chambre : undefined
+  const house = view === 'conseil' ? await houseRoom(db, m.house) : undefined
+  const room = house || (chamber ? rooms[chamber] : view === 'lois' ? rooms.imperial :
+    view === 'saison' || view === 'agora' || view === 'lettre' ? rooms[view] : undefined)
+  const layout=(children:ReactNode)=><Page title={current?.title || (chamber ? label(chamber) : sections[view as keyof typeof sections])}
+    kicker={house ? 'Maison ' + house.name : chamber ? 'Impérium' : 'Vie sociale et pouvoir'}
+    room={room} intro={house?.motto ? '« ' + house.motto + ' »' : undefined}>
     <GameNav/><nav className="political-nav" aria-label="Vie politique">{Object.entries(sections).map(([k,v])=>
       <a key={k} href={home+'?vue='+k} aria-current={k===view?'page':undefined}>{v}</a>)}</nav>{children}
   </Page>
@@ -122,7 +130,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     </>)
   }
   if(view==='lois'){
-    const selected=['lords','guildes'].includes(q.chambre)?q.chambre:undefined
+    const selected=chamber
     const petitions=await rows(db,"SELECT id,title,body,document FROM political_petitions ORDER BY created_at DESC")
     const seats=await rows(db,`SELECT s.*,CASE WHEN p.published OR p.account=$1 THEN p.sheet->>'nom' END name
       FROM political_seats s LEFT JOIN people p ON p.account=s.holder
@@ -132,9 +140,9 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
         <a href={home+'?vue=lois'} aria-current={!selected?'page':undefined}>Registre commun</a>
         {['lords','guildes'].map(ch=><a href={home+'?vue=lois&chambre='+ch} key={ch} aria-current={ch===selected?'page':undefined}>{label(ch)}</a>)}
       </nav>
-      {selected&&<h2>{label(selected)}</h2>}
+
       <Panel title="Dossiers législatifs"><Dossiers items={documents.filter(d=>d.kind==='loi')}/></Panel>
-      <Panel title="Sièges reconnus"><ul>{seats.map(s=><li key={s.seat}>{label(s.seat)} · {s.name||(s.holder?'mandat reconnu':'vacant')}</li>)}</ul></Panel>
+      <Panel title="Sièges reconnus"><ul>{seats.map(s=><li key={s.seat}>{s.chamber === 'guildes' && societies[s.seat] ? <a href={'/institutions/' + s.seat}>{societies[s.seat].name}</a> : <a href={'/maisons/' + s.seat}>{label(s.seat)}</a>} · {s.name||(s.holder?'mandat reconnu':'vacant')}</li>)}</ul></Panel>
       <Panel title="Pétitions publiques">{petitions.length===0&&<Empty>Aucune pétition déposée.</Empty>}
         {petitions.map(p=><article key={p.id}><h3>{p.title}</h3><p className="political-prose">{p.body}</p>
           {p.document?<span>Un texte a été transmis au contrôle législatif.</span>:(rep||sovereign)&&
@@ -154,8 +162,16 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     return layout(<>{blocks.length>0&&<Panel title="Contacts bloqués">{blocks.map(b=><Form key={b.contact} action="social" back={home} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>)}</Panel>}<Panel title={letters?'Écrire une missive':'Prendre la parole'}><MessageForm mode={view} people={people}/></Panel>
       <Panel title={letters?'Missives envoyées et reçues':view==='hrp'?'Échanges hors-jeu':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
-  return layout(<><Panel title="Traités entre Maisons"><Dossiers items={documents.filter(d=>d.kind==='alliance')}/></Panel>
-    <details className="panel"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details>
+  const treaties = documents.filter(d => d.kind === 'alliance')
+  return layout(<>
+    <dl className="council-register" aria-label="Mon Conseil">
+      <div><dt>Votre personnage</dt><dd>{m.name}</dd></div>
+      <div><dt>Membres du Conseil</dt><dd>{houseMembers.length}</dd></div>
+      <div><dt>Traités de la Maison</dt><dd>{treaties.length}</dd></div>
+    </dl>
+    <Panel title="Traités entre Maisons"><Dossiers items={treaties}/>
+      <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details>
+    </Panel>
     <Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil"/></Panel></>)
 }
 export async function PoliticalOffice({a}:{a:Actor}) {
@@ -184,13 +200,15 @@ export async function PublicInstitutions() {
   const laws = await rows(db, "SELECT id,title,body,version,decision_at FROM political_texts WHERE kind='loi' AND state='publié' ORDER BY decision_at DESC")
   const seats = await rows(db, `SELECT s.chamber,s.seat,p.sheet->>'nom' name FROM political_seats s
     LEFT JOIN people p ON p.account=s.holder AND p.published AND p.state='actif' ORDER BY s.chamber,s.seat`)
-  return <Page title="Cour impériale" kicker="Institutions d’Outreciel">
+  return <Page title="Impérium" kicker="Institutions d’Outreciel" room={rooms.imperial}>
     <nav className="political-nav" aria-label="Cour impériale">
-      <a href="#chambres">Les deux chambres</a><a href="#lois">Lois promulguées</a><a href="/jeu/politique?vue=lois">Participer avec mon personnage</a>
+      <a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a href="/jeu/politique?vue=lois">Participer avec mon personnage</a>
     </nav>
     <div id="chambres" className="cols">{['lords','guildes'].map(chamber=><Panel key={chamber} title={label(chamber)}>
-      <ul>{seats.filter(s=>s.chamber===chamber).map(s=><li key={s.seat}>{label(s.seat)}{s.name?' · '+s.name:''}</li>)}</ul>
+      <ul>{seats.filter(s=>s.chamber===chamber).map(s=><li key={s.seat}><a href={chamber === 'guildes' ? '/institutions/' + s.seat : '/maisons/' + s.seat}>{label(s.seat)}</a>{s.name?' · '+s.name:''}</li>)}</ul>
     </Panel>)}</div>
+    <div id="guildes"><SocietyDirectory guilds /></div>
+    <div id="ordres"><SocietyDirectory guilds={false} /></div>
     <section id="lois"><h2>Lois promulguées</h2>{laws.length?laws.map(d=><article className="panel" key={d.id}>
       <h3>{d.title}</h3><small>Version {d.version} · {when(d.decision_at)} (Bruxelles)</small>
       <p className="political-prose">{d.body}</p></article>):<Empty>Aucune loi narrative promulguée.</Empty>}</section>
