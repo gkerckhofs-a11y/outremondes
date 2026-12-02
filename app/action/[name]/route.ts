@@ -1,3 +1,4 @@
+import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { staffEconomy } from '../../../lib/economy-cycle'
@@ -166,6 +167,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           switch (name) {
             case 'social':
               dest=await socialAction(db,a,f)
+              break
+            case 'guerre':
+              await warAction(db,a,f)
+              msg = f.operation === 'officiers' ? 'Les charges ont été enregistrées.' : 'Votre ordre est scellé.'
+              break
+            case 'régie-guerres':
+              await staffWar(db,a,f)
+              msg = 'Le registre de campagne a été mis à jour.'
               break
             case 'économie':
               await supplyOrProject(db, a, f)

@@ -1,3 +1,4 @@
+import { militaryProjectBlock } from './war-cycle'
 import { publicWorlds } from './atlas'
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, houseAccount, onDuty, openForOrders, post, recorded, storage, type JournalEntry } from './economy-ledger'
@@ -21,12 +22,15 @@ export async function reliefUsed(db: Db, house: string, cycle: number) {
     WHERE kind='secours' AND cycle=$1 AND detail->>'house'=$2 GROUP BY detail->>'asset'`, [cycle, house])) used[r.asset as 'V' | 'A'] = r.n
   return used
 }
-export async function projectBlock(db: Db, house: string, fief: string, cycle: number, task: string, building: string) {
+export async function projectBlock(db: Db, house: string, fief: string, cycle: number, task: string, building: string, ownId?: string) {
   if (!await control(db, house, fief)) return 'Le titre et le contrôle de ce fief sont requis.'
   const mode = await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [house, cycle])
   const existing = await one(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND kind=$2', [fief, building])
   if (task === 'réparer') {
     if (!existing?.damaged || existing.active_from > cycle) return 'Choisissez un ouvrage reconnu et endommagé.'
+  } else if (task === 'légion' || task === 'fortification') {
+    const reason = await militaryProjectBlock(db,house,fief,cycle,task,building,ownId)
+    if (reason) return reason
   } else {
     if (task !== 'entrepôt' || building !== 'entrepôt') return 'Modèle de projet inconnu.'
     if (mode?.mode !== 'Expansion') return 'La construction d’un entrepôt requiert le mode Expansion.'
@@ -61,7 +65,7 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   }
   requireThat(f.operation === 'projet', 'opération', 'Opération inconnue.')
   const [task, building, ...extra] = field(f, 'modèle', 100).split('/')
-  requireThat(Object.hasOwn(projectCosts, task) && ['entrepôt', 'fortification', 'exploitation'].includes(building) && !extra.length, 'projet', 'Modèle de projet inconnu.')
+  requireThat(Object.hasOwn(projectCosts, task) && ['entrepôt', 'fortification', 'exploitation', 'légion'].includes(building) && !extra.length, 'projet', 'Modèle de projet inconnu.')
   const existing = await one(db, 'SELECT * FROM eco_projects WHERE id=$1', [id])
   if (existing) {
     requireThat(existing.actor === a.id && existing.house === house && existing.fief === fief && existing.cycle === cycle &&
@@ -76,12 +80,12 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
 export async function resolveProjects(db: Db, cycle: number) {
   const results = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='préparé' ORDER BY created_at,id", [cycle])) {
-    let reason = await projectBlock(db, p.house, p.fief, cycle, p.task, p.building)
+    let reason = await projectBlock(db, p.house, p.fief, cycle, p.task, p.building,p.id)
     if (!(await authority(db, { id: p.actor, elevated: false }, p.house)).manage) reason = 'Le mandat du porteur a pris fin.'
     const cost = projectCosts[p.task as keyof typeof projectCosts], owner = houseAccount(p.house)
     if (!reason && (await available(db, owner, 'C') < cost.C || await available(db, owner, 'A', p.fief) < cost.A)) reason = 'Le financement disponible est insuffisant.'
     if (!reason) await post(db, {      
-id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'Réparation d’un ouvrage' : 'Construction d’un entrepôt',
+id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'Réparation d’un ouvrage' : p.task === 'légion' ? 'Recrutement de légion' : 'Construction · '+p.building,
       actor: p.actor, detail: { fief: p.fief, house: p.house, building: p.building, due: cycle + 1 }    
 }, [
       { asset: 'C', units: cost.C, from: owner, to: 'puits:ouvrage' },

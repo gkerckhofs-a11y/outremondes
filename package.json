@@ -18,6 +18,8 @@
     "db:backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.ts",
     "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
     "simuler:fondation": "node scripts/simuler-fondation.mjs",
+    "essai:guerres": "node --import tsx scripts/recette-guerres.ts --visite",
+    "test:guerres": "node --import tsx scripts/recette-guerres.ts",
     "test:e2e": "node --import tsx scripts/recette.ts",
     "db:reference": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts reference",
     "db:staff": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts staff"

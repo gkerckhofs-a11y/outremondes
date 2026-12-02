@@ -1,0 +1,94 @@
+import { notFound } from 'next/navigation'
+import { allowed, one, pool, rows, type Actor } from '../lib/db'
+import { activeMember, economyTest, latestCycle } from '../lib/economy-ledger'
+import { commandRight, isLord, warEnabled, warMap } from '../lib/war-command'
+import { houseRoom, rooms } from '../lib/court'
+import { Btn, Empty, Form, Page, Panel, Select } from './shared'
+import { OrderForm } from './war-order'
+
+const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
+const desk = '/jeu/armees', office = '/regie/guerres'
+export async function WarRoom({ a }: { a: Actor }) {
+  const db = pool()
+  if (!await warEnabled(db)) notFound()
+  const m = await activeMember(db, a.id)
+  if (!m) return <Page title="Conseil de guerre" room={rooms.salle}><Panel>Votre personnage doit appartenir à une Maison active.</Panel></Page>
+  const room = await houseRoom(db, m.house), cycle = await latestCycle(db), n = cycle?.number || 0
+  const sites = await warMap(db, n), lord = await isLord(db, m), label = (id: string) => sites.find(s => s.id === id)?.name || id
+  if (!sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
+  const groups = await rows(db, `SELECT g.id,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
+    FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
+  const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
+  const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
+    JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
+    AND 'COMMANDEMENT'=ANY(p.skills) ORDER BY name,p.account`, [m.house]) : []
+  const reports = await rows(db, `SELECT r.* FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
+    WHERE r.house=$1 ORDER BY r.cycle DESC,r.army`, [m.house])
+  return <Page title="Conseil de guerre" room={room} kicker={m.name}>
+    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
+    <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
+    <section id="armees"><Panel title="Armées de la Maison">
+      {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
+      {!groups.length && <Empty>Aucune légion stationnée sur la carte d’essai. L’intendance présente les projets disponibles.</Empty>}
+      {await Promise.all(groups.map(async g => {
+        const c = await commandRight(db, a.id, g.id, n)
+        const o = c ? await one(db, 'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2', [n, g.id]) : undefined
+        const local = sites.filter(s => !s.protected && s.system === sites.find(v => v.id === g.place)?.system)
+        return <article className="article" key={g.id}><h3>Garnison de {label(g.place)}</h3>
+          <p>{g.size} {g.size === 1 ? 'légion' : 'légions'} · {g.arrears} en défaut d’entretien · Dépôt de {label(g.depot)}</p>
+          <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
+          {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
+          {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
+            <OrderForm cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller }))}
+              depot={o?.instructions.depot || g.depot} initial={o?.instructions || { action: 'tenir' }} revision={o?.revision || 0} priority={o?.priority || 100} /></details>}
+          {lord && c && cycle?.trading && <details className="record"><summary>Officier et suppléant</summary>
+            <Form action="guerre" back={desk} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
+              <Select name="officier" label="Officier" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
+              <Select name="suppleant" label="Suppléant" value={c.deputy || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
+              <Btn>Enregistrer les charges</Btn></Form></details>}
+          {!c && cycle?.trading && <p>{warrant ? 'Les officiers mandatés préparent les ordres de ce groupe.' : 'La Maison attend l’enregistrement d’une décision de son Conseil pour ce cycle.'}</p>}
+        </article>
+      }))}
+    </Panel></section>
+    <Panel title="Carte de campagne"><ul className="eco-list">{sites.map(s => <li key={s.id}><span>{s.name}<small>{s.system} · {s.protected ? 'Hors opérations' : s.holder === s.controller ? 'Contrôle légitime' : 'Sous occupation'}</small></span></li>)}</ul></Panel>
+    <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
+      {reports.map(r => {
+        const b = r.result
+        return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
+          <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
+          {b.bataille && <p>{b.bataille.type === 'rencontre' ? 'Rencontre' : 'Assaut'} · {b.bataille.issue} · Force {b.bataille.force} contre {b.bataille.forcesAdverses.join(' et ')}</p>}
+          <p>Entretien réglé pour {b.entretenues} légion{b.entretenues > 1 ? 's' : ''} · {b.impayées} en défaut · {b.pertes} {b.pertes > 1 ? 'pertes' : 'perte'} au combat · {b.dissoutes} {b.dissoutes > 1 ? 'dissolutions' : 'dissolution'}.</p>
+          <p>Opérations · {credits(b.mobilisation)}. Occupation · {credits(b.occupation)}.</p>
+          {b.réserve && <p>Légions inactives regroupées à {label(b.réserve)}.</p>}
+          <p>{b.repli ? 'Repli à ' + label(b.repli) : b.position ? 'Position finale · ' + label(b.position) : 'Groupe dissous'}</p>
+        </details>
+      })}</Panel></section>
+  </Page>
+}
+export async function WarOffice({ a }: { a: Actor }) {
+  const db = pool()
+  if (!await economyTest(db) || !await allowed(db, a, 'régie')) notFound()
+  const cycle = await latestCycle(db), sites = await warMap(db, cycle?.number || 0)
+  const choices = await rows(db, `SELECT f.id,f.name,f.system_name FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id
+    WHERE f.holder IS NOT NULL AND f.controller IS NOT NULL AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL
+    AND coalesce(w.opening='ouvert',true) AND NOT EXISTS(SELECT FROM war_sites s WHERE s.fief=f.id) ORDER BY f.system_name,f.name`)
+  const houses = cycle ? await rows(db, 'SELECT h.id,h.name FROM eco_modes m JOIN houses h ON h.id=m.house WHERE m.cycle=$1 ORDER BY h.name', [cycle.number]) : []
+  const warrants = cycle?.trading ? await rows(db, 'SELECT w.house,h.name FROM war_warrants w JOIN houses h ON h.id=w.house WHERE w.cycle=$1 AND w.active ORDER BY h.name', [cycle.number]) : []
+  return <Page title="Régie des guerres" room={rooms.atlas} kicker="Campagne terrestre d’essai">
+    <nav className="subnav"><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
+    <Panel title="Fiefs du scénario"><p>Les Maisons participantes partagent cette carte. Chaque fief ajouté devient visible dans leur conseil de guerre.</p>
+      {sites.length > 0 && <ul>{sites.map(s => <li key={s.id}>{s.name} · {s.system}</li>)}</ul>}
+      {(!cycle || cycle.state === 'publié') && choices.length > 0 && <Form action="régie-guerres" back={office} values={{ operation: 'site' }}>
+        <Select name="fief" label="Fief à inclure" required items={choices.map(s => [s.id, s.name + ' · ' + s.system_name])} />
+        <label>Référence du scénario<input name="source" required maxLength={300} /></label><Btn>Inclure le fief dans l’essai</Btn></Form>}
+      {!sites.length && !choices.length && <Empty>Un fief investi et contrôlé est nécessaire. Le scénario de recette fournit une carte prête à jouer.</Empty>}</Panel>
+    {cycle?.trading && sites.length > 0 && <Panel title="Décisions des Conseils"><p>Inscrivez l’orientation déjà adoptée par le Conseil et le montant qu’il a confié à ses officiers pour ce cycle.</p>
+      <Form action="régie-guerres" back={office} values={{ operation: 'mandat', cycle: cycle.number }}>
+        <Select name="house" label="Maison" required items={houses.map(h => [h.id, h.name])} />
+        <label>Référence de la décision adoptée<input name="source" required maxLength={300} /></label>
+        <label>Crédits autorisés pour les opérations<input name="credits" type="number" min={0} max={1000000} required /></label>
+        <Btn>Inscrire la décision du Conseil</Btn></Form>
+      {warrants.length > 0 && <details className="record"><summary>Retirer une autorisation</summary><Form action="régie-guerres" back={office} values={{ operation: 'retirer-mandat', cycle: cycle.number }}>
+        <Select name="house" label="Maison mandatée" required items={warrants.map(w => [w.house, w.name])} /><Btn>Retirer le mandat de ce cycle</Btn></Form></details>}</Panel>}
+  </Page>
+}

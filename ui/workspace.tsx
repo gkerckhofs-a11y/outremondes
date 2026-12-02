@@ -1,3 +1,4 @@
+import { warEnabled } from '../lib/war-command'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { houseRoom, societies } from '../lib/court'
 import { courtSeat } from '../lib/politics'
@@ -81,6 +82,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
+  const landPilot = economicPilot && await warEnabled(db)
   const room = await houseRoom(db, h.id)
   const seat = await courtSeat(db, a.id)
   const guild = seat?.chamber === 'guildes' && societies[seat.seat]
@@ -97,6 +99,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
         <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
         {economicPilot && <a href="/jeu/intendance">Intendance et dépôts</a>}
+        {landPilot && <a href="/jeu/armees">Conseil de guerre</a>}
         <a href="#compagnons">Retrouver les compagnons</a>
       </nav>}
       {section !== 'ma-maison' && (
@@ -107,6 +110,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             <div className="actions">
               <LinkBtn href="/personnage">Mon personnage</LinkBtn>
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
+              {landPilot && <a href="/jeu/armees">Mes armées</a>}
               <a href="/regles/regles-iii">Guide des métiers</a>
             </div>
           </Panel>
