@@ -1,3 +1,4 @@
+import { gallery, societies } from './court'
 import { termsById } from './lecture'
 import { publicWorlds } from './atlas'
 import type { Metadata } from 'next'
@@ -13,6 +14,7 @@ const sections: Record<string, string> = {
   decouvrir: 'Découvrir l’Imperium',
   maisons: 'Les Maisons de l’Imperium',
   atlas: 'L’Atlas d’Outreciel',
+  institutions: 'Impérium',
   gazette: 'La Gazette impériale',
   rencontres: 'Les rencontres',
   bibliotheque: 'Grande Bibliothèque impériale',
@@ -29,7 +31,11 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
   let title = sections[section],
     description =
       'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
-  if (section === 'maisons' && id) {
+  if (section === 'institutions' && id) {
+    if (sub || !Object.hasOwn(societies, id)) return privateView
+    title = societies[id].name
+    description = societies[id].motto
+  } else if (section === 'maisons' && id) {
     const h = await one(
       pool(),
       "SELECT name,motto,description FROM houses WHERE id=$1 AND listed AND state IN ('historique','reconnu','projet','correction','soumis')",
@@ -110,7 +116,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       title,
       description: description.slice(0, 220),
       url,
-      images: [new URL('/art/cour.webp', origin()).toString()],
+      images: [new URL(gallery, origin()).toString()],
     },
   }
 }

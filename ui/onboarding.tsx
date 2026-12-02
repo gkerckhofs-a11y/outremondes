@@ -1,3 +1,4 @@
+import { houseRoom } from '../lib/court'
 import { Armorial } from './armorial'
 import { defaultArms, studioArms } from '../lib/armorial'
 import { drawingsFor } from '../lib/armorial-server'
@@ -46,14 +47,20 @@ export async function Dashboard({ a }: { a: Actor }) {
     'SELECT count(*)::int AS n FROM notifications WHERE account=$1 AND NOT seen',
     [a.id],
   )
+  const room = s?.house ? await houseRoom(db, s.house) : undefined
   return (
     <Page
+      room={room}
       title={p?.state === 'actif' ? 'Bienvenue dans l’Imperium' : 'Votre entrée dans l’Imperium'}
-      kicker="Espace joueur"
+      kicker={room ? 'Maison ' + room.name + ' · Espace joueur' : 'Espace joueur'}
     >
       {p?.state === 'actif' ? (
         <Panel title={p.sheet.nom}>
-          <LinkBtn href="/jeu">Ouvrir mon terminal</LinkBtn>
+          <div className="actions">
+            <LinkBtn href="/jeu">Ouvrir mon terminal</LinkBtn>
+            <a href="/jeu/politique?vue=conseil">Conseil de ma Maison</a>
+            <a href="/jeu/politique?vue=lettre">Mes correspondances</a>
+          </div>
         </Panel>
       ) : s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>

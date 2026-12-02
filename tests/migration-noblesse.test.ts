@@ -147,12 +147,13 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
             table,
           )
         } else assert.deepEqual(recovered.data[table], data, table)
+      assert.ok(recovered.data.political_seats.every((seat: any) => seat.holder === null))
       for (const [table, data] of Object.entries(recovered.data))
         if (!(table in upgraded.data))
           assert.equal(
             data.length,
             (
-              { welcome_worlds: 120, reception_policies: 120, welcome_settings: 1 } as Record<
+              { welcome_worlds: 120, reception_policies: 120, welcome_settings: 1, political_seats: 9 } as Record<
                 string,
                 number
               >

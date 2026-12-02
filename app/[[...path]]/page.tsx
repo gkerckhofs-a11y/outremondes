@@ -1,3 +1,5 @@
+import { SocietySalon } from '../../ui/societies'
+import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
 import { Registry } from '../../ui/registry'
 import { shareMetadata } from '../../lib/metadata'
 import { cookies } from 'next/headers'
@@ -36,6 +38,9 @@ export default async function Screen({ params, searchParams }: Props) {
     switch (route) {
       case '':
         return <Home a={a} />
+      case 'institutions':
+        if (id) return <SocietySalon id={id} a={a} />
+        return <PublicInstitutions />
       case 'decouvrir':
         return <Discover />
       case 'maisons':
@@ -76,11 +81,13 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (id === 'politique') return <Politics a={privatePage()} q={q} />
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
         return <Staff a={privatePage()} />

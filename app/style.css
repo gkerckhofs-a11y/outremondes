@@ -2269,3 +2269,11 @@ details.related-readings {
   .library-reader .book [id] { scroll-margin-block-start: 4.5rem; }
   .library-reader .index-mobile[open] { overscroll-behavior: contain; }
 }
+
+.political-nav { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-block:1rem 2rem; }
+.political-nav a { padding:.65rem .3rem; }
+.political-nav [aria-current] { border-bottom:2px solid var(--wine); font-weight:700; }
+.political-ledger { list-style:none; margin:0; padding:0; }
+.political-ledger li { border-bottom:1px solid var(--line); padding:.8rem 0; overflow-wrap:anywhere; }
+.political-ledger small { display:block; color:var(--slate); }
+.political-prose { white-space:pre-wrap; overflow-wrap:anywhere; }
