@@ -72,6 +72,22 @@ Le scénario de charge fait jouer **100 Maisons sur 26 cycles publiés**. Il ré
 
 Les invariants du grand livre sont vérifiés après chaque cycle. Les tests de domaine vérifient également la restauration des tables professionnelles peuplées dans une seconde base migrée, l’import d’une investiture ancienne et la confidentialité des données restituées aux participants. Le fichier produit par la sauvegarde administrative contient les données privées de campagne. La lecture par un joueur passe par son terminal et ses droits. [Scénario de charge](../scripts/charge-professions.ts) · [Recette de domaine](../tests/professions.test.ts) · [Parcours navigateur](../scripts/recette-professions.ts)
 
+## Suivi des 86 scénarios du cahier
+
+Les identifiants ci-dessous renvoient à la section 15 du cahier. Chaque ligne cite les parcours exercés dans cette branche et les questions qui restent pour la réception. Le nombre de tests automatisés du dépôt comprend également ceux des lots antérieurs.
+
+| Scénarios | Parcours exercés | À compléter pour la réception |
+| --- | --- | --- |
+| P01 à P07 | Catalogue initial, changement de métier, retrait de mandat, concurrence d’une étude et d’une commande, maintien du service ordinaire. | Parcours combinant changement de Maison, apprentissage et toutes les catégories d’action. |
+| P08 à P18 | Réalisations distinctes, témoin et recours, une marque par cycle, trois marques dépensées ensemble, ouvrage de maîtrise et deux pairs. | Validation des modèles d’accomplissement par métier et des cas de succession entre maîtres. |
+| P19 à P28 | Affiliation principale choisie, collaborations, absence de nouveau siège, laboratoire de guilde en Conservation, compte mandaté, version éditoriale distincte d’une commande. | Cas d’une charte nouvelle et parcours complet d’un établissement professionnel en territoire occupé. |
+| P29 à P40 | Avis de Maisons et de guilde, contrôle des bannières au gel, prestige à la clôture, distinction proclamée et demande d’ordre du jour. | Parrainage des candidatures, directions communes plus complexes, départages culturels et cas aux deux bornes du prestige. |
+| P41 à P49 | Modèle documentaire signé, financement du lancement, arrêt entre les deux cycles, reprise et lecture approfondie sur un support reconnu. | Remplacement du responsable et application d’une amélioration productive avec son coût et son fief. |
+| P50 à P60 | Deux participants, deux créneaux réservés ensemble, trois degrés locaux, reconnaissance par la régie, achat pour une Maison en Conservation, exclusivité sur deux cycles. | Passage entre systèmes, conséquences d’un passage manqué, exposition publique d’un monde nouvellement découvert et alertes de frontière. |
+| P61 à P70 | Délai du noviciat, services, sceaux constatés, second avis, investiture ancienne ou nouvelle, garde, restitution, communion et bonus du groupe principal terrestre. | Calendrier de communion avant la clôture en GN, déchéance suivie d’une nouvelle investiture et autres rites sur fiche. |
+| P71 à P81 | Adhésion et retrait, mission nominative, notification discrète, refus d’accès à un tiers, notes cumulées sur invitation et fiche papier personnelle. | Saisie officielle différée après incident réseau et intégration des dispositifs de terrain du lot 6. |
+| P82 à P86 | Simulations à blanc, concurrence, conservation, restauration, apprentissage sur mobile et salon organisé par des joueurs. | Recette collective avec des participants sur leurs propres appareils et le calendrier réel de campagne. |
+
 ## Conditions pour une campagne officielle
 
 La campagne actuelle est locale et documentaire. Les passages intersystèmes payants dépendent encore de la réception des transports du lot 3. L’application d’une amélioration productive à un fief, le remplacement d’un chercheur en cours de projet, les mandats culturels des organismes sans siège historique, le parrainage des candidatures prestigieuses et la communion utilisable avant clôture en GN demandent des modèles ou une réception complémentaires. Les supports papier personnalisés sont disponibles pour les salons. Les scans physiques et états de personnage de terrain relèvent du lot 6.
