@@ -44,6 +44,10 @@ Le [compte rendu du correctif V0.5](docs/recette-correctif-lot-1.md) présente l
 
 La Saison mondaine accueille le bal, l’enquête de salon et les missions sur cartes de la campagne d’essai. Le guide présente le parcours de l’hôte, les supports imprimables et la démonstration privée. [Guide des rencontres et de la régie mobile](docs/lot-6-rencontres.md)
 
+## Pass stratégique de Maison · lot 7
+
+Le Conseil choisit le mode de jeu et un volontaire souscrit pour la Maison dans la campagne d’essai. [Parcours, réception du lot et conditions d’ouverture](docs/lot-7-pass-strategique.md).
+
 ## Documents de conception
 
 Le Ludificateur, dossier des 29 et 30 novembre 2026. Les documents de travail sont conservés dans le [dossier Développement](https://drive.google.com/drive/folders/1mxvuC9M85gGQXKEe2dWw7gufd6jUe9gu).

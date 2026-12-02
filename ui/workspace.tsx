@@ -82,6 +82,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
+  const activeMode=cycle ? (await one(db,'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2',[cycle.number,h.id]))?.mode : undefined
   const landPilot = economicPilot && await warEnabled(db)
   const room = await houseRoom(db, h.id)
   const seat = await courtSeat(db, a.id)
@@ -132,7 +133,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       )}
       {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
       <Panel title={section === 'ma-maison' ? 'Le registre de Maison' : 'Maison ' + h.name}>
-        {h.mode && <p>{h.mode}</p>}
+        {(activeMode||h.mode) && <p>{activeMode||h.mode}</p>}
+        {economicPilot&&<a href="/jeu/pass">Pass et mode de Maison</a>}
         {h.image && (
           <a href={'/media/' + h.image} download="blason.webp">
             Télécharger le blason de la Maison

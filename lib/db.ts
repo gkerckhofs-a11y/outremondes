@@ -74,7 +74,7 @@ export async function notify(db: Db, account: string, body: string) {
 }
 export type Actor = { id: string; elevated: boolean }
 export async function allowed(db: Db, actor: Actor, role: string, scope = '') {
-  if (['régie', 'support', 'modération', 'comptes', 'canon'].includes(role) && !actor.elevated)
+  if (['régie', 'support', 'modération', 'comptes', 'canon', 'finance', 'assistance-achats', 'catalogue-marchand'].includes(role) && !actor.elevated)
     return false
   return !!(await one(db, 'SELECT 1 FROM mandates WHERE account=$1 AND role=$2 AND scope=$3', [
     actor.id,

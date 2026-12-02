@@ -1,3 +1,7 @@
+import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
+import {CommercialOffice} from '../../ui/commerce-office'
+import {allowed,pool} from '../../lib/db'
+import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
 import { WarRoom, WarOffice } from '../../ui/war'
 import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
@@ -90,6 +94,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if(id==='pass')return <PassDesk a={privatePage()}/>
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
@@ -102,6 +107,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
@@ -115,9 +121,14 @@ export default async function Screen({ params, searchParams }: Props) {
         return <Help a={a} suivi={q.suivi} />
       case 'compte': {
         const who = privatePage()
+        if(id==='achats')return <PurchaseDesk a={who}/>
+        const commercial=await economyTest(pool())
+        const manage=commercial&&(await allowed(pool(),who,'finance')||await allowed(pool(),who,'assistance-achats')||await allowed(pool(),who,'catalogue-marchand'))
         return (
           <Page title="Mon compte" kicker={who.alias}>
             <Panel>
+              {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
+              {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}
               <a href="/mot-de-passe-oublie">Renouveler mon mot de passe</a>
               <Form action="déconnexion" back="/compte">
                 <Btn quiet>Se déconnecter</Btn>
@@ -137,8 +148,8 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'mot-de-passe-oublie':
       case 'confirmer-compte':
         return <AuthPage path={route} q={q} />
+      case 'offres':return <OfferPage/>
       case 'gazette':
-      case 'offres':
       case 'rencontres':
       case 'confidentialite':
       case 'conditions':

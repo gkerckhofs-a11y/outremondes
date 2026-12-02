@@ -1,3 +1,4 @@
+import { projectModes } from './pass-mode'
 import { resolveCommunions } from './professional-chapters'
 import { freezeProfessions, closeProfessions } from './professional-actions'
 import { openWar, closeWar, freezeWar, registerLegion } from './war-cycle'
@@ -14,7 +15,7 @@ async function openBooks(db: Db, n: number) {
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
-  await db.query(`INSERT INTO eco_modes SELECT $1,id,CASE WHEN mode='Expansion' THEN 'Expansion' ELSE 'Conservation' END
+  if (!await projectModes(db,n)) await db.query(`INSERT INTO eco_modes SELECT $1,id,CASE WHEN mode='Expansion' THEN 'Expansion' ELSE 'Conservation' END
     FROM houses WHERE state IN ('reconnu','historique')`, [n])
   const effects = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='exécuté' ORDER BY id", [n - 1])) {
@@ -99,6 +100,10 @@ export async function calculate(db: Db, n: number, step: CycleStep) {
   return { cycle: n, step, ...result, totals, hash }
 }
 export async function forecast(db: Db, n: number, step: CycleStep) {
+  // A concurrent publication may have committed between loading the form and previewing it.
+  const published = await one<{report: Awaited<ReturnType<typeof calculate>>}>(db,
+    'SELECT report FROM eco_published_reports WHERE cycle=$1 AND step=$2', [n, step])
+  if (published) return published.report
   // Runs the exact posting and invariant checks on the caller's transaction; no changes escape this savepoint.
   await db.query('SAVEPOINT eco_forecast')
   try { return await calculate(db, n, step) }
@@ -132,6 +137,7 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
 id: key, cycle: n, kind: 'cycle', label: step === 'ouvrir' ? 'Ouverture du cycle' : 'Publication du cycle',
       actor: a.id, detail: { hash: report.hash, totals: report.totals }    
 }, [])
+    await db.query('INSERT INTO eco_published_reports(cycle,step,report) VALUES($1,$2,$3)', [n,step,report])
     if (step === 'publier') await db.query("UPDATE eco_cycles SET state='publié',result=$2 WHERE number=$1", [n, report.hash])
   }
   await audit(db, a.id, 'économie.' + f.operation, String(n), 'Campagne d’essai')
