@@ -111,13 +111,38 @@ export async function seed() {
   }
   return entries.length
 }
-export async function staff(email: string) {
+export async function staff(email: string, commercialRole?: string) {
+  if (commercialRole)
+    requireThat(
+      ['finance', 'assistance-achats', 'catalogue-marchand'].includes(commercialRole),
+      'mandat',
+      'Rôle commercial inconnu.',
+    )
   const uri = await transaction(async (db) => {
     const a = await one(
       db,
-      'SELECT id,email,otp_secret FROM accounts WHERE email=$1 AND verified AND NOT suspended',
+      'SELECT id,email,otp_secret,kind FROM accounts WHERE email=$1 AND verified AND NOT suspended',
       [email.toLowerCase()],
     )
+    if (commercialRole) {
+      requireThat(
+        process.env.CAMPAIGN_KIND === 'test' &&
+          a?.kind === 'test' &&
+          (await one(db, "SELECT 1 FROM campaign WHERE kind='test'")),
+        'essai',
+        'Un compte fictif vérifié de la campagne de recette est requis.',
+      )
+      await db.query('INSERT INTO mandates(account,role) VALUES($1,$2) ON CONFLICT DO NOTHING', [
+        a.id,
+        commercialRole,
+      ])
+      await db.query('INSERT INTO pass_admin_log(actor,operation,source) VALUES($1,$2,$3)', [
+        a.id,
+        'habilitation',
+        commercialRole,
+      ])
+      if (a.otp_secret) return null
+    }
     requireThat(
       a && !a.otp_secret,
       'compte',
@@ -130,10 +155,13 @@ export async function staff(email: string) {
     })
     await db.query('UPDATE accounts SET otp_secret=$2 WHERE id=$1', [a.id, otp.secret.base32])
     await db.query('DELETE FROM sessions WHERE account=$1', [a.id])
-    await setStaff(db, a.id)
-    await audit(db, a.id, 'exploitation.habiliter_régie', a.id)
+    if (!commercialRole) {
+      await setStaff(db, a.id)
+      await audit(db, a.id, 'exploitation.habiliter_régie', a.id)
+    }
     return otp.toString()
   })
+  if (!uri) return
   await mkdir(process.env.OUTREMONDES_LOCAL_DIR || '.local', { recursive: true, mode: 0o700 })
   await writeFile(
     join(process.env.OUTREMONDES_LOCAL_DIR || '.local', `activation-regie-${Date.now()}.txt`),

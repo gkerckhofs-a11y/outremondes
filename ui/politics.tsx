@@ -1,3 +1,4 @@
+import {economyTest} from '../lib/economy-ledger'
 import { houseRoom, rooms, societies } from '../lib/court'
 import { SocietyDirectory } from './societies'
 import { SocialCalendar } from './social-calendar'
@@ -169,6 +170,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       <div><dt>Membres du Conseil</dt><dd>{houseMembers.length}</dd></div>
       <div><dt>Traités de la Maison</dt><dd>{treaties.length}</dd></div>
     </dl>
+    {await economyTest(db)&&<Panel title="Mode stratégique"><a href="/jeu/pass">Délibérer sur le mode de la Maison</a></Panel>}
     <Panel title="Traités entre Maisons"><Dossiers items={treaties}/>
       <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details>
     </Panel>

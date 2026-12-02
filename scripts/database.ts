@@ -19,6 +19,11 @@ try {
     case 'seed':
       console.log(await seed(), 'comptes de test créés. Accès dans .local/.')
       break
+    case 'commerce':
+      if (!process.argv[4]) throw Error('Indiquez le rôle commercial d’essai.')
+      await staff(process.argv[3] || '', process.argv[4])
+      console.log('Mandat commercial d’essai enregistré.')
+      break
     case 'staff':
       await staff(process.argv[3] || '')
       console.log('URI de configuration du second facteur enregistrée dans .local/.')

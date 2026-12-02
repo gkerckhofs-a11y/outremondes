@@ -1,3 +1,4 @@
+import {commerce,commercialStaff} from '../../../lib/pass-actions'
 import {encounterAction} from '../../../lib/encounter-actions'
 import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
 import { staffWar, warAction } from '../../../lib/war-command'
@@ -167,6 +168,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'commerce':
+              dest=await commerce(db,a,f);break
+            case 'régie-commerce':
+              dest=await commercialStaff(db,a,f);break
             case 'social':
               dest=await socialAction(db,a,f)
               break

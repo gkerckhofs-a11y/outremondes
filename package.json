@@ -26,6 +26,8 @@
     "test:professions": "node --import tsx scripts/recette-professions.ts",
     "essai:professions": "node --import tsx scripts/recette-professions.ts --visite",
     "charge:professions": "node --import tsx scripts/charge-professions.ts",
+    "db:commerce": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts commerce",
+    "test:commerce": "node --import tsx scripts/recette-commerce.ts",
     "test:rencontres": "node --import tsx scripts/recette-rencontres.ts",
     "essai:rencontres": "node --import tsx scripts/recette-rencontres.ts --visite"
   },

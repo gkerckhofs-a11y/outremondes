@@ -818,23 +818,6 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   )
 }
 export async function Info({ path }: { path: string }) {
-  if (path === 'offres')
-    return (
-      <Page
-        title="Jouer gratuitement"
-        kicker="Les offres"
-        intro="Le compte, le personnage, la Maison et le mode Conservation sont gratuits."
-      >
-        <Panel title="Conservation et Expansion">
-          <p>
-            Le Pass stratégique collectif est envisagé pour les Maisons souhaitant étendre leur
-            domaine. Le prix indicatif du cahier de conception est de 9 € par Maison et par mois.
-            Les ventes sont fermées pendant le pilote.
-          </p>
-          <a href="/inscription">Rejoindre l’Imperium</a>
-        </Panel>
-      </Page>
-    )
   const titles: Record<string, string> = {
     gazette: 'La Gazette impériale',
     rencontres: 'Les rencontres',

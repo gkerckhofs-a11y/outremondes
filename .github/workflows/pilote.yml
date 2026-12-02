@@ -27,3 +27,4 @@ jobs:
       - run: npm run test:guerres
       - run: npm run test:professions
       - run: npm run test:rencontres
+      - run: npm run test:commerce
