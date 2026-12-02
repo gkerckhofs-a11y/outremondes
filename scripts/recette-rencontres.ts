@@ -232,6 +232,23 @@ try {
     checked(
       'Photo du QR et saisie du code : même lecture, refus d’un tiers et lien conservé à la connexion'
     )
+    await h.goto(event + '&vue=atelier')
+    await h.getByText('Proposer une carte de rôle', { exact: true }).click()
+    await h.getByLabel('Interprète pressenti').selectOption(f.scholar.id)
+    await h.getByLabel('Présentation en scène').selectOption('identité masquée')
+    await h.getByLabel('Nom de scène').fill('La dame de l’Équinoxe')
+    await h
+      .getByLabel('Indication privée pour l’interprète')
+      .fill('Une lettre venue du pavillon de verre.')
+    await h.getByRole('button', { name: 'Proposer le rôle personnel' }).click()
+    await g.goto(event + '&vue=atelier')
+    await g.getByRole('button', { name: 'Prendre ce rôle pour la scène' }).click()
+    await expect(g.getByText('La dame de l’Équinoxe · identité masquée')).toBeVisible()
+    await h.reload()
+    expect(await h.content()).not.toContain('Une lettre venue du pavillon de verre.')
+    checked(
+      'Rôle secondaire en salon : proposition personnelle, consentement et nom de scène sans exposition du brief'
+    )
     await g.goto(event)
     await g.getByText('Consignes et interruption du jeu', { exact: true }).click()
     await g.getByRole('button', { name: 'Suspendre le jeu' }).click()
@@ -288,6 +305,13 @@ try {
     await expect(g.getByText('reconnue', { exact: true })).toBeVisible()
     await g.getByRole('heading', { name: 'Lecture du pli ducal' }).scrollIntoViewIfNeeded()
     await capture(g, 'mission-reconnue')
+    await r.getByText('Rectifier un acte reconnu', { exact: true }).click()
+    await r.getByLabel('Décision de correction').selectOption('précision')
+    await r.getByLabel('Motif de la rectification').fill('La référence du plumier a été vérifiée.')
+    await r.getByLabel('Preuve rectifiée ou point à réexaminer').fill('Folio authentifié, pièce 14.')
+    await r.getByRole('button', { name: 'Consigner la rectification' }).click()
+    await g.reload()
+    await expect(g.getByText(/Rectification 1 · précision/)).toBeVisible()
     checked(
       'Mission sur mobile et ordinateur : choix du joueur, mandat indépendant, rapport puis reconnaissance au greffe'
     )

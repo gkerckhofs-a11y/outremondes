@@ -23,6 +23,9 @@ const atlasTables = [
   'welcome_settings',
   'official_name_history',
 ] as const
+const reviewMigration = '015-distribution-et-rectifications.sql'
+const reviewTables = ['gn_roles','gn_fact_reviews'] as const
+const isReview = (table: string) => reviewTables.some(t=>t===table)
 const encounterMigration = '014-rencontres.sql'
 const encounterTables = ['gn_events','gn_delegations','gn_guest_options','gn_programme','gn_appointments','gn_partners','gn_seats','gn_scenarios','gn_props','gn_editions','gn_shares','gn_messages','gn_incidents','gn_templates','gn_effect_plans','gn_template_events','gn_missions','gn_scene_cards','gn_treatments','gn_facts','gn_effects','gn_windows','gn_goals','gn_referees','gn_findings','gn_scores','gn_receipts'] as const
 const isEncounter = (table: string) => encounterTables.some(t=>t===table)
@@ -75,6 +78,7 @@ const tables = [
   ...warTables,
   ...professionalTables,
   ...encounterTables,
+  ...reviewTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -92,6 +96,7 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(reviewMigration) || !isReview(t)) &&
         (migrations.includes(encounterMigration) || !isEncounter(t)) &&
         (migrations.includes(professionalMigration) || !isProfessional(t)) &&
         (migrations.includes(warMigration) || !isWar(t)) &&
@@ -138,7 +143,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -167,6 +172,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isReview(t) && !schema.includes(reviewMigration)) continue
       if (isEncounter(t) && !schema.includes(encounterMigration)) continue
       if (isProfessional(t) && !schema.includes(professionalMigration)) continue
       if (isWar(t) && !schema.includes(warMigration)) continue
@@ -205,6 +211,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isReview(t) && !copy.migrations.includes(reviewMigration)) continue
       if (isEncounter(t) && !copy.migrations.includes(encounterMigration)) continue
       if (isProfessional(t) && !copy.migrations.includes(professionalMigration)) continue
       if (isWar(t) && !copy.migrations.includes(warMigration)) continue

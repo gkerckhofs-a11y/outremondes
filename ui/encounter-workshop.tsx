@@ -4,6 +4,7 @@ import { participantProps } from '../lib/encounter-props'
 import { civilSkills } from '../lib/professional'
 import { eventUrl, fieldDesk } from '../lib/encounter-formats'
 import { Act, options, QRCard, Tick } from './encounter-common'
+import { Distribution } from './encounter-roles'
 import { Scan } from './encounter-scan'
 import { PrintReading } from './professional-print'
 import { Area, Empty, Input, Panel, Select, type R } from './shared'
@@ -182,6 +183,7 @@ export async function Workshop({
           )}
         </Panel>
       )}
+      <Distribution a={a} v={v} />
       <Panel title="Indices de la rencontre">
         {props.length ? (
           props.map((p) => (

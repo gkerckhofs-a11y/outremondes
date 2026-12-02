@@ -12,7 +12,7 @@ Le bal, le conseil, le mariage, les funérailles, le banquet, le salon littérai
 
 ## Préparer une enquête
 
-Dans **Indices**, l’hôte écrit la situation, la question, le dénouement et une manière de participer par écrit. Chaque indice peut porter jusqu’à trois notes réservées aux compétences du Livre des Métiers. L’hôte choisit l’ouverture anticipée et la faculté de transmettre une lecture par missive. Une révision conserve le code court, crée une nouvelle édition et conserve les preuves des éditions antérieures.
+Dans **Indices**, l’hôte écrit la situation, la question, le dénouement et une manière de participer par écrit. Chaque indice peut porter jusqu’à trois notes réservées aux compétences du Livre des Métiers. Une carte de rôle secondaire ou d’identité masquée propose un nom de scène et une indication privée. L’interprète choisit personnellement de la prendre ou de la rendre. L’hôte choisit l’ouverture anticipée et la faculté de transmettre une lecture par missive. Une révision conserve le code court, crée une nouvelle édition et conserve les preuves des éditions antérieures.
 
 | Support | Préparation et lecture |
 | --- | --- |
@@ -30,7 +30,7 @@ Le téléphone peut ouvrir le QR avec son appareil photo ou lire une photo dans 
 2. L’hôte propose la mission. Le participant choisit de l’accepter ou de se retirer. Le greffe désigne un référent indépendant parmi les invités confirmés et fixe le cycle de validité. Une révision du contenu rouvre la demande et le consentement.
 3. Le référent ouvre la mission pendant la rencontre. Pour un exercice de table, la régie prépare une phase, un objectif symbolique et un critère observable. Les arbitres consignent séparément leurs observations. Une décision motivée du greffe fixe le résultat de l’objectif et garde la trace des corrections.
 4. Si le jeu s’interrompt, le signal oral vaut immédiatement. Le bouton **Suspendre le jeu** suspend les phases ouvertes. Après une reprise autorisée par la régie, le référent rouvre sa phase. Le signalement confidentiel dispose d’un dossier distinct.
-5. Le référent dépose le rapport. La régie vérifie la preuve. Une double soumission de la même décision enregistre un seul résultat. Un point stratégique vise le groupe principal sur le lieu et au cycle annoncés. Une neutralisation de fortification est limitée au même assaut. Le plateau gelé n’accepte plus d’effet pour ce cycle.
+5. Le référent dépose le rapport. La régie vérifie la preuve. Une double soumission de la même décision enregistre un seul résultat. Un point stratégique vise le groupe principal sur le lieu et au cycle annoncés. Une neutralisation de fortification est limitée au même assaut. Une rectification garde le motif et la preuve antérieure. Le greffe peut retirer l’effet du plateau avant le gel ou signaler une connaissance pour réexamen. Le plateau gelé n’accepte plus d’effet pour ce cycle.
 6. La carte volontaire de scène écrite prévoit une alternative, une échéance et un retrait libre. Une intervention fictive sur carte emploie la compétence reconnue du joueur. Le référent confirme la remise en jeu entre les phases.
 
 ### Papier et reprise réseau
@@ -57,7 +57,7 @@ Pour une visite privée, lancer `npm run essai:rencontres` après la constructio
 | Transaction et reprise | Les essais PostgreSQL couvrent la dernière place simultanée, les refus, la reprise d’une même requête, les mandats, le retrait d’une lecture, le gel, les décisions contradictoires et la restauration dans une autre base. |
 | Continuité des lots précédents | Les suites générales, terrestres et professionnelles s’exécutent sur des campagnes isolées. La simulation des professions couvre cent Maisons et vingt-six cycles. |
 
-[Scénario navigateur](../scripts/recette-rencontres.ts) · [Tests PostgreSQL](../tests/rencontres.test.ts) · [Captures de la recette](recette-lot-6)
+[Suivi des 94 cas du cahier](recette-lot-6/suivi-des-cas.md) · [Scénario navigateur](../scripts/recette-rencontres.ts) · [Tests PostgreSQL](../tests/rencontres.test.ts) · [Captures de la recette](recette-lot-6)
 
 ## Réception en conditions réelles
 

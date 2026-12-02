@@ -3,12 +3,14 @@ import { field, one, rows, requireThat, type Db, type Fields } from './db'
 import { profile, uuid, mayContact, writing } from './professional'
 import { salon, salonCard } from './professional-salons'
 import { eventAccess, version, type GuestActor, type EventView } from './encounter-access'
+import { sceneRole } from './encounter-roles'
 import { accepted } from './encounter-events'
 import { eventUrl, fieldDesk } from './encounter-formats'
 export async function workshop(db: Db, a: GuestActor, v: EventView, f: Fields) {
   const { e, power } = v,
     id = e.event,
     op = f.operation
+  if (op === 'proposer-rôle' || op === 'répondre-rôle') return sceneRole(db, a, v, f)
   if (op === 'transmettre-note') return shareNote(db, a, v, f)
   if (op === 'approfondir' || op === 'retirer-lecture') {
     const reading = await readProp(db, a, f.code),

@@ -11,6 +11,7 @@ import { readProp } from '../lib/encounter-props'
 import { planEffect, applyEffect } from '../lib/encounter-effects'
 import { resolveLand } from '../lib/war-resolver'
 import { freezeWar } from '../lib/war-cycle'
+import { stageNames } from '../lib/encounter-roles'
 import { myMeetings } from '../lib/encounter-court'
 import { encounterAction } from '../lib/encounter-actions'
 import { salonCard } from '../lib/professional-salons'
@@ -258,6 +259,30 @@ test('Modèle du greffe et objet du chapitre : provenance protégée, accès dé
   assert.equal(itemRead?.prop.object_id, item)
   assert.equal((await get('SELECT count(*) n FROM pro_custody WHERE item=$1', [item]))?.n, '0')
 })
+test('Distribution : rôle secondaire ou masqué, accord individuel, identité du compte et droits inchangés', async () => {
+  const counts = async () =>
+    get(
+      'SELECT (SELECT count(*) FROM accounts) users,(SELECT count(*) FROM pro_affiliations) affiliates,(SELECT count(*) FROM eco_moves) entries,(SELECT count(*) FROM political_voters) votes,(SELECT skills FROM people WHERE id=$1) skills',
+      [f.cartographer.person]
+    )
+  const before = await counts()
+  for (const kind of ['rôle secondaire', 'identité masquée']) {
+    await send(f.artist, 'proposer-rôle', {
+      destinataire: f.cartographer.id,
+      genre: kind,
+      nom: 'L’hôte du miroir',
+      texte: 'Lecture confidentielle d’une lettre.',
+    })
+    const role = (await get("SELECT id FROM gn_roles WHERE event=$1 AND state='proposé'", [id]))!.id
+    assert.deepEqual(await stageNames(pool(), id), [])
+    await assert.rejects(send(f.peer, 'répondre-rôle', { role, choix: 'oui' }), /indisponible/)
+    await send(f.cartographer, 'répondre-rôle', { role, choix: 'oui' })
+    assert.deepEqual(await stageNames(pool(), id), [{ name: 'L’hôte du miroir', kind }])
+    assert.equal((await detail(f.cartographer))?.host, false)
+    await send(f.cartographer, 'répondre-rôle', { role, choix: 'retirer' })
+  }
+  assert.deepEqual(await counts(), before)
+})
 test('Mandat de programme limité, entretien consenti, conflit privé et révocation', async () => {
   await send(f.artist, 'déléguer', { destinataire: f.peer.id, portee: 'programme', choix: 'oui' })
   await assert.rejects(send(f.peer, 'scénario', { version: '0' }), /atelier/)
@@ -464,6 +489,43 @@ test('Rapport papier après la rencontre, daté, mandaté et rejouable avant le 
     ])
   }
 })
+test('Rectification du greffe : preuve antérieure, motif, version et instruction d’un réexamen sans second effet', async () => {
+  const a = {
+    mission: mid,
+    version: '2',
+    acte_version: '0',
+    decision: 'précision',
+    motif: 'Le numéro du carton joint a été relu.',
+    preuve: 'Fiche P-14 certifiée.',
+  }
+  const prior = (await get('SELECT evidence FROM gn_facts WHERE mission=$1', [mid]))!.evidence
+  await send(f.staff, 'rectifier-acte', a, true)
+  const review = await get('SELECT * FROM gn_fact_reviews WHERE mission=$1 AND revision=1', [mid])
+  assert.equal(review?.prior_evidence, prior)
+  assert.equal((await get('SELECT evidence FROM gn_facts WHERE mission=$1', [mid]))?.evidence, a.preuve)
+  await assert.rejects(send(f.staff, 'rectifier-acte', a, true), /changé/)
+  await send(
+    f.staff,
+    'rectifier-acte',
+    {
+      ...a,
+      acte_version: '1',
+      decision: 'réexamen',
+      preuve: 'Vérifier le témoignage sur le numéro de rayon.',
+    },
+    true
+  )
+  assert.equal((await get('SELECT evidence FROM gn_facts WHERE mission=$1', [mid]))?.evidence, a.preuve)
+  assert.equal(
+    (
+      await get('SELECT count(*) n FROM pro_lead_readers WHERE lead=$1 AND person=$2', [
+        f.lead,
+        f.scholar.person,
+      ])
+    )?.n,
+    '1'
+  )
+})
 test('Modification substantielle, retrait des lectures et des rendez-vous, duplication sans droits, campagne officielle fermée', async () => {
   const before = (await detail(f.artist))!.e
   await send(f.artist, 'modifier', {
@@ -518,7 +580,35 @@ test('Plateau abstrait : effet annoncé, unique par bataille, gel du cycle et ab
     transaction((db) => applyEffect(db, target)),
     /déjà/
   )
+  const correction = {
+    operation: 'rectifier-acte',
+    requete: randomUUID(),
+    rencontre: id,
+    mission: trial,
+    version: '1',
+    acte_version: '0',
+    decision: 'retirer du plateau',
+    preuve: 'Référence d’essai retirée.',
+    motif: 'Répétition de rapprochement.',
+  }
+  await assert.rejects(
+    transaction(async (db) => {
+      await encounterAction(db, f.staff, correction, true)
+      assert.equal(await one(db, 'SELECT FROM gn_effects WHERE mission=$1', [trial]), undefined)
+      assert.equal(
+        (await one(db, 'SELECT impact FROM gn_fact_reviews WHERE mission=$1', [trial]))?.impact.plateau
+          .army,
+        army
+      )
+      throw Error('Fin de la répétition transactionnelle')
+    }),
+    /Fin de la répétition/
+  )
   await transaction((db) => freezeWar(db, 1))
+  await assert.rejects(
+    transaction((db) => encounterAction(db, f.staff, correction, true)),
+    /gelée/
+  )
   assert.equal(
     (
       await get(

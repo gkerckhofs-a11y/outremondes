@@ -3,6 +3,7 @@ import { audit, field, notify, one, permit, requireThat, type Actor, type Db, ty
 import { economyTest, openForOrders } from './economy-ledger'
 import { member } from './politics'
 import { uuid } from './professional'
+import { correctFact } from './encounter-corrections'
 import { planEffect, applyEffect } from './encounter-effects'
 import { accepted } from './encounter-events'
 import { eventRecord, instant, version, type GuestActor, type EventView } from './encounter-access'
@@ -315,7 +316,8 @@ export async function missionOffice(db: Db, a: Actor, f: Fields) {
     const m = await missionRecord(db, uuid(f.mission))
     requireThat(m && m.event === id, 'mission', 'Mission indisponible.')
     version(f.version, m.revision)
-    if (op === 'refuser') {
+    if (op === 'rectifier-acte') await correctFact(db, a, m, f)
+    else if (op === 'refuser') {
       requireThat(
         ['soumise', 'prévalidée', 'soumise au greffe'].includes(m.state),
         'mission',

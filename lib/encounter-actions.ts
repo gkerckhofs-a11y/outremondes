@@ -65,6 +65,8 @@ export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false
           'support',
           'retirer-support',
           'transmettre-note',
+          'proposer-rôle',
+          'répondre-rôle',
           'approfondir',
           'retirer-lecture',
         ].includes(f.operation)

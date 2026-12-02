@@ -147,6 +147,10 @@ async function offerNext(db: Db, id: string, cap: number | null) {
 }
 async function removeArrangements(db: Db, id: string, account: string | null) {
   await db.query(
+    "UPDATE gn_roles SET state='retiré' WHERE event=$1 AND ($2::uuid IS NULL OR participant=$2) AND state<>'retiré'",
+    [id, account]
+  )
+  await db.query(
     `UPDATE gn_appointments a SET state='retiré' FROM gn_programme p WHERE a.slot=p.id AND p.event=$1 AND
     ($2::uuid IS NULL OR EXISTS(SELECT FROM gn_partners x WHERE x.appointment=a.id AND x.account=$2))`,
     [id, account]

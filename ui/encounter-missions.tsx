@@ -44,6 +44,14 @@ async function Mission({
           'account'
         )
       : []
+  const reviews =
+    m.state === 'reconnue'
+      ? await rows(
+          db,
+          'SELECT revision,decision,reason,amendment FROM gn_fact_reviews WHERE mission=$1 ORDER BY revision',
+          [m.id]
+        )
+      : []
   const effect = await one(
     db,
     'SELECT e.*,f.name FROM gn_effect_plans e JOIN fiefs f ON f.id=e.site WHERE model=$1',
@@ -82,6 +90,31 @@ async function Mission({
         </p>
       )}
       {m.verification && <p>Décision du greffe · {m.verification}</p>}
+      {reviews.map((x) => (
+        <p key={x.revision}>
+          Rectification {x.revision} · {x.decision} · {x.reason} · {x.amendment}
+        </p>
+      ))}
+      {staff && m.state === 'reconnue' && (
+        <details className="record">
+          <summary>Rectifier un acte reconnu</summary>
+          <Act
+            {...common}
+            op="rectifier-acte"
+            values={{ ...common.values, acte_version: reviews.length }}
+            label="Consigner la rectification"
+          >
+            <Select
+              name="decision"
+              label="Décision de correction"
+              items={['précision', 'retirer du plateau', 'réexamen']}
+              required
+            />
+            <Area name="motif" label="Motif de la rectification" required />
+            <Area name="preuve" label="Preuve rectifiée ou point à réexaminer" required />
+          </Act>
+        </details>
+      )}
       {who && m.state === 'soumise' && !m.consent && (
         <Act
           {...common}
