@@ -165,7 +165,7 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
         : await one(db, 'INSERT INTO works(category) VALUES($1) RETURNING *', [category]))
     let imagesFrom: number | null = w!.public_version
     let collaboratorsFrom: number | undefined
-    if (wiki && f.illustrationsDepuis) {
+    if (wiki && f.illustrationsDepuis && f.illustrationsDepuis !== '0') {
       const sourceVersion = Number(f.illustrationsDepuis)
       requireThat(Number.isSafeInteger(sourceVersion) && sourceVersion > 0, 'édition', 'Version introuvable.')
       const source = await one(
