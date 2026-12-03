@@ -8,6 +8,7 @@ import { session } from '../../lib/auth'
 import { safePath } from '../../lib/db'
 import { Home, Discover, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
 import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboarding'
+import { Wiki } from '../../ui/wiki'
 import { Terminal, Help, Contributions, Recruiting } from '../../ui/workspace'
 import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
@@ -60,11 +61,12 @@ export default async function Screen({ params, searchParams }: Props) {
         )
       case 'regles':
       case 'bibliotheque':
+        if (route === 'bibliotheque' && id === 'wiki') return <Wiki slug={third} a={a} query={q.q} />
         if (route === 'bibliotheque' && id === 'lignages' && third)
           return <Lineage id={third} q={q} />
         if (route === 'bibliotheque' && id === 'contribuer')
           return <Contributions a={privatePage()} q={q} />
-        return <Library path={path} q={q} />
+        return <Library path={path} q={q} a={a} />
       case 'accueil':
         return <Dashboard a={privatePage()} />
       case 'recrutement':

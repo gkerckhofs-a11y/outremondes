@@ -208,3 +208,25 @@ body {
   .salon-art, .page-head:after, .page-head:before { display:none; }
   .salon-head, .salon-head .eyebrow, .salon-head .intro { color:black; }
 }
+
+.wiki-panel { min-width: 0 }
+.wiki-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.25rem }
+.wiki-table { width: 100%; border-collapse: collapse; line-height: 1.5 }
+.wiki-table th, .wiki-table td { text-align: left; vertical-align: top; padding: .8rem; border-bottom: 1px solid currentColor }
+.wiki-table small { display: block; margin-top: .3rem }
+@media (max-width: 700px) {
+  .wiki-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .wiki-table, .wiki-table tbody, .wiki-table tr, .wiki-table th, .wiki-table td { display: block }
+  .wiki-table tr { padding-block: .8rem; border-bottom: 1px solid currentColor }
+  .wiki-table th, .wiki-table td { padding: .3rem 0; border: 0 }
+  .wiki-table th { font-size: 1.15em }
+  .wiki-table td::before { content: attr(data-label); display: block; font-size: .85em; font-weight: bold }
+}
+.edition-gallery figure { max-width: 62rem; margin: 1.4rem auto }
+.edition-gallery img, .edition-preview { display: block; max-width: 100%; height: auto; margin: 0 auto }
+.edition-gallery img { max-height: 65vh; object-fit: contain }
+.edition-gallery figcaption { margin-top: .5rem; text-align: center }
+.edition-gallery figcaption small { display: block }
+.edition-preview { max-height: 14rem; margin: .5rem 0 }
+.edition-input fieldset { display: grid; gap: .6rem; min-width: 0; margin: 1rem 0 }
+.edition-input input[type=file] { max-width: 100% }
