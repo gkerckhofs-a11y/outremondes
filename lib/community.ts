@@ -14,7 +14,10 @@ import {
 } from './db'
 import { getPerson } from './characters'
 
+import { requireWikiSkill, wikiByCategory, wikiSections } from './wiki'
+
 export const editorial: Record<string, string> = {
+  ...Object.fromEntries(wikiSections.map(s => [s.category, s.scope])),
   'Article historique': 'archives',
   'Article scientifique': 'sciences',
   'Article artistique': 'arts',
@@ -108,12 +111,15 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
 export async function editWork(db: Db, a: Actor, f: Fields) {
   const existing = f.ouvrage ? await one(db, 'SELECT * FROM works WHERE id=$1', [f.ouvrage]) : null
   requireThat(!f.ouvrage || existing, 'article', 'Article introuvable.')
+  if (existing && wikiByCategory.has(existing.category))
+    requireThat(!existing.hidden, 'article', 'Cette notice est retirée.')
   if (f.choix === 'proposer' || f.choix === 'brouillon') {
     const category = existing?.category || f.catégorie
     requireThat(Object.hasOwn(editorial, category), 'catégorie', 'Catégorie inconnue.')
     const person = await getPerson(db, a.id),
       mandate = await allowed(db, a, 'éditer', editorial[category])
-    requireThat(
+    if (wikiByCategory.has(category)) await requireWikiSkill(db, a.id, category)
+    else requireThat(
       editorial[category] === 'rédaction' ? mandate : person?.state === 'actif' || mandate,
       'contributeur',
       'Cette contribution demande un personnage actif ou un mandat éditorial.',
@@ -197,6 +203,9 @@ export async function editWork(db: Db, a: Actor, f: Fields) {
       'version_obsolète',
       'Seul l’auteur peut soumettre ce brouillon.',
     )
+    await requireWikiSkill(db, a.id, existing.category)
+    requireThat(e.base_version === existing.public_version, 'version_obsolète',
+      'La version publiée a changé. Rapprochez les textes avant de soumettre.')
     await db.query("UPDATE editions SET state='soumis' WHERE work=$1 AND version=$2", [
       e.work,
       e.version,
@@ -219,6 +228,7 @@ export async function editWork(db: Db, a: Actor, f: Fields) {
     'décision',
     'Décision inconnue.',
   )
+  if (f.choix === 'publier') await requireWikiSkill(db, e.author, existing.category)
   const note = field(f, 'motif', 1000, f.choix !== 'publier')
   await db.query(
     `UPDATE editions SET state=$3,reviewer=$4,note=$5,published_at=CASE WHEN $3='publié' THEN now() END WHERE work=$1 AND version=$2`,

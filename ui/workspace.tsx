@@ -10,6 +10,7 @@ import { PrivateNobility } from './nobility'
 import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { editorial, publicFamily, publicWorks } from '../lib/community'
 import { getPerson } from '../lib/characters'
 import {
@@ -364,23 +365,33 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
   const rr = await rows(
     db,
     `SELECT e.*,w.category,w.public_version FROM editions e JOIN works w ON w.id=e.work
-    WHERE e.author=$1 OR w.category=ANY($2::text[]) ORDER BY e.version DESC`,
+    WHERE (NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (e.author=$1 OR w.category=ANY($2::text[])) ORDER BY e.version DESC`,
     [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
   )
   const picked = q.edition
     ? rr.find((x) => x.work === q.ouvrage && String(x.version) === q.edition)
     : undefined
   const selected = picked || target
+  const rights = await wikiRights(db, a.id)
+  const requested = wikiSections.find(s => s.slug === q.rubrique)
+  const canWrite = (category: string) => {
+    const section = wikiByCategory.get(category)
+    return section ? rights.has(section.id) : editorial[category] !== 'rédaction' || scopes.includes('rédaction')
+  }
+  const category = selected?.category || requested?.category
+  const writable = (!q.ouvrage || !!selected) && (!q.rubrique || !!requested)
+    && (!category || canWrite(category))
   const notes = await rows(
     db,
     `SELECT n.work,n.version,n.body,n.created_at FROM editorial_notes n JOIN editions e
-    ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work WHERE e.author=$1 OR w.category=ANY($2::text[])
+    ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work WHERE (NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (e.author=$1 OR w.category=ANY($2::text[]))
     ORDER BY n.created_at`,
     [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
   )
   return (
     <Page title="Atelier de la bibliothèque" kicker="Contributions et relectures">
-      <Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
+      <nav className="reader-crumb"><a href="/bibliotheque/wiki">Rubriques du wiki</a></nav>
+      {writable ? <Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
         <Form
           action="édition"
           back="/bibliotheque/contribuer"
@@ -395,9 +406,8 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             <Select
               name="catégorie"
               label="Collection"
-              items={Object.keys(editorial).filter(
-                (k) => editorial[k] !== 'rédaction' || scopes.includes('rédaction'),
-              )}
+              items={Object.keys(editorial).filter(canWrite)}
+              value={requested?.category}
               required
             />
           )}
@@ -421,7 +431,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             </Btn>
           </div>
         </Form>
-      </Panel>
+      </Panel> : <p className="panel">La rédaction de cette notice est indisponible pour votre personnage.</p>}
       <Panel title="Versions accessibles">
         {!rr.length && <Empty>Aucune contribution.</Empty>}
         {rr.map((e) => (
@@ -432,10 +442,10 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             <p className="prose">{e.body}</p>
             <p>Sources · {e.sources}</p>
             {e.note && <p>{e.note}</p>}
-            <a href={'/bibliotheque/contribuer?ouvrage=' + e.work + '&edition=' + e.version}>
+            {canWrite(e.category) && <a href={'/bibliotheque/contribuer?ouvrage=' + e.work + '&edition=' + e.version}>
               Reprendre cette rédaction
-            </a>
-            {e.author === a.id && e.state === 'brouillon' && (
+            </a>}
+            {canWrite(e.category) && e.author === a.id && e.state === 'brouillon' && (
               <Form
                 action="édition"
                 back="/bibliotheque/contribuer"

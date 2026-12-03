@@ -31,6 +31,7 @@ import { PublicNobility } from './nobility'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import {
   Form,
@@ -408,7 +409,7 @@ export async function Profile({ id }: { id: string }) {
   )
 }
 export { Atlas } from './world-atlas'
-export async function Library({ path, q }: { path: string[]; q: Search }) {
+export async function Library({ path, q, a }: { path: string[]; q: Search; a: Actor | null }) {
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
   if (path[0] === 'bibliotheque' && path[1] === 'armorial') {
@@ -466,9 +467,11 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
     if (!w) notFound()
+    const section = wikiByCategory.get(w.category)
+    const writable = !section || (a && (await wikiRights(db, a.id)).has(section.id))
     const history = await rows(
       db,
-      "SELECT version,published_at,title FROM editions WHERE work=$1 AND state='publié' ORDER BY version DESC",
+      "SELECT version,published_at,title,body,sources FROM editions WHERE work=$1 AND state='publié' ORDER BY version DESC",
       [w.id],
     )
     return (
@@ -481,6 +484,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
               {w.auteur} · Édition {w.version} ·{' '}
               {new Date(w.published_at).toLocaleDateString('fr-BE')}
             </p>
+            {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Wiki de la bibliothèque</a></nav>}
             <div className="prose">{w.body}</div>
             <p>Sources et nature du récit · {w.sources}</p>
             {w.refs.length > 0 && (
@@ -506,13 +510,17 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             )}
             <details>
               <summary>Historique des éditions</summary>
-              {history.map((e) => (
+              {history.map((e) => section && e.version !== w.version ? (
+                <details key={e.version}><summary>Édition {e.version} · {e.title}</summary>
+                  <p className="prose">{e.body}</p><p>Sources · {e.sources}</p></details>
+              ) : (
                 <p key={e.version}>
                   {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
                 </p>
               ))}
             </details>
-            <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
+            {writable ? <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
+              : section && <p>Rédaction · {section.name}. <a href={section.href}>Consulter les droits de la rubrique</a></p>}
           </article>
         </LibraryShelf>
       </Page>
@@ -619,6 +627,11 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
               until={until}
               url={bookUrl}
             />
+            {chapter === null && wikiSections.some(s => s.book === book.slug) && <section>
+              <h2>Rubriques contributives de cet ouvrage</h2>
+              <ul>{wikiSections.filter(s => s.book === book.slug).map(s =>
+                <li key={s.id}><a href={s.href}>{s.section}</a> · {s.name}</li>)}</ul>
+            </section>}
           </article>
           {chapter !== null && (
             <nav className="rule-pager" aria-label="Poursuivre la lecture">
@@ -675,7 +688,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   const works = await rows(
     db,
     publicWorks +
-      ` AND (e.title ILIKE $1 OR e.body ILIKE $1 OR p.sheet->>'nom' ILIKE $1 OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND rp.nom ILIKE $1)) ORDER BY e.published_at DESC`,
+      ` AND (e.title ILIKE $1 OR e.body ILIKE $1 OR w.category ILIKE $1 OR p.sheet->>'nom' ILIKE $1 OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND rp.nom ILIKE $1)) ORDER BY e.published_at DESC`,
     ['%' + term + '%'],
   )
   const groups = [
@@ -705,7 +718,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       'articles',
       'Articles du Monde',
       works
-        .filter((w) => w.category.startsWith('Article'))
+        .filter((w) => w.category.startsWith('Article') || wikiByCategory.has(w.category))
         .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
     ],
     [
@@ -750,6 +763,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         ) : !filter && (
           <nav className="library-shortcuts" aria-label="Accès directs">
             <a href="/bibliotheque/mondes">Livres du Monde</a>
+            <a href="/bibliotheque/wiki">Wiki par compétence</a>
             <a href="/regles">Règles du jeu</a>
             <a href="/bibliotheque/lignages">Lignages</a>
             <a href="/regles/lexique">Lexique</a>

@@ -163,6 +163,18 @@ try {
   expect(await p.locator('.listing a').count()).toBe(7)
   await p.goto(base + '/regles/regles-i')
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
+  for (const page of [p, m]) {
+    await page.goto(base + '/bibliotheque/wiki')
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(25)
+    await page.getByRole('searchbox').fill('heraldique')
+    await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(1)
+    await page.getByRole('link', { name: 'Blasons et lignages commentés' }).click()
+    await expect(page.getByRole('heading', { name: 'Notices publiées' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Se connecter pour contribuer' })).toBeVisible()
+    expect(await page.locator('body').evaluate(el => el.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+  success('Wiki accessible sur ordinateur et mobile, recherche par compétence, rubrique et droits publics')
   await p.goto(base + '/bibliotheque/monde-8')
   expect(await p.locator('main').innerText()).not.toMatch(/Seconde partie|archives scellées/i)
   const rail = p.getByRole('navigation', { name: 'Sommaire' })
