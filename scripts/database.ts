@@ -4,6 +4,7 @@ import { historicalReferences } from '../lib/history'
 import { checkCampaign, pool, transaction } from '../lib/db'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { expireCreditLetters } from '../lib/individual-credit'
+import { expirePossessionTrades } from '../lib/possession-trade'
 try {
   switch (process.argv[2]) {
     case 'expire':
@@ -12,8 +13,10 @@ try {
         console.log(await expireChoices(db), 'réservations échues libérées.')
         if (await economyTest(db)) {
           const cycle = await latestCycle(db)
-          if (cycle && cycle.state !== 'publié')
+          if (cycle && cycle.state !== 'publié') {
             console.log(await expireCreditLetters(db, cycle.number), 'lettres de crédit échues restituées.')
+            console.log(await expirePossessionTrades(db, cycle.number), 'offres de possessions échues restituées.')
+          }
         }
       })
       break

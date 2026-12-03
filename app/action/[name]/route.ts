@@ -9,6 +9,9 @@ import { staffEconomy } from '../../../lib/economy-cycle'
 import { creditLetterAction } from '../../../lib/individual-credit'
 import { distributionAction } from '../../../lib/individual-distribution'
 import { configureIndividualModule } from '../../../lib/individual-modules'
+import { possessionAction } from '../../../lib/possessions'
+import { possessionTradeAction } from '../../../lib/possession-trade'
+import { possessionQrAction } from '../../../lib/possession-qr'
 import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
 import { manageReception, worldEdition } from '../../../lib/reception'
@@ -229,6 +232,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-économie-individuelle':
               await configureIndividualModule(db, a, f)
               msg = 'Réglage enregistré pour le prochain cycle.'
+              break
+            case 'possession':
+              await possessionAction(db, a, f)
+              msg = 'Registre des possessions mis à jour.'
+              break
+            case 'echange-possessions': {
+              const status = await possessionTradeAction(db, a, f)
+              msg = status === 'acceptée' ? 'Échange réglé.' : 'Offre ' + status + '.'
+              break
+            }
+            case 'possession-qr':
+              await possessionQrAction(db, a, f)
+              msg = 'Étiquette de consultation mise à jour.'
               break
             case 'politique':
               dest = await politicalAction(db, a, f)

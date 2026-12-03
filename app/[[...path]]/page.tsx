@@ -8,6 +8,7 @@ import { WarRoom, WarOffice } from '../../ui/war'
 import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
 import { IndividualSettings } from '../../ui/individual-settings'
 import { CreditVerification } from '../../ui/credit-verification'
+import { PossessionOffice, PossessionsPage } from '../../ui/possessions'
 import { SocietySalon } from '../../ui/societies'
 import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
 import { Registry } from '../../ui/registry'
@@ -47,6 +48,8 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite=new URLSearchParams()
       if(id==='rencontres')for(const [k,v] of Object.entries(q))if(['code','rencontre','vue','feuille'].includes(k)&&/^[a-zA-Z0-9é-]{1,40}$/.test(v))suite.set(k,v)
+      if (id === 'possessions') for (const [k,v] of Object.entries(q))
+        if (['objet','vue','offre','destinataire'].includes(k) && /^[a-z0-9-]{1,40}$/i.test(v)) suite.set(k,v)
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
     }
     return a
@@ -104,6 +107,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
         if (id === 'intendance') return <Stewardship a={privatePage()} q={q} />
+        if (id === 'possessions') return <PossessionsPage a={privatePage()} q={q} />
         if (id === 'lettre-credit' && third && path.length === 3)
           return <CreditVerification a={privatePage()} token={third} />
         if (id === 'comptoirs') return <Market a={privatePage()} />
@@ -121,6 +125,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />
+        if (id === 'possessions') return <PossessionOffice a={privatePage()} />
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />

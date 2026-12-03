@@ -5,6 +5,7 @@ export const personalModules = {
   distribution: 'Distributions de Maison',
   pa: 'Points d’activité',
   lettres: 'Lettres de crédit',
+  possessions: 'Possessions et échanges',
 } as const
 export type IndividualModule = keyof typeof personalModules
 export const defaultActivityCosts = {

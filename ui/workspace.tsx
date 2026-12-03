@@ -3,6 +3,7 @@ import { available, economyTest, latestCycle, personalAccount } from '../lib/eco
 import { activityPoints } from '../lib/individual-pa'
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
+import { individualModule } from '../lib/individual-modules'
 import { ActivityBalance, argentierDesk } from './individual-treasury'
 import { houseRoom, societies } from '../lib/court'
 import { courtSeat } from '../lib/politics'
@@ -100,6 +101,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
   const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
+  const canBrowsePossessions = economicPilot && Boolean(
+    await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
+  )
   const activeMode=cycle ? (await one(db,'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2',[cycle.number,h.id]))?.mode : undefined
   const landPilot = economicPilot && await warEnabled(db)
   const room = await houseRoom(db, h.id)
@@ -129,6 +133,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             <p>Retrouvez vos compagnons de Maison et découvrez les règles de votre métier.</p>
             <div className="actions">
               <LinkBtn href="/personnage">Mon personnage</LinkBtn>
+              {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
               {landPilot && <a href="/jeu/armees">Mes armées</a>}
               {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}

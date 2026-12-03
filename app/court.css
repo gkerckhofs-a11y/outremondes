@@ -233,6 +233,7 @@ body {
 .pro-nav a:focus-visible,.pro-nav a:hover { outline:2px solid #84704b; outline-offset:-3px }
 .pro-directory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1rem; margin-block:1rem }
 .pro-card { min-width:0; border:1px solid #c6bda8; border-block-start:3px solid var(--trim,#a58c64); padding:1rem; background:#faf6ec; overflow-wrap:anywhere }
+.possession-picture { display:block; width:100%; max-width:38rem; max-height:30rem; aspect-ratio:4/3; object-fit:contain; object-position:center; height:auto; margin:0 0 1rem; background:#eee5d4 }
 .pro-byline { display:flex; align-items:center; gap:1rem }
 .pro-byline img { width:3.1rem; height:3.8rem; object-fit:cover; flex:none }
 .pro-byline h3 { margin:.12rem 0 }

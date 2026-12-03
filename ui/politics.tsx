@@ -9,6 +9,8 @@ import { allowed, one, pool, rows, transaction, type Actor } from '../lib/db'
 import { canConvene, courtSeat, member, memberSql, settlePolitics, totals, uuid } from '../lib/politics'
 import { Area, Btn, Empty, Form, GameNav, Input, Page, Panel, Select, type R, type Search } from './shared'
 import { catalogue } from '../lib/catalogue'
+import { individualModule } from '../lib/individual-modules'
+import { exchangeHref, exchangesPath } from './possession-trades'
 
 const home = '/jeu/politique'
 const sections = {
@@ -35,9 +37,10 @@ function TextForm({kind,houses=[],previous}:{kind:'alliance'|'loi';houses?:R[];p
   </Command>
 }
 function Messages({items,view,account}:{items:R[];view:string;account:string}) {
-  return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id}>
+  return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
     <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
+    {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
     {x.author!==account&&<details><summary>Signaler ce message</summary><Form action="social" back={home} values={{operation:'signaler',id:x.id,vue:view}}>
       <Area name="motif" label="Motif du signalement à la régie" required/><Btn>Transmettre à la régie</Btn></Form>
       {x.recipient===account&&<Form action="social" back={home} values={{operation:'bloquer',id:x.author}}><Btn quiet>Bloquer ce contact</Btn></Form>}</details>}
@@ -45,6 +48,10 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
 }
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
+const letterMessages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name,trade.id possession_trade
+  FROM political_messages msg JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient
+  LEFT JOIN possession_trades trade ON trade.message=msg.id
+  WHERE NOT msg.hidden AND msg.recipient IS NOT NULL AND (msg.author=$1 OR msg.recipient=$1) ORDER BY msg.created_at DESC`
 function MessageForm({mode,people=[],thread}:{mode:string;people?:R[];thread?:string}) {
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
     {mode==='lettre'&&<Select name="destinataire" label="Destinataire" items={records(people,'account','name')} required/>}
@@ -157,10 +164,11 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='lettre'||view==='agora'||view==='hrp'){
     const letters=view==='lettre'
-    const items=await rows(db,messages+(letters?' WHERE msg.recipient IS NOT NULL AND (msg.author=$1 OR msg.recipient=$1)':' WHERE msg.forum=$1')+' ORDER BY msg.created_at DESC', [letters?a.id:view])
+    const items=await rows(db,letters ? letterMessages : messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC', [letters?a.id:view])
     const people=letters?await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[m.house,a.id]):[]
     const blocks=letters?await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]):[]
-    return layout(<>{blocks.length>0&&<Panel title="Contacts bloqués">{blocks.map(b=><Form key={b.contact} action="social" back={home} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>)}</Panel>}<Panel title={letters?'Écrire une missive':'Prendre la parole'}><MessageForm mode={view} people={people}/></Panel>
+    const possessionsEnabled = letters && await individualModule(db, 'possessions')
+    return layout(<>{blocks.length>0&&<Panel title="Contacts bloqués">{blocks.map(b=><Form key={b.contact} action="social" back={home} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>)}</Panel>}<Panel title={letters?'Écrire une missive':'Prendre la parole'}><MessageForm mode={view} people={people}/>{possessionsEnabled && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>
       <Panel title={letters?'Missives envoyées et reçues':view==='hrp'?'Échanges hors-jeu':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const treaties = documents.filter(d => d.kind === 'alliance')

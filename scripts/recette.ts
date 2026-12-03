@@ -2,6 +2,7 @@ import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
 import { testIllustratedRevision } from './recette-wiki-illustre'
 import { testCreditVerification } from './recette-lettre-credit'
+import { testPossessions } from './recette-possessions'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
@@ -1073,6 +1074,8 @@ try {
   success('Révision illustrée d’un passage depuis le téléphone, image privée à la relecture puis publiée dans le livre')
   await testCreditVerification(browser,base)
   success('Lettre de crédit · couverture sur mobile pour le vérificateur désigné et refus pour un autre compte')
+  await testPossessions(browser,base)
+  success('Possessions · QR sans révélation prématurée et vente privée encaissée une seule fois après acceptation mobile')
   expect(errors).toEqual([])
   await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
 } finally {
