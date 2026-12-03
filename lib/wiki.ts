@@ -13,6 +13,11 @@ export const wikiSections = raw.map(row => {
     reserved: reservedWikiSkills.includes(row.id),
   }
 })
+export function findWikiSections(term: string, titles: Map<string, string>) {
+  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
+  const query = fold(term)
+  return wikiSections.filter(s => fold([s.name, s.section, titles.get(s.book), s.online, s.gn].join(' ')).includes(query))
+}
 export const wikiByCategory = new Map(wikiSections.map(s => [s.category, s]))
 export async function wikiRights(db: Db, account: string) {
   const p = await one(db, `SELECT p.id,p.skills,k.chapter FROM pro_players p

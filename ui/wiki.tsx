@@ -3,7 +3,8 @@ import { books } from '../lib/catalogue'
 import { publicWorks } from '../lib/community'
 import { pool, rows, type Actor } from '../lib/db'
 import { entryUrl } from '../lib/profession-guide'
-import { wikiRights, wikiSections } from '../lib/wiki'
+import { activePassage, wikiPassages } from '../lib/wiki-passages'
+import { findWikiSections, wikiRights, wikiSections } from '../lib/wiki'
 import { Page } from './shared'
 import { collectionEntries, LibraryShelf } from './library-navigation'
 
@@ -14,6 +15,8 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
   const db = pool()
   const rights = a ? await wikiRights(db, a.id) : new Set<string>()
   if (section) {
+    const passage = wikiPassages.find(p => p.skill === section.id)
+    const source = passage && await activePassage(db, passage)
     const articles = await rows(db, publicWorks + ' AND w.category=$1 ORDER BY e.title,w.id', [section.category])
     return <Page title={section.section} kicker="Wiki de la Grande Bibliothèque">
       <nav className="reader-crumb"><a href="/bibliotheque/wiki">Toutes les rubriques du wiki</a>
@@ -26,6 +29,9 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
         {rights.has(section.id) ? <p><a className="button" href={'/bibliotheque/contribuer?rubrique=' + section.slug}>Rédiger une notice</a></p>
           : !a && <p><a href={'/connexion?suite=' + encodeURIComponent(section.href)}>Se connecter pour contribuer</a></p>}
       </section>
+      {passage && source && <section className="panel"><h2>Passage du livre ouvert aux révisions</h2>
+        <a href={'/bibliotheque/' + passage.book + '/p' + (source.index - passage.offset) + '#p' + source.index}>{passage.heading}</a>
+      </section>}
       <section className="panel"><h2>Notices publiées</h2>
         {articles.length ? <ul>{articles.map(w => <li key={w.id}><a href={'/bibliotheque/articles/' + w.id}>{w.title}</a> · {w.auteur}</li>)}</ul>
           : <p>Aucune notice publiée dans cette rubrique.</p>}
@@ -33,13 +39,12 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
     </Page>
   }
   const term = query.trim().slice(0, 120)
-  const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr')
-  const visible = wikiSections.filter(s => fold([s.name, s.section, titles.get(s.book), s.online, s.gn].join(' ')).includes(fold(term)))
+  const visible = findWikiSections(term,titles)
   return <Page title="Wiki de la Grande Bibliothèque" kicker="Archives de Solance"
     intro="Choisissez une compétence pour découvrir ce qu’elle permet de jouer et les notices que votre personnage peut enrichir.">
     <LibraryShelf entries={collectionEntries('wiki')}>
       <section className="panel wiki-panel"><h2>Compétences et droits d’écriture</h2>
-        <p>Les notices publiées sont ouvertes à la lecture. Chaque modification est sourcée et relue. Les livres de référence, les actes officiels et les documents privés gardent leur propre circuit.</p>
+        <p>Les notices publiées sont ouvertes à la lecture. Chaque modification est sourcée et relue. Les passages ouverts à la révision sont signalés dans les livres. Les règles, les actes officiels et les documents privés gardent leur propre circuit.</p>
         <form action="/bibliotheque/wiki" className="actions"><label>Rechercher une compétence, une rubrique ou un livre
           <input type="search" name="q" defaultValue={term} maxLength={120}/></label>
           <button className="button">Rechercher</button>{term && <a href="/bibliotheque/wiki">Tout afficher</a>}</form>

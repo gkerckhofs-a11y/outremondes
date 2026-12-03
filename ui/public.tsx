@@ -31,7 +31,8 @@ import { PublicNobility } from './nobility'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
-import { wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
+import { locatePassage, wikiPassages } from '../lib/wiki-passages'
+import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import {
   Form,
@@ -510,6 +511,8 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
             )}
             <details>
               <summary>Historique des éditions</summary>
+              {wikiPassages.filter(p => p.id === w.id).map(p =>
+                <details key={p.id}><summary>Texte de référence · {p.heading}</summary><p>{p.original}</p></details>)}
               {history.map((e) => section && e.version !== w.version ? (
                 <details key={e.version}><summary>Édition {e.version} · {e.title}</summary>
                   <p className="prose">{e.body}</p><p>Sources · {e.sources}</p></details>
@@ -550,6 +553,16 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
         ? headingLabel(book.body[chapter][1])
         : undefined
     const reference = baseBooks.find((b) => b.slug === book.slug)!
+    const passages = wikiPassages.map(p => ({ p, index: locatePassage(book,p) }))
+      .filter(({index}) => index >= (chapter ?? 0) && index < until)
+    const published = passages.length ? await rows(db, publicWorks + ' AND w.id=ANY($1::uuid[])', [passages.map(({p}) => p.id)]) : []
+    const rights = a && passages.length ? await wikiRights(db, a.id) : new Set<string>()
+    const wiki = Object.fromEntries(passages.map(({p,index}) => {
+      const edition = published.find(w => w.id === p.id)
+      return [index, { href: p.section.href, label: p.section.section,
+        body: edition?.body, version: edition?.version, article: edition && '/bibliotheque/articles/' + p.id,
+        edit: rights.has(p.skill) ? '/bibliotheque/contribuer?passage=' + p.id : undefined }]
+    }))
     const reviewed =
       book.edition === 0 || JSON.stringify(reference.body) === JSON.stringify(book.body)
     const chapters: ShelfEntry[] = []
@@ -620,6 +633,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
               </p>
             )}
             <BookBody
+              wiki={wiki}
               readings={relatedReadings(list, currentRules(baseBooks, list))}
               book={book}
               reviewed={reviewed}
@@ -702,6 +716,8 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     ],
     ['mondes', 'Livres du Monde', worldItems],
     ['guides', 'Guides des règles', guideItems],
+    ['wiki', 'Rubriques du wiki', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
+      .map(s => ({href: s.href, title: s.section + ' · ' + s.name})) : []],
     [
       'lignages',
       'Lignages de l’Imperium',
@@ -730,7 +746,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     ],
   ] as const
   const scoped = groups.filter(([key]) =>
-    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero'),
+    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero' && key !== 'wiki'),
   )
   const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)

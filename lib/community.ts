@@ -14,6 +14,7 @@ import {
 } from './db'
 import { getPerson } from './characters'
 
+import { checkPassage, wikiPassages } from './wiki-passages'
 import { requireWikiSkill, wikiByCategory, wikiSections } from './wiki'
 
 export const editorial: Record<string, string> = {
@@ -109,12 +110,17 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
   await familyDecision(db, a, f)
 }
 export async function editWork(db: Db, a: Actor, f: Fields) {
-  const existing = f.ouvrage ? await one(db, 'SELECT * FROM works WHERE id=$1', [f.ouvrage]) : null
+  const passage = wikiPassages.find(p => p.id === (f.passage || f.ouvrage))
+  requireThat(!f.passage || (passage && (!f.ouvrage || f.ouvrage === passage.id)), 'passage', 'Passage introuvable.')
+  const workId = passage?.id || f.ouvrage
+  const existing = workId ? await one(db, 'SELECT * FROM works WHERE id=$1', [workId]) : null
   requireThat(!f.ouvrage || existing, 'article', 'Article introuvable.')
+  if (passage && ['brouillon','proposer','soumettre','publier'].includes(f.choix)) await checkPassage(db, passage)
+  if (passage && !existing) requireThat(!Number(f.base), 'version_obsolète', 'Vérifiez la version du passage.')
   if (existing && wikiByCategory.has(existing.category))
     requireThat(!existing.hidden, 'article', 'Cette notice est retirée.')
   if (f.choix === 'proposer' || f.choix === 'brouillon') {
-    const category = existing?.category || f.catégorie
+    const category = passage?.section.category || existing?.category || f.catégorie
     requireThat(Object.hasOwn(editorial, category), 'catégorie', 'Catégorie inconnue.')
     const person = await getPerson(db, a.id),
       mandate = await allowed(db, a, 'éditer', editorial[category])
@@ -131,7 +137,7 @@ export async function editWork(db: Db, a: Actor, f: Fields) {
       'version_obsolète',
       'La version publiée a changé. Rapprochez les textes avant de soumettre.',
     )
-    if (existing && !existing.public_version)
+    if (existing && !existing.public_version && !passage)
       requireThat(
         (await one(db, 'SELECT 1 FROM editions WHERE work=$1 AND author=$2', [
           existing.id,
@@ -141,7 +147,9 @@ export async function editWork(db: Db, a: Actor, f: Fields) {
         'Ce brouillon est privé.',
       )
     const w =
-      existing || (await one(db, 'INSERT INTO works(category) VALUES($1) RETURNING *', [category]))
+      existing || (passage
+        ? await one(db, 'INSERT INTO works(id,category) VALUES($1,$2) RETURNING *', [passage.id,category])
+        : await one(db, 'INSERT INTO works(category) VALUES($1) RETURNING *', [category]))
     const n = await one(db, 'SELECT COALESCE(max(version),0)+1 AS n FROM editions WHERE work=$1', [
       w!.id,
     ])
@@ -204,7 +212,7 @@ export async function editWork(db: Db, a: Actor, f: Fields) {
       'Seul l’auteur peut soumettre ce brouillon.',
     )
     await requireWikiSkill(db, a.id, existing.category)
-    requireThat(e.base_version === existing.public_version, 'version_obsolète',
+    if (wikiByCategory.has(existing.category)) requireThat(e.base_version === existing.public_version, 'version_obsolète',
       'La version publiée a changé. Rapprochez les textes avant de soumettre.')
     await db.query("UPDATE editions SET state='soumis' WHERE work=$1 AND version=$2", [
       e.work,

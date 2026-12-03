@@ -18,8 +18,10 @@ export function BookBody({
   until,
   url,
   readings,
+  wiki = {},
 }: {
   book: Book
+  wiki?: Record<number, { body?: string; version?: number; article?: string; href: string; label: string; edit?: string }>
   reviewed: boolean
   chapter: number | null
   until: number
@@ -59,7 +61,12 @@ export function BookBody({
             : t
         return (
           <Fragment key={id}>
-            <p id={id}>{description}</p>
+            <p id={id} className={wiki[i]?.body ? 'prose' : undefined}>{wiki[i]?.body || description}</p>
+            {wiki[i] && <aside className="reader-crumb" aria-label="Édition du passage">
+              <a href={wiki[i].href}>Wiki · {wiki[i].label}</a>
+              {wiki[i].article && <a href={wiki[i].article}>Édition {wiki[i].version} et sources</a>}
+              {wiki[i].edit && <a href={wiki[i].edit}>Proposer une révision du passage</a>}
+            </aside>}
             {book.body[i - 1]?.[0] === 'h' &&
               illustration(book.slug + '/' + book.body[i - 1][1], i - 1)}
           </Fragment>

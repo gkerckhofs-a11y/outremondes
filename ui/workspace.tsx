@@ -10,6 +10,7 @@ import { PrivateNobility } from './nobility'
 import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { editorial, publicFamily, publicWorks } from '../lib/community'
 import { getPerson } from '../lib/characters'
@@ -25,6 +26,7 @@ import {
   Page,
   Panel,
   GameNav,
+  type R,
   type Search,
 } from './shared'
 
@@ -359,9 +361,11 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
         <a href="/accueil">Mon parcours</a>
       </Page>
     )
-  const target = q.ouvrage
-    ? await one(db, publicWorks + ' AND w.id::text=$1', [q.ouvrage])
-    : undefined
+  const passage = q.passage ? wikiPassages.find(p => p.id === q.passage) : undefined
+  const source = passage && await activePassage(db, passage)
+  const workId = q.ouvrage || passage?.id
+  const target = workId ? await one(db, publicWorks + ' AND w.id::text=$1', [workId]) : undefined
+  const withdrawn = passage && await one(db, 'SELECT 1 FROM works WHERE id=$1 AND hidden', [passage.id])
   const rr = await rows(
     db,
     `SELECT e.*,w.category,w.public_version FROM editions e JOIN works w ON w.id=e.work
@@ -371,7 +375,9 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
   const picked = q.edition
     ? rr.find((x) => x.work === q.ouvrage && String(x.version) === q.edition)
     : undefined
-  const selected = picked || target
+  const original: R | null | undefined = passage && source && { title: passage.heading, category: passage.section.category,
+    body: passage.original, sources: source.title + ' · ' + passage.heading, refs: [] }
+  const selected = picked || target || original
   const rights = await wikiRights(db, a.id)
   const requested = wikiSections.find(s => s.slug === q.rubrique)
   const canWrite = (category: string) => {
@@ -379,7 +385,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
     return section ? rights.has(section.id) : editorial[category] !== 'rédaction' || scopes.includes('rédaction')
   }
   const category = selected?.category || requested?.category
-  const writable = (!q.ouvrage || !!selected) && (!q.rubrique || !!requested)
+  const writable = (!q.passage || (!!source && !withdrawn && (!q.ouvrage || q.ouvrage === passage?.id))) && (!q.ouvrage || !!selected) && (!q.rubrique || !!requested)
     && (!category || canWrite(category))
   const notes = await rows(
     db,
@@ -397,11 +403,16 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           back="/bibliotheque/contribuer"
           values={{
             ouvrage: selected?.work || selected?.id || '',
+            passage: passage?.id || '',
             base: selected?.public_version || target?.version || 0,
           }}
         >
           {selected ? (
-            <p>{selected.category}</p>
+            <div><p>{selected.category}</p>
+              {passage && source && <p>Cette version sera lue dans l’ouvrage après validation. <a href={'/bibliotheque/' + passage.book + '#p' + source.index}>Relire le passage en contexte</a></p>}
+              {picked && target && picked.base_version !== target.version && picked.version !== target.version &&
+                <details><summary>Comparer avec le texte actuellement publié</summary><p className="prose">{target.body}</p></details>}
+            </div>
           ) : (
             <Select
               name="catégorie"

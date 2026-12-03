@@ -174,6 +174,10 @@ try {
     await expect(page.getByRole('link', { name: 'Se connecter pour contribuer' })).toBeVisible()
     expect(await page.locator('body').evaluate(el => el.scrollWidth <= window.innerWidth)).toBe(true)
   }
+  await p.goto(base + '/bibliotheque/wiki/protocole')
+  await p.getByRole('link', {name:'Un couvert chez les Valdrenn'}).click()
+  await expect(p.getByRole('link', {name:'Wiki · Usages de cour et préséances'})).toBeVisible()
+  await expect(p.getByRole('link', {name:'Proposer une révision du passage'})).toHaveCount(0)
   success('Wiki accessible sur ordinateur et mobile, recherche par compétence, rubrique et droits publics')
   await p.goto(base + '/bibliotheque/monde-8')
   expect(await p.locator('main').innerText()).not.toMatch(/Seconde partie|archives scellées/i)
