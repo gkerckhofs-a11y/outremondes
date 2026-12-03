@@ -35,6 +35,7 @@ import { editionImageList } from '../lib/edition-images'
 import { IllustratedText } from './edition-gallery'
 import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
+import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import {
   Form,
@@ -412,6 +413,9 @@ export async function Profile({ id }: { id: string }) {
   )
 }
 export { Atlas } from './world-atlas'
+function publicationAuthors(author: string | null, coauthors: { name: string }[] = []) {
+  return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
+}
 export async function Library({ path, q, a }: { path: string[]; q: Search; a: Actor | null }) {
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
@@ -474,9 +478,10 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     const writable = !section || (a && (await wikiRights(db, a.id)).has(section.id))
     const history = await rows(
       db,
-      `SELECT e.version,e.published_at,e.title,e.body,e.sources,${editionImageList} FROM editions e WHERE e.work=$1 AND e.state='publié' ORDER BY e.version DESC`,
+      `SELECT e.version,e.published_at,e.title,e.body,e.sources,e.wiki_author_name,${editionImageList},${wikiPublishedCoauthors} FROM editions e WHERE e.work=$1 AND e.state='publié' ORDER BY e.version DESC`,
       [w.id],
     )
+    const authors = publicationAuthors(w.auteur, w.coauteurs)
     return (
       <Page title={w.title} kicker={w.category}>
         <LibraryShelf
@@ -484,7 +489,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
         >
           <article className="panel book">
             <p className="meta">
-              {w.auteur} · Édition {w.version} ·{' '}
+              {authors.join(', ')} · Édition {w.version} ·{' '}
               {new Date(w.published_at).toLocaleDateString('fr-BE')}
             </p>
             {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Wiki de la bibliothèque</a></nav>}
@@ -515,17 +520,33 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
               <summary>Historique des éditions</summary>
               {wikiPassages.filter(p => p.id === w.id).map(p =>
                 <details key={p.id}><summary>Texte de référence · {p.heading}</summary><p>{p.original}</p></details>)}
-              {history.map((e) => (section || e.illustrations.length > 0) && e.version !== w.version ? (
-                <details key={e.version}><summary>Édition {e.version} · {e.title}</summary>
-                  <IllustratedText work={w.id} version={e.version} text={e.body} images={e.illustrations}/><p>Sources · {e.sources}</p></details>
-              ) : (
-                <p key={e.version}>
-                  {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
-                </p>
-              ))}
+              {history.map((e) => {
+                if ((section || e.illustrations.length > 0) && e.version !== w.version) {
+                  const signedBy = publicationAuthors(e.wiki_author_name, e.coauteurs)
+                  return (
+                    <details key={e.version}>
+                      <summary>Édition {e.version} · {e.title}</summary>
+                      {signedBy.length > 0 && <p className="meta">Signé par {signedBy.join(', ')}</p>}
+                      <IllustratedText work={w.id} version={e.version} text={e.body} images={e.illustrations}/>
+                      <p>Sources · {e.sources}</p>
+                    </details>
+                  )
+                }
+                return (
+                  <p key={e.version}>
+                    {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
+                  </p>
+                )
+              })}
             </details>
-            {writable ? <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
-              : section && <p>Rédaction · {section.name}. <a href={section.href}>Consulter les droits de la rubrique</a></p>}
+            {writable ? (
+              <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
+            ) : section && (
+              <p>
+                {section.professions.length > 0 && <>Rédaction · {section.professions.join(', ')}. </>}
+                <a href={section.href}>Consulter les droits de la rubrique</a>
+              </p>
+            )}
           </article>
         </LibraryShelf>
       </Page>
@@ -562,7 +583,9 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     const wiki = Object.fromEntries(passages.map(({p,index}) => {
       const edition = published.find(w => w.id === p.id)
       return [index, { href: p.section.href, label: p.section.section,
-        work: p.id, images: edition?.illustrations, body: edition?.body, version: edition?.version, article: edition && '/bibliotheque/articles/' + p.id,
+        work: p.id, images: edition?.illustrations, body: edition?.body, version: edition?.version,
+        authors: edition && publicationAuthors(edition.auteur, edition.coauteurs),
+        article: edition && '/bibliotheque/articles/' + p.id,
         edit: rights.has(p.skill) ? '/bibliotheque/contribuer?passage=' + p.id : undefined }]
     }))
     const reviewed =

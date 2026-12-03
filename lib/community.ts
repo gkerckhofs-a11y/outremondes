@@ -14,9 +14,16 @@ import {
 } from './db'
 import { getPerson } from './characters'
 
-import { editionImageList, saveEditionImages, type ImageUpload } from './edition-images'
+import { copyEditionImages, editionImageList, type ImageUpload } from './edition-images'
 import { checkPassage, wikiPassages } from './wiki-passages'
-import { requireWikiSkill, wikiByCategory, wikiSections } from './wiki'
+import { illustrationMandate } from './wiki'
+import { requireWikiProfession, wikiByCategory, wikiSections } from './wiki'
+import {
+  copyWikiCollaborators,
+  requireIndependentWikiReviewer,
+  requireWikiAgreements,
+  wikiPublishedCoauthors,
+} from './wiki-editorial'
 
 export const editorial: Record<string, string> = {
   ...Object.fromEntries(wikiSections.map(s => [s.category, s.scope])),
@@ -114,7 +121,7 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
   const passage = wikiPassages.find(p => p.id === (f.passage || f.ouvrage))
   requireThat(!f.passage || (passage && (!f.ouvrage || f.ouvrage === passage.id)), 'passage', 'Passage introuvable.')
   const workId = passage?.id || f.ouvrage
-  const existing = workId ? await one(db, 'SELECT * FROM works WHERE id=$1', [workId]) : null
+  const existing = workId ? await one(db, 'SELECT * FROM works WHERE id=$1 FOR UPDATE', [workId]) : null
   requireThat(!f.ouvrage || existing, 'article', 'Article introuvable.')
   if (passage && ['brouillon','proposer','soumettre','publier'].includes(f.choix)) await checkPassage(db, passage)
   if (passage && !existing) requireThat(!Number(f.base), 'version_obsolète', 'Vérifiez la version du passage.')
@@ -122,12 +129,17 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
     requireThat(!existing.hidden, 'article', 'Cette notice est retirée.')
   if (f.choix === 'proposer' || f.choix === 'brouillon') {
     const category = passage?.section.category || existing?.category || f.catégorie
+    const wiki = wikiByCategory.has(category)
     requireThat(Object.hasOwn(editorial, category), 'catégorie', 'Catégorie inconnue.')
-    const person = await getPerson(db, a.id),
-      mandate = await allowed(db, a, 'éditer', editorial[category])
-    if (wikiByCategory.has(category)) await requireWikiSkill(db, a.id, category)
+    requireThat(
+      uploads.length === 0,
+      'fresque',
+      'Un illustrateur des Arts peut déposer ses fresques depuis le brouillon.',
+    )
+    const mandate = await allowed(db, a, 'éditer', editorial[category])
+    if (wiki) await requireWikiProfession(db, a.id, category)
     else requireThat(
-      editorial[category] === 'rédaction' ? mandate : person?.state === 'actif' || mandate,
+      editorial[category] === 'rédaction' ? mandate : mandate || (await getPerson(db, a.id))?.state === 'actif',
       'contributeur',
       'Cette contribution demande un personnage actif ou un mandat éditorial.',
     )
@@ -151,6 +163,24 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
       existing || (passage
         ? await one(db, 'INSERT INTO works(id,category) VALUES($1,$2) RETURNING *', [passage.id,category])
         : await one(db, 'INSERT INTO works(category) VALUES($1) RETURNING *', [category]))
+    let imagesFrom: number | null = w!.public_version
+    let collaboratorsFrom: number | undefined
+    if (wiki && f.illustrationsDepuis && f.illustrationsDepuis !== '0') {
+      const sourceVersion = Number(f.illustrationsDepuis)
+      requireThat(Number.isSafeInteger(sourceVersion) && sourceVersion > 0, 'édition', 'Version introuvable.')
+      const source = await one(
+        db, 'SELECT author,state FROM editions WHERE work=$1 AND version=$2 FOR UPDATE',
+        [w!.id, sourceVersion],
+      )
+      requireThat(
+        source && (source.state === 'publié' ||
+          (source.author === a.id && ['brouillon', 'correction', 'refuser'].includes(source.state))),
+        'édition',
+        'Choisissez une version publiée ou un de vos brouillons.',
+      )
+      imagesFrom = sourceVersion
+      if (source.state !== 'publié') collaboratorsFrom = sourceVersion
+    }
     const n = await one(db, 'SELECT COALESCE(max(version),0)+1 AS n FROM editions WHERE work=$1', [
       w!.id,
     ])
@@ -180,15 +210,17 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
         field(f, 'texte', 20000),
         field(f, 'sources', 1000),
         refs,
-        f.choix === 'brouillon' ? 'brouillon' : 'soumis',
+        wiki || f.choix === 'brouillon' ? 'brouillon' : 'soumis',
       ],
     )
-    await saveEditionImages(db, w!.id, n!.n, a.id, mandate, w!.public_version || 0, f, uploads)
+    if (imagesFrom) await copyEditionImages(db, w!.id, imagesFrom, n!.n)
+    if (collaboratorsFrom)
+      await copyWikiCollaborators(db, w!.id, collaboratorsFrom, n!.n)
     await audit(db, a.id, 'édition.' + f.choix, w!.id)
-    return
+    return wiki ? { work: String(w!.id), version: Number(n!.n) } : undefined
   }
   requireThat(existing, 'article', 'Ouvrez une contribution existante.')
-  const e = await one(db, 'SELECT * FROM editions WHERE work=$1 AND version=$2', [
+  const e = await one(db, 'SELECT * FROM editions WHERE work=$1 AND version=$2 FOR UPDATE', [
     existing.id,
     Number(f.version),
   ])
@@ -213,12 +245,28 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
       'version_obsolète',
       'Seul l’auteur peut soumettre ce brouillon.',
     )
-    await requireWikiSkill(db, a.id, existing.category)
-    if (wikiByCategory.has(existing.category)) requireThat(e.base_version === existing.public_version, 'version_obsolète',
-      'La version publiée a changé. Rapprochez les textes avant de soumettre.')
-    await db.query("UPDATE editions SET state='soumis' WHERE work=$1 AND version=$2", [
+    let signature: string | null = null
+    if (wikiByCategory.has(existing.category)) {
+      await requireWikiProfession(db, a.id, existing.category)
+      requireThat(
+        e.base_version === existing.public_version,
+        'version_obsolète',
+        'La version publiée a changé. Rapprochez les textes avant de soumettre.',
+      )
+      requireThat(
+        f.revision !== undefined && Number(f.revision) === e.wiki_revision,
+        'version_obsolète',
+        'Le brouillon a changé. Ouvrez-le à nouveau avant de le signer.',
+      )
+      await requireWikiAgreements(db, e.work, e.version)
+      const person = await getPerson(db, a.id)
+      signature = person?.sheet?.nom?.trim()
+      requireThat(signature, 'signature', 'Vérifiez le nom de votre personnage avant de signer.')
+    }
+    await db.query("UPDATE editions SET state='soumis',wiki_author_name=$3 WHERE work=$1 AND version=$2", [
       e.work,
       e.version,
+      signature,
     ])
     return
   }
@@ -238,7 +286,13 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
     'décision',
     'Décision inconnue.',
   )
-  if (f.choix === 'publier') await requireWikiSkill(db, e.author, existing.category)
+  if (f.choix === 'publier' && wikiByCategory.has(existing.category)) {
+    await requireWikiProfession(db, e.author, existing.category)
+    await requireWikiAgreements(db, e.work, e.version, a.id)
+    requireThat(e.wiki_author_name, 'signature', 'L’auteur doit signer la version soumise.')
+  }
+  if (f.choix !== 'publier' && wikiByCategory.has(existing.category))
+    await requireIndependentWikiReviewer(db, e.work, e.version, a.id)
   const note = field(f, 'motif', 1000, f.choix !== 'publier')
   await db.query(
     `UPDATE editions SET state=$3,reviewer=$4,note=$5,published_at=CASE WHEN $3='publié' THEN now() END WHERE work=$1 AND version=$2`,
@@ -265,11 +319,24 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
     case 'mandat': {
       await permit(db, a, 'régie')
       requireThat(
-        ['recruter', 'hommage', 'héraut', 'éditer'].includes(f.rôle),
+        ['recruter', 'hommage', 'héraut', 'éditer', illustrationMandate.role].includes(f.rôle),
         'mandat',
         'Ce mandat doit être configuré par l’exploitant.',
       )
-      if (f.rôle === 'éditer')
+      if (f.rôle === illustrationMandate.role) {
+        requireThat(
+          f.portée === illustrationMandate.scope && ['accorder', 'retirer'].includes(f.opération),
+          'portée',
+          'Ce mandat est réservé aux illustrateurs de la Guilde des Arts.',
+        )
+        if (f.opération === 'accorder')
+          requireThat(
+            await one(db, `SELECT 1 FROM people p JOIN accounts a ON a.id=p.account
+              WHERE a.id=$1 AND p.state='actif' AND a.verified AND NOT a.suspended`, [f.compte]),
+            'personnage',
+            'Désignez un personnage actif avec un compte vérifié et disponible.',
+          )
+      } else if (f.rôle === 'éditer')
         requireThat(
           Object.values(editorial).includes(f.portée),
           'portée',
@@ -340,8 +407,8 @@ export const publicPeople = `SELECT p.id,p.house,h.name maison,p.historical,p.sh
   p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,p.profession, public_rp_identity(p.sheet) identity, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
   FROM people p JOIN houses h ON h.id=p.house LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
   WHERE p.published AND h.listed AND p.state IN ('actif','historique') AND h.state IN ('historique','reconnu')`
-export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,${editionImageList},
-  COALESCE(p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version
+export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,${editionImageList},${wikiPublishedCoauthors},
+  COALESCE(e.wiki_author_name,p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version
   LEFT JOIN people p ON p.account=e.author AND p.state='actif' AND p.published AND EXISTS(SELECT 1 FROM houses ah WHERE ah.id=p.house AND ah.listed) WHERE NOT w.hidden AND e.state='publié'`
 export async function publicFamily(db: Db, id: string, byPerson = false) {
   return rows(

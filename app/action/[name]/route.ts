@@ -50,6 +50,7 @@ import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding
 import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
+import { wikiEditorialAction } from '../../../lib/wiki-editorial'
 
 async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
@@ -338,7 +339,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               const images = Array.from(form.entries()).flatMap(([key,file]) => {
                 if (typeof file === 'string' || (!file.size && !file.name)) return []
                 const match = /^illustration_([0-3])$/.exec(key)
-                requireThat(match && ['proposer','brouillon'].includes(f.choix), 'image', 'Champ d’illustration inconnu.')
+                requireThat(match && f.choix === 'déposer-fresques', 'image', 'Déposez les fresques depuis l’invitation d’illustrateur.')
                 return [{slot:Number(match[1]), decode:async () => {
                   try { return await imageBytes(file,1800) }
                   catch (error) {
@@ -347,7 +348,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                   }
                 }}]
               })
-              await editWork(db, a, f, images)
+              if (await wikiEditorialAction(db, a, f, images)) break
+              const draft = await editWork(db, a, f, images)
+              if (draft)
+                dest = `/bibliotheque/contribuer?ouvrage=${draft.work}&edition=${draft.version}#edition-${draft.work}-${draft.version}`
               break
             }
             case 'régie':

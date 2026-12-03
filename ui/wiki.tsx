@@ -23,17 +23,19 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
         <a href={'/bibliotheque/' + section.book}>{titles.get(section.book)}</a></nav>
       <section className="panel"><h2>Contribuer à cette rubrique</h2>
         <p>Exemple de notice · {section.example}</p>
-        <p>La rédaction demande {section.reserved ? 'une dignité chevaleresque reconnue' : 'la compétence ' + section.name}.
-          {' '}Une autre personne mandatée pour la relecture ({section.scope}) valide chaque version avant publication.</p>
+        {section.professions.length ? <>
+          <p>Cette rubrique est rédigée par {section.professions.join(' ou ')}. Une autre personne mandatée valide chaque version avant publication.</p>
+          <p>Chaque coauteur signe la version qu’il approuve. Les fresques portent la signature d’un illustrateur de la Guilde des Arts.</p>
+        </> : <p>Cette rubrique est ouverte à la lecture. Vous pouvez transmettre des sources à un métier habilité ou témoigner auprès de lui.</p>}
         <a href={entryUrl('competences', section.id)}>Fiche de compétence · {section.name}</a>
         {rights.has(section.id) ? <p><a className="button" href={'/bibliotheque/contribuer?rubrique=' + section.slug}>Rédiger une notice</a></p>
-          : !a && <p><a href={'/connexion?suite=' + encodeURIComponent(section.href)}>Se connecter pour contribuer</a></p>}
+          : !a && section.professions.length > 0 && <p><a href={'/connexion?suite=' + encodeURIComponent(section.href)}>Se connecter pour contribuer</a></p>}
       </section>
       {passage && source && <section className="panel"><h2>Passage du livre ouvert aux révisions</h2>
         <a href={'/bibliotheque/' + passage.book + '/p' + (source.index - passage.offset) + '#p' + source.index}>{passage.heading}</a>
       </section>}
       <section className="panel"><h2>Notices publiées</h2>
-        {articles.length ? <ul>{articles.map(w => <li key={w.id}><a href={'/bibliotheque/articles/' + w.id}>{w.title}</a> · {w.auteur}</li>)}</ul>
+        {articles.length ? <ul>{articles.map(w => <li key={w.id}><a href={'/bibliotheque/articles/' + w.id}>{w.title}</a> · {[w.auteur, ...w.coauteurs.map((author: { name: string }) => author.name)].join(', ')}</li>)}</ul>
           : <p>Aucune notice publiée dans cette rubrique.</p>}
       </section>
     </Page>
@@ -41,18 +43,19 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
   const term = query.trim().slice(0, 120)
   const visible = findWikiSections(term,titles)
   return <Page title="Wiki de la Grande Bibliothèque" kicker="Archives de Solance"
-    intro="Choisissez une compétence pour découvrir ce qu’elle permet de jouer et les notices que votre personnage peut enrichir.">
+    intro="Retrouvez les usages de chaque compétence et les notices associées dans les ouvrages de Solance.">
     <LibraryShelf entries={collectionEntries('wiki')}>
       <section className="panel wiki-panel"><h2>Compétences et droits d’écriture</h2>
-        <p>Les notices publiées sont ouvertes à la lecture. Chaque modification est sourcée et relue. Les passages ouverts à la révision sont signalés dans les livres. Les règles, les actes officiels et les documents privés gardent leur propre circuit.</p>
+        <p>Vous pouvez lire les notices publiées, témoigner ou transmettre des sources. Les métiers habilités rédigent dans leur domaine. Chaque modification est sourcée et relue. Les passages ouverts à la révision sont signalés dans les livres.</p>
         <form action="/bibliotheque/wiki" className="actions"><label>Rechercher une compétence, une rubrique ou un livre
           <input type="search" name="q" defaultValue={term} maxLength={120}/></label>
           <button className="button">Rechercher</button>{term && <a href="/bibliotheque/wiki">Tout afficher</a>}</form>
         {term && <p role="status">{visible.length} rubrique{visible.length > 1 ? 's' : ''}.</p>}
         {visible.length > 0 && <div className="wiki-scroll" tabIndex={0} role="region" aria-label="Tableau des compétences">
-          <table className="wiki-table"><thead><tr><th scope="col">Compétence</th><th scope="col">En ligne</th><th scope="col">En grandeur nature</th><th scope="col">Rubrique modifiable</th></tr></thead>
+          <table className="wiki-table"><thead><tr><th scope="col">Compétence</th><th scope="col">En ligne</th><th scope="col">En grandeur nature</th><th scope="col">Rubrique de la bibliothèque</th></tr></thead>
           <tbody>{visible.map(s => <tr key={s.id}><th scope="row"><a href={entryUrl('competences', s.id)}>{s.name}</a>{s.reserved && <small>Aptitude chevaleresque</small>}</th>
-            <td data-label="En ligne">{s.online}</td><td data-label="En grandeur nature">{s.gn}</td><td data-label="Rubrique modifiable"><a href={s.href}>{s.section}</a><small>{titles.get(s.book)}</small>
+            <td data-label="En ligne">{s.online}</td><td data-label="En grandeur nature">{s.gn}</td><td data-label="Rubrique de la bibliothèque"><a href={s.href}>{s.section}</a><small>{titles.get(s.book)}</small>
+              {s.professions.length > 0 && <small>Rédaction · {s.professions.join(', ')}</small>}
               {rights.has(s.id) && <small>Votre personnage peut écrire ici.</small>}</td></tr>)}</tbody></table>
         </div>}
       </section>
