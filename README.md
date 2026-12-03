@@ -8,6 +8,8 @@ Le socle de l’économie individuelle prolonge le grand livre et les cycles du 
 
 Le lot B ajoute le registre des possessions du personnage, les échanges de biens et de crédits par missive, la consultation d’objets au QR et la livraison de possessions dans les commandes compatibles du pilote. [Possessions et échanges · audit et recette](docs/economie-individuelle-lot-b.md)
 
+Le lot C relie le réseau des Portes au carnet de voyage privé, puis les expéditions sur les sites publiés à l’inventaire. [Voyages et exploration · audit et recette](docs/economie-individuelle-lot-c.md)
+
 Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
 
 ## Premier jalon

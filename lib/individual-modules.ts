@@ -6,6 +6,8 @@ export const personalModules = {
   pa: 'Points d’activité',
   lettres: 'Lettres de crédit',
   possessions: 'Possessions et échanges',
+  voyages: 'Voyages civils',
+  exploration: 'Exploration planétaire',
 } as const
 export type IndividualModule = keyof typeof personalModules
 export const defaultActivityCosts = {
@@ -14,7 +16,9 @@ export const defaultActivityCosts = {
   analyse: 2,
   œuvre: 3,
   recherche: 7,
+  exploration: 2,
 } as const
+export const defaultCivilTerms = { tarifLocal: 1, tarifPorte: 1, minutesLocal: 10, minutesPorte: 15 } as const
 export type PersonalModuleSnapshot = { cycle: number; parameters: Record<string, unknown> }
 
 export async function individualModule(
@@ -64,9 +68,15 @@ export async function configureIndividualModule(db: Db, actor: Actor, f: Fields)
   const parameters = module === 'pa'
     ? {
       dotation: whole(f.dotation, 1, 42),
-      couts: Object.fromEntries(Object.keys(defaultActivityCosts).map(k => [k, whole(f['cout_' + k], 0, 42)])),
+      couts: Object.fromEntries(Object.keys(defaultActivityCosts).map(k => [
+        k, whole(f['cout_' + k] ?? (k === 'exploration' ? String(defaultActivityCosts.exploration) : ''), 0, 42),
+      ])),
     }
-    : {}
+    : module === 'voyages'
+      ? Object.fromEntries(Object.entries(defaultCivilTerms).map(([key, fallback]) => [
+        key, whole(f[key] ?? String(fallback), 1, key.startsWith('minutes') ? 99 : 20),
+      ]))
+      : {}
   await db.query(`
     INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
     VALUES($1,$2,$3,$4)
