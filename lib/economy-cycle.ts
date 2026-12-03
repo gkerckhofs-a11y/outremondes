@@ -13,6 +13,7 @@ import { snapshotIndividualModules } from './individual-modules'
 import { openIndividualPoints } from './individual-pa'
 import { expireCreditLetters } from './individual-credit'
 import { administrationDue } from './individual-distribution'
+import { expirePossessionTrades } from './possession-trade'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
@@ -20,6 +21,7 @@ async function openBooks(db: Db, n: number) {
   const modules = await snapshotIndividualModules(db, n)
   const points = await openIndividualPoints(db, n)
   const expiredLetters = await expireCreditLetters(db, n)
+  const expiredTrades = await expirePossessionTrades(db, n)
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
@@ -68,9 +70,10 @@ async function openBooks(db: Db, n: number) {
     aids.push(h.house)
   }
   const armées = await openWar(db,n)
-  const individus = modules.length || expiredLetters
+  const individus = modules.length || expiredLetters || expiredTrades
     ? {
       modules, lettresÉchues: expiredLetters,
+      ...(expiredTrades > 0 && { offresÉchues: expiredTrades }),
       ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
     }
     : undefined

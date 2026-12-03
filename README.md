@@ -6,6 +6,8 @@ Le socle de l’économie individuelle prolonge le grand livre et les cycles du 
 
 [Cahier des charges V1.1](docs/economie-individuelle-v11/cahier-des-charges.md) · [Audit, simulation et recette](docs/economie-individuelle-v11.md)
 
+Le lot B ajoute le registre des possessions du personnage, les échanges de biens et de crédits par missive, la consultation d’objets au QR et la livraison de possessions dans les commandes compatibles du pilote. [Possessions et échanges · audit et recette](docs/economie-individuelle-lot-b.md)
+
 Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
 
 ## Premier jalon

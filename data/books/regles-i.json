@@ -213,7 +213,7 @@
   ],
   [
    "p",
-   "Le terminal affiche le régime des activités personnelles de la campagne. En essai avec les points d’activité professionnelle, les activités prises en charge puisent dans un budget de cycle affiché sur la fiche. Dans les autres campagnes, une action personnelle significative reste disponible par cycle. Les réunions, conversations, signatures, votes, publications ordinaires et transactions restent libres. Les projets des fiefs et les ordres des armées disposent de leurs propres limites."
+   "Le terminal affiche le régime des activités personnelles de la campagne. En essai avec les points d’activité professionnelle, les activités prises en charge puisent dans un budget de cycle affiché sur la fiche. Dans les autres campagnes, une action personnelle significative reste disponible par cycle. Les réunions, conversations, signatures, votes, publications ordinaires et transactions restent libres. Lorsque la régie ouvre le module des possessions, votre terminal affiche aussi les biens personnels que vous détenez, les quantités engagées et les échanges à confirmer. Les projets des fiefs et les ordres des armées disposent de leurs propres limites."
   ],
   [
    "p",

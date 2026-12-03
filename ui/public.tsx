@@ -37,6 +37,7 @@ import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
+import { publicPossessionExhibits } from '../lib/possession-qr'
 import {
   Form,
   Area,
@@ -377,6 +378,7 @@ export async function Profile({ id }: { id: string }) {
   if (!p) notFound()
   const cousins = await publicCousins(db, id)
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
+  const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
   return (
     <Page
       title={p.nom}
@@ -392,6 +394,16 @@ export async function Profile({ id }: { id: string }) {
       <IdentityDetails identity={p.identity} />
       <PublicNobility eligible={p.eligible} kinds={p.public_kinds} />
       {p.source && <p>Source · {p.source}</p>}
+      {exhibits.length > 0 && <Panel title="Possessions exposées">
+        <div className="pro-directory">{exhibits.map(item => (
+          <article className="pro-card" key={item.token}>
+            {item.image && <img className="possession-picture" src={item.image} alt={'Illustration · ' + item.name} loading="lazy" />}
+            <h3><a href={'/possessions/q/' + encodeURIComponent(item.token)}>{item.name}</a></h3>
+            {item.rarity && <p>{item.rarity}</p>}
+            {item.description && <p className="prose">{item.description}</p>}
+          </article>
+        ))}</div>
+      </Panel>}
       <Panel title="Liens reconnus">
         <FamilyList items={await publicFamily(db, id, true)} />
         {cousins.length > 0 && (
