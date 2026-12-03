@@ -413,11 +413,22 @@ export async function Profile({ id }: { id: string }) {
 export { Atlas } from './world-atlas'
 function LibrarySearchForm({ url, term, shelf }: { url: string; term: string; shelf?: string }) {
   return (
-    <form className="search" role="search" action={url}>
-      <input type="search" aria-label={shelf ? 'Rechercher dans ' + shelf : 'Rechercher dans la bibliothèque'}
-        name="q" defaultValue={term} maxLength={120}
-        placeholder={shelf ? 'Rechercher dans cette collection…' : 'Maison, métier, règle, personnage…'} />
-      <button className="button">Rechercher</button>
+    <form className="search library-search" role="search" action={url}>
+      <input
+        type="search"
+        aria-label={shelf ? 'Rechercher dans ' + shelf : 'Rechercher dans la bibliothèque'}
+        name="q"
+        defaultValue={term}
+        maxLength={120}
+        placeholder={shelf ? 'Rechercher dans cette collection…' : 'Rechercher dans la bibliothèque…'}
+      />
+      <button type="submit" className="button" aria-label="Rechercher" title="Rechercher">
+        <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m15.1 15.1 4.9 4.9" />
+        </svg>
+      </button>
     </form>
   )
 }
