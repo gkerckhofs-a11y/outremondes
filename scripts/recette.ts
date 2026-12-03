@@ -351,6 +351,14 @@ try {
     ),
   ).toBe(true)
   expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  await m.goto(base + '/regles/metiers/eclaireur-courtier')
+  await expect(m).toHaveURL(/\/regles\/metiers\/espion-contre-espion$/)
+  await expect(m.getByRole('heading', { name: 'Espion / Contre-espion', level: 1 })).toBeVisible()
+  await expect(m.locator('article .job-portrait')).toBeVisible()
+  await expect(m.locator('#entre-rencontres')).toContainText('prime négociée')
+  await m.goto(base + '/regles/metiers/desservant')
+  await expect(m.locator('#scene')).toContainText('veillée funèbre')
+  await expect(m.locator('#entre-rencontres')).toContainText('livres des rites')
   success(
     'Parcours de première lecture, lexique mobile avec alias, retour au passage exact et portraits de métier',
   )

@@ -15,7 +15,7 @@
   ["monde-7/Les Explorateurs", 111, 112, "/regles/metiers/explorateur", "/regles/competences/cartographie"],
   ["monde-7/Le ménestrel", "monde-1/La Guilde des Arts", 31, "/regles/metiers/menestrel-artiste", "/regles/competences/arts"],
   ["monde-7/Le chroniqueur", 104, "/regles/metiers/chroniqueur", "/regles/competences/chronique", "/regles/competences/archives"],
-  ["monde-7/Les courtiers de l’information", 38, "/regles/metiers/eclaireur-courtier", "/regles/competences/renseignements"],
+  ["monde-7/Les courtiers de l’information", 38, "/regles/metiers/espion-contre-espion", "/regles/competences/renseignements"],
   ["monde-3/Les autorités de la foi", 27, "/regles/metiers/desservant", "/regles/competences/theologie"],
   ["monde-4/La condition de l’écuyer", 26, "/regles/metiers/ecuyer"],
   ["monde-5/Les routes des greniers et des forges", "monde-5/Les navires et les ports du ciel", 58, "/regles/competences/logistique"],

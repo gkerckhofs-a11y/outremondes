@@ -5,7 +5,7 @@
  "body": [
   [
    "p",
-   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026"
+   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026. Précisions sur les métiers du 3 décembre 2026."
   ],
   [
    "p",
@@ -49,7 +49,7 @@
   ],
   [
    "p",
-   "« Une armée qui a faim n’obéit plus longtemps à son seigneur. » L’intendant administre les stocks, les recettes et les engagements d’une Maison. Compétences initiales : Gestion, Comptes, Contrats. Compétence complémentaire au choix : Négoce, Logistique ou Héraldique."
+   "« Une armée qui a faim n’obéit plus longtemps à son seigneur. » L’intendant administre les stocks, les recettes et les engagements d’une Maison. Compétences initiales : Gestion, Comptes, Contrats. Compétence complémentaire au choix : Négoce, Logistique ou Héraldique. Tout intendant, y compris roturier, peut être désigné second de sa Maison pour les affaires courantes en l’absence du Lord ou de la Lady, dans les limites du mandat."
   ],
   [
    "p",
@@ -61,7 +61,7 @@
   ],
   [
    "p",
-   "« Ce que votre armée ne peut prendre, votre parole peut peut-être l’obtenir. » Le diplomate négocie, représente ses mandants et entretient les relations entre factions. Compétences initiales : Contrats, Protocole, Renseignements. Complément : Héraldique, Chronique ou Négoce."
+   "« Ce que votre armée ne peut prendre, votre parole peut peut-être l’obtenir. » Le diplomate négocie, représente ses mandants et entretient les relations entre factions. Compétences initiales : Contrats, Protocole, Renseignements. Complément : Héraldique, Chronique ou Négoce. Sa lettre de créance publique indique ses mandants. Les objectifs de négociation peuvent rester confidentiels."
   ],
   [
    "p",
@@ -73,7 +73,7 @@
   ],
   [
    "p",
-   "Il tient la mémoire des lignages, présente les délégations et examine les actes. Compétences : Héraldique, Archives, Protocole. Complément : Chronique, Contrats ou Renseignements. La compétence ne donne pas à elle seule un mandat de Grand Héraut ou de juge."
+   "Gardien des lignages, il présente les délégations, compare les actes et signe les notices de filiation et d’armoiries publiques. Il distingue les filiations établies de celles qui restent contestées. Compétences : Héraldique, Archives, Protocole. Complément : Chronique, Contrats ou Renseignements. La compétence ne donne pas à elle seule un mandat de Grand Héraut ou de juge."
   ],
   [
    "p",
@@ -85,7 +85,7 @@
   ],
   [
    "p",
-   "Il fait vivre les conseils, les réceptions, les alliances et les traditions de sa Maison. Compétences : Protocole, Renseignements, Mécénat. Complément : Contrats, Héraldique ou Arts. Son influence dépend de ses relations et de ses actes, non d’un pouvoir qui contraint autrui."
+   "Il fait vivre les conseils, les réceptions, les alliances et les traditions de sa Maison. Compétences : Protocole, Renseignements, Mécénat. Complément : Contrats, Héraldique ou Arts. Son influence repose sur ses relations et ses actes. Le Livre des rumeurs est ouvert à la lecture de tous les personnages. Seuls les courtisans rédigent ses feuillets, sous un pseudonyme récurrent distinct de leur identité, qui reste secrète."
   ],
   [
    "p",
@@ -97,7 +97,7 @@
   ],
   [
    "p",
-   "Il préserve et transmet les usages des cours, prépare les préséances, les réceptions, les Conseils, les bals, les mariages, les funérailles, les investitures et les défis d’honneur. Compétences : Protocole, Cérémonial, Héraldique. Complément : Arts, Contrats ou Chronique. Il conseille l’hôte et peut exercer une prestation rémunérée en crédits fictifs selon un contrat reconnu. Il n’a ni monopole des rencontres, ni pouvoir de sanction, de validation de titre, d’adoubement, de jugement ou d’arbitrage par son seul métier. Les mandats, consentements et procédures ordinaires restent nécessaires. Le Cérémonial des six Maisons est son livre de référence."
+   "Il préserve et transmet les usages des cours, prépare les préséances, les réceptions, les Conseils, les bals, les mariages, les funérailles, les investitures et les défis d’honneur. Compétences : Protocole, Cérémonial, Héraldique. Complément : Arts, Contrats ou Chronique. Il conseille l’hôte et peut exercer une prestation rémunérée en crédits fictifs selon un contrat reconnu. Il n’a ni monopole des rencontres, ni pouvoir de sanction, de validation de titre, d’adoubement, de jugement ou d’arbitrage par son seul métier. Les mandats, consentements et procédures ordinaires restent nécessaires. Le Cérémonial des six Maisons est son livre de référence. Tout personnage peut proposer une coutume. Seul un Gardien des Cérémonials peut modifier les règles d’étiquette, selon la procédure de relecture et de publication."
   ],
   [
    "p",
@@ -113,7 +113,7 @@
   ],
   [
    "p",
-   "Il prépare les mobilisations, transmet les instructions et veille à la cohérence des engagements militaires. Compétences : Commandement, Logistique, Renseignements. Complément : Navigation, Gestion ou Premiers soins. Il ne peut commander une armée que s’il dispose du mandat correspondant."
+   "Il prépare les mobilisations, transmet les instructions et veille à la cohérence des engagements militaires. Compétences : Commandement, Logistique, Renseignements. Complément : Navigation, Gestion ou Premiers soins. Il peut proposer des missions aux volontaires dans les limites de son mandat. Le commandement d’une armée exige le mandat correspondant."
   ],
   [
    "p",
@@ -129,7 +129,7 @@
   ],
   [
    "p",
-   "Compétences : Négoce, Comptes, Logistique. Complément : Contrats, Navigation ou Renseignements. Il achète et vend des biens, organise des approvisionnements et recherche des débouchés."
+   "Compétences : Négoce, Comptes, Logistique. Complément : Contrats, Navigation ou Renseignements. Il achète et vend des biens, organise des approvisionnements et recherche des débouchés. Il peut organiser une vente aux enchères pour un vendeur qui convient avec lui du prix minimum et de la commission."
   ],
   [
    "p",
@@ -141,7 +141,7 @@
   ],
   [
    "p",
-   "Compétences : Comptes, Contrats, Négoce. Complément : Renseignements, Gestion ou Mécénat. Il examine les garanties, propose des financements et rapproche les parties."
+   "Compétences : Comptes, Contrats, Négoce. Complément : Renseignements, Gestion ou Mécénat. Il examine les garanties, propose des financements et rapproche les parties. Seul le banquier ou courtier émet une lettre de crédit, avec l’accord des financeurs. Sa vérification par QR confirme la couverture de l’opération et garde le plafond confidentiel."
   ],
   [
    "p",
@@ -153,7 +153,7 @@
   ],
   [
    "p",
-   "Compétences : Recherche, Analyse, Archives. Complément : Cartographie, Médecine ou Ingénierie. Il étudie les vestiges, formule des hypothèses et organise des entreprises savantes."
+   "Compétences : Recherche, Analyse, Archives. Complément : Cartographie, Médecine ou Ingénierie. Il étudie les vestiges, formule des hypothèses et organise des entreprises savantes. Il peut publier un appel à témoins ouvert à tous. Chacun peut répondre par missive, transmettre une pièce autorisée ou proposer un rendez-vous en rencontre."
   ],
   [
    "p",
@@ -165,7 +165,7 @@
   ],
   [
    "p",
-   "Compétences : Ingénierie, Atelier, Analyse. Complément : Recherche, Logistique ou Navigation. Il conçoit et entretient des ouvrages fictifs, restaure des installations et réalise des projets de développement."
+   "Compétences : Ingénierie, Atelier, Analyse. Complément : Recherche, Logistique ou Navigation. Il conçoit et entretient des ouvrages fictifs, restaure des installations et réalise des projets de développement. Son carnet d’atelier illustré et signé peut se consulter et se transmettre par QR."
   ],
   [
    "p",
@@ -177,7 +177,7 @@
   ],
   [
    "p",
-   "Compétences : Premiers soins, Médecine, Analyse. Complément : Recherche, Archives ou Protocole. Il traite les blessures et maladies fictives selon les règles de simulation. Il ne fournit pas de soins réels au titre de son personnage."
+   "Compétences : Premiers soins, Médecine, Analyse. Complément : Recherche, Archives ou Protocole. Il traite les blessures et maladies fictives selon les règles de simulation. L’Alchimie est une spécialisation réservée aux Médecins. Le catalogue des préparations et leurs effets restent à définir. Il ne fournit pas de soins réels au titre de son personnage."
   ],
   [
    "p",
@@ -189,7 +189,7 @@
   ],
   [
    "p",
-   "Compétences : Navigation, Cartographie, Logistique. Complément : Ingénierie, Négoce ou Renseignements. Il organise le transport entre mondes, tient les relevés des passages et accompagne des expéditions."
+   "Compétences : Navigation, Cartographie, Logistique. Complément : Ingénierie, Négoce ou Renseignements. Il organise le transport entre mondes et accompagne des expéditions. Il prépare un avis de départ public ou un départ sur invitation selon les conditions de la traversée."
   ],
   [
    "p",
@@ -201,7 +201,7 @@
   ],
   [
    "p",
-   "Compétences : Cartographie, Analyse, Navigation. Complément : Recherche, Premiers soins ou Renseignements. Il recherche les traces des Anciens, documente les découvertes et participe aux missions de reconnaissance."
+   "Compétences : Cartographie, Analyse, Navigation. Complément : Recherche, Premiers soins ou Renseignements. Il monte des expéditions à la recherche de mondes et de traces des Anciens. Il signe ses notices de l’Atlas et les soumet à la relecture des Sciences. Un autre explorateur peut proposer une contestation signée."
   ],
   [
    "p",
@@ -213,7 +213,7 @@
   ],
   [
    "p",
-   "« Les grands seigneurs ont des armées. Nous avons leur mémoire. » Compétences : Arts, Chronique, Mécénat. Complément : Héraldique, Protocole ou Renseignements. Il peut composer, écrire, interpréter ou créer dans le médium de son choix. Aucune capacité musicale réelle n’est exigée : la contribution peut prendre une forme adaptée au joueur."
+   "« Les grands seigneurs ont des armées. Nous avons leur mémoire. » Compétences : Arts, Chronique, Mécénat. Complément : Héraldique, Protocole ou Renseignements. Il peut composer, écrire, interpréter ou créer dans le médium de son choix. Seuls les illustrateurs de la Guilde des Arts déposent et signent des fresques dans la Grande Bibliothèque. Une même chronique peut accueillir plusieurs fresques titrées et signées. Aucune capacité musicale réelle n’est exigée : la contribution peut prendre une forme adaptée au joueur."
   ],
   [
    "p",
@@ -225,7 +225,7 @@
   ],
   [
    "p",
-   "Compétences : Chronique, Archives, Renseignements. Complément : Arts, Héraldique ou Contrats. Il prépare les articles de la Gazette, recueille des témoignages et documente les événements. Il distingue la fiction publiée, la rumeur et les actes attestés."
+   "Compétences : Chronique, Archives, Renseignements. Complément : Arts, Héraldique ou Contrats. Il prépare les articles de la Gazette, recueille des témoignages et documente les événements. Chaque chronique est signée. Ses coauteurs approuvent la version qu’ils signent et une autre personne mandatée la relit avant publication. Il distingue la fiction publiée, la rumeur et les actes attestés."
   ],
   [
    "p",
@@ -233,11 +233,11 @@
   ],
   [
    "h",
-   "Éclaireur ou courtier de l’information"
+   "Espion / Contre-espion"
   ],
   [
    "p",
-   "Compétences initiales : Renseignements, Cartographie, Archives. Complément : Navigation, Contrats ou Chronique. Le courtier interroge des témoins, consulte les documents auxquels il a accès et peut demander un rapport dans les conditions prévues par sa compétence. Les correspondances restent réservées à leurs destinataires."
+   "Compétences initiales : Renseignements, Cartographie, Archives. Complément : Navigation, Contrats ou Chronique. L’espion ou contre-espion agit sous une identité de couverture. Il interroge des témoins, consulte les documents de jeu auxquels il a accès et peut proposer une prime négociée à des contacts choisis pour répondre à une question précise. Il peut rémunérer une source et garder son nom confidentiel auprès du client. Les correspondances privées restent réservées à leurs destinataires."
   ],
   [
    "p",
@@ -253,7 +253,7 @@
   ],
   [
    "p",
-   "Compétences : Théologie, Cérémonial, Protocole. Complément : Médecine, Archives ou Chronique. Il anime les rites, les débats et les cérémonies. La Théologie n’établit pas à elle seule la vérité d’une révélation ni la validité juridique d’une sanction."
+   "Compétences : Théologie, Cérémonial, Protocole. Complément : Médecine, Archives ou Chronique. Le Novice apprend auprès d’un Desservant jusqu’à sa reconnaissance par la communauté. Dès son premier GN, il peut conduire seul une veillée funèbre. Pour un mariage, il prépare les vœux et appelle les témoins. Le Desservant reçoit les vœux et consacre l’union. La Théologie n’établit pas à elle seule la vérité d’une révélation ni la validité juridique d’une sanction."
   ],
   [
    "p",
@@ -265,7 +265,7 @@
   ],
   [
    "p",
-   "Compétences : Cérémonial, Logistique, Premiers soins. Complément : Commandement, Théologie ou Navigation. Il recherche un maître reconnu et accomplit un parcours d’apprentissage. L’écuyer n’a pas encore le droit de porter une armure énergétique ni d’utiliser une lame sacrée en combat."
+   "Compétences : Cérémonial, Logistique, Premiers soins. Complément : Commandement, Théologie ou Navigation. Il recherche un maître reconnu et suit le parcours qui mène à l’adoubement. L’écuyer n’a pas encore le droit de porter une armure énergétique ni d’utiliser une lame sacrée en combat."
   ],
   [
    "p",
@@ -445,7 +445,7 @@
   ],
   [
    "p",
-   "Théologie : étudier les Écritures, demander une interprétation documentée d’un rite ou d’un indice prévu et préparer un débat de foi. Cérémonial : organiser les rites reconnus et attester leur déroulement dans les limites du mandat reçu. Aucune des deux compétences ne crée de pouvoir surnaturel automatique."
+   "Théologie : consulter les livres des rites et les Écritures, proposer un rite, demander une interprétation documentée ou préparer un débat de foi. Cérémonial : organiser les rites reconnus et attester leur déroulement dans les limites du mandat reçu. Aucune des deux compétences ne crée de pouvoir surnaturel automatique."
   ],
   [
    "p",

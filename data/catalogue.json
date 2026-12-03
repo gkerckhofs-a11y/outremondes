@@ -529,7 +529,7 @@
   },
   {
    "id": "ECLAIREUR_COURTIER",
-   "name": "Éclaireur-courtier",
+   "name": "Espion / Contre-espion",
    "initial": [
     "RENSEIGNEMENTS",
     "CARTOGRAPHIE",
@@ -693,7 +693,7 @@
   {
    "id": "THEOLOGIE",
    "name": "Théologie",
-   "description": "Étudiez les textes sacrés de l’Imperium et proposez une interprétation des signes que votre personnage observe."
+   "description": "Consultez les livres des rites et les textes sacrés de l’Imperium. Vous pouvez proposer un rite ou une interprétation des signes observés par votre personnage."
   },
   {
    "id": "CEREMONIAL",
