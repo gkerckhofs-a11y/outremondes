@@ -3,6 +3,7 @@ import { pool, rows, one, allowed, type Actor } from '../lib/db'
 import { member, memberSql, uuid } from '../lib/politics'
 import { profile, skillName, guilds, chapters } from '../lib/professional'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { activityPointPrices } from '../lib/individual-pa'
 import { eventAccess, type EventView, type GuestActor } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
 import { readProp } from '../lib/encounter-props'
@@ -345,6 +346,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     const { card, prop, event } = read,
       me = await profile(db, p.person),
       cycle = await latestCycle(db)
+    const paPrices = cycle?.trading ? await activityPointPrices(db, cycle.number) : null
     return (
       <Page title={card.title} room={rooms.saison} kicker={event.title}>
         <div className="gn-reading">
@@ -373,7 +375,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
                       view="atelier"
                       op="approfondir"
                       values={{ code: prop.code, cycle: cycle.number }}
-                      label="Consacrer mon action à l’analyse"
+                      label={paPrices ? `Réserver cette analyse · ${paPrices.analyse} PA` : 'Consacrer mon action à l’analyse'}
                     />
                   )}
                 {cycle?.trading && card.reading?.state === 'engagée' && (

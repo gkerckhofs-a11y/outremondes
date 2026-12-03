@@ -6,7 +6,7 @@ import military from '../data/illustrations-combats.json'
 import ceremonies from '../data/illustrations-ceremonies.json'
 import { books, catalogue } from '../lib/catalogue'
 import { currentRules, orderedRules, privateReference, publicRuleEdition } from '../lib/rulebook'
-import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
+import { entryUrl, jobLinks, jobNotes, legacyProfessionIds, skillExample, skillLinks } from '../lib/profession-guide'
 import { shortestRoutes, neighbours, gates, systems } from '../lib/gate-network'
 import { readingKey, readingTopics, relatedReadings } from '../lib/related-readings'
 
@@ -158,6 +158,16 @@ test('Les fiches publiques décrivent chaque métier et chaque compétence dispo
       assert.ok(skillExample[id] && skillLinks.some((l) => l.href === entryUrl('competences', id)))
   }
   assert.ok(catalogue.skills.every((s) => s.description && skillExample[s.id]))
+  const argentier = catalogue.jobs.find((job) => job.id === 'BANQUIER_COURTIER')!
+  assert.equal(argentier.name, 'Argentier')
+  assert.deepEqual(argentier.initial, ['COMPTES', 'CONTRATS', 'NEGOCE'])
+  assert.deepEqual(argentier.options, ['RENSEIGNEMENTS', 'GESTION', 'MECENAT'])
+  assert.equal(entryUrl('metiers', argentier.id), '/regles/metiers/argentier')
+  assert.equal(legacyProfessionIds.get('banquier-courtier'), argentier.id)
+  assert.equal(legacyProfessionIds.get('eclaireur-courtier'), 'ECLAIREUR_COURTIER')
+  assert.ok(catalogue.jobs.some((job) => job.id === 'ECUYER'))
+  assert.ok(!catalogue.jobs.some((job) => job.id === 'NOVICE'))
+  assert.match(jobNotes.DESSERVANT[1], /Novice/)
 })
 
 test('Une révision publiée garde la priorité sur le résumé pédagogique de référence', async () => {

@@ -23,7 +23,7 @@ export async function GuildDesk({ p }: Desk) {
       <Act op="admission" view="guildes" values={{ guilde: r.guild, personne: r.person, version: r.revision }} label="Consigner la décision">
         <Select name="choix" label="Décision d’admission" items={['accepter', 'refuser']} required /></Act></article>)}</Panel>}</>
 }
-export async function ExplorationDesk({ p, a, cycle }: Desk) {
+export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0
   const leads = await rows(db, `SELECT l.id,l.title,l.brief,l.degree FROM pro_leads l JOIN pro_lead_readers r ON r.lead=l.id AND r.person=$1 ORDER BY l.title`, [p.id])
   const studies = await rows(db, `SELECT s.*,l.title,c.sheet->>'nom' carto,z.sheet->>'nom' savant FROM pro_studies s JOIN pro_leads l ON l.id=s.lead
@@ -49,12 +49,12 @@ export async function ExplorationDesk({ p, a, cycle }: Desk) {
             <Select name="partenaire" label="Partenaire de recherche ou de navigation" items={partners.map(x => [x.id, x.name])} required />
             <Select name="depot" label="Dépôt d’alliages" items={depots.map(x => [x.id, x.name])} required />
             <Select name="compte" label="Financement de l’étude" items={pay} empty={null} />
-            <p>Étude locale · 2 crédits et 1 alliage. L’accord du partenaire réserve ces ressources et l’action personnelle des deux participants.</p>
+            <p>Étude locale · 2 crédits et 1 alliage. L’accord du partenaire réserve ces ressources et {paPrices ? `${paPrices.étude} PA par participant` : 'l’action personnelle des deux participants'}.</p>
           </Act></details> : <p>Un partenaire habilité et un dépôt sont nécessaires pour préparer l’étude.</p>)}</article>
     }))}</Panel>
     <Panel title="Études de mon équipe">{!studies.length && <Empty>Aucune étude en cours.</Empty>}{studies.map(s => <article key={s.id} className="article">
       <h3>{s.title} · degré {s.step}</h3><p>{s.carto} et {s.savant} · cycle {s.cycle} · {s.state}</p>{s.result && <p>{s.result}</p>}
-      {cycle?.trading && s.cycle === n && s.state === 'proposée' && s.partner === p.id && <Act op="accepter-étude" view="expeditions" row={s} values={{ cycle: n }} label="Accepter et réserver nos deux actions" />}
+      {cycle?.trading && s.cycle === n && s.state === 'proposée' && s.partner === p.id && <Act op="accepter-étude" view="expeditions" row={s} values={{ cycle: n }} label={paPrices ? `Accepter · ${paPrices.étude} PA par participant` : 'Accepter et réserver nos deux actions'} />}
       {cycle?.trading && s.cycle === n && ['proposée', 'réservée'].includes(s.state) && <Act op="annuler-étude" view="expeditions" row={s} values={{ cycle: n }} label="Retirer ma participation" />}
     </article>)}</Panel>
     <Panel title="Bourse des découvertes">{!dossiers.length && !sales.length && <Empty>Les relevés reconnus et les offres qui vous sont destinées apparaîtront ici.</Empty>}
@@ -69,7 +69,7 @@ export async function ExplorationDesk({ p, a, cycle }: Desk) {
         {cycle?.trading && s.state === 'offerte' && <>{s.buyer === p.id && <Act op="acheter-dossier" view="expeditions" row={s} values={{ cycle: n }} label={s.buyer_house ? "Acheter le relevé pour la Maison" : "Acheter le droit de consultation"} />}
           <Act op="retirer-cession" view="expeditions" row={s} values={{ cycle: n }} label="Décliner ou retirer l’offre" /></>}</article>)}</Panel></>
 }
-export async function ArtsDesk({ p, cycle }: Desk) {
+export async function ArtsDesk({ p, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0, representative = await representsHouse(db, p.id, p.house)
   const guildSeat = await one(db, "SELECT seat FROM political_seats WHERE holder=$1 AND chamber='guildes'", [p.account])
   const guildVote = guildSeat ? await one(db, 'SELECT piece FROM pro_art_guild_votes WHERE cycle=$1 AND guild=$2', [n, guildSeat.seat]) : undefined
@@ -93,7 +93,7 @@ export async function ArtsDesk({ p, cycle }: Desk) {
           <Select name="sujet" label="Sujet de l’œuvre" items={targets.map(x => [x.id, x.name])} required />
           <Select name="effet" label="Effet demandé" items={[['1', '+1 de prestige'], ['-1', '−1 de prestige']]} required />
           <Note name="fait" label="Faits ou tradition à l’origine de l’œuvre" max={700} /><Decision name="partage" label="J’autorise la présentation de cette version de mon texte aux participants de la campagne." />
-          <small>Une action du cycle. Deux organisations indépendantes doivent reconnaître la même version.</small></Act></details>)}</details>}
+          <small>{paPrices ? `${paPrices.œuvre} PA.` : 'Une action du cycle.'} Deux organisations indépendantes doivent reconnaître la même version.</small></Act></details>)}</details>}
     {works.length === 0 && <Empty>Aucune œuvre présentée dans cette campagne.</Empty>}{works.map(w => <details className="record" key={w.id}><summary>{w.title} · cycle {w.cycle} · {w.state}</summary>
       <p>{w.artist} · version {w.edition} · {w.subjecthouse || w.subjectperson} · {w.effect > 0 ? '+1' : '−1'} demandé.</p><p>{w.context}</p><p className="pro-manuscript">{w.body}</p>
       {w.reason && <p>{w.reason}</p>}{w.votes != null && <p>Reconnaissances indépendantes · {w.votes}.</p>}

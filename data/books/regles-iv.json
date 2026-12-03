@@ -77,7 +77,7 @@
   ],
   [
    "p",
-   "Les productions sont versées une fois à l’ouverture du cycle sur l’état publié à la clôture précédente. Les crédits représentent les recettes communes d’un fief productif ; les matières représentent sa spécialité. Les rendements proposés sont les suivants, avant développement, frais d’administration et taxes :"
+   "Les productions sont versées une fois à l’ouverture du cycle sur l’état publié à la clôture précédente. Les crédits représentent les recettes communes d’un fief productif ; les matières représentent sa spécialité. Dans les campagnes qui activent la redistribution, le titulaire de la Maison choisit les versements aux membres actifs. Un Argentier ne peut les exécuter que dans les limites du mandat reçu. Les rendements proposés sont les suivants, avant développement, frais d’administration et taxes :"
   ],
   [
    "p",
@@ -305,7 +305,7 @@
   ],
   [
    "p",
-   "Invitez fournisseurs, acheteurs, banquiers et Passeurs ; affichez des offres clairement datées et proposez des commandes groupées. Chaque interlocuteur doit connaître son mandat et ses stocks. Une rencontre sociale ne nécessite pas d’arbitre ; les accords sont exécutés uniquement par le marché et les contrats reconnus. Les biens et crédits réels ne font jamais partie des comptes fictionnels."
+   "Invitez fournisseurs, acheteurs, argentiers et Passeurs ; affichez des offres clairement datées et proposez des commandes groupées. Chaque interlocuteur doit connaître son mandat et ses stocks. Une rencontre sociale ne nécessite pas d’arbitre ; les accords sont exécutés uniquement par le marché et les contrats reconnus. Les biens et crédits réels ne font jamais partie des comptes fictionnels."
   ],
   [
    "h",

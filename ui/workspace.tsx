@@ -1,5 +1,9 @@
 import { warEnabled } from '../lib/war-command'
-import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
+import { activityPoints } from '../lib/individual-pa'
+import { distributionOffice } from '../lib/individual-distribution'
+import { creditLetterDesk } from '../lib/individual-credit'
+import { ActivityBalance, argentierDesk } from './individual-treasury'
 import { houseRoom, societies } from '../lib/court'
 import { courtSeat } from '../lib/politics'
 import { WorldRecord } from './reception'
@@ -89,6 +93,13 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
+  const [wallet, points, office, letters] = await Promise.all([
+    cycle && section !== 'ma-maison' ? available(db, personalAccount(p.id), 'C') : null,
+    cycle && section !== 'ma-maison' ? activityPoints(db, cycle.number, p.id) : null,
+    economicPilot ? distributionOffice(db, a) : null,
+    economicPilot ? creditLetterDesk(db, a) : null,
+  ])
+  const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
   const activeMode=cycle ? (await one(db,'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2',[cycle.number,h.id]))?.mode : undefined
   const landPilot = economicPilot && await warEnabled(db)
   const room = await houseRoom(db, h.id)
@@ -107,6 +118,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
         <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
         {economicPilot && <a href="/jeu/intendance">Intendance et dépôts</a>}
+        {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
         {landPilot && <a href="/jeu/armees">Conseil de guerre</a>}
         <a href="#compagnons">Retrouver les compagnons</a>
       </nav>}
@@ -120,20 +132,21 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
               {landPilot && <a href="/jeu/armees">Mes armées</a>}
               {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}
+              {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
               <a href="/regles/regles-iii">Guide des métiers</a>
             </div>
           </Panel>
           <Panel title="Mon patrimoine">
-            <div className="facts">
-              {my.flatMap((v) =>
-                Object.entries(v.goods).map(([k, n]) => (
-                  <span key={k}>
-                    <b>{String(n)}</b> {k}
-                  </span>
-                )),
-              )}
-            </div>
-            <p>Dotation personnelle à l’activation.</p>
+            {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
+            {points && <ActivityBalance points={points} />}
+            <details className="record" open={wallet === null}>
+              <summary>Dotation personnelle à l’activation</summary>
+              <div className="facts">
+                {my.flatMap((v) =>
+                  Object.entries(v.goods).map(([k, n]) => <span key={k}><b>{String(n)}</b> {k}</span>),
+                )}
+              </div>
+            </details>
             {economicPilot && <a href="/jeu/intendance">Consulter ma bourse</a>}
           </Panel>
         </div>

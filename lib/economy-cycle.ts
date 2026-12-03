@@ -9,10 +9,17 @@ import { audit, one, permit, requireThat, rows, type Actor, type Db, type Fields
 import { available, checkBooks, economyTest, houseAccount, latestCycle, post, storage, titledWorlds, type Move } from './economy-ledger'
 import { appointIntendant, resolveProjects } from './economy-orders'
 import { materials, profiles, type Profile } from './economy-rules'
+import { snapshotIndividualModules } from './individual-modules'
+import { openIndividualPoints } from './individual-pa'
+import { expireCreditLetters } from './individual-credit'
+import { administrationDue } from './individual-distribution'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
   await db.query("INSERT INTO eco_cycles(number,state) VALUES($1,'ouvert')", [n])
+  const modules = await snapshotIndividualModules(db, n)
+  const points = await openIndividualPoints(db, n)
+  const expiredLetters = await expireCreditLetters(db, n)
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
@@ -61,14 +68,18 @@ async function openBooks(db: Db, n: number) {
     aids.push(h.house)
   }
   const armées = await openWar(db,n)
-  return { ...(armées && { armées }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
+  const individus = modules.length || expiredLetters
+    ? {
+      modules, lettresÉchues: expiredLetters,
+      ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
+    }
+    : undefined
+  return { ...(armées && { armées }), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
 }
 async function closeBooks(db: Db, n: number) {
   const charges = []
   // Charges follow the opening snapshot. A change during a cycle cannot create a second bill.
-  const due = await rows(db, `SELECT detail->>'fief' fief,detail->>'house' house FROM eco_operations WHERE kind='production'
-    AND cycle=$1 AND detail->>'profile'='Stratégique stérile' AND detail->>'reference'='false'
-    AND detail->>'occupied'='false' ORDER BY fief`, [n])
+  const due = await administrationDue(db, n)
   for (const d of due) {
     const owner = houseAccount(d.house), paid = await available(db, owner, 'C') >= 1
     await post(db, { id: 'charge/' + n + '/' + d.fief, cycle: n, kind: 'charge-stérile', label: 'Administration du fief stérile', detail: { ...d, paid } },

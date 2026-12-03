@@ -1,5 +1,11 @@
 # Les Complaintes d’Outreciel
 
+## Pilote de l’économie individuelle
+
+Le socle de l’économie individuelle prolonge le grand livre et les cycles du pilote. Le cahier des charges V1.1 décrit l’ensemble du programme. Le rapport du pilote indique le périmètre couvert, les paramètres d’essai, les résultats et les procédures de vérification.
+
+[Cahier des charges V1.1](docs/economie-individuelle-v11/cahier-des-charges.md) · [Audit, simulation et recette](docs/economie-individuelle-v11.md)
+
 Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
 
 ## Premier jalon

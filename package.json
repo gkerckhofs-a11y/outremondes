@@ -17,6 +17,8 @@
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts seed",
     "db:backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.ts",
     "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "test:individuel": "node --import tsx --test --test-concurrency=1 tests/individual-*.test.ts",
+    "simuler:individuel": "node --import tsx scripts/simuler-economie-individuelle.ts",
     "simuler:fondation": "node scripts/simuler-fondation.mjs",
     "essai:guerres": "node --import tsx scripts/recette-guerres.ts --visite",
     "test:guerres": "node --import tsx scripts/recette-guerres.ts",

@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { Btn, Form, type R } from './shared'
 import type { Professional } from '../lib/professional'
 import type { Actor } from '../lib/db'
+import type { activityPointPrices } from '../lib/individual-pa'
 
 export const workroom = '/jeu/professions', registry = '/regie/professions'
 export const at = (view: string) => workroom + '?vue=' + view
-export type Desk = { a: Actor; p: Professional; cycle?: R }
+export type Desk = { a: Actor; p: Professional; cycle?: R; paPrices?: Awaited<ReturnType<typeof activityPointPrices>> }
 export type Options = [string, string][]
 export function Act({ view, op, row, values = {}, children, label, staff = false }: { view?: string; op: string; row?: R; values?: Record<string, string | number>; children?: ReactNode; label: string; staff?: boolean }) {
   return <Form action={staff ? 'régie-professions' : 'profession'} back={staff ? registry : at(view || 'annuaire')}
