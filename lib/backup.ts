@@ -3,6 +3,12 @@ import { installReferenceWorlds } from './setup'
 import { installWelcome, welcomeRecords } from './welcome-catalogue'
 import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
+const imageMigration = '018-illustrations-bibliotheque.sql'
+const imageTables = ['library_images','edition_images'] as const
+const isLibraryImage = (table: string) => imageTables.some(t => t === table)
+const wikiMigration = '019-wiki-signatures.sql'
+const wikiTables = ['edition_coauthors', 'edition_illustrators'] as const
+const isWikiTable = (table: string) => wikiTables.some(t => t === table)
 const extension = [
   'reception_register',
   'founding_designs',
@@ -59,6 +65,8 @@ const tables = [
   ...extension,
   ...atlasTables,
   ...politicsTables,
+  ...imageTables,
+  ...wikiTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -76,6 +84,8 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(imageMigration) || !isLibraryImage(t)) &&
+        (migrations.includes(wikiMigration) || !isWikiTable(t)) &&
         (migrations.includes(politicsMigration) || !isPolitics(t)) &&
         (migrations.includes(migration) || !extension.some((x) => x === t)) &&
         (migrations.includes(atlasMigration) || !atlasTables.some((x) => x === t)),
@@ -118,7 +128,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, imageMigration, wikiMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -147,6 +157,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isLibraryImage(t) && !schema.includes(imageMigration)) continue
+      if (isWikiTable(t) && !schema.includes(wikiMigration)) continue
       if (isPolitics(t) && !schema.includes(politicsMigration)) continue
       if (t === 'political_seats') {
         requireThat(!(await one(c,'SELECT 1 FROM political_seats WHERE holder IS NOT NULL')),'cible_non_vide','La cible comporte des sièges attribués.')
@@ -181,15 +193,20 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isLibraryImage(t) && !copy.migrations.includes(imageMigration)) continue
+      if (isWikiTable(t) && !copy.migrations.includes(wikiMigration)) continue
       if (isPolitics(t) && !copy.migrations.includes(politicsMigration)) continue
       if ((!atlas || pending.includes(atlasMigration)) && atlasTables.some((x) => x === t)) continue
       if (pending.includes(migration) && extension.some((x) => x === t)) continue
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
+      const records = t === 'editions' && pending.includes(wikiMigration)
+        ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
+        : copy.data[t]
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
-        [JSON.stringify(copy.data[t])],
+        [JSON.stringify(records)],
       )
     }
     if (pending.includes(atlasMigration)) {

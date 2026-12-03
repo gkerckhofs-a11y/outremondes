@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { worldHeadingLevel } from '../lib/world-library'
 import { catalogue, type Book } from '../lib/catalogue'
+import type { EditionImage } from '../lib/edition-images'
 import { DucalPlate } from './imperial-armorial'
 import { Emblem } from './shared'
 import { chapterOpenings, makeReader, plainRule } from '../lib/lecture'
@@ -9,9 +10,21 @@ import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
 import { BookIllustration, illustrationFor } from './book-illustrations'
+import { IllustratedText } from './edition-gallery'
 import { RelatedReadings } from './related-readings'
 import { readingKey, type ReadingIndex } from '../lib/related-readings'
 const jobForHeading = new Map(Object.entries(jobNotes).map(([id, [label]]) => [label, id]))
+type WikiPassage = {
+  work: string
+  href: string
+  label: string
+  images?: EditionImage[]
+  body?: string
+  version?: number
+  authors?: string[]
+  article?: string
+  edit?: string
+}
 export function BookBody({
   book,
   chapter,
@@ -19,8 +32,10 @@ export function BookBody({
   until,
   url,
   readings,
+  wiki = {},
 }: {
   book: Book
+  wiki?: Record<number, WikiPassage>
   reviewed: boolean
   chapter: number | null
   until: number
@@ -48,6 +63,7 @@ export function BookBody({
     )
     if (!guide) {
       if (kind !== 'h') {
+        const passage = wiki[i]
         const description =
           ['monde-1', 'monde-2'].includes(book.slug) &&
           /^Armes : (une )?tour noire surmontée d’une étoile d’argent,? sur champ rouge\. Couleurs : rouge sombre, noir et argent\. Berceau : Veyr\.$/.test(
@@ -60,7 +76,21 @@ export function BookBody({
             : t
         return (
           <Fragment key={id}>
-            <p id={id}>{description}</p>
+            {passage?.body && passage.version ? (
+              <div id={id}>
+                <IllustratedText work={passage.work} version={passage.version} text={passage.body} images={passage.images} />
+              </div>
+            ) : (
+              <p id={id}>{description}</p>
+            )}
+            {passage && (
+              <aside className="reader-crumb" aria-label="Édition du passage">
+                {!!passage.authors?.length && <span>Signé par {passage.authors.join(', ')}</span>}
+                <a href={passage.href}>Wiki · {passage.label}</a>
+                {passage.article && <a href={passage.article}>Édition {passage.version} et sources</a>}
+                {passage.edit && <a href={passage.edit}>Proposer une révision du passage</a>}
+              </aside>
+            )}
             {withReadings && book.body[i - 1]?.[0] === 'h' &&
               illustration(book.slug + '/' + book.body[i - 1][1], i - 1)}
           </Fragment>

@@ -42,8 +42,9 @@ import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding
 import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
+import { wikiEditorialAction } from '../../../lib/wiki-editorial'
 
-async function imageBytes(file: FormDataEntryValue | null) {
+async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
     file instanceof File && file.size > 0 && file.size <= 5_000_000,
     'image',
@@ -60,7 +61,7 @@ async function imageBytes(file: FormDataEntryValue | null) {
   )
   return source
     .rotate()
-    .resize({ width: 850, height: 850, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 80 })
     .toBuffer()
 }
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       'Rechargez la page depuis le portail pour envoyer le formulaire.',
     )
     requireThat(
-      Number(req.headers.get('content-length') || 0) <= 6_000_000,
+      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : 6_000_000),
       'taille',
       'Le fichier est trop volumineux.',
     )
@@ -284,9 +285,25 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'famille':
               await familyAction(db, a, f)
               break
-            case 'édition':
-              await editWork(db, a, f)
+            case 'édition': {
+              const images = Array.from(form.entries()).flatMap(([key,file]) => {
+                if (typeof file === 'string' || (!file.size && !file.name)) return []
+                const match = /^illustration_([0-3])$/.exec(key)
+                requireThat(match && f.choix === 'déposer-fresques', 'image', 'Déposez les fresques depuis l’invitation d’illustrateur.')
+                return [{slot:Number(match[1]), decode:async () => {
+                  try { return await imageBytes(file,1800) }
+                  catch (error) {
+                    if (error instanceof Refus) throw error
+                    throw new Refus('image','Image illisible ou trop grande. Choisissez un JPEG, PNG ou WebP de 20 mégapixels maximum.')
+                  }
+                }}]
+              })
+              if (await wikiEditorialAction(db, a, f, images)) break
+              const draft = await editWork(db, a, f, images)
+              if (draft)
+                dest = `/bibliotheque/contribuer?ouvrage=${draft.work}&edition=${draft.version}#edition-${draft.work}-${draft.version}`
               break
+            }
             case 'régie':
               await staffAction(db, a, f)
               break
