@@ -37,9 +37,9 @@ export async function openForOrders(db: Db, expected: number) {
   return expected
 }
 export type Move = { asset: Resource; units: number; from: string; to: string; fief?: string; arrival?: string }
-export type JournalEntry = { id: string; cycle: number; kind: string; label: string; actor?: string; detail: Record<string, unknown> }
+export type JournalEntry = { id: string; cycle: number | null; kind: string; label: string; actor?: string; detail: Record<string, unknown> }
 export async function recorded(db: Db, entry: JournalEntry) {
-  const prior = await one(db, `SELECT kind=$2 AND cycle=$3 AND actor IS NOT DISTINCT FROM $4::uuid AND detail=$5::jsonb AS same
+  const prior = await one(db, `SELECT kind=$2 AND cycle IS NOT DISTINCT FROM $3::integer AND actor IS NOT DISTINCT FROM $4::uuid AND detail=$5::jsonb AS same
     FROM eco_operations WHERE id=$1`, [entry.id, entry.kind, entry.cycle, entry.actor ?? null, JSON.stringify(entry.detail)])
   requireThat(!prior || prior.same, 'référence', 'Cette référence appartient à une autre opération.')
   return Boolean(prior)

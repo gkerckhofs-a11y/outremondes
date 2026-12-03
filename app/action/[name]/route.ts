@@ -1,3 +1,4 @@
+import {pilotAction} from '../../../lib/pilot-observation'
 import {commerce,commercialStaff} from '../../../lib/pass-actions'
 import {encounterAction} from '../../../lib/encounter-actions'
 import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
@@ -5,6 +6,15 @@ import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { staffEconomy } from '../../../lib/economy-cycle'
+import { creditLetterAction } from '../../../lib/individual-credit'
+import { distributionAction } from '../../../lib/individual-distribution'
+import { configureIndividualModule } from '../../../lib/individual-modules'
+import { possessionAction } from '../../../lib/possessions'
+import { possessionTradeAction } from '../../../lib/possession-trade'
+import { possessionQrAction } from '../../../lib/possession-qr'
+import { civilTravelAction } from '../../../lib/civil-travel'
+import { explorationAction } from '../../../lib/exploration'
+import { explorationSiteAction } from '../../../lib/exploration-sites'
 import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
 import { manageReception, worldEdition } from '../../../lib/reception'
@@ -49,8 +59,9 @@ import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding
 import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
+import { wikiEditorialAction } from '../../../lib/wiki-editorial'
 
-async function imageBytes(file: FormDataEntryValue | null) {
+async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
     file instanceof File && file.size > 0 && file.size <= 5_000_000,
     'image',
@@ -67,7 +78,7 @@ async function imageBytes(file: FormDataEntryValue | null) {
   )
   return source
     .rotate()
-    .resize({ width: 850, height: 850, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 80 })
     .toBuffer()
 }
@@ -100,7 +111,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       'Rechargez la page depuis le portail pour envoyer le formulaire.',
     )
     requireThat(
-      Number(req.headers.get('content-length') || 0) <= 6_000_000,
+      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : 6_000_000),
       'taille',
       'Le fichier est trop volumineux.',
     )
@@ -108,7 +119,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     const form = await req.formData(),
       f: Fields = {}
     for (const [key, value] of form) if (typeof value === 'string') f[key] = value
-    for (const key of ['membres', 'nobles']) if (form.has(key)) f[key] = form.getAll(key).join(',')
+    for (const key of ['membres', 'nobles', 'maisons']) if (form.has(key)) f[key] = form.getAll(key).join(',')
     back = localReturn(f.retour)
     dest = back
     switch (name) {
@@ -170,6 +181,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           switch (name) {
             case 'commerce':
               dest=await commerce(db,a,f);break
+            case 'suivi-pilote':
+              dest=await pilotAction(db,a,f)
+              break
             case 'régie-commerce':
               dest=await commercialStaff(db,a,f);break
             case 'social':
@@ -209,6 +223,43 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'régie-économie':
               await staffEconomy(db, a, f)
+              break
+            case 'distribution':
+              await distributionAction(db, a, f)
+              msg = 'Distribution de Maison enregistrée.'
+              break
+            case 'lettre-credit':
+              await creditLetterAction(db, a, f)
+              msg = 'Registre des lettres de crédit mis à jour.'
+              break
+            case 'régie-économie-individuelle':
+              await configureIndividualModule(db, a, f)
+              msg = 'Réglage enregistré pour le prochain cycle.'
+              break
+            case 'possession':
+              await possessionAction(db, a, f)
+              msg = 'Registre des possessions mis à jour.'
+              break
+            case 'echange-possessions': {
+              const status = await possessionTradeAction(db, a, f)
+              msg = status === 'acceptée' ? 'Échange réglé.' : 'Offre ' + status + '.'
+              break
+            }
+            case 'possession-qr':
+              await possessionQrAction(db, a, f)
+              msg = 'Étiquette de consultation mise à jour.'
+              break
+            case 'voyage-civil':
+              await civilTravelAction(db, a, f)
+              msg = 'Carnet de voyage mis à jour.'
+              break
+            case 'exploration':
+              dest = safePath(await explorationAction(db, a, f))
+              msg = 'Carnet d’exploration mis à jour.'
+              break
+            case 'exploration-site':
+              await explorationSiteAction(db, a, f)
+              msg = 'Registre des sites mis à jour.'
               break
             case 'politique':
               dest = await politicalAction(db, a, f)
@@ -330,9 +381,25 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'famille':
               await familyAction(db, a, f)
               break
-            case 'édition':
-              await editWork(db, a, f)
+            case 'édition': {
+              const images = Array.from(form.entries()).flatMap(([key,file]) => {
+                if (typeof file === 'string' || (!file.size && !file.name)) return []
+                const match = /^illustration_([0-3])$/.exec(key)
+                requireThat(match && f.choix === 'déposer-fresques', 'image', 'Déposez les fresques depuis l’invitation d’illustrateur.')
+                return [{slot:Number(match[1]), decode:async () => {
+                  try { return await imageBytes(file,1800) }
+                  catch (error) {
+                    if (error instanceof Refus) throw error
+                    throw new Refus('image','Image illisible ou trop grande. Choisissez un JPEG, PNG ou WebP de 20 mégapixels maximum.')
+                  }
+                }}]
+              })
+              if (await wikiEditorialAction(db, a, f, images)) break
+              const draft = await editWork(db, a, f, images)
+              if (draft)
+                dest = `/bibliotheque/contribuer?ouvrage=${draft.work}&edition=${draft.version}#edition-${draft.work}-${draft.version}`
               break
+            }
             case 'régie':
               await staffAction(db, a, f)
               break

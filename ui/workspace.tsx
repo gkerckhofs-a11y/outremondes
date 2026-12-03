@@ -1,5 +1,11 @@
 import { warEnabled } from '../lib/war-command'
-import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
+import { activityPoints } from '../lib/individual-pa'
+import { distributionOffice } from '../lib/individual-distribution'
+import { creditLetterDesk } from '../lib/individual-credit'
+import { individualModule } from '../lib/individual-modules'
+import { explorationSiteOffice } from '../lib/exploration-sites'
+import { ActivityBalance, argentierDesk } from './individual-treasury'
 import { houseRoom, societies } from '../lib/court'
 import { courtSeat } from '../lib/politics'
 import { WorldRecord } from './reception'
@@ -10,6 +16,12 @@ import { PrivateNobility } from './nobility'
 import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { editionImageList, type EditionImage } from '../lib/edition-images'
+import { EditionImageInput } from './edition-image-input'
+import { IllustratedText } from './edition-gallery'
+import { activePassage, wikiPassages } from '../lib/wiki-passages'
+import { canIllustrateWiki, illustrationMandate, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
+import { wikiCoauthorList, wikiIllustratorList } from '../lib/wiki-editorial'
 import { editorial, publicFamily, publicWorks } from '../lib/community'
 import { getPerson } from '../lib/characters'
 import {
@@ -24,6 +36,7 @@ import {
   Page,
   Panel,
   GameNav,
+  type R,
   type Search,
 } from './shared'
 
@@ -82,6 +95,25 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
+  const [wallet, points, office, letters] = await Promise.all([
+    cycle && section !== 'ma-maison' ? available(db, personalAccount(p.id), 'C') : null,
+    cycle && section !== 'ma-maison' ? activityPoints(db, cycle.number, p.id) : null,
+    economicPilot ? distributionOffice(db, a) : null,
+    economicPilot ? creditLetterDesk(db, a) : null,
+  ])
+  const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
+  const canBrowsePossessions = economicPilot && Boolean(
+    await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
+  )
+  const [canBrowseTravel, canBrowseExploration, siteOffice] = economicPilot ? await Promise.all([
+    individualModule(db, 'voyages').then(active => active || one(db, 'SELECT 1 FROM civil_journeys WHERE person=$1 LIMIT 1', [p.id])),
+    individualModule(db, 'exploration').then(active => active || one(db, `SELECT 1 FROM individual_expeditions WHERE person=$1
+      UNION ALL SELECT 1 FROM individual_expedition_shares s JOIN individual_expeditions e ON e.id=s.expedition
+      JOIN people source ON source.id=e.person WHERE s.person=$1 AND s.revoked_at IS NULL AND NOT EXISTS (
+        SELECT 1 FROM social_blocks b WHERE (b.owner=$2 AND b.contact=source.account) OR (b.contact=$2 AND b.owner=source.account)
+      ) LIMIT 1`, [p.id, a.id])),
+    section === 'ma-maison' ? explorationSiteOffice(db, a) : null,
+  ]) : [null, null, null]
   const activeMode=cycle ? (await one(db,'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2',[cycle.number,h.id]))?.mode : undefined
   const landPilot = economicPilot && await warEnabled(db)
   const room = await houseRoom(db, h.id)
@@ -100,6 +132,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
         <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
         {economicPilot && <a href="/jeu/intendance">Intendance et dépôts</a>}
+        {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
+        {siteOffice?.sites.some(site => site.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
         {landPilot && <a href="/jeu/armees">Conseil de guerre</a>}
         <a href="#compagnons">Retrouver les compagnons</a>
       </nav>}
@@ -110,23 +144,27 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             <p>Retrouvez vos compagnons de Maison et découvrez les règles de votre métier.</p>
             <div className="actions">
               <LinkBtn href="/personnage">Mon personnage</LinkBtn>
+              {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
+              {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
+              {canBrowseExploration && <a href="/jeu/exploration">Mon carnet d’exploration</a>}
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
               {landPilot && <a href="/jeu/armees">Mes armées</a>}
               {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}
+              {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
               <a href="/regles/regles-iii">Guide des métiers</a>
             </div>
           </Panel>
           <Panel title="Mon patrimoine">
-            <div className="facts">
-              {my.flatMap((v) =>
-                Object.entries(v.goods).map(([k, n]) => (
-                  <span key={k}>
-                    <b>{String(n)}</b> {k}
-                  </span>
-                )),
-              )}
-            </div>
-            <p>Dotation personnelle à l’activation.</p>
+            {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
+            {points && <ActivityBalance points={points} />}
+            <details className="record" open={wallet === null}>
+              <summary>Dotation personnelle à l’activation</summary>
+              <div className="facts">
+                {my.flatMap((v) =>
+                  Object.entries(v.goods).map(([k, n]) => <span key={k}><b>{String(n)}</b> {k}</span>),
+                )}
+              </div>
+            </details>
             {economicPilot && <a href="/jeu/intendance">Consulter ma bourse</a>}
           </Panel>
         </div>
@@ -346,6 +384,69 @@ export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
     </Page>
   )
 }
+const contributionPath = '/bibliotheque/contribuer'
+
+type EditionContributor = { account: string; person: string; name: string; accepted?: boolean }
+type CollaborationCandidate = { id: string; name: string; profession: string; illustrator: boolean }
+
+function editionAnchor(work: string, version: number) {
+  return `edition-${work}-${version}`
+}
+
+function editionPath(work: string, version: number, edit = false) {
+  const query = new URLSearchParams({ ouvrage: work, edition: String(version) })
+  if (edit) query.set('modifier', 'oui')
+  return `${contributionPath}?${query}#${edit ? 'rédaction' : editionAnchor(work, version)}`
+}
+
+function EditorialInvitations({
+  authors, illustrators, candidates, writers, values, back,
+}: {
+  authors: EditionContributor[]
+  illustrators: EditionContributor[]
+  candidates: CollaborationCandidate[]
+  writers: readonly string[]
+  values: { ouvrage: string; version: number; revision: number }
+  back: string
+}) {
+  return <section>
+    <h3>Coauteurs</h3>
+    {authors.map(author => <Form key={author.person} action="édition" back={back} values={{ ...values, coauteur: author.person }}>
+      <p>{author.name} · {author.accepted ? 'Version signée' : 'Signature en attente'}</p>
+      <Btn choice="retirer-coauteur" quiet>Retirer {author.name}</Btn>
+    </Form>)}
+    <InviteContributor
+      people={candidates.filter(candidate => writers.includes(candidate.profession) && !authors.some(author => author.person === candidate.id))}
+      field="coauteur" label="Coauteur" choice="inviter-coauteur" button="Inviter à cosigner" values={values} back={back}
+    />
+    <h3>Illustrateurs de la Guilde des Arts</h3>
+    {illustrators.map(artist => <Form key={artist.person} action="édition" back={back} values={{ ...values, illustrateur: artist.person }}>
+      <p>{artist.name}</p>
+      <Btn choice="retirer-illustrateur" quiet>Retirer {artist.name}</Btn>
+    </Form>)}
+    <InviteContributor
+      people={candidates.filter(candidate => candidate.illustrator && !illustrators.some(artist => artist.person === candidate.id))}
+      field="illustrateur" label="Illustrateur" choice="inviter-illustrateur" button="Inviter à déposer des fresques" values={values} back={back}
+    />
+  </section>
+}
+
+function InviteContributor({ people, field, label, choice, button, values, back }: {
+  people: CollaborationCandidate[]
+  field: string
+  label: string
+  choice: string
+  button: string
+  values: { ouvrage: string; version: number; revision: number }
+  back: string
+}) {
+  if (!people.length) return null
+  return <Form action="édition" back={back} values={values}>
+    <Select name={field} label={label} items={people.map(person => [person.id, person.name])} required />
+    <Btn choice={choice} quiet>{button}</Btn>
+  </Form>
+}
+
 export async function Contributions({ a, q }: { a: Actor; q: Search }) {
   const db = pool(),
     perms = await rows(db, "SELECT scope FROM mandates WHERE account=$1 AND role='éditer'", [a.id]),
@@ -358,46 +459,80 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
         <a href="/accueil">Mon parcours</a>
       </Page>
     )
-  const target = q.ouvrage
-    ? await one(db, publicWorks + ' AND w.id::text=$1', [q.ouvrage])
-    : undefined
-  const rr = await rows(
-    db,
-    `SELECT e.*,w.category,w.public_version FROM editions e JOIN works w ON w.id=e.work
-    WHERE e.author=$1 OR w.category=ANY($2::text[]) ORDER BY e.version DESC`,
-    [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
-  )
+  const passage = q.passage ? wikiPassages.find(p => p.id === q.passage) : undefined
+  const source = passage && await activePassage(db, passage)
+  const workId = q.ouvrage || passage?.id
+  const reviewCategories = Object.keys(editorial).filter((category) => scopes.includes(editorial[category]))
+  const args = [a.id, reviewCategories]
+  const visible = `(NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (
+    e.author=$1 OR w.category=ANY($2::text[]) OR
+    EXISTS(SELECT 1 FROM edition_coauthors c WHERE c.work=e.work AND c.version=e.version AND c.account=$1) OR
+    EXISTS(SELECT 1 FROM edition_illustrators i WHERE i.work=e.work AND i.version=e.version AND i.account=$1)
+  )`
+  const [target, withdrawn, rr, rights, illustrator, notes] = await Promise.all([
+    workId ? one(db, publicWorks + ' AND w.id::text=$1', [workId]) : undefined,
+    passage ? one(db, 'SELECT 1 FROM works WHERE id=$1 AND hidden', [passage.id]) : undefined,
+    rows(db, `SELECT e.*,w.category,w.public_version,${editionImageList},${wikiCoauthorList},${wikiIllustratorList},
+       EXISTS(SELECT 1 FROM edition_images i WHERE i.work=e.work AND i.version=e.version AND i.illustrator=$1) illustrated,
+       COALESCE(p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM editions e JOIN works w ON w.id=e.work
+       LEFT JOIN people p ON p.account=e.author WHERE ${visible} ORDER BY e.version DESC`, args),
+    wikiRights(db, a.id),
+    canIllustrateWiki(db, a.id),
+    rows(db, `SELECT n.work,n.version,n.body,n.created_at FROM editorial_notes n JOIN editions e
+       ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work
+       WHERE (NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (e.author=$1 OR w.category=ANY($2::text[]))
+       ORDER BY n.created_at`, args),
+  ])
   const picked = q.edition
     ? rr.find((x) => x.work === q.ouvrage && String(x.version) === q.edition)
     : undefined
-  const selected = picked || target
-  const notes = await rows(
-    db,
-    `SELECT n.work,n.version,n.body,n.created_at FROM editorial_notes n JOIN editions e
-    ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work WHERE e.author=$1 OR w.category=ANY($2::text[])
-    ORDER BY n.created_at`,
-    [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
-  )
+  const original: R | null | undefined = passage && source && { title: passage.heading, category: passage.section.category,
+    body: passage.original, sources: source.title + ' · ' + passage.heading, refs: [] }
+  const selected = q.edition ? picked : target || original
+  const requested = wikiSections.find(s => s.slug === q.rubrique)
+  const canWrite = (category: string) => {
+    const section = wikiByCategory.get(category)
+    return section ? rights.has(section.id) : editorial[category] !== 'rédaction' || scopes.includes('rédaction')
+  }
+  const category = selected?.category || requested?.category
+  const writable = (!q.passage || (!!source && !withdrawn && (!q.ouvrage || q.ouvrage === passage?.id))) && (!q.ouvrage || !!selected)
+    && (!q.rubrique || !!requested) && (!category || canWrite(category))
+    && (!picked || !wikiByCategory.has(picked.category) || picked.author === a.id || picked.state === 'publié')
+  const editing = !q.edition || q.modifier === 'oui'
+  const candidates = rr.some(e => e.author === a.id && e.state === 'brouillon' && wikiByCategory.has(e.category))
+    ? await rows<CollaborationCandidate>(db, `SELECT p.id,p.sheet->>'nom' name,p.profession,
+       EXISTS(SELECT 1 FROM mandates m WHERE m.account=p.account AND m.role=$3 AND m.scope=$4) illustrator
+       FROM people p JOIN accounts a ON a.id=p.account
+       WHERE p.state='actif' AND a.verified AND NOT a.suspended AND p.account<>$1
+         AND (p.published OR p.house=$2) ORDER BY name,p.id`,
+      [a.id, p?.house ?? null, illustrationMandate.role, illustrationMandate.scope])
+    : []
   return (
     <Page title="Atelier de la bibliothèque" kicker="Contributions et relectures">
-      <Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
+      <nav className="reader-crumb"><a href="/bibliotheque/wiki">Rubriques du wiki</a></nav>
+      {editing && writable && <div id="rédaction"><Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
         <Form
           action="édition"
           back="/bibliotheque/contribuer"
           values={{
+            illustrationsDepuis: selected?.version || 0,
             ouvrage: selected?.work || selected?.id || '',
+            passage: passage?.id || '',
             base: selected?.public_version || target?.version || 0,
+            ...(!selected && requested ? { catégorie: requested.category } : {}),
           }}
         >
           {selected ? (
-            <p>{selected.category}</p>
-          ) : (
+            <div><p>{selected.category}</p>
+              {passage && source && <p>Cette version sera lue dans l’ouvrage après validation. <a href={'/bibliotheque/' + passage.book + '#p' + source.index}>Relire le passage en contexte</a></p>}
+              {picked && target && picked.base_version !== target.version && picked.version !== target.version &&
+                <details><summary>Comparer avec le texte actuellement publié</summary><p className="prose">{target.body}</p></details>}
+            </div>
+          ) : requested ? <p>{requested.section}</p> : (
             <Select
               name="catégorie"
               label="Collection"
-              items={Object.keys(editorial).filter(
-                (k) => editorial[k] !== 'rédaction' || scopes.includes('rédaction'),
-              )}
+              items={Object.keys(editorial).filter(entry => !wikiByCategory.has(entry) && canWrite(entry))}
               required
             />
           )}
@@ -415,37 +550,70 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             value={selected?.refs?.join(', ')}
           />
           <div className="actions">
-            <Btn choice="proposer">Soumettre à relecture</Btn>
-            <Btn choice="brouillon" quiet>
-              Garder en brouillon
-            </Btn>
+            <Btn choice="brouillon">Garder en brouillon</Btn>
+            {!(category && wikiByCategory.has(category)) &&
+              <Btn choice="proposer" quiet>Soumettre à relecture</Btn>}
           </div>
+          {category && wikiByCategory.has(category) && <p>Enregistrez un brouillon pour inviter des coauteurs ou des illustrateurs. Chaque nouvelle rédaction demande de nouvelles signatures.</p>}
         </Form>
-      </Panel>
+      </Panel></div>}
+      {editing && !writable && <p className="panel">La rédaction de cette notice est indisponible pour votre personnage.</p>}
+      {q.edition && !picked && !editing && <p className="panel">Cette version vous est indisponible.</p>}
       <Panel title="Versions accessibles">
         {!rr.length && <Empty>Aucune contribution.</Empty>}
-        {rr.map((e) => (
-          <details className="record" key={e.work + e.version}>
+        {rr.map((e) => {
+          const section = wikiByCategory.get(e.category)
+          const authors: EditionContributor[] = e.coauteurs
+          const illustrators: EditionContributor[] = e.illustrateurs
+          const contributor = authors.find(author => author.account === a.id)
+          const isAuthor = e.author === a.id
+          const mayReview = reviewCategories.includes(e.category)
+          const draft = e.state === 'brouillon' && (!section || e.base_version === e.public_version)
+          const accepted = authors.every(author => author.accepted)
+          const mayIllustrate = illustrator && (isAuthor ? canWrite(e.category) : illustrators.some(artist => artist.account === a.id))
+          const back = editionPath(e.work, e.version)
+          const values = { ouvrage: e.work, version: e.version, revision: e.wiki_revision }
+          return <details className="record" key={e.work + e.version} id={editionAnchor(e.work, e.version)} open={picked === e}>
             <summary>
               {e.title} · v{e.version} · {e.state}
+              {draft && contributor && !contributor.accepted && ' · Signature demandée'}
+              {draft && section && mayIllustrate && !isAuthor && ' · Invitation à illustrer'}
             </summary>
-            <p className="prose">{e.body}</p>
+            <IllustratedText work={e.work} version={e.version} text={e.body} images={e.illustrations}/>
+            <p>Auteur · {e.auteur}</p>
+            {authors.some(author => author.accepted) && <p>Coauteurs ayant signé · {authors.filter(author => author.accepted).map(author => author.name).join(', ')}</p>}
             <p>Sources · {e.sources}</p>
             {e.note && <p>{e.note}</p>}
-            <a href={'/bibliotheque/contribuer?ouvrage=' + e.work + '&edition=' + e.version}>
+            {canWrite(e.category) && (!section || isAuthor || e.state === 'publié') && <a href={editionPath(e.work, e.version, true)}>
               Reprendre cette rédaction
-            </a>
-            {e.author === a.id && e.state === 'brouillon' && (
+            </a>}
+            {section && draft && isAuthor && canWrite(e.category) && <EditorialInvitations
+              authors={authors} illustrators={illustrators} candidates={candidates} writers={section.writers} values={values} back={back}
+            />}
+            {section && draft && contributor && !contributor.accepted && canWrite(e.category) && <Form action="édition" back={back} values={values}>
+              <p>Votre signature sera publiée si cette version est validée.</p>
+              <Btn choice="signer-coauteur">Signer cette version</Btn>
+            </Form>}
+            {section && draft && mayIllustrate && <Form action="édition" multipart back={back} values={values}>
+              <EditionImageInput uploadChoice="déposer-fresques" />
+              {authors.some(author => author.accepted) && <p>L’ajout d’une fresque redemande les signatures déjà données.</p>}
+            </Form>}
+            {section && draft && isAuthor && canWrite(e.category) && e.illustrations.map((image: EditionImage) =>
+              <Form key={image.position} action="édition" back={back} values={{ ...values, position: image.position }}>
+                <Btn choice="retirer-fresque" quiet>Retirer la fresque « {image.caption} »</Btn>
+              </Form>)}
+            {canWrite(e.category) && isAuthor && draft && accepted && (
               <Form
                 action="édition"
-                back="/bibliotheque/contribuer"
-                values={{ ouvrage: e.work, version: e.version }}
+                back={back}
+                values={values}
               >
-                <Btn choice="soumettre">Soumettre cette version</Btn>
+                <Btn choice="soumettre">{section ? 'Signer et soumettre cette version' : 'Soumettre cette version'}</Btn>
               </Form>
             )}
-            {scopes.includes(editorial[e.category]) &&
-              e.author !== a.id &&
+            {isAuthor && draft && !accepted && <p>La relecture s’ouvre quand tous les coauteurs ont signé la version.</p>}
+            {mayReview &&
+              !isAuthor && !contributor && !e.illustrated &&
               e.state === 'soumis' && (
                 <>
                   <h3>Version actuellement publiée</h3>
@@ -455,8 +623,8 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
                   </p>
                   <Form
                     action="édition"
-                    back="/bibliotheque/contribuer"
-                    values={{ ouvrage: e.work, version: e.version }}
+                    back={back}
+                    values={values}
                   >
                     <Area name="motif" label="Motif de correction ou de refus" />
                     <div className="actions">
@@ -476,18 +644,18 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               .map((n, i) => (
                 <p key={i}>{n.body}</p>
               ))}
-            <Form
+            {(isAuthor || mayReview) && <Form
               action="édition"
-              back="/bibliotheque/contribuer"
-              values={{ ouvrage: e.work, version: e.version }}
+              back={back}
+              values={values}
             >
               <Input name="message" label="Discussion de relecture" required />
               <Btn quiet choice="discuter">
                 Ajouter une note
               </Btn>
-            </Form>
+            </Form>}
           </details>
-        ))}
+        })}
       </Panel>
     </Page>
   )

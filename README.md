@@ -1,5 +1,15 @@
 # Les Complaintes d’Outreciel
 
+## Pilote de l’économie individuelle
+
+Le socle de l’économie individuelle prolonge le grand livre et les cycles du pilote. Le cahier des charges V1.1 décrit l’ensemble du programme. Le rapport du pilote indique le périmètre couvert, les paramètres d’essai, les résultats et les procédures de vérification.
+
+[Cahier des charges V1.1](docs/economie-individuelle-v11/cahier-des-charges.md) · [Audit, simulation et recette](docs/economie-individuelle-v11.md)
+
+Le lot B ajoute le registre des possessions du personnage, les échanges de biens et de crédits par missive, la consultation d’objets au QR et la livraison de possessions dans les commandes compatibles du pilote. [Possessions et échanges · audit et recette](docs/economie-individuelle-lot-b.md)
+
+Le lot C relie le réseau des Portes au carnet de voyage privé, puis les expéditions sur les sites publiés à l’inventaire. [Voyages et exploration · audit et recette](docs/economie-individuelle-lot-c.md)
+
 Application web du jeu de rôle grandeur nature de space opera féodal conçu par Le Ludificateur. Un joueur découvre l’Imperium sur le portail, retrouve son personnage entre les rencontres et l’utilise sur smartphone pendant les événements.
 
 ## Premier jalon
@@ -47,6 +57,10 @@ La Saison mondaine accueille le bal, l’enquête de salon et les missions sur c
 ## Pass stratégique de Maison · lot 7
 
 Le Conseil choisit le mode de jeu et un volontaire souscrit pour la Maison dans la campagne d’essai. [Parcours, réception du lot et conditions d’ouverture](docs/lot-7-pass-strategique.md).
+
+## Pilote de quatre cycles
+
+Depuis la régie, sélectionner trois à six nouvelles Maisons et suivre leur situation à chaque ouverture et clôture. [Essayer le suivi et lire les indicateurs](docs/pilote-quatre-cycles.md).
 
 ## Documents de conception
 

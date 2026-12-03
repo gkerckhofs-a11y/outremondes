@@ -1,3 +1,4 @@
+import { observePublication } from './pilot-observation'
 import { projectModes } from './pass-mode'
 import { resolveCommunions } from './professional-chapters'
 import { freezeProfessions, closeProfessions } from './professional-actions'
@@ -8,10 +9,21 @@ import { audit, one, permit, requireThat, rows, type Actor, type Db, type Fields
 import { available, checkBooks, economyTest, houseAccount, latestCycle, post, storage, titledWorlds, type Move } from './economy-ledger'
 import { appointIntendant, resolveProjects } from './economy-orders'
 import { materials, profiles, type Profile } from './economy-rules'
+import { snapshotIndividualModules } from './individual-modules'
+import { openIndividualPoints } from './individual-pa'
+import { expireCreditLetters } from './individual-credit'
+import { administrationDue } from './individual-distribution'
+import { expirePossessionTrades } from './possession-trade'
+import { resolveCivilJourneys } from './civil-travel'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
   await db.query("INSERT INTO eco_cycles(number,state) VALUES($1,'ouvert')", [n])
+  const modules = await snapshotIndividualModules(db, n)
+  const points = await openIndividualPoints(db, n)
+  const expiredLetters = await expireCreditLetters(db, n)
+  const expiredTrades = await expirePossessionTrades(db, n)
+  const civilArrivals = await resolveCivilJourneys(db, n)
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
@@ -60,14 +72,21 @@ async function openBooks(db: Db, n: number) {
     aids.push(h.house)
   }
   const armées = await openWar(db,n)
-  return { ...(armées && { armées }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
+  const individus = modules.length || expiredLetters || expiredTrades || civilArrivals
+    ? {
+      modules, lettresÉchues: expiredLetters,
+      ...(expiredTrades > 0 && { offresÉchues: expiredTrades }),
+      ...(civilArrivals > 0 && { arrivéesCiviles: civilArrivals }),
+      ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
+    }
+    : undefined
+  return { ...(armées && { armées }), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
 }
 async function closeBooks(db: Db, n: number) {
+  const civilArrivals = await resolveCivilJourneys(db, n)
   const charges = []
   // Charges follow the opening snapshot. A change during a cycle cannot create a second bill.
-  const due = await rows(db, `SELECT detail->>'fief' fief,detail->>'house' house FROM eco_operations WHERE kind='production'
-    AND cycle=$1 AND detail->>'profile'='Stratégique stérile' AND detail->>'reference'='false'
-    AND detail->>'occupied'='false' ORDER BY fief`, [n])
+  const due = await administrationDue(db, n)
   for (const d of due) {
     const owner = houseAccount(d.house), paid = await available(db, owner, 'C') >= 1
     await post(db, { id: 'charge/' + n + '/' + d.fief, cycle: n, kind: 'charge-stérile', label: 'Administration du fief stérile', detail: { ...d, paid } },
@@ -79,7 +98,7 @@ async function closeBooks(db: Db, n: number) {
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
   const professions = await closeProfessions(db,n)
-  return { ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  return { ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {
@@ -138,6 +157,7 @@ id: key, cycle: n, kind: 'cycle', label: step === 'ouvrir' ? 'Ouverture du cycle
       actor: a.id, detail: { hash: report.hash, totals: report.totals }    
 }, [])
     await db.query('INSERT INTO eco_published_reports(cycle,step,report) VALUES($1,$2,$3)', [n,step,report])
+    await observePublication(db, n, step, report.hash)
     if (step === 'publier') await db.query("UPDATE eco_cycles SET state='publié',result=$2 WHERE number=$1", [n, report.hash])
   }
   await audit(db, a.id, 'économie.' + f.operation, String(n), 'Campagne d’essai')

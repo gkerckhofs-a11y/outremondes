@@ -6,11 +6,20 @@ import { ReadingText } from './glossary'
 import { makeReader } from '../lib/lecture'
 import portraits from '../data/portraits-metiers.json'
 import { armsRegister } from '../lib/figures'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { catalogue, skills, type Book } from '../lib/catalogue'
-import { entryUrl, jobLinks, jobNotes, skillExample, skillLinks } from '../lib/profession-guide'
+import { entryUrl, jobLinks, jobNotes, legacyProfessionIds, skillExample, skillLinks } from '../lib/profession-guide'
+import jobPlay from '../data/jeu-metiers.json'
 import { BookNavigation, LibraryShelf } from './library-navigation'
 import { Page } from './shared'
+
+const jobScenes: Record<string, {
+  rencontre: string
+  qr?: string
+  entreRencontres: string
+  bibliotheque: string
+}> = jobPlay
+
 export function ProfessionGuide({
   group,
   slug,
@@ -24,6 +33,8 @@ export function ProfessionGuide({
   slug?: string
   book: Book
 }) {
+  const legacy = group === 'metiers' && slug ? legacyProfessionIds.get(slug) : undefined
+  if (legacy) permanentRedirect(entryUrl('metiers', legacy))
   const isJob = group === 'metiers',
     job = isJob && catalogue.jobs.find((j) => entryUrl(group, j.id).endsWith('/' + slug)),
     skill = !isJob && catalogue.skills.find((s) => entryUrl(group, s.id).endsWith('/' + slug))
@@ -100,20 +111,14 @@ export function ProfessionGuide({
   ].map((section) => ({
     label: section.label,
     links: section.ids.map((id) => ({
+      id,
       href: entryUrl('metiers', id),
       label: catalogue.jobs.find((j) => j.id === id)!.name,
     })),
   }))
-  const entry = job && book.body.findIndex(([k, t]) => k === 'h' && t === jobNotes[job.id][0])
-  const following = typeof entry === 'number' && entry >= 0 ? book.body.slice(entry + 1) : []
-  const play = following
-    .slice(
-      0,
-      following.findIndex(([k]) => k === 'h') < 0
-        ? undefined
-        : following.findIndex(([k]) => k === 'h'),
-    )
-    .find(([, t]) => /^À jouer\s*:/i.test(t))
+  const sections: { label: string; links: { href: string; label: string; id?: string }[] }[] =
+    isJob ? jobSections : skillSections
+  const play = job && jobScenes[job.id]
   return (
     <Page title={title} kicker="Livre III · Les Métiers et les Guildes">
       <nav className="reader-crumb">
@@ -142,7 +147,13 @@ export function ProfessionGuide({
                 <nav className="sheet-sections" aria-label="Dans cette fiche">
                   <a href="#depart">Compétences de départ</a>
                   <a href="#complement">Compléments au choix</a>
-                  {play && <a href="#scene">Première scène</a>}
+                  {play && (
+                    <>
+                      <a href="#scene">En rencontre</a>
+                      <a href="#entre-rencontres">Entre les rencontres</a>
+                      <a href="#bibliotheque">Grande Bibliothèque</a>
+                    </>
+                  )}
                 </nav>
               </div>
               <JobPortrait id={job.id} priority />
@@ -158,13 +169,24 @@ export function ProfessionGuide({
             <p>Choisissez une seule des trois options selon ce que vous souhaitez faire en jeu.</p>
             {skillCards(job.options, 'complement')}
             {play && (
-              <section className="first-move" id="scene">
-                <h2>Pour votre première scène</h2>
-                <p>{linked(play[1].replace(/^À jouer\s*:\s*/i, ''), 'scene')}</p>
-                <BookIllustration passage={readingUrl} />
-                {job.id === 'CHERCHEUR_ARCHIVISTE' && <JobPortrait id="observer-le-ciel" />}
-                {job.id === 'NAVIGATEUR_PASSEUR' && <JobPortrait id="sur-les-quais" />}
-              </section>
+              <>
+                <section className="first-move" id="scene">
+                  <h2>En rencontre</h2>
+                  <p>{linked(play.rencontre, 'scene')}</p>
+                  {play.qr && <p><strong>QR en rencontre.</strong> {linked(play.qr, 'scene')}</p>}
+                  <BookIllustration passage={readingUrl} />
+                  {job.id === 'CHERCHEUR_ARCHIVISTE' && <JobPortrait id="observer-le-ciel" />}
+                  {job.id === 'NAVIGATEUR_PASSEUR' && <JobPortrait id="sur-les-quais" />}
+                </section>
+                <section id="entre-rencontres">
+                  <h2>Entre les rencontres</h2>
+                  <p>{linked(play.entreRencontres, 'entre-rencontres')}</p>
+                </section>
+                <section id="bibliotheque">
+                  <h2>Dans la Grande Bibliothèque</h2>
+                  <p>{linked(play.bibliotheque, 'bibliotheque')}</p>
+                </section>
+              </>
             )}
           </article>
         )}
@@ -177,6 +199,7 @@ export function ProfessionGuide({
               <div>
                 <h2>Ce que vous pouvez faire</h2>
                 <p>{linked(skill.description, 'role')}</p>
+                <a href={'/bibliotheque/wiki/' + slug}>Ouvrir la rubrique du wiki associée à {skill.name}</a>
                 {skill.id === 'HERALDIQUE' && (
                   <a href={armsRegister}>Consulter l’armorial illustré</a>
                 )}
@@ -239,25 +262,18 @@ export function ProfessionGuide({
                   Comptes et Contrats. Pour organiser lui-même un convoi, il peut choisir Logistique
                   en complément.
                 </p>
+                {isJob && <p>Les fiches proposent du jeu en rencontre et entre les rencontres. Dans le terminal, les actes suivent les fonctionnalités ouvertes dans la campagne.</p>}
               </div>
               {isJob && <JobPortrait id="atelier-des-metiers" priority />}
             </div>
-            {(isJob ? jobSections : skillSections).map((s) => (
+            {sections.map((s) => (
               <section key={s.label}>
                 <h3>{s.label}</h3>
                 <ul className={isJob ? 'job-directory' : 'guide-directory'}>
                   {s.links.map((e) => (
                     <li key={e.href}>
                       <a href={e.href}>
-                        {isJob && (
-                          <JobPortrait
-                            id={e.href
-                              .slice(e.href.lastIndexOf('/') + 1)
-                              .toUpperCase()
-                              .replaceAll('-', '_')}
-                            small
-                          />
-                        )}
+                        {e.id && <JobPortrait id={e.id} small />}
                         <span>{e.label}</span>
                       </a>
                     </li>
@@ -266,8 +282,10 @@ export function ProfessionGuide({
               </section>
             ))}
             <p>
-              Chevalier est une dignité acquise par adoubement. Un chevalier conserve son métier
-              civil. <a href="/regles/regles-vi">Lire le parcours chevaleresque</a>
+              <a href={entryUrl('metiers', 'ECUYER')}>L’Écuyer</a> prépare l’adoubement et conserve
+              son métier civil après sa reconnaissance comme Chevalier.{' '}
+              <a href={entryUrl('metiers', 'DESSERVANT')}>Le Novice</a> apprend les rites auprès
+              d’un Desservant. <a href="/regles/regles-vi">Lire le parcours chevaleresque</a>
             </p>
           </section>
         )}

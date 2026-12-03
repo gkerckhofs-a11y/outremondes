@@ -466,11 +466,27 @@
       "action de cycle",
       "actions de cycle"
     ],
-    "short": "action importante qu’un personnage peut engager chaque cycle",
-    "definition": "Commander un rapport ou soumettre une œuvre à effet culturel peut utiliser cette action. Les conversations, les signatures et les votes ordinaires restent possibles.",
+    "short": "activité professionnelle significative du cycle",
+    "definition": "Certaines campagnes autorisent une action significative par cycle. En essai avec les points d’activité professionnelle, le terminal indique la dotation et les coûts applicables. Les conversations, les signatures et les votes ordinaires restent possibles.",
     "rules": [
       37
     ]
+  },
+  {
+    "id": "argentier",
+    "term": "Argentier",
+    "aliases": ["argentiers", "banquier-courtier", "banquier ou courtier"],
+    "short": "métier de financement et de conseil en crédits",
+    "definition": "L’Argentier prépare des financements et peut émettre une lettre de crédit avec l’accord des financeurs. Un mandat distinct de sa Maison fixe les crédits qu’il peut distribuer à ses membres.",
+    "rules": [51, 55]
+  },
+  {
+    "id": "grand-argentier",
+    "term": "Grand Argentier",
+    "aliases": [],
+    "short": "charge du trésor impérial",
+    "definition": "Le Grand Argentier administre le trésor de l’Imperium et rend compte de ses recettes, dettes, réserves et dépenses aux deux Chambres.",
+    "rules": [43]
   },
   {
     "id": "chambre-lords",

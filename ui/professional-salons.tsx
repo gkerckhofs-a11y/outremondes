@@ -13,7 +13,7 @@ function CardFields({ model = false }: { model?: boolean }) {
     {model && <details className="record"><summary>Lecture approfondie facultative</summary><Select name="technique" label="Aptitude nécessaire" items={['ANALYSE', 'RENSEIGNEMENTS'].map(x => [x, skillName(x)])} empty="Lecture simple" />
       <label>Question proposée<textarea name="question" maxLength={500} /></label><label>Révélation au terme du cycle<textarea name="resultat" maxLength={1200} /></label></details>}</>
 }
-export async function SalonDesk({ p, cycle, q }: Desk & { q: Search }) {
+export async function SalonDesk({ p, cycle, paPrices, q }: Desk & { q: Search }) {
   const db = pool(), id = q.support || '', n = cycle?.number || 0
   const list = await rows(db, `SELECT c.id,c.title FROM pro_cards c WHERE NOT EXISTS(SELECT FROM gn_editions d WHERE d.card=c.id) AND (c.owner=$1 OR EXISTS(SELECT FROM pro_guests g WHERE g.card=c.id AND g.person=$1 AND g.active))
     ORDER BY c.title,c.id`, [p.id])
@@ -29,8 +29,8 @@ export async function SalonDesk({ p, cycle, q }: Desk & { q: Search }) {
     {hosts.length > 0 && <details className="record"><summary>Recevoir autour d’un modèle reconnu</summary><Act view="salons" op="ouvrir-modèle" label="Préparer la présentation"><Select name="modele" label="Modèle confié par le greffe" items={hosts.map(m => [m.id, m.title])} required /></Act></details>}</Panel>
     {card && <Panel title={card.title}><p><a href={at('salons') + '&support=' + id + '&fiche=papier'}>Ouvrir ma fiche à imprimer</a></p><p>{card.brief}</p><p>Provenance · {card.source}</p>{card.notes.map(x => <p key={x.skill}><strong>{skillName(x.skill)}</strong> · {x.note}</p>)}
       {card.technique && p.skills.includes(card.technique) && <><p>{card.question}</p>{card.reading?.result && <p>{card.reading.result}</p>}
-        {cycle?.trading && (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && <Act view="salons" op="analyse-support" values={{ support: id, cycle: n }} label="Consacrer mon action à cette lecture" />}
-        {cycle?.trading && card.reading?.state === 'engagée' && <Act view="salons" op="retirer-analyse" values={{ id: card.reading.id, support: id, cycle: n }} label="Libérer mon action" />}</>}
+        {cycle?.trading && (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && <Act view="salons" op="analyse-support" values={{ support: id, cycle: n }} label={paPrices ? `Réserver cette lecture · ${paPrices.analyse} PA` : 'Consacrer mon action à cette lecture'} />}
+        {cycle?.trading && card.reading?.state === 'engagée' && <Act view="salons" op="retirer-analyse" values={{ id: card.reading.id, support: id, cycle: n }} label={paPrices ? 'Annuler la lecture et libérer les PA' : 'Libérer mon action'} />}</>}
       {canInvite && <details className="record"><summary>Invitations du salon</summary>{contacts.length > 0 && <Act view="salons" op="inviter-salon" values={{ support: id }} label="Adresser l’invitation"><Select name="personne" label="Invité du salon" items={contacts.map(x => [x.id, x.name])} required /></Act>}
         {guests.map(g => <Act key={g.id} view="salons" op="retirer-invité" values={{ support: id, personne: g.id }} label={'Retirer l’invitation de ' + g.name} />)}</details>}</Panel>}</>
 }

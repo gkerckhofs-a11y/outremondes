@@ -233,6 +233,13 @@ body {
 .pro-nav a:focus-visible,.pro-nav a:hover { outline:2px solid #84704b; outline-offset:-3px }
 .pro-directory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1rem; margin-block:1rem }
 .pro-card { min-width:0; border:1px solid #c6bda8; border-block-start:3px solid var(--trim,#a58c64); padding:1rem; background:#faf6ec; overflow-wrap:anywhere }
+.expedition-decisions .form { min-width:0; margin:0 }
+.expedition-decisions .button { max-width:100%; overflow-wrap:anywhere }
+@media(max-width:620px) {
+  .expedition-decisions { display:grid; grid-template-columns:minmax(0,1fr) }
+  .expedition-decisions .button { width:100% }
+}
+.possession-picture { display:block; width:100%; max-width:38rem; max-height:30rem; aspect-ratio:4/3; object-fit:contain; object-position:center; height:auto; margin:0 0 1rem; background:#eee5d4 }
 .pro-byline { display:flex; align-items:center; gap:1rem }
 .pro-byline img { width:3.1rem; height:3.8rem; object-fit:cover; flex:none }
 .pro-byline h3 { margin:.12rem 0 }
@@ -256,3 +263,34 @@ body {
   body:has(.pro-paper) :is(nav,footer,button),body:has(.pro-paper) header:not(.pro-paper header) { display:none }
   .pro-paper { max-width:none; padding:0; margin:0; background:white; color:black }
 }
+
+.pilot-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem 1rem;
+}
+.pilot-metrics div { border-top: 1px solid currentColor; padding-top: .45rem; }
+.pilot-metrics dt { font-size: .94rem; }
+.pilot-metrics dd { margin: .2rem 0 0; font-size: 1.25rem; font-weight: 600; }
+
+.wiki-panel { min-width: 0 }
+.wiki-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.25rem }
+.wiki-table { width: 100%; border-collapse: collapse; line-height: 1.5 }
+.wiki-table th, .wiki-table td { text-align: left; vertical-align: top; padding: .8rem; border-bottom: 1px solid currentColor }
+.wiki-table small { display: block; margin-top: .3rem }
+@media (max-width: 700px) {
+  .wiki-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .wiki-table, .wiki-table tbody, .wiki-table tr, .wiki-table th, .wiki-table td { display: block }
+  .wiki-table tr { padding-block: .8rem; border-bottom: 1px solid currentColor }
+  .wiki-table th, .wiki-table td { padding: .3rem 0; border: 0 }
+  .wiki-table th { font-size: 1.15em }
+  .wiki-table td::before { content: attr(data-label); display: block; font-size: .85em; font-weight: bold }
+}
+.edition-gallery figure { max-width: 62rem; margin: 1.4rem auto }
+.edition-gallery img, .edition-preview { display: block; max-width: 100%; height: auto; margin: 0 auto }
+.edition-gallery img { max-height: 65vh; object-fit: contain }
+.edition-gallery figcaption { margin-top: .5rem; text-align: center }
+.edition-gallery figcaption small { display: block }
+.edition-preview { max-height: 14rem; margin: .5rem 0 }
+.edition-input fieldset { display: grid; gap: .6rem; min-width: 0; margin: 1rem 0 }
+.edition-input input[type=file] { max-width: 100% }

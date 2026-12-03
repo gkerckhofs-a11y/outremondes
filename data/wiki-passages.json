@@ -1,0 +1,26 @@
+[
+  {
+    "skill": "PROTOCOLE",
+    "book": "monde-9",
+    "heading": "Un couvert chez les Valdrenn",
+    "offset": 1,
+    "id": "e774aa5e-a1db-467b-865e-7ad3e3829bed",
+    "original": "Une duchesse en visite s’avance vers la droite du duc. Le pain est encore entier. Une convoyeuse se tient au bout de la table. Avant le service, un vassal nomme celle qui a ramené le dernier convoi. La duchesse peut alors tirer elle-même la chaise de la convoyeuse et lui demander : « Par quelle porte êtes-vous passée ? » Un hommage devient une occasion de négocier l’ouverture d’une route."
+  },
+  {
+    "skill": "THEOLOGIE",
+    "book": "monde-3",
+    "heading": "La querelle des deux gardes",
+    "offset": 3,
+    "id": "086c514f-f829-4de0-ba0b-8340e260a208",
+    "original": "Les deux écoles invoquent les mêmes Écritures. Lorsque le Livre des Serments ordonne de ne pas livrer une relique au premier venu, les uns pensent au devoir de la protéger contre la destruction ; les autres au droit des gardiens consacrés d’en réserver l’accès. Lorsqu’il condamne la convoitise, chacun accuse parfois l’autre de s’abriter derrière la foi pour défendre ses privilèges."
+  },
+  {
+    "skill": "NEGOCE",
+    "book": "monde-7",
+    "heading": "Le négociant",
+    "offset": 1,
+    "id": "f16b43db-1a9c-45fe-a459-e2f388eba09a",
+    "original": "Il recherche les marchandises dont certains mondes disposent et dont d’autres manquent. Il conclut des accords de livraison, négocie les prix et recherche des partenaires pour le transport. Sa connaissance des marchés peut lui permettre de prévoir une pénurie ou de découvrir une occasion avant ses rivaux. Un négociant reconnu n’a pas nécessairement besoin d’un grand entrepôt s’il dispose d’un réseau de partenaires fiables."
+  }
+]

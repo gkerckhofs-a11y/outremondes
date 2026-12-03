@@ -97,7 +97,7 @@
   ],
   [
    "p",
-   "Les métiers de gouvernement : intendant, diplomate, héraut et généalogiste, courtisan et conseiller, Gardien des Cérémonials, officier de Maison. Le Gardien transmet les usages de cour et prépare les réceptions, sans monopole ni pouvoir de sanction. Les métiers des guildes : négociant, banquier ou courtier, chercheur et archiviste des Anciens, ingénieur et artisan, médecin, navigateur et passeur, explorateur, ménestrel et artiste, chroniqueur, éclaireur ou courtier de l’information. Les métiers de foi : desservant et maître spirituel, écuyer. La dignité de chevalier se gagne après apprentissage ; elle ne se sélectionne pas comme un métier initial."
+   "Les métiers de gouvernement : intendant, diplomate, héraut et généalogiste, courtisan et conseiller, Gardien des Cérémonials, officier de Maison. Le Gardien transmet les usages de cour, prépare les réceptions et révise les règles d’étiquette. Tout personnage peut proposer une coutume. Les métiers des guildes : négociant, Argentier, chercheur et archiviste des Anciens, ingénieur et artisan, médecin, navigateur et passeur, explorateur, ménestrel et artiste, chroniqueur, Espion / Contre-espion. Le Novice apprend les rites auprès d’un Desservant. L’Écuyer suit la voie chevaleresque auprès d’un maître reconnu. L’adoubement confère la dignité de Chevalier."
   ],
   [
    "p",
@@ -213,7 +213,7 @@
   ],
   [
    "p",
-   "Chaque personnage peut préparer une action personnelle significative par cycle : rapport de renseignement, recherche, analyse approfondie, commande professionnelle nécessitant une résolution ou œuvre à effet culturel. Les réunions, conversations, signatures, votes, publications ordinaires et transactions ne consomment pas cette action. Les projets des fiefs et les ordres des armées disposent de leurs propres limites."
+   "Le terminal affiche le régime des activités personnelles de la campagne. En essai avec les points d’activité professionnelle, les activités prises en charge puisent dans un budget de cycle affiché sur la fiche. Dans les autres campagnes, une action personnelle significative reste disponible par cycle. Les réunions, conversations, signatures, votes, publications ordinaires et transactions restent libres. Lorsque la régie ouvre le module des possessions, votre terminal affiche aussi les biens personnels que vous détenez, les quantités engagées et les échanges à confirmer. Lorsque les voyages civils sont ouverts, le terminal indique le monde où se trouve votre personnage et le suivi de ses déplacements. Une expédition individuelle consomme les PA affichés au départ et se poursuit dans le carnet privé. Les projets des fiefs et les ordres des armées disposent de leurs propres limites."
   ],
   [
    "p",
@@ -261,11 +261,11 @@
   ],
   [
    "p",
-   "Jour de votre arrivée : lisez votre fiche, présentez-vous dans votre Maison et identifiez les personnes qui peuvent vous aider. Avant la clôture, prenez part à une discussion, proposez un échange ou un service correspondant à votre métier, et choisissez si vous souhaitez utiliser votre action personnelle. Une petite contribution réelle au jeu suffit."
+   "Jour de votre arrivée : lisez votre fiche, présentez-vous dans votre Maison et identifiez les personnes qui peuvent vous aider. Avant la clôture, prenez part à une discussion, proposez un échange ou un service correspondant à votre métier, et consultez vos activités disponibles dans le terminal. Une petite contribution réelle au jeu suffit."
   ],
   [
    "p",
-   "Exemple de personnage débutant : Ariane, chroniqueuse d’une Maison de Meros, possède Chronique, Archives, Renseignements et Arts en complément. Elle rencontre un intendant qui souhaite faire connaître une livraison de vivres, vérifie les faits accessibles, rédige une chronique et propose sa publication. Si elle souhaite un effet de prestige, elle suit la procédure des Arts et consacre son action personnelle. Elle peut aussi participer à un banquet sans que sa contribution soit conditionnée à une récompense."
+   "Exemple de personnage débutant : Ariane, chroniqueuse d’une Maison de Meros, possède Chronique, Archives, Renseignements et Arts en complément. Elle rencontre un intendant qui souhaite faire connaître une livraison de vivres, vérifie les faits accessibles, rédige une chronique et propose sa publication. Si elle souhaite un effet de prestige, elle suit la procédure des Arts et vérifie le coût affiché au terminal. Elle peut aussi participer à un banquet sans que sa contribution soit conditionnée à une récompense."
   ],
   [
    "p",

@@ -4,6 +4,7 @@ import { catalogue } from '../lib/catalogue'
 import { publicWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
 import { pool } from '../lib/db'
 import { gates, neighbours, networkUrl, systemById, systems } from '../lib/gate-network'
+import { individualModule } from '../lib/individual-modules'
 import { yields } from '../lib/welcome-catalogue'
 import { AtlasTravel, AtlasBack, AtlasMap, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
@@ -111,11 +112,13 @@ export async function Atlas({
   systemId,
   departure,
   arrival,
+  signedIn = false,
 }: {
   id?: string
   systemId?: string
   departure?: string
   arrival?: string
+  signedIn?: boolean
 }) {
   const db = pool(),
     [worlds, art] = await Promise.all([publicWorlds(db), approvedSystems(db)])
@@ -177,6 +180,7 @@ export async function Atlas({
   if (p) {
     const sys = catalogue.systems.find((x) => x.name === p.system)!,
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
+    const canPlanJourney = signedIn && await individualModule(db, 'voyages')
     return (
       <Page
         title={p.name}
@@ -210,6 +214,7 @@ export async function Atlas({
             <p>Contrôle public · {p.controller || 'Non documenté'}</p>
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
             {p.status === 'Disponible' && <a href="/fondation">Découvrir la fondation</a>}
+            {canPlanJourney && <p><a href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
         <AtlasBack fallback={'/atlas/systemes/' + sys.id} label="Revenir à la carte précédente" />

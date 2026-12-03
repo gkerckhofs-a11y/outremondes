@@ -1,0 +1,74 @@
+.possession-qr-art {
+  display: block;
+  width: min(100%, 42rem);
+  max-height: 65vh;
+  margin: 0 auto 1rem;
+  object-fit: contain;
+}
+
+.possession-qr-print {
+  width: min(calc(100% - 2rem), 42rem);
+  margin: 2rem auto;
+}
+
+.possession-qr-print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.possession-qr-label {
+  break-inside: avoid;
+  padding: clamp(1.2rem, 5vw, 2rem);
+  border: 1px solid #141414;
+  background: #fff;
+  color: #141414;
+  text-align: center;
+}
+
+.possession-qr-label h1 {
+  margin: .6rem 0 1rem;
+  color: inherit;
+}
+
+.possession-qr-label svg {
+  display: block;
+  width: min(100%, 58mm);
+  height: auto;
+  margin: 0 auto;
+}
+
+.possession-qr-url {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 15mm;
+}
+
+@media print {
+  body:has(.possession-qr-print) {
+    background: white;
+  }
+
+  body:has(.possession-qr-print) > :not(.possession-qr-print),
+  .possession-qr-print-actions {
+    display: none !important;
+  }
+
+  .possession-qr-print {
+    width: 100%;
+    margin: 0;
+  }
+
+  .possession-qr-label {
+    width: min(100%, 140mm);
+    margin: 0 auto;
+    print-color-adjust: exact;
+  }
+}

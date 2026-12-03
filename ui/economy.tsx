@@ -8,16 +8,22 @@ import { forecast, type CycleStep } from '../lib/economy-cycle'
 import { activeMember, authority, available, economyTest, holdings, houseAccount, latestCycle, personalAccount, storage, titledWorlds } from '../lib/economy-ledger'
 import { localOffers, publicDepots, reliefUsed } from '../lib/economy-orders'
 import { materials, names, profiles, projectCosts, relief, yieldLabel, type Profile, type Resource } from '../lib/economy-rules'
+import { distributionOffice } from '../lib/individual-distribution'
+import { creditLetterDesk } from '../lib/individual-credit'
+import { activityPoints } from '../lib/individual-pa'
 import { Btn, Empty, Form, GameNav, Page, Panel, Select, type R, type Search } from './shared'
+import { ActivityBalance, argentierDesk, DistributionDesk } from './individual-treasury'
+import { CreditLetters } from './individual-letters'
 
 const stewardship = '/jeu/intendance', market = '/jeu/comptoirs', freight = '/jeu/convois', office = '/regie/economie'
 const date = (v: Date) => new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(new Date(v))
 const title = (key: string) => names[key as Resource]
 const stockText = (values: Record<string, number>) => Object.entries(values).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(' · ') || '0'
 const countText = (n: unknown, one: string, many: string) => String(n) === '1' ? one : many
-function EconomicNav({ active }: { active: string }) {
+function EconomicNav({ active, treasury = false }: { active: string; treasury?: boolean }) {
   return <nav className="subnav" aria-label="Économie des mondes">
     <a href={stewardship} aria-current={active === stewardship ? 'page' : undefined}>Intendance</a>
+    {treasury && <a href={argentierDesk} aria-current={active === argentierDesk ? 'page' : undefined}>Bureau de l’Argentier</a>}
     <a href={market} aria-current={active === market ? 'page' : undefined}>Comptoirs</a>
     <a href={freight} aria-current={active === freight ? 'page' : undefined}>Convois</a>
     <a href="/jeu/professions">Comptoirs professionnels</a>
@@ -71,13 +77,33 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
       </Form></details>}
   </article>
 }
-export async function Stewardship({ a }: { a: Actor }) {
+export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
   const db = pool()
   if (!await economyTest(db)) notFound()
   const member = await activeMember(db, a.id)
   if (!member) return <EmptyDesk />
   const home = member.house, personal = personalAccount(member.id), owner = houseAccount(home)
-  const [rights, cycle, room, purse] = await Promise.all([authority(db, a, home), latestCycle(db), houseRoom(db, home), holdings(db, personal)])
+  const [distribution, letters, cycle, room] = await Promise.all([
+    distributionOffice(db, a), creditLetterDesk(db, a), latestCycle(db), houseRoom(db, home),
+  ])
+  const mayReadLetters = Boolean(letters && (letters.isArgentier || letters.letters.length > 0))
+  const mayOpenDesk = Boolean(distribution) || mayReadLetters
+  if (q.vue === 'argentier') {
+    if (!mayOpenDesk) notFound()
+    return (
+      <Page title="Bureau de l’Argentier" kicker={'Maison ' + member.name} room={room}>
+        <GameNav />
+        <EconomicNav active={argentierDesk} treasury />
+        <CycleLine cycle={cycle} />
+        {distribution && <DistributionDesk office={distribution} account={a.id} />}
+        {letters && mayReadLetters && <CreditLetters desk={letters} />}
+        <a href="/regles/metiers/argentier">Relire la fiche de l’Argentier</a>
+      </Page>
+    )
+  }
+  const [rights, purse, points] = await Promise.all([
+    authority(db, a, home), holdings(db, personal), cycle ? activityPoints(db, cycle.number, member.id) : null,
+  ])
   const collective = rights.read && cycle ? await holdings(db, owner) : []
   const worlds = rights.read && cycle ? (await titledWorlds(db)).filter(w => w.holder === home || w.controller === home) : []
   const controlled = worlds.filter(w => w.holder === home && w.controller === home)
@@ -87,9 +113,9 @@ export async function Stewardship({ a }: { a: Actor }) {
       string_agg((CASE WHEN m.credit=$1 THEN '+' ELSE '−' END)||m.quantity||' '||m.resource,' · ' ORDER BY m.line) AS changes
     FROM eco_moves m JOIN eco_operations o ON o.id=m.operation WHERE $1 IN(m.credit,m.debit)
     GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT 20`, [owner]) : []
-  return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><GameNav /><EconomicNav active={stewardship} /><CycleLine cycle={cycle} />
+  return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><GameNav /><EconomicNav active={stewardship} treasury={mayOpenDesk} /><CycleLine cycle={cycle} />
     <div className="cols eco-wallets"><Panel title="Ma bourse">{cycle ? <p className="eco-figure">{purse.find(p => p.resource === 'C')?.available ?? 0} <small>{countText(purse.find(p => p.resource === 'C')?.available, 'crédit personnel', 'crédits personnels')}</small></p> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
-      {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}</Panel>
+      {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}{points && <ActivityBalance points={points} />}</Panel>
       {rights.read && cycle && <Panel title="Trésor de la Maison"><p className="eco-figure">{collective.find(p => p.resource === 'C')?.available ?? 0} <small>crédits disponibles</small></p><p>{mode?.mode ?? 'Mode à la prochaine ouverture'} · Cycle {cycle.number}</p></Panel>}</div>
     {!rights.read && <p>Les comptes collectifs sont accessibles aux membres habilités par la Maison.</p>}
     {rights.read && cycle && <><Panel title="Fiefs et dépôts">{worlds.length ? await Promise.all(worlds.map(w => HouseFief({ world: w, all: collective, home, manage: rights.manage, cycle }))) :
@@ -159,7 +185,7 @@ report = await transaction(async tx => {
     FROM people p JOIN houses h ON h.id=p.house JOIN seats s ON s.account=p.account AND s.house=h.id
     WHERE p.state='actif' AND s.state='actif' ORDER BY h.name,name,p.id`)
   const prior = await rows(db, `SELECT number,state,starts,ends,result FROM eco_cycles ORDER BY number DESC LIMIT 10`)
-  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
+  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/economie-individuelle">Réglages économiques du pilote</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
     <Panel title="Calendrier des cycles"><CycleLine cycle={cycle} />
       {canSimulate ? <a className="button" href={office + '?simuler=oui'}>Simuler {step === 'ouvrir' ? 'l’ouverture' : 'la clôture'} du cycle {n}</a> :
         <Form action="régie-économie" back={office} values={{ operation: 'geler', cycle: cycle!.number }}><p>Le gel de l’essai ferme les achats et les offres du cycle. Il peut être déclenché avant l’échéance pour la recette.</p><Btn>Geler le cycle {cycle!.number}</Btn></Form>}

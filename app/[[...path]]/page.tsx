@@ -1,3 +1,4 @@
+import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
 import {CommercialOffice} from '../../ui/commerce-office'
 import {allowed,pool} from '../../lib/db'
@@ -5,6 +6,11 @@ import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
 import { WarRoom, WarOffice } from '../../ui/war'
 import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
+import { IndividualSettings } from '../../ui/individual-settings'
+import { CreditVerification } from '../../ui/credit-verification'
+import { PossessionOffice, PossessionsPage } from '../../ui/possessions'
+import { CivilTravel } from '../../ui/civil-travel'
+import { ExplorationOffice, ExplorationPage } from '../../ui/exploration'
 import { SocietySalon } from '../../ui/societies'
 import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
 import { Registry } from '../../ui/registry'
@@ -15,6 +21,7 @@ import { session } from '../../lib/auth'
 import { safePath } from '../../lib/db'
 import { Home, Discover, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
 import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboarding'
+import { Wiki } from '../../ui/wiki'
 import { Terminal, Help, Contributions, Recruiting } from '../../ui/workspace'
 import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
@@ -43,6 +50,12 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite=new URLSearchParams()
       if(id==='rencontres')for(const [k,v] of Object.entries(q))if(['code','rencontre','vue','feuille'].includes(k)&&/^[a-zA-Z0-9é-]{1,40}$/.test(v))suite.set(k,v)
+      if (id === 'possessions') for (const [k,v] of Object.entries(q))
+        if (['objet','vue','offre','destinataire'].includes(k) && /^[a-z0-9-]{1,40}$/i.test(v)) suite.set(k,v)
+      if (id === 'exploration' && q.expedition && /^[a-f0-9-]{36}$/i.test(q.expedition))
+        suite.set('expedition',q.expedition)
+      if (id === 'voyages' && q.destination && /^[a-z0-9-]{1,80}$/i.test(q.destination))
+        suite.set('destination',q.destination)
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
     }
     return a
@@ -69,15 +82,17 @@ export default async function Screen({ params, searchParams }: Props) {
             systemId={id === 'systemes' ? third : undefined}
             departure={q.depart}
             arrival={q.arrivee}
+            signedIn={Boolean(a)}
           />
         )
       case 'regles':
       case 'bibliotheque':
+        if (route === 'bibliotheque' && id === 'wiki') return <Wiki slug={third} a={a} query={q.q} />
         if (route === 'bibliotheque' && id === 'lignages' && third)
           return <Lineage id={third} q={q} />
         if (route === 'bibliotheque' && id === 'contribuer')
           return <Contributions a={privatePage()} q={q} />
-        return <Library path={path} q={q} />
+        return <Library path={path} q={q} a={a} />
       case 'accueil':
         return <Dashboard a={privatePage()} />
       case 'recrutement':
@@ -98,7 +113,12 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
-        if (id === 'intendance') return <Stewardship a={privatePage()} />
+        if (id === 'intendance') return <Stewardship a={privatePage()} q={q} />
+        if (id === 'possessions') return <PossessionsPage a={privatePage()} q={q} />
+        if (id === 'voyages') return <CivilTravel a={privatePage()} q={q} />
+        if (id === 'exploration') return <ExplorationPage a={privatePage()} q={q} />
+        if (id === 'lettre-credit' && third && path.length === 3)
+          return <CreditVerification a={privatePage()} token={third} />
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q} />
@@ -107,11 +127,15 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='pilote')return <PilotDesk a={privatePage()} q={q}/>
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
+        if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />
+        if (id === 'possessions') return <PossessionOffice a={privatePage()} />
+        if (id === 'exploration') return <ExplorationOffice a={privatePage()} q={q} />
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
@@ -167,6 +191,7 @@ export default async function Screen({ params, searchParams }: Props) {
       !(route === 'fondation' && id && third === 'hommage') &&
       !(route === 'regie' && id === 'editions') &&
       !(route === 'maisons' && third === 'lignage') &&
+      !(route === 'jeu' && id === 'lettre-credit') &&
       !(route === 'jeu' && id === 'ma-maison' && third === 'lignage'))
   )
     notFound()

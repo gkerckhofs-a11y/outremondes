@@ -3,6 +3,34 @@ import { installReferenceWorlds } from './setup'
 import { installWelcome, welcomeRecords } from './welcome-catalogue'
 import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
+const imageMigration = '018-illustrations-bibliotheque.sql'
+const imageTables = ['library_images','edition_images'] as const
+const wikiMigration = '019-wiki-signatures.sql'
+const wikiTables = ['edition_coauthors', 'edition_illustrators'] as const
+const isWikiTable = (table: string) => wikiTables.some((name) => name === table)
+const isLibraryImage = (table: string) => imageTables.some(t => t === table)
+const individualMigrations = {
+  '020-economie-individuelle.sql': ['individual_module_settings', 'individual_cycle_modules'],
+  '021-distributions-individuelles.sql': ['individual_distribution_delegations', 'individual_distributions', 'individual_distribution_lines', 'individual_distribution_templates'],
+  '022-points-activite.sql': ['individual_pa_budgets', 'individual_pa_events'],
+  '023-lettres-credit.sql': ['individual_credit_letters', 'individual_credit_funders'],
+  '024-possessions-individuelles.sql': ['possession_models', 'possession_model_versions', 'possessions', 'possession_reservations', 'possession_movements'],
+  '025-echanges-possessions.sql': ['possession_trades'],
+  '026-qr-possessions.sql': ['possession_qr_labels'],
+  '027-commandes-possessions.sql': ['pro_contract_deliveries'],
+  '028-activation-possessions.sql': [],
+  '029-voyages-civils.sql': ['civil_locations', 'civil_journeys'],
+  '030-sites-exploration.sql': ['exploration_sites', 'exploration_site_versions', 'exploration_site_access'],
+  '031-expeditions-individuelles.sql': ['individual_expeditions', 'individual_expedition_choices', 'individual_expedition_shares'],
+  '032-activation-voyages-exploration.sql': [],
+} as const
+const individualTableMigrations = new Map<string, string>(
+  Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
+)
+const individualTableAvailable = (table: string, schema: string[]) => {
+  const required = individualTableMigrations.get(table)
+  return !required || schema.includes(required)
+}
 const extension = [
   'reception_register',
   'founding_designs',
@@ -23,6 +51,9 @@ const atlasTables = [
   'welcome_settings',
   'official_name_history',
 ] as const
+const pilotMigration='017-observation-pilote.sql'
+const pilotTables=['pilot_sessions','pilot_houses','pilot_readings','pilot_reviews'] as const
+const isPilot=(t:string)=>pilotTables.some(p=>p===t)
 const passMigration='016-pass-de-maison.sql'
 const passTables=['eco_published_reports','pass_control','pass_decisions','pass_ballots','pass_orders','pass_periods','pass_receipts','pass_receipt_conflicts','pass_modes','pass_tickets','pass_partners','pass_admin_log'] as const
 const isPass=(t:string)=>passTables.some(p=>p===t)
@@ -83,6 +114,10 @@ const tables = [
   ...encounterTables,
   ...reviewTables,
   ...passTables,
+  ...pilotTables,
+  ...imageTables,
+  ...wikiTables,
+  ...Object.values(individualMigrations).flat(),
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -100,6 +135,10 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        individualTableAvailable(t, migrations) &&
+        (migrations.includes(imageMigration) || !isLibraryImage(t)) &&
+        (migrations.includes(wikiMigration) || !isWikiTable(t)) &&
+        (migrations.includes(pilotMigration) || !isPilot(t)) &&
         (migrations.includes(passMigration) || !isPass(t)) &&
         (migrations.includes(reviewMigration) || !isReview(t)) &&
         (migrations.includes(encounterMigration) || !isEncounter(t)) &&
@@ -148,7 +187,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration, imageMigration, wikiMigration, ...Object.keys(individualMigrations)].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -177,6 +216,10 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (!individualTableAvailable(t, schema)) continue
+      if (isLibraryImage(t) && !schema.includes(imageMigration)) continue
+      if (isWikiTable(t) && !schema.includes(wikiMigration)) continue
+      if (isPilot(t) && !schema.includes(pilotMigration)) continue
       if (isPass(t) && !schema.includes(passMigration)) continue
       if (isReview(t) && !schema.includes(reviewMigration)) continue
       if (isEncounter(t) && !schema.includes(encounterMigration)) continue
@@ -217,6 +260,10 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (!individualTableAvailable(t, copy.migrations)) continue
+      if (isLibraryImage(t) && !copy.migrations.includes(imageMigration)) continue
+      if (isWikiTable(t) && !copy.migrations.includes(wikiMigration)) continue
+      if (isPilot(t) && !copy.migrations.includes(pilotMigration)) continue
       if (isPass(t) && !copy.migrations.includes(passMigration)) continue
       if (isReview(t) && !copy.migrations.includes(reviewMigration)) continue
       if (isEncounter(t) && !copy.migrations.includes(encounterMigration)) continue
@@ -229,9 +276,12 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
+      const records = t === 'editions' && pending.includes(wikiMigration)
+        ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
+        : copy.data[t]
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
-        [JSON.stringify(copy.data[t])],
+        [JSON.stringify(records)],
       )
     }
     if (pending.includes(atlasMigration)) {

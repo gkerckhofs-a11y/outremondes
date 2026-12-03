@@ -29,11 +29,11 @@
   ],
   [
    "p",
-   "Le jeu distingue quatre types de patrimoine : le compte personnel du personnage, le trésor et les stocks de sa Maison, les biens de sa guilde ou compagnie et le trésor impérial. Les stocks de ressources physiques sont localisés sur un fief, dans un dépôt ou dans un convoi. Chaque transfert indique son origine, sa destination et la personne qui l’a autorisé. Les crédits sont comptables et peuvent être transférés à distance."
+   "Le jeu distingue quatre types de patrimoine : le compte et les possessions du personnage, le trésor et les stocks de sa Maison, les biens de sa guilde ou compagnie et le trésor impérial. Les stocks stratégiques sont localisés sur un fief, dans un dépôt ou dans un convoi. Les possessions personnelles que le module du pilote autorise à transmettre peuvent être offertes, vendues ou échangées par missive. La remise personnelle s’effectue dès l’acceptation, sans frais de fret ni trajet à réserver. Chaque transfert indique son origine, sa destination et la personne qui l’a autorisé. Les paiements utilisent le crédit impérial."
   ],
   [
    "p",
-   "Toute dépense exige le mandat approprié et un solde suffisant. Les chefs et délégués peuvent préparer des actions, mais aucun compte ne peut dépenser deux fois une ressource réservée. Les quantités sont des entiers positifs ; les soldes ne deviennent jamais négatifs. Les montants promis, les stocks disponibles, les stocks réservés et les biens en transit sont affichés séparément. Un paiement personnel n’entame pas automatiquement le trésor collectif."
+   "Toute dépense exige le mandat approprié et un solde suffisant. Les chefs et délégués peuvent préparer des actions, mais aucun compte ne peut dépenser deux fois une ressource réservée. Les quantités sont des entiers positifs ; les soldes ne deviennent jamais négatifs. Les montants promis, les stocks disponibles, les stocks réservés et les biens en transit sont affichés séparément. Un paiement personnel n’entame pas automatiquement le trésor collectif. Une offre personnelle annonce sa contrepartie et sa date limite. L’acceptation enregistre ensemble les biens et le paiement convenu. Le retrait, le refus et l’échéance libèrent la réserve."
   ],
   [
    "h",
@@ -77,7 +77,7 @@
   ],
   [
    "p",
-   "Les productions sont versées une fois à l’ouverture du cycle sur l’état publié à la clôture précédente. Les crédits représentent les recettes communes d’un fief productif ; les matières représentent sa spécialité. Les rendements proposés sont les suivants, avant développement, frais d’administration et taxes :"
+   "Les productions sont versées une fois à l’ouverture du cycle sur l’état publié à la clôture précédente. Les crédits représentent les recettes communes d’un fief productif ; les matières représentent sa spécialité. Dans les campagnes qui activent la redistribution, le titulaire de la Maison choisit les versements aux membres actifs. Un Argentier ne peut les exécuter que dans les limites du mandat reçu. Les rendements proposés sont les suivants, avant développement, frais d’administration et taxes :"
   ],
   [
    "p",
@@ -305,7 +305,7 @@
   ],
   [
    "p",
-   "Invitez fournisseurs, acheteurs, banquiers et Passeurs ; affichez des offres clairement datées et proposez des commandes groupées. Chaque interlocuteur doit connaître son mandat et ses stocks. Une rencontre sociale ne nécessite pas d’arbitre ; les accords sont exécutés uniquement par le marché et les contrats reconnus. Les biens et crédits réels ne font jamais partie des comptes fictionnels."
+   "Invitez fournisseurs, acheteurs, argentiers et Passeurs ; affichez des offres clairement datées et proposez des commandes groupées. Chaque interlocuteur doit connaître son mandat et ses stocks. Une rencontre sociale ne nécessite pas d’arbitre ; les accords sont exécutés uniquement par le marché et les contrats reconnus. Les biens et crédits réels ne font jamais partie des comptes fictionnels."
   ],
   [
    "h",
@@ -341,7 +341,7 @@
   ],
   [
    "p",
-   "Les personnages qui voyagent à titre personnel bénéficient d’une consommation abstraite, selon les routes connues et la disponibilité générale. Ils ne peuvent transporter une cargaison stratégique, une légion, une escadre ou un stock caché sous couvert de déplacement personnel gratuit. Les trajets dans un même système ne consomment pas de Nacre ; les convois et mouvements militaires locaux conservent leurs coûts ordinaires."
+   "Les personnages qui voyagent à titre personnel bénéficient d’une consommation abstraite, selon les routes connues et la disponibilité générale. Lorsque les voyages civils sont ouverts en essai, le terminal indique les escales, la durée et les crédits à réserver pour la Guilde des Passeurs. Le prix est réglé à l’arrivée. Le compte financeur est remboursé si le voyageur annule avant l’heure d’arrivée. La traversée civile concerne le personnage. Les cargaisons stratégiques, les légions et les escadres suivent leurs propres règles. Les trajets personnels dans un même système ne consomment pas de Nacre ; les convois et mouvements militaires locaux conservent leurs coûts ordinaires."
   ],
   [
    "p",

@@ -1,5 +1,8 @@
 import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
+import { testIllustratedRevision } from './recette-wiki-illustre'
+import { testCreditVerification } from './recette-lettre-credit'
+import { testPossessions } from './recette-possessions'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
@@ -163,6 +166,22 @@ try {
   expect(await p.locator('.listing a').count()).toBe(7)
   await p.goto(base + '/regles/regles-i')
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
+  for (const page of [p, m]) {
+    await page.goto(base + '/bibliotheque/wiki')
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(25)
+    await page.getByRole('searchbox').fill('heraldique')
+    await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(1)
+    await page.getByRole('link', { name: 'Blasons et lignages commentés' }).click()
+    await expect(page.getByRole('heading', { name: 'Notices publiées' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Se connecter pour contribuer' })).toBeVisible()
+    expect(await page.locator('body').evaluate(el => el.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+  await p.goto(base + '/bibliotheque/wiki/protocole')
+  await p.getByRole('link', {name:'Un couvert chez les Valdrenn'}).click()
+  await expect(p.getByRole('link', {name:'Wiki · Usages de cour et préséances'})).toBeVisible()
+  await expect(p.getByRole('link', {name:'Proposer une révision du passage'})).toHaveCount(0)
+  success('Wiki accessible sur ordinateur et mobile, recherche par compétence, rubrique et droits publics')
   await p.goto(base + '/bibliotheque/monde-8')
   expect(await p.locator('main').innerText()).not.toMatch(/Seconde partie|archives scellées/i)
   const rail = p.getByRole('navigation', { name: 'Sommaire' })
@@ -325,6 +344,11 @@ try {
   success(
     'Parcours de première lecture, lexique mobile avec alias, retour au passage exact et portraits de métier',
   )
+  await m.goto(base + '/regles/metiers/banquier-courtier')
+  await expect(m).toHaveURL(/\/regles\/metiers\/argentier$/)
+  await expect(m.getByRole('heading', { name: 'Argentier', level: 1, exact: true })).toBeVisible()
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  success('La fiche mobile Argentier reste accessible depuis son adresse historique')
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()
   await p.goto(base)
@@ -1046,6 +1070,12 @@ try {
   success('Affrètement mobile, séquestre du fret et remise du convoi local à la clôture')
   await anon.close()
   success('Quatre nobles, deux membres de suite et confidentialité du motif sur une fiche publique')
+  await testIllustratedRevision(browser,base)
+  success('Révision illustrée d’un passage depuis le téléphone, image privée à la relecture puis publiée dans le livre')
+  await testCreditVerification(browser,base)
+  success('Lettre de crédit · couverture sur mobile pour le vérificateur désigné et refus pour un autre compte')
+  await testPossessions(browser,base)
+  success('Possessions · QR sans révélation prématurée et vente privée encaissée une seule fois après acceptation mobile')
   expect(errors).toEqual([])
   await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
 } finally {
