@@ -10,7 +10,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   HERAUT: [
     'Héraut et généalogiste',
-    'Vous reconnaissez les blasons, présentez les délégations et documentez les liens de famille.',
+    'Vous gardez les lignages, examinez les pièces des familles et signez les notices publiques.',
   ],
   COURTISAN: [
     'Courtisan et conseiller',
@@ -57,12 +57,12 @@ export const jobNotes: Record<string, [string, string]> = {
     'Vous recueillez les témoignages et distinguez dans vos récits les faits attestés des rumeurs.',
   ],
   ECLAIREUR_COURTIER: [
-    'Éclaireur ou courtier de l’information',
-    'Vous cherchez un renseignement précis et négociez les conditions de sa transmission.',
+    'Espion / Contre-espion',
+    'Vous cherchez ou vérifiez des renseignements de jeu sous une identité de couverture.',
   ],
   DESSERVANT: [
     'Desservant et maître spirituel',
-    'Vous accompagnez les rites et les débats de foi dans les cours et les chapitres.',
+    'Vous commencez comme Novice auprès d’un Desservant. Vous apprenez les rites du Souffle et pouvez mener votre première veillée.',
   ],
   ECUYER: [
     'Écuyer',
@@ -105,15 +105,19 @@ export const skillExample: Record<string, string> = {
     'Au cours d’une mission, jouez la stabilisation prévue sur la fiche d’un personnage blessé.',
   MEDECINE:
     'Consultez la fiche d’un état fictif et jouez le traitement autorisé avec l’accord du personnage concerné et de son interprète.',
-  THEOLOGIE: 'Lors d’un débat, confrontez une interprétation des Écritures à un indice reconnu.',
+  THEOLOGIE: 'Consultez les livres des rites. Préparez une proposition de rite ou confrontez une interprétation des Écritures à un indice reconnu.',
   CEREMONIAL: 'Préparez les rôles du suzerain, du vassal et des témoins pour un hommage.',
   LAME_ENERGETIQUE:
     'Consultez les règles de votre dignité et de la rencontre avant un duel reconnu.',
   CHAMP_CHEVALERESQUE:
     'Vérifiez vos droits de garde, la lame, l’armure et la communion avant de demander l’activation du champ.',
 }
-export const entryUrl = (group: 'metiers' | 'competences', id: string) =>
-  '/regles/' + group + '/' + id.toLowerCase().replaceAll('_', '-')
+export function entryUrl(group: 'metiers' | 'competences', id: string) {
+  const slug = group === 'metiers' && id === 'ECLAIREUR_COURTIER'
+    ? 'espion-contre-espion'
+    : id.toLowerCase().replaceAll('_', '-')
+  return '/regles/' + group + '/' + slug
+}
 export const jobLinks = catalogue.jobs
   .map((j) => ({ href: entryUrl('metiers', j.id), label: j.name }))
   .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
