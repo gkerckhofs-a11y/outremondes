@@ -1,3 +1,5 @@
+import { IllustratedText } from './edition-gallery'
+import type { EditionImage } from '../lib/edition-images'
 import { Fragment, type ReactNode } from 'react'
 import { catalogue, type Book } from '../lib/catalogue'
 import { DucalPlate } from './imperial-armorial'
@@ -21,7 +23,7 @@ export function BookBody({
   wiki = {},
 }: {
   book: Book
-  wiki?: Record<number, { body?: string; version?: number; article?: string; href: string; label: string; edit?: string }>
+  wiki?: Record<number, { work: string; images?: EditionImage[]; body?: string; version?: number; article?: string; href: string; label: string; edit?: string }>
   reviewed: boolean
   chapter: number | null
   until: number
@@ -61,7 +63,9 @@ export function BookBody({
             : t
         return (
           <Fragment key={id}>
-            <p id={id} className={wiki[i]?.body ? 'prose' : undefined}>{wiki[i]?.body || description}</p>
+            {wiki[i]?.body && wiki[i]?.version ? <div id={id}>
+              <IllustratedText work={wiki[i].work} version={wiki[i].version!} text={wiki[i].body!} images={wiki[i].images}/>
+            </div> : <p id={id}>{description}</p>}
             {wiki[i] && <aside className="reader-crumb" aria-label="Édition du passage">
               <a href={wiki[i].href}>Wiki · {wiki[i].label}</a>
               {wiki[i].article && <a href={wiki[i].article}>Édition {wiki[i].version} et sources</a>}

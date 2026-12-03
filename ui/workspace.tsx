@@ -10,6 +10,9 @@ import { PrivateNobility } from './nobility'
 import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { editionImageList } from '../lib/edition-images'
+import { EditionImageInput } from './edition-image-input'
+import { IllustratedText } from './edition-gallery'
 import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { editorial, publicFamily, publicWorks } from '../lib/community'
@@ -368,7 +371,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
   const withdrawn = passage && await one(db, 'SELECT 1 FROM works WHERE id=$1 AND hidden', [passage.id])
   const rr = await rows(
     db,
-    `SELECT e.*,w.category,w.public_version FROM editions e JOIN works w ON w.id=e.work
+    `SELECT e.*,w.category,w.public_version,${editionImageList} FROM editions e JOIN works w ON w.id=e.work
     WHERE (NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (e.author=$1 OR w.category=ANY($2::text[])) ORDER BY e.version DESC`,
     [a.id, Object.keys(editorial).filter((k) => scopes.includes(editorial[k]))],
   )
@@ -400,8 +403,10 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
       {writable ? <Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
         <Form
           action="édition"
+          multipart
           back="/bibliotheque/contribuer"
           values={{
+            illustrationsDepuis: selected?.version || 0,
             ouvrage: selected?.work || selected?.id || '',
             passage: passage?.id || '',
             base: selected?.public_version || target?.version || 0,
@@ -424,6 +429,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           )}
           <Input name="titre" label="Titre" value={selected?.title} required />
           <Area name="texte" label="Texte" value={selected?.body} required rows={6} />
+          <EditionImageInput work={selected?.work || selected?.id} version={selected?.version} images={selected?.illustrations}/>
           <Area
             name="sources"
             label="Sources et nature du récit"
@@ -450,7 +456,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             <summary>
               {e.title} · v{e.version} · {e.state}
             </summary>
-            <p className="prose">{e.body}</p>
+            <IllustratedText work={e.work} version={e.version} text={e.body} images={e.illustrations}/>
             <p>Sources · {e.sources}</p>
             {e.note && <p>{e.note}</p>}
             {canWrite(e.category) && <a href={'/bibliotheque/contribuer?ouvrage=' + e.work + '&edition=' + e.version}>

@@ -279,3 +279,11 @@ body {
   .wiki-table th { font-size: 1.15em }
   .wiki-table td::before { content: attr(data-label); display: block; font-size: .85em; font-weight: bold }
 }
+.edition-gallery figure { max-width: 62rem; margin: 1.4rem auto }
+.edition-gallery img, .edition-preview { display: block; max-width: 100%; height: auto; margin: 0 auto }
+.edition-gallery img { max-height: 65vh; object-fit: contain }
+.edition-gallery figcaption { margin-top: .5rem; text-align: center }
+.edition-gallery figcaption small { display: block }
+.edition-preview { max-height: 14rem; margin: .5rem 0 }
+.edition-input fieldset { display: grid; gap: .6rem; min-width: 0; margin: 1rem 0 }
+.edition-input input[type=file] { max-width: 100% }

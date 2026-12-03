@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
+import { testIllustratedRevision } from './recette-wiki-illustre'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
@@ -1062,6 +1063,8 @@ try {
   success('Affrètement mobile, séquestre du fret et remise du convoi local à la clôture')
   await anon.close()
   success('Quatre nobles, deux membres de suite et confidentialité du motif sur une fiche publique')
+  await testIllustratedRevision(browser,base)
+  success('Révision illustrée d’un passage depuis le téléphone, image privée à la relecture puis publiée dans le livre')
   expect(errors).toEqual([])
   await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
 } finally {

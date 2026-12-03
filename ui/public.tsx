@@ -31,6 +31,8 @@ import { PublicNobility } from './nobility'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { editionImageList } from '../lib/edition-images'
+import { IllustratedText } from './edition-gallery'
 import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
@@ -472,7 +474,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     const writable = !section || (a && (await wikiRights(db, a.id)).has(section.id))
     const history = await rows(
       db,
-      "SELECT version,published_at,title,body,sources FROM editions WHERE work=$1 AND state='publié' ORDER BY version DESC",
+      `SELECT e.version,e.published_at,e.title,e.body,e.sources,${editionImageList} FROM editions e WHERE e.work=$1 AND e.state='publié' ORDER BY e.version DESC`,
       [w.id],
     )
     return (
@@ -486,7 +488,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
               {new Date(w.published_at).toLocaleDateString('fr-BE')}
             </p>
             {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Wiki de la bibliothèque</a></nav>}
-            <div className="prose">{w.body}</div>
+            <IllustratedText work={w.id} version={w.version} text={w.body} images={w.illustrations}/>
             <p>Sources et nature du récit · {w.sources}</p>
             {w.refs.length > 0 && (
               <Listing
@@ -513,9 +515,9 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
               <summary>Historique des éditions</summary>
               {wikiPassages.filter(p => p.id === w.id).map(p =>
                 <details key={p.id}><summary>Texte de référence · {p.heading}</summary><p>{p.original}</p></details>)}
-              {history.map((e) => section && e.version !== w.version ? (
+              {history.map((e) => (section || e.illustrations.length > 0) && e.version !== w.version ? (
                 <details key={e.version}><summary>Édition {e.version} · {e.title}</summary>
-                  <p className="prose">{e.body}</p><p>Sources · {e.sources}</p></details>
+                  <IllustratedText work={w.id} version={e.version} text={e.body} images={e.illustrations}/><p>Sources · {e.sources}</p></details>
               ) : (
                 <p key={e.version}>
                   {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
@@ -560,7 +562,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     const wiki = Object.fromEntries(passages.map(({p,index}) => {
       const edition = published.find(w => w.id === p.id)
       return [index, { href: p.section.href, label: p.section.section,
-        body: edition?.body, version: edition?.version, article: edition && '/bibliotheque/articles/' + p.id,
+        work: p.id, images: edition?.illustrations, body: edition?.body, version: edition?.version, article: edition && '/bibliotheque/articles/' + p.id,
         edit: rights.has(p.skill) ? '/bibliotheque/contribuer?passage=' + p.id : undefined }]
     }))
     const reviewed =

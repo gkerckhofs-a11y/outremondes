@@ -14,6 +14,7 @@ import {
 } from './db'
 import { getPerson } from './characters'
 
+import { editionImageList, saveEditionImages, type ImageUpload } from './edition-images'
 import { checkPassage, wikiPassages } from './wiki-passages'
 import { requireWikiSkill, wikiByCategory, wikiSections } from './wiki'
 
@@ -109,7 +110,7 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
   }
   await familyDecision(db, a, f)
 }
-export async function editWork(db: Db, a: Actor, f: Fields) {
+export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload[] = []) {
   const passage = wikiPassages.find(p => p.id === (f.passage || f.ouvrage))
   requireThat(!f.passage || (passage && (!f.ouvrage || f.ouvrage === passage.id)), 'passage', 'Passage introuvable.')
   const workId = passage?.id || f.ouvrage
@@ -182,6 +183,7 @@ export async function editWork(db: Db, a: Actor, f: Fields) {
         f.choix === 'brouillon' ? 'brouillon' : 'soumis',
       ],
     )
+    await saveEditionImages(db, w!.id, n!.n, a.id, mandate, w!.public_version || 0, f, uploads)
     await audit(db, a.id, 'édition.' + f.choix, w!.id)
     return
   }
@@ -338,7 +340,7 @@ export const publicPeople = `SELECT p.id,p.house,h.name maison,p.historical,p.sh
   p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,p.profession, public_rp_identity(p.sheet) identity, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
   FROM people p JOIN houses h ON h.id=p.house LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
   WHERE p.published AND h.listed AND p.state IN ('actif','historique') AND h.state IN ('historique','reconnu')`
-export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,
+export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,${editionImageList},
   COALESCE(p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version
   LEFT JOIN people p ON p.account=e.author AND p.state='actif' AND p.published AND EXISTS(SELECT 1 FROM houses ah WHERE ah.id=p.house AND ah.listed) WHERE NOT w.hidden AND e.state='publié'`
 export async function publicFamily(db: Db, id: string, byPerson = false) {

@@ -3,6 +3,9 @@ import { installReferenceWorlds } from './setup'
 import { installWelcome, welcomeRecords } from './welcome-catalogue'
 import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
+const imageMigration = '018-illustrations-bibliotheque.sql'
+const imageTables = ['library_images','edition_images'] as const
+const isLibraryImage = (table: string) => imageTables.some(t => t === table)
 const extension = [
   'reception_register',
   'founding_designs',
@@ -87,6 +90,7 @@ const tables = [
   ...reviewTables,
   ...passTables,
   ...pilotTables,
+  ...imageTables,
 ] as const
 export async function snapshot(db: pg.Pool) {
   const c = await db.connect()
@@ -104,6 +108,7 @@ export async function snapshot(db: pg.Pool) {
         )
     for (const t of included.filter(
       (t) =>
+        (migrations.includes(imageMigration) || !isLibraryImage(t)) &&
         (migrations.includes(pilotMigration) || !isPilot(t)) &&
         (migrations.includes(passMigration) || !isPass(t)) &&
         (migrations.includes(reviewMigration) || !isReview(t)) &&
@@ -153,7 +158,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     requireThat(
       JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
-          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration].includes(name),
+          [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration, imageMigration].includes(name),
         ) &&
         (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
       'schéma',
@@ -182,6 +187,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       )
     }
     for (const t of tables) {
+      if (isLibraryImage(t) && !schema.includes(imageMigration)) continue
       if (isPilot(t) && !schema.includes(pilotMigration)) continue
       if (isPass(t) && !schema.includes(passMigration)) continue
       if (isReview(t) && !schema.includes(reviewMigration)) continue
@@ -223,6 +229,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
+      if (isLibraryImage(t) && !copy.migrations.includes(imageMigration)) continue
       if (isPilot(t) && !copy.migrations.includes(pilotMigration)) continue
       if (isPass(t) && !copy.migrations.includes(passMigration)) continue
       if (isReview(t) && !copy.migrations.includes(reviewMigration)) continue

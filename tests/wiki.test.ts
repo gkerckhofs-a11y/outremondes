@@ -2,7 +2,8 @@ import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { catalogue, books } from '../lib/catalogue'
-import { editWork, publicWorks } from '../lib/community'
+import { editionImageBytes } from '../lib/edition-images'
+import { editWork, editorial, publicWorks } from '../lib/community'
 import { one, pool, transaction, type Actor, type Fields } from '../lib/db'
 import { chapterStaff } from '../lib/professional-chapters'
 import { migrate } from '../lib/setup'
@@ -91,4 +92,39 @@ test('Réviser un passage du livre conserve le texte de référence et le rempla
   assert.equal((await current())!.category, passage.section.category)
   assert.equal(book.body[locatePassage(book,passage)][1], passage.original)
   await assert.rejects(edit(f.member, fields))
+})
+test('Illustrations privées avant validation, réutilisation et retrait indépendants selon la version', async () => {
+  const db = pool(), author = f.deputy, reviewer = f.staff
+  await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','archives') ON CONFLICT DO NOTHING",[reviewer.id])
+  const image = Buffer.from('données déjà converties pour cet essai')
+  const upload = {slot:0,decode:async () => image}
+  const job = { ...draft, choix:'proposer', titre:'Annales illustrées', nouvelleLegende_0:'La cour',
+    nouveauCredit_0:'Atelier des Verrières', nouvelAlt_0:'Les invités réunis dans la salle', nouveauParagraphe_0:'1' }
+  const imagesBefore = (await one(db,'SELECT count(*)::int AS n FROM library_images'))!.n
+  await assert.rejects(transaction(c => editWork(c,author,{...job,nouveauCredit_0:''},[upload])))
+  await assert.rejects(transaction(c => editWork(c,author,job,[upload,{slot:1,decode:async () => { throw Error('Image invalide') }}])))
+  assert.equal((await one(db,'SELECT count(*)::int AS n FROM library_images'))!.n,imagesBefore)
+  await transaction(c => editWork(c,author,job,[upload]))
+  const id = (await one(db,'SELECT work FROM editions WHERE title=$1',[job.titre]))!.work
+  const get = (n: number,account: string|null) => editionImageBytes(db,id,n,1,account,editorial)
+  assert.equal(await get(1,null),undefined)
+  assert.equal(await get(1,f.lord.id),undefined)
+  assert.deepEqual((await get(1,reviewer.id))!.bytes,image)
+  const publish = (n: number) => edit(reviewer,{choix:'publier',ouvrage:id,version:String(n)})
+  await publish(1)
+  assert.deepEqual((await get(1,null))!.bytes,image)
+  await edit(author,{...draft,choix:'proposer',ouvrage:id,base:'1',legende_1:'L’entrée de la duchesse'})
+  await publish(2)
+  let current = (await one(db,publicWorks+' AND w.id=$1',[id]))!
+  assert.equal(current.illustrations[0].caption,'L’entrée de la duchesse')
+  assert.equal(current.illustrations[0].afterParagraph,1)
+  assert.equal((await one(db,'SELECT count(*)::int AS n FROM library_images'))!.n,imagesBefore+1)
+  await edit(author,{...draft,choix:'proposer',ouvrage:id,base:'2',retirer_1:'oui'})
+  await publish(3)
+  current = (await one(db,publicWorks+' AND w.id=$1',[id]))!
+  assert.deepEqual(current.illustrations,[])
+  assert.equal(await get(3,null),undefined)
+  assert.deepEqual((await get(2,null))!.bytes,image)
+  await db.query('UPDATE works SET hidden=true WHERE id=$1',[id])
+  assert.equal(await get(2,null),undefined)
 })
