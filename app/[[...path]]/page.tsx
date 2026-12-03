@@ -1,3 +1,4 @@
+import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
 import { SocietySalon } from '../../ui/societies'
 import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
 import { Registry } from '../../ui/registry'
@@ -81,12 +82,16 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (id === 'intendance') return <Stewardship a={privatePage()} />
+        if (id === 'comptoirs') return <Market a={privatePage()} />
+        if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q} />
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />

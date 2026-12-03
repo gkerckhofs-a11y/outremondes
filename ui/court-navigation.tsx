@@ -16,7 +16,8 @@ export function CourtLinks({ game = false }: { game?: boolean }) {
   return (game ? gameLinks : publicLinks).map(([href, label]) => {
     const current = path === href || (href !== '/jeu' && path.startsWith(href + '/')) ||
       (href === '/bibliotheque' && (path === '/regles' || path.startsWith('/regles/'))) ||
-      (href === '/personnage' && path === '/jeu/personnage')
+      (href === '/personnage' && path === '/jeu/personnage') ||
+      (href === '/jeu/ma-maison' && path === '/jeu/intendance')
     return <a key={href} href={href} aria-current={current ? (path === href ? 'page' : 'location') : undefined}>{label}</a>
   })
 }

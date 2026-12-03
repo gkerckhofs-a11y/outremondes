@@ -1,0 +1,215 @@
+import { freightList } from '../lib/economy-freight'
+import { randomUUID } from 'node:crypto'
+import { notFound } from 'next/navigation'
+import { houseRoom, rooms } from '../lib/court'
+import { allowed, one, pool, Refus, rows, transaction, type Actor } from '../lib/db'
+import { forecast, type CycleStep } from '../lib/economy-cycle'
+import { activeMember, authority, available, economyTest, holdings, houseAccount, latestCycle, personalAccount, storage, titledWorlds } from '../lib/economy-ledger'
+import { localOffers, publicDepots, reliefUsed } from '../lib/economy-orders'
+import { materials, names, profiles, projectCosts, relief, yieldLabel, type Profile, type Resource } from '../lib/economy-rules'
+import { Btn, Empty, Form, GameNav, Page, Panel, Select, type R, type Search } from './shared'
+
+const stewardship = '/jeu/intendance', market = '/jeu/comptoirs', freight = '/jeu/convois', office = '/regie/economie'
+const date = (v: Date) => new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(new Date(v))
+const title = (key: string) => names[key as Resource]
+const stockText = (values: Record<string, number>) => Object.entries(values).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(' · ') || '0'
+const countText = (n: unknown, one: string, many: string) => String(n) === '1' ? one : many
+function EconomicNav({ active }: { active: string }) {
+  return <nav className="subnav" aria-label="Économie des mondes">
+    <a href={stewardship} aria-current={active === stewardship ? 'page' : undefined}>Intendance</a>
+    <a href={market} aria-current={active === market ? 'page' : undefined}>Comptoirs</a>
+    <a href={freight} aria-current={active === freight ? 'page' : undefined}>Convois</a>
+    <a href="/regles/regles-iv">Livre de l’économie</a>
+  </nav>
+}
+function CycleLine({ cycle }: { cycle?: R }) {
+  return <p className="notice">{cycle ? <>Campagne d’essai · Cycle {cycle.number} {cycle.state}{cycle.trading && ' · Clôture le ' + date(cycle.ends) + ' (Bruxelles)'}{cycle.state === 'ouvert' && !cycle.trading && ' · Échéance atteinte'}</> :
+    'La régie prépare le premier cycle d’essai.'}</p>
+}
+function EmptyDesk() {
+  return <Page title="Intendance" room={rooms.atlas}><Panel><p>Votre personnage doit être actif pour accéder aux comptes.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
+}
+function StockCards({ positions }: { positions: R[] }) {
+  return <div className="eco-stocks">{materials.map(k => {
+    const row = positions.find(p => p.resource === k)
+    return <div key={k}><span>{names[k]}</span><strong>{row?.available ?? 0}</strong><small>{row?.reserved ?? 0} réservés</small></div>
+  })}</div>
+}
+async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all: R[]; home: string; manage: boolean; cycle: R }) {
+  const db = pool(), controlled = w.holder === home && w.controller === home
+  const stores = all.filter(p => p.fief === w.id)
+  const { used, cap } = await storage(db, w.id, cycle.number)
+  const receipt = (await one(db, "SELECT detail FROM eco_operations WHERE cycle=$1 AND kind='production' AND detail->>'fief'=$2 AND detail->>'house'=$3", [cycle.number, w.id, home]))?.detail
+  const projects = await rows(db, 'SELECT * FROM eco_projects WHERE house=$1 AND fief=$2 AND cycle=$3 ORDER BY created_at,id', [home, w.id, cycle.number])
+  const buildings = await rows(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND active_from<=$2 ORDER BY kind', [w.id, cycle.number])
+  const mode = await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [home, cycle.number])
+  const pending = projects.find(p => p.state === 'préparé')
+  const candidates: [string, string][] = buildings.filter(b => b.damaged).map(b => ['réparer/' + b.kind, 'Réparer · ' + b.kind + ' (' + projectCosts.réparer.C + ' C et ' + projectCosts.réparer.A + ' A)'])
+  if (mode?.mode === 'Expansion' && !buildings.some(b => b.kind === 'entrepôt')) candidates.push(['entrepôt/entrepôt', 'Construire un entrepôt (' + projectCosts.entrepôt.C + ' C et ' + projectCosts.entrepôt.A + ' A)'])
+  return <article key={w.id} className="article eco-depot"><h3>{w.name}</h3>
+    <p>{w.profile || 'Profil à confirmer'} · {controlled ? 'Titre et contrôle réunis' : w.holder === home ? 'Titre conservé · contrôle extérieur' : 'Sous contrôle de la Maison'}
+      {w.ancestral === home ? ' · Fief ancestral' : ''}{w.holder === home && w.dated && w.reference ? ' · Référence fiscale' : ''}</p>
+    {receipt ? <p>Production reçue · <b>{receipt.gross - receipt.admin} C</b> et {stockText(receipt.received)} de matières. Charge administrative · {receipt.admin} C.
+      {Object.values(receipt.lost).some(v => Number(v) > 0) && <> Excédent perdu · {stockText(receipt.lost)}.</>}</p> :
+      <p>Aucune production inscrite pour cette Maison sur ce fief au cycle {cycle.number}.</p>}
+    {w.profile && Object.hasOwn(profiles, w.profile) && <p className="muted">Barème de base par cycle · {yieldLabel(w.profile as Profile)}.</p>}
+    <StockCards positions={stores} />
+    {controlled && <div className="eco-capacity">{materials.map(k => <span key={k}>{names[k]} · dépôt occupé à {used[k]}/{cap[k]}</span>)}</div>}
+    {buildings.length > 0 && <p>Ouvrages · {buildings.map(b => b.kind + (b.damaged ? ' endommagé' : ' en service')).join(', ')}.</p>}
+    {projects.map(p => <div key={p.id}><p>Projet · {p.task === 'réparer' ? 'Réparation' : 'Construction'} · {p.building} · {p.state}{p.reason && ' · ' + p.reason}{p.state === 'exécuté' ? ' · Effet au cycle ' + (cycle.number + 1) : ''}</p>
+      {manage && cycle.trading && p.state === 'préparé' && <Form action="économie" back={stewardship} values={{ operation: 'retirer-projet', cycle: cycle.number, id: p.id, fief: w.id }}><Btn quiet>Retirer le projet</Btn></Form>}</div>)}
+    {manage && controlled && cycle.trading && !pending && candidates.length > 0 && <details className="record"><summary>Préparer un projet</summary>
+      <Form action="économie" back={stewardship} values={{ operation: 'projet', cycle: cycle.number, fief: w.id, id: randomUUID() }}>
+        <Select name="modèle" label="Ouvrage et coût" items={candidates} value={candidates.length === 1 ? candidates[0][0] : ''} required />
+        <p>La régie vérifie le financement à la clôture. Un ouvrage exécuté prend effet à l’ouverture suivante.</p><Btn>Inscrire le projet</Btn>
+      </Form></details>}
+  </article>
+}
+export async function Stewardship({ a }: { a: Actor }) {
+  const db = pool()
+  if (!await economyTest(db)) notFound()
+  const member = await activeMember(db, a.id)
+  if (!member) return <EmptyDesk />
+  const home = member.house, personal = personalAccount(member.id), owner = houseAccount(home)
+  const [rights, cycle, room, purse] = await Promise.all([authority(db, a, home), latestCycle(db), houseRoom(db, home), holdings(db, personal)])
+  const collective = rights.read && cycle ? await holdings(db, owner) : []
+  const worlds = rights.read && cycle ? (await titledWorlds(db)).filter(w => w.holder === home || w.controller === home) : []
+  const controlled = worlds.filter(w => w.holder === home && w.controller === home)
+  const usage = cycle && rights.read ? await reliefUsed(db, home, cycle.number) : { V: 0, A: 0 }
+  const mode = rights.read && cycle ? await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [home, cycle.number]) : undefined
+  const journal = rights.read && cycle ? await rows(db, `SELECT o.id,o.label,o.cycle,o.created_at,
+      string_agg((CASE WHEN m.credit=$1 THEN '+' ELSE '−' END)||m.quantity||' '||m.resource,' · ' ORDER BY m.line) AS changes
+    FROM eco_moves m JOIN eco_operations o ON o.id=m.operation WHERE $1 IN(m.credit,m.debit)
+    GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT 20`, [owner]) : []
+  return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><GameNav /><EconomicNav active={stewardship} /><CycleLine cycle={cycle} />
+    <div className="cols eco-wallets"><Panel title="Ma bourse">{cycle ? <p className="eco-figure">{purse.find(p => p.resource === 'C')?.available ?? 0} <small>{countText(purse.find(p => p.resource === 'C')?.available, 'crédit personnel', 'crédits personnels')}</small></p> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
+      {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}</Panel>
+      {rights.read && cycle && <Panel title="Trésor de la Maison"><p className="eco-figure">{collective.find(p => p.resource === 'C')?.available ?? 0} <small>crédits disponibles</small></p><p>{mode?.mode ?? 'Mode à la prochaine ouverture'} · Cycle {cycle.number}</p></Panel>}</div>
+    {!rights.read && <p>Les comptes collectifs sont accessibles aux membres habilités par la Maison.</p>}
+    {rights.read && cycle && <><Panel title="Fiefs et dépôts">{worlds.length ? await Promise.all(worlds.map(w => HouseFief({ world: w, all: collective, home, manage: rights.manage, cycle }))) :
+      <Empty>Aucun titre ni contrôle de fief enregistré pour cette Maison.</Empty>}
+      {collective.filter(p => p.fief && !worlds.some(w => w.id === p.fief)).map(p => <p key={p.fief + p.resource}>{p.name} · {p.available} {title(p.resource)} disponibles · {p.reserved} en réserve</p>)}
+    </Panel>
+      {rights.manage && cycle.trading && controlled.length > 0 && <Panel title="Secours impérial"><p>Retrait immédiat sur un fief de la Maison. Chaque unité coûte {relief.unitPrice} crédits.</p>
+        <p>Encore disponibles ce cycle · {relief.limit - usage.V} V et {relief.limit - usage.A} A.</p>
+        <Form action="économie" back={stewardship} values={{ operation: 'secours', cycle: cycle.number, id: randomUUID() }}>
+          <Select label="Fief de retrait" name="fief" items={controlled.map(w => [w.id, w.name])} value={controlled.length === 1 ? controlled[0].id : ''} required />
+          <Select label="Matière de secours" name="matière" items={[['V', 'Vivres'], ['A', 'Alliages']]} required />
+          <Select label="Quantité et prix" name="quantité" items={[['1', '1 unité · 3 crédits'], ['2', '2 unités · 6 crédits']]} required />
+          <Btn>Acheter au secours impérial</Btn></Form></Panel>}
+      <Panel title="Journal de la Maison">{journal.length ? <ul className="eco-list">{journal.map(j => <li key={j.id}><span>{j.label}<small>{j.cycle ? 'Cycle ' + j.cycle : 'Acte de fondation'}</small></span><b>{j.changes}</b></li>)}</ul> : <Empty>Aucune écriture de Maison.</Empty>}</Panel></>}
+  </Page>
+}
+export async function Market({ a }: { a: Actor }) {
+  const db = pool()
+  if (!await economyTest(db)) notFound()
+  const member = await activeMember(db, a.id)
+  if (!member) return <EmptyDesk />
+  const cycle = await latestCycle(db), personal = personalAccount(member.id), house = houseAccount(member.house)
+  const rights = await authority(db, a, member.house), known = await publicDepots(db)
+  const accounts: [string, string][] = [['personnage', 'Ma bourse']]
+  if (rights.manage) accounts.push(['maison', 'Trésor de la Maison'])
+  const sellers = [{ key: 'personnage', name: 'Mes stocks personnels', wallet: personal }]
+  if (rights.manage && member.skills.includes('NEGOCE')) sellers.push({ key: 'maison', name: 'Stocks de la Maison', wallet: house })
+  const offers = cycle?.trading ? await localOffers(db, cycle.number) : []
+  const balance = await available(db, personal, 'C')
+  return <Page title="Les Comptoirs" room={rooms.guildes} kicker="Bourse des matières"><GameNav /><EconomicNav active={market} /><CycleLine cycle={cycle} />
+    <Panel title="Offres au dépôt"><p>Le prix couvre le lot entier. La remise se fait sur place à la signature. Ma bourse · {balance} C.</p>
+      {offers.length ? offers.map(o => {
+        const mine = o.seller === personal || rights.manage && o.seller === house
+        return <article key={o.id} className="article"><h3>{title(o.resource)} · {o.quantity} {countText(o.quantity, 'unité', 'unités')} · {o.price} C le lot</h3>
+          <p>Remise à {o.name} · Offre ferme valable jusqu’à la clôture du cycle. Frais et taxe de cet essai · 0 C.</p>
+          <Form action="comptoir" back={market} values={{ id: o.id, cycle: o.cycle, operation: mine ? 'retirer-offre' : 'acheter', ...(mine ? { compte: o.seller === personal ? 'personnage' : 'maison' } : {}) }}>
+            {!mine && <Select label="Compte payeur" name="compte" items={accounts} value={accounts.length === 1 ? accounts[0][0] : ''} required />}
+            <Btn quiet={mine}>{mine ? 'Retirer cette offre' : 'Acheter ce lot pour ' + o.price + ' C'}</Btn></Form></article>
+      }) : <Empty>Aucune offre ferme en cours.</Empty>}<a href="/jeu/politique?vue=lettre">Négocier par missive</a></Panel>
+    {cycle?.trading && await Promise.all(sellers.map(async s => {
+      const lots = (await holdings(db, s.wallet)).filter(p => p.fief && p.available > 0 && known.includes(p.fief))
+      return <Panel key={s.key} title={s.name}>{lots.length ? lots.map(p => <details className="record" key={p.fief + p.resource}><summary>{p.name} · {title(p.resource)} · {p.available} {countText(p.available, 'disponible', 'disponibles')}</summary>
+        <Form action="comptoir" back={market} values={{ id: randomUUID(), cycle: cycle.number, operation: 'offrir', compte: s.key, fief: p.fief, matière: p.resource }}>
+          <label>Unités dans le lot<input type="number" required min={1} max={p.available} name="quantité" /></label>
+          <label>Prix du lot en crédits<input type="number" required min={1} max={2147483647} name="prix" /></label>
+          <p>Les unités proposées restent en réserve jusqu’à la vente, au retrait ou à la clôture.</p><Btn>Publier l’offre ferme</Btn></Form></details>) :
+        <Empty>Aucune matière disponible à la vente dans un dépôt public.</Empty>}</Panel>
+    }))}</Page>
+}
+export async function EconomicOffice({ a, q }: { a: Actor; q: Search }) {
+  const db = pool()
+  if (!await allowed(db, a, 'régie') || !await economyTest(db)) notFound()
+  const cycle = await latestCycle(db), step: CycleStep = cycle?.state === 'gelé' ? 'publier' : 'ouvrir'
+  const n = step === 'publier' ? cycle!.number : (cycle?.number ?? 0) + 1
+  const canSimulate = !cycle || cycle.state !== 'ouvert'
+  let report: Awaited<ReturnType<typeof forecast>> | undefined, problem = ''
+  if (canSimulate && q.simuler === 'oui') {
+    try {      
+report = await transaction(async tx => {
+        if (!await allowed(tx, a, 'régie') || !await economyTest(tx)) notFound()
+        return forecast(tx, n, step)
+      })    
+} catch (e) { if (e instanceof Refus) problem = e.message; else throw e }
+  }
+  const members = await rows(db, `SELECT p.account,p.sheet->>'nom' name,h.name house,h.id,
+    EXISTS(SELECT FROM mandates m WHERE m.account=p.account AND role='intendance' AND scope=h.id) delegated
+    FROM people p JOIN houses h ON h.id=p.house JOIN seats s ON s.account=p.account AND s.house=h.id
+    WHERE p.state='actif' AND s.state='actif' ORDER BY h.name,name,p.id`)
+  const prior = await rows(db, `SELECT number,state,starts,ends,result FROM eco_cycles ORDER BY number DESC LIMIT 10`)
+  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
+    <Panel title="Calendrier des cycles"><CycleLine cycle={cycle} />
+      {canSimulate ? <a className="button" href={office + '?simuler=oui'}>Simuler {step === 'ouvrir' ? 'l’ouverture' : 'la clôture'} du cycle {n}</a> :
+        <Form action="régie-économie" back={office} values={{ operation: 'geler', cycle: cycle!.number }}><p>Le gel de l’essai ferme les achats et les offres du cycle. Il peut être déclenché avant l’échéance pour la recette.</p><Btn>Geler le cycle {cycle!.number}</Btn></Form>}
+      {problem && <p role="alert" className="notice error">{problem}</p>}
+      {report && <div className="article"><h3>Bilan à blanc · cycle {n}</h3>
+        <p>{report.production.length} fief(s) examiné(s) · {report.aides.length} aide(s) d’accueil · {report.charges.length} charge(s) à la clôture · {report.projets.length} projet(s) · {report.convois.length} convoi(s) traité(s).</p>
+        <ul className="eco-list">{report.totals.map(t => <li key={t.resource}><b>{title(t.resource)}</b><span>{t.created} créés · {t.consumed} consommés · {t.transferred} transférés depuis l’initialisation</span></li>)}</ul>
+        <details className="record"><summary>Consulter les décisions calculées</summary>
+          {report.production.map(p => <p key={p.monde}>{p.monde} · {'résultat' in p ? p.résultat :
+            (p.gross - p.admin) + ' C nets · matières reçues ' + stockText(p.received) + ' · excédent ' + stockText(p.lost)}</p>)}
+          {report.charges.map(c => <p key={c.fief}>{c.fief} · {c.payée ? 'Charge réglée' : 'Administration insuffisante'}</p>)}
+          {report.projets.map(p => <p key={p.projet}>Projet {p.projet} · {p.résultat}</p>)}
+          {report.convois.map(c => <p key={c.convoi}>Convoi {c.convoi} · {c.résultat}</p>)}
+          {report.ouvrages.map(o => <p key={o.projet}>{o.ouvrage} disponible.</p>)}
+        </details><Form action="régie-économie" back={office} values={{ operation: step, cycle: n, empreinte: report.hash }}>
+          <Btn>{step === 'ouvrir' ? 'Ouvrir le cycle ' + n : 'Publier le bilan du cycle ' + n}</Btn></Form></div>}
+    </Panel>
+    <Panel title="Mandats d’intendance">{members.length ? <Form action="régie-économie" back={office} values={{ operation: 'mandat' }}>
+      <Select name="personne" label="Membre et Maison" items={members.map(m => [m.account, m.name + ' · ' + m.house + (m.delegated ? ' · mandat actif' : '')])} required />
+      <Select name="choix" label="Décision" items={[['accorder', 'Accorder le mandat'], ['retirer', 'Retirer le mandat']]} required />
+      <label>Acte ou motif<input name="motif" required maxLength={500} /></label>
+      <Btn>Enregistrer le mandat</Btn></Form> : <Empty>Aucun membre actif.</Empty>}</Panel>
+    {prior.length > 0 && <Panel title="Registre des cycles"><ul className="eco-list">{prior.map(c => <li key={c.number}><span>Cycle {c.number} · {c.state}<small>Ouvert le {date(c.starts)}</small></span></li>)}</ul></Panel>}
+  </Page>
+}
+
+export async function Freight({ a }: { a: Actor }) {
+  const db = pool()
+  if (!await economyTest(db)) notFound()
+  const member = await activeMember(db, a.id)
+  if (!member) return <EmptyDesk />
+  const home = member.house, rights = await authority(db, a, home), cycle = await latestCycle(db)
+  const shipments = rights.read ? await freightList(db, home) : []
+  const worlds = rights.manage && cycle?.trading ? await rows(db, 'SELECT id,name,system_name FROM fiefs WHERE holder=$1 AND controller=$1 ORDER BY system_name,name,id', [home]) : []
+  const stock = rights.manage ? await holdings(db, houseAccount(home)) : []
+  const starts = worlds.filter(w => worlds.some(v => w.system_name === v.system_name && v.id !== w.id))
+  return <Page title="Les Convois" kicker={'Maison ' + member.name} room={await houseRoom(db, home)}>
+    <GameNav /><EconomicNav active={freight} /><CycleLine cycle={cycle} />
+    {rights.read ? <><Panel title="Carnet des transports">
+      {shipments.length ? shipments.map(c => <article key={c.id} className="article">
+        <h3>{c.start} → {c.finish}</h3><p>Cycle {c.cycle} · {c.state} · {stockText({ V: c.v, A: c.a, N: c.n })}</p>
+        <p>{c.state === 'préparé' ? 'Un crédit sous séquestre. Départ prévu à la clôture.' : c.state === 'livré' ? 'Remise complète au cycle ' + c.delivered + '.' : c.reason}</p>
+        {rights.manage && cycle?.trading && c.state === 'préparé' && <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: c.id, operation: 'retirer' }}><Btn quiet>Retirer le convoi</Btn></Form>}
+      </article>) : <Empty>Aucun convoi de Maison inscrit.</Empty>}
+    </Panel>
+      {rights.manage && cycle?.trading && <Panel title="Affréter un convoi local">
+        <p>Un crédit pour transporter jusqu’à huit unités entre deux dépôts d’un même système. Le départ a lieu à la clôture. Si le dépôt d’arrivée manque de place, la cargaison entière attend en transit.</p>
+        {starts.length ? starts.map(w => <details className="record" key={w.id}><summary>Départ · {w.name} · système {w.system_name}</summary>
+          <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: randomUUID(), operation: 'préparer', origine: w.id }}>
+            <Select label="Dépôt d’arrivée" name="destination" required items={worlds.filter(v => v.system_name === w.system_name && v.id !== w.id).map(v => [v.id, v.name])} />
+            {materials.map(k => {              
+const units = stock.find(r => r.fief === w.id && r.resource === k)?.available ?? 0
+              return <label key={k}>{names[k]} · {units} disponibles<input type="number" defaultValue="0" required name={k.toLowerCase()} min="0" max={Math.min(8, units)} /></label>
+            })}
+            <Btn>Réserver le convoi pour 1 C</Btn>
+          </Form></details>) : <Empty>Votre Maison doit détenir et contrôler deux fiefs dans le même système pour affréter ce transport.</Empty>}
+      </Panel>}</> : <Panel><p>Le suivi des convois de Maison demande un mandat.</p></Panel>}
+  </Page>
+}
