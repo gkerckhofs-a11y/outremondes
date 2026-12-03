@@ -61,6 +61,7 @@ const chronicle = wikiSections.find((section) => section.id === 'CHRONIQUE')!.ca
 const draft = {
   choix: 'brouillon',
   catégorie: chronicle,
+  illustrationsDepuis: '0',
   titre: 'Une chronique de Solance',
   texte: 'Deux témoignages ont été recueillis.',
   sources: 'Deux lettres conservées dans les archives publiques.',
