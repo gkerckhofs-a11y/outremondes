@@ -14,6 +14,7 @@ import { openIndividualPoints } from './individual-pa'
 import { expireCreditLetters } from './individual-credit'
 import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
+import { resolveCivilJourneys } from './civil-travel'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
@@ -22,6 +23,7 @@ async function openBooks(db: Db, n: number) {
   const points = await openIndividualPoints(db, n)
   const expiredLetters = await expireCreditLetters(db, n)
   const expiredTrades = await expirePossessionTrades(db, n)
+  const civilArrivals = await resolveCivilJourneys(db, n)
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
@@ -70,16 +72,18 @@ async function openBooks(db: Db, n: number) {
     aids.push(h.house)
   }
   const armées = await openWar(db,n)
-  const individus = modules.length || expiredLetters || expiredTrades
+  const individus = modules.length || expiredLetters || expiredTrades || civilArrivals
     ? {
       modules, lettresÉchues: expiredLetters,
       ...(expiredTrades > 0 && { offresÉchues: expiredTrades }),
+      ...(civilArrivals > 0 && { arrivéesCiviles: civilArrivals }),
       ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
     }
     : undefined
   return { ...(armées && { armées }), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
 }
 async function closeBooks(db: Db, n: number) {
+  const civilArrivals = await resolveCivilJourneys(db, n)
   const charges = []
   // Charges follow the opening snapshot. A change during a cycle cannot create a second bill.
   const due = await administrationDue(db, n)
@@ -94,7 +98,7 @@ async function closeBooks(db: Db, n: number) {
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
   const professions = await closeProfessions(db,n)
-  return { ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  return { ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {

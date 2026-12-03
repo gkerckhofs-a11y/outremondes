@@ -35,7 +35,7 @@ after(async () => {
   await cluster.stop()
 })
 
-async function migratedDatabase(last = 28) {
+async function migratedDatabase(last = Infinity) {
   const instance = await startCluster()
   const db = new pg.Pool({ connectionString: instance.url })
   await db.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
@@ -50,7 +50,7 @@ async function migratedDatabase(last = 28) {
 }
 
 test('La restauration du pilote A prépare un registre B vide et conserve les données antérieures', async () => {
-  const prior = await migratedDatabase(23), target = await migratedDatabase()
+  const prior = await migratedDatabase(23), target = await migratedDatabase(28)
   try {
     await prior.db.query("INSERT INTO accounts(email,alias,hash,terms,verified) VALUES('migration@example.test','Compte de recette','essai','pilote',true)")
     const copy = await snapshot(prior.db)
@@ -58,6 +58,27 @@ test('La restauration du pilote A prépare un registre B vide et conserve les do
     const result = await snapshot(target.db)
     assert.deepEqual(result.data.accounts, copy.data.accounts)
     for (const table of catalogue) assert.deepEqual(result.data[table], [], table)
+  } finally {
+    await prior.close()
+    await target.close()
+  }
+})
+
+test('La restauration du pilote B prépare les tables de voyage et d’exploration', async () => {
+  const prior = await migratedDatabase(28), target = await migratedDatabase()
+  try {
+    await prior.db.query(`WITH account AS (
+      INSERT INTO accounts(email,alias,hash,terms,verified)
+      VALUES('migration-b@example.test','Régie de recette','essai','pilote',true) RETURNING id
+    ) INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
+      SELECT 'possessions',true,'{}',id FROM account`)
+    const copy = await snapshot(prior.db)
+    await restore(target.db, copy)
+    const result = await snapshot(target.db)
+    assert.deepEqual(result.data.individual_module_settings, copy.data.individual_module_settings)
+    for (const table of ['civil_locations', 'civil_journeys', 'exploration_sites', 'exploration_site_versions',
+      'exploration_site_access', 'individual_expeditions', 'individual_expedition_choices', 'individual_expedition_shares'])
+      assert.deepEqual(result.data[table], [], table)
   } finally {
     await prior.close()
     await target.close()

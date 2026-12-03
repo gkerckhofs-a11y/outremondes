@@ -4,6 +4,7 @@ import { activityPoints } from '../lib/individual-pa'
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
 import { individualModule } from '../lib/individual-modules'
+import { explorationSiteOffice } from '../lib/exploration-sites'
 import { ActivityBalance, argentierDesk } from './individual-treasury'
 import { houseRoom, societies } from '../lib/court'
 import { courtSeat } from '../lib/politics'
@@ -104,6 +105,15 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const canBrowsePossessions = economicPilot && Boolean(
     await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
   )
+  const [canBrowseTravel, canBrowseExploration, siteOffice] = economicPilot ? await Promise.all([
+    individualModule(db, 'voyages').then(active => active || one(db, 'SELECT 1 FROM civil_journeys WHERE person=$1 LIMIT 1', [p.id])),
+    individualModule(db, 'exploration').then(active => active || one(db, `SELECT 1 FROM individual_expeditions WHERE person=$1
+      UNION ALL SELECT 1 FROM individual_expedition_shares s JOIN individual_expeditions e ON e.id=s.expedition
+      JOIN people source ON source.id=e.person WHERE s.person=$1 AND s.revoked_at IS NULL AND NOT EXISTS (
+        SELECT 1 FROM social_blocks b WHERE (b.owner=$2 AND b.contact=source.account) OR (b.contact=$2 AND b.owner=source.account)
+      ) LIMIT 1`, [p.id, a.id])),
+    section === 'ma-maison' ? explorationSiteOffice(db, a) : null,
+  ]) : [null, null, null]
   const activeMode=cycle ? (await one(db,'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2',[cycle.number,h.id]))?.mode : undefined
   const landPilot = economicPilot && await warEnabled(db)
   const room = await houseRoom(db, h.id)
@@ -123,6 +133,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
         {economicPilot && <a href="/jeu/intendance">Intendance et dépôts</a>}
         {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
+        {siteOffice?.sites.some(site => site.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
         {landPilot && <a href="/jeu/armees">Conseil de guerre</a>}
         <a href="#compagnons">Retrouver les compagnons</a>
       </nav>}
@@ -134,6 +145,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             <div className="actions">
               <LinkBtn href="/personnage">Mon personnage</LinkBtn>
               {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
+              {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
+              {canBrowseExploration && <a href="/jeu/exploration">Mon carnet d’exploration</a>}
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
               {landPilot && <a href="/jeu/armees">Mes armées</a>}
               {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}

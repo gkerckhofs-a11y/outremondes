@@ -20,6 +20,7 @@
     "test:individuel": "node --import tsx --test --test-concurrency=1 tests/individual-*.test.ts",
     "test:possessions": "node --import tsx --test --test-concurrency=1 tests/possession*.test.ts",
     "simuler:individuel": "node --import tsx scripts/simuler-economie-individuelle.ts",
+    "simuler:voyages": "node --import tsx scripts/simuler-voyages-civils.ts",
     "simuler:fondation": "node scripts/simuler-fondation.mjs",
     "essai:guerres": "node --import tsx scripts/recette-guerres.ts --visite",
     "test:guerres": "node --import tsx scripts/recette-guerres.ts",

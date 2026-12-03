@@ -12,6 +12,9 @@ import { configureIndividualModule } from '../../../lib/individual-modules'
 import { possessionAction } from '../../../lib/possessions'
 import { possessionTradeAction } from '../../../lib/possession-trade'
 import { possessionQrAction } from '../../../lib/possession-qr'
+import { civilTravelAction } from '../../../lib/civil-travel'
+import { explorationAction } from '../../../lib/exploration'
+import { explorationSiteAction } from '../../../lib/exploration-sites'
 import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
 import { manageReception, worldEdition } from '../../../lib/reception'
@@ -245,6 +248,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'possession-qr':
               await possessionQrAction(db, a, f)
               msg = 'Étiquette de consultation mise à jour.'
+              break
+            case 'voyage-civil':
+              await civilTravelAction(db, a, f)
+              msg = 'Carnet de voyage mis à jour.'
+              break
+            case 'exploration':
+              dest = safePath(await explorationAction(db, a, f))
+              msg = 'Carnet d’exploration mis à jour.'
+              break
+            case 'exploration-site':
+              await explorationSiteAction(db, a, f)
+              msg = 'Registre des sites mis à jour.'
               break
             case 'politique':
               dest = await politicalAction(db, a, f)

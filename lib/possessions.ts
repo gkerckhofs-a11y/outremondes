@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -338,6 +338,81 @@ async function editModel(db: Db, actor: Actor, f: Fields) {
   await audit(db, actor.id, 'possession.' + f.operation, model)
 }
 
+type Mint = {
+  ref: string; item: string; model: string; version: number; owner: string; quantity: number
+  identified: boolean; condition: string; provenance: string; creator: string | null
+  estimate: number | null; estimateSource: string | null
+}
+
+async function minted(db: Db, { ref, item, model, version, owner, quantity }: Mint, fingerprint: string) {
+  const prior = await one(db, `SELECT EXISTS(SELECT 1 FROM possession_movements m WHERE m.item=p.id AND m.ref=$7 AND m.kind='mint'
+    AND m.to_owner=$4 AND m.quantity=$5 AND m.note=$6) AND (p.model,p.model_version)=($2,$3) AS same
+    FROM possessions p WHERE p.id=$1`, [item, model, version, owner, quantity, fingerprint, ref])
+  requireThat(!prior || prior.same, 'possession-référence', 'Cette référence a déjà été utilisée pour une autre attribution.')
+  return Boolean(prior)
+}
+
+async function insertMint(db: Db, input: Mint, stackable: boolean, fingerprint: string) {
+  const { item, model, version, owner, quantity, identified, condition, provenance, creator, estimate, estimateSource } = input
+  requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [owner]),
+    'possession-propriétaire', 'Choisissez un personnage actif.')
+  if (creator) requireThat(await one(db, 'SELECT 1 FROM people WHERE id=$1', [creator]),
+    'possession-créateur', 'Le créateur doit être un personnage du registre.')
+  await db.query(`INSERT INTO possessions(id,model,model_version,stackable,owner,quantity,identified,condition,provenance,
+    creator,estimate,estimate_source,estimate_date) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
+      CASE WHEN $11::int IS NOT NULL THEN statement_timestamp() END)`,
+  [item, model, version, stackable, owner, quantity, identified, condition, provenance, creator, estimate, estimateSource])
+  await recordMovement(db, 'mint', { ref: input.ref, item, owner, quantity, target: owner, note: fingerprint })
+}
+
+function isExplorationComponent(model: ModelRow) {
+  const name = model.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  return ['composant-biologique','composant-mineral'].includes(model.category)
+    && model.legal_status === 'licite' && model.transferable && !model.work
+    && !/\b(?:nacre|erebium|larmes des anciens)\b/u.test(name)
+}
+
+export async function explorationComponent(db: Db, model: string, version: number) {
+  const registered = await one<ModelRow>(db,
+    'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',
+    [uuid(model), version])
+  requireThat(registered && isExplorationComponent(registered), 'exploration-composant',
+    'Choisissez un composant ordinaire, licite et publié dans le registre.')
+  return registered
+}
+
+export async function listExplorationComponents(db: Db) {
+  if (!await economyTest(db)) return []
+  const registered = await rows<ModelRow>(db, `SELECT * FROM (
+    SELECT DISTINCT ON(model) * FROM possession_model_versions WHERE published_at IS NOT NULL ORDER BY model,version DESC
+  ) catalogue ORDER BY lower(name),model`)
+  return registered.filter(isExplorationComponent).map(({ model: id, version, name }) => ({ id, version, name }))
+}
+
+export async function grantExplorationFind(db: Db, find: {
+  ref: string; owner: string; model: string; version: number; quantity: number; provenance: string
+}): Promise<string> {
+  requireThat(await economyTest(db), 'campagne', 'Les découvertes ordinaires sont ouvertes en campagne d’essai.')
+  const ref = uuid(find.ref), owner = uuid(find.owner), model = uuid(find.model)
+  const quantity = whole(String(find.quantity), 1, 1000000), version = whole(String(find.version), 1, 2147483647)
+  const provenance = field({ provenance: find.provenance }, 'provenance', 400)
+  const bits = createHash('sha256').update('outreciel:possession:exploration:' + ref).digest()
+  bits[6] = (bits[6] & 15) | 128
+  bits[8] = (bits[8] & 63) | 128
+  const id = bits.subarray(0,16).toString('hex')
+  const item = [id.slice(0,8),id.slice(8,12),id.slice(12,16),id.slice(16,20),id.slice(20)].join('-')
+  const input = {
+    ref, item, model, version, owner, quantity, provenance, identified: true, condition: 'Récolté',
+    creator: null, estimate: null, estimateSource: null,
+  }
+  const fingerprint = JSON.stringify({ source: 'exploration', provenance })
+  if (await minted(db, input, fingerprint)) return item
+  const template = await explorationComponent(db, model, version)
+  requireThat(template.stackable || quantity === 1, 'possession-quantité', 'Cette quantité ne correspond pas au composant.')
+  await insertMint(db, input, template.stackable, fingerprint)
+  return item
+}
+
 async function mintPossession(db: Db, actor: Actor, f: Fields) {
   const item = uuid(f.objet), model = uuid(f.modele), owner = uuid(f.personnage)
   const version = whole(f.version, 1, 2147483647), quantity = whole(f.quantite, 1, 1000000)
@@ -348,29 +423,15 @@ async function mintPossession(db: Db, actor: Actor, f: Fields) {
   requireThat((estimate === null) === (estimateSource === null), 'possession-estimation',
     'Le montant estimé et sa source doivent être indiqués ensemble.')
   const fingerprint = JSON.stringify({ identified, condition, provenance, creator, estimate, estimateSource })
-  const prior = await one(db, `SELECT EXISTS(SELECT 1 FROM possession_movements m WHERE m.item=p.id AND m.ref=p.id AND m.kind='mint'
-    AND m.to_owner=$4 AND m.quantity=$5 AND m.note=$6) AND (p.model,p.model_version)=($2,$3) AS same
-    FROM possessions p WHERE p.id=$1`, [item, model, version, owner, quantity, fingerprint])
-  if (prior) {
-    requireThat(prior.same, 'possession-référence', 'Cette référence a déjà été utilisée pour une autre attribution.')
-    return
-  }
+  const input = { ref: item, item, model, version, owner, quantity, identified, condition, provenance, creator, estimate, estimateSource }
+  if (await minted(db, input, fingerprint)) return
   await requireIndividualModule(db, 'possessions')
   await one(db, 'SELECT id FROM possession_models WHERE id=$1 FOR UPDATE', [model])
   const template = await one<ModelRow>(db, `SELECT * FROM possession_model_versions WHERE model=$1
     AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1`, [model])
   requireThat(template?.version === version && (template.stackable || quantity === 1),
     'possession-modèle', 'Choisissez la version publiée courante et une quantité adaptée.')
-  requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [owner]),
-    'possession-propriétaire', 'Choisissez un personnage actif.')
-  if (creator) requireThat(await one(db, 'SELECT 1 FROM people WHERE id=$1', [creator]),
-    'possession-créateur', 'Le créateur doit être un personnage du registre.')
-  await db.query(`INSERT INTO possessions(id,model,model_version,stackable,owner,quantity,identified,condition,provenance,
-    creator,estimate,estimate_source,estimate_date) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
-      CASE WHEN $11::int IS NOT NULL THEN statement_timestamp() END)`,
-  [item, model, version, template.stackable, owner, quantity, identified, condition, provenance, creator, estimate, estimateSource])
-  await recordMovement(db, 'mint', { ref: item, item, owner, quantity, target: owner,
-    note: fingerprint })
+  await insertMint(db, input, template.stackable, fingerprint)
   await audit(db, actor.id, 'possession.attribuer', item, provenance)
 }
 
