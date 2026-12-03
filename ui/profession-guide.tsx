@@ -177,6 +177,7 @@ export function ProfessionGuide({
               <div>
                 <h2>Ce que vous pouvez faire</h2>
                 <p>{linked(skill.description, 'role')}</p>
+                <a href={'/bibliotheque/wiki/' + slug}>Ouvrir la rubrique du wiki associée à {skill.name}</a>
                 {skill.id === 'HERALDIQUE' && (
                   <a href={armsRegister}>Consulter l’armorial illustré</a>
                 )}

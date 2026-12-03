@@ -3,6 +3,7 @@ import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
 import { allowed, audit, one, pool, rows, type Actor } from '../lib/db'
+import { illustrationMandate } from '../lib/wiki'
 import { Form, Input, Area, Select, Btn, Page, Panel, Empty } from './shared'
 const back = '/regie'
 export async function Staff({ a }: { a: Actor }) {
@@ -44,9 +45,16 @@ export async function Staff({ a }: { a: Actor }) {
     reg || accounts || mod
       ? await rows(
           db,
-          `SELECT a.id,a.alias,a.verified,a.suspended,s.house,p.state FROM accounts a LEFT JOIN seats s ON s.account=a.id LEFT JOIN people p ON p.account=a.id ORDER BY a.alias`,
+          `SELECT a.id,a.alias,a.verified,a.suspended,s.house,p.state,
+             EXISTS(SELECT 1 FROM mandates m WHERE m.account=a.id AND m.role=$1 AND m.scope=$2) AS illustrator
+           FROM accounts a LEFT JOIN seats s ON s.account=a.id
+           LEFT JOIN people p ON p.account=a.id ORDER BY a.alias`,
+          [illustrationMandate.role, illustrationMandate.scope],
         )
       : []
+  const illustrationCandidates = recruits.filter(
+    (r) => r.illustrator || (r.state === 'actif' && r.verified && !r.suspended),
+  )
   const indicator =
     reg || accounts
       ? await one(
@@ -384,6 +392,40 @@ export async function Staff({ a }: { a: Actor }) {
                   <Input name="motif" label="Motif" required />
                   <Btn>Appliquer au mandat</Btn>
                 </Form>
+              </details>
+              <details className="record">
+                <summary>Illustrateurs de la Guilde des Arts</summary>
+                {illustrationCandidates.length ? (
+                  <Form
+                    action="régie"
+                    back={back}
+                    values={{
+                      choix: 'mandat',
+                      rôle: illustrationMandate.role,
+                      portée: illustrationMandate.scope,
+                    }}
+                  >
+                    <Select
+                      name="compte"
+                      label="Titulaire"
+                      items={illustrationCandidates.map((person) => [
+                        person.id,
+                        person.alias + (person.illustrator ? ' · mandat accordé' : ''),
+                      ])}
+                      required
+                    />
+                    <Select
+                      name="opération"
+                      label="Reconnaissance par la Guilde des Arts"
+                      items={['accorder', 'retirer']}
+                      required
+                    />
+                    <Input name="motif" label="Motif" required />
+                    <Btn>Mettre à jour le mandat d’illustration</Btn>
+                  </Form>
+                ) : (
+                  <Empty>Aucun personnage disponible.</Empty>
+                )}
               </details>
             </Panel>
           </section>

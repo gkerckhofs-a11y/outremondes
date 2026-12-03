@@ -31,6 +31,11 @@ import { PublicNobility } from './nobility'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
+import { editionImageList } from '../lib/edition-images'
+import { IllustratedText } from './edition-gallery'
+import { locatePassage, wikiPassages } from '../lib/wiki-passages'
+import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
+import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import {
   Form,
@@ -408,7 +413,10 @@ export async function Profile({ id }: { id: string }) {
   )
 }
 export { Atlas } from './world-atlas'
-export async function Library({ path, q }: { path: string[]; q: Search }) {
+function publicationAuthors(author: string | null, coauthors: { name: string }[] = []) {
+  return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
+}
+export async function Library({ path, q, a }: { path: string[]; q: Search; a: Actor | null }) {
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
   if (path[0] === 'bibliotheque' && path[1] === 'armorial') {
@@ -466,11 +474,14 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
     if (!w) notFound()
+    const section = wikiByCategory.get(w.category)
+    const writable = !section || (a && (await wikiRights(db, a.id)).has(section.id))
     const history = await rows(
       db,
-      "SELECT version,published_at,title FROM editions WHERE work=$1 AND state='publié' ORDER BY version DESC",
+      `SELECT e.version,e.published_at,e.title,e.body,e.sources,e.wiki_author_name,${editionImageList},${wikiPublishedCoauthors} FROM editions e WHERE e.work=$1 AND e.state='publié' ORDER BY e.version DESC`,
       [w.id],
     )
+    const authors = publicationAuthors(w.auteur, w.coauteurs)
     return (
       <Page title={w.title} kicker={w.category}>
         <LibraryShelf
@@ -478,10 +489,11 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         >
           <article className="panel book">
             <p className="meta">
-              {w.auteur} · Édition {w.version} ·{' '}
+              {authors.join(', ')} · Édition {w.version} ·{' '}
               {new Date(w.published_at).toLocaleDateString('fr-BE')}
             </p>
-            <div className="prose">{w.body}</div>
+            {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Wiki de la bibliothèque</a></nav>}
+            <IllustratedText work={w.id} version={w.version} text={w.body} images={w.illustrations}/>
             <p>Sources et nature du récit · {w.sources}</p>
             {w.refs.length > 0 && (
               <Listing
@@ -506,13 +518,35 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
             )}
             <details>
               <summary>Historique des éditions</summary>
-              {history.map((e) => (
-                <p key={e.version}>
-                  {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
-                </p>
-              ))}
+              {wikiPassages.filter(p => p.id === w.id).map(p =>
+                <details key={p.id}><summary>Texte de référence · {p.heading}</summary><p>{p.original}</p></details>)}
+              {history.map((e) => {
+                if ((section || e.illustrations.length > 0) && e.version !== w.version) {
+                  const signedBy = publicationAuthors(e.wiki_author_name, e.coauteurs)
+                  return (
+                    <details key={e.version}>
+                      <summary>Édition {e.version} · {e.title}</summary>
+                      {signedBy.length > 0 && <p className="meta">Signé par {signedBy.join(', ')}</p>}
+                      <IllustratedText work={w.id} version={e.version} text={e.body} images={e.illustrations}/>
+                      <p>Sources · {e.sources}</p>
+                    </details>
+                  )
+                }
+                return (
+                  <p key={e.version}>
+                    {e.version} · {e.title} · {new Date(e.published_at).toLocaleDateString('fr-BE')}
+                  </p>
+                )
+              })}
             </details>
-            <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
+            {writable ? (
+              <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
+            ) : section && (
+              <p>
+                {section.professions.length > 0 && <>Rédaction · {section.professions.join(', ')}. </>}
+                <a href={section.href}>Consulter les droits de la rubrique</a>
+              </p>
+            )}
           </article>
         </LibraryShelf>
       </Page>
@@ -542,6 +576,18 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         ? headingLabel(book.body[chapter][1])
         : undefined
     const reference = baseBooks.find((b) => b.slug === book.slug)!
+    const passages = wikiPassages.map(p => ({ p, index: locatePassage(book,p) }))
+      .filter(({index}) => index >= (chapter ?? 0) && index < until)
+    const published = passages.length ? await rows(db, publicWorks + ' AND w.id=ANY($1::uuid[])', [passages.map(({p}) => p.id)]) : []
+    const rights = a && passages.length ? await wikiRights(db, a.id) : new Set<string>()
+    const wiki = Object.fromEntries(passages.map(({p,index}) => {
+      const edition = published.find(w => w.id === p.id)
+      return [index, { href: p.section.href, label: p.section.section,
+        work: p.id, images: edition?.illustrations, body: edition?.body, version: edition?.version,
+        authors: edition && publicationAuthors(edition.auteur, edition.coauteurs),
+        article: edition && '/bibliotheque/articles/' + p.id,
+        edit: rights.has(p.skill) ? '/bibliotheque/contribuer?passage=' + p.id : undefined }]
+    }))
     const reviewed =
       book.edition === 0 || JSON.stringify(reference.body) === JSON.stringify(book.body)
     const chapters: ShelfEntry[] = []
@@ -612,6 +658,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
               </p>
             )}
             <BookBody
+              wiki={wiki}
               readings={relatedReadings(list, currentRules(baseBooks, list))}
               book={book}
               reviewed={reviewed}
@@ -619,6 +666,11 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
               until={until}
               url={bookUrl}
             />
+            {chapter === null && wikiSections.some(s => s.book === book.slug) && <section>
+              <h2>Rubriques contributives de cet ouvrage</h2>
+              <ul>{wikiSections.filter(s => s.book === book.slug).map(s =>
+                <li key={s.id}><a href={s.href}>{s.section}</a> · {s.name}</li>)}</ul>
+            </section>}
           </article>
           {chapter !== null && (
             <nav className="rule-pager" aria-label="Poursuivre la lecture">
@@ -675,7 +727,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
   const works = await rows(
     db,
     publicWorks +
-      ` AND (e.title ILIKE $1 OR e.body ILIKE $1 OR p.sheet->>'nom' ILIKE $1 OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND rp.nom ILIKE $1)) ORDER BY e.published_at DESC`,
+      ` AND (e.title ILIKE $1 OR e.body ILIKE $1 OR w.category ILIKE $1 OR p.sheet->>'nom' ILIKE $1 OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND rp.nom ILIKE $1)) ORDER BY e.published_at DESC`,
     ['%' + term + '%'],
   )
   const groups = [
@@ -689,6 +741,8 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     ],
     ['mondes', 'Livres du Monde', worldItems],
     ['guides', 'Guides des règles', guideItems],
+    ['wiki', 'Rubriques du wiki', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
+      .map(s => ({href: s.href, title: s.section + ' · ' + s.name})) : []],
     [
       'lignages',
       'Lignages de l’Imperium',
@@ -705,7 +759,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
       'articles',
       'Articles du Monde',
       works
-        .filter((w) => w.category.startsWith('Article'))
+        .filter((w) => w.category.startsWith('Article') || wikiByCategory.has(w.category))
         .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
     ],
     [
@@ -717,7 +771,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
     ],
   ] as const
   const scoped = groups.filter(([key]) =>
-    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero'),
+    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero' && key !== 'wiki'),
   )
   const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)
@@ -750,6 +804,7 @@ export async function Library({ path, q }: { path: string[]; q: Search }) {
         ) : !filter && (
           <nav className="library-shortcuts" aria-label="Accès directs">
             <a href="/bibliotheque/mondes">Livres du Monde</a>
+            <a href="/bibliotheque/wiki">Wiki par compétence</a>
             <a href="/regles">Règles du jeu</a>
             <a href="/bibliotheque/lignages">Lignages</a>
             <a href="/regles/lexique">Lexique</a>
