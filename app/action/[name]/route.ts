@@ -336,7 +336,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'édition': {
               const images = Array.from(form.entries()).flatMap(([key,file]) => {
-                if (typeof file === 'string' || !file.size) return []
+                if (typeof file === 'string' || (!file.size && !file.name)) return []
                 const match = /^illustration_([0-3])$/.exec(key)
                 requireThat(match && ['proposer','brouillon'].includes(f.choix), 'image', 'Champ d’illustration inconnu.')
                 return [{slot:Number(match[1]), decode:async () => {

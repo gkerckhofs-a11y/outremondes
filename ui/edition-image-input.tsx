@@ -14,7 +14,14 @@ function NewImage({ slot, remove }: { slot: number; remove: () => void }) {
   },[file])
   return <fieldset><legend>Nouvelle illustration</legend>
     <label>Fichier image<input type="file" name={'illustration_' + slot} accept="image/jpeg,image/png,image/webp" required
-      onChange={event => setFile(event.target.files?.[0])}/></label>
+      onChange={event => {
+        const input = event.currentTarget, chosen = input.files?.[0]
+        const message = chosen && (chosen.size < 1 || chosen.size > 5_000_000)
+          ? 'Choisissez une image non vide de 5 Mo maximum.' : ''
+        input.setCustomValidity(message)
+        if (message) input.reportValidity()
+        setFile(message ? undefined : chosen)
+      }}/></label>
     {preview && <img className="edition-preview" src={preview} alt="Aperçu de l’image choisie"/>}
     <label>Légende<input name={'nouvelleLegende_' + slot} required maxLength={300}/></label>
     <label>Crédit ou provenance<input name={'nouveauCredit_' + slot} required maxLength={200}/></label>
