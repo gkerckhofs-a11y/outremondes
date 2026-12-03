@@ -2,11 +2,20 @@ import { expireChoices } from '../lib/reservations'
 import { migrate, seed, staff } from '../lib/setup'
 import { historicalReferences } from '../lib/history'
 import { checkCampaign, pool, transaction } from '../lib/db'
+import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { expireCreditLetters } from '../lib/individual-credit'
 try {
   switch (process.argv[2]) {
     case 'expire':
       await checkCampaign()
-      console.log(await transaction(expireChoices), 'réservations échues libérées.')
+      await transaction(async (db) => {
+        console.log(await expireChoices(db), 'réservations échues libérées.')
+        if (await economyTest(db)) {
+          const cycle = await latestCycle(db)
+          if (cycle && cycle.state !== 'publié')
+            console.log(await expireCreditLetters(db, cycle.number), 'lettres de crédit échues restituées.')
+        }
+      })
       break
     case 'migrate':
       await migrate()

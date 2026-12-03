@@ -2,6 +2,7 @@ import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
 import { catalogue } from './catalogue'
+import { grantOpenActivityPoints } from './individual-pa'
 import {
   audit,
   field,
@@ -66,6 +67,7 @@ export async function activate(db: Db, account: string, houseId: string, source:
     `INSERT INTO grants(kind,beneficiary,goods,source) VALUES('personnage',$1,$2,$3)`,
     [p.id, { crédits: 3, 'sceaux rouges': 3, prestige: 3 }, source],
   )
+  await grantOpenActivityPoints(db, p.id)
   await notify(db, account, 'Votre personnage est actif. Votre terminal est ouvert.')
 }
 export async function saveSheet(db: Db, a: Actor, f: Fields) {

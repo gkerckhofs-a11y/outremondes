@@ -6,6 +6,7 @@ import { SciencesDesk } from './professional-sciences'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { activityPointPrices, activityPoints } from '../lib/individual-pa'
 import { civilSkills, guilds, chapters, skillName, type Professional } from '../lib/professional'
 import { rooms } from '../lib/court'
 import { Empty, Panel, Page, Select, type Search } from './shared'
@@ -13,6 +14,7 @@ import { Act, at, Note } from './professional-common'
 import { ProfessionalMarket, ProfessionalOrders } from './professional-market'
 import { EvidenceReview, ProfessionalLearning } from './professional-learning'
 import { ArtsDesk, ExplorationDesk, GuildDesk } from './professional-societies'
+import { ActivityBalance } from './individual-treasury'
 
 const areas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
 export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
@@ -23,12 +25,15 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const cycle = await latestCycle(db), view = q.vue || 'annuaire'
   if (!Object.hasOwn(areas, view)) notFound()
   if (view === 'salons' && q.fiche === 'papier') return <ReadingSheet p={p} id={q.support || ''} />
-  const slot = cycle ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée'", [p.id, cycle.number]) : null
-  const desk = { p, a, cycle }
+  const [points, paPrices] = cycle ? await Promise.all([
+    activityPoints(db, cycle.number, p.id), activityPointPrices(db, cycle.number),
+  ]) : [null, null]
+  const slot = cycle && !points ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée' AND pa_cost IS NULL", [p.id, cycle.number]) : null
+  const desk = { p, a, cycle, paPrices }
   return <Page title="Comptoirs professionnels" kicker={p.name} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
     <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a></nav>
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
-      <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span>
+      {points ? <ActivityBalance points={points} /> : <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
     <details className="pro-mobile-nav"><summary>Rubriques · {areas[view as keyof typeof areas]}</summary><nav className="pro-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav></details>
     <nav className="pro-nav pro-wide-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav>

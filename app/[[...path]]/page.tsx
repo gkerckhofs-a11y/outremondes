@@ -6,6 +6,8 @@ import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
 import { WarRoom, WarOffice } from '../../ui/war'
 import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
+import { IndividualSettings } from '../../ui/individual-settings'
+import { CreditVerification } from '../../ui/credit-verification'
 import { SocietySalon } from '../../ui/societies'
 import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
 import { Registry } from '../../ui/registry'
@@ -101,7 +103,9 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
-        if (id === 'intendance') return <Stewardship a={privatePage()} />
+        if (id === 'intendance') return <Stewardship a={privatePage()} q={q} />
+        if (id === 'lettre-credit' && third && path.length === 3)
+          return <CreditVerification a={privatePage()} token={third} />
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q} />
@@ -116,6 +120,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
+        if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
@@ -171,6 +176,7 @@ export default async function Screen({ params, searchParams }: Props) {
       !(route === 'fondation' && id && third === 'hommage') &&
       !(route === 'regie' && id === 'editions') &&
       !(route === 'maisons' && third === 'lignage') &&
+      !(route === 'jeu' && id === 'lettre-credit') &&
       !(route === 'jeu' && id === 'ma-maison' && third === 'lignage'))
   )
     notFound()

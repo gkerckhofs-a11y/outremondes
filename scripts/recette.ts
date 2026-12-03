@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
 import { testIllustratedRevision } from './recette-wiki-illustre'
+import { testCreditVerification } from './recette-lettre-credit'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
@@ -342,6 +343,11 @@ try {
   success(
     'Parcours de première lecture, lexique mobile avec alias, retour au passage exact et portraits de métier',
   )
+  await m.goto(base + '/regles/metiers/banquier-courtier')
+  await expect(m).toHaveURL(/\/regles\/metiers\/argentier$/)
+  await expect(m.getByRole('heading', { name: 'Argentier', level: 1, exact: true })).toBeVisible()
+  expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
+  success('La fiche mobile Argentier reste accessible depuis son adresse historique')
   await p.goto(base + '/regles/regles-viii')
   await expect(p.getByText('Page indisponible')).toBeVisible()
   await p.goto(base)
@@ -1065,6 +1071,8 @@ try {
   success('Quatre nobles, deux membres de suite et confidentialité du motif sur une fiche publique')
   await testIllustratedRevision(browser,base)
   success('Révision illustrée d’un passage depuis le téléphone, image privée à la relecture puis publiée dans le livre')
+  await testCreditVerification(browser,base)
+  success('Lettre de crédit · couverture sur mobile pour le vérificateur désigné et refus pour un autre compte')
   expect(errors).toEqual([])
   await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
 } finally {

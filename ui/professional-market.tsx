@@ -6,7 +6,7 @@ import { Empty, Panel, Select, type Search } from './shared'
 import { JobPortrait } from './job-portrait'
 import { Act, at, Note, type Desk, type Options } from './professional-common'
 
-export async function ProfessionalMarket({ p, a, cycle, q }: { q: Search } & Desk) {
+export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Search } & Desk) {
   const db = pool(), skill = q.competence || '', type = q.type || ''
   const offers = await directory(db, p.id, skill, type), mine = await rows(db, 'SELECT * FROM pro_listings WHERE person=$1 ORDER BY kind,skill', [p.id])
   const teach = await rows(db, `SELECT scope FROM pro_mandates WHERE person=$1 AND role='enseigner' AND active AND until_at>now() AND scope=ANY($2::text[]) ORDER BY scope`, [p.id, p.skills])
@@ -34,7 +34,10 @@ export async function ProfessionalMarket({ p, a, cycle, q }: { q: Search } & Des
             <label>Droits de publication<input required name="diffusion" maxLength={350} defaultValue="Remise privée au commanditaire" /></label>
             <Select name="compte" label="Payeur" items={funds} empty={null} />
             <label>Prix convenu en crédits<input type="number" min={0} max={1000000} name="prix" required defaultValue="0" /></label>
-            <Select name="portee" label="Engagement du prestataire" items={[['ordinaire', 'Service ordinaire'], ['cycle', 'Réalisation avec action du cycle']]} empty={null} />
+            <Select name="portee" label="Engagement du prestataire" items={[
+              ['ordinaire', 'Service ordinaire'],
+              ['cycle', paPrices ? `Réalisation · ${paPrices.commande} PA pour le prestataire` : 'Réalisation avec action du cycle'],
+            ]} empty={null} />
             <small>À la signature, le prix est mis en réserve. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
           </Act></details>)}
     </article>)}</div></Panel>
@@ -50,7 +53,7 @@ export async function ProfessionalMarket({ p, a, cycle, q }: { q: Search } & Des
             <small>Votre nom de personnage et cette offre seront visibles aux participants de la campagne.</small></Act></details>)}
     </Panel></>
 }
-export async function ProfessionalOrders({ p, cycle }: Desk) {
+export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
   const list = await rows(pool(), `SELECT c.*,pc.sheet->>'nom' customer,pp.sheet->>'nom' professional FROM pro_contracts c JOIN people pc ON pc.id=c.client
    JOIN people pp ON pp.id=c.provider WHERE c.client=$1 OR c.provider=$1 ORDER BY c.cycle DESC,c.id`, [p.id])
   return <Panel title="Mes commandes">{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
@@ -58,9 +61,9 @@ export async function ProfessionalOrders({ p, cycle }: Desk) {
       const provider = c.provider === p.id, can = cycle?.trading && c.cycle === cycle.number, params = { cycle: c.cycle }
       return <article className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}</small><h3>{c.terms}</h3>
         <p>{c.customer} commande à {c.professional} · {c.price} crédit{c.price > 1 ? 's' : ''} · {c.state}.</p>
-        <p>{c.significant ? 'Mobilise l’action du prestataire au cycle de signature.' : 'Service ordinaire.'} {c.rights}.</p>
+        <p>{!c.significant ? 'Service ordinaire.' : can && paPrices ? `Réserve ${paPrices.commande} PA au prestataire à la signature.` : 'Engagement professionnel du cycle de signature.'} {c.rights}.</p>
         {c.delivery && <p><b>Remise</b> · {c.delivery}</p>}{c.reason && <p>{c.reason}</p>}
-        {can && provider && c.state === 'proposée' && <Act op="signer-commande" view="commandes" row={c} values={params} label={c.significant ? 'Signer et réserver mon action' : 'Signer la commande'} />}
+        {can && provider && c.state === 'proposée' && <Act op="signer-commande" view="commandes" row={c} values={params} label={c.significant ? paPrices ? `Signer et réserver ${paPrices.commande} PA` : 'Signer et réserver mon action' : 'Signer la commande'} />}
         {can && provider && c.state === 'signée' && <Act op="livrer" view="commandes" row={c} values={params} label="Remettre le travail"><Note name="preuve" label="Livrable ou preuve de remise" max={1600} /></Act>}
         {can && !provider && c.state === 'livrée' && <Act op="recevoir" view="commandes" row={c} values={params} label={c.significant ? 'Confirmer la remise pour la clôture' : 'Confirmer et régler'} />}
         {can && ['proposée', 'signée', 'livrée', 'confirmée'].includes(c.state) && <details className="record"><summary>Annulation</summary><Act op="annuler-commande" view="commandes" row={c} values={params} label="Annuler et libérer les réserves" /></details>}

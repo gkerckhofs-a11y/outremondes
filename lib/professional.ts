@@ -3,6 +3,7 @@ import { societies } from './court'
 import { catalogue } from './catalogue'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, economyTest, houseAccount, personalAccount, post, type Move } from './economy-ledger'
+import { reserveActivitySlots, settleActivitySlots, type ProfessionalActivity } from './individual-pa'
 export const guilds: Record<string, string> = { commerce: 'Guilde du Commerce', sciences: 'Guilde des Sciences', arts: 'Guilde des Arts', passeurs: 'Guilde des Passeurs', explorateurs: 'Guilde des Explorateurs' }
 export const chapters = Object.fromEntries(Object.entries(societies).filter(([, v]) => !v.guild).map(([id, v]) => [id, v.name]))
 export const knightAt = (db: Db, person: string, chapter: string) => one(db, `SELECT 1 FROM pro_knights k JOIN nobility_recognitions r
@@ -71,13 +72,16 @@ export async function stillPayer(db: Db, person: string, wallet: string) {
     return Boolean(m && await hasMandate(db, person, 'garde-chapitre', wallet.slice(9)))
   return Boolean(m && (wallet === personalAccount(person) || wallet === houseAccount(m.house) && (await authority(db, { id: m.account, elevated: false }, m.house)).manage))
 }
-export async function reserveSlot(db: Db, cycle: number, people: string[], kind: string, id: string) {
-  requireThat(new Set(people).size === people.length && !await one(db, `SELECT 1 FROM pro_slots WHERE cycle=$1 AND person=ANY($2::uuid[]) AND state<>'libérée'`, [cycle, people]), 'créneau', 'Une action personnelle est déjà engagée pour ce cycle. Les participants peuvent libérer leur action avant le gel.')
+export async function reserveSlot(db: Db, cycle: number, people: string[], kind: ProfessionalActivity, id: string) {
+  if (await reserveActivitySlots(db, cycle, people, kind, id)) return
+  requireThat(new Set(people).size === people.length && !await one(db, `SELECT 1 FROM pro_slots
+    WHERE cycle=$1 AND person=ANY($2::uuid[]) AND pa_cost IS NULL AND state<>'libérée'`, [cycle, people]),
+  'créneau', 'Une action personnelle est déjà engagée pour ce cycle. Les participants peuvent libérer leur action avant le gel.')
   for (const person of people)
-    await db.query("INSERT INTO pro_slots VALUES($1,$2,$3,$4,'réservée')", [cycle, person, kind, id])
+    await db.query("INSERT INTO pro_slots(cycle,person,kind,ref,state) VALUES($1,$2,$3,$4,'réservée')", [cycle, person, kind, id])
 }
 export async function finishSlots(db: Db, cycle: number, kind: string, id: string, done: boolean) {
-  await db.query("UPDATE pro_slots SET state=$4 WHERE cycle=$1 AND kind=$2 AND ref=$3 AND state='réservée'", [cycle, kind, id, done ? 'effectuée' : 'libérée'])
+  await settleActivitySlots(db, cycle, kind, id, done)
 }
 export type Payment = {
   asset: 'C' | 'A' | 'N'

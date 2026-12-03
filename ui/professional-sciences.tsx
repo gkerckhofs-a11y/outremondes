@@ -4,7 +4,7 @@ import { guilds, skillName } from '../lib/professional'
 import { Empty, Panel, Select } from './shared'
 import { Act, Note, type Desk, type Options } from './professional-common'
 
-export async function SciencesDesk({ a, p, cycle }: Desk) {
+export async function SciencesDesk({ a, p, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0, open = cycle?.trading
   const master = await rows(db, "SELECT scope FROM pro_mandates WHERE person=$1 AND role='enseigner' AND active AND until_at>now() AND scope=ANY($2::text[]) ORDER BY scope", [p.id, p.skills])
   const treasuries = await rows(db, "SELECT scope FROM pro_mandates WHERE person=$1 AND role='trésor-guilde' AND active AND until_at>now() ORDER BY scope", [p.id])
@@ -20,7 +20,9 @@ export async function SciencesDesk({ a, p, cycle }: Desk) {
     WHERE u.facility=f.id AND u.person=$1)) ORDER BY f.name`, [p.id])
   const models = await rows(db, 'SELECT id,title,brief FROM pro_science_models ORDER BY title,id')
   const known = await rows(db, 'SELECT id,name FROM pro_players WHERE published OR house=$1 ORDER BY name,id', [p.house])
-  const projects = await rows(db, `SELECT r.*,m.title,f.name AS lab FROM pro_research r JOIN pro_science_models m ON m.id=r.model
+  const projects = await rows(db, `SELECT r.*,m.title,f.name AS lab,EXISTS(SELECT 1 FROM pro_slots s
+    WHERE s.person=r.researcher AND s.ref=r.id AND s.kind='recherche' AND s.state='effectuée' AND s.pa_cost IS NOT NULL) AS pa_started
+    FROM pro_research r JOIN pro_science_models m ON m.id=r.model
     JOIN pro_facilities f ON f.id=r.facility WHERE r.researcher=$1 OR r.patron=$1 ORDER BY r.cycle DESC,r.id`, [p.id])
   const balances = treasuries.length ? await rows(db, `SELECT b.owner,b.resource,b.available,w.name FROM eco_positions b LEFT JOIN fiefs w ON w.id=b.fief
     WHERE b.owner=ANY($1::text[]) AND b.total>0 ORDER BY b.owner,w.name,b.resource`, [guildWallets]) : []
@@ -42,14 +44,14 @@ export async function SciencesDesk({ a, p, cycle }: Desk) {
     <Panel title="Recherches documentaires">{projects.map(r => <article className="article" key={r.id}><h3>{r.title}</h3>
       <p>{r.lab} · {r.stage}/2 cycles de travail · {r.state}</p>{r.result && <p>{r.result}</p>}
       {open && r.cycle === n && r.state === 'proposée' && r.patron === p.id && <Act op="financer-recherche" view="sciences" row={r} values={{ cycle: n }} label="Financer le lancement">
-        <Select name="compte" label="Compte et stocks du mécène" items={sponsors} empty={null} /><p>3 crédits, 2 alliages et 1 Nacre du dépôt du laboratoire.</p></Act>}
-      {open && r.state === 'en cours' && r.cycle < n && r.researcher === p.id && <Act op="reprendre-recherche" view="sciences" row={r} values={{ cycle: n }} label="Consacrer mon action au second cycle" />}
+        <Select name="compte" label="Compte et stocks du mécène" items={sponsors} empty={null} /><p>3 crédits, 2 alliages et 1 Nacre du dépôt du laboratoire.{paPrices && ` Le lancement réserve ${paPrices.recherche} PA au chercheur.`}</p></Act>}
+      {open && r.state === 'en cours' && r.cycle < n && r.researcher === p.id && <Act op="reprendre-recherche" view="sciences" row={r} values={{ cycle: n }} label={r.pa_started || paPrices ? `Poursuivre la recherche · ${r.pa_started ? 0 : paPrices?.recherche} PA` : 'Consacrer mon action au second cycle'} />}
       {open && ['en cours', 'proposée', 'réservée'].includes(r.state) && <details className="record"><summary>Clore le projet</summary><Act op="annuler-recherche" view="sciences" row={r} values={{ cycle: n }} label="Annuler la recherche" /></details>}
     </article>)}
       {!projects.length && <Empty>Aucun projet de recherche à votre nom.</Empty>}
       {open && labs.length > 0 && p.skills.includes('RECHERCHE') && models.length > 0 && <details className="record"><summary>Préparer une recherche</summary><Act op="proposer-recherche" view="sciences" values={{ cycle: n }} label="Proposer la recherche au mécène">
         <Select name="modele" label="Modèle reconnu" items={models.map(m => [m.id, m.title + ' · ' + m.brief])} required /><Select name="laboratoire" label="Laboratoire autorisé" items={labs.map(l => [l.id, l.name])} required />
-        <Select name="mecene" label="Mécène sollicité" items={known.map(k => [k.id, k.name])} required /><small>Deux cycles de travail personnel. Le second demande un nouvel engagement du chercheur.</small></Act></details>}</Panel>
+        <Select name="mecene" label="Mécène sollicité" items={known.map(k => [k.id, k.name])} required /><small>Deux cycles de travail personnel. {paPrices ? `Le lancement coûte ${paPrices.recherche} PA. Confirmez la poursuite au second cycle.` : 'Le second demande un nouvel engagement du chercheur.'}</small></Act></details>}</Panel>
     {open && <Panel title="Financement des guildes">{balances.map(b => <p key={b.owner + b.resource + b.name}>{guilds[b.owner.slice(7)]} · {b.name || 'Trésorerie'} · {b.available} {b.resource}</p>)}
       <details className="record"><summary>Faire un versement volontaire</summary><Act op="verser-guilde" view="sciences" values={{ cycle: n }} label="Verser à la guilde">
         <Select name="guilde" label="Guilde bénéficiaire" items={Object.entries(guilds)} required /><Select name="compte" label="Compte débité" items={sponsors.filter(s => !s[0].startsWith('guilde:'))} empty={null} />

@@ -6,6 +6,9 @@ import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { staffEconomy } from '../../../lib/economy-cycle'
+import { creditLetterAction } from '../../../lib/individual-credit'
+import { distributionAction } from '../../../lib/individual-distribution'
+import { configureIndividualModule } from '../../../lib/individual-modules'
 import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
 import { manageReception, worldEdition } from '../../../lib/reception'
@@ -214,6 +217,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'régie-économie':
               await staffEconomy(db, a, f)
+              break
+            case 'distribution':
+              await distributionAction(db, a, f)
+              msg = 'Distribution de Maison enregistrée.'
+              break
+            case 'lettre-credit':
+              await creditLetterAction(db, a, f)
+              msg = 'Registre des lettres de crédit mis à jour.'
+              break
+            case 'régie-économie-individuelle':
+              await configureIndividualModule(db, a, f)
+              msg = 'Réglage enregistré pour le prochain cycle.'
               break
             case 'politique':
               dest = await politicalAction(db, a, f)
