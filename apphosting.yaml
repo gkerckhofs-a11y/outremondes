@@ -1,0 +1,22 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 1
+  cpu: 1
+  memoryMiB: 1024
+  concurrency: 12
+
+scripts:
+  buildCommand: npm run build
+  runCommand: sh scripts/demarrer-pilote.sh
+
+outputFiles:
+  serverApp:
+    include: [.next, node_modules, lib, data, public, migrations, scripts/demarrer-pilote.sh, scripts/database.ts, package.json, next.config.mjs, tsconfig.json]
+
+env:
+  - variable: CAMPAIGN_KIND
+    value: test
+    availability: [RUNTIME]
+  - variable: DATABASE_URL
+    secret: OUTRECIEL_PILOTE_DATABASE_URL
+    availability: [RUNTIME]
