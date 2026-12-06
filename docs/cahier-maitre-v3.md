@@ -4,6 +4,10 @@ Le pilote réunit le jeu personnel, la Table de guerre et la fiscalité dans la 
 
 Source fonctionnelle · [Le Ludificateur, cahier des charges maître V3.0, 6 décembre 2026](https://chatgpt.com/library?file_id=libfile_fde3_f-2f9db5037cf081918e782d7d11d77743_2ff0b48d75e88191bfbf80812f1744e2&account_id=personal). [Demande d’intégration du pilote](https://github.com/gkerckhofs-a11y/outremondes/pull/24).
 
+## Voir les flottes et les légions
+
+Depuis **Carte stratégique**, ouvrir **Voir les flottes et les légions en exercice**. Dans `/carte/manoeuvres`, choisir Valdrenn, Ordan ou Sereïm et toucher une formation pour la localiser. **Après la manœuvre** suit cette même formation après le passage des Portes et la résolution du combat sur Ronce. Les six formations et leurs effectifs appartiennent à cette simulation publique en lecture seule.
+
 ## Jouer la campagne de Ronce
 
 Depuis **Découvrir**, ouvrir **Suivre la campagne fictive de Ronce** pour accompagner les Verrières d’Ilyne à Sélas sur trois cycles. L’exercice est accessible sans compte.

@@ -1,7 +1,7 @@
 import { PilotGuide } from '../../ui/pilot-guide'
 import { Assistance } from '../../ui/assistance'
 import { WarChronicle } from '../../ui/war-chronicle'
-import { WarAtlas, CampaignExercisePage } from '../../ui/war-atlas'
+import { WarAtlas, CampaignExercisePage, FormationExercisePage } from '../../ui/war-atlas'
 import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
@@ -77,8 +77,9 @@ export default async function Screen({ params, searchParams }: Props) {
       case '':
         return <Home a={a} />
       case 'carte':
+        if (id==='manoeuvres' && !third) return <FormationExercisePage q={q}/>
         if (id) notFound()
-        return <WarAtlas a={a} official archive={q.cycle} systemId={q.systeme} worldId={q.monde}/>
+        return <WarAtlas a={a} official archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
       case 'institutions':
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />
@@ -137,10 +138,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'table-de-guerre') {
           if (!a) {
             const view = new URLSearchParams()
-            for (const key of ['systeme','monde','cycle']) if (q[key]) view.set(key,q[key])
+            for (const key of ['systeme','monde','cycle','orbite']) if (q[key]) view.set(key,q[key])
             redirect('/carte'+(view.size?'?'+view:''))
           }
-          return <WarAtlas a={a} presentation={q.vue==='projection'} archive={q.cycle} systemId={q.systeme} worldId={q.monde}/>
+          return <WarAtlas a={a} presentation={q.vue==='projection'} archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
         }
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />
         if (id === 'chroniques-militaires') return <WarChronicle a={privatePage()} />
@@ -166,7 +167,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
         if (id === 'corsaires') return <Corsairs a={privatePage()} staff/>
         if (id === 'ateliers') return <Workshop a={privatePage()} staff/>
-        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff archive={q.cycle} systemId={q.systeme} worldId={q.monde}/>
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />
