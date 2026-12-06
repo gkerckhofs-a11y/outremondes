@@ -105,7 +105,7 @@ export function AtlasBack({ fallback, label }: { fallback: string; label: string
   }, [fallback])
   return <a href={back}>{label}</a>
 }
-function MapWindow({ children, label }: { children: ReactNode; label: string }) {
+export function MapWindow({ children, label }: { children: ReactNode; label: string }) {
   const [zoom, set] = useAtlasView('zoom', 1),
     [pan, setPan] = useAtlasView('centre', [0, 0])
   const drag = useRef<{ x: number; y: number; start: number[] } | null>(null)

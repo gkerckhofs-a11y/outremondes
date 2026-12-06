@@ -1,3 +1,4 @@
+import { cohortsEnabled, isLord } from './war-command'
 import { facilityBlock } from './professional-sciences'
 import { militaryProjectBlock } from './war-cycle'
 import { publicWorlds } from './atlas'
@@ -80,14 +81,24 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   }
   const block = await projectBlock(db, house, fief, cycle, task, building)
   requireThat(!block, 'projet', block)
-  requireThat(!await one(db, "SELECT 1 FROM eco_projects WHERE fief=$1 AND cycle=$2 AND state IN ('préparé','exécuté')", [fief, cycle]), 'créneau', 'Un projet occupe déjà ce créneau.')
-  await db.query('INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building) VALUES($1,$2,$3,$4,$5,$6,$7)', [id, cycle, house, fief, a.id, task, building])
+  let slot:number|null=null
+  if (task==='légion' && await cohortsEnabled(db,cycle)) {
+    requireThat(await isLord(db,member),'mandat','Le titulaire valide le recrutement de cohortes.')
+    const free=await one(db,`SELECT slot FROM generate_series(1,2) slot WHERE NOT EXISTS(
+      SELECT FROM eco_projects WHERE fief=$1 AND cycle=$2 AND recruit_slot=slot AND state IN ('préparé','exécuté')
+    ) ORDER BY slot LIMIT 1`,[fief,cycle])
+    requireThat(free,'créneau','Les deux recrutements de ce fief sont déjà préparés.')
+    slot=free.slot
+  } else requireThat(!await one(db,"SELECT 1 FROM eco_projects WHERE fief=$1 AND cycle=$2 AND recruit_slot IS NULL AND state IN ('préparé','exécuté')",[fief,cycle]),'créneau','Un projet occupe déjà ce créneau.')
+  await db.query('INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building,recruit_slot) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,cycle,house,fief,a.id,task,building,slot])
 }
 export async function resolveProjects(db: Db, cycle: number) {
   const results = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='préparé' ORDER BY created_at,id", [cycle])) {
     let reason = await projectBlock(db, p.house, p.fief, cycle, p.task, p.building,p.id)
     if (!(await authority(db, { id: p.actor, elevated: false }, p.house)).manage) reason = 'Le mandat du porteur a pris fin.'
+    if (p.recruit_slot && !await one(db,`SELECT 1 FROM pro_players m JOIN titles t ON t.person=m.id AND t.house=m.house
+        WHERE m.account=$1 AND m.house=$2 AND t.ended_at IS NULL`,[p.actor,p.house])) reason='Le mandat de recrutement a pris fin.'
     const registration=p.task==='établissement' ? await one(db,'SELECT owner FROM pro_facilities WHERE id=$1',[p.id]) : undefined
     const cost = projectCosts[p.task as keyof typeof projectCosts], owner = registration?.owner || houseAccount(p.house)
     if (!reason && (await available(db, owner, 'C') < cost.C || await available(db, owner, 'A', p.fief) < cost.A)) reason = 'Le financement disponible est insuffisant.'

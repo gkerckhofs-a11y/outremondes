@@ -6,6 +6,14 @@ export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir'
 export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[] }
 export type Side = { group: string | null; strength: number; supports: string[] }
 export type Battle = { type: 'assaut' | 'rencontre'; site: string | null; defenders: Side | null; attackers: Side[]; winner: string | null }
+export function battleVerdict(battle:Battle, group:string): 'victoire'|'statu quo'|'défaite' {
+  const bestAttack=Math.max(...battle.attackers.map(a=>a.strength))
+  if (battle.defenders?.strength === bestAttack || (!battle.winner && battle.attackers.filter(a=>a.strength===bestAttack).length>1)) {
+    const own=[...battle.attackers,battle.defenders].find(s=>s?.group===group)
+    return own && own.strength<bestAttack && own.group!==battle.defenders?.group ? 'défaite' : 'statu quo'
+  }
+  return battle.winner===group ? 'victoire' : 'défaite'
+}
 export const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 const add = <T>(m: Map<string, T[]>, key: string, value: T) => m.set(key, [...(m.get(key) || []), value])
 export const paidCount = (g: Army) => g.units.filter(u => u.paid).length

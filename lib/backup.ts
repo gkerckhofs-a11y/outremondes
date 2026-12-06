@@ -23,6 +23,7 @@ const individualMigrations = {
   '030-sites-exploration.sql': ['exploration_sites', 'exploration_site_versions', 'exploration_site_access'],
   '031-expeditions-individuelles.sql': ['individual_expeditions', 'individual_expedition_choices', 'individual_expedition_shares'],
   '032-activation-voyages-exploration.sql': [],
+  '033-fiscalite-feodale.sql': ['fiscal_rights','fiscal_policies','fiscal_assessments','war_upkeep_choices','war_intelligence','war_command_roll','war_glory'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),

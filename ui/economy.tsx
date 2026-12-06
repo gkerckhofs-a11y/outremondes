@@ -1,3 +1,4 @@
+import { cohortsEnabled } from '../lib/war-command'
 import { militaryProjectBlock } from '../lib/war-cycle'
 import { freightList } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
@@ -24,6 +25,7 @@ function EconomicNav({ active, treasury = false }: { active: string; treasury?: 
   return <nav className="subnav" aria-label="Économie des mondes">
     <a href={stewardship} aria-current={active === stewardship ? 'page' : undefined}>Intendance</a>
     {treasury && <a href={argentierDesk} aria-current={active === argentierDesk ? 'page' : undefined}>Bureau de l’Argentier</a>}
+    <a href="/jeu/fiscalite">Conseil féodal</a>
     <a href={market} aria-current={active === market ? 'page' : undefined}>Comptoirs</a>
     <a href={freight} aria-current={active === freight ? 'page' : undefined}>Convois</a>
     <a href="/jeu/professions">Comptoirs professionnels</a>
@@ -51,10 +53,12 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
   const projects = await rows(db, 'SELECT * FROM eco_projects WHERE house=$1 AND fief=$2 AND cycle=$3 ORDER BY created_at,id', [home, w.id, cycle.number])
   const buildings = await rows(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND active_from<=$2 ORDER BY kind', [w.id, cycle.number])
   const mode = await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [home, cycle.number])
-  const pending = projects.find(p => p.state === 'préparé')
+  const v2=await cohortsEnabled(db,cycle.number)
+  const pending=projects.some(p=>p.state==='préparé' && !p.recruit_slot)
   const candidates: [string, string][] = buildings.filter(b => b.damaged).map(b => ['réparer/' + b.kind, 'Réparer · ' + b.kind + ' (' + projectCosts.réparer.C + ' C et ' + projectCosts.réparer.A + ' A)'])
   if (mode?.mode === 'Expansion' && !buildings.some(b => b.kind === 'entrepôt')) candidates.push(['entrepôt/entrepôt', 'Construire un entrepôt (' + projectCosts.entrepôt.C + ' C et ' + projectCosts.entrepôt.A + ' A)'])
   if (controlled && manage && cycle.trading) for (const task of ['légion','fortification'] as const) {
+    if (v2 && task==='légion') continue
     if (!await militaryProjectBlock(db,home,w.id,cycle.number,task,task))
       candidates.push([task+'/'+task,(task==='légion' ? 'Recruter une légion' : 'Construire une fortification')+' ('+projectCosts[task].C+' C et '+projectCosts[task].A+' A)'])
   }
@@ -70,6 +74,8 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
     {buildings.length > 0 && <p>Ouvrages · {buildings.map(b => b.kind + (b.damaged ? ' endommagé' : ' en service')).join(', ')}.</p>}
     {projects.map(p => <div key={p.id}><p>Projet · {p.task === 'réparer' ? 'Réparation' : 'Construction'} · {p.building} · {p.state}{p.reason && ' · ' + p.reason}{p.state === 'exécuté' ? ' · Effet au cycle ' + (cycle.number + 1) : ''}</p>
       {manage && cycle.trading && p.state === 'préparé' && <Form action="économie" back={stewardship} values={{ operation: 'retirer-projet', cycle: cycle.number, id: p.id, fief: w.id }}><Btn quiet>Retirer le projet</Btn></Form>}</div>)}
+    {v2 && manage && controlled && cycle.trading && projects.filter(p=>p.recruit_slot && p.state==='préparé').length<2 && <Form action="économie" back={stewardship} values={{operation:'projet',cycle:cycle.number,fief:w.id,id:randomUUID(),modèle:'légion/légion'}}>
+      <Btn>Recruter une cohorte · 2 C et 2 A</Btn></Form>}
     {manage && controlled && cycle.trading && !pending && candidates.length > 0 && <details className="record"><summary>Préparer un projet</summary>
       <Form action="économie" back={stewardship} values={{ operation: 'projet', cycle: cycle.number, fief: w.id, id: randomUUID() }}>
         <Select name="modèle" label="Ouvrage et coût" items={candidates} value={candidates.length === 1 ? candidates[0][0] : ''} required />

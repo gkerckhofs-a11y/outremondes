@@ -1,3 +1,6 @@
+import { WarChronicle } from '../../ui/war-chronicle'
+import { WarAtlas } from '../../ui/war-atlas'
+import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
 import {CommercialOffice} from '../../ui/commerce-office'
@@ -112,6 +115,9 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='pass')return <PassDesk a={privatePage()}/>
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} />
+        if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />
+        if (id === 'chroniques-militaires') return <WarChronicle a={privatePage()} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
         if (id === 'intendance') return <Stewardship a={privatePage()} q={q} />
         if (id === 'possessions') return <PossessionsPage a={privatePage()} q={q} />
@@ -131,6 +137,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
+        if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />

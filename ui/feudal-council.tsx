@@ -1,0 +1,51 @@
+import { notFound } from 'next/navigation'
+import { allowed, pool, rows, type Actor } from '../lib/db'
+import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { fiscalScope } from '../lib/feudal-tax'
+import { Area, Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
+
+export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
+  const db=pool(), back=staff?'/regie/fiscalite':'/jeu/fiscalite'
+  if(!await economyTest(db) || (staff && !await allowed(db,a,'régie'))) notFound()
+  const scope=await fiscalScope(db,a)
+  if(!staff && !scope) return <Page title="Conseil féodal"><Panel>La consultation des actes fiscaux demande un mandat au sein de votre Maison.</Panel></Page>
+  const home=scope?.house??'', next=((await latestCycle(db))?.number??0)+1
+  const pacts=await rows(db,`SELECT o.house,o.overlord,o.version,o.clauses,h.name,l.name AS suzerain,r.ceiling,r.basis,
+    COALESCE((SELECT max(revision) FROM fiscal_policies p WHERE p.vassal=o.house AND p.homage=o.version),0) revision
+    FROM homages o JOIN houses h ON h.id=o.house AND h.overlord=o.overlord JOIN houses l ON l.id=o.overlord
+    LEFT JOIN fiscal_current_rights r ON r.vassal=o.house AND r.homage=o.version
+    WHERE o.decision='accepté' AND h.state IN ('historique','reconnu') AND l.state IN ('historique','reconnu')
+    AND ($1 OR $2 IN (o.house,o.overlord)) AND NOT EXISTS(SELECT FROM homages n WHERE n.house=o.house AND n.version>o.version)
+    ORDER BY l.name,h.name`,[staff,home])
+  const policies=await rows(db,`SELECT p.*,h.name,l.name AS suzerain FROM fiscal_policies p JOIN fiscal_rights r USING(vassal,homage)
+    JOIN houses h ON h.id=p.vassal JOIN houses l ON l.id=r.liege WHERE $1 OR $2 IN (p.vassal,r.liege)
+    ORDER BY p.created_at DESC,p.vassal,p.revision DESC`,[staff,home])
+  const entries=await rows(db,`SELECT t.*,f.name,h.name AS payeur,l.name AS bénéficiaire FROM fiscal_assessments t
+    JOIN fiefs f ON f.id=t.fief JOIN houses h ON h.id=t.vassal JOIN houses l ON l.id=t.liege
+    WHERE $1 OR $2 IN (t.vassal,t.liege) ORDER BY cycle DESC,h.name,f.name`,[staff,home])
+  const delegates=scope?.lord&&!staff?await rows(db,`SELECT id,name FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' ORDER BY name,id`,[home]):[]
+  return <Page title="Fiscalité féodale" kicker={staff?'Greffe impérial':'Conseil de Maison'}>
+    <nav className="subnav"><a href={staff?'/regie/economie-individuelle':'/jeu/intendance'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
+    <p>Le forfait d’essai porte sur les fiefs productifs titrés et contrôlés. Il est plafonné par la clause d’hommage et la recette du fief. La régie active la perception à l’ouverture d’un cycle d’essai.</p>
+    <Panel title="Hommages directs">{!pacts.length && <Empty>Aucun hommage direct accepté à consulter.</Empty>}
+    {pacts.map(p=><article className="article" key={p.house}><h3>{p.name} · vassale de {p.suzerain}</h3>
+      <p>Hommage n° {p.version} · {p.basis||'Clause fiscale à reconnaître au greffe.'}</p>
+      {p.ceiling!=null && <p>Plafond reconnu · {p.ceiling} C par fief et par cycle.</p>}
+      {staff && p.ceiling==null && <details><summary>Reconnaître une clause signée</summary><blockquote>{p.clauses}</blockquote>
+        <Form action="fiscalité" back={back} values={{operation:'reconnaître',vassal:p.house,hommage:p.version}}>
+          <Area name="motif" label="Citation exacte de la clause fiscale reconnue" required/><Select name="plafond" label="Plafond signé" items={[[ '0','0 C'],['1','1 C']]} required/><Btn>Enregistrer le droit</Btn></Form></details>}
+      {!staff && scope?.write && home===p.overlord && p.ceiling!=null && <details><summary>Fixer, suspendre ou exonérer</summary>
+        <Form action="fiscalité" back={back} values={{operation:'politique',vassal:p.house,hommage:p.version,version:p.revision}}>
+          <Select name="taux" label="Forfait par fief productif" items={p.ceiling===0?[['0','0 C']]:[['0','0 C'],['1','1 C']]} required/>
+          <Input name="debut" label="Premier cycle" type="number" value={String(next)} required/><Input name="fin" label="Dernier cycle inclus (facultatif)" type="number"/>
+          <Input name="exemption" label="Exonérer jusqu’au cycle inclus (facultatif)" type="number"/><Area name="motif" label="Décision et motif communiqués au vassal" required/>
+          <Btn>Signer et notifier</Btn></Form></details>}</article>)}</Panel>
+    {!!delegates.length && <Panel title="Mandat fiscal"><Form action="fiscalité" back={back} values={{operation:'mandat'}}>
+      <Select name="person" label="Argentier" items={delegates.map(p=>[p.id,p.name])} required/><Select name="mode" label="Mandat" items={[[ 'accorder','Accorder'],['retirer','Révoquer']]} required/><Btn>Consigner</Btn></Form></Panel>}
+    <Panel title="Actes annoncés">{!policies.length && <Empty>Aucun forfait annoncé.</Empty>}{policies.map(p=><p key={[p.vassal,p.homage,p.revision].join('-')}>
+      {p.name} → {p.suzerain} · version {p.revision} · {p.rate} C dès le cycle {p.first_cycle}{p.last_cycle && ' jusqu’au '+p.last_cycle}{p.exempt_until && ' · exonération jusqu’au '+p.exempt_until}. {p.reason}</p>)}</Panel>
+    <Panel title="Avis d’imposition">{!entries.length && <Empty>Aucune perception enregistrée.</Empty>}{entries.map(v=><p key={v.cycle+v.fief}>
+      Cycle {v.cycle} · {v.name} · {v.payeur} → {v.bénéficiaire} · {v.gross} C bruts, {v.admin} C d’administration, {v.imperial} C impériaux,
+      {' '}{v.levy} C féodaux. Recette disponible du fief · {v.net-v.levy} C.</p>)}</Panel>
+  </Page>
+}

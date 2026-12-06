@@ -1,3 +1,5 @@
+import { intelligenceAction } from '../../../lib/war-intelligence'
+import { fiscalAction } from '../../../lib/feudal-tax'
 import {pilotAction} from '../../../lib/pilot-observation'
 import {commerce,commercialStaff} from '../../../lib/pass-actions'
 import {encounterAction} from '../../../lib/encounter-actions'
@@ -200,6 +202,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-professions':
               await professionalStaff(db,a,f)
               msg = 'Le registre professionnel a été mis à jour.'
+              break
+            case 'renseignement':
+              await intelligenceAction(db,a,f)
+              break
+            case 'fiscalité':
+              await fiscalAction(db, a, f)
               break
             case 'guerre':
               await warAction(db,a,f)

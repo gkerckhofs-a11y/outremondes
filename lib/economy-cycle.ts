@@ -16,6 +16,8 @@ import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
 import { resolveCivilJourneys } from './civil-travel'
 
+import { applicablePolicies, postLevy } from './feudal-tax'
+
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
   await db.query("INSERT INTO eco_cycles(number,state) VALUES($1,'ouvert')", [n])
@@ -37,6 +39,7 @@ async function openBooks(db: Db, n: number) {
     else await db.query('INSERT INTO eco_buildings(fief,kind,active_from,source) VALUES($1,$2,$3,$4)', [p.fief, p.building, n, p.id])
     effects.push({ projet: p.id, ouvrage: p.building })
   }
+  const fiscal = modules.some(m => m.module === 'fiscalité') ? await applicablePolicies(db,n) : new Map()
   const receipts = []
   for (const w of await titledWorlds(db)) {
     if (!w.controller || (w.opening && w.opening !== 'ouvert') || !w.dated || !Object.hasOwn(profiles, w.profile)) {
@@ -59,7 +62,10 @@ async function openBooks(db: Db, n: number) {
     }
     const detail = { fief: w.id, house: w.controller, profile: w.profile, reference: w.reference, occupied, gross, admin, received, lost }
     await post(db, { id: 'production/' + n + '/' + w.id, cycle: n, kind: 'production', label: 'Production de ' + w.name, detail }, moves)
-    receipts.push({ monde: w.name, ...detail })
+    const pact = !occupied && gross>0 && fiscal.get(w.holder)
+    // The pilot currently posts no imperial contribution on productive income.
+    const assessment = pact ? await postLevy(db,n,w.id,pact,gross,admin,0) : undefined
+    receipts.push({ monde: w.name, ...detail, ...(assessment && { fiscalité:assessment }) })
   }
   const aids = []
   for (const h of await rows(db, `SELECT q.house FROM welcome_waitlist q JOIN houses h ON h.id=q.house

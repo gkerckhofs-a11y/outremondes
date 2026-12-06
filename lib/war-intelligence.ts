@@ -1,0 +1,52 @@
+import { field, one, requireThat, rows, type Actor,type Db,type Fields } from './db'
+import { available, personalAccount,post } from './economy-ledger'
+import { requireIndividualModule } from './individual-modules'
+import { finishSlots, reserveSlot, uuid, visitor,writing } from './professional'
+import { publicWorlds } from './atlas'
+import { battleVerdict,type Battle } from './war-resolver'
+
+export async function intelligenceAction(db:Db,a:Actor,f:Fields) {
+  const agent=await visitor(db,a),id=uuid(f.id)
+  requireThat(agent.profession==='ECLAIREUR_COURTIER' && agent.skills.includes('RENSEIGNEMENTS'),'métier','La mission exacte relève de l’Espion / Contre-espion.')
+  const previous=await one(db,'SELECT * FROM war_intelligence WHERE id=$1 AND agent=$2',[id,agent.id])
+  if(f.operation==='transmettre') {
+    requireThat(previous?.strength,'rapport','Ce rapport ne contient aucun effectif à transmettre.')
+    const name=await one(db,'SELECT name FROM fiefs WHERE id=$1',[previous!.location])
+    await writing(db,agent,uuid(f.destinataire),'Rapport daté de la Table de guerre',
+      'Cycle '+previous!.cycle+' · '+previous!.army+' · '+name?.name+' · '+previous!.strength+' cohorte(s) au moment du relevé.')
+    return
+  }
+  const task=f.operation,army=field(f,'groupe',200)
+  requireThat(['observer','protéger'].includes(task),'mission','Mission inconnue.')
+  if(previous){requireThat(previous.army===army && previous.task===task,'référence','Cette mission est déjà consignée.');return}
+  const active=await requireIndividualModule(db,'renseignement',Number(f.cycle))
+  await requireIndividualModule(db,'pa',active.cycle)
+  const target=await one(db,`SELECT g.house,g.place,count(u.id)::int strength FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
+    JOIN houses h ON h.id=g.house AND h.listed WHERE g.id=$1 AND g.place IS NOT NULL GROUP BY g.id`,[army])
+  requireThat(target && (await publicWorlds(db,target.place)).length && (task==='protéger'?target.house===agent.house:target.house!==agent.house),'cible','Cette cible est indisponible.')
+  requireThat(!await one(db,'SELECT 1 FROM war_intelligence WHERE cycle=$1 AND agent=$2',[active.cycle,agent.id]),'mission','Votre mission de ce cycle est déjà engagée.')
+  const owner=personalAccount(agent.id)
+  requireThat(await available(db,owner,'C')>=1,'crédits','Cette mission demande un crédit disponible.')
+  await reserveSlot(db,active.cycle,[agent.id],'analyse',id)
+  const protectedTarget=await one(db,"SELECT 1 FROM war_intelligence WHERE cycle=$1 AND army=$2 AND task='protéger'",[active.cycle,army])
+  await db.query('INSERT INTO war_intelligence(id,cycle,agent,army,task,strength,location) VALUES($1,$2,$3,$4,$5,$6,$7)',
+    [id,active.cycle,agent.id,army,task,task==='observer'&&!protectedTarget?target.strength:null,target.place])
+  await post(db,{id:'mission-renseignement/'+id,cycle:active.cycle,kind:'renseignement',label:'Mission privée',actor:a.id,detail:{}},
+    [{asset:'C',units:1,from:owner,to:'puits:renseignement'}])
+  await finishSlots(db,active.cycle,'analyse',id,true)
+}
+export async function recordCommanders(db:Db,n:number) {
+  await db.query(`INSERT INTO war_command_roll(cycle,army,person,house)
+    SELECT $1,g.id,p.id,g.house FROM war_groups g LEFT JOIN war_commands c ON c.army=g.id AND c.cycle=$1
+    LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house WHERE g.place IS NOT NULL`,[n])
+}
+export async function recordGlory(db:Db,n:number,battles:Battle[],ancestralRecaptures:Set<string>) {
+  for(const entry of await rows(db,'SELECT army,house FROM war_command_roll WHERE cycle=$1 ORDER BY army',[n])) {
+    const b=battles.find(x=>x.attackers.some(side=>side.group===entry.army)||x.defenders?.group===entry.army)
+    if(!b)continue
+    const verdict=battleVerdict(b,entry.army)
+    const contested=b.type==='rencontre'||b.attackers.length>1||Boolean(b.defenders?.strength)
+    const points=verdict==='victoire' && contested ? ancestralRecaptures.has(entry.army)?2:1 : 0
+    await db.query('INSERT INTO war_glory VALUES($1,$2,$3,$4)',[n,entry.army,verdict,points])
+  }
+}

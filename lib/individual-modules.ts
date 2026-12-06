@@ -8,6 +8,10 @@ export const personalModules = {
   possessions: 'Possessions et échanges',
   voyages: 'Voyages civils',
   exploration: 'Exploration planétaire',
+  fiscalité: 'Fiscalité féodale · forfait pilote',
+  cohortes: 'Légions V2 · entretien et recrutement',
+  renseignement: 'Renseignement militaire exact',
+  gloire: 'Prestige militaire expérimental',
 } as const
 export type IndividualModule = keyof typeof personalModules
 export const defaultActivityCosts = {

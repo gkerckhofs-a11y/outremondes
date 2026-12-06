@@ -3,6 +3,8 @@ import { activeMember, available, economyTest, houseAccount, latestCycle, openFo
 import type { Action, Order, Site } from './war-resolver'
 
 export const warEnabled = async (db: Db) => await economyTest(db) && Boolean(await one(db, 'SELECT 1 FROM war_sites LIMIT 1'))
+export const cohortsEnabled = async (db: Db, cycle: number) => Boolean(await one(db,
+  "SELECT 1 FROM individual_cycle_modules WHERE cycle=$1 AND module='cohortes'",[cycle]))
 export type MapSite = Site & { name: string; profile: string | null; protected: boolean }
 export async function warMap(db: Db, cycle: number): Promise<MapSite[]> {
   return rows<MapSite>(db, `SELECT f.id,f.name,f.system_name AS system,f.holder,f.controller,f.ancestral,
@@ -70,7 +72,27 @@ export async function staffWar(db: Db, a: Actor, f: Fields) {
 export async function warAction(db: Db, a: Actor, f: Fields) {
   const n = await openForOrders(db, Number(f.cycle)), member = await activeMember(db, a.id)
   requireThat(member && await warEnabled(db), 'campagne', 'Le conseil de guerre est indisponible.')
-  const army = field(f, 'groupe', 200), right = await commandRight(db, a.id, army, n)
+  const army = field(f, 'groupe', 200)
+  if (f.operation === 'entretien' || f.operation === 'nommer') {
+    requireThat(await cohortsEnabled(db,n) && await isLord(db,member),'mandat','Le titulaire décide pour sa légion dans le cycle V2.')
+    const group=await one(db,'SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND place IS NOT NULL',[army,member.house])
+    requireThat(group,'groupe','Légion indisponible.')
+    if (f.operation==='nommer') {
+      await db.query('UPDATE war_groups SET display_name=$2 WHERE id=$1',[army,field(f,'nom',80)])
+    } else {
+      const unit=await one(db,'SELECT id FROM war_units WHERE id=$1 AND army=$2 AND retired IS NULL',[f.unite,army])
+      requireThat(unit && ['conserver','licencier'].includes(f.choix),'cohorte','Choisissez une cohorte active.')
+      const previous=await one(db,'SELECT version FROM war_upkeep_choices WHERE cycle=$1 AND unit=$2',[n,unit.id])
+      const version=integer(f.version,0,2147483646)
+      requireThat(version===(previous?.version??0),'version','Le choix d’entretien a changé.')
+      await db.query(`INSERT INTO war_upkeep_choices(cycle,unit,priority,release,signer,version) VALUES($1,$2,$3,$4,$5,$6)
+        ON CONFLICT(cycle,unit) DO UPDATE SET priority=excluded.priority,release=excluded.release,signer=excluded.signer,version=excluded.version`,
+        [n,unit.id,integer(f.priorite,1,999),f.choix==='licencier',a.id,version+1])
+    }
+    await audit(db,a.id,'cohorte.'+f.operation,army)
+    return
+  }
+  const right = await commandRight(db, a.id, army, n)
   requireThat(right, 'mandat', 'Un mandat de votre Maison et un commandement en cours sont requis.')
   if (f.operation === 'officiers') {
     requireThat(await isLord(db, member), 'titre', 'Cette désignation relève du titulaire de la Maison.')
