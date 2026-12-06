@@ -1,3 +1,4 @@
+import { alliedSupport } from './house-assistance'
 import { allowed, audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, available, houseAccount, openForOrders, post, type Move } from './economy-ledger'
 import { neighbours, systemById, systems } from './gate-network'
@@ -10,8 +11,8 @@ export const orbitalCycle = async (db: Db, n: number) => Boolean(await one(db,
   "SELECT 1 FROM individual_cycle_modules WHERE cycle=$1 AND module='orbite'", [n]))
 export const adjacent = (from: string, to: string) => Boolean(neighbours.get(from)?.includes(to))
 
-export type NavalAction = 'tenir' | 'défendre' | 'naviguer' | 'attaquer' | 'soutenir' | 'transporter' | 'bloquer'
-export type NavalOrder = { action: NavalAction; target: string; principal?: string; side?: 'attaque'|'défense'; retreats: string[] }
+export type NavalAction = 'tenir' | 'défendre' | 'naviguer' | 'attaquer' | 'soutenir' | 'transporter' | 'bloquer' | 'réorganiser'
+export type NavalOrder = { action: NavalAction; detach?:string[]; target: string; principal?: string; side?: 'attaque'|'défense'; retreats: string[] }
 type Vessel = {id:string;house:string;orbit:string;depot:string}
 type Sealed = {army:string;instructions:NavalOrder;priority:number;revision:number}
 type Passage = {army:string;origin:string;destination:string;depot:string}
@@ -87,6 +88,7 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
   }
   const right=await commandRight(db,a.id,f.groupe,n)
   requireThat(right && member,'mandat','Le commandement de cette force est requis.')
+  if(right.loan)requireThat(f.operation==='ordre' && ['tenir','défendre'].includes(f.ordre),'prêt','Le prêt de station orbitale autorise Tenir et Défendre.')
   const prior=await one(db,'SELECT revision FROM war_orders WHERE cycle=$1 AND army=$2',[n,f.groupe])
   requireThat(/^\d+$/.test(f.version) && Number(f.version)===(prior?.revision??0),'version','Une version plus récente doit être relue.')
   const priority=Number(f.priorite||100)
@@ -105,18 +107,24 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
     requireThat(retreats.length===new Set(retreats).size && (!f.repli2||f.repli1) && retreats.every(id=>planets.some(p=>p.id===id && id!==origin.id && p.system_name===origin.system_name && p.controller===member.house)),'repli','Choisissez des replis locaux amis distincts.')
     instructions={action,target,carrier:carrier.id,depot:right.depot,retreats}
   } else {
-    requireThat(f.operation==='ordre' && fleet && ['tenir','défendre','naviguer','attaquer','soutenir','bloquer','transporter'].includes(action),'ordre','Ordre orbital inconnu.')
+    requireThat(f.operation==='ordre' && fleet && ['tenir','défendre','naviguer','attaquer','soutenir','bloquer','transporter','réorganiser'].includes(action),'ordre','Ordre orbital inconnu.')
     const controllers=new Map((await rows(db,'SELECT * FROM war_orbit_control')).map(s=>[s.system,s.holder]))
-    const crossing=['attaquer','naviguer','soutenir','transporter'].includes(action)
+    const crossing=['attaquer','naviguer','soutenir','transporter','réorganiser'].includes(action)
     const destination=action==='transporter' && planet ? orbitId(planet.system_name) : target
     if(crossing) requireThat(destination && adjacent(fleet.orbit,destination),'porte','Seule une liaison directe est admise.')
     if(action==='attaquer') requireThat(right.mode==='Expansion' && controllers.get(target)!==fleet.house,'cible','La conquête orbitale requiert le mode Expansion.')
-    if(action==='naviguer') requireThat(controllers.get(target)===fleet.house,'cible','La navigation pacifique aboutit dans une zone contrôlée par la Maison.')
+    if(action==='réorganiser') requireThat(controllers.get(fleet.orbit)===fleet.house,'station','La réorganisation part d’une zone contrôlée par votre Maison.')
+    if(action==='naviguer'||action==='réorganiser') requireThat(controllers.get(target)===fleet.house,'cible','La navigation pacifique aboutit dans une zone contrôlée par la Maison.')
     if(action==='bloquer') requireThat(planet && orbitId(planet.system_name)===fleet.orbit && planet.controller!==fleet.house && controllers.get(fleet.orbit)===fleet.house && (right.mode==='Expansion'||planet.holder===fleet.house),'blocus','Choisissez un fief ennemi dans votre zone contrôlée.')
     if(action==='transporter') requireThat(planet && await one(db,'SELECT 1 FROM war_groups g JOIN fiefs f ON f.id=g.place WHERE g.id=$1 AND f.system_name=$2',[f.principal,systemById.get(fleet.orbit)!.name]),'transport','Désignez la légion à embarquer.')
     if(action==='soutenir') requireThat(['attaque','défense'].includes(f.camp) && f.principal!==fleet.id && await one(db,'SELECT 1 FROM war_groups WHERE id=$1 AND orbit IS NOT NULL',[f.principal]),'soutien','Désignez une flottille principale et son opération.')
     requireThat(retreats.length===new Set(retreats).size && (!f.repli2||f.repli1) && retreats.every(id=>adjacent(fleet.orbit,id)&&controllers.get(id)===fleet.house),'repli','Le repli demande une orbite amie adjacente.')
-    instructions={action,target:crossing||action==='bloquer'?target:'',principal:['transporter','soutenir'].includes(action)?field(f,'principal',200):undefined,side:action==='soutenir'?f.camp:undefined,retreats}
+    const detach=Object.keys(f).filter(k=>k.startsWith('escadre_')&&f[k]==='oui').map(k=>k.slice(8)).sort()
+    if(action==='réorganiser'&&detach.length){
+      const own=await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL',[fleet.id])
+      requireThat(detach.length<=3&&detach.every(id=>own.some(u=>u.id===id)),'escadres','Choisissez uniquement des escadres de cette flottille.')
+    }
+    instructions={action,...(action==='réorganiser'&&{detach}),target:crossing||action==='bloquer'?target:'',principal:['transporter','soutenir'].includes(action)?field(f,'principal',200):undefined,side:action==='soutenir'?f.camp:undefined,retreats}
   }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
@@ -151,6 +159,8 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
     if(o.action==='bloquer') {
       if(!target || orbitId(target.system)!==fleet.orbit || before.get(fleet.orbit)!==fleet.house || target.controller===fleet.house ||
         (modes.get(fleet.house)!=='Expansion'&&target.holder!==fleet.house) || !reserve(fleet.house,1)) continue
+    } else if(o.action==='réorganiser'&&!o.detach?.length) {
+      if(!adjacent(fleet.orbit,o.target)||before.get(fleet.orbit)!==fleet.house||before.get(o.target)!==fleet.house)continue
     } else if(!['tenir','défendre'].includes(o.action)) {
       const dest=o.action==='transporter' ? target && orbitId(target.system) : o.target
       const passage=passages.find(p=>p.army===fleet.id && p.origin===fleet.orbit && p.destination===dest)
@@ -169,9 +179,11 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
       } else if(o.action==='attaquer') {
         if(modes.get(fleet.house)!=='Expansion' || before.get(dest)===fleet.house) continue
         opponent=before.get(dest)
-      } else if(o.action==='naviguer' && before.get(dest)!==fleet.house) continue
+      } else if(['naviguer','réorganiser'].includes(o.action) && before.get(dest)!==fleet.house) continue
+      else if(o.action==='réorganiser' && (before.get(fleet.orbit)!==fleet.house||!o.detach?.every(id=>maintained.get(fleet.id)!.units.some(u=>u.id===id))))continue
       else if(o.action==='soutenir') {
         const principal=fleetById.get(o.principal??'')
+        if(principal && !await alliedSupport(db,n,fleet.id,fleet.house,principal.house))continue
         if(!principal||principal.id===fleet.id||!maintained.has(principal.id))continue
         if(o.side==='attaque' && modes.get(fleet.house)==='Conservation' && principal.house!==fleet.house &&
           (quota.has(fleet.house)||modes.get(principal.house)!=='Expansion'))continue
@@ -188,7 +200,7 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
       }
     }
     accepted.set(fleet.id,o)
-    cost.set(fleet.id,['tenir','défendre'].includes(o.action)?0:1)
+    cost.set(fleet.id,['tenir','défendre','réorganiser'].includes(o.action)?0:1)
     tactical[fleet.id]={action:o.action==='naviguer'?'marcher':['tenir','défendre','attaquer','soutenir'].includes(o.action)?o.action as Order['action']:'tenir',
       target:o.target,principal:o.principal,side:o.side,retreats:fallbacks.get(fleet.id)??[]}
   }
@@ -199,6 +211,37 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
     await db.query('INSERT INTO war_orbit_control VALUES($1,$2) ON CONFLICT(system) DO UPDATE SET holder=excluded.holder',[system,house])
   }
   const positions=new Map(resolved.positions.map(p=>[p.id,p]))
+  const transfers=new Map<string,number>(),fleetAt=new Map(fleets.map(g=>[g.orbit,g]))
+  const donors=fleets.filter(g=>accepted.get(g.id)?.detach?.length)
+  const contested=new Set(resolved.held)
+  for(const battle of resolved.battles)for(const side of [...battle.attackers,battle.defenders]){
+    const participant=side?.group&&fleetById.get(side.group)
+    if(participant)contested.add(participant.orbit)
+  }
+  for(const g of donors){
+    const o=accepted.get(g.id)!,units=o.detach!,p=positions.get(g.id),dest=o.target
+    const resident=fleetAt.get(dest),arriving=resolved.positions.find(x=>x.place===dest)
+    if(!p||p.place!==g.orbit||contested.has(g.orbit)||contested.has(dest)||controls.get(dest)!==g.house
+      ||!units.every(u=>p.units.includes(u))||donors.filter(d=>accepted.get(d.id)?.target===dest).length!==1)continue
+    if(resident||arriving){
+      const consent=resident&&accepted.get(resident.id)
+      if(!resident||!arriving||arriving.id!==resident.id||resident.house!==g.house||arriving.units.length+units.length>3
+        ||consent?.action!=='réorganiser'||consent.target!==g.orbit||consent.detach?.length)continue
+    }else if(units.length===p.units.length)continue
+    const target=resident?.id??'détachement-orbital-'+n+'-'+g.id
+    if(!resident){
+      const depot=sites.find(s=>!s.protected&&s.holder===g.house&&s.controller===g.house&&orbitId(s.system)===dest)
+      if(!depot)continue
+      await db.query('INSERT INTO war_groups(id,house,orbital,orbit,depot) VALUES($1,$2,true,$3,$4)',[target,g.house,dest,depot.id])
+    }
+    await db.query('UPDATE war_units SET army=$1 WHERE army=$2 AND id=ANY($3) AND retired IS NULL',[target,g.id,units])
+    p.units=p.units.filter(id=>!units.includes(id))
+    if(!p.units.length)p.place=null
+    if(arriving)arriving.units.push(...units)
+    transfers.set(g.id,units.length)
+    if(resident)transfers.set(resident.id,-units.length)
+    cost.set(g.id,1)
+  }
   const invoices=new Map<string,{fleet:Vessel;order:NavalOrder;passage:Passage;fee:number}>()
   for(const fleet of fleets) {
     const p=positions.get(fleet.id),o=accepted.get(fleet.id), held=resolved.held.includes(fleet.orbit)
@@ -216,11 +259,11 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
         transit(controls,fleet.orbit,fleet.house)&&transit(controls,passage.destination,fleet.house,foe)) actual.set(pairing.army,pairing)
     }
     const fee=(cost.get(fleet.id)??0)+Number(Boolean(p?.retreat))
-    if(o && passage && (o.action==='transporter' || o.action==='naviguer' && p?.place===o.target || o.action==='attaquer' && !held || o.action==='soutenir' && !held)) invoices.set(fleet.id,{fleet,order:o,passage,fee})
+    if(o && passage && (o.action==='transporter' || (transfers.get(fleet.id)??0)>0 || o.action==='naviguer' && p?.place===o.target || o.action==='attaquer' && !held || o.action==='soutenir' && !held)) invoices.set(fleet.id,{fleet,order:o,passage,fee})
     else if(fee) await charge(db,n,fleet,fee)
     const battle=resolved.battles.find(b=>b.defenders?.group===fleet.id || b.attackers.some(s=>s.group===fleet.id))
     await db.query('INSERT INTO war_reports VALUES($1,$2,$3,$4)',[n,fleet.id,fleet.house,{orbital:true,origine:fleet.orbit,position:p?.place??null,
-      ordre:o?.action??'tenir',repli:p?.retreat??null,bataille:battle?{lieu:battle.site,verdict:battleVerdict(battle,fleet.id)}:null}])
+      ordre:o?.action??'tenir',...(o?.action==='réorganiser'&&{escadres_transférées:transfers.get(fleet.id)??0}),repli:p?.retreat??null,bataille:battle?{lieu:battle.site,verdict:battleVerdict(battle,fleet.id)}:null}])
   }
   return {actual,battles:resolved.battles, async settle(dispatched:Set<string>){
     for(const {fleet,order,passage,fee} of invoices.values()) await charge(db,n,fleet,fee,

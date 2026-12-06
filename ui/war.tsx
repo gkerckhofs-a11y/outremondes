@@ -31,7 +31,7 @@ export async function WarRoom({ a }: { a: Actor }) {
         WHERE cmd.cycle=r.cycle AND cmd.army=r.army AND $4::uuid IN(cmd.officer,cmd.deputy))))
     ORDER BY r.cycle DESC,r.army`, [m.house,lord,m.skills.includes('COMMANDEMENT'),a.id])
   return <Page title="Conseil de guerre" room={room} kicker={m.name}>
-    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
+    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
     <section id="armees"><Panel title="Armées de la Maison">
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}

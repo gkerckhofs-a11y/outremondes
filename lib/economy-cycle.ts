@@ -18,6 +18,7 @@ import { resolveCivilJourneys } from './civil-travel'
 
 import { expireWork } from './workshops'
 import { launchSquadron } from './war-orbit'
+import { settleAssistance } from './house-assistance'
 import { applicablePolicies, imperialContribution, imperialPolicy, postLevy, postTributes } from './feudal-tax'
 
 async function openBooks(db: Db, n: number) {
@@ -108,12 +109,14 @@ async function closeBooks(db: Db, n: number) {
       paid ? [{ asset: 'C', units: 1, from: owner, to: 'puits:administration' }] : [])
     charges.push({ fief: d.fief, house: d.house, payée: paid })
   }
+  const obligations=await settleAssistance(db,n,'avant-entretien')
   const communion = await resolveCommunions(db,n)
   const guerre = await closeWar(db,n,communion.groups)
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
+  const assistance=obligations.concat(await settleAssistance(db,n,'après-combats'))
   const professions = await closeProfessions(db,n)
-  return { ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  return { ...(assistance.length && {assistance}), ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {

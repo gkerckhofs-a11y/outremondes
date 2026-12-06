@@ -12,6 +12,7 @@ export const personalModules = {
   cohortes: 'Légions V2 · entretien et recrutement',
   renseignement: 'Renseignement militaire exact',
   gloire: 'Prestige militaire expérimental',
+  assistance: 'Traités d’assistance entre Maisons',
   orbite: 'Flottilles, passages et blocus',
   ateliers: 'Ateliers, recettes et grimoire',
   corsaires: 'Intrigues de voyage avec les compagnies PNJ',

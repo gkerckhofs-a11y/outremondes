@@ -1,3 +1,4 @@
+import { operatingLoan } from './house-assistance'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, available, economyTest, houseAccount, latestCycle, openForOrders } from './economy-ledger'
 import type { Action, Order, Site } from './war-resolver'
@@ -19,11 +20,14 @@ export const isLord = async (db: Db, member: { id?: string; house?: string }) =>
 export async function commandRight(db: Db, actor: string, army: string, cycle: number) {
   const member = await activeMember(db, actor)
   if (!member) return undefined
+  const loan=await operatingLoan(db,cycle,army)
+  if(loan && (member.house!==loan.receiver || actor!==loan.countersigner))return undefined
   const charge = await one(db, `SELECT g.house,g.place,g.orbit,g.orbital,g.depot,w.credits,w.decision,w.revision AS warrant_revision,c.officer,c.deputy,coalesce(c.revision,0) revision,
     m.mode FROM war_groups g JOIN war_warrants w ON w.house=g.house AND w.cycle=$2 AND w.active
     JOIN eco_modes m ON m.house=g.house AND m.cycle=w.cycle LEFT JOIN war_commands c ON c.army=g.id AND c.cycle=w.cycle
-    WHERE g.id=$1 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND g.house=$3`, [army, cycle, member.house])
+    WHERE g.id=$1 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND g.house=$3`, [army, cycle, loan?.giver??member.house])
   if (!charge) return undefined
+  if(loan)return {...charge,loan:loan.id} as typeof charge
   if (await isLord(db, member) || member.skills.includes('COMMANDEMENT') && [charge.officer, charge.deputy].includes(actor)) return charge
 }
 export function localReason(sites: MapSite[], origin: string, house: string, mode: string, order: Order) {
@@ -76,6 +80,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   requireThat(member && await warEnabled(db), 'campagne', 'Le conseil de guerre est indisponible.')
   const army = field(f, 'groupe', 200)
   if (f.operation === 'entretien' || f.operation === 'nommer') {
+    requireThat(!await operatingLoan(db,n,army),'prêt','Cette formation est déjà engagée par un contrat de station.')
     requireThat(await isLord(db,member),'mandat','Le titulaire décide pour sa légion dans le cycle V2.')
     const group=await one(db,`SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND ((place IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$3)) OR (orbit IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='orbite' AND cycle=$3)))`,[army,member.house,n])
     requireThat(group,'groupe','Légion indisponible.')
@@ -96,6 +101,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   }
   const right = await commandRight(db, a.id, army, n)
   requireThat(right, 'mandat', 'Un mandat de votre Maison et un commandement en cours sont requis.')
+  if(right.loan)requireThat(f.operation==='ordre' && ['tenir','défendre','soutenir'].includes(f.ordre),'prêt','Le contrat accorde des ordres sur place et conserve la propriété au prêteur.')
   if (f.operation === 'officiers') {
     requireThat(await isLord(db, member), 'titre', 'Cette désignation relève du titulaire de la Maison.')
     const ids = [f.officier, f.suppleant].filter(Boolean)

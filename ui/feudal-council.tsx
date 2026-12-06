@@ -29,7 +29,7 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
     WHERE $1 OR $2 IN(r.vassal,r.liege) ORDER BY cycle DESC,r.vassal,r.clause`,[staff,home])
   const delegates=scope?.lord&&!staff?await rows(db,`SELECT id,name FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' ORDER BY name,id`,[home]):[]
   return <Page title="Fiscalité féodale" kicker={staff?'Greffe impérial':'Conseil de Maison'}>
-    <nav className="subnav"><a href={staff?'/regie/economie-individuelle':'/jeu/intendance'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
+    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href={staff?'/regie/economie-individuelle':'/jeu/intendance'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
     <p>Le forfait d’essai porte sur les fiefs productifs titrés et contrôlés. Il est plafonné par la clause d’hommage et la recette du fief. La régie active la perception à l’ouverture d’un cycle d’essai.</p>
     <Panel title="Hommages directs">{!pacts.length && <Empty>Aucun hommage direct accepté à consulter.</Empty>}
     {pacts.map(p=><article className="article" key={p.house}><h3>{p.name} · vassale de {p.suzerain}</h3>

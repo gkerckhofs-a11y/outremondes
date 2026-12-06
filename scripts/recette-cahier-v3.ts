@@ -27,7 +27,7 @@ try {
   const observers=await makeFixtureActor('ordan','Chroniqueuse du Conseil')
   await transaction(async db=>{
     await seedAtlasReview(db)
-    for(const module of ['cohortes','orbite','gloire','fiscalité','ateliers','santé','corsaires','voyages'])
+    for(const module of ['cohortes','orbite','gloire','fiscalité','ateliers','santé','corsaires','voyages','assistance'])
       await configureIndividualModule(db,f.staff,{module,actif:'oui'})
     for(const [house,member,home] of [['valdrenn',lord,'ilyne'],['ordan',other,'ronce']] as const){
       await db.query("UPDATE houses SET mode='Expansion' WHERE id=$1",[house])
@@ -66,14 +66,14 @@ try {
     const session=await fetch(base+'/action/connexion',{method:'POST',headers:{origin:base,accept:'application/json'},body:new URLSearchParams(await identity(lord))})
     expect((await session.json()).ok).toBe(true)
     const cookie=session.headers.getSetCookie().map(s=>s.split(';')[0]).join('; ')
-    for(const url of ['/jeu/table-de-guerre','/jeu/table-de-guerre?vue=projection','/jeu/flottilles','/jeu/fiscalite','/jeu/sante','/jeu/ateliers','/jeu/corsaires','/planche/p/ronce','/art/valdrenn.png']){
+    for(const url of ['/jeu/table-de-guerre','/jeu/table-de-guerre?vue=projection','/jeu/flottilles','/jeu/fiscalite','/jeu/sante','/jeu/ateliers','/jeu/corsaires','/jeu/alliances-militaires','/jeu/guide-pilote-v3','/planche/p/ronce','/art/valdrenn.png']){
       const response=await fetch(base+url,{headers:{cookie},redirect:'manual'});expect(response.status).toBe(200)
       if(url.includes('table-de-guerre')){
         const html=await response.text();expect(html).toContain('Légion des Verrières');expect(html).not.toContain('acc-prevaine')
         if(url.includes('projection'))expect(html).not.toContain('Préparer et sceller un ordre')
       }
     }
-    console.log('Le pilote authentifié rend les sept écrans et sert la planète et le blason.')
+    console.log('Le pilote authentifié rend les écrans et sert la planète et le blason.')
   }else{
     browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--disable-dev-shm-usage']})
     const dest=process.env.OUTRECIEL_CAPTURES
@@ -101,6 +101,14 @@ try {
     await page.getByRole('button',{name:'Sceller mon ordre'}).click()
     await expect(page).toHaveURL(/\/jeu\/table-de-guerre/)
     expect((await one(pool(),"SELECT instructions->>'action' op FROM war_orders WHERE cycle=2 AND army='garde-ronce-valdrenn-1'"))?.op).toBe('défendre')
+    await page.setViewportSize({width:390,height:844})
+    await page.getByLabel('Système',{exact:true}).selectOption('Meros')
+    await page.getByRole('button',{name:'Ronce',exact:true}).click()
+    await page.getByText('Préparer et sceller un ordre').click()
+    await page.getByLabel('Ordre du groupe').selectOption('tenir')
+    await page.getByRole('button',{name:'Remplacer l’ordre scellé'}).click()
+    await expect(page).toHaveURL(/\/jeu\/table-de-guerre/)
+    expect((await one(pool(),"SELECT revision,instructions->>'action' op FROM war_orders WHERE cycle=2 AND army='garde-ronce-valdrenn-1'"))).toEqual({revision:2,op:'tenir'})
     await mobile.goto('/jeu/table-de-guerre?vue=projection')
     await mobile.getByLabel('Campagne',{exact:true}).selectOption('1');await mobile.getByLabel('Système',{exact:true}).selectOption('Meros')
     await mobile.getByRole('button',{name:'Ronce',exact:true}).click()
@@ -111,10 +119,10 @@ try {
     if(dest)await sharp(await mobile.locator('.war-detail').screenshot()).webp({quality:78}).toFile(join(dest,'bataille-ronce-mobile.webp'))
     await greffe.goto('/regie/table-de-guerre');await greffe.getByLabel('Étudier les routes proposées').check()
     await expect(greffe.getByRole('status')).toContainText('4 correspondances proposées')
-    for(const url of ['/jeu/flottilles','/jeu/ateliers','/jeu/sante','/jeu/corsaires','/jeu/fiscalite']){
+    for(const url of ['/jeu/flottilles','/jeu/ateliers','/jeu/sante','/jeu/corsaires','/jeu/fiscalite','/jeu/guide-pilote-v3','/jeu/alliances-militaires']){
       const response=await page.goto(url);expect(response?.status()).toBe(200)
     }
-    console.log('Ronce · ordres scellés depuis la carte, images chargées, projection à 390 px, étude du greffe et cinq bureaux vérifiés.')
+    console.log('Ronce · ordres scellés depuis la carte, images chargées, projection à 390 px, étude du greffe et parcours du pilote vérifiés.')
   }
 } finally {
   await browser?.close()
