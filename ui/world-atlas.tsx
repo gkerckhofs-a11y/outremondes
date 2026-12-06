@@ -263,7 +263,7 @@ export async function Atlas({
             {h && <Banner id={h.id} role="Association ducale historique" />}
           </aside>
         </div>
-        <AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />
+        <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" /><a href={'/carte?systeme='+s.id}>Carte stratégique du système</a></nav>
         <Neighbours system={s} />
         <Panel title="Planètes">
           <WorldBrowser local items={worlds.filter((w) => w.system === s.name).map(lean)} />
@@ -279,6 +279,7 @@ export async function Atlas({
       intro={`${systems.length} systèmes, ${worlds.length} mondes publics et ${gates.length} liaisons entre les Portes du Ciel.`}
     >
       <AtlasTravel />
+      <nav className="subnav"><a href="/carte">Carte stratégique de l’Imperium</a></nav>
       <AtlasMap art={art} />
       <div className="atlas-systems">
         {catalogue.systems.map((s) => (
