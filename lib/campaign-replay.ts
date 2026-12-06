@@ -1,7 +1,7 @@
 import { publicWorlds } from './atlas'
 import { catalogue } from './catalogue'
 import { one, rows, type Db } from './db'
-import { systems } from './gate-network'
+import { systemById, systems } from './gate-network'
 import { orbitalCycle } from './war-orbit'
 
 export type Verdict = 'victoire' | 'statu quo' | 'défaite'
@@ -91,21 +91,26 @@ export async function readCampaignChapter(db: Db, cycle: number): Promise<Campai
   const reports = await publishedDispatches(db,cycle)
   const partial = !saved.public_departure || !saved.public_arrival
   // A legacy report proves a position, not a contemporaneous title, fort, or troop count.
-  // Limit legacy terrestrial geography to the always-public historical catalogue.
+  // Historical planet and orbital names come from the always-public catalogue.
+  function legacyPlace(id:string, orbital:boolean): PublicPlace | null {
+    const system = orbital ? systemById.get(id) : null
+    const world = !orbital && atlas.has(id) ? catalogue.planets.find(w => w.id === id) : null
+    const location = system ? {id:'orbite/'+id, name:'Orbite de '+system.name,system:system.name}
+      : world ? {id:world.id,name:world.name,system:world.system} : null
+    if (!location) return null
+    return {...location,orbital,art:false,holder:null,controller:null,fort:null,blockade:null,force:null}
+  }
   function legacyFrame(arrival: boolean): PublicPlace[] {
     const frame = new Map<string,PublicPlace>()
     for (const r of reports) {
       const house=houses.get(r.house)
-      if (!house || r.orbital) continue
-      const isHistorical=(id:string) => catalogue.planets.some(w => w.id===id) && atlas.has(id)
-      if (![r.origin,r.site,r.destination].every(id => id===null || isHistorical(id))) continue
-      for (const id of [r.origin,r.site,r.destination]) {
-        if (!id || frame.has(id)) continue
-        const world=catalogue.planets.find(w => w.id===id)!
-        frame.set(id,{id,name:world.name,system:world.system,art:false,orbital:false,holder:null,controller:null,fort:null,blockade:null,force:null})
-      }
+      if (!house) continue
+      const places=[r.origin,r.site,r.destination].filter((id):id is string => id!==null).map(id => legacyPlace(id,r.orbital))
+      if (places.some(p=>!p)) continue
+      for (const p of places) if (p && !frame.has(p.id)) frame.set(p.id,p)
       const at = arrival ? r.destination : r.origin
-      if (at) frame.get(at)!.force={id:r.army,name:'Légion',house:{id:house.id,name:house.id,shield:null},commander:null}
+      if (at) frame.get(r.orbital?'orbite/'+at:at)!.force={
+        id:r.army,name:r.orbital?'Flottille':'Légion',house:{id:house.id,name:house.id,shield:null},commander:null}
     }
     return [...frame.values()]
   }

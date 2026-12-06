@@ -133,3 +133,18 @@ test('Les cycles antérieurs restent consultables sans attribuer rétroactivemen
   assert.equal(c.end.find(w=>w.id==='ronce')?.force?.id,firstArmy(amber))
   assert.ok(c.end.every(w=>w.holder===null && w.controller===null && w.fort===null))
 })
+
+test('Un ancien rapport orbital restitue le trajet inscrit sans inventer des escadres ou un commandement',async()=>{
+  await pool().query("INSERT INTO war_groups(id,house,depot,orbital) VALUES('flottille-archive',$1,$2,true)",[amber,a0])
+  await pool().query("INSERT INTO war_reports(cycle,army,house,result) VALUES(1,'flottille-archive',$1,$2)",[amber,
+    {orbital:true,origine:'meros',position:'solance',repli:null,bataille:null}])
+  const chapter=await readCampaignChapter(pool(),1)
+  assert.ok(chapter?.partial)
+  const fleet=chapter.start.find(w=>w.id==='orbite/meros')?.force
+  assert.ok(fleet)
+  assert.equal(fleet.name,'Flottille')
+  assert.equal(fleet.squadrons,undefined)
+  assert.equal(fleet.commander,null)
+  assert.deepEqual(chapter.dispatches.find(e=>e.army==='flottille-archive'),
+    {army:'flottille-archive',origin:'orbite/meros',destination:'orbite/solance',site:null,retreat:false,verdict:null})
+})
