@@ -1,3 +1,4 @@
+import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
 import { orbitalCycle, orbitId, resolveOrbit } from './war-orbit'
 import { recordCommanders,recordGlory } from './war-intelligence'
 import { one, requireThat, rows, type Db } from './db'
@@ -161,6 +162,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     })
     if (choices.some(Boolean) && reserve(g.house, 1)) retreat.set(g.id, choices)
   }
+  const siegeStock=new Map<string,number>(),siegeDepots=new Map<string,string>()
   const orders: Record<string, Order> = {}, reasons = new Map<string, string>(), fees = new Map<string, number>()
   for (const o of submitted) {
     const g = byGroup.get(o.army), order = o.instructions
@@ -175,7 +177,15 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
         if (!reason && order.side === 'attaque' && modes.get(g.house) === 'Conservation' && main!.house !== g.house &&
           (modes.get(main!.house) !== 'Expansion' || quota.has(g.house))) reason = 'Le soutien offensif dépasse les droits de Conservation.'
       }
-      const mobilise = Number(!order.carrier && ['attaquer', 'soutenir', 'marcher'].includes(order.action))
+      const works=order.action==='assiéger'?2:order.action==='réorganiser'&&order.detach?.length?1:0
+      if(!reason && order.action==='assiéger') {
+        const d=bySite.get(order.depot)
+        if(!d || d.system!==bySite.get(g.origin)?.system || d.protected || d.holder!==g.house || d.controller!==g.house
+          || (funds.get(g.house)?.amount??0)<2 || (funds.get(g.house)?.budget??0)<2
+          || !await allocateSiegeAlloy(db,g.house,order.depot,siegeStock))reason='Le budget ou l’alliage du dépôt ne couvre pas le siège.'
+        else siegeDepots.set(g.id,order.depot)
+      }
+      const mobilise = works+Number(!order.carrier && ['attaquer', 'soutenir', 'marcher'].includes(order.action))
       const occupation = Number(order.action === 'attaquer' && target?.holder !== g.house)
       if (!reason && !reserve(g.house, mobilise + occupation)) reason = 'Réserves ou enveloppe insuffisantes après entretien.'
       if (!reason) {
@@ -238,6 +248,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     await post(db, { id: 'occupation/' + cycle + '/' + site, cycle, kind: 'occupation', label: 'Occupation du fief', detail: { house: h, fief: site } },
       [{ asset: 'C', units: n, from: houseAccount(h), to: 'puits:occupation' }])
   }
+  const works=await resolveSpecialOrders(db,cycle,armies,orders,land,bySite,controlling,sources,siegeDepots,fees,reasons)
   const reports = []
   for (const g of groups) {
     const p = land.positions.find(p => p.id === g.id), o = orders[g.id] || { action: 'tenir' }
@@ -256,7 +267,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     }
     const battle = land.battles.find(b => b.defenders?.group === g.id || b.attackers.some(s => s.group === g.id))
     const result = {
-      ordre: o.action, version: commands.get(g.id)?.revision || 0, motif: reasons.get(g.id) || '', origine: g.place, position: p?.place || null,
+      ordre: o.action, version: commands.get(g.id)?.revision || 0, motif: reasons.get(g.id) || works.get(g.id) || '', origine: g.place, position: p?.place || null,
       entretenues: upkeep.filter(x => x.groupe === g.id && x.payée).length, impayées: upkeep.filter(x => x.groupe === g.id && !x.payée).length,
       pertes: p?.lost.length || 0, dissoutes: (p?.dissolved.length || 0) + upkeep.filter(x => x.groupe === g.id && (v2 ? !x.payée : x.impayés === 2)).length,
       repli: p?.retreat || null, réserve: p?.residual.length ? residualPlaces.get(g.id) : null, mobilisation: steps, occupation: [...charges.keys()].filter(k => p?.place === k && controlling.get(k) === g.house).length, retenu: land.held.includes(g.place),

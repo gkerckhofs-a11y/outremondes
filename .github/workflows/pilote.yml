@@ -24,6 +24,14 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:cahier-v3
+        env:
+          OUTRECIEL_CAPTURES: captures-v3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campagne-de-ronce
+          path: captures-v3/*.webp
+          if-no-files-found: error
       - run: npm run test:guerres
       - run: npm run test:professions
       - run: npm run test:rencontres

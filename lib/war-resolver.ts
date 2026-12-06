@@ -2,8 +2,8 @@
 export type Site = { id: string; system: string; holder: string; controller: string; fort: boolean; ancestral: string | null; encounterEffect?: {kind:string;army:string|null} }
 export type Legion = { id: string; paid: boolean }
 export type Army = { id: string; house: string; origin: string; units: Legion[] }
-export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir'
-export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[]; carrier?: string }
+export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir' | 'assiéger' | 'réorganiser'
+export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[]; carrier?: string; detach?: string[] }
 export type Side = { group: string | null; strength: number; supports: string[] }
 export type Battle = { type: 'assaut' | 'rencontre'; site: string | null; defenders: Side | null; attackers: Side[]; winner: string | null }
 export function battleVerdict(battle:Battle, group:string): 'victoire'|'statu quo'|'défaite' {

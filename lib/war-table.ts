@@ -9,7 +9,7 @@ import layout from '../data/table-de-guerre.json'
 import candidateRoutes from '../data/etude-adjacences-v3.json'
 import { catalogue } from './catalogue'
 
-export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string}[];initial:Order;depot:string;revision:number;priority:number;v2:boolean}
+export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string;fort:boolean}[];initial:Order;depot:string;revision:number;priority:number;v2:boolean;units:string[]}
 export type Counter = {id:string;name:string;house:string;general:string|null;strength?:number;command?:boolean;sheet?:CommandSheet}
 export type Territory = {id:string;name:string;system:string;x:number;y:number;width:number;height:number;art:boolean;
   holder:string|null;holderName:string|null;shield:string|null;controller:string|null;occupierShield:string|null;occupied:boolean;
@@ -51,11 +51,11 @@ export async function warTable(db:Db,a:Actor,staff=false,publicOnly=false) {
         counter.command=Boolean(right && cycle?.trading)
         if(right && cycle?.trading){
           const own=await one(db,'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2',[n,f.army])
-          const sites=militarySites.filter(s=>byId.has(s.id) && !s.protected && s.system===f.system_name).map(s=>({id:s.id,name:byId.get(s.id)!.name,holder:s.holder,controller:s.controller}))
+          const sites=militarySites.filter(s=>byId.has(s.id) && !s.protected && s.system===f.system_name).map(s=>({id:s.id,name:byId.get(s.id)!.name,holder:s.holder,controller:s.controller,fort:s.fort}))
           // The orbital desk owns a coupled order. Never turn it silently into a local replacement.
           if(sites.some(s=>s.id===f.id) && !own?.instructions.carrier) counter.sheet={cycle:n,army:f.army,house:right.house,mode:right.mode,
             origin:f.id,sites,initial:own?.instructions??{action:'tenir'},depot:own?.instructions.depot??right.depot,
-            revision:own?.revision??0,priority:own?.priority??100,v2:!!await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$1",[n])}
+            revision:own?.revision??0,priority:own?.priority??100,units:(await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL ORDER BY born,id',[f.army])).map(u=>String(u.id)),v2:!!await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$1",[n])}
         }
       }
     }

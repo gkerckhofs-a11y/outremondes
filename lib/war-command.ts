@@ -36,6 +36,8 @@ export function localReason(sites: MapSite[], origin: string, house: string, mod
     return ''
   }
   if (to.id === origin) return 'Choisissez un autre fief.'
+  if(order.action==='assiéger' && !to.fort)return 'La cible doit posséder un bastion actif.'
+  if(order.action==='réorganiser')return to.controller===house && to.holder===house?'':'La réorganisation demande un fief ami légitime.'
   if (order.action === 'marcher') return to.controller === house ? '' : 'La marche demande un lieu sous votre contrôle.'
   if (to.controller === house) return 'Votre Maison contrôle déjà ce fief.'
   return mode !== 'Expansion' && to.holder !== house ? 'En Conservation, seule la reprise de votre propre titre est permise.' : ''
@@ -113,9 +115,14 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   requireThat(!right.orbital && f.operation === 'ordre', 'ordre', 'Action de commandement inconnue.')
   const sites = await warMap(db, n), here = sites.find(s => s.id === right.place)!
   const action = f.ordre as Action
-  requireThat(actions.includes(action), 'ordre', 'Ordre inconnu.')
+  requireThat(actions.includes(action) || ['assiéger','réorganiser'].includes(action) && await cohortsEnabled(db,n), 'ordre', 'Ordre inconnu.')
   const order: Order = { action }
-  if (['marcher', 'attaquer', 'soutenir'].includes(action)) order.target = field(f, 'cible', 160)
+  if (['marcher', 'attaquer', 'soutenir','assiéger','réorganiser'].includes(action)) order.target = field(f, 'cible', 160)
+  if(action==='réorganiser') {
+    order.detach=(f.detacher||'').split(',').map(s=>s.trim()).filter(Boolean)
+    const here=await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL',[army])
+    requireThat(order.detach.length<=3 && new Set(order.detach).size===order.detach.length && order.detach.every(id=>here.some(u=>u.id===id)),'cohortes','Choisissez des cohortes distinctes de votre propre légion.')
+  }
   if (action === 'soutenir') {
     order.principal = field(f, 'principal', 200)
     requireThat(order.principal !== army && ['attaque', 'défense'].includes(f.operation_principale), 'soutien', 'Désignez un autre groupe et son opération.')
@@ -133,7 +140,8 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   const eligible = sites.filter(s => s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house)
   requireThat(!eligible.length && !depot || sites.some(s => s.id === depot && s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house),
     'dépôt', 'Choisissez un dépôt légitime contrôlé dans le même système.')
-  const cost = Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
+  if(action==='assiéger')requireThat(depot && await available(db,houseAccount(right.house),'A',depot)>=1,'alliages','Le siège demande un alliage dans le dépôt sélectionné.')
+  const cost = (action==='assiéger'?2:action==='réorganiser'&&order.detach?.length?1:0) + Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
     Number(action === 'attaquer' && sites.find(s => s.id === order.target)?.holder !== right.house)
   requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
   const revision = integer(f.version, 0, 2147483646), priority = integer(f.priorite || '100', 1, 999)

@@ -40,7 +40,7 @@ export async function WarRoom({ a }: { a: Actor }) {
         const c = await commandRight(db, a.id, g.id, n)
         const o = c ? await one(db, 'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2', [n, g.id]) : undefined
         const local = sites.filter(s => !s.protected && s.system === sites.find(v => v.id === g.place)?.system)
-        const units=lord && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
+        const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
           {v2 && lord && cycle?.trading && <details><summary>Nom et entretien des cohortes</summary><Form action="guerre" back={desk} values={{operation:'nommer',cycle:n,groupe:g.id}}>
@@ -52,7 +52,7 @@ export async function WarRoom({ a }: { a: Actor }) {
           <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
-            <OrderForm cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller }))}
+            <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               depot={o?.instructions.depot || g.depot} initial={o?.instructions || { action: 'tenir' }} revision={o?.revision || 0} priority={o?.priority || 100} /></details>}
           {lord && c && cycle?.trading && <details className="record"><summary>Officier et suppléant</summary>
             <Form action="guerre" back={desk} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
