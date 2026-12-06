@@ -28,6 +28,8 @@ const individualMigrations = {
   '034-operations-orbitales.sql': ['war_orbit_control','war_passages','war_transit_rights','war_blockades'],
   '033-fiscalite-feodale.sql': ['fiscal_rights','fiscal_policies','fiscal_assessments','war_upkeep_choices','war_intelligence','war_command_roll','war_glory'],
   '037-obligations-fiscales.sql': ['fiscal_imperial_terms','fiscal_tribute_terms','fiscal_tribute_receipts'],
+  '038-plis-confidentiels.sql': ['war_covers','war_dispatches','war_dispatch_blocks','corsair_notices'],
+  '039-calices-de-chapitre.sql': ['chapter_cup_recipes','chapter_cups'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),

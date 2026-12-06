@@ -30,6 +30,14 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
     return '/jeu/politique?vue='+(['agora','hrp','conseil','lettre'].includes(f.vue)?f.vue:'lettre')
   }
+  if(operation==='bloquer-correspondant'||operation==='réadmettre-correspondant'){
+    const delivery=await one(db,`SELECT x.recipient,i.agent FROM war_dispatches x JOIN war_intelligence i ON i.id=x.mission
+      JOIN political_messages m ON m.id=x.message WHERE x.message=$1 AND x.signature IS NOT NULL AND m.recipient=$2`,[id,a.id])
+    requireThat(delivery,'social','Correspondance indisponible.')
+    if(operation==='bloquer-correspondant')await db.query('INSERT INTO war_dispatch_blocks VALUES($1,$2) ON CONFLICT DO NOTHING',[delivery.recipient,delivery.agent])
+    else await db.query('DELETE FROM war_dispatch_blocks WHERE recipient=$1 AND agent=$2',[delivery.recipient,delivery.agent])
+    return '/jeu/politique?vue=lettre'
+  }
   if(operation==='bloquer'||operation==='débloquer'){
     requireThat(id!==a.id,'social','Choisissez un autre contact.')
     if(operation==='bloquer') {

@@ -22,6 +22,7 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
   if(outcome>=mission.chance)return
   await db.query(`INSERT INTO corsair_incidents(journey,cycle,person,house,until_at,state,demand)
     VALUES($1,$2,$3,$4,statement_timestamp()+make_interval(hours=>$5),'incident',$6)`,[j.id,n,person.id,person.house,mission.hours,mission.ransom])
+  await db.query("INSERT INTO corsair_notices(journey,person,chapter,company,body) VALUES($1,$2,'rencontre',$3,$4)",[j.id,person.id,mission.name,'Nos voiles vous attendent à la Porte. Vous pouvez tenter de nous échapper, ouvrir la négociation ou quitter la scène.'])
   await notify(db,person.account,'Message de '+mission.name+' · Une rencontre corsaire vous attend dans Voyages civils. Vous pouvez quitter cette scène à tout moment.')
 }
 async function release(db:Db,i:Incident,why:string,pay:boolean,cycle:number|null) {
@@ -96,6 +97,8 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     if(!i.demand)return release(db,i,'Passage accordé',false,cycle)
     await db.query("UPDATE corsair_incidents SET state='captif',revision=revision+1 WHERE journey=$1",[i.journey])
     const body=mission!.name+' propose une libération contre '+i.demand+' crédits de jeu. Consultez le registre des voyages.'
+    await db.query(`INSERT INTO corsair_notices(journey,person,chapter,company,body) SELECT $4,p.id,'négociation',$5,$2 FROM pro_players p WHERE p.id=$1 OR
+      EXISTS(SELECT FROM titles t WHERE t.house=$3 AND t.person=p.id AND t.ended_at IS NULL) ON CONFLICT DO NOTHING`,[i.person,body,i.house,i.journey,mission!.name])
     await db.query(`INSERT INTO notifications(account,body) SELECT DISTINCT p.account,$2 FROM pro_players p WHERE p.id=$1 OR
       EXISTS(SELECT FROM titles t WHERE t.house=$3 AND t.person=p.id AND t.ended_at IS NULL)`,[i.person,body,i.house])
   } else if(op==='négocier'){

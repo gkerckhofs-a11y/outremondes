@@ -8,6 +8,7 @@ export async function WarChronicle({a}:{a:Actor}) {
   const active=await individualModule(db,'renseignement'),back='/jeu/chroniques-militaires',worlds=await publicWorlds(db)
   const targets=active && agent?.profession==='ECLAIREUR_COURTIER'?await rows(db,`SELECT g.id,g.house,coalesce(g.display_name,f.name) name FROM war_groups g
     JOIN fiefs f ON f.id=g.place JOIN houses h ON h.id=g.house AND h.listed WHERE f.id=ANY($1) ORDER BY name`,[worlds.map(w=>w.id)]):[]
+  const cover=agent?await one(db,'SELECT signature FROM war_covers WHERE person=$1',[agent.id]):null
   const reports=agent?await rows(db,'SELECT * FROM war_intelligence WHERE agent=$1 ORDER BY cycle DESC',[agent.id]):[]
   const glory=await rows(db,`SELECT r.cycle,h.name,g.display_name,coalesce(p.sheet->>'nom','') AS general,v.points,v.result
     FROM war_glory v JOIN war_command_roll r USING(cycle,army) JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
@@ -15,6 +16,8 @@ export async function WarChronicle({a}:{a:Actor}) {
     ORDER BY r.cycle DESC,h.name,r.army`)
   return <Page title="Chroniques militaires"><nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a></nav>
     <Panel title="Livre des Gloires">{!glory.length && <p>Aucune rencontre publiée.</p>}{glory.map((g,i)=><p key={i}>Cycle {g.cycle} · {g.name} · {g.display_name||'Légion'} · {g.general||'Charge vacante'} · {g.result} · {g.points} prestige militaire</p>)}</Panel>
+    {active && agent?.profession==='ECLAIREUR_COURTIER' && <Panel title="Signature de couverture">{cover?<p>{cover.signature}</p>:
+      <Form action="renseignement" back={back} values={{operation:'couverture',cycle:active.cycle}}><Input name="signature" label="Pseudonyme de jeu pour vos rapports" required/><Btn>Déposer la signature</Btn></Form>}</Panel>}
     {!!targets.length && active && <Panel title="Renseignement privé">{['observer','protéger'].map(task=>{
       const choices=targets.filter(t=>task==='protéger'?t.house===agent!.house:t.house!==agent!.house)
       return choices.length>0 && <Form key={task} action="renseignement" back={back} values={{id:randomUUID(),operation:task,cycle:active.cycle}}>
@@ -22,6 +25,6 @@ export async function WarChronicle({a}:{a:Actor}) {
         <Btn>Engager la mission · 1 C et les PA d’analyse</Btn></Form>})}</Panel>}
     {!!reports.length && <Panel title="Vos rapports datés">{reports.map(r=><article key={r.id}><h3>Cycle {r.cycle} · {r.army}</h3>
       <p>{r.task==='protéger'?'Protection en place.':r.strength?r.strength+' cohorte(s) au moment du relevé.':'Renseignement indisponible.'}</p>
-      {r.strength && <Form action="renseignement" back={back} values={{operation:'transmettre',id:r.id}}><Input name="destinataire" label="Référence du personnage destinataire" required/><Btn>Transmettre par missive</Btn></Form>}</article>)}</Panel>}
+      {r.strength && <Form action="renseignement" back={back} values={{operation:'transmettre',id:r.id}}><Input name="destinataire" label="Référence du personnage destinataire" required/><Select name="signature" label="Signature de la missive" items={[[ 'nom','Nom du personnage'],['anonyme','Correspondant anonyme'],...(cover?[[ 'couverture',cover.signature] as [string,string]]:[])]}/><Btn>Transmettre par missive</Btn></Form>}</article>)}</Panel>}
   </Page>
 }

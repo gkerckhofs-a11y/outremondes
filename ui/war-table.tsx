@@ -18,11 +18,11 @@ export function WarTable({worlds,systems,links,orbitalZones,history,orbital,stud
   function pick(id:string){setOrbital('');select(id)}
   function showOrbit(id:string){select('');setOrbital(id)}
   return <div className="war-table" ref={frame}>
-    <div className="war-tools"><label>Système<select value={region} onChange={e=>{setRegion(e.target.value);select('')}}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.name}>{s.name}</option>)}</select></label>
+    <div className="war-tools"><label>Système<select aria-label="Système" value={region} onChange={e=>{setRegion(e.target.value);select('')}}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.name}>{s.name}</option>)}</select></label>
       <label>Rechercher un monde<input type="search" value={term} onChange={e=>search(e.target.value)}/></label>
       <label><input type="checkbox" checked={forces} onChange={e=>filter(e.target.checked)}/> Légions présentes</label>
-      <label>Campagne<select value={chapter} onChange={e=>{setChapter(Number(e.target.value));select('');setOrbital('')}}><option value={0}>Situation actuelle</option>{[...new Set(history.map(h=>h.cycle))].map(n=><option key={n} value={n}>Mouvements publiés · cycle {n}</option>)}</select></label>
-      {chapter>0 && <label>Étape<select value={moment} onChange={e=>setMoment(e.target.value as typeof moment)}><option value="départ">Départ</option><option value="arrivée">Arrivée</option></select></label>}
+      <label>Campagne<select aria-label="Campagne" value={chapter} onChange={e=>{setChapter(Number(e.target.value));select('');setOrbital('')}}><option value={0}>Situation actuelle</option>{[...new Set(history.map(h=>h.cycle))].map(n=><option key={n} value={n}>Mouvements publiés · cycle {n}</option>)}</select></label>
+      {chapter>0 && <label>Étape<select aria-label="Étape" value={moment} onChange={e=>setMoment(e.target.value as typeof moment)}><option value="départ">Départ</option><option value="arrivée">Arrivée</option></select></label>}
       {study && <label><input type="checkbox" checked={studyVisible} onChange={e=>setStudyVisible(e.target.checked)}/> Étudier les routes proposées</label>}
       <button onClick={()=>showList(!list)}>{list?'Voir la carte':'Vue liste'}</button><button onClick={reset}>Vue générale</button>
       <button onClick={()=>{if(document.fullscreenElement) void document.exitFullscreen();else void frame.current?.requestFullscreen?.()?.catch(()=>{})}}>Plein écran</button></div>

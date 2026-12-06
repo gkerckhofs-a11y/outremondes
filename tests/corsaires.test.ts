@@ -45,6 +45,8 @@ test('Embarquement volontaire, anonymat de la lettre, séquestre et libération 
   await assert.rejects(scene(f.lord,'sortir',{voyage:id}),{code:'incident'})
   await scene(voyager,'reddition',{voyage:id,version:'1'})
   assert.equal((await incidents(f.other)).incidents[0].state,'captif')
+  assert.equal((await one(pool(),"SELECT count(*)::int n FROM corsair_notices WHERE journey=$1 AND person=$2",[id,f.other.person]))?.n,1)
+  assert.equal((await one(pool(),"SELECT count(*)::int n FROM corsair_notices WHERE journey=$1 AND person=$2",[id,f.lord.person]))?.n,0)
   const contribution={id:randomUUID(),voyage:id,compte:'personnel',montant:'2'}
   await scene(voyager,'contribuer',contribution);await scene(voyager,'contribuer',contribution)
   assert.equal(await available(pool(),personalAccount(voyager.person),'C'),5)

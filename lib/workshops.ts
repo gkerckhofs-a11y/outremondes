@@ -44,8 +44,10 @@ async function content(db:Db,a:Actor,f:Fields) {
   requireThat(edition===(previous?.n??0)+1,'version','Cette édition doit suivre la dernière publication.')
   const [model,version]=field(f,'resultat',100).split('/'),v=number(version)
   const output=await one(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[uuid(model),v])
+  const ritual=f.rite==='calice'
+  requireThat(!ritual || discipline==='alchimie' && output?.category==='preparation' && !output.stackable,'calice','Un calice est une préparation alchimique individuelle.')
   requireThat(output?.legal_status==='licite' && !output.work && (categories[discipline] as readonly string[]).includes(output.category) &&
-    !/nacre|érébium|larmes des anciens|calice de l’abîme|lame sacrée|armure chevaleresque/i.test(output.name),'résultat','Choisissez un résultat ordinaire autorisé. Les rites relèvent du chapitre.')
+    !/nacre|érébium|larmes des anciens|lame sacrée|armure chevaleresque/i.test(output.name) && (ritual||!/calice de l[’']abîme/i.test(output.name)),'résultat','Choisissez un résultat ordinaire autorisé. Les rites relèvent du chapitre.')
   const facility=f.installation||null
   requireThat(!facility||['atelier','laboratoire','salon'].includes(facility),'atelier','Type d’établissement inconnu.')
   const materials:{id:string;v:number;units:number}[]=[]
@@ -57,6 +59,7 @@ async function content(db:Db,a:Actor,f:Fields) {
   }
   requireThat(materials.length,'matière','Le modèle demande au moins un composant fictif.')
   await db.query('INSERT INTO craft_recipes VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[id,edition,field(f,'nom',140),discipline,f.portee==='publique',model,v,facility,a.id])
+  if(ritual)await db.query('INSERT INTO chapter_cup_recipes VALUES($1,$2)',[id,edition])
   for(const m of materials) await db.query('INSERT INTO craft_ingredients VALUES($1,$2,$3,$4,$5)',[id,edition,m.id,m.v,m.units])
   await audit(db,a.id,'atelier.publier',id,String(edition))
 }

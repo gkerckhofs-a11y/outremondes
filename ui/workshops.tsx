@@ -21,6 +21,7 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
       <Input name="id" label="Référence du plan" value={randomUUID()} required/><Input name="edition" type="number" label="Édition" value="1" required/>
       <Input name="nom" label="Titre du plan ou de la recette" required/><Select name="discipline" label="Discipline" items={['artisanat','alchimie','arts']} required/>
       <Select name="portee" label="Diffusion" items={['privée','publique']} required/><Select name="resultat" label="Objet obtenu" items={items(['equipement','prestige','oeuvre','preparation'])} required/>
+      <label><input type="checkbox" name="rite" value="calice"/> Préparation individuelle du Calice de l’Abîme pour un chapitre</label><small>La Nacre stratégique sera engagée au moment de la communion.</small>
       <Select name="installation" label="Établissement requis" empty="Aucun" items={['atelier','laboratoire','salon']}/>
       {[1,2,3,4].map(i=><fieldset key={i}><legend>Composant {i}</legend><Select name={'matiere'+i} label="Modèle" items={items(['composant-biologique','composant-mineral'])} required={i===1}/>
         <Input type="number" name={'quantite'+i} label="Unités" value="1"/></fieldset>)}<Btn>Publier cette édition</Btn></Form></Panel>}

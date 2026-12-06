@@ -62,6 +62,18 @@ try {
     console.log('Campagne fictive de Ronce · '+base+'/jeu/table-de-guerre\nCourriel de démonstration · '+account.email+'\nMot de passe temporaire · '+account.password)
     console.log('Connectez-vous puis ouvrez le cycle 1 sur la Table de guerre. Ctrl+C ferme la base temporaire.')
     await Promise.race([once(process,'SIGINT'),once(process,'SIGTERM')])
+  }else if(process.argv.includes('--http')){
+    const session=await fetch(base+'/action/connexion',{method:'POST',headers:{origin:base,accept:'application/json'},body:new URLSearchParams(await identity(lord))})
+    expect((await session.json()).ok).toBe(true)
+    const cookie=session.headers.getSetCookie().map(s=>s.split(';')[0]).join('; ')
+    for(const url of ['/jeu/table-de-guerre','/jeu/table-de-guerre?vue=projection','/jeu/flottilles','/jeu/fiscalite','/jeu/sante','/jeu/ateliers','/jeu/corsaires','/planche/p/ronce','/art/valdrenn.png']){
+      const response=await fetch(base+url,{headers:{cookie},redirect:'manual'});expect(response.status).toBe(200)
+      if(url.includes('table-de-guerre')){
+        const html=await response.text();expect(html).toContain('Légion des Verrières');expect(html).not.toContain('acc-prevaine')
+        if(url.includes('projection'))expect(html).not.toContain('Préparer et sceller un ordre')
+      }
+    }
+    console.log('Le pilote authentifié rend les sept écrans et sert la planète et le blason.')
   }else{
     browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--disable-dev-shm-usage']})
     const dest=process.env.OUTRECIEL_CAPTURES
@@ -73,7 +85,10 @@ try {
     }
     const desktop=await visit(lord,1440),phone=await visit(observers,390),registry=await visit(f.staff,1280)
     const page=await desktop.newPage(),mobile=await phone.newPage(),greffe=await registry.newPage()
+    page.on('pageerror',e=>console.error('Erreur de rendu · '+e.message))
     await page.goto('/jeu/table-de-guerre')
+    console.log('Table · '+new URL(page.url()).pathname+' · '+(await page.locator('h1').allTextContents()).join(' / ')+' · '+await page.locator('.war-tools select').count()+' sélecteurs')
+    await expect(page.locator('.war-table')).toBeVisible()
     await page.getByLabel('Système',{exact:true}).selectOption('Meros')
     await page.getByRole('button',{name:'Ronce',exact:true}).click()
     await expect(page.getByRole('heading',{name:'Légion des Verrières'})).toBeVisible()
