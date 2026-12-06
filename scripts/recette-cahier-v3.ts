@@ -133,6 +133,15 @@ try {
     for(const url of ['/jeu/flottilles','/jeu/ateliers','/jeu/sante','/jeu/corsaires','/jeu/fiscalite']){
       const response=await page.goto(url);expect(response?.status()).toBe(200)
     }
+    const forecast=page.getByRole('heading',{name:'Prévision du cycle 3',exact:true})
+    await expect(forecast).toBeVisible()
+    await expect(page.getByText('Impôt féodal à recevoir',{exact:true})).toBeVisible()
+    await page.getByRole('link',{name:'Bureau de l’Argentier',exact:true}).click()
+    await expect(page.getByRole('heading',{name:'Bureau de l’Argentier',exact:true})).toBeVisible()
+    await expect(forecast).toBeVisible()
+    await mobile.goto('/jeu/fiscalite')
+    await expect(mobile.getByText(/demande un mandat au sein de votre Maison/)).toBeVisible()
+    await expect(mobile.getByText('Impôt féodal à recevoir',{exact:true})).toHaveCount(0)
     expect(errors).toEqual([])
     console.log('Ronce · ordres scellés depuis la carte, images chargées, projection à 390 px, étude du greffe et cinq bureaux vérifiés.')
   }
