@@ -82,3 +82,113 @@
   outline: 2px solid #e8c776;
   outline-offset: 2px;
 }
+
+/* The official territorial chart and the generals' table share one projection. */
+.wrap.page:has(.official-chart) { max-width: 1540px; }
+.official-chart { --chart-ink:#e7edf0; --chart-muted:#a8bec4; --chart-line:#36505b; --chart-gold:#e5c688; background:#0b1c29; color:var(--chart-ink); padding:0; border:1px solid #576d75; overflow:hidden; border-radius:.55rem; box-shadow:0 12px 35px #05223227; }
+.official-chart:fullscreen { overflow:auto; border:0; border-radius:0; }
+.official-chart .war-tools { margin:0; display:flex; flex-wrap:wrap; align-items:end; gap:.6rem; padding:.85rem 1rem; background:linear-gradient(115deg,#203644,#102332 75%); }
+.official-chart .war-tools label { display:grid; gap:.18rem; font-size:.84rem; color:#d5e0dc; }
+.official-chart .war-tools :is(select,input[type=search]) { color:#f1f0e2; background:#102431; border:1px solid #576c75; width:clamp(9rem,17vw,17rem); border-radius:.25rem; padding:.42rem .6rem; min-height:2.55rem; font:inherit; font-size:.98rem; }
+.official-chart .war-tools input::placeholder { color:#aab8be; }
+.official-chart button { font:inherit; cursor:pointer; }
+.official-chart .war-tools button,.official-chart .map-controls button,.official-chart .war-minimap button,.official-chart .chart-back { background:#152c39; color:#e4e6d9; border:1px solid #50636a; border-radius:.25rem; padding:.39rem .7rem; min-height:2.55rem; }
+.official-chart .war-tools .view-switch { margin-left:auto; }
+.official-chart button:hover,.official-chart button:focus-visible { border-color:#e4c487; color:#ffdf9e; }
+.territory-filters { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .5rem; border-block:1px solid var(--chart-line); padding:.58rem 1rem; }
+.territory-filters button { display:inline-flex; align-items:center; gap:.4rem; border:1px solid transparent; background:transparent; color:#ccd8d8; border-radius:1rem; padding:.25rem .65rem; min-height:2rem; }
+.territory-filters button[aria-pressed=true] { border-color:#a99163; background:#3a372f; color:#ffe7b0; }
+.territory-filters button span { font-size:.8rem; font-variant-numeric:tabular-nums; color:#b6c4c6; }
+.territory-filters label { margin-left:auto; display:flex; gap:.4rem; align-items:center; font-size:.9rem; color:#d7dfdc; }
+.territory-filters input { accent-color:#d6b574; }
+.legend-symbol,.world-status i,.system-swatch { display:inline-block; box-sizing:border-box; width:.72rem; height:.72rem; border:1px solid #acc1c6; border-radius:50%; flex:none; }
+.legend-symbol.possession,.world-status.possession i { border-color:#e7c68b; background:#c5a263; border-radius:2px; transform:rotate(45deg) scale(.8); }
+.legend-symbol.disputée,.world-status.disputée i { border-color:#e4a181; border-radius:2px; background:repeating-linear-gradient(130deg,#d78962 0 2px,transparent 2px 4px); }
+.official-chart .war-layout { display:grid; grid-template-columns:minmax(0,3.55fr) minmax(16rem,1fr); gap:0; align-items:start; }
+.war-stage { min-width:0; }
+.chart-caption { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.63rem 1rem; background:#122535; }
+.chart-caption > span { font:600 1.17rem var(--serif); color:#f3e8cd; }
+.chart-caption small,.map-key { color:#b4c6ca; font-size:.87rem; }
+.chart-caption button { padding:0; border:0; color:#dcc291; background:transparent; text-decoration:underline; text-underline-offset:.2em; }
+.chart-caption b { color:#8c9da1; padding-inline:.25rem; }
+.official-chart .map-window { border:0; border-block:1px solid var(--chart-line); border-radius:0; background:#101e2c url('/art/atlas-ciel.webp') center/cover; }
+.official-chart .map-viewport { background:transparent; }
+.official-chart .map-controls { position:absolute; z-index:2; right:.55rem; top:.5rem; padding:0; gap:.23rem; }
+.official-chart .map-controls button { min-height:1.9rem; font-size:.83rem; background:#0d202ce8; padding:.24rem .46rem; }
+.official-chart .map-controls button:disabled { opacity:.48; }
+.official-chart .strategic-svg { display:block; width:100%; height:auto; min-height:0; background:radial-gradient(ellipse at 42% 55%,#1d4b5c29,transparent 59%),linear-gradient(120deg,#06152225,#0a172736); }
+.chart-stars { fill:#d8e6e3; pointer-events:none; }
+.chart-gate,.proposed-lane { fill:none; pointer-events:none; }
+.chart-gate path { stroke:#dcc398; stroke-opacity:.70; stroke-width:1.25; }
+.chart-gate .gate-shadow { stroke:#a6c1ca; stroke-opacity:.09; stroke-width:5; }
+.proposed-lane { stroke:#ffce85; stroke-dasharray:6 6; stroke-width:2; }
+.sector-button,.territory-button,.orbit-button { cursor:pointer; }
+.sector-orbit { fill:transparent; stroke:#accac7; stroke-opacity:.4; stroke-width:1; stroke-dasharray:3 5; }
+.sector-button:is(:hover,:focus-visible) .sector-orbit { stroke:#ffe4a0; stroke-opacity:1; stroke-width:2.5; }
+.gate-star { fill:#f9dea1; stroke:#3a302b; stroke-width:.9; }
+.strategic-svg text { paint-order:stroke; stroke:#0b1927; stroke-width:3px; stroke-linejoin:round; }
+.sector-name { font:600 25px var(--serif); fill:#fff1cf; }
+.sector-count { font:13px var(--sans); fill:#c6d9da; }
+.muted-sector { opacity:.43; }
+.territory-shape { stroke:#b0d1d2; stroke-opacity:.5; stroke-width:.8; }
+.territory-button:is(:hover,:focus-visible,.chosen) .territory-shape { fill-opacity:.35; stroke:#ffe2a0; stroke-width:2.7; stroke-opacity:1; }
+.territory-button.chosen .territory-shape { fill:#b79c62; }
+.territory-button.dimmed { opacity:.16; cursor:default; }
+.planet-name { font:600 15px var(--sans); fill:#f1f2e4; }
+.planet-remark { font:11px var(--sans); fill:#ffdb91; }
+.planet-ring,.legion-halo { fill:none; stroke:#e9dfbc; stroke-width:1.2; opacity:.87; }
+.legion-halo { stroke:#f5bf69; stroke-dasharray:4 2; }
+.legion-mark,.orbit-button text { fill:#f9dfa9; font:600 15px var(--sans); }
+.orbit-button circle { fill:#153443; stroke:#a1cbd2; }
+.map-key { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; margin:.48rem 1rem; }
+.map-key span { color:#dec994; white-space:nowrap; }
+.map-empty { margin:.6rem 1rem; color:#f0d7ab; }
+.official-chart .war-minimap { margin:0; padding:.4rem 1rem .7rem; flex-wrap:wrap; }
+.official-chart .war-minimap svg { width:7.6rem; border:1px solid var(--chart-line); border-radius:.25rem; background:#0a1a28; }
+.official-chart .war-minimap button,.official-chart .chart-back { font-size:.89rem; min-height:2rem; }
+.war-stage > details,.war-stage > [role=status] { margin:.55rem 1rem; }
+.official-chart .war-detail { background:linear-gradient(145deg,#192f3b,#112531); border:0; border-left:1px solid var(--chart-line); align-self:stretch; padding:0; }
+.territory-index,.world-facts { padding:1rem 1.05rem; }
+.official-chart .war-detail h2 { font:600 clamp(1.6rem,2.3vw,2.25rem)/1.1 var(--serif); color:#f6e5bb; margin:.1rem 0 .85rem; }
+.territory-index button,.official-chart .war-list button { width:100%; display:flex; align-items:center; gap:.55rem; min-height:2.3rem; padding:.42rem 0; border:0; border-bottom:1px solid #34505b; border-radius:0; background:transparent; color:#e5edeb; text-align:left; }
+.territory-index button small,.war-list small,.world-facts small { color:#b1c6c8; }
+.territory-index button small { margin-left:auto; }
+.official-chart .war-list { margin:0; padding:.45rem 1rem; min-height:12rem; }
+.official-chart .war-list button > span:last-child { margin-left:auto; color:#c2d0d2; font-size:.85rem; }
+.world-cover { position:relative; isolation:isolate; display:grid; place-items:center; height:8.5rem; background:#102432 url('/art/atlas-ciel.webp') center/cover; border-bottom:1px solid var(--chart-line); }
+.world-cover.illustrated { height:auto; }
+.official-chart .war-planet { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.world-emblem { width:4.7rem; aspect-ratio:1; border-radius:50%; background:radial-gradient(ellipse at 25% 22%,#d7e3d3,#789999 26%,#3a5767 53%,#122433 76%); box-shadow:-2px -2px 10px #a4d5cf40,6px 6px 18px #09101c; }
+.world-status { position:absolute; left:.65rem; bottom:.5rem; display:inline-flex; align-items:center; gap:.43rem; background:#0a1b27ed; padding:.18rem .55rem; border:1px solid #647a7f; border-radius:1rem; font-size:.84rem; color:#e6e8d8; }
+.world-facts dl { display:grid; grid-template-columns:auto 1fr; gap:.55rem; margin:.7rem 0; }
+.world-facts dt { color:#b4c7ca; }
+.world-facts dd { margin:0; overflow-wrap:anywhere; }
+.official-chart .war-crest { width:1.4rem; height:1.55rem; margin-right:.28rem; }
+.dispute-note { border-left:2px solid #c89178; padding-left:.55rem; color:#efd3b2; }
+.world-garrison { margin-top:1rem; padding-top:.7rem; border-top:1px solid var(--chart-line); }
+.world-garrison h3 { margin:.2rem 0; }
+.official-chart .chart-back { margin:0 1rem 1rem; }
+@media (max-width: 960px) { .official-chart .war-layout { grid-template-columns:minmax(0,2.6fr) minmax(13rem,1fr); } }
+@media (max-width: 700px) {
+  .official-chart .war-layout { grid-template-columns:1fr; }
+  .official-chart .war-tools { gap:.45rem; padding:.65rem; }
+  .official-chart .war-tools label { width:calc(50% - .24rem); }
+  .official-chart .war-tools :is(select,input[type=search]) { width:100%; min-width:0; font-size:1rem; }
+  .official-chart .war-tools button { flex:1; min-height:2.45rem; padding:.29rem .4rem; font-size:.91rem; }
+  .territory-filters { padding:.35rem .45rem; gap:.15rem; }
+  .territory-filters button { font-size:.84rem; padding:.24rem .39rem; min-height:2.1rem; }
+  .territory-filters label { margin-left:.35rem; min-height:2rem; }
+  .chart-caption { padding:.44rem .7rem; }
+  .official-chart .war-detail { border-left:0; border-top:1px solid var(--chart-line); }
+  .sector-name { font-size:19px; }
+  .sector-count { font-size:12px; }
+  .planet-name { font-size:12.5px; }
+  .planet-remark { font-size:10px; }
+  .official-chart .map-controls { right:.35rem; top:.25rem; }
+  .map-key { margin:.5rem .65rem; }
+}
+
+.official-chart .war-detail { scroll-margin-block-start:4.5rem; }
+.legend-symbol.inexplorée { border-style:dashed; border-color:#a1accb; background:#25384d; }
+.territory-button.unrevealed .territory-shape { fill-opacity:.12; stroke-dasharray:3 3; }
+.territory-button.unrevealed .planet-name { fill:#b9c9d4; font-weight:400; }

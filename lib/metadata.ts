@@ -14,6 +14,7 @@ const sections: Record<string, string> = {
   decouvrir: 'Découvrir l’Imperium',
   maisons: 'Les Maisons de l’Imperium',
   atlas: 'L’Atlas d’Outreciel',
+  carte: 'Carte stratégique de l’Imperium',
   institutions: 'Impérium',
   gazette: 'La Gazette impériale',
   rencontres: 'Les rencontres',
@@ -31,6 +32,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
   let title = sections[section],
     description =
       'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
+  if (section === 'carte' && !id) description = 'Carte officielle des systèmes, des possessions des Maisons et des territoires disputés d’Outreciel.'
   if (section === 'institutions' && id) {
     if (sub || !Object.hasOwn(societies, id)) return privateView
     title = societies[id].name
@@ -116,7 +118,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       title,
       description: description.slice(0, 220),
       url,
-      images: [new URL(gallery, origin()).toString()],
+      images: [new URL(section==='carte'?'/art/atlas-ciel.webp':gallery, origin()).toString()],
     },
   }
 }

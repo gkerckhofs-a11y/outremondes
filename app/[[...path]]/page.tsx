@@ -76,6 +76,9 @@ export default async function Screen({ params, searchParams }: Props) {
     switch (route) {
       case '':
         return <Home a={a} />
+      case 'carte':
+        if (id) notFound()
+        return <WarAtlas a={a} official archive={q.cycle} systemId={q.systeme} worldId={q.monde}/>
       case 'institutions':
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />
@@ -131,7 +134,14 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'guide-pilote-v3') { privatePage(); return <PilotGuide/> }
         if (id === 'alliances-militaires') return <Assistance a={privatePage()} />
         if (id === 'flottilles') return <OrbitalDesk a={privatePage()} />
-        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} archive={q.cycle} />
+        if (id === 'table-de-guerre') {
+          if (!a) {
+            const view = new URLSearchParams()
+            for (const key of ['systeme','monde','cycle']) if (q[key]) view.set(key,q[key])
+            redirect('/carte'+(view.size?'?'+view:''))
+          }
+          return <WarAtlas a={a} presentation={q.vue==='projection'} archive={q.cycle} systemId={q.systeme} worldId={q.monde}/>
+        }
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />
         if (id === 'chroniques-militaires') return <WarChronicle a={privatePage()} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
@@ -156,7 +166,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
         if (id === 'corsaires') return <Corsairs a={privatePage()} staff/>
         if (id === 'ateliers') return <Workshop a={privatePage()} staff/>
-        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff archive={q.cycle} />
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff archive={q.cycle} systemId={q.systeme} worldId={q.monde}/>
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />

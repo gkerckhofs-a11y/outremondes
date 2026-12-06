@@ -1,61 +1,92 @@
 'use client'
 import { useRef, useState } from 'react'
-import type { warTable } from '../lib/war-table'
+import type { Territory, TerritoryState, warTable } from '../lib/war-table'
+import { systems as catalogueSystems } from '../lib/gate-network'
 import { OrderForm } from './war-order'
-import { MapWindow } from './atlas-map'
+import { StrategicChart, SystemsMiniMap, stateLabels } from './strategic-chart'
+
 type Board = Awaited<ReturnType<typeof warTable>>
-const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-export function WarTable({worlds,systems,links,orbitalZones,orbital,study}:Board) {
-  const [selected,select]=useState(''),[region,setRegion]=useState(''),[term,search]=useState(''),[forces,filter]=useState(false),[list,showList]=useState(false)
-  const [orbitalSelection,setOrbital]=useState('')
-  const [studyVisible,setStudyVisible]=useState(false)
-  const focusedFleet=orbitalZones.find(z=>z.system===orbitalSelection)?.fleet
-  const frame=useRef<HTMLDivElement>(null)
-  const w=worlds.find(x=>x.id===selected), system=systems.find(s=>s.name===region)
-  const visible=worlds.filter(x=>(!region||x.system===region) && (!forces || x.counter) && norm(x.name).includes(norm(term)))
-  function reset(){setOrbital('');setRegion('');search('');select('');filter(false);setStudyVisible(false)}
-  function pick(id:string){setOrbital('');select(id)}
-  function showOrbit(id:string){select('');setOrbital(id)}
-  return <div className="war-table" ref={frame}>
-    <div className="war-tools"><label>Système<select aria-label="Système" value={region} onChange={e=>{setRegion(e.target.value);select('')}}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.name}>{s.name}</option>)}</select></label>
-      <label>Rechercher un monde<input type="search" value={term} onChange={e=>search(e.target.value)}/></label>
-      <label><input type="checkbox" checked={forces} onChange={e=>filter(e.target.checked)}/> Légions présentes</label>
-      {study && <label><input type="checkbox" checked={studyVisible} onChange={e=>setStudyVisible(e.target.checked)}/> Étudier les routes proposées</label>}
-      <button onClick={()=>showList(!list)}>{list?'Voir la carte':'Vue liste'}</button><button onClick={reset}>Vue générale</button>
-      <button onClick={()=>{if(document.fullscreenElement) void document.exitFullscreen();else void frame.current?.requestFullscreen?.()?.catch(()=>{})}}>Plein écran</button></div>
-    <div className="war-layout"><section>{list || term ? <ul className="war-list">{visible.map(p=><li key={p.id}><button onClick={()=>pick(p.id)}>{p.name} · {p.system}</button></li>)}</ul> :
-    <MapWindow key={region} label="Table tactique" tactical><svg className="war-svg" role="group" aria-label="Territoires et correspondances" viewBox={system?[system.x-25,system.y-45,system.w+50,system.h+75].join(' '):'0 0 2490 1650'}>
-      <defs><pattern id="occupation" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#f8dca9" strokeWidth="2"/></pattern></defs>
-      {!region && links.map(l=><polyline key={l.a+l.b} points={l.points.map(p=>p.join(',')).join(' ')} fill="none" stroke="#e4bd80" strokeWidth="5"><title>{l.a+' – '+l.b}</title></polyline>)}
-      {systems.filter(s=>!region||s===system).map(s=><g key={s.name}><rect x={s.x} y={s.y} width={s.w} height={s.h} rx="12" fill="#192b3a" stroke={s.color} strokeWidth="5"/>
-        <text x={s.x+14} y={s.y+32} fontSize="27" fill="#ffe5ae" onClick={()=>setRegion(s.name)}>{s.name}</text>
-        {orbital && <g role="button" tabIndex={0} aria-label={'Orbite de '+s.name} onClick={()=>showOrbit(s.name)} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();showOrbit(s.name)}}}>
-          <rect x={s.x+s.w-144} y={s.y+5} width="137" height="32" fill="#203849" stroke="#90cedc" rx="8"/><text x={s.x+s.w-134} y={s.y+27} fill="#b9e2eb" fontSize="16">{orbitalZones.find(z=>z.system===s.name)?.fleet?'◆ Flottille':'◇ Orbite'}</text></g>}
-        <circle cx={s.hub[0]} cy={s.hub[1]} r="9" fill="#f3deb6"><title>{'Porte neutre · '+s.name}</title></circle></g>)}
-      {visible.filter(p=>p.x>=0).map(p=><g key={p.id} tabIndex={0} role="button" aria-label={p.name} onClick={()=>pick(p.id)} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(p.id)}}}>
-        <rect x={p.x} y={p.y} width={p.width-3} height={p.height-3} rx="5" fill={p.id===selected?'#495d6e':'#223849'} stroke={p.id===selected?'#fff1c8':'#7190a0'} strokeWidth={p.id===selected?4:1}/>
-        {p.occupied && <rect x={p.x} y={p.y} width={p.width-3} height={p.height-3} fill="url(#occupation)"/>}
-        {p.shield && <image x={p.x+5} y={p.y+5} width="22" height="24" href={p.shield}/>}
-        <text x={p.x+6} y={p.y+43} fill="#fff1d4" fontSize="12">{p.name}</text>
-        <text x={p.x+6} y={p.y+61} fill="#b8d5dc" fontSize="11">{[p.fort?'Bastion':'',p.counter?'⚑ Légion':'',p.blockaded?'Blocus':''].filter(Boolean).join(' · ')}</text></g>)}
-      {studyVisible && study && (region ? study.local.filter(e=>e.system===region).map(e=>{
-        const a=worlds.find(w=>w.id===e.a),b=worlds.find(w=>w.id===e.b)
-        return a&&b&&a.x>=0&&b.x>=0&&<line key={e.a+e.b} x1={a.x+a.width/2} x2={b.x+b.width/2} y1={a.y+a.height/2} y2={b.y+b.height/2} stroke="#ffc367" strokeWidth="3" strokeDasharray="5 6" pointerEvents="none"/>
-      }) : study.gates.map(([a,b])=>{const from=systems.find(s=>s.name===a),to=systems.find(s=>s.name===b)
-        return from&&to&&<line key={a+b} x1={from.hub[0]} y1={from.hub[1]} x2={to.hub[0]} y2={to.hub[1]} stroke="#ffc367" strokeWidth="6" strokeDasharray="12 10" pointerEvents="none"/>}))}
-      </svg></MapWindow>}
-      {region && !list && !term && <nav className="war-minimap" aria-label="Minicarte des systèmes"><svg viewBox="0 0 2490 1650" role="group" aria-label="Choisir un système sur la minicarte">
-        {links.map(l=><polyline key={l.a+l.b} points={l.points.map(p=>p.join(',')).join(' ')} stroke="#9e9179" strokeWidth="28" fill="none"/>)}
-        {systems.map(s=><g key={s.name} tabIndex={0} role="button" aria-label={'Voir '+s.name} onClick={()=>{setRegion(s.name);select('');setOrbital('')}} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();setRegion(s.name);select('');setOrbital('')}}}>
-          <title>{s.name}</title><rect x={s.x} y={s.y} width={s.w} height={s.h} rx="24" fill={s.name===region?'#e7c786':'#43586b'} stroke={s.color} strokeWidth="15"/></g>)}</svg><span>{region} · <button onClick={()=>setRegion('')}>Toute la carte</button></span></nav>}
-      {studyVisible && study && <p role="status">Étude du greffe · {region?study.local.filter(e=>e.system===region).length+' frontières proposées dans '+region:study.gates.length+' correspondances proposées'}. Les pointillés servent à comparer les trajets. Les ordres du cycle utilisent les 12 Portes publiées et le voisinage intégral de chaque système.</p>}
+type Filter = 'tous' | TerritoryState
+const filters: {id:Filter;label:string}[] = [{id:'tous',label:'Tous'},{id:'libre',label:'Non attribuées'},{id:'possession',label:'Possessions'},{id:'disputée',label:'Disputées'},{id:'inexplorée',label:'Non révélées'}]
+const normalise=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function address(region:string, world:string) {
+  const url=new URL(window.location.href),system=catalogueSystems.find(s=>s.name===region)
+  if(system) url.searchParams.set('systeme',system.id); else url.searchParams.delete('systeme')
+  if(world) url.searchParams.set('monde',world); else url.searchParams.delete('monde')
+  url.searchParams.delete('zoom');url.searchParams.delete('centre')
+  window.history.replaceState(window.history.state,'',url)
+}
+function WorldDetail({w,publicView}:{w:Territory;publicView:boolean}) {
+  if (w.state==='inexplorée') return <div className="world-facts"><small>Système de {w.system}</small><h2>{w.name}</h2>
+    <p>Cette planète figure à l’inventaire du système. Son nom sera révélé lors de son ouverture par la régie.</p></div>
+  return <>
+    <div className={'world-cover'+(w.art?' illustrated':'')}>{w.art ? <img className="war-planet" src={'/planche/p/'+w.id} alt={'Planche de '+w.name}/> : <span className="world-emblem" aria-hidden="true"/>}
+      <span className={'world-status '+w.state}><i aria-hidden="true"/>{stateLabels[w.state]}</span></div>
+    <div className="world-facts"><small>Système de {w.system}</small><h2>{w.name}</h2>
+      <dl><dt>Titulaire</dt><dd>{w.shield && <img className="war-crest" src={w.shield} alt="Blason du titulaire"/>}{w.holderName || (w.titled?'Maison non publiée':'Aucun titre attribué')}</dd>
+        <dt>Contrôle</dt><dd>{w.occupierShield && <img className="war-crest" src={w.occupierShield} alt="Blason du contrôle"/>}{w.controller||'Aucune Maison publiée'}</dd>
+        {w.liege && <><dt>Suzerain</dt><dd>{w.liege}</dd></>}
+        {w.profile && <><dt>Profil</dt><dd>{w.profile}</dd></>}
+      </dl>
+      {w.occupied && w.titled && <p className="dispute-note">Le titre et le contrôle de ce fief relèvent de deux Maisons différentes.</p>}
+      {w.stalemate!==null && <p className="dispute-note">Bataille indécise au cycle {w.stalemate}, dernier cycle publié.</p>}
+      {(w.fort||w.blockaded) && <p>{[w.fort&&'Bastion actif',w.blockaded&&'Blocus orbital en cours'].filter(Boolean).join(' · ')}</p>}
+      {w.counter && <section className="world-garrison"><small>Légion en station</small><h3>{w.counter.name}</h3><p>{w.counter.house}{w.counter.general && ' · '+w.counter.general}</p>
+        {w.counter.strength!==undefined && <p>Force · {w.counter.strength}</p>}
+        {!publicView && w.counter.sheet && <details><summary>Préparer et sceller un ordre</summary><OrderForm {...w.counter.sheet} back="/jeu/table-de-guerre"/></details>}
+        {!publicView && w.counter.command && !w.counter.sheet && <a href={'/jeu/armees#'+encodeURIComponent(w.counter.id)}>Préparer un ordre</a>}
+      </section>}
+    </div>
+  </>
+}
+
+export function WarTable({worlds,systems,links,orbitalZones,orbital,study,initialRegion='',initialWorld='',publicView=false}:Board & {initialRegion?:string;initialWorld?:string;publicView?:boolean}) {
+  const [selected,select]=useState(initialWorld),[region,setRegion]=useState(initialRegion)
+  const [term,search]=useState(''),[forces,setForces]=useState(false),[list,showList]=useState(false),[filter,setFilter]=useState<Filter>('tous')
+  const [orbitalSelection,setOrbital]=useState(''),[showStudy,setStudy]=useState(false)
+  const frame=useRef<HTMLDivElement>(null),detail=useRef<HTMLElement>(null)
+  const world=worlds.find(x=>x.id===selected),fleet=orbitalZones.find(z=>z.system===orbitalSelection)?.fleet
+  const scope=worlds.filter(p=>!region||p.system===region)
+  const visible=scope.filter(p=>(filter==='tous'||p.state===filter)&&(!forces||p.counter)&&normalise(p.name).includes(normalise(term.trim())))
+  const matching=new Set(visible.map(w=>w.id))
+  function openSystem(name:string) { setRegion(name);select('');setOrbital('');search('');showList(false);address(name,'') }
+  function revealDetails() {
+    if (window.matchMedia('(max-width: 750px)').matches) requestAnimationFrame(()=>detail.current?.scrollIntoView({
+      block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',
+    }))
+  }
+  function pick(w:Territory) { setRegion(w.system);select(w.id);setOrbital('');search('');showList(false);address(w.system,w.id);revealDetails() }
+  function deselect(){ select('');setOrbital('');address(region,'') }
+  function reset() {openSystem('');setFilter('tous');setForces(false);setStudy(false)}
+  function showOrbit(name:string){setRegion(name);select('');setOrbital(name);search('');showList(false);address(name,'');revealDetails()}
+  const listMode=list||!!term.trim()
+  const counts={tous:scope.length,libre:0,possession:0,disputée:0,inexplorée:0}; for(const w of scope) counts[w.state]++
+  return <div className="war-table official-chart" ref={frame}>
+    <div className="war-tools">
+      <label>Système<select aria-label="Système" value={region} onChange={e=>openSystem(e.target.value)}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.name}>{s.name}</option>)}</select></label>
+      <label>Rechercher un monde<input type="search" value={term} placeholder="Nom de la planète" onChange={e=>{search(e.target.value);if(selected||orbitalSelection)deselect()}}/></label>
+      <button className="view-switch" onClick={()=>{if(listMode){search('');showList(false)}else showList(true)}}>{listMode?'Voir la carte':'Vue liste'}</button>
+      <button onClick={reset}>Vue générale</button><button onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen();else void frame.current?.requestFullscreen?.()?.catch(()=>{})}}>Plein écran</button>
+    </div>
+    <div className="territory-filters" role="group" aria-label="Statut des territoires">{filters.map(f=><button key={f.id} type="button" aria-pressed={filter===f.id} onClick={()=>{setFilter(f.id);if(world && f.id!=='tous' && f.id!==world.state)deselect()}}>
+      {f.id!=='tous' && <i className={'legend-symbol '+f.id} aria-hidden="true"/>}{f.label} <span>{counts[f.id]}</span></button>)}
+      <label><input type="checkbox" checked={forces} onChange={e=>{setForces(e.target.checked);if(e.target.checked&&!world?.counter)deselect()}}/> Légions présentes</label>
+      {study && <label><input type="checkbox" checked={showStudy} onChange={e=>setStudy(e.target.checked)}/> Étudier les routes proposées</label>}
+    </div>
+    <div className="war-layout"><section className="war-stage" aria-label="Carte des territoires">
+      <div className="chart-caption"><span>{region?<><button onClick={()=>openSystem('')}>Imperium</button> <b aria-hidden="true">/</b> {region}</>:'Vue de l’Imperium'}</span><small>{region?scope.length+' planètes':systems.length+' systèmes · '+links.length+' liaisons'}</small></div>
+      {listMode ? <ul className="war-list" aria-label="Planètes de la carte">{visible.map(p=><li key={p.id}><button onClick={()=>pick(p)}><i className={'legend-symbol '+p.state} aria-hidden="true"/><span>{p.name} <small>{p.system}</small></span><span>{stateLabels[p.state]}</span></button></li>)}</ul> :
+        <StrategicChart {...{worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalZones}} onSystem={openSystem} onWorld={pick} onOrbit={showOrbit}/>}
+      {!visible.length && <p className="map-empty">Aucune planète ne correspond à cette sélection.</p>}
+      {!listMode && <p className="map-key">{region?'Touchez une planète pour consulter son territoire.':'Touchez un système pour explorer ses planètes.'} <span>◇ Porte du Ciel</span> <span>⚑ Légion</span></p>}
+      {region && !listMode && <nav className="war-minimap" aria-label="Minicarte des systèmes"><SystemsMiniMap {...{systems,links,region}} onSystem={openSystem}/><button onClick={()=>openSystem('')}>← Toute la carte</button></nav>}
+      {showStudy && study && <p role="status">Étude du greffe · {region?study.local.filter(e=>e.system===region).length+' frontières proposées dans '+region:study.gates.length+' correspondances proposées'}. Les pointillés indiquent des trajets à l’étude.</p>}
       {orbital && <details><summary>Zones orbitales</summary>{orbitalZones.filter(z=>!region||z.system===region).map(z=><button key={z.system} onClick={()=>showOrbit(z.system)}>{z.system} · {z.fleet?z.fleet.name:'Zone libre de flottille'}</button>)}</details>}
-      {!visible.length && <p>Aucun monde ne correspond.</p>}
-      <p>{visible.length} mondes · {links.length} correspondances · Hachures : occupation · ⚑ Légion. Les mondes d’un même système sont adjacents.</p></section>
-      <aside className="war-detail" aria-live="polite">{orbitalSelection?<><small>Zone orbitale territoriale</small><h2>{orbitalSelection}</h2>{focusedFleet?<><h3>{focusedFleet.name}</h3><p>{focusedFleet.house} · {focusedFleet.strength} escadre(s)</p><p>Amiral · {focusedFleet.admiral||'Charge vacante'}</p></>:<p>Aucune flottille en station.</p>}<a href="/jeu/flottilles">Ouvrir le commandement orbital</a></>:w?<>{w.art && <img className="war-planet" src={'/planche/p/'+w.id} alt={w.name}/>}<small>{w.system}</small><h2>{w.name}</h2><p>{w.status} · {w.profile||'Profil non renseigné'}</p>
-        <p>{w.shield && <img className="war-crest" src={w.shield} alt="Blason du titulaire"/>} Titulaire · {w.holderName||'Aucun titulaire publié'}</p><p>{w.occupied && w.occupierShield && <img className="war-crest" src={w.occupierShield} alt="Blason de la Maison occupante"/>}Contrôle · {w.controller||'Non renseigné'}</p>
-        {w.liege && <p>Suzerain · {w.liege}</p>}{w.fort && <p>Bastion actif</p>}
-        {w.blockaded && <p>Blocus orbital en cours</p>}{w.counter && <><h3>{w.counter.name}</h3><p>{w.counter.house} · Commandement · {w.counter.general||'Charge vacante'}</p><p>Force · {w.counter.strength??'?'}</p>{w.counter.sheet && <details><summary>Préparer et sceller un ordre</summary><OrderForm {...w.counter.sheet} back="/jeu/table-de-guerre"/></details>}{w.counter.command && !w.counter.sheet && <a href={'/jeu/armees#'+encodeURIComponent(w.counter.id)}>Préparer un ordre</a>}</>}
-        <button onClick={()=>setRegion(w.system)}>Centrer sur le système</button></>:<><h2>Table de guerre</h2><p>Sélectionnez un monde pour lire son titre, son contrôle et les forces qui y stationnent.</p></>}</aside></div>
+    </section><aside ref={detail} className="war-detail" aria-live="polite">{orbitalSelection?<div className="world-facts"><small>Zone orbitale territoriale</small><h2>{orbitalSelection}</h2>{fleet?<><h3>{fleet.name}</h3><p>{fleet.house} · {fleet.strength} escadre(s)</p>{fleet.admiral && <p>Amiral · {fleet.admiral}</p>}</>:<p>Aucune flottille en station.</p>}{!publicView && <a href="/jeu/flottilles">Ouvrir le commandement orbital</a>}<button onClick={deselect}>Retour aux planètes</button></div>
+      :world?<><WorldDetail w={world} publicView={publicView}/><button className="chart-back" onClick={deselect}>← Planètes du système</button></>
+      :<div className="territory-index"><h2>{region?'Planètes de '+region:'Systèmes de l’Imperium'}</h2>
+        {region?visible.map(w=><button key={w.id} onClick={()=>pick(w)}><i className={'legend-symbol '+w.state} aria-hidden="true"/><span>{w.name}</span><small>{stateLabels[w.state]}</small></button>)
+          :systems.map(s=>{const hits=visible.filter(w=>w.system===s.name).length;return <button key={s.name} onClick={()=>openSystem(s.name)}><i className="system-swatch" style={{background:s.color}}/><span>{s.name}</span><small>{hits} planètes</small></button>})}
+      </div>}</aside></div>
   </div>
 }
