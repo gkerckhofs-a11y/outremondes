@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { activeMember, economyTest, latestCycle } from '../lib/economy-ledger'
+import { orbitalCycle } from '../lib/war-orbit'
 import { cohortsEnabled, commandRight, isLord, warEnabled, warMap } from '../lib/war-command'
 import { houseRoom, rooms } from '../lib/court'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
@@ -14,6 +15,7 @@ export async function WarRoom({ a }: { a: Actor }) {
   const m = await activeMember(db, a.id)
   if (!m) return <Page title="Conseil de guerre" room={rooms.salle}><Panel>Votre personnage doit appartenir à une Maison active.</Panel></Page>
   const room = await houseRoom(db, m.house), cycle = await latestCycle(db), n = cycle?.number || 0
+  const orbital=await orbitalCycle(db,n)
   const v2=await cohortsEnabled(db,n)
   const sites = await warMap(db, n), lord = await isLord(db, m), label = (id: string) => sites.find(s => s.id === id)?.name || id
   if (!sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
@@ -26,7 +28,7 @@ export async function WarRoom({ a }: { a: Actor }) {
   const reports = await rows(db, `SELECT r.* FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
     WHERE r.house=$1 ORDER BY r.cycle DESC,r.army`, [m.house])
   return <Page title="Conseil de guerre" room={room} kicker={m.name}>
-    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
+    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
     <section id="armees"><Panel title="Armées de la Maison">
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
@@ -62,6 +64,8 @@ export async function WarRoom({ a }: { a: Actor }) {
     <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
       {reports.map(r => {
         const b = r.result
+        if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
+          <p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
           <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
           {b.bataille?.verdict && <figure><img className="war-result" src={'/art/fresques/'+({'victoire':'defile-imperial','défaite':'croisade-des-cendres','statu quo':'paix-des-trois-voix'}[b.bataille.verdict as 'victoire'|'défaite'|'statu quo'])+'-lecture.webp'} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}

@@ -74,6 +74,12 @@ export async function resolveFreight(db: Db, cycle: number) {
       }
       await post(db, { id: 'fret/départ/' + f.id, cycle, kind: 'départ-fret', label: 'Départ du convoi local', detail: { convoi: f.id, house: f.house } }, moves)
     }
+    if (await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2 AND house<>$3',[cycle,f.destination,f.house])) {
+      result.résultat='En attente de la levée du blocus'
+      await db.query('UPDATE eco_freight SET reason=$2 WHERE id=$1',[f.id,result.résultat])
+      results.push(result)
+      continue
+    }
     const { used, cap } = await storage(db, f.destination, cycle)
     const accepts = await one(db, 'SELECT 1 FROM fiefs WHERE id=$1 AND holder=$2 AND controller=$2', [f.destination, f.house])
     if (!accepts || materials.some(k => used[k] + lot[k] > cap[k])) {

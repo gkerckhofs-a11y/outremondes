@@ -1,3 +1,4 @@
+import { dockProjectBlock } from './war-orbit'
 import { cohortsEnabled, isLord } from './war-command'
 import { facilityBlock } from './professional-sciences'
 import { militaryProjectBlock } from './war-cycle'
@@ -26,6 +27,7 @@ export async function reliefUsed(db: Db, house: string, cycle: number) {
 }
 export async function projectBlock(db: Db, house: string, fief: string, cycle: number, task: string, building: string, ownId?: string) {
   if (!await control(db, house, fief)) return 'Le titre et le contrôle de ce fief sont requis.'
+  if (['légion','escadre'].includes(task) && await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2 AND house<>$3',[cycle,fief,house])) return 'Un blocus empêche le renfort de ce fief.'
   const mode = await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [house, cycle])
   const existing = await one(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND kind=$2', [fief, building])
   if (task === 'réparer') {
@@ -34,6 +36,10 @@ export async function projectBlock(db: Db, house: string, fief: string, cycle: n
     if (!ownId) return 'Les trois accords de l’établissement sont nécessaires.'
     const reason=await facilityBlock(db,ownId,cycle)
     if(reason)return reason
+  } else if (task === 'chantier naval' || task === 'escadre') {
+    if (building !== task) return 'Modèle orbital inconnu.'
+    const reason = await dockProjectBlock(db,house,fief,cycle,task,ownId)
+    if(reason) return reason
   } else if (task === 'légion' || task === 'fortification') {
     const reason = await militaryProjectBlock(db,house,fief,cycle,task,building,ownId)
     if (reason) return reason
@@ -72,7 +78,7 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   }
   requireThat(f.operation === 'projet', 'opération', 'Opération inconnue.')
   const [task, building, ...extra] = field(f, 'modèle', 100).split('/')
-  requireThat(Object.hasOwn(projectCosts, task) && ['entrepôt', 'fortification', 'exploitation', 'légion'].includes(building) && !extra.length, 'projet', 'Modèle de projet inconnu.')
+  requireThat(Object.hasOwn(projectCosts, task) && ['entrepôt', 'fortification', 'exploitation', 'légion', 'escadre', 'chantier naval'].includes(building) && !extra.length, 'projet', 'Modèle de projet inconnu.')
   const existing = await one(db, 'SELECT * FROM eco_projects WHERE id=$1', [id])
   if (existing) {
     requireThat(existing.actor === a.id && existing.house === house && existing.fief === fief && existing.cycle === cycle &&
@@ -82,12 +88,14 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   const block = await projectBlock(db, house, fief, cycle, task, building)
   requireThat(!block, 'projet', block)
   let slot:number|null=null
-  if (task==='légion' && await cohortsEnabled(db,cycle)) {
+  if (task==='escadre' || task==='légion' && await cohortsEnabled(db,cycle)) {
     requireThat(await isLord(db,member),'mandat','Le titulaire valide le recrutement de cohortes.')
-    const free=await one(db,`SELECT slot FROM generate_series(1,2) slot WHERE NOT EXISTS(
-      SELECT FROM eco_projects WHERE fief=$1 AND cycle=$2 AND recruit_slot=slot AND state IN ('préparé','exécuté')
-    ) ORDER BY slot LIMIT 1`,[fief,cycle])
-    requireThat(free,'créneau','Les deux recrutements de ce fief sont déjà préparés.')
+    const module=await one(db,'SELECT parameters FROM individual_cycle_modules WHERE cycle=$1 AND module=$2',[cycle,task==='escadre'?'orbite':'cohortes'])
+    const limit=Number(module?.parameters.renforts??2)
+    const free=await one(db,`SELECT slot FROM generate_series(1,$4::int) slot WHERE NOT EXISTS(
+      SELECT FROM eco_projects WHERE fief=$1 AND cycle=$2 AND task=$3 AND recruit_slot=slot AND state IN ('préparé','exécuté')
+    ) ORDER BY slot LIMIT 1`,[fief,cycle,task,limit])
+    requireThat(free,'créneau','Le plafond de recrutement de ce fief est atteint.')
     slot=free.slot
   } else requireThat(!await one(db,"SELECT 1 FROM eco_projects WHERE fief=$1 AND cycle=$2 AND recruit_slot IS NULL AND state IN ('préparé','exécuté')",[fief,cycle]),'créneau','Un projet occupe déjà ce créneau.')
   await db.query('INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building,recruit_slot) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,cycle,house,fief,a.id,task,building,slot])

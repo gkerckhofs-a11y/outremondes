@@ -7,6 +7,8 @@ import {CommercialOffice} from '../../ui/commerce-office'
 import {allowed,pool} from '../../lib/db'
 import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
+import { Workshop, Health } from '../../ui/workshops'
+import { OrbitalDesk } from '../../ui/orbital'
 import { WarRoom, WarOffice } from '../../ui/war'
 import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
 import { IndividualSettings } from '../../ui/individual-settings'
@@ -115,6 +117,9 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='pass')return <PassDesk a={privatePage()}/>
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
+        if (id === 'ateliers') return <Workshop a={privatePage()}/>
+        if (id === 'sante') return <Health a={privatePage()}/>
+        if (id === 'flottilles') return <OrbitalDesk a={privatePage()} />
         if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} />
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />
         if (id === 'chroniques-militaires') return <WarChronicle a={privatePage()} />
@@ -138,6 +143,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
+        if (id === 'ateliers') return <Workshop a={privatePage()} staff/>
         if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />

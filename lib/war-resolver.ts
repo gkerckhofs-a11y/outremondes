@@ -3,7 +3,7 @@ export type Site = { id: string; system: string; holder: string; controller: str
 export type Legion = { id: string; paid: boolean }
 export type Army = { id: string; house: string; origin: string; units: Legion[] }
 export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir'
-export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[] }
+export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[]; carrier?: string }
 export type Side = { group: string | null; strength: number; supports: string[] }
 export type Battle = { type: 'assaut' | 'rencontre'; site: string | null; defenders: Side | null; attackers: Side[]; winner: string | null }
 export function battleVerdict(battle:Battle, group:string): 'victoire'|'statu quo'|'défaite' {
@@ -144,7 +144,7 @@ export function resolveLand(sites: Site[], input: Army[], orders: Record<string,
   for (const g of armies) {
     const o = order(g)
     if (o.action === 'marcher' && o.target && paidCount(g) && !held.has(g.origin) &&
-      !reserved.has(o.target) && free(g.id, o.target)) add(claims, o.target, g.id)
+      !reserved.has(o.target) && (free(g.id, o.target) || Boolean(o.carrier && nodes.get(o.target)?.controller===g.house && !at.has(o.target) && !held.has(o.target)))) add(claims, o.target, g.id)
   }
   for (const [dest, ids] of claims) if (ids.length === 1) moving.set(ids[0], dest)
   const positions = armies.map(g => {

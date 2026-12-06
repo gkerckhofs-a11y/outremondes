@@ -148,6 +148,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
               {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
               {canBrowseExploration && <a href="/jeu/exploration">Mon carnet d’exploration</a>}
               {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
+              <a href="/jeu/table-de-guerre">Table de guerre</a>
+              {await individualModule(db,'ateliers') && <a href="/jeu/ateliers">Mon atelier et mon grimoire</a>}
+              {await individualModule(db,'santé') && <a href="/jeu/sante">Santé de mon personnage</a>}
               {landPilot && <a href="/jeu/armees">Mes armées</a>}
               {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}
               {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}

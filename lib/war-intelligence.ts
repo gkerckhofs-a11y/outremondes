@@ -38,7 +38,7 @@ export async function intelligenceAction(db:Db,a:Actor,f:Fields) {
 export async function recordCommanders(db:Db,n:number) {
   await db.query(`INSERT INTO war_command_roll(cycle,army,person,house)
     SELECT $1,g.id,p.id,g.house FROM war_groups g LEFT JOIN war_commands c ON c.army=g.id AND c.cycle=$1
-    LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house WHERE g.place IS NOT NULL`,[n])
+    LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house WHERE g.place IS NOT NULL OR g.orbit IS NOT NULL`,[n])
 }
 export async function recordGlory(db:Db,n:number,battles:Battle[],ancestralRecaptures:Set<string>) {
   for(const entry of await rows(db,'SELECT army,house FROM war_command_roll WHERE cycle=$1 ORDER BY army',[n])) {

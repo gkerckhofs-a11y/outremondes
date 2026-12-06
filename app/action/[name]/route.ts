@@ -1,6 +1,9 @@
 import { intelligenceAction } from '../../../lib/war-intelligence'
 import { fiscalAction } from '../../../lib/feudal-tax'
 import {pilotAction} from '../../../lib/pilot-observation'
+import { workshopAction } from '../../../lib/workshops'
+import { healthAction } from '../../../lib/fictional-health'
+import { navalAction } from '../../../lib/war-orbit'
 import {commerce,commercialStaff} from '../../../lib/pass-actions'
 import {encounterAction} from '../../../lib/encounter-actions'
 import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
@@ -208,6 +211,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'fiscalité':
               await fiscalAction(db, a, f)
+              break
+            case 'ateliers':
+              await workshopAction(db,a,f); break
+            case 'santé':
+              await healthAction(db,a,f); break
+            case 'orbite':
+              await navalAction(db, a, f)
+              msg = "Opération orbitale enregistrée."
               break
             case 'guerre':
               await warAction(db,a,f)

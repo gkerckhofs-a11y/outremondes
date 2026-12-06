@@ -14,7 +14,7 @@ export type Profile = keyof typeof profiles
 export const standardCapacity = { V: 20, A: 20, N: 10 }
 export const warehouseExtra = 10
 export const relief = { unitPrice: 3, limit: 2 }
-export const projectCosts = { réparer: { C: 2, A: 1 }, entrepôt: { C: 3, A: 2 }, légion: { C: 2, A: 2 }, fortification: { C: 4, A: 3 }, établissement: { C: 3, A: 2 } } as const
+export const projectCosts = { 'chantier naval': { C: 5, A: 4 }, escadre: { C: 3, A: 3 }, réparer: { C: 2, A: 1 }, entrepôt: { C: 3, A: 2 }, légion: { C: 2, A: 2 }, fortification: { C: 4, A: 3 }, établissement: { C: 3, A: 2 } } as const
 export function yieldLabel(profile: Profile) {
   return resources.filter(r => profiles[profile][r] > 0).map(r => profiles[profile][r] + ' ' + r).join(' · ') || 'Aucune production'
 }

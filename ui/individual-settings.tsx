@@ -7,7 +7,7 @@ import { Btn, Form, Input, Page, Panel, Select } from './shared'
 type SettingsRow = {
   module: IndividualModule
   enabled: boolean
-  parameters: { dotation?: number; couts?: Record<string, number> } & Partial<Record<keyof typeof defaultCivilTerms, number>>
+  parameters: { renforts?: number; dotation?: number; couts?: Record<string, number> } & Partial<Record<keyof typeof defaultCivilTerms, number>>
 }
 const civilLabels: Record<keyof typeof defaultCivilTerms, string> = {
   tarifLocal: 'Trajet dans un même système · C',
@@ -29,6 +29,7 @@ export async function IndividualSettings({ a }: { a: Actor }) {
   return <Page title="Économie individuelle" kicker="Réglages de la campagne d’essai">
     <p>Les réglages s’appliquent à l’ouverture du prochain cycle. La régie peut simuler cette ouverture avant de la confirmer.</p>
     <nav className="subnav" aria-label="Régie économique">
+      <a href="/regie/ateliers">Ateliers et scènes de santé</a>
       <a href="/regie/fiscalite">Clauses fiscales</a>
       <a href="/regie/economie">Cycles et bilans</a>
       <a href="/regie/exploration">Sites d’exploration</a>
@@ -46,6 +47,7 @@ export async function IndividualSettings({ a }: { a: Actor }) {
               <Input key={kind} name={'cout_' + kind} label={'Coût en PA · ' + kind} type="number"
                 value={String(current?.parameters.couts?.[kind] ?? fallback)} required />)}
           </>}
+          {(module === 'orbite' || module === 'cohortes') && <Input name="renforts" type="number" label="Plafond de renforts par fief et par cycle (1 à 3)" value={String(current?.parameters.renforts ?? 2)} required/>}
           {module === 'voyages' && (Object.keys(defaultCivilTerms) as (keyof typeof defaultCivilTerms)[]).map(key =>
             <Input key={key} name={key} label={civilLabels[key]} type="number"
               value={String(current?.parameters[key] ?? defaultCivilTerms[key])} required />)}

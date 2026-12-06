@@ -19,10 +19,10 @@ export const isLord = async (db: Db, member: { id?: string; house?: string }) =>
 export async function commandRight(db: Db, actor: string, army: string, cycle: number) {
   const member = await activeMember(db, actor)
   if (!member) return undefined
-  const charge = await one(db, `SELECT g.house,g.place,g.depot,w.credits,w.decision,w.revision AS warrant_revision,c.officer,c.deputy,coalesce(c.revision,0) revision,
+  const charge = await one(db, `SELECT g.house,g.place,g.orbit,g.orbital,g.depot,w.credits,w.decision,w.revision AS warrant_revision,c.officer,c.deputy,coalesce(c.revision,0) revision,
     m.mode FROM war_groups g JOIN war_warrants w ON w.house=g.house AND w.cycle=$2 AND w.active
     JOIN eco_modes m ON m.house=g.house AND m.cycle=w.cycle LEFT JOIN war_commands c ON c.army=g.id AND c.cycle=w.cycle
-    WHERE g.id=$1 AND g.place IS NOT NULL AND g.house=$3`, [army, cycle, member.house])
+    WHERE g.id=$1 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND g.house=$3`, [army, cycle, member.house])
   if (!charge) return undefined
   if (await isLord(db, member) || member.skills.includes('COMMANDEMENT') && [charge.officer, charge.deputy].includes(actor)) return charge
 }
@@ -74,8 +74,8 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   requireThat(member && await warEnabled(db), 'campagne', 'Le conseil de guerre est indisponible.')
   const army = field(f, 'groupe', 200)
   if (f.operation === 'entretien' || f.operation === 'nommer') {
-    requireThat(await cohortsEnabled(db,n) && await isLord(db,member),'mandat','Le titulaire décide pour sa légion dans le cycle V2.')
-    const group=await one(db,'SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND place IS NOT NULL',[army,member.house])
+    requireThat(await isLord(db,member),'mandat','Le titulaire décide pour sa légion dans le cycle V2.')
+    const group=await one(db,`SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND ((place IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$3)) OR (orbit IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='orbite' AND cycle=$3)))`,[army,member.house,n])
     requireThat(group,'groupe','Légion indisponible.')
     if (f.operation==='nommer') {
       await db.query('UPDATE war_groups SET display_name=$2 WHERE id=$1',[army,field(f,'nom',80)])
@@ -110,7 +110,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
       [n, army, f.officier || null, f.suppleant || null])
     return
   }
-  requireThat(f.operation === 'ordre', 'ordre', 'Action de commandement inconnue.')
+  requireThat(!right.orbital && f.operation === 'ordre', 'ordre', 'Action de commandement inconnue.')
   const sites = await warMap(db, n), here = sites.find(s => s.id === right.place)!
   const action = f.ordre as Action
   requireThat(actions.includes(action), 'ordre', 'Ordre inconnu.')

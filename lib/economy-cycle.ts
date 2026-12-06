@@ -16,6 +16,8 @@ import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
 import { resolveCivilJourneys } from './civil-travel'
 
+import { expireWork } from './workshops'
+import { launchSquadron } from './war-orbit'
 import { applicablePolicies, postLevy } from './feudal-tax'
 
 async function openBooks(db: Db, n: number) {
@@ -34,6 +36,7 @@ async function openBooks(db: Db, n: number) {
   const effects = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='exécuté' ORDER BY id", [n - 1])) {
     if (p.task === 'établissement') await db.query("UPDATE pro_facilities SET state='actif',active_from=$2 WHERE id=$1 AND state='construit'",[p.id,n])
+    else if (p.task === 'escadre') await launchSquadron(db,n,p.house,p.fief,p.id)
     else if (p.task === 'légion') await registerLegion(db,n,p.house,p.fief,'projet-'+p.id)
     else if (p.task === 'réparer') await db.query('UPDATE eco_buildings SET damaged=false WHERE fief=$1 AND kind=$2', [p.fief, p.building])
     else await db.query('INSERT INTO eco_buildings(fief,kind,active_from,source) VALUES($1,$2,$3,$4)', [p.fief, p.building, n, p.id])
@@ -90,6 +93,7 @@ async function openBooks(db: Db, n: number) {
 }
 async function closeBooks(db: Db, n: number) {
   const civilArrivals = await resolveCivilJourneys(db, n)
+  const expiredWork=await expireWork(db,n)
   const charges = []
   // Charges follow the opening snapshot. A change during a cycle cannot create a second bill.
   const due = await administrationDue(db, n)
@@ -104,7 +108,7 @@ async function closeBooks(db: Db, n: number) {
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
   const professions = await closeProfessions(db,n)
-  return { ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  return { ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {
