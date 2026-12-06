@@ -8,7 +8,7 @@ export async function PilotGuide() {
   return <Page title="Jouer un cycle du pilote" kicker="Campagne d’essai">
     <Panel title="Avant le gel">
       <p>Votre Conseil prépare son budget. Le titulaire ou l’Argentier mandaté peut répartir des crédits entre les bourses. Votre inventaire et le trésor de la Maison ont chacun leur registre.</p>
-      <p>Une Maison suzeraine peut appliquer le forfait prévu par un hommage accepté. La perception se fait à l’ouverture, sur les recettes des fiefs productifs que son vassal direct détient et contrôle. Les sommes reçues des propres vassaux du payeur sont exclues de l’assiette.</p>
+      <p>Une Maison suzeraine peut appliquer le forfait prévu par un hommage accepté. La perception se fait à l’ouverture, sur les recettes des fiefs productifs que son vassal direct détient et contrôle. Le Conseil féodal et le Bureau de l’Argentier affichent la prévision par fief et le montant que conserve le vassal. Les sommes reçues des propres vassaux du payeur sont exclues de l’assiette.</p>
       <nav className="subnav"><a href="/jeu/intendance">Intendance</a><a href="/jeu/fiscalite">Conseil féodal et reçus</a><a href="/jeu/possessions">Mes possessions</a></nav>
     </Panel>
     <Panel title="Donner un ordre">
@@ -19,8 +19,8 @@ export async function PilotGuide() {
       <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/flottilles">Flottilles</a><a href="/jeu/alliances-militaires">Signer un traité</a></nav>
     </Panel>
     <Panel title="Après la publication">
-      <p>Dans « Campagne », choisissez le cycle publié. Alternez entre le départ et l’arrivée, puis sélectionnez le fief pour lire l’issue du combat. La projection publique convient à une salle de jeu. Le Conseil conserve les comptes rendus privés.</p>
-      <nav className="subnav"><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a></nav>
+      <p>Dans « Archives de campagne », choisissez le cycle publié, puis « Relire le cycle ». Suivez une formation à travers les étapes Départ, Engagement et Bilan. Sélectionnez le fief pour voir à qui il appartient et qui le contrôle. La projection publique convient à une salle de jeu. Le Conseil conserve les comptes rendus privés.</p>
+      <nav className="subnav"><a href="/decouvrir/campagne-de-ronce">Exercice de Ronce</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a></nav>
     </Panel>
     <Panel title="Entre deux assemblées">
       <p>Un voyageur peut explorer les sites accessibles et rapporter des composants. À l’atelier, le personnage qui connaît le plan engage ses composants et ses points d’activité. Il peut vérifier les ressources réservées, annuler sa commande ou retirer l’objet terminé.</p>
