@@ -16,6 +16,8 @@
       "bourses": 220,
       "cohortes_finales": 24,
       "ecritures": 3476,
+      "maisons_protegees_en_attente": 0,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -31,6 +33,8 @@
       "bourses": 196,
       "cohortes_finales": 24,
       "ecritures": 2860,
+      "maisons_protegees_en_attente": 0,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -46,6 +50,8 @@
       "bourses": 310,
       "cohortes_finales": 48,
       "ecritures": 6848,
+      "maisons_protegees_en_attente": 0,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -61,6 +67,8 @@
       "bourses": 286,
       "cohortes_finales": 48,
       "ecritures": 5614,
+      "maisons_protegees_en_attente": 0,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -76,6 +84,8 @@
       "bourses": 418,
       "cohortes_finales": 77,
       "ecritures": 10891,
+      "maisons_protegees_en_attente": 0,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -91,6 +101,8 @@
       "bourses": 394,
       "cohortes_finales": 77,
       "ecritures": 8911,
+      "maisons_protegees_en_attente": 0,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -106,6 +118,8 @@
       "bourses": 490,
       "cohortes_finales": 77,
       "ecritures": 10987,
+      "maisons_protegees_en_attente": 24,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     },
     {
@@ -121,6 +135,8 @@
       "bourses": 466,
       "cohortes_finales": 77,
       "ecritures": 9007,
+      "maisons_protegees_en_attente": 24,
+      "avis_maisons_en_attente": 0,
       "erreurs_lien_direct": 0
     }
   ]

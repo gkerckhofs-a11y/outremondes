@@ -1,3 +1,4 @@
+import { HealthEditor } from './health-editor'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
@@ -42,6 +43,7 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
     {!staff && <Panel title="Travaux et créations">{!desk.jobs.length&&<Empty>Aucune fabrication en cours.</Empty>}{desk.jobs.map(j=><article key={j.id}><h3>{j.name}</h3><p>Cycle {j.cycle} · {j.state}</p>
       {j.state==='préparé' && ['achever','annuler'].map(op=><Form key={op} action="ateliers" back={back} values={{operation:op,id:j.id,cycle:j.cycle,recette:j.recipe,edition:j.edition}}>
         <Btn>{op==='achever'?'Achever la fabrication':'Annuler et libérer les réserves'}</Btn></Form>)}</article>)}</Panel>}
+    {staff && <HealthEditor people={people} open={!!await individualModule(db,'santé')}/>}
     {staff && await individualModule(db,'santé') && <Panel title="Proposer une scène de santé"><Form action="santé" back={back} values={{operation:'proposer',id:randomUUID()}}>
       <Select name="patient" label="Personnage" items={people.map(p=>[p.id,p.name])} required/><Select name="symptome" label="État fictionnel" items={fictionalSymptoms} required/>
       <Input name="cause" label="Indice de jeu réservé à l’examen" required/><Input name="heures" type="number" label="Durée maximale en heures" value="24" required/><Btn>Inviter le joueur</Btn></Form></Panel>}
@@ -54,11 +56,12 @@ export async function Health({a}:{a:Actor}){
     <Panel title="Scènes de jeu">{!desk.cases.length && <Empty>Aucune scène proposée.</Empty>}{desk.cases.map(c=>{
       const values={id:c.id,version:c.revision},active=c.live&&c.state!=='clos'
       return <article className="article" key={c.id}><h3>{c.symptom}</h3><p>{c.name} · {c.live?c.state:'Échu'} · {new Date(c.until_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
+        {c.edition&&<><p>Édition {c.edition} · {c.severity}</p><p>{c.constraint_text}</p><p>{c.adjustment}</p></>}
         {c.patient && active && c.state==='proposé' && <Form action="santé" back={health} values={{...values,operation:'accepter'}}><Btn>Participer à la scène</Btn></Form>}
         {c.patient && active && c.state==='actif' && <Form action="santé" back={health} values={{...values,operation:'autoriser'}}>
           <Select name="medecin" label="Médecin autorisé à examiner mon personnage" items={desk.doctors.map(d=>[d.id,d.name])} required/><Btn>Autoriser l’examen</Btn></Form>}
         {!c.patient && !c.examined && <Form action="santé" back={health} values={{...values,operation:'examiner'}}><Btn>Consulter l’indice de la scène</Btn></Form>}
-        {!c.patient && c.examined && <><p>{c.finding}</p><Form action="santé" back={health} values={{...values,operation:'proposer-soin'}}>
+        {!c.patient && c.examined && <><p>{c.finding}</p>{c.remedy&&<p>{c.remedy}</p>}<Form action="santé" back={health} values={{...values,operation:'proposer-soin'}}>
           <Area name="note" label="Compte rendu fictionnel" required/><Input name="soin" label="Soin proposé en jeu" required/><Btn>Soumettre au patient</Btn></Form></>}
         {c.treatment && <p>{c.note} · {c.treatment}</p>}
         {c.patient && active && c.treatment && <Form action="santé" back={health} values={{...values,operation:'consentir-soin'}}><Btn>Accepter le soin et clore la scène</Btn></Form>}

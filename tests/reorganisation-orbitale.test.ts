@@ -19,7 +19,7 @@ test('Une escadre se détache puis rejoint sa flottille avec deux ordres concord
       for(const module of ['orbite','cohortes'])await configureIndividualModule(c,f.staff,{actif:'oui',module})
       await post(c,{id:'dotation/escadres',cycle:null,kind:'essai',label:'Approvisionnement du scénario',detail:{}},[
         {asset:'C',units:25,from:'source:essai',to:houseAccount(amber)},
-        ...[a0,a1].map(fief=>({asset:'V' as const,units:4,from:'source:essai',to:houseAccount(amber),fief})),
+        ...[a0,a1].map(fief=>({asset:'V' as const,units:8,from:'source:essai',to:houseAccount(amber),fief})),
         ...[a0,a1].map(fief=>({asset:'N' as const,units:2,from:'source:essai',to:porters,fief})),
       ])
     })
@@ -42,6 +42,13 @@ test('Une escadre se détache puis rejoint sa flottille avec deux ordres concord
       assert.equal((await groups()).find(s=>s.id===unit)?.army,n===3?original:detached)
       assert.equal(await available(db,porters,'C'),n===3?6:3)
     }
+    await publishStep(f.staff,4,'ouvrir');await warrant(f.staff,amber,4,12)
+    await transaction(c=>navalAction(c,f.staff,{operation:'passage',cycle:'4',groupe:original,destination:'solance',depot:a0,actif:'oui'}))
+    const sail={operation:'ordre',ordre:'naviguer',cycle:'4',groupe:original,cible:'solance',version:'0',depot:a0}
+    await assert.rejects(transaction(c=>navalAction(c,f.lord,{...sail,depot:a1})),{code:'dépôt'})
+    await transaction(c=>navalAction(c,f.lord,sail));await freeze(f.staff,4);await publishStep(f.staff,4,'publier')
+    assert.deepEqual(await one(db,'SELECT orbit,depot FROM war_groups WHERE id=$1',[original]),{orbit:'solance',depot:a1})
+    await publishStep(f.staff,5,'ouvrir');await freeze(f.staff,5);await publishStep(f.staff,5,'publier')
     assert.equal((await groups()).length,2)
     assert.equal((await one(db,'SELECT orbit FROM war_groups WHERE id=$1',[detached]))?.orbit,null)
   }finally{await closeTestPool(pool());await cluster.stop()}

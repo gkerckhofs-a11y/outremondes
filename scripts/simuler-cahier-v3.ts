@@ -92,8 +92,11 @@ try {
     (SELECT sum(total)::int FROM eco_balances WHERE owner LIKE 'personne:%' AND resource='C') AS bourses,
     (SELECT count(*)::int FROM war_units WHERE retired IS NULL) AS cohortes_finales,
     (SELECT count(*)::int FROM eco_moves) AS ecritures,
+    (SELECT count(*)::int FROM welcome_waitlist WHERE protected AND house LIKE 'sim-%') AS maisons_protegees_en_attente,
+    (SELECT count(*)::int FROM fiscal_assessments f JOIN welcome_waitlist w ON w.house=f.vassal WHERE w.protected) AS avis_maisons_en_attente,
     (SELECT count(*)::int FROM fiscal_assessments f JOIN houses h ON h.id=f.vassal WHERE h.overlord<>f.liege) AS erreurs_lien_direct`)
   assert.equal(metrics!.cycles,26);assert.equal(metrics!.prelevements,metrics!.reversements)
+  assert.equal(metrics!.maisons_protegees_en_attente,size-titled);assert.equal(metrics!.avis_maisons_en_attente,0)
   assert.equal(metrics!.erreurs_lien_direct,0); assert.equal(metrics!.bourses,3*size+distributions)
   console.log(JSON.stringify({maisons:size,fiefs:titled,en_attente:size-titled,fiscalite:tax,distributions,...metrics}))
 } finally { await closeTestPool(pool()); await cluster.stop() }

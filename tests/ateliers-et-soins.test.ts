@@ -64,3 +64,28 @@ test('Le patient choisit le médecin, autorise la lecture puis accepte le soin o
   assert.deepEqual((await healthDesk(pool(),f.officer))?.cases,[])
   assert.equal((await healthDesk(pool(),f.member))?.cases[0].state,'clos')
 })
+
+test('Une édition de santé annonce les informations par rôle et reste fidèle après programmation ou retrait',async()=>{
+  const id=randomUUID(),scene=randomUUID(),offer={id:scene,operation:'proposer',patient:f.member.person,modele:id+'/1'}
+  const draft={id,edition:'1',operation:'brouillon',nom:'Reflet du Sillage',symptome:'Les sceaux paraissent argentés',gravite:'légère',heures:'10',
+    jeu:'Demander au bibliothécaire de décrire le sceau.',adaptation:'Le greffe peut fournir un dessin.',cause:'Poussière du miroir astral',issue:'Faire tinter le sceau du musée.'}
+  const submit=(who:typeof f.member,form:Fields)=>transaction(db=>healthAction(db,who,form))
+  await assert.rejects(submit(f.member,draft))
+  await submit(f.staff,draft)
+  await assert.rejects(submit(f.staff,offer),{code:'scène'})
+  await submit(f.staff,{id,edition:'1',operation:'publier-modèle'})
+  await submit(f.staff,offer)
+  await submit(f.staff,{...draft,edition:'2',symptome:'Édition future'})
+  await submit(f.staff,{id,edition:'2',operation:'publier-modèle',date:'2099-12-10T18:00+01:00'})
+  await assert.rejects(submit(f.staff,{...offer,id:randomUUID(),modele:id+'/2'}),{code:'scène'})
+  await submit(f.staff,{id,edition:'1',operation:'retirer-modèle'})
+  await assert.rejects(submit(f.staff,{...offer,id:randomUUID()}),{code:'scène'})
+  const visible=(await healthDesk(pool(),f.member))?.cases.find(s=>s.id===scene)
+  assert.equal(visible?.severity,'légère');assert.equal(visible?.adjustment,draft.adaptation)
+  assert.ok(!JSON.stringify(visible).includes(draft.cause));assert.ok(!JSON.stringify(visible).includes(draft.issue))
+  await submit(f.member,{id:scene,operation:'accepter',version:'1'})
+  await submit(f.member,{id:scene,operation:'autoriser',version:'2',medecin:f.officer.person})
+  await submit(f.officer,{id:scene,operation:'examiner',version:'3'})
+  const exam=(await healthDesk(pool(),f.officer))?.cases.find(s=>s.id===scene)
+  assert.equal(exam?.finding,draft.cause);assert.equal(exam?.remedy,draft.issue);assert.equal(exam?.edition,1)
+})

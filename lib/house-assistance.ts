@@ -1,3 +1,4 @@
+import { bookFreightPassage,completeFreightPassage,freightRoute,freightTerms,releaseUnusedFreight } from './assistance-freight'
 import { field,one,rows,requireThat,audit,type Actor,type Db,type Fields } from './db'
 import { activeMember,available,houseAccount,post,storage } from './economy-ledger'
 import { requireIndividualModule } from './individual-modules'
@@ -17,12 +18,6 @@ async function qualified(db:Db,p:Pact){
 async function groupAvailable(db:Db,p:Pact){
   return one(db,`SELECT g.*,f.system_name AS system,count(u.id)::int AS strength FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
     LEFT JOIN fiefs f ON f.id=g.place WHERE g.id=$1 AND g.house=$2 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) GROUP BY g.id,f.system_name`,[p.army,p.giver])
-}
-async function localRoute(db:Db,p:Pact) {
-  return one(db,`SELECT 1 FROM fiefs a JOIN fiefs b ON b.system_name=a.system_name
-    WHERE a.id=$1 AND a.holder=$2 AND a.controller=$2 AND b.id=$3 AND b.holder=$4 AND b.controller=$4
-    AND a.id<>b.id AND a.reserved_for IS NULL AND b.reserved_for IS NULL AND a.kind NOT IN('fermé','protégé') AND b.kind NOT IN('fermé','protégé')
-    AND NOT EXISTS(SELECT FROM welcome_worlds w WHERE w.fief IN(a.id,b.id) AND w.opening<>'ouvert')`,[p.origin,p.giver,p.destination,p.receiver])
 }
 async function deliverGroup(db:Db,p:Pact,n:number){
   const g=await groupAvailable(db,p)
@@ -50,7 +45,9 @@ async function deliverGroup(db:Db,p:Pact,n:number){
 }
 
 export async function assistanceAction(db:Db,a:Actor,f:Fields){
-  const {cycle}=await requireIndividualModule(db,'assistance',Number(f.cycle)),id=uuid(f.id),m=await activeMember(db,a.id)
+  const {cycle}=await requireIndividualModule(db,'assistance',Number(f.cycle)),id=uuid(f.id)
+  if(f.operation==='visa')return bookFreightPassage(db,a,id,cycle,f)
+  const m=await activeMember(db,a.id)
   requireThat(m && await titular(db,a.id,m.house),'mandat','Le titulaire actuel signe pour sa Maison.')
   let p=await one<Pact>(db,'SELECT * FROM house_assistance WHERE id=$1 FOR UPDATE',[id])
   if(f.operation==='proposer'){
@@ -60,6 +57,7 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
     requireThat(!material||['A','V','N'].includes(asset),'stock','Choisissez une matière stratégique.')
     const army=group?field(f,'groupe',200):null,origin=material?field(f,'origine',160):null,destination=material||['cession','prêt-groupe'].includes(kind)?field(f,'destination',160):null
     if(p){requireThat(p.cycle===cycle && p.signer===a.id && p.receiver===receiver && p.kind===kind && p.units===units && p.asset===asset && p.army===army && p.origin===origin && p.destination===destination && p.due===due && p.terms===terms,'référence','Contrat différent sous cette référence.');return}
+    if(material)requireThat(await freightRoute(db,{id,giver:m.house,receiver,origin,destination}),'route','Choisissez deux dépôts légitimes du même système ou reliés par une Porte directe.')
     if(group)requireThat(await one(db,'SELECT 1 FROM war_groups WHERE id=$1 AND house=$2 AND (place IS NOT NULL OR orbit IS NOT NULL)',[army,m.house]),'groupe','Choisissez un groupe actif de votre Maison.')
     await db.query(`INSERT INTO house_assistance(id,cycle,giver,receiver,kind,units,asset,army,origin,destination,due,terms,signer)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,[id,cycle,m.house,receiver,kind,units,asset,army,origin,destination,due,terms,a.id])
@@ -67,6 +65,16 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
     return
   }
   requireThat(p && [p.giver,p.receiver].includes(m.house),'traité','Traité indisponible.')
+  if(f.operation==='rappeler'){
+    requireThat(p.giver===m.house && p.kind.endsWith('matières') && ['retiré','signé'].includes(p.state) && await one(db,'SELECT 1 FROM assistance_routes WHERE pact=$1',[id]),'convoi','Seul l’expéditeur peut rappeler une cargaison en attente de passage.')
+    if(p.state==='retiré')return
+    const owner=houseAccount(p.giver)
+    await post(db,{id:'assistance/rappel/'+id,cycle,kind:'restitution',label:'Cargaison rappelée avant départ',actor:a.id,detail:{contrat:id}},[
+      {asset:p.asset,units:p.units,from:escrow(id),to:owner,fief:p.origin!},{asset:'C',units:3,from:escrow(id),to:owner}])
+    await db.query("UPDATE house_assistance SET state='retiré' WHERE id=$1",[id])
+    await releaseUnusedFreight(db,cycle,id)
+    return
+  }
   if(f.operation==='retirer'||f.operation==='refuser'){
     const expected=f.operation==='retirer'?p.giver:p.receiver,state=f.operation==='retirer'?'retiré':'refusé'
     requireThat(m.house===expected && (p.state==='offert'||p.state===state),'traité','Ce traité a déjà été décidé.')
@@ -78,9 +86,11 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
   p={...p,countersigner:a.id}
   const giver=houseAccount(p.giver),receiver=houseAccount(p.receiver)
   if(p.kind.endsWith('matières')){
-    requireThat(await localRoute(db,p) && await available(db,giver,p.asset,p.origin!)>=p.units && await available(db,giver,'C')>=1,'convoi','Vérifiez les deux dépôts locaux, la cargaison et le crédit de fret.')
+    const route=await freightRoute(db,p),fee=route?.inter?3:1
+    requireThat(route && await available(db,giver,p.asset,p.origin!)>=p.units && await available(db,giver,'C')>=fee,'convoi','Les deux dépôts, la cargaison et les crédits de fret doivent être disponibles.')
+    if(route.inter)await db.query('INSERT INTO assistance_routes VALUES($1,$2,$3)',[p.id,route.start,route.finish])
     await post(db,{id:'assistance/réservation/'+id,cycle,kind:'convoi d’assistance',label:'Cargaison et fret réservés',detail:{contrat:id}},[
-      {asset:p.asset,units:p.units,from:giver,to:escrow(id),fief:p.origin!},{asset:'C',units:1,from:giver,to:escrow(id)}])
+      {asset:p.asset,units:p.units,from:giver,to:escrow(id),fief:p.origin!},{asset:'C',units:fee,from:giver,to:escrow(id)}])
   }else if(p.kind==='don-crédits'||p.kind==='prêt-crédits'){
     requireThat(await available(db,giver,'C')>=p.units,'fonds','Les crédits engagés doivent être disponibles.')
     await post(db,{id:'assistance/versement/'+id,cycle,kind:p.kind,label:'Assistance signée',detail:{contrat:id}},[{asset:'C',units:p.units,from:giver,to:receiver}])
@@ -103,27 +113,33 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
       const asset=p.asset as Material,capacity=await storage(db,p.origin!,n),reverse={...p,giver:p.receiver,receiver:p.giver,origin:p.destination,destination:p.origin}
       const blocked=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.origin])
       const quantity=Math.min(p.remainder,await available(db,receiver,asset,p.destination!),capacity.cap[asset]-capacity.used[asset])
-      if(quantity>0 && !blocked && await localRoute(db,reverse) && await available(db,receiver,'C')>=1){
+      const route=await freightTerms(db,reverse,n,'retour')
+      if(quantity>0 && !blocked && route.legal && route.booked && await available(db,receiver,'C')>=route.fee){
         const transit='transit:retour-allié/'+p.id
-        await post(db,{id:'assistance/retour/'+p.id+'/'+n,cycle:n,kind:'fret allié',label:'Retour de matières prêtées',detail:{contrat:p.id}},[{asset,units:quantity,from:receiver,to:transit,fief:p.destination!},{asset:'C',units:1,from:receiver,to:'puits:fret'}])
+        await post(db,{id:'assistance/retour/'+p.id+'/'+n,cycle:n,kind:'fret allié',label:'Retour de matières prêtées',detail:{contrat:p.id}},[{asset,units:quantity,from:receiver,to:transit,fief:p.destination!},{asset:'C',units:route.fee,from:receiver,to:route.payee}])
         await post(db,{id:'assistance/retour-livré/'+p.id+'/'+n,cycle:n,kind:'livraison alliée',label:'Restitution au prêteur',detail:{contrat:p.id}},[{asset,units:quantity,from:transit,to:giver,fief:p.destination!,arrival:p.origin!}])
         await db.query("UPDATE house_assistance SET remainder=remainder-$2,state=CASE WHEN remainder=$2 THEN 'exécuté' ELSE state END WHERE id=$1",[p.id,quantity])
+        await completeFreightPassage(db,route.booking)
         notes.push({contrat:p.id,restitué:quantity})
       }
     }else if(stage==='après-combats'&&p.kind.endsWith('matières')&&p.state==='signé'){
-      const ship=await localRoute(db,p)&&await qualified(db,p),block=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.destination])
-      const capacity=await storage(db,p.destination!,n),asset=p.asset as Material,accept=ship&&!block&&capacity.used[asset]+p.units<=capacity.cap[asset]
+      const route=await freightTerms(db,p,n,'aller')
+      const ship=route.legal&&await qualified(db,p),block=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.destination])
+      const capacity=await storage(db,p.destination!,n),asset=p.asset as Material,accept=ship&&route.booked&&!block&&capacity.used[asset]+p.units<=capacity.cap[asset]
+      if(route.inter&&ship&&!accept){notes.push({contrat:p.id,attente:true});continue}
       if(accept){
         const transit='transit:assistance/'+p.id
-        await post(db,{id:'assistance/départ/'+p.id,cycle:n,kind:'fret allié',label:'Départ du convoi allié',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:transit,fief:p.origin!},{asset:'C',units:1,from:escrow(p.id),to:'puits:fret'}])
+        await post(db,{id:'assistance/départ/'+p.id,cycle:n,kind:'fret allié',label:'Départ du convoi allié',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:transit,fief:p.origin!},{asset:'C',units:route.fee,from:escrow(p.id),to:route.payee}])
         await post(db,{id:'assistance/remise/'+p.id,cycle:n,kind:'livraison alliée',label:'Arrivée au dépôt allié',detail:{contrat:p.id}},[{asset,units:p.units,from:transit,to:receiver,fief:p.origin!,arrival:p.destination!}])
-      }else await post(db,{id:'assistance/restitution/'+p.id,cycle:n,kind:'restitution',label:'Convoi allié suspendu et rendu',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:giver,fief:p.origin!},{asset:'C',units:1,from:escrow(p.id),to:giver}])
+        await completeFreightPassage(db,route.booking)
+      }else await post(db,{id:'assistance/restitution/'+p.id,cycle:n,kind:'restitution',label:'Convoi allié suspendu et rendu',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:giver,fief:p.origin!},{asset:'C',units:route.fee,from:escrow(p.id),to:giver}])
       const loan=accept&&p.kind==='prêt-matières'
       await db.query('UPDATE house_assistance SET state=$2,remainder=$3 WHERE id=$1',[p.id,loan?'livré':accept?'exécuté':'retiré',loan?p.units:0]);notes.push({contrat:p.id,livré:!!accept})
     }else if(stage==='après-combats'&&['prêt-groupe','appui'].includes(p.kind)&&p.due<=n){
       await db.query("UPDATE house_assistance SET state='échu' WHERE id=$1",[p.id]);notes.push({contrat:p.id,échu:true})
     }
   }
+  if(stage==='après-combats')await releaseUnusedFreight(db,n)
   return notes
 }
 export async function alliedSupport(db:Db,n:number,army:string,giver:string,receiver:string) {

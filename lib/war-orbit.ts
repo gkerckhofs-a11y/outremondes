@@ -119,12 +119,14 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
     if(action==='transporter') requireThat(planet && await one(db,'SELECT 1 FROM war_groups g JOIN fiefs f ON f.id=g.place WHERE g.id=$1 AND f.system_name=$2',[f.principal,systemById.get(fleet.orbit)!.name]),'transport','Désignez la légion à embarquer.')
     if(action==='soutenir') requireThat(['attaque','défense'].includes(f.camp) && f.principal!==fleet.id && await one(db,'SELECT 1 FROM war_groups WHERE id=$1 AND orbit IS NOT NULL',[f.principal]),'soutien','Désignez une flottille principale et son opération.')
     requireThat(retreats.length===new Set(retreats).size && (!f.repli2||f.repli1) && retreats.every(id=>adjacent(fleet.orbit,id)&&controllers.get(id)===fleet.house),'repli','Le repli demande une orbite amie adjacente.')
+    const depot=f.depot||undefined
+    if(depot)requireThat(planets.some(p=>p.id===depot&&p.holder===fleet.house&&p.controller===fleet.house&&orbitId(p.system_name)===fleet.orbit),'dépôt','Choisissez un dépôt légitime du système de départ.')
     const detach=Object.keys(f).filter(k=>k.startsWith('escadre_')&&f[k]==='oui').map(k=>k.slice(8)).sort()
     if(action==='réorganiser'&&detach.length){
       const own=await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL',[fleet.id])
       requireThat(detach.length<=3&&detach.every(id=>own.some(u=>u.id===id)),'escadres','Choisissez uniquement des escadres de cette flottille.')
     }
-    instructions={action,...(action==='réorganiser'&&{detach}),target:crossing||action==='bloquer'?target:'',principal:['transporter','soutenir'].includes(action)?field(f,'principal',200):undefined,side:action==='soutenir'?f.camp:undefined,retreats}
+    instructions={action,depot,...(action==='réorganiser'&&{detach}),target:crossing||action==='bloquer'?target:'',principal:['transporter','soutenir'].includes(action)?field(f,'principal',200):undefined,side:action==='soutenir'?f.camp:undefined,retreats}
   }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
@@ -245,7 +247,8 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
   const invoices=new Map<string,{fleet:Vessel;order:NavalOrder;passage:Passage;fee:number}>()
   for(const fleet of fleets) {
     const p=positions.get(fleet.id),o=accepted.get(fleet.id), held=resolved.held.includes(fleet.orbit)
-    await db.query('UPDATE war_groups SET orbit=$2 WHERE id=$1',[fleet.id,p?.place??null])
+    const arrival=p?.place&&p.place!==fleet.orbit?sites.find(s=>!s.protected&&s.holder===fleet.house&&s.controller===fleet.house&&orbitId(s.system)===p.place):undefined
+    await db.query('UPDATE war_groups SET orbit=$2,depot=coalesce($3,depot) WHERE id=$1',[fleet.id,p?.place??null,arrival?.id??null])
     if(p?.lost.length) await db.query("UPDATE war_units SET retired='perte en orbite' WHERE id=ANY($1)",[p.lost])
     if(p?.dissolved.length) await db.query("UPDATE war_units SET retired='repli orbital impossible' WHERE id=ANY($1)",[p.dissolved])
     const pairing=pending.get(fleet.id),passage=permits.get(fleet.id)

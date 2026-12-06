@@ -16,6 +16,7 @@ export async function PilotGuide() {
       <p>Une légion rassemble jusqu’à trois cohortes. Une flottille rassemble jusqu’à trois escadres et sa force est publique. Pour un débarquement, les commandants de la légion et de la flottille désignent la même destination. Une escadre transporte une cohorte. Les Passeurs enregistrent le passage avant le gel.</p>
       <p>Pour détacher ou regrouper des unités, choisissez Réorganiser. Un groupe déjà en station doit accepter l’arrivée avec son propre ordre. Un siège neutralise le bastion pour le cycle suivant. L’occupation militaire et le titre du fief restent enregistrés séparément.</p>
       <p>Un prêt ou un don entre Maisons demande deux signatures. Pour une garnison prêtée, le prêteur assume l’entretien et les pertes. Le bénéficiaire donne ses ordres dans le registre du traité pendant sa durée.</p>
+      <p>Un convoi de matières coûte 1 C dans le système ou 3 C pour une Porte directe. Pour traverser, les Passeurs réservent une unité de leur Nacre au départ. L’expéditeur peut rappeler une cargaison qui attend encore son passage.</p>
       <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/flottilles">Flottilles</a><a href="/jeu/alliances-militaires">Signer un traité</a></nav>
     </Panel>
     <Panel title="Après la publication">

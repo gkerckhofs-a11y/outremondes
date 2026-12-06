@@ -49,6 +49,8 @@ export async function OrbitalDesk({a}:{a:Actor}) {
         {right && <p>Ordre en cours · {previous?.instructions.action??'tenir'}</p>}
         {right && cycle.trading && modes.filter(m=>(!right.loan||['tenir','défendre'].includes(m.action))&&(!m.targets||m.targets.length)&&(!m.groups||m.groups.length)).map(m=>
           <details className="record" key={m.action}><summary>{m.label}</summary><Form action="orbite" back={back} values={{operation:'ordre',groupe:g.id,cycle:n,version:previous?.revision??0,ordre:m.action}}>
+            {local.some(s=>s.holder===g.house&&s.controller===g.house)&&<Select name="depot" label="Dépôt de vivres dans le système de départ"
+              value={previous?.instructions.depot??right.depot} items={local.filter(s=>s.holder===g.house&&s.controller===g.house).map(s=>[s.id,s.name])}/>}
             {m.targets && <Select name="cible" label="Destination" items={m.targets} required/>}
             {m.action==='réorganiser' && <fieldset><legend>Escadres à transférer</legend>
               {units.map((unit,i)=><label key={unit.id}><input type="checkbox" name={'escadre_'+unit.id} value="oui"/>Escadre {i+1}</label>)}

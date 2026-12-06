@@ -1,3 +1,4 @@
+import { publishedScenarios,writeHealthScenario } from './health-scenarios'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { individualModule, requireIndividualModule } from './individual-modules'
 import { economyTest } from './economy-ledger'
@@ -6,14 +7,20 @@ const symptoms=['Fatigue de traversée','Échos de la Nacre','Blessure de scène
 export const fictionalSymptoms=[...symptoms]
 export async function healthAction(db:Db,a:Actor,f:Fields){
   requireThat(await economyTest(db),'campagne','Ce registre appartient au pilote.')
+  if(['brouillon','publier-modèle','retirer-modèle'].includes(f.operation))return writeHealthScenario(db,a,f)
   const id=uuid(f.id)
   if(f.operation==='proposer'){
     await permit(db,a,'régie');await requireIndividualModule(db,'santé')
     const patient=await one(db,'SELECT id,account FROM pro_players WHERE id=$1',[uuid(f.patient)])
-    const hours=Number(f.heures)
-    requireThat(patient && symptoms.includes(f.symptome) && Number.isInteger(hours)&&hours>=1&&hours<=48,'scène','Choisissez un état fictionnel et une durée de 1 à 48 heures.')
+    const model=f.modele?(await publishedScenarios(db)).find(v=>v.id+'/'+v.edition===f.modele):undefined
+    const hours=model?.duration??Number(f.heures),symptom=model?.symptom??f.symptome
+    requireThat(patient && (f.modele?model:symptoms.includes(symptom)) && Number.isInteger(hours)&&hours>=1&&hours<=48,'scène','Choisissez une édition disponible et une durée de 1 à 48 heures.')
+    const finding=model?.finding??field(f,'cause',300)
+    const previous=await one(db,'SELECT person,symptom,finding FROM health_cases WHERE id=$1',[id])
+    if(previous){requireThat(previous.person===patient.id&&previous.symptom===symptom&&previous.finding===finding,'référence','Ce numéro correspond à une autre scène.');return}
     const result=await db.query(`INSERT INTO health_cases(id,person,state,symptom,finding,until_at,registrar)
-      VALUES($1,$2,'proposé',$3,$4,statement_timestamp()+$5*interval '1 hour',$6) ON CONFLICT DO NOTHING`,[id,patient.id,f.symptome,field(f,'cause',300),hours,a.id])
+      VALUES($1,$2,'proposé',$3,$4,statement_timestamp()+$5*interval '1 hour',$6) ON CONFLICT DO NOTHING`,[id,patient.id,symptom,finding,hours,a.id])
+    if(model&&result.rowCount)await db.query('INSERT INTO health_case_sources VALUES($1,$2,$3)',[id,model.id,model.edition])
     if(result.rowCount)await notify(db,patient.account,'Une scène de santé fictionnelle est proposée dans votre terminal.')
     return
   }
@@ -45,8 +52,8 @@ export async function healthDesk(db:Db,a:Actor){
   const person=await one(db,'SELECT * FROM pro_players WHERE account=$1',[a.id])
   if(!person)return null
   const cases=await rows(db,`SELECT c.id,c.person=$1 AS patient,c.symptom,c.revision,c.state,c.until_at,c.until_at>statement_timestamp() AS live,
-    c.note,c.treatment,c.examined,CASE WHEN c.doctor=$1 AND c.examined THEN c.finding END AS finding,
-    p.name AS name,d.name AS doctor FROM health_cases c JOIN pro_players p ON p.id=c.person LEFT JOIN pro_players d ON d.id=c.doctor
+    c.note,c.treatment,c.examined,s.severity,s.constraint_text,s.adjustment,cs.edition,CASE WHEN c.doctor=$1 AND c.examined THEN s.remedy END AS remedy,CASE WHEN c.doctor=$1 AND c.examined THEN c.finding END AS finding,
+    p.name AS name,d.name AS doctor FROM health_cases c LEFT JOIN health_case_sources cs ON cs.incident=c.id LEFT JOIN health_scenarios s ON s.id=cs.model AND s.edition=cs.edition JOIN pro_players p ON p.id=c.person LEFT JOIN pro_players d ON d.id=c.doctor
     WHERE c.person=$1 OR c.doctor=$1 AND $2 AND c.state='actif' AND c.until_at>statement_timestamp() ORDER BY c.until_at DESC,c.id`,[person.id,person.profession==='MEDECIN'])
   return {cases,active:await individualModule(db,'santé'),doctors:await rows(db,"SELECT id,name FROM pro_players WHERE profession='MEDECIN' AND id<>$1 ORDER BY name,id",[person.id])}
 }

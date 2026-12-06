@@ -65,4 +65,19 @@
   .campaign-heading,.campaign-controls { gap:.5rem; }
   .campaign-replay button { min-height:2.65rem; }
   .campaign-banner::before { background:linear-gradient(0deg,#08151ff5,rgba(8,21,31,.65) 55%,rgba(8,21,31,.12)); }
+
+.war-tools select,
+.war-tools input[type="search"],
+.war-table .form select,
+.war-table .form input:not([type="checkbox"]):not([type="radio"]) {
+  background: #f9f4e7;
+  color: #102539;
+  border: 1px solid #a48f68;
+  border-radius: .25rem;
+  padding: .4rem .55rem;
+}
+.war-tools select:focus-visible,
+.war-tools input:focus-visible {
+  outline: 2px solid #e8c776;
+  outline-offset: 2px;
 }
