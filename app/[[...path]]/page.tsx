@@ -1,3 +1,5 @@
+import { PilotGuide } from '../../ui/pilot-guide'
+import { Assistance } from '../../ui/assistance'
 import { WarChronicle } from '../../ui/war-chronicle'
 import { WarAtlas, CampaignExercisePage } from '../../ui/war-atlas'
 import { FeudalCouncil } from '../../ui/feudal-council'
@@ -126,6 +128,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'corsaires') return <Corsairs a={privatePage()}/>
         if (id === 'ateliers') return <Workshop a={privatePage()}/>
         if (id === 'sante') return <Health a={privatePage()}/>
+        if (id === 'guide-pilote-v3') { privatePage(); return <PilotGuide/> }
+        if (id === 'alliances-militaires') return <Assistance a={privatePage()} />
         if (id === 'flottilles') return <OrbitalDesk a={privatePage()} />
         if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} archive={q.cycle} />
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />

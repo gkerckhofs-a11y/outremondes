@@ -1,3 +1,4 @@
+import { alliedSupport } from './house-assistance'
 import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
 import { captureCampaignFrame } from './campaign-replay'
 import { orbitalCycle, orbitId, resolveOrbit } from './war-orbit'
@@ -177,6 +178,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
       if (!reason && order.action === 'soutenir') {
         const main = byGroup.get(order.principal || '')
         if (!main || main.id === g.id || bySite.get(main.origin)?.system !== target?.system) reason = 'Le soutien est sans destinataire admissible.'
+        if(!reason && !await alliedSupport(db,cycle,g.id,g.house,main!.house))reason='L’accord de soutien de la Maison bénéficiaire manque.'
         if (!reason && order.side === 'attaque' && modes.get(g.house) === 'Conservation' && main!.house !== g.house &&
           (modes.get(main!.house) !== 'Expansion' || quota.has(g.house))) reason = 'Le soutien offensif dépasse les droits de Conservation.'
       }

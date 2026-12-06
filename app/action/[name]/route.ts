@@ -1,3 +1,4 @@
+import { assistanceAction } from '../../../lib/house-assistance'
 import { intelligenceAction } from '../../../lib/war-intelligence'
 import { fiscalAction } from '../../../lib/feudal-tax'
 import {pilotAction} from '../../../lib/pilot-observation'
@@ -213,6 +214,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'fiscalité':
               await fiscalAction(db, a, f)
               break
+            case 'assistance':
+              await assistanceAction(db,a,f); break
             case 'corsaires':
               await corsairAction(db,a,f); break
             case 'ateliers':

@@ -4,8 +4,8 @@ import type { Action, Order } from '../lib/war-resolver'
 
 type Place = { id: string; name: string; holder: string; controller: string; fort?:boolean }
 const labels: Record<Action, string> = { tenir: 'Tenir', défendre: 'Défendre', marcher: 'Marcher', attaquer: 'Attaquer', soutenir: 'Soutenir', assiéger:'Assiéger le bastion', réorganiser:'Réorganiser les cohortes' }
-export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority, back = '/jeu/armees', v2=false, units=[] }: {
-  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number; back?:string; v2?:boolean; units?:string[]
+export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority, back = '/jeu/armees', v2=false, units=[],loan=false }: {
+  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number; back?:string; v2?:boolean; units?:string[];loan?:boolean
 }) {
   const [action, setAction] = useState<Action>(initial.action), [target, setTarget] = useState(initial.target || '')
   const [r1, setR1] = useState(initial.retreats?.[0] || ''), [r2, setR2] = useState(initial.retreats?.[1] || '')
@@ -20,7 +20,7 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
   return <form className="form" action="/action/guerre" method="post">
     {Object.entries({ retour: back, operation: 'ordre', cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
     <label>Ordre du groupe<select name="ordre" value={action} onChange={e => { setAction(e.target.value as Action); setTarget('') }}>
-      {Object.entries(labels).filter(([a])=>v2||!['assiéger','réorganiser'].includes(a)).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+      {Object.entries(labels).filter(([a])=>(v2||!['assiéger','réorganiser'].includes(a))&&(!loan||['tenir','défendre','soutenir'].includes(a))).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
     {needsTarget && <label>Fief visé<select name="cible" required value={target} onChange={e => setTarget(e.target.value)}>
       <option value="">Choisir un fief</option>{options(targets)}</select></label>}
     {reorganize && <fieldset><legend>Cohortes à détacher ou à accueillir</legend>

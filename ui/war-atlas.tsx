@@ -45,7 +45,7 @@ export async function WarAtlas({a,staff=false,presentation=false,archive}:{a:Act
   }
   const data=await warTable(db,a,staff,presentation)
   return <Page title="Table de guerre" kicker={staff?'Atlas du greffe':presentation?'Projection publique':'Atlas impérial'}>
-    <nav className="subnav"><a href={exercisePath}>Campagne d’exercice · La campagne de Ronce</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
+    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href={exercisePath}>Campagne d’exercice · La campagne de Ronce</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
     <Archives cycles={data.cycles} base={base} projection={presentation}/>
     <WarTable {...data}/>
   </Page>
