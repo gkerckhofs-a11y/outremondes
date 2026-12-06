@@ -126,6 +126,9 @@ try {
       await expect(guest.getByRole('heading',{name:verdict,exact:true})).toBeVisible()
     }
     await expect(guest.getByRole('list',{name:'Conséquences publiées'})).toContainText('Repli vers Ilyne')
+    const livery=guest.locator('.campaign-piece.legion img[src="/art/livrees/valdrenn.svg"]')
+    await expect(livery).toBeVisible()
+    await expect.poll(()=>livery.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
     if(dest)await sharp(await guest.locator('.campaign-replay').screenshot()).resize({width:1200,withoutEnlargement:true}).webp({quality:80}).toFile(join(dest,'ronce-repli.webp'))
     await guest.close()
     await greffe.goto('/regie/table-de-guerre');await greffe.getByLabel('Étudier les routes proposées').check()

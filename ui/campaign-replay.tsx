@@ -10,6 +10,9 @@ function House({banner}:{banner:Banner|null}) {
   if (!banner) return <span>Non consigné</span>
   return <span className="campaign-house">{banner.shield && <img src={banner.shield} alt=""/>}{banner.name}</span>
 }
+function livery(house:Banner) {
+  return house.shield==='/art/'+house.id+'.png' ? '/art/livrees/'+house.id+'.svg' : house.shield
+}
 function DispatchMap({places,events,phase,selected,onPick}:{places:PublicPlace[];events:Dispatch[];phase:Phase;selected:string;onPick:(id:string)=>void}) {
   const marker=useId().replace(/:/g,'')
   if (!places.length) return null
@@ -31,7 +34,10 @@ function DispatchMap({places,events,phase,selected,onPick}:{places:PublicPlace[]
     </svg>
     {places.map((p,i)=><button type="button" className="campaign-node" key={p.id} style={{left:point(i).x+'%',top:point(i).y+'%'}}
       aria-pressed={p.id===selected} aria-label={p.name+(p.force?' · '+p.force.name:'')} onClick={()=>onPick(p.id)}>
-      <span className={'campaign-planet-dot'+(p.orbital?' orbital':'')}>{p.art && <img src={'/planche/p/'+p.id} alt="" loading="lazy"/>}</span>
+      <span className="campaign-marker"><span className={'campaign-planet-dot'+(p.orbital?' orbital':'')}>{p.art && <img src={'/planche/p/'+p.id} alt="" loading="lazy"/>}</span>
+        {p.force && <span className={'campaign-piece '+(p.orbital?'fleet':'legion')} aria-hidden="true">
+          {p.force.house.shield ? <img src={livery(p.force.house)!} alt=""/> : p.orbital?'◆':'⚑'}
+        </span>}</span>
       <strong>{p.name}</strong>{p.force && <span className="campaign-station">{p.force.house.name}</span>}
     </button>)}
   </div>

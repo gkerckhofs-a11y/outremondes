@@ -36,6 +36,11 @@
 .campaign-chart svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .campaign-replay .campaign-node { position:absolute; transform:translate(-50%,-50%); display:grid; justify-items:center; width:42%; max-width:8.3rem; padding:.2rem .25rem; border:1px solid transparent; background:#142733ed; line-height:1.16; }
 .campaign-replay .campaign-node[aria-pressed=true] { border-color:var(--brass); box-shadow:none; }
+.campaign-marker { display:grid; position:relative; }
+.campaign-piece { position:absolute; right:-.8rem; bottom:-.05rem; width:1.55rem; height:1.7rem; display:grid; place-items:center; background:#f0dfb6; color:#152b39; }
+.campaign-piece.legion { clip-path:polygon(5% 0,95% 0,95% 67%,50% 100%,5% 67%); }
+.campaign-piece.fleet { width:1.75rem; background:#a7d7e6; clip-path:polygon(50% 0,100% 64%,73% 95%,50% 80%,27% 95%,0 64%); }
+.campaign-piece img { width:1.1rem; height:1.24rem; object-fit:contain; }
 .campaign-planet-dot { display:block; width:2.2rem; height:2.2rem; border-radius:50%; overflow:hidden; border:1px solid #d5c293; background:radial-gradient(circle at 30% 28%,#97aebb,#4a6577 55%,#1d3345 75%); }
 .campaign-planet-dot.orbital { border:4px double #a3cad7; background:none; }
 .campaign-planet-dot img { width:100%; height:100%; object-fit:cover; }
