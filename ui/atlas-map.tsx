@@ -105,9 +105,10 @@ export function AtlasBack({ fallback, label }: { fallback: string; label: string
   }, [fallback])
   return <a href={back}>{label}</a>
 }
-function MapWindow({ children, label }: { children: ReactNode; label: string }) {
+export function MapWindow({ children, label, tactical=false }: { children: ReactNode; label: string; tactical?:boolean }) {
   const [zoom, set] = useAtlasView('zoom', 1),
     [pan, setPan] = useAtlasView('centre', [0, 0])
+  const pointers=useRef(new Map<number,[number,number]>()),pinch=useRef<{distance:number;zoom:number}|null>(null)
   const drag = useRef<{ x: number; y: number; start: number[] } | null>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState([0, 0])
@@ -124,6 +125,23 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
       const limit = (size[i] * (zoom - 1)) / 2
       return Math.max(-limit, Math.min(limit, n))
     })
+  const zoomAt=useRef(set)
+  zoomAt.current=set
+  useEffect(()=>{
+    const el=viewport.current
+    if(!tactical || !el)return
+    const wheel=(event:WheelEvent)=>{
+      event.preventDefault()
+      zoomAt.current(z=>Math.max(1,Math.min(2.5,z*Math.exp(-event.deltaY*0.002))))
+    }
+    el.addEventListener('wheel',wheel,{passive:false})
+    return ()=>el.removeEventListener('wheel',wheel)
+  },[tactical])
+  const distance=()=>{
+    const [a,b]=[...pointers.current.values()]
+    return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):0
+  }
+  function lift(id:number){pointers.current.delete(id);pinch.current=null;drag.current=null}
   const [x, y] = bounded(pan)
   const move = (dx: number, dy: number) => setPan(bounded([x + dx, y + dy]))
   return (
@@ -174,23 +192,30 @@ function MapWindow({ children, label }: { children: ReactNode; label: string }) 
           }
         }}
         onPointerDown={(e) => {
-          if (zoom <= 1 || (e.target as Element).closest('a,button')) return
+          if(tactical && e.pointerType==='touch'){
+            pointers.current.set(e.pointerId,[e.clientX,e.clientY])
+            if(pointers.current.size===2) {
+              pinch.current={distance:distance(),zoom};drag.current=null
+              e.currentTarget.setPointerCapture(e.pointerId);return
+            }
+          }
+          if (zoom <= 1 || (e.target as Element).closest('a,button,[role=button]')) return
           drag.current = { x: e.clientX, y: e.clientY, start: [x, y] }
           e.currentTarget.setPointerCapture(e.pointerId)
         }}
-        onPointerUp={() => {
-          drag.current = null
-        }}
-        onPointerCancel={() => {
-          drag.current = null
-        }}
+        onPointerUp={e=>lift(e.pointerId)}
+        onPointerCancel={e=>lift(e.pointerId)}
         onPointerMove={(e) => {
+          if(tactical && pointers.current.has(e.pointerId))pointers.current.set(e.pointerId,[e.clientX,e.clientY])
+          if(pinch.current && pointers.current.size===2 && pinch.current.distance>0){
+            set(Math.max(1,Math.min(2.5,pinch.current.zoom*distance()/pinch.current.distance)));return
+          }
           if (drag.current) {
             const d = drag.current
             setPan(bounded([d.start[0] + e.clientX - d.x, d.start[1] + e.clientY - d.y]))
           }
         }}
-        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
+        style={{ touchAction: tactical || zoom > 1 ? 'none' : 'pan-y' }}
       >
         <div
           className="map-transform"

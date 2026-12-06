@@ -9,6 +9,7 @@ const wikiMigration = '019-wiki-signatures.sql'
 const wikiTables = ['edition_coauthors', 'edition_illustrators'] as const
 const isWikiTable = (table: string) => wikiTables.some((name) => name === table)
 const isLibraryImage = (table: string) => imageTables.some(t => t === table)
+const archiveMigration = '041-archives-de-campagne.sql'
 const individualMigrations = {
   '020-economie-individuelle.sql': ['individual_module_settings', 'individual_cycle_modules'],
   '021-distributions-individuelles.sql': ['individual_distribution_delegations', 'individual_distributions', 'individual_distribution_lines', 'individual_distribution_templates'],
@@ -23,6 +24,16 @@ const individualMigrations = {
   '030-sites-exploration.sql': ['exploration_sites', 'exploration_site_versions', 'exploration_site_access'],
   '031-expeditions-individuelles.sql': ['individual_expeditions', 'individual_expedition_choices', 'individual_expedition_shares'],
   '032-activation-voyages-exploration.sql': [],
+  '036-corsaires.sql': ['corsair_companies','corsair_commissions','corsair_draws','corsair_incidents','corsair_pledges'],
+  '035-ateliers-et-soins.sql': ['craft_recipes','craft_ingredients','craft_knowledge','craft_apothecaries','craft_orders','craft_inputs','health_cases'],
+  '034-operations-orbitales.sql': ['war_orbit_control','war_passages','war_transit_rights','war_blockades'],
+  '033-fiscalite-feodale.sql': ['fiscal_rights','fiscal_policies','fiscal_assessments','war_upkeep_choices','war_intelligence','war_command_roll','war_glory'],
+  '037-obligations-fiscales.sql': ['fiscal_imperial_terms','fiscal_tribute_terms','fiscal_tribute_receipts'],
+  '038-plis-confidentiels.sql': ['war_covers','war_dispatches','war_dispatch_blocks','corsair_notices'],
+  '039-calices-de-chapitre.sql': ['chapter_cup_recipes','chapter_cups'],
+  '040-assistance-des-maisons.sql': ['house_assistance'],
+  '042-passages-des-convois-allies.sql': ['assistance_routes','assistance_passages'],
+  '043-modeles-de-scenes.sql': ['health_scenarios','health_case_sources'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -182,10 +193,14 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     )
     const schema = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map((x) => x.name)
     const fix = '005-noblesse-v05.sql'
-    const pending = schema.slice(copy.migrations.length)
+    // A snapshot from the parallel pilot branch can predate the optional replay
+    // columns while already containing subsequent migrations. Both columns default to null.
+    const expectedSchema = copy.migrations.includes(archiveMigration)
+      ? schema : schema.filter(name => name !== archiveMigration)
+    const pending = expectedSchema.slice(copy.migrations.length)
     const legacy = pending.includes(fix)
     requireThat(
-      JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
+      JSON.stringify(expectedSchema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
           [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration, imageMigration, wikiMigration, ...Object.keys(individualMigrations)].includes(name),
         ) &&
@@ -278,7 +293,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
       const records = t === 'editions' && pending.includes(wikiMigration)
         ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
-        : copy.data[t]
+        : t === 'war_groups' && pending.includes('034-operations-orbitales.sql')
+          ? copy.data[t].map(record => ({ ...(record as object), orbital: false }))
+          : t === 'war_caps' && pending.includes('034-operations-orbitales.sql')
+            ? copy.data[t].map(record => ({ ...(record as object), squadrons: 0 }))
+            : copy.data[t]
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],

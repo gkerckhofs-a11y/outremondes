@@ -1,9 +1,17 @@
+import { PilotGuide } from '../../ui/pilot-guide'
+import { Assistance } from '../../ui/assistance'
+import { WarChronicle } from '../../ui/war-chronicle'
+import { WarAtlas, CampaignExercisePage } from '../../ui/war-atlas'
+import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
 import {CommercialOffice} from '../../ui/commerce-office'
 import {allowed,pool} from '../../lib/db'
 import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
+import { Corsairs } from '../../ui/corsairs'
+import { Workshop, Health } from '../../ui/workshops'
+import { OrbitalDesk } from '../../ui/orbital'
 import { WarRoom, WarOffice } from '../../ui/war'
 import { EconomicOffice, Freight, Market, Stewardship } from '../../ui/economy'
 import { IndividualSettings } from '../../ui/individual-settings'
@@ -54,6 +62,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if (['objet','vue','offre','destinataire'].includes(k) && /^[a-z0-9-]{1,40}$/i.test(v)) suite.set(k,v)
       if (id === 'exploration' && q.expedition && /^[a-f0-9-]{36}$/i.test(q.expedition))
         suite.set('expedition',q.expedition)
+      if (id === 'table-de-guerre') {
+        if (/^[1-9]\d{0,8}$/.test(q.cycle || '')) suite.set('cycle',q.cycle)
+        if (q.vue==='projection') suite.set('vue','projection')
+      }
       if (id === 'voyages' && q.destination && /^[a-z0-9-]{1,80}$/i.test(q.destination))
         suite.set('destination',q.destination)
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
@@ -68,6 +80,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />
       case 'decouvrir':
+        if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
         return <Discover />
       case 'maisons':
         if (id && third === 'lignage') return <Lineage id={id} q={q} />
@@ -112,6 +125,15 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='pass')return <PassDesk a={privatePage()}/>
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
+        if (id === 'corsaires') return <Corsairs a={privatePage()}/>
+        if (id === 'ateliers') return <Workshop a={privatePage()}/>
+        if (id === 'sante') return <Health a={privatePage()}/>
+        if (id === 'guide-pilote-v3') { privatePage(); return <PilotGuide/> }
+        if (id === 'alliances-militaires') return <Assistance a={privatePage()} />
+        if (id === 'flottilles') return <OrbitalDesk a={privatePage()} />
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} archive={q.cycle} />
+        if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />
+        if (id === 'chroniques-militaires') return <WarChronicle a={privatePage()} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
         if (id === 'intendance') return <Stewardship a={privatePage()} q={q} />
         if (id === 'possessions') return <PossessionsPage a={privatePage()} q={q} />
@@ -131,6 +153,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
+        if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
+        if (id === 'corsaires') return <Corsairs a={privatePage()} staff/>
+        if (id === 'ateliers') return <Workshop a={privatePage()} staff/>
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff archive={q.cycle} />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />

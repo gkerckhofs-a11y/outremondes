@@ -51,6 +51,9 @@ function Ticket({ voyage, desk }: { voyage: Journey; desk: Desk }) {
       {voyage.canConfirm && (
         <Form action={crossingAction} back={travelPath} values={{ ...terms, operation: 'confirmer' }}>
           <p>La confirmation réserve {voyage.fare} C et lance le trajet. Une annulation avant l’heure d’arrivée restitue la réserve.</p>
+          {desk.corsairs && voyage.route.length>1 && <fieldset><legend>Scène corsaire facultative</legend>
+            <label><input type="checkbox" name="corsaires" value="oui"/> J’accepte une éventuelle rencontre corsaire sur ce voyage.</label>
+            <p>Même tarif dans les deux cas. Retrait immédiat, 48 h au plus et aucune contribution obligatoire. <a href="/jeu/corsaires">Consulter les compagnies et les conditions</a></p></fieldset>}
           <Btn>Confirmer et réserver le voyage</Btn>
         </Form>
       )}
@@ -112,6 +115,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
         {desk.presence.world && !desk.presence.enRoute && <LinkBtn href="/jeu/exploration" quiet>Explorer ce monde</LinkBtn>}
       </nav>
 
+      {(desk.corsairs||desk.corsairHistory) && <p><a href="/jeu/corsaires">Incidents et négociations de voyage</a></p>}
       <Panel title={desk.presence.enRoute ? 'Voyage en cours' : 'Position de votre personnage'}>
         {current ? <Ticket voyage={current} desk={desk} /> : desk.presence.enRoute ? (
           <p>Votre personnage est en trajet.{desk.presence.arrivalAt && ' Arrivée prévue le ' + brusselsTime.format(new Date(desk.presence.arrivalAt)) + '.'}</p>

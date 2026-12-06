@@ -2,10 +2,18 @@
 export type Site = { id: string; system: string; holder: string; controller: string; fort: boolean; ancestral: string | null; encounterEffect?: {kind:string;army:string|null} }
 export type Legion = { id: string; paid: boolean }
 export type Army = { id: string; house: string; origin: string; units: Legion[] }
-export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir'
-export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[] }
+export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir' | 'assiéger' | 'réorganiser'
+export type Order = { action: Action; target?: string; principal?: string; side?: 'attaque' | 'défense'; ranking?: string[]; retreats?: string[]; carrier?: string; detach?: string[] }
 export type Side = { group: string | null; strength: number; supports: string[] }
 export type Battle = { type: 'assaut' | 'rencontre'; site: string | null; defenders: Side | null; attackers: Side[]; winner: string | null }
+export function battleVerdict(battle:Battle, group:string): 'victoire'|'statu quo'|'défaite' {
+  const bestAttack=Math.max(...battle.attackers.map(a=>a.strength))
+  if (battle.defenders?.strength === bestAttack || (!battle.winner && battle.attackers.filter(a=>a.strength===bestAttack).length>1)) {
+    const own=[...battle.attackers,battle.defenders].find(s=>s?.group===group)
+    return own && own.strength<bestAttack && own.group!==battle.defenders?.group ? 'défaite' : 'statu quo'
+  }
+  return battle.winner===group ? 'victoire' : 'défaite'
+}
 export const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 const add = <T>(m: Map<string, T[]>, key: string, value: T) => m.set(key, [...(m.get(key) || []), value])
 export const paidCount = (g: Army) => g.units.filter(u => u.paid).length
@@ -136,7 +144,7 @@ export function resolveLand(sites: Site[], input: Army[], orders: Record<string,
   for (const g of armies) {
     const o = order(g)
     if (o.action === 'marcher' && o.target && paidCount(g) && !held.has(g.origin) &&
-      !reserved.has(o.target) && free(g.id, o.target)) add(claims, o.target, g.id)
+      !reserved.has(o.target) && (free(g.id, o.target) || Boolean(o.carrier && nodes.get(o.target)?.controller===g.house && !at.has(o.target) && !held.has(o.target)))) add(claims, o.target, g.id)
   }
   for (const [dest, ids] of claims) if (ids.length === 1) moving.set(ids[0], dest)
   const positions = armies.map(g => {

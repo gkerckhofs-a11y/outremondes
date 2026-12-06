@@ -1,3 +1,4 @@
+import { availableCups } from '../lib/chapter-cups'
 import { one, pool, rows } from '../lib/db'
 import { chapters, hasMandate, knightAt } from '../lib/professional'
 import { authority } from '../lib/economy-ledger'
@@ -7,6 +8,7 @@ import { Empty, Panel, Select, type R } from './shared'
 const options = (r: R[]): Options => r.map(x => [x.id, x.name])
 const orderOptions = Object.entries(chapters) as Options
 export async function ChapterDesk({ p, a, cycle }: Desk) {
+  const cups=cycle?await availableCups(pool(),p.id,cycle.number):[]
   const db = pool(), n = cycle?.number || 0, open = cycle?.trading
   const recognition = await one(db, 'SELECT chapter FROM pro_knights WHERE person=$1', [p.id])
   const chapter = recognition && await knightAt(db, p.id, recognition.chapter) ? recognition.chapter : ''
@@ -45,7 +47,7 @@ export async function ChapterDesk({ p, a, cycle }: Desk) {
         <Act view="chapitres" op="restituer-relique" values={{ id: i.deed }} label={i.state === 'active' ? 'Restituer au chapitre' : 'Décliner la garde'} /></>}</details>)}</Panel>
     <Panel title="Communion">{open && chapter && blades.length > 0 && armor.length > 0 && !communions.some(v => v.knight === p.id && v.cycle === n) && <details className="record"><summary>Demander la communion du cycle {n}</summary>
       <Act view="chapitres" op="demander-communion" values={{ cycle: n, chapitre: chapter }} label="Déposer la demande"><Select name="lame" label="Lame confiée" items={options(blades)} required /><Select name="armure" label="Armure confiée" items={options(armor)} required />
-        <Select name="mecene" label="Mécène sollicité" items={options(people)} required /><Select name="depot" label="Dépôt convenu avec le mécène" items={options(depots)} required /><p>Une unité de Nacre est engagée pour ce cycle.</p></Act></details>}
+        <Select name="mecene" label="Mécène sollicité" items={options(people)} required /><Select name="depot" label="Dépôt convenu avec le mécène" items={options(depots)} required />{!!cups.length && <Select name="calice" label="Calice personnel préparé" empty="Rite habituel du chapitre" items={cups.map(c=>[c.id,c.name])}/>}<p>Le mécène engage une unité de Nacre pour ce cycle. Un calice présenté est consommé si le chapitre valide la communion.</p></Act></details>}
       {open && depots.some(d => d.holder === p.house) && <details className="record"><summary>Doter un chapitre de Nacre</summary><Act view="chapitres" op="doter-chapitre" values={{ cycle: n }} label="Consigner le don au chapitre"><Select name="chapitre" label="Chapitre destinataire" items={orderOptions} required />
         <Select name="depot" label="Dépôt de Nacre" items={options(depots.filter(d => d.holder === p.house))} required /><Select name="compte" label="Compte du donateur" items={housePay ? ['personnel', 'maison'] : ['personnel']} required />
         <label>Unités de Nacre<input name="nacre" type="number" min={1} required /></label></Act></details>}

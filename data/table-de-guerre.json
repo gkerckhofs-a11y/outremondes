@@ -1,0 +1,1005 @@
+{
+  "systems": [
+    {
+      "name": "Meros",
+      "x": 80,
+      "y": 105,
+      "w": 620,
+      "h": 370,
+      "big": true,
+      "hub": [
+        390.0,
+        80
+      ],
+      "color": "#4b8e68"
+    },
+    {
+      "name": "Solance",
+      "x": 1020,
+      "y": 205,
+      "w": 360,
+      "h": 148,
+      "big": false,
+      "hub": [
+        1200.0,
+        180
+      ],
+      "color": "#b79a5d"
+    },
+    {
+      "name": "Astréa",
+      "x": 1700,
+      "y": 105,
+      "w": 620,
+      "h": 370,
+      "big": true,
+      "hub": [
+        2010.0,
+        80
+      ],
+      "color": "#9b82b7"
+    },
+    {
+      "name": "Teras",
+      "x": 210,
+      "y": 745,
+      "w": 360,
+      "h": 148,
+      "big": false,
+      "hub": [
+        390.0,
+        720
+      ],
+      "color": "#8996a3"
+    },
+    {
+      "name": "Halys",
+      "x": 890,
+      "y": 645,
+      "w": 620,
+      "h": 370,
+      "big": true,
+      "hub": [
+        1200.0,
+        620
+      ],
+      "color": "#4e86bd"
+    },
+    {
+      "name": "Orvane",
+      "x": 1700,
+      "y": 645,
+      "w": 620,
+      "h": 370,
+      "big": true,
+      "hub": [
+        2010.0,
+        620
+      ],
+      "color": "#c1874e"
+    },
+    {
+      "name": "Veyr",
+      "x": 80,
+      "y": 1185,
+      "w": 620,
+      "h": 370,
+      "big": true,
+      "hub": [
+        390.0,
+        1160
+      ],
+      "color": "#a85258"
+    },
+    {
+      "name": "Kareth",
+      "x": 890,
+      "y": 1185,
+      "w": 620,
+      "h": 370,
+      "big": true,
+      "hub": [
+        1200.0,
+        1160
+      ],
+      "color": "#8c9ca3"
+    },
+    {
+      "name": "Neris",
+      "x": 1830,
+      "y": 1285,
+      "w": 360,
+      "h": 148,
+      "big": false,
+      "hub": [
+        2010.0,
+        1260
+      ],
+      "color": "#8996a3"
+    }
+  ],
+  "cells": {
+    "meros": [
+      0,
+      0
+    ],
+    "ilyne": [
+      0,
+      1
+    ],
+    "ronce": [
+      0,
+      2
+    ],
+    "selas": [
+      0,
+      3
+    ],
+    "acc-aulneve": [
+      0,
+      4
+    ],
+    "acc-ferreve": [
+      1,
+      0
+    ],
+    "acc-dorvigne": [
+      1,
+      1
+    ],
+    "acc-ormeval": [
+      1,
+      2
+    ],
+    "acc-bellecorce": [
+      1,
+      3
+    ],
+    "acc-lustrac": [
+      1,
+      4
+    ],
+    "acc-clairlimon": [
+      2,
+      0
+    ],
+    "acc-cresselle": [
+      2,
+      1
+    ],
+    "acc-saumelle": [
+      2,
+      2
+    ],
+    "acc-tisseronde": [
+      2,
+      3
+    ],
+    "acc-vaudrille": [
+      2,
+      4
+    ],
+    "acc-tourbevieille": [
+      3,
+      0
+    ],
+    "acc-verrieres-damont": [
+      3,
+      1
+    ],
+    "acc-bief-des-songes": [
+      3,
+      2
+    ],
+    "acc-mirelune": [
+      3,
+      3
+    ],
+    "acc-lorbeille": [
+      3,
+      4
+    ],
+    "acc-prevaine": [
+      4,
+      0
+    ],
+    "acc-courmaillon": [
+      4,
+      1
+    ],
+    "acc-chantemerle": [
+      4,
+      2
+    ],
+    "acc-val-aux-oris": [
+      4,
+      3
+    ],
+    "solance": [
+      0,
+      0
+    ],
+    "clairval": [
+      0,
+      1
+    ],
+    "astrea": [
+      0,
+      0
+    ],
+    "lumea": [
+      0,
+      1
+    ],
+    "sepale": [
+      0,
+      2
+    ],
+    "acc-lumenval": [
+      0,
+      3
+    ],
+    "acc-chantiviere": [
+      0,
+      4
+    ],
+    "acc-lazuronde": [
+      1,
+      0
+    ],
+    "acc-mousseclaire": [
+      1,
+      1
+    ],
+    "acc-niveole": [
+      1,
+      2
+    ],
+    "acc-clairvitrail": [
+      1,
+      3
+    ],
+    "acc-cratere-sourd": [
+      1,
+      4
+    ],
+    "acc-parvis-detain": [
+      2,
+      0
+    ],
+    "acc-mirande-des-eaux": [
+      2,
+      1
+    ],
+    "acc-velinor": [
+      2,
+      2
+    ],
+    "acc-lysandre-des-glaces": [
+      2,
+      3
+    ],
+    "acc-sainte-orbe": [
+      2,
+      4
+    ],
+    "acc-tillebrune": [
+      3,
+      0
+    ],
+    "acc-aubecreuse": [
+      3,
+      1
+    ],
+    "acc-oree-cendree": [
+      3,
+      2
+    ],
+    "acc-val-des-sceaux": [
+      3,
+      3
+    ],
+    "acc-feuillargent": [
+      4,
+      0
+    ],
+    "acc-carillon-dambre": [
+      4,
+      1
+    ],
+    "acc-seraphane": [
+      4,
+      2
+    ],
+    "acc-dormance": [
+      4,
+      3
+    ],
+    "teras": [
+      0,
+      0
+    ],
+    "marn": [
+      0,
+      1
+    ],
+    "halys": [
+      0,
+      0
+    ],
+    "nevane": [
+      0,
+      1
+    ],
+    "caldris": [
+      0,
+      2
+    ],
+    "acc-ambrevoie": [
+      0,
+      3
+    ],
+    "acc-cadenciel": [
+      0,
+      4
+    ],
+    "acc-cendrebourse": [
+      1,
+      0
+    ],
+    "acc-ecluse-franche": [
+      1,
+      1
+    ],
+    "acc-osseline": [
+      1,
+      2
+    ],
+    "acc-vitresil": [
+      1,
+      3
+    ],
+    "acc-chalique": [
+      1,
+      4
+    ],
+    "acc-jaspehalle": [
+      2,
+      0
+    ],
+    "acc-port-aux-orges": [
+      2,
+      1
+    ],
+    "acc-bordepente": [
+      2,
+      2
+    ],
+    "acc-orsenne": [
+      2,
+      3
+    ],
+    "acc-vannerac": [
+      2,
+      4
+    ],
+    "acc-saillambre": [
+      3,
+      0
+    ],
+    "acc-scellemont": [
+      3,
+      1
+    ],
+    "acc-voeu-de-sel": [
+      3,
+      2
+    ],
+    "acc-trait-dunion": [
+      3,
+      3
+    ],
+    "acc-brin-de-jade": [
+      4,
+      0
+    ],
+    "acc-bassin-aux-toles": [
+      4,
+      1
+    ],
+    "acc-perligue": [
+      4,
+      2
+    ],
+    "acc-marches-de-nacre": [
+      4,
+      3
+    ],
+    "orvane": [
+      0,
+      0
+    ],
+    "velune": [
+      0,
+      1
+    ],
+    "asterne": [
+      0,
+      2
+    ],
+    "acc-brassevent": [
+      0,
+      3
+    ],
+    "acc-coquevive": [
+      0,
+      4
+    ],
+    "acc-ecueil-dopale": [
+      1,
+      0
+    ],
+    "acc-moulin-de-houle": [
+      1,
+      1
+    ],
+    "acc-amande-aux-ecumes": [
+      1,
+      2
+    ],
+    "acc-fanal-oblique": [
+      1,
+      3
+    ],
+    "acc-boussole-seche": [
+      1,
+      4
+    ],
+    "acc-balise-des-pres": [
+      2,
+      0
+    ],
+    "acc-galetfroid": [
+      2,
+      1
+    ],
+    "acc-mat-de-cuivre": [
+      2,
+      2
+    ],
+    "acc-moraine-debene": [
+      2,
+      3
+    ],
+    "acc-anse-des-cordiers": [
+      2,
+      4
+    ],
+    "acc-rucher-lointain": [
+      3,
+      0
+    ],
+    "acc-porte-des-vents": [
+      3,
+      1
+    ],
+    "acc-rive-des-prismes": [
+      3,
+      2
+    ],
+    "acc-amont-perdu": [
+      3,
+      3
+    ],
+    "acc-escalune": [
+      4,
+      0
+    ],
+    "acc-carene-noire": [
+      4,
+      1
+    ],
+    "acc-vire-astrale": [
+      4,
+      2
+    ],
+    "acc-dernier-sillage": [
+      4,
+      3
+    ],
+    "veyr": [
+      0,
+      0
+    ],
+    "dravenn": [
+      0,
+      1
+    ],
+    "ostel": [
+      0,
+      2
+    ],
+    "acc-sablierne": [
+      0,
+      3
+    ],
+    "acc-orgefer": [
+      0,
+      4
+    ],
+    "acc-brumescorie": [
+      1,
+      0
+    ],
+    "acc-anserac": [
+      1,
+      1
+    ],
+    "acc-givrehaut": [
+      1,
+      2
+    ],
+    "acc-bastille-de-verre": [
+      1,
+      3
+    ],
+    "acc-sept-veilles": [
+      1,
+      4
+    ],
+    "acc-bourg-des-braises": [
+      2,
+      0
+    ],
+    "acc-briselotte": [
+      2,
+      1
+    ],
+    "acc-rivelame": [
+      2,
+      2
+    ],
+    "acc-ardoisiere-basse": [
+      2,
+      3
+    ],
+    "acc-oriflamme-basse": [
+      2,
+      4
+    ],
+    "acc-epinegarde": [
+      3,
+      0
+    ],
+    "acc-vigie-sourde": [
+      3,
+      1
+    ],
+    "acc-fendrelac": [
+      3,
+      2
+    ],
+    "acc-sornepasse": [
+      3,
+      3
+    ],
+    "acc-fauvegreve": [
+      4,
+      0
+    ],
+    "acc-haute-goupille": [
+      4,
+      1
+    ],
+    "acc-nuit-du-cairn": [
+      4,
+      2
+    ],
+    "acc-lanterive": [
+      4,
+      3
+    ],
+    "kareth": [
+      0,
+      0
+    ],
+    "nacrel": [
+      0,
+      1
+    ],
+    "tessyr": [
+      0,
+      2
+    ],
+    "acc-fevegrise": [
+      0,
+      3
+    ],
+    "acc-tremail": [
+      0,
+      4
+    ],
+    "acc-etain-dombre": [
+      1,
+      0
+    ],
+    "acc-papeterre": [
+      1,
+      1
+    ],
+    "acc-houlegrise": [
+      1,
+      2
+    ],
+    "acc-verrouil": [
+      1,
+      3
+    ],
+    "acc-lentille-rousse": [
+      1,
+      4
+    ],
+    "acc-ferme-aux-roues": [
+      2,
+      0
+    ],
+    "acc-roselac": [
+      2,
+      1
+    ],
+    "acc-calderine": [
+      2,
+      2
+    ],
+    "acc-virelame": [
+      2,
+      3
+    ],
+    "acc-souffleval": [
+      2,
+      4
+    ],
+    "acc-coteau-des-loupes": [
+      3,
+      0
+    ],
+    "acc-blanc-epure": [
+      3,
+      1
+    ],
+    "acc-lac-des-sondes": [
+      3,
+      2
+    ],
+    "acc-tremblequai": [
+      3,
+      3
+    ],
+    "acc-puits-dorge": [
+      4,
+      0
+    ],
+    "acc-pignon-de-brume": [
+      4,
+      1
+    ],
+    "acc-fourmiliere-donyx": [
+      4,
+      2
+    ],
+    "acc-paume-de-craie": [
+      4,
+      3
+    ],
+    "neris": [
+      0,
+      0
+    ],
+    "vespera": [
+      0,
+      1
+    ]
+  },
+  "tracks": {
+    "Meros|Solance": [
+      [
+        1200.0,
+        180
+      ],
+      [
+        720,
+        180
+      ],
+      [
+        720,
+        80
+      ],
+      [
+        390.0,
+        80
+      ]
+    ],
+    "Solance|Veyr": [
+      [
+        1200.0,
+        180
+      ],
+      [
+        1200,
+        160
+      ],
+      [
+        740,
+        160
+      ],
+      [
+        740,
+        200
+      ],
+      [
+        720,
+        200
+      ],
+      [
+        720,
+        580
+      ],
+      [
+        600,
+        580
+      ],
+      [
+        600,
+        920
+      ],
+      [
+        400,
+        920
+      ],
+      [
+        400,
+        1160
+      ],
+      [
+        390.0,
+        1160
+      ]
+    ],
+    "Halys|Solance": [
+      [
+        1200.0,
+        180
+      ],
+      [
+        1400,
+        180
+      ],
+      [
+        1400,
+        380
+      ],
+      [
+        1200,
+        380
+      ],
+      [
+        1200.0,
+        620
+      ]
+    ],
+    "Astréa|Solance": [
+      [
+        1200.0,
+        180
+      ],
+      [
+        1220,
+        180
+      ],
+      [
+        1220,
+        160
+      ],
+      [
+        1680,
+        160
+      ],
+      [
+        1680,
+        80
+      ],
+      [
+        2010.0,
+        80
+      ]
+    ],
+    "Halys|Meros": [
+      [
+        390.0,
+        80
+      ],
+      [
+        400,
+        80
+      ],
+      [
+        400,
+        60
+      ],
+      [
+        1000,
+        60
+      ],
+      [
+        1000,
+        380
+      ],
+      [
+        1180,
+        380
+      ],
+      [
+        1180,
+        620
+      ],
+      [
+        1200.0,
+        620
+      ]
+    ],
+    "Meros|Teras": [
+      [
+        390.0,
+        80
+      ],
+      [
+        60,
+        80
+      ],
+      [
+        60,
+        580
+      ],
+      [
+        400,
+        580
+      ],
+      [
+        400,
+        720
+      ],
+      [
+        390.0,
+        720
+      ]
+    ],
+    "Teras|Veyr": [
+      [
+        390.0,
+        1160
+      ],
+      [
+        380,
+        1160
+      ],
+      [
+        380,
+        920
+      ],
+      [
+        180,
+        920
+      ],
+      [
+        180,
+        720
+      ],
+      [
+        390.0,
+        720
+      ]
+    ],
+    "Kareth|Veyr": [
+      [
+        390.0,
+        1160
+      ],
+      [
+        1200.0,
+        1160
+      ]
+    ],
+    "Halys|Kareth": [
+      [
+        1200.0,
+        620
+      ],
+      [
+        1540,
+        620
+      ],
+      [
+        1540,
+        1120
+      ],
+      [
+        1200,
+        1120
+      ],
+      [
+        1200.0,
+        1160
+      ]
+    ],
+    "Astréa|Orvane": [
+      [
+        2010.0,
+        80
+      ],
+      [
+        2340,
+        80
+      ],
+      [
+        2340,
+        580
+      ],
+      [
+        2000,
+        580
+      ],
+      [
+        2000,
+        620
+      ],
+      [
+        2010.0,
+        620
+      ]
+    ],
+    "Kareth|Orvane": [
+      [
+        1200.0,
+        1160
+      ],
+      [
+        1680,
+        1160
+      ],
+      [
+        1680,
+        620
+      ],
+      [
+        2010.0,
+        620
+      ]
+    ],
+    "Neris|Orvane": [
+      [
+        2010.0,
+        620
+      ],
+      [
+        2340,
+        620
+      ],
+      [
+        2340,
+        1120
+      ],
+      [
+        2000,
+        1120
+      ],
+      [
+        2000,
+        1260
+      ],
+      [
+        2010.0,
+        1260
+      ]
+    ]
+  }
+}

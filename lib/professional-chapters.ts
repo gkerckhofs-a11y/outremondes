@@ -1,3 +1,4 @@
+import { reserveCup,settleCup } from './chapter-cups'
 import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { available, economyTest, openForOrders, post } from './economy-ledger'
 import { commandRight } from './war-command'
@@ -140,11 +141,14 @@ export async function communion(db: Db, a: Actor, p: Professional, f: Fields) {
     const r = { knight: p.id, chapter: f.chapitre, blade: uuid(f.lame), armor: uuid(f.armure) }, patron = uuid(f.mecene), depot = field(f, 'depot', 130)
     requireThat(await equipped(db, r) && await profile(db, patron) && await mayContact(db, p.id, patron) && await one(db, 'SELECT 1 FROM fiefs WHERE id=$1 AND controller IS NOT NULL', [depot]), 'communion', 'La dignité, les deux gardes, le dépôt et le mécène doivent être reconnus.')
     if (v) {
+      const cup=await one(db,'SELECT item FROM chapter_cups WHERE communion=$1',[id])
+      requireThat((cup?.item??'')===(f.calice||''),'référence','Ce rite a déjà été demandé avec un autre calice.')
       requireThat(v.knight === p.id && v.chapter === r.chapter && v.blade === r.blade && v.armor === r.armor && v.patron === patron && v.depot === depot, 'référence', 'Autre demande de communion.')
       return
     }
     requireThat(!await one(db, 'SELECT 1 FROM pro_communions WHERE cycle=$1 AND knight=$2', [n, p.id]), 'communion', 'Le chevalier a déjà une demande pour ce cycle.')
     await db.query('INSERT INTO pro_communions(id,cycle,knight,chapter,blade,armor,patron,depot) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [id, n, p.id, r.chapter, r.blade, r.armor, patron, depot])
+    if(f.calice)await reserveCup(db,id,uuid(f.calice),p.id,n)
     return
   }
   requireThat(v && await equipped(db, v), 'communion', 'La demande et les gardes doivent être en vigueur.')
@@ -218,6 +222,7 @@ export async function resolveCommunions(db: Db, n: number) {
   for (const r of await rows(db, `SELECT v.*,s.accepted,s.army FROM pro_communions v JOIN pro_chapter_seals s ON s.communion=v.id WHERE v.cycle=$1 ORDER BY v.id`, [n])) {
     if (r.state === 'financée')
       await escrow(db, n, r.id, 'communion', r.accepted ? 'régler' : 'rendre', r.payer, 'puits:communion', [{ asset: 'N', units: 1, fief: r.depot }])
+    await settleCup(db,r.id,r.knight,r.accepted)
     await db.query('UPDATE pro_communions SET state=$2,revision=revision+1 WHERE id=$1', [r.id, r.accepted ? 'active' : 'écartée'])
     if (r.accepted && r.army)
       groups.add(r.army)

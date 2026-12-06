@@ -1,3 +1,4 @@
+import { letterMessages } from '../lib/war-intelligence'
 import {economyTest} from '../lib/economy-ledger'
 import { houseRoom, rooms, societies } from '../lib/court'
 import { SocietyDirectory } from './societies'
@@ -43,15 +44,12 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
     {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
     {x.author!==account&&<details><summary>Signaler ce message</summary><Form action="social" back={home} values={{operation:'signaler',id:x.id,vue:view}}>
       <Area name="motif" label="Motif du signalement à la régie" required/><Btn>Transmettre à la régie</Btn></Form>
-      {x.recipient===account&&<Form action="social" back={home} values={{operation:'bloquer',id:x.author}}><Btn quiet>Bloquer ce contact</Btn></Form>}</details>}
+      {x.recipient===account&&<Form action="social" back={home} values={{operation:x.masked?(x.cover_blocked?'réadmettre-correspondant':'bloquer-correspondant'):'bloquer',id:x.masked?x.id:x.author}}><Btn quiet>{x.cover_blocked?'Réadmettre ce correspondant':'Bloquer ce contact'}</Btn></Form>}</details>}
   </li>)}</ol> : <Empty>Aucun échange dans cet espace.</Empty>
 }
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
-const letterMessages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name,trade.id possession_trade
-  FROM political_messages msg JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient
-  LEFT JOIN possession_trades trade ON trade.message=msg.id
-  WHERE NOT msg.hidden AND msg.recipient IS NOT NULL AND (msg.author=$1 OR msg.recipient=$1) ORDER BY msg.created_at DESC`
+
 function MessageForm({mode,people=[],thread}:{mode:string;people?:R[];thread?:string}) {
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
     {mode==='lettre'&&<Select name="destinataire" label="Destinataire" items={records(people,'account','name')} required/>}
@@ -167,8 +165,11 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     const items=await rows(db,letters ? letterMessages : messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC', [letters?a.id:view])
     const people=letters?await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[m.house,a.id]):[]
     const blocks=letters?await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]):[]
+    const notices=letters?await rows(db,`SELECT n.journey,n.chapter,n.company,n.body,n.sent_at FROM corsair_notices n
+      JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC,n.journey`,[a.id]):[]
     const possessionsEnabled = letters && await individualModule(db, 'possessions')
     return layout(<>{blocks.length>0&&<Panel title="Contacts bloqués">{blocks.map(b=><Form key={b.contact} action="social" back={home} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>)}</Panel>}<Panel title={letters?'Écrire une missive':'Prendre la parole'}><MessageForm mode={view} people={people}/>{possessionsEnabled && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>
+      {!!notices.length && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><small>{when(n.sent_at)} · {n.company}</small><p>{n.body}</p><a href="/jeu/corsaires">Ouvrir la scène du voyage</a></article>)}</Panel>}
       <Panel title={letters?'Missives envoyées et reçues':view==='hrp'?'Échanges hors-jeu':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const treaties = documents.filter(d => d.kind === 'alliance')

@@ -8,6 +8,15 @@ export const personalModules = {
   possessions: 'Possessions et échanges',
   voyages: 'Voyages civils',
   exploration: 'Exploration planétaire',
+  fiscalité: 'Fiscalité féodale · forfait pilote',
+  cohortes: 'Légions V2 · entretien et recrutement',
+  renseignement: 'Renseignement militaire exact',
+  gloire: 'Prestige militaire expérimental',
+  assistance: 'Traités d’assistance entre Maisons',
+  orbite: 'Flottilles, passages et blocus',
+  ateliers: 'Ateliers, recettes et grimoire',
+  corsaires: 'Intrigues de voyage avec les compagnies PNJ',
+  santé: 'États et soins fictionnels',
 } as const
 export type IndividualModule = keyof typeof personalModules
 export const defaultActivityCosts = {
@@ -72,6 +81,8 @@ export async function configureIndividualModule(db: Db, actor: Actor, f: Fields)
         k, whole(f['cout_' + k] ?? (k === 'exploration' ? String(defaultActivityCosts.exploration) : ''), 0, 42),
       ])),
     }
+    : module === 'cohortes' || module === 'orbite'
+      ? { renforts: whole(f.renforts ?? '2', 1, 3) }
     : module === 'voyages'
       ? Object.fromEntries(Object.entries(defaultCivilTerms).map(([key, fallback]) => [
         key, whole(f[key] ?? String(fallback), 1, key.startsWith('minutes') ? 99 : 20),

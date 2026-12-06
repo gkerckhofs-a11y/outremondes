@@ -365,6 +365,24 @@ async function insertMint(db: Db, input: Mint, stackable: boolean, fingerprint: 
   await recordMovement(db, 'mint', { ref: input.ref, item, owner, quantity, target: owner, note: fingerprint })
 }
 
+export async function makeWorkshopItem(db:Db, input:{id:string;model:string;version:number;person:string;title:string}) {
+  const template=await one<ModelRow>(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[input.model,input.version])
+  requireThat(template && template.legal_status==='licite' && ['equipement','prestige','oeuvre','preparation'].includes(template.category) && !template.work,'atelier','Le résultat doit être un objet ordinaire publié.')
+  const record={ref:input.id,item:input.id,model:input.model,version:input.version,owner:input.person,quantity:1,identified:true,
+    condition:'Neuf',provenance:'Fabrication · '+input.title,creator:input.person,estimate:null,estimateSource:null}
+  const fingerprint=JSON.stringify({atelier:input.id})
+  if(!await minted(db,record,fingerprint)) await insertMint(db,record,template.stackable,fingerprint)
+}
+export async function consumeWorkshopInput(db:Db,input:Hold) {
+  const item=await lockItem(db,input.item),hold=await lockHold(db,input)
+  requireThat(hold?.state==='active' && item.owner===input.owner && item.status==='active' && item.quantity>=input.quantity,
+    'atelier-stock','Cette réservation n’est plus disponible.')
+  await releasePossession(db,input)
+  if(item.quantity===input.quantity) await db.query("UPDATE possessions SET status='consumed',ownership_revision=ownership_revision+1 WHERE id=$1",[item.id])
+  else await db.query('UPDATE possessions SET quantity=quantity-$2,ownership_revision=ownership_revision+1 WHERE id=$1',[item.id,input.quantity])
+  await recordMovement(db,'consume',{...input,note:'Matière utilisée en atelier'})
+}
+
 function isExplorationComponent(model: ModelRow) {
   const name = model.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   return ['composant-biologique','composant-mineral'].includes(model.category)

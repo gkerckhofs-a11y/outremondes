@@ -1,7 +1,9 @@
+import { battleArt } from '../lib/battle-art'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { activeMember, economyTest, latestCycle } from '../lib/economy-ledger'
-import { commandRight, isLord, warEnabled, warMap } from '../lib/war-command'
+import { orbitalCycle } from '../lib/war-orbit'
+import { cohortsEnabled, commandRight, isLord, warEnabled, warMap } from '../lib/war-command'
 import { houseRoom, rooms } from '../lib/court'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 import { OrderForm } from './war-order'
@@ -14,18 +16,23 @@ export async function WarRoom({ a }: { a: Actor }) {
   const m = await activeMember(db, a.id)
   if (!m) return <Page title="Conseil de guerre" room={rooms.salle}><Panel>Votre personnage doit appartenir à une Maison active.</Panel></Page>
   const room = await houseRoom(db, m.house), cycle = await latestCycle(db), n = cycle?.number || 0
+  const orbital=await orbitalCycle(db,n)
+  const v2=await cohortsEnabled(db,n)
   const sites = await warMap(db, n), lord = await isLord(db, m), label = (id: string) => sites.find(s => s.id === id)?.name || id
   if (!sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
-  const groups = await rows(db, `SELECT g.id,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
+  const groups = await rows(db, `SELECT g.id,g.display_name,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
     FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
   const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
   const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
     AND 'COMMANDEMENT'=ANY(p.skills) ORDER BY name,p.account`, [m.house]) : []
   const reports = await rows(db, `SELECT r.* FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
-    WHERE r.house=$1 ORDER BY r.cycle DESC,r.army`, [m.house])
+    WHERE r.house=$1 AND ($2 OR NOT EXISTS(SELECT FROM individual_cycle_modules m WHERE m.cycle=r.cycle AND m.module='cohortes')
+      OR ($3 AND EXISTS(SELECT FROM war_commands cmd JOIN war_warrants w ON w.house=r.house AND w.cycle=cmd.cycle AND w.active
+        WHERE cmd.cycle=r.cycle AND cmd.army=r.army AND $4::uuid IN(cmd.officer,cmd.deputy))))
+    ORDER BY r.cycle DESC,r.army`, [m.house,lord,m.skills.includes('COMMANDEMENT'),a.id])
   return <Page title="Conseil de guerre" room={room} kicker={m.name}>
-    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
+    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
     <section id="armees"><Panel title="Armées de la Maison">
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
@@ -34,12 +41,19 @@ export async function WarRoom({ a }: { a: Actor }) {
         const c = await commandRight(db, a.id, g.id, n)
         const o = c ? await one(db, 'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2', [n, g.id]) : undefined
         const local = sites.filter(s => !s.protected && s.system === sites.find(v => v.id === g.place)?.system)
-        return <article className="article" key={g.id}><h3>Garnison de {label(g.place)}</h3>
-          <p>{g.size} {g.size === 1 ? 'légion' : 'légions'} · {g.arrears} en défaut d’entretien · Dépôt de {label(g.depot)}</p>
+        const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
+          WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
+        return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
+          {v2 && lord && cycle?.trading && <details><summary>Nom et entretien des cohortes</summary><Form action="guerre" back={desk} values={{operation:'nommer',cycle:n,groupe:g.id}}>
+            <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><Btn>Nommer</Btn></Form>
+            {units.map((u,i)=><Form key={u.id} action="guerre" back={desk} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
+              <h4>Cohorte {i+1}</h4><Select name="choix" label="À la clôture" value={u.release?'licencier':'conserver'} items={[[ 'conserver','Entretenir'],['licencier','Licencier']]} required/>
+              <label>Priorité (1 en premier)<input type="number" name="priorite" min={1} max={999} defaultValue={u.priority??999} required/></label><Btn>Enregistrer le choix</Btn></Form>)}</details>}
+          <p>{v2 && !lord && !c ? '?' : g.size} {v2?'cohorte(s)':g.size === 1 ? 'légion' : 'légions'} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
           <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
-            <OrderForm cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller }))}
+            <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               depot={o?.instructions.depot || g.depot} initial={o?.instructions || { action: 'tenir' }} revision={o?.revision || 0} priority={o?.priority || 100} /></details>}
           {lord && c && cycle?.trading && <details className="record"><summary>Officier et suppléant</summary>
             <Form action="guerre" back={desk} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
@@ -54,9 +68,12 @@ export async function WarRoom({ a }: { a: Actor }) {
     <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
       {reports.map(r => {
         const b = r.result
+        if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
+          <p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
           <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
-          {b.bataille && <p>{b.bataille.type === 'rencontre' ? 'Rencontre' : 'Assaut'} · {b.bataille.issue} · Force {b.bataille.force} contre {b.bataille.forcesAdverses.join(' et ')}</p>}
+          {b.bataille?.verdict && <figure><img className="war-result" src={battleArt(b.bataille.verdict)} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}
+          {b.bataille && !b.bataille.verdict && <p>{b.bataille.type === 'rencontre' ? 'Rencontre' : 'Assaut'} · {b.bataille.issue} · Force {b.bataille.force} contre {b.bataille.forcesAdverses.join(' et ')}</p>}
           <p>Entretien réglé pour {b.entretenues} légion{b.entretenues > 1 ? 's' : ''} · {b.impayées} en défaut · {b.pertes} {b.pertes > 1 ? 'pertes' : 'perte'} au combat · {b.dissoutes} {b.dissoutes > 1 ? 'dissolutions' : 'dissolution'}.</p>
           <p>Opérations · {credits(b.mobilisation)}. Occupation · {credits(b.occupation)}.</p>
           {b.réserve && <p>Légions inactives regroupées à {label(b.réserve)}.</p>}
@@ -75,7 +92,7 @@ export async function WarOffice({ a }: { a: Actor }) {
   const houses = cycle ? await rows(db, 'SELECT h.id,h.name FROM eco_modes m JOIN houses h ON h.id=m.house WHERE m.cycle=$1 ORDER BY h.name', [cycle.number]) : []
   const warrants = cycle?.trading ? await rows(db, 'SELECT w.house,h.name FROM war_warrants w JOIN houses h ON h.id=w.house WHERE w.cycle=$1 AND w.active ORDER BY h.name', [cycle.number]) : []
   return <Page title="Régie des guerres" room={rooms.atlas} kicker="Campagne terrestre d’essai">
-    <nav className="subnav"><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
+    <nav className="subnav"><a href="/regie/table-de-guerre">Table de guerre du greffe</a><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
     <Panel title="Fiefs du scénario"><p>Les Maisons participantes partagent cette carte. Chaque fief ajouté devient visible dans leur conseil de guerre.</p>
       {sites.length > 0 && <ul>{sites.map(s => <li key={s.id}>{s.name} · {s.system}</li>)}</ul>}
       {(!cycle || cycle.state === 'publié') && choices.length > 0 && <Form action="régie-guerres" back={office} values={{ operation: 'site' }}>

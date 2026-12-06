@@ -87,7 +87,7 @@ export async function facility(db: Db, a: Actor, p: Professional, f: Fields) {
   await db.query('UPDATE pro_facilities SET local_signer=$2,accord=$3 WHERE id=$1', [id, p.id, field(f, 'acte', 350)])
   const reason = await facilityBlock(db, id, n)
   requireThat(!reason, 'établissement', reason)
-  requireThat(!await one(db, "SELECT 1 FROM eco_projects WHERE cycle=$1 AND fief=$2 AND state IN ('préparé','exécuté')", [n, x.fief]), 'créneau', 'Un projet occupe déjà le créneau du fief.')
+  requireThat(!await one(db, "SELECT 1 FROM eco_projects WHERE cycle=$1 AND fief=$2 AND recruit_slot IS NULL AND state IN ('préparé','exécuté')", [n, x.fief]), 'créneau', 'Un projet occupe déjà le créneau du fief.')
   await db.query("INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building) VALUES($1,$2,$3,$4,$5,'établissement',$6)", [id, n, p.house, x.fief, a.id, x.kind])
   await db.query("UPDATE pro_facilities SET state='inscrit',revision=revision+1 WHERE id=$1", [id])
 }

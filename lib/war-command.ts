@@ -1,8 +1,11 @@
+import { operatingLoan } from './house-assistance'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, available, economyTest, houseAccount, latestCycle, openForOrders } from './economy-ledger'
 import type { Action, Order, Site } from './war-resolver'
 
 export const warEnabled = async (db: Db) => await economyTest(db) && Boolean(await one(db, 'SELECT 1 FROM war_sites LIMIT 1'))
+export const cohortsEnabled = async (db: Db, cycle: number) => Boolean(await one(db,
+  "SELECT 1 FROM individual_cycle_modules WHERE cycle=$1 AND module='cohortes'",[cycle]))
 export type MapSite = Site & { name: string; profile: string | null; protected: boolean }
 export async function warMap(db: Db, cycle: number): Promise<MapSite[]> {
   return rows<MapSite>(db, `SELECT f.id,f.name,f.system_name AS system,f.holder,f.controller,f.ancestral,
@@ -17,11 +20,14 @@ export const isLord = async (db: Db, member: { id?: string; house?: string }) =>
 export async function commandRight(db: Db, actor: string, army: string, cycle: number) {
   const member = await activeMember(db, actor)
   if (!member) return undefined
-  const charge = await one(db, `SELECT g.house,g.place,g.depot,w.credits,w.decision,w.revision AS warrant_revision,c.officer,c.deputy,coalesce(c.revision,0) revision,
+  const loan=await operatingLoan(db,cycle,army)
+  if(loan && (member.house!==loan.receiver || actor!==loan.countersigner))return undefined
+  const charge = await one(db, `SELECT g.house,g.place,g.orbit,g.orbital,g.depot,w.credits,w.decision,w.revision AS warrant_revision,c.officer,c.deputy,coalesce(c.revision,0) revision,
     m.mode FROM war_groups g JOIN war_warrants w ON w.house=g.house AND w.cycle=$2 AND w.active
     JOIN eco_modes m ON m.house=g.house AND m.cycle=w.cycle LEFT JOIN war_commands c ON c.army=g.id AND c.cycle=w.cycle
-    WHERE g.id=$1 AND g.place IS NOT NULL AND g.house=$3`, [army, cycle, member.house])
+    WHERE g.id=$1 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND g.house=$3`, [army, cycle, loan?.giver??member.house])
   if (!charge) return undefined
+  if(loan)return {...charge,loan:loan.id} as typeof charge
   if (await isLord(db, member) || member.skills.includes('COMMANDEMENT') && [charge.officer, charge.deputy].includes(actor)) return charge
 }
 export function localReason(sites: MapSite[], origin: string, house: string, mode: string, order: Order) {
@@ -34,6 +40,8 @@ export function localReason(sites: MapSite[], origin: string, house: string, mod
     return ''
   }
   if (to.id === origin) return 'Choisissez un autre fief.'
+  if(order.action==='assiéger' && !to.fort)return 'La cible doit posséder un bastion actif.'
+  if(order.action==='réorganiser')return to.controller===house && to.holder===house?'':'La réorganisation demande un fief ami légitime.'
   if (order.action === 'marcher') return to.controller === house ? '' : 'La marche demande un lieu sous votre contrôle.'
   if (to.controller === house) return 'Votre Maison contrôle déjà ce fief.'
   return mode !== 'Expansion' && to.holder !== house ? 'En Conservation, seule la reprise de votre propre titre est permise.' : ''
@@ -70,8 +78,30 @@ export async function staffWar(db: Db, a: Actor, f: Fields) {
 export async function warAction(db: Db, a: Actor, f: Fields) {
   const n = await openForOrders(db, Number(f.cycle)), member = await activeMember(db, a.id)
   requireThat(member && await warEnabled(db), 'campagne', 'Le conseil de guerre est indisponible.')
-  const army = field(f, 'groupe', 200), right = await commandRight(db, a.id, army, n)
+  const army = field(f, 'groupe', 200)
+  if (f.operation === 'entretien' || f.operation === 'nommer') {
+    requireThat(!await operatingLoan(db,n,army),'prêt','Cette formation est déjà engagée par un contrat de station.')
+    requireThat(await isLord(db,member),'mandat','Le titulaire décide pour sa légion dans le cycle V2.')
+    const group=await one(db,`SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND ((place IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$3)) OR (orbit IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='orbite' AND cycle=$3)))`,[army,member.house,n])
+    requireThat(group,'groupe','Légion indisponible.')
+    if (f.operation==='nommer') {
+      await db.query('UPDATE war_groups SET display_name=$2 WHERE id=$1',[army,field(f,'nom',80)])
+    } else {
+      const unit=await one(db,'SELECT id FROM war_units WHERE id=$1 AND army=$2 AND retired IS NULL',[f.unite,army])
+      requireThat(unit && ['conserver','licencier'].includes(f.choix),'cohorte','Choisissez une cohorte active.')
+      const previous=await one(db,'SELECT version FROM war_upkeep_choices WHERE cycle=$1 AND unit=$2',[n,unit.id])
+      const version=integer(f.version,0,2147483646)
+      requireThat(version===(previous?.version??0),'version','Le choix d’entretien a changé.')
+      await db.query(`INSERT INTO war_upkeep_choices(cycle,unit,priority,release,signer,version) VALUES($1,$2,$3,$4,$5,$6)
+        ON CONFLICT(cycle,unit) DO UPDATE SET priority=excluded.priority,release=excluded.release,signer=excluded.signer,version=excluded.version`,
+        [n,unit.id,integer(f.priorite,1,999),f.choix==='licencier',a.id,version+1])
+    }
+    await audit(db,a.id,'cohorte.'+f.operation,army)
+    return
+  }
+  const right = await commandRight(db, a.id, army, n)
   requireThat(right, 'mandat', 'Un mandat de votre Maison et un commandement en cours sont requis.')
+  if(right.loan)requireThat(f.operation==='ordre' && ['tenir','défendre','soutenir'].includes(f.ordre),'prêt','Le contrat accorde des ordres sur place et conserve la propriété au prêteur.')
   if (f.operation === 'officiers') {
     requireThat(await isLord(db, member), 'titre', 'Cette désignation relève du titulaire de la Maison.')
     const ids = [f.officier, f.suppleant].filter(Boolean)
@@ -88,12 +118,17 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
       [n, army, f.officier || null, f.suppleant || null])
     return
   }
-  requireThat(f.operation === 'ordre', 'ordre', 'Action de commandement inconnue.')
+  requireThat(!right.orbital && f.operation === 'ordre', 'ordre', 'Action de commandement inconnue.')
   const sites = await warMap(db, n), here = sites.find(s => s.id === right.place)!
   const action = f.ordre as Action
-  requireThat(actions.includes(action), 'ordre', 'Ordre inconnu.')
+  requireThat(actions.includes(action) || ['assiéger','réorganiser'].includes(action) && await cohortsEnabled(db,n), 'ordre', 'Ordre inconnu.')
   const order: Order = { action }
-  if (['marcher', 'attaquer', 'soutenir'].includes(action)) order.target = field(f, 'cible', 160)
+  if (['marcher', 'attaquer', 'soutenir','assiéger','réorganiser'].includes(action)) order.target = field(f, 'cible', 160)
+  if(action==='réorganiser') {
+    order.detach=(f.detacher||'').split(',').map(s=>s.trim()).filter(Boolean)
+    const here=await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL',[army])
+    requireThat(order.detach.length<=3 && new Set(order.detach).size===order.detach.length && order.detach.every(id=>here.some(u=>u.id===id)),'cohortes','Choisissez des cohortes distinctes de votre propre légion.')
+  }
   if (action === 'soutenir') {
     order.principal = field(f, 'principal', 200)
     requireThat(order.principal !== army && ['attaque', 'défense'].includes(f.operation_principale), 'soutien', 'Désignez un autre groupe et son opération.')
@@ -111,7 +146,8 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   const eligible = sites.filter(s => s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house)
   requireThat(!eligible.length && !depot || sites.some(s => s.id === depot && s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house),
     'dépôt', 'Choisissez un dépôt légitime contrôlé dans le même système.')
-  const cost = Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
+  if(action==='assiéger')requireThat(depot && await available(db,houseAccount(right.house),'A',depot)>=1,'alliages','Le siège demande un alliage dans le dépôt sélectionné.')
+  const cost = (action==='assiéger'?2:action==='réorganiser'&&order.detach?.length?1:0) + Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
     Number(action === 'attaquer' && sites.find(s => s.id === order.target)?.holder !== right.house)
   requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
   const revision = integer(f.version, 0, 2147483646), priority = integer(f.priorite || '100', 1, 999)

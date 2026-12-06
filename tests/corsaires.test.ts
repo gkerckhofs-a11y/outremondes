@@ -1,0 +1,71 @@
+import { after, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { one, pool, transaction, type Actor, type Fields } from '../lib/db'
+import { corsairAction, corsairDesk } from '../lib/corsairs'
+import { civilTravelAction, resolveCivilJourneys } from '../lib/civil-travel'
+import { configureIndividualModule } from '../lib/individual-modules'
+import { available, houseAccount, personalAccount, post } from '../lib/economy-ledger'
+import { amber, landFixture, makeFixtureActor, opal, publishStep, type FixtureActor } from './campagne-terrestre'
+import { migrate } from '../lib/setup'
+import { closeTestPool,startCluster } from './cluster'
+
+let cluster:Awaited<ReturnType<typeof startCluster>>,f:Awaited<ReturnType<typeof landFixture>>
+const company=randomUUID(),commission=randomUUID()
+const scene=(actor:Actor,operation:string,more:Fields)=>transaction(db=>corsairAction(db,actor,{operation,...more}))
+const travel=(actor:Actor,operation:string,more:Fields)=>transaction(db=>civilTravelAction(db,actor,{operation,cycle:'1',...more}))
+const incidents=(a:Actor)=>(corsairDesk(pool(),a,false))
+before(async()=>{
+  cluster=await startCluster();Object.assign(process.env,{CAMPAIGN_KIND:'test',DATABASE_URL:cluster.url});await migrate();f=await landFixture()
+  await transaction(async db=>{for(const module of ['voyages','corsaires'])await configureIndividualModule(db,f.staff,{module,actif:'oui'})})
+  await pool().query('UPDATE houses SET listed=true WHERE id IN ($1,$2)',[amber,opal])
+  await publishStep(f.staff,1,'ouvrir')
+  await scene(f.staff,'compagnie',{id:company,nom:'Les Quatre Voiles',zone:'meros',chance:'100',capacite:'2',prix:'2',rancon:'4',heures:'12'})
+  const letter={id:commission,compagnie:company,rivale:opal,cycle:'1'}
+  const before=await available(pool(),houseAccount(amber),'C')
+  await scene(f.lord,'lettre',letter);await scene(f.lord,'lettre',letter)
+  assert.equal(await available(pool(),houseAccount(amber),'C'),before-2)
+})
+after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
+async function trip(actor:FixtureActor,consent:boolean) {
+  const id=randomUUID()
+  await transaction(db=>post(db,{id:'recette/'+id,cycle:1,kind:'dotation',label:'Bourse de recette',detail:{}},[{asset:'C',units:10,from:'source:recette',to:personalAccount(actor.person)}]))
+  await travel(actor,'se-localiser',{monde:'ilyne'})
+  await travel(actor,'préparer',{id,destination:'asterne',itineraire:'meros,halys,kareth,orvane',compte:'personnel'})
+  await travel(actor,'confirmer',{id,corsaires:consent?'oui':''})
+  return id
+}
+test('Embarquement volontaire, anonymat de la lettre, séquestre et libération sans surcoût ni double prélèvement',async()=>{
+  const voyager=await makeFixtureActor(opal,'Voyageuse'),declines=await makeFixtureActor(opal,'Passager indépendant')
+  const declined=await trip(declines,false)
+  assert.equal(await one(pool(),'SELECT 1 FROM corsair_draws WHERE journey=$1',[declined]),undefined)
+  const id=await trip(voyager,true), view=await incidents(voyager)
+  assert.equal(view.letters.length,0); assert.equal(view.companies[0].ransom,4); assert.equal(view.incidents[0].state,'incident')
+  assert.equal((await incidents(f.lord)).incidents.length,0); assert.equal((await incidents(f.other)).incidents.length,0)
+  await assert.rejects(scene(f.lord,'sortir',{voyage:id}),{code:'incident'})
+  await scene(voyager,'reddition',{voyage:id,version:'1'})
+  assert.equal((await incidents(f.other)).incidents[0].state,'captif')
+  assert.equal((await one(pool(),"SELECT count(*)::int n FROM corsair_notices WHERE journey=$1 AND person=$2",[id,f.other.person]))?.n,1)
+  assert.equal((await one(pool(),"SELECT count(*)::int n FROM corsair_notices WHERE journey=$1 AND person=$2",[id,f.lord.person]))?.n,0)
+  const contribution={id:randomUUID(),voyage:id,compte:'personnel',montant:'2'}
+  await scene(voyager,'contribuer',contribution);await scene(voyager,'contribuer',contribution)
+  assert.equal(await available(pool(),personalAccount(voyager.person),'C'),5)
+  await scene(f.other,'négocier',{voyage:id,version:'2',montant:'1'})
+  await scene(f.staff,'accepter-offre',{voyage:id,version:'3'})
+  assert.equal((await incidents(voyager)).incidents[0].state,'libéré')
+  assert.equal(await available(pool(),personalAccount(voyager.person),'C'),6)
+  assert.equal(await available(pool(),'puits:corsaires','C'),3)
+})
+test('Le délai libère le voyage et rend la contribution, même après deux traitements concurrents',async()=>{
+  const voyager=await makeFixtureActor(opal,'Passagère des Haltes'),id=await trip(voyager,true)
+  await scene(voyager,'reddition',{voyage:id,version:'1'})
+  await scene(voyager,'contribuer',{id:randomUUID(),voyage:id,compte:'personnel',montant:'2'})
+  await pool().query("UPDATE civil_journeys SET departed_at=now()-interval '2 hours',arrives_at=now()-interval '1 second' WHERE id=$1",[id])
+  await transaction(db=>resolveCivilJourneys(db,1))
+  assert.equal((await one(pool(),'SELECT state FROM civil_journeys WHERE id=$1',[id]))?.state,'en cours')
+  await pool().query("UPDATE corsair_incidents SET until_at=now()-interval '1 second' WHERE journey=$1",[id])
+  await Promise.all([transaction(db=>resolveCivilJourneys(db,1)),transaction(db=>resolveCivilJourneys(db,1))])
+  assert.equal(await available(pool(),personalAccount(voyager.person),'C'),7)
+  assert.equal((await incidents(voyager)).incidents[0].outcome,'Délai écoulé')
+  assert.equal((await one(pool(),'SELECT state FROM civil_journeys WHERE id=$1',[id]))?.state,'arrivé')
+})

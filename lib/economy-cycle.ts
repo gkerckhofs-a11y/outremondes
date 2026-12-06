@@ -8,13 +8,18 @@ import { createHash } from 'node:crypto'
 import { audit, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { available, checkBooks, economyTest, houseAccount, latestCycle, post, storage, titledWorlds, type Move } from './economy-ledger'
 import { appointIntendant, resolveProjects } from './economy-orders'
-import { materials, profiles, type Profile } from './economy-rules'
+import { fiefIncome, materials } from './economy-rules'
 import { snapshotIndividualModules } from './individual-modules'
 import { openIndividualPoints } from './individual-pa'
 import { expireCreditLetters } from './individual-credit'
 import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
 import { resolveCivilJourneys } from './civil-travel'
+
+import { expireWork } from './workshops'
+import { launchSquadron } from './war-orbit'
+import { settleAssistance } from './house-assistance'
+import { applicablePolicies, imperialContribution, imperialPolicy, postLevy, postTributes } from './feudal-tax'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
@@ -32,20 +37,23 @@ async function openBooks(db: Db, n: number) {
   const effects = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='exécuté' ORDER BY id", [n - 1])) {
     if (p.task === 'établissement') await db.query("UPDATE pro_facilities SET state='actif',active_from=$2 WHERE id=$1 AND state='construit'",[p.id,n])
+    else if (p.task === 'escadre') await launchSquadron(db,n,p.house,p.fief,p.id)
     else if (p.task === 'légion') await registerLegion(db,n,p.house,p.fief,'projet-'+p.id)
     else if (p.task === 'réparer') await db.query('UPDATE eco_buildings SET damaged=false WHERE fief=$1 AND kind=$2', [p.fief, p.building])
     else await db.query('INSERT INTO eco_buildings(fief,kind,active_from,source) VALUES($1,$2,$3,$4)', [p.fief, p.building, n, p.id])
     effects.push({ projet: p.id, ouvrage: p.building })
   }
+  const fiscal = modules.some(m => m.module === 'fiscalité') ? await applicablePolicies(db,n) : new Map()
+  const fiscalOn=modules.some(m=>m.module==='fiscalité')
+  const common=fiscalOn?await imperialPolicy(db,n):undefined
   const receipts = []
   for (const w of await titledWorlds(db)) {
-    if (!w.controller || (w.opening && w.opening !== 'ouvert') || !w.dated || !Object.hasOwn(profiles, w.profile)) {
+    const income=fiefIncome(w)
+    if (!income || !w.controller) {
       receipts.push({ monde: w.name, résultat: 'En attente d’ouverture, de contrôle, de profil ou de titre daté' })
       continue
     }
-    const base = profiles[w.profile as Profile], occupied = w.controller !== w.holder
-    const gross = occupied ? (base.C ? 2 : 0) : base.C
-    const admin = !occupied && !w.reference && gross > 0 ? 1 : 0
+    const {base,occupied,gross,admin,taxable}=income
     const owner = houseAccount(w.controller), { used, cap } = await storage(db, w.id, n)
     const received = { V: 0, A: 0, N: 0 }, lost = { V: 0, A: 0, N: 0 }
     const moves: Move[] = [{ asset: 'C', units: gross, from: 'source:production', to: owner },
@@ -59,8 +67,14 @@ async function openBooks(db: Db, n: number) {
     }
     const detail = { fief: w.id, house: w.controller, profile: w.profile, reference: w.reference, occupied, gross, admin, received, lost }
     await post(db, { id: 'production/' + n + '/' + w.id, cycle: n, kind: 'production', label: 'Production de ' + w.name, detail }, moves)
-    receipts.push({ monde: w.name, ...detail })
+    const pact = taxable && fiscal.get(w.holder)
+    const imperial=!occupied && common?imperialContribution(gross,admin,common.rate):0
+    if(common && !occupied && gross>0)await post(db,{id:'contribution-impériale/'+n+'/'+w.id,cycle:n,kind:'contribution-impériale',label:'Contribution au trésor impérial',
+      detail:{fief:w.id,house:w.holder,document:common.document,rate:common.rate,gross,amount:imperial}},[{asset:'C',units:imperial,from:owner,to:'imperium:trésor'}])
+    const assessment = pact ? await postLevy(db,n,w.id,pact,gross,admin,imperial) : undefined
+    receipts.push({ monde: w.name, ...detail, ...(assessment && { fiscalité:assessment }) })
   }
+  const tributes=fiscalOn?await postTributes(db,n):[]
   const aids = []
   for (const h of await rows(db, `SELECT q.house FROM welcome_waitlist q JOIN houses h ON h.id=q.house
     WHERE q.protected AND h.state='reconnu' AND EXISTS(SELECT FROM acts a WHERE a.house=h.id AND a.kind='reconnaissance')
@@ -74,7 +88,7 @@ async function openBooks(db: Db, n: number) {
   const armées = await openWar(db,n)
   const individus = modules.length || expiredLetters || expiredTrades || civilArrivals
     ? {
-      modules, lettresÉchues: expiredLetters,
+      modules, lettresÉchues: expiredLetters, ...(tributes.length && {tributs:tributes}),
       ...(expiredTrades > 0 && { offresÉchues: expiredTrades }),
       ...(civilArrivals > 0 && { arrivéesCiviles: civilArrivals }),
       ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
@@ -84,6 +98,7 @@ async function openBooks(db: Db, n: number) {
 }
 async function closeBooks(db: Db, n: number) {
   const civilArrivals = await resolveCivilJourneys(db, n)
+  const expiredWork=await expireWork(db,n)
   const charges = []
   // Charges follow the opening snapshot. A change during a cycle cannot create a second bill.
   const due = await administrationDue(db, n)
@@ -93,12 +108,14 @@ async function closeBooks(db: Db, n: number) {
       paid ? [{ asset: 'C', units: 1, from: owner, to: 'puits:administration' }] : [])
     charges.push({ fief: d.fief, house: d.house, payée: paid })
   }
+  const obligations=await settleAssistance(db,n,'avant-entretien')
   const communion = await resolveCommunions(db,n)
   const guerre = await closeWar(db,n,communion.groups)
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
+  const assistance=obligations.concat(await settleAssistance(db,n,'après-combats'))
   const professions = await closeProfessions(db,n)
-  return { ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  return { ...(assistance.length && {assistance}), ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {

@@ -2,25 +2,30 @@
 import { useState } from 'react'
 import type { Action, Order } from '../lib/war-resolver'
 
-type Place = { id: string; name: string; holder: string; controller: string }
-const labels: Record<Action, string> = { tenir: 'Tenir', défendre: 'Défendre', marcher: 'Marcher', attaquer: 'Attaquer', soutenir: 'Soutenir' }
-export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority }: {
-  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number
+type Place = { id: string; name: string; holder: string; controller: string; fort?:boolean }
+const labels: Record<Action, string> = { tenir: 'Tenir', défendre: 'Défendre', marcher: 'Marcher', attaquer: 'Attaquer', soutenir: 'Soutenir', assiéger:'Assiéger le bastion', réorganiser:'Réorganiser les cohortes' }
+export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority, back = '/jeu/armees', v2=false, units=[],loan=false }: {
+  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number; back?:string; v2?:boolean; units?:string[];loan?:boolean
 }) {
   const [action, setAction] = useState<Action>(initial.action), [target, setTarget] = useState(initial.target || '')
   const [r1, setR1] = useState(initial.retreats?.[0] || ''), [r2, setR2] = useState(initial.retreats?.[1] || '')
-  const support = action === 'soutenir', attack = action === 'attaquer', needsTarget = support || attack || action === 'marcher'
-  const targets = sites.filter(s => support || (s.id !== origin && (attack ? s.controller !== house && (mode === 'Expansion' || s.holder === house) : s.controller === house)))
+  const [picked,setPicked]=useState<string[]>(initial.detach??[])
+  const siege=action==='assiéger',reorganize=action==='réorganiser'
+  const support = action === 'soutenir', attack = action === 'attaquer', needsTarget = siege || reorganize || support || attack || action === 'marcher'
+  const targets = sites.filter(s => siege ? s.id!==origin && s.fort && s.controller!==house && (mode==='Expansion'||s.holder===house) : reorganize ? s.id!==origin && s.holder===house && s.controller===house : support || (s.id !== origin && (attack ? s.controller !== house && (mode === 'Expansion' || s.holder === house) : s.controller === house)))
   const friends = sites.filter(s => s.id !== origin && s.controller === house)
   const depots = sites.filter(s => s.holder === house && s.controller === house)
   const options = (xs: Place[]) => xs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
   const occupation = attack && Boolean(target) && sites.find(s => s.id === target)?.holder !== house
   return <form className="form" action="/action/guerre" method="post">
-    {Object.entries({ retour: '/jeu/armees', operation: 'ordre', cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+    {Object.entries({ retour: back, operation: 'ordre', cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
     <label>Ordre du groupe<select name="ordre" value={action} onChange={e => { setAction(e.target.value as Action); setTarget('') }}>
-      {Object.entries(labels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+      {Object.entries(labels).filter(([a])=>(v2||!['assiéger','réorganiser'].includes(a))&&(!loan||['tenir','défendre','soutenir'].includes(a))).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
     {needsTarget && <label>Fief visé<select name="cible" required value={target} onChange={e => setTarget(e.target.value)}>
       <option value="">Choisir un fief</option>{options(targets)}</select></label>}
+    {reorganize && <fieldset><legend>Cohortes à détacher ou à accueillir</legend>
+      <input type="hidden" name="detacher" value={picked.join(',')}/>{units.map((id,i)=><label key={id}><input type="checkbox" checked={picked.includes(id)} onChange={e=>setPicked(e.target.checked?[...picked,id]:picked.filter(k=>k!==id))}/> Cohorte {i+1}</label>)}
+      <small>Laissez toutes les cases vides pour accepter les cohortes d’une légion qui vous désigne. Sur un fief vacant, une cohorte au moins doit rester au départ.</small></fieldset>}
     {support && <><label>Référence du groupe soutenu<input name="principal" required maxLength={200} defaultValue={initial.principal}
       placeholder="Référence communiquée par son officier" /></label>
       <label>Opération soutenue<select name="operation_principale" defaultValue={initial.side || 'défense'}><option value="défense">Défense du fief</option><option value="attaque">Attaque de ce fief</option></select></label></>}
@@ -40,6 +45,8 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
       {action === 'défendre' && <p>Une garnison entretenue ajoute un point à la défense du fief.</p>}
       {attack && <p>1 crédit de mobilisation pour un assaut valide.{occupation && ' 1 crédit supplémentaire réservé pour une occupation effective.'}</p>}
       {support && <p>1 crédit de mobilisation pour un soutien valide. Le groupe reste sur place.</p>}
+      {siege && <p>2 crédits et 1 alliage pour neutraliser un bastion. Le siège occupe le cycle et le défenseur conserve son titre.</p>}
+      {reorganize && <p>Un mouvement exécuté coûte 1 crédit. Les deux légions restent sous le même commandement de Maison.</p>}
       {action === 'marcher' && <p>1 crédit si la marche a lieu. Une place déjà occupée ou disputée suspend le déplacement.</p>}
       {r1 && <p>1 crédit réservé pour les deux choix de repli, débité si le groupe se replie.</p>}
       <small>L’entretien passe avant les ordres. La résolution prend en compte les ordres adverses au gel.</small></div>

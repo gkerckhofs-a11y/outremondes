@@ -1,3 +1,6 @@
+import { configureIndividualModule } from '../lib/individual-modules'
+import { possessionAction,makeWorkshopItem } from '../lib/possessions'
+import { workshopAction } from '../lib/workshops'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -319,6 +322,7 @@ test('Noviciat · deux cycles, trois services, trois sceaux au dépôt, deux avi
     }
     await freeze(f.staff, n)
     await publishStep(f.staff, n, 'publier')
+    if(n===10)await transaction(async db=>{for(const module of ['ateliers','possessions'])await configureIndividualModule(db,f.staff,{module,actif:'oui'})})
     await publishStep(f.staff, n + 1, 'ouvrir')
   }
   const act = { operation: 'adoubement', id, acte: 'Adoubement à distance, minutes du chapitre des Verrières' }
@@ -344,7 +348,18 @@ test('Garde, double accord de communion et champion · une Nacre de mécène, pr
     await assert.rejects(play(f.member, { operation: 'accepter-relique', id: deed }), /privé/)
     await play(f.artist, { operation: 'accepter-relique', id: deed })
   }
-  const req = { operation: 'demander-communion', id, cycle: c, chapitre: chapter, lame: items[0].item, armure: items[1].item, mecene: f.lord.person, depot: a0 }
+  // The workshop suite covers fabrication. Place one completed, individually traced preparation with this knight.
+  const ingredient=randomUUID(),cupModel=randomUUID(),recipe=randomUUID(),cup=randomUUID()
+  await transaction(async db=>{
+    for(const [model,nom,categorie] of [[ingredient,'Cristal du cloître','composant-mineral'],[cupModel,'Calice de l’Abîme','preparation']]){
+      await possessionAction(db,f.staff,{operation:'créer-modèle',modele:model,nom,categorie,description:'Préparation fictionnelle de recette',rarete:'Rare',empilable:'non',legalite:'licite',cessible:'oui'})
+      await possessionAction(db,f.staff,{operation:'publier-modèle',modele:model,version:'1',revision:'1'})
+    }
+    await workshopAction(db,f.staff,{operation:'publier',id:recipe,nom:'Rite du Calice',edition:'1',discipline:'alchimie',portee:'privée',resultat:cupModel+'/1',matiere1:ingredient+'/1',quantite1:'1',rite:'calice'})
+    await makeWorkshopItem(db,{id:cup,model:cupModel,version:1,person:knight,title:'Rite du Calice'})
+    await db.query("INSERT INTO craft_orders(id,cycle,person,recipe,edition,result,state) VALUES($1,11,$2,$3,1,$1,'achevé')",[cup,knight,recipe])
+  })
+  const req = { operation: 'demander-communion', calice:cup,id, cycle: c, chapitre: chapter, lame: items[0].item, armure: items[1].item, mecene: f.lord.person, depot: a0 }
   await play(f.artist, req)
   await assert.rejects(play(f.artist, { ...req, id: randomUUID() }), /déjà une demande/)
   await play(f.peer, { operation: 'autoriser-communion', id, cycle: c, version: '1' })
@@ -363,6 +378,7 @@ test('Garde, double accord de communion et champion · une Nacre de mécène, pr
   assert.equal('professions' in dry ? dry.professions?.communions[0].champion : null, g)
   assert.equal((await one(db, 'SELECT state FROM pro_communions WHERE id=$1', [id]))!.state, 'financée')
   await publishStep(f.staff, 11, 'publier')
+  assert.equal((await one(db,'SELECT status FROM possessions WHERE id=$1',[cup]))!.status,'consumed')
   assert.equal(await available(db, 'puits:communion', 'N', a0), 1)
   await play(f.artist, { operation: 'restituer-relique', id: items[0].deed })
   assert.ok(await knightAt(db, knight, chapter))
