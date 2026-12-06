@@ -76,11 +76,12 @@ export async function fiscalAction(db: Db, a: Actor, f: Fields) {
   }
   await audit(db,a.id,'fiscalité.'+f.operation,vassal,reason)
 }
-export async function applicablePolicies(db: Db, n: number) {
+export async function applicablePolicies(db: Db, n: number, house?: string) {
   const result=await rows(db,`SELECT r.*,p.revision,p.first_cycle,p.last_cycle,p.exempt_until,p.rate
     FROM fiscal_current_rights r JOIN LATERAL (SELECT * FROM fiscal_policies p WHERE p.vassal=r.vassal AND p.homage=r.homage
       AND p.first_cycle<=$1 ORDER BY p.first_cycle DESC,p.revision DESC LIMIT 1) p ON true
-    WHERE p.last_cycle IS NULL OR p.last_cycle>=$1 ORDER BY r.vassal`,[n])
+    WHERE (p.last_cycle IS NULL OR p.last_cycle>=$1) AND ($2::text IS NULL OR $2 IN (r.liege,r.vassal))
+    ORDER BY r.vassal`,[n,house ?? null])
   for(const r of result) await checkAncestry(db,r.vassal)
   return new Map(result.map(r=>[String(r.vassal),r]))
 }

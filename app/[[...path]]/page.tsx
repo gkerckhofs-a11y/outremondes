@@ -1,7 +1,7 @@
 import { PilotGuide } from '../../ui/pilot-guide'
 import { Assistance } from '../../ui/assistance'
 import { WarChronicle } from '../../ui/war-chronicle'
-import { WarAtlas } from '../../ui/war-atlas'
+import { WarAtlas, CampaignExercisePage } from '../../ui/war-atlas'
 import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
@@ -62,6 +62,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if (['objet','vue','offre','destinataire'].includes(k) && /^[a-z0-9-]{1,40}$/i.test(v)) suite.set(k,v)
       if (id === 'exploration' && q.expedition && /^[a-f0-9-]{36}$/i.test(q.expedition))
         suite.set('expedition',q.expedition)
+      if (id === 'table-de-guerre') {
+        if (/^[1-9]\d{0,8}$/.test(q.cycle || '')) suite.set('cycle',q.cycle)
+        if (q.vue==='projection') suite.set('vue','projection')
+      }
       if (id === 'voyages' && q.destination && /^[a-z0-9-]{1,80}$/i.test(q.destination))
         suite.set('destination',q.destination)
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
@@ -76,6 +80,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />
       case 'decouvrir':
+        if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
         return <Discover />
       case 'maisons':
         if (id && third === 'lignage') return <Lineage id={id} q={q} />
@@ -126,7 +131,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'guide-pilote-v3') { privatePage(); return <PilotGuide/> }
         if (id === 'alliances-militaires') return <Assistance a={privatePage()} />
         if (id === 'flottilles') return <OrbitalDesk a={privatePage()} />
-        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} />
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} presentation={q.vue==='projection'} archive={q.cycle} />
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} />
         if (id === 'chroniques-militaires') return <WarChronicle a={privatePage()} />
         if (id === 'armees') return <WarRoom a={privatePage()} />
@@ -151,7 +156,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
         if (id === 'corsaires') return <Corsairs a={privatePage()} staff/>
         if (id === 'ateliers') return <Workshop a={privatePage()} staff/>
-        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff />
+        if (id === 'table-de-guerre') return <WarAtlas a={privatePage()} staff archive={q.cycle} />
         if (id === 'guerres') return <WarOffice a={privatePage()} />
         if (id === 'economie') return <EconomicOffice a={privatePage()} q={q} />
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />

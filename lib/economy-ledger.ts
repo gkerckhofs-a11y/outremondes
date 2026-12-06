@@ -93,10 +93,14 @@ export async function checkBooks(db: Db, cycle: number) {
   for (const d of overflow) requireThat(d.units <= standardCapacity[d.resource as Material] + (d.warehouse ? warehouseExtra : 0),
     'bilan', 'Le dépôt ' + d.fief + ' dépasse sa capacité.')
 }
+export type TitledWorld = {
+  id:string; name:string; holder:string; controller:string|null; ancestral:string|null;
+  reserved_for:string|null; opening:string|null; profile:string|null; since:Date|null; dated:boolean; reference:boolean
+}
 // Reference follows the oldest title still held, including during an occupation.
 export async function titledWorlds(db: Db) {
-  return rows(db, `WITH deeds AS (
-    SELECT f.id,f.name,f.holder,f.controller,f.ancestral,w.opening,coalesce(w.profile,r.profile) profile,
+  return rows<TitledWorld>(db, `WITH deeds AS (
+    SELECT f.id,f.name,f.holder,f.controller,f.ancestral,f.reserved_for,w.opening,coalesce(w.profile,r.profile) profile,
       coalesce(a.created_at,r.title_since) since FROM fiefs f
     JOIN houses h ON h.id=f.holder AND h.state IN ('historique','reconnu')
     LEFT JOIN welcome_worlds w ON w.fief=f.id

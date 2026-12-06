@@ -1,3 +1,5 @@
+import { FiscalForecast } from './fiscal-forecast'
+import { fiscalScope } from '../lib/feudal-tax'
 import { dockProjectBlock, orbitalCycle } from '../lib/war-orbit'
 import { cohortsEnabled } from '../lib/war-command'
 import { militaryProjectBlock } from '../lib/war-cycle'
@@ -99,7 +101,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     distributionOffice(db, a), creditLetterDesk(db, a), latestCycle(db), houseRoom(db, home),
   ])
   const mayReadLetters = Boolean(letters && (letters.isArgentier || letters.letters.length > 0))
-  const mayOpenDesk = Boolean(distribution) || mayReadLetters
+  const mayOpenDesk = Boolean(distribution) || mayReadLetters || Boolean(await fiscalScope(db, a))
   if (q.vue === 'argentier') {
     if (!mayOpenDesk) notFound()
     return (
@@ -108,6 +110,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
         <EconomicNav active={argentierDesk} treasury />
         <CycleLine cycle={cycle} />
         {distribution && <DistributionDesk office={distribution} account={a.id} />}
+        <FiscalForecast a={a}/>
         {letters && mayReadLetters && <CreditLetters desk={letters} />}
         <a href="/regles/metiers/argentier">Relire la fiche de l’Argentier</a>
       </Page>

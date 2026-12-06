@@ -6,7 +6,9 @@ Source fonctionnelle · [Le Ludificateur, cahier des charges maître V3.0, 6 dé
 
 ## Jouer la campagne de Ronce
 
-Dans une copie du dépôt avec Node 24, exécuter les commandes suivantes. Le scénario crée sa propre base, ouvre l’application sur une adresse locale et affiche les identifiants temporaires du commandant. Il se ferme avec Ctrl+C.
+Depuis **Découvrir**, ouvrir **Suivre la campagne fictive de Ronce** pour accompagner les Verrières d’Ilyne à Sélas sur trois cycles. L’exercice est accessible sans compte.
+
+Pour essayer aussi le commandement et la publication d’un véritable cycle sur une base d’essai, utiliser une copie du dépôt avec Node 24 et exécuter les commandes suivantes. Le scénario crée sa propre base, ouvre l’application sur une adresse locale et affiche les identifiants temporaires du commandant. Il se ferme avec Ctrl+C.
 
 ```sh
 npm ci
@@ -16,9 +18,9 @@ npm run essai:cahier-v3
 
 1. Se connecter avec le compte de l’essai. Ouvrir la **Table de guerre**, choisir **Meros**, puis **Ronce**. Le rapport du cycle 1 raconte l’arrivée de la Légion des Verrières de Valdrenn face aux Veilleurs de Ronce d’Ordan.
 2. Choisir **Situation actuelle** pour inspecter les étendards, l’illustration de la planète et le commandement du cycle 2. Le commandant ouvre **Préparer et sceller un ordre**. La vue de projection affiche les informations publiques.
-3. Choisir **Mouvements publiés · cycle 1** puis **Départ** ou **Arrivée** pour relire le combat depuis la carte. Ouvrir le **Guide du pilote** depuis la Table pour retrouver les autres bureaux.
+3. Dans **Archives de campagne**, choisir **Cycle 1**, puis **Relire le cycle**. Parcourir **Départ**, **Engagement** et **Bilan** pour suivre les formations, le contrôle du fief et le repli consigné. Ouvrir le **Guide du pilote** depuis la Table pour retrouver les autres bureaux.
 
-Captures de l’application rendue par Chromium pendant la recette du 6 décembre 2026 · [Table de guerre sur ordinateur](recette-v3/table-de-ronce.webp) · [Rapport de bataille sur téléphone](recette-v3/bataille-ronce-mobile.webp).
+Captures de l’application rendue par Chromium pendant la recette du 6 décembre 2026 · [Table de guerre sur ordinateur](recette-v3/table-de-ronce.webp) · [Bilan du cycle sur téléphone](recette-v3/bataille-ronce-mobile.webp) · [Repli de la légion dans l’exercice](recette-v3/ronce-repli.webp).
 
 ## Périmètre des essais
 
@@ -30,8 +32,10 @@ Captures de l’application rendue par Chromium pendant la recette du 6 décembr
 | B · Forces et économie | Cohortes et escadres identifiées, entretien, dissolution, recrutement et chantier, mandats et ordres secrets. Les unités se réorganisent avec capacité, stationnement et consentement du groupe d’accueil. Siège du bastion, combat simultané, repli, transport concordant, passage payé sur service effectif, blocus et occupation. |
 | B · Diplomatie et renseignement | Traités bilatéraux, dons et prêts avec écritures, convoi local, remboursement réel, appui, prêt de commandement en station et cession de groupe. Rapport exact, contre-espionnage, pli privé sous couverture et Livre des Gloires. |
 | C · Atlas | Neuf systèmes, douze correspondances actives. Sélection, zoom, vue liste, projection, ordre depuis le fief et lecture des mouvements publiés. Le serveur filtre les mondes réservés, les effectifs terrestres, les ordres et les informations du greffe selon le lecteur. |
-| D · Fiscalité | Hommage direct signé, plafond de la clause, politique applicable par cycle, exemption et révocation. L’assiette tient compte des frais et de la contribution impériale effectivement due. Reçu pour les deux Maisons. Un tribut qui couvre la même obligation déduit le forfait déjà acquitté. |
+| D · Fiscalité | Hommage direct signé, plafond de la clause, politique applicable par cycle, exemption et révocation. L’assiette tient compte des frais et de la contribution impériale effectivement due. Prévision du prochain cycle par fief au Conseil féodal et au Bureau de l’Argentier. Reçu pour les deux Maisons. Un tribut qui couvre la même obligation déduit le forfait déjà acquitté. |
 | E · Recette | Migrations successives, contrôles d’accès et de rejeu, sauvegarde et restauration sur une deuxième base, campagne jouable avec illustrations réelles, mesures sur 26 cycles. |
+
+[Parcours de vérification des archives et de la prévision féodale](recette-archives-et-fiscalite-v3.md).
 
 ### Paramètres de campagne
 
