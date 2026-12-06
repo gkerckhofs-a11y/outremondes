@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import study from '../data/etude-adjacences-v3.json'
 import { gates,systems,systemById } from '../lib/gate-network'
+import { chartSystem } from '../lib/territory-geometry'
 import layout from '../data/table-de-guerre.json'
 
 function distances(edges:readonly (readonly string[])[]) {
@@ -38,4 +39,18 @@ test('Les 179 frontières de l’étude ne relient que les 121 emplacements publ
     for(const id of new Set(edges.flat())){assert.ok(Object.hasOwn(layout.cells,id));assert.ok(!used.has(id));used.add(id)}
   }
   assert.equal(worlds,121);assert.equal(local,179);assert.equal(theoretical,1048)
+})
+
+test('Les territoires gardent une position stable par système, sur téléphone et grand écran',()=>{
+  const planets=Array.from({length:24},(_,i)=>({id:'territoire-'+i,x:i%4,y:Math.floor(i/4)}))
+  for (const [width,height] of [[400,550],[1000,530]]) {
+    const geometry=chartSystem('Meros',planets,width,height)
+    assert.deepEqual(chartSystem('Meros',[...planets].reverse(),width,height),geometry)
+    assert.equal(new Set(geometry.cells.map(c=>c.path)).size,planets.length)
+    for (const cell of geometry.cells) {
+      assert.ok(cell.x>0 && cell.x<width && cell.y>0 && cell.y<height)
+      assert.match(cell.path,/^M[^N]+ Z$/)
+      assert.ok((cell.path.match(/L/g)||[]).length>=2)
+    }
+  }
 })
