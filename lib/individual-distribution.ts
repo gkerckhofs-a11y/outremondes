@@ -67,7 +67,7 @@ async function creditOverview(db: Db, house: string, cycle: number) {
       coalesce(sum(CASE WHEN m.credit=$1 THEN m.quantity::bigint WHEN m.debit=$1 THEN -m.quantity::bigint END),0)::text AS revenue
     FROM eco_operations o JOIN eco_moves m ON m.operation=o.id AND m.resource='C'
       AND (m.credit=$1 OR m.debit=$1)
-    WHERE o.cycle=$2 AND o.kind IN ('production','aide-accueil','impôt-féodal')`, [owner, cycle])
+    WHERE o.cycle=$2 AND o.kind IN ('production','aide-accueil','impôt-féodal','contribution-impériale','tribut')`, [owner, cycle])
   const priorityCharges = (await administrationDue(db, cycle, house)).length
   return {
     available: balance,

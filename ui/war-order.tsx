@@ -4,8 +4,8 @@ import type { Action, Order } from '../lib/war-resolver'
 
 type Place = { id: string; name: string; holder: string; controller: string }
 const labels: Record<Action, string> = { tenir: 'Tenir', défendre: 'Défendre', marcher: 'Marcher', attaquer: 'Attaquer', soutenir: 'Soutenir' }
-export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority }: {
-  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number
+export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority, back = '/jeu/armees' }: {
+  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number; back?:string
 }) {
   const [action, setAction] = useState<Action>(initial.action), [target, setTarget] = useState(initial.target || '')
   const [r1, setR1] = useState(initial.retreats?.[0] || ''), [r2, setR2] = useState(initial.retreats?.[1] || '')
@@ -16,7 +16,7 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
   const options = (xs: Place[]) => xs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
   const occupation = attack && Boolean(target) && sites.find(s => s.id === target)?.holder !== house
   return <form className="form" action="/action/guerre" method="post">
-    {Object.entries({ retour: '/jeu/armees', operation: 'ordre', cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+    {Object.entries({ retour: back, operation: 'ordre', cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
     <label>Ordre du groupe<select name="ordre" value={action} onChange={e => { setAction(e.target.value as Action); setTarget('') }}>
       {Object.entries(labels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
     {needsTarget && <label>Fief visé<select name="cible" required value={target} onChange={e => setTarget(e.target.value)}>

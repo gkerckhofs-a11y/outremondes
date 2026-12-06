@@ -1,3 +1,4 @@
+import { expireIncidents, rollIncident } from './corsairs'
 import { publicWorlds } from './atlas'
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { authority, available, economyTest, houseAccount, latestCycle, personalAccount, post } from './economy-ledger'
@@ -153,7 +154,7 @@ async function prepare(db: Db, actor: Actor, p: Professional, cycle: number, id:
   return 'devis'
 }
 
-async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: number): Promise<TravelState> {
+async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: number, consent:boolean): Promise<TravelState> {
   if (j.departure_cycle === cycle) return j.state
   requireThat(j.state === 'devis' && j.quote_live && j.quote_cycle === cycle, 'devis', 'Ce devis a expiré. Préparez un nouveau trajet.')
   const active = await requireIndividualModule(db, 'voyages', cycle)
@@ -169,11 +170,14 @@ async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: 
     WHERE id=$1 AND state='devis' AND quote_expires_at>statement_timestamp() RETURNING id`,
   [j.id, cycle])
   requireThat(started, 'devis', 'Ce devis a expiré. Préparez un nouveau trajet.')
+  await rollIncident(db,j,p,cycle,consent)
   await audit(db, actor.id, 'voyage-civil.partir', j.id)
   return 'en cours'
 }
 
 async function arrive(db: Db, j: Journey, cycle: number | null) {
+  await expireIncidents(db,cycle)
+  if(await one(db,"SELECT 1 FROM corsair_incidents WHERE journey=$1 AND state<>'libéré'",[j.id]))return 'en cours' as const
   const moved = await one(db, `UPDATE civil_locations SET world=$2,updated_at=statement_timestamp()
     WHERE person=$1 AND world=$3 RETURNING person`, [j.person, j.destination, j.origin])
   requireThat(moved, 'présence', 'La position de départ ne correspond plus à ce voyage.')
@@ -202,13 +206,15 @@ export async function civilTravelAction(db: Db, a: Actor, f: Fields): Promise<Tr
   requireThat(!previous || previous.person === p.id, 'voyage', 'Ce voyage est indisponible.')
   if (f.operation === 'préparer') return prepare(db, a, p, cycle, id, f, previous)
   requireThat(previous, 'voyage', 'Ce voyage est indisponible.')
-  if (f.operation === 'confirmer') return depart(db, a, p, previous, cycle)
+  if (f.operation === 'confirmer') return depart(db, a, p, previous, cycle, f.corsaires==='oui')
   if (previous.state === 'annulé' || previous.state === 'arrivé') return previous.state
   if (f.operation === 'actualiser' && (previous.state !== 'en cours' || !previous.due)) return previous.state
   const last = await latestCycle(db)
   requireThat(last, 'cycle', 'Cette période de voyage est indisponible.')
   const ledgerCycle = activeLedgerCycle(last)
   if (previous.state === 'en cours' && previous.due) return arrive(db, previous, ledgerCycle)
+  if(previous.state==='en cours' && await one(db,"SELECT 1 FROM corsair_incidents WHERE journey=$1 AND state<>'libéré'",[id]))
+    requireThat(false,'incident','Quittez d’abord la scène corsaire pour libérer les engagements.')
   if (previous.state === 'en cours') await movement(db, previous, ledgerCycle, 'rendre', a.id)
   await db.query(`UPDATE civil_journeys SET state='annulé',settled_cycle=$2,settled_at=statement_timestamp()
     WHERE id=$1`, [id, ledgerCycle])
@@ -222,8 +228,10 @@ export async function resolveCivilJourneys(db: Db, cycle: number | null) {
   if (!last || activeLedgerCycle(last) !== cycle) return 0
   const due = await rows<Journey>(db, journeySql + ` WHERE j.state='en cours' AND j.arrives_at<=statement_timestamp()
     ORDER BY j.arrives_at,j.id FOR UPDATE OF j`)
-  for (const journey of due) await arrive(db, journey, cycle)
-  return due.length
+  await expireIncidents(db,cycle)
+  let settled=0
+  for (const journey of due) if(await arrive(db,journey,cycle)==='arrivé') settled++
+  return settled
 }
 
 export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
@@ -253,7 +261,8 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
     readyToArrive: j.state === 'en cours' && j.due,
   }))
   return {
-    cycle, enabled: Boolean(active), canBook, expeditionActive: busy, presence, worlds, finance, routes: liveRoutes,
+    corsairHistory:Boolean(await one(db,'SELECT 1 FROM corsair_incidents WHERE person=$1 LIMIT 1',[p.id])),
+    corsairs:!!await individualModule(db,'corsaires',cycle),cycle, enabled: Boolean(active), canBook, expeditionActive: busy, presence, worlds, finance, routes: liveRoutes,
     quotes: journeys.filter((journey) => journey.state === 'devis'), journeys: journeys.filter((journey) => journey.state !== 'devis'),
   }
 }

@@ -14,6 +14,7 @@ export const personalModules = {
   gloire: 'Prestige militaire expérimental',
   orbite: 'Flottilles, passages et blocus',
   ateliers: 'Ateliers, recettes et grimoire',
+  corsaires: 'Intrigues de voyage avec les compagnies PNJ',
   santé: 'États et soins fictionnels',
 } as const
 export type IndividualModule = keyof typeof personalModules

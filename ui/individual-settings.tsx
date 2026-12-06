@@ -29,6 +29,7 @@ export async function IndividualSettings({ a }: { a: Actor }) {
   return <Page title="Économie individuelle" kicker="Réglages de la campagne d’essai">
     <p>Les réglages s’appliquent à l’ouverture du prochain cycle. La régie peut simuler cette ouverture avant de la confirmer.</p>
     <nav className="subnav" aria-label="Régie économique">
+      <a href="/regie/corsaires">Compagnies corsaires</a>
       <a href="/regie/ateliers">Ateliers et scènes de santé</a>
       <a href="/regie/fiscalite">Clauses fiscales</a>
       <a href="/regie/economie">Cycles et bilans</a>

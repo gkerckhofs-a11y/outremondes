@@ -57,6 +57,7 @@ test('Cohortes · recrutement séparé du chantier, licenciement choisi, dissolu
 })
 test('Atlas · 12 Portes, réserves filtrées sur le serveur et absence de puissance dans la projection commune',async()=>{
   const publicView=await warTable(pool(),f.lord,false,true),staff=await warTable(pool(),f.staff,true)
+  assert.equal(publicView.study,undefined);assert.equal(staff.study?.local.length,179);assert.equal(staff.study?.gates.length,4)
   assert.equal(publicView.links.length,12);assert.equal(staff.worlds.length,145)
   assert.ok(publicView.worlds.length<staff.worlds.length)
   assert.ok(!JSON.stringify(publicView).includes('acc-prevaine'))

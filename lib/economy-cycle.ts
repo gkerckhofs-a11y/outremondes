@@ -18,7 +18,7 @@ import { resolveCivilJourneys } from './civil-travel'
 
 import { expireWork } from './workshops'
 import { launchSquadron } from './war-orbit'
-import { applicablePolicies, postLevy } from './feudal-tax'
+import { applicablePolicies, imperialContribution, imperialPolicy, postLevy, postTributes } from './feudal-tax'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
@@ -43,6 +43,8 @@ async function openBooks(db: Db, n: number) {
     effects.push({ projet: p.id, ouvrage: p.building })
   }
   const fiscal = modules.some(m => m.module === 'fiscalité') ? await applicablePolicies(db,n) : new Map()
+  const fiscalOn=modules.some(m=>m.module==='fiscalité')
+  const common=fiscalOn?await imperialPolicy(db,n):undefined
   const receipts = []
   for (const w of await titledWorlds(db)) {
     if (!w.controller || (w.opening && w.opening !== 'ouvert') || !w.dated || !Object.hasOwn(profiles, w.profile)) {
@@ -66,10 +68,13 @@ async function openBooks(db: Db, n: number) {
     const detail = { fief: w.id, house: w.controller, profile: w.profile, reference: w.reference, occupied, gross, admin, received, lost }
     await post(db, { id: 'production/' + n + '/' + w.id, cycle: n, kind: 'production', label: 'Production de ' + w.name, detail }, moves)
     const pact = !occupied && gross>0 && fiscal.get(w.holder)
-    // The pilot currently posts no imperial contribution on productive income.
-    const assessment = pact ? await postLevy(db,n,w.id,pact,gross,admin,0) : undefined
+    const imperial=!occupied && common?imperialContribution(gross,admin,common.rate):0
+    if(common && !occupied && gross>0)await post(db,{id:'contribution-impériale/'+n+'/'+w.id,cycle:n,kind:'contribution-impériale',label:'Contribution au trésor impérial',
+      detail:{fief:w.id,house:w.holder,document:common.document,rate:common.rate,gross,amount:imperial}},[{asset:'C',units:imperial,from:owner,to:'imperium:trésor'}])
+    const assessment = pact ? await postLevy(db,n,w.id,pact,gross,admin,imperial) : undefined
     receipts.push({ monde: w.name, ...detail, ...(assessment && { fiscalité:assessment }) })
   }
+  const tributes=fiscalOn?await postTributes(db,n):[]
   const aids = []
   for (const h of await rows(db, `SELECT q.house FROM welcome_waitlist q JOIN houses h ON h.id=q.house
     WHERE q.protected AND h.state='reconnu' AND EXISTS(SELECT FROM acts a WHERE a.house=h.id AND a.kind='reconnaissance')
@@ -83,7 +88,7 @@ async function openBooks(db: Db, n: number) {
   const armées = await openWar(db,n)
   const individus = modules.length || expiredLetters || expiredTrades || civilArrivals
     ? {
-      modules, lettresÉchues: expiredLetters,
+      modules, lettresÉchues: expiredLetters, ...(tributes.length && {tributs:tributes}),
       ...(expiredTrades > 0 && { offresÉchues: expiredTrades }),
       ...(civilArrivals > 0 && { arrivéesCiviles: civilArrivals }),
       ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),

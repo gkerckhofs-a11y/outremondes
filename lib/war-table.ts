@@ -6,6 +6,7 @@ import { orbitalCycle, orbitId } from './war-orbit'
 import { commandRight, warMap } from './war-command'
 import { gates, gateId, systemById } from './gate-network'
 import layout from '../data/table-de-guerre.json'
+import candidateRoutes from '../data/etude-adjacences-v3.json'
 import { catalogue } from './catalogue'
 
 export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string}[];initial:Order;depot:string;revision:number;priority:number;v2:boolean}
@@ -80,5 +81,6 @@ export async function warTable(db:Db,a:Actor,staff=false,publicOnly=false) {
       AND (r.result->'bataille'->>'lieu' IS NULL OR r.result->'bataille'->>'lieu'=ANY($1))
       AND (r.result->'bataille'->>'verdict' IS NOT NULL OR r.result->>'position' IS DISTINCT FROM r.result->>'origine')
     ORDER BY r.cycle DESC,r.army`,[ids])
-  return {worlds,systems,links,orbitalZones,history,orbital}
+  const study = staff && !publicOnly ? { gates:candidateRoutes.gates,local:Object.entries(candidateRoutes.systems).flatMap(([system,links])=>links.map(([a,b])=>({system,a,b}))) } : undefined
+  return {worlds,systems,links,orbitalZones,history,orbital,...(study && {study})}
 }

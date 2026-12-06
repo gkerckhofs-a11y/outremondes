@@ -23,6 +23,10 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
   const entries=await rows(db,`SELECT t.*,f.name,h.name AS payeur,l.name AS bénéficiaire FROM fiscal_assessments t
     JOIN fiefs f ON f.id=t.fief JOIN houses h ON h.id=t.vassal JOIN houses l ON l.id=t.liege
     WHERE $1 OR $2 IN (t.vassal,t.liege) ORDER BY cycle DESC,h.name,f.name`,[staff,home])
+  const laws=staff?await rows(db,"SELECT id,title FROM political_texts WHERE kind='loi' AND state='publié' AND id NOT IN(SELECT document FROM fiscal_imperial_terms) ORDER BY title,id"):[]
+  const common=await rows(db,"SELECT p.*,t.title FROM fiscal_imperial_terms p JOIN political_texts t ON t.id=p.document ORDER BY p.first_cycle DESC")
+  const tributes=await rows(db,`SELECT r.*,v.name AS payer,l.name AS receiver FROM fiscal_tribute_receipts r JOIN houses v ON v.id=r.vassal JOIN houses l ON l.id=r.liege
+    WHERE $1 OR $2 IN(r.vassal,r.liege) ORDER BY cycle DESC,r.vassal,r.clause`,[staff,home])
   const delegates=scope?.lord&&!staff?await rows(db,`SELECT id,name FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' ORDER BY name,id`,[home]):[]
   return <Page title="Fiscalité féodale" kicker={staff?'Greffe impérial':'Conseil de Maison'}>
     <nav className="subnav"><a href={staff?'/regie/economie-individuelle':'/jeu/intendance'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
@@ -34,6 +38,12 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
       {staff && p.ceiling==null && <details><summary>Reconnaître une clause signée</summary><blockquote>{p.clauses}</blockquote>
         <Form action="fiscalité" back={back} values={{operation:'reconnaître',vassal:p.house,hommage:p.version}}>
           <Area name="motif" label="Citation exacte de la clause fiscale reconnue" required/><Select name="plafond" label="Plafond signé" items={[[ '0','0 C'],['1','1 C']]} required/><Btn>Enregistrer le droit</Btn></Form></details>}
+      {staff && <details><summary>Qualifier un tribut déjà signé</summary><blockquote>{p.clauses}</blockquote>
+        <Form action="fiscalité" back={back} values={{operation:'qualifier-tribut',vassal:p.house,hommage:p.version}}>
+          <Area name="motif" label="Clause de tribut, telle que signée" required/>
+          <Select name="portee" label="Lien avec le forfait féodal" items={[[ 'même','Même obligation, déduire le forfait déjà perçu'],['distincte','Obligation distincte, expressément cumulable']]} required/>
+          <Input name="montant" label="Tribut dû par cycle (C)" type="number" required/><Input name="debut" label="Premier cycle" type="number" value={String(next)} required/>
+          <Input name="fin" label="Dernier cycle" type="number" required/><Btn>Enregistrer cette obligation</Btn></Form></details>}
       {!staff && scope?.write && home===p.overlord && p.ceiling!=null && <details><summary>Fixer, suspendre ou exonérer</summary>
         <Form action="fiscalité" back={back} values={{operation:'politique',vassal:p.house,hommage:p.version,version:p.revision}}>
           <Select name="taux" label="Forfait par fief productif" items={p.ceiling===0?[['0','0 C']]:[['0','0 C'],['1','1 C']]} required/>
@@ -44,6 +54,12 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
       <Select name="person" label="Argentier" items={delegates.map(p=>[p.id,p.name])} required/><Select name="mode" label="Mandat" items={[[ 'accorder','Accorder'],['retirer','Révoquer']]} required/><Btn>Consigner</Btn></Form></Panel>}
     <Panel title="Actes annoncés">{!policies.length && <Empty>Aucun forfait annoncé.</Empty>}{policies.map(p=><p key={[p.vassal,p.homage,p.revision].join('-')}>
       {p.name} → {p.suzerain} · version {p.revision} · {p.rate} C dès le cycle {p.first_cycle}{p.last_cycle && ' jusqu’au '+p.last_cycle}{p.exempt_until && ' · exonération jusqu’au '+p.exempt_until}. {p.reason}</p>)}</Panel>
+    <Panel title="Contributions impériales sur les fiefs">{common.map(t=><p key={t.document}>{t.title} · {t.rate} % dès le cycle {t.first_cycle}{t.last_cycle?' jusqu’au '+t.last_cycle:''}. {t.clause}</p>)}{!common.length && <Empty>Aucun taux impérial enregistré sur les recettes.</Empty>}
+      {staff && !!laws.length && <details><summary>Rattacher un taux à une loi publiée</summary><Form action="fiscalité" back={back} values={{operation:'loi-impériale'}}>
+        <Select name="document" label="Loi impériale promulguée" items={laws.map(l=>[l.id,l.title])} required/><Area name="motif" label="Citation fixant le pourcentage sur les recettes des fiefs titrés et contrôlés" required/>
+        <Input name="taux" label="Taux voté de 0 à 20 %" type="number" required/><Input name="debut" label="Premier cycle" type="number" value={String(next)} required/>
+        <Input name="fin" label="Dernier cycle inclus (facultatif)" type="number"/><Btn>Enregistrer le taux publié</Btn></Form></details>}</Panel>
+    {!!tributes.length && <Panel title="Quittances de tribut">{tributes.map(t=><p key={t.operation}>Cycle {t.cycle} · {t.payer} → {t.receiver} · {t.clause} · {t.due} C dus, {t.matched} C déjà couverts par l’impôt, {t.paid} C versés en plus, {t.shortfall} C non couverts.</p>)}</Panel>}
     <Panel title="Avis d’imposition">{!entries.length && <Empty>Aucune perception enregistrée.</Empty>}{entries.map(v=><p key={v.cycle+v.fief}>
       Cycle {v.cycle} · {v.name} · {v.payeur} → {v.bénéficiaire} · {v.gross} C bruts, {v.admin} C d’administration, {v.imperial} C impériaux,
       {' '}{v.levy} C féodaux. Recette disponible du fief · {v.net-v.levy} C.</p>)}</Panel>

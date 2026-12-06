@@ -26,7 +26,10 @@ export async function WarRoom({ a }: { a: Actor }) {
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
     AND 'COMMANDEMENT'=ANY(p.skills) ORDER BY name,p.account`, [m.house]) : []
   const reports = await rows(db, `SELECT r.* FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
-    WHERE r.house=$1 ORDER BY r.cycle DESC,r.army`, [m.house])
+    WHERE r.house=$1 AND ($2 OR NOT EXISTS(SELECT FROM individual_cycle_modules m WHERE m.cycle=r.cycle AND m.module='cohortes')
+      OR ($3 AND EXISTS(SELECT FROM war_commands cmd JOIN war_warrants w ON w.house=r.house AND w.cycle=cmd.cycle AND w.active
+        WHERE cmd.cycle=r.cycle AND cmd.army=r.army AND $4::uuid IN(cmd.officer,cmd.deputy))))
+    ORDER BY r.cycle DESC,r.army`, [m.house,lord,m.skills.includes('COMMANDEMENT'),a.id])
   return <Page title="Conseil de guerre" room={room} kicker={m.name}>
     <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
