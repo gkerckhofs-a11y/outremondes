@@ -14,6 +14,9 @@ outputFiles:
     include: [.next, node_modules, lib, data, public, migrations, scripts/demarrer-pilote.sh, scripts/database.ts, package.json, next.config.mjs, tsconfig.json]
 
 env:
+  - variable: APP_URL
+    value: https://outreciel-lot1--outreciel-4dd0d.europe-west4.hosted.app
+    availability: [RUNTIME]
   - variable: CAMPAIGN_KIND
     value: test
     availability: [RUNTIME]
