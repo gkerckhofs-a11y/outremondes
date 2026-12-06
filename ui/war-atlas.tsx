@@ -4,12 +4,14 @@ import { campaignExercise, exerciseLegion, exerciseTitle } from '../lib/campaign
 import { publishedCampaigns, readCampaignChapter } from '../lib/campaign-replay'
 import { allowed, pool, type Actor } from '../lib/db'
 import { systems } from '../lib/gate-network'
+import { formationExercise } from '../lib/formation-exercise'
 import { warTable } from '../lib/war-table'
 import { CampaignReplay } from './campaign-replay'
 import { Page } from './shared'
 import { WarTable } from './war-table'
 
 const exercisePath='/decouvrir/campagne-de-ronce'
+const manoeuvresPath='/carte/manoeuvres'
 
 function Archives({cycles,base,projection,cycle}:{cycles:number[];base:string;projection:boolean;cycle?:number}) {
   if (!cycles.length) return null
@@ -24,14 +26,14 @@ function Archives({cycles,base,projection,cycle}:{cycles:number[];base:string;pr
 export async function CampaignExercisePage() {
   const art=new Set((await publicWorlds(pool())).filter(w=>w.art).map(w=>w.id))
   return <Page title={exerciseTitle} kicker="Campagne fictive · système de Meros">
-    <nav className="subnav"><a href="/carte?systeme=meros">Carte stratégique de Meros</a><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/atlas/systemes/meros">Atlas de Meros</a></nav>
+    <nav className="subnav"><a href={manoeuvresPath}>Manœuvres des trois Maisons</a><a href="/carte?systeme=meros">Carte stratégique de Meros</a><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/atlas/systemes/meros">Atlas de Meros</a></nav>
     <p>Depuis Ilyne, la Maison Valdrenn envoie la Légion des Verrières prendre Ronce, un fief d’Ordan. À Sélas, une seconde garnison d’Ordan tient encore position.</p>
     <CampaignReplay chapters={campaignExercise(art)} preferredArmy={exerciseLegion}/>
   </Page>
 }
 
-export async function WarAtlas({a,staff=false,presentation=false,official=false,archive,systemId,worldId}: {
-  a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;archive?:string;systemId?:string;worldId?:string
+export async function WarAtlas({a,staff=false,presentation=false,official=false,archive,systemId,worldId,orbit}: {
+  a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;archive?:string;systemId?:string;worldId?:string;orbit?:string
 }) {
   const db=pool(), base=official ? '/carte' : staff ? '/regie/table-de-guerre' : '/jeu/table-de-guerre'
   if (staff && (!a || !await allowed(db,a,'régie'))) notFound()
@@ -50,10 +52,25 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
   const world = data.worlds.find(w=>w.id===worldId)
   const region = world?.system ?? systems.find(s=>s.id===systemId)?.name ?? ''
   return <Page title={official?'Carte stratégique de l’Imperium':'Table de guerre'} kicker={staff?'Atlas du greffe':official?'Atlas impérial · Carte officielle':presentation?'Projection publique':'Atlas impérial'}>
-    <WarTable {...data} initialRegion={region} initialWorld={world?.id} publicView={official || presentation}/>
+    {official && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
+    <WarTable {...data} initialOrbit={!!region && data.orbital && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation}/>
     <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?"/jeu/table-de-guerre":"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Ouvrir ma Table de guerre":"Se connecter pour commander"}</a> : <a href="/carte">Carte officielle</a>}
       {!official && <><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
       <a href={exercisePath}>Campagne d’exercice · La campagne de Ronce</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
     <Archives cycles={data.cycles} base={base} projection={presentation}/>
+  </Page>
+}
+
+export async function FormationExercisePage({q}:{q:Record<string,string>}) {
+  const phase=q.phase==='bilan'?'bilan':'deploiement'
+  const {board,drill}=formationExercise(await warTable(pool(),null),phase)
+  const unit=drill.units.find(u=>u.id===q.formation)
+  const world=board.worlds.find(w=>w.id===(unit ? unit.kind==='legion'?unit.location:undefined : q.monde))
+  const region=unit?.system??world?.system??systems.find(s=>s.id===q.systeme)?.name??''
+  const house=unit?.houseId??drill.units.find(u=>u.houseId===q.maison)?.houseId??'valdrenn'
+  return <Page title="Manœuvres des trois Maisons" kicker="Table de guerre · Simulation fictive">
+    <nav className="formation-entry" aria-label="Retour à la partie"><a href="/carte">← Carte officielle de l’Imperium</a></nav>
+    <WarTable {...board} drill={drill} publicView initialHouse={house} initialRegion={region} initialWorld={world?.id}
+      initialOrbit={unit?unit.kind==='flotte':!!region && !world && q.orbite==='1'}/>
   </Page>
 }

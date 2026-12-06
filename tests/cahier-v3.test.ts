@@ -9,6 +9,7 @@ import { fiscalAction,levyAmount } from '../lib/feudal-tax'
 import { supplyOrProject } from '../lib/economy-orders'
 import { staffEconomy } from '../lib/economy-cycle'
 import { warAction } from '../lib/war-command'
+import { formationExercise } from '../lib/formation-exercise'
 import { warTable } from '../lib/war-table'
 import { closeTestPool,startCluster } from './cluster'
 import { a0,a1,amber,firstArmy,freeze,landFixture,opal,publishStep,simulate } from './campagne-terrestre'
@@ -105,4 +106,34 @@ test('Carte officielle anonyme · catalogue, titres, contrôle et batailles publ
     assert.equal(view.worlds.filter(w=>w.state==='inexplorée').length,23)
     await assert.rejects(warTable(db,null,true),{code:'mandat'})
   } finally {await db.query('ROLLBACK');db.release()}
+})
+
+test('Manœuvres · trois Maisons, six formations, passage et repli rejouables sans changer la carte officielle',async()=>{
+  const publicBoard=await warTable(pool(),null)
+  const real=structuredClone(publicBoard)
+  const sentinel=publicBoard.worlds.find(w=>w.id==='selas')!
+  sentinel.liege='SECRET DU SCÉNARIO HÔTE';sentinel.blockaded=true;sentinel.stalemate=555
+  const saved=structuredClone(publicBoard)
+  const start=formationExercise(publicBoard,'deploiement'),end=formationExercise(publicBoard,'bilan')
+  assert.deepEqual(publicBoard,saved)
+  assert.deepEqual(await warTable(pool(),null),real)
+  const tally=(s:typeof start)=>s.drill.units.map(u=>[u.id,u.location,u.size])
+  assert.deepEqual(tally(start),[
+    ['legion-valdrenn','ilyne',3],['flotte-valdrenn','meros',3],['legion-ordan','ronce',2],
+    ['flotte-ordan','orvane',2],['legion-sereim','nevane',2],['flotte-sereim','halys',2]])
+  assert.deepEqual(tally(end),[
+    ['legion-valdrenn','ronce',2],['flotte-valdrenn','meros',3],['legion-ordan','selas',1],
+    ['flotte-ordan','orvane',2],['legion-sereim','nevane',2],['flotte-sereim','solance',2]])
+  for (const scene of [start,end]) {
+    assert.equal(scene.board.worlds.length,publicBoard.worlds.length)
+    assert.equal(scene.board.worlds.filter(w=>w.counter).length,3)
+    assert.equal(scene.board.orbitalZones.filter(z=>z.fleet).length,3)
+    assert.equal(scene.board.worlds.filter(w=>w.state==='inexplorée').length,24)
+    assert.doesNotMatch(JSON.stringify(scene),/SECRET DU SCÉNARIO HÔTE|acc-prevaine/)
+    assert.deepEqual(scene.board.cycles,[]);assert.equal(scene.board.study,undefined)
+    assert.ok(scene.board.worlds.every(w=>!w.counter?.sheet && !w.counter?.command && !w.blockaded && w.stalemate===null))
+  }
+  const ronce=end.board.worlds.find(w=>w.id==='ronce')!
+  assert.equal(ronce.state,'disputée');assert.equal(ronce.holder,'ordan');assert.equal(ronce.counter?.houseId,'valdrenn')
+  assert.deepEqual(formationExercise(publicBoard,'deploiement'),start)
 })

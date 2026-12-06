@@ -33,6 +33,10 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     description =
       'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
   if (section === 'carte' && !id) description = 'Carte officielle des systèmes, des possessions des Maisons et des territoires disputés d’Outreciel.'
+  if(section==='carte' && id==='manoeuvres'){
+    title='Manœuvres des trois Maisons'
+    description='Une simulation de la Table de guerre. Suivez les légions et les flottilles de Valdrenn, Ordan et Sereïm avant et après la manœuvre.'
+  }
   if (section === 'institutions' && id) {
     if (sub || !Object.hasOwn(societies, id)) return privateView
     title = societies[id].name
