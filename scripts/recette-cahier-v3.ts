@@ -85,7 +85,8 @@ try {
     }
     const desktop=await visit(lord,1440),phone=await visit(observers,390),registry=await visit(f.staff,1280)
     const page=await desktop.newPage(),mobile=await phone.newPage(),greffe=await registry.newPage()
-    page.on('pageerror',e=>console.error('Erreur de rendu · '+e.message))
+    const errors:string[]=[]
+    for (const screen of [page,mobile,greffe]) screen.on('pageerror',e=>errors.push(e.message))
     await page.goto('/jeu/table-de-guerre')
     console.log('Table · '+new URL(page.url()).pathname+' · '+(await page.locator('h1').allTextContents()).join(' / ')+' · '+await page.locator('.war-tools select').count()+' sélecteurs')
     await expect(page.locator('.war-table')).toBeVisible()
@@ -102,18 +103,37 @@ try {
     await expect(page).toHaveURL(/\/jeu\/table-de-guerre/)
     expect((await one(pool(),"SELECT instructions->>'action' op FROM war_orders WHERE cycle=2 AND army='garde-ronce-valdrenn-1'"))?.op).toBe('défendre')
     await mobile.goto('/jeu/table-de-guerre?vue=projection')
-    await mobile.getByLabel('Campagne',{exact:true}).selectOption('1');await mobile.getByLabel('Système',{exact:true}).selectOption('Meros')
-    await mobile.getByRole('button',{name:'Ronce',exact:true}).click()
-    await expect(mobile.getByText('Légion des Verrières · victoire',{exact:true})).toBeVisible()
-    await expect.poll(()=>mobile.locator('.war-result').first().evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await mobile.getByLabel('Archives de campagne').selectOption('1')
+    await mobile.getByRole('button',{name:'Relire le cycle'}).click()
+    await expect(mobile).toHaveURL(/vue=projection.*cycle=1/)
+    await mobile.getByLabel('Suivre une formation').selectOption('garde-ronce-valdrenn-1')
+    await mobile.getByRole('button',{name:'Bilan',exact:true}).click()
+    await expect(mobile.getByRole('heading',{name:'Victoire',exact:true})).toBeVisible()
+    await expect(mobile.locator('.campaign-place')).toContainText('Valdrenn')
+    await expect(mobile.locator('.campaign-place')).toContainText('Ordan')
+    await expect.poll(()=>mobile.locator('.campaign-fresco').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
     expect(await mobile.getByText('Préparer et sceller un ordre').count()).toBe(0)
     expect(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
-    if(dest)await sharp(await mobile.locator('.war-detail').screenshot()).webp({quality:78}).toFile(join(dest,'bataille-ronce-mobile.webp'))
+    if(dest)await sharp(await mobile.locator('.campaign-replay').screenshot()).webp({quality:78}).toFile(join(dest,'bataille-ronce-mobile.webp'))
+    const guest=await browser.newPage({baseURL:base,viewport:{width:1440,height:920}})
+    guest.on('pageerror',e=>errors.push(e.message))
+    await guest.goto('/decouvrir')
+    await guest.getByRole('link',{name:'Suivre la campagne fictive de Ronce'}).click()
+    for(const [index,verdict] of ['Victoire','Statu quo','Défaite'].entries()){
+      await guest.getByRole('button',{name:'Cycle '+(index+1),exact:true}).click()
+      await guest.getByRole('button',{name:'Engagement',exact:true}).click()
+      await guest.getByRole('button',{name:'Bilan',exact:true}).click()
+      await expect(guest.getByRole('heading',{name:verdict,exact:true})).toBeVisible()
+    }
+    await expect(guest.getByRole('list',{name:'Conséquences publiées'})).toContainText('Repli vers Ilyne')
+    if(dest)await sharp(await guest.locator('.campaign-replay').screenshot()).resize({width:1200,withoutEnlargement:true}).webp({quality:80}).toFile(join(dest,'ronce-repli.webp'))
+    await guest.close()
     await greffe.goto('/regie/table-de-guerre');await greffe.getByLabel('Étudier les routes proposées').check()
     await expect(greffe.getByRole('status')).toContainText('4 correspondances proposées')
     for(const url of ['/jeu/flottilles','/jeu/ateliers','/jeu/sante','/jeu/corsaires','/jeu/fiscalite']){
       const response=await page.goto(url);expect(response?.status()).toBe(200)
     }
+    expect(errors).toEqual([])
     console.log('Ronce · ordres scellés depuis la carte, images chargées, projection à 390 px, étude du greffe et cinq bureaux vérifiés.')
   }
 } finally {

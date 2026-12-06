@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { audit, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { available, checkBooks, economyTest, houseAccount, latestCycle, post, storage, titledWorlds, type Move } from './economy-ledger'
 import { appointIntendant, resolveProjects } from './economy-orders'
-import { materials, profiles, type Profile } from './economy-rules'
+import { fiefIncome, materials } from './economy-rules'
 import { snapshotIndividualModules } from './individual-modules'
 import { openIndividualPoints } from './individual-pa'
 import { expireCreditLetters } from './individual-credit'
@@ -47,13 +47,12 @@ async function openBooks(db: Db, n: number) {
   const common=fiscalOn?await imperialPolicy(db,n):undefined
   const receipts = []
   for (const w of await titledWorlds(db)) {
-    if (!w.controller || (w.opening && w.opening !== 'ouvert') || !w.dated || !Object.hasOwn(profiles, w.profile)) {
+    const income=fiefIncome(w)
+    if (!income || !w.controller) {
       receipts.push({ monde: w.name, résultat: 'En attente d’ouverture, de contrôle, de profil ou de titre daté' })
       continue
     }
-    const base = profiles[w.profile as Profile], occupied = w.controller !== w.holder
-    const gross = occupied ? (base.C ? 2 : 0) : base.C
-    const admin = !occupied && !w.reference && gross > 0 ? 1 : 0
+    const {base,occupied,gross,admin,taxable}=income
     const owner = houseAccount(w.controller), { used, cap } = await storage(db, w.id, n)
     const received = { V: 0, A: 0, N: 0 }, lost = { V: 0, A: 0, N: 0 }
     const moves: Move[] = [{ asset: 'C', units: gross, from: 'source:production', to: owner },
@@ -67,7 +66,7 @@ async function openBooks(db: Db, n: number) {
     }
     const detail = { fief: w.id, house: w.controller, profile: w.profile, reference: w.reference, occupied, gross, admin, received, lost }
     await post(db, { id: 'production/' + n + '/' + w.id, cycle: n, kind: 'production', label: 'Production de ' + w.name, detail }, moves)
-    const pact = !occupied && gross>0 && fiscal.get(w.holder)
+    const pact = taxable && fiscal.get(w.holder)
     const imperial=!occupied && common?imperialContribution(gross,admin,common.rate):0
     if(common && !occupied && gross>0)await post(db,{id:'contribution-impériale/'+n+'/'+w.id,cycle:n,kind:'contribution-impériale',label:'Contribution au trésor impérial',
       detail:{fief:w.id,house:w.holder,document:common.document,rate:common.rate,gross,amount:imperial}},[{asset:'C',units:imperial,from:owner,to:'imperium:trésor'}])

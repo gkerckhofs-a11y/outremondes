@@ -1,3 +1,4 @@
+import type { TitledWorld } from './economy-ledger'
 export const materials = ['V', 'A', 'N'] as const
 export const resources = ['C', ...materials] as const
 export type Resource = typeof resources[number]
@@ -11,6 +12,16 @@ export const profiles = {
   'Stratégique stérile': { C: 0, V: 0, A: 0, N: 0 },
 } as const
 export type Profile = keyof typeof profiles
+// The cycle opener and the Council's forecast use the same published fief receipts.
+export function fiefIncome(world:TitledWorld) {
+  if (!world.controller || (world.opening && world.opening!=='ouvert') || !world.dated ||
+      !world.profile || !Object.hasOwn(profiles,world.profile)) return null
+  const base=profiles[world.profile as Profile], occupied=world.controller!==world.holder
+  const gross=occupied && base.C>0 ? 2 : base.C
+  const admin=!occupied && !world.reference && gross>0 ? 1 : 0
+  const taxable=!occupied && gross>0 && !world.reserved_for
+  return {base,occupied,gross,admin,taxable}
+}
 export const standardCapacity = { V: 20, A: 20, N: 10 }
 export const warehouseExtra = 10
 export const relief = { unitPrice: 3, limit: 2 }

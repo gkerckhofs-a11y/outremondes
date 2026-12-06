@@ -1,3 +1,4 @@
+import { battleArt } from '../lib/battle-art'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { activeMember, economyTest, latestCycle } from '../lib/economy-ledger'
@@ -71,7 +72,7 @@ export async function WarRoom({ a }: { a: Actor }) {
           <p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
           <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
-          {b.bataille?.verdict && <figure><img className="war-result" src={'/art/fresques/'+({'victoire':'defile-imperial','défaite':'croisade-des-cendres','statu quo':'paix-des-trois-voix'}[b.bataille.verdict as 'victoire'|'défaite'|'statu quo'])+'-lecture.webp'} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}
+          {b.bataille?.verdict && <figure><img className="war-result" src={battleArt(b.bataille.verdict)} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}
           {b.bataille && !b.bataille.verdict && <p>{b.bataille.type === 'rencontre' ? 'Rencontre' : 'Assaut'} · {b.bataille.issue} · Force {b.bataille.force} contre {b.bataille.forcesAdverses.join(' et ')}</p>}
           <p>Entretien réglé pour {b.entretenues} légion{b.entretenues > 1 ? 's' : ''} · {b.impayées} en défaut · {b.pertes} {b.pertes > 1 ? 'pertes' : 'perte'} au combat · {b.dissoutes} {b.dissoutes > 1 ? 'dissolutions' : 'dissolution'}.</p>
           <p>Opérations · {credits(b.mobilisation)}. Occupation · {credits(b.occupation)}.</p>

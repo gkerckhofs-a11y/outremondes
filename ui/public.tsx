@@ -161,6 +161,7 @@ export function Discover() {
       <Listing
         items={[
           { href: '/maisons', title: 'Les six Maisons ducales' },
+          { href: '/decouvrir/campagne-de-ronce', title: 'Suivre la campagne fictive de Ronce' },
           {
             href: '/bibliotheque/monde-7',
             title: 'Les Guildes du Commerce, des Sciences et des Arts',

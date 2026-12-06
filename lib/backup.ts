@@ -9,6 +9,7 @@ const wikiMigration = '019-wiki-signatures.sql'
 const wikiTables = ['edition_coauthors', 'edition_illustrators'] as const
 const isWikiTable = (table: string) => wikiTables.some((name) => name === table)
 const isLibraryImage = (table: string) => imageTables.some(t => t === table)
+const archiveMigration = '041-archives-de-campagne.sql'
 const individualMigrations = {
   '020-economie-individuelle.sql': ['individual_module_settings', 'individual_cycle_modules'],
   '021-distributions-individuelles.sql': ['individual_distribution_delegations', 'individual_distributions', 'individual_distribution_lines', 'individual_distribution_templates'],
@@ -189,10 +190,14 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     )
     const schema = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map((x) => x.name)
     const fix = '005-noblesse-v05.sql'
-    const pending = schema.slice(copy.migrations.length)
+    // A snapshot from the parallel pilot branch can predate the optional replay
+    // columns while already containing subsequent migrations. Both columns default to null.
+    const expectedSchema = copy.migrations.includes(archiveMigration)
+      ? schema : schema.filter(name => name !== archiveMigration)
+    const pending = expectedSchema.slice(copy.migrations.length)
     const legacy = pending.includes(fix)
     requireThat(
-      JSON.stringify(schema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
+      JSON.stringify(expectedSchema.slice(0, copy.migrations.length)) === JSON.stringify(copy.migrations) &&
         pending.every((name) =>
           [fix, '006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration, imageMigration, wikiMigration, ...Object.keys(individualMigrations)].includes(name),
         ) &&

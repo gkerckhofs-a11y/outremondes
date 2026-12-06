@@ -1,4 +1,5 @@
 import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
+import { captureCampaignFrame } from './campaign-replay'
 import { orbitalCycle, orbitId, resolveOrbit } from './war-orbit'
 import { recordCommanders,recordGlory } from './war-intelligence'
 import { one, requireThat, rows, type Db } from './db'
@@ -120,7 +121,9 @@ export async function freezeWar(db: Db, cycle: number) {
     const site=terrain.find(s=>s.id===x.site&&!s.protected)
     if(site)site.encounterEffect={kind:x.kind,army:x.army}
   }
-  await db.query('INSERT INTO war_freezes VALUES($1,$2,$3)', [cycle, JSON.stringify(terrain), permissions])
+  const departure = await captureCampaignFrame(db, cycle, false)
+  await db.query('INSERT INTO war_freezes(cycle,terrain,permissions,public_departure) VALUES($1,$2,$3,$4)',
+    [cycle, JSON.stringify(terrain), permissions, JSON.stringify(departure)])
 }
 export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<string> = new Set()) {
   if (!await warEnabled(db)) return
@@ -290,5 +293,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     GROUP BY g.id HAVING count(u.id)>3 OR (g.place IS NULL AND g.orbit IS NULL)<>(count(u.id)=0) UNION ALL
     SELECT min(id) FROM war_groups WHERE place IS NOT NULL GROUP BY place HAVING count(*)>1 LIMIT 1`)
   requireThat(!invalid, 'plateau', 'Le plateau comporte une garnison incohérente.')
+  const arrival = await captureCampaignFrame(db, cycle, true)
+  await db.query('UPDATE war_freezes SET public_arrival=$2 WHERE cycle=$1', [cycle, JSON.stringify(arrival)])
   return { ...(orbit && { orbite: { batailles:orbit.battles, blocus:await rows(db,'SELECT fief,army FROM war_blockades WHERE cycle=$1 ORDER BY fief',[cycle]) } }), entretien: upkeep, terrain: land, restitutions: restored, rapports: reports }
 }
