@@ -192,3 +192,49 @@
 .legend-symbol.inexplorée { border-style:dashed; border-color:#a1accb; background:#25384d; }
 .territory-button.unrevealed .territory-shape { fill-opacity:.12; stroke-dasharray:3 3; }
 .territory-button.unrevealed .planet-name { fill:#b9c9d4; font-weight:400; }
+
+.formation-entry { margin:-.15rem 0 .85rem; }
+.formation-entry a { display:inline-flex; gap:.6rem; align-items:center; text-underline-offset:.2em; }
+.formation-gallery { background:linear-gradient(110deg,#142c3b,#112332); border-bottom:1px solid var(--chart-line); padding:.9rem 1rem 1rem; }
+.drill-sequence { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.15rem; }
+.drill-sequence nav { display:flex; align-items:center; gap:.38rem; flex:none; }
+.drill-sequence a { color:#bfcccf; text-decoration:none; padding:.32rem .62rem; border:1px solid #495d65; border-radius:.25rem; }
+.drill-sequence a[aria-current=step] { background:#393a31; color:#ffe4aa; border-color:#a28b64; }
+.drill-sequence nav > span { color:#97a9ad; }
+.drill-sequence p { flex:1 1 17rem; margin:0; color:#d5dfde; font-size:.94rem; line-height:1.38; }
+.drill-banners { display:flex; flex-wrap:wrap; gap:.35rem; margin:.8rem 0 .5rem; }
+.drill-banners button { cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; border:1px solid transparent; border-bottom:2px solid #48616c; background:transparent; color:#ced7d6; padding:.24rem .7rem; }
+.drill-banners button[aria-pressed=true] { border-bottom-color:var(--house-tint); background:#263c49; color:#fff1d2; }
+.drill-banners img { width:1.18rem; height:1.45rem; object-fit:contain; }
+.drill-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.drill-card { display:grid; grid-template-columns:clamp(7.5rem,15vw,12rem) minmax(0,1fr); align-content:stretch; align-items:stretch; padding:0; text-align:left; background:#0f2230; color:#e4e6dc; border:1px solid #4f6570; border-radius:.32rem; overflow:hidden; cursor:pointer; }
+.drill-card:hover,.drill-card[aria-pressed=true] { border-color:var(--house-tint); }
+.drill-illustration { display:block; position:relative; isolation:isolate; min-height:5.1rem; }
+.drill-illustration > img,.formation-portrait > img { display:block; width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+.drill-illustration > .formation-piece,.formation-portrait > .formation-piece { position:absolute; right:.3rem; bottom:.28rem; background:#101f2bdd; border:1px solid #a48f69; border-radius:.25rem; }
+.drill-caption { display:grid; align-content:center; gap:.15rem; padding:.48rem .7rem; }
+.drill-caption small { color:#b6c8cb; font-size:.76rem; }
+.drill-caption strong { color:#f4dfb7; font:600 clamp(1.05rem,2vw,1.42rem)/1.07 var(--serif); }
+.drill-caption > span { font-size:.86rem; }
+.formation-portrait { position:relative; aspect-ratio:2.45; margin:.35rem 0 .7rem; background:#0e1e2c; overflow:hidden; border-radius:.25rem; }
+.map-key .formation-piece { vertical-align:middle; }
+.counter-hit { fill:transparent; }
+.fleet-counter,.empire-legion { cursor:pointer; }
+.fleet-base,.fleet-plaque { fill:#102431; fill-opacity:.95; stroke-width:1.5; }
+.fleet-counter:is(:hover,:focus-visible) .fleet-base,.orbit-button:is(:hover,:focus-visible,.selected-orbit) .fleet-plaque { stroke:#ffe1a0; stroke-width:2.6; }
+.formation-trail { fill:none; stroke:#ffda91; stroke-width:2.4; stroke-dasharray:6 4; pointer-events:none; }
+.official-chart .war-stage { scroll-margin-block-start:4.2rem; }
+@media(max-width:700px) {
+  .formation-gallery { padding:.65rem; }
+  .drill-sequence { gap:.45rem; }
+  .drill-sequence p { font-size:.88rem; }
+  .drill-banners { margin:.6rem 0 .42rem; }
+  .drill-banners button { padding:.2rem .5rem; min-height:2.4rem; }
+  .drill-cards { gap:.4rem; }
+  .drill-card { grid-template-columns:1fr; grid-template-rows:4.2rem auto; }
+  .drill-illustration { min-height:0; }
+  .drill-illustration .formation-piece { width:2.7rem; height:2.05rem; }
+  .drill-caption { padding:.38rem .45rem .45rem; }
+  .drill-caption strong { font-size:1.1rem; }
+  .orbit-button text { font-size:13px; }
+}
