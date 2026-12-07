@@ -167,7 +167,7 @@ export async function checkBrowser(
         const imagePath=await image.getAttribute('src')
         assert.ok(imagePath)
         for(const [suffix, expected] of [['',250],['?largeur=500',500]] as const){
-          const response=await fetch(origin+imagePath+(suffix||'?largeur=250'))
+          const response:Response=await fetch(origin+imagePath+(suffix||'?largeur=250'))
           const {default:sharp}=await import('sharp')
           assert.equal((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width,expected)
         }

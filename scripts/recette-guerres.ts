@@ -56,8 +56,11 @@ try {
     const screen = process.env.OUTRECIEL_CAPTURES
     const adm = await visit(f.staff, 1440), officer = await visit(f.officer, 390), rival = await visit(f.other, 390), member = await visit(f.member, 390)
     const p = await officer.newPage(), r = await rival.newPage(), s = await adm.newPage(), ordinary = await member.newPage()
-    await p.goto('/jeu/ma-maison'); await p.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link',{name:'Conseil',exact:true}).click(); await p.getByRole('link',{name:'Salle de guerre',exact:true}).click()
-    await expect(p.getByRole('heading', { name: 'Conseil de guerre' })).toBeVisible()
+    await p.goto('/jeu/ma-maison')
+    await p.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link',{name:'Salle de guerre',exact:true}).click()
+    await expect(p.getByRole('heading', { name: 'Table de guerre',exact:true })).toBeVisible()
+    await p.getByRole('navigation',{name:'Salle de guerre',exact:true}).getByRole('link',{name:'Ordres du cycle',exact:true}).click()
+    await expect(p.getByRole('heading', { name: 'Ordres du cycle' })).toBeVisible()
     expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     checked('Accès depuis le tableau de Maison sur téléphone de 390 px')
     await p.getByLabel('Ordre du groupe').selectOption('attaquer')
