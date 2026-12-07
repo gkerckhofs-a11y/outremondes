@@ -551,7 +551,7 @@ try {
   }
   success('Neuvième Livre du Monde et guides joueurs V0.5 sur ordinateur et mobile')
   const email = 'joueur-' + randomUUID() + '@example.test',
-    password = 'Un-compte-de-test-2026'
+    password = 'Aa1!' + randomUUID()
   await m.goto(base + '/maisons/valdrenn')
   await expect(m.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Maison Valdrenn')
   await expect(m.locator('link[rel="canonical"]')).toHaveAttribute(
