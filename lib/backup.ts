@@ -35,6 +35,7 @@ const individualMigrations = {
   '042-passages-des-convois-allies.sql': ['assistance_routes','assistance_passages'],
   '043-modeles-de-scenes.sql': ['health_scenarios','health_case_sources'],
   '044-livree-rouge-ordan.sql': [],
+  '046-complaintes-et-rumeurs.sql': ['complainte_catalogue','rumor_signatures','rumor_pages','premium_policies','premium_grants','individual_auctions','imperial_dispatches','operating_costs'],
   '045-illustrations-militaires.sql': ['war_illustrations'],
 } as const
 const individualTableMigrations = new Map<string, string>(
@@ -320,6 +321,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     await c.query(
       `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,
     )
+    if(schema.includes('046-complaintes-et-rumeurs.sql'))
+      await c.query("SELECT setval(pg_get_serial_sequence('premium_policies','seq'),coalesce(max(seq),1),max(seq) IS NOT NULL) FROM premium_policies")
     await c.query('COMMIT')
   } catch (e) {
     await c.query('ROLLBACK')

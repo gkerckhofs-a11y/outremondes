@@ -1,3 +1,4 @@
+import { pilotPremium } from './premium'
 import { createHash } from 'node:crypto'
 import { one, requireThat, rows, type Db } from './db'
 import { openForOrders } from './economy-ledger'
@@ -85,7 +86,13 @@ export async function reserveActivitySlots(db: Db, cycle: number, participants: 
     bool_or(pa_cost IS NOT NULL) AS with_pa FROM pro_slots WHERE person=ANY($1::uuid[]) AND ref=$2
     AND kind='recherche' AND state='effectuée' AND cycle<$3 GROUP BY person`, [participants, ref, cycle]) : []
   if (!config) {
-    if (!previous.length || previous.length !== participants.length || previous.some(p => !p.with_pa)) return false
+    if (!previous.length || previous.length !== participants.length || previous.some(p => !p.with_pa)) {
+      for(const person of participants) {
+        const owner=await one(db,'SELECT account FROM pro_players WHERE id=$1',[person])
+        requireThat(owner && await pilotPremium(db,'individuel',owner.account,cycle),'premium_individuel','Cette activité requiert le droit individuel pour ce cycle.')
+      }
+      return false
+    }
     await openForOrders(db, cycle)
   }
 
@@ -101,6 +108,11 @@ export async function reserveActivitySlots(db: Db, cycle: number, participants: 
     return true
   }
 
+  for(const person of people) {
+    if(previous.some(p=>p.person===person)) continue
+    const owner=await one(db,'SELECT account FROM pro_players WHERE id=$1',[person])
+    requireThat(owner && await pilotPremium(db,'individuel',owner.account,cycle),'premium_individuel','Cette activité requiert le droit individuel pour ce cycle.')
+  }
   const baseCost = config ? prices(config.parameters)[kind] : 0
   for (const person of people) {
     requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [person]), 'pa_personnages',

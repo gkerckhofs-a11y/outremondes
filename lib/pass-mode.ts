@@ -1,3 +1,4 @@
+import { pilotPremium } from './premium'
 import { memberSql } from './politics'
 import { one, rows, type Db } from './db'
 export const versionOffre = 'pass-maison-essai-v1',
@@ -33,7 +34,17 @@ export const orientation = (db: Db, house: string) =>
   )
 export const settings = (db: Db) => one(db, 'SELECT * FROM pass_control WHERE singleton')
 export async function projectModes(db: Db, n: number) {
-  if (process.env.CAMPAIGN_KIND !== 'test' || !(await settings(db))) return false // Existing, isolated game rehearsals keep their scenario modes until enrollment.
+  const simulated = process.env.CAMPAIGN_KIND==='test' && await one(db,"SELECT 1 FROM premium_policies WHERE offer='maison' AND cycle<=$1 LIMIT 1",[n])
+  if(process.env.OUTRECIEL_PREMIUM_LAUNCH==='offert' || process.env.CAMPAIGN_KIND==='production' || simulated) {
+    await settlePass(db)
+    for(const h of await rows(db,"SELECT id,mode FROM houses WHERE state IN ('historique','reconnu') ORDER BY id")) {
+      const choice=await orientation(db,h.id)
+      const expansion=(choice?.mode ?? h.mode)==='Expansion' && await pilotPremium(db,'maison',h.id,n)
+      await db.query('INSERT INTO eco_modes(cycle,house,mode) VALUES($1,$2,$3)',[n,h.id,expansion?'Expansion':'Conservation'])
+    }
+    return true
+  }
+  if (!(await settings(db))) return false // Existing, isolated game rehearsals keep their scenario modes until enrollment.
   await settlePass(db)
   await db.query(
     `INSERT INTO pass_modes(cycle,house,mode,decision,entitlement)

@@ -2,6 +2,7 @@ import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { TOTP, Secret } from 'otpauth'
+import { installComplaintes } from './complaintes'
 import { historicalReferences } from './history'
 import { installWelcome, seedAtlasReview } from './welcome-catalogue'
 import { catalogue } from './catalogue'
@@ -64,6 +65,7 @@ export async function seed() {
       'Le jeu de démonstration requiert une base de test.',
     )
     await historicalReferences(db)
+    await installComplaintes(db)
     await seedAtlasReview(db)
     const newAccounts = []
     for (const id of [

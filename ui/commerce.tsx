@@ -59,30 +59,12 @@ export async function OfferPage() {
       intro="Une Maison peut faire vivre sa cour, commercer et défendre ses fiefs en Conservation. Le Conseil peut aussi choisir de prendre part à l’expansion territoriale."
     >
       <div className="cols">
-        <Panel title="Conservation">
-          <p>
-            <strong>Gratuit pour chaque joueur et chaque Maison.</strong>
-          </p>
-          <p>
-            Créez un personnage, prêtez serment, votez au Conseil, exercez un métier ou organisez une
-            rencontre. Votre Maison conserve ses titres, ses biens, sa défense et la possibilité de
-            reprendre ses propres fiefs.
-          </p>
-          <LinkBtn href="/inscription">Créer mon compte gratuit</LinkBtn>
-        </Panel>
-        <Panel title="Pass stratégique de Maison">
-          <p>
-            <strong>9 € par Maison et par mois, tarif envisagé.</strong>
-          </p>
-          <p>
-            En Expansion, les projets de croissance et la conquête de nouveaux fiefs deviennent
-            accessibles selon les règles de campagne. Un seul volontaire souscrit pour toute la Maison
-            après un vote du Conseil.
-          </p>
-          <p>Les ventes réelles sont fermées. La simulation ne demande aucune carte bancaire.</p>
-          {test && <a href={desk}>Consulter le mode de ma Maison</a>}
-        </Panel>
+        <Panel title="Premium Maison"><p><strong>Offert à toutes les Maisons au lancement.</strong></p><p>La Maison peut préparer son expansion dans les campagnes ouvertes. Les membres agissent selon leur mandat. Une Maison peut choisir de rester en Conservation.</p></Panel>
+        <Panel title="Premium Individuel"><p><strong>Offert à tous les joueurs au lancement.</strong></p><p>Votre personnage exerce ses compétences selon son métier, ses ressources et les activités ouvertes. Le droit individuel est indépendant de celui de la Maison.</p></Panel>
       </div>
+      <p>Aucun paiement ni moyen de paiement requis. Aucune date de fin annoncée. Les lectures, contributions et échanges RP restent gratuits.</p>
+      <LinkBtn href="/inscription">Créer mon compte gratuit</LinkBtn>
+      {test && <a href={desk}>Consulter le mode de ma Maison en simulation</a>}
       <Panel title="Livres et objets de cour">
         <p>
           Le livre imprimé, les armoiries personnalisées et les reproductions de sceaux sont à l’étude.
@@ -228,7 +210,7 @@ export async function PassDesk({ a }: { a: Actor }) {
         </Panel>
       </div>
       <Panel title="Se porter volontaire">
-        {!(await settings(db))?.sales ? (
+        {process.env.OUTRECIEL_PREMIUM_LAUNCH==='offert' ? <p>Le Premium Maison est offert au lancement. Le Conseil choisit son orientation sans souscription.</p> : !(await settings(db))?.sales ? (
           <p>Les souscriptions d’essai sont fermées.</p>
         ) : occupied ? (
           <p>Une souscription est déjà en cours pour la Maison.</p>

@@ -1,3 +1,4 @@
+import { finishAuctions } from './auctions'
 import { observePublication } from './pilot-observation'
 import { projectModes } from './pass-mode'
 import { resolveCommunions } from './professional-chapters'
@@ -154,6 +155,7 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
   if (f.operation === 'geler') {
     requireThat(last?.number === n && last.state !== 'publié', 'cycle', 'Cycle indisponible.')
     if (last.state === 'gelé') return
+    await finishAuctions(db,n)
     await freezeWar(db,n)
     await freezeProfessions(db,n)
     await db.query("UPDATE eco_cycles SET state='gelé' WHERE number=$1", [n])

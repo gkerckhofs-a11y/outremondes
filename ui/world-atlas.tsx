@@ -1,3 +1,4 @@
+import { RelatedChants } from './imperial-news'
 import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
@@ -223,6 +224,7 @@ export async function Atlas({
         <p>
           <a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a>
         </p>
+        <RelatedChants reference={p.id}/>
         <WorldDetails record={p.record} />
         {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale de '+p.name}/></details>}
         {p.record.geography && !p.record.history && (

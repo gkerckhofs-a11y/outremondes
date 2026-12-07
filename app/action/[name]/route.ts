@@ -1,3 +1,7 @@
+import { editorialSettings } from '../../../lib/complaintes'
+import { auctionAction } from '../../../lib/auctions'
+import { configurePremium } from '../../../lib/premium'
+import { rumorAction } from '../../../lib/rumors'
 import { assistanceAction } from '../../../lib/house-assistance'
 import { intelligenceAction } from '../../../lib/war-intelligence'
 import { fiscalAction } from '../../../lib/feudal-tax'
@@ -228,6 +232,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                 }
               })
               break
+            case 'régie-premium': await configurePremium(db,a,f); break
+            case 'édition-612': await editorialSettings(db,a,f); break
+            case 'enchères': await auctionAction(db,a,f); break
+            case 'rumeurs': await rumorAction(db,a,f); break
             case 'ateliers':
               await workshopAction(db,a,f); break
             case 'santé':
