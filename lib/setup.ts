@@ -15,11 +15,13 @@ export async function installReferenceWorlds(db: Db) {
       `INSERT INTO houses(id,name,motto,description,arms,colors,state,mode,listed) VALUES($1,$2,$3,$4,$5,$6,'historique','Conservation',true) ON CONFLICT(id) DO NOTHING`,
       [h.id, h.name, h.motto, h.description, h.arms, h.colors],
     )
-  for (const p of catalogue.planets)
+  for (const p of catalogue.planets) {
+    const ducalHouse = catalogue.houses.find(h => h.home === p.name)?.id ?? null
     await db.query(
-      'INSERT INTO fiefs(id,name,system_name) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING',
-      [p.id, p.name, p.system],
+      'INSERT INTO fiefs(id,name,system_name,holder,ancestral,controller) VALUES($1,$2,$3,$4,$4,$4) ON CONFLICT(id) DO NOTHING',
+      [p.id, p.name, p.system, ducalHouse],
     )
+  }
 }
 export async function migrate() {
   const kind = process.env.CAMPAIGN_KIND

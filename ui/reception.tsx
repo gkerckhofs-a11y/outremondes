@@ -1,3 +1,4 @@
+import { leadsFief } from '../lib/reception'
 import { availableWorlds } from '../lib/reservations'
 import { profiles } from '../lib/welcome-catalogue'
 import { catalogue } from '../lib/catalogue'
@@ -309,16 +310,17 @@ function WorldText({ e }: { e: R }) {
     </>
   )
 }
-export async function WorldRecord({ id, member = false }: { id: string; member?: boolean }) {
+export async function WorldRecord({ id, member = false, account }: { id: string; member?: boolean; account?: string }) {
   const db = pool(),
     p = await one(
       db,
       'SELECT f.*,coalesce(p.official,true) official FROM fiefs f LEFT JOIN reception_policies p ON p.fief=f.id WHERE f.id=$1',
       [id],
     )
-  if (!p?.ancestral) return null
+  if (!p) return null
+  const leader = account && await leadsFief(db, account, id)
   const e = await one(db, "SELECT * FROM world_editions WHERE fief=$1 AND status='publié'", [id])
-  if (!member && !e) return null
+  if (!member && !e && !leader) return null
   const project = member
     ? await one(db, 'SELECT capital,palace FROM founding_places WHERE house=$1', [p.ancestral])
     : undefined
@@ -332,6 +334,14 @@ export async function WorldRecord({ id, member = false }: { id: string; member?:
   return (
     <Panel title={'Registre de ' + p.name}>
       {e && <WorldText e={e} />}
+      {leader && <details><summary>Modifier la fiche du fief</summary>
+        <Form action="édition-monde" back={'/atlas/'+id} values={{choix:'modifier-fiche', fief:id, version:e?.version ?? 0}}>
+          <Input name="capitale" label="Capitale" value={e?.capital}/>
+          <Input name="palais" label="Palais" value={e?.palace}/>
+          <Area name="récit" label="Récit du fief" value={e?.story} required/>
+          <Btn>Publier les modifications</Btn>
+        </Form>
+      </details>}
       {member && (
         <details>
           <summary>Personnaliser le premier fief</summary>
