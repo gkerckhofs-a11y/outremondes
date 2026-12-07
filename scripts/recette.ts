@@ -1007,6 +1007,13 @@ try {
   const anon = await browser.newContext()
   const visiteur = await anon.newPage()
   await visiteur.goto(cadet.url())
+  await expect(visiteur.getByRole('heading',{name:'Se connecter'})).toBeVisible()
+  await visiteur.goto(base+'/maisons/'+hid)
+  await expect(visiteur.getByText('Lignage et membres')).toHaveCount(0)
+  const memberReader=await apiLogin(find('solo'))
+  await anon.addCookies((await memberReader.storageState()).cookies)
+  await memberReader.dispose()
+  await visiteur.goto(cadet.url())
   await expect(visiteur.getByText(/Droit de port reconnu pour la lame/)).toBeVisible()
   expect(await visiteur.content()).not.toMatch(
     /Acte confidentiel de test nobiliaire|Motifs publics · Noblesse de lignage|<[^>]+>Lord de la Maison/,
@@ -1031,6 +1038,7 @@ try {
   success(
     'Identité RP en brouillon, Lady fondatrice et changement de visibilité sur la fiche publique',
   )
+  await anon.clearCookies()
   await visiteur.goto(base + '/regie/noblesse')
   await expect(visiteur.getByRole('heading', { name: 'Se connecter' })).toBeVisible()
   await fc.goto(base + '/jeu')

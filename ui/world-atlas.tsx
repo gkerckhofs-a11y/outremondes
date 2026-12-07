@@ -230,7 +230,7 @@ export async function Atlas({
             Les archives publiques peuvent être complétées par une chronique reçue par la régie.
           </p>
         )}
-        {account && <WorldRecord id={p.id} account={account}/>}
+        <WorldRecord id={p.id} account={account}/>
         <Panel title="Poursuivre l’exploration">
           <h3>Autres mondes de ce système</h3>
           <div className="other-worlds">
