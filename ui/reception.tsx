@@ -353,7 +353,7 @@ export async function WorldRecord({ id, member = false, account }: { id: string;
           {last?.status !== 'soumis' && (
             <Form
               action="édition-monde"
-              back="/jeu/ma-maison"
+              back="/jeu/ma-maison?onglet=domaines"
               multipart
               values={{ choix: 'proposer', fief: id }}
             >

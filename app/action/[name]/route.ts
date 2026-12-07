@@ -115,7 +115,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     msg = 'Modification enregistrée.',
     newSession = '',
     clear = false,
-    secret = ''
+    secret = '',
+    resume = ''
   try {
     requireThat(
       req.headers.get('origin') === origin(),
@@ -132,6 +133,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       f: Fields = {}
     for (const [key, value] of form) if (typeof value === 'string') f[key] = value
     for (const key of ['membres', 'nobles', 'maisons']) if (form.has(key)) f[key] = form.getAll(key).join(',')
+    if (['connexion','inscrire'].includes(name) && f.suite) resume = safePath(f.suite)
     back = localReturn(f.retour)
     dest = back
     switch (name) {
@@ -587,6 +589,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       console.error('Action refusée', name, pgerr.code || 'service')
     const needsConfirmation = known && (err.code === 'non_vérifié' || (err.code === 'courrier' && name === 'inscrire'))
     const url = new URL(needsConfirmation ? '/confirmer-compte' : back, origin())
+    if (resume) url.searchParams.set('suite',resume)
     url.searchParams.set('erreur', message)
     return wantsJson
       ? NextResponse.json(

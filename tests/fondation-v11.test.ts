@@ -148,16 +148,17 @@ test('CF03 · contrôle serveur de huit motifs d’inéligibilité', async () =>
     reserve = welcomeRecords.find((w) => w.banner === g.banner && w.opening === 'réserve')!
   for (const id of [foreign.id, reserve.id, 'ronce'])
     await assert.rejects(command(g, 'réserver', id), /inéligible/)
+  const occupant = await project('kryos')
   const ws = await candidates(g)
   for (const [i, sql] of [
     "UPDATE fiefs SET holder='kryos'",
     "UPDATE fiefs SET controller='kryos'",
-    "UPDATE fiefs SET ancestral='kryos',holder='kryos'",
+    "UPDATE fiefs SET ancestral=$2,holder=$2",
     "UPDATE fiefs SET kind='neutre'",
     "UPDATE fiefs SET system_name='Neris'",
   ].entries()) {
     const id = ws[i].id
-    await db().query(sql + ' WHERE id=$1', [id])
+    await db().query(sql + ' WHERE id=$1', i===2 ? [id,occupant.h] : [id])
     await assert.rejects(command(g, 'réserver', id), /inéligible/)
   }
   await db().query('UPDATE reception_policies SET viable=false WHERE fief=$1', [ws[6].id])

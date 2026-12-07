@@ -2,12 +2,15 @@ import { CourtLinks } from '../ui/court-navigation'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { cookies } from 'next/headers'
-import { checkCampaign } from '../lib/db'
+import { checkCampaign, one, pool, rows } from '../lib/db'
 import { session } from '../lib/auth'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/source-sans-3/latin-400.css'
 import '@fontsource/source-sans-3/latin-600.css'
+import { member } from '../lib/politics'
+import { PlayerFrame, type PlayerContext } from '../ui/player-frame'
+import './player.css'
 import './style.css'
 import './court.css'
 import './guerres.css'
@@ -21,51 +24,79 @@ export const dynamic = 'force-dynamic'
 export default async function Layout({ children }: { children: ReactNode }) {
   await checkCampaign()
   const a = await session((await cookies()).get('om_session')?.value)
+  const db = pool()
+  const person = a && (await member(db, a.id))
+  let player: PlayerContext | null = null
+  if (a && person) {
+    const [notifications, roles] = await Promise.all([
+      one(db, 'SELECT count(*)::int n FROM notifications WHERE account=$1 AND NOT seen', [a.id]),
+      rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id]),
+    ])
+    const offices: [string, string][] = []
+    if (
+      roles.some(
+        (r) =>
+          r.role === 'éditer' ||
+          (a.elevated && !r.scope && ['régie', 'support', 'modération', 'comptes'].includes(r.role)),
+      )
+    )
+      offices.push(['/regie', 'Régie'])
+    if (roles.some((r) => r.role === 'héraut')) offices.push(['/regie/noblesse', 'Greffe de noblesse'])
+    player = { name: person.name, house: person.house, unread: notifications!.n, offices }
+  }
+  const header = (
+    <header className="mast">
+      <div className="wrap mast-inner">
+        <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
+          <img className="brand-arms" src="/art/heraldique/ecu-imperial.webp" alt="" width="43" height="51" />
+          <span>
+            Les Complaintes<strong>d’Outreciel</strong>
+          </span>
+        </a>
+        <nav className="desktop-nav" aria-label="Navigation principale">
+          <CourtLinks />
+        </nav>
+        <a className="account-link" href={a ? '/accueil' : '/connexion'}>
+          {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true" className="link-arrow" />
+        </a>
+        <details className="mobile-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Navigation mobile">
+            <CourtLinks />
+          </nav>
+        </details>
+      </div>
+    </header>
+  )
+  const footer = (
+    <footer className="foot">
+      <div className="wrap">
+        <a className="foot-title" href="/">
+          Les Complaintes d’Outreciel
+        </a>
+        <span>Un jeu de rôle du Ludificateur</span>
+        <nav aria-label="Pied de page">
+          <a href="/regles">Règles</a>
+          <a href="/gazette">Gazette</a>
+          <a href="/institutions">Impérium</a>
+          <a href="/offres">Offres</a>
+          <a href="/aide">Aide</a>
+          <a href="/conditions">Conditions</a>
+          <a href="/confidentialite">Confidentialité</a>
+          <a href="/securite">Sécurité</a>
+        </nav>
+      </div>
+    </footer>
+  )
   return (
     <html lang="fr">
       <body>
         <a className="skip" href="#contenu">
           Aller au contenu
         </a>
-        <header className="mast">
-          <div className="wrap mast-inner">
-            <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
-              <img className="brand-arms" src="/art/heraldique/ecu-imperial.webp" alt="" width="43" height="51" />
-              <span>
-                Les Complaintes<strong>d’Outreciel</strong>
-              </span>
-            </a>
-            <nav className="desktop-nav" aria-label="Navigation principale">
-              <CourtLinks />
-            </nav>
-            <a className="account-link" href={a ? '/accueil' : '/connexion'}>
-              {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true" className="link-arrow" />
-            </a>
-            <details className="mobile-menu">
-              <summary>Menu</summary>
-              <nav aria-label="Navigation mobile"><CourtLinks /></nav>
-            </details>
-          </div>
-        </header>
-        {children}
-        <footer className="foot">
-          <div className="wrap">
-            <a className="foot-title" href="/">
-              Les Complaintes d’Outreciel
-            </a>
-            <span>Un jeu de rôle du Ludificateur</span>
-            <nav aria-label="Pied de page">
-              <a href="/regles">Règles</a>
-              <a href="/gazette">Gazette</a>
-              <a href="/institutions">Impérium</a>
-              <a href="/offres">Offres</a>
-              <a href="/aide">Aide</a>
-              <a href="/conditions">Conditions</a>
-              <a href="/confidentialite">Confidentialité</a>
-              <a href="/securite">Sécurité</a>
-            </nav>
-          </div>
-        </footer>
+        <PlayerFrame player={player} header={header} footer={footer}>
+          {children}
+        </PlayerFrame>
       </body>
     </html>
   )

@@ -73,7 +73,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
             </Form>
             <p>
               <a href="/mot-de-passe-oublie">Mot de passe oublié</a> ·{' '}
-              <a href="/confirmer-compte">Renvoyer le lien de confirmation</a>
+              <a href={'/confirmer-compte?suite='+encodeURIComponent(suite)}>Renvoyer le lien de confirmation</a>
             </p>
             <a href={'/inscription?suite=' + encodeURIComponent(suite)}>Créer un compte gratuit</a>
           </Panel>

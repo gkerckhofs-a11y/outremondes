@@ -5,10 +5,10 @@ import { SocietyDirectory } from './societies'
 import { SocialCalendar } from './social-calendar'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { allowed, one, pool, rows, transaction, type Actor } from '../lib/db'
 import { canConvene, courtSeat, member, memberSql, settlePolitics, totals, uuid } from '../lib/politics'
-import { Area, Btn, Empty, Form, GameNav, Input, Page, Panel, Select, type R, type Search } from './shared'
+import { Area, Btn, Empty, Form, Input, Page, Panel, Select, type R, type Search } from './shared'
 import { catalogue } from '../lib/catalogue'
 import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
@@ -62,9 +62,27 @@ function Dossiers({items}:{items:R[]}) {
     <a href={home+'?dossier='+x.id}>{x.title}</a><small> Version {x.version} · {x.state}</small>
   </li>)}</ul>:<Empty>Aucun dossier pour le moment.</Empty>
 }
+async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
+  const db=pool(), path='/jeu/correspondances', tab=q.onglet || 'recues'
+  const tabs=[['recues','Reçues'],['envoyees','Envoyées'],['rediger','Écrire une missive'],['bloques','Contacts bloqués']]
+  if (tab!=='historique' && !tabs.some(([id])=>id===tab)) notFound()
+  const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,letterMessages,[a.id]) : []
+  const contacts = tab==='rediger' ? await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id]) : []
+  const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
+  const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
+  return <Page title="Correspondances" kicker="Missives en personnage" room={rooms.lettre}>
+    <nav className="player-local" aria-label="Boîte de correspondance">{tabs.map(([id,label])=><a key={id} href={path+'?onglet='+id} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
+    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts}/>
+      {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>}
+    {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
+    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre"/></Panel>}
+    {notices.length>0 && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><strong>{n.company}</strong><p>{n.body}</p><a href="/jeu/corsaires">Ouvrir la scène du voyage</a></article>)}</Panel>}
+  </Page>
+}
 export async function Politics({a,q}:{a:Actor;q:Search}) {
   const db=pool(),m=await member(db,a.id)
   if(!m) return <Page title="Vie politique"><Panel><p>Votre personnage pourra participer dès son activation au sein d’une Maison.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
+  if (q.vue==='lettre' && !q.dossier) return <Correspondence a={a} house={m.house} q={q}/>
   await transaction(settlePolitics)
   const staff=await allowed(db,a,'régie'), rep=await courtSeat(db,a.id), sovereign=await allowed(db,a,'souverain')
   const houses=await rows(db,"SELECT id,name FROM houses WHERE listed AND state IN ('reconnu','historique') AND id<>$1 ORDER BY name",[m.house])
@@ -75,6 +93,10 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const current=q.dossier?documents.find(x=>x.id===q.dossier):undefined
   if(q.dossier&&!current)notFound()
   const view=current?(current.kind==='loi'?'lois':'conseil'):(q.vue||'conseil')
+  if (current && q.vue!==view) {
+    const params=new URLSearchParams({...q,vue:view})
+    redirect(home+'?'+params)
+  }
   if(!Object.hasOwn(sections,view))notFound()
   const houseMembers=await rows(db,memberSql+' AND p.house=$1 ORDER BY name',[m.house])
   const chamber = view === 'lois' && (q.chambre === 'lords' || q.chambre === 'guildes') ? q.chambre : undefined
@@ -84,7 +106,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const layout=(children:ReactNode)=><Page title={current?.title || (chamber ? label(chamber) : sections[view as keyof typeof sections])}
     kicker={house ? 'Maison ' + house.name : chamber ? 'Impérium' : 'Vie sociale et pouvoir'}
     room={room} intro={house?.motto ? '« ' + house.motto + ' »' : undefined}>
-    <GameNav/><nav className="political-nav" aria-label="Vie politique">{Object.entries(sections).map(([k,v])=>
+    <nav className="political-nav" aria-label="Vie politique">{Object.entries(sections).filter(([k])=> view==='conseil' || view==='hrp' ? k===view : ['agora','saison','lois'].includes(k)).map(([k,v])=>
       <a key={k} href={home+'?vue='+k} aria-current={k===view?'page':undefined}>{v}</a>)}</nav>{children}
   </Page>
   if(current) {
@@ -124,7 +146,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
               <p>{p.my_vote?'Votre bulletin actuel · '+p.my_vote:'Votre voix est ouverte.'} Vous pouvez modifier votre choix jusqu’à la clôture.</p>
               <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>}
           {p.signed_at?<p>Signé par {p.signed_name} le {when(p.signed_at)}.</p>:
-            d.state==='débat'&&p.result==='adopté'&&p.delegate===a.id&&new Date(p.mandate_until)>new Date()&&
+            ['débat','signé'].includes(d.state)&&p.result==='adopté'&&p.delegate===a.id&&new Date(p.mandate_until)>new Date()&&
               <Command op="signer" id={d.id} back={href}><Btn>Signer cette version au nom de ma Maison</Btn></Command>}
         </Panel>
       }))}
@@ -160,17 +182,9 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     </>)
   }
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
-  if(view==='lettre'||view==='agora'||view==='hrp'){
-    const letters=view==='lettre'
-    const items=await rows(db,letters ? letterMessages : messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC', [letters?a.id:view])
-    const people=letters?await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[m.house,a.id]):[]
-    const blocks=letters?await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]):[]
-    const notices=letters?await rows(db,`SELECT n.journey,n.chapter,n.company,n.body,n.sent_at FROM corsair_notices n
-      JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC,n.journey`,[a.id]):[]
-    const possessionsEnabled = letters && await individualModule(db, 'possessions')
-    return layout(<>{blocks.length>0&&<Panel title="Contacts bloqués">{blocks.map(b=><Form key={b.contact} action="social" back={home} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>)}</Panel>}<Panel title={letters?'Écrire une missive':'Prendre la parole'}><MessageForm mode={view} people={people}/>{possessionsEnabled && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>
-      {!!notices.length && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><small>{when(n.sent_at)} · {n.company}</small><p>{n.body}</p><a href="/jeu/corsaires">Ouvrir la scène du voyage</a></article>)}</Panel>}
-      <Panel title={letters?'Missives envoyées et reçues':view==='hrp'?'Échanges hors-jeu':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
+  if(view==='agora'||view==='hrp'){
+    const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
+    return layout(<><Panel title="Prendre la parole"><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Échanges hors-jeu':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const treaties = documents.filter(d => d.kind === 'alliance')
   return layout(<>

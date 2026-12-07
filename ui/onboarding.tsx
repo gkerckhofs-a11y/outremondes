@@ -1,3 +1,5 @@
+import { entryUrl } from '../lib/profession-guide'
+import { member } from '../lib/politics'
 import { houseRoom } from '../lib/court'
 import { Armorial } from './armorial'
 import { defaultArms, studioArms } from '../lib/armorial'
@@ -23,7 +25,6 @@ import {
   Page,
   Panel,
   Empty,
-  GameNav,
   Portrait,
   type R,
   type Search,
@@ -34,8 +35,9 @@ import { ClaimEditor, PrivateNobility } from './nobility'
 import { JobPicker } from './jobs'
 export async function Dashboard({ a }: { a: Actor }) {
   const db = pool(),
-    s = await seat(db, a.id),
     p = await getPerson(db, a.id)
+  if (p?.state === 'actif' && await member(db,a.id)) redirect('/jeu')
+  const s = await seat(db, a.id)
   const applications = await rows(
     db,
     'SELECT x.*,h.name FROM applications x JOIN houses h ON h.id=x.house WHERE x.account=$1 ORDER BY x.created_at DESC',
@@ -51,18 +53,10 @@ export async function Dashboard({ a }: { a: Actor }) {
   return (
     <Page
       room={room}
-      title={p?.state === 'actif' ? 'Bienvenue dans l’Imperium' : 'Votre entrée dans l’Imperium'}
+      title="Votre entrée dans l’Imperium"
       kicker={room ? 'Maison ' + room.name + ' · Espace joueur' : 'Espace joueur'}
     >
-      {p?.state === 'actif' ? (
-        <Panel title={p.sheet.nom}>
-          <div className="actions">
-            <LinkBtn href="/jeu">Ouvrir mon terminal</LinkBtn>
-            <a href="/jeu/politique?vue=conseil">Conseil de ma Maison</a>
-            <a href="/jeu/politique?vue=lettre">Mes correspondances</a>
-          </div>
-        </Panel>
-      ) : s ? (
+      {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
             Votre place est confirmée. Fiche de personnage · <b>{p?.state || 'à préparer'}</b>.
@@ -664,16 +658,14 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   if (p.state === 'actif') {
     const h = await one(db, 'SELECT name,listed,state FROM houses WHERE id=$1', [p.house])
     const title = await one(db, 'SELECT 1 FROM titles WHERE person=$1 AND ended_at IS NULL', [p.id])
-    const grant = await one(
-      db,
-      "SELECT goods FROM grants WHERE kind='personnage' AND beneficiary=$1",
-      [p.id],
-    )
+    const tab = q.onglet || 'fiche'
+    if (tab==='patrimoine') redirect('/jeu/patrimoine')
+    const tabs = [['fiche','Fiche'],['modifier','Modifier ma fiche'],['competences','Compétences'],['patrimoine','Patrimoine'],['titres','Titres'],['famille','Famille']]
+    if (!tabs.some(([key])=>key===tab)) notFound()
     return (
       <Page title={sh.nom} kicker="Mon personnage">
-        <GameNav />
-        <div className="cols">
-          <Panel title="Fiche personnelle">
+        <nav className="player-local" aria-label="Mon dossier">{tabs.map(([key,label])=><a key={key} href={key==='patrimoine'?'/jeu/patrimoine':'/personnage?onglet='+key} aria-current={tab===key?'page':undefined}>{label}</a>)}</nav>
+        {tab==='fiche' && (          <Panel title="Fiche personnelle">
             <Portrait id={sh.portrait} name={sh.nom} />
             <h3>
               {h?.name}
@@ -698,21 +690,16 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 </p>
               ))}
             </details>
-            <h3>Compétences et patrimoine</h3>
-            <p>
-              {Object.entries(grant?.goods || {})
-                .map(([k, v]) => String(v) + ' ' + k)
-                .join(' · ')}
-            </p>
-            <p>{p.skills.map((s: string) => skills.get(s)?.name).join(' · ')}</p>
             {p.published && h?.listed ? (
               <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>
             ) : (
               <p>Votre fiche RP est privée.</p>
             )}
           </Panel>
-          <Panel title="Modifier ma fiche">
-            <Form action="fiche" back="/personnage" values={{ revision: p.revision }}>
+          )}
+          {tab==='competences' && <Panel title="Compétences"><ul>{p.skills.map((id:string)=><li key={id}><a href={entryUrl('competences',id)}>{skills.get(id)?.name || id}</a></li>)}</ul><a href="/jeu/metier">Mon métier</a></Panel>}
+          {tab==='modifier' && <Panel title="Modifier ma fiche">
+            <Form action="fiche" back="/personnage?onglet=modifier" values={{ revision: p.revision }}>
               <Input label="Nom du personnage" name="nom" value={sh.nom} required max={80} />
               <p>Indiquez le nom utilisé en jeu. Votre titre est affiché séparément.</p>
               <Input name="naissance" label="Année de naissance RP (facultative)" value={sh.naissance} />
@@ -741,10 +728,9 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               <Btn>Enregistrer</Btn>
             </Form>
             <ImageForm back="/personnage" />
-          </Panel>
-        </div>
-        <PrivateNobility person={p.id} home={p.house} edit />
-        <FamilyForms a={a} p={p} />
+          </Panel>}
+        {tab==='titres' && <PrivateNobility person={p.id} home={p.house} edit />}
+        {tab==='famille' && <><a href="/jeu/ma-maison/lignage">Arbre généalogique de ma Maison</a><FamilyForms a={a} p={p} /></>}
       </Page>
     )
   }

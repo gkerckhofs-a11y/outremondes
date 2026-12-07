@@ -11,8 +11,8 @@ import { courtSeat } from '../lib/politics'
 import { WorldRecord } from './reception'
 import { rankLabel } from '../lib/identity'
 import { helpReply } from '../lib/help'
+import { Lineage } from './lineage-explorer'
 import { notFound } from 'next/navigation'
-import { PrivateNobility } from './nobility'
 import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
@@ -35,12 +35,11 @@ import {
   LinkBtn,
   Page,
   Panel,
-  GameNav,
   type R,
   type Search,
 } from './shared'
 
-export async function Terminal({ a, section }: { a: Actor; section?: string }) {
+export async function Terminal({ a, section, tab = 'synthese' }: { a: Actor; section?: string; tab?: string }) {
   const db = pool(),
     p = await getPerson(db, a.id)
   if (section === 'notifications') {
@@ -51,12 +50,14 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     )
     return (
       <Page title="Mes notifications">
-        {p?.state === 'actif' && <GameNav />}
+
         <Panel>
           {n.length ? (
             n.map((x) => (
               <div className="article" key={x.id}>
                 <p>{x.body}</p>
+                {x.body==='Une missive vous attend dans les Correspondances.' && <p><a href="/jeu/correspondances">Ouvrir les missives reçues</a></p>}
+                {x.body==='Un carton vous attend dans la Saison mondaine.' && <p><a href="/jeu/politique?vue=saison">Consulter mes invitations</a></p>}
                 <small>
                   {new Date(x.created_at).toLocaleString('fr-BE')} · {x.seen ? 'Lue' : 'Nouvelle'}
                 </small>
@@ -84,20 +85,43 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       </Page>
     )
   const h = (await one(db, 'SELECT * FROM houses WHERE id=$1', [p.house]))!
-  const my = await rows(db, 'SELECT goods FROM grants WHERE beneficiary=$1', [p.id])
-  const theirs = await rows(db, 'SELECT kind,goods FROM grants WHERE beneficiary=$1', [h.id])
-  const fief = await one(db, 'SELECT id,name FROM fiefs WHERE ancestral=$1', [h.id])
-  const members = await rows(
-    db,
-    `SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,t.person IS NOT NULL AS lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,
-    [h.id],
-  )
-  const perms = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
+  const room = await houseRoom(db,h.id)
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
+  if (section === 'ma-maison') {
+    const roles = await rows(db,'SELECT role FROM mandates WHERE account=$1 AND scope=$2',[a.id,h.id])
+    const recruiting = roles.some(r=>['recruter','hommage'].includes(r.role))
+    const manage = h.founder === a.id || recruiting
+    const tabs = [['synthese','Vue d’ensemble'],['conseil','Conseil'],['membres','Membres'],['lignage','Lignage'],['domaines','Fiefs et ressources'],['diplomatie','Diplomatie']]
+    if (manage) tabs.push(['gestion','Gestion'])
+    if (!tabs.some(([key])=>key===tab)) notFound()
+    if (tab==='lignage' && h.listed) return <Lineage id={h.id} q={{}} mine/>
+    const members = tab==='membres' ? await rows(db,`SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,
+      t.person IS NOT NULL lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,[h.id]) : []
+    const fief = await one(db,'SELECT id,name FROM fiefs WHERE ancestral=$1',[h.id])
+    const theirs = tab==='domaines' ? await rows(db,'SELECT goods FROM grants WHERE beneficiary=$1',[h.id]) : []
+    const seat = await courtSeat(db,a.id)
+    const guild = seat?.chamber==='guildes' && societies[seat.seat]
+    return <Page title={'Maison '+h.name} kicker="Ma Maison" room={room} intro={h.motto}>
+      <nav className="player-local" aria-label="Dans ma Maison">{tabs.map(([key,label])=><a key={key} href={key==='conseil'?'/jeu/politique?vue=conseil':'/jeu/ma-maison?onglet='+key} aria-current={tab===key?'page':undefined}>{label}</a>)}</nav>
+      {tab==='synthese' && <Panel title="Le registre de Maison"><p>{h.snapshot?.charter?.origins}</p><p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
+        <a href="/jeu/ma-maison?onglet=lignage">Arbre généalogique de la Maison</a>
+        {guild && <p><a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a></p>}
+        {h.image && <p><a href={'/media/'+h.image} download="blason.webp">Télécharger le blason de la Maison</a></p>}</Panel>}
+      {tab==='membres' && <Panel title="Compagnons de la Maison"><ul>{members.map(m=><li key={m.id}>{m.published && h.listed ? <a href={'/personnages/'+m.id}>{m.nom}</a> : m.nom} · {m.lord ? rankLabel(h.state==='historique'?'DUC':'LORD',m.id===p.id?p.sheet.formeAdresse:m.address) : catalogue.jobs.find(j=>j.id===m.profession)?.name}</li>)}</ul></Panel>}
+      {tab==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
+      {tab==='domaines' && <><Panel title="Domaines et ressources"><p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>{theirs.map((g,i)=><p key={i}>{Object.entries(g.goods).map(([k,n])=>n+' '+k).join(' · ')}</p>)}
+        {economicPilot && <nav className="player-local"><a href="/jeu/intendance">Intendance et dépôts</a><a href="/jeu/pass">Pass et mode de Maison</a></nav>}</Panel>
+        {fief && <WorldRecord id={fief.id} member account={a.id}/>}</>}
+      {(tab==='diplomatie' || tab==='conseil') && <Panel title="Conseil et traités"><a href="/jeu/politique?vue=conseil">Ouvrir les dossiers du Conseil</a></Panel>}
+      {tab==='gestion' && <>{h.founder===a.id && <DirectoryForm h={h} back="/jeu/ma-maison?onglet=gestion"/>}
+        {recruiting && <Panel title="Recrutement et hommages"><a href="/recrutement">Examiner les demandes</a></Panel>}</>}
+    </Page>
+  }
+  const my = await rows(db,'SELECT goods FROM grants WHERE beneficiary=$1',[p.id])
   const [wallet, points, office, letters] = await Promise.all([
-    cycle && section !== 'ma-maison' ? available(db, personalAccount(p.id), 'C') : null,
-    cycle && section !== 'ma-maison' ? activityPoints(db, cycle.number, p.id) : null,
+    cycle ? available(db, personalAccount(p.id), 'C') : null,
+    cycle ? activityPoints(db, cycle.number, p.id) : null,
     economicPilot ? distributionOffice(db, a) : null,
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
@@ -112,53 +136,12 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       JOIN people source ON source.id=e.person WHERE s.person=$1 AND s.revoked_at IS NULL AND NOT EXISTS (
         SELECT 1 FROM social_blocks b WHERE (b.owner=$2 AND b.contact=source.account) OR (b.contact=$2 AND b.owner=source.account)
       ) LIMIT 1`, [p.id, a.id])),
-    section === 'ma-maison' ? explorationSiteOffice(db, a) : null,
+    explorationSiteOffice(db,a),
   ]) : [null, null, null]
-  const activeMode=cycle ? (await one(db,'SELECT mode FROM eco_modes WHERE cycle=$1 AND house=$2',[cycle.number,h.id]))?.mode : undefined
   const landPilot = economicPilot && await warEnabled(db)
-  const room = await houseRoom(db, h.id)
-  const seat = await courtSeat(db, a.id)
-  const guild = seat?.chamber === 'guildes' && societies[seat.seat]
-  return (
-    <Page
-      title={section === 'ma-maison' ? 'Maison ' + h.name : p.sheet.nom}
-      kicker={section === 'ma-maison' ? 'Tableau de Maison' : 'Maison ' + h.name + ' · Personnage actif'}
-      room={room}
-      intro={h.motto ? '« ' + h.motto + ' »' : undefined}
-    >
-      <GameNav />
-      {guild && <p className="seat-ribbon"><a href={'/institutions/' + seat!.seat}>{guild.name} · Mon siège impérial →</a></p>}
-      {section === 'ma-maison' && <nav className="salon-actions" aria-label="Dans ma Maison">
-        <a href="/jeu/politique?vue=conseil">Siéger au Conseil</a>
-        <a href="/jeu/politique?vue=lettre">Écrire une missive</a>
-        {economicPilot && <a href="/jeu/intendance">Intendance et dépôts</a>}
-        {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
-        {siteOffice?.sites.some(site => site.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
-        {landPilot && <a href="/jeu/armees">Conseil de guerre</a>}
-        <a href="#compagnons">Retrouver les compagnons</a>
-      </nav>}
-      {section !== 'ma-maison' && (
-        <div className="cols">
-          <Panel title="Aujourd’hui">
-            <p>{cycle ? 'Cycle économique '+cycle.number+' · '+cycle.state : 'Préparation de la campagne'}</p>
-            <p>Retrouvez vos compagnons de Maison et découvrez les règles de votre métier.</p>
-            <div className="actions">
-              <LinkBtn href="/personnage">Mon personnage</LinkBtn>
-              {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
-              {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
-              {canBrowseExploration && <a href="/jeu/exploration">Mon carnet d’exploration</a>}
-              {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
-              <a href="/jeu/table-de-guerre">Table de guerre</a>
-              {await individualModule(db,'ateliers') && <a href="/jeu/ateliers">Mon atelier et mon grimoire</a>}
-              {await individualModule(db,'santé') && <a href="/jeu/sante">Santé de mon personnage</a>}
-              {landPilot && <a href="/jeu/armees">Mes armées</a>}
-              <a href="/jeu/encheres">Ventes aux enchères</a><a href="/jeu/rumeurs">Livre des rumeurs</a>
-              {economicPilot && <><a href="/jeu/professions">Mes activités professionnelles</a><a href="/jeu/politique?vue=saison">Ma Saison mondaine</a><a href="/jeu/rencontres">Mon carnet de rencontre</a></>}
-              {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
-              <a href="/regles/regles-iii">Guide des métiers</a>
-            </div>
-          </Panel>
-          <Panel title="Mon patrimoine">
+  return <Page title="Mon patrimoine" kicker={p.sheet.nom} room={room}>
+      <p><a href="/personnage">Retour à mon personnage</a></p>
+          <Panel title="Dotation et bourse">
             {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
             {points && <ActivityBalance points={points} />}
             <details className="record" open={wallet === null}>
@@ -171,59 +154,18 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             </details>
             {economicPilot && <a href="/jeu/intendance">Consulter ma bourse</a>}
           </Panel>
-        </div>
-      )}
-      {section !== 'ma-maison' && <PrivateNobility person={p.id} home={h.id} />}
-      <Panel title={section === 'ma-maison' ? 'Le registre de Maison' : 'Maison ' + h.name}>
-        {(activeMode||h.mode) && <p>{activeMode||h.mode}</p>}
-        {economicPilot&&<a href="/jeu/pass">Pass et mode de Maison</a>}
-        {h.image && (
-          <a href={'/media/' + h.image} download="blason.webp">
-            Télécharger le blason de la Maison
-          </a>
-        )}
-        {h.snapshot?.charter?.origins && (
-          <p>
-            {h.snapshot.charter.branch} · {h.snapshot.charter.origins}
-          </p>
-        )}
-        <p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
-        {theirs.length>0 && <p>Dotation initiale de la Maison</p>}
-        <div className="facts">
-          {theirs.flatMap((v) =>
-            Object.entries(v.goods).map(([k, n]) => (
-              <span key={k}>
-                {String(n)} {k}
-              </span>
-            )),
-          )}
-        </div>
-        <h3 id="compagnons">Compagnons de la Maison</h3>
-        <ul>
-          {members.map((m) => (
-            <li key={m.id}>
-              {m.published && h.listed ? <a href={'/personnages/' + m.id}>{m.nom}</a> : m.nom} ·{' '}
-              {m.lord
-                ? rankLabel('LORD', m.id === p.id ? p.sheet.formeAdresse : m.address)
-                : catalogue.jobs.find((j) => j.id === m.profession)?.name}
-            </li>
-          ))}
-        </ul>
-        <a href="/jeu/registre">Actes du registre généalogique</a>
-        <FamilyList items={await publicFamily(db, h.id)} />
-      </Panel>
-      {fief && section === 'ma-maison' && <WorldRecord id={fief.id} member />}
-      {h.founder === a.id && <DirectoryForm h={h} back="/jeu/ma-maison" />}
-      <nav className="subnav">
-        {perms.some((x) => x.role === 'recruter' || x.role === 'hommage') && (
-          <a href="/recrutement">Mes mandats de Maison</a>
-        )}
-        <a href="/bibliotheque/contribuer">Contribuer à la bibliothèque</a>
-        <a href="/jeu/notifications">Notifications</a>
-        <a href="/aide">Aide de la régie</a>
+      <nav className="player-local" aria-label="Mes outils disponibles">
+        {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
+        {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
+        {canBrowseExploration && <a href="/jeu/exploration">Mon carnet d’exploration</a>}
+        {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
+        {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
+        {siteOffice?.sites.some(s=>s.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
+        {landPilot && <a href="/jeu/armees">Mes armées</a>}
+        {await individualModule(db,'ateliers') && <a href="/jeu/ateliers">Mon atelier et mon grimoire</a>}
+        {await individualModule(db,'santé') && <a href="/jeu/sante">Santé de mon personnage</a>}
       </nav>
     </Page>
-  )
 }
 export async function Recruiting({ a }: { a: Actor }) {
   const db = pool(),
@@ -254,7 +196,7 @@ export async function Recruiting({ a }: { a: Actor }) {
         <Panel title="Candidatures">
           {!apps.length && <Empty>Aucune candidature en attente.</Empty>}
           {apps.map((x) => (
-            <div className="article" key={x.id}>
+            <div className="article" key={x.id} id={'demande-'+x.id}>
               <h3>
                 {x.alias}
                 {x.lord && ' · ' + rankLabel('LORD', x.address)}
@@ -297,7 +239,7 @@ export async function Recruiting({ a }: { a: Actor }) {
         <Panel title="Hommages à examiner">
           {!acts.length && <Empty>Aucun hommage en attente.</Empty>}
           {acts.map((t) => (
-            <div className="article" key={t.house}>
+            <div className="article" key={t.house} id={'hommage-'+t.house}>
               <h3>{t.name}</h3>
               <p>Version {t.version}</p>
               <p className="prose">{t.clauses}</p>

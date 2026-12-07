@@ -9,14 +9,21 @@ import { catalogue } from './catalogue'
 import { audit, one, requireThat, transaction, type Db } from './db'
 import { passwordHash, TERMS } from './auth'
 
+export const ducalMigration = '047-fiefs-ducaux.sql'
+export const ducalFiefs = catalogue.houses.map(h => ({
+  id: catalogue.planets.find(p => p.name === h.home)!.id,
+  house: h.id,
+}))
+
 export async function installReferenceWorlds(db: Db) {
+  const hasDucalTitles = await one(db,'SELECT 1 FROM migrations WHERE name=$1',[ducalMigration])
   for (const h of catalogue.houses)
     await db.query(
       `INSERT INTO houses(id,name,motto,description,arms,colors,state,mode,listed) VALUES($1,$2,$3,$4,$5,$6,'historique','Conservation',true) ON CONFLICT(id) DO NOTHING`,
       [h.id, h.name, h.motto, h.description, h.arms, h.colors],
     )
   for (const p of catalogue.planets) {
-    const ducalHouse = catalogue.houses.find(h => h.home === p.name)?.id ?? null
+    const ducalHouse = hasDucalTitles ? ducalFiefs.find(f => f.id === p.id)?.house ?? null : null
     await db.query(
       'INSERT INTO fiefs(id,name,system_name,holder,ancestral,controller) VALUES($1,$2,$3,$4,$4,$4) ON CONFLICT(id) DO NOTHING',
       [p.id, p.name, p.system, ducalHouse],

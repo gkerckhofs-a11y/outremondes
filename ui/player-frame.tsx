@@ -1,0 +1,154 @@
+'use client'
+
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useRef, type ReactNode } from 'react'
+import { destinations, playerSection } from '../lib/player-routes'
+
+export type PlayerContext = { name: string; house: string; unread: number; offices: [string, string][] }
+function Icon({ path }: { path: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={path} />
+    </svg>
+  )
+}
+export function PlayerFrame({
+  player,
+  header,
+  footer,
+  children,
+}: {
+  player: PlayerContext | null
+  header: ReactNode
+  footer: ReactNode
+  children: ReactNode
+}) {
+  const path = usePathname() || '/'
+  const query = useSearchParams()
+  const more = useRef<HTMLDialogElement>(null)
+  if (
+    !player ||
+    path === '/' ||
+    path.startsWith('/regie') ||
+    [
+      '/inscription',
+      '/connexion',
+      '/confirmer-compte',
+      '/mot-de-passe-oublie',
+      '/nouveau-mot-de-passe',
+    ].includes(path)
+  )
+    return (
+      <>
+        {header}
+        {children}
+        {footer}
+      </>
+    )
+  const current = playerSection(path, query.get('vue'), player.house)
+  const section = destinations.find((d) => d.id === current)
+  const link = (d: (typeof destinations)[number], mobile = false) => (
+    <a key={d.id} href={d.href} aria-current={d.id === current ? 'location' : undefined}>
+      <Icon path={d.icon} />
+      {mobile ? d.short : d.label}
+    </a>
+  )
+  const personal = (
+    <>
+      <a href="/jeu/notifications">Notifications</a>
+      <a href="/compte">Mon compte et déconnexion</a>
+      <a href="/aide">Aide et contact</a>
+      <a href="/jeu/politique?vue=hrp">Échanges hors jeu</a>
+      {player.offices.map(([href, label]) => (
+        <a key={href} href={href}>
+          {label}
+        </a>
+      ))}
+      <a href="/">Portail public</a>
+    </>
+  )
+  return (
+    <div className="player-frame">
+      <header className="player-head">
+        <a className="player-brand" href="/jeu">
+          <img src="/art/heraldique/ecu-imperial.webp" width="31" height="37" alt="" />
+          Outreciel
+        </a>
+        <div className="player-tools">
+          <a href="/jeu/recherche" aria-label="Recherche globale">
+            <Icon path="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l7 7" />
+          </a>
+          <a href="/jeu/notifications" aria-label={'Notifications · ' + player.unread + ' non lues'}>
+            <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />
+            {player.unread > 0 && <b>{player.unread}</b>}
+          </a>
+          <details className="player-account">
+            <summary>{player.name}</summary>
+            <nav aria-label="Menu personnel">{personal}</nav>
+          </details>
+        </div>
+      </header>
+      <aside className="player-rail">
+        <nav aria-label="Espace joueur">{destinations.map((d) => link(d))}</nav>
+      </aside>
+      <div className="player-content">
+        {(path !== section?.href || query.size > 0) && path !== '/jeu' && (
+          <nav aria-label="Fil d’Ariane" className="player-crumb">
+            <a href="/jeu">Aujourd’hui</a>
+            <span aria-hidden="true">›</span>
+            {section && path !== section.href ? (
+              <a href={section.href}>{section.label}</a>
+            ) : (
+              <span>
+                {section?.label ||
+                  (path === '/jeu/recherche'
+                    ? 'Recherche'
+                    : current === 'updates'
+                      ? 'Notifications'
+                      : 'Hors jeu')}
+              </span>
+            )}
+          </nav>
+        )}
+        {query.has('recherche') && path !== '/jeu/recherche' && (
+          <nav className="player-crumb" aria-label="Retour à la recherche">
+            <a href={'/jeu/recherche?q=' + encodeURIComponent((query.get('recherche') || '').slice(0, 120))}>
+              ← Revenir aux résultats
+            </a>
+          </nav>
+        )}
+        {children}
+      </div>
+      <nav className="player-bottom" aria-label="Navigation du joueur sur mobile">
+        {destinations.slice(0, 4).map((d) => link(d, true))}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-current={
+            section && !destinations.slice(0, 4).some((d) => d.id === section.id) ? 'location' : undefined
+          }
+          onClick={() => more.current?.showModal()}
+        >
+          <Icon path="M3 6h18M3 12h18M3 18h18" />
+          Plus
+        </button>
+      </nav>
+      <dialog ref={more} className="player-more" aria-label="Plus de rubriques">
+        <form method="dialog">
+          <button autoFocus>Fermer</button>
+        </form>
+        <nav aria-label="Autres rubriques">{destinations.slice(4).map((d) => link(d))}</nav>
+        <h2>Hors jeu</h2>
+        <nav aria-label="Compte et assistance">{personal}</nav>
+      </dialog>
+    </div>
+  )
+}

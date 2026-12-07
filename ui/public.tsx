@@ -1,3 +1,5 @@
+import { publicWorlds } from '../lib/atlas'
+import { searchForm as foldSearch } from '../lib/lecture'
 import { NewsLinks, ChantNotes, RelatedChants } from './imperial-news'
 import { gallery, houseRoom, rooms } from '../lib/court'
 import { ImperialArmorial, ImperialArms } from './imperial-armorial'
@@ -413,7 +415,7 @@ export { Atlas } from './world-atlas'
 function publicationAuthors(author: string | null, coauthors: { name: string }[] = []) {
   return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
 }
-export async function Library({ path, q, a }: { path: string[]; q: Search; a: Actor | null }) {
+export async function Library({ path, q, a, global = false }: { global?: boolean; path: string[]; q: Search; a: Actor | null }) {
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
   if (path[0] === 'bibliotheque' && path[1] === 'armorial') {
@@ -555,9 +557,10 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
   // Reconstruct return links from a known collection, never from an arbitrary URL.
   const fromWorldShelf = filter === 'mondes' || q.rayon === 'mondes'
   const params = new URLSearchParams({ q: term })
+  if (global || q.origine==='recherche') params.set('origine','recherche')
   if (fromWorldShelf) params.set('rayon', 'mondes')
   const context = term ? '?' + params.toString() : ''
-  const searchHome = '/bibliotheque' + (fromWorldShelf ? '/mondes' : '')
+  const searchHome = q.origine==='recherche' ? '/jeu/recherche' : '/bibliotheque' + (fromWorldShelf ? '/mondes' : '')
   if (filter && !collections.includes(filter)) {
     const book = list.find((b) => b.slug === filter && b.category === (rules ? 'guide' : 'monde'))
     if (!book) notFound()
@@ -704,6 +707,8 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
         </LibraryShelf>
       </Page>
     )
+  if (global && !term) return <Page title="Recherche globale"><form className="search" role="search" action="/jeu/recherche">
+    <input type="search" name="q" maxLength={120} required aria-label="Rechercher dans Outreciel" placeholder="Personnage, Maison, planète, règle…"/><button className="button">Rechercher</button></form></Page>
   const world = list.filter((b) => b.category === 'monde')
   const worldItems = term
     ? findBookPassages(world, term, context)
@@ -737,6 +742,8 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
         title: 'Règle ' + exactRule.number + ' · ' + exactRule.title,
       }] : [],
     ],
+    ['planetes','Planètes de l’Atlas', global && term ? (await publicWorlds(db)).filter(w=>foldSearch([w.name,w.system,w.biome].join(' ')).includes(foldSearch(term))).map(w=>({href:'/atlas/'+w.id,title:w.name,detail:[w.system,w.biome].filter(Boolean).join(' · ')})) : []],
+    ['maisons','Maisons', global && term ? hs.map(h=>({href:'/maisons/'+h.id,title:h.name})) : []],
     ['mondes', 'Livres du Monde', worldItems],
     ['guides', 'Guides des règles', guideItems],
     ['wiki', 'Rubriques du wiki', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
@@ -758,26 +765,26 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
       'Articles du Monde',
       works
         .filter((w) => w.category.startsWith('Article') || wikiByCategory.has(w.category))
-        .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
+        .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title, detail: global ? w.body.slice(0,145) : undefined })),
     ],
     [
       'complaintes',
       'Complaintes',
       works
         .filter((w) => w.category === 'Complainte')
-        .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title })),
+        .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title, detail: global ? w.body.slice(0,145) : undefined })),
     ],
   ] as const
   const scoped = groups.filter(([key]) =>
-    filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero' && key !== 'wiki'),
+    ['planetes','maisons'].includes(key) ? global : filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero' && key !== 'wiki'),
   )
   const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)
   const shelfName = groups.find(([key]) => key === filter)?.[1]
-  const catalogueUrl = '/bibliotheque' + (filter ? '/' + filter : '')
+  const catalogueUrl = global ? '/jeu/recherche' : '/bibliotheque' + (filter ? '/' + filter : '')
   return (
     <Page
-      title={shelfName || 'La Grande Bibliothèque impériale'}
+      title={global ? 'Recherche globale' : shelfName || 'La Grande Bibliothèque impériale'}
       kicker={filter ? 'Grande Bibliothèque impériale' : 'Archives de Solance'}
     >
       <LibraryShelf entries={collectionEntries(filter, term)} title="Collections et outils">
@@ -846,7 +853,11 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
                     <IllustratedWorldBooks books={world} />
                   ) : (
                     <Listing
-                      items={k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
+                      items={global ? items.map(item=>{
+                        const target=new URL(item.href,'https://outreciel.invalid')
+                        target.searchParams.set('recherche',term)
+                        return {...item,href:target.pathname+target.search+target.hash}
+                      }) : k === 'lignages' && !term ? items.slice(0, hs.length) : [...items]}
                     />
                   )}
                   {k === 'lignages' && (
@@ -870,7 +881,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
     </Page>
   )
 }
-export async function Info({ path }: { path: string }) {
+export async function Info({ path, encounterDesk = false }: { path: string; encounterDesk?: boolean }) {
   const titles: Record<string, string> = {
     gazette: 'La Gazette impériale',
     rencontres: 'Les rencontres',
@@ -896,6 +907,7 @@ export async function Info({ path }: { path: string }) {
   )
   return (
     <Page title={title}>
+      {encounterDesk && <nav className="player-local" aria-label="Rencontres en jeu"><a href="/jeu/rencontres">Calendrier et inscriptions</a><a href="/jeu/politique?vue=saison">Mes invitations</a></nav>}
       <Panel>
         {text[path] && <p>{text[path]}</p>}
         {path === 'securite' &&

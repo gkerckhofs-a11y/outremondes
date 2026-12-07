@@ -1,5 +1,5 @@
 import pg from 'pg'
-import { installReferenceWorlds } from './setup'
+import { ducalFiefs, ducalMigration, installReferenceWorlds } from './setup'
 import { installWelcome, welcomeRecords } from './welcome-catalogue'
 import { readFile } from 'node:fs/promises'
 import { rows, one, requireThat } from './db'
@@ -37,6 +37,7 @@ const individualMigrations = {
   '044-livree-rouge-ordan.sql': [],
   '046-complaintes-et-rumeurs.sql': ['complainte_catalogue','rumor_signatures','rumor_pages','premium_policies','premium_grants','individual_auctions','imperial_dispatches','operating_costs'],
   '045-illustrations-militaires.sql': ['war_illustrations'],
+  [ducalMigration]: [],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -263,8 +264,12 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       !(await one(c, "SELECT 1 FROM houses WHERE state<>'historique' OR open")) &&
         !(await one(
           c,
-          "SELECT 1 FROM fiefs WHERE holder IS NOT NULL OR reserved_for IS NOT NULL OR (kind<>'fermé' AND NOT(id=ANY($1) AND kind='accueil'))",
-          [atlas ? welcomeRecords.map((p) => p.id) : []],
+          `SELECT 1 FROM fiefs f LEFT JOIN jsonb_to_recordset($2::jsonb) d(id text, house text) ON f.id=d.id
+           WHERE holder IS DISTINCT FROM d.house OR ancestral IS DISTINCT FROM d.house
+             OR controller IS DISTINCT FROM d.house OR reserved_for IS NOT NULL OR reserved_until IS NOT NULL
+             OR (kind<>'fermé' AND NOT(f.id=ANY($1) AND kind='accueil'))`,
+          [atlas ? welcomeRecords.map(p => p.id) : [], JSON.stringify(schema.includes(ducalMigration)
+            ? ducalFiefs : [])],
         )),
       'cible_non_vide',
       'La base cible contient une configuration de jeu.',
@@ -316,6 +321,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
     if (pending.includes(armorialMigration))
       await c.query(await readFile('migrations/' + armorialMigration, 'utf8'))
+    if (pending.includes(ducalMigration)) await c.query(await readFile('migrations/'+ducalMigration,'utf8'))
     if (pending.includes('044-livree-rouge-ordan.sql'))
       await c.query(await readFile('migrations/044-livree-rouge-ordan.sql','utf8'))
     await c.query(

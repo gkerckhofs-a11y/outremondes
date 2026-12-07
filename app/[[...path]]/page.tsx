@@ -1,3 +1,5 @@
+import { Today, Career, CourtHub } from '../../ui/player-home'
+import { member } from '../../lib/politics'
 import { Auctions } from '../../ui/auctions'
 import { PremiumOffice } from '../../ui/premium-office'
 import { ImperialNews, ChantShelf, EditorialOffice } from '../../ui/imperial-news'
@@ -62,19 +64,11 @@ export default async function Screen({ params, searchParams }: Props) {
     a = await session(jar.get('om_session')?.value)
   const privatePage = () => {
     if (!a) {
-      const suite=new URLSearchParams()
-      if(id==='rencontres')for(const [k,v] of Object.entries(q))if(['code','rencontre','vue','feuille'].includes(k)&&/^[a-zA-Z0-9é-]{1,40}$/.test(v))suite.set(k,v)
-      if (id === 'possessions') for (const [k,v] of Object.entries(q))
-        if (['objet','vue','offre','destinataire'].includes(k) && /^[a-z0-9-]{1,40}$/i.test(v)) suite.set(k,v)
-      if (id === 'exploration' && q.expedition && /^[a-f0-9-]{36}$/i.test(q.expedition))
-        suite.set('expedition',q.expedition)
-      if (id === 'illustrations-militaires' && /^[a-zA-Z0-9_-]{1,220}$/.test(q.formation||'')) suite.set('formation',q.formation)
-      if (id === 'table-de-guerre') {
-        if (/^[1-9]\d{0,8}$/.test(q.cycle || '')) suite.set('cycle',q.cycle)
-        if (q.vue==='projection') suite.set('vue','projection')
+      const suite = new URLSearchParams()
+      for (const [k,v] of Object.entries(q)) {
+        if (['vue','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
+          suite.set(k,v.slice(0,220))
       }
-      if (id === 'voyages' && q.destination && /^[a-z0-9-]{1,80}$/i.test(q.destination))
-        suite.set('destination',q.destination)
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
     }
     return a
@@ -135,6 +129,16 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (!id) return <Today a={privatePage()}/>
+        if (id === 'correspondances') return <Politics a={privatePage()} q={{...q,vue:'lettre',dossier:''}}/>
+        if (id === 'metier') return <Career a={privatePage()}/>
+        if (id === 'vie-imperiale' || id === 'recherche') {
+          const who = privatePage()
+          if (!await member(pool(),who.id)) redirect('/accueil')
+          return id === 'recherche' ? <Library path={['bibliotheque']} q={q} a={who} global/> : <CourtHub/>
+        }
+        if (id === 'patrimoine') return <Terminal a={privatePage()} section="patrimoine"/>
+
         if(id==='pass')return <PassDesk a={privatePage()}/>
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
@@ -166,11 +170,11 @@ export default async function Screen({ params, searchParams }: Props) {
           return <CreditVerification a={privatePage()} token={third} />
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
-        if (id === 'politique') return <Politics a={privatePage()} q={q} />
+        if (id === 'politique') return <Politics a={privatePage()} q={q.vue==='lettre' && !q.onglet ? {...q,onglet:'historique'} : q} />
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
-        return <Terminal a={privatePage()} section={id} />
+        return <Terminal a={privatePage()} section={id} tab={third === 'lignage' ? third : q.onglet} />
       case 'regie':
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
@@ -232,7 +236,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'confidentialite':
       case 'conditions':
       case 'securite':
-        return <Info path={route} />
+        return <Info path={route} encounterDesk={route==='rencontres' && !!a && !!await member(pool(),a.id) && await economyTest(pool())} />
       default:
         notFound()
     }

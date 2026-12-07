@@ -18,7 +18,7 @@ export async function ImperialNews() {
   return (
     <Page title="Le Crépuscule de la Concorde" kicker="L’Imperium aujourd’hui">
       {news.map((n) => (
-        <article className="panel" key={n.id}>
+        <article className="panel" key={n.id} id={'annonce-'+n.id}>
           <h2>{n.title}</h2>
           <p>{new Date(n.publish_at).toLocaleDateString('fr-BE')}</p>
           <p className="prose">{n.body}</p>
