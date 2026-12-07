@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { warHref } from '../lib/palace-routes'
 import { latestCycle,activeMember } from '../lib/economy-ledger'
 import { warEnabled } from '../lib/war-command'
@@ -35,8 +36,8 @@ export async function CampaignExercisePage() {
   </Page>
 }
 
-export async function WarAtlas({a,staff=false,presentation=false,official=false,palace=false,archive,systemId,worldId,orbit}: {
-  a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;palace?:boolean;archive?:string;systemId?:string;worldId?:string;orbit?:string
+export async function WarAtlas({a,staff=false,presentation=false,official=false,palace=false,archive,systemId,worldId,orbit,command}: {
+  a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;palace?:boolean;archive?:string;systemId?:string;worldId?:string;orbit?:string;command?:ReactNode
 }) {
   const db=pool(), base=palace ? '/jeu/ma-maison' : official ? '/carte' : staff ? '/regie/table-de-guerre' : '/jeu/table-de-guerre'
   if (staff && (!a || !await allowed(db,a,'régie'))) notFound()
@@ -59,6 +60,7 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
     {official && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
     {palace && <p className="notice">{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Clôture '+new Intl.DateTimeFormat('fr-BE',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Brussels'}).format(cycle.ends):'Aucun cycle ouvert.'} {!operations && 'Les opérations sont indisponibles pour cette campagne.'} <a href="/carte">Vue publique</a></p>}
     <WarTable {...data} commandBase={palace?back:undefined} commandHouse={member?.house} initialOrbit={!!region && data.orbital && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation || palace&&!operations}/>
+    {command && <section id="commandement-orbital" aria-label="Inspecteur orbital">{command}</section>}
     <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?"/jeu/table-de-guerre":"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Ouvrir ma Table de guerre":"Se connecter à la Table de guerre"}</a> : <a href="/carte">Carte officielle</a>}
       {official && operations && <a href={warHref()}>Salle de guerre de ma Maison</a>}
       {!official && <><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}

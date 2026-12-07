@@ -13,8 +13,8 @@ import { Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
 const name=(system:string)=>systemById.get(system)?.name??system
 type Choice = [string,string]
 
-export async function OrbitalDesk({a,withinPalace=false,focus}:{a:Actor;withinPalace?:boolean;focus?:string}) {
-  const back=withinPalace?'/jeu/ma-maison?onglet=guerre&salon=logistique'+(focus?'&formation='+encodeURIComponent(focus):''):'/jeu/flottilles'
+export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Actor;withinPalace?:boolean;focus?:string;tableSystem?:string}) {
+  const back=focus&&tableSystem?'/jeu/ma-maison?onglet=guerre&orbite=1&systeme='+encodeURIComponent(tableSystem)+'&formation='+encodeURIComponent(focus)+'#commandement-orbital':withinPalace?'/jeu/ma-maison?onglet=guerre&salon=logistique'+(focus?'&formation='+encodeURIComponent(focus):''):'/jeu/flottilles'
   const db=pool(),cycle=await latestCycle(db),person=await activeMember(db,a.id)
   if(!cycle || !person || !await orbitalCycle(db,cycle.number)) notFound()
   const n=cycle.number,canSign=await isLord(db,person),visible=new Set((await publicWorlds(db)).map(w=>w.id))
@@ -30,7 +30,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus}:{a:Actor;withinPa
   const localArmies=await rows(db,`SELECT g.id,g.house,f.system_name AS system,coalesce(g.display_name,'Légion de '||f.name) AS name
     FROM war_groups g JOIN fiefs f ON f.id=g.place JOIN houses h ON h.id=g.house WHERE f.id=ANY($1) AND (h.listed OR g.house=$2) ORDER BY g.id`,[sites.map(s=>s.id),person.house])
   const officers=canSign?await rows(db,"SELECT account,name FROM pro_players WHERE house=$1 AND 'COMMANDEMENT'=ANY(skills) ORDER BY name,id",[person.house]):[]
-  return <Page title="Commandement orbital" kicker={'Cycle '+n}>{!withinPalace && <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
+  const content=<>{!withinPalace && <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
     <Panel title="Flottilles en station">{!fleet.length && <Empty>Le premier lancement demande un chantier naval actif et une escadre financée depuis l’Intendance.</Empty>}
     {await Promise.all(fleet.filter(g=>!focus||g.id===focus).map(async g=>{
       const right=await commandRight(db,a.id,g.id,n)
@@ -96,5 +96,6 @@ export async function OrbitalDesk({a,withinPalace=false,focus}:{a:Actor;withinPa
     {cycle.trading && canSign && ownZones.length>0 && houses.length>0 && <Panel title="Droits de transit militaire"><Form action="orbite" back={back} values={{operation:'transit',cycle:n}}>
       <Select name="systeme" label="Zone contrôlée" items={ownZones.map(s=>[s,name(s)])} required/><Select name="maison" label="Maison bénéficiaire" items={houses.map(h=>[h.id,h.name])} required/>
       <Select name="actif" label="Autoriser ce cycle" items={['oui','non']} required/><Btn>Signer</Btn></Form></Panel>}
-  </Page>
+  </>
+  return tableSystem?content:<Page title="Commandement orbital" kicker={'Cycle '+n}>{content}</Page>
 }

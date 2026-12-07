@@ -1,10 +1,10 @@
 import { Panel } from './shared'
 
 export type CashFlow = { label: string; receipts: number; charges: number }
-export function HouseBudget({ current, following, available, reserved, planned, incompleteness }: {
+export function HouseBudget({ current, following, available, reserved, planned, closeEstimate, followingEstimate, incompleteness }: {
   current?: { cycle:number; rows:CashFlow[] }
   following?: { cycle:number; rows:CashFlow[] }
-  available?:number; reserved?:number; planned?:number; incompleteness:string[]
+  available?:number; reserved?:number; planned?:number; closeEstimate?:number; followingEstimate?:number; incompleteness:string[]
 }) {
   const columns = [current,following].map(period=>{
     if(!period)return null
@@ -39,11 +39,12 @@ export function HouseBudget({ current, following, available, reserved, planned, 
         <tr><th scope="row">Recettes</th>{columns.map((c,i)=><td key={i}>{money(c?.receipts)}</td>)}</tr>
         <tr><th scope="row">Charges</th>{columns.map((c,i)=><td key={i}>{money(c?.charges)}</td>)}</tr>
         <tr><th scope="row">Net</th>{columns.map((c,i)=><td key={i}>{signed(c?.net)}</td>)}</tr>
+        <tr><th scope="row">Trésorerie de clôture estimée</th><td>{signed(closeEstimate)}</td><td>{signed(followingEstimate)}</td></tr>
         <tr><th scope="row">Projets à financer</th><td>{money(planned)}</td><td>Indisponible</td></tr>
       </tbody>
     </table>
     {columns.map((col,i)=>col && <details className="record" key={i}><summary>{i===0?'Écritures par catégorie':'Hypothèses chiffrées'} · {labels[i]}</summary>
-      <ul>{col.rows.map(r=><li key={r.label}>{r.label} · {money(r.receipts)} de recettes · {money(r.charges)} de charges</li>)}</ul>
+      <ul>{col.rows.map(r=><li key={r.label}>{i===0?<a href={'/jeu/ma-maison?onglet=intendance&cycle='+col.cycle+'&nature='+encodeURIComponent(r.label)+'#historique'}>{r.label}</a>:r.label} · {money(r.receipts)} de recettes · {money(r.charges)} de charges</li>)}</ul>
     </details>)}
     {!!incompleteness.length && <ul>{incompleteness.map(reason=><li key={reason}>{reason}</li>)}</ul>}
   </Panel>

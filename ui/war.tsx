@@ -31,7 +31,11 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
   const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
     AND 'COMMANDEMENT'=ANY(p.skills) ORDER BY name,p.account`, [m.house]) : []
-  const reports = await rows(db, `SELECT r.* FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
+  const reports = await rows(db, `SELECT r.*,commander.sheet->>'nom' commander,glory.points
+    FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
+    LEFT JOIN war_command_roll frozen ON frozen.cycle=r.cycle AND frozen.army=r.army
+    LEFT JOIN people commander ON commander.id=frozen.person AND (commander.published OR commander.house=r.house)
+    LEFT JOIN war_glory glory ON glory.cycle=r.cycle AND glory.army=r.army
     WHERE r.house=$1 AND ($2 OR NOT EXISTS(SELECT FROM individual_cycle_modules m WHERE m.cycle=r.cycle AND m.module='cohortes')
       OR ($3 AND EXISTS(SELECT FROM war_commands cmd JOIN war_warrants w ON w.house=r.house AND w.cycle=cmd.cycle AND w.active
         WHERE cmd.cycle=r.cycle AND cmd.army=r.army AND $4::uuid IN(cmd.officer,cmd.deputy))))
@@ -76,10 +80,12 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
     {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
       {reports.map(r => {
         const b = r.result
+        const recognition=r.commander && <p>Commandement au gel · {r.commander}{r.points!=null && ' · Mérite '+(r.points>0?'+':'')+r.points}</p>
         const field=landscape.get(b.bataille?.lieu??b.origine)
         if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
-          <p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
+          {recognition}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
+          {recognition}
           {field && <a href={field.sheet.href}><img width={320} height={180} loading="lazy" src={field.sheet.landscape+'?largeur=640'} alt={field.sheet.alt}/></a>}
           <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
           {b.bataille?.verdict && <figure><img className="war-result" src={battleArt(b.bataille.verdict)} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}

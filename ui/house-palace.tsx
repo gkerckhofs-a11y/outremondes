@@ -18,6 +18,7 @@ import { nextFiscalForecast } from '../lib/fiscal-forecast'
 import { imperialContribution, imperialPolicy } from '../lib/feudal-tax'
 import { HouseBudget, type CashFlow } from './house-budget'
 import { WarPalace } from './war-palace'
+import { administrationDue } from '../lib/individual-distribution'
 import { FiscalForecast } from './fiscal-forecast'
 
 export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context?:string}) {
@@ -66,6 +67,13 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
     {label:'Entretien à effectif inchangé (hors renforts)',receipts:0,charges:Number(sustain?.count??0)},
   ]:undefined
   const currentProjects=cycle&&cycle.state!=='publié'?projects.reduce((sum,p)=>sum+(projectCosts[p.task]?.C??0),0):undefined
+  const booked=Number(mint?.total??0)
+  const upfrontCharges=cycle&&cycle.state!=='publié'
+    ? (await administrationDue(db,cycle.number,h.id)).length + Number(sustain?.count??0) + (currentProjects??0)
+    : 0
+  const closeEstimate=cycle?booked-upfrontCharges:undefined
+  const followingEstimate=closeEstimate!==undefined && projected
+    ? closeEstimate+projected.reduce((sum,line)=>sum+line.receipts-line.charges,0) : undefined
   const draftOrders=cycle&&q.brouillons==='oui'?await rows(db,`SELECT d.instructions,p.holder FROM war_order_drafts d
     JOIN war_groups g ON g.id=d.army LEFT JOIN fiefs p ON p.id=d.instructions->>'target'
     WHERE d.author=$1 AND d.cycle=$2 AND g.house=$3`,[a.id,cycle.number,h.id]):null
@@ -79,8 +87,8 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   return <><HouseBudget current={cycle?{cycle:cycle.number,rows:[...entries.values()]}:undefined}
     following={projected&&forecast?{cycle:forecast.cycle,rows:projected}:undefined}
     available={cycle?Number(mint?.available??0):undefined} reserved={cycle?Number(mint?.reserved??0):undefined}
-    planned={currentProjects}
-    incompleteness={projected?['Projection partielle à contrôle territorial constant. Les transports, renforts et contrats futurs restent à chiffrer.']:['Prévision indisponible avec les droits et données actuels.']}/>
+    planned={currentProjects} closeEstimate={closeEstimate} followingEstimate={followingEstimate}
+    incompleteness={projected?['Projection partielle à contrôle territorial constant. La clôture courante retient les projets en attente, l’entretien prévu et l’administration des fiefs stériles. Les transports, renforts et contrats futurs restent à chiffrer.']:['Prévision indisponible avec les droits et données actuels.']}/>
     {cycle && <Panel title="Simulation des ordres en préparation">
       <form method="get" action="/jeu/ma-maison"><input name="onglet" type="hidden" value="intendance"/>
         <label><input name="brouillons" type="checkbox" value="oui" defaultChecked={q.brouillons==='oui'}/> Avec mes ordres en préparation</label> <button className="btn quiet">Calculer</button>
@@ -96,12 +104,12 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
     {yields.map(({w,income})=>{return <p key={w.id}><a href={palaceHref('domaines')+'#domaine-'+w.id}>{w.name}</a> · {pilot&&income?income.gross+' C bruts et '+income.admin+' C d’administration par cycle':'Revenu prévisionnel indisponible'}</p>})}
     {pilot && <a href="/jeu/fiscalite">Actes fiscaux et tributs</a>}</Panel>
     {pilot && <FiscalForecast a={a}/>}
-    <Panel title="Historique comptable">
+    <section id="historique"><Panel title="Historique comptable">
     {!!book.length && <form method="get" action="/jeu/ma-maison" className="form"><input name="onglet" type="hidden" value="intendance"/>
       <label>Cycle<select name="cycle" defaultValue={q.cycle??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.cycle?[Number(r.cycle)]:[]))].map(n=><option key={n}>{n}</option>)}</select></label>
       <label>Nature<select name="nature" defaultValue={q.nature??''}><option value="">Toutes</option>{[...new Set(book.map(r=>String(r.kind)))].sort().map(k=><option key={k}>{k}</option>)}</select></label>
       <label>Dépôt ou fief<select name="monde" defaultValue={q.monde??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.fief?[String(r.fief)]:[]))].map(id=><option key={id} value={id}>{worlds.find(w=>w.id===id)?.name??id}</option>)}</select></label><button className="btn quiet">Filtrer les écritures</button>
-    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture collective pour cette sélection.</Empty>}</Panel></>
+    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture collective pour cette sélection.</Empty>}</Panel></section></>
 }
 async function Domains({a,h}:{a:Actor;h:R}) {
   const db=pool(), rights=await authority(db,a,h.id)
