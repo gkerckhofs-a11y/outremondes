@@ -33,10 +33,10 @@ function orbitPath(a: Point, b: Point, bend: number) {
 }
 
 type Props = Pick<Board,'worlds'|'systems'|'links'|'orbital'|'orbitalZones'|'study'> & {
-  region: string; orbitalSelection:string; drill?:FormationDrill; selected: string; matching: Set<string>; targets?:string[]; showStudy: boolean
+  region: string; orbitalSelection:string; drill?:FormationDrill; selected: string; matching: Set<string>; targets?:string[]; orbitTargets?:string[]; navalTrace?:{origin:string;target:string}; showStudy: boolean
   onSystem: (name:string)=>void; onWorld:(world:Territory)=>void; onOrbit:(name:string)=>void
 }
-export function StrategicChart({worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalZones,orbitalSelection,drill,targets=[],onSystem,onWorld,onOrbit}: Props) {
+export function StrategicChart({worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalZones,orbitalSelection,drill,targets=[],orbitTargets=[],navalTrace,onSystem,onWorld,onOrbit}: Props) {
   const compact = useSyncExternalStore(watchWidth,()=>window.matchMedia(media).matches,()=>false)
   const prefix = 'atlas-'+useId().replace(/[^a-zA-Z0-9_-]/g,'')
   const width=compact?400:1000, height=compact?550:530
@@ -48,6 +48,9 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
   const area=areas.find(x=>x.s.name===region)
   const byName=new Map(areas.map(a=>[a.s.name,a]))
   const localPoints=new Map(area?.geo.cells.map(c=>[c.world.id,c]))
+  const zoneIds=new Map(orbitalZones.map(z=>[z.system,z.id]))
+  const traceA=navalTrace&&areas.find(a=>zoneIds.get(a.s.name)===navalTrace.origin)?.point
+  const traceB=navalTrace&&areas.find(a=>zoneIds.get(a.s.name)===navalTrace.target)?.point
   const fleetBySystem=new Map(orbitalZones.map(z=>[z.system,z.fleet]))
   const localFleet=fleetBySystem.get(region)
   const moves=drill?.phase==='bilan'?drill.units.filter(u=>u.origin!==u.location):[]
@@ -66,6 +69,9 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
   return <MapWindow key={region} label="Table tactique" tactical>
     <svg className={'war-svg strategic-svg '+(area?'system-chart':'empire-chart')} role="group" aria-label="Territoires et correspondances" viewBox={`0 0 ${width} ${height}`}>
       <defs>
+        <marker id={prefix+'-ordre'} markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#f3d09d"/>
+        </marker>
         <marker id={prefix+'-trail'} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8L2 4Z" fill="#ffda91"/></marker>
         <pattern id={prefix+'-dispute'} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><line x1="1" x2="1" y1="0" y2="7" stroke="#ffc28f" strokeOpacity=".72" strokeWidth="1.5"/></pattern>
         {swatches.map(([hi,mid,lo],i)=><radialGradient key={i} id={prefix+'-globe-'+i} cx="30%" cy="24%" r="78%"><stop stopColor={hi}/><stop offset=".38" stopColor={mid}/><stop offset=".80" stopColor={lo}/><stop offset="1" stopColor="#101f30"/></radialGradient>)}
@@ -100,16 +106,17 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
             <text className="sector-count" x={point.x} y={point.y+r*.78+(compact?24:28)} textAnchor="middle">{hits===number?number:`${hits} / ${number}`} planètes</text>
           </g>
         })}
+        {traceA&&traceB&&<line className="order-orbit-trace" markerEnd={'url(#'+prefix+'-ordre)'} x1={traceA.x} y1={traceA.y} x2={traceB.x} y2={traceB.y}/>}
         {areas.map(({s,point,geo})=>{
           const fleet=fleetBySystem.get(s.name),legions=geo.cells.filter(c=>c.world.counter && matching.has(c.world.id))
           const r=compact?(geo.cells.length>5?38:29):(geo.cells.length>5?64:43)
           const px=point.x+r*.83,py=point.y-r*.57, token=compact?33:45
           return <g key={s.name}>
-            {orbital && fleet && <g className="fleet-counter" role="button" tabIndex={0} aria-label={fleet.name+' · orbite de '+s.name} onClick={()=>onOrbit(s.name)} onKeyDown={e=>onKey(e,()=>onOrbit(s.name))}>
-              <title>{[fleet.name,fleet.house,s.name].join(' · ')}</title>
+            {orbital && <g className={'fleet-counter ' + (orbitTargets.includes(zoneIds.get(s.name)??'')?'order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+s.name+(fleet?' · '+fleet.name:'')} onClick={()=>onOrbit(s.name)} onKeyDown={e=>onKey(e,()=>onOrbit(s.name))}>
+              <title>{[fleet?.name,fleet?.house,s.name].filter(Boolean).join(' · ')}</title>
               <circle cx={px} cy={py} r={compact?20:25} className="counter-hit"/>
-              <ellipse cx={px} cy={py} rx={token*.46} ry={token*.33} className="fleet-base" stroke={houseTint(fleet.houseId)}/>
-              <FormationPiece kind="flotte" houseId={fleet.houseId} shield={fleet.shield} size={fleet.strength} x={px-token/2} y={py-token*.4} width={token} height={token*.8}/>
+              {fleet?<><ellipse cx={px} cy={py} rx={token*.46} ry={token*.33} className="fleet-base" stroke={houseTint(fleet.houseId)}/>
+              <FormationPiece kind="flotte" houseId={fleet.houseId} shield={fleet.shield} size={fleet.strength} x={px-token/2} y={py-token*.4} width={token} height={token*.8}/></>:<circle cx={px} cy={py} r={8} className="orbit-vacant"/>}
             </g>}
             {legions.slice(0,3).map(({world:w},i)=>{
               const c=w.counter!,x=point.x-r*.82+i*(compact?17:24),y=point.y-r*.4
@@ -146,7 +153,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
         })}
         {tracks}
         {showStudy && study?.local.filter(l=>l.system===region).map(l=>{const a=localPoints.get(l.a),b=localPoints.get(l.b);return a&&b&&<path key={l.a+l.b} className="proposed-lane" d={`M${a.x},${a.y} L${b.x},${b.y}`}/>})}
-        {orbital && <g className={'orbit-button'+(orbitalSelection===region?' selected-orbit':'')} role="button" tabIndex={0} aria-label={'Orbite de '+region} onClick={()=>onOrbit(region)} onKeyDown={e=>onKey(e,()=>onOrbit(region))}>
+        {orbital && <g className={'orbit-button'+(orbitalSelection===region?' selected-orbit':'')+(orbitTargets.includes(zoneIds.get(region)??'')?' order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+region} onClick={()=>onOrbit(region)} onKeyDown={e=>onKey(e,()=>onOrbit(region))}>
           {localFleet?<><rect x="7" y={height-40} width={compact?213:250} height="35" rx="8" className="fleet-plaque" stroke={houseTint(localFleet.houseId)}/>
             <FormationPiece kind="flotte" houseId={localFleet.houseId} shield={localFleet.shield} size={localFleet.strength} x={11} y={height-39} width={40} height={33}/>
             <text x="54" y={height-17}>{localFleet.name}</text></>:<><circle cx={26} cy={height-24} r="12"/><text x="46" y={height-19}>{'◇ Orbite · '+region}</text></>}

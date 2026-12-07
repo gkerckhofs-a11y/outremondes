@@ -1,3 +1,4 @@
+import { orbitalOrderSheet, landingOrderSheet, type OrbitalOrderSheet } from './orbital-order'
 import { publishedFormationImages } from './formation-commissions'
 import type { FormationImage } from './formation-art'
 import type { WorldSheet } from './world-sheet'
@@ -108,8 +109,20 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house LEFT JOIN people public_person ON public_person.account=c.officer WHERE g.orbit IS NOT NULL GROUP BY g.id,h.id,h.name ORDER BY g.orbit`,[n,registry,projection,member?.house??null]):[]
   const fleetArt=await publishedFormationImages(db,flotillas.map(f=>f.id))
   const publicFleets=new Map(flotillas.map(f=>[f.system,{...f,...(member?.house===f.houseId && {canCommission:true}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]))
-  const orbitalZones=systems.map(s=>({system:s.name,fleet:publicFleets.get(orbitId(s.name)??'')}))
+  const orbitalZones=systems.map(s=>({id:orbitId(s.name)??'',system:s.name,fleet:publicFleets.get(orbitId(s.name)??'')}))
+  const navalOrders:Record<string,OrbitalOrderSheet>={},landings:Record<string,OrbitalOrderSheet>={}
+  if(a && member && cycle?.trading && !projection && !staff){
+    for(const f of flotillas){
+      const sheet=await orbitalOrderSheet(db,a.id,f.id,n)
+      if(sheet)navalOrders[f.id]=sheet
+    }
+    if(orbital)for(const w of worlds){
+      if(!w.counter?.command)continue
+      const sheet=await landingOrderSheet(db,a.id,w.counter.id,n)
+      if(sheet)landings[w.counter.id]=sheet
+    }
+  }
   const cycles = await publishedCampaigns(db)
   const study = staff && !projection ? { gates:candidateRoutes.gates,local:Object.entries(candidateRoutes.systems).flatMap(([system,links])=>links.map(([a,b])=>({system,a,b}))) } : undefined
-  return {worlds,systems,links,orbitalZones,cycles,orbital,...(study && {study})}
+  return {worlds,systems,links,orbitalZones,navalOrders,landings,cycles,orbital,...(study && {study})}
 }

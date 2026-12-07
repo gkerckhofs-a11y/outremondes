@@ -1,3 +1,5 @@
+import { OrbitalOrder } from './orbital-order'
+import { orbitalOrderSheet } from '../lib/orbital-order'
 import { publishedFormationImages } from '../lib/formation-commissions'
 import { commissionLink } from '../lib/formation-art'
 import { StudioPrint } from './formation-studio'
@@ -34,40 +36,13 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
     <Panel title="Flottilles en station">{!fleet.length && <Empty>Le premier lancement demande un chantier naval actif et une escadre financée depuis l’Intendance.</Empty>}
     {await Promise.all(fleet.filter(g=>!focus||g.id===focus).map(async g=>{
       const right=await commandRight(db,a.id,g.id,n)
-      const previous=right?await one(db,'SELECT revision,instructions FROM war_orders WHERE cycle=$1 AND army=$2',[n,g.id]):undefined
-      const draft=right?await one(db,'SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,g.id,a.id]):undefined
+      const sheet=right && cycle.trading?await orbitalOrderSheet(db,a.id,g.id,n):undefined
       const next=systems.filter(s=>adjacent(g.orbit,s.id)),local=sites.filter(s=>orbitId(s.system)===g.orbit)
-      const troopTargets=sites.filter(s=>next.some(z=>z.id===orbitId(s.system)))
       const neighbours=next.map(s=>[s.id,s.name] as Choice)
       const units=right || (canSign && g.house===person.house) ? await rows(db,`SELECT u.id,c.version,c.release,c.priority FROM war_units u
         LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2 WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
-      const modes:{action:string;label:string;targets?:Choice[];groups?:Choice[]}[]=[
-        {action:'tenir',label:'Tenir'}, {action:'défendre',label:'Défendre'},
-        {action:'réorganiser',label:'Réorganiser les escadres',targets:ownZones.includes(g.orbit)?neighbours.filter(([id])=>ownZones.includes(id)):[]},
-        {action:'naviguer',label:'Naviguer',targets:neighbours.filter(([id])=>ownZones.includes(id))},
-        {action:'attaquer',label:'Attaquer une orbite',targets:right?.mode==='Expansion'?neighbours.filter(([id])=>!ownZones.includes(id)):[]},
-        {action:'soutenir',label:'Soutenir',targets:neighbours,groups:fleet.filter(p=>p.id!==g.id).map(p=>[p.id,p.name])},
-        {action:'transporter',label:'Transporter une légion',targets:troopTargets.map(s=>[s.id,s.name]),groups:localArmies.filter(p=>orbitId(p.system)===g.orbit).map(p=>[p.id,p.name])},
-        {action:'bloquer',label:'Bloquer un fief',targets:ownZones.includes(g.orbit)?local.filter(s=>s.controller!==g.house && (right?.mode==='Expansion'||s.holder===g.house)).map(s=>[s.id,s.name]):[]},
-      ]
-      const repli=neighbours.filter(([id])=>ownZones.includes(id))
       return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
-        {right && <p>Ordre en cours · {previous?.instructions.action??'tenir'}{draft && ' · Brouillon personnel : '+draft.instructions.action}</p>}
-        {right && cycle.trading && modes.filter(m=>(!right.loan||['tenir','défendre'].includes(m.action))&&(!m.targets||m.targets.length)&&(!m.groups||m.groups.length)).map(m=>
-          <details className="record" key={m.action} open={draft?.instructions.action===m.action}><summary>{m.label}</summary><Form action="orbite" back={back} values={{operation:'ordre',groupe:g.id,cycle:n,version:previous?.revision??0,ordre:m.action}}>
-            {local.some(s=>s.holder===g.house&&s.controller===g.house)&&<Select name="depot" label="Dépôt de vivres dans le système de départ"
-              value={(draft??previous)?.instructions.depot??right.depot} items={local.filter(s=>s.holder===g.house&&s.controller===g.house).map(s=>[s.id,s.name])}/>}
-            {m.targets && <Select name="cible" label="Destination" value={draft?.instructions.action===m.action?draft.instructions.target:undefined} items={m.targets} required/>}
-            {m.action==='réorganiser' && <fieldset><legend>Escadres à transférer</legend>
-              {units.map((unit,i)=><label key={unit.id}><input type="checkbox" name={'escadre_'+unit.id} value="oui" defaultChecked={draft?.instructions.action===m.action && draft.instructions.detach?.includes(unit.id)}/>Escadre {i+1}</label>)}
-              <small>Laissez les cases vides pour accepter des escadres entrantes. Une zone occupée demande deux ordres concordants. Un détachement vers une zone libre doit laisser une escadre au départ et disposer d’un dépôt à l’arrivée.</small></fieldset>}
-            {m.groups && <Select name="principal" label={m.action==='transporter'?'Légion à embarquer':'Flottille soutenue'} value={draft?.instructions.action===m.action?draft.instructions.principal:undefined} items={m.groups} required/>}
-            {m.action==='soutenir' && <Select name="camp" label="Opération soutenue" value={draft?.instructions.side} items={['attaque','défense']} required/>}
-            {m.action==='transporter' && <p>Le commandant de la légion doit confirmer la même destination et cette flottille. Chaque escadre transporte une cohorte.</p>}
-            {repli.length>0 && <><Select name="repli1" label="Premier repli" value={draft?.instructions.retreats?.[0]} items={repli}/><Select name="repli2" label="Second repli" value={draft?.instructions.retreats?.[1]} items={repli}/></>}
-            <Input name="priorite" label="Priorité budgétaire" value={String(draft?.priority??100)} type="number" required/>
-            <p>{['attaquer','naviguer','soutenir','transporter'].includes(m.action)?'1 C de mobilisation. Le passage effectué transfère 3 C aux Passeurs et consomme 1 N de leur réserve.':m.action==='réorganiser'?'Si des escadres traversent, le départ coûte 1 C de mobilisation, 3 C et 1 N aux conditions des Passeurs. La réception seule est gratuite.':m.action==='bloquer'?'Mobilisation · 1 C.':'Aucun coût de mouvement.'}</p>
-            <button className="btn quiet" name="brouillon" value="oui">Enregistrer le brouillon</button><Btn>Sceller cet ordre</Btn></Form></details>)}
+        {sheet && <details className="record" open={sheet.draft}><summary>Préparer un ordre orbital</summary><OrbitalOrder sheet={sheet} back={back}/></details>}
         {cycle.trading && units.length>0 && canSign && g.house===person.house && <details><summary>Nom, commandement et entretien</summary>
           <Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" value={g.name} required/><label>Notice RP<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
           {right && <Form action="guerre" back={back} values={{operation:'officiers',cycle:n,groupe:g.id,version:right.revision}}>

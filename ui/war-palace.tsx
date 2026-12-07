@@ -54,10 +54,7 @@ export async function WarPalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), enabled=await warEnabled(db), cycle=await latestCycle(db)
   const room=q.salon||'table'
   if(room!=='table'&&!enabled)return <Page title="Salle de guerre"><Panel><Empty>Les opérations militaires ne sont pas ouvertes pour cette campagne.</Empty><a href={warHref()}>Consulter la Table de guerre</a></Panel></Page>
-  if(room==='table'){
-    const focus=q.formation && enabled && cycle && await orbitalCycle(db,cycle.number)?q.formation:undefined
-    return <WarAtlas a={a} palace archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite} command={focus?<OrbitalDesk a={a} withinPalace focus={focus} tableSystem={q.systeme}/>:undefined}/>
-  }
+  if(room==='table')return <WarAtlas a={a} palace archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
   if(room==='recrutement')return <Page title="Recrutement militaire"><Recruitment a={a}/></Page>
   if(room==='logistique' && cycle && await orbitalCycle(db,cycle.number))return <OrbitalDesk a={a} withinPalace focus={q.formation}/>
   return <WarRoom a={a} section={room} back={warHref(room)}/>

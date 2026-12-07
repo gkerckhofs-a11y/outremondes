@@ -1,3 +1,5 @@
+import { houseBudgetForecast } from '../lib/house-budget-forecast'
+import { orbitalOrderSheet, landingOrderSheet } from '../lib/orbital-order'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -40,11 +42,28 @@ test('Le chantier, l’escadre puis la projection utilisent les ouvertures et le
   await freeze(f.staff,1);await publishStep(f.staff,1,'publier');await publishStep(f.staff,2,'ouvrir')
   const ship=randomUUID()
   await Promise.all([project(2,'escadre',ship),project(2,'escadre',ship)])
-  await freeze(f.staff,2);await publishStep(f.staff,2,'publier');await publishStep(f.staff,3,'ouvrir')
+  const prepared=await houseBudgetForecast(pool(),f.lord,amber)
+  assert.ok(prepared?.forecast?.lines.some(l=>l.source==='renfort'&&l.asset==='C'&&l.cycle===3&&l.status==='conditionnel'))
+  assert.equal(await houseBudgetForecast(pool(),f.other,amber),undefined)
+  await freeze(f.staff,2);await publishStep(f.staff,2,'publier')
+  const funded=await houseBudgetForecast(pool(),f.lord,amber)
+  assert.ok(funded?.forecast?.lines.some(l=>l.source==='renfort'&&l.asset==='C'&&l.cycle===3&&l.status==='ferme'))
+  await publishStep(f.staff,3,'ouvrir')
   const fleet='flottille-'+ship
   assert.equal((await one(pool(),'SELECT orbit FROM war_groups WHERE id=$1',[fleet]))?.orbit,'meros')
   assert.equal((await one(pool(),'SELECT count(*)::int n FROM war_units WHERE army=$1 AND retired IS NULL',[fleet]))?.n,1)
   await warrant(f.staff,amber,3,12)
+  const sheet=await orbitalOrderSheet(pool(),f.lord.id,fleet,3)
+  assert.ok(sheet?.options.find(o=>o.action==='attaquer')?.targets.some(t=>t.id==='solance'))
+  assert.equal(await orbitalOrderSheet(pool(),f.other.id,fleet,3),undefined)
+  if(process.env.OUTRECIEL_V121_BROWSER){
+    await pool().query("UPDATE houses SET listed=true WHERE id=$1",[amber])
+    const {verifyOrbitalMap}=await import('./orbital-navigation')
+    await verifyOrbitalMap(f.lord.id,'Flottille de Maison d’Ambre')
+  }
+  const landing=await landingOrderSheet(pool(),f.lord.id,firstArmy(amber),3)
+  assert.ok(landing?.options.find(o=>o.action==='attaquer')?.targets.some(t=>t.id===b1))
+  assert.ok(landing?.options.find(o=>o.action==='attaquer')?.groups.some(g=>g.id===fleet))
   const fleetOrder={operation:'ordre',ordre:'transporter',cycle:'3',groupe:fleet,cible:b1,principal:firstArmy(amber),version:'0'}
   await assert.rejects(transaction(db=>navalAction(db,f.member,fleetOrder)),{code:'mandat'})
   const balance=await available(pool(),houseAccount(amber),'C')
@@ -52,6 +71,11 @@ test('Le chantier, l’escadre puis la projection utilisent les ouvertures et le
   assert.equal((await one(pool(),'SELECT author,instructions FROM war_order_drafts WHERE army=$1',[fleet]))?.author,f.lord.id)
   assert.equal(await one(pool(),'SELECT 1 FROM war_orders WHERE cycle=3 AND army=$1',[fleet]),undefined)
   assert.equal(await available(pool(),houseAccount(amber),'C'),balance)
+  const baseline=await houseBudgetForecast(pool(),f.lord,amber)
+  const simulation=await houseBudgetForecast(pool(),f.lord,amber,true)
+  assert.equal(baseline?.forecast?.lines.some(l=>l.status==='brouillon'),false)
+  assert.equal(simulation?.forecast?.current.draft,-4)
+  assert.equal(simulation?.forecast?.closing,baseline?.forecast?.closing)
   await transaction(db=>navalAction(db,f.lord,fleetOrder))
   assert.equal(await one(pool(),'SELECT 1 FROM war_order_drafts WHERE army=$1',[fleet]),undefined)
   await assert.rejects(transaction(db=>navalAction(db,f.lord,fleetOrder)),{code:'version'})

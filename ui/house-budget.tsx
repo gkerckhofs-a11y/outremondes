@@ -1,51 +1,218 @@
 import { Panel } from './shared'
+import type { houseBudgetForecast } from '../lib/house-budget-forecast'
 
-export type CashFlow = { label: string; receipts: number; charges: number }
-export function HouseBudget({ current, following, available, reserved, planned, closeEstimate, followingEstimate, incompleteness }: {
-  current?: { cycle:number; rows:CashFlow[] }
-  following?: { cycle:number; rows:CashFlow[] }
-  available?:number; reserved?:number; planned?:number; closeEstimate?:number; followingEstimate?:number; incompleteness:string[]
+type Forecast = NonNullable<
+  Awaited<ReturnType<typeof houseBudgetForecast>>
+>['forecast']
+const money = (value: number) => value + ' C'
+const sign = (value: number) => (value > 0 ? '+' : '') + money(value)
+const states = ['réalisé', 'ferme', 'conditionnel'] as const
+const labels = {
+  réalisé: 'Réalisé',
+  ferme: 'Engagé ou prévu',
+  conditionnel: 'Conditionnel',
+  brouillon: 'Brouillon',
+}
+export function HouseBudget({
+  forecast,
+  showDrafts = false,
+}: {
+  forecast?: Forecast
+  showDrafts?: boolean
 }) {
-  const columns = [current,following].map(period=>{
-    if(!period)return null
-    const receipts=period.rows.reduce((total,row)=>total+row.receipts,0)
-    const charges=period.rows.reduce((total,row)=>total+row.charges,0)
-    return {...period,receipts,charges,net:receipts-charges}
-  })
-  const scale=Math.max(1,...columns.flatMap(col=>col?[col.receipts,col.charges]:[]))
-  const labels=['Cycle en cours','Cycle suivant']
-  const money=(value?:number)=>value===undefined?'Indisponible':value+' C'
-  const signed=(value?:number)=>value===undefined?'Indisponible':(value>0?'+':'')+money(value)
-  return <Panel title="Budget de la Maison">
-    <dl className="house-budget-kpis">
-      <div><dt>Trésorerie mobilisable</dt><dd>{money(available)}</dd></div>
-      <div><dt>Recettes comptabilisées</dt><dd>{money(columns[0]?.receipts)}</dd></div>
-      <div><dt>Charges comptabilisées</dt><dd>{money(columns[0]?.charges)}</dd></div>
-      <div><dt>Solde réalisé</dt><dd>{signed(columns[0]?.net)}</dd></div>
-    </dl>
-    <p>Trésorerie totale {money(available===undefined||reserved===undefined?undefined:available+reserved)} · Réservé {money(reserved)}</p>
-    <div className="house-budget-chart" aria-hidden="true">
-      {columns.map((col,i)=><div key={i}><strong>{labels[i]}</strong>
-        {col && (['receipts','charges'] as const).map((metric,j)=><div key={metric} className="house-budget-row">
-          <span>{j===0?'Recettes':'Charges'} · {money(col[metric])}</span>
-          <div className="house-budget-track"><div data-forecast={i===1} data-charge={j===1} style={{width:(100*col[metric]/scale)+'%'}}/></div>
-        </div>)}
-      </div>)}
-    </div>
-    <table className="house-budget-table">
-      <caption>Flux en crédits par cycle</caption>
-      <thead><tr><th scope="col">Montant</th>{columns.map((col,i)=><th scope="col" key={i}>{labels[i]}{col && ' · '+col.cycle}</th>)}</tr></thead>
-      <tbody>
-        <tr><th scope="row">Recettes</th>{columns.map((c,i)=><td key={i}>{money(c?.receipts)}</td>)}</tr>
-        <tr><th scope="row">Charges</th>{columns.map((c,i)=><td key={i}>{money(c?.charges)}</td>)}</tr>
-        <tr><th scope="row">Net</th>{columns.map((c,i)=><td key={i}>{signed(c?.net)}</td>)}</tr>
-        <tr><th scope="row">Trésorerie de clôture estimée</th><td>{signed(closeEstimate)}</td><td>{signed(followingEstimate)}</td></tr>
-        <tr><th scope="row">Projets à financer</th><td>{money(planned)}</td><td>Indisponible</td></tr>
-      </tbody>
-    </table>
-    {columns.map((col,i)=>col && <details className="record" key={i}><summary>{i===0?'Écritures par catégorie':'Hypothèses chiffrées'} · {labels[i]}</summary>
-      <ul>{col.rows.map(r=><li key={r.label}>{i===0?<a href={'/jeu/ma-maison?onglet=intendance&cycle='+col.cycle+'&nature='+encodeURIComponent(r.label)+'#historique'}>{r.label}</a>:r.label} · {money(r.receipts)} de recettes · {money(r.charges)} de charges</li>)}</ul>
-    </details>)}
-    {!!incompleteness.length && <ul>{incompleteness.map(reason=><li key={reason}>{reason}</li>)}</ul>}
-  </Panel>
+  if (!forecast)
+    return (
+      <Panel title="Budget de la Maison">
+        <table className="house-budget-table">
+          <caption>Flux en crédits par cycle</caption>
+          <tbody>
+            <tr>
+              <th>Prévision</th>
+              <td>Aucun cycle disponible.</td>
+            </tr>
+          </tbody>
+        </table>
+      </Panel>
+    )
+  const {
+    current,
+    next,
+    start,
+    reserved,
+    available,
+    closing,
+    following,
+    uncovered,
+    lines,
+  } = forecast
+  const periods = [current, next]
+  const scale = Math.max(
+    1,
+    ...periods.flatMap((p) =>
+      (['recette', 'charge'] as const).map((s) =>
+        states.reduce((total, x) => total + p.groups[x][s], 0),
+      ),
+    ),
+  )
+  return (
+    <Panel title="Budget de la Maison">
+      <dl className="house-budget-kpis">
+        <div>
+          <dt>Trésorerie comptable</dt>
+          <dd>{money(start)}</dd>
+        </div>
+        <div>
+          <dt>Fonds réservés dans la trésorerie</dt>
+          <dd>{money(reserved)}</dd>
+        </div>
+        <div>
+          <dt>Trésorerie mobilisable</dt>
+          <dd>{money(available)}</dd>
+        </div>
+      </dl>
+      {(closing < 0 || following < 0) && (
+        <p role="status">Risque de déficit sur la période projetée.</p>
+      )}
+      <div className="house-budget-chart" aria-hidden="true">
+        {periods.map((p, i) => (
+          <div key={p.cycle}>
+            <strong>
+              {i === 0 ? 'Cycle en cours' : 'Cycle suivant'} · {p.cycle}
+            </strong>
+            {(['recette', 'charge'] as const).map((side) => (
+              <div key={side} className="house-budget-row">
+                <span>{side === 'recette' ? 'Recettes' : 'Charges'}</span>
+                <div className="house-budget-track">
+                  {states.map((state) => (
+                    <div
+                      key={state}
+                      data-budget-state={state}
+                      data-charge={side === 'charge'}
+                      style={{
+                        width: (100 * p.groups[state][side]) / scale + '%',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p>
+        Légende · Réalisé en aplat · Engagé ou prévu en hachures · Conditionnel
+        en pointillés.
+      </p>
+      <table className="house-budget-table">
+        <caption>Flux en crédits par cycle</caption>
+        <thead>
+          <tr>
+            <th scope="col">Montant</th>
+            {periods.map((p) => (
+              <th key={p.cycle} scope="col">
+                Cycle {p.cycle}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {states.map((s) => (
+            <tr key={s}>
+              <th scope="row">{labels[s]}</th>
+              {periods.map((p) => (
+                <td key={p.cycle}>
+                  +{money(p.groups[s].recette)} / −{money(p.groups[s].charge)}
+                </td>
+              ))}
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Net du cycle hors conditionnel</th>
+            {periods.map((p) => (
+              <td key={p.cycle}>
+                {sign(
+                  p.groups.réalisé.recette - p.groups.réalisé.charge + p.firm,
+                )}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row">Clôture estimée hors conditionnel</th>
+            <td>{money(closing)}</td>
+            <td>{money(following)}</td>
+          </tr>
+          <tr>
+            <th scope="row">
+              Si tous les flux conditionnels chiffrés se réalisent
+            </th>
+            <td>{money(closing + current.risk)}</td>
+            <td>{money(following + current.risk + next.risk)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <form method="get" action="/jeu/ma-maison" className="player-local">
+        <input type="hidden" name="onglet" value="intendance" />
+        <label>
+          <input
+            type="checkbox"
+            name="brouillons"
+            value="oui"
+            defaultChecked={showDrafts}
+          />{' '}
+          Inclure mes brouillons dans un scénario isolé
+        </label>
+        <button className="btn quiet">Calculer</button>
+      </form>
+      {showDrafts && (
+        <p>
+          Scénario brouillons uniquement · incidence brute {sign(current.draft)}
+          . Le budget de référence reste distinct.
+        </p>
+      )}
+      {periods.map((p) => (
+        <details key={p.cycle} className="record">
+          <summary>Détail des engagements · cycle {p.cycle}</summary>
+          {(['C', 'V', 'A', 'N'] as const).map((asset) => {
+            const entries = lines.filter(
+              (l) => l.cycle === p.cycle && l.asset === asset,
+            )
+            return (
+              entries.length > 0 && (
+                <section key={asset}>
+                  <h3>{asset}</h3>
+                  <ul>
+                    {entries.map((l) => (
+                      <li key={l.id}>
+                        {l.href ? (
+                          <a href={l.href}>{l.category}</a>
+                        ) : (
+                          l.category
+                        )}{' '}
+                        · {labels[l.status]} · {l.side === 'charge' ? '−' : '+'}
+                        {l.amount === null
+                          ? 'Montant indéterminé'
+                          : l.amount + ' ' + asset}
+                        {l.remaining === 0 &&
+                          l.status !== 'réalisé' &&
+                          ' · Trésorerie déjà débitée ou aucun nouveau débit collectif.'}
+                        {l.note && ' ' + l.note}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            )
+          })}
+        </details>
+      ))}
+      <details className="record" open>
+        <summary>Hypothèses et postes à vérifier</summary>
+        <ul>
+          {uncovered.map((u) => (
+            <li key={u}>{u}</li>
+          ))}
+        </ul>
+      </details>
+    </Panel>
+  )
 }

@@ -281,3 +281,14 @@
 @media(min-width:900px){.house-budget-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 .territory-button.order-target .territory-shape {stroke:#e4c98f;stroke-width:3;stroke-dasharray:6 3}
+.orbit-vacant{fill:#162332;stroke:#e2c38c;stroke-width:1.6}
+.order-orbit-target .counter-hit,.order-orbit-target .fleet-plaque,.order-orbit-target .orbit-vacant{stroke:#f3d09d;stroke-width:3;stroke-dasharray:4 2}
+.order-orbit-trace{stroke:#f3d09d;stroke-width:3;stroke-dasharray:9 5;pointer-events:none}
+.house-budget-track{display:flex}
+.house-budget-track>div[data-budget-state="ferme"]{background:repeating-linear-gradient(135deg,#82bbac 0 3px,#305651 3px 6px)}
+.house-budget-track>div[data-budget-state="ferme"][data-charge=true]{background:repeating-linear-gradient(135deg,#dfaa75 0 3px,#5d4739 3px 6px)}
+.house-budget-track>div[data-budget-state="conditionnel"]{background:transparent;outline:1px dashed #e2c38c;outline-offset:-1px}
+
+.war-table .war-command-roster{background:#152737;color:#e8eef1;border-color:#516679;padding:.6rem .8rem}
+.war-table .war-command-roster button{color:#e8eef1;background:#223a4c;border:1px solid #6c8495;margin:.2rem .35rem .2rem 0}
+.war-table .war-command-roster button:hover,.war-table .war-command-roster button:focus-visible{background:#37556b}
