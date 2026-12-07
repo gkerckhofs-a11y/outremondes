@@ -75,17 +75,19 @@ export function Area({
   value = '',
   required = false,
   rows = 3,
+  max,
 }: {
   name: string
   label: string
   value?: string
   required?: boolean
   rows?: number
+  max?: number
 }) {
   return (
     <label>
       {label}
-      <textarea name={name} defaultValue={value} required={required} rows={rows} />
+      <textarea name={name} defaultValue={value} required={required} rows={rows} maxLength={max} />
     </label>
   )
 }

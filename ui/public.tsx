@@ -1,8 +1,11 @@
+import { PortalHome } from './portal'
+import { warEnabled } from '../lib/war-command'
+import { latestCycle } from '../lib/economy-ledger'
 import {dynastyAge} from '../lib/dynasty-tree'
 import { publicWorlds } from '../lib/atlas'
 import { searchForm as foldSearch } from '../lib/lecture'
-import { NewsLinks, ChantNotes, RelatedChants } from './imperial-news'
-import { gallery, houseRoom, rooms } from '../lib/court'
+import { ChantNotes, RelatedChants } from './imperial-news'
+import { houseRoom, rooms } from '../lib/court'
 import { ImperialArmorial, ImperialArms } from './imperial-armorial'
 import { armsRegister } from '../lib/figures'
 import { LineageDirectory, relativesUrl } from './lineage-explorer'
@@ -59,99 +62,15 @@ import {
 } from './shared'
 
 export async function Home({ a }: { a: Actor | null }) {
-  const active =
-    a && (await one(pool(), "SELECT 1 FROM people WHERE account=$1 AND state='actif'", [a.id]))
-  return (
-    <main id="contenu">
-      <section className="hero">
-        <img
-          className="hero-art"
-          src={gallery}
-          alt="Dans une galerie aux hautes fenêtres, les invités de la cour observent un vaisseau au-dessus d’une planète bleue."
-          fetchPriority="high"
-        />
-        <div className="wrap hero-inner">
-          <div className="hero-copy">
-            <p className="eyebrow">Le jeu de rôle de l’Imperium d’Outreciel</p>
-            <h1>
-              Les Complaintes
-              <br />
-              d’Outreciel
-            </h1>
-            <p>
-              Derrière les vitres de la galerie, un vaisseau franchit la Porte du Ciel.
-              À vos côtés, une ambassadrice replie une lettre et la glisse dans votre main.
-              « Quand on vous demandera qui vous envoie, quel blason montrerez-vous ? »
-            </p>
-          </div>
-        </div>
-      </section>
-      <section className="wrap section home-entry">
-        <h2>Un jeu de rôle entre deux mondes</h2>
-        <p>Dans Les Complaintes d’Outreciel, vous incarnez un personnage au sein d’une Maison noble.
-          En grandeur nature, vous retrouvez les autres joueurs à la cour. Entre deux rencontres,
-          l’histoire continue en ligne. Au Conseil de votre Maison, vous pouvez défendre une alliance,
-          administrer votre fief ou décider à qui prêter serment.</p>
-        <h2>Votre place dans l’Imperium</h2>
-        {active ? <LinkBtn href="/jeu">Ouvrir mon terminal</LinkBtn> : <>
-          <p>{a ? 'Choisissez votre prochaine étape.' : 'Créez un compte gratuit et confirmez votre adresse e-mail. Votre choix vous attendra à votre première connexion.'}</p>
-          <div className="actions">
-            <LinkBtn href={a ? '/fondation' : '/inscription?suite=%2Ffondation'}>Fonder ma Maison</LinkBtn>
-            <LinkBtn quiet href={a ? '/maisons' : '/inscription?suite=%2Fmaisons'}>Rejoindre une Maison</LinkBtn>
-          </div>
-          <p>{a ? <a href="/accueil">Reprendre mon parcours</a> : <a href="/connexion">J’ai déjà un compte</a>}</p>
-        </>}
-      </section>
-      <NewsLinks/>
-      <section className="wrap section">
-        <div className="section-head">
-          <h2>Les Maisons ducales</h2>
-          <a href="/maisons">Consulter l’annuaire <span aria-hidden="true" className="link-arrow" /></a>
-        </div>
-        <div className="house-row">
-          {catalogue.houses.map((h) => (
-            <a className="house-cell" key={h.id} href={'/maisons/' + h.id}>
-              <Emblem id={h.id} name={h.name} />
-              <b>{h.name}</b>
-              <small>{h.home}</small>
-            </a>
-          ))}
-        </div>
-        <div className="cols portal-guides">
-          <div>
-            <h2>Votre première entrée à la cour</h2>
-            <p>
-              Vous pouvez arriver seul et demander une place dans une Maison. Si vous venez avec
-              cinq compagnons, choisissez votre bannière ducale et votre monde fondateur avant de
-              composer vos armes.
-            </p>
-            <a href="/regles/regles-i">Lire le guide pour débuter <span aria-hidden="true" className="link-arrow" /></a>
-            <p>
-              <a href="/atlas">Explorer l’Atlas impérial <span aria-hidden="true" className="link-arrow" /></a>
-            </p>
-            <p>
-              <a href="/decouvrir/campagne-de-ronce">Suivre la campagne fictive de Ronce</a>
-            </p>
-          </div>
-          <div>
-            <h2>La Grande Bibliothèque</h2>
-            <p>
-              Les chroniques, les lignages et les complaintes conservent la mémoire de l’Imperium.
-              Ces collections se consultent librement.
-            </p>
-            <a href="/bibliotheque">Entrer dans la bibliothèque <span aria-hidden="true" className="link-arrow" /></a>
-          </div>
-        </div>
-      </section>
-    </main>
-  )
+  const db=pool()
+  return <PortalHome actor={a} strategyReady={!!(await warEnabled(db) && (await latestCycle(db))?.trading)}/>
 }
 export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; q?: Search }) {
   const db = pool()
   if (!id) {
     const hs = await rows(
       db,
-      "SELECT id,name,description,motto,image,open,state,overlord,preferences FROM houses WHERE listed AND state IN ('historique','reconnu','projet','correction','soumis') ORDER BY state,name",
+      "SELECT id,name,description,motto,image,open,state,overlord,preferences FROM houses WHERE listed AND state IN ('historique','reconnu','projet','correction','soumis') ORDER BY CASE state WHEN 'historique' THEN 0 WHEN 'reconnu' THEN 1 ELSE 2 END,name",
     )
     const selected = hs.filter(
       (h) =>
@@ -179,11 +98,11 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         room={rooms.salle}
         intro="Consultez leurs armes, leur histoire et leurs possibilités d’accueil."
       >
-        <p>
+        {a && <p>
           <a href={armsRegister + '#maisons-ducales'}>
             Voir l’armorial illustré des six Maisons ducales
           </a>
-        </p>
+        </p>}
         <details className="record">
           <summary>Filtrer les Maisons</summary>
           <form className="form">
@@ -236,7 +155,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               <h2>{h.name}</h2>
               <p>« {h.motto} »</p>
               <small>
-                {['projet', 'correction', 'soumis'].includes(h.state) ? 'En formation · ' : ''}
+                {h.state==='historique'?'Maison ducale · ':h.state==='reconnu'?'Maison reconnue · ':'Maison en formation · '}
                 {h.open ? 'Candidatures ouvertes' : 'Accueil fermé'}
               </small>
             </a>
@@ -247,30 +166,31 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   }
   const h = await one(
     db,
-    "SELECT id,name,description,motto,image,arms,colors,open,state FROM houses WHERE listed AND id=$1 AND state IN ('historique','reconnu','projet','correction','soumis')",
+    "SELECT id,name,description,motto,image,arms,colors,open,state,preferences FROM houses WHERE listed AND id=$1 AND state IN ('historique','reconnu','projet','correction','soumis')",
     [id],
   )
   if (!h) notFound()
   const original = catalogue.houses.find((x) => x.id === id)
-  const people = await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id])
+  const people = a ? await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id]) : []
   return (
     <Page
       title={'Maison ' + h.name}
       room={await houseRoom(db, h.id)}
-      kicker={original?.tag || (h.state === 'reconnu' ? 'Maison reconnue' : 'Maison en formation')}
+      kicker={original ? 'Maison ducale · '+original.tag : (h.state === 'reconnu' ? 'Maison reconnue' : 'Maison en formation')}
       intro={'« ' + h.motto + ' »'}
     >
       {original && (
         <figure style={{ margin: '0 0 1.5rem' }}>
           <a href={'/art/portraits-ducaux/' + original.id + '.webp'} aria-label={'Agrandir le portrait de la Maison ' + h.name}>
-            <img src={'/art/portraits-ducaux/' + original.id + '.webp'} alt={'La famille ducale ' + h.name + ' en grand costume'} width={768} height={341} style={{ display: 'block', width: '100%', height: 'auto' }} />
+            <img src={'/art/portraits-ducaux/' + original.id + '.webp'} alt={'La famille ducale ' + h.name + ' en grand costume'} width={768} height={341} loading="lazy" style={{ display: 'block', width: 'min(100%, 768px)', height: 'auto' }} />
           </a>
           <figcaption>Grand costume de la Maison {h.name} · {h.colors}</figcaption>
         </figure>
       )}
       <div className="cols">
         <Panel title="Sous sa bannière">
-          {original && (
+          {!original && <Emblem id={h.id} name={h.name} image={h.image}/>}
+          {a && original && (
             <details className="livery">
               <summary>Signe de livrée et version monochrome</summary>
               <div>
@@ -297,6 +217,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
             </a>
           )}
           <p>{h.description}</p>
+          {h.preferences?.orientation && <p>Style de jeu · {h.preferences.orientation}</p>}
           {original?.about && <p>{original.about}</p>}
           <p>
             {h.arms} · {h.colors}
@@ -320,16 +241,17 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
                 <Btn>Déposer ma candidature</Btn>
               </Form>
             ) : (
-              <LinkBtn href={'/inscription?suite=' + encodeURIComponent('/maisons/' + id)}>
-                Créer mon compte pour candidater
-              </LinkBtn>
+              <div className="actions">
+                <LinkBtn href={'/inscription?suite=' + encodeURIComponent('/maisons/' + id)}>Rejoindre cette Maison</LinkBtn>
+                <LinkBtn quiet href={'/connexion?suite=' + encodeURIComponent('/maisons/' + id)}>J’ai déjà un compte</LinkBtn>
+              </div>
             )
           ) : (
             <Empty>Les candidatures sont fermées pour le moment.</Empty>
           )}
         </Panel>
       </div>
-      <RelatedChants reference={h.id}/>
+      {a && <><RelatedChants reference={h.id}/>
       <Panel title="Lignage et membres">
         <a href={'/maisons/' + id + '/lignage'}>Explorer l’arbre de la Maison</a>
         {people.length ? (
@@ -348,7 +270,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
           <Empty>Aucune fiche publique n’est enregistrée.</Empty>
         )}
         <p>Consultez l’arbre dynastique pour situer les générations, unions et descendances publiquement attestées.</p>
-      </Panel>
+      </Panel></>}
     </Page>
   )
 }

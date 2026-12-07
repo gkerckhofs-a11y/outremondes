@@ -518,10 +518,12 @@ export function WorldBrowser({
   items,
   local = false,
   context = '',
+  narrative = false,
 }: {
   items: MapItem[]
   local?: boolean
   context?: string
+  narrative?: boolean
 }) {
   const [term, set] = useAtlasView('recherche', ''),
     [profile, pick] = useAtlasView('profil', ''),
@@ -531,7 +533,7 @@ export function WorldBrowser({
   const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   const shown = items.filter(
     (w) =>
-      (!profile || w.profile === profile) &&
+      (narrative || !profile || w.profile === profile) &&
       (!biome || w.biome === biome) &&
       (!sys || w.system === sys) &&
       (!banner || w.banner === banner) &&
@@ -573,7 +575,7 @@ export function WorldBrowser({
             ['Système', 'Tous les systèmes', sys, system, 'system'],
           ] as const
         )
-          .filter((v) => !local || v[0] !== 'Système')
+          .filter(v=>(!local||v[0]!=='Système')&&(!narrative||v[0]!=='Profil'))
           .map(([label, any, v, fn, k]) => (
             <label key={k}>
               {label}
@@ -610,7 +612,7 @@ export function WorldBrowser({
         {shown.map((w) => (
           <li key={w.id}>
             <a href={link(w.id)}>{w.name}</a>
-            <span>{[w.profile || w.system, w.status].join(' · ')}</span>
+            <span>{[w.profile || w.system, w.status].filter(Boolean).join(' · ')}</span>
           </li>
         ))}
       </ul>

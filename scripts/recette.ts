@@ -162,8 +162,6 @@ try {
   })
   const p = await desktop.newPage(),
     m = await mobile.newPage()
-  await verifierFresque(p, base)
-  await verifierFresque(m, base)
   p.setDefaultTimeout(8000)
   m.setDefaultTimeout(8000)
   const errors: string[] = []
@@ -174,11 +172,18 @@ try {
   expect(await p.locator('.house-row .house-cell').count()).toBe(6)
   await p.screenshot({ path: dir + '/portail-ordinateur.png', fullPage: true })
   await m.goto(base)
-  await expect(m.getByRole('link', { name: 'Fonder ma Maison' })).toBeVisible()
+  await expect(m.locator('.mast a[href="/inscription"]')).toBeVisible()
   expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
   await m.screenshot({ path: dir + '/portail-mobile.png', fullPage: true })
   await p.keyboard.press('Tab')
   await expect(p.getByText('Aller au contenu')).toBeFocused()
+  const reader=await apiLogin(find('solo'))
+  const readerState=await reader.storageState()
+  await desktop.addCookies(readerState.cookies)
+  await mobile.addCookies(readerState.cookies)
+  await reader.dispose()
+  await verifierFresque(p, base)
+  await verifierFresque(m, base)
   await p.goto(base + '/regles')
   expect(await p.locator('.listing a').count()).toBe(7)
   await p.goto(base + '/regles/regles-i')
@@ -191,7 +196,7 @@ try {
     await expect(page.locator('.wiki-table tbody tr')).toHaveCount(1)
     await page.getByRole('link', { name: 'Blasons et lignages commentés' }).click()
     await expect(page.getByRole('heading', { name: 'Notices publiées' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Se connecter pour contribuer' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Se connecter pour contribuer' })).toHaveCount(0)
     expect(await page.locator('body').evaluate(el => el.scrollWidth <= window.innerWidth)).toBe(true)
   }
   await p.goto(base + '/bibliotheque/wiki/protocole')
@@ -555,13 +560,15 @@ try {
   success('Neuvième Livre du Monde et guides joueurs V0.5 sur ordinateur et mobile')
   const email = 'joueur-' + randomUUID() + '@example.test',
     password = 'Aa1!' + randomUUID()
+  await desktop.clearCookies()
+  await mobile.clearCookies()
   await m.goto(base + '/maisons/valdrenn')
   await expect(m.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Maison Valdrenn')
   await expect(m.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     base + '/maisons/valdrenn',
   )
-  await m.getByRole('link', { name: /Créer mon compte pour candidater/ }).click()
+  await m.getByRole('link', { name: /Rejoindre cette Maison/ }).click()
   await m.getByLabel('Votre pseudonyme').fill('Recrue mobile')
   await m.getByLabel('Adresse électronique').fill(email)
   await m.getByLabel(/Mot de passe/).fill(password)
@@ -935,8 +942,8 @@ try {
     await fc.setViewportSize({width,height:900})
     await fc.goto(base+'/jeu/ma-maison')
     const palace=fc.getByRole('navigation',{name:'Dans ma Maison'})
-    await expect(palace.getByRole('link')).toHaveCount(6)
-    for(const label of ['Conseil','Lignage','Compagnons','Domaines','Vassalité']){
+    await expect(palace.getByRole('link')).toHaveCount(7)
+    for(const label of ['Conseil','Salle de guerre','Lignage','Compagnons','Domaines','Vassalité']){
       await palace.getByRole('link',{name:label,exact:true}).click()
       await expect(palace.getByRole('link',{name:label,exact:true})).toHaveAttribute('aria-current','location')
       expect(await fc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
@@ -954,7 +961,7 @@ try {
   await rupture.getByLabel('Motif, conditions et garanties proposées').fill('Demande de délibération sans effet sur le fief.')
   await rupture.getByRole('button',{name:'Soumettre au Conseil'}).click()
   await expect(fc.getByRole('heading',{name:'Consultation sur le serment des Veilleurs'})).toBeVisible()
-  await expect(fc.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link')).toHaveCount(6)
+  await expect(fc.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link')).toHaveCount(7)
   await fc.getByText('Retirer la proposition',{exact:true}).click()
   await fc.getByLabel('Motif de la décision').fill('Demande retirée par le mandataire de la Maison.')
   await fc.getByRole('button',{name:'Confirmer la décision'}).click()

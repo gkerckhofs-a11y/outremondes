@@ -56,15 +56,15 @@ export default async function Layout({ children }: { children: ReactNode }) {
           </span>
         </a>
         <nav className="desktop-nav" aria-label="Navigation principale">
-          <CourtLinks />
+          <CourtLinks signedIn={!!a} />
         </nav>
-        <a className="account-link" href={a ? '/accueil' : '/connexion'}>
+        <div className="portal-account"><a className="account-link" href={a ? '/accueil' : '/connexion'}>
           {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true" className="link-arrow" />
-        </a>
+        </a>{!a && <a className="portal-signup" href="/inscription">Rejoindre l’aventure</a>}</div>
         <details className="mobile-menu">
           <summary>Menu</summary>
           <nav aria-label="Navigation mobile">
-            <CourtLinks />
+            <CourtLinks signedIn={!!a} />
           </nav>
         </details>
       </div>
@@ -78,11 +78,8 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </a>
         <span>Un jeu de rôle du Ludificateur</span>
         <nav aria-label="Pied de page">
-          <a href="/regles">Règles</a>
-          <a href="/gazette">Gazette</a>
-          <a href="/institutions">Impérium</a>
-          <a href="/offres">Offres</a>
-          <a href="/aide">Aide</a>
+          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Impérium</a><a href="/aide">Aide</a></>:<a href="/contact">Contact</a>}
+          <a href="/offres">Gratuité</a>
           <a href="/conditions">Conditions</a>
           <a href="/confidentialite">Confidentialité</a>
           <a href="/securite">Sécurité</a>

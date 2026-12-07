@@ -61,8 +61,9 @@ export async function checkBrowser(
       '/personnages/' + role.id,
       '/bibliotheque?q=casting',
     ]) {
-      const response = await fetch(origin + path)
-      assert.equal(response.status, 200, path)
+      const response = await fetch(origin + path,{redirect:'manual'})
+      assert.equal(response.status,307,path)
+      assert.ok(response.headers.get('location')?.startsWith('/connexion?'))
       const html = await response.text()
       for (const value of privateTexts)
         assert.ok(

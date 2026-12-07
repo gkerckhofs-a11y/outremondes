@@ -1,3 +1,5 @@
+import { sendPortalContact } from '../../../lib/portal-contact'
+import { portalOrigin } from '../../../lib/auth'
 import {castingAction} from '../../../lib/dynasty-casting'
 import { editorialSettings } from '../../../lib/complaintes'
 import { auctionAction } from '../../../lib/auctions'
@@ -105,11 +107,13 @@ const authPaths = [
   '/nouveau-mot-de-passe',
 ]
 function localReturn(raw: string | undefined) {
-  if (authPaths.includes(raw || '')) return raw!
+  if (raw==='/contact' || authPaths.includes(raw || '')) return raw!
   return safePath(raw)
 }
 export async function POST(req: NextRequest, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params
+  const requestOrigin=req.headers.get('origin')
+  const responseOrigin=requestOrigin&&portalOrigin(requestOrigin)?requestOrigin:origin()
   const wantsJson = req.headers.get('accept') === 'application/json'
   let back = '/accueil',
     dest = '/accueil',
@@ -120,12 +124,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     resume = ''
   try {
     requireThat(
-      req.headers.get('origin') === origin(),
+      portalOrigin(requestOrigin),
       'origine',
       'Rechargez la page depuis le portail pour envoyer le formulaire.',
     )
     requireThat(
-      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : 6_000_000),
+      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : name==='contact' ? 20_000 : 6_000_000),
       'taille',
       'Le fichier est trop volumineux.',
     )
@@ -138,6 +142,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     back = localReturn(f.retour)
     dest = back
     switch (name) {
+      case 'contact':
+        await sendPortalContact(req.headers, f)
+        msg='Votre message a été accepté par le serveur de messagerie.'
+        break
       case 'aide-publique':
         await publicHelp(f)
         dest = '/aide'
@@ -550,7 +558,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         })
       }
     }
-    const url = new URL(dest, origin())
+    const url = new URL(dest, responseOrigin)
     url.searchParams.set('info', msg)
     const response = wantsJson
       ? NextResponse.json({
@@ -562,7 +570,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     response.headers.set('Cache-Control', 'no-store')
     const flags = {
       httpOnly: true,
-      secure: origin().startsWith('https:'),
+      secure: responseOrigin.startsWith('https:'),
       sameSite: 'lax' as const,
       path: '/',
     }
@@ -590,7 +598,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     if (!known && !conflict && !invalid)
       console.error('Action refusée', name, pgerr.code || 'service')
     const needsConfirmation = known && (err.code === 'non_vérifié' || (err.code === 'courrier' && name === 'inscrire'))
-    const url = new URL(needsConfirmation ? '/confirmer-compte' : back, origin())
+    const url = new URL(needsConfirmation ? '/confirmer-compte' : back, responseOrigin)
     if (resume) url.searchParams.set('suite',resume)
     url.searchParams.set('erreur', message)
     return wantsJson

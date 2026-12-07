@@ -125,7 +125,7 @@ export function safePath(raw?: string | null) {
   if (
     !raw ||
     raw.length > 1024 ||
-    !/^\/(?:accueil|maisons|invitation|fondation|personnage|jeu|regie|aide|bibliotheque|recrutement|compte|possessions\/q)(?:[/?#]|$)/u.test(
+    !/^\/(?:accueil|maisons|invitation|fondation|personnage|personnages|jeu|regie|aide|contact|decouvrir|carte|institutions|rencontres|regles|gazette|actualite|casting|atlas|bibliotheque|recrutement|compte|possessions\/q)(?:[/?#]|$)/u.test(
       raw,
     ) ||
     /[\\\x00-\x1f]/.test(raw)

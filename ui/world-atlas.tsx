@@ -123,6 +123,7 @@ export async function Atlas({
 }) {
   const db = pool(),
     [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
+  const browserItems=(items:typeof worlds)=>items.map(w=>lean(account?w:{...w,profile:'',status:''}))
   const s = catalogue.systems.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
   if (id === 'reseau')
@@ -196,10 +197,10 @@ export async function Atlas({
         <div className="atlas-spread">
           <figure className="atlas-surface"><img className="atlas-plate hero-plate" src={p.sheet.landscape} alt={p.sheet.alt} width={720} height={480}/><figcaption>Paysage de {p.name}</figcaption></figure>
           <aside>
-            <h2>{p.status}</h2>
+            {account && <h2>{p.status}</h2>}
             <h3>Ressources répertoriées</h3><p>{p.sheet.resources}</p>
-            <h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
-            <a className="button secondary" href={warWorldHref(sys?.id??'',p.id)}>Situer {p.name} sur la carte de guerre</a>
+            {account && <><h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
+            <a className="button secondary" href={warWorldHref(sys?.id??'',p.id)}>Situer {p.name} sur la carte de guerre</a></>}
             <p>{p.biome}</p>
             {p.banner && <Banner id={p.banner} role="Bannière d’accueil" />}
             <p>
@@ -214,17 +215,14 @@ export async function Atlas({
               <Emblem id={p.holder} name={p.houseName!} image={p.houseImage ?? undefined} />
             )}
             {p.liege && <Banner id={p.liege} role="Suzeraineté publiée" />}
-            <p>Contrôle public · {p.controller || 'Non documenté'}</p>
+            {account && <p>Contrôle public · {p.controller || 'Non documenté'}</p>}
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
-            {p.status === 'Disponible' && <a href="/fondation">Découvrir la fondation</a>}
+            {account && p.status === 'Disponible' && <a href="/fondation">Découvrir la fondation</a>}
             {canPlanJourney && <p><a href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
-        <p>
-          <a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a>
-        </p>
-        <RelatedChants reference={p.id}/>
+        {account && <><p><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></p><RelatedChants reference={p.id}/></>}
         <WorldDetails record={p.record} />
         {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale de '+p.name}/></details>}
         {p.record.geography && !p.record.history && (
@@ -232,7 +230,7 @@ export async function Atlas({
             Les archives publiques peuvent être complétées par une chronique reçue par la régie.
           </p>
         )}
-        <WorldRecord id={p.id} account={account} />
+        {account && <WorldRecord id={p.id} account={account}/>}
         <Panel title="Poursuivre l’exploration">
           <h3>Autres mondes de ce système</h3>
           <div className="other-worlds">
@@ -266,10 +264,10 @@ export async function Atlas({
             {h && <Banner id={h.id} role="Association ducale historique" />}
           </aside>
         </div>
-        <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" /><a href={'/carte?systeme='+s.id}>Carte stratégique du système</a></nav>
+        <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />{account && <a href={'/carte?systeme='+s.id}>Carte stratégique du système</a>}</nav>
         <Neighbours system={s} />
         <Panel title="Planètes">
-          <WorldBrowser local items={worlds.filter((w) => w.system === s.name).map(lean)} />
+          <WorldBrowser local narrative={!account} items={browserItems(worlds.filter(w=>w.system===s.name))} />
         </Panel>
       </Page>
     )
@@ -282,7 +280,7 @@ export async function Atlas({
       intro={`${systems.length} systèmes, ${worlds.length} mondes publics et ${gates.length} liaisons entre les Portes du Ciel.`}
     >
       <AtlasTravel />
-      <nav className="subnav"><a href="/carte">Carte stratégique de l’Imperium</a></nav>
+      {account && <nav className="subnav"><a href="/carte">Carte stratégique de l’Imperium</a></nav>}
       <AtlasMap art={art} />
       <div className="atlas-systems">
         {catalogue.systems.map((s) => (
@@ -296,7 +294,7 @@ export async function Atlas({
         titre et le contrôle sont précisés séparément sur la fiche du monde.
       </p>
       <Panel title="Catalogue des mondes">
-        <WorldBrowser items={worlds.map(lean)} />
+        <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>
     </Page>
   )

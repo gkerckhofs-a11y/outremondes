@@ -29,6 +29,7 @@ jobs:
       - run: node --import tsx --test tests/operations-orbitales.test.ts
         env:
           OUTRECIEL_V121_BROWSER: '1'
+      - run: node --import tsx scripts/recette-portail.ts
       - run: npm run test:e2e
       - run: npm run test:cahier-v3
         env:

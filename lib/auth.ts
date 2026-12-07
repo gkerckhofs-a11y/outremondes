@@ -21,6 +21,12 @@ const derive = promisify(scrypt)
 export const digest = (raw: string) => createHash('sha256').update(raw).digest('hex')
 export const token = () => randomBytes(32).toString('base64url')
 export const origin = () => new URL(process.env.APP_URL || 'http://localhost:3000').origin
+export function portalOrigin(requestOrigin:string|null) {
+  const canonical=origin()
+  if(requestOrigin===canonical)return true
+  const domains=['https://outreciel.be','https://www.outreciel.be','https://outreciel-lot1--outreciel-4dd0d.europe-west4.hosted.app']
+  return domains.includes(canonical) && domains.includes(requestOrigin??'')
+}
 export const TERMS = 'pilote-2026-11'
 export async function passwordHash(password: string) {
   requireThat(
@@ -70,13 +76,13 @@ async function issue(db: Db, account: string, purpose: string) {
   )
   return raw
 }
-export async function sendMail(to: string, subject: string, body: string) {
+export async function sendMail(to: string, subject: string, body: string, replyTo?:string) {
   if (process.env.MAIL_MODE === 'file' && process.env.CAMPAIGN_KIND === 'test') {
     const dir = join(process.env.OUTREMONDES_LOCAL_DIR || '.local', 'courrier')
     await mkdir(dir, { recursive: true, mode: 0o700 })
     await writeFile(
       join(dir, `${Date.now()}-${randomBytes(5).toString('hex')}.json`),
-      JSON.stringify({ to, subject, body }, null, 2),
+      JSON.stringify({ to, subject, body, ...(replyTo && {replyTo}) }, null, 2),
       { mode: 0o600 },
     )
     return
@@ -86,9 +92,10 @@ export async function sendMail(to: string, subject: string, body: string) {
     'courrier',
     'La messagerie doit être configurée. Vous pourrez demander un nouveau lien.',
   )
-  await nodemailer
+  const sent=await nodemailer
     .createTransport(process.env.SMTP_URL)
-    .sendMail({ from: process.env.MAIL_FROM, to, subject, text: body })
+    .sendMail({ from: process.env.MAIL_FROM, to, subject, text: body, replyTo })
+  requireThat(sent.accepted.some((address:string)=>address.toLowerCase()===to.toLowerCase()),'courrier','Le serveur de messagerie n’a pas accepté le message.')
 }
 export async function register(f: Fields) {
   const email = emailAddress(f),

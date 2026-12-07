@@ -30,6 +30,14 @@ async function verifierAtlas(page: Page, base: string, id: string, nom: string) 
   const ressources = page.getByRole('heading', { name: 'Ressources répertoriées' })
   const description = (await ressources.locator('+ p').innerText()).trim()
   expect(description.length).toBeGreaterThan(0)
+  const auth = Boolean(process.env.OUTRECIEL_RECETTE_SESSION)
+  if (!auth) {
+    await expect(page.locator('a[href^="/carte"]')).toHaveCount(0)
+    const r=await page.request.get(new URL('/carte?monde='+id,base).href,{maxRedirects:0})
+    expect([303,307,308]).toContain(r.status())
+    expect(r.headers().location).toContain('/connexion')
+    return
+  }
   await page.getByRole('link', { name: 'Situer ' + nom + ' sur la carte de guerre' }).click()
   expect(new URL(page.url()).searchParams.get('monde')).toBe(id)
   await expect(page.getByRole('heading', { name: nom, level: 2 })).toBeVisible()
@@ -49,11 +57,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     for (const width of [390, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } })
+      const session=process.env.OUTRECIEL_RECETTE_SESSION
+      if(session)await page.context().addCookies([{name:'om_session',value:session,url:base}])
       await verifierAtlas(page, base, 'ronce', 'Ronce')
       await verifierAtlas(page, base, 'acc-aulneve', 'Aulnève')
-      await verifierFresque(page, base)
+      if(session)await verifierFresque(page,base)
+      else expect((await page.request.get(base+'/bibliotheque/monde-9/p13',{maxRedirects:0})).headers().location).toContain('/connexion')
       await page.close()
-      console.log('Paysages, ressources, aller-retour Carte–Atlas et fresque vérifiés à ' + width + ' px.')
+      console.log((session?'Paysages, ressources, aller-retour Carte–Atlas et fresque vérifiés à ':'Paysages publics et redirections des pages réservées vérifiés à ') + width + ' px.')
     }
   } finally {
     await browser.close()

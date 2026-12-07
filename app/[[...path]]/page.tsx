@@ -1,3 +1,5 @@
+import { publicPortalPath } from '../../lib/portal-access'
+import { Discover, Contact } from '../../ui/portal'
 import { Casting, CastingOffice, Crown } from '../../ui/casting'
 import { HousePalace } from '../../ui/house-palace'
 import { Today, Career, CourtHub } from '../../ui/player-home'
@@ -52,7 +54,9 @@ type Props = {
 import {Encounters} from '../../ui/encounters'
 import {EncounterOffice} from '../../ui/encounter-missions'
 export async function generateMetadata({ params }: Props) {
-  return shareMetadata((await params).path || [])
+  const path=(await params).path || []
+  if(!publicPortalPath(path))return {robots:{index:false,follow:false}}
+  return shareMetadata(path)
 }
 export default async function Screen({ params, searchParams }: Props) {
   const path = (await params).path || [],
@@ -75,6 +79,7 @@ export default async function Screen({ params, searchParams }: Props) {
     }
     return a
   }
+  if(!a && !publicPortalPath(path))privatePage()
   async function content() {
     switch (route) {
       case '':
@@ -91,7 +96,8 @@ export default async function Screen({ params, searchParams }: Props) {
         return <PublicInstitutions />
       case 'decouvrir':
         if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
-        notFound()
+        if(id)notFound()
+        return <Discover/>
       case 'maisons':
         if (id && third === 'lignage') return <Lineage id={id} q={q} mine={Boolean(a && (await member(pool(),a.id))?.house===id)}/>
         return <Houses id={id} a={a} q={q} />
@@ -204,8 +210,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
         return <Staff a={privatePage()} />
       case 'aide':
-      case 'contact':
         return <Help a={a} suivi={q.suivi} />
+      case 'contact':
+        if(id)notFound()
+        return <Contact/>
       case 'compte': {
         const who = privatePage()
         if(id==='achats')return <PurchaseDesk a={who}/>
