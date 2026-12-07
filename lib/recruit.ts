@@ -38,6 +38,7 @@ export async function seat(db: Db, id: string) {
   return one(db, 'SELECT * FROM seats WHERE account=$1', [id])
 }
 async function takeSeat(db: Db, account: string, h: string) {
+  requireThat(!await one(db,"SELECT 1 FROM casting_requests WHERE applicant=$1 AND state='attribué'",[account]), 'casting', 'Ce compte interprète déjà un personnage. Consultez votre casting.')
   requireThat(
     !(await seat(db, account)),
     'place_occupée',

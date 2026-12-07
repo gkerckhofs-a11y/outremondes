@@ -10,7 +10,7 @@ type Member = DynastyMember
 type House = { id: string; name: string }
 const publicHouses =
   "SELECT id,name FROM houses WHERE listed AND state IN ('historique','reconnu') ORDER BY name"
-const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord FROM (' + publicPeople + ') members'
+const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord,dyn_ref FROM (' + publicPeople + ') members'
 const directory = '/bibliotheque/lignages'
 const treeUrl = (house: string) => '/maisons/' + encodeURIComponent(house) + '/lignage'
 export const relativesUrl = (house: string, person: string) =>
@@ -67,6 +67,7 @@ export async function LineageDirectory({ search }: { search: string }) {
         title="Maisons du registre"
         entries={[{ href: '/bibliotheque', label: 'Grande Bibliothèque' }, ...houseEntries(houses)]}
       >
+        <nav className="player-local"><a href="/institutions/couronne">La branche impériale</a><a href="/casting">Rôles ouverts au casting</a></nav>
         <form className="search" action={directory}>
           <input
             type="search"
@@ -216,6 +217,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
   const selected = q.personne ? members.find((p) => p.id === q.personne) : undefined
   if (q.personne && !selected) notFound()
   const { branches, isolated } = groupBranches(members, links)
+  branches.sort((a,b)=>Number(b.members.some(p=>p.dyn_ref))-Number(a.members.some(p=>p.dyn_ref)))
   const term = (q.q || '').trim().slice(0, 120)
   const matches = term && members.filter((p) => fold(p.nom).includes(fold(term)))
   const entries = [
@@ -264,7 +266,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
         )}
         {branches.map((b) => (
           <section key={b.id} id={b.id} className="panel lineage-branch">
-            <h3>{b.title}</h3>
+            <h3>{b.members.some(p=>p.dyn_ref)?'Branche contemporaine · an 612':b.title}</h3>
             <DynastyTree mine={mine} members={b.members} links={b.links as DynastyRecord[]} focus={selected?.id} />
             <details>
               <summary>Voir les fiches de cette branche en liste</summary>

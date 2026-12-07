@@ -23,6 +23,9 @@ jobs:
       - run: npm run charge:professions
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: node --import tsx --test tests/dynasties-612.test.ts
+        env:
+          DYNASTIES_BROWSER: '1'
       - run: npm run test:e2e
       - run: npm run test:cahier-v3
         env:

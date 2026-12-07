@@ -244,7 +244,7 @@ export async function PublicInstitutions() {
     LEFT JOIN people p ON p.account=s.holder AND p.published AND p.state='actif' ORDER BY s.chamber,s.seat`)
   return <Page title="Impérium" kicker="Institutions d’Outreciel" room={rooms.imperial}>
     <nav className="political-nav" aria-label="Cour impériale">
-      <a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a href="/jeu/politique?vue=lois">Participer avec mon personnage</a>
+      <a href="/institutions/couronne">La Couronne</a><a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a href="/jeu/politique?vue=lois">Participer avec mon personnage</a>
     </nav>
     <div id="chambres" className="cols">{['lords','guildes'].map(chamber=><Panel key={chamber} title={label(chamber)}>
       <ul>{seats.filter(s=>s.chamber===chamber).map(s=><li key={s.seat}><a href={chamber === 'guildes' ? '/institutions/' + s.seat : '/maisons/' + s.seat}>{label(s.seat)}</a>{s.name?' · '+s.name:''}</li>)}</ul>

@@ -1,3 +1,4 @@
+import {dynastyAge} from '../lib/dynasty-tree'
 import { publicWorlds } from '../lib/atlas'
 import { searchForm as foldSearch } from '../lib/lecture'
 import { NewsLinks, ChantNotes, RelatedChants } from './imperial-news'
@@ -363,11 +364,13 @@ export async function Profile({ id }: { id: string }) {
   return (
     <Page
       title={p.nom}
-      kicker={p.historical ? 'Personnage historique' : 'Personnage de l’Imperium'}
+      kicker={p.dyn_ref ? 'Dynasties de l’an 612' : p.historical ? 'Personnage historique' : 'Personnage de l’Imperium'}
       intro={p.présentation}
     >
       <Portrait id={p.portrait} name={p.nom} />
+      {p.dyn_role && <p>{p.dyn_role}</p>}{p.dyn_bio && p.dyn_bio!==p.présentation && <p>{p.dyn_bio}</p>}{p.dyn_source && <small>{p.dyn_source}</small>}
       <dl className="dynasty-dates" aria-label="Chronologie du personnage">
+        <div><dt>{p.décès?'Âge au décès':'Âge en 612'}</dt><dd>{dynastyAge(p.naissance,p.décès,p.vie)??'Inconnu'}{dynastyAge(p.naissance,p.décès,p.vie)!=null?' ans':''}</dd></div>
         <div><dt>Naissance (année RP)</dt><dd>{p.naissance || 'Non documentée'}</dd></div>
         <div><dt>Décès (année RP)</dt><dd>{p.décès || 'Non documenté'}</dd></div>
       </dl>

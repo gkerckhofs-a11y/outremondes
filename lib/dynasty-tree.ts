@@ -1,5 +1,6 @@
 // Public, recognised relationships only: never feed pending or confidential links to this module.
 export type DynastyMember = {
+  dyn_ref?: string | null
   id: string
   house: string
   nom: string
@@ -71,6 +72,12 @@ export function lifeStatus(person: Pick<DynastyPerson, 'life' | 'death'>) {
     return { kind: 'deceased' as const, label: 'Décédé' }
   if (person.life === 'vivant') return { kind: 'alive' as const, label: 'En vie' }
   return { kind: 'unknown' as const, label: 'Statut non renseigné' }
+}
+
+export function dynastyAge(birth?:string|null,death?:string|null,life?:string|null) {
+  const born=year(birth)
+  const end=year(death) || (life==='vivant'?'612':'')
+  return born && end && Number(end)>=Number(born)?Number(end)-Number(born):null
 }
 
 // Keep the same public record for a person even when an alliance crosses two Houses.

@@ -404,9 +404,9 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
   await audit(db, a.id, 'régie.' + f.choix, f.compte || f.maison || f.ouvrage || f.id, reason)
 }
 export const publicPeople = `SELECT p.id,p.house,h.name maison,h.state house_state,p.historical,p.sheet->>'nom' nom,p.sheet->>'présentation' présentation,
-  p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,p.sheet->>'naissance' naissance,p.sheet->>'décès' décès,p.sheet->>'vie' vie,p.profession, public_rp_identity(p.sheet) identity, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
-  FROM people p JOIN houses h ON h.id=p.house LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
-  WHERE p.published AND h.listed AND p.state IN ('actif','historique') AND h.state IN ('historique','reconnu')`
+  p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,coalesce(p.sheet->>'naissance',dy.birth) naissance,coalesce(p.sheet->>'décès',dy.death) décès,coalesce(p.sheet->>'vie',dy.life) vie,dy.ref dyn_ref,dy.role dyn_role,dy.biography dyn_bio,dy.source dyn_source,p.profession, public_rp_identity(p.sheet) identity, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
+  FROM people p JOIN houses h ON h.id=p.house LEFT JOIN approved_dynasties dy ON dy.person=p.id LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
+  WHERE p.published AND h.listed AND p.state IN ('actif','historique','distribution') AND h.state IN ('historique','reconnu')`
 export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,${editionImageList},${wikiPublishedCoauthors},
   COALESCE(e.wiki_author_name,p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version
   LEFT JOIN people p ON p.account=e.author AND p.state='actif' AND p.published AND EXISTS(SELECT 1 FROM houses ah WHERE ah.id=p.house AND ah.listed) WHERE NOT w.hidden AND e.state='publié'`

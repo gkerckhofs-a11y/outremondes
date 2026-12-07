@@ -1,3 +1,4 @@
+import {castingAction} from '../../../lib/dynasty-casting'
 import { editorialSettings } from '../../../lib/complaintes'
 import { auctionAction } from '../../../lib/auctions'
 import { configurePremium } from '../../../lib/premium'
@@ -237,6 +238,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-premium': await configurePremium(db,a,f); break
             case 'édition-612': await editorialSettings(db,a,f); break
             case 'enchères': await auctionAction(db,a,f); break
+            case 'casting': await castingAction(db,a,f); break
             case 'rumeurs': await rumorAction(db,a,f); break
             case 'ateliers':
               await workshopAction(db,a,f); break

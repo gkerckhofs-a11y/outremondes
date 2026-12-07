@@ -1,3 +1,4 @@
+import { Casting, CastingOffice, Crown } from '../../ui/casting'
 import { HousePalace } from '../../ui/house-palace'
 import { Today, Career, CourtHub } from '../../ui/player-home'
 import { member } from '../../lib/politics'
@@ -83,7 +84,9 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id==='manoeuvres' && !third) return <FormationExercisePage q={q}/>
         if (id) notFound()
         return <WarAtlas a={a} official archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
+      case 'casting': if(id)notFound(); return <Casting a={null} q={q}/>
       case 'institutions':
+        if(id==='couronne' && !third)return <Crown/>
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />
       case 'decouvrir':
@@ -132,6 +135,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'jeu':
         if (id==='ma-maison') return <HousePalace a={privatePage()} q={third==='lignage'?{...q,onglet:'lignage'}:q}/>
         if (!id) return <Today a={privatePage()}/>
+        if(id==='casting' && !third)return <Casting a={privatePage()} q={q}/>
         if (id === 'correspondances') return <Politics a={privatePage()} q={{...q,vue:'lettre',dossier:''}}/>
         if (id === 'metier') return <Career a={privatePage()}/>
         if (id === 'vie-imperiale' || id === 'recherche') {
@@ -178,6 +182,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
         if (id === 'rumeurs') return <Rumors a={privatePage()} staff/>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { dynastyGraph, dynastyLayout, lifeStatus, NODE_HEIGHT, NODE_WIDTH, type DynastyMember, type DynastyRecord, type DynastyTie } from '../lib/dynasty-tree'
+import { dynastyGraph, dynastyLayout, dynastyAge, lifeStatus, NODE_HEIGHT, NODE_WIDTH, type DynastyMember, type DynastyRecord, type DynastyTie } from '../lib/dynasty-tree'
 // Client-only illustrations. Do not import the server-oriented shared module here.
 const historicHouses = new Set(['aelys', 'kryos', 'ordan', 'sereim', 'valdrenn', 'varkhan'])
 
@@ -64,6 +64,8 @@ export function DynastyTree({
   const [zoom, setZoom] = useState(1)
   const [expanded, setExpanded] = useState(false)
   const [query, setQuery] = useState('')
+  const [life, setLife] = useState('')
+  const filtering=Boolean(query.trim() || life)
   const canvas = useRef<HTMLDivElement>(null)
   const selected = layout.people.find((p) => p.id === selectedId) || layout.people[0]
   const lookup = useMemo(() => new Map(layout.people.map((p) => [p.id, p])), [layout])
@@ -75,9 +77,9 @@ export function DynastyTree({
       port.scrollTop = Math.max(0, initial.y + NODE_HEIGHT / 2 - port.clientHeight / 2)
     }
   }, [focus, lookup, layout])
-  const matches = query.trim()
+  const matches = filtering
     ? layout.people.filter((p) =>
-        normalized(p.name + ' ' + p.houseName).includes(normalized(query.trim())),
+        (!life || lifeStatus(p).kind===life) && normalized(p.name + ' ' + p.houseName).includes(normalized(query.trim())),
       )
     : []
   const selectPerson = (id: string) => {
@@ -136,6 +138,7 @@ export function DynastyTree({
             aria-label="Rechercher dans cet arbre"
           />
         </label>
+        <label>État de vie<select value={life} onChange={e=>setLife(e.target.value)}><option value="">Tous</option><option value="alive">En vie</option><option value="deceased">Décédé</option><option value="unknown">Non renseigné</option></select></label>
         <div className="dynasty-zoom" aria-label="Zoom de l’arbre">
           <button type="button" onClick={() => setZoom((z) => Math.max(0.65, Math.round((z - 0.15) * 100) / 100))} disabled={zoom <= 0.65} aria-label="Réduire le zoom">−</button>
           <output>{Math.round(zoom * 100)} %</output>
@@ -143,7 +146,7 @@ export function DynastyTree({
           <button type="button" onClick={() => setZoom(1)}>100 %</button>
         </div>
       </div>
-      {query.trim() && (
+      {filtering && (
         <div className="dynasty-results" role="status">
           {matches.length ? (
             <>
@@ -222,7 +225,7 @@ export function DynastyTree({
                     'dynasty-node' +
                     (selected?.id === person.id ? ' dynasty-node-selected' : '') +
                     (status.kind === 'deceased' ? ' dynasty-node-deceased' : '') +
-                    (query.trim() && !matches.some((m) => m.id === person.id) ? ' dynasty-node-muted' : '')
+                    (filtering && !matches.some((m) => m.id === person.id) ? ' dynasty-node-muted' : '')
                   }
                   style={{ left: person.x, top: person.y, width: NODE_WIDTH, height: NODE_HEIGHT }}
                   onClick={() => selectPerson(person.id)}
@@ -275,6 +278,7 @@ export function DynastyTree({
             </div>
           </div>
           <dl className="dynasty-dates">
+            {dynastyAge(selected.birth,selected.death,selected.life)!=null && <div><dt>{selected.death?'Âge au décès':'Âge en 612'}</dt><dd>{dynastyAge(selected.birth,selected.death,selected.life)} ans</dd></div>}
             <div><dt>Naissance (année RP)</dt><dd>{selected.birth || 'Non documentée'}</dd></div>
             <div><dt>Décès (année RP)</dt><dd>{selected.death || 'Non documenté'}</dd></div>
           </dl>

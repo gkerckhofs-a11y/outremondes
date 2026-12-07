@@ -1,0 +1,512 @@
+import { notFound } from 'next/navigation'
+import { allowed, one, pool, rows, type Actor } from '../lib/db'
+import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
+import { version, foldName } from '../lib/dynasty-import'
+import { catalogue } from '../lib/catalogue'
+import {
+  Area,
+  Btn,
+  Empty,
+  Form,
+  Input,
+  Page,
+  Panel,
+  Select,
+  type R,
+  type Search,
+} from './shared'
+import type { ReactNode } from 'react'
+
+const office = '/regie/casting',
+  desk = '/jeu/casting'
+function Command({
+  op,
+  back,
+  role = '',
+  extra = {},
+  children,
+}: {
+  op: string
+  back: string
+  role?: string
+  extra?: Record<string, string>
+  children: ReactNode
+}) {
+  return (
+    <Form
+      action="casting"
+      back={back}
+      values={{ operation: op, role, ...extra }}
+    >
+      {children}
+    </Form>
+  )
+}
+const confirm = (label: string) => (
+  <label>
+    <input type="checkbox" name="confirmer" value="oui" required />
+    {label}
+  </label>
+)
+export async function Crown() {
+  const db = pool(),
+    people = await rows(
+      db,
+      `SELECT d.ref,d.role,d.house,d.person,p.sheet->>'nom' name FROM approved_dynasties d JOIN people p ON p.id=d.person WHERE d.ref IN ('AE1','VA2','KR2','SE2') ORDER BY d.ref`,
+    )
+  const court = await rows(
+    db,
+    `SELECT a.person emperor,b.person companion,p.sheet->>'nom' name,c.label FROM dynasty_court_relations c JOIN approved_dynasties a ON a.person=c.subject JOIN approved_dynasties b ON b.person=c.companion JOIN people p ON p.id=b.person`,
+  )
+  const family = await rows(
+    db,
+    `SELECT d.person,p.sheet->>'nom' name,d.house,f.kind FROM approved_dynasties emperor JOIN family f ON (f.a=emperor.person OR f.b=emperor.person)
+    JOIN approved_dynasties d ON d.person=CASE WHEN f.a=emperor.person THEN f.b ELSE f.a END JOIN people p ON p.id=d.person
+    LEFT JOIN family_cases c ON c.link=f.id WHERE emperor.ref='AE1' AND f.state='reconnu' AND NOT coalesce(c.secret,false)
+    AND (f.kind='union' OR (f.kind='filiation' AND f.a=emperor.person)) ORDER BY f.kind,name`,
+  )
+  return (
+    <Page title="La Couronne" kicker="Vie impériale">
+      <Panel title="La dignité impériale">
+        <p>
+          Élian III Aelys a été élu en 598. La Grande Charte des Sceaux confie
+          la succession à l’élection.
+        </p>
+        <a href="/bibliotheque/lignages/aelys">Lignage d’Aelys</a>
+      </Panel>
+      {!!people.length && (
+        <Panel title="Figures de la cour en 612">
+          {people.map((p) => (
+            <p key={p.person}>
+              <a href={'/personnages/' + p.person}>{p.name}</a> · {p.role}
+            </p>
+          ))}
+          {court.map((c) => (
+            <p key={c.companion}>
+              Relation de cour ·{' '}
+              <a href={'/personnages/' + c.companion}>{c.name}</a> · {c.label}
+            </p>
+          ))}
+          {!!family.length && (
+            <>
+              <h3>Famille du souverain</h3>
+              <ul>
+                {family.map((f) => (
+                  <li key={f.kind + f.person}>
+                    {f.kind === 'union' ? 'Union' : 'Enfant'} ·{' '}
+                    <a href={'/personnages/' + f.person}>{f.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <a href="/bibliotheque/lignages/ordan">Lignage d’Ordan</a> ·{' '}
+          <a href="/bibliotheque/lignages/varkhan">Lignage de Varkhan</a>
+        </Panel>
+      )}
+    </Page>
+  )
+}
+function Filters({ q, staff }: { q: Search; staff?: boolean }) {
+  return (
+    <form method="get" className="form">
+      <Input name="q" label="Nom ou fonction" value={q.q} max={100} />
+      <Select
+        name="maison"
+        label="Maison"
+        empty="Toutes"
+        value={q.maison}
+        items={catalogue.houses.map((h) => [h.id, h.name])}
+      />
+      <Select
+        name="genre"
+        label="Genre du personnage"
+        empty="Tous"
+        value={q.genre}
+        items={[
+          ['H', 'Homme'],
+          ['F', 'Femme'],
+        ]}
+      />
+      <Select
+        name="generation"
+        label="Génération"
+        empty="Toutes"
+        value={q.generation}
+        items={['0', '1', '2']}
+      />
+      <Input name="age" type="number" label="Âge en années RP" value={q.age} />
+      {staff && (
+        <Select
+          name="statut"
+          label="État du rôle"
+          empty="Tous"
+          value={q.statut}
+          items={['ouvert', 'réservé', 'archive', 'attribué']}
+        />
+      )}
+      <Btn>Filtrer</Btn>
+    </form>
+  )
+}
+const matches = (q: Search, p: R) =>
+  (!q.maison || q.maison === p.house) &&
+  (!q.genre || q.genre === p.gender) &&
+  (!q.generation || q.generation === String(p.generation)) &&
+  (!q.age || q.age === String(p.age)) &&
+  (!q.statut || q.statut === p.status) &&
+  (!q.q ||
+    foldName(p.name + ' ' + p.role).includes(foldName(q.q.slice(0, 100))))
+export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
+  const db = pool()
+  const available = await rows(
+    db,
+    `SELECT r.candidate,d.person,d.house,p.sheet->>'nom' name,d.role,d.gender,d.biography,
+    r.draft->>'generation' generation,612-(d.birth)::int age,'ouvert' status
+    FROM approved_dynasties d JOIN dynasty_roles r ON r.person=d.person JOIN people p ON p.id=d.person
+    WHERE r.status='ouvert' AND d.life='vivant' AND (p.account IS NULL OR p.account=$1) AND NOT EXISTS(SELECT FROM casting_requests x WHERE x.candidate=r.candidate AND x.state='attribué') ORDER BY d.house,name`,
+    [a?.id ?? null],
+  )
+  if (a) {
+    const personal = await rows(
+      db,
+      `SELECT r.candidate,r.person,r.house,p.sheet->>'nom' name,r.draft->>'role_public_propose' role,r.draft->>'sexe_rp' gender,
+      r.draft->>'presentation' biography,r.draft->>'generation' generation,612-(r.draft->>'naissance')::int age,r.status,true personal
+      FROM dynasty_roles r JOIN dynasty_batches b ON b.version=r.version JOIN people p ON p.id=r.person JOIN houses h ON h.id=p.house
+      WHERE b.approved_at IS NOT NULL AND p.account=$1 AND NOT p.published AND h.listed AND r.status='ouvert' AND r.draft->>'vie'='vivant'
+      AND NOT EXISTS(SELECT FROM casting_requests x WHERE x.candidate=r.candidate AND x.state='attribué')`,
+      [a.id],
+    )
+    available.push(...personal)
+  }
+  const brief = a ? await performerBrief(db, a.id) : null
+  const requests = a
+    ? await rows(
+        db,
+        `SELECT r.id,r.candidate,r.state,d.draft->>'nom' name FROM casting_requests r JOIN dynasty_roles d ON d.candidate=r.candidate WHERE applicant=$1 ORDER BY created_at DESC`,
+        [a.id],
+      )
+    : []
+  const agreements = a
+    ? await rows(
+        db,
+        `SELECT r.candidate,r.mapped,r.draft,r.consent FROM dynasty_roles r JOIN people p ON p.id=r.mapped WHERE r.person IS NULL AND p.account=$1`,
+        [a.id],
+      )
+    : []
+  const own = a
+    ? await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
+    : null
+  return (
+    <Page title="Casting des dynasties" kicker="An 612">
+      {brief && (
+        <Panel title={'Mon rôle · ' + brief.name}>
+          <a href="/personnage">Mon personnage</a>
+          <h3>Tempérament</h3>
+          <p>{brief.temperament}</p>
+          <h3>Mon objectif de jeu</h3>
+          <p>{brief.objective}</p>
+        </Panel>
+      )}
+      {agreements.map((r) => (
+        <Panel title="Rapprochement de mon personnage" key={r.candidate}>
+          <p>
+            {r.draft.nom} · {r.draft.role_public_propose}
+          </p>
+          <p>{r.draft.presentation}</p>
+          <p>
+            La régie propose de rattacher cette notice et ses liens à votre
+            identité actuelle. Votre fiche conserve sa visibilité. Les liens ne
+            deviennent lisibles dans le registre public que si les deux fiches y
+            figurent.
+          </p>
+          <ReviewEdges candidate={r.candidate} />
+          {r.consent === a!.id ? (
+            <p>Votre accord a été consigné.</p>
+          ) : (
+            <Command
+              op="consentir"
+              role={r.candidate}
+              back={desk}
+              extra={{ personne: r.mapped }}
+            >
+              <Btn>Accepter le rapprochement de ma fiche</Btn>
+            </Command>
+          )}
+        </Panel>
+      ))}
+      {!!requests.length && (
+        <Panel title="Mes candidatures">
+          {requests.map((r) => (
+            <div key={r.id}>
+              <p>
+                {r.name} · {r.state}
+              </p>
+              {r.state === 'soumis' && (
+                <Command
+                  op="retirer"
+                  role={r.candidate}
+                  back={desk}
+                  extra={{ demande: r.id }}
+                >
+                  <Btn quiet>Retirer ma candidature</Btn>
+                </Command>
+              )}
+            </div>
+          ))}
+        </Panel>
+      )}
+      <Panel title="Rôles ouverts">
+        {!!available.length && <Filters q={q} />}
+        {available
+          .filter((p) => matches(q, p))
+          .map((p) => (
+            <details className="record" key={p.person}>
+              <summary>
+                {p.name} · {p.age} ans
+              </summary>
+              <p>{p.role}</p>
+              <p>{p.biography}</p>
+              {p.personal ? (
+                <a href="/personnage">Consulter ma fiche privée</a>
+              ) : (
+                <a href={'/personnages/' + p.person}>
+                  Consulter la fiche publique
+                </a>
+              )}
+              {a &&
+              !brief &&
+              (!own || own.id === p.person) &&
+              !requests.some(
+                (r) => r.candidate === p.candidate && r.state === 'soumis',
+              ) ? (
+                <Command op="candidater" role={p.candidate} back={desk}>
+                  <Area name="motivation" label="Motivation" required />
+                  <Input
+                    name="disponibilites"
+                    label="Disponibilités"
+                    max={400}
+                    required
+                  />
+                  <Area name="jeu" label="Type de jeu souhaité" required />
+                  <Btn>Déposer ma candidature</Btn>
+                </Command>
+              ) : (
+                !a && (
+                  <p>
+                    <a href="/jeu/casting">
+                      Accéder à mon espace de candidature
+                    </a>
+                  </p>
+                )
+              )}
+            </details>
+          ))}
+        {!available.some((p) => matches(q, p)) && (
+          <Empty>Aucun rôle ouvert pour cette sélection.</Empty>
+        )}
+        {own && !brief && (
+          <p>
+            Votre compte possède déjà une fiche. La régie peut examiner un
+            rapprochement avec votre personnage.
+          </p>
+        )}
+      </Panel>
+    </Page>
+  )
+}
+export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
+  const db = pool()
+  if (!(await allowed(db, a, 'régie'))) notFound()
+  const batch = await one(
+    db,
+    'SELECT version,digest,approved_at FROM dynasty_batches WHERE version=$1',
+    [version],
+  )
+  if (!batch)
+    return (
+      <Page title="Casting des dynasties" kicker="Régie">
+        <Empty>Aucun dossier de dynastie importé.</Empty>
+      </Page>
+    )
+  const roles = await reviewRoles(db)
+  const requests = await rows(
+    db,
+    `SELECT x.*,a.alias FROM casting_requests x JOIN accounts a ON a.id=x.applicant ORDER BY x.created_at DESC`,
+  )
+  const members = await rows(
+    db,
+    "SELECT id,house,sheet->>'nom' name,published FROM people ORDER BY name",
+  )
+  const conflicts = roles.filter((r) => r.check.reasons.length)
+  return (
+    <Page title="Régie du casting" kicker={'Dossier ' + version}>
+      <Panel title="Revue des notices et des liens">
+        <p>
+          {roles.length} notices ·{' '}
+          {batch.approved_at
+            ? 'Édition approuvée'
+            : conflicts.length + ' rapprochement(s) en attente'}
+        </p>
+        {!batch.approved_at && (
+          <>
+            <details>
+              <summary>
+                Relire les filiations, les unions et la relation de cour
+              </summary>
+              <ReviewEdges />
+            </details>
+            <Command
+              op="publier"
+              back={office}
+              extra={{ revision: batch.digest }}
+            >
+              {confirm(
+                'J’approuve les notices, les dates, les rapprochements et les relations de cette édition.',
+              )}
+              {!conflicts.length && (
+                <Btn>Publier cette édition des dynasties</Btn>
+              )}
+            </Command>
+          </>
+        )}
+      </Panel>
+      <Panel title="Distribution">
+        <Filters q={q} staff />
+        {roles.map((r) => {
+          const d = r.draft,
+            related = requests.filter((x) => x.candidate === r.candidate)
+          const status = related.some((x) => x.state === 'attribué')
+            ? 'attribué'
+            : r.status
+          if (
+            !matches(q, {
+              house: r.house,
+              role: d.role_public_propose,
+              name: d.nom,
+              gender: d.sexe_rp,
+              generation: d.generation,
+              age: (d.deces ?? 612) - d.naissance,
+              status,
+            })
+          )
+            return null
+          return (
+            <details key={r.candidate} className="record">
+              <summary>
+                {d.nom} · {status}
+              </summary>
+              <p>
+                {d.role_public_propose} · {d.naissance}
+                {d.deces ? '–' + d.deces : ''} · {r.ref}
+              </p>
+              <p>{d.presentation}</p>
+              {!batch.approved_at && (
+                <>
+                  <p>
+                    {r.check.reasons.join(' · ') ||
+                      (r.check.existing
+                        ? 'Fiche existante conservée'
+                        : 'Création proposée')}
+                  </p>
+                  <Command op="rapprocher" back={office} role={r.candidate}>
+                    <Select
+                      name="personne"
+                      label="Fiche existante à conserver"
+                      value={r.mapped || ''}
+                      items={members
+                        .filter((m) => m.house === r.house)
+                        .map((m) => [
+                          m.id,
+                          (m.name || m.id) +
+                            (m.published ? '' : ' · fiche privée'),
+                        ])}
+                      required
+                    />
+                    <Btn>Proposer ce rapprochement</Btn>
+                  </Command>
+                </>
+              )}
+              {batch.approved_at &&
+                d.vie === 'vivant' &&
+                status !== 'attribué' && (
+                  <Command op="statut" role={r.candidate} back={office}>
+                    <Select
+                      name="statut"
+                      label="Disponibilité"
+                      items={['ouvert', 'réservé']}
+                      value={r.status}
+                      required
+                    />
+                    <Btn>Enregistrer la disponibilité</Btn>
+                  </Command>
+                )}
+              {related.map((x) => (
+                <section key={x.id}>
+                  <h3>
+                    {x.alias} · {x.state}
+                  </h3>
+                  <p>{x.motivation}</p>
+                  <p>Disponibilités · {x.availability}</p>
+                  <p>Jeu souhaité · {x.play_style}</p>
+                  {(x.state === 'soumis'
+                    ? ['attribuer', 'refuser']
+                    : x.state === 'attribué'
+                      ? ['passation']
+                      : []
+                  ).map((op) => (
+                    <Command
+                      key={op}
+                      op={op}
+                      role={r.candidate}
+                      back={office}
+                      extra={{ demande: x.id }}
+                    >
+                      <Area
+                        name="motif"
+                        label="Motif de la décision"
+                        required
+                      />
+                      {op !== 'refuser' &&
+                        confirm(
+                          op === 'attribuer'
+                            ? 'J’ai vérifié le compte et l’identité à attribuer.'
+                            : 'Je confirme le retrait du contrôle de ce rôle.',
+                        )}
+                      <Btn>
+                        {op === 'attribuer'
+                          ? 'Attribuer le rôle'
+                          : op === 'refuser'
+                            ? 'Refuser la candidature'
+                            : 'Clore la passation'}
+                      </Btn>
+                    </Command>
+                  ))}
+                </section>
+              ))}
+            </details>
+          )
+        })}
+      </Panel>
+    </Page>
+  )
+}
+async function ReviewEdges({ candidate }: { candidate?: string } = {}) {
+  const db = pool(),
+    edges = await rows(
+      db,
+      `SELECT x.value->>'kind' kind,a.draft->>'nom' first,b.draft->>'nom' second,x.value->>'annee' year FROM dynasty_batches d CROSS JOIN LATERAL jsonb_array_elements(d.family_proposals||d.court_proposals) x
+  JOIN dynasty_roles a ON a.candidate=(x.value->>'a')::uuid JOIN dynasty_roles b ON b.candidate=(x.value->>'b')::uuid WHERE d.version=$1 AND ($2::uuid IS NULL OR $2 IN(a.candidate,b.candidate))`,
+      [version, candidate ?? null],
+    )
+  return (
+    <ul>
+      {edges.map((e, i) => (
+        <li key={i}>
+          {e.first} {e.kind === 'filiation' ? '→' : '—'} {e.second} ·{' '}
+          {e.kind || 'Relation de cour'} {e.year}
+        </li>
+      ))}
+    </ul>
+  )
+}

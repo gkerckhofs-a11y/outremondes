@@ -1,3 +1,4 @@
+import {performerBrief} from '../lib/dynasty-casting'
 import { entryUrl } from '../lib/profession-guide'
 import { member } from '../lib/politics'
 import { houseRoom } from '../lib/court'
@@ -56,6 +57,7 @@ export async function Dashboard({ a }: { a: Actor }) {
       title="Votre entrée dans l’Imperium"
       kicker={room ? 'Maison ' + room.name + ' · Espace joueur' : 'Espace joueur'}
     >
+      <a href="/jeu/casting">Casting des dynasties et mes candidatures</a>
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
@@ -642,6 +644,8 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   const db = pool(),
     p = await getPerson(db, a.id),
     s = await seat(db, a.id)
+  const cast=await performerBrief(db,a.id)
+  if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier de jeu confidentiel</a></p></Panel></Page>
   if (!s || !p)
     return (
       <Page title="Créer mon personnage">

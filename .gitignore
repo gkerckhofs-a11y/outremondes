@@ -22,3 +22,6 @@ Thumbs.db
 .env.local
 playwright-report/
 test-results/
+
+# Annexes éditoriales importées hors dépôt
+**/OUTRECIEL_*Dynasties*
