@@ -46,7 +46,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
       {await Promise.all(groups.map(async g => {
         const c = await commandRight(db, a.id, g.id, n)
         const o = c ? await one(db, 'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2', [n, g.id]) : undefined
-        const draft = c && cycle?.trading ? await one(db,'SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,g.id,a.id]) : undefined
+        const draft = c && cycle?.trading ? await one(db,"SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3 AND NOT(instructions ? 'carrier')",[n,g.id,a.id]) : undefined
         const local = sites.filter(s => !s.protected && s.system === sites.find(v => v.id === g.place)?.system)
         const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]

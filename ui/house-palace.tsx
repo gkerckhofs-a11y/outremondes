@@ -31,7 +31,7 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
     <span>{[m.lord?rankLabel(h.state==='historique'?'DUC':'LORD',m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,...m.roles].filter(Boolean).join(' · ')}</span>
     {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun compagnon actif.</Empty>}</Panel>
 }
-async function Treasury({a,h}:{a:Actor;h:R}) {
+async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool(),rights=await authority(db,a,h.id)
   if(!rights.read) return <Panel title="Comptes de la Maison"><p>Les comptes collectifs demandent un mandat de Conseil ou d’intendance.</p></Panel>
   const pilot=await economyTest(db), owner=houseAccount(h.id)
@@ -65,12 +65,28 @@ async function Treasury({a,h}:{a:Actor;h:R}) {
     {label:'Transferts féodaux recensés',receipts:forecast.receivable,charges:forecast.payable},
     {label:'Entretien à effectif inchangé (hors renforts)',receipts:0,charges:Number(sustain?.count??0)},
   ]:undefined
+  const currentProjects=cycle&&cycle.state!=='publié'?projects.reduce((sum,p)=>sum+(projectCosts[p.task]?.C??0),0):undefined
+  const draftOrders=cycle&&q.brouillons==='oui'?await rows(db,`SELECT d.instructions,p.holder FROM war_order_drafts d
+    JOIN war_groups g ON g.id=d.army LEFT JOIN fiefs p ON p.id=d.instructions->>'target'
+    WHERE d.author=$1 AND d.cycle=$2 AND g.house=$3`,[a.id,cycle.number,h.id]):null
+  const draftCosts=draftOrders?.reduce((sum,r)=>{
+    const {action,detach,retreats,carrier}=r.instructions
+    return sum+(carrier?0:action==='assiéger'?2:['naviguer','transporter','bloquer'].includes(action)?1:['marcher','attaquer','soutenir'].includes(action)||action==='réorganiser'&&detach?.length?1:0)
+      +Number(action==='attaquer'&&r.holder&&r.holder!==h.id ? true:false)+Number(Boolean(retreats?.length))
+  },0)
+  const filtered=book.filter(row=>(!q.cycle||String(row.cycle)===q.cycle)&&(!q.nature||row.kind===q.nature)&&(!q.monde||row.fief===q.monde))
   const formatDate=(d:Date)=>d.toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
   return <><HouseBudget current={cycle?{cycle:cycle.number,rows:[...entries.values()]}:undefined}
     following={projected&&forecast?{cycle:forecast.cycle,rows:projected}:undefined}
     available={cycle?Number(mint?.available??0):undefined} reserved={cycle?Number(mint?.reserved??0):undefined}
-    planned={cycle&&cycle.state!=='publié'?projects.reduce((sum,p)=>sum+(projectCosts[p.task]?.C??0),0):undefined}
+    planned={currentProjects}
     incompleteness={projected?['Projection partielle à contrôle territorial constant. Les transports, renforts et contrats futurs restent à chiffrer.']:['Prévision indisponible avec les droits et données actuels.']}/>
+    {cycle && <Panel title="Simulation des ordres en préparation">
+      <form method="get" action="/jeu/ma-maison"><input name="onglet" type="hidden" value="intendance"/>
+        <label><input name="brouillons" type="checkbox" value="oui" defaultChecked={q.brouillons==='oui'}/> Avec mes ordres en préparation</label> <button className="btn quiet">Calculer</button>
+      </form>
+      {draftCosts!==undefined && <p>{draftOrders?.length} brouillon(s) · {draftCosts} C de mobilisation, occupation et repli estimés. Les passages, l’entretien et les matières sont évalués à part. Le budget officiel reste celui du registre.</p>}
+    </Panel>}
     <Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
     {stock.length?<ul className="eco-list">{stock.map(s=><li key={s.resource+String(s.fief)}><span>{names[s.resource as Resource]}{s.name && ' · '+s.name}</span><b>{s.available} disponibles · {s.reserved} réservés</b></li>)}</ul>:
       <Empty>{cycle?'Aucun avoir inscrit au registre.':'Aucun mouvement comptabilisé. Les dotations reconnues figurent ci-dessous.'}</Empty>}
@@ -80,7 +96,12 @@ async function Treasury({a,h}:{a:Actor;h:R}) {
     {yields.map(({w,income})=>{return <p key={w.id}><a href={palaceHref('domaines')+'#domaine-'+w.id}>{w.name}</a> · {pilot&&income?income.gross+' C bruts et '+income.admin+' C d’administration par cycle':'Revenu prévisionnel indisponible'}</p>})}
     {pilot && <a href="/jeu/fiscalite">Actes fiscaux et tributs</a>}</Panel>
     {pilot && <FiscalForecast a={a}/>}
-    <Panel title="Historique comptable">{book.length?<ol>{book.slice(0,100).map((e,i)=><li key={e.id+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture collective.</Empty>}</Panel></>
+    <Panel title="Historique comptable">
+    {!!book.length && <form method="get" action="/jeu/ma-maison" className="form"><input name="onglet" type="hidden" value="intendance"/>
+      <label>Cycle<select name="cycle" defaultValue={q.cycle??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.cycle?[Number(r.cycle)]:[]))].map(n=><option key={n}>{n}</option>)}</select></label>
+      <label>Nature<select name="nature" defaultValue={q.nature??''}><option value="">Toutes</option>{[...new Set(book.map(r=>String(r.kind)))].sort().map(k=><option key={k}>{k}</option>)}</select></label>
+      <label>Dépôt ou fief<select name="monde" defaultValue={q.monde??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.fief?[String(r.fief)]:[]))].map(id=><option key={id} value={id}>{worlds.find(w=>w.id===id)?.name??id}</option>)}</select></label><button className="btn quiet">Filtrer les écritures</button>
+    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture collective pour cette sélection.</Empty>}</Panel></>
 }
 async function Domains({a,h}:{a:Actor;h:R}) {
   const db=pool(), rights=await authority(db,a,h.id)
@@ -98,8 +119,8 @@ async function Domains({a,h}:{a:Actor;h:R}) {
   return <>{!worlds.length && <Empty>Aucun fief ni droit territorial enregistré.</Empty>}
     {worlds.map(w=>{const mapped=chart.find(p=>p.id===w.id), published=atlas.some(p=>p.id===w.id)
       return <section className="panel palace-domain" id={'domaine-'+w.id} key={w.id}>
-        {mapped && <img loading="lazy" decoding="async" width={320} height={180}
-          src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=320 1x, '+mapped.sheet.landscape+'?largeur=640 2x'} alt={mapped.sheet.alt}/>}
+        {mapped && <img loading="lazy" decoding="async" width={250} height={141}
+          src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=250 1x, '+mapped.sheet.landscape+'?largeur=500 2x'} alt={mapped.sheet.alt}/>}
         <div><small>{w.ancestral===h.id?'Fief ancestral':w.holder===h.id?'Fief direct':w.overlord===h.id?'Fief d’une Maison vassale':w.reserved?'Réservation de la Maison':'Territoire contrôlé'}</small><h2>{mapped?.name??w.name}</h2><p>{w.system_name}</p>
         <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôleur enregistré')}</p>
         {mapped && <p>Ressources locales · {mapped.sheet.resources}<br/>{mapped.sheet.production}</p>}
@@ -124,7 +145,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
   return <Page title={palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
-    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h}/></>}
+    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && <Domains a={a} h={h}/>}
     {key==='compagnons' && <><Companions a={a} h={h}/>{manage && <Panel title="Gestion des compagnons">{h.founder===a.id && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}</>}

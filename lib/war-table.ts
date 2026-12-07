@@ -67,12 +67,13 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
         if(right && cycle?.trading){
           const own=await one(db,'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2',[n,f.army])
           const draft=await one(db,'SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,f.army,a.id])
-          const briefing=draft??own
+          const localDraft=draft?.instructions.carrier?undefined:draft
+          const briefing=localDraft??own
           const sites=militarySites.filter(s=>chartedNames.has(s.id) && !s.protected && s.system===f.system_name).map(s=>({id:s.id,name:chartedNames.get(s.id)!,holder:s.holder,controller:s.controller,fort:s.fort}))
           // The orbital desk owns a coupled order. Never turn it silently into a local replacement.
           if(sites.some(s=>s.id===f.id) && !own?.instructions.carrier) counter.sheet={cycle:n,army:f.army,house:right.house,mode:right.mode,
             origin:f.id,sites,loan:!!right.loan,initial:briefing?.instructions??{action:'tenir'},depot:briefing?.instructions.depot??right.depot,
-            revision:own?.revision??0,priority:briefing?.priority??100,draft:!!draft,units:(await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL ORDER BY born,id',[f.army])).map(u=>String(u.id)),v2:!!await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$1",[n])}
+            revision:own?.revision??0,priority:briefing?.priority??100,draft:!!localDraft,units:(await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL ORDER BY born,id',[f.army])).map(u=>String(u.id)),v2:!!await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$1",[n])}
         }
       }
     }

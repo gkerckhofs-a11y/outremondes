@@ -64,6 +64,7 @@ export async function launchSquadron(db:Db,n:number,house:string,depot:string,pr
 }
 
 export async function navalAction(db:Db,a:Actor,f:Fields) {
+  const draft=f.brouillon==='oui'
   const n=await openForOrders(db,Number(f.cycle))
   requireThat(await orbitalCycle(db,n),'orbite','Les opérations orbitales sont fermées.')
   const member=await activeMember(db,a.id)
@@ -128,10 +129,17 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
     }
     instructions={action,depot,...(action==='réorganiser'&&{detach}),target:crossing||action==='bloquer'?target:'',principal:['transporter','soutenir'].includes(action)?field(f,'principal',200):undefined,side:action==='soutenir'?f.camp:undefined,retreats}
   }
+  if(draft){
+    await db.query(`INSERT INTO war_order_drafts(cycle,army,author,instructions,priority) VALUES($1,$2,$3,$4,$5)
+      ON CONFLICT(cycle,army,author) DO UPDATE SET instructions=excluded.instructions,priority=excluded.priority,updated_at=now()`,
+      [n,f.groupe,a.id,instructions,priority])
+    return
+  }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
     command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,priority=excluded.priority`,
     [n,f.groupe,Number(f.version)+1,a.id,right.revision,right.warrant_revision,instructions,priority])
+  await db.query('DELETE FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,f.groupe,a.id])
 }
 
 export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[],armies:Army[],land:Army[],permissions:Map<string,boolean>,

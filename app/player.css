@@ -263,7 +263,7 @@
 .oath-house {border-bottom:1px solid #c8bb9d}
 .oath-branches,.palace-members {list-style:none;padding-inline-start:0}
 .oath-branches .oath-branches {border-left:2px solid #b49b65;padding-inline-start:.6rem}
-.palace-domain>img {width:min(100%,320px);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.3rem}
+.palace-domain>img {width:min(100%,250px);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.3rem}
 .palace-domain .emblem {width:2.2rem;height:2.5rem;vertical-align:middle}
 @media(max-width:600px){.palace-header{margin:.5rem}.palace-tabs,.palace-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.15rem;padding:.35rem}.palace-tabs a,.palace-rooms a{justify-content:center;text-align:center;padding:.22rem;font-size:.88rem}.palace-header~main .salon-head{padding:.75rem}.palace-members{overflow-wrap:anywhere}}
 
