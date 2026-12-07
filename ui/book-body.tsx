@@ -38,7 +38,7 @@ export function BookBody({
     const scene = illustrationFor(passage)
     const links = readings.get(readingKey(passage))
     const compact = chapter !== start
-    if (!scene || shown.has(scene.file)) return <RelatedReadings links={links} compact={compact} />
+    if (!scene || (guide && shown.has(scene.file))) return <RelatedReadings links={links} compact={compact} />
     shown.add(scene.file)
     return <BookIllustration passage={passage} scene={scene} links={links} compact={compact} />
   }
@@ -94,6 +94,7 @@ export function BookBody({
             </figure>
           )}
           {book.slug === 'monde-2' && t === 'II. Les six bannières ducales' && <DucalPlate />}
+          {book.category === 'monde' && book.body[i + 1]?.[0] !== 'p' && illustration(book.slug + '/' + t, i)}
         </Fragment>
       )
     }

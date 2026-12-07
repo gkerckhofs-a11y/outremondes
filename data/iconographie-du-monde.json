@@ -1,0 +1,1045 @@
+{
+  "scenes": {
+    "premier-pain-du-duc": {
+      "width": 508,
+      "height": 508,
+      "alt": "À Meros, le duc rompt la miche devant la convoyeuse qui recevra le premier morceau."
+    },
+    "releve-du-seuil": {
+      "width": 508,
+      "height": 508,
+      "alt": "À la porte de Veyr, une officière présente la personne qui prendra la relève de la délégation."
+    },
+    "chaise-du-temoin": {
+      "width": 508,
+      "height": 508,
+      "alt": "À la table d’Halys, on tire une troisième chaise pour le témoin."
+    },
+    "coupe-des-deux-voix": {
+      "width": 508,
+      "height": 508,
+      "alt": "À Astréa, une interlocutrice fait passer la coupe vide sous le regard de la médiatrice."
+    },
+    "main-de-l-ouvrage": {
+      "width": 508,
+      "height": 508,
+      "alt": "À Kareth, une artisane explique le mécanisme qu’elle a fabriqué devant les invités de la cour."
+    },
+    "carte-de-l-arrivant": {
+      "width": 508,
+      "height": 508,
+      "alt": "À Orvane, l’hôte tourne la carte des étoiles vers une personne qui vient d’arriver."
+    },
+    "ardan-le-concordant": {
+      "width": 508,
+      "height": 508,
+      "alt": "Ardan Ier reçoit les représentants des Maisons venus faire reconnaître leurs serments."
+    },
+    "serena-la-main-ouverte": {
+      "width": 508,
+      "height": 508,
+      "alt": "Séréna Ire reçoit un accord de transit au port."
+    },
+    "maurel-le-gardien": {
+      "width": 508,
+      "height": 508,
+      "alt": "Maurel Ier rencontre les gardes chargés de la protection du passage."
+    },
+    "yselle-la-nourriciere": {
+      "width": 508,
+      "height": 508,
+      "alt": "Yselle Ire se tient parmi les réserves de grain et les gens qui les gèrent."
+    },
+    "elian-le-pelerin": {
+      "width": 508,
+      "height": 508,
+      "alt": "Élian Ier accueille des pèlerins auprès des archives d’un sanctuaire."
+    },
+    "maurel-des-vigies": {
+      "width": 508,
+      "height": 508,
+      "alt": "Maurel II examine les défenses d’un passage avec ses interlocuteurs."
+    },
+    "liora-la-cartographe": {
+      "width": 623,
+      "height": 414,
+      "alt": "Liora Ire étudie les routes stellaires et les relevés des arches."
+    },
+    "odran-abdique": {
+      "width": 623,
+      "height": 414,
+      "alt": "Odran Ier dépose sa couronne devant les délégations."
+    },
+    "yselle-restauratrice": {
+      "width": 623,
+      "height": 414,
+      "alt": "Yselle II supervise la reconstitution des réserves après la réouverture des échanges."
+    },
+    "cassian-des-comptes": {
+      "width": 623,
+      "height": 414,
+      "alt": "Cassian Ier examine les comptes dans une salle de négoce."
+    },
+    "maurel-et-la-charte": {
+      "width": 623,
+      "height": 414,
+      "alt": "Maurel III devant la Charte que lui présentent les représentants des barons et des guildes."
+    },
+    "elian-le-juriste": {
+      "width": 623,
+      "height": 414,
+      "alt": "Élian II écoute les représentants des deux chambres."
+    },
+    "liora-l-erudite": {
+      "width": 623,
+      "height": 414,
+      "alt": "Liora II examine une relique avec un gardien."
+    },
+    "severin-le-devot": {
+      "width": 623,
+      "height": 414,
+      "alt": "Séverin Ier écoute des gardiens du Reliquaire dans un sanctuaire."
+    },
+    "ardan-des-trois-voix": {
+      "width": 623,
+      "height": 414,
+      "alt": "Ardan II rencontre des représentants des traditions religieuses."
+    },
+    "yselle-reconciliatrice": {
+      "width": 623,
+      "height": 414,
+      "alt": "Yselle III réunit à sa table des familles divisées par la guerre."
+    },
+    "sevran-le-confident": {
+      "width": 623,
+      "height": 414,
+      "alt": "Sévran Ier renonce à la couronne sous le regard d’un proche."
+    },
+    "cassian-retablisseur": {
+      "width": 623,
+      "height": 414,
+      "alt": "Cassian II examine les engagements commerciaux dont la validité est discutée."
+    },
+    "liora-aux-archives": {
+      "width": 623,
+      "height": 414,
+      "alt": "Liora III fait comparer des documents scientifiques et religieux."
+    },
+    "ardan-le-decouvreur": {
+      "width": 623,
+      "height": 414,
+      "alt": "Ardan III assiste au départ d’une expédition vers une Porte des confins."
+    },
+    "maurel-des-confins": {
+      "width": 623,
+      "height": 414,
+      "alt": "Maurel IV discute de la surveillance des routes à un poste de la frontière."
+    },
+    "yselle-tisserande": {
+      "width": 623,
+      "height": 414,
+      "alt": "Yselle IV réunit les parties autour d’un relevé des domaines à approvisionner."
+    },
+    "serena-des-contrats": {
+      "width": 623,
+      "height": 414,
+      "alt": "Séréna II réunit des partenaires pour discuter d’une concession."
+    },
+    "elian-pacificateur": {
+      "width": 623,
+      "height": 414,
+      "alt": "Élian III écoute les délégations reçues à Solance."
+    },
+    "aube-eternelle": {
+      "width": 764,
+      "height": 252,
+      "alt": "La lumière blanche et ambrée de l’Aube éternelle éclaire un inventaire."
+    },
+    "veille-de-meros": {
+      "width": 764,
+      "height": 252,
+      "alt": "Près du convoi, une chevalière tient la Veille de Meros à la lumière bleu pâle."
+    },
+    "derniere-parole": {
+      "width": 764,
+      "height": 252,
+      "alt": "La Dernière Parole éclaire de sa lueur argentée la transmission d’un serment."
+    },
+    "lampe-des-cendres": {
+      "width": 764,
+      "height": 252,
+      "alt": "La lumière dorée de la Lampe des Cendres se détache à l’entrée du refuge."
+    },
+    "etoile-des-profondeurs": {
+      "width": 764,
+      "height": 252,
+      "alt": "L’Étoile des Profondeurs éclaire de vert les relevés des chercheurs."
+    },
+    "serment-du-guet": {
+      "width": 764,
+      "height": 252,
+      "alt": "La lumière rouge orangé du Serment du Guet brille près d’un poste fortifié."
+    },
+    "sept-silences": {
+      "width": 764,
+      "height": 252,
+      "alt": "Une lueur violette tombe sur la poignée sombre des Sept Silences."
+    },
+    "oree-des-mondes": {
+      "width": 764,
+      "height": 252,
+      "alt": "L’Orée des mondes éclaire de blanc bleuté le seuil d’un observatoire."
+    },
+    "naera-au-grenier": {
+      "width": 720,
+      "height": 358,
+      "alt": "Naëra veille à la distribution des réserves du grenier."
+    },
+    "eren-en-chemin": {
+      "width": 720,
+      "height": 358,
+      "alt": "Éren fait halte auprès d’une personne rencontrée en chemin."
+    },
+    "ilyr-sous-l-arche": {
+      "width": 720,
+      "height": 358,
+      "alt": "Ilyr confronte ses relevés aux traces laissées sur une arche."
+    },
+    "les-trois-lampes": {
+      "width": 720,
+      "height": 358,
+      "alt": "Des mains de plusieurs traditions allument trois lampes dans le sanctuaire."
+    },
+    "echantillon-de-nacre": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un échantillon de Nacre noire renvoie une lumière irisée sous le regard des savants."
+    },
+    "la-complainte": {
+      "width": 720,
+      "height": 358,
+      "alt": "Plusieurs générations écoutent le récit chanté d’un événement disputé."
+    },
+    "scrutin-des-electeurs": {
+      "width": 623,
+      "height": 414,
+      "alt": "Un électeur dépose son bulletin dans l’urne devant les témoins."
+    },
+    "assiette-du-tribut": {
+      "width": 623,
+      "height": 414,
+      "alt": "Au bureau de l’Argentier, les comptes sont rapprochés des relevés des récoltes."
+    },
+    "audience-des-sceaux": {
+      "width": 623,
+      "height": 414,
+      "alt": "La cour entend une requête en audience publique."
+    },
+    "assemblee-des-metiers": {
+      "width": 623,
+      "height": 414,
+      "alt": "Les gens de métier débattent dans la Chambre des Guildes."
+    },
+    "publication-de-la-loi": {
+      "width": 623,
+      "height": 414,
+      "alt": "Un héraut présente l’acte scellé aux habitants rassemblés."
+    },
+    "examen-des-actes": {
+      "width": 623,
+      "height": 414,
+      "alt": "Deux versions d’un acte sont examinées à la table des archives."
+    },
+    "medecin-en-visite": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un médecin reçoit un voyageur dans une infirmerie orbitale."
+    },
+    "atelier-du-compagnon": {
+      "width": 720,
+      "height": 358,
+      "alt": "Le maître et son apprenti travaillent ensemble sur le même ouvrage."
+    },
+    "derriere-le-rideau": {
+      "width": 720,
+      "height": 358,
+      "alt": "Artistes et techniciens préparent la lumière d’un spectacle."
+    },
+    "financement-du-convoi": {
+      "width": 720,
+      "height": 358,
+      "alt": "Autour d’une cargaison, les partenaires discutent des conditions de son financement."
+    },
+    "instrument-de-terrain": {
+      "width": 720,
+      "height": 358,
+      "alt": "Une exploratrice et un cartographe examinent un instrument de terrain."
+    },
+    "entretien-en-galerie": {
+      "width": 720,
+      "height": 358,
+      "alt": "Deux interlocuteurs s’entretiennent à l’écart du passage dans une galerie de cour."
+    },
+    "retrait-du-sceau": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un officier retire le sceau d’un acte devant son ancien titulaire."
+    },
+    "accord-de-reparation": {
+      "width": 720,
+      "height": 358,
+      "alt": "Deux parties échangent un acte de réconciliation."
+    },
+    "retrait-du-juge": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un magistrat passe le dossier à un autre juge devant l’audience."
+    },
+    "preuve-sous-sceau": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un témoin présente à l’audience un document dont le sceau a été brisé."
+    },
+    "depot-de-plainte": {
+      "width": 720,
+      "height": 358,
+      "alt": "Au greffe, une personne remet sa requête."
+    },
+    "retour-de-l-insigne": {
+      "width": 720,
+      "height": 358,
+      "alt": "Le héraut restitue son insigne à une personne réhabilitée."
+    },
+    "siege-de-la-regence": {
+      "width": 720,
+      "height": 358,
+      "alt": "Au pied du trône vacant, la régence reçoit une dépêche scellée."
+    },
+    "navette-des-chambres": {
+      "width": 720,
+      "height": 358,
+      "alt": "Les émissaires des deux chambres se croisent avec leurs actes."
+    },
+    "publicite-du-scrutin": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un greffier affiche le résultat d’un vote devant les habitants."
+    },
+    "serment-du-vassal": {
+      "width": 720,
+      "height": 358,
+      "alt": "Une allégeance est prononcée sur la bannière de la Maison."
+    },
+    "titre-du-fief": {
+      "width": 720,
+      "height": 358,
+      "alt": "La charte planétaire est remise devant une carte en relief du fief."
+    },
+    "secours-des-chambres": {
+      "width": 720,
+      "height": 358,
+      "alt": "La chambre délibère sur le secours à accorder tandis qu’un convoi se prépare."
+    },
+    "arches-des-anciens": {
+      "width": 623,
+      "height": 414,
+      "alt": "Deux anneaux se détachent devant un ciel étoilé au-delà de la baie."
+    },
+    "escale-du-courrier": {
+      "width": 623,
+      "height": 414,
+      "alt": "Au quai, des passagers et leurs bagages attendent le départ du navire."
+    },
+    "porte-en-sommeil": {
+      "width": 623,
+      "height": 414,
+      "alt": "Un équipage de reconnaissance approche une arche silencieuse."
+    },
+    "manifeste-du-port": {
+      "width": 623,
+      "height": 414,
+      "alt": "Le manifeste d’une cargaison est vérifié sur le quai."
+    },
+    "bord-de-la-carte": {
+      "width": 623,
+      "height": 414,
+      "alt": "Un explorateur s’arrête au bord encore blanc d’une carte stellaire."
+    },
+    "releve-des-routes": {
+      "width": 623,
+      "height": 414,
+      "alt": "Des cartographes confrontent leurs itinéraires dans l’observatoire."
+    },
+    "service-de-l-ecuyer": {
+      "width": 508,
+      "height": 508,
+      "alt": "Avant le départ, un écuyer ajuste la tenue de la chevalerie."
+    },
+    "hospitalite-des-veilleurs": {
+      "width": 508,
+      "height": 508,
+      "alt": "Un chevalier de passage est accueilli dans un refuge."
+    },
+    "calice-du-seuil": {
+      "width": 508,
+      "height": 508,
+      "alt": "Le Calice est porté sous la garde du chapitre."
+    },
+    "registre-de-la-lame": {
+      "width": 508,
+      "height": 508,
+      "alt": "Le gardien consigne la transmission d’une lame sacrée."
+    },
+    "trois-fidelites": {
+      "width": 508,
+      "height": 508,
+      "alt": "Une lame au fourreau repose entre les parties qui demandent fidélité au chevalier."
+    },
+    "derniere-veille": {
+      "width": 508,
+      "height": 508,
+      "alt": "À l’aube, la garde veille près d’un reliquaire et d’un siège vide."
+    },
+    "arbres-et-temoins": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un chroniqueur et ses témoins examinent plusieurs versions d’un arbre de famille."
+    },
+    "annonce-du-heraut": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un héraut se tourne vers la cour pour annoncer une arrivée."
+    },
+    "carte-de-visite": {
+      "width": 720,
+      "height": 358,
+      "alt": "Une carte personnelle est présentée à deux mains au seuil d’un salon."
+    },
+    "complainte-au-salon": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un petit cercle écoute une complainte au salon."
+    },
+    "ouvrage-de-maitrise": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un artisan montre un instrument à ses pairs."
+    },
+    "registre-a-ouvrir": {
+      "width": 720,
+      "height": 358,
+      "alt": "Deux familles disposent leurs rubans au-dessus d’une page de registre encore blanche."
+    },
+    "atelier-de-l-isolement": {
+      "width": 508,
+      "height": 508,
+      "alt": "Dans un atelier isolé, des villageois remettent un mécanisme en état."
+    },
+    "part-du-grenier": {
+      "width": 508,
+      "height": 508,
+      "alt": "Au grenier, le grain est partagé avec le voisinage."
+    },
+    "hospitalite-du-chemin": {
+      "width": 508,
+      "height": 508,
+      "alt": "Un voyageur écoute son hôte à la lumière d’une lanterne."
+    },
+    "veille-du-souvenir": {
+      "width": 508,
+      "height": 508,
+      "alt": "Une lampe éclaire deux personnes qui veillent sur un livre de mémoire."
+    },
+    "lampe-du-pelerin": {
+      "width": 508,
+      "height": 508,
+      "alt": "Un pèlerin approche sa lampe de celles du sanctuaire."
+    },
+    "ecole-du-seuil": {
+      "width": 508,
+      "height": 508,
+      "alt": "Un maître montre à ses élèves le relevé d’une arche ancienne."
+    },
+    "bal-des-moissons": {
+      "width": 623,
+      "height": 414,
+      "alt": "À Meros, les invités se rejoignent dans une danse sous les gerbes."
+    },
+    "bal-des-bannieres": {
+      "width": 623,
+      "height": 414,
+      "alt": "Les délégations de Veyr font leur entrée sous les bannières rouges et argent."
+    },
+    "bal-des-lanternes": {
+      "width": 623,
+      "height": 414,
+      "alt": "À Halys, des invités consultent leur carnet de bal à la lumière des lanternes."
+    },
+    "bal-des-deux-astres": {
+      "width": 623,
+      "height": 414,
+      "alt": "Sous les couleurs d’Aelys, les invités écoutent une lecture entre deux danses."
+    },
+    "bal-des-inventeurs": {
+      "width": 623,
+      "height": 414,
+      "alt": "Au bal de Kareth, on se penche sur les maquettes exposées."
+    },
+    "bal-des-horizons": {
+      "width": 623,
+      "height": 414,
+      "alt": "Sur la terrasse d’Orvane, des voyageurs sont présentés aux explorateurs."
+    },
+    "confier-la-garde": {
+      "width": 720,
+      "height": 358,
+      "alt": "Dans le sanctuaire, une gardienne confie la clef du dépôt devant témoin."
+    },
+    "querelle-des-gardes": {
+      "width": 720,
+      "height": 358,
+      "alt": "Deux gardiens débattent devant les réserves du grenier."
+    },
+    "veille-du-silence": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un pèlerin solitaire écoute le vent au seuil d’une cour."
+    },
+    "accueil-du-voyageur": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un hôte offre de l’eau au voyageur à sa table."
+    },
+    "releve-de-l-apprenti": {
+      "width": 720,
+      "height": 358,
+      "alt": "Un novice reporte les marques de l’arche dans son carnet sous le regard du gardien."
+    },
+    "discussion-des-ecoles": {
+      "width": 720,
+      "height": 358,
+      "alt": "Des érudits confrontent leurs textes au sanctuaire des trois lampes."
+    },
+    "nouvelle-banniere": {
+      "width": 720,
+      "height": 358,
+      "alt": "Une communauté reçoit sa bannière devant le hall encore inachevé."
+    },
+    "premier-etablissement": {
+      "width": 720,
+      "height": 358,
+      "alt": "Le premier chargement de poutres arrive au débarcadère de l’établissement."
+    },
+    "conseil-de-maison": {
+      "width": 720,
+      "height": 358,
+      "alt": "Les conseillers écoutent un membre de la Maison qui prend la parole."
+    },
+    "place-de-la-convoyeuse": {
+      "width": 720,
+      "height": 358,
+      "alt": "La duchesse présente une chaise à la convoyeuse à la table du duc."
+    },
+    "apprentissage-au-chapitre": {
+      "width": 720,
+      "height": 358,
+      "alt": "Au chapitre, une personne écuyère s’exerce sous le regard de son maître."
+    },
+    "depot-des-insignes": {
+      "width": 720,
+      "height": 358,
+      "alt": "Les insignes du service et la lame au fourreau sont déposés devant le greffe."
+    }
+  },
+  "passages": {
+    "monde-1": {
+      "I. Avant la Concorde": "atelier-de-l-isolement",
+      "Les Anciens et le Temps sans nom": "arches-des-anciens",
+      "Le Long Isolement": "porte-en-sommeil",
+      "II. Les siècles de l’Imperium": "congres-de-solance",
+      "Le siècle des serments — Ans 1 à 117": "serment-du-vassal",
+      "III. L’Indicible et les héritiers des prophètes": "les-trois-lampes",
+      "Le nom que nul ne saurait prononcer": "lampe-du-pelerin",
+      "Naëra, la prophétesse de la Première Parole": "naera-au-grenier",
+      "Éren, le prophète de la Voie intérieure": "eren-en-chemin",
+      "Ilyr, le prophète de l’Ascension": "ilyr-sous-l-arche",
+      "Les voix des morts": "veille-du-souvenir",
+      "IV. Les Ordres de la lame": "chevaliere-au-heaume",
+      "L’Ordre du Reliquaire": "registre-de-la-lame",
+      "L’Ordre des Veilleurs": "hospitalite-des-veilleurs",
+      "L’Ordre de l’Aube": "etoile-des-profondeurs",
+      "Les lames errantes": "hospitalite-des-veilleurs",
+      "V. Les grandes Maisons": "presentation-des-armes",
+      "Maison Valdrenn — Le rempart des moissons": "premier-pain-du-duc",
+      "Maison Varkhan — Le fer des frontières": "releve-du-seuil",
+      "Maison Sereïm — Les clefs d’or": "chaise-du-temoin",
+      "Maison Aelys — La couronne de silence": "coupe-des-deux-voix",
+      "Maison Kryos — Les bâtisseurs du lendemain": "main-de-l-ouvrage",
+      "Maison Ordan — Au-delà de la dernière étoile": "carte-de-l-arrivant",
+      "Les descendants de Noxar": "arbres-et-temoins",
+      "VI. Les guildes et les libertés des gens de métier": "assemblee-des-metiers",
+      "La Guilde du Commerce": "financement-du-convoi",
+      "La Guilde des Sciences": "ecole-du-seuil",
+      "Les confréries des passages et des ateliers": "manifeste-du-port",
+      "VII. Les coutumes de l’Imperium": "reception-diplomatique",
+      "Le poids des allégeances": "hommage-sous-les-bannieres",
+      "Le trône, les chambres et la Grande Charte": "navette-des-chambres",
+      "Les sceaux de la parole": "accord-sous-les-sceaux",
+      "Les routes et les richesses": "sur-les-quais",
+      "VIII. L’an 612 — Un empire aux portes de l’inconnu": "elian-pacificateur",
+      "Annales — Repères de la Concorde": "archives",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-2": {
+      "Prologue — Les arbres aux racines mêlées": "arbres-et-temoins",
+      "I. Du sang, du nom et de la parole": "registre-des-unions",
+      "Ce qui fait une Maison": "nouvelle-banniere",
+      "II. Les six bannières ducales": "bal-des-bannieres",
+      "Maison Valdrenn — Le rempart des moissons": "premier-pain-du-duc",
+      "Lignages et unions remarquables": "registre-des-unions",
+      "Les blessures que Meros n’oublie pas": "guerre-des-trois-portes",
+      "Sous la bannière du cerf": "bal-des-moissons",
+      "Maison Varkhan — Le fer des frontières": "releve-du-seuil",
+      "Les blessures que Veyr n’oublie pas": "maurel-des-confins",
+      "Sous la bannière de la tour": "bal-des-bannieres",
+      "Maison Sereïm — Les clefs d’or": "chaise-du-temoin",
+      "Les blessures que Halys n’oublie pas": "manifeste-du-port",
+      "Sous la bannière des clefs": "bal-des-lanternes",
+      "Maison Aelys — La couronne de silence": "coupe-des-deux-voix",
+      "Les blessures qu’Astréa n’oublie pas": "paix-des-trois-voix",
+      "Sous la bannière du cercle": "bal-des-deux-astres",
+      "Maison Kryos — Les bâtisseurs du lendemain": "main-de-l-ouvrage",
+      "Les blessures que Kareth n’oublie pas": "ecole-du-seuil",
+      "Sous la bannière de la roue": "bal-des-inventeurs",
+      "Maison Ordan — Au-delà de la dernière étoile": "carte-de-l-arrivant",
+      "Les blessures qu’Orvane n’oublie pas": "odran-abdique",
+      "Sous la bannière de l’étoile": "bal-des-horizons",
+      "III. Les lignées dispersées de Noxar": "nuit-des-sceaux-brises",
+      "Les grands croisements": "arbres-et-temoins",
+      "Les alliances qui résistent aux siècles": "union-devant-les-lignages",
+      "Les rancœurs qui traversent les alliances": "conversations-a-couvert",
+      "V. Les couronnes de l’Imperium": "portrait-de-la-couronne",
+      "Les fondateurs et les bâtisseurs": "congres-de-solance",
+      "0–32 — Ardan I Ordan, le Concordant": "ardan-le-concordant",
+      "32–63 — Séréna I Sereïm, la Main ouverte": "serena-la-main-ouverte",
+      "63–91 — Maurel I Varkhan, le Gardien": "maurel-le-gardien",
+      "91–117 — Yselle I Valdrenn, la Nourricière": "yselle-la-nourriciere",
+      "117–147 — Élian I Aelys, le Pèlerin": "elian-le-pelerin",
+      "147–176 — Maurel II Varkhan, le Prince des Vigies": "maurel-des-vigies",
+      "176–204 — Liora I Kryos, la Cartographe": "liora-la-cartographe",
+      "La couronne à l’épreuve des barons": "grande-charte-des-sceaux",
+      "204–211 — Odran I Ordan, le Médiateur malheureux": "odran-abdique",
+      "211–240 — Yselle II Valdrenn, la Restauratrice": "yselle-restauratrice",
+      "240–263 — Cassian I Sereïm, le Comptable des mondes": "cassian-des-comptes",
+      "263–271 — Maurel III Varkhan, le Briseur de serments": "maurel-et-la-charte",
+      "271–304 — Élian II Aelys, le Juriste": "elian-le-juriste",
+      "304–327 — Liora II Kryos, l’Érudite": "liora-l-erudite",
+      "Les siècles des croisades et des sceaux": "croisade-des-cendres",
+      "327–347 — Séverin I Aelys, le Dévot": "severin-le-devot",
+      "347–369 — Ardan II Ordan, le Passeur de paix": "ardan-des-trois-voix",
+      "369–397 — Yselle III Valdrenn, la Réconciliatrice": "yselle-reconciliatrice",
+      "397–412 — Sévran I Noxar, le Confident": "sevran-le-confident",
+      "412–445 — Cassian II Sereïm, le Rétablisseur": "cassian-retablisseur",
+      "445–479 — Liora III Kryos, la Gardienne des archives": "liora-aux-archives",
+      "Le réveil des confins": "reveil-des-confins",
+      "479–510 — Ardan III Ordan, le Découvreur": "ardan-le-decouvreur",
+      "510–542 — Maurel IV Varkhan, la Vigie des confins": "maurel-des-confins",
+      "542–573 — Yselle IV Valdrenn, la Tisserande": "yselle-tisserande",
+      "573–598 — Séréna II Sereïm, la Dame des contrats": "serena-des-contrats",
+      "598–612 et au-delà — Élian III Aelys, le Pacificateur": "elian-pacificateur",
+      "VI. Les bannières qui restent à lever": "nouvelle-banniere",
+      "Feuillet à déposer aux archives": "archives",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-3": {
+      "Prologue — Les trois lampes": "les-trois-lampes",
+      "I. L’Indicible et le Souffle": "veille-du-silence",
+      "Le nom absent": "discussion-des-ecoles",
+      "Le visible et l’invisible": "arches-des-anciens",
+      "Les grands mystères": "porte-en-sommeil",
+      "II. Naëra et la Première Parole": "naera-au-grenier",
+      "La gardienne du grenier": "part-du-grenier",
+      "Le Livre des Serments — Extraits des Écritures": "archives",
+      "I. De ce qui nous est confié": "confier-la-garde",
+      "II. De la parole donnée": "accord-sous-les-sceaux",
+      "III. De la garde sacrée": "confier-la-garde",
+      "IV. Du jugement": "preuve-sous-sceau",
+      "La foi de la garde": "naera-au-grenier",
+      "La querelle des deux gardes": "querelle-des-gardes",
+      "III. Éren et la Voie intérieure": "eren-en-chemin",
+      "Le voyageur sans bannière": "hospitalite-du-chemin",
+      "Les Veilles d’Éren — Extraits des Écritures": "veille-du-souvenir",
+      "Première veille — Le silence": "veille-du-silence",
+      "Deuxième veille — L’hôte": "accueil-du-voyageur",
+      "Troisième veille — La lame": "trois-fidelites",
+      "Quatrième veille — La mémoire": "veille-du-souvenir",
+      "La foi du chemin": "hospitalite-du-chemin",
+      "Les écoles du chemin": "discussion-des-ecoles",
+      "IV. Ilyr et l’Ascension": "ilyr-sous-l-arche",
+      "Le chercheur des arches": "porte-en-sommeil",
+      "Fragments d’Ilyr — Extraits des Écritures": "releve-de-l-apprenti",
+      "I. Le seuil": "arches-des-anciens",
+      "II. L’ouvrage": "atelier-du-compagnon",
+      "III. La métamorphose": "recherche",
+      "IV. L’inconnu": "bord-de-la-carte",
+      "La foi du devenir": "ilyr-sous-l-arche",
+      "Les écoles du devenir": "ecole-du-seuil",
+      "V. Les guerres de la Révélation": "croisade-des-cendres",
+      "Avant le premier appel aux armes": "querelle-des-gardes",
+      "La Croisade des Reliques — Sous Séverin Ier": "severin-le-devot",
+      "La Croisade des Cendres": "croisade-des-cendres",
+      "La Paix des Trois Voix — An 369": "paix-des-trois-voix",
+      "VI. Les sanctuaires et leurs serviteurs": "lampe-du-pelerin",
+      "Les autorités de la foi": "discussion-des-ecoles",
+      "Astréa, le monde des trois lampes": "les-trois-lampes",
+      "Orvane, les refuges du passage": "hospitalite-des-veilleurs",
+      "Kareth, les écoles du seuil": "ecole-du-seuil",
+      "Les autres mondes": "accueil-du-voyageur",
+      "VII. Les rites de la vie et de la parole": "reception-diplomatique",
+      "La veille du seuil": "veille-du-silence",
+      "La consécration d’un serment": "accord-sous-les-sceaux",
+      "L’union des lignages": "union-devant-les-lignages",
+      "La réparation et le pardon": "accord-de-reparation",
+      "VIII. Les controverses de l’an 612": "discussion-des-ecoles",
+      "De la relique et du savoir": "liora-l-erudite",
+      "De l’obéissance et de la conscience": "trois-fidelites",
+      "Du droit de franchir": "escale-du-courrier",
+      "De la révélation nouvelle": "releve-de-l-apprenti",
+      "De la paix et des anciennes croisades": "ardan-des-trois-voix",
+      "IX. Prières et paroles communes": "lampe-du-pelerin",
+      "Salutations et bénédictions": "accueil-du-voyageur",
+      "Le chant des Trois Lampes": "les-trois-lampes",
+      "Épilogue — La quatrième lampe": "veille-du-souvenir",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-4": {
+      "Prologue — La main qui reçoit": "registre-de-la-lame",
+      "I. De la lumière et de la garde": "aube-eternelle",
+      "Les armes des Anciens": "oree-des-mondes",
+      "Le champ chevaleresque": "chevaliere-au-heaume",
+      "La consécration": "calice-du-seuil",
+      "II. Les chemins de la chevalerie": "apprentissage-au-chapitre",
+      "La condition de l’écuyer": "service-de-l-ecuyer",
+      "III. L’Ordre du Reliquaire": "derniere-parole",
+      "La fondation et la mémoire": "registre-de-la-lame",
+      "Les quatre vœux de la garde": "trois-fidelites",
+      "Les commanderies": "chemins-de-la-chevalerie",
+      "Les querelles du Reliquaire": "liora-l-erudite",
+      "IV. L’Ordre des Veilleurs": "hospitalite-des-veilleurs",
+      "Les compagnons de la route": "hospitalite-du-chemin",
+      "Les quatre vœux de la veille": "derniere-veille",
+      "Les refuges et les maîtres": "hospitalite-des-veilleurs",
+      "Les Hospitaliers et les Libre-Consciences": "accueil-du-voyageur",
+      "V. L’Ordre de l’Aube": "ilyr-sous-l-arche",
+      "Les chevaliers du devenir": "etoile-des-profondeurs",
+      "Les quatre vœux de l’Aube": "ecole-du-seuil",
+      "Les maisons du seuil": "releve-de-l-apprenti",
+      "Les Héritiers de l’Ouvrage et les Transfigurés": "recherche",
+      "V bis. L’Ordre du Seuil": "calice-du-seuil",
+      "La garde des chemins": "arches-des-anciens",
+      "Les quatre vœux": "serment-du-vassal",
+      "Les Larmes des Anciens": "echantillon-de-nacre",
+      "L’indépendance et ses limites": "escale-du-courrier",
+      "VI. Les chevaliers hors des grands chapitres": "champion-de-maison",
+      "Les lames errantes": "hospitalite-des-veilleurs",
+      "Les chapitres nouveaux": "nouvelle-banniere",
+      "VII. Les grandes querelles de la chevalerie": "conseil-de-guerre",
+      "Les trois fidélités": "trois-fidelites",
+      "Les paroles du défi": "diplomate",
+      "Le chevalier déchu": "depot-des-insignes",
+      "VIII. Le registre des lames mémorables": "registre-de-la-lame",
+      "L’Aube éternelle": "aube-eternelle",
+      "La Veille de Meros": "veille-de-meros",
+      "La Dernière Parole": "derniere-parole",
+      "La Lampe des Cendres": "lampe-des-cendres",
+      "L’Étoile des Profondeurs": "etoile-des-profondeurs",
+      "Le Serment du Guet": "serment-du-guet",
+      "Les Sept Silences": "sept-silences",
+      "L’Orée des mondes": "oree-des-mondes",
+      "Les lames dont le nom reste à écrire": "archives",
+      "IX. Des héritages et des cérémonies": "arbres-et-temoins",
+      "Le registre de transmission": "registre-de-la-lame",
+      "La dernière veille": "derniere-veille",
+      "Feuillet du registre des lames": "archives",
+      "X. L’an 612 — Les lames et la couronne": "elian-pacificateur",
+      "Épilogue — La lame et le nom": "lame-a-la-cour",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-5": {
+      "I. La géographie de l’inconnu": "bord-de-la-carte",
+      "Les soleils sans adresse": "observer-le-ciel",
+      "Trois manières de nommer un lieu": "cartographie",
+      "II. Les portes des Anciens": "arches-des-anciens",
+      "Les anneaux dans le ciel": "premiere-traversee",
+      "Les passages et les escales": "escale-du-courrier",
+      "Les clefs, la Nacre et les gardiens": "echantillon-de-nacre",
+      "Les seuils muets": "porte-en-sommeil",
+      "III. Les chemins reconnus de l’Imperium": "cartes-du-ciel",
+      "Les portes et leurs correspondances attestées": "releve-des-routes",
+      "Les routes des greniers et des forges": "manifeste-du-port",
+      "La route des pèlerins": "lampe-du-pelerin",
+      "Les routes des confins": "reveil-des-confins",
+      "IV. Les six systèmes ducaux": "presentation-des-armes",
+      "Meros — Le domaine du cerf": "premier-pain-du-duc",
+      "Meros — Le monde des moissons": "@meros",
+      "Ilyne — Le monde des vergers": "@ilyne",
+      "Ronce — Le monde des terres rouges": "@ronce",
+      "Sélas — Le monde des eaux froides": "@selas",
+      "Veyr — Le domaine de la tour": "releve-du-seuil",
+      "Veyr — Le monde des vigies": "@veyr",
+      "Dravenn — Le monde des forges": "@dravenn",
+      "Ostel — Le monde des veilles": "@ostel",
+      "Halys — Le domaine des clefs": "chaise-du-temoin",
+      "Halys — Le monde des contrats": "@halys",
+      "Névane — Le monde des entrepôts": "@nevane",
+      "Caldris — Le monde des sources": "@caldris",
+      "Astréa — Le domaine du cercle ouvert": "coupe-des-deux-voix",
+      "Astréa — Le monde des sanctuaires": "@astrea",
+      "Luméa — Le monde des lampes": "@lumea",
+      "Sépale — Le monde des jardins silencieux": "@sepale",
+      "Kareth — Le domaine de la roue": "main-de-l-ouvrage",
+      "Kareth — Le monde des ateliers": "@kareth",
+      "Nacrel — Le monde des filons": "@nacrel",
+      "Tessyr — Le monde des relevés": "@tessyr",
+      "Orvane — Le domaine de l’étoile": "carte-de-l-arrivant",
+      "Orvane — Le monde des horizons": "@orvane",
+      "Vélune — Le monde des marées": "@velune",
+      "Asterne — Le monde des vents": "@asterne",
+      "V. Les mondes de la Concorde et les terres disputées": "congres-de-solance",
+      "Solance — Le monde des chambres": "@solance",
+      "Clairval — Le monde des délégations": "@clairval",
+      "Teras — Le carrefour des vieilles guerres": "conseil-de-guerre",
+      "Teras — Le monde des prétendants": "@teras",
+      "Marn — Le monde des anciennes bornes": "@marn",
+      "Neris — La frontière à une seule porte": "porte-en-sommeil",
+      "Neris — Le monde du retour": "@neris",
+      "Vespéra — Le monde des archives nocturnes": "@vespera",
+      "VI. La vie entre les mondes": "escale-du-courrier",
+      "Le commerce et les droits de passage": "manifeste-du-port",
+      "VII. Des mondes à confier": "nouvelle-banniere",
+      "Les nouveaux établissements": "premier-etablissement",
+      "Feuillet du registre d’un monde": "archives",
+      "VIII. Les chemins que nous ignorons": "bord-de-la-carte",
+      "Annales cartographiques — Répertoire des mondes": "cartographie",
+      "Épilogue — La place laissée au blanc": "bord-de-la-carte",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-6": {
+      "Prologue — Le jour où le trône dut répondre": "maurel-et-la-charte",
+      "Première partie — Le pacte de l’an 271": "grande-charte-des-sceaux",
+      "Préambule de la Grande Charte": "congres-de-solance",
+      "Les clauses originelles": "examen-des-actes",
+      "Du trône et de la Concorde": "portrait-de-la-couronne",
+      "Des deux chambres": "navette-des-chambres",
+      "Des tributs": "assiette-du-tribut",
+      "Des dignités et des possessions": "titre-du-fief",
+      "Des allégeances": "serment-du-vassal",
+      "Des passages": "manifeste-du-port",
+      "Des métiers et des savoirs": "ouvrage-de-maitrise",
+      "De la lame": "lame-a-la-cour",
+      "De la parole et du jugement": "audience-des-sceaux",
+      "De la permanence": "archives",
+      "Deuxième partie — Recueil des dispositions de l’Imperium": "grande-charte-des-sceaux",
+      "Titre I — De l’union des mondes": "congres-de-solance",
+      "Article 1 — L’Imperium": "seuil-de-l-imperium",
+      "Article 2 — L’autonomie des fiefs": "terrasses-du-fief",
+      "Article 3 — Solance": "galerie-de-solance",
+      "Article 4 — De l’ordre des textes": "examen-des-actes",
+      "Article 5 — Des membres de la Concorde": "premier-hommage",
+      "Titre II — De la noblesse et des allégeances": "hommage-sous-les-bannieres",
+      "Article 6 — La fondation d’une Maison": "nouvelle-banniere",
+      "Article 8 — Des degrés de la noblesse": "presentation-des-armes",
+      "Article 9 — Des allégeances distinctes": "trois-fidelites",
+      "Article 10 — Du changement de dignité": "remise-d-une-distinction",
+      "Article 11 — Du maintien et de la perte des dignités": "retrait-du-sceau",
+      "Article 12 — Du serment féodal": "serment-du-vassal",
+      "Article 12 bis — Des Conseils de Maison": "conseil-de-maison",
+      "Article 13 — Des différends et de la rupture": "accord-de-reparation",
+      "Article 14 — Des lignages et des successions": "registre-des-unions",
+      "Titre III — De la couronne élective": "portrait-de-la-couronne",
+      "Article 15 — De l’élection": "scrutin-des-electeurs",
+      "Article 16 — De la convocation du collège": "annonce-du-heraut",
+      "Article 17 — Du scrutin": "scrutin-des-electeurs",
+      "Article 18 — De la durée de la couronne": "portrait-de-la-couronne",
+      "Article 19 — Du serment impérial": "serment-du-vassal",
+      "Article 20 — Des pouvoirs du souverain": "elian-pacificateur",
+      "Article 21 — Des intérêts du souverain": "conversations-a-couvert",
+      "Article 22 — De la vacance et de la régence": "siege-de-la-regence",
+      "Article 23 — De la responsabilité impériale": "audience-des-sceaux",
+      "Titre IV — Des deux chambres impériales": "parole-devant-l-assemblee",
+      "Article 25 — Des nouvelles grandes Maisons": "presentation-des-armes",
+      "Article 26 — De la Chambre des Guildes": "assemblee-des-metiers",
+      "Article 27 — Des mandats": "diplomate",
+      "Article 28 — Des présidences": "parole-devant-l-assemblee",
+      "Article 31 — De la ratification commune": "elian-le-juriste",
+      "Article 32 — De la navette": "navette-des-chambres",
+      "Article 33 — De la publicité des votes": "publicite-du-scrutin",
+      "Article 34 — De la promulgation": "publication-de-la-loi",
+      "Article 35 — De la force des lois": "publication-de-la-loi",
+      "Titre V — Des charges et des biens communs": "assiette-du-tribut",
+      "Article 36 — Du Chancelier": "elian-le-juriste",
+      "Article 37 — Du Grand Argentier": "assiette-du-tribut",
+      "Article 38 — Des autres officiers": "officiere-de-maison",
+      "Article 39 — Du budget": "comptes",
+      "Article 40 — Des contributions impériales": "cassian-des-comptes",
+      "Article 41 — Des dettes du trône": "financement-du-convoi",
+      "Article 42 — Des secours et des circonstances exceptionnelles": "secours-des-chambres",
+      "Titre VI — Des guildes, des croyances et des arts": "assemblee-des-metiers",
+      "Article 43 — Des chartes corporatives": "accord-sous-les-sceaux",
+      "Article 44 — Des privilèges et des activités": "atelier-des-metiers",
+      "Article 45 — Des découvertes": "instrument-de-terrain",
+      "Article 46 — Des arts et des complaintes": "complainte-au-salon",
+      "Article 47 — De la paix des croyances": "paix-des-trois-voix",
+      "Article 48 — Des autorités spirituelles": "desservant",
+      "Article 49 — Des Ordres et des lames": "adoubement-devant-le-chapitre",
+      "Titre VII — Des sceaux, des engagements et de la justice": "audience-des-sceaux",
+      "Article 50 — De l’honneur personnel": "remise-d-une-distinction",
+      "Article 52 — Des contrats confidentiels": "conversations-a-couvert",
+      "Article 53 — Des manquements constatés": "preuve-sous-sceau",
+      "Article 54 — Du droit de présenter une plainte": "depot-de-plainte",
+      "Article 55 — Des juridictions locales": "audience-des-sceaux",
+      "Article 56 — De la Cour des Sceaux": "depot-de-plainte",
+      "Article 57 — De l’impartialité": "retrait-du-juge",
+      "Article 58 — De l’audience et des preuves": "preuve-sous-sceau",
+      "Article 59 — Des jugements et des réparations": "accord-de-reparation",
+      "Article 60 — Du réexamen": "examen-des-actes",
+      "Article 61 — Du duel et de l’arbitrage": "duel-devant-temoins",
+      "Article 62 — Du pardon et de la réhabilitation": "retour-de-l-insigne",
+      "Titre VIII — Des mondes, des passages et des conquêtes": "cartes-du-ciel",
+      "Article 63 — Du titre planétaire": "titre-du-fief",
+      "Article 64 — Des seuils": "arches-des-anciens",
+      "Article 65 — De la circulation et des ressources": "manifeste-du-port",
+      "Article 66 — Des hostilités entre Maisons": "conseil-de-guerre",
+      "Article 67 — De l’assistance féodale": "legion-en-marche",
+      "Article 68 — De l’occupation et du titre": "titre-du-fief",
+      "Article 69 — De la paix": "ardan-des-trois-voix",
+      "Article 71 — Des mondes retrouvés": "reveil-des-confins",
+      "Titre IX — Des archives et de la révision de la Charte": "archives",
+      "Article 72 — Des registres": "examen-des-actes",
+      "Article 73 — De la rectification": "arbres-et-temoins",
+      "Article 74 — De la révision": "navette-des-chambres",
+      "Article 75 — De la fidélité à la Charte": "grande-charte-des-sceaux",
+      "Troisième partie — Commentaires et actes des archives": "registre-des-unions",
+      "Trois lectures du même pacte": "maurel-et-la-charte",
+      "Affaire du péage de Teras": "manifeste-du-port",
+      "Affaire des sceaux de Noxar": "nuit-des-sceaux-brises",
+      "Affaire des Trois Lampes": "les-trois-lampes",
+      "Formule de proposition de loi": "parole-devant-l-assemblee",
+      "Formule d’un serment féodal": "serment-du-vassal",
+      "Formule de requête à la Cour des Sceaux": "depot-de-plainte",
+      "Épilogue — Le sceau de ceux qui viendront": "registre-a-ouvrir",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-7": {
+      "Prologue — Les trois sièges": "assemblee-des-metiers",
+      "I. La naissance des libertés corporatives": "atelier-des-metiers",
+      "Les métiers de l’isolement": "atelier-de-l-isolement",
+      "Les premières chartes": "accord-sous-les-sceaux",
+      "Les guildes et la Révolte des Bannières": "grande-charte-des-sceaux",
+      "Trois grandes guildes et des libertés nouvelles": "assemblee-des-metiers",
+      "II. Le chemin du compagnon": "atelier-du-compagnon",
+      "La Maison et le métier": "main-de-l-ouvrage",
+      "L’apprentissage": "atelier-du-compagnon",
+      "Les comptoirs et les ateliers": "sur-les-quais",
+      "Les sceaux du métier et les sceaux de la parole": "accord-sous-les-sceaux",
+      "III. La Guilde du Commerce": "negoce",
+      "La fortune des routes": "manifeste-du-port",
+      "Les métiers du Commerce": "financement-du-convoi",
+      "Le négociant": "negociant",
+      "L’Argentier et le financement": "banquier-courtier",
+      "L’Argentier et le courtage": "financement-du-convoi",
+      "Le maître de dépôt": "logistique",
+      "La charte des comptes": "assiette-du-tribut",
+      "L’organisation des comptoirs": "sur-les-quais",
+      "Les deux écoles de Halys": "chaise-du-temoin",
+      "Ce que peut un marchand": "negoce",
+      "IV. La Guilde des Sciences": "ecole-du-seuil",
+      "Les héritiers des ateliers": "atelier-de-l-isolement",
+      "Les métiers des Sciences": "atelier-des-metiers",
+      "Le chercheur": "chercheur-archiviste",
+      "L’ingénieur": "ingenieur-artisan",
+      "Le médecin": "medecin-en-visite",
+      "Le cartographe et l’archiviste des Anciens": "cartographie",
+      "Les quatre devoirs du savant": "recherche",
+      "Les collèges et les maîtres": "ecole-du-seuil",
+      "Le savoir ouvert et le savoir réservé": "examen-des-actes",
+      "Les chemins de la découverte": "instrument-de-terrain",
+      "V. La Guilde des Arts": "complainte-au-salon",
+      "Les gardiens des noms": "arbres-et-temoins",
+      "Les arts de la cour et des chemins": "derriere-le-rideau",
+      "Le chroniqueur": "chroniqueur",
+      "L’artiste et le maître des spectacles": "derriere-le-rideau",
+      "Les trois obligations de l’artiste": "tapisserie-de-cour",
+      "Les salons et les collèges": "complainte-au-salon",
+      "Les complaintes de louange et de disgrâce": "la-complainte",
+      "Les querelles de l’indépendance": "entretien-en-galerie",
+      "La fête des noms": "la-complainte",
+      "VI. Les guildes autonomes, confréries et compagnies": "atelier-des-metiers",
+      "Les Passeurs": "navigateur-passeur",
+      "Les Artisans": "atelier-du-compagnon",
+      "Les Explorateurs": "explorateur",
+      "Les Compagnies de service": "officier",
+      "Les courtiers de l’information": "entretien-en-galerie",
+      "VII. La Chambre des Guildes": "assemblee-des-metiers",
+      "La voix du métier": "parole-devant-l-assemblee",
+      "L’affaire des droits de transit": "manifeste-du-port",
+      "Des commandes de l’Imperium": "ouvrage-de-maitrise",
+      "L’indépendance des corporations": "navette-des-chambres",
+      "VIII. Les affaires qui unissent et divisent les guildes": "deliberation-des-chambres",
+      "Un chantier à Nacrel": "@nacrel",
+      "Une découverte à Vespéra": "@vespera",
+      "IX. Les actes des gens de métier": "accord-sous-les-sceaux",
+      "L’accueil d’un apprenti": "atelier-du-compagnon",
+      "La présentation d’un ouvrage de maîtrise": "ouvrage-de-maitrise",
+      "Feuillet d’un contrat de métier": "financement-du-convoi",
+      "Feuillet d’une entreprise savante": "recherche",
+      "Feuillet d’une œuvre des Arts": "derriere-le-rideau",
+      "Feuillet de demande de charte corporative": "assemblee-des-metiers",
+      "Épilogue — La grandeur sans fief": "remise-d-une-distinction",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-8": {
+      "Première partie — Les pages que Solance peut lire": "archives",
+      "Prologue — Les noms derrière les noms": "conversations-a-couvert",
+      "II. L’Érébium et la marque des lèvres": "calice-du-seuil",
+      "Les trois noms de la substance": "echantillon-de-nacre",
+      "L’alliance du corps et de l’armure": "chevaliere-au-heaume",
+      "L’interdit": "echantillon-de-nacre",
+      "III. Les ombres de l’histoire": "arbres-et-temoins",
+      "Les unions de la Concorde": "union-devant-les-lignages",
+      "Le souvenir de Maurel III": "grande-charte-des-sceaux",
+      "Les pèlerins aux lèvres noires": "lampe-du-pelerin",
+      "Les héritiers du silence": "porte-en-sommeil",
+      "IV. Le droit de douter": "retrait-du-juge",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-9": {
+      "Parler à quelqu’un, parler de quelqu’un": "annonce-du-heraut",
+      "Six Maisons, six façons de recevoir": "reception-diplomatique",
+      "Valdrenn de Meros | Le premier pain": "premier-pain-du-duc",
+      "Varkhan de Veyr | La relève du seuil": "releve-du-seuil",
+      "Sereïm d’Halys | Les mots du témoin": "chaise-du-temoin",
+      "D’Astréa aux confins": "bal-des-deux-astres",
+      "Aelys d’Astréa | L’audience aux deux voix": "coupe-des-deux-voix",
+      "Kryos de Kareth | La main qui a fait l’ouvrage": "main-de-l-ouvrage",
+      "Ordan d’Orvane | La carte tournée vers l’arrivant": "carte-de-l-arrivant",
+      "Une coutume de branche à essayer": "carte-de-visite",
+      "Placer un banquet et réparer un impair": "banquet-des-delegations",
+      "Qui a préséance ce soir ?": "reception-diplomatique",
+      "Un couvert chez les Valdrenn": "place-de-la-convoyeuse",
+      "Les lames au seuil : six usages proposés": "service-de-l-ecuyer",
+      "Le carton, la carte et la visite": "carte-de-visite",
+      "Le Conseil de Maison": "conseil-de-maison",
+      "Six cours, six saisons": "reception-diplomatique",
+      "Valdrenn de Meros — La table des moissons": "bal-des-moissons",
+      "Varkhan de Veyr — La garde des serments": "bal-des-bannieres",
+      "Sereïm d’Halys — La cour des clefs": "bal-des-lanternes",
+      "Aelys d’Astréa — Les deux voix": "bal-des-deux-astres",
+      "Kryos de Kareth — Les mains de l’ouvrage": "bal-des-inventeurs",
+      "Ordan d’Orvane — Les routes et les horizons": "bal-des-horizons",
+      "Le métier de recevoir": "gardien-ceremonials",
+      "Repères de conception": "archives",
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    }
+  }
+}
