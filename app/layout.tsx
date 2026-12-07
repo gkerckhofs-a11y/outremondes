@@ -83,6 +83,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <a href="/conditions">Conditions</a>
           <a href="/confidentialite">Confidentialité</a>
           <a href="/securite">Sécurité</a>
+          <a href="/regie">Régie</a>
         </nav>
       </div>
     </footer>
