@@ -108,7 +108,7 @@ export function dynastyGraph(members: DynastyMember[], links: DynastyRecord[]): 
         id: link[side],
         name: link[('nom_' + side) as 'nom_a' | 'nom_b'],
         house: field<string>('house_' + side) || '',
-        houseName: field<string>('maison_' + side) || field<string>('house_' + side) || '',
+        houseName: field<string>('maison_' + side) || '',
         biography: asText(field<string>('présentation_' + side)),
         birth: year(field<string>('naissance_' + side)),
         death: year(field<string>('décès_' + side)),
@@ -119,7 +119,7 @@ export function dynastyGraph(members: DynastyMember[], links: DynastyRecord[]): 
       })
     }
   return {
-    people: [...people.values()],
+    people: [...people.values()].map((p) => ({ ...p, houseName: p.houseName || p.house })),
     ties: links.map((x) => ({
       a: x.a,
       b: x.b,
