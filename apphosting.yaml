@@ -26,3 +26,9 @@ env:
   - variable: DATABASE_URL
     secret: OUTRECIEL_PILOTE_DATABASE_URL
     availability: [RUNTIME]
+  - variable: MAIL_FROM
+    value: "Outreciel <orga@outreciel.be>"
+    availability: [RUNTIME]
+  - variable: SMTP_URL
+    secret: OUTRECIEL_SMTP_URL
+    availability: [RUNTIME]
