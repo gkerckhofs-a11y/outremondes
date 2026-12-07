@@ -1,3 +1,4 @@
+import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
 import { createHash } from 'node:crypto'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
@@ -16,7 +17,8 @@ export const courtSeat = (db: Db, id: string) => one(db,'SELECT * FROM political
 export const canConvene = async (db: Db, a: Actor, m: { house: string; lord?: boolean }) =>
   !!m.lord || await allowed(db,a,'conseiller',m.house)
 export const uuid = (id: string) => /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
-export function visibleText(doc: { kind: string; state: string; author: string; first_house: string; second_house: string }, account: string, house?: string, staff=false) {
+export function visibleText(doc: { kind: string; state: string; author: string; first_house: string; second_house: string; sponsor_house?: string; dispatched_at?: Date|null }, account: string, house?: string, staff=false) {
+  if (doc.kind==='serment') return house===doc.sponsor_house || !!doc.dispatched_at && (house===doc.first_house || house===doc.second_house)
   return doc.kind === 'alliance' ? house === doc.first_house || house === doc.second_house :
     doc.state !== 'contrôle' || doc.author === account || staff
 }
@@ -133,6 +135,7 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
       [docId,a.id,field(f,'titre',140),field(f,'texte',5000)])
     return home+'?vue=lois'
   }
+  if (op==='serment') return proposeOath(db,a,m.house,m.lord,f,docId)
   const rep=await courtSeat(db,a.id)
   const sovereign=await allowed(db,a,'souverain')
   if (op==='proposer' || op==='amender') {
@@ -171,7 +174,7 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   need(doc && visibleText(doc as Parameters<typeof visibleText>[0],a.id,m.house,staff),'Dossier indisponible.')
   if (op==='ouvrir') {
     need(doc.state==='débat','Le texte doit être en délibération.')
-    if(doc.kind==='alliance') {
+    if(doc.kind!=='loi') {
       need(await canConvene(db,a,{house:m.house,lord:m.lord}),'La présidence ou un conseiller doit convoquer le Conseil.')
       const delegate=idField(f,'diplomate')
       need((await member(db,delegate))?.house===m.house,'Choisissez un mandataire de votre Maison.')
@@ -191,13 +194,13 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
     need(['pour','contre','abstention'].includes(choice) && ['vote','débat'].includes(doc.state),'Vote indisponible.')
     const vote=await one(db,`UPDATE political_voters v SET ballot=$1 FROM political_polls p
       WHERE p.id=$2 AND p.document=$3 AND v.poll=p.id AND v.account=$4 AND p.result IS NULL AND p.closes_at>now()
-      AND ((p.constituency=$5 AND $6='alliance') OR ($6='loi' AND EXISTS(
+      AND ((p.constituency=$5 AND $6 IN ('alliance','serment')) OR ($6='loi' AND EXISTS(
         SELECT 1 FROM political_seats s WHERE s.seat=v.seat AND s.holder=v.account AND (s.chamber<>'lords' OR s.seat=$5))))
       RETURNING v.seat`,[choice,idField(f,'scrutin'),docId,a.id,m.house,doc.kind])
     need(vote,'Vous ne disposez pas de voix dans ce scrutin ouvert.')
     return home+'?dossier='+docId
   } else if(op==='signer') {
-    need(doc.kind==='alliance' && ['débat','signé'].includes(doc.state),'La signature est indisponible.')
+    need(doc.kind!=='loi' && ['débat','signé'].includes(doc.state),'La signature est indisponible.')
     const existing = await one(db,'SELECT signer FROM political_polls WHERE document=$1 AND constituency=$2 AND signed_at IS NOT NULL',[docId,m.house])
     if (existing?.signer===a.id) return home+'?dossier='+docId
     const sign=await one(db,`UPDATE political_polls SET signed_at=now(),signer=$1
@@ -205,7 +208,16 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
       AND signed_at IS NULL AND mandate_until>now() RETURNING id`,[a.id,docId,m.house])
     need(sign,'Seul le mandataire désigné par ce Conseil peut signer pendant son mandat.')
     const n=await one(db,'SELECT count(*)::int n FROM political_polls WHERE document=$1 AND signed_at IS NOT NULL',[docId])
-    if(n?.n===2) await db.query("UPDATE political_texts SET state='signé',decision_at=coalesce(decision_at,now()) WHERE id=$1",[docId])
+    if(doc.kind==='serment') await signedOath(db,doc,m.house)
+    else if(n?.n===2) await db.query("UPDATE political_texts SET state='signé',decision_at=coalesce(decision_at,now()) WHERE id=$1",[docId])
+  } else if(op==='clore-serment') {
+    need(doc.kind==='serment' && doc.state==='débat' && await oathAuthority(db,a,m.house,m.lord),'Décision indisponible.')
+    const withdrawal=doc.sponsor_house===m.house
+    const reason=field(f,'motif',1000)
+    await db.query('UPDATE political_texts SET state=$2,reason=$3,decision_at=now() WHERE id=$1',[docId,withdrawal?'retiré':'rejeté',reason])
+    await db.query("UPDATE political_polls SET result='caduc' WHERE document=$1 AND result IS NULL",[docId])
+    await notifyCouncil(db,doc.sponsor_house,docId)
+    if(doc.dispatched_at) await notifyCouncil(db,doc.sponsor_house===doc.first_house?doc.second_house:doc.first_house,docId)
   } else if(op==='réexaminer') {
     need(sovereign && doc.kind==='loi' && doc.state==='ratifié' && !doc.reexamined,'Réexamen indisponible.')
     await db.query("UPDATE political_texts SET reexamined=true,state='vote',reason=$2 WHERE id=$1",[docId,field(f,'motif',1000)])

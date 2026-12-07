@@ -6,14 +6,10 @@ import { creditLetterDesk } from '../lib/individual-credit'
 import { individualModule } from '../lib/individual-modules'
 import { explorationSiteOffice } from '../lib/exploration-sites'
 import { ActivityBalance, argentierDesk } from './individual-treasury'
-import { houseRoom, societies } from '../lib/court'
-import { courtSeat } from '../lib/politics'
-import { WorldRecord } from './reception'
+import { houseRoom } from '../lib/court'
 import { rankLabel } from '../lib/identity'
 import { helpReply } from '../lib/help'
-import { Lineage } from './lineage-explorer'
 import { notFound } from 'next/navigation'
-import { DirectoryForm } from './onboarding'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { editionImageList, type EditionImage } from '../lib/edition-images'
@@ -22,11 +18,10 @@ import { IllustratedText } from './edition-gallery'
 import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { canIllustrateWiki, illustrationMandate, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiCoauthorList, wikiIllustratorList } from '../lib/wiki-editorial'
-import { editorial, publicFamily, publicWorks } from '../lib/community'
+import { editorial, publicWorks } from '../lib/community'
 import { getPerson } from '../lib/characters'
 import {
   Empty,
-  FamilyList,
   Form,
   Input,
   Area,
@@ -39,13 +34,13 @@ import {
   type Search,
 } from './shared'
 
-export async function Terminal({ a, section, tab = 'synthese' }: { a: Actor; section?: string; tab?: string }) {
+export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const db = pool(),
     p = await getPerson(db, a.id)
   if (section === 'notifications') {
     const n = await rows(
       db,
-      'SELECT id,body,seen,created_at FROM notifications WHERE account=$1 ORDER BY created_at DESC',
+      `SELECT n.id,n.body,n.seen,n.created_at,t.id dossier FROM notifications n LEFT JOIN political_texts t ON t.id=n.political_document AND EXISTS(SELECT FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house WHERE p.account=$1 AND p.state='actif' AND s.state='actif' AND (p.house=t.sponsor_house OR t.dispatched_at IS NOT NULL AND p.house IN (t.first_house,t.second_house))) WHERE n.account=$1 ORDER BY n.created_at DESC`,
       [a.id],
     )
     return (
@@ -56,6 +51,7 @@ export async function Terminal({ a, section, tab = 'synthese' }: { a: Actor; sec
             n.map((x) => (
               <div className="article" key={x.id}>
                 <p>{x.body}</p>
+                {x.dossier && <a href={'/jeu/politique?vue=conseil&dossier='+x.dossier}>Consulter le dossier du Conseil</a>}
                 {x.body==='Une missive vous attend dans les Correspondances.' && <p><a href="/jeu/correspondances">Ouvrir les missives reçues</a></p>}
                 {x.body==='Un carton vous attend dans la Saison mondaine.' && <p><a href="/jeu/politique?vue=saison">Consulter mes invitations</a></p>}
                 <small>
@@ -88,37 +84,6 @@ export async function Terminal({ a, section, tab = 'synthese' }: { a: Actor; sec
   const room = await houseRoom(db,h.id)
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
-  if (section === 'ma-maison') {
-    const roles = await rows(db,'SELECT role FROM mandates WHERE account=$1 AND scope=$2',[a.id,h.id])
-    const recruiting = roles.some(r=>['recruter','hommage'].includes(r.role))
-    const manage = h.founder === a.id || recruiting
-    const tabs = [['synthese','Vue d’ensemble'],['conseil','Conseil'],['membres','Membres'],['lignage','Lignage'],['domaines','Fiefs et ressources'],['diplomatie','Diplomatie']]
-    if (manage) tabs.push(['gestion','Gestion'])
-    if (!tabs.some(([key])=>key===tab)) notFound()
-    if (tab==='lignage' && h.listed) return <Lineage id={h.id} q={{}} mine/>
-    const members = tab==='membres' ? await rows(db,`SELECT p.id,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,
-      t.person IS NOT NULL lord FROM people p LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE p.house=$1 AND p.state='actif' ORDER BY nom`,[h.id]) : []
-    const fief = await one(db,'SELECT id,name FROM fiefs WHERE ancestral=$1',[h.id])
-    const theirs = tab==='domaines' ? await rows(db,'SELECT goods FROM grants WHERE beneficiary=$1',[h.id]) : []
-    const seat = await courtSeat(db,a.id)
-    const guild = seat?.chamber==='guildes' && societies[seat.seat]
-    return <Page title={'Maison '+h.name} kicker="Ma Maison" room={room} intro={h.motto}>
-      <nav className="player-local" aria-label="Dans ma Maison">{tabs.map(([key,label])=><a key={key} href={key==='conseil'?'/jeu/politique?vue=conseil':'/jeu/ma-maison?onglet='+key} aria-current={tab===key?'page':undefined}>{label}</a>)}</nav>
-      {tab==='synthese' && <Panel title="Le registre de Maison"><p>{h.snapshot?.charter?.origins}</p><p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
-        <a href="/jeu/ma-maison?onglet=lignage">Arbre généalogique de la Maison</a>
-        {economicPilot && await warEnabled(db) && <p><a href="/jeu/armees">Conseil de guerre</a></p>}
-        {guild && <p><a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a></p>}
-        {h.image && <p><a href={'/media/'+h.image} download="blason.webp">Télécharger le blason de la Maison</a></p>}</Panel>}
-      {tab==='membres' && <Panel title="Compagnons de la Maison"><ul>{members.map(m=><li key={m.id}>{m.published && h.listed ? <a href={'/personnages/'+m.id}>{m.nom}</a> : m.nom} · {m.lord ? rankLabel(h.state==='historique'?'DUC':'LORD',m.id===p.id?p.sheet.formeAdresse:m.address) : catalogue.jobs.find(j=>j.id===m.profession)?.name}</li>)}</ul></Panel>}
-      {tab==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
-      {tab==='domaines' && <><Panel title="Domaines et ressources"><p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>{theirs.map((g,i)=><p key={i}>{Object.entries(g.goods).map(([k,n])=>n+' '+k).join(' · ')}</p>)}
-        {economicPilot && <nav className="player-local"><a href="/jeu/intendance">Intendance et dépôts</a><a href="/jeu/pass">Pass et mode de Maison</a></nav>}</Panel>
-        {fief && <WorldRecord id={fief.id} member account={a.id}/>}</>}
-      {(tab==='diplomatie' || tab==='conseil') && <Panel title="Conseil et traités"><a href="/jeu/politique?vue=conseil">Ouvrir les dossiers du Conseil</a></Panel>}
-      {tab==='gestion' && <>{h.founder===a.id && <DirectoryForm h={h} back="/jeu/ma-maison?onglet=gestion"/>}
-        {recruiting && <Panel title="Recrutement et hommages"><a href="/recrutement">Examiner les demandes</a></Panel>}</>}
-    </Page>
-  }
   const my = await rows(db,'SELECT goods FROM grants WHERE beneficiary=$1',[p.id])
   const [wallet, points, office, letters] = await Promise.all([
     cycle ? available(db, personalAccount(p.id), 'C') : null,
@@ -153,7 +118,7 @@ export async function Terminal({ a, section, tab = 'synthese' }: { a: Actor; sec
                 )}
               </div>
             </details>
-            {economicPilot && <a href="/jeu/intendance">Consulter ma bourse</a>}
+            {economicPilot && <a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a>}
           </Panel>
       <nav className="player-local" aria-label="Mes outils disponibles">
         {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}

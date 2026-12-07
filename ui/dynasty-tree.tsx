@@ -51,8 +51,9 @@ function relationship(tie: DynastyTie, person: string) {
 export function DynastyTree({
   members,
   links,
-  focus,
+  focus, mine=false,
 }: {
+  mine?:boolean
   members: DynastyMember[]
   links: DynastyRecord[]
   focus?: string
@@ -280,7 +281,7 @@ export function DynastyTree({
           <p className="dynasty-biography-text">
             {selected.biography || 'Aucune courte biographie publique n’a encore été consignée.'}
           </p>
-          <a href={'/personnages/' + selected.id}>Consulter la fiche complète de {selected.name}</a>
+          <a href={'/personnages/' + selected.id+(mine?'?palais=lignage':'')}>Consulter la fiche complète de {selected.name}</a>
           <h5>Liens et alliances reconnus</h5>
           {kin.length ? (
             <ul className="dynasty-kin-list">

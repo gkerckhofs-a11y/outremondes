@@ -25,7 +25,7 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
   if(operation==='signaler'){
     const msg=await one(db,`SELECT msg.id FROM political_messages msg LEFT JOIN political_texts t ON t.id=msg.document
       WHERE msg.id=$1 AND NOT msg.hidden AND (msg.author=$2 OR msg.recipient=$2 OR msg.forum IN ('agora','hrp',$3)
-        OR t.kind='loi' AND t.state<>'contrôle' OR $3 IN (t.first_house,t.second_house))`,[id,a.id,m.house])
+        OR t.kind='loi' AND t.state<>'contrôle' OR ($3 IN (t.first_house,t.second_house) AND (t.kind<>'serment' OR t.sponsor_house=$3 OR t.dispatched_at IS NOT NULL)))`,[id,a.id,m.house])
     requireThat(msg,'social','Message indisponible.')
     await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
     return '/jeu/politique?vue='+(['agora','hrp','conseil','lettre'].includes(f.vue)?f.vue:'lettre')

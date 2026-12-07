@@ -55,13 +55,6 @@ export const destinations = [
     href: '/bibliotheque',
     icon: 'M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1z M12 5v15',
   },
-  {
-    id: 'events',
-    label: 'Rencontres GN',
-    short: 'Rencontres',
-    href: '/rencontres',
-    icon: 'M3 5h18v16H3z M3 10h18 M7 2v6m10-6v6',
-  },
 ] as const
 
 export function playerSection(path: string, view: string | null, ownHouse: string) {
@@ -84,7 +77,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
         'ma-maison': 'house',
         'vie-imperiale': 'court',
         notifications: 'updates',
-        rencontres: 'events',
+        rencontres: 'court',
       }[sub]
     if (['professions', 'ateliers', 'sante', 'exploration', 'illustrations-militaires'].includes(sub))
       return 'job'
@@ -93,7 +86,8 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
         sub,
       )
     )
-      return 'map'
+      return 'house'
+    if(sub==='intendance' && view==='personnel') return 'person'
     if (['registre', 'intendance', 'pass', 'fiscalite', 'convois'].includes(sub)) return 'house'
     if (['rumeurs', 'encheres'].includes(sub)) return 'court'
     return 'person'
@@ -103,7 +97,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
   if (['maisons', 'recrutement', 'fondation'].includes(root)) return 'house'
   if (['institutions', 'gazette', 'actualite'].includes(root)) return 'court'
   if (root === 'carte') return 'map'
-  if (root === 'rencontres') return 'events'
+  if (root === 'rencontres') return 'court'
   if (['atlas', 'regles', 'bibliotheque'].includes(root)) return 'books'
   return 'off'
 }

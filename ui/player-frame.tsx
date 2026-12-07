@@ -2,9 +2,11 @@
 
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, type ReactNode } from 'react'
+import { PalaceHeader } from './palace-header'
+import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
 import { destinations, playerSection } from '../lib/player-routes'
 
-export type PlayerContext = { name: string; house: string; unread: number; offices: [string, string][] }
+export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][] }
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -53,7 +55,8 @@ export function PlayerFrame({
         {footer}
       </>
     )
-  const current = playerSection(path, query.get('vue'), player.house)
+  const palace=palaceContext(path,query,player.house)
+  const current = palace?'house':playerSection(path, query.get('vue'), player.house)
   const section = destinations.find((d) => d.id === current)
   const link = (d: (typeof destinations)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === current ? 'location' : undefined}>
@@ -100,7 +103,10 @@ export function PlayerFrame({
         <nav aria-label="Espace joueur">{destinations.map((d) => link(d))}</nav>
       </aside>
       <div className="player-content">
-        {(path !== section?.href || query.size > 0) && path !== '/jeu' && (
+        {palace && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu/ma-maison">Ma Maison</a><span>›</span><a href={palaceHref(palace)}>{palaceTabs.find(([id])=>id===palace)?.[1]}</a>
+          {palace==='conseil' && <><span>›</span><a href={councilHref(councilRoom(path,query))}>{councilRooms.find(([id])=>id===councilRoom(path,query))?.[1]}</a></>}
+          {query.get('dossier') && <span>› Dossier</span>}</nav><PalaceHeader player={player} tab={palace} path={path} query={query}/></>}
+        {!palace && (path !== section?.href || query.size > 0) && path !== '/jeu' && (
           <nav aria-label="Fil d’Ariane" className="player-crumb">
             <a href="/jeu">Aujourd’hui</a>
             <span aria-hidden="true">›</span>

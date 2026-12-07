@@ -19,12 +19,12 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLo
 const houseEntries = (houses: House[], current?: string) =>
   houses.map((h) => ({ href: treeUrl(h.id), label: 'Maison ' + h.name, current: h.id === current }))
 
-function MemberLinks({ members }: { members: Member[] }) {
+function MemberLinks({ members, mine=false }: { members: Member[]; mine?:boolean }) {
   return (
     <ul className="lineage-members">
       {members.map((m) => (
         <li key={m.id}>
-          <a href={'/personnages/' + m.id}>{m.nom}</a>
+          <a href={'/personnages/' + m.id+(mine?'?palais=lignage':'')}>{m.nom}</a>
           <a
             className="relative-link"
             href={relativesUrl(m.house, m.id)}
@@ -152,7 +152,7 @@ function groupBranches(members: Member[], links: R[]) {
   return { branches, isolated: members.filter((p) => !seen.has(p.id)) }
 }
 
-function Entourage({ person, links }: { person: Member; links: R[] }) {
+function Entourage({ person, links, mine=false }: { person: Member; links: R[]; mine?:boolean }) {
   const groups = new Map<string, { name: string; id: string; house: string; detail: string }[]>()
   for (const l of links) {
     if (l.a !== person.id && l.b !== person.id) continue
@@ -182,7 +182,7 @@ function Entourage({ person, links }: { person: Member; links: R[] }) {
   return (
     <section className="panel kin-panel" id="entourage">
       <h2>Entourage de {person.nom}</h2>
-      <a href={'/personnages/' + person.id}>Lire la fiche de {person.nom}</a>
+      <a href={'/personnages/' + person.id+(mine?'?palais=lignage':'')}>Lire la fiche de {person.nom}</a>
       {['Parents', 'Enfants', 'Unions', 'Fraternités jurées']
         .filter((x) => groups.has(x))
         .map((group) => (
@@ -232,7 +232,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           <a href={directory}>Les lignages</a>
           <a href={'/maisons/' + id}>Voir la Maison {house.name}</a>
         </nav>
-        <form className="search" action={treeUrl(id)}>
+        <form className="search" action={mine?'/jeu/ma-maison/lignage':treeUrl(id)}>
           <input
             type="search"
             aria-label="Chercher dans cette Maison"
@@ -242,12 +242,12 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           />
           <button className="button">Rechercher</button>
         </form>
-        {selected && <Entourage person={selected} links={links} />}
+        {selected && <Entourage person={selected} links={links} mine={mine} />}
         {matches && (
           <section className="panel">
             <h2>Résultats pour « {term} »</h2>
             {matches.length ? (
-              <MemberLinks members={matches} />
+              <MemberLinks mine={mine} members={matches} />
             ) : (
               <Empty>Aucune fiche publique à ce nom dans la Maison.</Empty>
             )}
@@ -265,17 +265,17 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
         {branches.map((b) => (
           <section key={b.id} id={b.id} className="panel lineage-branch">
             <h3>{b.title}</h3>
-            <DynastyTree members={b.members} links={b.links as DynastyRecord[]} focus={selected?.id} />
+            <DynastyTree mine={mine} members={b.members} links={b.links as DynastyRecord[]} focus={selected?.id} />
             <details>
               <summary>Voir les fiches de cette branche en liste</summary>
-              <MemberLinks members={b.members} />
+              <MemberLinks mine={mine} members={b.members} />
             </details>
           </section>
         ))}
         {!!isolated.length && (
           <section id="sans-lien" className="panel lineage-branch">
             <h2>Fiches sans lien publié</h2>
-            <MemberLinks members={isolated} />
+            <MemberLinks mine={mine} members={isolated} />
           </section>
         )}
         {!members.length && (

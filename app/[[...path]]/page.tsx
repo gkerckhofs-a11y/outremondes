@@ -1,3 +1,4 @@
+import { HousePalace } from '../../ui/house-palace'
 import { Today, Career, CourtHub } from '../../ui/player-home'
 import { member } from '../../lib/politics'
 import { Auctions } from '../../ui/auctions'
@@ -66,7 +67,7 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
           suite.set(k,v.slice(0,220))
       }
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
@@ -89,7 +90,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
         notFound()
       case 'maisons':
-        if (id && third === 'lignage') return <Lineage id={id} q={q} />
+        if (id && third === 'lignage') return <Lineage id={id} q={q} mine={Boolean(a && (await member(pool(),a.id))?.house===id)}/>
         return <Houses id={id} a={a} q={q} />
       case 'personnages':
         if (!id) notFound()
@@ -109,7 +110,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (route === 'bibliotheque' && id === 'complaintes' && !third) return <ChantShelf q={q}/>
         if (route === 'bibliotheque' && id === 'wiki') return <Wiki slug={third} a={a} query={q.q} />
         if (route === 'bibliotheque' && id === 'lignages' && third)
-          return <Lineage id={third} q={q} />
+          return <Lineage id={third} q={q} mine={Boolean(a && (await member(pool(),a.id))?.house===third)}/>
         if (route === 'bibliotheque' && id === 'contribuer')
           return <Contributions a={privatePage()} q={q} />
         return <Library path={path} q={q} a={a} />
@@ -129,6 +130,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (id==='ma-maison') return <HousePalace a={privatePage()} q={third==='lignage'?{...q,onglet:'lignage'}:q}/>
         if (!id) return <Today a={privatePage()}/>
         if (id === 'correspondances') return <Politics a={privatePage()} q={{...q,vue:'lettre',dossier:''}}/>
         if (id === 'metier') return <Career a={privatePage()}/>
@@ -174,7 +176,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
-        return <Terminal a={privatePage()} section={id} tab={third === 'lignage' ? third : q.onglet} />
+        return <Terminal a={privatePage()} section={id} />
       case 'regie':
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
