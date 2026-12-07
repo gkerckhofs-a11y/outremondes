@@ -35,13 +35,21 @@ export function DynastyTree({
 }) {
   const graph = useMemo(() => dynastyGraph(members, links), [members, links])
   const layout = useMemo(() => dynastyLayout(graph), [graph])
-  const [selectedId, setSelectedId] = useState(focus || graph.people[0]?.id || '')
+  const [selectedId, setSelectedId] = useState(focus || layout.people.find((p) => p.generation === 0)?.id || graph.people[0]?.id || '')
   const [zoom, setZoom] = useState(1)
   const [expanded, setExpanded] = useState(false)
   const [query, setQuery] = useState('')
   const canvas = useRef<HTMLDivElement>(null)
   const selected = layout.people.find((p) => p.id === selectedId) || layout.people[0]
   const lookup = useMemo(() => new Map(layout.people.map((p) => [p.id, p])), [layout])
+  useEffect(() => {
+    const initial = lookup.get(focus || layout.people.find((p) => p.generation === 0)?.id || '')
+    const port = canvas.current
+    if (initial && port) {
+      port.scrollLeft = Math.max(0, initial.x + NODE_WIDTH / 2 - port.clientWidth / 2)
+      port.scrollTop = Math.max(0, initial.y + NODE_HEIGHT / 2 - port.clientHeight / 2)
+    }
+  }, [focus, lookup, layout])
   const matches = query.trim()
     ? layout.people.filter((p) =>
         normalized(p.name + ' ' + p.houseName).includes(normalized(query.trim())),
