@@ -26,7 +26,7 @@ export async function SocialCalendar({a,house}:{a:Actor;house:string}) {
       <Area name="texte" label="Carton d’invitation en personnage" required/><Area name="pratique" label="Lieu et consignes hors-jeu, visibles après acceptation"/>
       <Btn>Créer la réception</Btn></Form></details>
     <h2>Mon calendrier</h2>{!events.length&&<Empty>Vos réceptions et vos invitations apparaîtront ici.</Empty>}
-    {events.map(e=><Panel key={e.id} title={e.title}><p>{e.kind} · {e.host_name} · {new Date(e.starts_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
+    {events.map(e=><Panel key={e.id} title={e.title} id={'reception-'+e.id}><p>{e.kind} · {e.host_name} · {new Date(e.starts_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
       <p className="political-prose">{e.invitation}</p>{e.practical&&<p className="political-prose"><strong>Informations pratiques</strong><br/>{e.practical}</p>}
       {e.meeting?<p><a className="button secondary" href={eventUrl(e.id)}>Ouvrir la rencontre</a> · {e.meeting}{e.reply&&' · '+e.reply}</p>:e.cancelled?<p>Réception annulée.</p>:e.mine?<><Form action="social" back={back} values={{operation:'inviter',id:e.id}}><Select label="Inviter un personnage" name="destinataire" items={contacts} required/><Btn>Envoyer le carton</Btn></Form>
       {pilot&&<Act event={e.id} op="préparer" label="Préparer le programme de cette réception"/>}<ul>{invitations.filter(g=>g.reception===e.id).map(g=><li key={g.guest}>{g.name} · {g.reply}</li>)}</ul>

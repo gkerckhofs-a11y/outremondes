@@ -1,3 +1,4 @@
+import { warEnabled } from '../lib/war-command'
 import { notFound } from 'next/navigation'
 import { chartedWorlds } from '../lib/atlas'
 import { campaignExercise, exerciseLegion, exerciseTitle } from '../lib/campaign-exercise'
@@ -48,14 +49,15 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
       <CampaignReplay chapters={[chapter]}/>
     </Page>
   }
+  const operations=!!a && await warEnabled(db)
   const data=await warTable(db,a,staff,official || presentation)
   const world = data.worlds.find(w=>w.id===worldId)
   const region = world?.system ?? systems.find(s=>s.id===systemId)?.name ?? ''
   return <Page title={official?'Carte stratégique de l’Imperium':'Table de guerre'} kicker={staff?'Atlas du greffe':official?'Atlas impérial · Carte officielle':presentation?'Projection publique':'Atlas impérial'}>
     {official && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
     <WarTable {...data} initialOrbit={!!region && data.orbital && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation}/>
-    <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?"/jeu/table-de-guerre":"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Ouvrir ma Table de guerre":"Se connecter pour commander"}</a> : <a href="/carte">Carte officielle</a>}
-      {!official && <><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
+    <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?"/jeu/table-de-guerre":"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Ouvrir ma Table de guerre":"Se connecter à la Table de guerre"}</a> : <a href="/carte">Carte officielle</a>}
+      {!official && <><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
       <a href={exercisePath}>Campagne d’exercice · La campagne de Ronce</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
     <Archives cycles={data.cycles} base={base} projection={presentation}/>
   </Page>

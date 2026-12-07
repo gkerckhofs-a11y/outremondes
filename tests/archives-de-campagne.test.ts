@@ -83,6 +83,15 @@ async function freshDatabase(name:string) {
   return new pg.Pool({connectionString:url.href})
 }
 
+test('Une occupation de fief ducal sur la cible empêche la restauration',async()=>{
+  const target=await freshDatabase('occupation_cible')
+  try {
+    await target.query("UPDATE fiefs SET controller='ordan' WHERE id='veyr'")
+    await assert.rejects(restore(target,await snapshot(pool())), /base cible contient une configuration/)
+    assert.equal((await one(target,"SELECT controller FROM fiefs WHERE id='veyr'"))?.controller,'ordan')
+  } finally {await closeTestPool(target)}
+})
+
 test('Une restauration sur une base neuve reproduit chaque position et chaque issue publiées',async()=>{
   const original=await readCampaignChapter(pool(),1)
   assert.ok(original && !original.partial)

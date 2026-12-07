@@ -1,7 +1,6 @@
 import { rankLabel } from '../lib/identity'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Room } from '../lib/court'
-import { CourtLinks } from './court-navigation'
 import { catalogue } from '../lib/catalogue'
 export const homePath = '/accueil'
 export type Search = Record<string, string>
@@ -183,9 +182,9 @@ export function Page({
     </main>
   )
 }
-export function Panel({ title, children }: { title?: string; children: ReactNode }) {
+export function Panel({ title, children, id }: { title?: string; children: ReactNode; id?: string }) {
   return (
-    <section className="panel">
+    <section className="panel" id={id}>
       {title && <h2>{title}</h2>}
       {children}
     </section>
@@ -229,13 +228,6 @@ export function Portrait({ id, name }: { id?: string; name: string }) {
       }
     />
   ) : null
-}
-export function GameNav() {
-  return (
-    <nav className="subnav terminal-nav" aria-label="Terminal">
-      <CourtLinks game />
-    </nav>
-  )
 }
 export function FamilyList({ items }: { items: R[] }) {
   if (!items.length) return <Empty>Aucun lien reconnu à afficher.</Empty>

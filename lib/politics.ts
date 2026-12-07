@@ -125,6 +125,7 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING RETURNING id`,
       [docId,a.id,recipient,thread,forum,field(f,'titre',140),field(f,'texte',5000)])
     if (recipient && added) await notify(db,recipient,'Une missive vous attend dans les Correspondances.')
+    if (recipient) return '/jeu/correspondances?onglet=envoyees#missive-'+docId
     return thread?home+'?dossier='+thread:home+'?vue='+mode
   }
   if(op==='pétition') {

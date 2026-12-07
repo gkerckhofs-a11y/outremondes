@@ -16,7 +16,7 @@ import { possessionQrLabels } from '../lib/possession-qr'
 import { possessionTradeDesk } from '../lib/possession-trade'
 import { exchangesPath, PossessionTrades } from './possession-trades'
 import { QrScope } from './possession-qr-scope'
-import { Area, Btn, Empty, Form, GameNav, Input, LinkBtn, Page, Panel, Select, type Search } from './shared'
+import { Area, Btn, Empty, Form, Input, LinkBtn, Page, Panel, Select, type Search } from './shared'
 
 export const possessionsPath = '/jeu/possessions'
 const officePath = '/regie/possessions'
@@ -180,7 +180,7 @@ export async function PossessionsPage({ a, q }: { a: Actor; q: Search }) {
   if (!tradeView && q.objet && !item) notFound()
   const layout = (title: string, content: ReactNode) => (
     <Page title={title} kicker="Terminal du personnage" room={rooms.guildes}>
-      <GameNav />
+
       <nav className="subnav" aria-label="Possessions et échanges">
         <a href={possessionsPath} aria-current={tradeView ? undefined : 'page'}>Mes possessions</a>
         {(active || tradeDesk) && <a href={exchangesPath} aria-current={tradeView ? 'page' : undefined}>Échanges et comptoir</a>}

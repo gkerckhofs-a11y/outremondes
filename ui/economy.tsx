@@ -15,7 +15,7 @@ import { materials, names, profiles, projectCosts, relief, yieldLabel, type Prof
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
 import { activityPoints } from '../lib/individual-pa'
-import { Btn, Empty, Form, GameNav, Page, Panel, Select, type R, type Search } from './shared'
+import { Btn, Empty, Form, Page, Panel, Select, type R, type Search } from './shared'
 import { ActivityBalance, argentierDesk, DistributionDesk } from './individual-treasury'
 import { CreditLetters } from './individual-letters'
 
@@ -106,7 +106,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     if (!mayOpenDesk) notFound()
     return (
       <Page title="Bureau de l’Argentier" kicker={'Maison ' + member.name} room={room}>
-        <GameNav />
+
         <EconomicNav active={argentierDesk} treasury />
         <CycleLine cycle={cycle} />
         {distribution && <DistributionDesk office={distribution} account={a.id} />}
@@ -128,7 +128,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
       string_agg((CASE WHEN m.credit=$1 THEN '+' ELSE '−' END)||m.quantity||' '||m.resource,' · ' ORDER BY m.line) AS changes
     FROM eco_moves m JOIN eco_operations o ON o.id=m.operation WHERE $1 IN(m.credit,m.debit)
     GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT 20`, [owner]) : []
-  return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><GameNav /><EconomicNav active={stewardship} treasury={mayOpenDesk} /><CycleLine cycle={cycle} />
+  return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><EconomicNav active={stewardship} treasury={mayOpenDesk} /><CycleLine cycle={cycle} />
     <div className="cols eco-wallets"><Panel title="Ma bourse">{cycle ? <p className="eco-figure">{purse.find(p => p.resource === 'C')?.available ?? 0} <small>{countText(purse.find(p => p.resource === 'C')?.available, 'crédit personnel', 'crédits personnels')}</small></p> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
       {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}{points && <ActivityBalance points={points} />}</Panel>
       {rights.read && cycle && <Panel title="Trésor de la Maison"><p className="eco-figure">{collective.find(p => p.resource === 'C')?.available ?? 0} <small>crédits disponibles</small></p><p>{mode?.mode ?? 'Mode à la prochaine ouverture'} · Cycle {cycle.number}</p></Panel>}</div>
@@ -160,7 +160,7 @@ export async function Market({ a }: { a: Actor }) {
   if (rights.manage && member.skills.includes('NEGOCE')) sellers.push({ key: 'maison', name: 'Stocks de la Maison', wallet: house })
   const offers = cycle?.trading ? await localOffers(db, cycle.number) : []
   const balance = await available(db, personal, 'C')
-  return <Page title="Les Comptoirs" room={rooms.guildes} kicker="Bourse des matières"><GameNav /><EconomicNav active={market} /><CycleLine cycle={cycle} />
+  return <Page title="Les Comptoirs" room={rooms.guildes} kicker="Bourse des matières"><EconomicNav active={market} /><CycleLine cycle={cycle} />
     <Panel title="Offres au dépôt"><p>Le prix couvre le lot entier. La remise se fait sur place à la signature. Ma bourse · {balance} C.</p>
       {offers.length ? offers.map(o => {
         const mine = o.seller === personal || rights.manage && o.seller === house
@@ -240,7 +240,7 @@ export async function Freight({ a }: { a: Actor }) {
   const stock = rights.manage ? await holdings(db, houseAccount(home)) : []
   const starts = worlds.filter(w => worlds.some(v => w.system_name === v.system_name && v.id !== w.id))
   return <Page title="Les Convois" kicker={'Maison ' + member.name} room={await houseRoom(db, home)}>
-    <GameNav /><EconomicNav active={freight} /><CycleLine cycle={cycle} />
+    <EconomicNav active={freight} /><CycleLine cycle={cycle} />
     {rights.read ? <><Panel title="Carnet des transports">
       {shipments.length ? shipments.map(c => <article key={c.id} className="article">
         <h3>{c.start} → {c.finish}</h3><p>Cycle {c.cycle} · {c.state} · {stockText({ V: c.v, A: c.a, N: c.n })}</p>

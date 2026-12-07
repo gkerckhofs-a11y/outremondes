@@ -48,6 +48,8 @@ before(async () => {
   cluster = await startCluster()
   Object.assign(process.env, { DATABASE_URL: cluster.url, CAMPAIGN_KIND: 'test' })
   await migrate()
+  // This scenario starts before three fictional investitures and measures their deposits.
+  await pool().query("UPDATE fiefs SET holder=NULL,ancestral=NULL,controller=NULL WHERE ancestral IN ('valdrenn','varkhan','sereim')")
   await transaction(seedAtlasReview)
   steward = await member('valdrenn', true); steward.elevated = true
   deputy = await member('valdrenn', true, false); regular = await member('valdrenn', false)

@@ -4,7 +4,7 @@ import { rooms } from '../lib/court'
 import { pool, type Actor } from '../lib/db'
 import { explorationDesk, explorationDetail } from '../lib/exploration'
 import { explorationSiteOffice } from '../lib/exploration-sites'
-import { Btn, Empty, Form, GameNav, Input, Page, Panel, Select, type Search } from './shared'
+import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
 
 const explorerPath = '/jeu/exploration'
 const registryPath = '/regie/exploration'
@@ -137,7 +137,7 @@ export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
   if (!desk || (q.expedition && !expedition) || (!desk.enabled && !desk.expeditions.length && !expedition)) notFound()
   return (
     <Page title={expedition?.title || 'Exploration planétaire'} kicker="Terminal du personnage" room={rooms.atlas}>
-      <GameNav />
+
       <nav className="subnav" aria-label="Exploration et déplacements">
         <a href={explorerPath} aria-current={expedition ? undefined : 'page'}>Exploration</a>
         <a href="/jeu/voyages">Voyages</a>
