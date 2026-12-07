@@ -143,6 +143,7 @@ export async function checkBrowser(
         for (const label of [
           'Intendance',
           'Conseil',
+          'Salle de guerre',
           'Lignage',
           'Compagnons',
           'Domaines',
@@ -154,6 +155,16 @@ export async function checkBrowser(
               .count()) > 0,
             'Onglet ' + label,
           )
+        await page.goto(origin+'/jeu/ma-maison?onglet=guerre')
+        const palace=page.getByRole('navigation',{name:'Dans ma Maison'})
+        assert.equal(await palace.getByRole('link',{name:'Salle de guerre'}).getAttribute('aria-current'),'location')
+        await page.getByText('Les opérations sont indisponibles pour cette campagne.',{exact:false}).first().waitFor()
+        await palace.getByRole('link',{name:'Intendance'}).click()
+        await page.getByRole('table',{name:'Flux en crédits par cycle'}).waitFor()
+        await palace.getByRole('link',{name:'Domaines'}).click()
+        const image=page.locator('.palace-domain>img').first()
+        await image.scrollIntoViewIfNeeded()
+        assert.ok(await image.evaluate(async (node)=>{const img=node as HTMLImageElement;await img.decode();return img.getBoundingClientRect().width<=320 && img.naturalWidth>=img.getBoundingClientRect().width}))
       }
     } finally {
       await browser.close()

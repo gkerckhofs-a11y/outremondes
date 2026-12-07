@@ -108,6 +108,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const house = view === 'conseil' ? await houseRoom(db, m.house) : undefined
   const room = house || (chamber ? rooms[chamber] : view === 'lois' ? rooms.imperial :
     view === 'saison' || view === 'agora' || view === 'lettre' ? rooms[view] : undefined)
+  if(q.salon==='guerre') redirect('/jeu/ma-maison?onglet=guerre')
   const salon=q.salon||'salle'
   if(view==='conseil' && !councilRooms.some(([key])=>key===salon))notFound()
   const layout=(children:ReactNode)=><Page title={current?.title || (view==='conseil' ? councilRooms.find(([key])=>key===salon)?.[1] : chamber ? label(chamber) : sections[view as keyof typeof sections])}
@@ -200,7 +201,6 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   }
   const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
   const h=(await one(db,'SELECT id,listed,state FROM houses WHERE id=$1',[m.house]))!
-  if(salon==='guerre') return await warEnabled(db)?<WarRoom a={a}/>:layout(<Panel title="Commandement militaire"><p>Les opérations militaires ne sont pas ouvertes pour cette campagne.</p><a href="/carte">Consulter la carte stratégique</a></Panel>)
   if(salon==='actes') return layout(<Panel title="Décisions et versions closes"><Dossiers items={cases.filter(d=>d.state!=='débat')}/><a href="/jeu/registre">Consulter mes actes de lignage</a></Panel>)
   if(salon==='scrutins') {
     const polls=await rows(db,`SELECT p.document,p.result,p.closes_at,t.title,t.version,v.account IS NOT NULL eligible FROM political_polls p JOIN political_texts t ON t.id=p.document

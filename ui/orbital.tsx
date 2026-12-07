@@ -9,16 +9,17 @@ import { publicWorlds } from '../lib/atlas'
 import { adjacent, orbitId, orbitalCycle } from '../lib/war-orbit'
 import { systems, systemById } from '../lib/gate-network'
 import { Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
-const back='/jeu/flottilles'
+
 const name=(system:string)=>systemById.get(system)?.name??system
 type Choice = [string,string]
 
-export async function OrbitalDesk({a}:{a:Actor}) {
+export async function OrbitalDesk({a,withinPalace=false}:{a:Actor;withinPalace?:boolean}) {
+  const back=withinPalace?'/jeu/ma-maison?onglet=guerre&salon=logistique':'/jeu/flottilles'
   const db=pool(),cycle=await latestCycle(db),person=await activeMember(db,a.id)
   if(!cycle || !person || !await orbitalCycle(db,cycle.number)) notFound()
   const n=cycle.number,canSign=await isLord(db,person),visible=new Set((await publicWorlds(db)).map(w=>w.id))
   const sites=(await warMap(db,n)).filter(s=>!s.protected&&(visible.has(s.id)||s.holder===person.house))
-  const fleet=await rows(db,`SELECT g.id,g.house,h.name AS banner,g.orbit,coalesce(g.display_name,'Flottille de '||h.name) AS name,
+  const fleet=await rows(db,`SELECT g.id,g.house,h.name AS banner,g.orbit,g.description,coalesce(g.display_name,'Flottille de '||h.name) AS name,
     count(u.id)::int size FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
     JOIN houses h ON h.id=g.house WHERE g.orbit IS NOT NULL AND (h.listed OR g.house=$1) GROUP BY g.id,h.name ORDER BY g.orbit`,[person.house])
   const pictures=await publishedFormationImages(db,fleet.map(g=>g.id))
@@ -29,7 +30,7 @@ export async function OrbitalDesk({a}:{a:Actor}) {
   const localArmies=await rows(db,`SELECT g.id,g.house,f.system_name AS system,coalesce(g.display_name,'Légion de '||f.name) AS name
     FROM war_groups g JOIN fiefs f ON f.id=g.place JOIN houses h ON h.id=g.house WHERE f.id=ANY($1) AND (h.listed OR g.house=$2) ORDER BY g.id`,[sites.map(s=>s.id),person.house])
   const officers=canSign?await rows(db,"SELECT account,name FROM pro_players WHERE house=$1 AND 'COMMANDEMENT'=ANY(skills) ORDER BY name,id",[person.house]):[]
-  return <Page title="Commandement orbital" kicker={'Cycle '+n}><nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>
+  return <Page title="Commandement orbital" kicker={'Cycle '+n}>{!withinPalace && <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
     <Panel title="Flottilles en station">{!fleet.length && <Empty>Le premier lancement demande un chantier naval actif et une escadre financée depuis l’Intendance.</Empty>}
     {await Promise.all(fleet.map(async g=>{
       const right=await commandRight(db,a.id,g.id,n)
@@ -49,7 +50,7 @@ export async function OrbitalDesk({a}:{a:Actor}) {
         {action:'bloquer',label:'Bloquer un fief',targets:ownZones.includes(g.orbit)?local.filter(s=>s.controller!==g.house && (right?.mode==='Expansion'||s.holder===g.house)).map(s=>[s.id,s.name]):[]},
       ]
       const repli=neighbours.filter(([id])=>ownZones.includes(id))
-      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p><StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
+      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
         {right && <p>Ordre en cours · {previous?.instructions.action??'tenir'}</p>}
         {right && cycle.trading && modes.filter(m=>(!right.loan||['tenir','défendre'].includes(m.action))&&(!m.targets||m.targets.length)&&(!m.groups||m.groups.length)).map(m=>
           <details className="record" key={m.action}><summary>{m.label}</summary><Form action="orbite" back={back} values={{operation:'ordre',groupe:g.id,cycle:n,version:previous?.revision??0,ordre:m.action}}>
@@ -67,7 +68,7 @@ export async function OrbitalDesk({a}:{a:Actor}) {
             <p>{['attaquer','naviguer','soutenir','transporter'].includes(m.action)?'1 C de mobilisation. Le passage effectué transfère 3 C aux Passeurs et consomme 1 N de leur réserve.':m.action==='réorganiser'?'Si des escadres traversent, le départ coûte 1 C de mobilisation, 3 C et 1 N aux conditions des Passeurs. La réception seule est gratuite.':m.action==='bloquer'?'Mobilisation · 1 C.':'Aucun coût de mouvement.'}</p>
             <Btn>Sceller cet ordre</Btn></Form></details>)}
         {cycle.trading && units.length>0 && canSign && g.house===person.house && <details><summary>Nom, commandement et entretien</summary>
-          <Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" required/><Btn>Nommer</Btn></Form>
+          <Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" value={g.name} required/><label>Notice RP<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
           {right && <Form action="guerre" back={back} values={{operation:'officiers',cycle:n,groupe:g.id,version:right.revision}}>
             <Select name="officier" label="Amiral" value={right.officer??''} items={officers.map(p=>[p.account,p.name])}/><Select name="suppleant" label="Suppléant" value={right.deputy??''} items={officers.map(p=>[p.account,p.name])}/><Btn>Nommer le commandement</Btn></Form>}
           {units.map((u,i)=><Form action="guerre" back={back} key={u.id} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>

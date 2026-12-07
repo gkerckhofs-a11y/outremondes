@@ -1,11 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Action, Order } from '../lib/war-resolver'
 
 type Place = { id: string; name: string; holder: string; controller: string; fort?:boolean }
 const labels: Record<Action, string> = { tenir: 'Tenir', défendre: 'Défendre', marcher: 'Marcher', attaquer: 'Attaquer', soutenir: 'Soutenir', assiéger:'Assiéger le bastion', réorganiser:'Réorganiser les cohortes' }
-export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority, back = '/jeu/armees', v2=false, units=[],loan=false }: {
-  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number; back?:string; v2?:boolean; units?:string[];loan?:boolean
+export function OrderForm({ cycle, army, house, mode, origin, sites, initial, depot, revision, priority, back = '/jeu/armees', v2=false, units=[],loan=false,mapTarget,onTargets,draft }: {
+  cycle: number; army: string; house: string; mode: string; origin: string; sites: Place[]; initial: Order; depot: string; revision: number; priority: number; back?:string; v2?:boolean; units?:string[];loan?:boolean; draft?:boolean; mapTarget?:string;onTargets?:(ids:string[])=>void
 }) {
   const [action, setAction] = useState<Action>(initial.action), [target, setTarget] = useState(initial.target || '')
   const [r1, setR1] = useState(initial.retreats?.[0] || ''), [r2, setR2] = useState(initial.retreats?.[1] || '')
@@ -16,11 +16,13 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
   const friends = sites.filter(s => s.id !== origin && s.controller === house)
   const depots = sites.filter(s => s.holder === house && s.controller === house)
   const options = (xs: Place[]) => xs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
+  useEffect(()=>{if(mapTarget)setTarget(mapTarget)},[mapTarget])
   const occupation = attack && Boolean(target) && sites.find(s => s.id === target)?.holder !== house
   return <form className="form" action="/action/guerre" method="post">
-    {Object.entries({ retour: back, operation: 'ordre', cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-    <label>Ordre du groupe<select name="ordre" value={action} onChange={e => { setAction(e.target.value as Action); setTarget('') }}>
+    {Object.entries({ retour: back, cycle, groupe: army, version: revision }).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
+    <label>Ordre du groupe<select name="ordre" value={action} onChange={e => { setAction(e.target.value as Action); setTarget(''); onTargets?.([]) }}>
       {Object.entries(labels).filter(([a])=>(v2||!['assiéger','réorganiser'].includes(a))&&(!loan||['tenir','défendre','soutenir'].includes(a))).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+    {needsTarget && onTargets && targets.length>0 && <button type="button" onClick={()=>onTargets(targets.map(s=>s.id))}>Choisir sur la carte</button>}
     {needsTarget && <label>Fief visé<select name="cible" required value={target} onChange={e => setTarget(e.target.value)}>
       <option value="">Choisir un fief</option>{options(targets)}</select></label>}
     {reorganize && <fieldset><legend>Cohortes à détacher ou à accueillir</legend>
@@ -50,6 +52,8 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
       {action === 'marcher' && <p>1 crédit si la marche a lieu. Une place déjà occupée ou disputée suspend le déplacement.</p>}
       {r1 && <p>1 crédit réservé pour les deux choix de repli, débité si le groupe se replie.</p>}
       <small>L’entretien passe avant les ordres. La résolution prend en compte les ordres adverses au gel.</small></div>
-    <button className="button" type="submit">{revision ? 'Remplacer l’ordre scellé' : 'Sceller mon ordre'}</button>
+    {draft && <p className="notice">Brouillon personnel enregistré.</p>}
+    <button className="button" type="submit" name="operation" value="brouillon">Enregistrer le brouillon</button>
+    <button className="button" type="submit" name="operation" value="ordre">{revision ? 'Remplacer l’ordre scellé' : 'Sceller mon ordre'}</button>
   </form>
 }

@@ -1,6 +1,7 @@
 import { publishedFormationImages } from '../lib/formation-commissions'
 import { commissionLink } from '../lib/formation-art'
 import { StudioPrint } from './formation-studio'
+import { chartedWorlds } from '../lib/atlas'
 import { battleArt } from '../lib/battle-art'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -13,7 +14,7 @@ import { OrderForm } from './war-order'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
 const desk = '/jeu/armees', office = '/regie/guerres'
-export async function WarRoom({ a }: { a: Actor }) {
+export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:string; back?:string }) {
   const db = pool()
   if (!await warEnabled(db)) notFound()
   const m = await activeMember(db, a.id)
@@ -22,8 +23,8 @@ export async function WarRoom({ a }: { a: Actor }) {
   const orbital=await orbitalCycle(db,n)
   const v2=await cohortsEnabled(db,n)
   const sites = await warMap(db, n), lord = await isLord(db, m), label = (id: string) => sites.find(s => s.id === id)?.name || id
-  if (!sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
-  const groups = await rows(db, `SELECT g.id,g.display_name,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
+  if (!section && !sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
+  const groups = await rows(db, `SELECT g.id,g.display_name,g.description,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
     FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
   const pictures=await publishedFormationImages(db,groups.map(g=>g.id))
   const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
@@ -35,23 +36,25 @@ export async function WarRoom({ a }: { a: Actor }) {
       OR ($3 AND EXISTS(SELECT FROM war_commands cmd JOIN war_warrants w ON w.house=r.house AND w.cycle=cmd.cycle AND w.active
         WHERE cmd.cycle=r.cycle AND cmd.army=r.army AND $4::uuid IN(cmd.officer,cmd.deputy))))
     ORDER BY r.cycle DESC,r.army`, [m.house,lord,m.skills.includes('COMMANDEMENT'),a.id])
-  return <Page title="Conseil de guerre" room={room} kicker={m.name}>
-    <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>
+  const landscape=new Map((!section||section==='rapports'?await chartedWorlds(db):[]).map(w=>[w.id,w]))
+  return <Page title={section==='rapports'?'Rapports militaires':section==='ordres'?'Ordres du cycle':section==='logistique'?'Logistique et entretien':'État-major'} room={room} kicker={m.name}>
+    {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
-    <section id="armees"><Panel title="Armées de la Maison">
+    {section!=='rapports' && <section id="armees"><Panel title="Armées de la Maison">
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
       {!groups.length && <Empty>Aucune légion stationnée sur la carte d’essai. L’intendance présente les projets disponibles.</Empty>}
       {await Promise.all(groups.map(async g => {
         const c = await commandRight(db, a.id, g.id, n)
         const o = c ? await one(db, 'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2', [n, g.id]) : undefined
+        const draft = c && cycle?.trading ? await one(db,'SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,g.id,a.id]) : undefined
         const local = sites.filter(s => !s.protected && s.system === sites.find(v => v.id === g.place)?.system)
         const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
-          <StudioPrint kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
-          {v2 && lord && cycle?.trading && <details><summary>Nom et entretien des cohortes</summary><Form action="guerre" back={desk} values={{operation:'nommer',cycle:n,groupe:g.id}}>
-            <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><Btn>Nommer</Btn></Form>
-            {units.map((u,i)=><Form key={u.id} action="guerre" back={desk} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
+          {g.description && <p>{g.description}</p>}<StudioPrint kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
+          {v2 && lord && cycle?.trading && <details><summary>Nom et entretien des cohortes</summary><Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}>
+            <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><label>Notice RP<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
+            {units.map((u,i)=><Form key={u.id} action="guerre" back={back} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
               <h4>Cohorte {i+1}</h4><Select name="choix" label="À la clôture" value={u.release?'licencier':'conserver'} items={[[ 'conserver','Entretenir'],['licencier','Licencier']]} required/>
               <label>Priorité (1 en premier)<input type="number" name="priorite" min={1} max={999} defaultValue={u.priority??999} required/></label><Btn>Enregistrer le choix</Btn></Form>)}</details>}
           <p>{v2 && !lord && !c ? '?' : g.size} {v2?'cohorte(s)':g.size === 1 ? 'légion' : 'légions'} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
@@ -59,32 +62,35 @@ export async function WarRoom({ a }: { a: Actor }) {
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
             <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
-              depot={o?.instructions.depot || g.depot} initial={o?.instructions || { action: 'tenir' }} revision={o?.revision || 0} priority={o?.priority || 100} /></details>}
-          {lord && c && cycle?.trading && <details className="record"><summary>Officier et suppléant</summary>
-            <Form action="guerre" back={desk} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
-              <Select name="officier" label="Officier" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
+              draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={(draft??o)?.instructions || { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
+          {lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
+            <Form action="guerre" back={back} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
+              <Select name="officier" label="Général" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
               <Select name="suppleant" label="Suppléant" value={c.deputy || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
               <Btn>Enregistrer les charges</Btn></Form></details>}
           {!c && cycle?.trading && <p>{warrant ? 'Les officiers mandatés préparent les ordres de ce groupe.' : 'La Maison attend l’enregistrement d’une décision de son Conseil pour ce cycle.'}</p>}
         </article>
       }))}
-    </Panel></section>
-    <Panel title="Carte de campagne"><ul className="eco-list">{sites.map(s => <li key={s.id}><span>{s.name}<small>{s.system} · {s.protected ? 'Hors opérations' : s.holder === s.controller ? 'Contrôle légitime' : 'Sous occupation'}</small></span></li>)}</ul></Panel>
-    <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
+    </Panel></section>}
+    {!section && <Panel title="Carte de campagne"><ul className="eco-list">{sites.map(s => <li key={s.id}><span>{s.name}<small>{s.system} · {s.protected ? 'Hors opérations' : s.holder === s.controller ? 'Contrôle légitime' : 'Sous occupation'}</small></span></li>)}</ul></Panel>}
+    {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
       {reports.map(r => {
         const b = r.result
+        const field=landscape.get(b.bataille?.lieu??b.origine)
         if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
           <p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
+          {field && <a href={field.sheet.href}><img width={320} height={180} loading="lazy" src={field.sheet.landscape+'?largeur=640'} alt={field.sheet.alt}/></a>}
           <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
           {b.bataille?.verdict && <figure><img className="war-result" src={battleArt(b.bataille.verdict)} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}
-          {b.bataille && !b.bataille.verdict && <p>{b.bataille.type === 'rencontre' ? 'Rencontre' : 'Assaut'} · {b.bataille.issue} · Force {b.bataille.force} contre {b.bataille.forcesAdverses.join(' et ')}</p>}
+          {b.bataille && !b.bataille.verdict && <p>{b.bataille.type === 'rencontre' ? 'Rencontre' : 'Assaut'} · {b.bataille.issue}</p>}
           <p>Entretien réglé pour {b.entretenues} légion{b.entretenues > 1 ? 's' : ''} · {b.impayées} en défaut · {b.pertes} {b.pertes > 1 ? 'pertes' : 'perte'} au combat · {b.dissoutes} {b.dissoutes > 1 ? 'dissolutions' : 'dissolution'}.</p>
           <p>Opérations · {credits(b.mobilisation)}. Occupation · {credits(b.occupation)}.</p>
           {b.réserve && <p>Légions inactives regroupées à {label(b.réserve)}.</p>}
+          <p>{b.origine && <a href={'/jeu/ma-maison?onglet=guerre&monde='+encodeURIComponent(b.origine)}>Position de départ · {label(b.origine)}</a>}</p>
           <p>{b.repli ? 'Repli à ' + label(b.repli) : b.position ? 'Position finale · ' + label(b.position) : 'Groupe dissous'}</p>
         </details>
-      })}</Panel></section>
+      })}</Panel></section>}
   </Page>
 }
 export async function WarOffice({ a }: { a: Actor }) {

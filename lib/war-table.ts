@@ -12,8 +12,8 @@ import layout from '../data/table-de-guerre.json'
 import candidateRoutes from '../data/etude-adjacences-v3.json'
 import { houseShield, publishedCampaigns } from './campaign-replay'
 
-export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string;fort:boolean}[];initial:Order;depot:string;revision:number;priority:number;v2:boolean;units:string[];loan:boolean}
-export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;picture?:FormationImage;canCommission?:boolean;strength?:number;command?:boolean;sheet?:CommandSheet}
+export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string;fort:boolean}[];initial:Order;depot:string;revision:number;priority:number;draft?:boolean;v2:boolean;units:string[];loan:boolean}
+export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;description?:string;picture?:FormationImage;canCommission?:boolean;strength?:number;command?:boolean;sheet?:CommandSheet}
 export type TerritoryState = 'libre' | 'possession' | 'disputée' | 'inexplorée'
 export type Territory = {id:string;name:string;system:string;x:number;y:number;width:number;height:number;art:boolean;
   holder:string|null;holderName:string|null;shield:string|null;controller:string|null;occupierShield:string|null;occupied:boolean;
@@ -40,8 +40,8 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     l.name AS liege,c.id AS controller,c.name AS controller_name,c.image AS occupier_shield,
     f.holder IS DISTINCT FROM f.controller AND f.controller IS NOT NULL AS occupied,
     EXISTS(SELECT FROM eco_buildings b WHERE b.fief=f.id AND b.kind='fortification' AND b.active_from<=$2 AND NOT b.damaged) fort,
-    g.id AS army,g.display_name,owner.name AS army_house,owner.id AS army_house_id,owner.image AS army_shield,
-    CASE WHEN $4 THEN CASE WHEN p.published AND p.state='actif' AND p.house=g.house THEN nullif(p.sheet->>'nom','') END
+    g.id AS army,g.display_name,g.description,owner.name AS army_house,owner.id AS army_house_id,owner.image AS army_shield,
+    CASE WHEN $4 OR (NOT $3 AND g.house IS DISTINCT FROM $5::text) THEN CASE WHEN p.published AND p.state='actif' AND p.house=g.house THEN nullif(p.sheet->>'nom','') END
          ELSE coalesce(nullif(p.sheet->>'nom',''),officer.alias) END general
     FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id
     LEFT JOIN houses h ON h.id=f.holder AND ((h.listed AND h.state IN ('reconnu','historique')) OR $3) LEFT JOIN houses l ON l.id=h.overlord AND ((l.listed AND l.state IN ('reconnu','historique')) OR $3)
@@ -49,7 +49,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     LEFT JOIN war_groups g ON g.place=f.id LEFT JOIN houses owner ON owner.id=g.house AND ((owner.listed AND owner.state IN ('reconnu','historique')) OR $3)
     LEFT JOIN war_commands cmd ON cmd.army=g.id AND cmd.cycle=$2 LEFT JOIN accounts officer ON officer.id=cmd.officer
     LEFT JOIN people p ON p.account=officer.id
-    WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve')) ORDER BY f.system_name,f.id`,[ids,n,registry,projection])
+    WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve')) ORDER BY f.system_name,f.id`,[ids,n,registry,projection,member?.house??null])
   const legionArt=await publishedFormationImages(db,facts.filter(f=>f.army && f.army_house).map(f=>f.army))
   const chartedNames=new Map<string,string>(facts.map(r=>[r.id,byId.get(r.id)?.name||r.name]))
   const worlds:Territory[]=[]
@@ -58,7 +58,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     const width=sys?.big?116:160,height=sys?.big?76:79
     let counter:Counter|undefined
     if(f.army && f.army_house) {
-      counter={id:f.army,name:f.display_name||'Légion de '+(w?.name||f.name),house:f.army_house,houseId:f.army_house_id,shield:houseShield(f.army_house_id,f.army_shield),general:f.general,picture:legionArt.get(f.army)}
+      counter={id:f.army,name:f.display_name||'Légion de '+(w?.name||f.name),house:f.army_house,houseId:f.army_house_id,shield:houseShield(f.army_house_id,f.army_shield),general:f.general,description:f.description,picture:legionArt.get(f.army)}
       if(member?.house===f.army_house_id) counter.canCommission=true
       const right=!a || projection || staff ? undefined : await commandRight(db,a.id,f.army,n)
       if(!projection && (staff || right)) {
@@ -66,11 +66,13 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
         counter.command=Boolean(right && cycle?.trading)
         if(right && cycle?.trading){
           const own=await one(db,'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2',[n,f.army])
+          const draft=await one(db,'SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,f.army,a.id])
+          const briefing=draft??own
           const sites=militarySites.filter(s=>chartedNames.has(s.id) && !s.protected && s.system===f.system_name).map(s=>({id:s.id,name:chartedNames.get(s.id)!,holder:s.holder,controller:s.controller,fort:s.fort}))
           // The orbital desk owns a coupled order. Never turn it silently into a local replacement.
           if(sites.some(s=>s.id===f.id) && !own?.instructions.carrier) counter.sheet={cycle:n,army:f.army,house:right.house,mode:right.mode,
-            origin:f.id,sites,loan:!!right.loan,initial:own?.instructions??{action:'tenir'},depot:own?.instructions.depot??right.depot,
-            revision:own?.revision??0,priority:own?.priority??100,units:(await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL ORDER BY born,id',[f.army])).map(u=>String(u.id)),v2:!!await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$1",[n])}
+            origin:f.id,sites,loan:!!right.loan,initial:briefing?.instructions??{action:'tenir'},depot:briefing?.instructions.depot??right.depot,
+            revision:own?.revision??0,priority:briefing?.priority??100,draft:!!draft,units:(await rows(db,'SELECT id FROM war_units WHERE army=$1 AND retired IS NULL ORDER BY born,id',[f.army])).map(u=>String(u.id)),v2:!!await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$1",[n])}
         }
       }
     }
@@ -100,9 +102,9 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
   const links=gates.map(g=>{const a=systemById.get(g.a)!.name,b=systemById.get(g.b)!.name;return {a,b,points:tracks[gateId(a,b)]||[systems.find(s=>s.name===a)!.hub,systems.find(s=>s.name===b)!.hub]}})
   const flotillas=orbital?await rows<{id:string;name:string;house:string;houseId:string;system:string;strength:number;admiral:string|null;shield:string|null}>(db,`
     SELECT g.id,coalesce(g.display_name,'Flottille de '||h.name) name,h.name AS house,h.id AS "houseId",g.orbit AS system,count(u.id)::int strength,
-      max(CASE WHEN NOT $3 OR public_person.published AND public_person.state='actif' THEN p.name END) AS admiral,max(h.image::text) AS shield FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
+      max(CASE WHEN $2 OR NOT $3 AND g.house=$4 OR public_person.published AND public_person.state='actif' THEN p.name END) AS admiral,max(h.image::text) AS shield FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
       JOIN houses h ON h.id=g.house AND ((h.listed AND h.state IN ('historique','reconnu')) OR $2) LEFT JOIN war_commands c ON c.cycle=$1 AND c.army=g.id
-      LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house LEFT JOIN people public_person ON public_person.account=c.officer WHERE g.orbit IS NOT NULL GROUP BY g.id,h.id,h.name ORDER BY g.orbit`,[n,registry,projection]):[]
+      LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house LEFT JOIN people public_person ON public_person.account=c.officer WHERE g.orbit IS NOT NULL GROUP BY g.id,h.id,h.name ORDER BY g.orbit`,[n,registry,projection,member?.house??null]):[]
   const fleetArt=await publishedFormationImages(db,flotillas.map(f=>f.id))
   const publicFleets=new Map(flotillas.map(f=>[f.system,{...f,...(member?.house===f.houseId && {canCommission:true}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]))
   const orbitalZones=systems.map(s=>({system:s.name,fleet:publicFleets.get(orbitId(s.name)??'')}))

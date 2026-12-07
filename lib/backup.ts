@@ -39,6 +39,7 @@ const individualMigrations = {
   '045-illustrations-militaires.sql': ['war_illustrations'],
   [ducalMigration]: [],
   '048-dossiers-feodaux.sql': [],
+  '050-commandement-maison.sql': ['war_order_drafts'],
   '049-dynasties-casting.sql': ['dynasty_batches','dynasty_roles','dynasty_briefings','dynasty_court_relations','casting_requests'],
 } as const
 const individualTableMigrations = new Map<string, string>(
@@ -301,13 +302,15 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const records = t === 'editions' && pending.includes(wikiMigration)
+      const compatible = t === 'editions' && pending.includes(wikiMigration)
         ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
         : t === 'war_groups' && pending.includes('034-operations-orbitales.sql')
           ? copy.data[t].map(record => ({ ...(record as object), orbital: false }))
           : t === 'war_caps' && pending.includes('034-operations-orbitales.sql')
             ? copy.data[t].map(record => ({ ...(record as object), squadrons: 0 }))
             : copy.data[t]
+      const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
+        ? compatible.map(record => ({...(record as object),description:''})) : compatible
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],

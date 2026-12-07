@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { catalogue } from '../lib/catalogue'
 import { authority, economyTest, holdings, houseAccount, latestCycle, titledWorlds } from '../lib/economy-ledger'
-import { fiefIncome, names, type Resource } from '../lib/economy-rules'
+import { fiefIncome, names, projectCosts, type Resource } from '../lib/economy-rules'
 import { chartedWorlds, publicWorlds } from '../lib/atlas'
 import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
@@ -16,6 +16,8 @@ import { Empty, Emblem, FamilyList, Page, Panel, Portrait, type R, type Search }
 import { WorldRecord } from './reception'
 import { nextFiscalForecast } from '../lib/fiscal-forecast'
 import { imperialContribution, imperialPolicy } from '../lib/feudal-tax'
+import { HouseBudget, type CashFlow } from './house-budget'
+import { WarPalace } from './war-palace'
 import { FiscalForecast } from './fiscal-forecast'
 
 export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context?:string}) {
@@ -36,24 +38,47 @@ async function Treasury({a,h}:{a:Actor;h:R}) {
   const [stock,grants,cycle,book,worlds]=await Promise.all([
     holdings(db,owner),rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id]),
     pilot?latestCycle(db):undefined,
-    rows(db,`SELECT o.id,o.label,o.cycle,o.created_at,m.resource,m.credit=$1 income,m.quantity,m.fief FROM eco_moves m JOIN eco_operations o ON o.id=m.operation
+    rows(db,`SELECT o.id,o.kind,o.label,o.cycle,o.created_at,m.resource,m.credit=$1 income,m.quantity,m.fief FROM eco_moves m JOIN eco_operations o ON o.id=m.operation
       WHERE $1 IN(m.credit,m.debit) ORDER BY o.created_at DESC,o.id,m.line`,[owner]),titledWorlds(db),
   ])
   const forecast=pilot?await nextFiscalForecast(db,a):null
   const imperial=forecast?.enabled?await imperialPolicy(db,forecast.cycle):null
   const yields=worlds.filter(w=>w.controller===h.id).map(w=>({w,income:fiefIncome(w)}))
-  const net=yields.reduce((sum,{income})=>!income?sum:sum+income.gross-income.admin-(imperial && !income.occupied?imperialContribution(income.gross,income.admin,imperial.rate):0),0)
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
   const cycleMoves=cycle?book.filter(e=>e.cycle===cycle.number && e.resource==='C'):[]
-  const receipts=cycleMoves.filter(e=>e.income).reduce((sum,e)=>sum+e.quantity,0), costs=cycleMoves.filter(e=>!e.income).reduce((sum,e)=>sum+e.quantity,0)
-  return <><Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state:'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
+  const entries = new Map<string,CashFlow>()
+  for(const entry of cycleMoves){
+    const row=entries.get(entry.kind) ?? {label:entry.kind,receipts:0,charges:0}
+    if(entry.income)row.receipts+=Number(entry.quantity)
+    else row.charges+=Number(entry.quantity)
+    entries.set(entry.kind,row)
+  }
+  const projects=cycle&&cycle.state!=='publié'?await rows<{task:keyof typeof projectCosts}>(db,"SELECT task FROM eco_projects WHERE cycle=$1 AND house=$2 AND state='préparé'",[cycle.number,h.id]):[]
+  const sustain=cycle?await one(db,`SELECT count(u.id)::int count
+    FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
+    LEFT JOIN war_upkeep_choices choice ON choice.unit=u.id AND choice.cycle=$2
+    WHERE g.house=$1 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND NOT coalesce(choice.release,false)`,[h.id,cycle.number]):null
+  const mint=stock.find(s=>s.resource==='C')
+  const known=yields.flatMap(y=>y.income?[y.income]:[])
+  const projected=forecast&&known.length===yields.length?[
+    {label:'Production et administration des fiefs contrôlés',receipts:known.reduce((sum,y)=>sum+y.gross,0),charges:known.reduce((sum,y)=>sum+y.admin+(imperial&&y.taxable?imperialContribution(y.gross,y.admin,imperial.rate):0),0)},
+    {label:'Transferts féodaux recensés',receipts:forecast.receivable,charges:forecast.payable},
+    {label:'Entretien à effectif inchangé (hors renforts)',receipts:0,charges:Number(sustain?.count??0)},
+  ]:undefined
+  const formatDate=(d:Date)=>d.toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
+  return <><HouseBudget current={cycle?{cycle:cycle.number,rows:[...entries.values()]}:undefined}
+    following={projected&&forecast?{cycle:forecast.cycle,rows:projected}:undefined}
+    available={cycle?Number(mint?.available??0):undefined} reserved={cycle?Number(mint?.reserved??0):undefined}
+    planned={cycle&&cycle.state!=='publié'?projects.reduce((sum,p)=>sum+(projectCosts[p.task]?.C??0),0):undefined}
+    incompleteness={projected?['Projection partielle à contrôle territorial constant. Les transports, renforts et contrats futurs restent à chiffrer.']:['Prévision indisponible avec les droits et données actuels.']}/>
+    <Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
     {stock.length?<ul className="eco-list">{stock.map(s=><li key={s.resource+String(s.fief)}><span>{names[s.resource as Resource]}{s.name && ' · '+s.name}</span><b>{s.available} disponibles · {s.reserved} réservés</b></li>)}</ul>:
       <Empty>{cycle?'Aucun avoir inscrit au registre.':'Aucun mouvement comptabilisé. Les dotations reconnues figurent ci-dessous.'}</Empty>}
     {grants.map(g=><p key={g.kind}>Dotation reconnue · {Object.entries(g.goods).map(([k,v])=>v+' '+k).join(' · ')}</p>)}
     {pilot && <p><a href="/jeu/intendance">Intendance et dépôts</a></p>}</Panel>
-    <Panel title="Revenus et charges">{cycle ? <p>Cycle {cycle.number} · Recettes {receipts} C · Dépenses {costs} C · Solde réalisé {receipts-costs} C</p>:<p>Le bilan réalisé sera disponible à l’ouverture d’un cycle.</p>}
+    <Panel title="Fiefs et revenus">
     {yields.map(({w,income})=>{return <p key={w.id}><a href={palaceHref('domaines')+'#domaine-'+w.id}>{w.name}</a> · {pilot&&income?income.gross+' C bruts et '+income.admin+' C d’administration par cycle':'Revenu prévisionnel indisponible'}</p>})}
-    <p>{forecast && yields.every(y=>y.income)?'Cycle '+forecast.cycle+' · Solde prévisionnel des fiefs et prélèvements reconnus : '+(net+forecast.receivable-forecast.payable)+' C. Hors projets, transports, entretien militaire et autres engagements.':'Solde prévisionnel indisponible pour les titres et droits actuellement renseignés.'}</p>{pilot && <a href="/jeu/fiscalite">Actes fiscaux et tributs</a>}</Panel>
+    {pilot && <a href="/jeu/fiscalite">Actes fiscaux et tributs</a>}</Panel>
     {pilot && <FiscalForecast a={a}/>}
     <Panel title="Historique comptable">{book.length?<ol>{book.slice(0,100).map((e,i)=><li key={e.id+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture collective.</Empty>}</Panel></>
 }
@@ -73,11 +98,12 @@ async function Domains({a,h}:{a:Actor;h:R}) {
   return <>{!worlds.length && <Empty>Aucun fief ni droit territorial enregistré.</Empty>}
     {worlds.map(w=>{const mapped=chart.find(p=>p.id===w.id), published=atlas.some(p=>p.id===w.id)
       return <section className="panel palace-domain" id={'domaine-'+w.id} key={w.id}>
-        {mapped && <img loading="lazy" src={mapped.sheet.landscape} alt={mapped.sheet.alt}/>}
+        {mapped && <img loading="lazy" decoding="async" width={320} height={180}
+          src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=320 1x, '+mapped.sheet.landscape+'?largeur=640 2x'} alt={mapped.sheet.alt}/>}
         <div><small>{w.ancestral===h.id?'Fief ancestral':w.holder===h.id?'Fief direct':w.overlord===h.id?'Fief d’une Maison vassale':w.reserved?'Réservation de la Maison':'Territoire contrôlé'}</small><h2>{mapped?.name??w.name}</h2><p>{w.system_name}</p>
         <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôleur enregistré')}</p>
         {mapped && <p>Ressources locales · {mapped.sheet.resources}<br/>{mapped.sheet.production}</p>}
-        {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}<a href="/jeu/intendance">Projets de construction</a> · <a href={councilHref('guerre')}>Commandement et garnison</a></details>}
+        {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}<a href="/jeu/intendance">Projets de construction</a> · <a href={palaceHref('guerre')}>Commandement et garnison</a></details>}
         {history.some(n=>n.fief===w.id) && <details><summary>Historique des noms officiels</summary>{history.filter(n=>n.fief===w.id).map(n=><p key={n.recorded_at.toISOString()}>{n.recorded_at.toLocaleDateString('fr-BE')} · {n.previous_name} → {n.new_name}</p>)}</details>}
         <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{mapped && <a href={'/carte?monde='+w.id+'&palais=domaines'}>Situer sur la carte</a>}</nav></div>
         {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id}/>}</section>})}</>
@@ -92,6 +118,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   if(!palaceTabs.some(([id])=>id===key))notFound()
   const manage=h.founder===a.id || await allowed(db,a,'recruter',h.id) || await allowed(db,a,'hommage',h.id)
   if(tab==='gestion' && !manage)notFound()
+  if(key==='guerre')return <WarPalace a={a} q={q}/>
   if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine/>
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null

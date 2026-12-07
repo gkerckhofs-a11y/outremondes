@@ -33,10 +33,10 @@ function orbitPath(a: Point, b: Point, bend: number) {
 }
 
 type Props = Pick<Board,'worlds'|'systems'|'links'|'orbital'|'orbitalZones'|'study'> & {
-  region: string; orbitalSelection:string; drill?:FormationDrill; selected: string; matching: Set<string>; showStudy: boolean
+  region: string; orbitalSelection:string; drill?:FormationDrill; selected: string; matching: Set<string>; targets?:string[]; showStudy: boolean
   onSystem: (name:string)=>void; onWorld:(world:Territory)=>void; onOrbit:(name:string)=>void
 }
-export function StrategicChart({worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalZones,orbitalSelection,drill,onSystem,onWorld,onOrbit}: Props) {
+export function StrategicChart({worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalZones,orbitalSelection,drill,targets=[],onSystem,onWorld,onOrbit}: Props) {
   const compact = useSyncExternalStore(watchWidth,()=>window.matchMedia(media).matches,()=>false)
   const prefix = 'atlas-'+useId().replace(/[^a-zA-Z0-9_-]/g,'')
   const width=compact?400:1000, height=compact?550:530
@@ -127,7 +127,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
         {area.geo.cells.map(({world:w,path,x,y})=>{
           const chosen=selected===w.id,hit=matching.has(w.id),r=compact?7.5:10
           const colour=landColour(w),seed=chartSeed(w.id)
-          return <g key={w.id} role="button" tabIndex={hit?0:-1} aria-label={w.name} aria-pressed={chosen} aria-disabled={!hit} className={'territory-button'+(chosen?' chosen':'')+(hit?'':' dimmed')+(w.state==='inexplorée'?' unrevealed':'')} onClick={()=>hit&&onWorld(w)} onKeyDown={e=>hit&&onKey(e,()=>onWorld(w))}>
+          return <g key={w.id} role="button" tabIndex={hit?0:-1} aria-label={w.name} aria-pressed={chosen} aria-disabled={!hit} className={'territory-button'+(targets.includes(w.id)?' order-target':'')+(chosen?' chosen':'')+(hit?'':' dimmed')+(w.state==='inexplorée'?' unrevealed':'')} onClick={()=>hit&&onWorld(w)} onKeyDown={e=>hit&&onKey(e,()=>onWorld(w))}>
             <title>{[w.name,stateLabels[w.state],w.holderName].filter(Boolean).join(' · ')}</title>
             <path className="territory-shape" d={path} fill={colour} fillOpacity={chosen?.43:w.state==='libre'?.11:.35}/>
             {w.state==='disputée' && <path d={path} fill={hatched} pointerEvents="none"/>}

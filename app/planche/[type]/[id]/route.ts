@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { open } from 'node:fs/promises'
 import { NextRequest } from 'next/server'
 import { pool, allowed } from '../../../../lib/db'
@@ -37,6 +38,8 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{type:string;
     const bytes=Buffer.alloc(length)
     const {bytesRead}=await file.read(bytes,0,length,start)
     if(bytesRead!==length) throw Error('Planche incomplète')
-    return new Response(new Uint8Array(bytes),{headers:{...headers,'Content-Type':'image/webp'}})
+    const width=surface?Number(req.nextUrl.searchParams.get('largeur')):0
+    const image=[320,640].includes(width)?await sharp(bytes).resize({width,withoutEnlargement:true}).webp({quality:86}).toBuffer():bytes
+    return new Response(new Uint8Array(image),{headers:{...headers,'Content-Type':'image/webp'}})
   } finally { await file.close() }
 }

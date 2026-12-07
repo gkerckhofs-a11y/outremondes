@@ -85,7 +85,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
     const group=await one(db,`SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND ((place IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$3)) OR (orbit IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='orbite' AND cycle=$3)))`,[army,member.house,n])
     requireThat(group,'groupe','Légion indisponible.')
     if (f.operation==='nommer') {
-      await db.query('UPDATE war_groups SET display_name=$2 WHERE id=$1',[army,field(f,'nom',80)])
+      await db.query('UPDATE war_groups SET display_name=$2,description=coalesce($3,description) WHERE id=$1',[army,field(f,'nom',80),f.description===undefined?null:field(f,'description',600,false)])
     } else {
       const unit=await one(db,'SELECT id FROM war_units WHERE id=$1 AND army=$2 AND retired IS NULL',[f.unite,army])
       requireThat(unit && ['conserver','licencier'].includes(f.choix),'cohorte','Choisissez une cohorte active.')
@@ -101,7 +101,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   }
   const right = await commandRight(db, a.id, army, n)
   requireThat(right, 'mandat', 'Un mandat de votre Maison et un commandement en cours sont requis.')
-  if(right.loan)requireThat(f.operation==='ordre' && ['tenir','défendre','soutenir'].includes(f.ordre),'prêt','Le contrat accorde des ordres sur place et conserve la propriété au prêteur.')
+  if(right.loan)requireThat(['ordre','brouillon'].includes(f.operation) && ['tenir','défendre','soutenir'].includes(f.ordre),'prêt','Le contrat accorde des ordres sur place et conserve la propriété au prêteur.')
   if (f.operation === 'officiers') {
     requireThat(await isLord(db, member), 'titre', 'Cette désignation relève du titulaire de la Maison.')
     const ids = [f.officier, f.suppleant].filter(Boolean)
@@ -116,9 +116,10 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
     await db.query(`INSERT INTO war_commands(cycle,army,officer,deputy) VALUES($1,$2,$3,$4)
       ON CONFLICT(cycle,army) DO UPDATE SET officer=excluded.officer,deputy=excluded.deputy,revision=war_commands.revision+1`,
       [n, army, f.officier || null, f.suppleant || null])
+    await audit(db,a.id,'guerres.commandement',army,'Cycle '+n)
     return
   }
-  requireThat(!right.orbital && f.operation === 'ordre', 'ordre', 'Action de commandement inconnue.')
+  requireThat(!right.orbital && ['ordre','brouillon'].includes(f.operation), 'ordre', 'Action de commandement inconnue.')
   const sites = await warMap(db, n), here = sites.find(s => s.id === right.place)!
   const action = f.ordre as Action
   requireThat(actions.includes(action) || ['assiéger','réorganiser'].includes(action) && await cohortsEnabled(db,n), 'ordre', 'Ordre inconnu.')
@@ -146,15 +147,22 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   const eligible = sites.filter(s => s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house)
   requireThat(!eligible.length && !depot || sites.some(s => s.id === depot && s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house),
     'dépôt', 'Choisissez un dépôt légitime contrôlé dans le même système.')
-  if(action==='assiéger')requireThat(depot && await available(db,houseAccount(right.house),'A',depot)>=1,'alliages','Le siège demande un alliage dans le dépôt sélectionné.')
+  if(f.operation==='ordre' && action==='assiéger')requireThat(depot && await available(db,houseAccount(right.house),'A',depot)>=1,'alliages','Le siège demande un alliage dans le dépôt sélectionné.')
   const cost = (action==='assiéger'?2:action==='réorganiser'&&order.detach?.length?1:0) + Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
     Number(action === 'attaquer' && sites.find(s => s.id === order.target)?.holder !== right.house)
-  requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
+  if(f.operation==='ordre')requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
   const revision = integer(f.version, 0, 2147483646), priority = integer(f.priorite || '100', 1, 999)
   const prior = await one(db, 'SELECT revision FROM war_orders WHERE cycle=$1 AND army=$2', [n, army])
   requireThat((prior?.revision || 0) === revision, 'version', 'Une version plus récente a été scellée. Relisez-la avant de la remplacer.')
+  if(f.operation==='brouillon'){
+    await db.query(`INSERT INTO war_order_drafts(cycle,army,author,instructions,priority) VALUES($1,$2,$3,$4,$5)
+      ON CONFLICT(cycle,army,author) DO UPDATE SET instructions=excluded.instructions,priority=excluded.priority,updated_at=now()`,
+      [n,army,a.id,{...order,depot},priority])
+    return
+  }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
     command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,priority=excluded.priority`,
     [n, army, revision + 1, a.id, right.revision, right.warrant_revision, { ...order, depot }, priority])
+  await db.query('DELETE FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,army,a.id])
 }
