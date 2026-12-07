@@ -75,23 +75,28 @@ export async function Home({ a }: { a: Actor | null }) {
               d’Outreciel
             </h1>
             <p>
-              Rejoignez une Maison, siégez à son Conseil et écrivez avec d’autres joueurs l’histoire
-              de votre lignée.
+              Derrière les vitres de la galerie, un vaisseau franchit la Porte du Ciel.
+              À vos côtés, une ambassadrice replie une lettre et la glisse dans votre main.
+              « Quand on vous demandera qui vous envoie, quel blason montrerez-vous ? »
             </p>
-            <div className="actions">
-              <LinkBtn href={active ? '/jeu' : a ? '/accueil' : '/inscription'}>
-                {active
-                  ? 'Ouvrir mon terminal'
-                  : a
-                    ? 'Reprendre mon parcours'
-                    : 'Rejoindre l’Imperium'}
-              </LinkBtn>
-              <LinkBtn href="/decouvrir" quiet>
-                Découvrir le monde
-              </LinkBtn>
-            </div>
           </div>
         </div>
+      </section>
+      <section className="wrap section home-entry">
+        <h2>Un jeu de rôle entre deux mondes</h2>
+        <p>Dans Les Complaintes d’Outreciel, vous incarnez un personnage au sein d’une Maison noble.
+          En grandeur nature, vous retrouvez les autres joueurs à la cour. Entre deux rencontres,
+          l’histoire continue en ligne. Au Conseil de votre Maison, vous pouvez défendre une alliance,
+          administrer votre fief ou décider à qui prêter serment.</p>
+        <h2>Votre place dans l’Imperium</h2>
+        {active ? <LinkBtn href="/jeu">Ouvrir mon terminal</LinkBtn> : <>
+          <p>{a ? 'Choisissez votre prochaine étape.' : 'Créez un compte gratuit et confirmez votre adresse e-mail. Votre choix vous attendra à votre première connexion.'}</p>
+          <div className="actions">
+            <LinkBtn href={a ? '/fondation' : '/inscription?suite=%2Ffondation'}>Fonder ma Maison</LinkBtn>
+            <LinkBtn quiet href={a ? '/maisons' : '/inscription?suite=%2Fmaisons'}>Rejoindre une Maison</LinkBtn>
+          </div>
+          <p>{a ? <a href="/accueil">Reprendre mon parcours</a> : <a href="/connexion">J’ai déjà un compte</a>}</p>
+        </>}
       </section>
       <NewsLinks/>
       <section className="wrap section">

@@ -585,7 +585,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           : 'L’opération a échoué. Vous pouvez réessayer.'
     if (!known && !conflict && !invalid)
       console.error('Action refusée', name, pgerr.code || 'service')
-    const url = new URL(back, origin())
+    const needsConfirmation = known && (err.code === 'non_vérifié' || (err.code === 'courrier' && name === 'inscrire'))
+    const url = new URL(needsConfirmation ? '/confirmer-compte' : back, origin())
     url.searchParams.set('erreur', message)
     return wantsJson
       ? NextResponse.json(
