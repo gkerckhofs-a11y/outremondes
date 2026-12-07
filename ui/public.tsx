@@ -296,6 +296,14 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
       kicker={original?.tag || (h.state === 'reconnu' ? 'Maison reconnue' : 'Maison en formation')}
       intro={'« ' + h.motto + ' »'}
     >
+      {original && (
+        <figure style={{ margin: '0 0 1.5rem' }}>
+          <a href={'/art/portraits-ducaux/' + original.id + '.webp'} aria-label={'Agrandir le portrait de la Maison ' + h.name}>
+            <img src={'/art/portraits-ducaux/' + original.id + '.webp'} alt={'La famille ducale ' + h.name + ' en grand costume'} width={768} height={341} style={{ display: 'block', width: '100%', height: 'auto' }} />
+          </a>
+          <figcaption>Grand costume de la Maison {h.name} · {h.colors}</figcaption>
+        </figure>
+      )}
       <div className="cols">
         <Panel title="Sous sa bannière">
           {original && (
