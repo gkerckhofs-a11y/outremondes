@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
+import { verifierFresque } from './recette-publication'
 import { testIllustratedRevision } from './recette-wiki-illustre'
 import { testCreditVerification } from './recette-lettre-credit'
 import { testPossessions } from './recette-possessions'
@@ -111,12 +112,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 })
 let server: ReturnType<typeof spawn> | undefined
-try {
-  await migrate()
-  await seed()
-  const files = (await readdir(local)).filter((x) => x.startsWith('comptes-test-')).sort()
-  const accounts: Account[] = JSON.parse(await readFile(join(local, files.at(-1)!), 'utf8'))
-  const find = (name: string) => accounts.find((a) => a.email === name + '@outremondes.test')!
+async function startTestServer() {
   server = spawn(
     process.execPath,
     ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)],
@@ -136,6 +132,25 @@ try {
     await wait(200)
   }
   if (!ready) throw Error('Démarrage du serveur : ' + logs)
+}
+
+async function stopTestServer() {
+  if (!server || server.exitCode !== null || server.signalCode !== null) return
+  const stopped = new Promise<void>(resolve => server!.once('exit', () => resolve()))
+  server.kill('SIGTERM')
+  const graceful = await Promise.race([stopped.then(() => true), wait(3500).then(() => false)])
+  if (!graceful) {
+    server.kill('SIGKILL')
+    await stopped
+  }
+}
+try {
+  await migrate()
+  await seed()
+  const files = (await readdir(local)).filter((x) => x.startsWith('comptes-test-')).sort()
+  const accounts: Account[] = JSON.parse(await readFile(join(local, files.at(-1)!), 'utf8'))
+  const find = (name: string) => accounts.find((a) => a.email === name + '@outremondes.test')!
+  await startTestServer()
   const desktop = await browser.newContext({
     viewport: { width: 1440, height: 960 },
   })
@@ -147,6 +162,8 @@ try {
   })
   const p = await desktop.newPage(),
     m = await mobile.newPage()
+  await verifierFresque(p, base)
+  await verifierFresque(m, base)
   p.setDefaultTimeout(8000)
   m.setDefaultTimeout(8000)
   const errors: string[] = []
@@ -1076,16 +1093,25 @@ try {
   success('Lettre de crédit · couverture sur mobile pour le vérificateur désigné et refus pour un autre compte')
   await testPossessions(browser,base)
   success('Possessions · QR sans révélation prématurée et vente privée encaissée une seule fois après acceptation mobile')
+  await fc.goto(base + '/personnage')
+  const publicCard = fc.getByRole('link', { name: 'Voir ma fiche publique' })
+  const characterHref = await publicCard.getAttribute('href')
+  expect(characterHref).toBeTruthy()
+  await stopTestServer()
+  await startTestServer()
+  await fc.goto(base + '/personnage')
+  await expect(publicCard).toHaveAttribute('href', characterHref!)
+  await publicCard.click()
+  await expect(fc.locator('main')).toContainText('Fondateur numéro 0')
+  await m.goto(base + '/atlas/acc-aulneve')
+  await expect(m.locator('main')).toContainText('La Citadelle rouge')
+  success('Après redémarrage du serveur, la session, le personnage et le palais publié restent accessibles')
   expect(errors).toEqual([])
   await writeFile(dir + '/résultats.json', JSON.stringify(results, null, 2))
 } finally {
   await Promise.all(contexts.map((c) => c.dispose()))
   await browser.close()
-  if (server && server.exitCode === null && !server.killed) {
-    const stopped = new Promise((resolve) => server!.once('exit', resolve))
-    server.kill('SIGTERM')
-    await Promise.race([stopped, wait(3500)])
-  }
+  await stopTestServer()
   await closeTestPool(pool())
   await cluster.stop()
   await rm(local, { recursive: true, force: true })
