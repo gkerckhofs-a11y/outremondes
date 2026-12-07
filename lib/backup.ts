@@ -40,6 +40,7 @@ const individualMigrations = {
   [ducalMigration]: [],
   '048-dossiers-feodaux.sql': [],
   '050-commandement-maison.sql': ['war_order_drafts'],
+  '051-connexion-google-regie.sql': [],
   '049-dynasties-casting.sql': ['dynasty_batches','dynasty_roles','dynasty_briefings','dynasty_court_relations','casting_requests'],
 } as const
 const individualTableMigrations = new Map<string, string>(
