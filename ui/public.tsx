@@ -2,6 +2,7 @@ import { gallery, houseRoom, rooms } from '../lib/court'
 import { ImperialArmorial, ImperialArms } from './imperial-armorial'
 import { armsRegister } from '../lib/figures'
 import { LineageDirectory, relativesUrl } from './lineage-explorer'
+import { lifeStatus } from '../lib/dynasty-tree'
 import {
   BookNavigation,
   LibraryShelf,
@@ -282,7 +283,6 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   if (!h) notFound()
   const original = catalogue.houses.find((x) => x.id === id)
   const people = await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id])
-  const family = await publicFamily(db, id)
   return (
     <Page
       title={'Maison ' + h.name}
@@ -368,7 +368,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         ) : (
           <Empty>Aucune fiche publique n’est enregistrée.</Empty>
         )}
-        <FamilyList items={family} />
+        <p>Consultez l’arbre dynastique pour situer les générations, unions et descendances publiquement attestées.</p>
       </Panel>
     </Page>
   )
@@ -380,6 +380,7 @@ export async function Profile({ id }: { id: string }) {
   if (!p) notFound()
   const cousins = await publicCousins(db, id)
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
+  const status = lifeStatus({ life: p.vie || '', death: p.décès || '' })
   return (
     <Page
       title={p.nom}
@@ -387,6 +388,11 @@ export async function Profile({ id }: { id: string }) {
       intro={p.présentation}
     >
       <Portrait id={p.portrait} name={p.nom} />
+      <dl className="dynasty-dates" aria-label="Chronologie du personnage">
+        <div><dt>Naissance (année RP)</dt><dd>{p.naissance || 'Non documentée'}</dd></div>
+        <div><dt>Décès (année RP)</dt><dd>{p.décès || 'Non documenté'}</dd></div>
+      </dl>
+      <p className={'dynasty-life dynasty-life-' + status.kind}>{status.label}</p>
       <p>
         <a href={'/maisons/' + p.house}>{p.maison}</a> ·{' '}
         {p.lord ? rankLabel('LORD', p.identity.formeAdresse) + ' · ' : ''}
