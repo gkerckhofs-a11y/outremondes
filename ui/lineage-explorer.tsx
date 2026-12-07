@@ -1,14 +1,16 @@
 import { notFound } from 'next/navigation'
 import { publicFamily, publicPeople } from '../lib/community'
 import { pool, rows } from '../lib/db'
-import { Emblem, Empty, FamilyList, Page, type R, type Search } from './shared'
+import { Emblem, Empty, Page, type R, type Search } from './shared'
+import { DynastyTree } from './dynasty-tree'
+import type { DynastyMember, DynastyRecord } from '../lib/dynasty-tree'
 import { LibraryShelf } from './library-navigation'
 
-type Member = { id: string; house: string; nom: string }
+type Member = DynastyMember
 type House = { id: string; name: string }
 const publicHouses =
   "SELECT id,name FROM houses WHERE listed AND state IN ('historique','reconnu') ORDER BY name"
-const memberList = 'SELECT id,house,nom FROM (' + publicPeople + ') members'
+const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord FROM (' + publicPeople + ') members'
 const directory = '/bibliotheque/lignages'
 const treeUrl = (house: string) => '/maisons/' + encodeURIComponent(house) + '/lignage'
 export const relativesUrl = (house: string, person: string) =>
@@ -224,7 +226,7 @@ export async function Lineage({ id, q }: { id: string; q: Search }) {
     ...houseEntries(houses, id),
   ]
   return (
-    <Page title={'Lignage de la Maison ' + house.name} kicker="Registre impérial">
+    <Page title={'Lignage de la Maison ' + house.name} kicker="Registre impérial" intro="Parcourez les générations, les unions et les descendances attestées. Les notices et les dates s’ouvrent directement dans l’arbre.">
       <LibraryShelf title="Naviguer dans les lignages" entries={entries}>
         <nav className="reader-crumb">
           <a href={directory}>Les lignages</a>
@@ -255,18 +257,18 @@ export async function Lineage({ id, q }: { id: string; q: Search }) {
           <>
             <h2>Branches familiales</h2>
             <p>
-              Le nom ouvre la fiche du personnage. « Entourage » mène à ses proches. Chaque arbre
-              détaille les liens et leurs sources.
+              Chaque carte ouvre une notice biographique ; les traits représentent uniquement les
+              liens publiquement reconnus. Les liens confidentiels n’y figurent pas.
             </p>
           </>
         )}
         {branches.map((b) => (
           <section key={b.id} id={b.id} className="panel lineage-branch">
             <h3>{b.title}</h3>
-            <MemberLinks members={b.members} />
+            <DynastyTree members={b.members} links={b.links as DynastyRecord[]} focus={selected?.id} />
             <details>
-              <summary>Déplier l’arbre de cette branche</summary>
-              <FamilyList items={b.links} />
+              <summary>Voir les fiches de cette branche en liste</summary>
+              <MemberLinks members={b.members} />
             </details>
           </section>
         ))}
