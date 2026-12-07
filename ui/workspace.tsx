@@ -106,6 +106,7 @@ export async function Terminal({ a, section, tab = 'synthese' }: { a: Actor; sec
       <nav className="player-local" aria-label="Dans ma Maison">{tabs.map(([key,label])=><a key={key} href={key==='conseil'?'/jeu/politique?vue=conseil':'/jeu/ma-maison?onglet='+key} aria-current={tab===key?'page':undefined}>{label}</a>)}</nav>
       {tab==='synthese' && <Panel title="Le registre de Maison"><p>{h.snapshot?.charter?.origins}</p><p>Fief ancestral · {fief?.name || 'En attente d’investiture'}</p>
         <a href="/jeu/ma-maison?onglet=lignage">Arbre généalogique de la Maison</a>
+        {economicPilot && await warEnabled(db) && <p><a href="/jeu/armees">Conseil de guerre</a></p>}
         {guild && <p><a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a></p>}
         {h.image && <p><a href={'/media/'+h.image} download="blason.webp">Télécharger le blason de la Maison</a></p>}</Panel>}
       {tab==='membres' && <Panel title="Compagnons de la Maison"><ul>{members.map(m=><li key={m.id}>{m.published && h.listed ? <a href={'/personnages/'+m.id}>{m.nom}</a> : m.nom} · {m.lord ? rankLabel(h.state==='historique'?'DUC':'LORD',m.id===p.id?p.sheet.formeAdresse:m.address) : catalogue.jobs.find(j=>j.id===m.profession)?.name}</li>)}</ul></Panel>}
