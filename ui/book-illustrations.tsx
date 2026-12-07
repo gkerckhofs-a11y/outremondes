@@ -1,27 +1,13 @@
 import frescoes from '../data/fresques-du-monde.json'
-import military from '../data/illustrations-combats.json'
-import ceremonies from '../data/illustrations-ceremonies.json'
+import { illustrationFor, type Illustration } from '../lib/world-book-art'
+import { BookLandscape } from './book-landscape'
 import type { Book } from '../lib/catalogue'
 import { ruleHeading } from '../lib/rulebook'
-import { readingKey, type Reading, type ReadingKey } from '../lib/related-readings'
+import type { Reading } from '../lib/related-readings'
 import { RelatedReadings } from './related-readings'
 
 const art = '/art/fresques/'
-type Illustration = Pick<
-  (typeof frescoes)[number],
-  'file' | 'width' | 'height' | 'alt' | 'caption'
-> & {
-  passages?: string[]
-}
-const illustrations = new Map<ReadingKey, Illustration>(
-  frescoes.map((scene) => [scene.book + '/' + scene.heading, scene]),
-)
-for (const scene of [...military, ...ceremonies])
-  for (const passage of scene.passages) illustrations.set(readingKey(passage), scene)
-
-export function illustrationFor(passage: string) {
-  return illustrations.get(readingKey(passage))
-}
+export { illustrationFor } from '../lib/world-book-art'
 
 export function BookIllustration({
   passage,
@@ -37,6 +23,7 @@ export function BookIllustration({
   if (!scene) return <RelatedReadings links={links} compact={compact} />
   const base = art + scene.file
   const portrait = scene.height > scene.width
+  const original = scene.src ?? base + '.webp'
   const variants = [
     ...(scene.width > 360 ? [base + '-vignette.webp 360w'] : []),
     ...(scene.width > 960 ? [base + '-lecture.webp 800w'] : []),
@@ -51,30 +38,27 @@ export function BookIllustration({
         className={'world-fresco' + (portrait ? ' fresco-portrait' : '')}
         style={{ width: 'min(100%, ' + scene.width + 'px)' }}
       >
-        <a href={base + '.webp'} aria-label={'Voir la fresque en grand · ' + scene.caption}>
-          <img
-            src={base + (scene.width > 960 ? '-lecture.webp' : '.webp')}
-            srcSet={variants.join(', ')}
-            sizes={
-              portrait
+        <a href={scene.planet ? '/atlas/' + scene.planet : original}
+          aria-label={scene.planet ? 'Ouvrir la notice · ' + scene.caption : 'Voir la fresque en grand · ' + (scene.caption || scene.alt)}>
+          {scene.planet ? (
+            <BookLandscape planet={scene.planet} src={original} width={scene.width} height={scene.height}
+              alt={scene.alt} loading="lazy" decoding="async" />
+          ) : (
+            <img
+              src={scene.src ?? base + (scene.width > 960 ? '-lecture.webp' : '.webp')}
+              srcSet={scene.src ? undefined : variants.join(', ')}
+              sizes={scene.src ? undefined : portrait
                 ? '(max-width: 500px) 86vw, 25rem'
-                : '(max-width: 760px) 86vw, (max-width: 1100px) 60vw, 43rem'
-            }
-            width={scene.width}
-            height={scene.height}
-            alt={scene.alt}
-            loading="lazy"
-            decoding="async"
-          />
-        </a>
-        <figcaption>
-          {scene.caption}
-          {ruleLink && (
-            <a className="fresco-rule" href={ruleLink.href}>
-              {ruleLink.label}
-            </a>
+                : '(max-width: 760px) 86vw, (max-width: 1100px) 60vw, 43rem'}
+              width={scene.width} height={scene.height} alt={scene.alt}
+              loading="lazy" decoding="async"
+            />
           )}
-        </figcaption>
+        </a>
+        {(scene.caption || ruleLink) && <figcaption>
+          {scene.caption}
+          {ruleLink && <a className="fresco-rule" href={ruleLink.href}>{ruleLink.label}</a>}
+        </figcaption>}
       </figure>
       <RelatedReadings
         links={ruleLink ? links?.filter((link) => link !== ruleLink) : links}
