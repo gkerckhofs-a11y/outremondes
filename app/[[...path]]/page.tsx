@@ -107,7 +107,7 @@ export default async function Screen({ params, searchParams }: Props) {
             systemId={id === 'systemes' ? third : undefined}
             departure={q.depart}
             arrival={q.arrivee}
-            signedIn={Boolean(a)}
+            account={a?.id}
           />
         )
       case 'regles':

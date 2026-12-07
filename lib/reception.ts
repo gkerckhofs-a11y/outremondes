@@ -81,12 +81,30 @@ export async function manageReception(db: Db, a: Actor, f: Fields) {
   }
   await audit(db, a.id, 'accueil.' + f.choix, f.tirage || f.suzerain || f.fief, reason)
 }
+export async function leadsFief(db: Db, account: string, fief: string) {
+  return !!await one(db, `SELECT 1 FROM fiefs f JOIN titles t ON t.house=f.holder
+    JOIN people p ON p.id=t.person AND p.house=t.house
+    WHERE f.id=$1 AND t.ended_at IS NULL AND p.account=$2 AND p.state='actif'`, [fief, account])
+}
+
 export async function worldEdition(db: Db, a: Actor, f: Fields, image?: string) {
   const world = await one(
     db,
     'SELECT f.*,coalesce(p.official,true) official FROM fiefs f LEFT JOIN reception_policies p ON p.fief=f.id WHERE f.id=$1',
     [f.fief],
   )
+  if (f.choix === 'modifier-fiche') {
+    requireThat(await leadsFief(db, a.id, f.fief), 'accès', 'Seul le chef de la Maison titulaire peut modifier cette fiche.')
+    const last = await one(db, "SELECT * FROM world_editions WHERE fief=$1 AND status='publié'", [f.fief])
+    requireThat(String(last?.version ?? 0) === f.version, 'version', 'La fiche a changé. Rechargez-la avant de la modifier.')
+    if (last) await db.query("UPDATE world_editions SET status='archivé' WHERE id=$1", [last.id])
+    await db.query(`INSERT INTO world_editions(fief,house,author,version,name,capital,palace,story,image,rights,status)
+      SELECT $1,$2,$3,coalesce(max(version),0)+1,$4,$5,$6,$7,$8,$9,'publié' FROM world_editions WHERE fief=$1`,
+      [f.fief, world!.holder, a.id, last?.name ?? '', field(f,'capitale',100,false),
+       field(f,'palais',100,false), field(f,'récit',3000), last?.image ?? null, last?.rights ?? ''])
+    await audit(db, a.id, 'monde.modifier-fiche', f.fief)
+    return
+  }
   requireThat(world?.ancestral, 'fief', 'Aucun premier fief attribué.')
   if (f.choix === 'proposer') {
     requireThat(

@@ -113,13 +113,13 @@ export async function Atlas({
   systemId,
   departure,
   arrival,
-  signedIn = false,
+  account,
 }: {
   id?: string
   systemId?: string
   departure?: string
   arrival?: string
-  signedIn?: boolean
+  account?: string
 }) {
   const db = pool(),
     [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
@@ -181,7 +181,7 @@ export async function Atlas({
   if (p) {
     const sys = catalogue.systems.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
-    const canPlanJourney = signedIn && await individualModule(db, 'voyages')
+    const canPlanJourney = account && await individualModule(db, 'voyages')
     return (
       <Page
         title={p.name}
@@ -232,7 +232,7 @@ export async function Atlas({
             Les archives publiques peuvent être complétées par une chronique reçue par la régie.
           </p>
         )}
-        <WorldRecord id={p.id} />
+        <WorldRecord id={p.id} account={account} />
         <Panel title="Poursuivre l’exploration">
           <h3>Autres mondes de ce système</h3>
           <div className="other-worlds">
