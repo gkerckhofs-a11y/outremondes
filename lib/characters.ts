@@ -70,6 +70,32 @@ export async function activate(db: Db, account: string, houseId: string, source:
   await grantOpenActivityPoints(db, p.id)
   await notify(db, account, 'Votre personnage est actif. Votre terminal est ouvert.')
 }
+
+function updateChronology(sheet: Record<string, string>, f: Fields) {
+  for (const key of ['naissance', 'décès'] as const) {
+    if (key in f) {
+      const value = fictionalYear(f[key])
+      sheet[key] = value === null ? '' : String(value)
+    }
+  }
+  if ('vie' in f) {
+    requireThat(
+      ['', 'vivant', 'décédé'].includes(f.vie || ''),
+      'statut_vie',
+      'Indiquez si votre personnage est vivant ou décédé.',
+    )
+    sheet.vie = f.vie || ''
+  }
+  const birth = fictionalYear(sheet.naissance)
+  const death = fictionalYear(sheet.décès)
+  requireThat(birth === null || death === null || birth <= death, 'chronologie', 'Le décès précède la naissance.')
+  requireThat(
+    !(death !== null && sheet.vie === 'vivant'),
+    'chronologie',
+    'Un personnage déclaré vivant ne peut avoir une année de décès.',
+  )
+  if (death !== null && !sheet.vie) sheet.vie = 'décédé'
+}
 export async function saveSheet(db: Db, a: Actor, f: Fields) {
   const s = await seat(db, a.id),
     p = await getPerson(db, a.id)
@@ -84,6 +110,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   if (p.state === 'actif') {
     const revised = { ...p.sheet, ...identity }
     if ('nom' in f) revised.nom = field(f, 'nom', 80)
+    updateChronology(revised, f)
     if ('présentation' in f) revised.présentation = field(f, 'présentation', 1400, false)
     if (f.portrait && ['duc', 'chevalier', 'emissaires', ''].includes(f.portrait))
       revised.portrait = f.portrait
@@ -106,10 +133,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   else if (publish && !(await latestDeclaration(db, p.id)))
     await declareStatus(db, a, p.id, { situation: 'RETINUE' })
   const sheet: Record<string, string> = { ...p.sheet, ...identity }
-  if ('naissance' in f) {
-    const y = fictionalYear(f.naissance)
-    sheet.naissance = y === null ? '' : String(y)
-  }
+  updateChronology(sheet, f)
   const limits: Record<string, number> = {
     nom: 80,
     origine: 120,

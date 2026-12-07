@@ -2277,3 +2277,306 @@ details.related-readings {
 .political-ledger li { border-bottom:1px solid var(--line); padding:.8rem 0; overflow-wrap:anywhere; }
 .political-ledger small { display:block; color:var(--slate); }
 .political-prose { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* Registre dynastique : cartes de génération, tracés de parenté et notices de Maison */
+.dynasty-viewer {
+  margin: 1.15rem 0;
+  padding: clamp(0.7rem, 2vw, 1.5rem);
+  border: 1px solid #baaa8a;
+  background: #f5f0e5;
+  box-shadow: inset 0 0 0 3px #fdfaf2;
+  min-width: 0;
+}
+.dynasty-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.dynasty-heading h4,
+.dynasty-biography h4 {
+  font: 600 clamp(1.7rem, 3vw, 2.45rem)/1.08 var(--serif);
+  margin: 0 0 0.3rem;
+}
+.dynasty-heading p {
+  max-width: 47rem;
+  margin: 0.25rem 0 0.6rem;
+}
+.dynasty-eyebrow {
+  color: #806735;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.dynasty-action,
+.dynasty-zoom button,
+.dynasty-results button {
+  background: #fdfaf3;
+  color: var(--ink);
+  border: 1px solid #ad9f85;
+  border-radius: 3px;
+  padding: 0.42rem 0.68rem;
+  font-size: 0.89rem;
+}
+.dynasty-action:hover,
+.dynasty-zoom button:hover:not(:disabled),
+.dynasty-results button:hover {
+  background: #efe3ca;
+}
+.dynasty-tools {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.55rem 0 0.75rem;
+}
+.dynasty-tools label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+  flex: 1 1 190px;
+  max-width: 350px;
+}
+.dynasty-tools input {
+  width: 100%;
+  border: 1px solid #b9a98a;
+  background: #fdfaf2;
+  border-radius: 3px;
+  padding: 0.35rem 0.55rem;
+}
+.dynasty-zoom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.dynasty-zoom output {
+  min-width: 3.8rem;
+  text-align: center;
+  font-size: 0.84rem;
+}
+.dynasty-zoom button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.dynasty-results {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 0.65rem;
+  font-size: 0.84rem;
+}
+.dynasty-results button {
+  padding: 0.2rem 0.45rem;
+}
+.dynasty-canvas {
+  position: relative;
+  height: clamp(340px, 52vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #c9b993;
+  background:
+    linear-gradient(90deg, transparent 98%, #e9dfca 99%) 0 0 / 44px 44px,
+    linear-gradient(transparent 98%, #e9dfca 99%) 0 0 / 44px 44px,
+    radial-gradient(ellipse at 50% 30%, #fffdf6, #efe5d4);
+  scrollbar-color: #b7a785 #f4eddd;
+}
+.dynasty-stage { position: relative; }
+.dynasty-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.dynasty-edge {
+  fill: none;
+  stroke-width: 2.1px;
+  stroke-linecap: round;
+  opacity: 0.86;
+}
+.dynasty-edge-parent { stroke: #51646a; }
+.dynasty-edge-adoption { stroke: #51646a; stroke-dasharray: 6 6; }
+.dynasty-edge-union { stroke: #ac812e; stroke-width: 2.6px; }
+.dynasty-edge-serment { stroke: #876472; stroke-dasharray: 2 7; }
+.dynasty-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 0.24rem;
+  border: 1px solid #c6b591;
+  border-top: 4px solid #aa894f;
+  border-radius: 5px;
+  padding: 0.65rem 0.75rem;
+  color: var(--ink);
+  background: #fffaf0;
+  box-shadow: 0 3px 8px #2b261f25;
+  overflow: hidden;
+  transition: box-shadow 140ms, border-color 140ms, opacity 140ms;
+  font-family: var(--sans);
+  font-size: 0.81rem;
+  line-height: 1.27;
+}
+.dynasty-node:hover,
+.dynasty-node-selected {
+  border-color: #7a3d48;
+  border-top-color: #7a3d48;
+  box-shadow: 0 0 0 3px #b58b7999, 0 3px 12px #2b261f35;
+  z-index: 3;
+}
+.dynasty-node-muted { opacity: 0.38; }
+.dynasty-node-deceased { background: #f3efe7; }
+.dynasty-node-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 24px;
+  color: #5a5860;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.dynasty-node-head .emblem,
+.dynasty-node-head .seal {
+  flex: 0 0 auto;
+  width: 23px;
+  height: 28px;
+  object-fit: contain;
+  border: none;
+  font-size: 1rem;
+  padding: 0;
+}
+.dynasty-node strong {
+  display: block;
+  font: 650 1.33rem/1.05 var(--serif);
+  white-space: normal;
+}
+.dynasty-node-years {
+  font-variant-numeric: tabular-nums;
+  color: #615b54;
+  font-size: 0.71rem;
+}
+.dynasty-life {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: max-content;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.dynasty-life::before {
+  content: '';
+  display: inline-block;
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: #81817e;
+}
+.dynasty-life-alive { color: #33604a; }
+.dynasty-life-alive::before { background: #33604a; }
+.dynasty-life-deceased { color: #6a565f; }
+.dynasty-life-deceased::before { background: #6a565f; }
+.dynasty-life-unknown { color: #5b5c5b; }
+.dynasty-node-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 0.74rem;
+  color: #4f4b47;
+}
+.dynasty-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding: 0.5rem 0;
+  font-size: 0.75rem;
+  color: #58544f;
+}
+.dynasty-legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.dynasty-legend i { width: 21px; height: 0; border-top: 2px solid #51646a; }
+.dynasty-legend .dynasty-legend-adoption { border-top-style: dashed; }
+.dynasty-legend .dynasty-legend-union { border-color: #ac812e; }
+.dynasty-legend .dynasty-legend-serment { border-color: #876472; border-top-style: dotted; }
+.dynasty-biography {
+  background: #fffcf5;
+  border: 1px solid #d5c7ac;
+  padding: clamp(0.75rem, 2vw, 1.2rem);
+  margin-top: 0.55rem;
+}
+.dynasty-biography-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.dynasty-biography-header .portrait {
+  width: 75px;
+  height: 94px;
+  object-fit: cover;
+}
+.dynasty-biography-header .emblem {
+  width: 67px;
+  height: 87px;
+  object-fit: contain;
+}
+.dynasty-biography-header .seal { font-size: 2rem; }
+.dynasty-biography h4 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); }
+.dynasty-biography-header p { margin: 0.15rem 0; }
+.dynasty-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 0.8rem 0;
+  padding: 0.65rem 0;
+  border-top: 1px solid #e4d7bf;
+  border-bottom: 1px solid #e4d7bf;
+}
+.dynasty-dates div { min-width: 140px; }
+.dynasty-dates dt { color: #75684e; font-size: 0.77rem; }
+.dynasty-dates dd { margin: 0; font-weight: 600; }
+.dynasty-biography-text { line-height: 1.55; white-space: pre-line; }
+.dynasty-biography h5 {
+  margin: 1rem 0 0.4rem;
+  font: 600 1.45rem/1.1 var(--serif);
+}
+.dynasty-kin-list { list-style: none; padding: 0; margin: 0; }
+.dynasty-kin-list li {
+  border-top: 1px solid #e6decc;
+  padding: 0.35rem 0;
+  overflow-wrap: anywhere;
+}
+.dynasty-kin-list small { display: block; color: #5f5b54; }
+.dynasty-kin-list button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--wine);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.dynasty-viewer-expanded {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  z-index: 1000;
+  margin: 0;
+  padding: clamp(0.85rem, 2vw, 2rem);
+  background: #f3ecdb;
+  box-shadow: 0 0 0 100vmax #0009;
+}
+.dynasty-viewer-expanded .dynasty-canvas { height: min(63vh, 760px); }
+@media (max-width: 650px) {
+  .dynasty-viewer { padding: 0.55rem; }
+  .dynasty-heading h4 { font-size: 1.8rem; }
+  .dynasty-canvas { height: 390px; }
+  .dynasty-tools label { max-width: none; flex-basis: 100%; }
+  .dynasty-biography-header { align-items: start; }
+  .dynasty-biography-header .portrait { width: 60px; height: 75px; }
+}

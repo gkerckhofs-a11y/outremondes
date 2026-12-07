@@ -522,7 +522,10 @@ try {
   await expect(p.getByRole('link', { name: 'Ronce', exact: true }).first()).toBeVisible()
   await p.goto(base + '/bibliotheque/lignages/valdrenn')
   await expect(p.getByRole('heading', { name: 'Lignage de la Maison Valdrenn' })).toBeVisible()
-  await p.getByRole('link', { name: 'Yselle I Valdrenn', exact: true }).first().click()
+  await expect(p.locator('.dynasty-viewer').first()).toBeVisible()
+  await p.getByRole('button', { name: /Consulter Yselle I Valdrenn,/ }).first().click()
+  await expect(p.getByRole('link', { name: 'Consulter la fiche complète de Yselle I Valdrenn' })).toBeVisible()
+  await p.getByRole('link', { name: 'Consulter la fiche complète de Yselle I Valdrenn' }).click()
   await expect(p.getByRole('heading', { name: 'Yselle I Valdrenn', exact: true })).toBeVisible()
   success(
     'Portail ordinateur et mobile, six blasons, bibliothèque, règles, atlas et navigation clavier',
