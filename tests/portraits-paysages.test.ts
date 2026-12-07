@@ -1,3 +1,4 @@
+import { digest, token } from '../lib/auth'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -70,7 +71,11 @@ test('Commande nominative et commande ouverte, dépôt privé, validation, publi
     await act(f.member,{operation:'publier',id});await act(f.member,{operation:'publier',id})
     const visual=(await publishedFormationImages(db,[group])).get(group)!
     assert.equal(visual.signature,'Lord Nadir');assert.equal(visual.src,'/media/'+image)
-    assert.equal((await readPublic(image)).status,200)
+    assert.equal((await readPublic(image)).status,404)
+    const raw=token()
+    await db.query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,false,now()+interval '10 minutes')",[digest(raw),f.lord.id])
+    const memberImage=await media(new NextRequest('http://127.0.0.1/media/'+image,{headers:{cookie:'om_session='+raw}}),{params:Promise.resolve({id:image})})
+    assert.equal(memberImage.status,200)
     const board=await warTable(db,null)
     assert.deepEqual(kind==='legion'?board.worlds.find(w=>w.id==='ronce')?.counter?.picture:board.orbitalZones.find(z=>z.system==='Meros')?.fleet?.picture,visual)
     await act(f.member,{operation:'retirer',id})
