@@ -146,6 +146,8 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
             data,
             table,
           )
+        } else if (table === 'accounts') {
+          assert.deepEqual(recovered.data[table], data.map(row => ({ ...row, google_subject: null })), table)
         } else assert.deepEqual(recovered.data[table], data, table)
       assert.ok(recovered.data.political_seats.every((seat: any) => seat.holder === null))
       for (const [table, data] of Object.entries(recovered.data))
