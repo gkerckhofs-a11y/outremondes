@@ -146,7 +146,7 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
   const counts={tous:scope.length,libre:0,possession:0,disputée:0,inexplorée:0}; for(const w of scope) counts[w.state]++
   return <div className="war-table official-chart" ref={frame}>
     {drill && <FormationGallery drill={drill} house={house} selected={activeFormation?.id} onHouse={chooseHouse} onPick={locateUnit} phaseLink={phaseLink}/>}
-    {commandHouse && <details className="record"><summary>Mes forces</summary>
+    {commandHouse && <details className="record war-command-roster"><summary>Mes forces</summary>
       {worlds.filter(w=>w.counter?.houseId===commandHouse).map(w=><button type="button" className="btn quiet" key={w.id} onClick={()=>pick(w,true)}>{w.counter!.name} · {w.name}</button>)}
       {orbitalZones.filter(z=>z.fleet?.houseId===commandHouse || !!(z.fleet && navalOrders[z.fleet.id])).map(z=><button type="button" className="btn quiet" key={z.system} onClick={()=>showOrbit(z.system,true)}>{z.fleet!.name} · {z.system}</button>)}
       {!worlds.some(w=>w.counter?.houseId===commandHouse)&&!orbitalZones.some(z=>z.fleet?.houseId===commandHouse || !!(z.fleet && navalOrders[z.fleet.id]))&&<p>Aucune force en station.</p>}

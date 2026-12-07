@@ -69,6 +69,9 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
   return <MapWindow key={region} label="Table tactique" tactical>
     <svg className={'war-svg strategic-svg '+(area?'system-chart':'empire-chart')} role="group" aria-label="Territoires et correspondances" viewBox={`0 0 ${width} ${height}`}>
       <defs>
+        <marker id={prefix+'-ordre'} markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#f3d09d"/>
+        </marker>
         <marker id={prefix+'-trail'} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8L2 4Z" fill="#ffda91"/></marker>
         <pattern id={prefix+'-dispute'} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><line x1="1" x2="1" y1="0" y2="7" stroke="#ffc28f" strokeOpacity=".72" strokeWidth="1.5"/></pattern>
         {swatches.map(([hi,mid,lo],i)=><radialGradient key={i} id={prefix+'-globe-'+i} cx="30%" cy="24%" r="78%"><stop stopColor={hi}/><stop offset=".38" stopColor={mid}/><stop offset=".80" stopColor={lo}/><stop offset="1" stopColor="#101f30"/></radialGradient>)}
@@ -103,7 +106,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
             <text className="sector-count" x={point.x} y={point.y+r*.78+(compact?24:28)} textAnchor="middle">{hits===number?number:`${hits} / ${number}`} planètes</text>
           </g>
         })}
-        {traceA&&traceB&&<line className="order-orbit-trace" x1={traceA.x} y1={traceA.y} x2={traceB.x} y2={traceB.y}/>}
+        {traceA&&traceB&&<line className="order-orbit-trace" markerEnd={'url(#'+prefix+'-ordre)'} x1={traceA.x} y1={traceA.y} x2={traceB.x} y2={traceB.y}/>}
         {areas.map(({s,point,geo})=>{
           const fleet=fleetBySystem.get(s.name),legions=geo.cells.filter(c=>c.world.counter && matching.has(c.world.id))
           const r=compact?(geo.cells.length>5?38:29):(geo.cells.length>5?64:43)
