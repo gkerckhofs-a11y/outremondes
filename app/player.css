@@ -243,3 +243,26 @@
     display: none;
   }
 }
+
+.palace-header {max-width:76rem;margin:.75rem auto 1rem;background:#25343b;color:#f5ead4;border-radius:.45rem;overflow:hidden}
+.palace-identity {display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;border-bottom:1px solid #6f7473}
+.palace-identity img,.oath-house img {object-fit:contain;max-height:3.5rem}
+.palace-identity div,.oath-house div,.palace-members li>div {display:grid;gap:.12rem}
+.palace-identity strong {font:600 1.65rem/1.1 'Cormorant Garamond',Georgia,serif}
+.palace-identity small,.oath-house small {font-size:.77rem;letter-spacing:.07em;text-transform:uppercase}
+.palace-identity span {font-size:.92rem;color:#efe2c6}
+.palace-tabs,.palace-rooms {display:flex;flex-wrap:wrap;gap:.2rem;padding:.4rem .8rem}
+.palace-tabs a,.palace-rooms a {display:inline-flex;align-items:center;min-height:44px;padding:.3rem .6rem;color:inherit;text-decoration:none}
+.palace-tabs a[aria-current],.palace-rooms a[aria-current] {font-weight:700;box-shadow:inset 0 -3px currentColor}
+.palace-tabs a[aria-current] {background:#f3e5c7;color:#273235;border-radius:.2rem}
+.palace-rooms {background:#eee7d9;color:#292d31}
+.player-crumb {flex-wrap:wrap}
+.palace-header ~ main .salon-head {min-height:0;padding-block:1rem}
+.palace-header ~ main .salon-art,.palace-header ~ main .salon-arms {display:none}
+.oath-house,.palace-members li {display:flex;gap:.8rem;align-items:center;padding:.7rem 0}
+.oath-house {border-bottom:1px solid #c8bb9d}
+.oath-branches,.palace-members {list-style:none;padding-inline-start:0}
+.oath-branches .oath-branches {border-left:2px solid #b49b65;padding-inline-start:.6rem}
+.palace-domain>img {width:100%;max-height:15rem;object-fit:cover;border-radius:.3rem}
+.palace-domain .emblem {width:2.2rem;height:2.5rem;vertical-align:middle}
+@media(max-width:600px){.palace-header{margin:.5rem}.palace-tabs,.palace-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.15rem;padding:.35rem}.palace-tabs a,.palace-rooms a{justify-content:center;text-align:center;padding:.22rem;font-size:.88rem}.palace-header~main .salon-head{padding:.75rem}.palace-members{overflow-wrap:anywhere}}

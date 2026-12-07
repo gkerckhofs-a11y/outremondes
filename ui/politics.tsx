@@ -1,5 +1,10 @@
 import { letterMessages } from '../lib/war-intelligence'
-import {economyTest} from '../lib/economy-ledger'
+import { OathForm } from './feudal-register'
+import { Companions } from './house-palace'
+import { oathNames, oathAuthority } from '../lib/feudal-dossiers'
+import { councilRooms, councilHref, palaceHref } from '../lib/palace-routes'
+import { WarRoom } from './war'
+import { warEnabled } from '../lib/war-command'
 import { houseRoom, rooms, societies } from '../lib/court'
 import { SocietyDirectory } from './societies'
 import { SocialCalendar } from './social-calendar'
@@ -50,9 +55,9 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
-function MessageForm({mode,people=[],thread}:{mode:string;people?:R[];thread?:string}) {
+function MessageForm({mode,people=[],thread,recipient}:{mode:string;people?:R[];thread?:string;recipient?:string}) {
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
-    {mode==='lettre'&&<Select name="destinataire" label="Destinataire" items={records(people,'account','name')} required/>}
+    {mode==='lettre'&&<Select name="destinataire" label="Destinataire" value={people.some(p=>p.account===recipient)?recipient:undefined} items={records(people,'account','name')} required/>}
     <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message hors-jeu':'Votre message en personnage'} required/>
     <Btn>{mode==='lettre'?'Envoyer la missive':'Ajouter au débat'}</Btn>
   </Command>
@@ -72,7 +77,7 @@ async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" kicker="Missives en personnage" room={rooms.lettre}>
     <nav className="player-local" aria-label="Boîte de correspondance">{tabs.map(([id,label])=><a key={id} href={path+'?onglet='+id} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
-    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts}/>
+    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts} recipient={q.destinataire}/>
       {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>}
     {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
     {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre"/></Panel>}
@@ -88,7 +93,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const houses=await rows(db,"SELECT id,name FROM houses WHERE listed AND state IN ('reconnu','historique') AND id<>$1 ORDER BY name",[m.house])
   const documents=await rows(db,`SELECT t.*,h.name first_name,z.name second_name FROM political_texts t
     LEFT JOIN houses h ON h.id=t.first_house LEFT JOIN houses z ON z.id=t.second_house
-    WHERE (t.kind='loi' AND (t.state<>'contrôle' OR author=$1 OR $3)) OR $2 IN (first_house,second_house)
+    WHERE (t.kind='loi' AND (t.state<>'contrôle' OR author=$1 OR $3)) OR ($2 IN (first_house,second_house) AND (kind<>'serment' OR sponsor_house=$2 OR dispatched_at IS NOT NULL))
     ORDER BY created_at DESC`,[a.id,m.house,staff])
   const current=q.dossier?documents.find(x=>x.id===q.dossier):undefined
   if(q.dossier&&!current)notFound()
@@ -103,11 +108,13 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const house = view === 'conseil' ? await houseRoom(db, m.house) : undefined
   const room = house || (chamber ? rooms[chamber] : view === 'lois' ? rooms.imperial :
     view === 'saison' || view === 'agora' || view === 'lettre' ? rooms[view] : undefined)
-  const layout=(children:ReactNode)=><Page title={current?.title || (chamber ? label(chamber) : sections[view as keyof typeof sections])}
+  const salon=q.salon||'salle'
+  if(view==='conseil' && !councilRooms.some(([key])=>key===salon))notFound()
+  const layout=(children:ReactNode)=><Page title={current?.title || (view==='conseil' ? councilRooms.find(([key])=>key===salon)?.[1] : chamber ? label(chamber) : sections[view as keyof typeof sections])}
     kicker={house ? 'Maison ' + house.name : chamber ? 'Impérium' : 'Vie sociale et pouvoir'}
     room={room} intro={house?.motto ? '« ' + house.motto + ' »' : undefined}>
-    <nav className="political-nav" aria-label="Vie politique">{Object.entries(sections).filter(([k])=> view==='conseil' || view==='hrp' ? k===view : ['agora','saison','lois'].includes(k)).map(([k,v])=>
-      <a key={k} href={home+'?vue='+k} aria-current={k===view?'page':undefined}>{v}</a>)}</nav>{children}
+    {view!=='conseil' && <nav className="political-nav" aria-label="Vie politique">{Object.entries(sections).filter(([k])=> view==='conseil' || view==='hrp' ? k===view : ['agora','saison','lois'].includes(k)).map(([k,v])=>
+      <a key={k} href={home+'?vue='+k} aria-current={k===view?'page':undefined}>{v}</a>)}</nav>}{children}
   </Page>
   if(current) {
     const d=current, href=home+'?dossier='+d.id
@@ -120,15 +127,16 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     const debate=await rows(db,messages+' WHERE msg.document=$1 ORDER BY msg.created_at',[d.id])
     return layout(<>
       <a href={home+'?vue='+view}>← Revenir aux dossiers</a>
-      <article className="panel book"><p className="eyebrow">{d.kind==='loi'?'Loi narrative':d.first_name+' et '+d.second_name} · Version {d.version} · {d.state}</p>
+      <article className="panel book"><p className="eyebrow">{d.kind==='loi'?'Loi narrative':d.first_name+' et '+(d.second_name||'l’Imperium')} · Version {d.version} · {d.state}</p>
         <p className="political-prose">{d.body}</p>
         <details><summary>Identifier cette version</summary><p className="political-prose">SHA-256 · {d.fingerprint}</p></details>
         {d.previous&&<a href={home+'?dossier='+d.previous}>Lire la version précédente</a>}
-        {d.reason&&<p>Motif enregistré · {d.reason}</p>}
+        {d.kind==='serment' && <p>{oathNames[d.oath_action as keyof typeof oathNames]} · {d.effective_at?'Serment en vigueur depuis le '+when(d.effective_at):d.state==='signé'?'Mandat signé. La prise d’effet requiert la reconnaissance de la libération, du rang ou du régime impérial applicable.':d.dispatched_at?'Transmis au second Conseil.':'Délibération du Conseil initiateur.'}</p>}
+      {d.reason&&<p>Motif enregistré · {d.reason}</p>}
         {d.debate_until&&d.state==='débat'&&<p>Ouverture possible du vote à partir du {when(d.debate_until)} (Bruxelles).</p>}
         {d.state==='ratifié'&&<p>Promulgation à l’issue du délai de réexamen du {when(d.review_until)} (Bruxelles).</p>}
       </article>
-      {d.kind==='alliance'&&d.state==='débat'&&authority&&!polls.some(p=>p.constituency===m.house)&&<Panel title="Convoquer mon Conseil">
+      {d.kind!=='loi'&&d.state==='débat'&&authority&&!polls.some(p=>p.constituency===m.house)&&<Panel title="Convoquer mon Conseil">
         <p>Les membres voteront sur ce texte et sur le mandat de signature pendant trois jours.</p>
         <Command op="ouvrir" id={d.id} back={href}><Select name="diplomate" label="Mandataire proposé" items={records(houseMembers,'account','name')} required/>
           <Input name="jours" type="number" label="Durée du mandat après clôture, en jours" value="30" required/><Btn>Ouvrir le vote du Conseil</Btn>
@@ -153,7 +161,11 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       {d.state==='ratifié'&&sovereign&&<Panel title="Décision de la Couronne"><Command op="promulguer" id={d.id} back={href}><Btn>Promulguer la loi</Btn></Command>
         {!d.reexamined&&<Command op="réexaminer" id={d.id} back={href}><Area name="motif" label="Motif du réexamen" required/><Btn>Demander le réexamen</Btn></Command>}</Panel>}
       <Panel title="Délibérations"><Messages items={debate} view={view} account={a.id}/>{d.state==='débat'&&<MessageForm mode="débat" thread={d.id}/>}</Panel>
-      {['contrôle','débat','vote','rejeté'].includes(d.state)&&((d.kind==='alliance'?(d.author===a.id||authority):((rep||sovereign)&&(d.state!=='contrôle'||d.author===a.id))))&&
+      {d.kind==='serment' && d.state==='débat' && await oathAuthority(db,a,m.house,m.lord) && <>
+        <details className="panel"><summary>Proposer une autre version</summary><OathForm action={d.oath_action} previous={d}/></details>
+        <details className="panel"><summary>{d.sponsor_house===m.house?'Retirer la proposition':'Refuser les conditions'}</summary><Command op="clore-serment" id={d.id} back={href}>
+          <Area name="motif" label="Motif de la décision" required/><Btn>Confirmer la décision</Btn></Command></details></>}
+      {d.kind!=='serment' && ['contrôle','débat','vote','rejeté'].includes(d.state)&&((d.kind==='alliance'?(d.author===a.id||authority):((rep||sovereign)&&(d.state!=='contrôle'||d.author===a.id))))&&
         <details className="panel"><summary>Proposer une nouvelle version</summary><p>La nouvelle version repasse par les votes. Les anciennes signatures restent attachées au texte d’origine.</p><TextForm kind={d.kind} previous={d}/></details>}
     </>)
   }
@@ -186,18 +198,23 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
     return layout(<><Panel title="Prendre la parole"><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Échanges hors-jeu':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
-  const treaties = documents.filter(d => d.kind === 'alliance')
-  return layout(<>
-    <dl className="council-register" aria-label="Mon Conseil">
-      <div><dt>Votre personnage</dt><dd>{m.name}</dd></div>
-      <div><dt>Membres du Conseil</dt><dd>{houseMembers.length}</dd></div>
-      <div><dt>Traités de la Maison</dt><dd>{treaties.length}</dd></div>
-    </dl>
-    {await economyTest(db)&&<Panel title="Mode stratégique"><a href="/jeu/pass">Délibérer sur le mode de la Maison</a></Panel>}
-    <Panel title="Traités entre Maisons"><Dossiers items={treaties}/>
-      <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details>
-    </Panel>
-    <Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil"/></Panel></>)
+  const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
+  const h=(await one(db,'SELECT id,listed,state FROM houses WHERE id=$1',[m.house]))!
+  if(salon==='guerre') return await warEnabled(db)?<WarRoom a={a}/>:layout(<Panel title="Commandement militaire"><p>Les opérations militaires ne sont pas ouvertes pour cette campagne.</p><a href="/carte">Consulter la carte stratégique</a></Panel>)
+  if(salon==='actes') return layout(<Panel title="Décisions et versions closes"><Dossiers items={cases.filter(d=>d.state!=='débat')}/><a href="/jeu/registre">Consulter mes actes de lignage</a></Panel>)
+  if(salon==='scrutins') {
+    const polls=await rows(db,`SELECT p.document,p.result,p.closes_at,t.title,t.version,v.account IS NOT NULL eligible FROM political_polls p JOIN political_texts t ON t.id=p.document
+      LEFT JOIN political_voters v ON v.poll=p.id AND v.account=$1 WHERE p.constituency=$2 AND $2 IN(t.first_house,t.second_house)
+      AND (t.kind<>'serment' OR t.sponsor_house=$2 OR t.dispatched_at IS NOT NULL) ORDER BY p.closes_at DESC`,[a.id,m.house])
+    return layout(<Panel title="Scrutins de la Maison">{polls.length?polls.map(p=><p key={p.document}><a href={home+'?vue=conseil&dossier='+p.document}>{p.title}</a> · v{p.version} · {p.result||'Ouvert'} · {when(p.closes_at)}{!p.result&&p.eligible?' · Vous disposez d’une voix':''}</p>):<Empty>Aucun scrutin enregistré.</Empty>}</Panel>)
+  }
+  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><Dossiers items={open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil"/></Panel></>)
+  const diplomacy=<Panel title="Traités entre Maisons"><Dossiers items={cases.filter(d=>d.kind==='alliance' && (salon==='diplomatie'||d.state!=='débat'))}/>
+    <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details></Panel>
+  if(salon==='diplomatie')return layout(<>{diplomacy}<Panel title="Affaires féodales"><Dossiers items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
+  return layout(<><Panel title="Ordre du jour"><Dossiers items={open}/><a href={councilHref('ordre')}>Ouvrir les délibérations</a></Panel>
+    <Companions a={a} h={h} context="conseil"/>{diplomacy}</>)
+
 }
 export async function PoliticalOffice({a}:{a:Actor}) {
   const db=pool()

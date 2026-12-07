@@ -8,7 +8,7 @@ import { individualModule } from '../lib/individual-modules'
 import { member } from '../lib/politics'
 import { catalogue, skills } from '../lib/catalogue'
 import { entryUrl, jobNotes } from '../lib/profession-guide'
-import { Empty, Page, Panel } from './shared'
+import { Empty, Page, Panel, Portrait } from './shared'
 const date = new Intl.DateTimeFormat('fr-BE', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -36,7 +36,7 @@ export async function Today({ a }: { a: Actor }) {
     houseRoom(db, p.house),
     one(
       db,
-      "SELECT h.state,p.sheet->>'formeAdresse' address FROM people p JOIN houses h ON h.id=p.house WHERE p.account=$1",
+      "SELECT h.state,p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait FROM people p JOIN houses h ON h.id=p.house WHERE p.account=$1",
       [a.id],
     ),
     dailyAgenda(db, a.id, p.house, pilot),
@@ -54,6 +54,7 @@ export async function Today({ a }: { a: Actor }) {
       kicker={['Maison ' + room?.name, title, p.name].filter(Boolean).join(' · ')}
       intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Préparation de la campagne'}
     >
+      {profile?.portrait && <Portrait id={profile.portrait} name={p.name}/>}
       <Panel title="Actions en attente">
         <Schedule items={day.actions} empty="Aucune décision à prendre pour le moment." />
         <a href="/jeu/correspondances">Ouvrir mes correspondances</a>
@@ -135,6 +136,7 @@ export function CourtHub() {
           <a href="/jeu/rumeurs">Livre des rumeurs</a>
           <a href="/jeu/encheres">Ventes aux enchères</a>
           <a href="/gazette">Gazette impériale</a>
+          <a href="/rencontres">Rencontres GN</a>
         </nav>
       </Panel>
     </Page>

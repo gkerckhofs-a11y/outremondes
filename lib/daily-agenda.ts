@@ -3,13 +3,13 @@ import { eventUrl } from './encounter-formats'
 
 export type DailyItem = { key: string; label: string; href: string; when?: Date }
 export async function dailyAgenda(db: Db, account: string, house: string, meetings: boolean) {
-  const [polls, events, signatures, applications, homages] = await Promise.all([
+  const [polls, events, signatures, applications, homages, oaths] = await Promise.all([
     rows(
       db,
       `SELECT p.id,t.id document,t.title,t.kind,p.closes_at,v.ballot FROM political_voters v
       JOIN political_polls p ON p.id=v.poll JOIN political_texts t ON t.id=p.document
       WHERE v.account=$1 AND p.result IS NULL AND p.closes_at>now() AND t.state IN ('débat','vote')
-      AND ((t.kind='alliance' AND p.constituency=$2 AND $2 IN (t.first_house,t.second_house)) OR
+      AND ((t.kind IN ('alliance','serment') AND p.constituency=$2 AND $2 IN (t.first_house,t.second_house)) OR
         (t.kind='loi' AND EXISTS (SELECT FROM political_seats s WHERE s.holder=$1 AND s.seat=v.seat AND s.chamber=p.constituency AND (s.chamber<>'lords' OR s.seat=$2))))
       ORDER BY p.closes_at,p.id`,
       [account, house],
@@ -18,15 +18,15 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
       db,
       `SELECT r.id,r.title,r.starts_at,g.reply,e.event meeting FROM social_receptions r
       LEFT JOIN social_guests g ON g.reception=r.id AND g.guest=$1 LEFT JOIN gn_events e ON e.event=r.id
-      WHERE NOT r.cancelled AND r.starts_at>=now() AND (r.host=$1 OR g.guest=$1 AND g.reply<>'décliné')
+      WHERE NOT r.cancelled AND r.starts_at>=now() AND (r.host=$1 OR g.guest=$1 AND g.reply<>'décliné' OR ($2 AND g.guest IS NULL AND e.state='publié' AND e.ends_at>now() AND (e.audience='ouverte' OR e.audience='maison' AND e.house_scope=$3)))
       AND (e.event IS NULL OR ($2 AND e.state NOT IN ('annulé','clos') AND (r.host=$1 OR e.state='publié')))
       ORDER BY r.starts_at,r.id`,
-      [account, meetings],
+      [account, meetings, house],
     ),
     rows(
       db,
       `SELECT t.id,t.title,p.mandate_until FROM political_polls p JOIN political_texts t ON t.id=p.document
-      WHERE p.delegate=$1 AND p.constituency=$2 AND $2 IN (t.first_house,t.second_house) AND t.kind='alliance'
+      WHERE p.delegate=$1 AND p.constituency=$2 AND $2 IN (t.first_house,t.second_house) AND t.kind IN ('alliance','serment')
       AND t.state IN ('débat','signé') AND p.result='adopté' AND p.signed_at IS NULL AND p.mandate_until>now()`,
       [account, house],
     ),
@@ -43,6 +43,11 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
       AND h.state IN ('projet','soumis','correction','refusé') AND t.version=(SELECT max(v.version) FROM homages v WHERE v.house=h.id)`,
       [account],
     ),
+    rows(db,`SELECT t.id,t.title FROM political_texts t WHERE t.kind='serment' AND t.state='débat'
+      AND ($2=t.sponsor_house OR (t.dispatched_at IS NOT NULL AND $2 IN(t.first_house,t.second_house)))
+      AND NOT EXISTS(SELECT FROM political_polls p WHERE p.document=t.id AND p.constituency=$2)
+      AND (EXISTS(SELECT FROM titles s JOIN people p ON p.id=s.person WHERE p.account=$1 AND s.house=$2 AND s.ended_at IS NULL)
+        OR EXISTS(SELECT FROM mandates WHERE account=$1 AND scope=$2 AND role='conseiller'))`,[account,house]),
   ])
   const actions: DailyItem[] = [],
     agenda: DailyItem[] = []
@@ -85,6 +90,7 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
       label: 'Examiner un hommage · ' + h.name,
       href: '/recrutement#hommage-' + h.id,
     })
+  for (const o of oaths) actions.push({key:'serment-'+o.id,label:'Conseil · '+o.title,href:'/jeu/politique?vue=conseil&dossier='+o.id})
   const byTime = (a: DailyItem, b: DailyItem) =>
     (a.when?.getTime() ?? Infinity) - (b.when?.getTime() ?? Infinity)
   return { actions: actions.sort(byTime), agenda: agenda.sort(byTime) }

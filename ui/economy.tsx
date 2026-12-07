@@ -26,6 +26,7 @@ const stockText = (values: Record<string, number>) => Object.entries(values).fil
 const countText = (n: unknown, one: string, many: string) => String(n) === '1' ? one : many
 function EconomicNav({ active, treasury = false }: { active: string; treasury?: boolean }) {
   return <nav className="subnav" aria-label="Économie des mondes">
+    <a href={stewardship+'?vue=personnel'} aria-current={active === stewardship+'?vue=personnel' ? 'page' : undefined}>Mes avoirs personnels</a>
     <a href={stewardship} aria-current={active === stewardship ? 'page' : undefined}>Intendance</a>
     {treasury && <a href={argentierDesk} aria-current={active === argentierDesk ? 'page' : undefined}>Bureau de l’Argentier</a>}
     <a href="/jeu/fiscalite">Conseil féodal</a>
@@ -116,9 +117,12 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
       </Page>
     )
   }
-  const [rights, purse, points] = await Promise.all([
-    authority(db, a, home), holdings(db, personal), cycle ? activityPoints(db, cycle.number, member.id) : null,
-  ])
+  if(q.vue==='personnel') {
+    const [purse,points]=await Promise.all([holdings(db,personal),cycle?activityPoints(db,cycle.number,member.id):null])
+    return <Page title="Avoirs personnels"><EconomicNav active={stewardship+'?vue=personnel'}/><a href="/personnage?onglet=patrimoine">Retour à mon patrimoine</a><Panel title="Ma bourse">{cycle ? <p className="eco-figure">{purse.find(p => p.resource === 'C')?.available ?? 0} <small>{countText(purse.find(p => p.resource === 'C')?.available, 'crédit personnel', 'crédits personnels')}</small></p> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
+      {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}{points && <ActivityBalance points={points} />}</Panel></Page>
+  }
+  const rights=await authority(db,a,home)
   const collective = rights.read && cycle ? await holdings(db, owner) : []
   const worlds = rights.read && cycle ? (await titledWorlds(db)).filter(w => w.holder === home || w.controller === home) : []
   const controlled = worlds.filter(w => w.holder === home && w.controller === home)
@@ -129,8 +133,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     FROM eco_moves m JOIN eco_operations o ON o.id=m.operation WHERE $1 IN(m.credit,m.debit)
     GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT 20`, [owner]) : []
   return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><EconomicNav active={stewardship} treasury={mayOpenDesk} /><CycleLine cycle={cycle} />
-    <div className="cols eco-wallets"><Panel title="Ma bourse">{cycle ? <p className="eco-figure">{purse.find(p => p.resource === 'C')?.available ?? 0} <small>{countText(purse.find(p => p.resource === 'C')?.available, 'crédit personnel', 'crédits personnels')}</small></p> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
-      {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}{points && <ActivityBalance points={points} />}</Panel>
+    <div className="cols eco-wallets">
       {rights.read && cycle && <Panel title="Trésor de la Maison"><p className="eco-figure">{collective.find(p => p.resource === 'C')?.available ?? 0} <small>crédits disponibles</small></p><p>{mode?.mode ?? 'Mode à la prochaine ouverture'} · Cycle {cycle.number}</p></Panel>}</div>
     {!rights.read && <p>Les comptes collectifs sont accessibles aux membres habilités par la Maison.</p>}
     {rights.read && cycle && <><Panel title="Fiefs et dépôts">{worlds.length ? await Promise.all(worlds.map(w => HouseFief({ world: w, all: collective, home, manage: rights.manage, cycle }))) :
