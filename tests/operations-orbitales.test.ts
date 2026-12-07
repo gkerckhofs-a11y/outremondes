@@ -47,7 +47,13 @@ test('Le chantier, l’escadre puis la projection utilisent les ouvertures et le
   await warrant(f.staff,amber,3,12)
   const fleetOrder={operation:'ordre',ordre:'transporter',cycle:'3',groupe:fleet,cible:b1,principal:firstArmy(amber),version:'0'}
   await assert.rejects(transaction(db=>navalAction(db,f.member,fleetOrder)),{code:'mandat'})
+  const balance=await available(pool(),houseAccount(amber),'C')
+  await transaction(db=>navalAction(db,f.lord,{...fleetOrder,brouillon:'oui'}))
+  assert.equal((await one(pool(),'SELECT author,instructions FROM war_order_drafts WHERE army=$1',[fleet]))?.author,f.lord.id)
+  assert.equal(await one(pool(),'SELECT 1 FROM war_orders WHERE cycle=3 AND army=$1',[fleet]),undefined)
+  assert.equal(await available(pool(),houseAccount(amber),'C'),balance)
   await transaction(db=>navalAction(db,f.lord,fleetOrder))
+  assert.equal(await one(pool(),'SELECT 1 FROM war_order_drafts WHERE army=$1',[fleet]),undefined)
   await assert.rejects(transaction(db=>navalAction(db,f.lord,fleetOrder)),{code:'version'})
   await transaction(db=>navalAction(db,f.staff,{operation:'passage',cycle:'3',groupe:fleet,destination:'solance',depot:a0,actif:'oui'}))
   await transaction(db=>navalAction(db,f.lord,{operation:'embarquer',cycle:'3',groupe:firstArmy(amber),ordre:'attaquer',cible:b1,flottille:fleet,version:'0'}))
