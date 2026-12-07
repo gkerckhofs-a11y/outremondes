@@ -1,0 +1,727 @@
+{
+ "meros": [
+  "planche-00",
+  0,
+  72524
+ ],
+ "ilyne": [
+  "planche-00",
+  72524,
+  76996
+ ],
+ "ronce": [
+  "planche-00",
+  149520,
+  55978
+ ],
+ "selas": [
+  "planche-00",
+  205498,
+  59086
+ ],
+ "veyr": [
+  "planche-00",
+  264584,
+  67684
+ ],
+ "dravenn": [
+  "planche-00",
+  332268,
+  59262
+ ],
+ "ostel": [
+  "planche-00",
+  391530,
+  52076
+ ],
+ "halys": [
+  "planche-00",
+  443606,
+  68082
+ ],
+ "nevane": [
+  "planche-00",
+  511688,
+  61138
+ ],
+ "caldris": [
+  "planche-01",
+  0,
+  73122
+ ],
+ "astrea": [
+  "planche-01",
+  73122,
+  60990
+ ],
+ "lumea": [
+  "planche-01",
+  134112,
+  63432
+ ],
+ "sepale": [
+  "planche-01",
+  197544,
+  65812
+ ],
+ "kareth": [
+  "planche-01",
+  263356,
+  59856
+ ],
+ "nacrel": [
+  "planche-01",
+  323212,
+  54652
+ ],
+ "tessyr": [
+  "planche-01",
+  377864,
+  57638
+ ],
+ "orvane": [
+  "planche-01",
+  435502,
+  59440
+ ],
+ "velune": [
+  "planche-01",
+  494942,
+  50762
+ ],
+ "asterne": [
+  "planche-02",
+  0,
+  54904
+ ],
+ "solance": [
+  "planche-02",
+  54904,
+  63666
+ ],
+ "clairval": [
+  "planche-02",
+  118570,
+  72324
+ ],
+ "teras": [
+  "planche-02",
+  190894,
+  67530
+ ],
+ "marn": [
+  "planche-02",
+  258424,
+  61566
+ ],
+ "neris": [
+  "planche-02",
+  319990,
+  61812
+ ],
+ "vespera": [
+  "planche-02",
+  381802,
+  54730
+ ],
+ "acc-aulneve": [
+  "planche-02",
+  436532,
+  67900
+ ],
+ "acc-bellecorce": [
+  "planche-02",
+  504432,
+  75376
+ ],
+ "acc-saumelle": [
+  "planche-03",
+  0,
+  58330
+ ],
+ "acc-verrieres-damont": [
+  "planche-03",
+  58330,
+  69140
+ ],
+ "acc-prevaine": [
+  "planche-03",
+  127470,
+  70634
+ ],
+ "acc-ferreve": [
+  "planche-03",
+  198104,
+  73714
+ ],
+ "acc-lustrac": [
+  "planche-03",
+  271818,
+  68976
+ ],
+ "acc-tisseronde": [
+  "planche-03",
+  340794,
+  64500
+ ],
+ "acc-bief-des-songes": [
+  "planche-03",
+  405294,
+  68750
+ ],
+ "acc-courmaillon": [
+  "planche-03",
+  474044,
+  74044
+ ],
+ "acc-dorvigne": [
+  "planche-03",
+  548088,
+  69864
+ ],
+ "acc-clairlimon": [
+  "planche-04",
+  0,
+  58054
+ ],
+ "acc-vaudrille": [
+  "planche-04",
+  58054,
+  64216
+ ],
+ "acc-mirelune": [
+  "planche-04",
+  122270,
+  45462
+ ],
+ "acc-chantemerle": [
+  "planche-04",
+  167732,
+  74394
+ ],
+ "acc-ormeval": [
+  "planche-04",
+  242126,
+  69782
+ ],
+ "acc-cresselle": [
+  "planche-04",
+  311908,
+  63752
+ ],
+ "acc-tourbevieille": [
+  "planche-04",
+  375660,
+  56636
+ ],
+ "acc-lorbeille": [
+  "planche-04",
+  432296,
+  71444
+ ],
+ "acc-val-aux-oris": [
+  "planche-04",
+  503740,
+  67174
+ ],
+ "acc-sablierne": [
+  "planche-05",
+  0,
+  65728
+ ],
+ "acc-givrehaut": [
+  "planche-05",
+  65728,
+  47582
+ ],
+ "acc-briselotte": [
+  "planche-05",
+  113310,
+  54502
+ ],
+ "acc-epinegarde": [
+  "planche-05",
+  167812,
+  71308
+ ],
+ "acc-fauvegreve": [
+  "planche-05",
+  239120,
+  56792
+ ],
+ "acc-orgefer": [
+  "planche-05",
+  295912,
+  50962
+ ],
+ "acc-bastille-de-verre": [
+  "planche-05",
+  346874,
+  57276
+ ],
+ "acc-rivelame": [
+  "planche-05",
+  404150,
+  66464
+ ],
+ "acc-vigie-sourde": [
+  "planche-05",
+  470614,
+  47162
+ ],
+ "acc-haute-goupille": [
+  "planche-06",
+  0,
+  64520
+ ],
+ "acc-brumescorie": [
+  "planche-06",
+  64520,
+  44218
+ ],
+ "acc-sept-veilles": [
+  "planche-06",
+  108738,
+  46562
+ ],
+ "acc-ardoisiere-basse": [
+  "planche-06",
+  155300,
+  67790
+ ],
+ "acc-fendrelac": [
+  "planche-06",
+  223090,
+  52734
+ ],
+ "acc-nuit-du-cairn": [
+  "planche-06",
+  275824,
+  60238
+ ],
+ "acc-anserac": [
+  "planche-06",
+  336062,
+  62882
+ ],
+ "acc-bourg-des-braises": [
+  "planche-06",
+  398944,
+  63276
+ ],
+ "acc-oriflamme-basse": [
+  "planche-06",
+  462220,
+  59546
+ ],
+ "acc-sornepasse": [
+  "planche-07",
+  0,
+  72418
+ ],
+ "acc-lanterive": [
+  "planche-07",
+  72418,
+  64722
+ ],
+ "acc-ambrevoie": [
+  "planche-07",
+  137140,
+  68386
+ ],
+ "acc-osseline": [
+  "planche-07",
+  205526,
+  77650
+ ],
+ "acc-port-aux-orges": [
+  "planche-07",
+  283176,
+  68888
+ ],
+ "acc-saillambre": [
+  "planche-07",
+  352064,
+  73752
+ ],
+ "acc-brin-de-jade": [
+  "planche-07",
+  425816,
+  70746
+ ],
+ "acc-cadenciel": [
+  "planche-07",
+  496562,
+  62790
+ ],
+ "acc-vitresil": [
+  "planche-07",
+  559352,
+  46136
+ ],
+ "acc-bordepente": [
+  "planche-08",
+  0,
+  66882
+ ],
+ "acc-scellemont": [
+  "planche-08",
+  66882,
+  67578
+ ],
+ "acc-bassin-aux-toles": [
+  "planche-08",
+  134460,
+  63048
+ ],
+ "acc-cendrebourse": [
+  "planche-08",
+  197508,
+  58794
+ ],
+ "acc-chalique": [
+  "planche-08",
+  256302,
+  59110
+ ],
+ "acc-orsenne": [
+  "planche-08",
+  315412,
+  58720
+ ],
+ "acc-voeu-de-sel": [
+  "planche-08",
+  374132,
+  62644
+ ],
+ "acc-perligue": [
+  "planche-08",
+  436776,
+  60772
+ ],
+ "acc-ecluse-franche": [
+  "planche-08",
+  497548,
+  71098
+ ],
+ "acc-jaspehalle": [
+  "planche-09",
+  0,
+  67728
+ ],
+ "acc-vannerac": [
+  "planche-09",
+  67728,
+  68218
+ ],
+ "acc-trait-dunion": [
+  "planche-09",
+  135946,
+  72734
+ ],
+ "acc-marches-de-nacre": [
+  "planche-09",
+  208680,
+  71162
+ ],
+ "acc-lumenval": [
+  "planche-09",
+  279842,
+  74854
+ ],
+ "acc-niveole": [
+  "planche-09",
+  354696,
+  34022
+ ],
+ "acc-mirande-des-eaux": [
+  "planche-09",
+  388718,
+  60252
+ ],
+ "acc-tillebrune": [
+  "planche-09",
+  448970,
+  81492
+ ],
+ "acc-feuillargent": [
+  "planche-09",
+  530462,
+  58390
+ ],
+ "acc-chantiviere": [
+  "planche-10",
+  0,
+  70210
+ ],
+ "acc-clairvitrail": [
+  "planche-10",
+  70210,
+  67984
+ ],
+ "acc-velinor": [
+  "planche-10",
+  138194,
+  64834
+ ],
+ "acc-aubecreuse": [
+  "planche-10",
+  203028,
+  56034
+ ],
+ "acc-carillon-dambre": [
+  "planche-10",
+  259062,
+  65564
+ ],
+ "acc-lazuronde": [
+  "planche-10",
+  324626,
+  56080
+ ],
+ "acc-cratere-sourd": [
+  "planche-10",
+  380706,
+  61240
+ ],
+ "acc-lysandre-des-glaces": [
+  "planche-10",
+  441946,
+  49930
+ ],
+ "acc-oree-cendree": [
+  "planche-10",
+  491876,
+  70518
+ ],
+ "acc-seraphane": [
+  "planche-11",
+  0,
+  62776
+ ],
+ "acc-mousseclaire": [
+  "planche-11",
+  62776,
+  64344
+ ],
+ "acc-parvis-detain": [
+  "planche-11",
+  127120,
+  65302
+ ],
+ "acc-sainte-orbe": [
+  "planche-11",
+  192422,
+  68012
+ ],
+ "acc-val-des-sceaux": [
+  "planche-11",
+  260434,
+  67950
+ ],
+ "acc-dormance": [
+  "planche-11",
+  328384,
+  76016
+ ],
+ "acc-fevegrise": [
+  "planche-11",
+  404400,
+  68430
+ ],
+ "acc-houlegrise": [
+  "planche-11",
+  472830,
+  57406
+ ],
+ "acc-roselac": [
+  "planche-11",
+  530236,
+  60314
+ ],
+ "acc-coteau-des-loupes": [
+  "planche-12",
+  0,
+  74574
+ ],
+ "acc-puits-dorge": [
+  "planche-12",
+  74574,
+  59022
+ ],
+ "acc-tremail": [
+  "planche-12",
+  133596,
+  61914
+ ],
+ "acc-verrouil": [
+  "planche-12",
+  195510,
+  64342
+ ],
+ "acc-calderine": [
+  "planche-12",
+  259852,
+  47370
+ ],
+ "acc-blanc-epure": [
+  "planche-12",
+  307222,
+  43624
+ ],
+ "acc-pignon-de-brume": [
+  "planche-12",
+  350846,
+  63386
+ ],
+ "acc-etain-dombre": [
+  "planche-12",
+  414232,
+  48108
+ ],
+ "acc-lentille-rousse": [
+  "planche-12",
+  462340,
+  59794
+ ],
+ "acc-virelame": [
+  "planche-13",
+  0,
+  51424
+ ],
+ "acc-lac-des-sondes": [
+  "planche-13",
+  51424,
+  36928
+ ],
+ "acc-fourmiliere-donyx": [
+  "planche-13",
+  88352,
+  55166
+ ],
+ "acc-papeterre": [
+  "planche-13",
+  143518,
+  71236
+ ],
+ "acc-ferme-aux-roues": [
+  "planche-13",
+  214754,
+  69200
+ ],
+ "acc-souffleval": [
+  "planche-13",
+  283954,
+  67870
+ ],
+ "acc-tremblequai": [
+  "planche-13",
+  351824,
+  63982
+ ],
+ "acc-paume-de-craie": [
+  "planche-13",
+  415806,
+  67404
+ ],
+ "acc-brassevent": [
+  "planche-13",
+  483210,
+  62706
+ ],
+ "acc-amande-aux-ecumes": [
+  "planche-14",
+  0,
+  74584
+ ],
+ "acc-galetfroid": [
+  "planche-14",
+  74584,
+  54616
+ ],
+ "acc-rucher-lointain": [
+  "planche-14",
+  129200,
+  62146
+ ],
+ "acc-escalune": [
+  "planche-14",
+  191346,
+  68170
+ ],
+ "acc-coquevive": [
+  "planche-14",
+  259516,
+  69724
+ ],
+ "acc-fanal-oblique": [
+  "planche-14",
+  329240,
+  48046
+ ],
+ "acc-mat-de-cuivre": [
+  "planche-14",
+  377286,
+  66014
+ ],
+ "acc-porte-des-vents": [
+  "planche-14",
+  443300,
+  65188
+ ],
+ "acc-carene-noire": [
+  "planche-14",
+  508488,
+  51344
+ ],
+ "acc-ecueil-dopale": [
+  "planche-15",
+  0,
+  69016
+ ],
+ "acc-boussole-seche": [
+  "planche-15",
+  69016,
+  61326
+ ],
+ "acc-moraine-debene": [
+  "planche-15",
+  130342,
+  53836
+ ],
+ "acc-rive-des-prismes": [
+  "planche-15",
+  184178,
+  66546
+ ],
+ "acc-vire-astrale": [
+  "planche-15",
+  250724,
+  59918
+ ],
+ "acc-moulin-de-houle": [
+  "planche-15",
+  310642,
+  70190
+ ],
+ "acc-balise-des-pres": [
+  "planche-15",
+  380832,
+  63892
+ ],
+ "acc-anse-des-cordiers": [
+  "planche-15",
+  444724,
+  68568
+ ],
+ "acc-amont-perdu": [
+  "planche-15",
+  513292,
+  73728
+ ],
+ "acc-dernier-sillage": [
+  "planche-16",
+  0,
+  102794
+ ]
+}

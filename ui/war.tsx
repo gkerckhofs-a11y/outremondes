@@ -1,3 +1,6 @@
+import { publishedFormationImages } from '../lib/formation-commissions'
+import { commissionLink } from '../lib/formation-art'
+import { StudioPrint } from './formation-studio'
 import { battleArt } from '../lib/battle-art'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -22,6 +25,7 @@ export async function WarRoom({ a }: { a: Actor }) {
   if (!sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
   const groups = await rows(db, `SELECT g.id,g.display_name,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
     FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
+  const pictures=await publishedFormationImages(db,groups.map(g=>g.id))
   const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
   const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
@@ -44,6 +48,7 @@ export async function WarRoom({ a }: { a: Actor }) {
         const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
+          <StudioPrint kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
           {v2 && lord && cycle?.trading && <details><summary>Nom et entretien des cohortes</summary><Form action="guerre" back={desk} values={{operation:'nommer',cycle:n,groupe:g.id}}>
             <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><Btn>Nommer</Btn></Form>
             {units.map((u,i)=><Form key={u.id} action="guerre" back={desk} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>

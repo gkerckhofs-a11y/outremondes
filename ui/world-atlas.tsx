@@ -1,7 +1,8 @@
 import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
-import { publicWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
+import { chartedWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
+import { warWorldHref } from '../lib/world-sheet'
 import { pool } from '../lib/db'
 import { gates, neighbours, networkUrl, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
@@ -89,7 +90,6 @@ function Neighbours({ system }: { system: (typeof catalogue.systems)[number] }) 
 const lean = ({
   id,
   name,
-  art,
   biome,
   profile,
   status,
@@ -100,7 +100,7 @@ const lean = ({
   id,
   name,
   formerName: record.formerName,
-  art,
+  art: true,
   biome,
   profile,
   status,
@@ -121,7 +121,7 @@ export async function Atlas({
   signedIn?: boolean
 }) {
   const db = pool(),
-    [worlds, art] = await Promise.all([publicWorlds(db), approvedSystems(db)])
+    [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
   const s = catalogue.systems.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
   if (id === 'reseau')
@@ -178,7 +178,7 @@ export async function Atlas({
     )
   if (id && !s && !p) notFound()
   if (p) {
-    const sys = catalogue.systems.find((x) => x.name === p.system)!,
+    const sys = catalogue.systems.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
     const canPlanJourney = signedIn && await individualModule(db, 'voyages')
     return (
@@ -189,14 +189,16 @@ export async function Atlas({
       >
         <AtlasTravel />
         <nav className="atlas-crumb">
-          <a href="/atlas">Atlas impérial</a> › <a href={'/atlas/systemes/' + sys.id}>{sys.name}</a>{' '}
+          <a href="/atlas">Atlas impérial</a> › {sys?<a href={'/atlas/systemes/' + sys.id}>{sys.name}</a>:p.system}{' '}
           › {p.name}
         </nav>
         <div className="atlas-spread">
-          <div>{p.art && <Plate id={p.id} alt={p.record.alt} hero />}</div>
+          <figure className="atlas-surface"><img className="atlas-plate hero-plate" src={p.sheet.landscape} alt={p.sheet.alt} width={720} height={480}/><figcaption>Paysage de {p.name}</figcaption></figure>
           <aside>
             <h2>{p.status}</h2>
-            <p>{p.profile || 'Profil productif non publié'}</p>
+            <h3>Ressources répertoriées</h3><p>{p.sheet.resources}</p>
+            <h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
+            <a className="button secondary" href={warWorldHref(sys?.id??'',p.id)}>Situer {p.name} sur la carte de guerre</a>
             <p>{p.biome}</p>
             {p.banner && <Banner id={p.banner} role="Bannière d’accueil" />}
             <p>
@@ -217,11 +219,12 @@ export async function Atlas({
             {canPlanJourney && <p><a href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
-        <AtlasBack fallback={'/atlas/systemes/' + sys.id} label="Revenir à la carte précédente" />
+        <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
         <p>
           <a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a>
         </p>
-        <WorldDetails record={p.record} profile={p.profile} />
+        <WorldDetails record={p.record} />
+        {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale de '+p.name}/></details>}
         {p.record.geography && !p.record.history && (
           <p>
             Les archives publiques peuvent être complétées par une chronique reçue par la régie.
@@ -233,14 +236,12 @@ export async function Atlas({
           <div className="other-worlds">
             {siblings.map((w) => (
               <a key={w.id} href={'/atlas/' + w.id}>
-                {w.art && (
-                  <img src={'/planche/p/' + w.id} width={54} height={32} loading="lazy" alt="" />
-                )}
+                <img src={w.sheet.landscape} width={54} height={32} loading="lazy" alt="" />
                 {w.name}
               </a>
             ))}
           </div>
-          <Neighbours system={sys} />
+          {sys && <Neighbours system={sys} />}
         </Panel>
       </Page>
     )

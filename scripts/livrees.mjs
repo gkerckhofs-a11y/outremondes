@@ -51,7 +51,7 @@ const artwork = {
     `<circle cx="42" cy="41" r="22.5" fill="none" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="4.5">${Array.from({ length: 6 }, (_, i) => '<path transform="rotate(' + 60 * i + ' 42 41)" d="M42 41V19"/>').join('')}</g><circle cx="42" cy="41" r="6"/>`,
   ],
   ordan: [
-    '#243a51',
+    '#aa2032',
     '#df9159',
     '#ece4ca',
     `<polygon points="${star(42, 35, 8, 22, 6.3)}"/><path fill="SECOND" d="M16 62q26-7 52 0v3q-26-4-52 0Z"/>`,

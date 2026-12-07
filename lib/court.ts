@@ -31,7 +31,7 @@ const ducalRooms: Record<string, Room> = {
   sereim: { art: mural('reception-diplomatique'), field: '#264c6d', trim: '#e3bd6e' },
   aelys: { art: mural('union-devant-les-lignages'), field: '#623d70', trim: '#f3ede0' },
   kryos: { art: mural('port-du-ciel'), field: '#273038', trim: '#bccebd' },
-  ordan: { art: mural('cartes-du-ciel'), field: '#243a51', trim: '#df9159' },
+  ordan: { art: mural('cartes-du-ciel'), field: '#aa2032', trim: '#df9159' },
 }
 
 export type HouseRoom = Room & { name: string; motto: string; arms: NonNullable<Room['arms']> }
