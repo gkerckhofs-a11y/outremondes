@@ -184,7 +184,7 @@ export async function PossessionsPage({ a, q }: { a: Actor; q: Search }) {
       <nav className="subnav" aria-label="Possessions et échanges">
         <a href={possessionsPath} aria-current={tradeView ? undefined : 'page'}>Mes possessions</a>
         {(active || tradeDesk) && <a href={exchangesPath} aria-current={tradeView ? 'page' : undefined}>Échanges et comptoir</a>}
-        <a href="/jeu/politique?vue=lettre">Correspondances</a>
+        <a href="/jeu/politique?vue=lettre">Correspondances</a><a href="/jeu/encheres">Ventes aux enchères</a>
       </nav>
       {content}
     </Page>

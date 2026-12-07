@@ -1,3 +1,4 @@
+import { installComplaintes } from '../lib/complaintes'
 import { expireChoices } from '../lib/reservations'
 import { migrate, seed, staff } from '../lib/setup'
 import { historicalReferences } from '../lib/history'
@@ -27,7 +28,7 @@ try {
       console.log('Migrations et références appliquées.')
       break
     case 'reference':
-      await transaction(historicalReferences)
+      await transaction(async db => { await historicalReferences(db); await installComplaintes(db) })
       console.log('Lignages publics de référence importés.')
       break
     case 'seed':

@@ -1,3 +1,4 @@
+import { NewsLinks, ChantNotes, RelatedChants } from './imperial-news'
 import { gallery, houseRoom, rooms } from '../lib/court'
 import { ImperialArmorial, ImperialArms } from './imperial-armorial'
 import { armsRegister } from '../lib/figures'
@@ -92,6 +93,7 @@ export async function Home({ a }: { a: Actor | null }) {
           </div>
         </div>
       </section>
+      <NewsLinks/>
       <section className="wrap section">
         <div className="section-head">
           <h2>Les Maisons ducales</h2>
@@ -350,6 +352,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
           )}
         </Panel>
       </div>
+      <RelatedChants reference={h.id}/>
       <Panel title="Lignage et membres">
         <a href={'/maisons/' + id + '/lignage'}>Explorer l’arbre de la Maison</a>
         {people.length ? (
@@ -405,6 +408,7 @@ export async function Profile({ id }: { id: string }) {
           </article>
         ))}</div>
       </Panel>}
+      <RelatedChants reference={id}/>
       <Panel title="Liens reconnus">
         <FamilyList items={await publicFamily(db, id, true)} />
         {cousins.length > 0 && (
@@ -506,6 +510,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
               {new Date(w.published_at).toLocaleDateString('fr-BE')}
             </p>
             {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Wiki de la bibliothèque</a></nav>}
+            {w.category === 'Complainte' && <ChantNotes id={w.id}/>}
             <IllustratedText work={w.id} version={w.version} text={w.body} images={w.illustrations}/>
             <p>Sources et nature du récit · {w.sources}</p>
             {w.refs.length > 0 && (
@@ -899,7 +904,7 @@ export async function Info({ path }: { path: string }) {
     conditions:
       'Cette campagne de test sert à essayer les parcours avec des identités et des récits fictifs. Les conditions de participation à la campagne publique devront être validées par l’organisation.',
     confidentialite:
-      'Le compte utilise une adresse électronique. La fiche publique présente les informations du personnage. Les brouillons et les rumeurs restent réservés à leur auteur et aux responsables habilités. Une demande de retrait peut être adressée à la régie depuis l’aide.',
+      'Le compte utilise une adresse électronique. La fiche publique présente les informations du personnage. Les rumeurs de la fiche personnage suivent leurs cercles de diffusion. Dans le Livre des rumeurs, les feuillets modérés sont lisibles par les personnages actifs sous le pseudonyme du Courtisan. Une demande de retrait peut être adressée à la régie depuis l’aide.',
     securite:
       'Les interactions sont volontaires. Vous pouvez interrompre une scène, vous retirer et contacter la régie. En rencontre, le signal « STOP JEU » suspend le jeu.',
   }

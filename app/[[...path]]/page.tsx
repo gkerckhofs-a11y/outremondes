@@ -1,3 +1,7 @@
+import { Auctions } from '../../ui/auctions'
+import { PremiumOffice } from '../../ui/premium-office'
+import { ImperialNews, ChantShelf, EditorialOffice } from '../../ui/imperial-news'
+import { Rumors } from '../../ui/rumors'
 import { FormationStudio } from '../../ui/formation-studio'
 import { PilotGuide } from '../../ui/pilot-guide'
 import { Assistance } from '../../ui/assistance'
@@ -53,6 +57,7 @@ export default async function Screen({ params, searchParams }: Props) {
   const q: Search = Object.fromEntries(
     Object.entries(raw).filter((v): v is [string, string] => typeof v[1] === 'string'),
   )
+  if(route==='bibliotheque' && id==='complaintes' && Array.isArray(raw.categorie)) q.categorie=raw.categorie.slice(0,12).join('|')
   const jar = await cookies(),
     a = await session(jar.get('om_session')?.value)
   const privatePage = () => {
@@ -78,6 +83,7 @@ export default async function Screen({ params, searchParams }: Props) {
     switch (route) {
       case '':
         return <Home a={a} />
+      case 'actualite': if (id) notFound(); return <ImperialNews/>
       case 'carte':
         if (id==='manoeuvres' && !third) return <FormationExercisePage q={q}/>
         if (id) notFound()
@@ -106,6 +112,7 @@ export default async function Screen({ params, searchParams }: Props) {
         )
       case 'regles':
       case 'bibliotheque':
+        if (route === 'bibliotheque' && id === 'complaintes' && !third) return <ChantShelf q={q}/>
         if (route === 'bibliotheque' && id === 'wiki') return <Wiki slug={third} a={a} query={q.q} />
         if (route === 'bibliotheque' && id === 'lignages' && third)
           return <Lineage id={third} q={q} />
@@ -137,6 +144,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'sante') return <Health a={privatePage()}/>
         if (id === 'guide-pilote-v3') { privatePage(); return <PilotGuide/> }
         if (id === 'alliances-militaires') return <Assistance a={privatePage()} />
+        if (id === 'rumeurs') return <Rumors a={privatePage()}/>
+        if (id === 'encheres') return <Auctions a={privatePage()}/>
         if (id === 'flottilles') return <OrbitalDesk a={privatePage()} />
         if (id === 'table-de-guerre') {
           if (!a) {
@@ -163,6 +172,9 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='actualite') return <EditorialOffice a={privatePage()}/>
+        if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
+        if (id === 'rumeurs') return <Rumors a={privatePage()} staff/>
         if(id==='pilote')return <PilotDesk a={privatePage()} q={q}/>
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
@@ -192,6 +204,7 @@ export default async function Screen({ params, searchParams }: Props) {
           <Page title="Mon compte" kicker={who.alias}>
             <Panel>
               {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
+              {await allowed(pool(),who,'finance') && <p><a href="/regie/abonnements">Gestion des abonnements</a></p>}
               {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}
               <a href="/mot-de-passe-oublie">Renouveler mon mot de passe</a>
               <Form action="déconnexion" back="/compte">
@@ -212,6 +225,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'mot-de-passe-oublie':
       case 'confirmer-compte':
         return <AuthPage path={route} q={q} />
+      case 'abonnements':
       case 'offres':return <OfferPage/>
       case 'gazette':
       case 'rencontres':

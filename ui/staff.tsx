@@ -126,6 +126,8 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="#journal">Journal</a>
           </>
         )}
+        {(await allowed(db,a,'canon') || await allowed(db,a,'éditer','arts')) && <a href="/regie/actualite">Actualité et Complaintes</a>}
+        {await allowed(db,a,'modération') && <a href="/regie/rumeurs">Modération des rumeurs</a>}
         {(await allowed(db, a, 'canon')) && <a href="/regie/editions">Ouvrages publics</a>}
         {edit && <a href="/bibliotheque/contribuer">Relecture éditoriale</a>}
         {support && <a href="#aide">Aide ({tickets.filter((t) => !t.reply).length})</a>}

@@ -1,0 +1,67 @@
+[
+  {
+    "id": "4fa8e240-5420-5fba-9304-0a094e47e349",
+    "title": "La Complainte du Roi sans sommeil",
+    "source": "Historique, Mystique — Cour de Solance — Élian III Aelys — chant attribué à un ménestrel anonyme.",
+    "body": "Sous les voûtes du palais,\nOù l'or se mêle à la lumière,\nUn vieux roi cherche désormais\nLe repos que refuse la pierre.\n\nIl a vu les bannières tomber,\nIl a vu les enfants des guerres,\nEt de ses mains réconciliées\nFit la paix entre leurs pères.\n\nDors, vieux roi, dors encore,\nLes étoiles veillent sur ton lit.\nMais derrière tes portes d'or,\nOn se partage déjà ta nuit.\n\nChaque soir, une coupe noire\nLui promet un nouveau matin.\nMais que vaut un jour de victoire\nQuand d'autres écrivent son destin ?\n\nLes princes attendent en silence,\nLes cloches retiennent leur chant.\nEt dans les jardins de Solance,\nLe dernier hiver prend son temps.\n\nDors, vieux roi, dors encore,\nLes étoiles veillent sur ton lit.\nMais derrière tes portes d'or,\nOn se partage déjà ta nuit.",
+    "themes": [
+      "Historique",
+      "Mystique"
+    ],
+    "origin": "Cour de Solance",
+    "collections": [
+      "Le Crépuscule de la Concorde"
+    ],
+    "refs": [
+      "solance"
+    ]
+  },
+  {
+    "id": "68ac031a-66c5-5175-a653-3d75ee9f126b",
+    "title": "Les Larmes du Passeur",
+    "source": "Populaire — Équipages des Portes du Ciel — Meros, Passeurs, Nacre noire — attribution collective non établie.",
+    "body": "J'ai quitté les eaux de Meros,\nLes jardins et les moissons,\nPour franchir les portes sans repos,\nAu-delà des constellations.\n\nDans mes cales dorment les vivres,\nDans mes coffres, le prix du pain.\nEt si les étoiles nous délivrent,\nC'est la Nacre qui fait le chemin.\n\nPleurez, pleurez, ô Larmes des Anciens,\nGardez nos routes et nos lendemains.\nCar si demain vos feux s'éteignent,\nQui nous rendra ceux que l'on aime ?\n\nLes seigneurs réclament des armes,\nLes chevaliers leur communion,\nLes savants convoitent vos larmes,\nEt les princes leur rançon.\n\nMais quand la dernière Porte,\nDans le silence, s'endormira,\nNi l'or que le marchand emporte,\nNi sa couronne ne le sauveront.\n\nPleurez, pleurez, ô Larmes des Anciens,\nGardez nos routes et nos lendemains.\nCar si demain vos feux s'éteignent,\nQui nous rendra ceux que l'on aime ?",
+    "themes": [
+      "Populaire"
+    ],
+    "origin": "Équipages des Portes du Ciel",
+    "collections": [
+      "Le Crépuscule de la Concorde"
+    ],
+    "refs": [
+      "meros"
+    ]
+  },
+  {
+    "id": "bbcf8fdd-7cd8-537e-9df1-2df79bc2084c",
+    "title": "La Dame et l'Argentier",
+    "source": "Satirique — Salons de Solance — Séraphine Varkhan, Cassian Sereïm — anonyme.",
+    "body": "La Dame offrit un bal somptueux,\nL'Argentier en compta les chandelles.\nElle promettait des jours heureux,\nIl réclamait des garanties nouvelles.\n\nElle avait les cœurs des courtisans,\nIl possédait leurs reconnaissances.\nElle faisait danser les enfants,\nIl hypothéquait leurs espérances.\n\nDansez, mes Lords, dansez, mes Ladies,\nQue jamais la musique ne cesse.\nPendant que notre Empereur vieillit,\nLes uns vendent l'or, les autres les promesses.\n\nLa Dame avait choisi le velours,\nL'Argentier préférait les contrats.\nTous deux lui juraient leur amour,\nTous deux préparaient l'après-roi.\n\nEt quand viendra l'heure du dernier bal,\nQuand les musiciens se seront tus,\nQui héritera du rêve impérial ?\nCelui qui paie, ou celle qui fut aimée ?",
+    "themes": [
+      "Satirique"
+    ],
+    "origin": "Salons de Solance",
+    "collections": [
+      "Le Crépuscule de la Concorde"
+    ],
+    "refs": [
+      "solance"
+    ]
+  },
+  {
+    "id": "ce8898b5-e58b-5a0d-836c-c32ebda7fde2",
+    "title": "La Complainte des Bannières nouvelles",
+    "source": "Épique, Populaire — Nouvelles Maisons — également dans Les Chants des Bannières nouvelles — attribution non établie.",
+    "body": "Nous n'avons ni palais ni couronne,\nNi ancêtres sculptés dans la pierre.\nMais chacun de nos compagnons donne\nSa parole, son courage et sa lumière.\n\nLes grands seigneurs possèdent les mondes,\nLeurs noms traversent les générations.\nMais au-delà des étoiles profondes,\nD'autres terres attendent nos blasons.\n\nLevez, levez nos bannières,\nQue les cieux apprennent nos noms.\nNous ne sommes pas nés de la lumière,\nMais c'est vers elle que nous marchons.\n\nQue l'argentier rassemble nos fortunes,\nQue le savant dévoile les secrets,\nQue nos chevaliers, sous les lunes,\nGardent les serments que nous avons faits.\n\nEt si demain nos enfants chantent\nLes exploits de nos premiers compagnons,\nQue jamais leur mémoire ne mente\nSur le prix payé pour nos ambitions.\n\nLevez, levez nos bannières,\nQue les cieux apprennent nos noms.\nCar les plus grandes gloires d'hier\nFurent un jour de modestes maisons.",
+    "themes": [
+      "Épique",
+      "Populaire"
+    ],
+    "origin": "Nouvelles Maisons",
+    "collections": [
+      "Le Crépuscule de la Concorde",
+      "Les Chants des Bannières nouvelles"
+    ],
+    "refs": []
+  }
+]

@@ -94,6 +94,7 @@ export async function commerce(db: Db, a: Actor, f: Fields) {
     need(vote, 'Ce scrutin ne vous est pas ouvert.')
     return desk
   }
+  need(process.env.OUTRECIEL_PREMIUM_LAUNCH!=='offert','Le Premium est offert au lancement.')
   need(op === 'souscrire', 'Opération inconnue.')
   need(!f.payeur || f.payeur === a.id, 'Le consentement est personnel.')
   need(

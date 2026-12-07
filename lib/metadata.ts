@@ -20,7 +20,7 @@ const sections: Record<string, string> = {
   rencontres: 'Les rencontres',
   bibliotheque: 'Grande Bibliothèque impériale',
   regles: 'Les règles du jeu',
-  offres: 'Jouer gratuitement',
+  offres: 'Jouer gratuitement', abonnements: 'Les abonnements', actualite: 'Le Crépuscule de la Concorde',
 }
 export async function shareMetadata(path: string[]): Promise<Metadata> {
   const [section = '', id, sub] = path
