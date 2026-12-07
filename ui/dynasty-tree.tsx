@@ -2,7 +2,31 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { dynastyGraph, dynastyLayout, lifeStatus, NODE_HEIGHT, NODE_WIDTH, type DynastyMember, type DynastyRecord, type DynastyTie } from '../lib/dynasty-tree'
-import { Emblem, Portrait } from './shared'
+// Client-only illustrations. Do not import the server-oriented shared module here.
+const historicHouses = new Set(['aelys', 'kryos', 'ordan', 'sereim', 'valdrenn', 'varkhan'])
+
+function Emblem({ id, name, large = false }: { id: string; name: string; large?: boolean }) {
+  return historicHouses.has(id) ? (
+    <img
+      className={large ? 'emblem emblem-large' : 'emblem'}
+      src={'/art/' + id + '.png'}
+      alt={'Blason de la Maison ' + name}
+    />
+  ) : (
+    <span className="seal" aria-label={'Maison ' + name}>{name.slice(0, 1)}</span>
+  )
+}
+
+function Portrait({ id, name }: { id?: string; name: string }) {
+  if (!id) return null
+  return (
+    <img
+      className="portrait"
+      alt={'Portrait de ' + name}
+      src={['duc', 'chevalier', 'emissaires'].includes(id) ? '/art/' + id + '.webp' : '/media/' + id}
+    />
+  )
+}
 
 const normalized = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr')
 const shortNotice = (s: string) => {
