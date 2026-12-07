@@ -7,7 +7,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
       <Page
         title="Rejoindre l’Imperium"
         kicker="Inscription gratuite"
-        intro="Créez votre compte. Vous pourrez ensuite rejoindre une Maison ou fonder la vôtre."
+        intro={suite === '/fondation' ? "Après confirmation de votre adresse et connexion, vous pourrez commencer la fondation de votre Maison." : suite === '/maisons' ? "Après confirmation de votre adresse et connexion, choisissez une Maison dans l’annuaire pour déposer votre candidature." : "Créez votre compte, puis confirmez votre adresse grâce au lien reçu par e-mail."}
       >
         <div className="narrow">
           <Panel>
@@ -94,6 +94,9 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
     >
       <div className="narrow">
         <Panel>
+          {verify && <p>{q.jeton
+            ? 'Cliquez ci-dessous pour valider votre adresse. Vous pourrez ensuite vous connecter.'
+            : 'Ouvrez le dernier e-mail de confirmation d’Outreciel, suivez son lien puis cliquez sur « Confirmer mon adresse ». Si vous ne le trouvez pas, vérifiez les courriers indésirables ou demandez un nouveau lien ci-dessous.'}</p>}
           {q.jeton && (verify || reset) ? (
             <Form
               action={verify ? 'confirmer' : 'réinitialiser'}
@@ -120,7 +123,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
                 auto="email"
                 required
               />
-              <Btn>Recevoir un lien</Btn>
+              <Btn>{verify ? 'Renvoyer le lien de confirmation' : 'Recevoir un lien'}</Btn>
             </Form>
           )}
         </Panel>
