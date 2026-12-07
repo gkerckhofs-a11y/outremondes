@@ -121,7 +121,20 @@ test('Import, arbitrage ducal, attribution concurrente, confidentialité et rest
       }),
     )
     await assert.rejects(act(gm, approve))
+    await assert.rejects(
+      act(owner, {
+        operation: 'consentir',
+        role: role('VA1'),
+        personne: owner.person,
+        relecture: randomUUID(),
+      }),
+    )
     await act(owner, {
+      relecture: (await one(
+        db,
+        'SELECT review_token FROM dynasty_roles WHERE candidate=$1',
+        [role('VA1')],
+      ))!.review_token,
       operation: 'consentir',
       role: role('VA1'),
       personne: owner.person,
@@ -132,6 +145,10 @@ test('Import, arbitrage ducal, attribution concurrente, confidentialité et rest
     )
     await act(gm, approve)
     await act(gm, approve)
+    const replay = await transaction((c) => stageDossiers(c, pub, priv, true))
+    assert.equal(replay.mapping.filter((r) => r.conflits.length).length, 0)
+    assert.equal(replay.mapping.filter((r) => r.existant).length, 43)
+    assert.equal(replay.links.filter((l) => l.etat === 'nouveau').length, 0)
     const after = await snapshot(db)
     assert.equal(after.data.people.length - baseline.data.people.length, 41)
     assert.equal(after.data.family.length - baseline.data.family.length, 53)

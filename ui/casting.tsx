@@ -190,7 +190,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
   const agreements = a
     ? await rows(
         db,
-        `SELECT r.candidate,r.mapped,r.draft,r.consent FROM dynasty_roles r JOIN people p ON p.id=r.mapped WHERE r.person IS NULL AND p.account=$1`,
+        `SELECT r.candidate,r.mapped,r.draft,r.consent,r.review_token FROM dynasty_roles r JOIN people p ON p.id=r.mapped WHERE r.person IS NULL AND p.account=$1`,
         [a.id],
       )
     : []
@@ -228,7 +228,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
               op="consentir"
               role={r.candidate}
               back={desk}
-              extra={{ personne: r.mapped }}
+              extra={{ personne: r.mapped, relecture: r.review_token }}
             >
               <Btn>Accepter le rapprochement de ma fiche</Btn>
             </Command>

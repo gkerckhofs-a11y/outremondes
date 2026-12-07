@@ -13,7 +13,7 @@ CREATE TABLE dynasty_batches (
 CREATE TABLE dynasty_roles (
  candidate uuid PRIMARY KEY, ref text NOT NULL UNIQUE, version text NOT NULL REFERENCES dynasty_batches,
  house text NOT NULL REFERENCES houses, draft jsonb NOT NULL, person uuid UNIQUE REFERENCES people,
- mapped uuid REFERENCES people, consent uuid REFERENCES accounts, status text NOT NULL CHECK(status IN ('archive','réservé','ouvert'))
+ review_token uuid NOT NULL DEFAULT gen_random_uuid(), mapped uuid REFERENCES people, consent uuid REFERENCES accounts, status text NOT NULL CHECK(status IN ('archive','réservé','ouvert'))
 );
 CREATE TABLE dynasty_briefings (
  candidate uuid PRIMARY KEY REFERENCES dynasty_roles, temperament text NOT NULL, objective text NOT NULL,

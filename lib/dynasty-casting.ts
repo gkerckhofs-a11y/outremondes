@@ -248,6 +248,7 @@ export async function castingAction(db: Db, a: Actor, f: Fields) {
     need(
       !role.person &&
         role.mapped &&
+        role.review_token === f.relecture &&
         role.mapped === f.personne &&
         !!(await one(db, 'SELECT 1 FROM people WHERE id=$1 AND account=$2', [
           role.mapped,
@@ -276,7 +277,7 @@ export async function castingAction(db: Db, a: Actor, f: Fields) {
       'Une identité canonique existante doit garder son identifiant.',
     )
     await db.query(
-      'UPDATE dynasty_roles SET mapped=$2,consent=null WHERE candidate=$1',
+      'UPDATE dynasty_roles SET mapped=$2,consent=null,review_token=gen_random_uuid() WHERE candidate=$1',
       [role.candidate, match!.id],
     )
   } else if (op === 'statut') {

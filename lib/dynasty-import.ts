@@ -318,8 +318,26 @@ export async function stageDossiers(
 ) {
   const counts = inspectDossiers(pub, priv),
     existing = await inventory(db)
+  const digest = createHash('sha256')
+    .update(JSON.stringify([pub, priv]))
+    .digest('hex')
+  const tables = await one(
+    db,
+    "SELECT to_regclass('dynasty_batches') IS NOT NULL AS ready",
+  )
+  const reviewed = tables?.ready
+    ? await rows(
+        db,
+        `SELECT r.candidate,r.mapped,r.consent FROM dynasty_roles r JOIN dynasty_batches b ON r.version=b.version WHERE b.version=$1 AND b.digest=$2`,
+        [version, digest],
+      )
+    : []
+  const byCandidate = new Map(reviewed.map((r) => [r.candidate, r]))
   const mapping = pub.personnes.map((p) => {
-    const m = reconcile(p, existing)
+    const prior = byCandidate.get(p.id)
+    const m = reconcile(p, existing, prior?.mapped)
+    if (m.account && m.account !== prior?.consent)
+      m.reasons.push('Consentement du titulaire en attente')
     return {
       ref: p.ref,
       candidate: p.id,
@@ -347,9 +365,6 @@ export async function stageDossiers(
           : 'conflit',
     }
   })
-  const digest = createHash('sha256')
-    .update(JSON.stringify([pub, priv]))
-    .digest('hex')
   if (write) {
     let prior = await one(
       db,
