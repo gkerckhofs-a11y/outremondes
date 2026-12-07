@@ -598,7 +598,7 @@ export function WorldBrowser({
             {shown.map((w) => (
               <a key={w.id} href={link(w.id)}>
                 {w.art && (
-                  <img src={'/planche/p/' + w.id} alt="" width="68" height="50" loading="lazy" />
+                  <img src={'/planche/paysage/' + w.id} alt="" width="68" height="50" loading="lazy" />
                 )}
                 <span>{w.name}</span>
               </a>

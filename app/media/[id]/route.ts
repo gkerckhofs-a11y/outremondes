@@ -9,6 +9,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const m = await one(
     pool(),
     `SELECT bytes FROM media m WHERE id::text=$1 AND (owner=$2 OR
+    EXISTS(SELECT FROM war_illustrations i JOIN war_groups g ON g.id=i.formation AND g.house=i.house
+      JOIN houses h ON h.id=i.house LEFT JOIN welcome_worlds w ON w.fief=g.place
+      WHERE i.image=m.id AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND
+      ((i.state IN ('publiée','proposée') AND EXISTS(SELECT FROM pro_players p WHERE p.account=$2 AND p.house=i.house))
+        OR (i.state='publiée' AND h.listed AND h.state IN ('historique','reconnu') AND w.opening IS DISTINCT FROM 'réserve'))) OR
     EXISTS(SELECT FROM houses h JOIN seats s ON s.house=h.id WHERE s.account=$2 AND h.image=m.id) OR
     EXISTS(SELECT 1 FROM world_editions e LEFT JOIN welcome_worlds w ON w.fief=e.fief WHERE e.image=m.id AND e.status='publié' AND (w.fief IS NULL OR (w.published AND EXISTS(SELECT FROM atlas_reviews v WHERE v.asset='p/'||w.fief AND v.approved)))) OR
     ($3 AND EXISTS(SELECT FROM mandates WHERE account=$2 AND role='régie' AND scope='') AND

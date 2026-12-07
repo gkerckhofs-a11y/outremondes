@@ -133,6 +133,10 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
             {w.state==='disputée' && <path d={path} fill={hatched} pointerEvents="none"/>}
             {w.counter && <circle cx={x} cy={y} r={r+5} className="legion-halo"/>}
             <circle cx={x} cy={y} r={r} fill={w.state==='inexplorée'?'#172739':`url(#${prefix}-globe-${seed%swatches.length})`} stroke="#e1e9e1" strokeWidth=".8" strokeDasharray={w.state==='inexplorée'?'2 3':undefined}/>
+            {w.sheet && <g aria-hidden="true" pointerEvents="none">
+              <clipPath id={prefix+'-surface-'+w.id}><circle cx={x} cy={y} r={r-.6}/></clipPath>
+              <image href={w.sheet.landscape} x={x-r} y={y-r} width={2*r} height={2*r} preserveAspectRatio="xMidYMid slice" clipPath={'url(#'+prefix+'-surface-'+w.id+')'}/>
+            </g>}
             {w.state!=='inexplorée' && seed%4===0 && <ellipse cx={x} cy={y} rx={r*1.55} ry={r*.35} transform={`rotate(-23 ${x} ${y})`} className="planet-ring"/>}
             {w.shield && <image href={w.shield} x={x+r-1} y={y-r-5} width="14" height="16"/>}
             {w.counter && <FormationPiece kind="legion" houseId={w.counter.houseId} shield={w.counter.shield} x={x-r-17} y={y-r-13} width={compact?28:36} height={compact?25:32}/>}

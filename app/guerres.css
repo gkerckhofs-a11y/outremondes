@@ -238,3 +238,18 @@
   .drill-caption strong { font-size:1.1rem; }
   .orbit-button text { font-size:13px; }
 }
+
+.studio-print { margin:.6rem 0 1rem; max-width:42rem; }
+.studio-print img { display:block; width:100%; max-height:22rem; object-fit:contain; object-position:left; border-radius:.3rem; }
+.studio-print figcaption,.formation-credit { font-size:.88rem; margin:.25rem 0; }
+.studio-order { border-left:2px solid #aa8c4f; padding:.2rem .9rem; }
+.atlas-surface { margin:0; }
+.atlas-surface figcaption { margin-top:.4rem; font-style:italic; }
+.world-cover>a { display:block; width:100%; }
+.world-cover .world-status { pointer-events:none; }
+.world-atlas-link { display:inline-block; margin:0 0 .65rem; font-weight:650; }
+.map-formation { margin:0 0 .7rem; }
+.planet-resources { border-block:1px solid var(--chart-line); padding:.65rem 0; }
+.planet-resources :is(h3,h4) { font:600 .85rem var(--sans); color:#d5c6a9; margin:0; }
+.planet-resources p { margin:.12rem 0 .5rem; }
+.planet-resources p:last-child { margin-bottom:0; }

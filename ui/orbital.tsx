@@ -1,3 +1,6 @@
+import { publishedFormationImages } from '../lib/formation-commissions'
+import { commissionLink } from '../lib/formation-art'
+import { StudioPrint } from './formation-studio'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { activeMember, latestCycle } from '../lib/economy-ledger'
@@ -18,6 +21,7 @@ export async function OrbitalDesk({a}:{a:Actor}) {
   const fleet=await rows(db,`SELECT g.id,g.house,h.name AS banner,g.orbit,coalesce(g.display_name,'Flottille de '||h.name) AS name,
     count(u.id)::int size FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
     JOIN houses h ON h.id=g.house WHERE g.orbit IS NOT NULL AND (h.listed OR g.house=$1) GROUP BY g.id,h.name ORDER BY g.orbit`,[person.house])
+  const pictures=await publishedFormationImages(db,fleet.map(g=>g.id))
   const controls=await rows(db,'SELECT * FROM war_orbit_control')
   const ownZones=controls.filter(s=>s.holder===person.house).map(s=>s.system)
   const houses=canSign?await rows(db,'SELECT h.id,h.name FROM eco_modes m JOIN houses h ON h.id=m.house WHERE m.cycle=$1 AND h.id<>$2 AND h.listed ORDER BY h.name',[n,person.house]):[]
@@ -45,7 +49,7 @@ export async function OrbitalDesk({a}:{a:Actor}) {
         {action:'bloquer',label:'Bloquer un fief',targets:ownZones.includes(g.orbit)?local.filter(s=>s.controller!==g.house && (right?.mode==='Expansion'||s.holder===g.house)).map(s=>[s.id,s.name]):[]},
       ]
       const repli=neighbours.filter(([id])=>ownZones.includes(id))
-      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p>
+      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p><StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
         {right && <p>Ordre en cours · {previous?.instructions.action??'tenir'}</p>}
         {right && cycle.trading && modes.filter(m=>(!right.loan||['tenir','défendre'].includes(m.action))&&(!m.targets||m.targets.length)&&(!m.groups||m.groups.length)).map(m=>
           <details className="record" key={m.action}><summary>{m.label}</summary><Form action="orbite" back={back} values={{operation:'ordre',groupe:g.id,cycle:n,version:previous?.revision??0,ordre:m.action}}>

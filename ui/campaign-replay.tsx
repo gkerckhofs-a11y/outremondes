@@ -34,7 +34,7 @@ function DispatchMap({places,events,phase,selected,onPick}:{places:PublicPlace[]
     </svg>
     {places.map((p,i)=><button type="button" className="campaign-node" key={p.id} style={{left:point(i).x+'%',top:point(i).y+'%'}}
       aria-pressed={p.id===selected} aria-label={p.name+(p.force?' · '+p.force.name:'')} onClick={()=>onPick(p.id)}>
-      <span className="campaign-marker"><span className={'campaign-planet-dot'+(p.orbital?' orbital':'')}>{p.art && <img src={'/planche/p/'+p.id} alt="" loading="lazy"/>}</span>
+      <span className="campaign-marker"><span className={'campaign-planet-dot'+(p.orbital?' orbital':'')}>{!p.orbital && <img src={'/planche/paysage/'+p.id} alt="" loading="lazy"/>}</span>
         {p.force && <span className={'campaign-piece '+(p.orbital?'fleet':'legion')} aria-hidden="true">
           {p.force.house.shield ? <img src={livery(p.force.house)!} alt=""/> : p.orbital?'◆':'⚑'}
         </span>}</span>
@@ -100,8 +100,8 @@ function Theatre({chapter,preferredArmy}:{chapter:CampaignChapter;preferredArmy?
       </section>
       {place && <aside className="campaign-place">
         <label>Consulter un lieu <select aria-label="Consulter un lieu" value={place.id} onChange={e=>pick(e.target.value)}>{current.map(p=><option key={p.id} value={p.id}>{p.name} · {p.system}</option>)}</select></label>
-        {place.art && <img className="campaign-landscape" src={'/planche/p/'+place.id} alt={'Planche de l’Atlas · '+place.name}/>}
-        <small>{place.orbital?'Zone orbitale':'Fief'} · système de {place.system}</small><h3>{place.name}</h3>
+        {!place.orbital && <img className="campaign-landscape" src={'/planche/paysage/'+place.id} alt={'Paysage de '+place.name}/>}
+        <small>{place.orbital?'Zone orbitale':'Fief'} · système de {place.system}</small><h3>{place.name}</h3>{!place.orbital && <a href={'/atlas/'+encodeURIComponent(place.id)}>Ouvrir la fiche de {place.name} dans l’Atlas</a>}
         <dl>{!place.orbital && <><dt>Titulaire</dt><dd><House banner={place.holder}/></dd></>}
           <dt>Contrôle</dt><dd><House banner={place.controller}/></dd>
           {phase==='Bilan' && changed && <><dt>Au départ</dt><dd><House banner={atStart.get(place.id)!.controller}/></dd></>}

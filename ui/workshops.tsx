@@ -17,7 +17,7 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
   const people=staff?await rows(db,'SELECT id,name,profession FROM pro_players ORDER BY name,id'):[]
   const docs=desk.recipes.map(r=>[r.id,r.name] as [string,string])
   return <Page title={staff?'Greffe des ateliers':'Grimoire et carnet d’atelier'}>
-    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/possessions">Mes possessions</a><a href="/jeu/sante">Santé de mon personnage</a>{staff && <a href="/regie/possessions">Modèles de possessions</a>}</nav>
+    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/possessions">Mes possessions</a>{!staff && <a href="/jeu/illustrations-militaires">Illustrations militaires</a>}<a href="/jeu/sante">Santé de mon personnage</a>{staff && <a href="/regie/possessions">Modèles de possessions</a>}</nav>
     {staff && <Panel title="Publier un plan ou une recette"><Form action="ateliers" back={back} values={{operation:'publier'}}>
       <Input name="id" label="Référence du plan" value={randomUUID()} required/><Input name="edition" type="number" label="Édition" value="1" required/>
       <Input name="nom" label="Titre du plan ou de la recette" required/><Select name="discipline" label="Discipline" items={['artisanat','alchimie','arts']} required/>

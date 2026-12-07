@@ -59,16 +59,16 @@ export function formationExercise(geography:Pick<Board,'worlds'|'systems'|'links
   const worlds:Territory[]=geography.worlds.map(w=>{
     const owner=landTitles[w.id],control=land.captures[w.id] as HouseId|undefined,controller=control??owner
     const legion=units.find(u=>u.kind==='legion' && u.location===w.id)
-    return {id:w.id,name:w.name,system:w.system,x:w.x,y:w.y,width:w.width,height:w.height,art:w.art,
+    return {id:w.id,name:w.name,system:w.system,x:w.x,y:w.y,width:w.width,height:w.height,art:w.art,sheet:w.sheet,
       titled:!!owner,holder:owner??null,holderName:owner?houses.get(owner)!.name:null,shield:owner?shield(owner):null,
       controllerId:controller??null,controller:controller?houses.get(controller)!.name:null,occupierShield:controller?shield(controller):null,
       occupied:!!owner && controller!==owner,state:w.state==='inexplorée'?'inexplorée':controller!==owner?'disputée':owner?'possession':'libre',
-      liege:null,profile:'',status:'',fort:false,blockaded:false,stalemate:null,
+      liege:null,profile:w.profile,status:'',fort:false,blockaded:false,stalemate:null,
       counter:legion?{id:legion.id,name:legion.name,house:legion.house,houseId:legion.houseId,shield:legion.shield,general:null,strength:legion.size}:undefined}
   })
   const orbitalZones=geography.systems.map(s=>{
     const f=units.find(u=>u.kind==='flotte'&&u.system===s.name)
-    return {system:s.name,fleet:f?{id:f.id,name:f.name,house:f.house,houseId:f.houseId,shield:f.shield,system:f.location,strength:f.size,admiral:null}:undefined}
+    return {system:s.name,fleet:f?{id:f.id,name:f.name,house:f.house,houseId:f.houseId,shield:f.shield,system:f.location,strength:f.size,admiral:null,picture:undefined}:undefined}
   })
   const board:Board={worlds,systems:geography.systems,links:geography.links,orbital:true,orbitalZones,cycles:[]}
   const drill:FormationDrill={phase,units}

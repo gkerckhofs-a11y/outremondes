@@ -2,34 +2,41 @@ import { open } from 'node:fs/promises'
 import { NextRequest } from 'next/server'
 import { pool, allowed } from '../../../../lib/db'
 import { session } from '../../../../lib/auth'
-import { publicWorlds, approvedSystems } from '../../../../lib/atlas'
-import index from '../../../../data/atlas/index.json'
-export const dynamic = 'force-dynamic'
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ type: string; id: string }> },
-) {
-  const { type, id } = await params,
-    key = type + '/' + id
-  const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
-  const entry = (index as unknown as Record<string, [string, number, number]>)[key]
-  if (!Array.isArray(entry)) return new Response(null, { status: 404, headers })
-  const db = pool()
-  let visible =
-    type === 's' ? (await approvedSystems(db)).includes(id) : (await publicWorlds(db, id))[0]?.art
-  if (!visible) {
-    const actor = await session(req.cookies.get('om_session')?.value)
-    visible = !!actor && (await allowed(db, actor, 'régie'))
+import { publicWorlds, chartedWorlds, approvedSystems } from '../../../../lib/atlas'
+import orbits from '../../../../data/atlas/index.json'
+import landscapes from '../../../../data/paysages/index.json'
+
+export const dynamic='force-dynamic'
+type Pack = Record<string,[string,number,number]>
+export async function GET(req:NextRequest,{params}:{params:Promise<{type:string;id:string}>}) {
+  const {type,id}=await params
+  const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
+  const missing=()=>new Response(null,{status:404,headers})
+  if(!['p','s','paysage'].includes(type)) return missing()
+  const db=pool(),surface=type==='paysage'
+  if(surface) {
+    const world=(await chartedWorlds(db,id))[0]
+    if(!world) return missing()
+    if(world.publishedImage) return new Response(null,{status:307,headers:{...headers,Location:'/media/'+world.publishedImage}})
+    if(!Object.hasOwn(landscapes,id)) return new Response(null,{status:307,headers:{...headers,Location:'/art/fresques/terrasses-du-fief.webp'}})
   }
-  if (!visible) return new Response(null, { status: 404, headers })
-  const file = await open('data/atlas/' + entry[0] + '.pack', 'r')
+  const key=surface?id:type+'/'+id
+  const index=(surface?landscapes:orbits) as unknown as Pack
+  if(!Object.hasOwn(index,key)) return missing()
+  if(!surface) {
+    let visible=type==='s'?(await approvedSystems(db)).includes(id):(await publicWorlds(db,id))[0]?.art
+    if(!visible) {
+      const actor=await session(req.cookies.get('om_session')?.value)
+      visible=!!actor && await allowed(db,actor,'régie')
+    }
+    if(!visible) return missing()
+  }
+  const [pack,start,length]=index[key]
+  const file=await open('data/'+(surface?'paysages':'atlas')+'/'+pack+'.pack','r')
   try {
-    const bytes = Buffer.alloc(entry[2])
-    await file.read(bytes, 0, bytes.length, entry[1])
-    return new Response(new Uint8Array(bytes), {
-      headers: { ...headers, 'Content-Type': 'image/webp' },
-    })
-  } finally {
-    await file.close()
-  }
+    const bytes=Buffer.alloc(length)
+    const {bytesRead}=await file.read(bytes,0,length,start)
+    if(bytesRead!==length) throw Error('Planche incomplète')
+    return new Response(new Uint8Array(bytes),{headers:{...headers,'Content-Type':'image/webp'}})
+  } finally { await file.close() }
 }

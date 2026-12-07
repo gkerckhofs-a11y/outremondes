@@ -65,8 +65,8 @@
    "name": "Ordan",
    "tag": "Au-delà de la dernière étoile",
    "emblem": "L’étoile des horizons",
-   "arms": "étoile à huit branches au-dessus d’une ligne d’horizon",
-   "colors": "orange brûlé, gris et bleu nuit",
+   "arms": "étoile de cuivre à huit branches au-dessus d’une ligne d’horizon d’argent, sur champ rouge carmin",
+   "colors": "rouge carmin, cuivre et argent",
    "home": "Orvane",
    "motto": "L’horizon n’est pas une frontière.",
    "description": "Les Ordan descendent de familles insulaires et de capitaines qui explorèrent les arches dispersées sur Orvane. Leurs seigneurs se plaisent à rappeler que beaucoup de leurs ancêtres n’étaient pas nés nobles : ils avaient rassemblé des équipages, trouvé des routes et protégé des établissements isolés.",
@@ -158,6 +158,7 @@
    "id": "meros",
    "name": "Meros",
    "tag": "Le monde des moissons",
+   "localResources": "Céréales et autres vivres des plaines cultivées.",
    "system": "Meros",
    "description": "Monde principal et berceau du titre ducal. Ses grandes cités, ses plaines et ses réserves lui permettent de soutenir de nombreuses communautés. Sa prospérité dépend des débouchés commerciaux et de la capacité des autres mondes à fournir les équipements dont il a besoin."
   },
@@ -165,6 +166,7 @@
    "id": "ilyne",
    "name": "Ilyne",
    "tag": "Le monde des vergers",
+   "localResources": "Fruits des vergers et plantes médicinales.",
    "system": "Meros",
    "description": "Planète tempérée, plus modeste que Meros, dont les habitants cultivent des fruits, des plantes médicinales et des denrées recherchées dans les cours. Ses communautés conservent de nombreuses traditions d’hospitalité. Les échanges avec les savants et les marchands offrent des perspectives de prospérité à ceux qui y établiraient une Maison."
   },
@@ -172,6 +174,7 @@
    "id": "ronce",
    "name": "Ronce",
    "tag": "Le monde des terres rouges",
+   "localResources": "Matériaux de construction et matières premières pour les ateliers des plateaux rouges.",
    "system": "Meros",
    "description": "Les plateaux arides de Ronce recèlent des matériaux utiles aux constructions et aux ateliers. Les ressources agricoles y sont limitées. Les familles de Ronce doivent donc négocier leurs approvisionnements, et le contrôle de leurs débouchés miniers peut devenir un enjeu entre mécènes et voisins."
   },
@@ -179,6 +182,7 @@
    "id": "selas",
    "name": "Sélas",
    "tag": "Le monde des eaux froides",
+   "localResources": "Poissons des mers froides.",
    "system": "Meros",
    "description": "Les archipels et les mers de Sélas nourrissent des communautés de pêcheurs et de transporteurs. Ses habitants entretiennent des liens étroits avec les ports de Meros. Plusieurs traditions revendiquent la garde d’anciennes stations de communication situées sur ses côtes ; leur véritable fonction demeure discutée."
   },
@@ -186,6 +190,7 @@
    "id": "veyr",
    "name": "Veyr",
    "tag": "Le monde des vigies",
+   "localResources": "Production industrielle. Les domaines importent des vivres.",
    "system": "Veyr",
    "description": "Berceau ducal. Les forteresses historiques et les grandes écoles de service y perpétuent la mémoire des anciens conflits. L’importation de vivres demeure nécessaire à ses domaines industriels et à ses légions."
   },
@@ -193,6 +198,7 @@
    "id": "dravenn",
    "name": "Dravenn",
    "tag": "Le monde des forges",
+   "localResources": "Minerais et alliages issus des forges.",
    "system": "Veyr",
    "description": "Un monde riche en matières minérales et marqué par de vastes complexes industriels. Les artisans et les intendants y jouent un rôle majeur. La production de ses alliages dépend du crédit, des installations et des échanges avec les écoles de Kareth."
   },
@@ -200,6 +206,7 @@
    "id": "ostel",
    "name": "Ostel",
    "tag": "Le monde des veilles",
+   "localResources": "Aucun gisement ni production de vivres répertoriés.",
    "system": "Veyr",
    "description": "Planète froide, peu densément établie, dont les installations de veille et les communautés de service occupent une place importante dans la tradition du système. Les habitants attendent de leurs protecteurs des moyens de subsistance et une reconnaissance des obligations qu’ils ont acceptées. Ses anciennes archives pourraient éclairer les engagements pris au temps de la Révolte des Bannières."
   },
@@ -207,6 +214,7 @@
    "id": "halys",
    "name": "Halys",
    "tag": "Le monde des contrats",
+   "localResources": "Marchandises échangées dans les cités de marché. Les productions locales restent à recenser.",
    "system": "Halys",
    "description": "Berceau ducal. Les grandes cités de marché accueillent des ambassadeurs, des artistes, des créanciers et des mécènes. La richesse de leurs échanges dépend de la sécurité des routes et de la confiance accordée aux engagements."
   },
@@ -214,6 +222,7 @@
    "id": "nevane",
    "name": "Névane",
    "tag": "Le monde des entrepôts",
+   "localResources": "Marchandises stockées et transformées dans les entrepôts.",
    "system": "Halys",
    "description": "Planète aux plaines sèches et aux installations de stockage anciennes. Des familles y ont développé des activités de distribution et de transformation des marchandises. La maîtrise des réserves peut attirer aussi bien les investisseurs que les seigneurs désireux de garantir leurs approvisionnements."
   },
@@ -221,6 +230,7 @@
    "id": "caldris",
    "name": "Caldris",
    "tag": "Le monde des sources",
+   "localResources": "Eau douce et denrées cultivées autour des sources.",
    "system": "Halys",
    "description": "Les rares bassins fertiles de Caldris produisent des denrées précieuses. Des communautés y préservent les droits ancestraux sur l’eau et les terres cultivées. Les contrats conclus avec les négociants d’Halys constituent une source de fortune autant que de différends lorsque les récoltes sont faibles."
   },
@@ -228,6 +238,7 @@
    "id": "astrea",
    "name": "Astréa",
    "tag": "Le monde des sanctuaires",
+   "localResources": "Les archives des sanctuaires ne recensent aucune ressource matérielle locale.",
    "system": "Astréa",
    "description": "Berceau ducal. Ses cités de pierre claire abritent les grandes institutions historiques de la Première Parole, de la Voie intérieure et de l’Ascension. Les droits des sanctuaires ne se confondent pas avec les droits du seigneur du monde."
   },
@@ -235,6 +246,7 @@
    "id": "lumea",
    "name": "Luméa",
    "tag": "Le monde des lampes",
+   "localResources": "Les chroniques des vallées ne recensent aucune ressource matérielle locale.",
    "system": "Astréa",
    "description": "Une planète de vallées lumineuses et de communautés d’accueil, où de nombreux pèlerins séjournent avant de poursuivre leur chemin. Des confréries et des familles y entretiennent des maisons de repos et des archives. Le patronage de ses sanctuaires est un enjeu de prestige."
   },
@@ -242,6 +254,7 @@
    "id": "sepale",
    "name": "Sépale",
    "tag": "Le monde des jardins silencieux",
+   "localResources": "Plantes des jardins entretenus par les herboristes.",
    "system": "Astréa",
    "description": "Un monde aux établissements dispersés et aux traditions de retraite. Les herboristes, les médecins et les maîtres spirituels y ont noué des relations anciennes. Ses ressources et ses usages offrent un terrain de coopération entre la Guilde des Sciences et les communautés religieuses, mais les droits d’étude de certains vestiges demeurent discutés."
   },
@@ -249,6 +262,7 @@
    "id": "kareth",
    "name": "Kareth",
    "tag": "Le monde des ateliers",
+   "localResources": "Matériaux travaillés par les ateliers. Leurs gisements d’origine restent à recenser.",
    "system": "Kareth",
    "description": "Berceau ducal. Les ateliers et les écoles savantes entretiennent des connaissances spécialisées sur les portes et les matériaux. Les maîtres des Sciences cherchent à préserver leur autonomie envers les détenteurs des terres et leurs mécènes."
   },
@@ -256,6 +270,7 @@
    "id": "nacrel",
    "name": "Nacrel",
    "tag": "Le monde des filons",
+   "localResources": "Gisements attestés de Nacre noire. Leur abondance reste à établir.",
    "system": "Kareth",
    "description": "Un monde minéral où des gisements de Nacre noire sont attestés. Leur exploitation exige des moyens importants et des accords entre détenteurs de droits, ateliers et négociants. Les revenus associés à cette matière convoitée rendent le titre de Nacrel particulièrement sensible. La reconnaissance des droits ne préjuge pas de l’abondance réelle des réserves."
   },
@@ -263,6 +278,7 @@
    "id": "tessyr",
    "name": "Tessyr",
    "tag": "Le monde des relevés",
+   "localResources": "Vestiges et inscriptions à l’étude. Aucun gisement matériel répertorié.",
    "system": "Kareth",
    "description": "Une planète sèche, aux sites d’étude dispersés, dont les vestiges contiennent des inscriptions encore mal comprises. Les cartographes y recherchent des traces de correspondances oubliées. Les communautés locales, les chercheurs et les protecteurs des sites doivent s’entendre sur les usages et les conditions d’accès."
   },
@@ -270,6 +286,7 @@
    "id": "orvane",
    "name": "Orvane",
    "tag": "Le monde des horizons",
+   "localResources": "Approvisionnements transitant par les ports. Les matières produites sur place restent à recenser.",
    "system": "Orvane",
    "description": "Berceau ducal. Ses ports accueillent des capitaines, des passeurs, des savants et des chevaliers de l’Aube. Ses communautés cultivent la mémoire des voyages autant que celle des refuges qui protégèrent les pèlerins durant les croisades."
   },
@@ -277,6 +294,7 @@
    "id": "velune",
    "name": "Vélune",
    "tag": "Le monde des marées",
+   "localResources": "Ravitaillement des navires dans les cités littorales. Sa composition reste à recenser.",
    "system": "Orvane",
    "description": "Une petite planète aux eaux sombres et aux cités littorales, dont les activités sont étroitement liées au transport et au ravitaillement des navires. Les familles de Vélune entretiennent une tradition de service des compagnies d’exploration. Elles peuvent chercher à faire reconnaître leurs propres droits plutôt que de n’être que les dépendances des grands ports."
   },
@@ -284,6 +302,7 @@
    "id": "asterne",
    "name": "Asterne",
    "tag": "Le monde des vents",
+   "localResources": "Ressources industrielles modestes, dont la nature reste à préciser.",
    "system": "Orvane",
    "description": "Planète aux grands espaces venteux et aux établissements isolés. Ses habitants disposent de ressources industrielles modestes et de traditions d’accueil des voyageurs. Les explorateurs qui cherchent à gagner les confins y trouvent des partenaires, sous réserve d’établir clairement les obligations de leurs entreprises."
   },
@@ -291,6 +310,7 @@
    "id": "solance",
    "name": "Solance",
    "tag": "Le monde des chambres",
+   "localResources": "Produits de l’artisanat et marchandises de la capitale.",
    "system": "Solance",
    "description": "La planète principale accueille la capitale impériale. Ses établissements vivent du service des institutions, des échanges, du commerce, de l’artisanat et du patronage culturel. Les cours des délégations y rivalisent de faste. Le seigneur qui reçoit une charge impériale n’acquiert pas pour autant la propriété de la planète."
   },
@@ -298,6 +318,7 @@
    "id": "clairval",
    "name": "Clairval",
    "tag": "Le monde des délégations",
+   "localResources": "Les archives des domaines de fondation ne recensent aucune ressource matérielle locale.",
    "system": "Solance",
    "description": "Un monde tempéré du même système où se trouvent des établissements d’accueil, des domaines de fondation et des terres dont les anciennes affectations doivent être distinguées des droits de la couronne. Des familles, des corporations et des communautés y entretiennent des maisons de repos ou de travail. Les modalités de reconnaissance de son titre et les usages de ses installations font l’objet de dispositions particulières, conservées aux archives impériales."
   },
@@ -305,6 +326,7 @@
    "id": "teras",
    "name": "Teras",
    "tag": "Le monde des prétendants",
+   "localResources": "Terres fertiles. Les récoltes précises restent à recenser.",
    "system": "Teras",
    "description": "La planète principale possède des terres fertiles et des établissements associés au transit. Elle conserve les actes de plusieurs générations de seigneurs. L’état présent des titres, des protections et des prétentions doit être établi par les autorités compétentes ; les anciennes complaintes ne peuvent en tenir lieu."
   },
@@ -312,6 +334,7 @@
    "id": "marn",
    "name": "Marn",
    "tag": "Le monde des anciennes bornes",
+   "localResources": "Vivres des communautés agricoles et produits des ateliers de service.",
    "system": "Teras",
    "description": "Plus petit que Teras, Marn abrite des communautés agricoles et des ateliers de service. Certaines familles y revendiquent des engagements conclus durant les années de fermeture des portes. Les protections offertes par les Maisons voisines peuvent se révéler précieuses, mais les habitants se méfient des promesses qui ne précisent pas ce qu’elles exigent en retour."
   },
@@ -319,6 +342,7 @@
    "id": "neris",
    "name": "Neris",
    "tag": "Le monde du retour",
+   "localResources": "Vivres produits par les établissements dispersés.",
    "system": "Neris",
    "description": "Ses premiers relevés publics décrivent des établissements dispersés et des activités liées à la production de vivres et à l’accueil des compagnies. Les habitants n’ont pas tous la même conception de leur avenir au sein de l’Imperium. Les chroniqueurs attendent les actes qui permettront de reconnaître les dignités et les engagements conclus avec leurs protecteurs."
   },
@@ -326,6 +350,7 @@
    "id": "vespera",
    "name": "Vespéra",
    "tag": "Le monde des archives nocturnes",
+   "localResources": "Aucun gisement de Nacre noire attesté.",
    "system": "Neris",
    "description": "Planète froide, peu accessible aux voyageurs dépourvus de moyens locaux, où des relevés signalent des vestiges et des inscriptions dont la signification demeure incertaine. Les écoles de Kareth et les chapitres de l’Aube sollicitent de nouvelles autorisations d’étude. Les défenseurs de la Première Parole demandent que les objets retrouvés soient préservés avant d’être transportés. L’existence de gisements de Nacre noire n’y est pas attestée."
   }

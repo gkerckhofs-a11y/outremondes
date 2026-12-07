@@ -1,6 +1,6 @@
 import { gallery, societies } from './court'
 import { termsById } from './lecture'
-import { publicWorlds } from './atlas'
+import { chartedWorlds } from './atlas'
 import type { Metadata } from 'next'
 import { origin } from './auth'
 import { jobLinks, skillLinks } from './profession-guide'
@@ -29,6 +29,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     robots: { index: false, follow: false },
   }
   if (!Object.hasOwn(sections, section) && section !== 'personnages') return privateView
+  let socialImage=section==='carte'?'/art/atlas-ciel.webp':gallery
   let title = sections[section],
     description =
       'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
@@ -49,6 +50,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     )
     if (!h) return privateView
     title = (sub === 'lignage' ? 'Lignage de la Maison ' : 'Maison ') + h.name
+    if(catalogue.houses.some(house=>house.id===id)) socialImage='/art/'+id+'.png'
     description = h.motto + ' · ' + h.description
   } else if (section === 'personnages' && id) {
     const p = await one(pool(), publicPeople + ' AND p.id::text=$1', [id])
@@ -61,9 +63,10 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     const entity =
       id === 'systemes'
         ? catalogue.systems.find((x) => x.id === sub)
-        : (await publicWorlds(pool(), id))[0]
+        : (await chartedWorlds(pool(), id))[0]
     if (!entity) return privateView
     title = entity.name + ' · Atlas d’Outreciel'
+    if('sheet' in entity) { socialImage=entity.sheet.landscape; description=entity.record.geography || entity.sheet.resources }
   } else if (section === 'bibliotheque' && id === 'armorial') {
     if (path.length > 3 || (sub && sub !== 'atelier')) return privateView
     title = sub ? 'L’atelier du blason' : 'L’Armorial de l’Imperium'
@@ -122,7 +125,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       title,
       description: description.slice(0, 220),
       url,
-      images: [new URL(section==='carte'?'/art/atlas-ciel.webp':gallery, origin()).toString()],
+      images: [new URL(socialImage,origin()).toString()],
     },
   }
 }
