@@ -32,7 +32,7 @@ import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { session } from '../../lib/auth'
 import { safePath } from '../../lib/db'
-import { Home, Discover, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
+import { Home, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
 import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboarding'
 import { Wiki } from '../../ui/wiki'
 import { Terminal, Help, Contributions, Recruiting } from '../../ui/workspace'
@@ -93,7 +93,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return <PublicInstitutions />
       case 'decouvrir':
         if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
-        return <Discover />
+        notFound()
       case 'maisons':
         if (id && third === 'lignage') return <Lineage id={id} q={q} />
         return <Houses id={id} a={a} q={q} />

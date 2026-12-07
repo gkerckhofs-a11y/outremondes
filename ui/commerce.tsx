@@ -16,7 +16,7 @@ import {
   modeSummary,
 } from '../lib/pass-mode'
 import { desk, wallet, office } from '../lib/pass-actions'
-import { Form, Btn, Input, Area, Panel, Page, Select, LinkBtn } from './shared'
+import { Form, Btn, Input, Area, Panel, Page, Select } from './shared'
 export const dateLabel = (v: Date) =>
   v.toLocaleString('fr-BE', { timeZone: 'Europe/Brussels', dateStyle: 'long', timeStyle: 'short' })
 export function PassForm({
@@ -42,62 +42,10 @@ export function PassForm({
     </Form>
   )
 }
-export async function OfferPage() {
-  const db = pool(),
-    test = await economyTest(db)
-  const partners = test
-    ? await rows(
-        db,
-        'SELECT label,seller,url,terms_url,help_url,price_note FROM pass_partners WHERE available ORDER BY label'
-      )
-    : []
+export function OfferPage() {
   return (
-    <Page
-      title="Jouer gratuitement"
-      kicker="Les offres d’Outreciel"
-      room={rooms.imperial}
-      intro="Une Maison peut faire vivre sa cour, commercer et défendre ses fiefs en Conservation. Le Conseil peut aussi choisir de prendre part à l’expansion territoriale."
-    >
-      <div className="cols">
-        <Panel title="Premium Maison"><p><strong>Offert à toutes les Maisons au lancement.</strong></p><p>La Maison peut préparer son expansion dans les campagnes ouvertes. Les membres agissent selon leur mandat. Une Maison peut choisir de rester en Conservation.</p></Panel>
-        <Panel title="Premium Individuel"><p><strong>Offert à tous les joueurs au lancement.</strong></p><p>Votre personnage exerce ses compétences selon son métier, ses ressources et les activités ouvertes. Le droit individuel est indépendant de celui de la Maison.</p></Panel>
-      </div>
-      <p>Aucun paiement ni moyen de paiement requis. Aucune date de fin annoncée. Les lectures, contributions et échanges RP restent gratuits.</p>
-      <LinkBtn href="/inscription">Créer mon compte gratuit</LinkBtn>
-      {test && <a href={desk}>Consulter le mode de ma Maison en simulation</a>}
-      <Panel title="Livres et objets de cour">
-        <p>
-          Le livre imprimé, les armoiries personnalisées et les reproductions de sceaux sont à l’étude.
-          Le livre numérique reste gratuit. Un objet décoratif ne confère aucun titre, sceau reconnu ou
-          avantage de jeu.
-        </p>
-        <a href="/bibliotheque">Lire à la Bibliothèque impériale</a>
-        {partners.map((p) => (
-          <article key={p.url + p.label}>
-            <h3>{p.label}</h3>
-            <p>Fiche d’essai · Vendeur indiqué · {p.seller}</p>
-            <p>{p.price_note}. Disponibilité et conditions à vérifier auprès du vendeur.</p>
-            <div className="actions">
-              {[
-                [p.url, 'Consulter la fiche externe'],
-                [p.terms_url, 'Conditions du vendeur'],
-                [p.help_url, 'Contacter le vendeur'],
-              ].map(([href, label]) => (
-                <a key={label} href={href} rel="noreferrer noopener" referrerPolicy="no-referrer">
-                  {label}
-                </a>
-              ))}
-            </div>
-          </article>
-        ))}
-      </Panel>
-      <Panel title="Rencontres et billetterie">
-        <p>
-          Les invitations communautaires restent indépendantes du Pass. L’agenda ne perçoit ni paiement
-          ni commission. Aucune billetterie officielle n’est ouverte.
-        </p>
-        <a href="/rencontres">Consulter les rencontres</a>
-      </Panel>
+    <Page title="Jouer gratuitement" room={rooms.imperial}>
+      <p>Outreciel est gratuit et le restera toujours. L’organisation se réserve le droit de proposer des fonctionnalités payantes et facultatives pour contribuer aux frais de gestion du jeu.</p>
     </Page>
   )
 }
@@ -153,7 +101,7 @@ export async function PassDesk({ a }: { a: Actor }) {
       <nav className="political-nav">
         <a href="/jeu/politique?vue=conseil">Retour au Conseil</a>
         <a href={wallet}>Mes achats privés</a>
-        <a href="/offres">Comparer les modes</a>
+        <a href="/offres">Gratuité du jeu</a>
       </nav>
       <div className="cols">
         <Panel title="Mode de jeu">

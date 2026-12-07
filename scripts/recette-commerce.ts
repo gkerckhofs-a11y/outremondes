@@ -88,16 +88,13 @@ try {
   })
   const publicPage = await browser.newPage({ baseURL: base, viewport: { width: 390, height: 844 } })
   await publicPage.goto('/offres')
-  await expect(publicPage.getByRole('link', { name: 'Créer mon compte gratuit' })).toHaveAttribute(
-    'href',
-    '/inscription'
-  )
-  await expect(publicPage.getByText(/Aucune billetterie officielle/)).toBeVisible()
+  await expect(publicPage.getByText(/Outreciel est gratuit et le restera toujours/)).toBeVisible()
+  await expect(publicPage.getByText(/fonctionnalités payantes et facultatives/)).toBeVisible()
   expect(
     await publicPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
   ).toBe(true)
   await capture(publicPage, 'offres-mobile')
-  console.log('✓ Offres publiques, inscription gratuite et lecture sur mobile')
+  console.log('✓ Message de gratuité et lecture sur mobile')
   const finance = await login(fin, 1200),
     lord = await login(f.lord, 1080),
     payer = await login(f.member),

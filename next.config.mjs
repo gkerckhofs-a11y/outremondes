@@ -2,6 +2,9 @@ const config = {
   poweredByHeader: false,
   outputFileTracingIncludes: { '/*': ['./public/art/armorial/*.svg', './data/atlas/*.pack'] },
   serverExternalPackages: ['pg', 'nodemailer', 'sharp'],
+  async redirects() {
+    return [{ source: '/decouvrir', destination: '/', permanent: true }]
+  },
   async headers() {
     return [
       {

@@ -125,6 +125,9 @@ export async function Home({ a }: { a: Actor | null }) {
             <p>
               <a href="/atlas">Explorer l’Atlas impérial <span aria-hidden="true" className="link-arrow" /></a>
             </p>
+            <p>
+              <a href="/decouvrir/campagne-de-ronce">Suivre la campagne fictive de Ronce</a>
+            </p>
           </div>
           <div>
             <h2>La Grande Bibliothèque</h2>
@@ -137,48 +140,6 @@ export async function Home({ a }: { a: Actor | null }) {
         </div>
       </section>
     </main>
-  )
-}
-export function Discover() {
-  return (
-    <Page
-      title="Découvrir l’Imperium"
-      room={rooms.imperial}
-      kicker="Le jeu de rôle"
-      intro="Entre deux rencontres grandeur nature, vos personnages continuent de faire vivre leurs Maisons en ligne."
-    >
-      <div className="cols">
-        <Panel title="Comment entrer en jeu">
-          <ol>
-            <li>Créez gratuitement votre compte et confirmez votre adresse.</li>
-            <li>Rejoignez une Maison ou réunissez cinq compagnons pour fonder la vôtre.</li>
-            <li>Préparez votre personnage. Une fois reconnu, il accède à son terminal.</li>
-          </ol>
-          <div className="actions">
-            <LinkBtn href="/inscription">Rejoindre l’Imperium</LinkBtn>
-            <a href="/regles/regles-i">Le guide du débutant</a>
-          </div>
-        </Panel>
-        <img
-          className="split-image"
-          src="/art/emissaires.webp"
-          alt="Deux émissaires de Sereïm dans des tenues de mondes différents."
-        />
-      </div>
-      <Listing
-        items={[
-          { href: '/maisons', title: 'Les six Maisons ducales' },
-          { href: '/decouvrir/campagne-de-ronce', title: 'Suivre la campagne fictive de Ronce' },
-          {
-            href: '/bibliotheque/monde-7',
-            title: 'Les Guildes du Commerce, des Sciences et des Arts',
-          },
-          { href: '/bibliotheque/monde-4', title: 'Les quatre Ordres de chevalerie' },
-          { href: '/atlas', title: 'Les mondes et les Portes du Ciel' },
-          { href: '/gazette', title: 'La Gazette impériale' },
-        ]}
-      />
-    </Page>
   )
 }
 export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; q?: Search }) {

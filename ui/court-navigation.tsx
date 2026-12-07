@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 
 const publicLinks = [
-  ['/decouvrir', 'Découvrir'], ['/bibliotheque', 'Bibliothèque'], ['/maisons', 'Maisons'],
+  ['/', 'Découvrir'], ['/bibliotheque', 'Bibliothèque'], ['/maisons', 'Maisons'],
   ['/institutions', 'Impérium'], ['/atlas', 'Atlas'], ['/carte', 'Carte stratégique'], ['/rencontres', 'Rencontres'],
 ]
 const gameLinks = [

@@ -174,7 +174,7 @@ try {
   expect(await p.locator('.house-row .house-cell').count()).toBe(6)
   await p.screenshot({ path: dir + '/portail-ordinateur.png', fullPage: true })
   await m.goto(base)
-  await expect(m.getByRole('link', { name: 'Rejoindre l’Imperium' })).toBeVisible()
+  await expect(m.getByRole('link', { name: 'Fonder ma Maison' })).toBeVisible()
   expect(await m.locator('body').evaluate((el) => el.scrollWidth <= window.innerWidth)).toBe(true)
   await m.screenshot({ path: dir + '/portail-mobile.png', fullPage: true })
   await p.keyboard.press('Tab')

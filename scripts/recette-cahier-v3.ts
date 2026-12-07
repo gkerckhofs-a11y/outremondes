@@ -206,6 +206,7 @@ try {
     await expect(guest.getByText('Flottille des Deux Clefs')).toHaveCount(0)
     await guest.setViewportSize({width:1440,height:920})
     await guest.goto('/decouvrir')
+    expect(new URL(guest.url()).pathname).toBe('/')
     await guest.getByRole('link',{name:'Suivre la campagne fictive de Ronce'}).click()
     for(const [index,verdict] of ['Victoire','Statu quo','Défaite'].entries()){
       await guest.getByRole('button',{name:'Cycle '+(index+1),exact:true}).click()
