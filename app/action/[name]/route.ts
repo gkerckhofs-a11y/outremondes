@@ -1,5 +1,6 @@
 import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
+import { googleStaffLogin } from '../../../lib/google-staff'
 import {castingAction} from '../../../lib/dynasty-casting'
 import { editorialSettings } from '../../../lib/complaintes'
 import { auctionAction } from '../../../lib/auctions'
@@ -129,7 +130,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       'Rechargez la page depuis le portail pour envoyer le formulaire.',
     )
     requireThat(
-      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : name==='contact' ? 64_000 : 6_000_000),
+      Number(req.headers.get('content-length') || 0) <= (
+        name === 'édition' ? 21_000_000 : name === 'connexion-google' ? 24_000 : name === 'contact' ? 64_000 : 6_000_000
+      ),
       'taille',
       'Le fichier est trop volumineux.',
     )
@@ -138,7 +141,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       f: Fields = {}
     for (const [key, value] of form) if (typeof value === 'string') f[key] = value
     for (const key of ['membres', 'nobles', 'maisons']) if (form.has(key)) f[key] = form.getAll(key).join(',')
-    if (['connexion','inscrire'].includes(name) && f.suite) resume = safePath(f.suite)
+    if (['connexion','connexion-google','inscrire'].includes(name) && f.suite) resume = safePath(f.suite)
     back = localReturn(f.retour)
     dest = back
     switch (name) {
@@ -173,6 +176,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       }
       case 'connexion': {
         const s = await login(f)
+        newSession = s.raw
+        dest = s.dest
+        msg = 'Connexion établie.'
+        break
+      }
+      case 'connexion-google': {
+        const s = await googleStaffLogin(f)
         newSession = s.raw
         dest = s.dest
         msg = 'Connexion établie.'

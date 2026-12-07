@@ -1,7 +1,10 @@
 import { safePath } from '../lib/db'
+import { googleStaffConfig } from '../lib/google-staff-config'
+import { GoogleStaffSignIn } from './google-staff-sign-in'
 import { Btn, Form, Input, Page, Panel, type Search } from './shared'
 export function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
+  const google = path === 'connexion' && /^\/regie(?:[/?#]|$)/u.test(suite) ? googleStaffConfig() : null
   if (path === 'inscription')
     return (
       <Page
@@ -49,6 +52,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
     return (
       <Page title="Se connecter" kicker="Accès au portail">
         <div className="narrow">
+          {google && <Panel title="Connexion Régie"><GoogleStaffSignIn config={google} suite={suite} /></Panel>}
           <Panel>
             <Form action="connexion" back="/connexion" values={{ suite }}>
               <Input

@@ -1,7 +1,8 @@
 const config = {
   poweredByHeader: false,
+  env: { OUTRECIEL_FIREBASE_WEB_CONFIG: process.env.FIREBASE_WEBAPP_CONFIG ?? '' },
   outputFileTracingIncludes: { '/*': ['./public/art/armorial/*.svg', './data/atlas/*.pack'] },
-  serverExternalPackages: ['pg', 'nodemailer', 'sharp'],
+  serverExternalPackages: ['pg', 'nodemailer', 'sharp', 'firebase-admin'],
   async headers() {
     return [
       {

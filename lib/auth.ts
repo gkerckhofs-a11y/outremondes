@@ -169,34 +169,51 @@ export async function login(f: Fields) {
     'Confirmez votre adresse électronique avant de vous connecter.',
   )
   return transaction(async (db) => {
-    const live = await one(db, 'SELECT * FROM accounts WHERE id=$1 AND NOT suspended AND hash=$2', [
-      a.id,
-      a.hash,
-    ])
+    const live = await one<{
+      id: string; email: string; resume: string; otp_secret: string | null; last_otp: number | string | null
+    }>(db, 'SELECT * FROM accounts WHERE id=$1 AND NOT suspended AND hash=$2', [a.id, a.hash])
     requireThat(live, 'connexion', 'Reconnectez-vous.')
     let elevated = false
     if (live.otp_secret) {
-      const totp = new TOTP({ secret: live.otp_secret })
-      const delta = totp.validate({ token: f.code || '', window: 1 })
-      const counter = Math.floor(Date.now() / 30000) + (delta ?? 0)
-      requireThat(
-        delta !== null && counter > Number(live.last_otp || 0),
-        'second_facteur',
-        'Entrez un code récent de votre application d’authentification.',
-      )
-      await db.query('UPDATE accounts SET last_otp=$1 WHERE id=$2', [counter, a.id])
+      await consumeSecondFactor(db, live, f.code)
       elevated = true
     }
-    const raw = token()
-    await db.query(
-      "INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,$3,now()+interval '7 days')",
-      [digest(raw), a.id, elevated],
-    )
-    await db.query('DELETE FROM throttle WHERE key=$1', [digest('login:' + email)])
-    const dest = safePath(f.suite && f.suite !== '/accueil' ? f.suite : live.resume)
-    await db.query("UPDATE accounts SET resume='/accueil' WHERE id=$1", [a.id])
-    return { raw, dest }
+    return openSession(db, live, elevated, f.suite)
   })
+}
+
+export async function consumeSecondFactor(
+  db: Db,
+  account: { id: string; otp_secret: string | null; last_otp: number | string | null },
+  code = '',
+) {
+  const now = Date.now()
+  requireThat(account.otp_secret, 'second_facteur', 'Le second facteur doit être configuré.')
+  const totp = new TOTP({ secret: account.otp_secret })
+  const delta = /^\d{6}$/.test(code) ? totp.validate({ token: code, window: 1, timestamp: now }) : null
+  const counter = Math.floor(now / 30000) + (delta ?? 0)
+  requireThat(
+    delta !== null && counter > Number(account.last_otp || 0),
+    'second_facteur',
+    'Entrez un code récent de votre application d’authentification.',
+  )
+  await db.query('UPDATE accounts SET last_otp=$1 WHERE id=$2', [counter, account.id])
+}
+
+export async function openSession(
+  db: Db,
+  account: { id: string; email: string; resume: string },
+  elevated: boolean,
+  next?: string,
+) {
+  const raw = token()
+  await db.query(
+    "INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,$3,now()+interval '7 days')",
+    [digest(raw), account.id, elevated],
+  )
+  await db.query('DELETE FROM throttle WHERE key=$1', [digest('login:' + account.email)])
+  await db.query("UPDATE accounts SET resume='/accueil' WHERE id=$1", [account.id])
+  return { raw, dest: safePath(next && next !== '/accueil' ? next : account.resume) }
 }
 export async function session(raw?: string): Promise<(Actor & { alias: string }) | null> {
   if (!raw) return null
