@@ -52,7 +52,14 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/$paquet" -o "$paquet"
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $paquet" | sha256sum -c
           tar -xzf "$paquet" gitleaks
-          ./gitleaks dir --redact=100 --no-banner --ignore-gitleaks-allow --gitleaks-ignore-path=/dev/null --exit-code 1 "$RUNNER_TEMP/sources-controlees"
+          if ! ./gitleaks dir --redact=100 --no-banner --ignore-gitleaks-allow \
+            --gitleaks-ignore-path=/dev/null --report-format=json --report-path=scan.json \
+            --exit-code 1 "$RUNNER_TEMP/sources-controlees"; then
+            if [[ -f scan.json ]]; then
+              jq -r '.[] | [.File, .StartLine, .RuleID] | @tsv' scan.json
+            fi
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         if: github.ref_type == 'tag'
         with:
