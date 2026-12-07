@@ -1,8 +1,8 @@
 import { notFound, redirect } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { catalogue } from '../lib/catalogue'
-import { authority, economyTest, holdings, houseAccount, latestCycle, titledWorlds } from '../lib/economy-ledger'
-import { fiefIncome, names, projectCosts, type Resource } from '../lib/economy-rules'
+import { authority } from '../lib/economy-ledger'
+import { names, type Resource } from '../lib/economy-rules'
 import { chartedWorlds, publicWorlds } from '../lib/atlas'
 import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
@@ -14,11 +14,9 @@ import { Lineage } from './lineage-explorer'
 import { DirectoryForm } from './onboarding'
 import { Empty, Emblem, FamilyList, Page, Panel, Portrait, type R, type Search } from './shared'
 import { WorldRecord } from './reception'
-import { nextFiscalForecast } from '../lib/fiscal-forecast'
-import { imperialContribution, imperialPolicy } from '../lib/feudal-tax'
-import { HouseBudget, type CashFlow } from './house-budget'
+import { HouseBudget } from './house-budget'
 import { WarPalace } from './war-palace'
-import { administrationDue } from '../lib/individual-distribution'
+import { houseBudgetForecast } from '../lib/house-budget-forecast'
 import { FiscalForecast } from './fiscal-forecast'
 
 export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context?:string}) {
@@ -33,68 +31,15 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
     {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun compagnon actif.</Empty>}</Panel>
 }
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
-  const db=pool(),rights=await authority(db,a,h.id)
-  if(!rights.read) return <Panel title="Comptes de la Maison"><p>Les comptes collectifs demandent un mandat de Conseil ou d’intendance.</p></Panel>
-  const pilot=await economyTest(db), owner=houseAccount(h.id)
-  const [stock,grants,cycle,book,worlds]=await Promise.all([
-    holdings(db,owner),rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id]),
-    pilot?latestCycle(db):undefined,
-    rows(db,`SELECT o.id,o.kind,o.label,o.cycle,o.created_at,m.resource,m.credit=$1 income,m.quantity,m.fief FROM eco_moves m JOIN eco_operations o ON o.id=m.operation
-      WHERE $1 IN(m.credit,m.debit) ORDER BY o.created_at DESC,o.id,m.line`,[owner]),titledWorlds(db),
-  ])
-  const forecast=pilot?await nextFiscalForecast(db,a):null
-  const imperial=forecast?.enabled?await imperialPolicy(db,forecast.cycle):null
-  const yields=worlds.filter(w=>w.controller===h.id).map(w=>({w,income:fiefIncome(w)}))
+  const db=pool()
+  const dossier=await houseBudgetForecast(db,a,h.id,q.brouillons==='oui')
+  if(!dossier)return <Panel title="Comptes de la Maison"><p>Les comptes collectifs demandent un mandat de Conseil ou d’intendance.</p></Panel>
+  const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier
+  const grants=await rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id])
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
-  const cycleMoves=cycle?book.filter(e=>e.cycle===cycle.number && e.resource==='C'):[]
-  const entries = new Map<string,CashFlow>()
-  for(const entry of cycleMoves){
-    const row=entries.get(entry.kind) ?? {label:entry.kind,receipts:0,charges:0}
-    if(entry.income)row.receipts+=Number(entry.quantity)
-    else row.charges+=Number(entry.quantity)
-    entries.set(entry.kind,row)
-  }
-  const projects=cycle&&cycle.state!=='publié'?await rows<{task:keyof typeof projectCosts}>(db,"SELECT task FROM eco_projects WHERE cycle=$1 AND house=$2 AND state='préparé'",[cycle.number,h.id]):[]
-  const sustain=cycle?await one(db,`SELECT count(u.id)::int count
-    FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
-    LEFT JOIN war_upkeep_choices choice ON choice.unit=u.id AND choice.cycle=$2
-    WHERE g.house=$1 AND (g.place IS NOT NULL OR g.orbit IS NOT NULL) AND NOT coalesce(choice.release,false)`,[h.id,cycle.number]):null
-  const mint=stock.find(s=>s.resource==='C')
-  const known=yields.flatMap(y=>y.income?[y.income]:[])
-  const projected=forecast&&known.length===yields.length?[
-    {label:'Production et administration des fiefs contrôlés',receipts:known.reduce((sum,y)=>sum+y.gross,0),charges:known.reduce((sum,y)=>sum+y.admin+(imperial&&y.taxable?imperialContribution(y.gross,y.admin,imperial.rate):0),0)},
-    {label:'Transferts féodaux recensés',receipts:forecast.receivable,charges:forecast.payable},
-    {label:'Entretien à effectif inchangé (hors renforts)',receipts:0,charges:Number(sustain?.count??0)},
-  ]:undefined
-  const currentProjects=cycle&&cycle.state!=='publié'?projects.reduce((sum,p)=>sum+(projectCosts[p.task]?.C??0),0):undefined
-  const booked=Number(mint?.total??0)
-  const upfrontCharges=cycle&&cycle.state!=='publié'
-    ? (await administrationDue(db,cycle.number,h.id)).length + Number(sustain?.count??0) + (currentProjects??0)
-    : 0
-  const closeEstimate=cycle?booked-upfrontCharges:undefined
-  const followingEstimate=closeEstimate!==undefined && projected
-    ? closeEstimate+projected.reduce((sum,line)=>sum+line.receipts-line.charges,0) : undefined
-  const draftOrders=cycle&&q.brouillons==='oui'?await rows(db,`SELECT d.instructions,p.holder FROM war_order_drafts d
-    JOIN war_groups g ON g.id=d.army LEFT JOIN fiefs p ON p.id=d.instructions->>'target'
-    WHERE d.author=$1 AND d.cycle=$2 AND g.house=$3`,[a.id,cycle.number,h.id]):null
-  const draftCosts=draftOrders?.reduce((sum,r)=>{
-    const {action,detach,retreats,carrier}=r.instructions
-    return sum+(carrier?0:action==='assiéger'?2:['naviguer','transporter','bloquer'].includes(action)?1:['marcher','attaquer','soutenir'].includes(action)||action==='réorganiser'&&detach?.length?1:0)
-      +Number(action==='attaquer'&&r.holder&&r.holder!==h.id ? true:false)+Number(Boolean(retreats?.length))
-  },0)
   const filtered=book.filter(row=>(!q.cycle||String(row.cycle)===q.cycle)&&(!q.nature||row.kind===q.nature)&&(!q.monde||row.fief===q.monde))
   const formatDate=(d:Date)=>d.toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
-  return <><HouseBudget current={cycle?{cycle:cycle.number,rows:[...entries.values()]}:undefined}
-    following={projected&&forecast?{cycle:forecast.cycle,rows:projected}:undefined}
-    available={cycle?Number(mint?.available??0):undefined} reserved={cycle?Number(mint?.reserved??0):undefined}
-    planned={currentProjects} closeEstimate={closeEstimate} followingEstimate={followingEstimate}
-    incompleteness={projected?['Projection partielle à contrôle territorial constant. La clôture courante retient les projets en attente, l’entretien prévu et l’administration des fiefs stériles. Les transports, renforts et contrats futurs restent à chiffrer.']:['Prévision indisponible avec les droits et données actuels.']}/>
-    {cycle && <Panel title="Simulation des ordres en préparation">
-      <form method="get" action="/jeu/ma-maison"><input name="onglet" type="hidden" value="intendance"/>
-        <label><input name="brouillons" type="checkbox" value="oui" defaultChecked={q.brouillons==='oui'}/> Avec mes ordres en préparation</label> <button className="btn quiet">Calculer</button>
-      </form>
-      {draftCosts!==undefined && <p>{draftOrders?.length} brouillon(s) · {draftCosts} C de mobilisation, occupation et repli estimés. Les passages, l’entretien et les matières sont évalués à part. Le budget officiel reste celui du registre.</p>}
-    </Panel>}
+  return <><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/>
     <Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
     {stock.length?<ul className="eco-list">{stock.map(s=><li key={s.resource+String(s.fief)}><span>{names[s.resource as Resource]}{s.name && ' · '+s.name}</span><b>{s.available} disponibles · {s.reserved} réservés</b></li>)}</ul>:
       <Empty>{cycle?'Aucun avoir inscrit au registre.':'Aucun mouvement comptabilisé. Les dotations reconnues figurent ci-dessous.'}</Empty>}

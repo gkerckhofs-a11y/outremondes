@@ -68,9 +68,9 @@ export function formationExercise(geography:Pick<Board,'worlds'|'systems'|'links
   })
   const orbitalZones=geography.systems.map(s=>{
     const f=units.find(u=>u.kind==='flotte'&&u.system===s.name)
-    return {system:s.name,fleet:f?{id:f.id,name:f.name,house:f.house,houseId:f.houseId,shield:f.shield,system:f.location,strength:f.size,admiral:null,picture:undefined}:undefined}
+    return {id:[...systemById.values()].find(x=>x.name===s.name)?.id??'',system:s.name,fleet:f?{id:f.id,name:f.name,house:f.house,houseId:f.houseId,shield:f.shield,system:f.location,strength:f.size,admiral:null,picture:undefined}:undefined}
   })
-  const board:Board={worlds,systems:geography.systems,links:geography.links,orbital:true,orbitalZones,cycles:[]}
+  const board:Board={worlds,systems:geography.systems,links:geography.links,orbital:true,orbitalZones,navalOrders:{},landings:{},cycles:[]}
   const drill:FormationDrill={phase,units}
   return {board,drill}
 }
