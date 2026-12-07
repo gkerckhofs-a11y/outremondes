@@ -129,7 +129,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       'Rechargez la page depuis le portail pour envoyer le formulaire.',
     )
     requireThat(
-      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : name==='contact' ? 20_000 : 6_000_000),
+      Number(req.headers.get('content-length') || 0) <= (name === 'édition' ? 21_000_000 : name==='contact' ? 64_000 : 6_000_000),
       'taille',
       'Le fichier est trop volumineux.',
     )
