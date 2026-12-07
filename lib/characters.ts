@@ -83,14 +83,17 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   const publish = f.choix === 'soumettre'
   if (p.state === 'actif') {
     const revised = { ...p.sheet, ...identity }
+    if ('nom' in f) revised.nom = field(f, 'nom', 80)
     if ('présentation' in f) revised.présentation = field(f, 'présentation', 1400, false)
     if (f.portrait && ['duc', 'chevalier', 'emissaires', ''].includes(f.portrait))
       revised.portrait = f.portrait
-    await db.query('UPDATE people SET sheet=$2,published=$3,revision=revision+1 WHERE id=$1', [
+    const saved = await db.query('UPDATE people SET sheet=$2,published=$3,revision=revision+1 WHERE id=$1 AND revision=$4', [
       p.id,
       revised,
       'publication' in f || 'présentation' in f ? f.publication === 'oui' : p.published,
+      p.revision,
     ])
+    requireThat(saved.rowCount === 1, 'revision_obsolète', 'Votre fiche a changé. Rechargez-la avant de réessayer.')
     await audit(db, a.id, 'fiche.présentation', p.id)
     return
   }

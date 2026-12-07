@@ -79,7 +79,7 @@ export async function PrivateNobility({
     ),
     one(
       db,
-      `SELECT h.name,p.sheet->>'formeAdresse' address FROM titles t JOIN people p ON p.id=t.person JOIN houses h ON h.id=t.house WHERE t.person=$1 AND t.ended_at IS NULL`,
+      `SELECT h.name,h.state,p.sheet->>'formeAdresse' address FROM titles t JOIN people p ON p.id=t.person JOIN houses h ON h.id=t.house WHERE t.person=$1 AND t.ended_at IS NULL`,
       [person],
     ),
     rows(
@@ -93,7 +93,7 @@ export async function PrivateNobility({
     <Panel title="Noblesse et droits reconnus">
       <p>
         Titre féodal ·{' '}
-        {title ? rankLabel('LORD', title.address) + ' de la Maison ' + title.name : 'Aucun titre'}
+        {title ? rankLabel(title.state === 'historique' ? 'DUC' : 'LORD', title.address) + ' de la Maison ' + title.name : 'Aucun titre'}
       </p>
       <p>Mandats · {[...new Set(mandates.map((m) => m.role))].join(', ') || 'Aucun mandat'}</p>
       <PublicNobility

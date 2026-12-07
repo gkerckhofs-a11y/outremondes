@@ -662,7 +662,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
     labels = ['Identité', 'Histoire et famille', 'Métier et rumeurs', 'Relecture']
   const declaration = step === 4 ? await latestDeclaration(db, p.id) : null
   if (p.state === 'actif') {
-    const h = await one(db, 'SELECT name,listed FROM houses WHERE id=$1', [p.house])
+    const h = await one(db, 'SELECT name,listed,state FROM houses WHERE id=$1', [p.house])
     const title = await one(db, 'SELECT 1 FROM titles WHERE person=$1 AND ended_at IS NULL', [p.id])
     const grant = await one(
       db,
@@ -677,7 +677,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             <Portrait id={sh.portrait} name={sh.nom} />
             <h3>
               {h?.name}
-              {title ? ' · ' + rankLabel('LORD', sh.formeAdresse) : ''}
+              {title ? ' · ' + rankLabel(h?.state === 'historique' ? 'DUC' : 'LORD', sh.formeAdresse) : ''}
             </h3>
             <p>
               {sh.origine} · {catalogue.jobs.find((j) => j.id === p.profession)?.name}
@@ -711,10 +711,15 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               <p>Votre fiche RP est privée.</p>
             )}
           </Panel>
-          <Panel title="Modifier ma présentation">
+          <Panel title="Modifier ma fiche">
             <Form action="fiche" back="/personnage" values={{ revision: p.revision }}>
-              <IdentityFields sheet={sh} />
+              <Input label="Nom du personnage" name="nom" value={sh.nom} required max={80} />
+              <p>Indiquez le nom utilisé en jeu. Votre titre est affiché séparément.</p>
               <Area name="présentation" label="Présentation publique" value={sh.présentation} />
+              <details className="record">
+                <summary>Genre, pronoms et affichage du titre</summary>
+                <IdentityFields sheet={sh} />
+              </details>
               <label className="check">
                 <input
                   type="checkbox"

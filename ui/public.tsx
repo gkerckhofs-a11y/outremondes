@@ -337,7 +337,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               detail: p.historical
                 ? 'Personnage historique'
                 : p.lord
-                  ? rankLabel('LORD', p.identity.formeAdresse) + ' de la Maison'
+                  ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' de la Maison'
                   : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre',
             }))}
           />
@@ -366,7 +366,7 @@ export async function Profile({ id }: { id: string }) {
       <Portrait id={p.portrait} name={p.nom} />
       <p>
         <a href={'/maisons/' + p.house}>{p.maison}</a> ·{' '}
-        {p.lord ? rankLabel('LORD', p.identity.formeAdresse) + ' · ' : ''}
+        {p.lord ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' · ' : ''}
         {catalogue.jobs.find((j) => j.id === p.profession)?.name} {p.origine}
       </p>
       <IdentityDetails identity={p.identity} />
@@ -743,7 +743,7 @@ export async function Library({ path, q, a }: { path: string[]; q: Search; a: Ac
         ...people.map((p) => ({
           href: '/personnages/' + p.id,
           title: p.nom,
-          detail: p.lord ? rankLabel('LORD', p.identity.formeAdresse) : undefined,
+          detail: p.lord ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) : undefined,
         })),
       ],
     ],

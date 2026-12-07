@@ -403,7 +403,7 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
   }
   await audit(db, a.id, 'régie.' + f.choix, f.compte || f.maison || f.ouvrage || f.id, reason)
 }
-export const publicPeople = `SELECT p.id,p.house,h.name maison,p.historical,p.sheet->>'nom' nom,p.sheet->>'présentation' présentation,
+export const publicPeople = `SELECT p.id,p.house,h.name maison,h.state house_state,p.historical,p.sheet->>'nom' nom,p.sheet->>'présentation' présentation,
   p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,p.profession, public_rp_identity(p.sheet) identity, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
   FROM people p JOIN houses h ON h.id=p.house LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
   WHERE p.published AND h.listed AND p.state IN ('actif','historique') AND h.state IN ('historique','reconnu')`
