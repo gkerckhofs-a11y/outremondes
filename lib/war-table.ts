@@ -1,6 +1,9 @@
-import { publicWorlds } from './atlas'
+import { publishedFormationImages } from './formation-commissions'
+import type { FormationImage } from './formation-art'
+import type { WorldSheet } from './world-sheet'
+import { chartedWorlds } from './atlas'
 import { allowed, one, requireThat, rows, type Actor, type Db } from './db'
-import { latestCycle } from './economy-ledger'
+import { activeMember, latestCycle } from './economy-ledger'
 import type { Order } from './war-resolver'
 import { orbitalCycle, orbitId } from './war-orbit'
 import { commandRight, warMap } from './war-command'
@@ -10,12 +13,12 @@ import candidateRoutes from '../data/etude-adjacences-v3.json'
 import { houseShield, publishedCampaigns } from './campaign-replay'
 
 export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string;fort:boolean}[];initial:Order;depot:string;revision:number;priority:number;v2:boolean;units:string[];loan:boolean}
-export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;strength?:number;command?:boolean;sheet?:CommandSheet}
+export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;picture?:FormationImage;canCommission?:boolean;strength?:number;command?:boolean;sheet?:CommandSheet}
 export type TerritoryState = 'libre' | 'possession' | 'disputée' | 'inexplorée'
 export type Territory = {id:string;name:string;system:string;x:number;y:number;width:number;height:number;art:boolean;
   holder:string|null;holderName:string|null;shield:string|null;controller:string|null;occupierShield:string|null;occupied:boolean;
   titled:boolean;controllerId:string|null;state:TerritoryState;stalemate:number|null;
-  liege:string|null;profile:string;status:string;fort:boolean;blockaded:boolean;counter?:Counter}
+  liege:string|null;profile:string;status:string;fort:boolean;blockaded:boolean;sheet?:WorldSheet;counter?:Counter}
 const positions:Record<string,number[]>=layout.cells
 const tracks:Record<string,number[][]>=layout.tracks
 
@@ -23,7 +26,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
   if(staff) requireThat(a && await allowed(db,a,'régie'),'mandat','Vue du greffe réservée à la régie.')
   const projection = !a || publicOnly
   const registry = staff && !projection
-  const [visible,cycle]=await Promise.all([publicWorlds(db),latestCycle(db)])
+  const [visible,cycle,member]=await Promise.all([chartedWorlds(db),latestCycle(db),a && !projection && !staff?activeMember(db,a.id):null])
   const byId=new Map(visible.map(w=>[w.id,w])), ids=visible.map(w=>w.id), n=cycle?.number??0
   const militarySites=projection || staff || !cycle?.trading ? [] : await warMap(db,n)
   const orbital=await orbitalCycle(db,n)
@@ -47,6 +50,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     LEFT JOIN war_commands cmd ON cmd.army=g.id AND cmd.cycle=$2 LEFT JOIN accounts officer ON officer.id=cmd.officer
     LEFT JOIN people p ON p.account=officer.id
     WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve')) ORDER BY f.system_name,f.id`,[ids,n,registry,projection])
+  const legionArt=await publishedFormationImages(db,facts.filter(f=>f.army && f.army_house).map(f=>f.army))
   const chartedNames=new Map<string,string>(facts.map(r=>[r.id,byId.get(r.id)?.name||r.name]))
   const worlds:Territory[]=[]
   for(const f of facts) {
@@ -54,7 +58,8 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     const width=sys?.big?116:160,height=sys?.big?76:79
     let counter:Counter|undefined
     if(f.army && f.army_house) {
-      counter={id:f.army,name:f.display_name||'Légion de '+(w?.name||f.name),house:f.army_house,houseId:f.army_house_id,shield:houseShield(f.army_house_id,f.army_shield),general:f.general}
+      counter={id:f.army,name:f.display_name||'Légion de '+(w?.name||f.name),house:f.army_house,houseId:f.army_house_id,shield:houseShield(f.army_house_id,f.army_shield),general:f.general,picture:legionArt.get(f.army)}
+      if(member?.house===f.army_house_id) counter.canCommission=true
       const right=!a || projection || staff ? undefined : await commandRight(db,a.id,f.army,n)
       if(!projection && (staff || right)) {
         counter.strength=(await one(db,'SELECT count(*)::int AS n FROM war_units WHERE army=$1 AND retired IS NULL',[f.army]))!.n
@@ -70,7 +75,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       }
     }
     worlds.push({id:f.id,name:w?.name||f.name,system:f.system_name,x:sys&&cell?sys.x+20+cell[1]*width:-1,
-      y:sys&&cell?sys.y+48+cell[0]*height:-1,width,height,art:w?.art??false,holder:f.holder,holderName:f.holder_name,
+      y:sys&&cell?sys.y+48+cell[0]*height:-1,width,height,art:w?.art??false,sheet:w?.sheet,holder:f.holder,holderName:f.holder_name,
       shield:houseShield(f.holder,f.shield),controller:f.controller_name,occupierShield:houseShield(f.controller,f.occupier_shield),occupied:f.occupied,
       titled:f.titled,controllerId:f.controller,stalemate:stalemates.get(f.id)??null,
       state:(f.titled && f.occupied) || stalemates.has(f.id) ? 'disputée' : f.titled ? 'possession' : 'libre',
@@ -98,7 +103,8 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       max(CASE WHEN NOT $3 OR public_person.published AND public_person.state='actif' THEN p.name END) AS admiral,max(h.image::text) AS shield FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
       JOIN houses h ON h.id=g.house AND ((h.listed AND h.state IN ('historique','reconnu')) OR $2) LEFT JOIN war_commands c ON c.cycle=$1 AND c.army=g.id
       LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house LEFT JOIN people public_person ON public_person.account=c.officer WHERE g.orbit IS NOT NULL GROUP BY g.id,h.id,h.name ORDER BY g.orbit`,[n,registry,projection]):[]
-  const publicFleets=new Map(flotillas.map(f=>[f.system,{...f,shield:houseShield(f.houseId,f.shield)}]))
+  const fleetArt=await publishedFormationImages(db,flotillas.map(f=>f.id))
+  const publicFleets=new Map(flotillas.map(f=>[f.system,{...f,...(member?.house===f.houseId && {canCommission:true}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]))
   const orbitalZones=systems.map(s=>({system:s.name,fleet:publicFleets.get(orbitId(s.name)??'')}))
   const cycles = await publishedCampaigns(db)
   const study = staff && !projection ? { gates:candidateRoutes.gates,local:Object.entries(candidateRoutes.systems).flatMap(([system,links])=>links.map(([a,b])=>({system,a,b}))) } : undefined

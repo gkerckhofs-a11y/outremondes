@@ -4,7 +4,7 @@ import type { Territory, TerritoryState, warTable } from '../lib/war-table'
 import { systems as catalogueSystems } from '../lib/gate-network'
 import type { DrillFormation, DrillPhase, FormationDrill } from '../lib/formation-exercise'
 import { FormationGallery } from './formation-gallery'
-import { formationArt, FormationPiece, forceSize } from './formation-piece'
+import { FormationPortrait, FormationPiece, forceSize } from './formation-piece'
 import { OrderForm } from './war-order'
 import { StrategicChart, SystemsMiniMap, stateLabels } from './strategic-chart'
 
@@ -26,9 +26,12 @@ function WorldDetail({w,publicView,exercise}:{w:Territory;publicView:boolean;exe
   if (w.state==='inexplorée') return <div className="world-facts"><small>Système de {w.system}</small><h2>{w.name}</h2>
     <p>Cette planète figure à l’inventaire du système. Son nom sera révélé lors de son ouverture par la régie.</p></div>
   return <>
-    <div className={'world-cover'+(w.art?' illustrated':'')}>{w.art ? <img className="war-planet" src={'/planche/p/'+w.id} alt={'Planche de '+w.name}/> : <span className="world-emblem" aria-hidden="true"/>}
+    <div className={'world-cover'+(w.sheet?' illustrated':'')}>{w.sheet ? <a href={w.sheet.href} aria-label={'Voir '+w.name+' dans l’Atlas'}><img className="war-planet" src={w.sheet.landscape} alt={w.sheet.alt}/></a> : <span className="world-emblem" aria-hidden="true"/>}
       <span className={'world-status '+w.state}><i aria-hidden="true"/>{stateLabels[w.state]}</span></div>
     <div className="world-facts"><small>Système de {w.system}</small><h2>{w.name}</h2>
+      {w.sheet && <><a className="world-atlas-link" href={w.sheet.href}>Ouvrir la fiche de {w.name} dans l’Atlas</a>
+        <section className="planet-resources"><h3>Ressources répertoriées</h3><p>{w.sheet.resources}</p>
+          <h4>Production brute par cycle</h4><p>{w.sheet.production}</p></section></>}
       <dl><dt>Titulaire</dt><dd>{w.shield && <img className="war-crest" src={w.shield} alt="Blason du titulaire"/>}{w.holderName || (w.titled?'Maison non publiée':'Aucun titre attribué')}</dd>
         <dt>Contrôle</dt><dd>{w.occupierShield && <img className="war-crest" src={w.occupierShield} alt="Blason du contrôle"/>}{w.controller||'Aucune Maison publiée'}</dd>
         {w.liege && <><dt>Suzerain</dt><dd>{w.liege}</dd></>}
@@ -37,7 +40,7 @@ function WorldDetail({w,publicView,exercise}:{w:Territory;publicView:boolean;exe
       {w.occupied && w.titled && <p className="dispute-note">Le titre et le contrôle de ce fief relèvent de deux Maisons différentes.</p>}
       {w.stalemate!==null && <p className="dispute-note">Bataille indécise au cycle {w.stalemate}, dernier cycle publié.</p>}
       {(w.fort||w.blockaded) && <p>{[w.fort&&'Bastion actif',w.blockaded&&'Blocus orbital en cours'].filter(Boolean).join(' · ')}</p>}
-      {w.counter && <section className="world-garrison"><div className="formation-portrait"><img src={formationArt.legion.src} alt={formationArt.legion.alt}/><FormationPiece kind="legion" houseId={w.counter.houseId} shield={w.counter.shield}/></div><small>Légion en station</small><h3>{w.counter.name}</h3><p>{w.counter.house}{w.counter.general && ' · '+w.counter.general}</p>
+      {w.counter && <section className="world-garrison"><FormationPortrait kind="legion" unit={w.counter} manage={!publicView}/><small>Légion en station</small><h3>{w.counter.name}</h3><p>{w.counter.house}{w.counter.general && ' · '+w.counter.general}</p>
         {w.counter.strength!==undefined && <p>{exercise?'Effectif simulé':'Effectif'} · {forceSize(w.counter.strength,'legion')}</p>}
         {!publicView && w.counter.sheet && <details><summary>Préparer et sceller un ordre</summary><OrderForm {...w.counter.sheet} back="/jeu/table-de-guerre"/></details>}
         {!publicView && w.counter.command && !w.counter.sheet && <a href={'/jeu/armees#'+encodeURIComponent(w.counter.id)}>Préparer un ordre</a>}
@@ -123,7 +126,7 @@ export function WarTable({worlds,systems,links,orbitalZones,orbital,study,initia
       {region && !listMode && <nav className="war-minimap" aria-label="Minicarte des systèmes"><SystemsMiniMap {...{systems,links,region}} onSystem={openSystem}/><button onClick={()=>openSystem('')}>← Toute la carte</button></nav>}
       {showStudy && study && <p role="status">Étude du greffe · {region?study.local.filter(e=>e.system===region).length+' frontières proposées dans '+region:study.gates.length+' correspondances proposées'}. Les pointillés indiquent des trajets à l’étude.</p>}
       {orbital && <details><summary>Zones orbitales</summary>{orbitalZones.filter(z=>!region||z.system===region).map(z=><button key={z.system} onClick={()=>showOrbit(z.system)}>{z.system} · {z.fleet?z.fleet.name:'Zone libre de flottille'}</button>)}</details>}
-    </section><aside ref={detail} className="war-detail" aria-live="polite">{orbitalSelection?<div className="world-facts"><small>Zone orbitale territoriale</small><h2>{orbitalSelection}</h2>{fleet?<><div className="formation-portrait"><img src={formationArt.flotte.src} alt={formationArt.flotte.alt}/><FormationPiece kind="flotte" houseId={fleet.houseId} shield={fleet.shield} size={fleet.strength}/></div><h3>{fleet.name}</h3><p>{fleet.shield && <img className="war-crest" src={fleet.shield} alt=""/>}Maison {fleet.house} · {forceSize(fleet.strength,'flotte')}</p>{fleet.admiral && <p>Amiral · {fleet.admiral}</p>}</>:<p>Aucune flottille en station.</p>}{!publicView && <a href="/jeu/flottilles">Ouvrir le commandement orbital</a>}<button onClick={deselect}>Retour aux planètes</button></div>
+    </section><aside ref={detail} className="war-detail" aria-live="polite">{orbitalSelection?<div className="world-facts"><small>Zone orbitale territoriale</small><h2>{orbitalSelection}</h2>{fleet?<><FormationPortrait kind="flotte" unit={fleet} manage={!publicView}/><h3>{fleet.name}</h3><p>{fleet.shield && <img className="war-crest" src={fleet.shield} alt=""/>}Maison {fleet.house} · {forceSize(fleet.strength,'flotte')}</p>{fleet.admiral && <p>Amiral · {fleet.admiral}</p>}</>:<p>Aucune flottille en station.</p>}{!publicView && <a href="/jeu/flottilles">Ouvrir le commandement orbital</a>}<button onClick={deselect}>Retour aux planètes</button></div>
       :world?<><WorldDetail w={world} publicView={publicView} exercise={!!drill}/><button className="chart-back" onClick={deselect}>← Planètes du système</button></>
       :<div className="territory-index"><h2>{region?'Planètes de '+region:'Systèmes de l’Imperium'}</h2>
         {region?visible.map(w=><button key={w.id} onClick={()=>pick(w)}><i className={'legend-symbol '+w.state} aria-hidden="true"/><span>{w.name}</span><small>{stateLabels[w.state]}</small></button>)
