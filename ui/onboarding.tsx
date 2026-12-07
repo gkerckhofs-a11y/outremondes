@@ -714,6 +714,15 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
           <Panel title="Modifier ma présentation">
             <Form action="fiche" back="/personnage" values={{ revision: p.revision }}>
               <IdentityFields sheet={sh} />
+              <Input name="naissance" label="Année de naissance RP (facultative)" value={sh.naissance} />
+              <Input name="décès" label="Année de décès RP (si applicable)" value={sh.décès} />
+              <Select
+                name="vie"
+                label="Statut de vie du personnage"
+                value={sh.vie || (sh.décès ? 'décédé' : '')}
+                empty="Choisir un statut"
+                items={[['vivant', 'En vie'], ['décédé', 'Décédé']]}
+              />
               <Area name="présentation" label="Présentation publique" value={sh.présentation} />
               <label className="check">
                 <input
@@ -779,6 +788,14 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   label="Année de naissance RP (facultative)"
                   name="naissance"
                   value={sh.naissance}
+                />
+                <Input name="décès" label="Année de décès RP (si applicable)" value={sh.décès} />
+                <Select
+                  name="vie"
+                  label="Statut de vie du personnage"
+                  value={sh.vie || (sh.décès ? 'décédé' : '')}
+                  empty="Choisir un statut"
+                  items={[['vivant', 'En vie'], ['décédé', 'Décédé']]}
                 />
                 <Input label="Nom du personnage" name="nom" value={sh.nom} />
                 <Input
