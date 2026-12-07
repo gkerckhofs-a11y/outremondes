@@ -94,4 +94,3 @@ export async function signedOath(db:Db, doc:Record<string,any>, house:string) {
   await notifyCouncil(db,doc.first_house,doc.id)
   if(doc.second_house && doc.oath_action!=='rompre') await notifyCouncil(db,doc.second_house,doc.id)
 }
-

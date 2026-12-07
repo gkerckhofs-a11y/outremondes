@@ -30,4 +30,3 @@ export function councilRoom(path:string,q:{get:(key:string)=>string|null}) {
   if(path.startsWith('/jeu/') && !['/jeu/politique',palaceRoot].includes(path))return 'guerre'
   return councilRooms.find(([id])=>id===q.get('salon'))?.[0] || (q.get('dossier')?'ordre':'salle')
 }
-

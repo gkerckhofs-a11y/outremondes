@@ -18,4 +18,3 @@ CREATE UNIQUE INDEX one_open_feudal_request ON political_texts(first_house, coal
   WHERE kind='serment' AND (state='débat' OR (state='signé' AND effective_at IS NULL));
 ALTER TABLE notifications ADD COLUMN political_document uuid;
 -- A notification can outlive a dossier when restoring an older snapshot; reads recheck visibility.
-
