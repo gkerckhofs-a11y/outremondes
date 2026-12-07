@@ -171,6 +171,9 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   )
   if (!h) notFound()
   const original = catalogue.houses.find((x) => x.id === id)
+  const portrait = original && '/art/portraits-ducaux/' + original.id
+  const portraitWidth = id === 'ordan' ? 1448 : 1536
+  const portraitHeight = id === 'ordan' ? 1086 : 1024
   const people = a ? await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id]) : []
   return (
     <Page
@@ -179,10 +182,19 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
       kicker={original ? 'Maison ducale · '+original.tag : (h.state === 'reconnu' ? 'Maison reconnue' : 'Maison en formation')}
       intro={'« ' + h.motto + ' »'}
     >
-      {original && (
+      {portrait && (
         <figure style={{ margin: '0 0 1.5rem' }}>
-          <a href={'/art/portraits-ducaux/' + original.id + '.webp'} aria-label={'Agrandir le portrait de la Maison ' + h.name}>
-            <img src={'/art/portraits-ducaux/' + original.id + '.webp'} alt={'La famille ducale ' + h.name + ' en grand costume'} width={768} height={341} loading="lazy" style={{ display: 'block', width: 'min(100%, 768px)', height: 'auto' }} />
+          <a href={portrait + '.webp'} aria-label={'Agrandir le portrait de la Maison ' + h.name}>
+            <img
+              src={portrait + '.webp'}
+              srcSet={`${portrait}-768.webp 768w, ${portrait}.webp ${portraitWidth}w`}
+              sizes="(max-width: 570px) calc(100vw - 30px), (max-width: 808px) calc(100vw - 40px), 768px"
+              alt={'La famille ducale ' + h.name + ' en grand costume'}
+              width={portraitWidth}
+              height={portraitHeight}
+              decoding="async"
+              style={{ display: 'block', width: 'min(100%, 768px)', height: 'auto' }}
+            />
           </a>
           <figcaption>Grand costume de la Maison {h.name} · {h.colors}</figcaption>
         </figure>

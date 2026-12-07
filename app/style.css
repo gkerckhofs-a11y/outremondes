@@ -2582,7 +2582,7 @@ details.related-readings {
 }
 
 .portal-account{display:flex;align-items:center;gap:.8rem}
-.portal-signup{border:1px solid currentColor;border-radius:.2rem;padding:.38rem .55rem;line-height:1.15;text-align:center}
+.portal-signup{border:1px solid transparent;border-radius:.2rem;padding:.38rem .55rem;line-height:1.15;text-align:center;text-decoration:none;font-weight:600}
 .portal-hero{position:relative;isolation:isolate;color:#f8eed9;background:#15222f;overflow:hidden}
 .portal-hero picture,.portal-hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 40%;z-index:-2}
 .portal-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,23,34,.97) 0%,rgba(13,23,34,.82) 48%,rgba(13,23,34,.35) 100%);z-index:-1}
@@ -2592,6 +2592,18 @@ details.related-readings {
 .portal-hero-content h1,.portal-hero-content h2{color:#fff3db}
 .portal-tagline{font-size:clamp(1.25rem,3vw,2rem);font-family:'Cormorant Garamond',serif}
 .portal-hero .button.secondary{color:#fff3db;border-color:#e4c187}
+.portal-signup,.portal-hero .button[href="/inscription"] {
+  color: var(--ink);
+  background: #e4c187;
+  border-color: #e4c187;
+}
+.portal-signup:hover,.portal-hero .button[href="/inscription"]:hover {
+  background: #f2d5a4;
+  border-color: #f2d5a4;
+}
+.portal-signup:focus-visible,.portal-hero .button[href="/inscription"]:focus-visible {
+  outline-color: #fff3db;
+}
 .portal-hero .actions,.portal-section .actions,.portal-welcome .actions{margin-top:1.5rem}
 .portal-section{padding-block:clamp(2rem,5vw,4.5rem)}
 .portal-section h2{max-width:28ch}
