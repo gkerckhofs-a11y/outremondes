@@ -1,10 +1,17 @@
+import { commissionLink, formationArt, type FormationImage, type FormationKind } from '../lib/formation-art'
 import { chartSeed } from '../lib/territory-geometry'
 
-const tinctures:Record<string,string> = {valdrenn:'#71ae8f',ordan:'#cc915c',aelys:'#b49acd',kryos:'#97bcca',varkhan:'#bb666e',sereim:'#779ed4'}
+const tinctures:Record<string,string> = {valdrenn:'#71ae8f',ordan:'#e75559',aelys:'#b49acd',kryos:'#97bcca',varkhan:'#bb666e',sereim:'#779ed4'}
 export const houseTint=(id:string)=>tinctures[id]??`hsl(${chartSeed(id)%360} 43% 66%)`
-export const formationArt={
-  legion:{src:'/art/fresques/legion-en-marche.webp',alt:'Une légion en marche sous ses étendards'},
-  flotte:{src:'/art/fresques/bataille-des-clefs.webp',alt:'Vaisseaux de ligne et escorte devant une Porte du Ciel'},
+export { formationArt }
+export function FormationPortrait({kind,unit,manage=false}:{kind:FormationKind;unit:{id:string;houseId:string;shield?:string|null;strength?:number;picture?:FormationImage;canCommission?:boolean};manage?:boolean}) {
+  const visual=unit.picture??formationArt[kind]
+  return <figure className="map-formation">
+    <div className="formation-portrait"><img src={visual.src} alt={visual.alt}/>
+      <FormationPiece kind={kind} houseId={unit.houseId} shield={unit.shield} size={unit.strength}/></div>
+    <figcaption className="formation-credit">{visual.signature?'Œuvre signée par '+visual.signature:'Illustration par défaut'}
+      {manage && unit.canCommission && <> · <a href={commissionLink(unit.id)}>Commander une illustration</a></>}</figcaption>
+  </figure>
 }
 export function forceSize(n:number,kind:'legion'|'flotte') {
   return n+' '+(kind==='flotte'?'escadre':'cohorte')+(n>1?'s':'')

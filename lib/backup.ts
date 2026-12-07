@@ -34,6 +34,8 @@ const individualMigrations = {
   '040-assistance-des-maisons.sql': ['house_assistance'],
   '042-passages-des-convois-allies.sql': ['assistance_routes','assistance_passages'],
   '043-modeles-de-scenes.sql': ['health_scenarios','health_case_sources'],
+  '044-livree-rouge-ordan.sql': [],
+  '045-illustrations-militaires.sql': ['war_illustrations'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -313,6 +315,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
     if (pending.includes(armorialMigration))
       await c.query(await readFile('migrations/' + armorialMigration, 'utf8'))
+    if (pending.includes('044-livree-rouge-ordan.sql'))
+      await c.query(await readFile('migrations/044-livree-rouge-ordan.sql','utf8'))
     await c.query(
       `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,
     )

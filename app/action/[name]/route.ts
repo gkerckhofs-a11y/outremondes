@@ -3,6 +3,7 @@ import { intelligenceAction } from '../../../lib/war-intelligence'
 import { fiscalAction } from '../../../lib/feudal-tax'
 import {pilotAction} from '../../../lib/pilot-observation'
 import { corsairAction } from '../../../lib/corsairs'
+import { formationCommission } from '../../../lib/formation-commissions'
 import { workshopAction } from '../../../lib/workshops'
 import { healthAction } from '../../../lib/fictional-health'
 import { navalAction } from '../../../lib/war-orbit'
@@ -218,6 +219,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await assistanceAction(db,a,f); break
             case 'corsaires':
               await corsairAction(db,a,f); break
+            case 'illustration-militaire':
+              await formationCommission(db,a,f,async()=>{
+                try { return await imageBytes(form.get('image'),1600) }
+                catch(error) {
+                  if(error instanceof Refus) throw error
+                  throw new Refus('image','Image illisible. Choisissez un JPEG, PNG ou WebP de 20 mégapixels maximum.')
+                }
+              })
+              break
             case 'ateliers':
               await workshopAction(db,a,f); break
             case 'santé':

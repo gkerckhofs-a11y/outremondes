@@ -1,3 +1,4 @@
+import { FormationStudio } from '../../ui/formation-studio'
 import { PilotGuide } from '../../ui/pilot-guide'
 import { Assistance } from '../../ui/assistance'
 import { WarChronicle } from '../../ui/war-chronicle'
@@ -62,6 +63,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (['objet','vue','offre','destinataire'].includes(k) && /^[a-z0-9-]{1,40}$/i.test(v)) suite.set(k,v)
       if (id === 'exploration' && q.expedition && /^[a-f0-9-]{36}$/i.test(q.expedition))
         suite.set('expedition',q.expedition)
+      if (id === 'illustrations-militaires' && /^[a-zA-Z0-9_-]{1,220}$/.test(q.formation||'')) suite.set('formation',q.formation)
       if (id === 'table-de-guerre') {
         if (/^[1-9]\d{0,8}$/.test(q.cycle || '')) suite.set('cycle',q.cycle)
         if (q.vue==='projection') suite.set('vue','projection')
@@ -130,6 +132,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='rencontres')return <Encounters a={privatePage()} q={q}/>
         if (id === 'professions') return <ProfessionalDesk a={privatePage()} q={q} />
         if (id === 'corsaires') return <Corsairs a={privatePage()}/>
+        if (id === 'illustrations-militaires' && !third) return <FormationStudio a={privatePage()} selected={q.formation}/>
         if (id === 'ateliers') return <Workshop a={privatePage()}/>
         if (id === 'sante') return <Health a={privatePage()}/>
         if (id === 'guide-pilote-v3') { privatePage(); return <PilotGuide/> }
