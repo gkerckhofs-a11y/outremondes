@@ -64,7 +64,7 @@ function MessageForm({mode,people=[],thread,recipient}:{mode:string;people?:R[];
 }
 function Dossiers({items}:{items:R[]}) {
   return items.length?<ul className="political-ledger">{items.map(x=><li key={x.id}>
-    <a href={home+'?dossier='+x.id}>{x.title}</a><small> Version {x.version} · {x.state}</small>
+    <a href={home+'?dossier='+x.id}>{x.title}</a><small> Version {x.version} · {x.state}{x.decision_at && ' · '+when(x.decision_at)}</small>
   </li>)}</ul>:<Empty>Aucun dossier pour le moment.</Empty>
 }
 async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
@@ -208,7 +208,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       AND (t.kind<>'serment' OR t.sponsor_house=$2 OR t.dispatched_at IS NOT NULL) ORDER BY p.closes_at DESC`,[a.id,m.house])
     return layout(<Panel title="Scrutins de la Maison">{polls.length?polls.map(p=><p key={p.document}><a href={home+'?vue=conseil&dossier='+p.document}>{p.title}</a> · v{p.version} · {p.result||'Ouvert'} · {when(p.closes_at)}{!p.result&&p.eligible?' · Vous disposez d’une voix':''}</p>):<Empty>Aucun scrutin enregistré.</Empty>}</Panel>)
   }
-  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><Dossiers items={open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil"/></Panel></>)
+  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><form action={home} method="get" className="actions"><input type="hidden" name="vue" value="conseil"/><input type="hidden" name="salon" value="ordre"/><label>Type de proposition <select name="type" defaultValue={q.type||''}><option value="">Tous les dossiers</option><option value="alliance">Alliances</option><option value="serment">Serments</option></select></label><button>Filtrer les dossiers</button></form><Dossiers items={['alliance','serment'].includes(q.type)?open.filter(d=>d.kind===q.type):open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil"/></Panel></>)
   const diplomacy=<Panel title="Traités entre Maisons"><Dossiers items={cases.filter(d=>d.kind==='alliance' && (salon==='diplomatie'||d.state!=='débat'))}/>
     <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details></Panel>
   if(salon==='diplomatie')return layout(<>{diplomacy}<Panel title="Affaires féodales"><Dossiers items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)

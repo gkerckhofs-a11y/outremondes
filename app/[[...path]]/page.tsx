@@ -67,7 +67,7 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','salon','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
           suite.set(k,v.slice(0,220))
       }
       redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
