@@ -12,11 +12,11 @@ export async function CollectiveClaimsDesk({p,cycle}: {p:Desk['p']; cycle:Desk['
   const claims=await activeCollectiveClaims(db,p.house)
   if (!targets.length && !claims.length) return null
   return <Panel title="Revendications de ma Maison">
-    {targets.map(target=><details className="record" key={target.expedition}><summary>{target.name}</summary>
+    {targets.map(target=><details className="record" key={target.world}><summary>{target.name}</summary>
       <p>{target.public_notice}</p>
-      <Act view="expeditions" op="collectif-revendiquer" values={{cycle:cycle.number,découverte:target.expedition}} label="Publier la revendication">
+      <Act view="expeditions" op="collectif-revendiquer" values={{cycle:cycle.number,...(target.expedition?{découverte:target.expedition}:{monde:target.world})}} label="Publier la revendication">
         <Note name="texte" label="Déclaration publique de la Maison" max={1000}/>
-        <Decision name="accord" label="Je rends publiques la notice de la découverte et cette déclaration."/>
+        <Decision name="accord" label={target.expedition ? 'Je rends publiques la notice de la découverte et cette déclaration.' : 'Je publie cette déclaration au nom de ma Maison.'}/>
       </Act>
     </details>)}
     {claims.map(claim=><details className="record" key={claim.id}><summary>{claim.world} · jusqu’au cycle {claim.until_cycle-1}</summary>

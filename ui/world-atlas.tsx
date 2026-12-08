@@ -306,6 +306,12 @@ export async function Atlas({
           </details>)}
         </article>)}
       </Panel>}
+      {claims.some(claim=>!claim.expedition) && <Panel title="Revendications sur les mondes d’expansion">
+        {claims.filter(claim=>!claim.expedition).map(claim=><article key={claim.id}>
+          <h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3>
+          <p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p>
+        </article>)}
+      </Panel>}
       <Panel title="Catalogue des mondes">
         <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>

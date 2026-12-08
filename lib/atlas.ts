@@ -30,7 +30,7 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
  CASE WHEN discovery.public_notice IS NULL THEN w.banner END AS banner,CASE WHEN discovery.public_notice IS NULL THEN w.record
  ELSE jsonb_build_object('geography',discovery.public_notice) END AS record,e.image AS "publishedImage",
  CASE WHEN discovery.public_notice IS NULL THEN coalesce(w.record->>'biome','') ELSE '' END AS biome,coalesce(ar.approved,false) art,h.id holder,h.name "houseName",h.image "houseImage", h.overlord liege,h.open recruiting,c.name controller,
- CASE WHEN f.holder IS NOT NULL THEN 'Attribué' WHEN discovery.public_notice IS NOT NULL THEN 'Découverte publiée' WHEN w.fief IS NULL THEN 'Monde historique' WHEN r.id IS NOT NULL THEN 'Réservé' WHEN w.opening='ouvert' AND policy.viable AND f.kind='accueil' AND f.controller IS NULL AND (f.system_name=(SELECT home FROM jsonb_to_recordset($3::jsonb) AS b(id text,home text) WHERE b.id=w.banner) OR EXISTS(SELECT FROM reception_passages rp WHERE rp.suzerain=w.banner AND rp.destination=f.system_name AND rp.functional AND rp.permitted AND EXISTS(SELECT FROM jsonb_to_recordset($3::jsonb) AS b(id text,near jsonb) WHERE b.id=w.banner AND b.near ? f.system_name))) THEN 'Disponible' ELSE 'Indisponible' END status
+ CASE WHEN f.holder IS NOT NULL THEN 'Attribué' WHEN discovery.public_notice IS NOT NULL THEN 'Découverte publiée' WHEN NOT atlas_accueil_v51(f.id) THEN 'Zone d’expansion' WHEN w.fief IS NULL THEN 'Monde historique' WHEN r.id IS NOT NULL THEN 'Réservé' WHEN w.opening='ouvert' AND policy.viable AND f.kind='accueil' AND f.controller IS NULL AND (f.system_name=(SELECT home FROM jsonb_to_recordset($3::jsonb) AS b(id text,home text) WHERE b.id=w.banner) OR EXISTS(SELECT FROM reception_passages rp WHERE rp.suzerain=w.banner AND rp.destination=f.system_name AND rp.functional AND rp.permitted AND EXISTS(SELECT FROM jsonb_to_recordset($3::jsonb) AS b(id text,near jsonb) WHERE b.id=w.banner AND b.near ? f.system_name))) THEN 'Disponible' ELSE 'Indisponible' END status
  FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN reception_policies policy ON policy.fief=f.id LEFT JOIN atlas_reviews ar ON ar.asset='p/'||f.id
  LEFT JOIN eco_world_records eco ON eco.fief=f.id AND eco.house=f.holder
  LEFT JOIN world_editions e ON e.fief=f.id AND e.status='publié'
@@ -76,14 +76,14 @@ const historicNotices = new Map(catalogue.planets.map(w=>[w.id,w]))
 // The war map also charts open hospitality worlds before their editorial or recruitment dossier is published.
 // Use only the catalogue notice for those entries. Reserve signals have no public world ID.
 export async function chartedWorlds(db:Db,id?:string) {
-  const [published,known]=await Promise.all([publicWorlds(db,id),rows<{id:string;name:string;system:string}>(db,
-    `SELECT f.id,f.name,f.system_name AS system FROM fiefs f JOIN welcome_worlds w ON w.fief=f.id
+  const [published,known]=await Promise.all([publicWorlds(db,id),rows<{id:string;name:string;system:string;accueil:boolean}>(db,
+    `SELECT f.id,f.name,f.system_name AS system,atlas_accueil_v51(f.id) AS accueil FROM fiefs f JOIN welcome_worlds w ON w.fief=f.id
       WHERE w.opening<>'réserve' AND atlas_visible_v51(f.id) AND ($1::text IS NULL OR f.id=$1)`,[id??null])])
   const entries=new Map(published.map(w=>[w.id,w]))
   for(const item of known) {
     const source=referenceWorlds.get(item.id)
     if(!source || entries.has(item.id)) continue
-    entries.set(item.id,{...item,profile:source.profile,biome:source.biome,banner:source.banner,status:'Monde répertorié',art:false,
+    entries.set(item.id,{...item,profile:source.profile,biome:source.biome,banner:source.banner,status:item.accueil?'Monde répertorié':'Zone d’expansion',art:false,
       record:source,holder:null,houseName:null,houseImage:null,liege:null,controller:null,recruiting:false})
   }
   return [...entries.values()].map(w=>{

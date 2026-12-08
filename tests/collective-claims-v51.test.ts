@@ -6,6 +6,7 @@ import { activeCollectiveClaims, claimableDiscoveries } from '../lib/collective-
 import { pool } from '../lib/db'
 import { profile } from '../lib/professional'
 import { migrate } from '../lib/setup'
+import { atlasOpeningPlan } from '../scripts/audit-atlas-v51'
 import { greffe, play, professionFixture, a0 } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
 
@@ -53,6 +54,22 @@ test('Une revendication dévoile la notice, reste non exclusive et ne donne aucu
     await pool().query("INSERT INTO eco_cycles(number,state) VALUES(3,'ouvert')")
     assert.deepEqual(await activeCollectiveClaims(pool()),[])
     assert.equal((await publicWorlds(pool(),'recette-claim')).length,1)
+    const {frontiers}=atlasOpeningPlan()
+    const expansion=frontiers.find(world=>world.purpose==='expansion')!
+    const accueil=frontiers.find(world=>world.purpose==='accueil')!
+    for (const target of [expansion,accueil]) {
+      await pool().query('INSERT INTO atlas_frontiers_v51(fief,purpose) VALUES($1,$2)',[target.id,target.purpose])
+      await pool().query('INSERT INTO atlas_visibility_v51(fief) VALUES($1)',[target.id])
+    }
+    await pool().query('UPDATE atlas_visibility_settings_v51 SET enabled=true')
+    const house=(await profile(pool(),lord.person))!.house
+    await pool().query("INSERT INTO eco_modes (cycle,house,mode) VALUES(3,$1,'Expansion')",[house])
+    const frontierClaim={...declare,id:randomUUID(),découverte:'',cycle:'3',monde:expansion.id}
+    await assert.rejects(play(lord,{...frontierClaim,monde:accueil.id}),{code:'revendication'})
+    await play(lord,frontierClaim)
+    assert.equal((await activeCollectiveClaims(pool()))[0].world_id,expansion.id)
+    assert.equal((await pool().query('SELECT holder,controller FROM fiefs WHERE id=$1',[expansion.id])).rows[0].holder,null)
+
   } finally {
     await closeTestPool(pool())
     await cluster.stop()

@@ -20,6 +20,14 @@ test('La liste de départ correspond aux 25 historiques et 48 nouveaux mondes du
   assert.deepEqual(plan.issues, [])
   assert.equal(plan.historic.size, 25)
   assert.equal(plan.selected.size, 48)
+  for (const banner of new Set(plan.frontiers.map(world=>world.banner))) {
+    const worlds=plan.frontiers.filter(world=>world.banner===banner)
+    for (const purpose of ['accueil','expansion']) {
+      const group=worlds.filter(world=>world.purpose===purpose)
+      assert.equal(group.length,4)
+      assert.equal(new Set(group.map(world=>world.profile)).size,4)
+    }
+  }
 })
 
 test('L’audit de recette relève toute publication déjà acquise hors de la liste de départ', async () => {
@@ -55,7 +63,25 @@ test('Le filtre fermé conserve l’Atlas actuel ; activé en recette, il masque
   assert.deepEqual(await publicWorlds(pool(), hidden.id), [])
   assert.equal((await pool().query('SELECT atlas_visible_v51($1) visible', [hidden.id])).rows[0].visible, false)
   assert.equal((await pool().query('SELECT atlas_visible_v51($1) visible', [[...plan.historic][0]])).rows[0].visible, true)
+  const eligible = await pool().query('SELECT purpose,count(*)::int AS n FROM atlas_frontiers_v51 GROUP BY purpose ORDER BY purpose')
+  assert.deepEqual(eligible.rows,[{purpose:'accueil',n:24},{purpose:'expansion',n:24}])
+  const expansion = plan.frontiers.find(world=>world.purpose==='expansion')!
+  const accueil = plan.frontiers.find(world=>world.purpose==='accueil')!
+  assert.equal((await chartedWorlds(pool(),expansion.id))[0].status,'Zone d’expansion')
+  assert.equal((await pool().query('SELECT atlas_accueil_v51($1) AS eligible',[expansion.id])).rows[0].eligible,false)
+  assert.equal((await pool().query('SELECT atlas_accueil_v51($1) AS eligible',[accueil.id])).rows[0].eligible,true)
   const map = await warTable(pool(), null)
   assert.equal(map.worlds.length, 73)
   assert.ok(!map.worlds.some(w => w.id === hidden.id || w.id.startsWith('signal-')))
+})
+
+test('Un titre déjà acquis interdit de reclasser un monde en cible d’expansion',async()=>{
+  const plan=atlasOpeningPlan()
+  const expansion=plan.frontiers.find(world=>world.purpose==='expansion')!
+  await pool().query('UPDATE fiefs SET holder=$2 WHERE id=$1',[expansion.id,expansion.banner])
+  try {
+    await assert.rejects(prepareAtlasVisibility(),{code:'atlas_conflit'})
+  } finally {
+    await pool().query('UPDATE fiefs SET holder=NULL WHERE id=$1',[expansion.id])
+  }
 })
