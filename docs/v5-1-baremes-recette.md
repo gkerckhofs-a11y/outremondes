@@ -28,7 +28,8 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Renseignement exact | 3, plus 1 crédit | Politique `V5.1-essai-1` codée, fermée par défaut, une mission par cycle. La proposition générale pour l’espionnage mécanique est de 3 à 8. |
 | Parution officielle d’une complainte | 2 | Politique d’essai fermée par défaut. L’auteur réserve le coût de la version et le débit intervient à la parution après relecture. |
 | Édition mécanique d’un ouvrage | 3 | Proposition à rattacher aux ouvrages à effet de jeu. |
-| Recherche significative ou exceptionnelle | 2 à 5 ou 7 | Propositions, coût à fixer par modèle et à tester. |
+| Relevé de vestige et étude de liaison | 3 chacun | Coût de recette choisi par Guillaume. Le chercheur réserve le montant dans son Nexus et le paie une seule fois au lancement. Le mécène finance séparément 3 crédits, 2 alliages et 1 Nacre. Politiques fermées par défaut. |
+| Autre recherche significative ou exceptionnelle | 2 à 5 ou 7 | Proposition à définir par modèle. |
 | Enquête ou expertise significative | 2 à 5 | Proposition par modèle. |
 | Sabotage à effet mécanique | 3 à 8 | Proposition, après définition du modèle et des consentements. |
 | Autre action complexe de métier | 1 à 5 | Proposition, classification des actes du moteur encore requise. |

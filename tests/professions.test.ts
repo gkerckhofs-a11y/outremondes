@@ -475,6 +475,64 @@ test('Reprise d’une investiture du registre antérieur · la reconnaissance ex
   assert.equal((await one(db, "SELECT count(*)::int AS num,min(visibility) AS visibility FROM nobility_recognitions WHERE person=$1 AND kind='MERIT'", [person]))!.visibility, 'PUBLIC')
   assert.equal(await count("SELECT count(*) n FROM nobility_recognitions WHERE person=$1 AND kind='MERIT'", [person]), 1)
 })
+test('Recherche en recette Aura · deux tarifs confirmés, annulation et règlement au lancement seulement', async () => {
+  const { awardAura, auraBalance } = await import('../lib/aura')
+  const { post } = await import('../lib/economy-ledger')
+  const { b0 } = await import('./campagne-terrestre')
+  const db = pool(), n = 16, scholar = f.scholar
+  await publishStep(f.staff, n, 'ouvrir')
+  await db.query('INSERT INTO aura_settings(singleton,enabled) VALUES(true,true) ON CONFLICT(singleton) DO UPDATE SET enabled=true')
+  await transaction(c => awardAura(c, scholar.person, 8, 'recette/sciences', 'Recette sciences', n))
+  const lab = (await one(db, "SELECT id FROM pro_facilities WHERE name='Cabinet des Verrières'"))!.id
+  const vestige = (await one(db, "SELECT id FROM pro_science_models WHERE kind='relevé de vestige'"))!.id
+  const liaison = randomUUID()
+  await greffe(f.staff, { operation: 'modèle-scientifique', id: liaison, type: 'étude de liaison', titre: 'Liaison des Verrières',
+    objet: 'Étudier une ancienne liaison', resultat: 'Une liaison ancienne est établie.', source: 'Catalogue de l’essai' })
+  const proposal = { operation: 'proposer-recherche', cycle: String(n), id: randomUUID(), laboratoire: lab, modele: vestige, mecene: scholar.person,
+    aura_version: 'V5.1-essai-1', aura_points: '3', aura_accord: 'oui' }
+  const wallet = () => auraBalance(db, scholar, scholar.person)
+  const terms = await rows(db, "SELECT points,enabled FROM aura_action_policies WHERE code LIKE 'recherche-%' ORDER BY code")
+  assert.deepEqual(terms, [{ points: 3, enabled: false }, { points: 3, enabled: false }])
+  await assert.rejects(play(scholar, proposal), /barème/)
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code LIKE 'recherche-%'")
+  await assert.rejects(play(scholar, { ...proposal, aura_points: '2' }), /confirmez/)
+  await play(scholar, proposal)
+  await play(scholar, proposal)
+  assert.equal((await wallet())?.reserved, 3)
+  await play(scholar, { operation: 'annuler-recherche', cycle: String(n), id: proposal.id, version: '1' })
+  assert.equal((await wallet())?.reserved, 0)
+  assert.equal((await wallet())?.total, 8)
+
+  await transaction(c => post(c, { id: 'mécénat-liaison', kind: 'scénario', cycle: n, label: 'Commandite de la liaison', detail: {} },
+    [{ asset: 'C', units: 3, from: 'source:scénario', to: 'guilde:sciences' },
+      { asset: 'A', units: 2, fief: b0, from: 'source:scénario', to: 'guilde:sciences' },
+      { asset: 'N', units: 1, fief: b0, from: 'source:scénario', to: 'guilde:sciences' }]))
+  const project = { ...proposal, id: randomUUID(), modele: liaison }
+  const unfunded = { ...proposal, id: randomUUID() }
+  await play(scholar, project)
+  await play(scholar, unfunded)
+  await play(scholar, { operation: 'financer-recherche', cycle: String(n), id: project.id, version: '1', compte: 'guilde:sciences' })
+  assert.equal((await wallet())?.reserved, 6)
+  assert.equal((await wallet())?.total, 8)
+  await db.query("UPDATE aura_action_policies SET enabled=false WHERE code LIKE 'recherche-%'")
+  await freeze(f.staff, n)
+  await simulate(n, 'publier')
+  assert.equal((await wallet())?.reserved, 6)
+  await publishStep(f.staff, n, 'publier')
+  assert.equal((await wallet())?.reserved, 0)
+  assert.equal((await wallet())?.total, 5)
+  assert.equal((await one(db, 'SELECT state FROM pro_research WHERE id=$1', [unfunded.id]))?.state, 'annulée')
+  assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [project.id]), 0)
+
+  await publishStep(f.staff, n + 1, 'ouvrir')
+  const opened = (await wallet())?.total
+  await play(scholar, { operation: 'reprendre-recherche', cycle: String(n + 1), id: project.id, version: '3' })
+  await freeze(f.staff, n + 1)
+  await publishStep(f.staff, n + 1, 'publier')
+  assert.equal((await wallet())?.total, opened)
+  assert.equal((await one(db, 'SELECT result FROM pro_research WHERE id=$1', [project.id]))?.result, 'Une liaison ancienne est établie.')
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/recherche/' + project.id]), 1)
+})
 test('Une sauvegarde complète restaure les actes professionnels, les arbres de droits et les dossiers confidentiels', async () => {
   const { default: pg } = await import('pg'), { readFile, readdir } = await import('node:fs/promises')
   const copy = await snapshot(pool()), target = await startCluster(), dest = new pg.Pool({ connectionString: target.url })
@@ -487,7 +545,7 @@ test('Une sauvegarde complète restaure les actes professionnels, les arbres de 
     await dest.query("INSERT INTO campaign(kind) VALUES('test')")
     await restore(dest, copy)
     const reloaded = await snapshot(dest)
-    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_')))
+    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || k === 'research_aura_funding_v51'))
       assert.deepEqual(reloaded.data[table], copy.data[table], table)
   }
   finally {
