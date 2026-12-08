@@ -4,7 +4,7 @@ import { reserveAura } from './aura'
 import { amount, payerFor, uuid, type Professional } from './professional'
 
 export const collectiveBudget = { C:6, V:3, A:3, I:8 } as const
-type Funding = {id:string;expedition:string;person:string;owner:string;asset:'C'|'V'|'A'|'I';units:number;fief:string|null;state:string}
+type Funding = {id:string;expedition:string;person:string;owner:string;asset:'C'|'V'|'A'|'I';units:number;spent:number;fief:string|null;state:string}
 export async function releaseCollectiveFunding(db:Db,a:Actor,expedition:string,cycle:number,person?:string) {
   for (const x of await rows<Funding>(db,"SELECT * FROM collective_funding_v51 WHERE expedition=$1 AND state='réservé' AND ($2::uuid IS NULL OR person=$2) ORDER BY id",[expedition,person??null])) {
     if(x.asset==='I') {
@@ -12,7 +12,7 @@ export async function releaseCollectiveFunding(db:Db,a:Actor,expedition:string,c
       requireThat(reservation && ['reserved','released'].includes(reservation.state),'budget','Cet engagement a déjà été consommé.')
       await db.query("UPDATE aura_reservations SET state='released',resolved_at=now() WHERE reference=$1 AND state='reserved'",['collectif/'+x.id])
     } else await post(db,{id:'collectif/remboursement/'+x.id,cycle,kind:'expédition',label:'Réserve du voyage libérée',actor:a.id,detail:{expedition,contribution:x.id}},
-      [{asset:x.asset,units:x.units,from:'séquestre:collectif/'+x.id,to:x.owner,fief:x.fief??undefined}])
+      [{asset:x.asset,units:x.units-x.spent,from:'séquestre:collectif/'+x.id,to:x.owner,fief:x.fief??undefined}])
     await db.query("UPDATE collective_funding_v51 SET state='libéré' WHERE id=$1",[x.id])
     await audit(db,a.id,'collectif-réserve-libérée',x.id)
   }

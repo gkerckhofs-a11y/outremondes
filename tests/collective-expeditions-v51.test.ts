@@ -5,7 +5,9 @@ import { pool, transaction, type Fields } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { collectiveAction, collectiveProjects } from '../lib/collective-expeditions'
 import { auraBalance, awardAura } from '../lib/aura'
-import { available, personalAccount } from '../lib/economy-ledger'
+import { available, personalAccount, post } from '../lib/economy-ledger'
+import { authorizeCollectiveMission } from '../lib/collective-missions'
+import { a0 } from './campagne-terrestre'
 import { professionFixture } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof professionFixture>>
@@ -74,4 +76,36 @@ test('Budget plafonné, contribution privée idempotente et annulation sans pert
   assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))?.available,10)
   await assert.rejects(run({operation:'collectif-annuler',version:'4'}),{code:'version'})
   assert.equal(await available(pool(),personalAccount(f.cartographer.person),'C'),initial)
+})
+test('Départ signé, deux contributions par phase, débit unique et retour partiel sans remboursement Aura',async()=>{
+  const project=randomUUID(),owner=personalAccount(f.cartographer.person)
+  const run=async(a:typeof f.cartographer,fields:Fields)=>{
+    const e=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
+    return act(a,{id:project,cycle:'1',version:String(e?.revision??0),...fields})
+  }
+  await transaction(db=>post(db,{id:'recette/collectif-stocks',cycle:1,kind:'recette',label:'Réserves de test',detail:{}},[
+    {asset:'C',units:6,from:'source:recette',to:owner},{asset:'V',units:3,from:'source:recette',to:owner,fief:a0},{asset:'A',units:3,from:'source:recette',to:owner,fief:a0}]))
+  for(const person of [f.cartographer.person,f.scholar.person]) await pool().query('INSERT INTO civil_locations(person,initial_world,world) VALUES($1,$2,$2) ON CONFLICT(person) DO UPDATE SET world=$2',[person,a0])
+  await run(f.cartographer,{operation:'collectif-créer',titre:'Mission locale',piste:f.lead})
+  await run(f.cartographer,{operation:'collectif-inviter',personne:f.scholar.person,role:'Analyse'})
+  await run(f.scholar,{operation:'collectif-répondre',choix:'accepté'})
+  await transaction(db=>authorizeCollectiveMission(db,f.staff,{id:project,monde:a0,source:'Mission locale de recette'}))
+  for(const [ressource,quantite] of [['C','6'],['V','3'],['A','3'],['I','8']]) await run(f.cartographer,{operation:'collectif-financer',ressource,quantite,accord:'oui',contribution:randomUUID(),compte:'personnel',depot:a0})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-départ',accord:'oui'}),{code:'partage'})
+  await run(f.cartographer,{operation:'collectif-partage',['part_'+f.cartographer.person]:'8',['part_'+f.scholar.person]:'7'})
+  for(const who of [f.cartographer,f.scholar])await run(who,{operation:'collectif-signer-partage',accord:'oui'})
+  const auraBefore=(await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total
+  await run(f.cartographer,{operation:'collectif-départ',accord:'oui'})
+  assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total,auraBefore-8)
+  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase'}),{code:'compétences'})
+  await run(f.cartographer,{operation:'collectif-contribuer-phase',competence:'CARTOGRAPHIE'})
+  await run(f.scholar,{operation:'collectif-contribuer-phase',competence:'RECHERCHE'})
+  const revision=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0].revision
+  await run(f.cartographer,{operation:'collectif-confirmer-phase'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase',version:String(revision)}),{code:'version'})
+  await run(f.cartographer,{operation:'collectif-retour'})
+  assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total,auraBefore-8)
+  assert.equal((await pool().query('SELECT count(*)::int n FROM collective_log_v51 WHERE expedition=$1',[project])).rows[0].n,1)
+  const materials=(await pool().query("SELECT asset,sum(spent)::int spent FROM collective_funding_v51 WHERE expedition=$1 GROUP BY asset ORDER BY asset",[project])).rows
+  assert.deepEqual(materials,[{asset:'A',spent:1},{asset:'C',spent:2},{asset:'I',spent:8},{asset:'V',spent:1}])
 })

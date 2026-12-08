@@ -11,6 +11,7 @@ import { evidence, grade, lesson } from './professional-learning'
 import { administerLead, dossierSale, sealStudies, settleStudies, study } from './professional-exploration'
 import { arts, sealArts, settleArts } from './professional-arts'
 import { collectiveAction } from './collective-expeditions'
+import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
@@ -23,6 +24,10 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'collectif-signer-partage':
     case 'collectif-financer':
     case 'collectif-retirer-fonds':
+    case 'collectif-départ':
+    case 'collectif-contribuer-phase':
+    case 'collectif-confirmer-phase':
+    case 'collectif-retour':
     case 'collectif-annuler': return collectiveAction(db, a, f)
     case 'lire-invitation':
     case 'quitter-cellule':
@@ -105,6 +110,7 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
 }
 export async function professionalStaff(db: Db, a: Actor, f: Fields) {
   const op = field(f, 'operation', 40)
+  if(op==='collectif-autoriser-mission') return authorizeCollectiveMission(db,a,f)
   if (['fonder-cellule', 'inviter-cellule', 'retirer-invitation', 'proposer-mission', 'clore-mission', 'retirer-mission'].includes(op))
     return sealedStaff(db, a, f)
   if (['constater-honneur', 'adoubement', 'investiture-attestée', 'inscrire-relique'].includes(op)) {

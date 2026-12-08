@@ -2,6 +2,7 @@ import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields 
 import { economyTest, openForOrders } from './economy-ledger'
 import { mayContact, profile, uuid, visitor } from './professional'
 import { fundCollective, releaseCollectiveFunding } from './collective-budget'
+import { collectiveMissionAction } from './collective-missions'
 
 export const collectiveEnabled = async (db: Db) => process.env.OUTRECIEL_V51_COLLECTIVE === '1' && await economyTest(db)
 export async function collectiveProjects(db: Db, a: Actor) {
@@ -28,6 +29,12 @@ export async function collectiveAction(db: Db, a: Actor, f: Fields) {
   } else {
     const member = await one(db, 'SELECT * FROM collective_crew_v51 WHERE expedition=$1 AND person=$2', [id,p.id])
     requireThat(e && member && ['invité','accepté'].includes(member.consent), 'collectif_accès', 'Ce projet est indisponible.')
+    if(['collectif-départ','collectif-contribuer-phase','collectif-confirmer-phase','collectif-retour'].includes(f.operation)) {
+      requireThat(member.consent==='accepté' && e.revision===Number(f.version),'version','Votre participation ou la version du projet a changé.')
+      await collectiveMissionAction(db,a,p,e,f)
+      await db.query('UPDATE collective_expeditions_v51 SET revision=revision+1 WHERE id=$1',[id])
+      await audit(db,a.id,f.operation,id);return
+    }
     requireThat(e.state === 'préparation' && e.revision === Number(f.version), 'version', 'Le projet a changé ou sa préparation est close. Relisez-le.')
     if (f.operation === 'collectif-financer') {
       requireThat(member.consent==='accepté','consentement','Acceptez votre rôle avant de contribuer.')
