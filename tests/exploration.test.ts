@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import pg from 'pg'
 import { restore, snapshot } from '../lib/backup'
+import { auraBalance } from '../lib/aura'
 import { civilTravelAction } from '../lib/civil-travel'
 import { one, pool, rows, transaction, type Fields } from '../lib/db'
 import { explorationAction, explorationDesk, explorationDetail } from '../lib/exploration'
@@ -257,4 +258,28 @@ test('Une restauration indépendante retrouve les étapes, les trouvailles et le
     await closeTestPool(dest)
     await target.stop()
   }
+})
+
+test('Les petits sites et carnets restent gratuits sous Aura avec un départ personnel par cycle', async () => {
+  await configure('pa', false)
+  await configure('exploration', true)
+  await pool().query("DELETE FROM individual_cycle_modules WHERE cycle=2 AND module='pa'")
+  await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(2,'exploration','{}')")
+  await pool().query('INSERT INTO aura_settings(singleton,enabled) VALUES(true,true)')
+  const firstSite = await site(), secondSite = await site()
+  const desk = await explorationDesk(pool(), partner)
+  assert.equal(desk?.auraFree, true)
+  assert.equal(desk?.sites.find(s => s.id === firstSite)?.canStart, true)
+  const id = randomUUID()
+  await depart(partner, firstSite, id, '2')
+  assert.equal((await explorationDetail(pool(), partner, id))?.auraFree, true)
+  await decide(partner, id, 1, 'b')
+  await decide(partner, id, 2, 'b')
+  assert.equal((await explorationDetail(pool(), partner, id))?.state, 'terminée')
+  assert.equal((await explorationDesk(pool(), partner))?.sites.find(s => s.id === secondSite)?.canStart, false)
+  await assert.rejects(depart(partner, secondSite, randomUUID(), '2'), { code: 'expédition-quotas' })
+  assert.deepEqual(await one(pool(), 'SELECT pa_cost,aura_free FROM individual_expeditions WHERE id=$1', [id]),
+    { pa_cost: 0, aura_free: true })
+  assert.deepEqual(await rows(pool(), 'SELECT * FROM pro_slots WHERE ref=$1', [id]), [])
+  assert.equal((await auraBalance(pool(), partner, partner.person))?.total, 0)
 })

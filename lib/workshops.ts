@@ -98,7 +98,7 @@ export async function workshopAction(db:Db,a:Actor,f:Fields) {
     await finishWork(db,job.id,p.id,cycle,recipe,true);return
   }
   requireThat(f.operation==='préparer','commande','Action de fabrication inconnue.')
-  await reserveSlot(db,cycle,[p.id],activity(recipe),jobId)
+  await reserveSlot(db,cycle,[p.id],activity(recipe),jobId,'atelier-ordinaire')
   await db.query("INSERT INTO craft_orders(id,cycle,person,recipe,edition,facility,state) VALUES($1,$2,$3,$4,$5,$6,'préparé')",[jobId,cycle,p.id,id,edition,building])
   for(const m of await rows(db,'SELECT * FROM craft_ingredients WHERE recipe=$1 AND edition=$2 ORDER BY model,model_version',[id,edition])){
     let needed=m.units

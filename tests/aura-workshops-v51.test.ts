@@ -8,6 +8,7 @@ import { configureIndividualModule } from '../lib/individual-modules'
 import { activityPoints } from '../lib/individual-pa'
 import { possessionAction } from '../lib/possessions'
 import { workshopAction } from '../lib/workshops'
+import { reserveSlot } from '../lib/professional'
 import { landFixture, publishStep } from './campagne-terrestre'
 import { migrate } from '../lib/setup'
 import { closeTestPool, startCluster } from './cluster'
@@ -66,4 +67,10 @@ test('La fabrication ordinaire sous Aura conserve métier, composants et une act
   assert.equal(await one(pool(),'SELECT 1 FROM individual_pa_events LIMIT 1'),undefined)
   assert.equal((await auraBalance(pool(),f.lord,f.lord.person))?.total,5)
   await checkBooks(pool(),1)
+})
+
+test('Un acte professionnel mécanique non classifié ne bénéficie pas du créneau gratuit de l’atelier',async()=>{
+  await assert.rejects(transaction(db=>reserveSlot(db,1,[f.lord.person],'recherche',randomUUID())),
+    {code:'aura_politique'})
+  assert.equal(await one(pool(),"SELECT 1 FROM pro_slots WHERE person=$1 AND kind='recherche' LIMIT 1",[f.lord.person]),undefined)
 })
