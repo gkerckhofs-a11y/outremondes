@@ -1,5 +1,7 @@
 # V5.1 — état de la branche de recette
 
+Voir le [tableau des barèmes et décisions de recette](v5-1-baremes-de-recette.md).
+
 Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fournie le 8 décembre 2026. La V5.1 prévoit une livraison coordonnée et une décision distincte de mise en service (§24–27). Cette branche est un **chantier de recette**, non une V5.1 terminée ni une preuve de mise en service. Guillaume a autorisé la poursuite lot par lot et la publication après vérification ; les barèmes expérimentaux doivent encore lui être présentés avant leur activation publique.
 
 ## Inventaire vérifié du pilote
