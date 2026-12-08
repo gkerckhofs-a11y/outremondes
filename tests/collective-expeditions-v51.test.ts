@@ -109,7 +109,11 @@ test('Mission locale avec départ signé, pause, remplacement consenti et retour
   await run(f.cartographer,{operation:'collectif-créer',titre:'Mission locale',piste:f.lead})
   await run(f.cartographer,{operation:'collectif-inviter',personne:f.scholar.person,role:'Analyse'})
   await run(f.scholar,{operation:'collectif-répondre',choix:'accepté'})
-  await transaction(db=>authorizeCollectiveMission(db,f.staff,{id:project,monde:a0,source:'Mission locale de recette'}))
+  const scene={id:project,monde:a0,source:'Mission locale de recette',choix_1_a:'Relever la galerie',
+    issue_1_a:'La galerie descend vers une station.',choix_1_b:'Étudier la balise',issue_1_b:'La balise porte la marque du cartographe.'}
+  await assert.rejects(transaction(db=>authorizeCollectiveMission(db,f.staff,{...scene,issue_1_b:''})),{code:'scène'})
+  await transaction(db=>authorizeCollectiveMission(db,f.staff,scene))
+
   assert.equal(await collectiveRendezvous(pool(),project,f.other.person),null)
   await pool().query('UPDATE civil_locations SET world=$2 WHERE person=$1',[f.scholar.person,a1])
   const awaiting=await collectiveRendezvous(pool(),project,f.cartographer.person)
@@ -160,8 +164,12 @@ test('Mission locale avec départ signé, pause, remplacement consenti et retour
   assert.deepEqual(await preserved(),beforePause)
   assert.equal((await pool().query('SELECT count(*)::int n FROM collective_pauses_v51 WHERE expedition=$1 AND NOT active AND resumed_at IS NOT NULL',[project])).rows[0].n,2)
   const revision=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0].revision
-  await run(f.cartographer,{operation:'collectif-confirmer-phase'})
-  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase',version:String(revision)}),{code:'version'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase'}),{code:'scène'})
+  await run(f.cartographer,{operation:'collectif-confirmer-phase',choix:'b'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase',choix:'a',version:String(revision)}),{code:'version'})
+  assert.deepEqual((await pool().query('SELECT choice_label,result FROM collective_log_v51 WHERE expedition=$1 AND phase=1',[project])).rows,
+    [{choice_label:'Étudier la balise',result:'La balise porte la marque du cartographe.'}])
+
   await run(f.scholar,{operation:'collectif-pause'})
   const replacementAction = async (actor: typeof f.cartographer, operation: string, fields: Fields = {}) => {
     const {revision}=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
@@ -317,7 +325,7 @@ test('La restauration conserve équipage, accords, pauses, rapports et dépenses
     const roundtrip=await snapshot(destination)
     for(const table of ['collective_expeditions_v51','collective_crew_v51','collective_reward_shares_v51',
       'collective_funding_v51','collective_missions_v51','collective_contributions_v51','collective_log_v51',
-      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','collective_discoveries_v51','aura_reservations','eco_operations','eco_moves']) {
+      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','collective_discoveries_v51','collective_scene_choices_v51','aura_reservations','eco_operations','eco_moves']) {
       assert.ok(copy.data[table].length>0,table+' doit contenir un exemple réel de recette')
       assert.deepEqual(roundtrip.data[table],copy.data[table],table)
     }

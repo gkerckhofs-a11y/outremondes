@@ -43,6 +43,16 @@ export async function authorizeCollectiveMission(db:Db,a:Actor,f:Fields) {
   requireThat(lead?.stages?.length===3 && await one(db,'SELECT 1 FROM fiefs WHERE id=$1',[f.monde]),'mission','Une piste préparée et un lieu existant sont nécessaires.')
   requireThat(!await one(db,'SELECT 1 FROM collective_missions_v51 WHERE expedition=$1',[id]),'mission','La mission est déjà autorisée ; sa version est figée.')
   await db.query('INSERT INTO collective_missions_v51(expedition,world,stages,registrar,source) VALUES($1,$2,$3,$4,$5)',[id,f.monde,JSON.stringify(lead.stages),a.id,field(f,'source',300)])
+  for (const phase of [1,2,3]) {
+    const choices=['a','b'].map(option=>({option,label:field(f,'choix_'+phase+'_'+option,180,false),
+      result:field(f,'issue_'+phase+'_'+option,1200,false)}))
+    if (choices.every(choice=>!choice.label && !choice.result)) continue
+    requireThat(choices.every(choice=>choice.label && choice.result) &&
+      choices[0].label.toLowerCase()!==choices[1].label.toLowerCase(),
+      'scène','Renseignez deux choix différents et leurs issues pour cette phase.')
+    for (const choice of choices) await db.query(`INSERT INTO collective_scene_choices_v51(expedition,phase,option,label,result)
+      VALUES($1,$2,$3,$4,$5)`,[id,phase,choice.option,choice.label,choice.result])
+  }
   await prepareCollectiveDiscovery(db,f,id,f.monde)
   await audit(db,a.id,'collectif-mission-autorisée',id)
 }
@@ -113,6 +123,9 @@ export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Rec
   const contributions=await rows(db,'SELECT c.person,c.skill,p.skills FROM collective_contributions_v51 c JOIN pro_players p ON p.id=c.person WHERE c.expedition=$1 AND c.phase=$2',[e.id,e.phase])
   const valid=contributions.filter(c=>c.skills.includes(c.skill)&&crew.some(m=>m.person===c.person))
   requireThat(valid.some(c=>c.skill==='CARTOGRAPHIE' && valid.some(o=>o.person!==c.person && ['NAVIGATION','ANALYSE','RECHERCHE'].includes(o.skill))),'compétences','Deux personnages distincts doivent contribuer : Cartographie et Navigation, Analyse ou Recherche.')
+  const choices=await rows(db,'SELECT option,label,result FROM collective_scene_choices_v51 WHERE expedition=$1 AND phase=$2',[e.id,e.phase])
+  const choice=choices.find(option=>option.option===f.choix)
+  requireThat(choices.length ? Boolean(choice) : !f.choix,'scène','Confirmez un choix de la phase en cours.')
   for(const [asset,cost] of [['C',2],['V',1],['A',1]] as const) {
     let remaining:number=cost
     for(const x of await rows(db,"SELECT * FROM collective_funding_v51 WHERE expedition=$1 AND asset=$2 AND state='réservé' ORDER BY id",[e.id,asset])) {
@@ -123,6 +136,6 @@ export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Rec
     }
     requireThat(remaining===0,'budget','La réserve de cette phase est insuffisante.')
   }
-  await db.query('INSERT INTO collective_log_v51(expedition,phase,result) VALUES($1,$2,$3)',[e.id,e.phase,mission.stages[e.phase-1]])
+  await db.query('INSERT INTO collective_log_v51(expedition,phase,result,choice_label) VALUES($1,$2,$3,$4)',[e.id,e.phase,choice?.result??mission.stages[e.phase-1],choice?.label??null])
   await db.query("UPDATE collective_expeditions_v51 SET phase=least(3,phase+1),state=CASE WHEN phase=3 THEN 'retour' ELSE state END WHERE id=$1",[e.id])
 }
