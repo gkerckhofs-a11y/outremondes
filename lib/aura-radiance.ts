@@ -1,0 +1,40 @@
+import { audit, one, permit, requireThat, rows, type Actor, type Db } from './db'
+import { auraEnabled } from './aura'
+
+export const AURA_TIERS = ['Discret', 'Reconnu', 'Influent', 'Très influent',
+  'Figure majeure', 'Figure incontournable'] as const
+
+export async function publishAuraRadiance(db: Db, actor: Actor, cycle: number, version: string) {
+  await permit(db, actor, 'régie')
+  requireThat(await auraEnabled(db), 'aura_inactive', 'L’Aura n’est pas encore ouverte.')
+  requireThat(Number.isSafeInteger(cycle) && cycle > 0, 'aura_cycle', 'Cycle incorrect.')
+  const policy = await one<{ thresholds: number[] }>(db,
+    'SELECT thresholds FROM aura_radiance_policies WHERE version=$1', [version])
+  requireThat(policy, 'aura_rayonnement', 'La politique de rayonnement doit être homologuée.')
+  const existing = await one(db, 'SELECT policy_version FROM aura_radiance_batches WHERE cycle=$1', [cycle])
+  requireThat(!existing || existing.policy_version === version,
+    'aura_rayonnement', 'Ce cycle a déjà été publié avec une autre politique.')
+  if (existing) return
+  requireThat((await one(db, 'SELECT state FROM eco_cycles WHERE number=$1', [cycle]))?.state === 'publié',
+    'aura_cycle', 'Le cycle doit être clos avant publication du rayonnement.')
+  // Defer globally, so the very fact of a deferral cannot identify an elector.
+  requireThat(!(await one(db, `SELECT 1 FROM aura_poll_policies ap
+    JOIN political_polls p ON p.id=ap.poll WHERE p.result IS NULL LIMIT 1`)),
+    'aura_scrutin_ouvert', 'Le rayonnement attend la clôture des scrutins à l’Aura.')
+  const candidates = await rows<{ id: string; total: string }>(db, `SELECT p.id,
+    coalesce(b.total,0)::text AS total FROM people p JOIN accounts a ON a.id=p.account
+    LEFT JOIN aura_wallets w ON w.person=p.id
+    LEFT JOIN eco_balances b ON b.owner='personne:'||p.id::text AND b.resource='I' AND b.fief IS NULL
+    WHERE p.state='actif' AND a.verified AND NOT a.suspended AND w.closed_at IS NULL ORDER BY p.id`)
+  for (const candidate of candidates) {
+    const balance = Number(candidate.total)
+    requireThat(Number.isSafeInteger(balance) && balance >= 0,
+      'aura_solde', 'Le solde de rayonnement est incorrect.')
+    const tier = policy!.thresholds.filter(limit => balance >= limit).length
+    await db.query(`INSERT INTO aura_snapshots(person,cycle,tier,thresholds_version)
+      VALUES($1,$2,$3,$4)`, [candidate.id, cycle, AURA_TIERS[tier], version])
+  }
+  await db.query('INSERT INTO aura_radiance_batches(cycle,policy_version) VALUES($1,$2)', [cycle, version])
+  await audit(db, actor.id, 'aura-rayonnement-publié', String(cycle),
+    `politique ${version} · ${candidates.length} personnages`)
+}

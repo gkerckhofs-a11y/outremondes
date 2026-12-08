@@ -22,7 +22,9 @@ before(async () => {
   f = await landFixture()
   await pool().query("INSERT INTO eco_cycles(number,state,starts,ends) VALUES(1,'ouvert',now()-interval '1 day',now()+interval '13 days')")
   await pool().query('INSERT INTO aura_settings(singleton,enabled) VALUES(true,true)')
-  await pool().query("INSERT INTO aura_meeting_rules(singleton,enabled,reward,minimum,maximum_per_cycle,version) VALUES(true,true,5,3,1,'V5.1-recette-QR')")
+  assert.deepEqual(await one(pool(),'SELECT enabled,reward,minimum,maximum_per_cycle FROM aura_meeting_rules WHERE singleton'),
+    {enabled:false,reward:5,minimum:3,maximum_per_cycle:1})
+  await pool().query('UPDATE aura_meeting_rules SET enabled=true WHERE singleton')
 })
 after(async () => { if (cluster) { await closeTestPool(pool()); await cluster.stop() } })
 

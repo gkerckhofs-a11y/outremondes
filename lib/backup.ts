@@ -45,6 +45,8 @@ const individualMigrations = {
   '052-aura-v51.sql': ['aura_settings','aura_wallets','aura_reservations','aura_gifts','aura_snapshots'],
   '053-aura-rencontres-v51.sql': ['aura_meeting_rules','aura_meeting_seals','aura_meeting_claims'],
   '054-aura-scrutins-v51.sql': ['aura_poll_policies','aura_ballots','aura_ballot_mises'],
+  '055-aura-rayonnement-v51.sql': ['aura_radiance_policies','aura_radiance_batches'],
+  '056-aura-bareme-valide-v51.sql': [],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -265,6 +267,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
           'cible_non_vide', 'La cible comporte déjà une configuration Aura activée.')
         continue
       }
+      if (t === 'aura_meeting_rules') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_meeting_rules WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà des rencontres Aura actives.')
+        continue
+      }
       if (t === 'houses' || t === 'fiefs') continue
       requireThat(
         !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
@@ -293,6 +300,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     }
     if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
     if (copy.migrations.includes('052-aura-v51.sql')) await c.query('DELETE FROM aura_settings')
+    if (schema.includes('056-aura-bareme-valide-v51.sql'))
+      await c.query('DELETE FROM aura_meeting_rules')
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {

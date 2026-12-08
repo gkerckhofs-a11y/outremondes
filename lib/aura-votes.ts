@@ -5,6 +5,23 @@ import { activeMember, personalAccount, post } from './economy-ledger'
 export type PollParameters = { quorumNumerator:number; quorumDenominator:number;
   majorityNumerator:number; majorityDenominator:number; strictMajority:boolean; showTotals:boolean; ruleVersion:string }
 
+// Approved for House councils and the two Chambers on 8 December 2026. Each Chamber
+// retains its own poll and ratification; no existing poll is converted automatically.
+export const APPROVED_COUNCIL_AURA_RULES: PollParameters = Object.freeze({
+  quorumNumerator:1, quorumDenominator:2, majorityNumerator:1, majorityDenominator:2,
+  strictMajority:true, showTotals:false, ruleVersion:'V5.1-valide-2026-12-08',
+})
+
+export async function configureApprovedCouncilAuraPoll(db: Db, actor: Actor, poll: string) {
+  const scope=await one(db,`SELECT p.constituency,t.kind FROM political_polls p
+    JOIN political_texts t ON t.id=p.document WHERE p.id=$1`,[poll])
+  requireThat(scope && (scope.kind==='loi' && ['lords','guildes'].includes(scope.constituency) ||
+    ['alliance','serment'].includes(scope.kind) && Boolean(await one(db,
+      'SELECT 1 FROM houses WHERE id=$1',[scope.constituency]))),
+    'aura_instance','Ce barème est réservé aux Conseils de Maison et aux deux Chambres.')
+  return configureAuraPoll(db,actor,poll,APPROVED_COUNCIL_AURA_RULES)
+}
+
 // For an explicitly homologated poll only. Existing fixed ballots cannot be converted in place.
 export async function configureAuraPoll(db: Db, actor: Actor, poll: string, rules: PollParameters) {
   await permit(db,actor,'régie')

@@ -5,7 +5,8 @@ import { before, after, test } from 'node:test'
 import pg from 'pg'
 import { restore, snapshot } from '../lib/backup'
 import { awardAura, auraBalance } from '../lib/aura'
-import { auraPollOutcome, configureAuraPoll, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
+import { auraPollOutcome, configureAuraPoll, configureApprovedCouncilAuraPoll,
+  APPROVED_COUNCIL_AURA_RULES, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
 import { checkBooks } from '../lib/economy-ledger'
 import { one, pool, rows, transaction } from '../lib/db'
 import { politicalAction, settlePolitics } from '../lib/politics'
@@ -55,8 +56,10 @@ test('Une politique explicite est nécessaire et les bulletins antérieurs reste
 
 test('Mises secrètes successives, option verrouillée, abstention gratuite et minorité pondérée', async () => {
   const p=await poll()
-  await transaction(db => configureAuraPoll(db,f.staff,p.id,rules))
-  await transaction(db => configureAuraPoll(db,f.staff,p.id,rules))
+  await transaction(db => configureApprovedCouncilAuraPoll(db,f.staff,p.id))
+  await transaction(db => configureApprovedCouncilAuraPoll(db,f.staff,p.id))
+  assert.equal((await one(pool(),'SELECT rule_version FROM aura_poll_policies WHERE poll=$1',[p.id]))?.rule_version,
+    APPROVED_COUNCIL_AURA_RULES.ruleVersion)
   await assert.rejects(pool().query('UPDATE aura_poll_policies SET show_totals=true WHERE poll=$1',[p.id]),/immuable/)
   const ref=randomUUID()
   await cast(f.lord,p,'pour',10,ref)
@@ -118,7 +121,7 @@ test('Une loi attend deux ratifications pondérées distinctes', async () => {
     await pool().query(`INSERT INTO political_polls(id,document,constituency,closes_at)
       VALUES($1,$2,$3,now()+interval '1 hour')`,[id,document,chamber])
     await pool().query('INSERT INTO political_voters(poll,seat,account) VALUES($1,$2,$3)',[id,seat,actor])
-    await transaction(db => configureAuraPoll(db,f.staff,id,rules))
+    await transaction(db => configureApprovedCouncilAuraPoll(db,f.staff,id))
   }
   await cast(f.lord,{id:lords,document},'pour',1)
   await pool().query("UPDATE political_polls SET closes_at=now()-interval '1 minute' WHERE id=$1",[lords])
