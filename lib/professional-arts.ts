@@ -1,3 +1,4 @@
+import { majorAchievementRates, recordMajorAchievement } from './major-achievements'
 import { field, one, requireThat, rows, type Db, type Fields } from './db'
 import { auraEnabled, reserveAura, resolveAura } from './aura'
 import { economyTest, openForOrders } from './economy-ledger'
@@ -148,23 +149,24 @@ export async function settleArts(db: Db, n: number) {
     JOIN pro_seals s ON s.ref=p.id AND s.kind='œuvre' JOIN works w ON w.id=p.work
     LEFT JOIN art_aura_funding_v51 d ON d.piece=p.id LEFT JOIN aura_reservations r ON r.reference=d.reservation
     JOIN pro_art_counts c ON c.piece=p.id WHERE s.cycle=$1 ORDER BY p.target_kind,p.target,s.accepted DESC,c.votes DESC,c.threshold_at NULLS LAST,p.id`, [n])
+  const rates = await majorAchievementRates(db)
   const effects = new Map<string, {
     kind: string
     target: string
-    effects: number[]
+    pieces: Array<{id: string; work: string; author: string; effect: number}>
   }>(), out = []
   for (const e of entries) {
-    const key = e.target_kind + '/' + e.target, group = effects.get(key) || { kind: e.target_kind, target: e.target, effects: [] as number[] }
+    const key = e.target_kind + '/' + e.target, group = effects.get(key) || { kind: e.target_kind, target: e.target, pieces: [] as Array<{id: string; work: string; author: string; effect: number}> }
     const author = e.reservation && e.accepted ? await profile(db, e.author) : undefined
     const eligible = !e.reservation || Boolean(author && artRights(author) && !e.hidden && e.aura_state === 'reserved'
       && await auraEnabled(db) && await targetHouse(db, e.target_kind, e.target))
-    const retained = e.accepted && eligible && group.effects.length < 2
+    const retained = e.accepted && eligible && group.pieces.length < 2
     if (e.reservation) {
       if (retained && author) await resolveAura(db, { id: author.account, elevated: false }, e.author, e.reservation, 'committed')
       else await releaseArtAura(db, e.reservation)
     }
     if (retained) {
-      group.effects.push(e.effect)
+      group.pieces.push(e)
       effects.set(key, group)
     }
     await finishSlots(db, n, 'œuvre', e.id, true)
@@ -174,8 +176,18 @@ export async function settleArts(db: Db, n: number) {
   for (const g of effects.values()) {
     const last = await one(db, 'SELECT final FROM pro_prestige WHERE target_kind=$1 AND target=$2 ORDER BY cycle DESC LIMIT 1', [g.kind, g.target])
     const grant = await one(db, "SELECT goods->>'prestige' AS initial FROM grants WHERE beneficiary=$1 AND kind=$2", [g.target, g.kind === 'personnage' ? 'personnage' : 'trésor'])
-    const initial = Number(last?.final ?? grant?.initial ?? 3), delta = g.effects.reduce((a, b) => a + b, 0)
-    await db.query('INSERT INTO pro_prestige VALUES($1,$2,$3,$4,$5,$6)', [n, g.kind, g.target, initial, delta, Math.min(6, Math.max(0, initial + delta))])
+    const initial = Number(last?.final ?? grant?.initial ?? 3), delta = g.pieces.reduce((sum, p) => sum + p.effect, 0)
+    const final = Math.min(6, Math.max(0, initial + delta))
+    await db.query('INSERT INTO pro_prestige VALUES($1,$2,$3,$4,$5,$6)', [n, g.kind, g.target, initial, delta, final])
+    if (rates) {
+      let remaining = Math.abs(final - initial)
+      for (const piece of g.pieces) {
+        if (remaining > 0 && Math.sign(piece.effect) === Math.sign(final - initial)) {
+          await recordMajorAchievement(db, rates, 'œuvre', piece.work, piece.id, piece.author, n)
+          remaining -= Math.abs(piece.effect)
+        }
+      }
+    }
   }
   return out
 }

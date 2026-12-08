@@ -1,3 +1,4 @@
+import { qualifyMajorAchievement } from '../lib/major-achievements'
 import { configureIndividualModule } from '../lib/individual-modules'
 import { possessionAction,makeWorkshopItem } from '../lib/possessions'
 import { workshopAction } from '../lib/workshops'
@@ -525,13 +526,21 @@ test('Recherche en recette Aura · deux tarifs confirmés, annulation et règlem
   assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [project.id]), 0)
 
   await publishStep(f.staff, n + 1, 'ouvrir')
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code LIKE 'realisation-%'")
   const opened = (await wallet())?.total
   await play(scholar, { operation: 'reprendre-recherche', cycle: String(n + 1), id: project.id, version: '3' })
   await freeze(f.staff, n + 1)
+  await simulate(n + 1, 'publier')
+  assert.equal(await one(db,'SELECT 1 FROM major_achievement_facts_v51 WHERE realization=$1',[project.id]),undefined)
   await publishStep(f.staff, n + 1, 'publier')
   assert.equal((await wallet())?.total, opened)
   assert.equal((await one(db, 'SELECT result FROM pro_research WHERE id=$1', [project.id]))?.result, 'Une liaison ancienne est établie.')
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/recherche/' + project.id]), 1)
+  const merit={type:'recherche',realisation:project.id,categorie:'majeure',motif:'Le rapport de liaison établit un résultat vérifiable.'}
+  await assert.rejects(transaction(c=>qualifyMajorAchievement(c,scholar,merit)),{code:'mandat_absent'})
+  await transaction(c=>qualifyMajorAchievement(c,f.staff,merit))
+  assert.equal((await wallet())?.total, opened!+3)
+  await assert.rejects(transaction(c=>qualifyMajorAchievement(c,f.staff,{...merit,categorie:'exceptionnelle',preuve:'Rapport des Sciences'})),{code:'réalisation'})
 })
 test('Prestige en recette Aura · la parution et l’effet sont distincts, seul un effet retenu est débité', async () => {
   const { awardAura, auraBalance } = await import('../lib/aura')
@@ -581,6 +590,12 @@ test('Prestige en recette Aura · la parution et l’effet sont distincts, seul 
   assert.equal((await one(db, 'SELECT state FROM pro_art WHERE id=$1', [rejected.id]))?.state, 'écartée')
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/oeuvre/' + offer.id]), 1)
   assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [offer.id]), 0)
+  assert.equal(await one(db,'SELECT 1 FROM major_achievement_facts_v51 WHERE realization=$1',[rejectedWork]),undefined)
+  const merit={type:'œuvre',realisation:work,categorie:'exceptionnelle',motif:'Les reconnaissances ont produit un changement de prestige documenté.'}
+  await assert.rejects(transaction(c=>qualifyMajorAchievement(c,f.staff,merit)),{code:'champ_invalide'})
+  await transaction(c=>qualifyMajorAchievement(c,f.staff,{...merit,preuve:'Rapport du cycle 18 et avis des deux Maisons indépendantes'}))
+  assert.equal((await wallet())?.total, initial + 3)
+  await assert.rejects(transaction(c=>qualifyMajorAchievement(c,f.staff,{...merit,categorie:'majeure'})),{code:'réalisation'})
 })
 test('Analyse approfondie · révélation privée débitée une seule fois à l’analyste et retrait remboursé', async () => {
   const { auraBalance } = await import('../lib/aura')
@@ -755,7 +770,7 @@ test('Une sauvegarde complète restaure les actes professionnels, les arbres de 
     await dest.query("INSERT INTO campaign(kind) VALUES('test')")
     await restore(dest, copy)
     const reloaded = await snapshot(dest)
-    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51','study_aura_funding_v51','contract_aura_funding_v51'].includes(k)))
+    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51','study_aura_funding_v51','contract_aura_funding_v51','major_achievement_facts_v51','major_achievement_awards_v51'].includes(k)))
       assert.deepEqual(reloaded.data[table], copy.data[table], table)
   }
   finally {

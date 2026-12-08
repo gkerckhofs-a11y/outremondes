@@ -1,3 +1,4 @@
+import { majorAchievementRates, recordMajorAchievement } from './major-achievements'
 import { auraEnabled, reserveAura, resolveAura } from './aura'
 import { pilotPremium } from './premium'
 import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -201,7 +202,7 @@ export async function sealResearch(db: Db, n: number) {
   }
 }
 export async function settleResearch(db: Db, n: number) {
-  const results = []
+  const results = [], rates = await majorAchievementRates(db)
   for (const s of await rows(db, `SELECT r.*,l.fief,z.accepted,m.finding,m.title,d.reservation,held.state AS aura_state FROM pro_research r JOIN pro_facilities l ON l.id=r.facility
     LEFT JOIN research_aura_funding_v51 d ON d.research=r.id LEFT JOIN aura_reservations held ON held.reference=d.reservation
     JOIN pro_science_models m ON m.id=r.model JOIN pro_seals z ON z.ref=r.id AND z.kind='recherche' WHERE z.cycle=$1 ORDER BY r.id`, [n])) {
@@ -222,6 +223,7 @@ export async function settleResearch(db: Db, n: number) {
     const next = s.stage + Number(accepted), state = next === 2 ? 'achevée' : next === 1 ? 'en cours' : 'annulée'
     await db.query('UPDATE pro_research SET stage=$2,state=$3,result=$4,revision=revision+1 WHERE id=$1', [s.id, next, state, next === 2 ? s.finding : ''])
     if (next === 2) {
+      if (rates && s.finding.trim()) await recordMajorAchievement(db, rates, 'recherche', s.id, s.id, s.researcher, n)
       const ref = 'recherche/' + s.id
       await db.query(`INSERT INTO pro_evidence(id,person,cycle,skill,title,proof,reference,state,reason)
         VALUES($1,$2,$3,'RECHERCHE',$4,'Résultat scientifique du modèle reconnu.',$1,'reconnue','Résultat du cycle')`, [ref, s.researcher, n, s.title])

@@ -1,3 +1,4 @@
+import { MajorAchievementOffice } from './major-achievements'
 import { auraEnabled } from '../lib/aura'
 import { pendingDeathRequests } from '../lib/aura-death'
 import { auraOffice } from '../lib/aura-office'
@@ -24,6 +25,7 @@ export async function DeathOffice({a}:{a:Actor}) {
         Cycle {row.cycle} · {row.name} · {row.action} · {row.reference} · {row.awarded ? 'Prime du cycle versée' : row.cycle_state==='publié' ? 'Cycle clos sans versement' : 'Prime du cycle en attente'}
       </li>)}</ul>
     </Panel>}
+    <MajorAchievementOffice a={a}/>
     <Panel title="Demandes de reconnaissance">
       {!requests.length && <Empty>Aucune demande en attente.</Empty>}
       {requests.map(r=><div className="article" key={r.id}>

@@ -1,3 +1,4 @@
+import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
 import { auraSaleAction } from '../../../lib/aura-sales'
 import { warAuraAction } from '../../../lib/war-aura'
@@ -292,6 +293,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'prime-militaire':
               await warRewardPlanAction(db,a,f)
               msg = 'La répartition a été signée.'
+              break
+            case 'régie-prime-réalisation':
+              await qualifyMajorAchievement(db,a,f)
+              msg = 'La réalisation a été qualifiée et sa prime versée.'
               break
             case 'régie-prime-militaire':
               await qualifyMilitaryReward(db,a,f)
