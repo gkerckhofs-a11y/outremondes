@@ -51,7 +51,7 @@ export async function LineageResearchDesk({a,p}:{a:Actor;p:Professional}) {
       {!trails.length && <Empty>Aucune piste ouverte pour votre personnage.</Empty>}
       {trails.map(t=><details key={t.id} className="record"><summary>{t.title} · version {t.version}</summary>
         <p>{t.brief}</p>{t.period && <p>{t.period}</p>}<p>{t.question}</p>
-        <p>{t.points} {unit(t.currency)} par contribution · délai de {t.hours} h à partir de la signature.</p>
+        <p>{t.points} {unit(t.currency)} par contribution · {t.step_count*t.points} au total · délai de {t.hours} h à partir de la signature.</p>
       </details>)}
     </Panel>}
     <Panel title="Mes dossiers">
@@ -76,7 +76,7 @@ async function Dossier({order:o,p,cycle,trails,people,aura}:{order:R;p:Professio
     <summary>{name} · {o.contract_state || states[o.state]}{o.state==='contestée'?' · Contestation en cours':''}</summary>
     {o.plan && <><p>{o.customer} · {o.professional} · Cycle {o.cycle}</p><p>{o.plan.question}</p></>}
     {o.trail_title && <><h3>{o.trail_title}</h3><p>{o.trail_brief}</p>{o.trail_period && <p>{o.trail_period}</p>}
-      <p>{o.points} {unit(o.currency)} par contribution, pour son auteur · {o.hours} h de délai à partir de la signature.</p></>}
+      <p>{o.points} {unit(o.currency)} par contribution, pour son auteur · {o.step_count*o.points} au total · {o.hours} h de délai à partir de la signature.</p></>}
     {o.plan?.terms && <dl className="facts">
       <dt>Devis</dt><dd>{o.plan.price} crédits fictifs · {o.plan.payer==='maison'?'trésorerie de la Maison':'bourse personnelle'}</dd>
       <dt>Livrable attendu</dt><dd>{o.plan.terms}</dd><dt>Diffusion</dt><dd>{o.plan.rights}</dd>
@@ -184,8 +184,11 @@ function TrailFields({t,people,subjects}:{t?:R;people:R[];subjects:R[]}) {
     <Select name="personne" label="Généalogiste destinataire" value={t?.audience} items={people.map(p=>[p.id,p.name])} required/>
     <Area name="question" label="Question réservée au généalogiste" value={t?.question} max={500} required/>
     <Select name="devise" label="Devise de recette" value={t?.currency} items={[[ 'PA','Points d’activité' ],[ 'I','Aura' ]]} required/>
-    <Input name="points" label="Coût par contribution" value={t?.points} type="number" required/>
-    <Input name="heures" label="Délai minimal en heures à partir de la signature" value={t?.hours} type="number" required/>
+    <p>En Aura, chaque étape coûte 1 point à son auteur. Le délai minimal est de 0 h, 24 h ou 48 h pour une, deux ou trois étapes.</p>
+    <details className="record"><summary>Paramètres du mode PA de recette</summary>
+      <Input name="points" label="PA par contribution" value={t?.currency==='PA'?t.points:1} type="number"/>
+      <Input name="heures" label="Délai minimal en heures (mode PA)" value={t?.currency==='PA'?t.hours:0} type="number"/>
+    </details>
     {[1,2,3].map(i=><fieldset key={i}><legend>Étape {i}{i>1?' (facultative)':''}</legend>
       <Input name={'étape'+i} label="Travail annoncé" value={t?.stages[i-1]?.task} max={450} required={i===1}/>
       <Select name={'compétence'+i} label="Compétence" value={t?.stages[i-1]?.skill} items={qualifications} required={i===1}/>

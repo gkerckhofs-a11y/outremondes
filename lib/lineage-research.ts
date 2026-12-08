@@ -7,7 +7,7 @@ import { reserveActivitySlots, settleActivitySlots } from './individual-pa'
 import { directory, mayContact, payerFor, profile, stillPayer, uuid, visitor, amount, current, writing } from './professional'
 import { commission } from './professional-contracts'
 import { pilotPremium } from './premium'
-import { lineagePractitioner, lineageRecipe, lineageSkills } from './lineage-workshop'
+import { genealogyAuraHours, genealogyAuraPerStep, lineagePractitioner, lineageRecipe, lineageSkills } from './lineage-workshop'
 
 export const lineageOutcomes=['documenté','hypothèse','non concluant','contredit']
 type Stage = { task:string; skill:string; finding:string }
@@ -23,7 +23,7 @@ type Order = {
   resolution:string|null; payer:string|null; client_account:string|null; provider_account:string|null; contract_state:string|null; contract_revision:number|null; delivery:string|null;
 }
 
-const trailColumns='id,version,title,brief,period,currency,points,hours,question'
+const trailColumns='id,version,title,brief,period,currency,points,hours,question,jsonb_array_length(stages) AS step_count'
 const getOrder=(db:Db,id:string)=>one<Order>(db,`SELECT o.*,c.payer,c.state contract_state,c.revision contract_revision,c.delivery,
   pc.account client_account,pp.account provider_account
   FROM lineage_orders o JOIN people pc ON pc.id=o.client JOIN people pp ON pp.id=o.provider
@@ -35,6 +35,18 @@ async function researchCurrency(db:Db,trail:Trail,cycle:number) {
   requireThat((trail.currency==='I')===await auraEnabled(db) &&
     (trail.currency!=='PA' || trail.points===0 || await individualModule(db,'pa',cycle)),
     'barème','La devise ou le barème de cette piste n’est pas actif dans ce cycle.')
+}
+
+function requireCurrentGenealogyRate(trail:Trail) {
+  requireThat(trail.currency!=='I' || (trail.points===genealogyAuraPerStep &&
+    trail.hours===genealogyAuraHours[trail.stages.length-1]),
+    'barème','Faites relire une version de cette piste avec le barème d’Aura homologué.')
+}
+
+async function requireDeliveryWindow(db:Db,cycle:number,hours:number) {
+  requireThat(await one(db,`SELECT 1 FROM eco_cycles WHERE number=$1 AND
+    statement_timestamp()+make_interval(hours=>$2::int)<ends`,[cycle,hours]),
+    'échéance','Le délai de cette recherche dépasse la fin du cycle ouvert.')
 }
 
 export async function registerLineageTrail(db:Db,a:Actor,f:Fields) {
@@ -60,10 +72,12 @@ export async function registerLineageTrail(db:Db,a:Actor,f:Fields) {
       stages.push({task,skill,finding})
     }
     requireThat(stages.length,'étape','Une première étape est nécessaire.')
+    const points=f.devise==='I' ? genealogyAuraPerStep : amount(f.points,42)
+    const hours=f.devise==='I' ? genealogyAuraHours[stages.length-1] : amount(f.heures,168)
     await db.query(`INSERT INTO lineage_trails(id,version,state,author,title,brief,period,subject,audience,currency,points,hours,question,outcome,source,report,stages)
       VALUES($1,$2,'brouillon',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,[
       id,version+1,a.id,field(f,'titre',140),field(f,'présentation',800),field(f,'période',100,false),subject,audience,
-      f.devise,amount(f.points,42),amount(f.heures,168),field(f,'question',500),f.issue,field(f,'source',500),
+      f.devise,points,hours,field(f,'question',500),f.issue,field(f,'source',500),
       field(f,'résultat',1000),JSON.stringify(stages),
     ])
   } else {
@@ -96,7 +110,7 @@ export async function lineageCases(db:Db,person:string, staff=false) {
       'price',o.price,'terms',o.terms,'rights',o.rights,'cancellation',o.cancellation,'dispute',o.dispute,
       'resolution',o.resolution,'payer',o.payer_choice) END plan,pc.sheet->>'nom' customer,
     pp.sheet->>'nom' professional,i.state invitation,
-    t.title trail_title,t.brief trail_brief,t.period trail_period,t.currency,t.points,t.hours,
+    t.title trail_title,t.brief trail_brief,t.period trail_period,t.currency,t.points,t.hours,jsonb_array_length(t.stages) step_count,
     CASE WHEN $2 OR o.provider=$1 THEN t.question ELSE NULL END objective
     FROM lineage_orders o JOIN people pc ON pc.id=o.client JOIN people pp ON pp.id=o.provider
     LEFT JOIN pro_contracts c ON c.id=o.contract
@@ -164,7 +178,9 @@ export async function lineageResearch(db:Db,a:Actor,f:Fields,staff=false) {
       const [trailId,trailVersion]=String(f.piste||'').split('/')
       const template=await getTrail(db,uuid(trailId),amount(trailVersion,10000))
       requireThat(template?.state==='ouverte' && template.audience===o.provider,'piste','Cette piste est indisponible.')
+      requireCurrentGenealogyRate(template)
       await researchCurrency(db,template,o.cycle)
+      await requireDeliveryWindow(db,o.cycle,template.hours)
       await db.query(`UPDATE lineage_orders SET price=$2,terms=$3,rights=$4,cancellation=$5,trail=$6,trail_version=$7,state='devis' WHERE id=$1`,
         [id,amount(f.prix),field(f,'livrable',1000),field(f,'diffusion',350),field(f,'conditions',500),template.id,template.version])
       break
@@ -172,7 +188,9 @@ export async function lineageResearch(db:Db,a:Actor,f:Fields,staff=false) {
     case 'accepter-devis':
       requireThat(client && p && o.state==='devis' && trail?.state==='ouverte' && f.accord==='oui','devis','Relisez le devis et confirmez votre accord.')
       await partiesLive()
+      requireCurrentGenealogyRate(trail)
       await researchCurrency(db,trail,o.cycle)
+      await requireDeliveryWindow(db,o.cycle,trail.hours)
       await contract(a,p,'commander',{annonce:o.listing,compte:o.payer_choice,prix:String(o.price),livrable:o.terms!,
         diffusion:o.rights!,portee:'ordinaire'})
       await db.query("UPDATE lineage_orders SET contract=id,state='engagée' WHERE id=$1",[id])
@@ -180,7 +198,9 @@ export async function lineageResearch(db:Db,a:Actor,f:Fields,staff=false) {
     case 'signer':
       requireThat(provider && p && o.state==='engagée' && trail?.state==='ouverte' && f.accord==='oui','signature','Ce devis doit être ouvert et accepté.')
       await partiesLive()
+      requireCurrentGenealogyRate(trail)
       await researchCurrency(db,trail,o.cycle)
+      await requireDeliveryWindow(db,o.cycle,trail.hours)
       requireThat(await pilotPremium(db,'individuel',a.id,o.cycle),'premium_individuel','Le droit individuel est nécessaire pour engager la recherche.')
       await contract(a,p,'signer-commande')
       await db.query('UPDATE lineage_orders SET signed_at=statement_timestamp() WHERE id=$1',[id])

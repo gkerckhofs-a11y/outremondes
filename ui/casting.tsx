@@ -1,3 +1,4 @@
+import { dynasticCorrections, inspectDynasticCorrection } from '../lib/dynasty-rectifications'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
@@ -183,7 +184,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
   const requests = a
     ? await rows(
         db,
-        `SELECT r.id,r.candidate,r.state,d.draft->>'nom' name FROM casting_requests r JOIN dynasty_roles d ON d.candidate=r.candidate WHERE applicant=$1 ORDER BY created_at DESC`,
+        `SELECT r.id,r.candidate,r.state,coalesce(p.sheet->>'nom',d.draft->>'nom') name FROM casting_requests r JOIN dynasty_roles d ON d.candidate=r.candidate LEFT JOIN people p ON p.id=d.person WHERE applicant=$1 ORDER BY r.created_at DESC`,
         [a.id],
       )
     : []
@@ -194,6 +195,8 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
         [a.id],
       )
     : []
+  const corrections=a ? (await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref))))
+    .filter(c=>c.required.includes(a.id)) : []
   const own = a
     ? await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
     : null
@@ -208,6 +211,17 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
           <p>{brief.objective}</p>
         </Panel>
       )}
+      {corrections.length>0 && <Panel title="Accords de lignage en attente">
+        {corrections.map(c=><article key={c.change.ref}>
+          <p>{c.change.previous} → {c.change.name}</p>
+          {c.change.transmission && <p>Convention de transmission · {c.change.transmission} · an {c.change.year}</p>}
+          {c.signed.includes(a!.id)?<p>Votre accord est consigné.</p>:
+            <Command op="consentir-rectification" back={desk} extra={{ref:c.change.ref,relecture:c.fingerprint!}}>
+              {confirm('J’accepte cette version de la rectification et la convention indiquée.')}
+              <Btn>Enregistrer mon accord</Btn>
+            </Command>}
+        </article>)}
+      </Panel>}
       {agreements.map((r) => (
         <Panel title="Rapprochement de mon personnage" key={r.candidate}>
           <p>
@@ -338,6 +352,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
     db,
     "SELECT id,house,sheet->>'nom' name,published FROM people ORDER BY name",
   )
+  const corrections=await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref)))
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
     <Page title="Régie du casting" kicker={'Dossier ' + version}>
@@ -370,6 +385,20 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
             </Command>
           </>
         )}
+      </Panel>
+      <Panel title="Rectifications dynastiques de l’an 612">
+        {corrections.map(c=><article className="record" key={c.change.ref}>
+          <h3>{c.change.previous} → {c.change.name}</h3>
+          {c.change.reason && <p>{c.change.reason} · Union de l’an {c.change.year}</p>}
+          {c.applied?<p>Rectification consignée.</p>:c.block?<p>{c.block}</p>:<>
+            <p>{c.signed.length} / {c.required.length} accords reçus.</p>
+            {c.required.every(id=>c.signed.includes(id)) && <Command op="appliquer-rectification" back={office}
+              extra={{ref:c.change.ref,relecture:c.fingerprint!}}>
+              {confirm('J’ai vérifié le registre et j’applique cette rectification à la fiche rapprochée.')}
+              <Btn>Inscrire la rectification</Btn>
+            </Command>}
+          </>}
+        </article>)}
       </Panel>
       <Panel title="Distribution">
         <Filters q={q} staff />

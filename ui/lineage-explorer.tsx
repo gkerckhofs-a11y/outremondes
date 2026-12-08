@@ -6,16 +6,17 @@ import { DynastyTree } from './dynasty-tree'
 import { dynastyGraph, familyUnits, unionYear, type DynastyMember, type DynastyRecord } from '../lib/dynasty-tree'
 import { LibraryShelf } from './library-navigation'
 
-type Member = DynastyMember
+type Member = DynastyMember & {aliases?:string[]}
 type House = { id: string; name: string }
 const publicHouses =
   "SELECT id,name FROM houses WHERE listed AND state IN ('historique','reconnu') ORDER BY name"
-const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord,dyn_ref FROM (' + publicPeople + ') members'
+const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord,dyn_ref,aliases FROM (' + publicPeople + ') members'
 const directory = '/bibliotheque/lignages'
 const treeUrl = (house: string) => '/maisons/' + encodeURIComponent(house) + '/lignage'
 export const relativesUrl = (house: string, person: string) =>
   treeUrl(house) + '?personne=' + encodeURIComponent(person) + '#entourage'
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr')
+const nameMatches=(person:Member,needle:string)=>[person.nom,...(person.aliases||[])].some(name=>fold(name).includes(needle))
 const houseEntries = (houses: House[], current?: string) =>
   houses.map((h) => ({ href: treeUrl(h.id), label: 'Maison ' + h.name, current: h.id === current }))
 
@@ -52,7 +53,7 @@ export async function LineageDirectory({ search }: { search: string }) {
       return {
         h,
         people,
-        found: whole ? people : people.filter((p) => fold(p.nom).includes(needle)),
+        found: whole ? people : people.filter(p=>nameMatches(p,needle)),
         whole,
       }
     })
@@ -244,7 +245,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
     .filter(({tie})=>q.epoque==='612'?tie.branch==="Dynasties de l’an 612":
       q.epoque==='archives'?tie.branch!=="Dynasties de l’an 612":true)
   const term = (q.q || '').trim().slice(0, 120)
-  const matches = term && members.filter((p) => fold(p.nom).includes(fold(term)))
+  const matches = term && members.filter(p=>nameMatches(p,fold(term)))
   const entries = [
     { href: directory, label: 'Toutes les Maisons' },
     ...visibleBranches.map((b) => ({ href: '#' + b.id, label: b.title })),

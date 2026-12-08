@@ -48,12 +48,13 @@ before(async()=>{
 })
 after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
 
-async function template(currency='PA',outcome='documenté',cost='2',collaboration=true){
+async function template(currency='PA',outcome='documenté',cost='2',collaboration=true,third=false){
   const id=randomUUID()
   const draft:Fields={id,version:'0',operation:'préparer',titre:'La charte témoin',présentation:'Étudier un acte de recette.',
     personne:genealogist.person,devise:currency,points:cost,heures:'0',question:'Comparer les sceaux avant conclusion.',issue:outcome,
     source:'Archive privée de recette',résultat:proof,étape1:'Relever le sceau.',compétence1:'ARCHIVES',indice1:color,
-    ...(collaboration?{étape2:'Comparer les deux époques.',compétence2:'CHRONIQUE',indice2:'Fragment privé SILEX'}:{})}
+    ...(collaboration?{étape2:'Comparer les deux époques.',compétence2:'CHRONIQUE',indice2:'Fragment privé SILEX'}:{}),
+    ...(third?{étape3:'Comparer la notice de famille.',compétence3:'HERALDIQUE',indice3:'Pièce privée RUBIS'}:{})}
   await transaction(c=>registerLineageTrail(c,fixture.staff,draft))
   assert.equal((await availableLineageTrails(pool(),genealogist.person)).some(p=>p.id===id),false)
   await transaction(c=>registerLineageTrail(c,fixture.staff,{id,version:'1',operation:'relire'}))
@@ -156,8 +157,8 @@ test('Un rapport non concluant peut être contesté et remboursé, avec son acti
   const initialAura=(await auraBalance(db,genealogist,genealogist.person))!.total
   await transaction(c=>awardAura(c,genealogist.person,8,'lignage/recette','Dotation fictive'))
   const id=await order(await template('I','non concluant','3',false),'2','2')
-  await research(genealogist,id,'étudier',4,{étape:'0',devise:'I',points:'3',accord:'oui',note:'Aucune preuve suffisante.'})
-  assert.equal((await auraBalance(db,genealogist,genealogist.person))?.total,initialAura+5)
+  await research(genealogist,id,'étudier',4,{étape:'0',devise:'I',points:'1',accord:'oui',note:'Aucune preuve suffisante.'})
+  assert.equal((await auraBalance(db,genealogist,genealogist.person))?.total,initialAura+7)
   await research(genealogist,id,'livrer',5)
   assert.match((await lineageCases(db,fixture.lord.person))[0].delivery,/^non concluant/)
   await research(fixture.lord,id,'contester',6,{motif:'Le rapport ne répond pas à la question signée.'})
@@ -166,6 +167,26 @@ test('Un rapport non concluant peut être contesté et remboursé, avec son acti
   assert.equal(await funding(fixture.lord),baseline)
   assert.equal((await lineageCases(db,fixture.lord.person))[0].contract_state,'annulée')
   await checkBooks(db,1)
+})
+
+test('Le barème homologué impose un point par étape et une fenêtre de remise compatible avec le cycle',async()=>{
+  const db=pool()
+  const two=await template('I','documenté','4'),three=await template('I','documenté','0',true,true)
+  const rates=await availableLineageTrails(db,genealogist.person)
+  for(const [key,hours,steps] of [[two,24,2],[three,48,3]] as const) {
+    const rate=rates.find(r=>r.id===key.split('/')[0])
+    assert.equal(rate?.points,1)
+    assert.equal(rate?.hours,hours)
+    assert.equal(rate?.step_count,steps)
+  }
+  const end=(await one(db,'SELECT ends FROM eco_cycles WHERE number=2'))!.ends
+  await db.query("UPDATE eco_cycles SET ends=statement_timestamp()+interval '22 hours' WHERE number=2")
+  const id=randomUUID()
+  try{
+    await research(fixture.lord,id,'demander',0,{annonce:listing,cycle:'2',compte:'personnel',question:'Vérifier deux sources.'})
+    await assert.rejects(research(genealogist,id,'devis',1,{piste:two,prix:'0',livrable:'Rapport',diffusion:'Privée',conditions:'Selon le devis.'}),
+      {code:'échéance'})
+  } finally {await db.query('UPDATE eco_cycles SET ends=$1 WHERE number=2',[end])}
 })
 
 test('La restauration conserve les versions, les accords, les dépenses et les pièces de recherche',async()=>{
@@ -244,4 +265,57 @@ test('Navigation et confidentialité de l’Atelier sur mobile et ordinateur',{s
     if(app.exitCode===null && app.signalCode===null)app.kill()
     await stop
   }
+})
+
+test('Une rectification vérifie la fiche réelle et recueille le consentement avant de modifier le nom et la convention',async()=>{
+  const { dynasticCorrections, inspectDynasticCorrection, dynasticCorrectionAction }=await import('../lib/dynasty-rectifications')
+  const db=pool(), change=dynasticCorrections[0]
+  assert.ok((await inspectDynasticCorrection(db,change.ref)).block)
+  const mother=await makeFixtureActor('sereim','Lyréa Sereïm')
+  const person=await makeFixtureActor('kryos',change.previous)
+  const issue=async(house:string,name:string)=>{
+    const row=await one(db,`INSERT INTO people(house,state,historical,published,sheet) VALUES($1,'distribution',false,true,
+      jsonb_build_object('nom',$2::text)) RETURNING id`,[house,name])
+    return row!.id
+  }
+  const father=await issue('kryos','Théomar Kryos')
+  const children=await Promise.all(change.children.map(name=>issue('sereim',name)))
+  await db.query("INSERT INTO dynasty_batches(version,digest,family_proposals,court_proposals,approved_at) VALUES('corrections-recette','recette','[]','[]',now())")
+  const add= (ref:string,house:string,id:string,candidate=randomUUID())=>db.query(
+    `INSERT INTO dynasty_roles(candidate,ref,version,house,draft,person,status)
+      VALUES($1,$2,'corrections-recette',$3,'{}',$4,'réservé')`,[candidate,ref,house,id])
+  await add(change.parents[0],'sereim',mother.person)
+  await add(change.parents[1],'kryos',father)
+  await add(change.ref,'kryos',person.person,change.candidate as ReturnType<typeof randomUUID>)
+  for(const [index,child] of children.entries())await add('FIXTURE-'+index,'sereim',child)
+  const marriage=await one(db,`INSERT INTO family(a,b,kind,state,source) VALUES($1,$2,'union','reconnu','Acte de recette') RETURNING id`,
+    [mother.person,father])
+  await db.query("INSERT INTO family_cases(link,house_a,house_b,union_year) VALUES($1,'sereim','kryos',580)",[marriage!.id])
+  for(const child of [person.person,...children])
+    for(const parent of [mother.person,father])
+      await db.query("INSERT INTO family(a,b,kind,state,source) VALUES($1,$2,'filiation','reconnu','Acte de recette')",[parent,child])
+  assert.match((await inspectDynasticCorrection(db,change.ref)).block||'',/titre ducal/)
+  const deed=await one(db,"INSERT INTO acts(house,kind,actor,details) VALUES('sereim','reconnaissance',$1,'{}') RETURNING id",[fixture.staff.id])
+  await db.query("UPDATE titles SET ended_at=now() WHERE house='sereim' AND ended_at IS NULL")
+  await db.query("INSERT INTO titles(house,person,act) VALUES('sereim',$1,$2)",[mother.person,deed!.id])
+  const plan=await inspectDynasticCorrection(db,change.ref)
+  assert.equal(plan.block,null)
+  const action=(actor:FixtureActor,operation:string,relecture=plan.fingerprint!)=>transaction(c=>dynasticCorrectionAction(c,actor,
+    {ref:change.ref,operation,relecture,confirmer:'oui'}))
+  await assert.rejects(action(fixture.staff,'appliquer-rectification'),{code:'consentement'})
+  await assert.rejects(action(fixture.member,'consentir-rectification'),{code:'rectification'})
+  await action(mother,'consentir-rectification')
+  await action(person,'consentir-rectification')
+  await assert.rejects(action(fixture.staff,'appliquer-rectification','version-périmée'),{code:'rectification'})
+  await action(fixture.staff,'appliquer-rectification')
+  await action(fixture.staff,'appliquer-rectification')
+  const rectified=await one(db,'SELECT account,house,published,sheet,revision FROM people WHERE id=$1',[person.person])
+  assert.equal(rectified?.sheet.nom,change.name)
+  assert.deepEqual(rectified?.sheet.aliasPublics,[change.previous])
+  assert.equal(rectified?.house,'kryos')
+  assert.equal(rectified?.published,false)
+  assert.equal(rectified?.account,person.id)
+  assert.equal(rectified?.revision,2)
+  assert.equal((await one(db,'SELECT transmitted_name FROM family_cases WHERE link=$1',[marriage!.id]))?.transmitted_name,'Sereïm')
+  assert.equal((await one(db,'SELECT count(*)::int n FROM family_history WHERE link=$1',[marriage!.id]))?.n,2)
 })

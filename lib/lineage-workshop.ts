@@ -4,6 +4,8 @@ import type { Professional } from './professional'
 
 export const workshopPath='/jeu/lignages'
 export const lineageOfficePath='/regie/lignages'
+export const genealogyAuraPerStep=1
+export const genealogyAuraHours=[0,24,48] as const
 export const lineageSkills=['ARCHIVES','HERALDIQUE','CHRONIQUE','CONTRATS','RENSEIGNEMENTS','PROTOCOLE']
 export const lineagePractitioner=(person: Professional) => person.profession==='HERAUT'
   && person.skills.some(skill=>skill==='ARCHIVES'||skill==='HERALDIQUE')
@@ -14,8 +16,6 @@ export const lineageRecipe=(db: Db) => process.env.OUTRECIEL_LIGNAGES_RECETTE===
 
 export function visibleLineagePeople(db:Db) {
   return rows<{id:string;nom:string;house:string;maison:string;historical:boolean;aliases:string[]}>(db,`
-    SELECT DISTINCT ON (id) person.id,person.nom,person.house,person.maison,person.historical,
-      ARRAY(SELECT jsonb_array_elements_text(CASE WHEN jsonb_typeof(people.sheet->'aliasPublics')='array'
-        THEN people.sheet->'aliasPublics' ELSE '[]'::jsonb END)) aliases
-    FROM (${publicPeople}) person JOIN people ON people.id=person.id ORDER BY person.id`)
+    SELECT DISTINCT ON (person.id) person.id,person.nom,person.house,person.maison,person.historical,person.aliases
+    FROM (${publicPeople}) person WHERE nullif(btrim(person.nom),'') IS NOT NULL ORDER BY person.id`)
 }
