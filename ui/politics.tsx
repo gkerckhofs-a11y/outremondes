@@ -71,6 +71,9 @@ function MessageForm({mode,people=[],thread,recipient,aura=false}:{mode:string;p
       <input type="number" name="aura" min="1" step="1" inputMode="numeric"/>
       <small>Le montant est réservé à l’envoi et transféré lorsque le destinataire accepte.</small>
     </label>}
+    {mode==='lettre'&&aura&&<label><input type="checkbox" name="confirmation_aura" value="oui"/>
+      Si je joins un don, je confirme sa réservation au destinataire choisi. Je pourrai le retirer avant acceptation.
+    </label>}
     <Btn>{mode==='lettre'?'Envoyer la missive':'Ajouter au débat'}</Btn>
   </Command>
 }

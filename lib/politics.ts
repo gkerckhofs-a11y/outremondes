@@ -134,6 +134,8 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
     need(!auraText || mode==='lettre' && recipient && await auraEnabled(db), 'Un don d’Aura accompagne uniquement une missive privée lorsque le Nexus est ouvert.')
     need(!auraText || /^\d+$/.test(auraText) && Number.isSafeInteger(auraUnits) && auraUnits>0,
       'Indiquez un montant entier positif pour le don.')
+    need(!auraUnits || f.confirmation_aura==='oui',
+      'Confirmez la réservation du montant d’Aura indiqué avant d’envoyer la missive.')
     const added=await one(db,`INSERT INTO political_messages(id,author,recipient,document,forum,title,body)
       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING RETURNING id`,
       [docId,a.id,recipient,thread,forum,field(f,'titre',140),field(f,'texte',5000)])

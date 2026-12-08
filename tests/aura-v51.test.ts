@@ -8,6 +8,7 @@ import { auraBalance, auraHistory, awardAura, awardCycleAura, decideAuraGift, of
   reserveAura, resolveAura, transferAura } from '../lib/aura'
 import { available, checkBooks, personalAccount } from '../lib/economy-ledger'
 import { one, pool, rows, transaction } from '../lib/db'
+import { politicalAction } from '../lib/politics'
 import { migrate } from '../lib/setup'
 import { landFixture } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
@@ -115,6 +116,17 @@ test('Missive avec don : réserve puis acceptation, refus ou retrait sans accès
   await transaction(db => decideAuraGift(db, deputy, withdrawn, 'cancelled'))
   assert.equal((await auraBalance(pool(), deputy, deputy.person))?.reserved, 0)
   await checkBooks(pool(), 90)
+})
+
+test('La missive exige la confirmation explicite du don avant réservation', async () => {
+  const { deputy, member } = fixture
+  const document = randomUUID()
+  const form = { operation:'message', document, canal:'lettre', destinataire:member.id,
+    titre:'Soutien', texte:'Je vous propose ce don.', aura:'1' }
+  await assert.rejects(transaction(db => politicalAction(db,deputy,form)), { code:'politique' })
+  assert.equal(await one(pool(),'SELECT 1 FROM political_messages WHERE id=$1',[document]),undefined)
+  await transaction(db => politicalAction(db,deputy,{...form,confirmation_aura:'oui'}))
+  assert.equal((await one(pool(),'SELECT amount,state FROM aura_gifts WHERE message=$1',[document]))?.amount,1)
 })
 
 test('Sauvegarde et restauration conservent le registre I et les dons sans refaire de dotation', async () => {
