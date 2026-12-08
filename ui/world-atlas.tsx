@@ -1,3 +1,4 @@
+import { publicDiscoveryNotices } from '../lib/collective-discoveries'
 import { RelatedChants } from './imperial-news'
 import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
@@ -272,6 +273,7 @@ export async function Atlas({
       </Page>
     )
   }
+  const discoveries = await publicDiscoveryNotices(db)
   return (
     <Page
       room={rooms.atlas}
@@ -293,6 +295,12 @@ export async function Atlas({
         Le blason voisin d’une étoile indique une association historique. La bannière d’accueil, le
         titre et le contrôle sont précisés séparément sur la fiche du monde.
       </p>
+      {discoveries.length>0 && <Panel title="Découvertes publiées">
+        {discoveries.map(discovery=><article key={discovery.expedition}>
+          <h3><a href={'/atlas/'+encodeURIComponent(discovery.world)}>{discovery.name}</a> · {discovery.system_name}</h3>
+          <p>{discovery.public_notice}</p>
+        </article>)}
+      </Panel>}
       <Panel title="Catalogue des mondes">
         <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>

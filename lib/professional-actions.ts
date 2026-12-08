@@ -1,3 +1,4 @@
+import { collectiveDiscoveryStaff } from './collective-discoveries'
 import { salonStaff, salon, sealAnalyses, settleAnalyses } from './professional-salons'
 import { proposeAward, recordAward, agenda } from './professional-awards'
 import { sealChapters, giftChapter, chapterStaff, novitiate, custody, communion, champion } from './professional-chapters'
@@ -24,6 +25,7 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'collectif-signer-partage':
     case 'collectif-financer':
     case 'collectif-retirer-fonds':
+    case 'collectif-demander-publication':
     case 'collectif-départ':
     case 'collectif-contribuer-phase':
     case 'collectif-confirmer-phase':
@@ -116,6 +118,7 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
 }
 export async function professionalStaff(db: Db, a: Actor, f: Fields) {
   const op = field(f, 'operation', 40)
+  if (['collectif-reconnaître-découverte', 'collectif-publier-découverte'].includes(op)) return collectiveDiscoveryStaff(db,a,f)
   if(op==='collectif-autoriser-mission') return authorizeCollectiveMission(db,a,f)
   if (['fonder-cellule', 'inviter-cellule', 'retirer-invitation', 'proposer-mission', 'clore-mission', 'retirer-mission'].includes(op))
     return sealedStaff(db, a, f)

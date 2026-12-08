@@ -1,3 +1,4 @@
+import { prepareCollectiveDiscovery } from './collective-discoveries'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { civilPresence } from './civil-travel'
 import { economyTest, openForOrders, personalAccount, post } from './economy-ledger'
@@ -13,6 +14,7 @@ export async function authorizeCollectiveMission(db:Db,a:Actor,f:Fields) {
   requireThat(lead?.stages?.length===3 && await one(db,'SELECT 1 FROM fiefs WHERE id=$1',[f.monde]),'mission','Une piste préparée et un lieu existant sont nécessaires.')
   requireThat(!await one(db,'SELECT 1 FROM collective_missions_v51 WHERE expedition=$1',[id]),'mission','La mission est déjà autorisée ; sa version est figée.')
   await db.query('INSERT INTO collective_missions_v51(expedition,world,stages,registrar,source) VALUES($1,$2,$3,$4,$5)',[id,f.monde,JSON.stringify(lead.stages),a.id,field(f,'source',300)])
+  await prepareCollectiveDiscovery(db,f,id,f.monde)
   await audit(db,a.id,'collectif-mission-autorisée',id)
 }
 async function localCrew(db:Db,e:Record<string,any>,world:string) {
@@ -27,6 +29,13 @@ async function localCrew(db:Db,e:Record<string,any>,world:string) {
 export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Record<string,any>,f:Fields) {
   const mission=await one(db,'SELECT * FROM collective_missions_v51 WHERE expedition=$1',[e.id])
   requireThat(mission,'mission','Le scénario doit être autorisé avant l’appareillage.')
+  if (f.operation === 'collectif-demander-publication') {
+    requireThat(e.leader === p.id && f.accord === 'oui', 'mandat', 'Le chef doit confirmer la demande de publication.')
+    const requested = await one(db, `UPDATE collective_discoveries_v51 SET publication_requested_at=now()
+      WHERE expedition=$1 AND recognized_at IS NOT NULL AND publication_requested_at IS NULL RETURNING expedition`, [e.id])
+    requireThat(requested, 'découverte', 'Aucune découverte reconnue à publier.')
+    return
+  }
   if(['collectif-pause','collectif-prêt'].includes(f.operation)) {
     requireThat(e.state==='en route','mission','Seule une mission en cours peut être mise en pause ou reprise.')
     if(f.operation==='collectif-pause') await db.query(`INSERT INTO collective_pauses_v51(expedition,person) VALUES($1,$2)

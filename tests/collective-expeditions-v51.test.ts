@@ -6,6 +6,8 @@ import pg from 'pg'
 import { createElement } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { ReplacementRecords } from '../ui/collective-replacements'
+import { publicWorlds } from '../lib/atlas'
+import { publicDiscoveryNotices } from '../lib/collective-discoveries'
 import { profile } from '../lib/professional'
 import { restore, snapshot } from '../lib/backup'
 import { pool, transaction, type Fields } from '../lib/db'
@@ -15,7 +17,7 @@ import { auraBalance, awardAura } from '../lib/aura'
 import { available, personalAccount, post } from '../lib/economy-ledger'
 import { authorizeCollectiveMission } from '../lib/collective-missions'
 import { a0 } from './campagne-terrestre'
-import { play, professionFixture } from './campagne-professions'
+import { greffe, play, professionFixture } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof professionFixture>>
 const id=randomUUID()
@@ -215,6 +217,64 @@ test('Mission locale avec départ signé, pause, remplacement consenti et retour
   const materials=(await pool().query("SELECT asset,sum(spent)::int spent FROM collective_funding_v51 WHERE expedition=$1 GROUP BY asset ORDER BY asset",[project])).rows
   assert.deepEqual(materials,[{asset:'A',spent:2},{asset:'C',spent:4},{asset:'I',spent:8},{asset:'V',spent:2}])
 })
+test('Première découverte reconnue une fois, notice publique seulement sur demande, dossier privé', async () => {
+  const project = randomUUID()
+  const run = async (actor: typeof f.cartographer, operation: string, fields: Fields = {}) => {
+    const current=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
+    return play(actor,{id:project,operation,cycle:'1',version:String(current?.revision??0),...fields})
+  }
+  const owner=personalAccount(f.cartographer.person)
+  await pool().query("INSERT INTO fiefs(id,name,system_name) VALUES('recette-signal','Iris-B','Hors du registre')")
+  await pool().query("INSERT INTO atlas_visibility_v51(fief) VALUES($1) ON CONFLICT DO NOTHING",[a0])
+  await pool().query('UPDATE atlas_visibility_settings_v51 SET enabled=true')
+  await transaction(async db=>{
+    await awardAura(db,f.cartographer.person,8,'recette-découverte','Dotation de recette')
+    await post(db,{id:'recette/découverte-stocks',cycle:1,kind:'recette',label:'Dotation de recette',detail:{}},[
+      {asset:'C',units:6,from:'source:recette',to:owner},
+      {asset:'V',units:3,from:'source:recette',to:owner,fief:a0},
+      {asset:'A',units:3,from:'source:recette',to:owner,fief:a0},
+    ])
+  })
+  await run(f.cartographer,'collectif-créer',{titre:'Découverte de recette',piste:f.lead})
+  await run(f.cartographer,'collectif-inviter',{personne:f.scholar.person,role:'Analyse'})
+  await run(f.scholar,'collectif-répondre',{choix:'accepté'})
+  await greffe(f.staff,{id:project,operation:'collectif-autoriser-mission',monde:a0,source:'Mission de recette',
+    cible:'recette-signal',type_decouverte:'système',dossier:'Rapport confidentiel',notice:'Notice publique approuvée'})
+  const decision={id:project,operation:'collectif-reconnaître-découverte',sciences:'Relevé relu',passeurs:'Accès vérifié'}
+  await assert.rejects(greffe(f.staff,decision),{code:'découverte'})
+  await run(f.cartographer,'collectif-partage',{['part_'+f.cartographer.person]:'8',['part_'+f.scholar.person]:'7'})
+  for (const actor of [f.cartographer,f.scholar]) await run(actor,'collectif-signer-partage',{accord:'oui'})
+  for (const [ressource,quantite] of [['C','6'],['V','3'],['A','3'],['I','8']]) {
+    await run(f.cartographer,'collectif-financer',{ressource,quantite,accord:'oui',contribution:randomUUID(),compte:'personnel',depot:a0})
+  }
+  await run(f.cartographer,'collectif-départ',{accord:'oui'})
+  for (let phase=1;phase<=3;phase++) {
+    await run(f.cartographer,'collectif-contribuer-phase',{competence:'CARTOGRAPHIE'})
+    await run(f.scholar,'collectif-contribuer-phase',{competence:'RECHERCHE'})
+    await run(f.cartographer,'collectif-confirmer-phase')
+  }
+  const leaderBefore=(await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total
+  const memberBefore=(await auraBalance(pool(),f.scholar,f.scholar.person))!.total
+  await greffe(f.staff,decision)
+  await assert.rejects(greffe(f.staff,decision),{code:'découverte'})
+  assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total,leaderBefore+8)
+  assert.equal((await auraBalance(pool(),f.scholar,f.scholar.person))!.total,memberBefore+7)
+  assert.deepEqual(await publicDiscoveryNotices(pool()),[])
+  const publish={id:project,operation:'collectif-publier-découverte'}
+  await assert.rejects(greffe(f.staff,publish),{code:'découverte'})
+  await assert.rejects(run(f.scholar,'collectif-demander-publication',{accord:'oui'}),{code:'mandat'})
+  await run(f.cartographer,'collectif-demander-publication',{accord:'oui'})
+  assert.deepEqual(await publicDiscoveryNotices(pool()),[])
+  assert.deepEqual(await publicWorlds(pool(),'recette-signal'),[])
+  await greffe(f.staff,publish)
+  assert.deepEqual(await publicDiscoveryNotices(pool()),[{
+    expedition:project,world:'recette-signal',name:'Iris-B',system_name:'Hors du registre',public_notice:'Notice publique approuvée',
+  }])
+  const [world] = await publicWorlds(pool(),'recette-signal')
+  assert.equal(world.record.geography,'Notice publique approuvée')
+  assert.equal(world.holder,null)
+  assert.equal(world.recruiting,null)
+})
 test('La restauration conserve équipage, accords, pauses, rapports et dépenses sans réexécution',async()=>{
   const copy=await snapshot(pool()), clusterCopy=await startCluster()
   const destination=new pg.Pool({connectionString:clusterCopy.url})
@@ -229,7 +289,7 @@ test('La restauration conserve équipage, accords, pauses, rapports et dépenses
     const roundtrip=await snapshot(destination)
     for(const table of ['collective_expeditions_v51','collective_crew_v51','collective_reward_shares_v51',
       'collective_funding_v51','collective_missions_v51','collective_contributions_v51','collective_log_v51',
-      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','aura_reservations','eco_operations','eco_moves']) {
+      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','collective_discoveries_v51','aura_reservations','eco_operations','eco_moves']) {
       assert.ok(copy.data[table].length>0,table+' doit contenir un exemple réel de recette')
       assert.deepEqual(roundtrip.data[table],copy.data[table],table)
     }
