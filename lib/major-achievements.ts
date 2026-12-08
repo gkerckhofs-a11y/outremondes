@@ -1,5 +1,5 @@
 import { auraEnabled, awardAura } from './aura'
-import { audit, field, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { economyTest } from './economy-ledger'
 
 const codes = { majeure: 'realisation-majeure', exceptionnelle: 'realisation-exceptionnelle' } as const
@@ -57,6 +57,11 @@ export async function qualifyMajorAchievement(db: Db, actor: Actor, f: Fields) {
   requireThat(fact && !fact.category && rate, 'réalisation', 'Ce résultat publié est indisponible ou a déjà reçu une prime.')
   requireThat(fact.eligible && !fact.deceased, 'aura-bénéficiaire', 'Le bénéficiaire doit avoir un Nexus actif au versement.')
   const reason = field(f, 'motif', 1000), proof = field(f, 'preuve', 400, category === 'exceptionnelle')
+  const reference = proof.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ')
+  requireThat(!(await one(db,`SELECT 1 FROM rp_aura_grants_v51
+    WHERE person=$1 AND confirmed_at IS NOT NULL AND reference_key<>''
+      AND reference_key IN ($2,$3,$4)`,[fact.person,fact.realization,fact.result,reference])),
+    'réalisation', 'Une attribution de la Régie a déjà récompensé cette réalisation.')
   const event = 'realisation/' + (fact.kind === 'œuvre' ? 'oeuvre' : 'recherche') + '/' + fact.realization
   await awardAura(db, fact.person, rate.points, event, category === 'exceptionnelle' ? 'Réalisation exceptionnelle' : 'Réalisation majeure', fact.cycle)
   await db.query(`INSERT INTO major_achievement_awards_v51(kind,realization,category,points,policy,reason,evidence,registrar)

@@ -83,6 +83,8 @@ import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
 import { wikiEditorialAction } from '../../../lib/wiki-editorial'
 import { deathAction } from '../../../lib/aura-death'
+import { rpPlayerAction, rpReview } from '../../../lib/rp-events'
+import { rpGrantAction } from '../../../lib/rp-aura'
 
 async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
@@ -227,6 +229,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await deathAction(db,a,f)
               msg = f.operation==='demander' ? 'Votre demande a été transmise à la Régie.' :
                 f.operation==='retirer' ? 'Votre demande a été retirée.' : 'La décision motivée a été enregistrée.'
+              break
+            case 'rendez-vous-rp':
+              dest=await rpPlayerAction(db,a,f,async () => {
+                const file=form.get('image')
+                return file instanceof File && file.size ? imageBytes(file,1200) : null
+              })
+              if (f.operation==='soumettre') msg='Votre proposition a été transmise à la Régie. Elle apparaîtra dans les Rendez-vous RP après validation si elle est ouverte.'
+              break
+            case 'régie-rendez-vous':
+              dest=await rpReview(db,a,f)
+              break
+            case 'aura-attribution-régie':
+              dest=await rpGrantAction(db,a,f)
               break
             case 'commerce':
               dest=await commerce(db,a,f);break

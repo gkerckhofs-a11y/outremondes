@@ -18,6 +18,10 @@ export const formats: Record<string, string[]> = {
   'Colloque des Sciences': ['Documents connus', 'Hypothèses et discussion', 'Projets du Collège'],
   'École de maître': ['Accueil des élèves', 'Exercice accompagné', 'Bilan avec le maître'],
   'Enquête de salon': ['Lecture du mandat', 'Examen des indices', 'Dénouement local'],
+  Cérémonie: ['Accueil', 'Cérémonie', 'Congé'],
+  Conclave: ['Ouverture du conclave', 'Délibérations', 'Clôture'],
+  Expédition: ['Préparation', 'Expédition', 'Retour'],
+  GN: ['Accueil des joueurs', 'Déroulement de la rencontre', 'Clôture'],
   'Format libre': ['Accueil', 'Rencontre', 'Clôture'],
 }
 export const season = '/jeu/politique?vue=saison',

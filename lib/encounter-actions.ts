@@ -10,7 +10,7 @@ import { missionOffice, missionPlayer } from './encounter-missions'
 import { writtenCare } from './encounter-treatment'
 import { scene } from './encounter-scenes'
 import { eventUrl, fieldOffice } from './encounter-formats'
-import { claimMeetingSeal, issueMeetingSeal, requestMeetingSeal, revokeMeetingSeal } from './aura-meetings'
+import { attestMeetingPresence, claimMeetingSeal, issueMeetingSeal, requestMeetingSeal, revokeMeetingSeal } from './aura-meetings'
 export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false) {
   requireThat(await economyTest(db), 'campagne', 'Cette rencontre appartient à l’essai privé.')
   const request = uuid(f.requete)
@@ -35,6 +35,10 @@ export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false
       const event = uuid(f.rencontre)
       await issueMeetingSeal(db, a, event, uuid(f.demande), whole(f.aura, 1, 100))
       dest = fieldOffice + '?rencontre=' + event
+    } else if (f.operation==='sceau-attester') {
+      const event=uuid(f.rencontre)
+      await attestMeetingPresence(db,a,event,uuid(f.personne),field(f,'motif',1000))
+      dest=fieldOffice+'?rencontre='+event
     } else dest = await missionOffice(db, a, f)
   }
   else {

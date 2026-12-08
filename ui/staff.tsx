@@ -139,6 +139,8 @@ export async function Staff({ a }: { a: Actor }) {
         <>
           <section id="fiches">
             <Panel title="Fiches à examiner">
+              {await economyTest(db) && await auraEnabled(db) &&
+                <p><a href="/regie/nexus?vue=attribution#attribution">Fiches administratives actives et attributions d’Aura</a></p>}
               {!sheets.length && <Empty>Aucune fiche soumise.</Empty>}
               {sheets.map((p) => (
                 <details className="record" key={p.id}>

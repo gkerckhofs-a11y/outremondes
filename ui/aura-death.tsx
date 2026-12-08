@@ -4,14 +4,19 @@ import { pendingDeathRequests } from '../lib/aura-death'
 import { auraOffice } from '../lib/aura-office'
 import { pool, type Actor } from '../lib/db'
 import { notFound } from 'next/navigation'
-import { Area, Btn, Empty, Form, Page, Panel } from './shared'
+import { Area, Btn, Empty, Form, Page, Panel, type Search } from './shared'
+import { RpAuraGrants } from './rp-aura'
+import { economyTest } from '../lib/economy-ledger'
 
-export async function DeathOffice({a}:{a:Actor}) {
+export async function DeathOffice({a,q={}}:{a:Actor;q?:Search}) {
   const db=pool()
   if(!await auraEnabled(db))notFound()
   const [requests,overview]=await Promise.all([pendingDeathRequests(db,a),auraOffice(db,a)])
+  const grants = await economyTest(db)
   return <Page title="Décès et Nexus" kicker="Régie de l’Imperium">
     <p><a href="/regie">Retour à la Régie</a></p>
+    {grants && <p><a href="/regie/nexus?vue=attribution#attribution">Attribuer de l’Aura</a></p>}
+    {grants && q.vue==='attribution' && <RpAuraGrants a={a} q={q}/>}
     <Panel title="Circulation de l’Aura · registre privé">
       <p>{overview.flows.created} points créés · {overview.flows.consumed} points retournés au Souffle ou engagés · {overview.holders.held} points détenus.</p>
       <p>{overview.holders.reserved} points réservés parmi {overview.holders.people} portefeuilles créditeurs. {overview.flows.transferred} points transmis entre personnages depuis l’ouverture du registre.</p>

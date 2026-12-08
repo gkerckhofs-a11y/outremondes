@@ -24,6 +24,8 @@ import { Stationery } from './encounter-paper'
 import { Programme } from './encounter-programme'
 import { Workshop } from './encounter-workshop'
 import { Missions } from './encounter-missions'
+import { RpAgendaPage, RpEventDetails } from './rp-events'
+import { rpDesk, rpProposal } from '../lib/rp-events'
 function Invitation({ v }: { v: EventView }) {
   const { e, host, reply, admitted, live } = v,
     id = e.event
@@ -112,7 +114,8 @@ async function Host({ a, v }: { a: GuestActor; v: EventView }) {
     <>
       {host && (
         <Panel title="Organiser la rencontre">
-          {e.state === 'brouillon' && (
+          {e.managed_rp && <p><a href={rpProposal+'&rencontre='+id}>Suivre ou modifier la proposition</a></p>}
+          {!e.managed_rp && e.state === 'brouillon' && (
             <Act
               event={id}
               op="publier"
@@ -120,7 +123,7 @@ async function Host({ a, v }: { a: GuestActor; v: EventView }) {
               label="Publier dans la Saison mondaine"
             />
           )}
-          {['brouillon', 'publié'].includes(e.state) && (
+          {!e.managed_rp && ['brouillon', 'publié'].includes(e.state) && (
             <details className="record">
               <summary>Modifier le carton</summary>
               <p>
@@ -265,6 +268,7 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
         </Panel>
       )}
       <Invitation v={v} />
+      {e.managed_rp && <RpEventDetails v={v} a={a}/>}
       {admitted && live && e.current && (
         <Panel title="Sur place">
           {messages.map((x, i) => (
@@ -501,6 +505,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     )
   }
   if (!q.rencontre) {
+    if (view === 'rendez-vous') return <RpAgendaPage a={a}/>
     if (view === 'nouvelle')
       return (
         <Page title="Préparer une rencontre" kicker="Saison mondaine" room={rooms.saison}>
@@ -522,6 +527,8 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     return (
       <Page title="Mon carnet de rencontre" kicker="Saison mondaine" room={rooms.saison}>
         <nav className="actions">
+          <a href={rpDesk}>Rendez-vous RP</a>
+          <a href={rpProposal}>Proposer un événement</a>
           <a href={season}>Calendrier de la Saison</a>
           <a href={fieldDesk + '?vue=nouvelle'}>Préparer une rencontre</a>
         </nav>
@@ -549,6 +556,21 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     id = e.event,
     paper = view === 'papier',
     plates = view === 'planches'
+  if (view==='kit-rp') {
+    if (!v.host || !e.managed_rp || e.cancelled || !(await one(db,
+      "SELECT 1 FROM rp_event_editions_v51 WHERE event=$1 AND state='published' AND kit_approved_at IS NOT NULL",[id]))) notFound()
+    return <Page title="Kit de rencontre" kicker={e.title} room={rooms.saison}>
+      <div className="actions no-print"><PrintReading/><a href={eventUrl(id)}>Retour à la rencontre</a></div>
+      <Panel title={e.title}>
+        <p>{e.kind} · {clock(e.starts_at)} – {clock(e.ends_at)} · Référence {id}</p>
+        <p>Avant la rencontre, annoncez les conditions d’accueil, les règles de consentement et les consignes adaptées au lieu et aux participants, y compris les mineurs accueillis physiquement.</p>
+        <p>Pendant la rencontre, expliquez le signal STOP JEU et la possibilité de quitter une scène. Présentez le sceau sur place si la Régie en a remis un.</p>
+        <p>Après la rencontre, signalez tout incident ou présence à régulariser à la Régie. L’organisateur assume les démarches et assurances applicables à sa rencontre.</p>
+        <a href="/contact">Contacter l’organisation</a>
+      </Panel>
+      <MeetingSeal a={a} event={id} canRequest={v.live && e.current}/>
+    </Page>
+  }
   if (
     !['accueil', 'programme', 'atelier', 'missions', 'papier', 'planches', 'papeterie'].includes(view) ||
     (view !== 'accueil' && !admitted) ||

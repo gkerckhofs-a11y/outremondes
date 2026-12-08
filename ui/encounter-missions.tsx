@@ -8,6 +8,8 @@ import { skillName } from '../lib/professional'
 import { warMap } from '../lib/war-command'
 import { rooms } from '../lib/court'
 import { meetingSealQueue } from '../lib/aura-meetings'
+import { RpRegiePage } from './rp-events'
+import { rpRegie } from '../lib/rp-events'
 import { Act, localTime, options } from './encounter-common'
 import { Area, Empty, Input, Page, Panel, Select, type R, type Search } from './shared'
 const roster = (id: string) =>
@@ -505,6 +507,7 @@ export async function Missions({ a, v }: { a: GuestActor; v: EventView }) {
 export async function EncounterOffice({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
   if (!(await economyTest(db)) || !(await allowed(db, a, 'régie'))) notFound()
+  if (q.vue==='propositions') return <RpRegiePage a={a} q={q}/>
   const all = await rows(
       db,
       `SELECT event id,r.title,state FROM gn_events JOIN social_receptions r ON r.id=event ORDER BY starts_at DESC`
@@ -515,22 +518,38 @@ export async function EncounterOffice({ a, q }: { a: Actor; q: Search }) {
   const leads = await rows(db, 'SELECT id,title FROM pro_leads ORDER BY title'),
     cycle = await latestCycle(db),
     seals = await meetingSealQueue(db, a)
+  const canAttest = e && cycle?.trading && e.begun && e.starts_at>=cycle.starts &&
+    await one(db, `SELECT 1 FROM aura_meeting_seals WHERE event=$1 AND approval IS NOT NULL AND NOT revoked
+      AND (issued_revision=$2 OR ($3='clos' AND issued_revision=$2-1))`,[id,e.revision,e.state])
+  const presenceChoices = canAttest ? await rows(db,`SELECT p.id,p.sheet->>'nom' name FROM people p
+    JOIN rp_adult_attestations_v51 age ON age.account=p.account
+    JOIN accounts a ON a.id=p.account WHERE p.state='actif' AND a.verified AND NOT a.suspended
+      AND (p.account=$2 OR $3 OR EXISTS (SELECT FROM social_guests g WHERE g.reception=$1 AND g.guest=p.account AND g.reply='accepté'))
+    ORDER BY name,p.id`,[id,e.host,Boolean(e.managed_rp && e.audience==='ouverte')]) : []
   return (
     <Page title="Régie des rencontres" room={rooms.saison}>
       <p>
         <a href="/regie">Retour à la régie</a>
       </p>
+      <p><a href={rpRegie}>Propositions d’événements</a></p>
       {seals.length > 0 && <Panel title="Demandes de QR de présence">
         {seals.map(request => <article key={request.id} className="article">
           <h3><a href={fieldOffice + '?rencontre=' + request.event}>{request.title}</a></h3>
           <p>Demandé par {request.alias} · {clock(request.requested_at)}</p>
           <p className="political-prose">{request.purpose}</p>
+          {request.kit_pending ? <a href={rpRegie+'&rencontre='+request.event}>Examiner le kit demandé</a> :
           <Act staff event={request.event} op="sceau-remettre" values={{ demande: request.id }} label="Remettre le QR à l’organisateur">
             <label>Points d’Aura par joueur présent
               <input name="aura" type="number" min={1} max={100} step={1} defaultValue={request.proposed_reward} required />
             </label>
-          </Act>
+          </Act>}
         </article>)}
+      </Panel>}
+      {presenceChoices.length>0 && <Panel title="Régulariser une présence">
+        <Act staff event={id} op="sceau-attester" label="Enregistrer la présence attestée">
+          <Select name="personne" label="Personnage présent" items={options(presenceChoices)} empty="Sélectionner un personnage" required/>
+          <Area name="motif" label="Justification de la présence" max={1000} required/>
+        </Act>
       </Panel>}
       <Panel title="Dossiers de rencontre">
         {all.length ? (

@@ -94,8 +94,13 @@ export function Discover() {
   </Page>
 }
 
-export function Contact() {
+export function Contact({ signedIn = false }: { signedIn?: boolean }) {
   return <Page title="Contacter l’organisation" intro="Une question sur Outreciel ou ses rencontres ? Écrivez au Ludificateur.">
+    <Panel title="Proposer un événement">
+      <p>Les joueurs peuvent soumettre une rencontre à la Régie pour les Rendez-vous RP.</p>
+      {signedIn ? <LinkBtn href="/contact?vue=proposer">Proposer un événement</LinkBtn> :
+        <LinkBtn href="/connexion?suite=%2Fcontact%3Fvue%3Dproposer">Se connecter pour proposer un événement</LinkBtn>}
+    </Panel>
     <Panel title="Votre message">
       <Form action="contact" back="/contact">
         <Input label="Nom ou pseudonyme" name="nom" max={80} required/>
