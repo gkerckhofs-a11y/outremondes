@@ -3,6 +3,7 @@ import { available, economyTest, latestCycle, personalAccount } from '../lib/eco
 import { activityPoints } from '../lib/individual-pa'
 import { auraBalance, auraEnabled, auraHistory } from '../lib/aura'
 import { ownAuraRadiance } from '../lib/aura-radiance'
+import { ownDeathRequest } from '../lib/aura-death'
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
 import { individualModule } from '../lib/individual-modules'
@@ -73,6 +74,21 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       </Page>
     )
   }
+  if(p?.state==='historique' && await auraEnabled(db) &&
+    await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[p.id])) {
+    const [history,request]=await Promise.all([auraHistory(db,a,p.id),ownDeathRequest(db,a,p.id)])
+    return <Page title="Archives de mon Nexus" kicker={p.sheet.nom}>
+      <Panel title="Décès reconnu">
+        <p>Le Nexus de ce personnage est clos. Son Aura non engagée est retournée au Souffle. Ses actes restent consignés.</p>
+        {request?.reason && <p>Décision de la Régie : {request.reason}</p>}
+        <details><summary>Historique privé</summary>
+          {history.length ? <ul>{history.map(entry=><li key={entry.id}>
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} I
+          </li>)}</ul> : <p>Aucune opération.</p>}
+        </details>
+      </Panel>
+    </Page>
+  }
   if (p?.state !== 'actif')
     return (
       <Page title={await auraEnabled(db) ? 'Votre Nexus' : 'Votre terminal'}>
@@ -93,8 +109,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     economicPilot ? distributionOffice(db, a) : null,
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
-  const [aura, auraEntries, radiance] = await Promise.all([
-    auraBalance(db, a, p.id), auraHistory(db, a, p.id), ownAuraRadiance(db, a, p.id)])
+  const [aura, auraEntries, radiance, deathRequest] = await Promise.all([
+    auraBalance(db, a, p.id), auraHistory(db, a, p.id), ownAuraRadiance(db, a, p.id),
+    auraEnabled(db).then(enabled=>enabled?ownDeathRequest(db,a,p.id):null)])
   const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
   const canBrowsePossessions = economicPilot && Boolean(
     await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
@@ -137,6 +154,23 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} I
           </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
         </details>
+      </Panel>}
+      {aura && <Panel title="Décès du personnage et clôture du Nexus">
+        <p>Une mention « décédé » sur la fiche est descriptive. Seule une demande explicite suivie d’une validation motivée par la Régie reconnaît le décès.</p>
+        <p>Une fois reconnu, le décès clôt le Nexus : l’Aura restante retourne au Souffle, les récompenses acquises mais non versées sont perdues. Une mise déjà déposée reste valable pour le scrutin en cours. Les biens et les titres suivent leurs procédures propres.</p>
+        {deathRequest?.state==='requested' ? <>
+          <p>Demande envoyée le {new Date(deathRequest.requested_at).toLocaleString('fr-BE')} · en attente de décision.</p>
+          <Form action="aura-deces" back="/jeu/patrimoine" values={{operation:'retirer',personne:p.id}}>
+            <Btn quiet>Retirer ma demande</Btn>
+          </Form>
+        </> : <>
+          {deathRequest?.state==='rejected' && <p>Demande refusée par la Régie : {deathRequest.reason}</p>}
+          <Form action="aura-deces" back="/jeu/patrimoine" values={{operation:'demander',personne:p.id}}>
+            <Area label="Contexte du décès (facultatif)" name="note" max={1000}/>
+            <label><input type="checkbox" name="confirmation" value="oui" required/> Je demande la reconnaissance du décès de mon personnage et comprends les conséquences sur son Aura.</label>
+            <Btn>Demander la reconnaissance</Btn>
+          </Form>
+        </>}
       </Panel>}
       <nav className="player-local" aria-label="Mes outils disponibles">
         {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}

@@ -17,7 +17,7 @@ export async function auraEnabled(db: Db) {
 
 async function activePerson(db: Db, person: string) {
   const found = await one(db, `SELECT p.id,p.account FROM people p JOIN accounts a ON a.id=p.account
-    WHERE p.id=$1 AND p.state='actif' AND a.verified AND NOT a.suspended`, [person])
+    WHERE p.id=$1 AND p.state='actif' AND a.verified AND NOT a.suspended FOR SHARE OF p`, [person])
   requireThat(found, 'aura_personnage', 'Le personnage doit être actif et disponible.')
   requireThat(!(await one(db, 'SELECT 1 FROM aura_wallets WHERE person=$1 AND closed_at IS NOT NULL', [person])),
     'aura_clôturée', 'Le Nexus de ce personnage est clos.')
@@ -41,7 +41,8 @@ export async function auraBalance(db: Db, actor: Actor, person: string): Promise
 
 export async function auraHistory(db: Db, actor: Actor, person: string) {
   if (!await auraEnabled(db)) return []
-  await ownAura(db, actor, person)
+  const owner=await one(db, 'SELECT account FROM people WHERE id=$1', [person])
+  requireThat(owner?.account===actor.id, 'aura_accès', 'Cet historique appartient à un autre personnage.')
   return rows(db, `SELECT o.id,o.label,o.kind,o.created_at,m.quantity,
     CASE WHEN m.credit=$1 THEN m.quantity ELSE -m.quantity END AS delta
     FROM eco_moves m JOIN eco_operations o ON o.id=m.operation

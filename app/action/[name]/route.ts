@@ -76,6 +76,7 @@ import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
 import { wikiEditorialAction } from '../../../lib/wiki-editorial'
+import { deathAction } from '../../../lib/aura-death'
 
 async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
@@ -212,6 +213,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'aura-deces':
+              await deathAction(db,a,f)
+              msg = f.operation==='demander' ? 'Votre demande a été transmise à la Régie.' :
+                f.operation==='retirer' ? 'Votre demande a été retirée.' : 'La décision motivée a été enregistrée.'
+              break
             case 'commerce':
               dest=await commerce(db,a,f);break
             case 'suivi-pilote':

@@ -1,4 +1,5 @@
 import { economyTest } from '../lib/economy-ledger'
+import { auraEnabled } from '../lib/aura'
 import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
@@ -122,6 +123,7 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="#actes">Actes</a>
             <a href="/regie/casting">Régie du casting</a>
             <a href="/regie/politique">Régie politique</a>
+            {await auraEnabled(db) && <a href="/regie/nexus">Décès et Nexus</a>}
             {await economyTest(db) && <><a href="/regie/pilote">Suivi du pilote</a><a href="/regie/economie">Régie économique</a><a href="/regie/guerres">Régie des guerres</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/rencontres">Régie des rencontres</a></>}
             <a href="/regie/noblesse">Registre de la noblesse</a>
             <a href="#journal">Journal</a>

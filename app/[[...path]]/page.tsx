@@ -46,6 +46,7 @@ import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
 import { NobilityDesk } from '../../ui/nobility'
 import { Staff } from '../../ui/staff'
+import { DeathOffice } from '../../ui/aura-death'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
   params: Promise<{ path?: string[] }>
@@ -188,6 +189,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='nexus' && !third)return <DeathOffice a={privatePage()}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
