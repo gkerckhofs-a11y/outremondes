@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { readFile, readdir } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
-import { auraHistory, awardAura, offerAuraGift, reserveAura } from '../lib/aura'
+import pg from 'pg'
+import { restore, snapshot } from '../lib/backup'
+import { auraHistory, awardAura, offerAuraGift, reserveAura, transferAura } from '../lib/aura'
 import { configureApprovedCouncilAuraPoll } from '../lib/aura-votes'
 import { decideDeath, requestDeath, withdrawDeath } from '../lib/aura-death'
 import { auraOffice } from '../lib/aura-office'
@@ -100,4 +103,46 @@ test('La Régie contrôle la circulation et les concentrations ; aucun joueur ne
   assert.equal(result.holders.people,2)
   assert.equal(result.concentrations.length,2)
   await assert.rejects(auraOffice(pool(),f.member),{code:'mandat_absent'})
+})
+
+test('Un transfert concurrent avec la reconnaissance du décès ne crée ni double dépense ni solde orphelin',async()=>{
+  const request=await transaction(db=>requestDeath(db,f.member,f.member.person,'Fin du personnage.','oui'))
+  const outcomes=await Promise.allSettled([
+    transaction(db=>transferAura(db,f.member,f.member.person,f.other.person,3,randomUUID())),
+    transaction(db=>decideDeath(db,f.staff,request,'recognized','Décès reconnu par la Régie après vérification.')),
+  ])
+  assert.equal(outcomes[1].status,'fulfilled')
+  if(outcomes[0].status==='rejected')assert.equal(outcomes[0].reason.code,'aura_personnage')
+  else assert.equal(outcomes[0].status,'fulfilled')
+  assert.equal((await one(pool(),'SELECT total FROM eco_balances WHERE owner=$1 AND resource=$2',
+    [personalAccount(f.member.person),'I']))?.total,'0')
+  const received=(await one(pool(),'SELECT total FROM eco_balances WHERE owner=$1 AND resource=$2',
+    [personalAccount(f.other.person),'I']))?.total
+  assert.equal(received,outcomes[0].status==='fulfilled'?'7':'4')
+  assert.equal((await one(pool(),'SELECT burned FROM aura_death_recognitions WHERE person=$1',
+    [f.member.person]))?.burned,outcomes[0].status==='fulfilled'?'1':'4')
+  await checkBooks(pool(),1)
+})
+
+test('Une restauration garde les deux décès, la clôture des Nexus et leurs journaux privés',async()=>{
+  const copy=await snapshot(pool())
+  const restored=await startCluster()
+  const destination=new pg.Pool({connectionString:restored.url})
+  try {
+    await destination.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
+    for(const name of (await readdir('migrations')).filter(n=>n.endsWith('.sql')).sort()) {
+      await destination.query(await readFile('migrations/'+name,'utf8'))
+      await destination.query('INSERT INTO migrations(name) VALUES($1)',[name])
+    }
+    await destination.query("INSERT INTO campaign(kind) VALUES('test')")
+    await restore(destination,copy)
+    const roundtrip=await snapshot(destination)
+    for(const table of ['aura_death_requests','aura_death_recognitions','aura_wallets','eco_moves'])
+      assert.deepEqual(roundtrip.data[table],copy.data[table],table)
+    assert.ok((await auraHistory(destination,f.lord,f.lord.person)).some(entry=>entry.kind==='aura-décès'))
+    await checkBooks(destination,1)
+  } finally {
+    await closeTestPool(destination)
+    await restored.stop()
+  }
 })
