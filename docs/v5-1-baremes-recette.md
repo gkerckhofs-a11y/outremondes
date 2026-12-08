@@ -30,7 +30,8 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Présentation d’une œuvre pour un effet de prestige | 3 | Barème validé pour la recette et fermé par défaut. Réservation personnelle à la présentation, débit à la clôture si l’œuvre est retenue. Ce coût s’ajoute à celui de la parution officielle d’une complainte. |
 | Relevé de vestige et étude de liaison | 3 chacun | Coût de recette choisi par Guillaume. Le chercheur réserve le montant dans son Nexus et le paie une seule fois au lancement. Le mécène finance séparément 3 crédits, 2 alliages et 1 Nacre. Politiques fermées par défaut. |
 | Autre recherche significative ou exceptionnelle | 2 à 5 ou 7 | Proposition à définir par modèle. |
-| Enquête ou expertise significative | 2 à 5 | Proposition par modèle. |
+| Analyse approfondie d’un support | 3 | Barème validé pour la recette. Dans les salons et sur les cartons de rencontre, l’analyste paie à la révélation du résultat préparé par la Régie. La lecture simple reste gratuite. Politique fermée par défaut. |
+| Autre enquête ou expertise significative | 2 à 5 | Proposition par modèle. |
 | Sabotage à effet mécanique | 3 à 8 | Proposition, après définition du modèle et des consentements. |
 | Autre action complexe de métier | 1 à 5 | Proposition, classification des actes du moteur encore requise. |
 | Mobilisation institutionnelle exceptionnelle | 3 à 10 | Proposition sur mandat défini. |

@@ -245,6 +245,20 @@ test('Modèle du greffe et objet du chapitre : provenance protégée, accès dé
   const reading = (await readProp(pool(), player, b!.code))?.card.reading
   assert.equal(reading?.state, 'engagée')
   await send(f.scholar, 'retirer-lecture', { code: b!.code, cycle: '1', analyse: reading!.id })
+  const { auraBalance, awardAura } = await import('../lib/aura')
+  await pool().query('INSERT INTO aura_settings(singleton,enabled) VALUES (true,true)')
+  await transaction(db => awardAura(db, f.scholar.person, 3, 'recette/carton', 'Analyse du carton', 1))
+  const consent = { code: b!.code, cycle: '1', aura_version: 'V5.1-essai-1', aura_points: '3', aura_accord: 'oui' }
+  await assert.rejects(send(f.scholar, 'approfondir', consent), /barème/)
+  await pool().query("UPDATE aura_action_policies SET enabled=true WHERE code='analyse-approfondie'")
+  await assert.rejects(send(f.scholar, 'approfondir', { ...consent, aura_accord: '' }), /confirmez/)
+  await send(f.scholar, 'approfondir', consent)
+  assert.equal((await auraBalance(pool(), f.scholar, f.scholar.person))?.reserved, 3)
+  const pending = (await readProp(pool(), player, b!.code))!.card.reading
+  await send(f.scholar, 'retirer-lecture', { code: b!.code, cycle: '1', analyse: pending!.id })
+  assert.equal((await auraBalance(pool(), f.scholar, f.scholar.person))?.reserved, 0)
+  await pool().query('UPDATE aura_settings SET enabled=false')
+
   await pool().query(
     "INSERT INTO pro_relics VALUES($1,'sous-la-voute','armure','Cartel de la garde','Inventaire du chapitre')",
     [item]

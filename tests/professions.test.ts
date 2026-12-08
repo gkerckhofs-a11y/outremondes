@@ -582,6 +582,37 @@ test('Prestige en recette Aura · la parution et l’effet sont distincts, seul 
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/oeuvre/' + offer.id]), 1)
   assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [offer.id]), 0)
 })
+test('Analyse approfondie · révélation privée débitée une seule fois à l’analyste et retrait remboursé', async () => {
+  const { auraBalance } = await import('../lib/aura')
+  const { salonCard } = await import('../lib/professional-salons')
+  const db = pool(), n = 19, scholar = f.scholar
+  await publishStep(f.staff, n, 'ouvrir')
+  const model = (await one(db, "SELECT id,finding FROM pro_cards WHERE registrar IS NOT NULL AND technique='ANALYSE' ORDER BY id LIMIT 1"))!
+  const card = randomUUID(), id = randomUUID()
+  await play(f.artist, { operation: 'ouvrir-modèle', id: card, modele: model.id })
+  await play(f.artist, { operation: 'inviter-salon', id: randomUUID(), support: card, personne: scholar.person })
+  const form = { operation: 'analyse-support', id, support: card, cycle: String(n), aura_points: '3', aura_accord: 'oui', aura_version: 'V5.1-essai-1' }
+  const wallet = () => auraBalance(db, scholar, scholar.person)
+  const initial = (await wallet())!.total
+  await assert.rejects(play(scholar, form), /barème/)
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code='analyse-approfondie'")
+  await assert.rejects(play(scholar, { ...form, aura_accord: '' }), /confirmez/)
+  await play(scholar, form)
+  await play(scholar, form)
+  assert.equal((await wallet())?.reserved, 3)
+  await play(scholar, { operation: 'retirer-analyse', id, support: card, cycle: String(n) })
+  assert.equal((await wallet())?.reserved, 0)
+  assert.equal((await wallet())?.total, initial)
+  const second = randomUUID()
+  await play(scholar, { ...form, id: second })
+  assert.equal((await salonCard(db, scholar.person, card))?.reading?.result, '')
+  await freeze(f.staff, n)
+  await publishStep(f.staff, n, 'publier')
+  assert.equal((await wallet())?.total, initial - 3)
+  assert.equal((await salonCard(db, scholar.person, card))?.reading?.result, model.finding)
+  assert.equal((await salonCard(db, f.artist.person, card))?.reading, undefined)
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/analyse/' + second]), 1)
+})
 test('Une sauvegarde complète restaure les actes professionnels, les arbres de droits et les dossiers confidentiels', async () => {
   const { default: pg } = await import('pg'), { readFile, readdir } = await import('node:fs/promises')
   const copy = await snapshot(pool()), target = await startCluster(), dest = new pg.Pool({ connectionString: target.url })
@@ -594,7 +625,7 @@ test('Une sauvegarde complète restaure les actes professionnels, les arbres de 
     await dest.query("INSERT INTO campaign(kind) VALUES('test')")
     await restore(dest, copy)
     const reloaded = await snapshot(dest)
-    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51'].includes(k)))
+    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51'].includes(k)))
       assert.deepEqual(reloaded.data[table], copy.data[table], table)
   }
   finally {

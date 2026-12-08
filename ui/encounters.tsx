@@ -3,6 +3,8 @@ import { pool, rows, one, allowed, type Actor } from '../lib/db'
 import { member, memberSql, uuid } from '../lib/politics'
 import { profile, skillName, guilds, chapters } from '../lib/professional'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { analysisAuraPrice } from '../lib/professional-salons'
+import { Decision } from './professional-common'
 import { activityPointPrices } from '../lib/individual-pa'
 import { eventAccess, type EventView, type GuestActor } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
@@ -389,6 +391,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
       me = await profile(db, p.person),
       cycle = await latestCycle(db)
     const paPrices = cycle?.trading ? await activityPointPrices(db, cycle.number) : null
+    const price = await analysisAuraPrice(db), terms = price?.terms
     return (
       <Page title={card.title} room={rooms.saison} kicker={event.title}>
         <div className="gn-reading">
@@ -410,15 +413,18 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
               <>
                 <p>{card.question}</p>
                 {card.reading?.result && <p>{card.reading.result}</p>}
-                {cycle?.trading &&
+                {price && !terms && <p>L’analyse approfondie attend l’ouverture de son barème d’Aura.</p>}
+                {(!price || terms) && cycle?.trading &&
                   (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && (
                     <Act
                       event={event.event}
                       view="atelier"
                       op="approfondir"
-                      values={{ code: prop.code, cycle: cycle.number }}
-                      label={paPrices ? `Réserver cette analyse · ${paPrices.analyse} PA` : 'Consacrer mon action à l’analyse'}
-                    />
+                      values={{ code: prop.code, cycle: cycle.number, ...(terms && { aura_version: terms.version, aura_points: terms.points }) }}
+                      label={terms ? 'Réserver cette analyse' : paPrices ? `Réserver cette analyse · ${paPrices.analyse} PA` : 'Consacrer mon action à l’analyse'}
+                    >
+                      {terms && <Decision name="aura_accord" label={`Je réserve ${terms.points} points d’Aura pour le résultat de l’analyse.`} />}
+                    </Act>
                   )}
                 {cycle?.trading && card.reading?.state === 'engagée' && (
                   <Act
