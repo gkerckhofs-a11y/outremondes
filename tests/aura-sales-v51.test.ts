@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { publicWorlds } from '../lib/atlas'
+import { possessionAction,possessionForOwner } from '../lib/possessions'
 import { auraBalance, awardAura } from '../lib/aura'
 import { decideDeath, requestDeath } from '../lib/aura-death'
 import { auraSaleAction, ownAuraSales } from '../lib/aura-sales'
@@ -48,6 +50,33 @@ test('Vente privée d’Aura. Débit atomique, consentement, confidentialité et
     assert.equal((await auraBalance(pool(),seller,seller.person))?.reserved,0)
     const finished=await ownAuraSales(pool(),seller.person)
     assert.equal(finished.find(sale=>sale.id===deathOffer.id)?.state,'cancelled')
+
+    const [planet]=await publicWorlds(pool())
+    await transaction(db=>post(db,{id:'vente-recette/matières',cycle:1,kind:'recette',label:'Dotation d’essai',detail:{}},[
+      {asset:'V',units:3,from:'source:recette',to:personalAccount(outsider.person),fief:planet.id},
+    ]))
+    const material={...offer,id:randomUUID(),destinataire:outsider.person,points:'2',ressource:'V',prix:'2',depot:planet.id}
+    await act(seller,material)
+    await act(outsider,{id:material.id,operation:'accepter',depot:'fausse-destination'})
+    assert.equal(await available(pool(),sellerAccount,'V',planet.id),2)
+    assert.equal(await available(pool(),personalAccount(outsider.person),'V',planet.id),1)
+
+    await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(1,'possessions','{}') ON CONFLICT DO NOTHING")
+    const model=randomUUID(), item=randomUUID()
+    await transaction(async db=>{
+      await possessionAction(db,staff,{operation:'créer-modèle',modele:model,nom:'Fragment de recette',categorie:'relique',
+        description:'Un fragment de test.',rarete:'Rare',empilable:'non',legalite:'licite',cessible:'oui'})
+      await possessionAction(db,staff,{operation:'publier-modèle',modele:model,version:'1',revision:'1'})
+      await possessionAction(db,staff,{operation:'attribuer',objet:item,modele:model,version:'1',personnage:outsider.person,
+        quantite:'1',identifie:'oui',condition:'Intact',provenance:'Récompense de recette',cycle:'1'})
+    })
+    const barter={...offer,id:randomUUID(),destinataire:outsider.person,points:'2',ressource:'objet',modèle:model,prix:'1'}
+    await act(seller,barter)
+    await assert.rejects(act(outsider,{id:barter.id,operation:'accepter',objet:randomUUID()}))
+    await act(outsider,{id:barter.id,operation:'accepter',objet:item})
+    assert.ok(await possessionForOwner(pool(),seller.person,item))
+    assert.equal(await possessionForOwner(pool(),outsider.person,item),null)
+    assert.equal((await auraBalance(pool(),outsider,outsider.person))?.total,4)
 
     const expiry={...offer,id:randomUUID(),destinataire:outsider.person,points:'2',prix:'1'}
     await act(seller,expiry)
