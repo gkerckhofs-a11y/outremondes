@@ -1,3 +1,4 @@
+import { discoveryShareTotal } from '../lib/collective-discoveries'
 import { CollectiveClaimsDesk } from './collective-claims'
 import { CollectiveMission } from './collective-missions'
 import { CrewReplacement, ReplacementRecords } from './collective-replacements'
@@ -26,6 +27,7 @@ export async function CollectiveDesk({a,p,cycle}: Desk) {
         ? await rows(db, 'SELECT person FROM collective_crew_v51 WHERE expedition=$1', [e.id])
         : []
       const lead=e.leader===p.id, preparing=e.state==='préparation'
+      const rewardTotal = e.consent==='accepté' ? await discoveryShareTotal(db,e.id) : 0
       const shares=e.consent==='accepté'?await rows(db,'SELECT * FROM collective_reward_shares_v51 WHERE expedition=$1',[e.id]):[]
       const funding=e.consent==='accepté'?await rows(db,`SELECT asset,sum(units-spent)::int units FROM collective_funding_v51 f WHERE expedition=$1 AND state='réservé' AND (asset<>'I' OR EXISTS(SELECT 1 FROM aura_reservations r WHERE r.reference='collectif/'||f.id::text AND r.state='reserved')) GROUP BY asset ORDER BY asset`,[e.id]):[]
       return <article className="article" key={e.id}><h3>{e.title}</h3><p>Chef : {e.leader_name} · {e.state} · votre rôle : {e.role} ({e.consent}).</p>
@@ -43,12 +45,12 @@ export async function CollectiveDesk({a,p,cycle}: Desk) {
             <label><input name="accord" value="oui" type="checkbox" required/>Je réserve cette contribution. L’Aura provient toujours de mon Nexus personnel.</label>
           </Act><Act view="expeditions" op="collectif-retirer-fonds" row={e} label="Retirer mes contributions"/></details>}
         </>}
-        {shares.length>0 && <><p>Partage proposé des 15 points d’Aura, uniquement si la première découverte est reconnue :</p><ul>{shares.map(s=><li key={s.person}>{crew.find(c=>c.person===s.person)?.name ?? 'Part d’un ancien membre'} : {s.points} points · {s.signed_at?'accord signé':'accord attendu'}</li>)}</ul>{preparing && !shares.find(s=>s.person===p.id)?.signed_at && <Act view="expeditions" op="collectif-signer-partage" row={e} label="Signer le partage"><label><input type="checkbox" name="accord" value="oui" required/>J’accepte la répartition présentée.</label></Act>}</>}
+        {shares.length>0 && <><p>Partage proposé de {rewardTotal} points d’Aura, uniquement si la première découverte est reconnue :</p><ul>{shares.map(s=><li key={s.person}>{crew.find(c=>c.person===s.person)?.name ?? 'Part d’un ancien membre'} : {s.points} points · {s.signed_at?'accord signé':'accord attendu'}</li>)}</ul>{preparing && !shares.find(s=>s.person===p.id)?.signed_at && <Act view="expeditions" op="collectif-signer-partage" row={e} label="Signer le partage"><label><input type="checkbox" name="accord" value="oui" required/>J’accepte la répartition présentée.</label></Act>}</>}
         {preparing && e.consent==='invité' && <Act view="expeditions" op="collectif-répondre" row={e} label="Répondre"><Select name="choix" label="Votre décision" items={['accepté','refusé']} required/></Act>}
         {preparing && !lead && e.consent==='accepté' && <Act view="expeditions" op="collectif-répondre" row={e} values={{choix:'retiré'}} label="Retirer ma participation"/>}
         {preparing && e.proposed_leader===p.id && <Act view="expeditions" op="collectif-accepter-relève" row={e} label="Accepter de conduire l’expédition"/>}
         {preparing && lead && <>
-          {crew.filter(c=>c.consent==='accepté').length>=2 && <details className="record"><summary>Proposer le partage de la découverte</summary><Act view="expeditions" op="collectif-partage" row={e} label="Soumettre cette répartition">{crew.filter(c=>c.consent==='accepté').map(c=><label key={c.person}>{c.name}<input type="number" min={0} max={15} required name={'part_'+c.person} defaultValue={shares.find(s=>s.person===c.person)?.points??0}/></label>)}<p>Total : 15 points. Toute modification exige de nouvelles signatures.</p></Act></details>}
+          {crew.filter(c=>c.consent==='accepté').length>=2 && <details className="record"><summary>Proposer le partage de la découverte</summary><Act view="expeditions" op="collectif-partage" row={e} label="Soumettre cette répartition">{crew.filter(c=>c.consent==='accepté').map(c=><label key={c.person}>{c.name}<input type="number" min={0} max={rewardTotal} required name={'part_'+c.person} defaultValue={shares.find(s=>s.person===c.person)?.points??0}/></label>)}<p>Total · {rewardTotal} points. Toute modification exige de nouvelles signatures.</p></Act></details>}
           {crew.length<6 && <details className="record"><summary>Inviter un membre</summary><Act view="expeditions" op="collectif-inviter" row={e} label="Proposer ce rôle"><Select name="personne" label="Personnage" items={contacts.map(c=>[c.id,c.name])} required/><label>Rôle proposé<input name="role" minLength={2} maxLength={80} required/></label></Act></details>}
           {crew.some(c=>c.person!==p.id && c.consent==='accepté' && c.profession==='EXPLORATEUR') && <Act view="expeditions" op="collectif-relève" row={e} label="Proposer une relève"><Select name="personne" label="Explorateur volontaire" items={crew.filter(c=>c.person!==p.id && c.consent==='accepté' && c.profession==='EXPLORATEUR').map(c=>[c.person,c.name])} required/></Act>}
           <details className="record"><summary>Annuler la préparation</summary><Act view="expeditions" op="collectif-annuler" row={e} label="Annuler ce projet"/></details>

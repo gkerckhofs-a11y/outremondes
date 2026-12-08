@@ -14,7 +14,8 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Fonction officielle ou haute fonction active | +1 ou +2 Aura | Validé en recette. 2 pour un acte officiel accompli comme chef de Maison ou chef d’une tradition, 1 pour un autre mandat raccordé. Le montant le plus élevé est réglé à la clôture, avec un plafond de 2 pour toutes les primes de fonction du cycle. Politiques fermées par défaut. |
 | Œuvre ou recherche majeure | +3, ou +8 si exceptionnelle | Validé en recette. La Régie qualifie une œuvre ayant changé le prestige ou une recherche achevée avec résultat. La qualification exceptionnelle exige un motif et une preuve référencée. Un seul versement par œuvre ou recherche. Politiques fermées par défaut. |
 | Première découverte reconnue d’un système inédit | +15 Aura pour tout l’équipage | Montant d’essai codé, parts convenues et signées avant le départ. Plafond de 15 sur l’ensemble de la mission. |
-| Découverte d’une planète, d’un passage ou d’un objet | À fixer | Parcours de reconnaissance de monde sans prime automatique. |
+| Première planète reconnue dans un système déjà connu | +3 Aura pour tout l’équipage | Validé en recette. Parts signées avant le départ, seuil unique par planète, sans cumul avec la prime de premier système. Politique fermée par défaut. |
+| Découverte d’un passage ou d’un objet | À fixer | Barème et preuve à définir. |
 | Exploit exceptionnel | +1 à +5 Aura ou montant de l’événement | Proposition, preuve et décision Régie. |
 | Décès reconnu | Solde restant éteint | Validé et codé. Les mises déposées restent dans leur vote ; une récompense acquise mais non versée est perdue. |
 

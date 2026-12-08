@@ -1,7 +1,7 @@
 import { publicWorlds } from './atlas'
 import { individualModule } from './individual-modules'
 import { systems } from './gate-network'
-import { prepareCollectiveDiscovery } from './collective-discoveries'
+import { discoveryShareTotal, prepareCollectiveDiscovery } from './collective-discoveries'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { civilPresence } from './civil-travel'
 import { economyTest, openForOrders, personalAccount, post } from './economy-ledger'
@@ -98,8 +98,8 @@ export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Rec
   if(f.operation==='collectif-départ') {
     requireThat(e.leader===p.id && p.profession==='EXPLORATEUR' && e.state==='préparation' && f.accord==='oui','départ','Le chef habilité doit confirmer l’appareillage.')
     requireThat(!e.proposed_leader && !await one(db,"SELECT 1 FROM collective_crew_v51 WHERE expedition=$1 AND consent='invité'",[e.id]),'équipage','Les invitations et la relève doivent être résolues avant le départ.')
-    const shares=await rows(db,'SELECT * FROM collective_reward_shares_v51 WHERE expedition=$1',[e.id])
-    requireThat(shares.length===crew.length && shares.every(s=>s.signed_at && crew.some(c=>c.person===s.person)) && shares.reduce((n,s)=>n+s.points,0)===15,'partage','Chaque membre doit signer le partage de 15 points avant le départ.')
+    const total = await discoveryShareTotal(db,e.id), shares=await rows(db,'SELECT * FROM collective_reward_shares_v51 WHERE expedition=$1',[e.id])
+    requireThat(shares.length===crew.length && shares.every(s=>s.signed_at && crew.some(c=>c.person===s.person)) && shares.reduce((n,s)=>n+s.points,0)===total,'partage',`Chaque membre doit signer le partage de ${total} points avant le départ.`)
     const funds=await rows(db,"SELECT * FROM collective_funding_v51 WHERE expedition=$1 AND state='réservé' ORDER BY id",[e.id])
     for(const [asset,cost] of Object.entries(collectiveBudget)) requireThat(funds.filter(x=>x.asset===asset).reduce((n,x)=>n+x.units,0)===cost,'budget','Le budget doit être intégralement réservé.')
     for(const x of funds) {

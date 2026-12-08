@@ -1,3 +1,4 @@
+import { discoveryShareTotal } from './collective-discoveries'
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { economyTest, openForOrders } from './economy-ledger'
 import { mayContact, profile, uuid, visitor } from './professional'
@@ -52,8 +53,8 @@ export async function collectiveAction(db: Db, a: Actor, f: Fields) {
     } else if (f.operation === 'collectif-partage') {
       requireThat(e.leader === p.id, 'mandat', 'Le chef propose le partage.')
       const crew=await rows(db,"SELECT person FROM collective_crew_v51 WHERE expedition=$1 AND consent='accepté' ORDER BY person",[id])
-      const shares=crew.map(c=>({person:c.person,raw:f['part_'+c.person]}))
-      requireThat(shares.length>=2 && shares.every(s=>/^\d+$/.test(s.raw||'') && Number(s.raw)<=15) && shares.reduce((n,s)=>n+Number(s.raw),0)===15, 'partage', 'Répartissez exactement 15 points entre les membres ayant accepté, avec zéro possible.')
+      const total = await discoveryShareTotal(db,id), shares=crew.map(c=>({person:c.person,raw:f['part_'+c.person]}))
+      requireThat(shares.length>=2 && shares.every(s=>/^\d+$/.test(s.raw||'') && Number(s.raw)<=total) && shares.reduce((n,s)=>n+Number(s.raw),0)===total, 'partage', `Répartissez exactement ${total} points entre les membres ayant accepté, avec zéro possible.`)
       await db.query('DELETE FROM collective_reward_shares_v51 WHERE expedition=$1',[id])
       for (const s of shares) await db.query('INSERT INTO collective_reward_shares_v51(expedition,person,points) VALUES($1,$2,$3)',[id,s.person,Number(s.raw)])
     } else if (f.operation === 'collectif-signer-partage') {

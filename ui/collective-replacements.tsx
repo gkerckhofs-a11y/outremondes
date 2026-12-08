@@ -50,10 +50,10 @@ export async function CrewReplacement({ p, project, contacts, crew, shares }: {
       <Select name="volontaire" label="Volontaire" items={contacts} required/>
       <fieldset><legend>Répartir {available} points d’Aura, dont la part du membre sortant</legend>
         {crew.map(member => <label key={member.person}>{member.name}
-          <input type="number" min={0} max={15} required name={'part_' + member.person}
+          <input type="number" min={0} max={available} required name={'part_' + member.person}
             defaultValue={shares.find(share => share.person === member.person)?.points ?? 0}/>
         </label>)}
-        <label>Volontaire<input name="part_volontaire" type="number" min={0} max={15} defaultValue={0} required/></label>
+        <label>Volontaire<input name="part_volontaire" type="number" min={0} max={available} defaultValue={0} required/></label>
       </fieldset>
     </Act>
   </details>

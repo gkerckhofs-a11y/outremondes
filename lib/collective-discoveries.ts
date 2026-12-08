@@ -4,17 +4,24 @@ import { auraEnabled, awardAura } from './aura'
 import { economyTest } from './economy-ledger'
 import { uuid } from './professional'
 
+const newSystemReward = 15
+
+async function publicSystem(db: Db, system: string) {
+  return catalogue.systems.some(entry => entry.name.toLowerCase() === system.toLowerCase())
+    || Boolean(await one(db, 'SELECT 1 FROM collective_discoveries_v51 WHERE lower(system_name)=lower($1) AND published_at IS NOT NULL', [system]))
+    || Boolean(await one(db, 'SELECT 1 FROM fiefs WHERE lower(system_name)=lower($1) AND atlas_visible_v51(id)', [system]))
+}
+
 async function hiddenTarget(db: Db, world: string, kind: string) {
-  const target = await one(db, 'SELECT id,system_name FROM fiefs WHERE id=$1 AND NOT atlas_visible_v51(id)', [world])
+  const target = await one<{id: string; system_name: string}>(db, 'SELECT id,system_name FROM fiefs WHERE id=$1 AND NOT atlas_visible_v51(id)', [world])
   requireThat(target, 'découverte', 'La cible doit être un monde encore caché dans l’Atlas de recette.')
-  if (kind === 'système') {
-    const knownSystem = catalogue.systems.some(system => system.name.toLowerCase() === target.system_name.toLowerCase())
-    const published = await one(db, 'SELECT 1 FROM collective_discoveries_v51 WHERE lower(system_name)=lower($1) AND published_at IS NOT NULL', [target.system_name])
-    requireThat(!knownSystem && !published && !await one(db,
-      'SELECT 1 FROM fiefs WHERE lower(system_name)=lower($1) AND atlas_visible_v51(id)', [target.system_name]),
-      'découverte', 'Le système figure déjà au registre public.')
-  }
+  if (kind === 'système') requireThat(!await publicSystem(db, target.system_name), 'découverte', 'Le système figure déjà au registre public.')
   return target
+}
+
+export async function discoveryShareTotal(db: Db, expedition: string) {
+  const discovery = await one<{reward_points: number | null}>(db, 'SELECT reward_points FROM collective_discoveries_v51 WHERE expedition=$1', [expedition])
+  return discovery?.reward_points ?? newSystemReward
 }
 
 export async function prepareCollectiveDiscovery(db: Db, fields: Fields, expedition: string, missionWorld: string) {
@@ -23,9 +30,16 @@ export async function prepareCollectiveDiscovery(db: Db, fields: Fields, expedit
   requireThat(['monde', 'système'].includes(kind) && fields.cible !== missionWorld,
     'découverte', 'Choisissez une cible distincte du lieu de départ.')
   const target = await hiddenTarget(db, fields.cible, kind)
-  await db.query(`INSERT INTO collective_discoveries_v51(expedition,world,system_name,kind,dossier,public_notice)
-    VALUES($1,$2,$3,$4,$5,$6)`, [expedition, target.id, target.system_name, kind,
-    field(fields, 'dossier', 4000), field(fields, 'notice', 1000)])
+  const reward = kind === 'monde' && await auraEnabled(db) && await publicSystem(db, target.system_name)
+    ? await one<{points: number; version: string}>(db, "SELECT points,version FROM aura_action_policies WHERE enabled AND code='premiere-planete'")
+    : undefined
+  await db.query(`INSERT INTO collective_discoveries_v51(expedition,world,system_name,kind,dossier,public_notice,reward_points,reward_policy)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [expedition, target.id, target.system_name, kind,
+    field(fields, 'dossier', 4000), field(fields, 'notice', 1000), reward?.points ?? null, reward?.version ?? null])
+  if (reward) {
+    await db.query('DELETE FROM collective_reward_shares_v51 WHERE expedition=$1', [expedition])
+    await db.query('UPDATE collective_expeditions_v51 SET revision=revision+1 WHERE id=$1', [expedition])
+  }
 }
 
 export async function collectiveDiscoveryStaff(db: Db, actor: Actor, fields: Fields) {
@@ -52,11 +66,12 @@ export async function collectiveDiscoveryStaff(db: Db, actor: Actor, fields: Fie
   requireThat(!existing, 'découverte', 'Cette première découverte a déjà été reconnue.')
   const sciences = field(fields, 'sciences', 500)
   const gates = field(fields, 'passeurs', 500)
-  if (record.kind === 'système') {
+  const reward = record.kind === 'système' ? newSystemReward : record.reward_points
+  if (reward) {
     requireThat(await auraEnabled(db), 'aura_inactive', 'Ouvrez le registre Aura de recette.')
-    const shares = await rows(db, 'SELECT person,points,signed_at FROM collective_reward_shares_v51 WHERE expedition=$1', [id])
+    const shares = await rows(db, 'SELECT person,points,signed_at FROM collective_reward_shares_v51 WHERE expedition=$1 ORDER BY person', [id])
     requireThat(shares.length >= 2 && shares.every(share => share.signed_at) &&
-      shares.reduce((sum, share) => sum + share.points, 0) === 15, 'partage', 'Le partage signé doit totaliser 15 points.')
+      shares.reduce((sum, share) => sum + share.points, 0) === reward, 'partage', `Le partage signé doit totaliser ${reward} points.`)
     for (const share of shares) {
       if (!share.points || await one(db, 'SELECT 1 FROM aura_death_recognitions WHERE person=$1', [share.person])) continue
       await awardAura(db, share.person, share.points, 'découverte/' + id + '/' + share.person, 'Première découverte reconnue')

@@ -311,6 +311,64 @@ test('Première découverte reconnue une fois, notice publique seulement sur dem
   assert.equal(world.holder,null)
   assert.equal(world.recruiting,null)
 })
+test('Première planète d’un système connu · partage de 3 signé avant départ et prime versée une seule fois', async()=>{
+  const project=randomUUID(), world='recette-premiere-planete', owner=personalAccount(f.cartographer.person)
+  const run=async(actor:typeof f.cartographer,operation:string,fields:Fields={})=>{
+    const current=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
+    return play(actor,{id:project,operation,cycle:'1',version:String(current?.revision??0),...fields})
+  }
+  await pool().query(`INSERT INTO fiefs(id,name,system_name) SELECT $1,'Aube du Levant',system_name FROM fiefs WHERE id=$2`,[world,a0])
+  await pool().query("UPDATE aura_action_policies SET enabled=true WHERE code='premiere-planete'")
+  await transaction(async db=>{
+    await awardAura(db,f.cartographer.person,8,'recette/premiere-planete','Dotation de recette')
+    await post(db,{id:'recette/premiere-planete-stocks',cycle:1,kind:'recette',label:'Dotation de recette',detail:{}},[
+      {asset:'C',units:6,from:'source:recette',to:owner},
+      {asset:'V',units:3,from:'source:recette',to:owner,fief:a0},
+      {asset:'A',units:3,from:'source:recette',to:owner,fief:a0},
+    ])
+  })
+  for(const person of [f.cartographer.person,f.scholar.person])
+    await pool().query('INSERT INTO civil_locations(person,initial_world,world) VALUES($1,$2,$2) ON CONFLICT(person) DO UPDATE SET world=$2',[person,a0])
+  await run(f.cartographer,'collectif-créer',{titre:'Première planète de recette',piste:f.lead})
+  await run(f.cartographer,'collectif-inviter',{personne:f.scholar.person,role:'Analyse'})
+  await run(f.scholar,'collectif-répondre',{choix:'accepté'})
+  const previous={['part_'+f.cartographer.person]:'8',['part_'+f.scholar.person]:'7'}
+  await run(f.cartographer,'collectif-partage',previous)
+  for(const actor of [f.cartographer,f.scholar]) await run(actor,'collectif-signer-partage',{accord:'oui'})
+  const dossier={id:project,operation:'collectif-autoriser-mission',monde:a0,source:'Mission planétaire de recette',
+    cible:world,dossier:'Cartographie confidentielle',notice:'Une nouvelle planète est reconnue.'}
+  await assert.rejects(greffe(f.staff,{...dossier,type_decouverte:'système'}),{code:'découverte'})
+  await greffe(f.staff,{...dossier,type_decouverte:'monde'})
+  assert.equal((await pool().query('SELECT reward_points FROM collective_discoveries_v51 WHERE expedition=$1',[project])).rows[0].reward_points,3)
+  assert.equal((await pool().query('SELECT count(*)::int AS n FROM collective_reward_shares_v51 WHERE expedition=$1',[project])).rows[0].n,0)
+  await assert.rejects(run(f.cartographer,'collectif-partage',previous),{code:'partage'})
+  await run(f.cartographer,'collectif-partage',{['part_'+f.cartographer.person]:'2',['part_'+f.scholar.person]:'1'})
+  await run(f.cartographer,'collectif-signer-partage',{accord:'oui'})
+  await assert.rejects(run(f.cartographer,'collectif-départ',{accord:'oui'}),{code:'partage'})
+  await run(f.scholar,'collectif-signer-partage',{accord:'oui'})
+  for(const [ressource,quantite] of [['C','6'],['V','3'],['A','3'],['I','8']])
+    await run(f.cartographer,'collectif-financer',{ressource,quantite,accord:'oui',contribution:randomUUID(),compte:'personnel',depot:a0})
+  await run(f.cartographer,'collectif-départ',{accord:'oui'})
+  const decision={id:project,operation:'collectif-reconnaître-découverte',sciences:'Relu et reconnu',passeurs:'Coordonnées vérifiées'}
+  await assert.rejects(greffe(f.staff,decision),{code:'découverte'})
+  for(let phase=1;phase<=3;phase++){
+    await run(f.cartographer,'collectif-contribuer-phase',{competence:'CARTOGRAPHIE'})
+    await run(f.scholar,'collectif-contribuer-phase',{competence:'RECHERCHE'})
+    await run(f.cartographer,'collectif-confirmer-phase')
+  }
+  const wallet = (p: typeof f.cartographer) => auraBalance(pool(),p,p.person)
+  const before=await Promise.all([wallet(f.cartographer),wallet(f.scholar)])
+  await greffe(f.staff,decision)
+  await assert.rejects(greffe(f.staff,decision),{code:'découverte'})
+  assert.equal((await wallet(f.cartographer))?.total,before[0]!.total+2)
+  assert.equal((await wallet(f.scholar))?.total,before[1]!.total+1)
+  assert.equal((await pool().query("SELECT coalesce(sum((detail->>'units')::int),0)::int AS n FROM eco_operations WHERE id LIKE $1", ['aura/attribution/découverte/'+project+'/%'])).rows[0].n,3)
+  assert.deepEqual(await publicWorlds(pool(),world),[])
+  await run(f.cartographer,'collectif-demander-publication',{accord:'oui'})
+  await greffe(f.staff,{id:project,operation:'collectif-publier-découverte'})
+  assert.equal((await publicWorlds(pool(),world))[0].id,world)
+  assert.equal((await wallet(f.cartographer))?.total,before[0]!.total+2)
+})
 test('La restauration conserve équipage, accords, pauses, rapports et dépenses sans réexécution',async()=>{
   const copy=await snapshot(pool()), clusterCopy=await startCluster()
   const destination=new pg.Pool({connectionString:clusterCopy.url})
