@@ -156,3 +156,20 @@ test('Sauvegarde et restauration conservent le registre I et les dons sans refai
     await restored.stop()
   }
 })
+
+test('La base refuse toute coexistence de PA actifs et d’Aura ouverte', async () => {
+  await assert.rejects(pool().query(`INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
+    VALUES('pa',true,'{}',$1)`,[fixture.staff.id]),/PA ne peuvent être ouverts/)
+  await pool().query('UPDATE aura_settings SET enabled=false')
+  await pool().query(`INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
+    VALUES('pa',true,'{}',$1)`,[fixture.staff.id])
+  await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'),/Fermez les PA/)
+  await pool().query("UPDATE individual_module_settings SET enabled=false WHERE module='pa'")
+  await pool().query('UPDATE aura_settings SET enabled=true')
+  await pool().query('UPDATE aura_settings SET enabled=false')
+  await pool().query("INSERT INTO eco_cycles(number,state,starts,ends) VALUES(91,'ouvert',now()-interval '1 day',now()+interval '1 day')")
+  await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(91,'pa','{}')")
+  await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'),/Fermez les PA/)
+  await pool().query("DELETE FROM individual_cycle_modules WHERE cycle=91 AND module='pa'")
+  await pool().query('UPDATE aura_settings SET enabled=true')
+})

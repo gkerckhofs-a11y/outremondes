@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { readFile, readdir } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
+import pg from 'pg'
+import { restore, snapshot } from '../lib/backup'
 import { auraBalance } from '../lib/aura'
 import { claimMeetingSeal, hostMeetingClaims, hostSeal, issueMeetingSeal, meetingSealPreview, revokeMeetingSeal } from '../lib/aura-meetings'
 import { checkBooks } from '../lib/economy-ledger'
@@ -107,4 +110,21 @@ test('Deux présences, code incorrect, invitation absente et hors fenêtre ne cr
   assert.equal((await one(pool(),"SELECT count(*)::int n FROM aura_meeting_claims WHERE event=$1 AND state='rewarded'",[event]))?.n,0)
   await pool().query("UPDATE gn_events SET ends_at=now()-interval '1 minute' WHERE event=$1",[event])
   await assert.rejects(claim(f.member,token), {code:'aura_présence'})
+})
+
+test('La reprise après sauvegarde conserve QR, présences et gains sans duplication', async () => {
+  const copy=await snapshot(pool()), restored=await startCluster()
+  const destination=new pg.Pool({connectionString:restored.url})
+  try {
+    await destination.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
+    for(const name of (await readdir('migrations')).filter(n=>n.endsWith('.sql')).sort()) {
+      await destination.query(await readFile('migrations/'+name,'utf8'))
+      await destination.query('INSERT INTO migrations(name) VALUES($1)',[name])
+    }
+    await destination.query("INSERT INTO campaign(kind) VALUES('test')")
+    await restore(destination,copy)
+    const roundtrip=await snapshot(destination)
+    for(const table of ['aura_meeting_rules','aura_meeting_seals','aura_meeting_claims','eco_moves'])
+      assert.deepEqual(roundtrip.data[table],copy.data[table],table)
+  } finally { await closeTestPool(destination); await restored.stop() }
 })

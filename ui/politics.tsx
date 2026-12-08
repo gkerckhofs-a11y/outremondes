@@ -18,6 +18,8 @@ import { catalogue } from '../lib/catalogue'
 import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
 import { auraEnabled } from '../lib/aura'
+import { auraPollOutcome, auraPollPolicy, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
+import { auraBalance } from '../lib/aura'
 
 const home = '/jeu/politique'
 const sections = {
@@ -160,15 +162,28 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       {d.kind==='loi'&&d.state==='débat'&&(rep||sovereign)&&new Date(d.debate_until)<=new Date()&&<Panel title="Ouvrir le scrutin impérial"><Command op="ouvrir" id={d.id} back={href}><Btn>Soumettre cette version aux deux chambres</Btn></Command></Panel>}
       {await Promise.all(polls.map(async p=>{
         const tally=(await one(db,totals,[p.id]))!
+        const weighted=await auraPollPolicy(db,p.id)
+        const own=weighted ? await ownAuraBallot(db,a,p.id) : null
+        const mises=weighted ? await ownAuraMises(db,a,p.id) : []
+        const wallet=weighted ? await auraBalance(db,a,m.person) : null
+        const outcome=weighted&&p.result&&p.result!=='caduc' ? await auraPollOutcome(db,p.id) : null
         const myPoll=d.kind==='loi' ? rep?.seat===p.my_seat : p.constituency===m.house
         return <Panel key={p.id} title={d.kind==='loi'?label(p.constituency)+(p.round===2?' · Réexamen':''):'Conseil de '+(p.constituency===d.first_house?d.first_name:d.second_name)}>
-          <p>{tally.registered} inscrits · {d.kind==='loi'?'Majorité requise '+(Math.floor(tally.registered/2)+1):'Quorum '+Math.ceil(tally.registered/2)} · Clôture le {when(p.closes_at)} (Bruxelles).</p>
+          <p>{tally.registered} inscrits · {weighted ? `Quorum ${weighted.quorum_numerator}/${weighted.quorum_denominator} des inscrits · Seuil ${weighted.majority_numerator}/${weighted.majority_denominator} de l’Aura engagée` : d.kind==='loi'?'Majorité requise '+(Math.floor(tally.registered/2)+1):'Quorum '+Math.ceil(tally.registered/2)} · Clôture le {when(p.closes_at)} (Bruxelles).</p>
           {p.diplomat&&<p>Mandat de signature proposé à {p.diplomat}, valable jusqu’au {when(p.mandate_until)}.</p>}
-          {p.result ? <><p><strong>{p.result}</strong> · {tally.yes} pour · {tally.no} contre · {tally.abstentions} abstention(s).</p>
-            {d.kind==='loi'&&p.result!=='caduc'&&<details><summary>Votes par siège</summary><ul>{(await rows(db,'SELECT seat,ballot FROM political_voters WHERE poll=$1 ORDER BY seat',[p.id])).map(v=><li key={v.seat}>{label(v.seat)} · {v.ballot||'aucun bulletin'}</li>)}</ul></details>}</> :
-            myPoll&&p.my_seat&&<Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
+          {p.result ? <><p><strong>{p.result}</strong>{weighted ?
+            outcome?.showTotals && outcome.yesPeople>=2 && outcome.noPeople>=2 ? ` · ${outcome.yes} I pour · ${outcome.no} I contre` : ' · mises individuelles privées' :
+            ` · ${tally.yes} pour · ${tally.no} contre · ${tally.abstentions} abstention(s)`}.</p>
+            {weighted&&own&&<details><summary>Mon bulletin privé · {own.units} I engagés</summary><p>{own.choice}</p><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} I · {when(x.created_at)}</li>)}</ul></details>}
+            {!weighted&&d.kind==='loi'&&p.result!=='caduc'&&<details><summary>Votes par siège</summary><ul>{(await rows(db,'SELECT seat,ballot FROM political_voters WHERE poll=$1 ORDER BY seat',[p.id])).map(v=><li key={v.seat}>{label(v.seat)} · {v.ballot||'aucun bulletin'}</li>)}</ul></details>}</> :
+            myPoll&&p.my_seat&&(weighted ? <Command op="voter" id={d.id} values={{scrutin:p.id,mise_ref:randomUUID()}} back={href}>
+              <p>{own ? `Votre choix · ${own.choice} · ${own.units} I engagés.` : 'Votre voix est ouverte.'} Votre solde disponible : {wallet?.available ?? 0} I. Une mise engagée est définitive ; vous pourrez l’augmenter dans le même camp jusqu’à la clôture.</p>
+              {mises.length>0&&<details><summary>Mes mises précédentes</summary><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} I · {when(x.created_at)}</li>)}</ul></details>}
+              <label>Mise additionnelle en I (vide pour s’abstenir)<input name="mise" type="number" min="1" step="1" max={wallet?.available || undefined}/></label>
+              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div>
+            </Command> : <Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
               <p>{p.my_vote?'Votre bulletin actuel · '+p.my_vote:'Votre voix est ouverte.'} Vous pouvez modifier votre choix jusqu’à la clôture.</p>
-              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>}
+              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>)}
           {p.signed_at?<p>Signé par {p.signed_name} le {when(p.signed_at)}.</p>:
             ['débat','signé'].includes(d.state)&&p.result==='adopté'&&p.delegate===a.id&&new Date(p.mandate_until)>new Date()&&
               <Command op="signer" id={d.id} back={href}><Btn>Signer cette version au nom de ma Maison</Btn></Command>}

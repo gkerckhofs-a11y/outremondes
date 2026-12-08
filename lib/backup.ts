@@ -44,6 +44,7 @@ const individualMigrations = {
   '049-dynasties-casting.sql': ['dynasty_batches','dynasty_roles','dynasty_briefings','dynasty_court_relations','casting_requests'],
   '052-aura-v51.sql': ['aura_settings','aura_wallets','aura_reservations','aura_gifts','aura_snapshots'],
   '053-aura-rencontres-v51.sql': ['aura_meeting_rules','aura_meeting_seals','aura_meeting_claims'],
+  '054-aura-scrutins-v51.sql': ['aura_poll_policies','aura_ballots','aura_ballot_mises'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),

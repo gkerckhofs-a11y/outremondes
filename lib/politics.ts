@@ -1,6 +1,7 @@
 import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
 import { createHash } from 'node:crypto'
 import { auraEnabled, decideAuraGift, offerAuraGift } from './aura'
+import { auraPollOutcome, auraPollPolicy, commitAuraBallot } from './aura-votes'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
 export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,
@@ -48,8 +49,10 @@ export async function settlePolitics(db: Db) {
     WHERE p.result IS NULL AND p.closes_at<=now() AND t.state IN ('vote','débat') ORDER BY p.document,p.constituency`)
   for (const p of due) {
     const count = (await one(db,totals,[p.id]))!
-    const accepted = p.kind === 'loi' ? count.yes > count.registered / 2 :
-      count.registered > 0 && count.turnout >= Math.ceil(count.registered/2) && count.yes > count.no
+    const policy = await auraPollPolicy(db,p.id)
+    const accepted = policy ? (await auraPollOutcome(db,p.id)).accepted :
+      p.kind === 'loi' ? count.yes > count.registered / 2 :
+        count.registered > 0 && count.turnout >= Math.ceil(count.registered/2) && count.yes > count.no
     await db.query('UPDATE political_polls SET result=$2 WHERE id=$1',[p.id,accepted?'adopté':'rejeté'])
     await audit(db,null,'politique.clôture',p.id,accepted?'adopté':'rejeté')
   }
@@ -212,11 +215,17 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   } else if(op==='voter') {
     const choice=field(f,'choix',12)
     need(['pour','contre','abstention'].includes(choice) && ['vote','débat'].includes(doc.state),'Vote indisponible.')
+    const pollId=idField(f,'scrutin')
+    if(await auraPollPolicy(db,pollId)) {
+      const units=choice==='abstention' && !f.mise ? 0 : Number(f.mise)
+      await commitAuraBallot(db,a,pollId,docId,choice as 'pour'|'contre'|'abstention',units,idField(f,'mise_ref'))
+      return home+'?dossier='+docId
+    }
     const vote=await one(db,`UPDATE political_voters v SET ballot=$1 FROM political_polls p
       WHERE p.id=$2 AND p.document=$3 AND v.poll=p.id AND v.account=$4 AND p.result IS NULL AND p.closes_at>now()
       AND ((p.constituency=$5 AND $6 IN ('alliance','serment')) OR ($6='loi' AND EXISTS(
         SELECT 1 FROM political_seats s WHERE s.seat=v.seat AND s.holder=v.account AND (s.chamber<>'lords' OR s.seat=$5))))
-      RETURNING v.seat`,[choice,idField(f,'scrutin'),docId,a.id,m.house,doc.kind])
+      RETURNING v.seat`,[choice,pollId,docId,a.id,m.house,doc.kind])
     need(vote,'Vous ne disposez pas de voix dans ce scrutin ouvert.')
     return home+'?dossier='+docId
   } else if(op==='signer') {

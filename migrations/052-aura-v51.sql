@@ -18,6 +18,25 @@ CREATE TABLE aura_settings (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE FUNCTION prevent_aura_pa_overlap() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_TABLE_NAME='aura_settings' THEN
+    IF NEW.enabled AND (
+      EXISTS(SELECT 1 FROM individual_module_settings WHERE module='pa' AND enabled) OR
+      EXISTS(SELECT 1 FROM individual_cycle_modules m JOIN eco_cycles c ON c.number=m.cycle
+        WHERE m.module='pa' AND c.state='ouvert' AND statement_timestamp()>=c.starts AND statement_timestamp()<c.ends)
+    ) THEN RAISE EXCEPTION 'Fermez les PA avant de mettre en service l’Aura.'; END IF;
+  ELSIF TG_TABLE_NAME='individual_module_settings' THEN
+    IF NEW.module='pa' AND NEW.enabled AND EXISTS(SELECT 1 FROM aura_settings WHERE enabled)
+    THEN RAISE EXCEPTION 'Les PA ne peuvent être ouverts avec l’Aura.'; END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER aura_without_pa BEFORE INSERT OR UPDATE ON aura_settings
+  FOR EACH ROW EXECUTE FUNCTION prevent_aura_pa_overlap();
+CREATE TRIGGER pa_without_aura BEFORE INSERT OR UPDATE ON individual_module_settings
+  FOR EACH ROW EXECUTE FUNCTION prevent_aura_pa_overlap();
+
 CREATE TABLE aura_wallets (
   person uuid PRIMARY KEY REFERENCES people(id),
   closed_at timestamptz,
