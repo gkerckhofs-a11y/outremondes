@@ -23,6 +23,7 @@ import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { canIllustrateWiki, illustrationMandate, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiCoauthorList, wikiIllustratorList } from '../lib/wiki-editorial'
 import { editorial, publicWorks } from '../lib/community'
+import { complainteAuraPrice } from '../lib/edition-aura'
 import { getPerson } from '../lib/characters'
 import {
   Empty,
@@ -435,7 +436,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
     EXISTS(SELECT 1 FROM edition_coauthors c WHERE c.work=e.work AND c.version=e.version AND c.account=$1) OR
     EXISTS(SELECT 1 FROM edition_illustrators i WHERE i.work=e.work AND i.version=e.version AND i.account=$1)
   )`
-  const [target, withdrawn, rr, rights, illustrator, notes] = await Promise.all([
+  const [target, withdrawn, rr, rights, illustrator, notes, complaintePrice] = await Promise.all([
     workId ? one(db, publicWorks + ' AND w.id::text=$1', [workId]) : undefined,
     passage ? one(db, 'SELECT 1 FROM works WHERE id=$1 AND hidden', [passage.id]) : undefined,
     rows(db, `SELECT e.*,w.category,w.public_version,${editionImageList},${wikiCoauthorList},${wikiIllustratorList},
@@ -448,6 +449,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
        ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work
        WHERE (NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (e.author=$1 OR w.category=ANY($2::text[]))
        ORDER BY n.created_at`, args),
+    complainteAuraPrice(db),
   ])
   const picked = q.edition
     ? rr.find((x) => x.work === q.ouvrage && String(x.version) === q.edition)
@@ -517,10 +519,11 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           />
           <div className="actions">
             <Btn choice="brouillon">Garder en brouillon</Btn>
-            {!(category && wikiByCategory.has(category)) &&
+            {!(category && wikiByCategory.has(category)) && !(category==='Complainte' && complaintePrice) &&
               <Btn choice="proposer" quiet>Soumettre à relecture</Btn>}
           </div>
           {category && wikiByCategory.has(category) && <p>Enregistrez un brouillon pour inviter des coauteurs ou des illustrateurs. Chaque nouvelle rédaction demande de nouvelles signatures.</p>}
+          {complaintePrice && (!category || category==='Complainte') && <p>Pour une complainte, enregistrez d’abord le brouillon. La parution officielle se confirme depuis la version enregistrée.</p>}
         </Form>
       </Panel></div>}
       {editing && !writable && <p className="panel">La rédaction de cette notice est indisponible pour votre personnage.</p>}
@@ -539,6 +542,8 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           const mayIllustrate = illustrator && (isAuthor ? canWrite(e.category) : illustrators.some(artist => artist.account === a.id))
           const back = editionPath(e.work, e.version)
           const values = { ouvrage: e.work, version: e.version, revision: e.wiki_revision }
+          const price=e.category==='Complainte' ? complaintePrice : null
+          const terms=price?.terms
           return <details className="record" key={e.work + e.version} id={editionAnchor(e.work, e.version)} open={picked === e}>
             <summary>
               {e.title} · v{e.version} · {e.state}
@@ -568,15 +573,20 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               <Form key={image.position} action="édition" back={back} values={{ ...values, position: image.position }}>
                 <Btn choice="retirer-fresque" quiet>Retirer la fresque « {image.caption} »</Btn>
               </Form>)}
-            {canWrite(e.category) && isAuthor && draft && accepted && (
+            {canWrite(e.category) && isAuthor && draft && accepted && (!price || terms) && (
               <Form
                 action="édition"
                 back={back}
-                values={values}
+                values={{...values,...(terms && {aura_version:terms.version,aura_points:terms.points})}}
               >
+                {terms && <label><input name="aura_accord" type="checkbox" value="oui" required/> Je réserve {terms.points} points d’Aura pour cette version. Ils seront débités à sa parution.</label>}
                 <Btn choice="soumettre">{section ? 'Signer et soumettre cette version' : 'Soumettre cette version'}</Btn>
               </Form>
             )}
+            {price && !terms && isAuthor && draft && <p>La parution officielle attend l’ouverture de son barème.</p>}
+            {isAuthor && e.category==='Complainte' && e.state==='soumis' && <Form action="édition" back={back} values={values}>
+              <Btn choice="retirer-soumission" quiet>Reprendre le brouillon</Btn>
+            </Form>}
             {isAuthor && draft && !accepted && <p>La relecture s’ouvre quand tous les coauteurs ont signé la version.</p>}
             {mayReview &&
               !isAuthor && !contributor && !e.illustrated &&

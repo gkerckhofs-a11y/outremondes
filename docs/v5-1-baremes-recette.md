@@ -26,7 +26,8 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Atelier et petite exploration personnelle | 0 | Maintien gratuit codé en recette, avec leurs contraintes existantes. |
 | Don et vente de gré à gré | Montant convenu | Codés en recette. Transfert de points existants contre des crédits fictifs, vivres, alliages, Nacre ou un objet personnel échangeable. |
 | Renseignement exact | 3, plus 1 crédit | Politique `V5.1-essai-1` codée, fermée par défaut, une mission par cycle. La proposition générale pour l’espionnage mécanique est de 3 à 8. |
-| Édition mécanique d’une complainte ou d’un ouvrage | 2 ou 3 | Valeurs proposées, distinctes de la rédaction gratuite. |
+| Parution officielle d’une complainte | 2 | Politique d’essai fermée par défaut. L’auteur réserve le coût de la version et le débit intervient à la parution après relecture. |
+| Édition mécanique d’un ouvrage | 3 | Proposition à rattacher aux ouvrages à effet de jeu. |
 | Recherche significative ou exceptionnelle | 2 à 5 ou 7 | Propositions, coût à fixer par modèle et à tester. |
 | Enquête ou expertise significative | 2 à 5 | Proposition par modèle. |
 | Sabotage à effet mécanique | 3 à 8 | Proposition, après définition du modèle et des consentements. |
