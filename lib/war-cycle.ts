@@ -9,6 +9,7 @@ import {effectAtFreeze} from './encounter-effects'
 import { cohortsEnabled, commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
 import { assignRetreats, battleVerdict, paidCount, resolveLand, type Army, type Order } from './war-resolver'
 import { freezeWarAura } from './war-aura'
+import { colonialPreparationValid, reconcileColonialAssaults } from './frontier-colony'
 
 export async function registerLegion(db: Db, cycle: number, house: string, place: string, source: string) {
   if (await one(db, 'SELECT 1 FROM war_units WHERE source=$1', [source])) return
@@ -132,7 +133,12 @@ export async function freezeWar(db: Db, cycle: number) {
         valid=Boolean(crew && transport && crew.revision===transport.command_revision && crew.warrant_revision===transport.warrant_revision &&
           passage && await warAuraPassage(db,cycle,carrier,passage))
       }
-      if (valid && !c.orbital && !carrier) valid=!localReason(terrain,c.place,c.house,c.mode,o.instructions)
+      if (valid && !c.orbital && !carrier) {
+        valid=!localReason(terrain,c.place,c.house,c.mode,o.instructions)
+        const objective=terrain.find(s=>s.id===target)
+        if (valid && o.instructions.action==='attaquer' && objective?.frontier)
+          valid=await colonialPreparationValid(db,cycle,o.army,objective.id)
+      }
     }
     permissions[o.army]=await freezeWarAura(db,cycle,o.army,valid)
   }
@@ -173,7 +179,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     return true
   }
   const maintained = new Set<string>(), retreat = new Map<string, string[]>(), quota = new Set<string>()
-  for (const s of sites) if (s.controller && s.holder && s.holder !== s.controller && reserve(s.controller, 1, false)) maintained.add(s.id)
+  for (const s of sites) if (s.controller && s.holder !== s.controller && (s.holder || s.frontier) && reserve(s.controller, 1, false)) maintained.add(s.id)
   const orbit=orbital ? await resolveOrbit(db,cycle,sites,fleets,maintainedForces.filter(g=>fleetIds.has(g.id)),armies,
     authorised,reserve,commands,modes,quota) : null
   for (const o of submitted) {
@@ -195,6 +201,9 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
       reason = order.carrier ? orbit?.actual.has(g.id) ? '' : 'Transport concordant indisponible.' : localReason(sites, g.origin, g.house, modes.get(g.house), order)
       const target = bySite.get(order.target || '')
       if (!reason && order.action === 'attaquer' && armies.some(p => p.origin === order.target && p.house === g.house)) reason = 'La cible est indisponible.'
+      if (!reason && order.action==='attaquer' && target?.frontier && !await one(db,`SELECT 1 FROM frontier_colonies_v51
+        WHERE requested_cycle=$1 AND army=$2 AND world=$3 AND state='préparée'`,[cycle,g.id,target.id]))
+        reason='L’installation de la colonie n’est pas réservée.'
       if (!reason && order.action === 'soutenir') {
         const main = byGroup.get(order.principal || '')
         if (!main || main.id === g.id || bySite.get(main.origin)?.system !== target?.system) reason = 'Le soutien est sans destinataire admissible.'
@@ -234,7 +243,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     if (bySite.get(site)!.holder !== h) charges.set(site, 1)
   }
   const restored: string[] = []
-  for (const s of sites) if (s.holder !== s.controller && s.holder && s.controller && !Object.hasOwn(land.captures, s.id)) {
+  for (const s of sites) if (s.holder !== s.controller && s.controller && (s.holder || s.frontier) && !Object.hasOwn(land.captures, s.id)) {
     const still = land.positions.some(p => p.place === s.id && byGroup.get(p.id)!.house === s.controller &&
       byGroup.get(p.id)!.units.some(u => u.paid && p.units.includes(u.id)))
     if (still && maintained.has(s.id)) charges.set(s.id, 1)
@@ -265,7 +274,9 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
   }
   for (const [id, controller] of controlling) if (bySite.get(id)!.controller !== controller) {
     const start = bySite.get(id)!
-    const applied = await db.query('UPDATE fiefs SET controller=$2 WHERE id=$1 AND holder=$3 AND controller=$4', [id, controller, start.holder, start.controller])
+    const applied = await db.query(`UPDATE fiefs SET controller=nullif($2,'') WHERE id=$1
+      AND holder IS NOT DISTINCT FROM nullif($3,'') AND controller IS NOT DISTINCT FROM nullif($4,'')`,
+      [id, controller, start.holder, start.controller])
     requireThat(applied.rowCount === 1, 'contrôle', 'Un titre ou contrôle du plateau gelé a changé depuis le gel.')
   }
   for (const [site, n] of charges) {
@@ -307,6 +318,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     await db.query('INSERT INTO war_reports VALUES($1,$2,$3,$4)', [cycle, g.id, g.house, result])
     reports.push({ groupe: g.id, house: g.house, ...result })
   }
+  await reconcileColonialAssaults(db,cycle,land.captures,land.positions)
   const liberated=new Set(land.positions.filter(p=>p.place && bySite.get(p.place)?.ancestral===byGroup.get(p.id)?.house
     && bySite.get(p.place)?.holder===byGroup.get(p.id)?.house && bySite.get(p.place)?.controller!==controlling.get(p.place)
     && controlling.get(p.place!)===byGroup.get(p.id)?.house).map(p=>p.id))

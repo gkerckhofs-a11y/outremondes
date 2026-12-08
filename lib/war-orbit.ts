@@ -4,6 +4,7 @@ import { activeMember, available, houseAccount, openForOrders, post, type Move }
 import { neighbours, systemById, systems } from './gate-network'
 import { commandRight, isLord, type MapSite } from './war-command'
 import { prepareWarAura } from './war-aura'
+import { replaceColonyPreparation } from './frontier-colony'
 import { resolveLand, battleVerdict, type Army, type Order, type Site } from './war-resolver'
 
 export const porters = 'guilde:passeurs'
@@ -143,6 +144,7 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
     return
   }
   const aura=await prepareWarAura(db,n,f.groupe,instructions)
+  await replaceColonyPreparation(db,n,f.groupe)
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority,aura_cost,aura_policy)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
     command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,

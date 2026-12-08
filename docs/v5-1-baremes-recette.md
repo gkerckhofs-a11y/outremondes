@@ -62,7 +62,7 @@ Les mises successives sont secrètes et définitives. Une unité d’Aura engag�
 | Réserve d’accueil et cibles connues | 4 accueils et 4 expansions par duché | Répartition validée. Recette avec un monde par profil de production dans chaque groupe. |
 | Revendication officielle | 2 cycles | Durée d’essai codée, déclaration publique et non exclusive. |
 | Résistance neutre | 1 par défaut, 2 ou 3 selon le monde | Réglage des cibles connues et simulation en Régie. Cinq rapports de force vérifiés dans le résolveur. Les ordres d’assaut contre la frontière restent à raccorder. |
-| Installation et occupation | 4 crédits + 2 unités de vivres + 2 alliages pour le chantier, 1 crédit de réserve d’occupation | Montants expérimentaux. Chantier d’un cycle au minimum après victoire, avec garnison et livraison. Rendement après l’investiture. |
+| Installation et occupation | 4 crédits + 2 unités de vivres + 2 alliages pour le chantier, 1 crédit de fret local, 1 crédit de réserve d’occupation | Montants expérimentaux. Après un assaut terrestre local, le chantier requiert un cycle au minimum, une garnison entretenue, un dépôt relié et la charte enregistrée. Investiture automatique à la clôture selon la décision de Guillaume. Rendement à l’ouverture suivante. |
 | Trésor diocésain | Dons, dépenses et pactes à montant signé en ressources ou crédits | Codés en recette, avec fonds et dépôts existants. |
 
 Le tableau reprend les valeurs proposées par le cahier. Les fourchettes et les actions signalées à intégrer nécessitent une politique par modèle et des essais avant de soumettre les valeurs définitives.

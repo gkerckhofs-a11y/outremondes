@@ -3,18 +3,26 @@ import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type
 import { activeMember, available, economyTest, houseAccount, latestCycle, openForOrders } from './economy-ledger'
 import type { Action, Order, Site } from './war-resolver'
 import { prepareWarAura, releaseWarAura } from './war-aura'
+import { prepareColonialAssault, replaceColonyPreparation } from './frontier-colony'
 
 export const warEnabled = async (db: Db) => await economyTest(db) && Boolean(await one(db, 'SELECT 1 FROM war_sites LIMIT 1'))
 export const cohortsEnabled = async (db: Db, cycle: number) => Boolean(await one(db,
   "SELECT 1 FROM individual_cycle_modules WHERE cycle=$1 AND module='cohortes'",[cycle]))
-export type MapSite = Site & { name: string; profile: string | null; protected: boolean }
+export type MapSite = Site & { name: string; profile: string | null; protected: boolean; frontier?: boolean }
 export async function warMap(db: Db, cycle: number): Promise<MapSite[]> {
-  return rows<MapSite>(db, `SELECT f.id,f.name,f.system_name AS system,f.holder,f.controller,f.ancestral,
+  return rows<MapSite>(db, `SELECT f.id,f.name,f.system_name AS system,coalesce(f.holder,'') AS holder,
+    coalesce(f.controller,'') AS controller,f.ancestral,
     coalesce(w.profile,r.profile) profile,(f.kind IN ('fermé','protégé') OR f.reserved_for IS NOT NULL OR
-      coalesce(w.opening<>'ouvert',false) OR f.holder IS NULL OR f.controller IS NULL) AS protected,
+      coalesce(w.opening<>'ouvert',false) OR (f.holder IS NULL OR f.controller IS NULL) AND NOT
+        coalesce(c.enabled AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id),false)) AS protected,
+    coalesce(c.enabled AND f.holder IS NULL,false) AS frontier,
+    CASE WHEN c.enabled AND f.holder IS NULL AND f.controller IS NULL THEN coalesce(d.strength,1) END AS "neutralResistance",
     EXISTS(SELECT FROM eco_buildings b WHERE b.fief=f.id AND b.kind='fortification' AND NOT b.damaged AND b.active_from<=$1) fort
     FROM war_sites s JOIN fiefs f ON s.fief=f.id LEFT JOIN welcome_worlds w ON w.fief=f.id
-    LEFT JOIN eco_world_records r ON r.fief=f.id ORDER BY f.id`, [cycle])
+    LEFT JOIN eco_world_records r ON r.fief=f.id
+    LEFT JOIN frontier_charters_v51 c ON c.world=f.id
+    LEFT JOIN LATERAL (SELECT strength FROM frontier_defences_v51 WHERE world=f.id ORDER BY revision DESC LIMIT 1) d ON true
+    ORDER BY f.id`, [cycle])
 }
 export const isLord = async (db: Db, member: { id?: string; house?: string }) => Boolean(await one(db,
   'SELECT 1 FROM titles WHERE person=$1 AND house=$2 AND ended_at IS NULL', [member.id, member.house]))
@@ -35,7 +43,10 @@ export function localReason(sites: MapSite[], origin: string, house: string, mod
   const here = sites.find(s => s.id === origin), to = sites.find(s => s.id === order.target)
   if (!here || here.protected) return 'La position de départ est indisponible.'
   if (order.action === 'tenir' || order.action === 'défendre') return ''
+  if (!here.holder && here.controller) return 'La garnison d’un chantier assure sa défense jusqu’à l’investiture.'
   if (!to || here.system !== to.system || to.protected) return 'Choisissez un fief ouvert du même système.'
+  if (!to.holder && !to.controller && !['attaquer','soutenir'].includes(order.action))
+    return 'Un monde neutre se conquiert par un assaut autorisé.'
   if (order.action === 'soutenir') {
     if (!order.principal || !order.side || origin === to.id && order.side === 'attaque') return 'Précisez le groupe principal et son opération.'
     return ''
@@ -156,7 +167,6 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   if(f.operation==='ordre' && action==='assiéger')requireThat(depot && await available(db,houseAccount(right.house),'A',depot)>=1,'alliages','Le siège demande un alliage dans le dépôt sélectionné.')
   const cost = (action==='assiéger'?2:action==='réorganiser'&&order.detach?.length?1:0) + Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
     Number(action === 'attaquer' && sites.find(s => s.id === order.target)?.holder !== right.house)
-  if(f.operation==='ordre')requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
   const revision = integer(f.version, 0, 2147483646), priority = integer(f.priorite || '100', 1, 999)
   const prior = await one(db, 'SELECT revision FROM war_orders WHERE cycle=$1 AND army=$2', [n, army])
   requireThat((prior?.revision || 0) === revision, 'version', 'Une version plus récente a été scellée. Relisez-la avant de la remplacer.')
@@ -167,6 +177,12 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
     return
   }
   const aura=await prepareWarAura(db,n,army,order)
+  await replaceColonyPreparation(db,n,army)
+  requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
+  if (order.action==='attaquer' && sites.some(s=>s.id===order.target && s.frontier)) {
+    requireThat(aura.cost,'aura-barème','Les conquêtes neutres nécessitent l’ouverture du barème de mobilisation en recette.')
+    await prepareColonialAssault(db,a,n,revision+1,army,right.house,order.target!,depot,cost)
+  }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority,aura_cost,aura_policy)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
     command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,

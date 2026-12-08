@@ -29,6 +29,8 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
   const groups = await rows(db, `SELECT g.id,g.display_name,g.description,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
     FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
   const pictures=await publishedFormationImages(db,groups.map(g=>g.id))
+  const colonies=lord && section!=='logistique' ? await rows(db,`SELECT p.id,f.name,p.state,p.requested_cycle,p.captured_cycle,p.invested_cycle
+    FROM frontier_colonies_v51 p JOIN fiefs f ON f.id=p.world WHERE p.house=$1 ORDER BY p.requested_cycle DESC,p.id`,[m.house]) : []
   const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
   const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
@@ -69,6 +71,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
           {c && cycle?.trading && <WarAuraFunding a={a} cycle={n} army={g.id} back={back}/>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
+            {local.some(s=>s.frontier) && <p>Un assaut sur la frontière réserve 4 crédits, 2 unités de vivres et 2 alliages pour le chantier, plus 1 crédit pour le fret local. Les coûts militaires et l’Aura s’y ajoutent.</p>}
             <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={(draft??o)?.instructions || { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
           {lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
@@ -80,6 +83,11 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
         </article>
       }))}
     </Panel></section>}
+    {colonies.length>0 && <Panel title="Chantiers de colonisation"><ul className="eco-list">
+      {colonies.map(project=><li key={project.id}><span>{project.name}<small>Ordre du cycle {project.requested_cycle}
+        {project.captured_cycle && ' · Contrôle provisoire au cycle '+project.captured_cycle}
+        {project.invested_cycle && ' · Investiture au cycle '+project.invested_cycle}</small></span><strong>{project.state}</strong></li>)}
+    </ul></Panel>}
     {!section && <Panel title="Carte de campagne"><ul className="eco-list">{sites.map(s => <li key={s.id}><span>{s.name}<small>{s.system} · {s.protected ? 'Hors opérations' : s.holder === s.controller ? 'Contrôle légitime' : 'Sous occupation'}</small></span></li>)}</ul></Panel>}
     {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
       {reports.map(r => {
@@ -119,6 +127,7 @@ export async function WarOffice({ a }: { a: Actor }) {
       <p>Simulez un assaut sans soutien ni bastion. Le résultat sert à la recette et n’engage ni troupes ni ressources.</p>
       {frontier.map(world=><details className="record" key={world.id}><summary>{world.name} · {world.system} · Résistance {world.strength}</summary>
         {world.source && <p>Révision {world.revision} · {world.source}</p>}
+        {world.charter && <p>Charte d’expansion · {world.charter}</p>}
         <table><caption>Assaut simulé sur {world.name}</caption>
           <thead><tr><th scope="col">Cohortes</th><th scope="col">Résultat</th><th scope="col">Pertes</th><th scope="col">Contrôle</th></tr></thead>
           <tbody>{simulateFrontierDefence(world).map(r=><tr key={r.cohorts}>
@@ -128,6 +137,10 @@ export async function WarOffice({ a }: { a: Actor }) {
         {(!cycle||cycle.state==='publié') && <Form action="régie-frontière" back={office} values={{monde:world.id,version:world.revision}}>
           <Select name="force" label="Force de résistance" items={['1','2','3']} value={String(world.strength)} required/>
           <label>Référence du réglage<input name="source" maxLength={300} required/></label><Btn>Enregistrer la résistance</Btn>
+        </Form>}
+        {(!cycle||cycle.state==='publié') && <Form action="régie-charte-frontière" back={office} values={{monde:world.id}}>
+          <label>Référence de la charte autorisant les assauts locaux<input name="source" maxLength={300} defaultValue={world.charter??''} required/></label>
+          <Btn>Inscrire la charte d’expansion</Btn>
         </Form>}
       </details>)}
     </Panel>}

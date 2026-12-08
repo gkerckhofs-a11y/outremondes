@@ -1,6 +1,7 @@
 import { auraSaleAction } from '../../../lib/aura-sales'
 import { warAuraAction } from '../../../lib/war-aura'
 import { frontierDefenceAction } from '../../../lib/frontier-defence'
+import { registerFrontierCharter } from '../../../lib/frontier-colony'
 import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
 import { googleStaffLogin } from '../../../lib/google-staff'
@@ -294,6 +295,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-frontière':
               await frontierDefenceAction(db,a,f)
               msg = 'La résistance du monde a été enregistrée.'
+              break
+            case 'régie-charte-frontière':
+              await registerFrontierCharter(db,a,f.monde,f.source)
+              msg = 'La charte d’expansion a été enregistrée.'
               break
             case 'économie':
               await supplyOrProject(db, a, f)

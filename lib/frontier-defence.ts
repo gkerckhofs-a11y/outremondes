@@ -10,11 +10,12 @@ export const openFrontierWorlds = `SELECT f.id,f.name,f.system_name AS system
     AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL
     AND NOT EXISTS(SELECT 1 FROM world_reservations r WHERE r.fief=f.id AND r.status IN ('active','héritée'))`
 
-type FrontierDefence = {id:string;name:string;system:string;revision:number;strength:1|2|3;source:string|null}
+type FrontierDefence = {id:string;name:string;system:string;revision:number;strength:1|2|3;source:string|null;charter:string|null}
 export async function frontierDefences(db:Db) {
-  return rows<FrontierDefence>(db,`SELECT w.*,coalesce(d.revision,0) revision,coalesce(d.strength,1) strength,d.source
+  return rows<FrontierDefence>(db,`SELECT w.*,coalesce(d.revision,0) revision,coalesce(d.strength,1) strength,d.source,c.source AS charter
     FROM (${openFrontierWorlds}) w LEFT JOIN LATERAL
       (SELECT revision,strength,source FROM frontier_defences_v51 WHERE world=w.id ORDER BY revision DESC LIMIT 1) d ON true
+    LEFT JOIN frontier_charters_v51 c ON c.world=w.id AND c.enabled
     ORDER BY w.system,w.name,w.id`)
 }
 

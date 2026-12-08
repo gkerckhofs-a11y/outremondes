@@ -80,6 +80,7 @@ const individualMigrations = {
   '087-revendications-frontiere-v51.sql': [],
   '088-aura-ordres-offensifs-v51.sql': ['war_aura_shares_v51'],
   '089-resistance-frontiere-v51.sql': ['frontier_defences_v51'],
+  '090-installations-frontiere-v51.sql': ['frontier_charters_v51','frontier_colonies_v51'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
