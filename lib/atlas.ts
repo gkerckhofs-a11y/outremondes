@@ -33,7 +33,7 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
  LEFT JOIN houses h ON h.id=f.holder AND h.listed AND h.state IN ('historique','reconnu')
  LEFT JOIN houses c ON c.id=f.controller AND c.listed AND c.state IN ('historique','reconnu')
  LEFT JOIN world_reservations r ON r.fief=f.id AND r.status IN ('active','héritée') AND coalesce(r.review_until,r.expires_at)>now()
- WHERE ($2::text IS NULL OR f.id=$2) AND (f.id=ANY($1) OR (w.published AND ar.approved AND w.opening<>'réserve') OR (w.fief IS NULL AND e.id IS NOT NULL))
+ WHERE ($2::text IS NULL OR f.id=$2) AND atlas_visible_v51(f.id) AND (f.id=ANY($1) OR (w.published AND ar.approved AND w.opening<>'réserve') OR (w.fief IS NULL AND e.id IS NOT NULL))
  ORDER BY f.name`,
     [
       historical,
@@ -68,7 +68,7 @@ const historicNotices = new Map(catalogue.planets.map(w=>[w.id,w]))
 export async function chartedWorlds(db:Db,id?:string) {
   const [published,known]=await Promise.all([publicWorlds(db,id),rows<{id:string;name:string;system:string}>(db,
     `SELECT f.id,f.name,f.system_name AS system FROM fiefs f JOIN welcome_worlds w ON w.fief=f.id
-      WHERE w.opening<>'réserve' AND ($1::text IS NULL OR f.id=$1)`,[id??null])])
+      WHERE w.opening<>'réserve' AND atlas_visible_v51(f.id) AND ($1::text IS NULL OR f.id=$1)`,[id??null])])
   const entries=new Map(published.map(w=>[w.id,w]))
   for(const item of known) {
     const source=referenceWorlds.get(item.id)

@@ -55,6 +55,7 @@ const individualMigrations = {
   '062-aura-professions-gardes-v51.sql': [],
   '063-aura-explorations-personnelles-v51.sql': [],
   '064-aura-renseignement-essai-v51.sql': ['aura_action_policies'],
+  '065-atlas-filtre-v51.sql': ['atlas_visibility_settings_v51','atlas_visibility_v51'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -285,6 +286,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
           'cible_non_vide', 'La cible comporte déjà des actions Aura actives.')
         continue
       }
+      if (t === 'atlas_visibility_settings_v51') {
+        requireThat(!(await one(c, 'SELECT 1 FROM atlas_visibility_settings_v51 WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà un filtre Atlas actif.')
+        continue
+      }
       if (t === 'houses' || t === 'fiefs') continue
       requireThat(
         !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
@@ -317,6 +323,10 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       await c.query('DELETE FROM aura_meeting_rules')
     if (schema.includes('064-aura-renseignement-essai-v51.sql'))
       await c.query('DELETE FROM aura_action_policies')
+    if (schema.includes('065-atlas-filtre-v51.sql')) {
+      await c.query('DELETE FROM atlas_visibility_v51')
+      await c.query('DELETE FROM atlas_visibility_settings_v51')
+    }
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {

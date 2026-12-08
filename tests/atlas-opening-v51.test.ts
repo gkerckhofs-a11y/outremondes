@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { pool } from '../lib/db'
 import { migrate } from '../lib/setup'
-import { atlasOpeningPlan, auditAtlas } from '../scripts/audit-atlas-v51'
+import { atlasOpeningPlan, auditAtlas, prepareAtlasVisibility } from '../scripts/audit-atlas-v51'
+import { chartedWorlds, publicWorlds } from '../lib/atlas'
+import { warTable } from '../lib/war-table'
 import { closeTestPool, startCluster } from './cluster'
 
 let cluster: Awaited<ReturnType<typeof startCluster>>
@@ -34,4 +36,26 @@ test('L’audit de recette relève toute publication déjà acquise hors de la l
   assert.equal(protectedReport.proposedHidden, 71)
   assert.equal(protectedReport.protectedOutsidePlan[0]?.id, id)
   assert.equal(protectedReport.readyForManualReview, false)
+  await assert.rejects(prepareAtlasVisibility(), { code: 'atlas_conflit' })
+  assert.equal((await pool().query('SELECT enabled FROM atlas_visibility_settings_v51')).rows[0].enabled, false)
+  await pool().query('UPDATE welcome_worlds SET published=false WHERE fief=$1', [id])
+  await pool().query("UPDATE atlas_reviews SET approved=false WHERE asset='p/'||$1", [id])
+})
+
+test('Le filtre fermé conserve l’Atlas actuel ; activé en recette, il masque les autres fiches', async () => {
+  const before = await chartedWorlds(pool())
+  assert.ok(before.length > 73)
+  await prepareAtlasVisibility()
+  const after = await chartedWorlds(pool())
+  assert.equal(after.length, 73)
+  const plan = atlasOpeningPlan()
+  const hidden = before.find(w => !plan.selected.has(w.id) && !plan.historic.has(w.id))!
+  assert.ok(hidden)
+  assert.deepEqual(await chartedWorlds(pool(), hidden.id), [])
+  assert.deepEqual(await publicWorlds(pool(), hidden.id), [])
+  assert.equal((await pool().query('SELECT atlas_visible_v51($1) visible', [hidden.id])).rows[0].visible, false)
+  assert.equal((await pool().query('SELECT atlas_visible_v51($1) visible', [[...plan.historic][0]])).rows[0].visible, true)
+  const map = await warTable(pool(), null)
+  assert.equal(map.worlds.length, 73)
+  assert.ok(!map.worlds.some(w => w.id === hidden.id || w.id.startsWith('signal-')))
 })
