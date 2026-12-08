@@ -7,6 +7,7 @@ import { clock, fieldOffice } from '../lib/encounter-formats'
 import { skillName } from '../lib/professional'
 import { warMap } from '../lib/war-command'
 import { rooms } from '../lib/court'
+import { meetingSealQueue } from '../lib/aura-meetings'
 import { Act, localTime, options } from './encounter-common'
 import { Area, Empty, Input, Page, Panel, Select, type R, type Search } from './shared'
 const roster = (id: string) =>
@@ -512,12 +513,25 @@ export async function EncounterOffice({ a, q }: { a: Actor; q: Search }) {
     e = id && uuid(id) ? await eventRecord(db, id) : null
   if (id && !e) notFound()
   const leads = await rows(db, 'SELECT id,title FROM pro_leads ORDER BY title'),
-    cycle = await latestCycle(db)
+    cycle = await latestCycle(db),
+    seals = await meetingSealQueue(db, a)
   return (
     <Page title="Régie des rencontres" room={rooms.saison}>
       <p>
         <a href="/regie">Retour à la régie</a>
       </p>
+      {seals.length > 0 && <Panel title="Demandes de QR de présence">
+        {seals.map(request => <article key={request.id} className="article">
+          <h3><a href={fieldOffice + '?rencontre=' + request.event}>{request.title}</a></h3>
+          <p>Demandé par {request.alias} · {clock(request.requested_at)}</p>
+          <p className="political-prose">{request.purpose}</p>
+          <Act staff event={request.event} op="sceau-remettre" values={{ demande: request.id }} label="Remettre le QR à l’organisateur">
+            <label>Points d’Aura par joueur présent
+              <input name="aura" type="number" min={1} max={100} step={1} defaultValue={request.proposed_reward} required />
+            </label>
+          </Act>
+        </article>)}
+      </Panel>}
       <Panel title="Dossiers de rencontre">
         {all.length ? (
           <ul>

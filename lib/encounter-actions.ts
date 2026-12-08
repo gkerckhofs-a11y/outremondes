@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto'
-import { one, requireThat, type Actor, type Db, type Fields } from './db'
+import { field, one, requireThat, type Actor, type Db, type Fields } from './db'
 import { economyTest } from './economy-ledger'
 import { uuid } from './professional'
-import { access, activeGuest } from './encounter-access'
+import { access, activeGuest, whole } from './encounter-access'
 import { adoptEvent, createEvent, manageEvent } from './encounter-events'
 import { court } from './encounter-court'
 import { workshop } from './encounter-props'
 import { missionOffice, missionPlayer } from './encounter-missions'
 import { writtenCare } from './encounter-treatment'
 import { scene } from './encounter-scenes'
-import { eventUrl } from './encounter-formats'
-import { claimMeetingSeal, issueMeetingSeal, revokeMeetingSeal } from './aura-meetings'
+import { eventUrl, fieldOffice } from './encounter-formats'
+import { claimMeetingSeal, issueMeetingSeal, requestMeetingSeal, revokeMeetingSeal } from './aura-meetings'
 export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false) {
   requireThat(await economyTest(db), 'campagne', 'Cette rencontre appartient à l’essai privé.')
   const request = uuid(f.requete)
@@ -30,7 +30,13 @@ export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false
     return String(seen.destination)
   }
   let dest: string | undefined
-  if (staff) dest = await missionOffice(db, a, f)
+  if (staff) {
+    if (f.operation === 'sceau-remettre') {
+      const event = uuid(f.rencontre)
+      await issueMeetingSeal(db, a, event, uuid(f.demande), whole(f.aura, 1, 100))
+      dest = fieldOffice + '?rencontre=' + event
+    } else dest = await missionOffice(db, a, f)
+  }
   else {
     const p = await activeGuest(db, a)
     if (f.operation === 'nouvelle') dest = await createEvent(db, p, f)
@@ -41,12 +47,12 @@ export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false
     }
     else {
       const v = await access(db, p, uuid(f.rencontre))
-      if (f.operation === 'sceau-créer') {
-        await issueMeetingSeal(db, a, v.e.event)
-        dest = eventUrl(v.e.event)
+      if (f.operation === 'sceau-demander') {
+        await requestMeetingSeal(db, a, v.e.event, field(f, 'projet', 2000))
+        dest = eventUrl(v.e.event) + '#qr-presence'
       } else if (f.operation === 'sceau-révoquer') {
         await revokeMeetingSeal(db, a, v.e.event)
-        dest = eventUrl(v.e.event)
+        dest = eventUrl(v.e.event) + '#qr-presence'
       } else if (f.operation === 'dupliquer') {
         requireThat(v.host, 'hôte', 'Ce modèle appartient à son hôte.')
         dest = await createEvent(db, p, {

@@ -17,7 +17,7 @@ import { Act, EventFields, options } from './encounter-common'
 import { rankLabel } from '../lib/identity'
 import { Connection } from './encounter-connection'
 import { Scan } from './encounter-scan'
-import { hostMeetingClaims, hostSeal, meetingRules, meetingSealPreview } from '../lib/aura-meetings'
+import { hostMeetingClaims, hostMeetingRequest, hostSeal, meetingRules, meetingSealPreview } from '../lib/aura-meetings'
 import { origin } from '../lib/auth'
 import { qrDrawing } from '../lib/encounter-qr'
 import { Stationery } from './encounter-paper'
@@ -326,16 +326,17 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
         </Panel>
       )}
       {(host || power('accueil')) && <Host a={a} v={v} />}
-      {host && <MeetingSeal a={a} event={id} />}
+      {host && <MeetingSeal a={a} event={id} canRequest={live && e.current} />}
     </>
   )
 }
-async function MeetingSeal({ a, event }: { a: Actor; event: string }) {
+async function MeetingSeal({ a, event, canRequest }: { a: Actor; event: string; canRequest: boolean }) {
   const db = pool()
   if (!await meetingRules(db)) return null
   const seal = await hostSeal(db, a, event)
+  const pending = await hostMeetingRequest(db, a, event)
   const claims = await hostMeetingClaims(db, a, event)
-  const url = seal && !seal.revoked ? origin() + fieldDesk + '?sceau=' + seal.token : ''
+  const url = canRequest && seal && !seal.revoked ? origin() + fieldDesk + '?sceau=' + seal.token : ''
   const drawing = url ? qrDrawing(url) : null
   const claimLabels = {
     rewarded: 'récompensée',
@@ -343,15 +344,24 @@ async function MeetingSeal({ a, event }: { a: Actor; event: string }) {
     forfeited: 'présence enregistrée, prime perdue',
     provisional: 'provisoire',
   }
-  return <Panel title="Sceau de résonance · présence">
+  return <Panel id="qr-presence" title="Sceau de résonance · présence">
     <p>Les personnages présents et admis peuvent scanner ce QR pendant la rencontre. Le gain éventuel est attribué une seule fois après le minimum de participants prévu.</p>
     {drawing && <figure className="gn-qr">
       <svg role="img" aria-label="QR de présence de la rencontre" viewBox={`0 0 ${drawing.size} ${drawing.size}`} shapeRendering="crispEdges">
         <rect width={drawing.size} height={drawing.size} fill="white"/><path d={drawing.path} fill="#111"/>
-      </svg><figcaption><a href={url}>Ouvrir le sceau de présence</a></figcaption>
+      </svg><figcaption>
+        <p>{seal?.reward} points d’Aura par présence éligible · minimum {seal?.minimum} présences.</p>
+        <a href={url}>Ouvrir le sceau de présence</a>{' · '}
+        <a download="outreciel-presences.svg" href={'data:image/svg+xml,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 ${drawing.size} ${drawing.size}" shape-rendering="crispEdges"><rect width="${drawing.size}" height="${drawing.size}" fill="white"/><path d="${drawing.path}" fill="#111"/></svg>`
+        )}>Télécharger le QR</a>
+      </figcaption>
     </figure>}
-    {seal && !seal.revoked ? <Act event={event} op="sceau-révoquer" label="Révoquer ce QR"/> :
-      <Act event={event} op="sceau-créer" label="Créer un QR de présence"/>}
+    {drawing && <Act event={event} op="sceau-révoquer" label="Révoquer ce QR"/>}
+    {canRequest && !drawing && (pending ? <p role="status">Demande transmise à la Régie. Le QR apparaîtra ici après validation.</p> :
+      <Act event={event} op="sceau-demander" label="Demander un QR à la Régie">
+        <Area name="projet" label="Que souhaites-tu organiser ?" max={2000} required />
+      </Act>)}
     {claims.length>0 && <details className="record"><summary>Présences déclarées ({claims.length})</summary>
       <ul>{claims.map((claim,i) => <li key={i}>{claim.name} · {claimLabels[claim.state]}</li>)}</ul>
     </details>}

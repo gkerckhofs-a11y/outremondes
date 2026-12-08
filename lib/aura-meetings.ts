@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { audit, one, requireThat, rows, type Actor, type Db } from './db'
+import { audit, notify, one, permit, requireThat, rows, type Actor, type Db } from './db'
 import { auraEnabled, awardAura } from './aura'
 import { activeGuest, eventAccess } from './encounter-access'
 import { latestCycle } from './economy-ledger'
@@ -14,7 +14,7 @@ async function sealRecord(db: Db, token: string) {
   if (!token || token.length>120 || !/^[A-Za-z0-9_-]+$/.test(token)) return null
   return one(db, `SELECT s.*,r.title,e.state,e.ends_at,r.starts_at,r.cancelled FROM aura_meeting_seals s
     JOIN gn_events e ON e.event=s.event JOIN social_receptions r ON r.id=e.event
-    WHERE s.token=$1 AND NOT s.revoked AND s.issued_revision=e.revision`, [token])
+    WHERE s.token=$1 AND s.approval IS NOT NULL AND NOT s.revoked AND s.issued_revision=e.revision`, [token])
 }
 
 export async function hostSeal(db: Db, actor: Actor, event: string) {
@@ -22,7 +22,8 @@ export async function hostSeal(db: Db, actor: Actor, event: string) {
   const person = await activeGuest(db, actor)
   const view = await eventAccess(db, person, event)
   if (!view?.host) return null
-  return one(db, `SELECT s.token,(s.revoked OR s.issued_revision<>e.revision) AS revoked,s.issued_at
+  return one(db, `SELECT s.token,(s.revoked OR s.approval IS NULL OR s.issued_revision<>e.revision) AS revoked,
+      s.issued_at,s.reward,s.minimum
     FROM aura_meeting_seals s JOIN gn_events e ON e.event=s.event WHERE s.event=$1`, [event])
 }
 
@@ -37,24 +38,79 @@ export async function hostMeetingClaims(db: Db, actor: Actor, event: string) {
     WHERE c.event=$1 ORDER BY c.claimed_at,c.person`, [event])
 }
 
-export async function issueMeetingSeal(db: Db, actor: Actor, event: string) {
-  const rules = await meetingRules(db)
-  requireThat(rules, 'aura_rencontre_inactive', 'La résonance des rencontres est désactivée.')
+export async function hostMeetingRequest(db: Db, actor: Actor, event: string) {
+  const person = await activeGuest(db, actor)
+  const view = await eventAccess(db, person, event)
+  if (!view?.host) return null
+  return one(db, `SELECT purpose FROM aura_meeting_requests_v51
+    WHERE event=$1 AND revision=$2 AND requester=$3 AND approved_at IS NULL`,
+    [event, view.e.revision, actor.id])
+}
+
+export async function requestMeetingSeal(db: Db, actor: Actor, event: string, purpose: string) {
+  requireThat(await meetingRules(db), 'aura_rencontre_inactive', 'La résonance des rencontres est désactivée.')
   const person = await activeGuest(db, actor)
   const view = await eventAccess(db, person, event)
   requireThat(view?.host && view.live && view.e.current,
-    'aura_rencontre', 'Seul l’organisateur peut ouvrir le sceau d’une rencontre publiée.')
-  const current = await one(db, 'SELECT token,revoked,issued_revision FROM aura_meeting_seals WHERE event=$1', [event])
-  if (current && !current.revoked && current.issued_revision===view.e.revision) return current.token as string
+    'aura_rencontre', 'Seul l’organisateur peut solliciter un QR pour une rencontre publiée et encore ouverte.')
+  purpose = purpose.trim()
+  requireThat(purpose.length > 0 && purpose.length <= 2000, 'aura_projet', 'Décrivez le projet en 2 000 caractères maximum.')
+  requireThat(!(await one(db, `SELECT 1 FROM aura_meeting_seals
+    WHERE event=$1 AND issued_revision=$2 AND approval IS NOT NULL AND NOT revoked`, [event, view.e.revision])),
+    'aura_sceau', 'Cette rencontre dispose déjà d’un QR actif.')
+  const added = await one(db, `INSERT INTO aura_meeting_requests_v51(event,revision,requester,purpose)
+    VALUES($1,$2,$3,$4) ON CONFLICT(event,revision) WHERE approved_at IS NULL DO NOTHING RETURNING id`,
+    [event, view.e.revision, actor.id, purpose])
+  if (added) {
+    await audit(db, actor.id, 'aura-sceau-demandé', event, added.id)
+    await db.query(`INSERT INTO notifications(account,body)
+      SELECT a.id,'Une demande de QR de présence attend dans la Régie des rencontres.'
+      FROM accounts a JOIN mandates m ON m.account=a.id AND m.role='régie' AND m.scope=''
+      WHERE a.verified AND NOT a.suspended`)
+  }
+}
+
+export async function meetingSealQueue(db: Db, actor: Actor) {
+  await permit(db, actor, 'régie')
+  const rules = await meetingRules(db)
+  if (!rules) return []
+  return rows(db, `SELECT q.id,q.event,q.purpose,q.requested_at,r.title,a.alias,
+      coalesce(CASE WHEN EXISTS (SELECT 1 FROM aura_meeting_claims c WHERE c.event=q.event AND c.revision=q.revision)
+        THEN s.reward END,$1::integer) AS proposed_reward
+    FROM aura_meeting_requests_v51 q JOIN gn_events e ON e.event=q.event AND e.revision=q.revision
+    JOIN social_receptions r ON r.id=q.event AND r.host=q.requester JOIN accounts a ON a.id=q.requester
+    LEFT JOIN aura_meeting_seals s ON s.event=q.event AND s.issued_revision=q.revision
+    WHERE q.approved_at IS NULL AND e.state='publié' AND e.ends_at>statement_timestamp() AND NOT r.cancelled
+    ORDER BY q.requested_at,q.id`, [rules.reward])
+}
+
+export async function issueMeetingSeal(db: Db, actor: Actor, event: string, request: string, reward: number) {
+  await permit(db, actor, 'régie')
+  const rules = await meetingRules(db)
+  requireThat(rules, 'aura_rencontre_inactive', 'La résonance des rencontres est désactivée.')
+  requireThat(Number.isSafeInteger(reward) && reward >= 1 && reward <= 100, 'aura_montant', 'Choisissez de 1 à 100 points d’Aura par présence.')
+  const pending = await one(db, `SELECT q.requester,q.revision,q.approved_at
+    FROM aura_meeting_requests_v51 q JOIN gn_events e ON e.event=q.event AND e.revision=q.revision
+    JOIN social_receptions r ON r.id=q.event AND r.host=q.requester
+    WHERE q.id=$1 AND q.event=$2 AND e.state='publié' AND e.ends_at>statement_timestamp()
+    AND NOT r.cancelled FOR UPDATE OF q`, [request, event])
+  requireThat(pending && !pending.approved_at, 'aura_demande', 'Cette demande n’est plus en attente pour la version actuelle de la rencontre.')
+  const current = await one(db, 'SELECT reward,minimum,maximum_per_cycle,rule_version,issued_revision FROM aura_meeting_seals WHERE event=$1', [event])
+  const hasClaims = current?.issued_revision === pending.revision && await one(db,
+    'SELECT 1 FROM aura_meeting_claims WHERE event=$1 AND revision=$2 LIMIT 1', [event, pending.revision])
+  requireThat(!hasClaims || current?.reward === reward, 'aura_montant', 'Des présences ont déjà été enregistrées. Rééditez le QR avec le même montant.')
+  const terms = hasClaims ? current! : rules
   const token = randomBytes(24).toString('base64url')
-  await db.query(`INSERT INTO aura_meeting_seals(event,token,issued_by,reward,minimum,maximum_per_cycle,rule_version,issued_revision)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(event) DO UPDATE SET
+  await db.query(`INSERT INTO aura_meeting_seals(event,token,issued_by,reward,minimum,maximum_per_cycle,rule_version,issued_revision,approval)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(event) DO UPDATE SET
     token=EXCLUDED.token,issued_by=EXCLUDED.issued_by,issued_at=now(),revoked=false,revoked_at=NULL,
     issued_revision=EXCLUDED.issued_revision,
     reward=EXCLUDED.reward,minimum=EXCLUDED.minimum,
-    maximum_per_cycle=EXCLUDED.maximum_per_cycle,rule_version=EXCLUDED.rule_version`,
-    [event, token, actor.id, rules.reward, rules.minimum, rules.maximum_per_cycle, rules.version, view.e.revision])
-  await audit(db, actor.id, 'aura-sceau-émis', event, rules.version)
+    maximum_per_cycle=EXCLUDED.maximum_per_cycle,rule_version=EXCLUDED.rule_version,approval=EXCLUDED.approval`,
+    [event, token, actor.id, reward, terms.minimum, terms.maximum_per_cycle, terms.rule_version ?? rules.version, pending.revision, request])
+  await db.query('UPDATE aura_meeting_requests_v51 SET approved_at=now(),approved_by=$2 WHERE id=$1', [request, actor.id])
+  await audit(db, actor.id, 'aura-sceau-émis', event, request + ' · ' + reward + ' points par présence')
+  await notify(db, pending.requester, 'La Régie a préparé ton QR de présence. Il est disponible sur la page de ta rencontre.')
   return token
 }
 
