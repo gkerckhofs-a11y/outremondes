@@ -361,7 +361,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     return <Page title="Présence et Aura" room={rooms.saison}>
       <Panel title={seal?.title || 'Sceau indisponible'}>
         {!seal ? <p>Ce sceau est indisponible pour votre personnage.</p> : <>
-          <p>Résonance proposée : {seal.reward} I lorsque {seal.minimum} personnes admissibles ont confirmé leur présence.</p>
+          <p>Résonance proposée : {seal.reward} points d’Aura lorsque {seal.minimum} personnes admissibles ont confirmé leur présence.</p>
           {seal.capped && !seal.status && <p>Votre plafond de gain est atteint pour ce cycle. Vous pouvez confirmer votre présence sans nouveau gain.</p>}
           {seal.status==='rewarded' ? <p role="status">Votre Aura a été attribuée pour cette rencontre.</p> :
             seal.status==='capped' ? <p role="status">Votre plafond de rencontres récompensées est atteint pour ce cycle.</p> :

@@ -83,7 +83,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         {request?.reason && <p>Décision de la Régie : {request.reason}</p>}
         <details><summary>Historique privé</summary>
           {history.length ? <ul>{history.map(entry=><li key={entry.id}>
-            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} I
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} points d’Aura
           </li>)}</ul> : <p>Aucune opération.</p>}
         </details>
       </Panel>
@@ -142,7 +142,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             {economicPilot && <a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a>}
           </Panel>
       {aura && <Panel title="Mon Aura">
-        <p><strong>{aura.available} I disponibles</strong> · {aura.reserved} I réservés · {aura.total} I au total</p>
+        <p><strong>{aura.available} points d’Aura disponibles</strong> · {aura.reserved} réservés · {aura.total} au total</p>
         <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
         {radiance && <p>Rayonnement publié : <strong>{radiance.tier}</strong> · cycle {radiance.cycle},
           le {new Date(radiance.publishedAt).toLocaleDateString('fr-BE')}.
@@ -151,7 +151,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         </p>}
         <details><summary>Historique privé</summary>
           {auraEntries.length ? <ul>{auraEntries.map(entry => <li key={entry.id}>
-            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} I
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} points d’Aura
           </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
         </details>
       </Panel>}

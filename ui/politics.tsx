@@ -50,7 +50,7 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
     <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
     {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
-    {view === 'lettre' && x.aura_gift && <div>Don d’Aura : {x.aura_gift} I · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
+    {view === 'lettre' && x.aura_gift && <div>Don d’Aura : {x.aura_gift} points · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
       {x.aura_gift_state==='offered' && <>
         {x.recipient===account && <><Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'accepted'}}><Btn>Accepter le don</Btn></Form>
           <Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'refused'}}><Btn quiet>Refuser</Btn></Form></>}
@@ -69,7 +69,7 @@ function MessageForm({mode,people=[],thread,recipient,aura=false}:{mode:string;p
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
     {mode==='lettre'&&<Select name="destinataire" label="Destinataire" value={people.some(p=>p.account===recipient)?recipient:undefined} items={records(people,'account','name')} required/>}
     <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message hors-jeu':'Votre message en personnage'} required/>
-    {mode==='lettre'&&aura&&<label>Transmettre de l’Aura (facultatif, en I)
+    {mode==='lettre'&&aura&&<label>Transmettre de l’Aura (nombre de points facultatif)
       <input type="number" name="aura" min="1" step="1" inputMode="numeric"/>
       <small>Le montant est réservé à l’envoi et transféré lorsque le destinataire accepte.</small>
     </label>}
@@ -172,14 +172,14 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
           <p>{tally.registered} inscrits · {weighted ? `Quorum ${weighted.quorum_numerator}/${weighted.quorum_denominator} des inscrits · Seuil ${weighted.majority_numerator}/${weighted.majority_denominator} de l’Aura engagée` : d.kind==='loi'?'Majorité requise '+(Math.floor(tally.registered/2)+1):'Quorum '+Math.ceil(tally.registered/2)} · Clôture le {when(p.closes_at)} (Bruxelles).</p>
           {p.diplomat&&<p>Mandat de signature proposé à {p.diplomat}, valable jusqu’au {when(p.mandate_until)}.</p>}
           {p.result ? <><p><strong>{p.result}</strong>{weighted ?
-            outcome?.showTotals && outcome.yesPeople>=2 && outcome.noPeople>=2 ? ` · ${outcome.yes} I pour · ${outcome.no} I contre` : ' · mises individuelles privées' :
+            outcome?.showTotals && outcome.yesPeople>=2 && outcome.noPeople>=2 ? ` · ${outcome.yes} points d’Aura pour · ${outcome.no} contre` : ' · mises individuelles privées' :
             ` · ${tally.yes} pour · ${tally.no} contre · ${tally.abstentions} abstention(s)`}.</p>
-            {weighted&&own&&<details><summary>Mon bulletin privé · {own.units} I engagés</summary><p>{own.choice}</p><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} I · {when(x.created_at)}</li>)}</ul></details>}
+            {weighted&&own&&<details><summary>Mon bulletin privé · {own.units} points d’Aura engagés</summary><p>{own.choice}</p><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} points · {when(x.created_at)}</li>)}</ul></details>}
             {!weighted&&d.kind==='loi'&&p.result!=='caduc'&&<details><summary>Votes par siège</summary><ul>{(await rows(db,'SELECT seat,ballot FROM political_voters WHERE poll=$1 ORDER BY seat',[p.id])).map(v=><li key={v.seat}>{label(v.seat)} · {v.ballot||'aucun bulletin'}</li>)}</ul></details>}</> :
             myPoll&&p.my_seat&&(weighted ? <Command op="voter" id={d.id} values={{scrutin:p.id,mise_ref:randomUUID()}} back={href}>
-              <p>{own ? `Votre choix · ${own.choice} · ${own.units} I engagés.` : 'Votre voix est ouverte.'} Votre solde disponible : {wallet?.available ?? 0} I. Une mise engagée est définitive ; vous pourrez l’augmenter dans le même camp jusqu’à la clôture.</p>
-              {mises.length>0&&<details><summary>Mes mises précédentes</summary><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} I · {when(x.created_at)}</li>)}</ul></details>}
-              <label>Mise additionnelle en I (vide pour s’abstenir)<input name="mise" type="number" min="1" step="1" max={wallet?.available || undefined}/></label>
+              <p>{own ? `Votre choix · ${own.choice} · ${own.units} points d’Aura engagés.` : 'Votre voix est ouverte.'} Votre solde disponible : {wallet?.available ?? 0} points d’Aura. Une mise engagée est définitive ; vous pourrez l’augmenter dans le même camp jusqu’à la clôture.</p>
+              {mises.length>0&&<details><summary>Mes mises précédentes</summary><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} points d’Aura · {when(x.created_at)}</li>)}</ul></details>}
+              <label>Mise additionnelle en points d’Aura (vide pour s’abstenir)<input name="mise" type="number" min="1" step="1" max={wallet?.available || undefined}/></label>
               <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div>
             </Command> : <Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
               <p>{p.my_vote?'Votre bulletin actuel · '+p.my_vote:'Votre voix est ouverte.'} Vous pouvez modifier votre choix jusqu’à la clôture.</p>

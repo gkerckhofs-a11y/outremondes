@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test'
 import { auraHistory, awardAura, offerAuraGift, reserveAura } from '../lib/aura'
 import { configureApprovedCouncilAuraPoll } from '../lib/aura-votes'
 import { decideDeath, requestDeath, withdrawDeath } from '../lib/aura-death'
+import { auraOffice } from '../lib/aura-office'
 import { available, checkBooks, personalAccount } from '../lib/economy-ledger'
 import { one, pool, rows, transaction } from '../lib/db'
 import { politicalAction, settlePolitics } from '../lib/politics'
@@ -88,4 +89,15 @@ test('Décès reconnu : dons en attente libérés, Aura détruite, bulletin cons
   assert.ok(archive.some(entry=>entry.kind==='aura-décès'))
   await assert.rejects(auraHistory(pool(),f.other,f.lord.person),{code:'aura_accès'})
   await checkBooks(pool(),1)
+})
+
+test('La Régie contrôle la circulation et les concentrations ; aucun joueur ne lit les soldes globaux',async()=>{
+  const result=await auraOffice(pool(),f.staff)
+  assert.equal(result.flows.created,'18')
+  assert.equal(result.flows.consumed,'10')
+  assert.equal(result.holders.held,'8')
+  assert.equal(result.holders.reserved,'0')
+  assert.equal(result.holders.people,2)
+  assert.equal(result.concentrations.length,2)
+  await assert.rejects(auraOffice(pool(),f.member),{code:'mandat_absent'})
 })
