@@ -5,7 +5,7 @@ import { before, after, test } from 'node:test'
 import pg from 'pg'
 import { restore, snapshot } from '../lib/backup'
 import { awardAura } from '../lib/aura'
-import { ownAuraRadiance, publishAuraRadiance } from '../lib/aura-radiance'
+import { ownAuraRadiance, publishAuraRadiance, visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
 import { one, pool, rows, transaction } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { landFixture, amber, opal } from './campagne-terrestre'
@@ -60,6 +60,23 @@ test('Un scrutin à l’Aura bloque la projection globale, même sans mise', asy
   assert.equal(await one(pool(),'SELECT 1 FROM aura_snapshots WHERE cycle=97'),undefined)
   await pool().query("UPDATE political_polls SET result='rejeté' WHERE id=$1",[poll])
   await transaction(db=>publishAuraRadiance(db,fixture.staff,97,'recette-1'))
+})
+
+test('La fiche n’expose que le palier publié aux joueurs actifs et jamais aux visiteurs', async () => {
+  assert.equal(await visibleAuraRadiance(pool(),null,fixture.lord.person),null)
+  assert.equal(await visibleAuraRadiance(pool(),fixture.member,fixture.lord.person),undefined)
+  await pool().query('UPDATE people SET published=true WHERE id=$1',[fixture.lord.person])
+  await pool().query('UPDATE houses SET listed=true WHERE id=$1',[amber])
+  const visible=await visibleAuraRadiance(pool(),fixture.member,fixture.lord.person)
+  assert.deepEqual(Object.keys(visible??{}).sort(),['cycle','published_at','tier'])
+  assert.equal(visible?.tier,'Influent')
+  assert.deepEqual([...await visibleAuraRadiances(pool(),fixture.member,[fixture.lord.person,fixture.other.person])],
+    [[fixture.lord.person,'Influent']])
+  await pool().query('UPDATE accounts SET suspended=true WHERE id=$1',[fixture.member.id])
+  assert.equal(await visibleAuraRadiance(pool(),fixture.member,fixture.lord.person),null)
+  await pool().query('UPDATE accounts SET suspended=false WHERE id=$1',[fixture.member.id])
+  await pool().query('UPDATE people SET published=false WHERE id=$1',[fixture.lord.person])
+  assert.equal(await visibleAuraRadiance(pool(),fixture.member,fixture.lord.person),undefined)
 })
 
 test('Les 48 versets du Souffle restent textuellement inchangés', async () => {

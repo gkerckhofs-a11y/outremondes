@@ -46,6 +46,7 @@ import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../l
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import { publicPossessionExhibits } from '../lib/possession-qr'
+import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
 import {
   Form,
   Area,
@@ -175,6 +176,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   const portraitWidth = id === 'ordan' ? 1448 : 1536
   const portraitHeight = id === 'ordan' ? 1086 : 1024
   const people = a ? await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id]) : []
+  const radiances = await visibleAuraRadiances(db,a,people.map(p=>p.id))
   return (
     <Page
       title={'Maison ' + h.name}
@@ -271,11 +273,12 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
             items={people.map((p) => ({
               href: '/personnages/' + p.id,
               title: p.nom,
-              detail: p.historical
+              detail: (p.historical
                 ? 'Personnage historique'
                 : p.lord
                   ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' de la Maison'
-                  : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre',
+                  : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre') +
+                (radiances.has(p.id) ? ' · Rayonnement : ' + radiances.get(p.id) : ''),
             }))}
           />
         ) : (
@@ -287,7 +290,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   )
 }
 export { Lineage } from './lineage-explorer'
-export async function Profile({ id }: { id: string }) {
+export async function Profile({ id, a }: { id: string; a: Actor | null }) {
   const db = pool(),
     p = await one(db, publicPeople + ' AND p.id::text=$1', [id])
   if (!p) notFound()
@@ -295,6 +298,7 @@ export async function Profile({ id }: { id: string }) {
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
   const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
   const status = lifeStatus({ life: p.vie || '', death: p.décès || '' })
+  const radiance = await visibleAuraRadiance(db, a, id)
   return (
     <Page
       title={p.nom}
@@ -315,6 +319,9 @@ export async function Profile({ id }: { id: string }) {
         {catalogue.jobs.find((j) => j.id === p.profession)?.name} {p.origine}
       </p>
       <IdentityDetails identity={p.identity} />
+      {radiance && <p>Rayonnement de l’Aura : <strong>{radiance.tier}</strong> ·
+        dernier instantané publié le {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
+      </p>}
       <PublicNobility eligible={p.eligible} kinds={p.public_kinds} />
       {p.source && <p>Source · {p.source}</p>}
       {exhibits.length > 0 && <Panel title="Possessions exposées">

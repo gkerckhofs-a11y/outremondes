@@ -1,8 +1,41 @@
 import { audit, one, permit, requireThat, rows, type Actor, type Db } from './db'
 import { auraBalance, auraEnabled, ownAura } from './aura'
+import { activeMember } from './economy-ledger'
 
 export const AURA_TIERS = ['Discret', 'Reconnu', 'Influent', 'Très influent',
   'Figure majeure', 'Figure incontournable'] as const
+
+// Only an active player may see another character's published category.
+// This query never selects a balance, threshold or individual voting activity.
+export async function visibleAuraRadiance(db: Db, actor: Actor | null, person: string) {
+  if (!actor || !await auraEnabled(db) || !await activeMember(db, actor.id)) return null
+  return one<{ tier:string; published_at:Date; cycle:number }>(db,
+    `SELECT s.tier,b.published_at,s.cycle FROM aura_snapshots s
+      JOIN aura_radiance_batches b ON b.cycle=s.cycle
+      JOIN people p ON p.id=s.person
+      JOIN accounts a ON a.id=p.account
+      JOIN houses h ON h.id=p.house
+      WHERE s.person=$1 AND p.state='actif' AND p.published
+        AND a.verified AND NOT a.suspended AND h.listed
+        AND h.state IN ('historique','reconnu')
+      ORDER BY s.cycle DESC LIMIT 1`,[person])
+}
+
+export async function visibleAuraRadiances(db: Db, actor: Actor | null, people: string[]) {
+  if (!people.length || !actor || !await auraEnabled(db) || !await activeMember(db, actor.id))
+    return new Map<string,string>()
+  const published=await rows<{ person:string; tier:string }>(db,
+    `SELECT DISTINCT ON (s.person) s.person,s.tier FROM aura_snapshots s
+      JOIN aura_radiance_batches b ON b.cycle=s.cycle
+      JOIN people p ON p.id=s.person
+      JOIN accounts a ON a.id=p.account
+      JOIN houses h ON h.id=p.house
+      WHERE s.person=ANY($1::uuid[]) AND p.state='actif' AND p.published
+        AND a.verified AND NOT a.suspended AND h.listed
+        AND h.state IN ('historique','reconnu')
+      ORDER BY s.person,s.cycle DESC`,[people])
+  return new Map(published.map(row=>[row.person,row.tier]))
+}
 
 export async function ownAuraRadiance(db: Db, actor: Actor, person: string) {
   if (!await auraEnabled(db)) return null

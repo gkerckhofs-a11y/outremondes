@@ -103,7 +103,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return <Houses id={id} a={a} q={q} />
       case 'personnages':
         if (!id) notFound()
-        return <Profile id={id} />
+        return <Profile id={id} a={a} />
       case 'atlas':
         return (
           <Atlas
