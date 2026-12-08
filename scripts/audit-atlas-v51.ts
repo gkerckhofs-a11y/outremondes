@@ -45,14 +45,14 @@ export async function auditAtlas(db: Db = pool()) {
   const actual = new Set(worlds.map(w => w.id))
   const issues = [...plan.issues]
   for (const id of [...plan.historic, ...plan.selected]) if (!actual.has(id)) issues.push(`Absent de la campagne : ${id}`)
-  const protectedWorlds = worlds.filter(w => w.holder || w.controller || w.published && w.approved || w.edition || w.reserved || w.military)
+  const protectedWorlds = worlds.filter(w => w.holder || w.controller || w.published || w.edition || w.reserved || w.military)
   const extra = protectedWorlds.filter(w => !plan.historic.has(w.id) && !plan.selected.has(w.id))
   if (extra.length) issues.push(`${extra.length} monde(s) supplémentaires avec droit ou publication acquis : répartition à revoir`)
   const hidden = worlds.filter(w => !plan.historic.has(w.id) && !plan.selected.has(w.id) && !protectedWorlds.includes(w))
   return {
     campaign: process.env.CAMPAIGN_KIND, catalogue: { historic: plan.historic.size, proposed: plan.selected.size, total: actual.size },
     protectedOutsidePlan: extra.map(w => ({ id: w.id, assigned: Boolean(w.holder || w.controller),
-      published: Boolean(w.published && w.approved || w.edition), reserved: w.reserved, military: w.military })),
+      published: Boolean(w.published || w.edition), reserved: w.reserved, military: w.military })),
     proposedHidden: hidden.length, issues, readyForManualReview: issues.length === 0 && hidden.length === 72,
   }
 }

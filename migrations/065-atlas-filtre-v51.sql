@@ -18,7 +18,6 @@ CREATE FUNCTION atlas_visible_v51(world text) RETURNS boolean LANGUAGE sql STABL
       OR EXISTS(SELECT 1 FROM world_reservations r WHERE r.fief=f.id AND r.status IN ('active','héritée'))
       OR EXISTS(SELECT 1 FROM world_editions e WHERE e.fief=f.id AND e.status='publié')
       OR EXISTS(SELECT 1 FROM war_sites s WHERE s.fief=f.id)
-      OR EXISTS(SELECT 1 FROM welcome_worlds w JOIN atlas_reviews ar ON ar.asset='p/'||w.fief AND ar.approved
-        WHERE w.fief=f.id AND w.published)
+      OR EXISTS(SELECT 1 FROM welcome_worlds w WHERE w.fief=f.id AND w.published)
     ))
 $$;
