@@ -1,3 +1,4 @@
+import { bishopDioceses, diocesanBishop, diocesanElectors } from './souffle-synods'
 import { requireSouffleVacancy } from './souffle-acts'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { auraBalance, auraEnabled } from './aura'
@@ -6,7 +7,7 @@ import { uuid, type Professional } from './professional'
 import { eligibleSouffleOffice, isSouffleElection, souffleElectionOffice, souffleEnabled, souffleTraditions } from './souffle-offices'
 
 export const soufflePollKinds = {
-  ordinaire: 'Concile ordinaire', doctrine: 'Décision doctrinale',
+  synode: 'Synode diocésain', ordinaire: 'Concile ordinaire', doctrine: 'Décision doctrinale',
   conclave: 'Conclave', direction: 'Élection de la direction', 'trois-voix': 'Conseil des Trois Voix',
 } as const
 const traditions = Object.keys(souffleTraditions)
@@ -22,13 +23,19 @@ export async function souffleElectors(db: Db) {
   return rows(db, electiveOffices + ' ORDER BY o.tradition,p.name,o.id')
 }
 
-export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
-  await permit(db, actor, 'régie')
+export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields, bishop?: Professional) {
+  if (bishop) {
+    requireThat(bishop.profession==='DESSERVANT' && ['souffle-préparer-scrutin','souffle-ouvrir-scrutin','souffle-clore-scrutin'].includes(fields.operation),
+      'souffle_synode','Ce pouvoir est réservé à l’évêque diocésain.')
+  } else await permit(db, actor, 'régie')
   requireThat(await souffleEnabled(db) && await auraEnabled(db), 'souffle_fermé', 'Les scrutins du Souffle sont fermés.')
   const id = uuid(fields.id)
   if (fields.operation === 'souffle-préparer-scrutin') {
-    const kind = fields.type_scrutin
-    const tradition = kind === 'trois-voix' ? null : kind === 'conclave' ? 'naera' : fields.tradition
+    const kind = bishop ? 'synode' : fields.type_scrutin
+    requireThat(kind!=='synode' || bishop,'souffle_synode','Un synode est préparé par l’évêque du diocèse.')
+    const diocese = bishop ? (await bishopDioceses(db,bishop.id)).find(office=>office.id===fields.diocèse)?.place : null
+    requireThat(!bishop || diocese,'souffle_synode','Choisissez l’un de vos diocèses.')
+    const tradition = kind === 'trois-voix' ? null : ['conclave','synode'].includes(kind) ? 'naera' : fields.tradition
     requireThat(Object.hasOwn(soufflePollKinds, kind) && (tradition===null || traditions.includes(tradition)) &&
       (kind!=='direction' || tradition==='eren' || tradition==='ilyr'),
       'souffle_scrutin', 'Choisissez une institution du Souffle.')
@@ -40,17 +47,21 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
           AND NOT EXISTS(SELECT 1 FROM souffle_polls_v51 next WHERE next.previous_round=p.id)))`,[kind,tradition]),
         'souffle_tour','Poursuivez le conclave déjà engagé.')
     }
-    await db.query(`INSERT INTO souffle_polls_v51(id,kind,tradition,title,text_version,prepared_by,vacancy_source)
-      VALUES($1,$2,$3,$4,$5,$6,$7)`,
-      [id,kind,tradition,field(fields,'titre',150),field(fields,'texte',4000),actor.id,vacancy])
+    await db.query(`INSERT INTO souffle_polls_v51(id,kind,tradition,title,text_version,prepared_by,vacancy_source,diocese)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [id,kind,tradition,field(fields,'titre',150),field(fields,'texte',4000),actor.id,vacancy,diocese??null])
   } else {
     const poll = await one(db, 'SELECT *,closes_at<=statement_timestamp() AS elapsed FROM souffle_polls_v51 WHERE id=$1 FOR UPDATE', [id])
     requireThat(poll && !poll.closed_at, 'souffle_scrutin', 'Ce scrutin est indisponible.')
+    if (bishop || (poll.kind==='synode' && fields.operation==='souffle-ouvrir-scrutin')) {
+      requireThat(poll.kind==='synode' && bishop && await diocesanBishop(db,bishop.id,poll.diocese),
+        'souffle_synode','Seul l’évêque de ce diocèse peut conduire ce synode.')
+    }
     if (fields.operation === 'souffle-ouvrir-scrutin') {
       const hours = Number(fields.heures)
       requireThat(!poll.opened_at && Number.isInteger(hours) && hours>=1 && hours<=336, 'souffle_scrutin',
         'Choisissez une durée de 1 à 336 heures pour un scrutin préparé.')
-      const offices = await souffleElectors(db)
+      const offices = poll.kind==='synode' ? await diocesanElectors(db,poll.diocese) : await souffleElectors(db)
       let electorate = offices.filter(office => office.tradition===poll.tradition && (!isSouffleElection(poll.kind) || office.role===souffleElectionOffice(poll.tradition)))
       if (poll.kind === 'trois-voix') {
         electorate = traditions.map(tradition => {

@@ -21,6 +21,10 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
     case 'souffle-promulguer-acte': return promulgateSouffleAct(db,a,f,p)
+    case 'souffle-préparer-synode':
+    case 'souffle-ouvrir-synode':
+    case 'souffle-clore-synode':
+      return soufflePollStaff(db,a,{...f,operation:f.operation.replace('synode','scrutin')},p)
     case 'souffle-candidature':
     case 'souffle-voter':
     case 'souffle-assentiment': return soufflePollAction(db,a,p,f)

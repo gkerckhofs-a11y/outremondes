@@ -69,6 +69,7 @@ const individualMigrations = {
   '076-actes-du-souffle-v51.sql': ['souffle_acts_v51'],
   '077-directions-du-souffle-v51.sql': [],
   '078-ordinations-du-souffle-v51.sql': ['souffle_ordinations_v51'],
+  '079-synodes-diocesains-v51.sql': [],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),

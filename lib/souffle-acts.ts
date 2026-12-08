@@ -1,3 +1,4 @@
+import { diocesanBishop } from './souffle-synods'
 import { auraEnabled } from './aura'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { profile, uuid, type Professional } from './professional'
@@ -88,7 +89,10 @@ export async function promulgateSouffleAct(db: Db, actor: Actor, fields: Fields,
   const poll = await one(db,`SELECT * FROM souffle_polls_v51 WHERE id=$1 AND closed_at IS NOT NULL
     AND kind NOT IN ('conclave','direction') FOR UPDATE`,[id])
   requireThat(poll?.result.adopted,'souffle_acte','Seul un texte régulièrement adopté peut être promulgué.')
-  if (poll.kind==='trois-voix') {
+  if (poll.kind==='synode') {
+    requireThat(person?.profession==='DESSERVANT' && await diocesanBishop(db,person.id,poll.diocese),
+      'souffle_acte','L’évêque du diocèse promulgue la décision du synode.')
+  } else if (poll.kind==='trois-voix') {
     requireThat(!person,'souffle_acte','La Régie consigne l’accord commun signé des trois traditions.')
     await permit(db,actor,'régie')
   } else {
@@ -104,8 +108,12 @@ export async function promulgateSouffleAct(db: Db, actor: Actor, fields: Fields,
   await audit(db,actor.id,'souffle-acte-promulgué',id)
 }
 
-export async function soufflePublishedActs(db: Db) {
+export async function soufflePublishedActs(db: Db, person?: string) {
   if (!await souffleEnabled(db)) return []
-  return rows(db,`SELECT a.poll,a.title,a.text_version,a.promulgated_at,p.kind,p.tradition FROM souffle_acts_v51 a
-    JOIN souffle_polls_v51 p ON p.id=a.poll ORDER BY a.promulgated_at DESC,a.poll`)
+  return rows(db,`SELECT a.poll,a.title,a.text_version,a.promulgated_at,p.kind,p.tradition,p.diocese FROM souffle_acts_v51 a
+    JOIN souffle_polls_v51 p ON p.id=a.poll
+    WHERE p.kind<>'synode' OR EXISTS(SELECT 1 FROM souffle_offices_v51 o
+      WHERE o.holder=$1 AND o.state='active' AND o.tradition='naera'
+        AND o.role IN ('évêque','desservant') AND lower(o.place)=lower(p.diocese))
+    ORDER BY a.promulgated_at DESC,a.poll`,[person??null])
 }
