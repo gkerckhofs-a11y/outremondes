@@ -1,3 +1,5 @@
+import { ordinationTrainingSkills } from '../lib/souffle-ordinations'
+import { souffleEnabled } from '../lib/souffle-offices'
 import { catalogue } from '../lib/catalogue'
 import { auraEnabled } from '../lib/aura'
 import { one, pool, rows } from '../lib/db'
@@ -16,6 +18,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
   const teach = await rows(db, `SELECT scope FROM pro_mandates WHERE person=$1 AND role='enseigner' AND active AND until_at>now() AND scope=ANY($2::text[]) ORDER BY scope`, [p.id, p.skills])
   const funds: Options = [['personnel', 'Ma bourse']]
   if ((await authority(db, a, p.house)).manage) funds.push(['maison', 'Trésorerie de ma Maison'])
+  const ordinationTraining = p.profession==='DESSERVANT' && await souffleEnabled(db)
   const candidates = p.skills.filter(id => civilSkills.some(s => s.id === id) && !mine.some(m => m.skill === id && m.kind === 'service')).map(id => [id, skillName(id)] as [string, string])
   const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
   return <><Panel title="Trouver un professionnel">{aura && <p>Les commandes ordinaires restent disponibles. Les prestations qui engagent une action professionnelle à effet mécanique attendent leur barème d’Aura.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
@@ -28,7 +31,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
     <div className="pro-directory">{offers.map(l => <article className="pro-card" key={l.id}>
       <div className="pro-byline"><JobPortrait id={l.profession} small /><div><small>{l.kind === 'formation' ? 'Formation' : 'Service'} · {skillName(l.skill)}</small><h3>{l.name}</h3></div></div>
       <p>{l.description}</p><p className="muted">{l.availability}</p>
-      {l.person !== p.id && (l.kind === 'formation' ? !p.skills.includes(l.skill) && <details className="record"><summary>Demander une formation</summary>
+      {l.person !== p.id && (l.kind === 'formation' ? (!p.skills.includes(l.skill) || (ordinationTraining && ordinationTrainingSkills.includes(l.skill))) && <details className="record"><summary>Demander une formation</summary>
         <Act op="solliciter" values={{ annonce: l.id }} label="Envoyer ma demande">
           <Note name="objet" label="Ce que je souhaite apprendre" max={600} />
           <Select name="format" label="Forme du cours" items={['à distance', 'en présence', 'travail accompagné']} empty={null} /></Act></details> :

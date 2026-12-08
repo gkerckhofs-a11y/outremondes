@@ -41,7 +41,7 @@ export async function ProfessionalLearning({ p, cycle }: Desk) {
           {t && l.state === 'demandée' && <Act op="accepter-formation" view="parcours" row={l} label="Accepter l’élève" />}
           {t && l.state === 'acceptée' && <Act op="attester-formation" view="parcours" row={l} label="Attester la formation"><Note name="preuve" label="Travail réalisé avec l’élève" max={1200} /></Act>}
           {!t && l.state === 'attestée' && <Act op="confirmer-formation" view="parcours" row={l} label="Confirmer que j’ai suivi la formation" />}
-          {!t && l.state === 'confirmée' && <Act op="acquérir" view="parcours" row={l} label="Acquérir la compétence avec trois marques" />}
+          {!t && l.state === 'confirmée' && !p.skills.includes(l.skill) && <Act op="acquérir" view="parcours" row={l} label="Acquérir la compétence avec trois marques" />}
           {!['acquise', 'annulée'].includes(l.state) && <details className="record"><summary>Retrait</summary><Act op="annuler-formation" view="parcours" row={l} label="Annuler cette formation" /></details>}
         </article>
       })}</Panel>

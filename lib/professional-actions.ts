@@ -1,3 +1,4 @@
+import { souffleOrdinationAction } from './souffle-ordinations'
 import { promulgateSouffleAct, souffleActStaff } from './souffle-acts'
 import { soufflePollAction, soufflePollStaff } from './souffle-polls'
 import { souffleOfficeAction, souffleOfficeStaff } from './souffle-offices'
@@ -23,6 +24,9 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'souffle-candidature':
     case 'souffle-voter':
     case 'souffle-assentiment': return soufflePollAction(db,a,p,f)
+    case 'souffle-demander-ordination':
+    case 'souffle-retirer-ordination':
+    case 'souffle-juger-ordination': return souffleOrdinationAction(db,a,p,f)
     case 'souffle-répondre':
     case 'souffle-quitter': return souffleOfficeAction(db,a,p,f)
     case 'collectif-créer':
