@@ -495,7 +495,7 @@ async function ReviewEdges({ candidate }: { candidate?: string } = {}) {
   const db = pool(),
     edges = await rows(
       db,
-      `SELECT x.value->>'kind' kind,a.draft->>'nom' first,b.draft->>'nom' second,x.value->>'annee' year FROM dynasty_batches d CROSS JOIN LATERAL jsonb_array_elements(d.family_proposals||d.court_proposals) x
+      `SELECT x.value->>'kind' kind,a.draft->>'nom' first,b.draft->>'nom' second_name,x.value->>'annee' link_year FROM dynasty_batches d CROSS JOIN LATERAL jsonb_array_elements(d.family_proposals||d.court_proposals) x
   JOIN dynasty_roles a ON a.candidate=(x.value->>'a')::uuid JOIN dynasty_roles b ON b.candidate=(x.value->>'b')::uuid WHERE d.version=$1 AND ($2::uuid IS NULL OR $2 IN(a.candidate,b.candidate))`,
       [version, candidate ?? null],
     )
@@ -503,8 +503,8 @@ async function ReviewEdges({ candidate }: { candidate?: string } = {}) {
     <ul>
       {edges.map((e, i) => (
         <li key={i}>
-          {e.first} {e.kind === 'filiation' ? '→' : '—'} {e.second} ·{' '}
-          {e.kind || 'Relation de cour'} {e.year}
+          {e.first} {e.kind === 'filiation' ? '→' : '—'} {e.second_name} ·{' '}
+          {e.kind || 'Relation de cour'} {e.link_year}
         </li>
       ))}
     </ul>
