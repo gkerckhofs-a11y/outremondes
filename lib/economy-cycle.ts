@@ -1,3 +1,4 @@
+import { expireAuraSales } from './aura-sales'
 import { collectSoufflePledges } from './souffle-treasuries'
 import { finishAuctions } from './auctions'
 import { observePublication } from './pilot-observation'
@@ -159,6 +160,7 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
   if (f.operation === 'geler') {
     requireThat(last?.number === n && last.state !== 'publié', 'cycle', 'Cycle indisponible.')
     if (last.state === 'gelé') return
+    await expireAuraSales(db,n)
     await finishAuctions(db,n)
     await freezeWar(db,n)
     await freezeProfessions(db,n)

@@ -1,3 +1,4 @@
+import { auraSaleAction } from '../../../lib/aura-sales'
 import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
 import { googleStaffLogin } from '../../../lib/google-staff'
@@ -213,6 +214,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'aura-vente':
+              await auraSaleAction(db,a,f)
+              msg = 'Votre décision sur l’offre est enregistrée.'
+              break
             case 'aura-deces':
               await deathAction(db,a,f)
               msg = f.operation==='demander' ? 'Votre demande a été transmise à la Régie.' :

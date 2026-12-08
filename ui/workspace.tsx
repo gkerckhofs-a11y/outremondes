@@ -1,3 +1,4 @@
+import { AuraSalesDesk } from './aura-sales'
 import { warEnabled } from '../lib/war-command'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { activityPoints } from '../lib/individual-pa'
@@ -155,6 +156,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
           </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
         </details>
       </Panel>}
+      {aura && <AuraSalesDesk person={{id:p.id,house:p.house,account:a.id}} cycle={cycle} points={aura.available}/>}
       {aura && <Panel title="Décès du personnage et clôture du Nexus">
         <p>Une mention « décédé » sur la fiche est descriptive. Seule une demande explicite suivie d’une validation motivée par la Régie reconnaît le décès.</p>
         <p>Une fois reconnu, le décès clôt le Nexus : l’Aura restante retourne au Souffle, les récompenses acquises mais non versées sont perdues. Une mise déjà déposée reste valable pour le scrutin en cours. Les biens et les titres suivent leurs procédures propres.</p>
