@@ -1,3 +1,4 @@
+import { prepareSynodBudget } from './souffle-treasuries'
 import { bishopDioceses, diocesanBishop, diocesanElectors } from './souffle-synods'
 import { requireSouffleVacancy } from './souffle-acts'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -50,6 +51,7 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields, bis
     await db.query(`INSERT INTO souffle_polls_v51(id,kind,tradition,title,text_version,prepared_by,vacancy_source,diocese)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
       [id,kind,tradition,field(fields,'titre',150),field(fields,'texte',4000),actor.id,vacancy,diocese??null])
+    if (bishop && diocese) await prepareSynodBudget(db,bishop,fields,id,diocese)
   } else {
     const poll = await one(db, 'SELECT *,closes_at<=statement_timestamp() AS elapsed FROM souffle_polls_v51 WHERE id=$1 FOR UPDATE', [id])
     requireThat(poll && !poll.closed_at, 'souffle_scrutin', 'Ce scrutin est indisponible.')

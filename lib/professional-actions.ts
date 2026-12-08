@@ -1,3 +1,4 @@
+import { souffleTreasuryAction } from './souffle-treasuries'
 import { souffleOrdinationAction } from './souffle-ordinations'
 import { promulgateSouffleAct, souffleActStaff } from './souffle-acts'
 import { soufflePollAction, soufflePollStaff } from './souffle-polls'
@@ -20,6 +21,9 @@ import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
+    case 'souffle-ouvrir-trésor':
+    case 'souffle-don-diocèse':
+    case 'souffle-payer-synode': return souffleTreasuryAction(db,a,p,f)
     case 'souffle-promulguer-acte': return promulgateSouffleAct(db,a,f,p)
     case 'souffle-préparer-synode':
     case 'souffle-ouvrir-synode':

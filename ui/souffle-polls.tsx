@@ -1,3 +1,5 @@
+import { BudgetTerms, SynodBudgetFields } from './souffle-treasuries'
+import { synodBudgetTerms } from '../lib/souffle-treasuries'
 import { bishopDioceses } from '../lib/souffle-synods'
 import { soufflePromulgationRights, soufflePublishedActs } from '../lib/souffle-acts'
 import { randomUUID } from 'node:crypto'
@@ -32,7 +34,7 @@ function BallotResult({ poll, choices }: { poll: R; choices: R[] }) {
     poll.result.agreement===false ? 'Texte non adopté. Les accords des trois traditions n’ont pas tous été signés.' : 'Texte non adopté.'}</p>
 }
 
-export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
+export async function SoufflePollDesk({ p,cycle }: { p: Desk['p']; cycle?: Desk['cycle'] }) {
   const db = pool()
   const rights = await soufflePromulgationRights(db,p)
   const dioceses = p.profession==='DESSERVANT' ? await bishopDioceses(db,p.id) : []
@@ -53,10 +55,14 @@ export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
   if (!polls.length && !acts.length && !dioceses.length) return null
   return <>
     {acts.length>0 && <Panel title="Actes promulgués du Souffle">
-      {acts.map(act=><details className="record" key={act.poll}>
-        <summary>{act.title} · {act.diocese || (act.tradition ? souffleTraditions[act.tradition as keyof typeof souffleTraditions].name : kindName(act.kind))}</summary>
-        <p>{act.text_version}</p>
-      </details>)}
+      {await Promise.all(acts.map(async act=>{
+        const order = act.kind==='synode' ? await synodBudgetTerms(db,act.poll) : null
+        return <details className="record" key={act.poll}>
+          <summary>{act.title} · {act.diocese || (act.tradition ? souffleTraditions[act.tradition as keyof typeof souffleTraditions].name : kindName(act.kind))}</summary>
+          <p>{act.text_version}</p>
+          {order && <BudgetTerms order={order}/>}
+        </details>
+      }))}
     </Panel>}
     <Panel title="Scrutins du Souffle">
     {dioceses.length>0 && <details className="record"><summary>Préparer un synode du diocèse</summary>
@@ -64,9 +70,11 @@ export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
         <Select name="diocèse" label="Diocèse" items={dioceses.map(o=>[o.id,o.place])} required/>
         <label>Titre<input name="titre" maxLength={150} required/></label>
         <Note name="texte" label="Texte soumis au synode" max={4000}/>
+        <SynodBudgetFields p={p}/>
       </Act>
     </details>}
     {await Promise.all(polls.map(async poll => {
+      const budget = poll.kind==='synode' ? await synodBudgetTerms(db,poll.id) : null
       const bishop = poll.kind==='synode' && parish.includes(poll.diocese?.toLowerCase())
       const candidates = isSouffleElection(poll.kind)
         ? await rows(db,'SELECT person,name FROM souffle_candidates_v51 WHERE poll=$1 ORDER BY name,person',[poll.id])
@@ -81,6 +89,11 @@ export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
         <p>{poll.text_version}</p>
         <p>{rules[poll.kind]}</p>
         <BallotResult poll={poll} choices={candidates}/>
+        {budget && <BudgetTerms order={budget}/>}
+        {bishop && budget && !budget.executed_operation && poll.promulgated_at && cycle?.trading &&
+          <Act view="souffle" op="souffle-payer-synode" row={poll} values={{cycle:cycle.number}} label="Verser la dépense votée">
+            <Decision name="accord" label="Je confirme le versement selon le mandat promulgué."/>
+          </Act>}
         {!isSouffleElection(poll.kind) &&
           (poll.kind==='synode' ? bishop :
             rights.directions.includes(poll.tradition) || (rights.acting && poll.tradition==='naera' && poll.kind==='ordinaire')) &&
