@@ -8,3 +8,7 @@ export function ScriptureCopy({ id }: { id:string }) {
     catch { setCopied(false) }
   }}>{copied?'Lien copié':'Copier le lien de citation'}</button>
 }
+
+export function ScripturePrint() {
+  return <button type="button" className="button" onClick={()=>window.print()}>Imprimer l’édition</button>
+}

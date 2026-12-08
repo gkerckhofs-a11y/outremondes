@@ -2617,3 +2617,16 @@ details.related-readings {
 .portal-welcome{padding-block:3rem}
 @media(max-width:850px){.portal-account .account-link{display:inline-flex}.portal-account{gap:.4rem}.portal-signup{font-size:.83rem}}
 @media(max-width:680px){.portal-split{grid-template-columns:1fr}.portal-hero::before{background:rgba(13,23,34,.8)}.portal-hero picture img{object-position:center}.portal-account{flex-direction:column;align-items:flex-end}.portal-account .account-link{font-size:.82rem}.portal-account .link-arrow{display:none}}
+@media print {
+  body:has(.scriptures) .mast,body:has(.scriptures) .foot,
+  .scriptures-tools,.scriptures button,.scriptures form,.scriptures nav {display:none!important}
+  .scriptures,.scriptures .page,.scriptures .panel {color:#171717!important;background:#fff!important;
+    box-shadow:none!important;border:0!important;max-width:none!important}
+  .scriptures .page-head {min-height:0;border:0;background:#fff!important;color:#171717!important}
+  .scriptures .page-head::before,.scriptures .page-head::after {display:none!important}
+  .scriptures section {break-inside:avoid-page}
+  .scriptures blockquote {margin:.5rem 0 1rem;padding:0 0 0 .8rem;border-left:1px solid #666;
+    break-inside:avoid-page}
+  .scriptures blockquote a {display:none}
+  .scriptures blockquote footer {font-size:.8rem;color:#333}
+}

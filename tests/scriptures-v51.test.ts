@@ -38,6 +38,10 @@ test('L’édition demeure fermée hors recette et expose les liens de citation 
     assert.match(markup,/Ilyr II, 1/)
     assert.match(markup,/bibliotheque\/ecritures#ilyr-2-1/)
     assert.doesNotMatch(markup,/naera-1-1/)
+    const print=renderToStaticMarkup(Scriptures({q:{impression:'1',q:'profaner'}}))
+    assert.match(print,/naera-1-1/)
+    assert.match(print,/ilyr-4-4/)
+    assert.doesNotMatch(print,/name="q"/)
   } finally {
     if(previous===undefined)delete process.env.OUTRECIEL_V51_EDITORIAL
     else process.env.OUTRECIEL_V51_EDITORIAL=previous
