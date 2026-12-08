@@ -4,6 +4,7 @@ import { individualModule, requireIndividualModule } from './individual-modules'
 import { consumeWorkshopInput, explorationComponent, makeWorkshopItem, releasePossession, reservePossession } from './possessions'
 import { finishSlots, profile, reserveSlot, uuid, type Professional } from './professional'
 import { latestCycle, economyTest } from './economy-ledger'
+import { auraEnabled } from './aura'
 
 type Recipe={id:string;edition:number;name:string;discipline:'alchimie'|'artisanat'|'arts';facility:string|null;public:boolean;result:string;result_version:number}
 const professions={alchimie:'MEDECIN',artisanat:'INGENIEUR_ARTISAN',arts:'MENESTREL_ARTISTE'} as const
@@ -87,7 +88,8 @@ export async function workshopAction(db:Db,a:Actor,f:Fields) {
   }
   requireThat(known,'recette','Apprenez d’abord cette édition du plan.')
   await eligible(db,p,recipe)
-  await requireIndividualModule(db,'pa',cycle);await requireIndividualModule(db,'possessions',cycle)
+  if(!await auraEnabled(db))await requireIndividualModule(db,'pa',cycle)
+  await requireIndividualModule(db,'possessions',cycle)
   const building=job?.facility??(f.installation?uuid(f.installation):null)
   if(recipe.facility) requireThat((await facilities(db,p)).some(s=>s.id===building && s.kind===recipe.facility),'atelier','Votre présence et un droit d’accès à cet établissement actif sont requis.')
   else requireThat(!building,'atelier','Cette fabrication ne demande pas d’établissement.')

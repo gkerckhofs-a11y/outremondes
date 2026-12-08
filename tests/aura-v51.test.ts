@@ -174,11 +174,12 @@ test('La base refuse toute coexistence de PA actifs et d’Aura ouverte', async 
   await pool().query('UPDATE aura_settings SET enabled=true')
 })
 
-test('Les ateliers, expéditions, renseignements et engagements PA ouverts bloquent la bascule Aura', async () => {
+test('Les ateliers ordinaires restent possibles ; expéditions, renseignements et engagements PA bloquent la bascule', async () => {
   await pool().query('UPDATE aura_settings SET enabled=false')
   await pool().query(`INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
     VALUES('ateliers',true,'{}',$1)`, [fixture.staff.id])
-  await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'), /parcours qui en dépendent/)
+  await pool().query('UPDATE aura_settings SET enabled=true')
+  await pool().query('UPDATE aura_settings SET enabled=false')
   await pool().query("UPDATE individual_module_settings SET enabled=false WHERE module='ateliers'")
   await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(91,'exploration','{}')")
   await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'), /parcours qui en dépendent/)
@@ -194,4 +195,14 @@ test('Les ateliers, expéditions, renseignements et engagements PA ouverts bloqu
   await assert.rejects(pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(91,'pa','{}')"),
     /dépend encore des PA/)
   await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(90,'pa','{}')")
+  await pool().query('UPDATE aura_settings SET enabled=false')
+  const legacy=randomUUID()
+  await pool().query(`INSERT INTO pro_slots(cycle,person,kind,ref,state,pa_cost)
+    VALUES(90,$1,'commande',$2,'réservée',1)`,[fixture.lord.person,legacy])
+  await pool().query("INSERT INTO craft_orders(id,cycle,person,state) VALUES($1,90,$2,'préparé')",
+    [legacy,fixture.lord.person])
+  await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'),/parcours qui en dépendent/)
+  await pool().query("UPDATE craft_orders SET state='annulé' WHERE id=$1",[legacy])
+  await pool().query("UPDATE pro_slots SET state='libérée' WHERE ref=$1",[legacy])
+  await pool().query('UPDATE aura_settings SET enabled=true')
 })
