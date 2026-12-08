@@ -92,6 +92,7 @@ const individualMigrations = {
   '099-aura-etudes-cartographiques-v51.sql': ['study_aura_funding_v51'],
   '100-aura-commandes-v51.sql': ['contract_aura_funding_v51'],
   '101-aura-services-rendus-v51.sql': [],
+  '102-aura-primes-militaires-v51.sql': ['war_reward_plans_v51','war_reward_facts_v51','war_reward_awards_v51'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),

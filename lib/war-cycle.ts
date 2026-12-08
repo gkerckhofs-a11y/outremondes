@@ -9,6 +9,7 @@ import {effectAtFreeze} from './encounter-effects'
 import { cohortsEnabled, commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
 import { assignRetreats, battleVerdict, paidCount, resolveLand, type Army, type Order } from './war-resolver'
 import { freezeWarAura } from './war-aura'
+import { freezeWarRewardPlans, recordWarRewardFacts } from './war-rewards'
 import { colonialPreparationValid, reconcileColonialAssaults } from './frontier-colony'
 
 export async function registerLegion(db: Db, cycle: number, house: string, place: string, source: string) {
@@ -149,6 +150,7 @@ export async function freezeWar(db: Db, cycle: number) {
     }
     permissions[o.army]=await freezeWarAura(db,cycle,o.army,valid)
   }
+  await freezeWarRewardPlans(db,cycle,permissions)
   if(await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='gloire' AND cycle=$1",[cycle])) await recordCommanders(db,cycle)
   for(const x of await effectAtFreeze(db,cycle)){
     const site=terrain.find(s=>s.id===x.site&&!s.protected)
@@ -326,6 +328,8 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     reports.push({ groupe: g.id, house: g.house, ...result })
   }
   await reconcileColonialAssaults(db,cycle,land.captures,land.positions)
+  await recordWarRewardFacts(db,cycle,'terre',land.battles,bySite,land.captures)
+  if (orbit) await recordWarRewardFacts(db,cycle,'orbite',orbit.battles,bySite,{})
   const liberated=new Set(land.positions.filter(p=>p.place && bySite.get(p.place)?.ancestral===byGroup.get(p.id)?.house
     && bySite.get(p.place)?.holder===byGroup.get(p.id)?.house && bySite.get(p.place)?.controller!==controlling.get(p.place)
     && controlling.get(p.place!)===byGroup.get(p.id)?.house).map(p=>p.id))

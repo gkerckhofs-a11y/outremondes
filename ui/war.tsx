@@ -11,7 +11,7 @@ import { cohortsEnabled, commandRight, isLord, warEnabled, warMap } from '../lib
 import { houseRoom, rooms } from '../lib/court'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 import { OrderForm } from './war-order'
-import { MobilisationPrices, WarAuraFunding } from './war-aura'
+import { MilitaryRewardOffice, MobilisationPrices, WarAuraFunding, WarRewardPlan } from './war-aura'
 import { frontierDefences, simulateFrontierDefence } from '../lib/frontier-defence'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
@@ -69,7 +69,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
           <p>{v2 && !lord && !c ? '?' : g.size} {v2?'cohorte(s)':g.size === 1 ? 'légion' : 'légions'} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
           <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
-          {c && cycle?.trading && <WarAuraFunding a={a} cycle={n} army={g.id} back={back}/>}
+          {c && cycle?.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
             {local.some(s=>s.frontier) && <p>Un assaut sur la frontière réserve 4 crédits, 2 unités de vivres et 2 alliages pour le chantier, plus 1 crédit pour le fret local. Les coûts militaires et l’Aura s’y ajoutent.</p>}
             <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
@@ -123,6 +123,7 @@ export async function WarOffice({ a }: { a: Actor }) {
   const warrants = cycle?.trading ? await rows(db, 'SELECT w.house,h.name FROM war_warrants w JOIN houses h ON h.id=w.house WHERE w.cycle=$1 AND w.active ORDER BY h.name', [cycle.number]) : []
   return <Page title="Régie des guerres" room={rooms.atlas} kicker="Campagne terrestre d’essai">
     <nav className="subnav"><a href="/regie/table-de-guerre">Table de guerre du greffe</a><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
+    <MilitaryRewardOffice a={a} back={office}/>
     {frontier.length>0 && <Panel title="Résistance des mondes d’expansion">
       <p>Simulez un assaut sans soutien ni bastion. Le résultat sert à la recette et n’engage ni troupes ni ressources.</p>
       {frontier.map(world=><details className="record" key={world.id}><summary>{world.name} · {world.system} · Résistance {world.strength}</summary>

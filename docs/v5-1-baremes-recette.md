@@ -41,7 +41,7 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Tenir, défendre, marche non offensive, repli, entretien et logistique | 0 | Principe validé, coûts matériels existants applicables. |
 | Offensive terrestre, orbitale, siège ou blocus offensif | 3 par ordre | Politique d’essai fermée par défaut. Le suzerain et le général désigné, ou l’amiral pour la flottille, peuvent payer seul ou se répartir le coût en signant chacun leur part. Les coûts matériels suivent le mandat et le cycle. |
 | Soutien offensif | 1 par ordre | Politique d’essai fermée par défaut. Même autorité de paiement, sans fraction de point. |
-| Résultat militaire | +2 mineur, +5 majeur, +3 défense, +8 conquête contestée | Propositions non cumulables pour un même fait. Prise sans opposition et défaite à 0. Catégories et bénéficiaires à homologuer. |
+| Résultat militaire | +2 victoire mineure, +5 victoire majeure, +3 défense, +8 conquête contestée | Validé pour la recette fermée. Qualification motivée par la Régie sur un résultat publié du jeu, une prime par fait. Défaite, statu quo et prise sans opposition à 0. La conquête attend l’inscription du titre. Partage signé avant le gel entre suzerain et général ou amiral, avec le point impair au commandement. La part d’un bénéficiaire décédé avant versement est perdue. |
 
 ## Scrutins et visibilité
 

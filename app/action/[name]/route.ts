@@ -1,3 +1,4 @@
+import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
 import { auraSaleAction } from '../../../lib/aura-sales'
 import { warAuraAction } from '../../../lib/war-aura'
 import { frontierDefenceAction } from '../../../lib/frontier-defence'
@@ -287,6 +288,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'aura-ordre':
               await warAuraAction(db,a,f)
               msg = f.operation==='retirer' ? 'Votre part d’Aura a été libérée.' : 'Votre part d’Aura est réservée.'
+              break
+            case 'prime-militaire':
+              await warRewardPlanAction(db,a,f)
+              msg = 'La répartition a été signée.'
+              break
+            case 'régie-prime-militaire':
+              await qualifyMilitaryReward(db,a,f)
+              msg = 'La prime a été qualifiée et les parts éligibles ont été versées.'
               break
             case 'régie-guerres':
               await staffWar(db,a,f)

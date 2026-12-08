@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, test } from 'node:test'
-import { awardAura } from '../lib/aura'
+import { auraBalance, awardAura } from '../lib/aura'
 import { chartedWorlds } from '../lib/atlas'
 import { expansionOfferStaff } from '../lib/collective-claims'
 import { collectiveDiscoveryStaff, prepareCollectiveDiscovery } from '../lib/collective-discoveries'
@@ -13,9 +13,11 @@ import { freightOrder, localFreightDepots } from '../lib/economy-freight'
 import { configureIndividualModule } from '../lib/individual-modules'
 import { migrate } from '../lib/setup'
 import { warAuraAction } from '../lib/war-aura'
+import { decideDeath, requestDeath } from '../lib/aura-death'
+import { qualifyMilitaryReward, warRewardPlanAction } from '../lib/war-rewards'
 import { adjacent, navalAction, orbitId, porters } from '../lib/war-orbit'
 import { prepareAtlasVisibility } from '../scripts/audit-atlas-v51'
-import { a0, a1, amber, firstArmy, freeze, landFixture, order, publishStep, simulate, warrant } from './campagne-terrestre'
+import { a0, a1, amber, appoint, firstArmy, freeze, landFixture, order, publishStep, simulate, warrant } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
 
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof landFixture>>
@@ -71,12 +73,24 @@ test('La victoire ouvre un chantier, le blocus le retarde, puis l’investiture 
   await pool().query(`INSERT INTO war_units(id,army,born,source) VALUES
     ('renfort-colonie-1',$1,2,'colonie-renfort-1'),('renfort-colonie-2',$1,2,'colonie-renfort-2')`,[army])
   await warrant(f.staff,amber,2,20)
+  await appoint(f.lord,f.officer,f.deputy,2)
   await order(f.lord,{cycle:'2',cible:colony})
+  await pool().query("UPDATE aura_action_policies SET enabled=true WHERE code LIKE 'prime-%'")
+  const rewardPlan={groupe:army,cycle:'2',ordre:'1',accord:'oui',repartition:'partage',objectif:'Prendre la colonie'}
+  await transaction(db=>warRewardPlanAction(db,f.lord,{...rewardPlan,operation:'proposer',version:'0'}))
+  await transaction(db=>warRewardPlanAction(db,f.officer,{...rewardPlan,operation:'signer',version:'1'}))
   await pay(2)
   await freeze(f.staff,2)
   await publishStep(f.staff,2,'publier')
   assert.equal((await project(2))?.state,'chantier')
   assert.deepEqual(await status(),{holder:null,controller:amber,ancestral:null})
+  const militaryFact=await one(pool(),'SELECT id,colony FROM war_reward_facts_v51 WHERE cycle=2 AND army=$1',[army])
+  assert.equal(militaryFact?.colony,(await project(2))?.id)
+  const qualify=(categorie:string)=>transaction(db=>qualifyMilitaryReward(db,f.staff,{
+    fait:militaryFact!.id,categorie,motif:'Assaut contesté et titre consigné.',
+  }))
+  await assert.rejects(qualify('conquête'),{code:'résultat'})
+  await assert.rejects(qualify('majeure'),{code:'résultat'})
 
   const next=await publishStep(f.staff,3,'ouvrir')
   assert.ok(!next.production.some(({fief}:any)=>fief===colony))
@@ -108,6 +122,14 @@ test('La victoire ouvre un chantier, le blocus le retarde, puis l’investiture 
   await Promise.all([publishStep(f.staff,5,'publier'),publishStep(f.staff,5,'publier')])
   assert.deepEqual(await status(),{holder:amber,controller:amber,ancestral:null})
   assert.equal((await project(2))?.invested_cycle,5)
+  const loss=await transaction(db=>requestDeath(db,f.officer,f.officer.person,'Décès lors de la campagne','oui'))
+  await transaction(db=>decideDeath(db,f.staff,loss,'recognized','Décès reconnu par le greffe.'))
+  const before=(await auraBalance(pool(),f.lord,f.lord.person))!.total
+  await qualify('conquête')
+  assert.equal((await auraBalance(pool(),f.lord,f.lord.person))?.total,before+4)
+  assert.deepEqual((await one(pool(),'SELECT distribution FROM war_reward_awards_v51 WHERE fact=$1',[militaryFact!.id]))?.distribution,
+    [{person:f.lord.person,share:4,paid:4},{person:f.officer.person,share:4,paid:0}])
+  await assert.rejects(qualify('conquête'),{code:'résultat'})
   assert.equal(await available(pool(),owner,'V',colony),2)
   assert.equal((await one(pool(),"SELECT count(*)::int AS n FROM eco_operations WHERE kind='colonie-investiture'"))?.n,1)
   assert.equal((await one(pool(),"SELECT count(*)::int AS n FROM eco_operations WHERE id=$1",['production/5/'+colony]))?.n,0)
