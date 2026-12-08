@@ -21,7 +21,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
   const db=pool(),cycle=await latestCycle(db),person=await activeMember(db,a.id)
   if(!cycle || !person || !await orbitalCycle(db,cycle.number)) notFound()
   const n=cycle.number,canSign=await isLord(db,person),visible=new Set((await publicWorlds(db)).map(w=>w.id))
-  const sites=(await warMap(db,n)).filter(s=>!s.protected&&(visible.has(s.id)||s.holder===person.house))
+  const sites=(await warMap(db,n)).filter(s=>!s.protected&&(s.frontier||visible.has(s.id)||s.holder===person.house))
   const fleet=await rows(db,`SELECT g.id,g.house,h.name AS banner,g.orbit,g.description,coalesce(g.display_name,'Flottille de '||h.name) AS name,
     count(u.id)::int size FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
     JOIN houses h ON h.id=g.house WHERE g.orbit IS NOT NULL AND (h.listed OR g.house=$1) GROUP BY g.id,h.name ORDER BY g.orbit`,[person.house])
@@ -61,11 +61,13 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
     {cycle.trading && await Promise.all(localArmies.filter(p=>p.house===person.house).map(async p=>{
       const right=await commandRight(db,a.id,p.id,n)
       const carriers=fleet.filter(f=>f.orbit===orbitId(p.system))
-      if(!right||right.loan||!carriers.length)return null
+      if(!right||right.loan||!carriers.length||sites.some(s=>s.id===right.place&&s.frontier))return null
       const previous=await one(db,'SELECT revision FROM war_orders WHERE cycle=$1 AND army=$2',[n,p.id])
       const targets=sites.filter(s=>adjacent(orbitId(p.system)??'',orbitId(s.system)??''))
       const retreats=sites.filter(s=>s.system===p.system && s.controller===p.house && s.id!==right.place).map(s=>[s.id,s.name] as Choice)
-      return <Panel key={p.id} title={'Embarquement · '+p.name}><WarAuraFunding a={a} cycle={n} army={p.id} back={back}/>{['marcher','attaquer'].map(action=>{
+      return <Panel key={p.id} title={'Embarquement · '+p.name}><WarAuraFunding a={a} cycle={n} army={p.id} back={back}/>
+        {targets.some(s=>s.frontier) && <p>Pour un assaut sur la frontière, la flottille embarque le chantier et une ration par cohorte sous le même visa des Passeurs.</p>}
+        {['marcher','attaquer'].map(action=>{
         const legal=targets.filter(s=>action==='marcher'?s.controller===p.house:s.controller!==p.house && (right.mode==='Expansion'||s.holder===p.house))
         return legal.length>0 && <Form key={action} action="orbite" back={back} values={{operation:'embarquer',ordre:action,cycle:n,groupe:p.id,version:previous?.revision??0}}>
           <Select name="flottille" label="Flottille convenue" items={carriers.map(f=>[f.id,f.name])} required/><Select name="cible" label={action==='marcher'?'Débarquement ami':'Objectif de l’assaut'} items={legal.map(s=>[s.id,s.name])} required/>

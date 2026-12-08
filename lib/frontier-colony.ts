@@ -4,11 +4,11 @@ import { localFreight } from './economy-rules'
 import { openFrontierWorlds } from './frontier-defence'
 
 const installation={C:4,V:2,A:2} as const
-const reservedCredits=installation.C+localFreight.cost
 const box=(id:string)=>'séquestre:colonie/'+id
 
-type Colony = {id:string;world:string;house:string;army:string;depot:string;requested_cycle:number;charter:string}
+type Colony = {id:string;world:string;house:string;army:string;depot:string;requested_cycle:number;charter:string;boarded_rations:number;unloaded:boolean}
 type Capture = {id:string;place:string|null}
+type CargoPlan = Pick<Colony,'depot'|'world'|'boarded_rations'|'unloaded'>
 
 export async function registerFrontierCharter(db:Db,actor:Actor,world:string,source:string) {
   await permit(db,actor,'régie')
@@ -25,11 +25,12 @@ export async function registerFrontierCharter(db:Db,actor:Actor,world:string,sou
   await audit(db,actor.id,'frontière.charte',world,reference)
 }
 
-function cargo(project:Pick<Colony,'depot'>) {
+function cargo(project:CargoPlan) {
+  const place=project.unloaded?project.world:project.depot
   return [
-    {asset:'C',units:reservedCredits},
-    {asset:'V',units:installation.V,fief:project.depot},
-    {asset:'A',units:installation.A,fief:project.depot},
+    {asset:'C',units:installation.C+(project.boarded_rations?0:localFreight.cost)},
+    {asset:'V',units:installation.V+(project.unloaded?0:project.boarded_rations),fief:place},
+    {asset:'A',units:installation.A,fief:place},
   ] as const
 }
 
@@ -45,30 +46,46 @@ export async function replaceColonyPreparation(db:Db,cycle:number,army:string) {
 }
 
 export async function prepareColonialAssault(db:Db,actor:Actor,cycle:number,revision:number,army:string,
-  house:string,world:string,depot:string,militaryCredits:number) {
+  house:string,world:string,depot:string,militaryCredits:number,boardedRations=0) {
   const charter=await one(db,`SELECT c.source FROM frontier_charters_v51 c JOIN fiefs f ON f.id=c.world
-    JOIN fiefs d ON d.id=$2 AND d.system_name=f.system_name AND d.holder=$3 AND d.controller=$3
+    JOIN fiefs d ON d.id=$2 AND (d.system_name=f.system_name)<>$4 AND d.holder=$3 AND d.controller=$3
+    JOIN war_groups g ON g.id=$5 JOIN fiefs origin ON origin.id=g.place AND origin.system_name=d.system_name
     WHERE c.world=$1 AND c.enabled AND f.holder IS NULL AND f.controller IS DISTINCT FROM $3
-      AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id)`,[world,depot,house])
-  requireThat(charter,'charte','Une charte ouverte et un dépôt légitime du système sont nécessaires.')
+      AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id)`,[world,depot,house,boardedRations>0,army])
+  requireThat(charter,'charte','Une charte ouverte et un dépôt légitime pour l’assaut sont nécessaires.')
   const id=[cycle,army,revision].join('/')
   const owner=houseAccount(house)
-  requireThat(await available(db,owner,'C')>=reservedCredits+militaryCredits,'colonie-fonds',
-    'Le chantier et le fret demandent cinq crédits, en plus de la mobilisation et de l’occupation.')
-  for (const asset of ['V','A'] as const) requireThat(await available(db,owner,asset,depot)>=installation[asset],'colonie-stock',
-    'Le dépôt doit couvrir deux unités de vivres et deux alliages pour l’installation.')
-  await db.query(`INSERT INTO frontier_colonies_v51(id,world,house,army,depot,requested_cycle,requested_by,charter)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[id,world,house,army,depot,cycle,actor.id,charter.source])
-  await post(db,{id:'colonie/'+id+'/réserve',cycle,kind:'colonie-reserve',label:'Installation et fret local réservés',actor:actor.id,detail:{world,house}},
-    cargo({depot}).map(item=>({...item,from:owner,to:box(id)})))
+  const budget=cargo({world,depot,boarded_rations:boardedRations,unloaded:false})
+  for (const item of budget) requireThat(await available(db,owner,item.asset,'fief' in item?item.fief:undefined)
+    >=item.units+(item.asset==='C'?militaryCredits:0),'colonie-stock','Les avoirs disponibles ne couvrent pas le chantier, son transport et les vivres prévus.')
+  await db.query(`INSERT INTO frontier_colonies_v51(id,world,house,army,depot,requested_cycle,requested_by,charter,boarded_rations)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[id,world,house,army,depot,cycle,actor.id,charter.source,boardedRations])
+  await post(db,{id:'colonie/'+id+'/réserve',cycle,kind:'colonie-reserve',label:'Ressources du chantier réservées',actor:actor.id,detail:{world,house}},
+    budget.map(item=>({...item,from:owner,to:box(id)})))
 }
 
 export async function colonialPreparationValid(db:Db,cycle:number,army:string,world:string) {
-  return Boolean(await one(db,`SELECT 1 FROM frontier_colonies_v51 p JOIN frontier_charters_v51 c ON c.world=p.world
-    JOIN fiefs d ON d.id=p.depot JOIN fiefs f ON f.id=p.world AND f.system_name=d.system_name
+  const project=await one<Colony>(db,`SELECT p.* FROM frontier_colonies_v51 p JOIN frontier_charters_v51 c ON c.world=p.world
+    JOIN fiefs d ON d.id=p.depot JOIN fiefs f ON f.id=p.world AND (f.system_name=d.system_name)=(p.boarded_rations=0)
     WHERE p.requested_cycle=$1 AND p.army=$2 AND p.world=$3 AND p.state='préparée'
       AND c.enabled AND c.source=p.charter AND d.holder=p.house AND d.controller=p.house
-      AND f.holder IS NULL AND f.controller IS DISTINCT FROM p.house`,[cycle,army,world]))
+      AND f.holder IS NULL AND f.controller IS DISTINCT FROM p.house`,[cycle,army,world])
+  if (!project?.boarded_rations) return Boolean(project)
+  const stock=await storage(db,world,cycle)
+  return stock.used.V+installation.V+project.boarded_rations<=stock.cap.V &&
+    stock.used.A+installation.A<=stock.cap.A
+}
+
+const materials=([['V',installation.V],['A',installation.A]] as const)
+async function deliver(db:Db,cycle:number,project:Colony) {
+  const {id,world,house,depot,boarded_rations:rations}=project
+  const transit='transit:colonie/'+id
+  const dispatch:Move[]=materials.map(([asset,units])=>({asset,units:units+(asset==='V'?rations:0),from:box(id),to:transit,fief:depot}))
+  if (!rations) dispatch.push({asset:'C',units:localFreight.cost,from:box(id),to:'puits:fret-local'})
+  await post(db,{id:'colonie/'+id+'/départ',cycle,kind:'colonie-fret',label:rations?'Matériel embarqué avec les cohortes':'Départ du fret local du chantier',detail:{world,house,depot}},dispatch)
+  const unloading:Move[]=materials.map(([asset,units])=>({asset,units,from:transit,to:box(id),fief:depot,arrival:world}))
+  if (rations) unloading.push({asset:'V',units:rations,from:transit,to:houseAccount(house),fief:depot,arrival:world})
+  await post(db,{id:'colonie/'+id+'/livraison',cycle,kind:'colonie-livraison',label:'Livraison du chantier',detail:{world,house}},unloading)
 }
 
 export async function reconcileColonialAssaults(db:Db,cycle:number,captures:Record<string,string>,positions:Capture[]) {
@@ -77,9 +94,11 @@ export async function reconcileColonialAssaults(db:Db,cycle:number,captures:Reco
     await release(db,cycle,project)
   for (const project of await rows<Colony>(db,`SELECT * FROM frontier_colonies_v51
     WHERE requested_cycle=$1 AND state='préparée' ORDER BY id`,[cycle])) {
-    if (captures[project.world]===project.house && positions.some(p=>p.id===project.army && p.place===project.world))
-      await db.query("UPDATE frontier_colonies_v51 SET state='chantier',captured_cycle=$2 WHERE id=$1",[project.id,cycle])
-    else await release(db,cycle,project)
+    if (captures[project.world]===project.house && positions.some(p=>p.id===project.army && p.place===project.world)) {
+      if (project.boarded_rations) await deliver(db,cycle,project)
+      await db.query("UPDATE frontier_colonies_v51 SET state='chantier',captured_cycle=$2,unloaded=$3 WHERE id=$1",
+        [project.id,cycle,Boolean(project.boarded_rations)])
+    } else await release(db,cycle,project)
   }
 }
 
@@ -96,24 +115,19 @@ export async function closeFrontierColonies(db:Db,cycle:number) {
       results.push({monde:world,maison:house,état:'contrôle perdu'})
       continue
     }
-    const delivered=project.valid && await one(db,`SELECT 1 FROM fiefs d JOIN fiefs f ON f.system_name=d.system_name
-      WHERE d.id=$1 AND f.id=$2 AND d.holder=$3 AND d.controller=$3
+    const ready=project.valid && await one(db,`SELECT 1 FROM fiefs d CROSS JOIN fiefs f
+      WHERE d.id=$1 AND f.id=$2
       AND EXISTS(SELECT FROM war_groups g JOIN war_units u ON u.army=g.id
         WHERE g.place=f.id AND g.house=$3 AND u.retired IS NULL AND u.paid_at=$4)
-      AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$4 AND fief IN (f.id,d.id) AND house<>$3)`,
-      [depot,world,house,cycle])
-    const stock=delivered && await storage(db,world,cycle)
-    if (!stock || stock.used.V+installation.V>stock.cap.V || stock.used.A+installation.A>stock.cap.A) {
+      AND ($5 OR (f.system_name=d.system_name AND d.holder=$3 AND d.controller=$3
+        AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$4 AND fief IN (f.id,d.id) AND house<>$3)))`,
+      [depot,world,house,cycle,project.unloaded])
+    const stock=ready && await storage(db,world,cycle)
+    if (!stock || (!project.unloaded && (stock.used.V+installation.V>stock.cap.V || stock.used.A+installation.A>stock.cap.A))) {
       results.push({monde:world,maison:house,état:'chantier en attente'})
       continue
     }
-    const materials=([['V',installation.V],['A',installation.A]] as const)
-    const transit='transit:colonie/'+id
-    const logistics:Move[]=[{asset:'C',units:localFreight.cost,from:box(id),to:'puits:fret-local'},
-      ...materials.map(([asset,units])=>({asset,units,from:box(id),to:transit,fief:depot}))]
-    await post(db,{id:'colonie/'+id+'/départ',cycle,kind:'colonie-fret',label:'Départ du fret local du chantier',detail:{world,house,depot}},logistics)
-    await post(db,{id:'colonie/'+id+'/livraison',cycle,kind:'colonie-livraison',label:'Livraison du chantier',detail:{world,house}},
-      materials.map(([asset,units])=>({asset,units,from:transit,to:box(id),fief:depot,arrival:world})))
+    if (!project.unloaded) await deliver(db,cycle,project)
     await post(db,{id:'colonie/'+id+'/investiture',cycle,kind:'colonie-investiture',label:'Investiture de la colonie',detail:{world,house,charter:project.charter}},
       [{asset:'C',units:installation.C,from:box(id),to:'puits:colonie'},
         ...materials.map(([asset,units])=>({asset,units,from:box(id),to:'puits:colonie',fief:world}))])

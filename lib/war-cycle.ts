@@ -138,6 +138,7 @@ export async function freezeWar(db: Db, cycle: number) {
         const crew=transport && await commandRight(db,transport.issuer,carrier,cycle)
         valid=Boolean(crew && transport && crew.revision===transport.command_revision && crew.warrant_revision===transport.warrant_revision &&
           passage && await warAuraPassage(db,cycle,carrier,passage))
+        if (valid && destination?.frontier) valid=await colonialPreparationValid(db,cycle,o.army,destination.id)
       }
       if (valid && !c.orbital && !carrier) {
         valid=!localReason(terrain,c.place,c.house,c.mode,o.instructions)

@@ -4,7 +4,7 @@ import { activeMember, available, houseAccount, openForOrders, post, type Move }
 import { neighbours, systemById, systems } from './gate-network'
 import { commandRight, isLord, type MapSite } from './war-command'
 import { prepareWarAura } from './war-aura'
-import { replaceColonyPreparation } from './frontier-colony'
+import { prepareColonialAssault, replaceColonyPreparation } from './frontier-colony'
 import { resolveLand, battleVerdict, type Army, type Order, type Site } from './war-resolver'
 
 export const porters = 'guilde:passeurs'
@@ -103,14 +103,16 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
   const priority=Number(f.priorite||100)
   requireThat(Number.isInteger(priority)&&priority>=1&&priority<=999,'priorité','La priorité va de 1 à 999.')
   const target=f.cible||'',action=f.ordre,retreats=[f.repli1,f.repli2].filter(Boolean)
-  const planets=await rows(db,`SELECT f.id,f.system_name,f.holder,f.controller FROM war_sites s JOIN fiefs f ON f.id=s.fief
-    LEFT JOIN welcome_worlds w ON w.fief=f.id WHERE f.holder IS NOT NULL AND f.controller IS NOT NULL
+  const planets=await rows(db,`SELECT f.id,f.system_name,f.holder,f.controller,
+    coalesce(c.enabled AND f.holder IS NULL,false) AS frontier FROM war_sites s JOIN fiefs f ON f.id=s.fief
+    LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN frontier_charters_v51 c ON c.world=f.id
+    WHERE (f.holder IS NOT NULL AND f.controller IS NOT NULL OR c.enabled AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id))
     AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL AND coalesce(w.opening='ouvert',true)`)
   const planet=planets.find(s=>s.id===target)
   let instructions:Record<string,unknown>
   if(f.operation==='embarquer') {
     const origin=planets.find(s=>s.id===right.place),carrier=await one<Vessel>(db,'SELECT * FROM war_groups WHERE id=$1 AND orbit IS NOT NULL',[f.flottille])
-    requireThat(!right.orbital && origin && carrier && carrier.orbit===orbitId(origin.system_name) && planet && adjacent(carrier.orbit,orbitId(planet.system_name)??''),
+    requireThat(!right.orbital && origin && !origin.frontier && carrier && carrier.orbit===orbitId(origin.system_name) && planet && adjacent(carrier.orbit,orbitId(planet.system_name)??''),
       'transport','Le trajet demande une flottille au départ et une liaison directe.')
     requireThat(action==='marcher'?planet.controller===member.house:action==='attaquer' && planet.controller!==member.house && (right.mode==='Expansion'||planet.holder===member.house),'cible','Cette opération terrestre est indisponible.')
     requireThat(retreats.length===new Set(retreats).size && (!f.repli2||f.repli1) && retreats.every(id=>planets.some(p=>p.id===id && id!==origin.id && p.system_name===origin.system_name && p.controller===member.house)),'repli','Choisissez des replis locaux amis distincts.')
@@ -145,6 +147,13 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
   }
   const aura=await prepareWarAura(db,n,f.groupe,instructions)
   await replaceColonyPreparation(db,n,f.groupe)
+  if (f.operation==='embarquer' && action==='attaquer' && planet?.frontier) {
+    requireThat(aura.cost,'aura-barème','Les conquêtes neutres nécessitent l’ouverture du barème de mobilisation en recette.')
+    const participants=await one<{units:number}>(db,'SELECT count(*)::int AS units FROM war_units WHERE army=$1 AND retired IS NULL',[f.groupe])
+    const units=participants?.units??0
+    requireThat(units>0 && units<=3,'transport','Choisissez une formation d’une à trois cohortes.')
+    await prepareColonialAssault(db,a,n,Number(f.version)+1,f.groupe,right.house,planet.id,right.depot,1,units)
+  }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority,aura_cost,aura_policy)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
     command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,

@@ -81,6 +81,7 @@ const individualMigrations = {
   '088-aura-ordres-offensifs-v51.sql': ['war_aura_shares_v51'],
   '089-resistance-frontiere-v51.sql': ['frontier_defences_v51'],
   '090-installations-frontiere-v51.sql': ['frontier_charters_v51','frontier_colonies_v51'],
+  '091-chantier-embarque-v51.sql': [],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -381,7 +382,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
             ? copy.data[t].map(record => ({ ...(record as object), squadrons: 0 }))
             : copy.data[t]
       const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
-        ? compatible.map(record => ({...(record as object),description:''})) : compatible
+        ? compatible.map(record => ({...(record as object),description:''}))
+        : t==='frontier_colonies_v51' && pending.includes('091-chantier-embarque-v51.sql')
+          ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false})) : compatible
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],

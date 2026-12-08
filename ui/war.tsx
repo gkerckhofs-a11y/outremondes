@@ -139,7 +139,7 @@ export async function WarOffice({ a }: { a: Actor }) {
           <label>Référence du réglage<input name="source" maxLength={300} required/></label><Btn>Enregistrer la résistance</Btn>
         </Form>}
         {(!cycle||cycle.state==='publié') && <Form action="régie-charte-frontière" back={office} values={{monde:world.id}}>
-          <label>Référence de la charte autorisant les assauts locaux<input name="source" maxLength={300} defaultValue={world.charter??''} required/></label>
+          <label>Référence de la charte autorisant les assauts<input name="source" maxLength={300} defaultValue={world.charter??''} required/></label>
           <Btn>Inscrire la charte d’expansion</Btn>
         </Form>}
       </details>)}

@@ -7,8 +7,10 @@ import { registerFrontierCharter } from '../lib/frontier-colony'
 import { one, pool, transaction } from '../lib/db'
 import { available, houseAccount, post, storage } from '../lib/economy-ledger'
 import { freightOrder, localFreightDepots } from '../lib/economy-freight'
+import { configureIndividualModule } from '../lib/individual-modules'
 import { migrate } from '../lib/setup'
 import { warAuraAction } from '../lib/war-aura'
+import { adjacent, navalAction, orbitId, porters } from '../lib/war-orbit'
 import { prepareAtlasVisibility } from '../scripts/audit-atlas-v51'
 import { a0, a1, amber, firstArmy, freeze, landFixture, order, publishStep, simulate, warrant } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
@@ -147,4 +149,70 @@ test('La perte du contrôle met fin au chantier et restitue tous ses biens au d�
   assert.equal(await available(pool(),owner,'C'),5)
   assert.equal(await available(pool(),owner,'A',a0),alloysBeforeRelease+2)
   assert.equal(await available(pool(),owner,'A',rival.id),0)
+})
+
+test('Le chantier embarqué et la garnison traversent sous un seul visa, avec restitution si le passage manque',async()=>{
+  const home=await one(pool(),'SELECT system_name FROM fiefs WHERE id=$1',[a0])
+  const origin=orbitId(home!.system_name)!
+  const target=(await frontierDefences(pool())).find(world=>adjacent(origin,orbitId(world.system)??''))!
+  const destination=orbitId(target.system)!
+  await transaction(async db=>{
+    await configureIndividualModule(db,f.staff,{module:'orbite',actif:'oui'})
+    await registerFrontierCharter(db,f.staff,target.id,'Charte de recette pour la Porte voisine')
+  })
+  const fleet='flottille-colonie-recette'
+  const voyage=(n:number)=>transaction(async db=>{
+    await navalAction(db,f.lord,{operation:'embarquer',ordre:'attaquer',cycle:String(n),groupe:army,cible:target.id,flottille:fleet,version:'0'})
+    await navalAction(db,f.lord,{operation:'ordre',ordre:'transporter',cycle:String(n),groupe:fleet,cible:target.id,principal:army,version:'0'})
+  })
+
+  await publishStep(f.staff,9,'ouvrir')
+  await pool().query('UPDATE war_groups SET place=$2,depot=$2 WHERE id=$1',[army,a0])
+  await pool().query('INSERT INTO war_groups(id,house,orbital,orbit,depot) VALUES($1,$2,true,$3,$4)',[fleet,amber,origin,a0])
+  await pool().query(`INSERT INTO war_units(id,army,born,source) VALUES
+    ('renfort-embarqué-1',$1,9,'embarqué-1'),('renfort-embarqué-2',$1,9,'embarqué-2'),
+    ('escadre-embarqué-1',$2,9,'escadre-test-1'),('escadre-embarqué-2',$2,9,'escadre-test-2')`,[army,fleet])
+  await transaction(async db=>{
+    const stock=await storage(db,a0,9)
+    await post(db,{id:'recette-colonie-porte',cycle:9,kind:'essai',label:'Approvisionnement du voyage',detail:{}},[
+      {asset:'C',units:40,from:'source:essai',to:owner},
+      {asset:'V',units:Math.min(14,stock.cap.V-stock.used.V),from:'source:essai',to:owner,fief:a0},
+      {asset:'N',units:1,from:'source:essai',to:porters,fief:a0},
+    ])
+    await awardAura(db,f.lord.person,6,'recette-colonie-porte/'+f.lord.person,'Dotation de recette')
+  })
+  await warrant(f.staff,amber,9,20)
+  const initialAlloys=await available(pool(),owner,'A',a0)
+  await voyage(9)
+  await pay(9)
+  await freeze(f.staff,9)
+  await publishStep(f.staff,9,'publier')
+  assert.equal((await project(9))?.state,'retirée')
+  assert.equal(await available(pool(),owner,'A',a0),initialAlloys)
+  assert.equal(await available(pool(),porters,'N',a0),1)
+
+  await publishStep(f.staff,10,'ouvrir')
+  await warrant(f.staff,amber,10,20)
+  await voyage(10)
+  await pay(10)
+  await transaction(db=>navalAction(db,f.staff,{operation:'passage',cycle:'10',groupe:fleet,destination,depot:a0,actif:'oui'}))
+  await freeze(f.staff,10)
+  await publishStep(f.staff,10,'publier')
+  const p=(await project(10))!
+  assert.equal(p.state,'chantier')
+  assert.equal(p.unloaded,true)
+  assert.equal(await available(pool(),porters,'N',a0),0)
+  const passage=await one(pool(),"SELECT sum(quantity)::int AS n FROM eco_moves WHERE resource='N' AND credit='puits:passage' AND operation=$1",['orbite/10/'+fleet])
+  assert.equal(passage?.n,1)
+  assert.equal(await available(pool(),'séquestre:colonie/'+p.id,'A',target.id),2)
+  assert.equal(await available(pool(),owner,'V',target.id),2)
+  assert.equal((await one(pool(),'SELECT holder FROM fiefs WHERE id=$1',[target.id]))?.holder,null)
+
+  await publishStep(f.staff,11,'ouvrir')
+  await freeze(f.staff,11)
+  await publishStep(f.staff,11,'publier')
+  assert.equal((await project(10))?.state,'investie')
+  assert.equal((await one(pool(),'SELECT holder FROM fiefs WHERE id=$1',[target.id]))?.holder,amber)
+  assert.equal(await available(pool(),owner,'V',target.id),1)
+  assert.equal((await one(pool(),"SELECT count(*)::int AS n FROM eco_moves WHERE debit=$1 AND credit='puits:fret-local'",['séquestre:colonie/'+p.id]))?.n,0)
 })
