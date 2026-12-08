@@ -19,6 +19,9 @@ export type DynastyRecord = {
   kind: string
   source?: string | null
   branch?: string | null
+  union_year?: number | null
+  transmitted_name?: string | null
+  transmission_reason?: string | null
   nom_a: string
   nom_b: string
   house_a?: string
@@ -59,6 +62,9 @@ export type DynastyTie = {
   kind: string
   source: string
   branch: string
+  unionYear?: number | null
+  transmittedName?: string
+  transmissionReason?: string
 }
 export type DynastyGraph = { people: DynastyPerson[]; ties: DynastyTie[] }
 export type PositionedPerson = DynastyPerson & { x: number; y: number; generation: number }
@@ -78,6 +84,55 @@ export function dynastyAge(birth?:string|null,death?:string|null,life?:string|nu
   const born=year(birth)
   const end=year(death) || (life==='vivant'?'612':'')
   return born && end && Number(end)>=Number(born)?Number(end)-Number(born):null
+}
+export function isParentage(tie: Pick<DynastyTie,'kind'>) {
+  return tie.kind==='filiation' || tie.kind==='adoption'
+}
+
+export function unionYear(tie: DynastyTie) {
+  if(tie.kind!=='union')return null
+  if(tie.unionYear!=null)return tie.unionYear
+  if(tie.branch!=="Dynasties de l’an 612")return null
+  const parsed=/ · an (-?\d{1,5})$/u.exec(tie.source)
+  return parsed ? Number(parsed[1]) : null
+}
+
+export function familyUnits(graph: DynastyGraph) {
+  const people=new Map(graph.people.map(person=>[person.id,person]))
+  const byParent=new Map<string,DynastyTie[]>()
+  const parentsByChild=new Map<string,Set<string>>()
+  const used=new Set<DynastyTie>()
+  for(const tie of graph.ties.filter(isParentage)) {
+    if(!people.has(tie.a)||!people.has(tie.b)||tie.a===tie.b)continue
+    byParent.set(tie.a,[...(byParent.get(tie.a) || []),tie])
+    const parents=parentsByChild.get(tie.b) || new Set<string>()
+    parents.add(tie.a)
+    parentsByChild.set(tie.b,parents)
+  }
+  const compareBirth=(a:{child:string},b:{child:string})=>{
+    const first=people.get(a.child)!,second=people.get(b.child)!
+    return (first.birth?Number(first.birth):Infinity)-(second.birth?Number(second.birth):Infinity) ||
+      first.name.localeCompare(second.name,'fr')
+  }
+  const unions=graph.ties.filter(tie=>tie.kind==='union' && tie.a!==tie.b && people.has(tie.a) && people.has(tie.b))
+    .map(tie=>{
+      const other=new Map((byParent.get(tie.b)||[]).map(record=>[record.b,record]))
+      const children=(byParent.get(tie.a)||[]).flatMap(record=>{
+        const counterpart=other.get(record.b)
+        if(!counterpart)return []
+        used.add(record)
+        used.add(counterpart)
+        return [{child:record.b,adoption:record.kind==='adoption'||counterpart.kind==='adoption'}]
+      }).sort(compareBirth)
+      return {tie,children}
+    })
+  const individuals=[...byParent.entries()].flatMap(([parent,records])=>{
+    const children=records.filter(record=>!used.has(record)).map(record=>({
+      child:record.b,adoption:record.kind==='adoption',singleParent:parentsByChild.get(record.b)?.size===1,
+    })).sort(compareBirth)
+    return children.length ? [{parent,children}] : []
+  })
+  return {unions,individuals,used}
 }
 
 // Keep the same public record for a person even when an alliance crosses two Houses.
@@ -133,6 +188,9 @@ export function dynastyGraph(members: DynastyMember[], links: DynastyRecord[]): 
       kind: x.kind,
       source: asText(x.source),
       branch: asText(x.branch),
+      unionYear: x.union_year,
+      transmittedName: asText(x.transmitted_name),
+      transmissionReason: asText(x.transmission_reason),
     })),
   }
 }
@@ -149,23 +207,39 @@ export function dynastyLayout(graph: DynastyGraph): {
   ties: DynastyTie[]
   width: number
   height: number
+  requiresBranches: boolean
 } {
   const ids = new Set(graph.people.map((p) => p.id))
   const ties = graph.ties.filter((link) => ids.has(link.a) && ids.has(link.b) && link.a !== link.b)
-  const parentage = ties.filter((link) => link.kind === 'filiation' || link.kind === 'adoption')
-  const generation = new Map(graph.people.map((p) => [p.id, 0]))
-  // A bounded relaxation avoids hangs even if corrupt legacy data contains a cycle.
-  for (let attempt = 0; attempt < graph.people.length; attempt++) {
-    let modified = false
-    for (const link of parentage) {
-      const proposed = Math.min(graph.people.length, (generation.get(link.a) || 0) + 1)
-      if (proposed > (generation.get(link.b) || 0)) {
-        generation.set(link.b, proposed)
-        modified = true
-      }
-    }
-    if (!modified) break
+  const parentage = ties.filter(isParentage)
+  const unions=ties.filter(tie=>tie.kind==='union')
+  const anchor=new Map(graph.people.map(person=>[person.id,person.id]))
+  const partners=new Set<string>()
+  let requiresBranches=false
+  for (const tie of unions) {
+    if(partners.has(tie.a)||partners.has(tie.b))requiresBranches=true
+    partners.add(tie.a)
+    partners.add(tie.b)
   }
+  if(!requiresBranches)for(const tie of unions)anchor.set(tie.b,tie.a)
+  const parentLevels=(shareAnchors:boolean)=>{
+    const at=(id:string)=>shareAnchors?anchor.get(id)!:id
+    const levels=new Map(graph.people.map(person=>[at(person.id),0]))
+    for(let i=0;i<graph.people.length;i++){
+      let changed=false
+      for(const tie of parentage){
+        const parent=at(tie.a),child=at(tie.b)
+        if(parent===child)return null
+        const height=levels.get(parent)!+1
+        if(height>levels.get(child)!){levels.set(child,height);changed=true}
+      }
+      if(!changed)return new Map(graph.people.map(person=>[person.id,levels.get(at(person.id))!]))
+    }
+    return graph.people.length?null:new Map<string,number>()
+  }
+  const joined=requiresBranches?null:parentLevels(true)
+  if(!joined)requiresBranches=true
+  const generation=joined ?? parentLevels(false) ?? new Map(graph.people.map(person=>[person.id,0]))
   const generations = new Map<number, DynastyPerson[]>()
   for (const person of graph.people) {
     const level = generation.get(person.id) || 0
@@ -215,5 +289,5 @@ export function dynastyLayout(graph: DynastyGraph): {
       generation: level,
     }))
   })
-  return { people, ties, width, height }
+  return { people, ties, width, height, requiresBranches }
 }

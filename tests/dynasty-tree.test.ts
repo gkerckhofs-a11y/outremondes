@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dynastyGraph, dynastyLayout, lifeStatus, type DynastyRecord } from '../lib/dynasty-tree'
+import { dynastyGraph, dynastyLayout, familyUnits, lifeStatus, unionYear, type DynastyRecord } from '../lib/dynasty-tree'
 
 const links: DynastyRecord[] = [
   {
@@ -64,4 +64,29 @@ test('les filiations incohérentes ne bloquent pas le moteur de disposition', ()
     ],
   )
   assert.equal(dynastyLayout(graph).people.length, 2)
+})
+
+test('une union aligne les partenaires et rassemble seulement leurs enfants communs', () => {
+  const graph=dynastyGraph([],[
+    {...links[0],union_year:120},
+    links[1],
+    {...links[2],kind:'adoption'},
+    {a:'ancestor',b:'parent-a',kind:'filiation',nom_a:'Aïeule',nom_b:'Mira Valdrenn'},
+    {a:'parent-b',b:'other',kind:'filiation',nom_a:'Hélian Sereïm',nom_b:'Autre enfant'},
+  ])
+  const families=familyUnits(graph)
+  assert.equal(unionYear(families.unions[0].tie),120)
+  assert.deepEqual(families.unions[0].children,[{child:'child',adoption:true}])
+  assert.ok(families.individuals.some(branch=>branch.parent==='parent-b' && branch.children.some(entry=>entry.child==='other')))
+  const layout=dynastyLayout(graph)
+  assert.equal(layout.people.find(person=>person.id==='parent-a')?.y,layout.people.find(person=>person.id==='parent-b')?.y)
+})
+
+test('les unions successives permettent une lecture par branches', () => {
+  const graph=dynastyGraph([],[
+    ...links,
+    {a:'parent-a',b:'partner-c',kind:'union',nom_a:'Mira Valdrenn',nom_b:'Troisième conjoint'},
+  ])
+  assert.equal(dynastyLayout(graph).requiresBranches,true)
+  assert.equal(familyUnits(graph).unions.length,2)
 })

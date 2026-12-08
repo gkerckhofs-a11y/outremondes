@@ -85,7 +85,8 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
   const l = await one(
     db,
     `SELECT f.*,pa.account aa,pb.account ab,pa.house home_a,pb.house home_b,pa.historical ha,pb.historical hb,
- pa.sheet->>'naissance' birth_a,pb.sheet->>'naissance' birth_b,c.version,c.secret,c.approved_a,c.approved_b,c.house_a,c.house_b
+ pa.sheet->>'naissance' birth_a,pb.sheet->>'naissance' birth_b,pa.sheet->>'décès' death_a,pb.sheet->>'décès' death_b,
+ c.version,c.secret,c.approved_a,c.approved_b,c.house_a,c.house_b,c.union_year
  FROM family f JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b LEFT JOIN family_cases c ON c.link=f.id WHERE f.id=$1`,
     [f.id],
   )
@@ -127,6 +128,14 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
         l.home_b,
       ],
     )
+    if(f.choix==='rectifier' && l.kind==='union' && Object.hasOwn(f,'transmission')){
+      const unionYear=fictionalYear(f.annee)
+      const name=field(f,'transmission',100,false)
+      const explanation=field(f,'motifTransmission',800,false)
+      requireThat(Boolean(name)===Boolean(explanation),'union','Renseignez le nom transmis et son motif, ou laissez les deux champs vides.')
+      await db.query('UPDATE family_cases SET union_year=$2,transmitted_name=$3,transmission_reason=$4 WHERE link=$1',
+        [l.id,unionYear,name || null,explanation || null])
+    }
     await db.query('UPDATE family SET state=$2,consent_a=false,consent_b=false WHERE id=$1', [
       l.id,
       f.choix === 'contester' ? 'contesté' : 'proposé',
@@ -177,6 +186,13 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
           [l.b, l.a],
         )
         requireThat(!cycle, 'cycle_familial', 'Cette filiation créerait un cycle dans le lignage.')
+      }
+      if(l.kind==='union' && l.union_year!=null){
+        const births=[fictionalYear(l.birth_a),fictionalYear(l.birth_b)]
+        const deaths=[fictionalYear(l.death_a),fictionalYear(l.death_b)]
+        requireThat(births.every(birth=>birth===null||birth<=l.union_year) &&
+          deaths.every(death=>death===null||death>=l.union_year),
+          'chronologie','La date de l’union doit être compatible avec les dates de vie attestées.')
       }
       await db.query("UPDATE family SET state='reconnu' WHERE id=$1", [l.id])
     } else if (f.choix === 'accepter') {

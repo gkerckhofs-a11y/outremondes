@@ -6,7 +6,7 @@ export function LegalAgeDialog() {
   const title=useId()
   const dialog=useRef<HTMLDialogElement>(null)
   const attestation=useRef<HTMLInputElement>(null)
-  const waitingForSubmit=useRef(false)
+  const pendingSubmit=useRef<{button: HTMLElement | null} | null>(null)
   const [confirmed,setConfirmed]=useState(false)
 
   useEffect(()=>{
@@ -15,7 +15,7 @@ export function LegalAgeDialog() {
     const requestAge=(event:SubmitEvent)=>{
       if(attestation.current?.value==='oui')return
       event.preventDefault()
-      waitingForSubmit.current=true
+      pendingSubmit.current={button:event.submitter}
       dialog.current?.showModal()
     }
     form.addEventListener('submit',requestAge)
@@ -27,8 +27,10 @@ export function LegalAgeDialog() {
     if(!input)return
     input.value='oui'
     setConfirmed(true)
+    const submit=pendingSubmit.current
+    pendingSubmit.current=null
     dialog.current?.close()
-    if(waitingForSubmit.current)input.form?.requestSubmit()
+    if(submit)input.form?.requestSubmit(submit.button || undefined)
     else input.form?.querySelector<HTMLInputElement>('input[name="conditions"]')?.focus()
   }
 
@@ -38,7 +40,7 @@ export function LegalAgeDialog() {
       <button className="button secondary" type="button" onClick={()=>dialog.current?.showModal()}>
         Confirmer mon âge
       </button>}
-    <dialog ref={dialog} aria-labelledby={title} className="legal-age-dialog" onClose={()=>{waitingForSubmit.current=false}}>
+    <dialog ref={dialog} aria-labelledby={title} className="legal-age-dialog" onClose={()=>{pendingSubmit.current=null}}>
       <h2 id={title}>Avez-vous 18 ans révolus ?</h2>
       <p>Le jeu en ligne est réservé aux personnes majeures.</p>
       <div className="actions">

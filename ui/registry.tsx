@@ -14,7 +14,8 @@ export async function Registry({ a }: { a: Actor }) {
   const scopes = houses.map((h) => h.id)
   const links = await rows(
     db,
-    `SELECT f.*,c.secret,coalesce(c.version,1) version,c.approved_a,c.approved_b,c.branch,pa.house home_a,pb.house home_b,pa.sheet->>'nom' nom_a,pb.sheet->>'nom' nom_b FROM family f
+    `SELECT f.*,c.secret,coalesce(c.version,1) version,c.approved_a,c.approved_b,c.branch,
+ c.union_year,c.transmitted_name,c.transmission_reason,pa.house home_a,pb.house home_b,pa.sheet->>'nom' nom_a,pb.sheet->>'nom' nom_b FROM family f
  JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b LEFT JOIN family_cases c ON c.link=f.id
  WHERE ($1 OR pa.account=$2 OR pb.account=$2 OR pa.house=ANY($3) OR pb.house=ANY($3)) ORDER BY nom_a,nom_b`,
     [staff, a.id, scopes],
@@ -52,6 +53,8 @@ export async function Registry({ a }: { a: Actor }) {
               {l.secret ? 'Confidentiel' : 'Publication après reconnaissance'} {l.branch}
             </p>
             <p>{l.source}</p>
+            {l.kind==='union' && <p>{l.union_year!=null?'Année RP '+l.union_year:'Année non renseignée'}
+              {l.transmitted_name && ' · Nom transmis '+l.transmitted_name+' · '+l.transmission_reason}</p>}
             {['proposé', 'consenti'].includes(l.state) && (
               <>
                 {[...new Set([l.home_a, l.home_b])].map((h, i) => (
@@ -93,6 +96,12 @@ export async function Registry({ a }: { a: Actor }) {
             {(l.state === 'reconnu' || (staff && l.state === 'contesté')) && (
               <Form action="famille" back={back} values={{ id: l.id, version: l.version }}>
                 <Area name="motif" label="Motif du réexamen" required />
+                {l.kind==='union' && <details className="record">
+                  <summary>Date et transmission dans la nouvelle version</summary>
+                  <Input name="annee" label="Année RP reconnue (si connue)" value={l.union_year!=null?String(l.union_year):''}/>
+                  <Input name="transmission" label="Nom transmis" value={l.transmitted_name || ''} max={100}/>
+                  <Area name="motifTransmission" label="Motif documenté" value={l.transmission_reason || ''} max={800}/>
+                </details>}
                 <label>
                   <input name="secret" type="checkbox" value="oui" defaultChecked={l.secret} />
                   Maintenir le lien confidentiel

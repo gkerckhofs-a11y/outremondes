@@ -10,6 +10,7 @@ import { adultForRp, organizerTerms, rpAgenda, rpDesk, rpEditions, rpProposal, r
 import { Area, Btn, Empty, Form, Input, LinkBtn, Page, Panel, Select, type Search } from './shared'
 import { Tick } from './encounter-common'
 import { RpImagePicker } from './rp-image-picker'
+import { LegalAgeDialog } from './legal-age-dialog'
 const states: Record<string,string> = {
   draft:'Brouillon', submitted:'En attente de la Régie', changes:'À compléter', rejected:'Refusée',
   published:'Approuvée', withdrawn:'Retirée',
@@ -18,7 +19,7 @@ const defaultArt = '/art/fresques/complainte-au-port-lecture.webp'
 
 function AdultForm({ back }: { back: string }) {
   return <Form action="rendez-vous-rp" back={back} values={{operation:'attester'}}>
-    <label><input type="checkbox" name="majeur" value="oui" required /> Je confirme avoir 18 ans révolus.</label>
+    <LegalAgeDialog/>
     <Btn>Accéder aux Rendez-vous RP</Btn>
   </Form>
 }
@@ -53,7 +54,7 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
         values={{rencontre:event,operation:'retirer'}}><Btn quiet>Retirer la proposition</Btn></Form>}
       {existing?.state!=='submitted' && <Form action="rendez-vous-rp" multipart back={target}
         values={{rencontre:event,version:existing?.edition ?? 0}}>
-        {!adult && <label><input type="checkbox" name="majeur" value="oui" required /> Je confirme avoir 18 ans révolus.</label>}
+        {!adult && <LegalAgeDialog/>}
         <Input name="titre" label="Titre de l’événement" max={140} value={fields.titre} required/>
         <Select name="format" label="Type de rencontre" items={Object.keys(formats)} value={fields.format} required/>
         <Select name="modalite" label="Mode de rencontre" items={['physique','en ligne','hybride']} value={content.format} required/>

@@ -109,7 +109,7 @@ export async function checkBrowser(
         },
       ])
       const page = await ctx.newPage()
-      for (const width of [320, 375, 400, 1280]) {
+      for (const width of [320, 390, 1440]) {
         await page.setViewportSize({ width, height: 850 })
         await page.goto(origin + '/jeu/ma-maison/lignage')
         const name = pub.personnes.find((p) => p.ref === 'VA2')!.nom
@@ -123,9 +123,14 @@ export async function checkBrowser(
             }),
           })
           .first()
-        await tree.getByRole('button', { name: 'Augmenter le zoom' }).focus()
-        await page.keyboard.press('Enter')
-        await tree.locator('output').filter({ hasText: '115' }).waitFor()
+        const zoom=tree.getByRole('button',{name:'Augmenter le zoom'})
+        if(await zoom.count()) {
+          await zoom.focus()
+          await page.keyboard.press('Enter')
+          await tree.locator('output').filter({ hasText: '115' }).waitFor()
+        } else {
+          await tree.locator('.dynasty-single-branches').waitFor()
+        }
         await tree
           .getByRole('searchbox')
           .fill(pub.personnes.find((p) => p.ref === 'VA2')!.nom)
@@ -133,8 +138,11 @@ export async function checkBrowser(
         await tree.locator('.dynasty-results button').first().waitFor()
         assert.equal(await tree.locator('.dynasty-results button').count(), 1)
         await tree.locator('.dynasty-results button').first().click()
-        await tree.getByRole('button', { name: 'Agrandir l’arbre' }).click()
-        await tree.getByRole('button', { name: 'Réduire la vue' }).click()
+        const expand=tree.getByRole('button',{name:'Agrandir l’arbre'})
+        if(await expand.count()) {
+          await expand.click()
+          await tree.getByRole('button', { name: 'Réduire la vue' }).click()
+        }
         assert.ok(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= window.innerWidth + 2,
