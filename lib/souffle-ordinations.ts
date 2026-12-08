@@ -1,3 +1,4 @@
+import { recordOfficialDuty } from './official-duty'
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { profile, uuid, type Professional } from './professional'
 import { eligibleSouffleOffice, souffleEnabled } from './souffle-offices'
@@ -73,6 +74,7 @@ export async function souffleOrdinationAction(db: Db, actor: Actor, person: Prof
       }
       await db.query('UPDATE souffle_ordinations_v51 SET state=$2,decided_at=now(),decision=$3,ordination=$4 WHERE id=$1',
         [id,office?'ordonnée':'refusée',source,office])
+      await recordOfficialDuty(db,person.id,['premier guide','premier maître','grand pontife'].includes(request.role),'décision d’ordination',id)
     }
   }
   await audit(db,actor.id,fields.operation,id)

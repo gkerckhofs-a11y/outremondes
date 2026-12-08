@@ -1,3 +1,4 @@
+import { settleOfficialDuties } from './official-duty'
 import { expireAuraSales } from './aura-sales'
 import { collectSoufflePledges } from './souffle-treasuries'
 import { finishAuctions } from './auctions'
@@ -123,6 +124,7 @@ async function closeBooks(db: Db, n: number) {
   const colonies = await closeFrontierColonies(db,n)
   const assistance=obligations.concat(await settleAssistance(db,n,'après-combats'))
   const professions = await closeProfessions(db,n)
+  await settleOfficialDuties(db,n)
   return { ...(assistance.length && {assistance}), ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }),
     ...(colonies.length>0 && {colonies}), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }

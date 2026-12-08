@@ -19,6 +19,11 @@ export async function DeathOffice({a}:{a:Actor}) {
       </details>}
       <p><small>Les transferts déplacent des points existants ; les réservations restent comprises dans les points détenus.</small></p>
     </Panel>
+    {overview.duties.length>0&&<Panel title="Actes officiels en recette">
+      <ul>{overview.duties.map(row=><li key={[row.cycle,row.person,row.action,row.reference].join('/')}>
+        Cycle {row.cycle} · {row.name} · {row.action} · {row.reference} · {row.awarded ? 'Prime du cycle versée' : row.cycle_state==='publié' ? 'Cycle clos sans versement' : 'Prime du cycle en attente'}
+      </li>)}</ul>
+    </Panel>}
     <Panel title="Demandes de reconnaissance">
       {!requests.length && <Empty>Aucune demande en attente.</Empty>}
       {requests.map(r=><div className="article" key={r.id}>

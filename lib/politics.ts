@@ -1,3 +1,4 @@
+import { recordOfficialDuty } from './official-duty'
 import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
 import { createHash } from 'node:crypto'
 import { auraEnabled, decideAuraGift, offerAuraGift } from './aura'
@@ -205,12 +206,16 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
       need(Number.isInteger(days)&&days>=1&&days<=365,'Choisissez une durée de mandat entre 1 et 365 jours.')
       const poll=await one(db,`INSERT INTO political_polls(document,constituency,closes_at,delegate,mandate_until)
         VALUES($1,$2,now()+interval '3 days',$3,now()+interval '3 days'+make_interval(days=>$4)) ON CONFLICT DO NOTHING RETURNING id`,[docId,m.house,delegate,days])
-      if(poll) await db.query(`INSERT INTO political_voters(poll,seat,account) SELECT $1,account::text,account FROM (${memberSql}) m WHERE house=$2`,[poll.id,m.house])
+      if(poll) {
+        await db.query(`INSERT INTO political_voters(poll,seat,account) SELECT $1,account::text,account FROM (${memberSql}) m WHERE house=$2`,[poll.id,m.house])
+        await recordOfficialDuty(db,m.person,m.lord,'convocation du Conseil de Maison',poll.id)
+      }
     } else {
       need(rep || sovereign,'Un représentant habilité doit ouvrir le vote.')
       need(await one(db,'SELECT 1 FROM political_texts WHERE id=$1 AND debate_until<=now()',[docId]),'Le débat dure au moins sept jours.')
       await chamberPolls(db,docId,1)
       await db.query("UPDATE political_texts SET state='vote' WHERE id=$1",[docId])
+      await recordOfficialDuty(db,m.person,Boolean(rep?.chamber==='lords' && m.lord),'ouverture des scrutins des Chambres',docId)
     }
   } else if(op==='voter') {
     const choice=field(f,'choix',12)
@@ -239,6 +244,7 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
     const n=await one(db,'SELECT count(*)::int n FROM political_polls WHERE document=$1 AND signed_at IS NOT NULL',[docId])
     if(doc.kind==='serment') await signedOath(db,doc,m.house)
     else if(n?.n===2) await db.query("UPDATE political_texts SET state='signé',decision_at=coalesce(decision_at,now()) WHERE id=$1",[docId])
+    await recordOfficialDuty(db,m.person,m.lord,'signature d’un mandat du Conseil',sign.id)
   } else if(op==='clore-serment') {
     need(doc.kind==='serment' && doc.state==='débat' && await oathAuthority(db,a,m.house,m.lord),'Décision indisponible.')
     const withdrawal=doc.sponsor_house===m.house
@@ -254,6 +260,7 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   } else if(op==='promulguer') {
     need(doc.kind==='loi' && doc.state==='ratifié' && sovereign,'La promulgation anticipée exige la double ratification et le souverain.')
     await db.query("UPDATE political_texts SET state='publié',decision_at=now() WHERE id=$1",[docId])
+    await recordOfficialDuty(db,m.person,false,'promulgation d’une loi',docId)
   } else need(false,'Opération inconnue.')
   await audit(db,a.id,'politique.'+op,docId)
   return home+'?dossier='+docId

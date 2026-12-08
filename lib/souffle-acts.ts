@@ -1,3 +1,4 @@
+import { recordOfficialDuty } from './official-duty'
 import { diocesanBishop } from './souffle-synods'
 import { auraEnabled } from './aura'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -89,6 +90,7 @@ export async function promulgateSouffleAct(db: Db, actor: Actor, fields: Fields,
   const poll = await one(db,`SELECT * FROM souffle_polls_v51 WHERE id=$1 AND closed_at IS NOT NULL
     AND kind NOT IN ('conclave','direction') FOR UPDATE`,[id])
   requireThat(poll?.result.adopted,'souffle_acte','Seul un texte régulièrement adopté peut être promulgué.')
+  let leadership = false
   if (poll.kind==='synode') {
     requireThat(person?.profession==='DESSERVANT' && await diocesanBishop(db,person.id,poll.diocese),
       'souffle_acte','L’évêque du diocèse promulgue la décision du synode.')
@@ -98,6 +100,7 @@ export async function promulgateSouffleAct(db: Db, actor: Actor, fields: Fields,
   } else {
     requireThat(person,'souffle_acte','Le titulaire habilité promulgue le texte adopté.')
     const rights = await soufflePromulgationRights(db,person)
+    leadership = rights.directions.includes(poll.tradition)
     requireThat(rights.directions.includes(poll.tradition) || (rights.acting && poll.tradition==='naera' && poll.kind==='ordinaire'),
       'souffle_acte','Cette décision relève de la direction de l’institution.')
   }
@@ -106,6 +109,7 @@ export async function promulgateSouffleAct(db: Db, actor: Actor, fields: Fields,
     [id,poll.title,poll.text_version,field(fields,'acte',400),actor.id])
   requireThat(act,'souffle_acte','Ce texte a déjà été promulgué.')
   await audit(db,actor.id,'souffle-acte-promulgué',id)
+  if (person) await recordOfficialDuty(db,person.id,leadership,'promulgation du Souffle',id)
 }
 
 export async function soufflePublishedActs(db: Db, person?: string) {

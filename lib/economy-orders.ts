@@ -1,3 +1,4 @@
+import { recordOfficialDuty } from './official-duty'
 import { dockProjectBlock } from './war-orbit'
 import { cohortsEnabled, isLord } from './war-command'
 import { facilityBlock } from './professional-sciences'
@@ -69,6 +70,7 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
     const { used, cap } = await storage(db, fief, cycle)
     requireThat(used[asset] + units <= cap[asset], 'capacité', 'Le dépôt ne peut pas recevoir tout le lot.')
     await post(db, entry, [{ asset: 'C', units: cost, from: owner, to: 'puits:secours' }, { asset, units, from: 'source:secours', to: owner, fief }])
+    await recordOfficialDuty(db,member.id,await isLord(db,member),'achat de secours pour la Maison',id)
     return
   }
   if (f.operation === 'retirer-projet') {

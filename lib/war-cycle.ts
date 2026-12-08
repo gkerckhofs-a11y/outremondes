@@ -1,12 +1,13 @@
+import { officialDutiesEnabled, recordOfficialDuty } from './official-duty'
 import { alliedSupport } from './house-assistance'
 import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
 import { captureCampaignFrame } from './campaign-replay'
 import { orbitalCycle, orbitId, resolveOrbit, warAuraPassage } from './war-orbit'
 import { recordCommanders,recordGlory } from './war-intelligence'
 import { one, requireThat, rows, type Db } from './db'
-import { available, houseAccount, post, type Move } from './economy-ledger'
+import { activeMember, available, houseAccount, post, type Move } from './economy-ledger'
 import {effectAtFreeze} from './encounter-effects'
-import { cohortsEnabled, commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
+import { cohortsEnabled, commandRight, isLord, localReason, warEnabled, warMap, type MapSite } from './war-command'
 import { assignRetreats, battleVerdict, paidCount, resolveLand, type Army, type Order } from './war-resolver'
 import { freezeWarAura } from './war-aura'
 import { freezeWarRewardPlans, recordWarRewardFacts } from './war-rewards'
@@ -121,6 +122,7 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
 export async function freezeWar(db: Db, cycle: number) {
   if (!await warEnabled(db)) return
   const permissions: Record<string, boolean> = {}
+  const recognizesDuty = await officialDutiesEnabled(db)
   const terrain=await warMap(db,cycle)
   const submitted=await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY army', [cycle])
   for (const o of submitted) {
@@ -149,6 +151,10 @@ export async function freezeWar(db: Db, cycle: number) {
       }
     }
     permissions[o.army]=await freezeWarAura(db,cycle,o.army,valid)
+    if (recognizesDuty && permissions[o.army] && c && await one(db,'SELECT 1 FROM war_units WHERE army=$1 AND retired IS NULL',[o.army])) {
+      const signer = await activeMember(db,o.issuer)
+      if (signer) await recordOfficialDuty(db,signer.id,await isLord(db,signer),'ordre militaire au gel',o.army,cycle)
+    }
   }
   await freezeWarRewardPlans(db,cycle,permissions)
   if(await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='gloire' AND cycle=$1",[cycle])) await recordCommanders(db,cycle)

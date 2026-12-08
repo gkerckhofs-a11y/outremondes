@@ -1,3 +1,4 @@
+import { recordOfficialDuty } from './official-duty'
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { available, latestCycle, openForOrders, personalAccount, post, recorded } from './economy-ledger'
 import { resources, type Resource } from './economy-rules'
@@ -97,6 +98,7 @@ export async function souffleTreasuryAction(db: Db, actor: Actor, person: Profes
     await post(db,{id:operation,cycle,kind:'dépense-diocésaine',actor:actor.id,label:'Mandat financier du synode',
       detail:{treasury:order.treasury,poll:id}},[{asset,units:order.units,from,to:personalAccount(order.recipient),fief:order.depot??undefined}])
     await db.query('UPDATE souffle_budget_orders_v51 SET executed_operation=$2 WHERE poll=$1',[id,operation])
+    await recordOfficialDuty(db,person.id,false,'exécution d’un mandat synodal',id)
   }
   await audit(db,actor.id,fields.operation,id)
 }
