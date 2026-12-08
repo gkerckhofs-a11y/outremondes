@@ -1,0 +1,38 @@
+# V5.1 — état de la branche de recette
+
+Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fournie le 8 décembre 2026. La V5.1 prévoit une livraison coordonnée et une décision distincte de mise en service (§24–27). Cette branche est un **chantier de recette**, non une V5.1 terminée ni une autorisation de publication.
+
+## Inventaire vérifié du pilote
+
+- Registre économique : `eco_operations` et `eco_moves` dans `migrations/011-intendance.sql`, append only ; quatre unités C/V/A/N initiales. Sérialisation des écritures de campagne : `lib/db.ts`.
+- PA : `lib/individual-pa.ts`, `pro_slots` et tables `individual_pa_*`. Les journaux historiques et droits existants sont conservés.
+- Missives : `political_messages`, `lib/politics.ts`, `ui/politics.tsx` ; destinataires déjà vérifiés par droits et blocages.
+- Atlas, livres, fresques : les neuf Livres du Monde publics sont chargés par `lib/catalogue.ts`. Le Livre du Souffle contient déjà les 48 versets. Les chemins `lib/world-library.ts` et `data/versions-monde.json` cités dans le cahier ne sont pas présents dans cette version du dépôt ; vérifier leurs équivalents avant l’intégration éditoriale.
+
+## Ce qui est codé dans cette branche
+
+| Lot | État vérifiable |
+|---|---|
+| 1 — registre | `migrations/052-aura-v51.sql` ajoute I au journal C/V/A/N, sans conversion, comptes personnels uniquement, réservations, portefeuille clos et snapshots. La configuration n’a aucune ligne active par défaut. |
+| 1 — services | `lib/aura.ts` contrôle le titulaire, l’état du personnage, les montants, les références uniques et le solde disponible. Dotation de création et de cycle seulement si activé en recette. Dépense réservée vers un puits irréversible. |
+| 2 — correspondances | Don optionnel joint à une missive : réservation à l’envoi, acceptation, refus ou retrait avant réception ; transaction conservatrice et interface limitée aux deux parties. |
+| É — édition | `data/books/monde-10.json` reprend le texte intégral proposé au §19. `OUTRECIEL_V51_EDITORIAL=1` charge le livre en recette ; il reste caché en l’absence de fresques et de vérification des versions. |
+| Sauvegarde | `lib/backup.ts` inclut les nouvelles tables, et sait restaurer des sauvegardes antérieures sur une cible migrée. |
+
+## Portes restantes avant mise en service
+
+| Lot | Écart |
+|---|---|
+| 0 | Confronter la branche au déploiement réel, inventorier les éditions actives et les droits en cours ; préparer le plan de migration et le retour arrière. |
+| 1 | Valider le traitement des engagements ouverts au décès, puis coder la clôture unique et ses conflits. Aucun décès n’éteint actuellement le portefeuille. Ajouter l’interface de Régie motivée, les politiques et l’historique à solde après opération. |
+| 2 | Scrutins pondérés secrets, seuils et quorums, rayonnement différé, QR de rencontre et limites anti-rejeu. Les barèmes de recette et les procédures constitutionnelles demandent homologation (§26). |
+| 3 | Retirer les PA actifs après migration de tous les métiers et conserver leurs journaux, sans débiter des actions gratuites. Compléter le corpus et les offices religieux. |
+| 4–5 | Institutions religieuses, Atlas filtré, expéditions multijoueurs, découverte et guerre avec coûts et récompenses uniques. |
+| É | Raccorder les neuf Livres du Monde, règles, Charte, accueil, recherche, liens, images et éditions publiées ; auditer les 48 versets sans les réécrire. Garder l’Oracle désactivé (§23). |
+| 6 | Simulations R, EXP, REL, N et X de la V5.1, sécurité, accessibilité, sauvegarde/restauration, cohérence intégrée. |
+
+## Recette exécutée
+
+`tests/aura-v51.test.ts` couvre feature flag fermé, confidentialité, transferts concurrents et idempotents, réservations, refus, dépense, don par missive, dotation par cycle, conservation de C, bilan et sauvegarde/restauration. Les autres tests du pilote et le typage doivent passer avant demande de revue.
+
+Ne pas activer `aura_settings.enabled` sur une campagne réelle avant la résolution des portes ci-dessus. Ne pas définir `OUTRECIEL_V51_EDITORIAL=1` pour le site public avant validation de ses images et éditions.

@@ -1,6 +1,7 @@
 import { warEnabled } from '../lib/war-command'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { activityPoints } from '../lib/individual-pa'
+import { auraBalance, auraEnabled, auraHistory } from '../lib/aura'
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
 import { individualModule } from '../lib/individual-modules'
@@ -73,9 +74,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   }
   if (p?.state !== 'actif')
     return (
-      <Page title="Votre terminal">
+      <Page title={await auraEnabled(db) ? 'Votre Nexus' : 'Votre terminal'}>
         <Panel>
-          <p>Le terminal s’ouvre à l’activation de votre personnage.</p>
+          <p>{await auraEnabled(db) ? 'Le Nexus' : 'Le terminal'} s’ouvre à l’activation de votre personnage.</p>
           <LinkBtn href="/accueil">Reprendre mon parcours</LinkBtn>
         </Panel>
       </Page>
@@ -91,6 +92,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     economicPilot ? distributionOffice(db, a) : null,
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
+  const [aura, auraEntries] = await Promise.all([auraBalance(db, a, p.id), auraHistory(db, a, p.id)])
   const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
   const canBrowsePossessions = economicPilot && Boolean(
     await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
@@ -105,7 +107,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     explorationSiteOffice(db,a),
   ]) : [null, null, null]
   const landPilot = economicPilot && await warEnabled(db)
-  return <Page title="Mon patrimoine" kicker={p.sheet.nom} room={room}>
+  return <Page title={aura ? 'Mon Nexus · patrimoine' : 'Mon patrimoine'} kicker={p.sheet.nom} room={room}>
       <p><a href="/personnage">Retour à mon personnage</a></p>
           <Panel title="Dotation et bourse">
             {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
@@ -120,6 +122,15 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             </details>
             {economicPilot && <a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a>}
           </Panel>
+      {aura && <Panel title="Mon Aura">
+        <p><strong>{aura.available} I disponibles</strong> · {aura.reserved} I réservés · {aura.total} I au total</p>
+        <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
+        <details><summary>Historique privé</summary>
+          {auraEntries.length ? <ul>{auraEntries.map(entry => <li key={entry.id}>
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} I
+          </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
+        </details>
+      </Panel>}
       <nav className="player-local" aria-label="Mes outils disponibles">
         {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
         {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}

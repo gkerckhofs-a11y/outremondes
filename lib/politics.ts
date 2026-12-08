@@ -1,5 +1,6 @@
 import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
 import { createHash } from 'node:crypto'
+import { auraEnabled, decideAuraGift, offerAuraGift } from './aura'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
 export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,
@@ -112,6 +113,11 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   }
   need(m,'Un personnage actif est nécessaire.')
   const home='/jeu/politique'
+  if (op==='aura-don') {
+    need(['accepted','refused','cancelled'].includes(f.choix),'Décision de don inconnue.')
+    await decideAuraGift(db,a,docId,f.choix as 'accepted'|'refused'|'cancelled')
+    return '/jeu/correspondances?onglet='+ (f.choix==='cancelled'?'envoyees':'recues') +'#missive-'+docId
+  }
   if (op==='message') {
     const mode=field(f,'canal',20)
     const recipient=mode==='lettre'?idField(f,'destinataire'):null
@@ -123,9 +129,21 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
     }
     need(['lettre','débat','agora','conseil','hrp'].includes(mode),'Espace inconnu.')
     const forum=mode==='conseil'?m.house:mode==='agora'||mode==='hrp'?mode:null
+    const auraText = (f.aura || '').trim()
+    const auraUnits = auraText ? Number(auraText) : 0
+    need(!auraText || mode==='lettre' && recipient && await auraEnabled(db), 'Un don d’Aura accompagne uniquement une missive privée lorsque le Nexus est ouvert.')
+    need(!auraText || /^\d+$/.test(auraText) && Number.isSafeInteger(auraUnits) && auraUnits>0,
+      'Indiquez un montant entier positif pour le don.')
     const added=await one(db,`INSERT INTO political_messages(id,author,recipient,document,forum,title,body)
       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING RETURNING id`,
       [docId,a.id,recipient,thread,forum,field(f,'titre',140),field(f,'texte',5000)])
+    if (auraUnits && recipient) {
+      need(added || await one(db,'SELECT 1 FROM aura_gifts WHERE message=$1',[docId]),
+        'Un don ne peut être joint après l’envoi de la missive.')
+      const target = await member(db, recipient)
+      need(target, 'Destinataire du don indisponible.')
+      await offerAuraGift(db,a,m.person,target.person,docId,auraUnits)
+    }
     if (recipient && added) await notify(db,recipient,'Une missive vous attend dans les Correspondances.')
     if (recipient) return '/jeu/correspondances?onglet=envoyees#missive-'+docId
     return thread?home+'?dossier='+thread:home+'?vue='+mode

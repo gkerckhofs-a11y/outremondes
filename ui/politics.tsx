@@ -17,6 +17,7 @@ import { Area, Btn, Empty, Form, Input, Page, Panel, Select, type R, type Search
 import { catalogue } from '../lib/catalogue'
 import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
+import { auraEnabled } from '../lib/aura'
 
 const home = '/jeu/politique'
 const sections = {
@@ -47,6 +48,13 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
     <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
     {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
+    {view === 'lettre' && x.aura_gift && <div>Don d’Aura : {x.aura_gift} I · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
+      {x.aura_gift_state==='offered' && <>
+        {x.recipient===account && <><Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'accepted'}}><Btn>Accepter le don</Btn></Form>
+          <Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'refused'}}><Btn quiet>Refuser</Btn></Form></>}
+        {x.author===account && <Form action="politique" back="/jeu/correspondances?onglet=envoyees" values={{operation:'aura-don',document:x.id,choix:'cancelled'}}><Btn quiet>Annuler le don</Btn></Form>}
+      </>}
+    </div>}
     {x.author!==account&&<details><summary>Signaler ce message</summary><Form action="social" back={home} values={{operation:'signaler',id:x.id,vue:view}}>
       <Area name="motif" label="Motif du signalement à la régie" required/><Btn>Transmettre à la régie</Btn></Form>
       {x.recipient===account&&<Form action="social" back={home} values={{operation:x.masked?(x.cover_blocked?'réadmettre-correspondant':'bloquer-correspondant'):'bloquer',id:x.masked?x.id:x.author}}><Btn quiet>{x.cover_blocked?'Réadmettre ce correspondant':'Bloquer ce contact'}</Btn></Form>}</details>}
@@ -55,10 +63,14 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
-function MessageForm({mode,people=[],thread,recipient}:{mode:string;people?:R[];thread?:string;recipient?:string}) {
+function MessageForm({mode,people=[],thread,recipient,aura=false}:{mode:string;people?:R[];thread?:string;recipient?:string;aura?:boolean}) {
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
     {mode==='lettre'&&<Select name="destinataire" label="Destinataire" value={people.some(p=>p.account===recipient)?recipient:undefined} items={records(people,'account','name')} required/>}
     <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message hors-jeu':'Votre message en personnage'} required/>
+    {mode==='lettre'&&aura&&<label>Transmettre de l’Aura (facultatif, en I)
+      <input type="number" name="aura" min="1" step="1" inputMode="numeric"/>
+      <small>Le montant est réservé à l’envoi et transféré lorsque le destinataire accepte.</small>
+    </label>}
     <Btn>{mode==='lettre'?'Envoyer la missive':'Ajouter au débat'}</Btn>
   </Command>
 }
@@ -77,7 +89,7 @@ async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" kicker="Missives en personnage" room={rooms.lettre}>
     <nav className="player-local" aria-label="Boîte de correspondance">{tabs.map(([id,label])=><a key={id} href={path+'?onglet='+id} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
-    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts} recipient={q.destinataire}/>
+    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts} recipient={q.destinataire} aura={await auraEnabled(db)}/>
       {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>}
     {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
     {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre"/></Panel>}

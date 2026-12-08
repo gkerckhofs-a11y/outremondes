@@ -42,6 +42,7 @@ const individualMigrations = {
   '050-commandement-maison.sql': ['war_order_drafts'],
   '051-connexion-google-regie.sql': [],
   '049-dynasties-casting.sql': ['dynasty_batches','dynasty_roles','dynasty_briefings','dynasty_court_relations','casting_requests'],
+  '052-aura-v51.sql': ['aura_settings','aura_wallets','aura_reservations','aura_gifts','aura_snapshots'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -257,6 +258,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (!atlas && atlasTables.some((x) => x === t)) continue
       if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
         continue
+      if (t === 'aura_settings') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_settings WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà une configuration Aura activée.')
+        continue
+      }
       if (t === 'houses' || t === 'fiefs') continue
       requireThat(
         !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
@@ -284,6 +290,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       await c.query('DELETE FROM welcome_settings')
     }
     if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
+    if (copy.migrations.includes('052-aura-v51.sql')) await c.query('DELETE FROM aura_settings')
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {

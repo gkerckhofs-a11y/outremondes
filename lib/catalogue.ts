@@ -14,7 +14,8 @@ export function books(): Promise<Book[]> {
   return (cached ??= (async () => {
     const dir = join(process.cwd(), 'data', 'books')
     const names = (await readdir(dir)).filter((n) =>
-      /^(?:monde-[1-9]|regles-(?:i|ii|iii|iv|v|vi|vii))\.json$/.test(n),
+      /^(?:monde-[1-9]|regles-(?:i|ii|iii|iv|v|vi|vii))\.json$/.test(n) ||
+      (n === 'monde-10.json' && process.env.OUTRECIEL_V51_EDITORIAL === '1'),
     )
     const list: Book[] = await Promise.all(
       names.map(async (n) => JSON.parse(await readFile(join(dir, n), 'utf8'))),
@@ -25,7 +26,7 @@ export function books(): Promise<Book[]> {
         a.category.localeCompare(b.category) ||
         (a.category === 'guide'
           ? order.indexOf(a.slug.slice(7)) - order.indexOf(b.slug.slice(7))
-          : a.slug.localeCompare(b.slug)),
+          : Number(a.slug.slice(6)) - Number(b.slug.slice(6))),
     )
   })())
 }

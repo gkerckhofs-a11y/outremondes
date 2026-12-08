@@ -12,6 +12,7 @@ import { appointIntendant, resolveProjects } from './economy-orders'
 import { fiefIncome, materials } from './economy-rules'
 import { snapshotIndividualModules } from './individual-modules'
 import { openIndividualPoints } from './individual-pa'
+import { awardCycleAura } from './aura'
 import { expireCreditLetters } from './individual-credit'
 import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
@@ -27,6 +28,7 @@ async function openBooks(db: Db, n: number) {
   await db.query("INSERT INTO eco_cycles(number,state) VALUES($1,'ouvert')", [n])
   const modules = await snapshotIndividualModules(db, n)
   const points = await openIndividualPoints(db, n)
+  await awardCycleAura(db, n)
   const expiredLetters = await expireCreditLetters(db, n)
   const expiredTrades = await expirePossessionTrades(db, n)
   const civilArrivals = await resolveCivilJourneys(db, n)

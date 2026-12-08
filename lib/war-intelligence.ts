@@ -74,9 +74,11 @@ export async function recordGlory(db:Db,n:number,battles:Battle[],ancestralRecap
 }
 
 export const letterMessages = `SELECT msg.id,msg.recipient,msg.title,msg.body,msg.created_at,
+  gift.amount aura_gift,gift.state aura_gift_state,
   CASE WHEN x.signature IS NULL OR msg.author=$1 THEN msg.author END AS author,
   coalesce(x.signature,p.sheet->>'nom') sender,t.sheet->>'nom' to_name,trade.id possession_trade,x.signature IS NOT NULL AS masked,
   EXISTS(SELECT FROM war_dispatch_blocks b WHERE b.recipient=t.id AND b.agent=p.id) AS cover_blocked
   FROM political_messages msg JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient
   LEFT JOIN war_dispatches x ON x.message=msg.id LEFT JOIN possession_trades trade ON trade.message=msg.id
+  LEFT JOIN aura_gifts gift ON gift.message=msg.id
   WHERE NOT msg.hidden AND msg.recipient IS NOT NULL AND (msg.author=$1 OR msg.recipient=$1) ORDER BY msg.created_at DESC`
