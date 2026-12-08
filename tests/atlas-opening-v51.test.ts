@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { pool } from '../lib/db'
+import { one, pool, transaction } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { atlasOpeningPlan, auditAtlas, prepareAtlasVisibility } from '../scripts/audit-atlas-v51'
 import { chartedWorlds, publicWorlds } from '../lib/atlas'
 import { warTable } from '../lib/war-table'
+import { frontierDefenceAction, frontierDefences, simulateFrontierDefence } from '../lib/frontier-defence'
+import { makeFixtureActor } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
 
 let cluster: Awaited<ReturnType<typeof startCluster>>
@@ -84,4 +86,36 @@ test('Un titre déjà acquis interdit de reclasser un monde en cible d’expansi
   } finally {
     await pool().query('UPDATE fiefs SET holder=NULL WHERE id=$1',[expansion.id])
   }
+})
+
+test('La Régie versionne et simule les cibles d’expansion sans modifier le plateau public',async()=>{
+  const staff={...await makeFixtureActor('varkhan','Régie de la frontière'),elevated:true}
+  const player=await makeFixtureActor('varkhan','Joueur de la frontière')
+  await pool().query("INSERT INTO mandates(account,role) VALUES($1,'régie')",[staff.id])
+  const worlds=await frontierDefences(pool())
+  assert.equal(worlds.length,24)
+  const [expansion]=worlds
+  const {frontiers}=atlasOpeningPlan()
+  const accueil=frontiers.find(world=>world.purpose==='accueil')!
+  const change={monde:expansion.id,force:'3',source:'Retours de la campagne de recette',version:'0'}
+  const set=(actor:typeof staff,fields=change)=>transaction(db=>frontierDefenceAction(db,actor,fields))
+  assert.deepEqual(simulateFrontierDefence(expansion).map(result=>result.losses),[1,1,0])
+  await assert.rejects(set(player),{code:'mandat_absent'})
+  await assert.rejects(set(staff,{...change,monde:accueil.id}),{code:'frontière'})
+  await assert.rejects(set(staff,{...change,force:'4'}),{code:'résistance'})
+  const fieldBefore=await one(pool(),'SELECT holder,controller,ancestral FROM fiefs WHERE id=$1',[expansion.id])
+  const atlasBefore=await chartedWorlds(pool(),expansion.id)
+  await set(staff)
+  await assert.rejects(set(staff),{code:'version'})
+  const updated=(await frontierDefences(pool())).find(world=>world.id===expansion.id)!
+  assert.equal(updated.strength,3)
+  assert.equal(updated.revision,1)
+  assert.deepEqual(simulateFrontierDefence(updated).map(result=>result.control),[false,false,false])
+  assert.deepEqual(await one(pool(),'SELECT holder,controller,ancestral FROM fiefs WHERE id=$1',[expansion.id]),fieldBefore)
+  assert.deepEqual(await chartedWorlds(pool(),expansion.id),atlasBefore)
+  await pool().query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
+  await assert.rejects(set(staff,{...change,version:'1'}),{code:'cycle'})
+  await pool().query("UPDATE eco_cycles SET state='publié' WHERE number=1")
+  await set(staff,{...change,version:'1',force:'2'})
+  assert.equal((await one(pool(),'SELECT count(*)::int AS n FROM frontier_defences_v51 WHERE world=$1',[expansion.id]))?.n,2)
 })

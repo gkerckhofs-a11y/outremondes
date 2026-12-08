@@ -1,5 +1,6 @@
 import { auraSaleAction } from '../../../lib/aura-sales'
 import { warAuraAction } from '../../../lib/war-aura'
+import { frontierDefenceAction } from '../../../lib/frontier-defence'
 import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
 import { googleStaffLogin } from '../../../lib/google-staff'
@@ -289,6 +290,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-guerres':
               await staffWar(db,a,f)
               msg = 'Le registre de campagne a été mis à jour.'
+              break
+            case 'régie-frontière':
+              await frontierDefenceAction(db,a,f)
+              msg = 'La résistance du monde a été enregistrée.'
               break
             case 'économie':
               await supplyOrProject(db, a, f)

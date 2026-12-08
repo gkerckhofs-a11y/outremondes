@@ -12,6 +12,7 @@ import { houseRoom, rooms } from '../lib/court'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 import { OrderForm } from './war-order'
 import { MobilisationPrices, WarAuraFunding } from './war-aura'
+import { frontierDefences, simulateFrontierDefence } from '../lib/frontier-defence'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
 const desk = '/jeu/armees', office = '/regie/guerres'
@@ -106,6 +107,7 @@ export async function WarOffice({ a }: { a: Actor }) {
   const db = pool()
   if (!await economyTest(db) || !await allowed(db, a, 'régie')) notFound()
   const cycle = await latestCycle(db), sites = await warMap(db, cycle?.number || 0)
+  const frontier=await frontierDefences(db)
   const choices = await rows(db, `SELECT f.id,f.name,f.system_name FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id
     WHERE f.holder IS NOT NULL AND f.controller IS NOT NULL AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL
     AND coalesce(w.opening='ouvert',true) AND NOT EXISTS(SELECT FROM war_sites s WHERE s.fief=f.id) ORDER BY f.system_name,f.name`)
@@ -113,6 +115,22 @@ export async function WarOffice({ a }: { a: Actor }) {
   const warrants = cycle?.trading ? await rows(db, 'SELECT w.house,h.name FROM war_warrants w JOIN houses h ON h.id=w.house WHERE w.cycle=$1 AND w.active ORDER BY h.name', [cycle.number]) : []
   return <Page title="Régie des guerres" room={rooms.atlas} kicker="Campagne terrestre d’essai">
     <nav className="subnav"><a href="/regie/table-de-guerre">Table de guerre du greffe</a><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
+    {frontier.length>0 && <Panel title="Résistance des mondes d’expansion">
+      <p>Simulez un assaut sans soutien ni bastion. Le résultat sert à la recette et n’engage ni troupes ni ressources.</p>
+      {frontier.map(world=><details className="record" key={world.id}><summary>{world.name} · {world.system} · Résistance {world.strength}</summary>
+        {world.source && <p>Révision {world.revision} · {world.source}</p>}
+        <table><caption>Assaut simulé sur {world.name}</caption>
+          <thead><tr><th scope="col">Cohortes</th><th scope="col">Résultat</th><th scope="col">Pertes</th><th scope="col">Contrôle</th></tr></thead>
+          <tbody>{simulateFrontierDefence(world).map(r=><tr key={r.cohorts}>
+            <th scope="row">{r.cohorts}</th><td>{r.verdict}</td><td>{r.losses}</td><td>{r.control?'Oui':'Non'}</td>
+          </tr>)}</tbody>
+        </table>
+        {(!cycle||cycle.state==='publié') && <Form action="régie-frontière" back={office} values={{monde:world.id,version:world.revision}}>
+          <Select name="force" label="Force de résistance" items={['1','2','3']} value={String(world.strength)} required/>
+          <label>Référence du réglage<input name="source" maxLength={300} required/></label><Btn>Enregistrer la résistance</Btn>
+        </Form>}
+      </details>)}
+    </Panel>}
     <Panel title="Fiefs du scénario"><p>Les Maisons participantes partagent cette carte. Chaque fief ajouté devient visible dans leur conseil de guerre.</p>
       {sites.length > 0 && <ul>{sites.map(s => <li key={s.id}>{s.name} · {s.system}</li>)}</ul>}
       {(!cycle || cycle.state === 'publié') && choices.length > 0 && <Form action="régie-guerres" back={office} values={{ operation: 'site' }}>

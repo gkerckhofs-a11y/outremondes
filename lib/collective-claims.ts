@@ -2,6 +2,7 @@ import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type
 import { economyTest, openForOrders } from './economy-ledger'
 import { uuid, type Professional } from './professional'
 import { isLord } from './war-command'
+import { openFrontierWorlds } from './frontier-defence'
 
 export async function claimsEnabled(db: Db) {
   return process.env.OUTRECIEL_V51_COLLECTIVE==='1' && await economyTest(db)
@@ -38,11 +39,7 @@ export async function claimableDiscoveries(db: Db, p: Professional, cycle: numbe
     AND (d.published_at IS NOT NULL OR EXISTS(SELECT 1 FROM collective_crew_v51 c
       WHERE c.expedition=d.expedition AND c.person=$1 AND c.consent='accepté'))
     UNION ALL SELECT NULL::uuid,f.id,f.name,'Zone d’expansion inscrite dans l’Atlas.'
-    FROM atlas_frontiers_v51 z JOIN fiefs f ON f.id=z.fief JOIN welcome_worlds w ON w.fief=f.id
-    WHERE z.purpose='expansion' AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id)
-      AND w.opening='ouvert' AND f.holder IS NULL AND f.controller IS NULL AND f.ancestral IS NULL
-      AND f.kind<>'protégé' AND f.reserved_for IS NULL
-      AND NOT EXISTS(SELECT 1 FROM world_reservations r WHERE r.fief=f.id AND r.status IN ('active','héritée'))
+    FROM (${openFrontierWorlds}) f
     ) target
     WHERE NOT EXISTS(SELECT 1 FROM collective_claims_v51 cl WHERE cl.world=target.world AND cl.house=$2
       AND cl.until_cycle>$3 AND cl.withdrawn_at IS NULL) ORDER BY target.name,target.world`,[p.id,p.house,cycle])
