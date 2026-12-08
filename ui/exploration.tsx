@@ -4,6 +4,7 @@ import { rooms } from '../lib/court'
 import { pool, type Actor } from '../lib/db'
 import { explorationDesk, explorationDetail } from '../lib/exploration'
 import { explorationSiteOffice } from '../lib/exploration-sites'
+import { auraEnabled } from '../lib/aura'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
 
 const explorerPath = '/jeu/exploration'
@@ -130,13 +131,14 @@ function ExpeditionView({ expedition }: { expedition: Expedition }) {
 
 export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
+  const aura = await auraEnabled(db)
   if (q.expedition && !uuid.test(q.expedition)) notFound()
   const [desk, expedition] = await Promise.all([
     explorationDesk(db, a), q.expedition ? explorationDetail(db, a, q.expedition) : null,
   ])
   if (!desk || (q.expedition && !expedition) || (!desk.enabled && !desk.expeditions.length && !expedition)) notFound()
   return (
-    <Page title={expedition?.title || 'Exploration planétaire'} kicker="Terminal du personnage" room={rooms.atlas}>
+    <Page title={expedition?.title || 'Exploration planétaire'} kicker={aura ? 'Mon Nexus' : 'Terminal du personnage'} room={rooms.atlas}>
 
       <nav className="subnav" aria-label="Exploration et déplacements">
         <a href={explorerPath} aria-current={expedition ? undefined : 'page'}>Exploration</a>
