@@ -100,7 +100,9 @@ export type TitledWorld = {
 // Reference follows the oldest title still held, including during an occupation.
 export async function titledWorlds(db: Db) {
   return rows<TitledWorld>(db, `WITH deeds AS (
-    SELECT f.id,f.name,f.holder,f.controller,f.ancestral,f.reserved_for,w.opening,coalesce(w.profile,r.profile) profile,
+    SELECT f.id,f.name,f.holder,f.controller,f.ancestral,f.reserved_for,
+      CASE WHEN EXISTS(SELECT FROM frontier_colonies_v51 p WHERE p.world=f.id AND p.state='investie')
+        THEN 'ouvert' ELSE w.opening END opening,coalesce(w.profile,r.profile) profile,
       coalesce(a.created_at,r.title_since) since FROM fiefs f
     JOIN houses h ON h.id=f.holder AND h.state IN ('historique','reconnu')
     LEFT JOIN welcome_worlds w ON w.fief=f.id

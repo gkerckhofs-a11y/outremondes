@@ -126,6 +126,7 @@ export async function WarOffice({ a }: { a: Actor }) {
     {frontier.length>0 && <Panel title="Résistance des mondes d’expansion">
       <p>Simulez un assaut sans soutien ni bastion. Le résultat sert à la recette et n’engage ni troupes ni ressources.</p>
       {frontier.map(world=><details className="record" key={world.id}><summary>{world.name} · {world.system} · Résistance {world.strength}</summary>
+        <p>Profil du catalogue · {world.profile}</p>
         {world.source && <p>Révision {world.revision} · {world.source}</p>}
         {world.charter && <p>Charte d’expansion · {world.charter}</p>}
         <table><caption>Assaut simulé sur {world.name}</caption>

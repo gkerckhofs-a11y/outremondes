@@ -104,10 +104,10 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
   requireThat(Number.isInteger(priority)&&priority>=1&&priority<=999,'priorité','La priorité va de 1 à 999.')
   const target=f.cible||'',action=f.ordre,retreats=[f.repli1,f.repli2].filter(Boolean)
   const planets=await rows(db,`SELECT f.id,f.system_name,f.holder,f.controller,
-    coalesce(c.enabled AND f.holder IS NULL,false) AS frontier FROM war_sites s JOIN fiefs f ON f.id=s.fief
-    LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN frontier_charters_v51 c ON c.world=f.id
-    WHERE (f.holder IS NOT NULL AND f.controller IS NOT NULL OR c.enabled AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id))
-    AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL AND coalesce(w.opening='ouvert',true)`)
+    (c.world IS NOT NULL AND f.holder IS NULL) AS frontier FROM war_sites s JOIN fiefs f ON f.id=s.fief
+    LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN frontier_battle_charters_v51 c ON c.world=f.id
+    WHERE (f.holder IS NOT NULL AND f.controller IS NOT NULL OR c.world IS NOT NULL)
+    AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL AND (coalesce(w.opening='ouvert',true) OR c.world IS NOT NULL)`)
   const planet=planets.find(s=>s.id===target)
   let instructions:Record<string,unknown>
   if(f.operation==='embarquer') {

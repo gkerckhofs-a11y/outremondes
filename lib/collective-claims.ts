@@ -11,7 +11,9 @@ export async function claimsEnabled(db: Db) {
 const neutral = `f.holder IS NULL AND f.controller IS NULL AND f.ancestral IS NULL AND f.kind<>'protégé'
   AND f.reserved_for IS NULL AND NOT EXISTS(SELECT 1 FROM world_reservations r
     WHERE r.fief=f.id AND r.status IN ('active','héritée'))
-  AND NOT EXISTS(SELECT 1 FROM welcome_worlds w WHERE w.fief=f.id)`
+  AND NOT EXISTS(SELECT FROM atlas_frontiers_v51 a WHERE a.fief=f.id)
+  AND NOT EXISTS(SELECT FROM atlas_visibility_v51 a WHERE a.fief=f.id)
+  AND NOT EXISTS(SELECT FROM welcome_worlds w WHERE w.fief=f.id AND w.published)`
 
 export async function expansionOfferStaff(db: Db, actor: Actor, fields: Fields) {
   await permit(db,actor,'régie')

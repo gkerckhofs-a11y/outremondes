@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, test } from 'node:test'
 import { awardAura } from '../lib/aura'
+import { chartedWorlds } from '../lib/atlas'
+import { expansionOfferStaff } from '../lib/collective-claims'
+import { collectiveDiscoveryStaff, prepareCollectiveDiscovery } from '../lib/collective-discoveries'
 import { frontierDefences } from '../lib/frontier-defence'
 import { registerFrontierCharter } from '../lib/frontier-colony'
 import { one, pool, transaction } from '../lib/db'
@@ -215,4 +218,63 @@ test('Le chantier embarqué et la garnison traversent sous un seul visa, avec re
   assert.equal((await one(pool(),'SELECT holder FROM fiefs WHERE id=$1',[target.id]))?.holder,amber)
   assert.equal(await available(pool(),owner,'V',target.id),1)
   assert.equal((await one(pool(),"SELECT count(*)::int AS n FROM eco_moves WHERE debit=$1 AND credit='puits:fret-local'",['séquestre:colonie/'+p.id]))?.n,0)
+})
+
+test('Un monde découvert garde son profil d’origine de la charte à sa première production',async()=>{
+  process.env.OUTRECIEL_V51_COLLECTIVE='1'
+  const world=(await one<{id:string;system:string;profile:string}>(pool(),`SELECT f.id,f.system_name AS system,w.profile
+    FROM welcome_worlds w JOIN fiefs f ON f.id=w.fief AND f.system_name=(SELECT system_name FROM fiefs WHERE id=$1)
+    WHERE w.opening='réserve' AND NOT atlas_visible_v51(f.id) ORDER BY f.id LIMIT 1`,[a0]))!
+  assert.ok(world)
+  const expedition=randomUUID()
+  await transaction(async db=>{
+    await db.query(`INSERT INTO collective_expeditions_v51(id,leader,cycle,title,scenario,state,phase)
+      VALUES($1,$2,11,'Relevé de la frontière','recette-frontière','retour',3)`,[expedition,f.lord.person])
+    await db.query(`INSERT INTO collective_missions_v51(expedition,world,stages,registrar,source)
+      VALUES($1,$2,'["un","deux","trois"]',$3,'Dossier de recette')`,[expedition,a0,f.staff.id])
+    await prepareCollectiveDiscovery(db,{cible:world.id,type_decouverte:'monde',dossier:'Relevé strictement privé',notice:'Notice publique de la frontière'},expedition,a0)
+    await db.query("INSERT INTO collective_log_v51(expedition,phase,result) VALUES($1,3,'Étape terminée')",[expedition])
+    await collectiveDiscoveryStaff(db,f.staff,{id:expedition,operation:'collectif-reconnaître-découverte',sciences:'Relevé vérifié',passeurs:'Accès vérifié'})
+    await expansionOfferStaff(db,f.staff,{id:expedition,operation:'collectif-ouverture-expansion',choix:'ouvrir',source:'Partage de la découverte'})
+  })
+  await assert.rejects(transaction(db=>registerFrontierCharter(db,f.staff,world.id,'Charte avant publication')),{code:'frontière'})
+  assert.deepEqual(await chartedWorlds(pool(),world.id),[])
+  await pool().query('UPDATE collective_discoveries_v51 SET publication_requested_at=now() WHERE expedition=$1',[expedition])
+  await transaction(db=>collectiveDiscoveryStaff(db,f.staff,{id:expedition,operation:'collectif-publier-découverte'}))
+  const [notice]=await chartedWorlds(pool(),world.id)
+  assert.equal(notice.profile,'')
+  assert.deepEqual(notice.record,{geography:'Notice publique de la frontière'})
+  assert.equal((await frontierDefences(pool())).find(w=>w.id===world.id)?.profile,world.profile)
+  await transaction(db=>registerFrontierCharter(db,f.staff,world.id,'Charte de la découverte publiée'))
+  assert.equal((await one(pool(),'SELECT atlas_accueil_v51($1) AS eligible',[world.id]))?.eligible,false)
+  const [charted]=await chartedWorlds(pool(),world.id)
+  assert.equal(charted.profile,world.profile)
+  assert.deepEqual(charted.record,notice.record)
+  assert.equal(charted.art,false)
+
+  await publishStep(f.staff,12,'ouvrir')
+  await pool().query('UPDATE war_groups SET place=$2,depot=$2 WHERE id=$1',[army,a0])
+  await pool().query("INSERT INTO war_units(id,army,born,source) VALUES('renfort-découverte',$1,12,'renfort-découverte')",[army])
+  await warrant(f.staff,amber,12,20)
+  await transaction(async db=>{
+    const stock=await storage(db,a0,12)
+    await post(db,{id:'recette-colonie-découverte',cycle:12,kind:'essai',label:'Approvisionnement du relevé',detail:{}},[
+      {asset:'C',units:20,from:'source:essai',to:owner},
+      {asset:'V',units:Math.min(10,stock.cap.V-stock.used.V),from:'source:essai',to:owner,fief:a0},
+    ])
+  })
+  await order(f.lord,{cycle:'12',cible:world.id})
+  await pay(12)
+  await freeze(f.staff,12)
+  await publishStep(f.staff,12,'publier')
+  assert.equal((await project(12))?.state,'chantier')
+  await publishStep(f.staff,13,'ouvrir')
+  assert.equal(await one(pool(),'SELECT 1 FROM eco_operations WHERE id=$1',['production/13/'+world.id]),undefined)
+  await freeze(f.staff,13)
+  await publishStep(f.staff,13,'publier')
+  assert.equal((await project(12))?.state,'investie')
+  assert.equal((await one(pool(),'SELECT profile FROM eco_world_records WHERE fief=$1',[world.id]))?.profile,world.profile)
+  await publishStep(f.staff,14,'ouvrir')
+  assert.equal((await one(pool(),'SELECT detail FROM eco_operations WHERE id=$1',['production/14/'+world.id]))?.detail.profile,world.profile)
+  assert.equal((await one(pool(),'SELECT opening FROM welcome_worlds WHERE fief=$1',[world.id]))?.opening,'réserve')
 })

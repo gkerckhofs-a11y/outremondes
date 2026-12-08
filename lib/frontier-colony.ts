@@ -1,7 +1,7 @@
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db } from './db'
 import { available, economyTest, houseAccount, latestCycle, post, storage, type Move } from './economy-ledger'
 import { localFreight } from './economy-rules'
-import { openFrontierWorlds } from './frontier-defence'
+import { availableFrontierCharters, discoveryChartersEnabled } from './frontier-defence'
 
 const installation={C:4,V:2,A:2} as const
 const box=(id:string)=>'séquestre:colonie/'+id
@@ -15,12 +15,12 @@ export async function registerFrontierCharter(db:Db,actor:Actor,world:string,sou
   requireThat(await economyTest(db),'campagne','Cette régie est réservée à la recette.')
   const cycle=await latestCycle(db)
   requireThat(!cycle || cycle.state==='publié','cycle','Une charte s’inscrit entre deux cycles.')
-  const eligible=await one(db,`SELECT id FROM (${openFrontierWorlds}) w WHERE id=$1`,[world])
-  requireThat(eligible,'frontière','La charte concerne une cible d’expansion neutre et publique.')
+  const eligible=await one(db,`SELECT id,discovery FROM (${availableFrontierCharters}) w WHERE id=$2`,[discoveryChartersEnabled(),world])
+  requireThat(eligible,'frontière','La charte exige un monde neutre public, ouvert à l’expansion et doté d’un profil au catalogue.')
   const reference=field({source},'source',300)
-  await db.query(`INSERT INTO frontier_charters_v51(world,source,approved_by) VALUES($1,$2,$3)
-    ON CONFLICT(world) DO UPDATE SET source=excluded.source,approved_by=excluded.approved_by,enabled=true`,
-    [world,reference,actor.id])
+  await db.query(`INSERT INTO frontier_charters_v51(world,source,approved_by,discovery) VALUES($1,$2,$3,$4)
+    ON CONFLICT(world) DO UPDATE SET source=excluded.source,approved_by=excluded.approved_by,enabled=true,discovery=excluded.discovery`,
+    [world,reference,actor.id,eligible.discovery])
   await db.query(`INSERT INTO war_sites(fief,source) VALUES($1,$2) ON CONFLICT(fief) DO NOTHING`,[world,reference])
   await audit(db,actor.id,'frontière.charte',world,reference)
 }
@@ -47,11 +47,10 @@ export async function replaceColonyPreparation(db:Db,cycle:number,army:string) {
 
 export async function prepareColonialAssault(db:Db,actor:Actor,cycle:number,revision:number,army:string,
   house:string,world:string,depot:string,militaryCredits:number,boardedRations=0) {
-  const charter=await one(db,`SELECT c.source FROM frontier_charters_v51 c JOIN fiefs f ON f.id=c.world
+  const charter=await one(db,`SELECT c.source FROM frontier_battle_charters_v51 c JOIN fiefs f ON f.id=c.world
     JOIN fiefs d ON d.id=$2 AND (d.system_name=f.system_name)<>$4 AND d.holder=$3 AND d.controller=$3
     JOIN war_groups g ON g.id=$5 JOIN fiefs origin ON origin.id=g.place AND origin.system_name=d.system_name
-    WHERE c.world=$1 AND c.enabled AND f.holder IS NULL AND f.controller IS DISTINCT FROM $3
-      AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id)`,[world,depot,house,boardedRations>0,army])
+    WHERE c.world=$1 AND f.holder IS NULL AND f.controller IS DISTINCT FROM $3`,[world,depot,house,boardedRations>0,army])
   requireThat(charter,'charte','Une charte ouverte et un dépôt légitime pour l’assaut sont nécessaires.')
   const id=[cycle,army,revision].join('/')
   const owner=houseAccount(house)
@@ -65,10 +64,10 @@ export async function prepareColonialAssault(db:Db,actor:Actor,cycle:number,revi
 }
 
 export async function colonialPreparationValid(db:Db,cycle:number,army:string,world:string) {
-  const project=await one<Colony>(db,`SELECT p.* FROM frontier_colonies_v51 p JOIN frontier_charters_v51 c ON c.world=p.world
+  const project=await one<Colony>(db,`SELECT p.* FROM frontier_colonies_v51 p JOIN frontier_battle_charters_v51 c ON c.world=p.world
     JOIN fiefs d ON d.id=p.depot JOIN fiefs f ON f.id=p.world AND (f.system_name=d.system_name)=(p.boarded_rations=0)
     WHERE p.requested_cycle=$1 AND p.army=$2 AND p.world=$3 AND p.state='préparée'
-      AND c.enabled AND c.source=p.charter AND d.holder=p.house AND d.controller=p.house
+      AND c.source=p.charter AND d.holder=p.house AND d.controller=p.house
       AND f.holder IS NULL AND f.controller IS DISTINCT FROM p.house`,[cycle,army,world])
   if (!project?.boarded_rations) return Boolean(project)
   const stock=await storage(db,world,cycle)
@@ -105,9 +104,9 @@ export async function reconcileColonialAssaults(db:Db,cycle:number,captures:Reco
 export async function closeFrontierColonies(db:Db,cycle:number) {
   const results: {monde:string;maison:string;état:string}[]=[]
   const projects=await rows<Colony & {holder:string|null;controller:string|null;valid:boolean;profile:string}>(db,`
-    SELECT p.*,f.holder,f.controller,w.profile,(c.enabled AND c.source=p.charter AND w.opening='ouvert') AS valid
-    FROM frontier_colonies_v51 p JOIN frontier_charters_v51 c ON c.world=p.world JOIN fiefs f ON f.id=p.world
-    JOIN welcome_worlds w ON w.fief=f.id WHERE p.state='chantier' AND p.captured_cycle<$1 ORDER BY p.world`,[cycle])
+    SELECT p.*,f.holder,f.controller,c.profile,c.source=p.charter AS valid
+    FROM frontier_colonies_v51 p LEFT JOIN frontier_battle_charters_v51 c ON c.world=p.world JOIN fiefs f ON f.id=p.world
+    WHERE p.state='chantier' AND p.captured_cycle<$1 ORDER BY p.world`,[cycle])
   for (const project of projects) {
     const {id,world,house,depot}=project
     if (project.holder || project.controller!==house) {

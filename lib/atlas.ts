@@ -27,7 +27,8 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
   const discoveriesVisible = process.env.OUTRECIEL_V51_COLLECTIVE === '1' && await economyTest(db)
   const result = await rows(
     db,
-    `SELECT f.id,coalesce(nullif(e.name,''),f.name) name,f.system_name AS system,CASE WHEN discovery.public_notice IS NULL THEN coalesce(w.profile,eco.profile) END AS profile,
+    `SELECT f.id,coalesce(nullif(e.name,''),f.name) name,f.system_name AS system,
+ CASE WHEN discovery.public_notice IS NULL THEN coalesce(w.profile,eco.profile) ELSE charter.profile END AS profile,
  CASE WHEN discovery.public_notice IS NULL THEN w.banner END AS banner,CASE WHEN discovery.public_notice IS NULL THEN w.record
  ELSE jsonb_build_object('geography',discovery.public_notice) END AS record,
  discovery.public_notice IS NOT NULL AS "noticeOnly",
@@ -37,9 +38,10 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
  CASE WHEN f.holder IS NOT NULL THEN 'Attribué' WHEN discovery.public_notice IS NOT NULL THEN 'Découverte publiée' WHEN NOT atlas_accueil_v51(f.id) THEN 'Zone d’expansion' WHEN w.fief IS NULL THEN 'Monde historique' WHEN r.id IS NOT NULL THEN 'Réservé' WHEN w.opening='ouvert' AND policy.viable AND f.kind='accueil' AND f.controller IS NULL AND (f.system_name=(SELECT home FROM jsonb_to_recordset($3::jsonb) AS b(id text,home text) WHERE b.id=w.banner) OR EXISTS(SELECT FROM reception_passages rp WHERE rp.suzerain=w.banner AND rp.destination=f.system_name AND rp.functional AND rp.permitted AND EXISTS(SELECT FROM jsonb_to_recordset($3::jsonb) AS b(id text,near jsonb) WHERE b.id=w.banner AND b.near ? f.system_name))) THEN 'Disponible' ELSE 'Indisponible' END status
  FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN reception_policies policy ON policy.fief=f.id LEFT JOIN atlas_reviews ar ON ar.asset='p/'||f.id
  LEFT JOIN eco_world_records eco ON eco.fief=f.id AND eco.house=f.holder
+ LEFT JOIN frontier_battle_charters_v51 charter ON charter.world=f.id AND charter.discovery IS NOT NULL
  LEFT JOIN world_editions e ON e.fief=f.id AND e.status='publié'
  LEFT JOIN LATERAL (SELECT d.public_notice FROM collective_discoveries_v51 d
-   WHERE $4::boolean AND d.world=f.id AND d.published_at IS NOT NULL
+   WHERE ($4::boolean OR charter.discovery=d.expedition) AND d.world=f.id AND d.published_at IS NOT NULL
    AND NOT (atlas_visible_v51(f.id) AND coalesce(
      f.id=ANY($1) OR (w.published AND ar.approved AND w.opening<>'réserve') OR (w.fief IS NULL AND e.id IS NOT NULL),false))
    ORDER BY d.published_at DESC,d.expedition LIMIT 1) discovery ON true
@@ -93,7 +95,7 @@ export async function chartedWorlds(db:Db,id?:string) {
   return [...entries.values()].map(w=>{
     const historical=historicNotices.get(w.id),note=referenceWorlds.get(w.id)
     const sheet=w.noticeOnly
-      ? worldSheet(w.id,w.name,'','','')
+      ? worldSheet(w.id,w.name,w.profile,'','')
       : worldSheet(w.id,w.name,w.profile,historical?.localResources??'',note?.geography??historical?.tag??'',w.record.viability)
     return {...w,sheet}
   }).sort((a,b)=>a.name.localeCompare(b.name,'fr'))

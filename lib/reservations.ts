@@ -281,7 +281,10 @@ export async function reviewChoice(db: Db, a: Actor, f: Fields) {
         ? (
             await rows(
               db,
-              "SELECT DISTINCT ON(profile) fief FROM welcome_worlds WHERE banner=$1 AND opening='réserve' ORDER BY profile,fief",
+              `SELECT DISTINCT ON(profile) fief FROM welcome_worlds
+               WHERE banner=$1 AND opening='réserve' AND NOT EXISTS(SELECT FROM frontier_charters_v51 c
+                 WHERE c.world=fief AND c.discovery IS NOT NULL AND c.enabled)
+               ORDER BY profile,fief`,
               [f.bannière],
             )
           ).map((p) => p.fief)
@@ -306,6 +309,8 @@ export async function reviewChoice(db: Db, a: Actor, f: Fields) {
         'monde',
         'Monde déjà attribué ou inconnu.',
       )
+      requireThat(!await one(db,'SELECT 1 FROM frontier_charters_v51 WHERE world=$1 AND discovery IS NOT NULL AND enabled',[id]),
+        'charte','Ce monde découvert relève de sa charte d’expansion.')
       if (f.choix === 'suspendre')
         requireThat(
           !(await one(db, `SELECT 1 FROM world_reservations WHERE fief=$1 AND ${live}`, [id])),

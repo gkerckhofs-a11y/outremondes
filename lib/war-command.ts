@@ -13,14 +13,13 @@ export async function warMap(db: Db, cycle: number): Promise<MapSite[]> {
   return rows<MapSite>(db, `SELECT f.id,f.name,f.system_name AS system,coalesce(f.holder,'') AS holder,
     coalesce(f.controller,'') AS controller,f.ancestral,
     coalesce(w.profile,r.profile) profile,(f.kind IN ('fermé','protégé') OR f.reserved_for IS NOT NULL OR
-      coalesce(w.opening<>'ouvert',false) OR (f.holder IS NULL OR f.controller IS NULL) AND NOT
-        coalesce(c.enabled AND NOT atlas_accueil_v51(f.id) AND atlas_visible_v51(f.id),false)) AS protected,
-    coalesce(c.enabled AND f.holder IS NULL,false) AS frontier,
-    CASE WHEN c.enabled AND f.holder IS NULL AND f.controller IS NULL THEN coalesce(d.strength,1) END AS "neutralResistance",
+      coalesce(w.opening<>'ouvert',false) AND c.world IS NULL OR (f.holder IS NULL OR f.controller IS NULL) AND c.world IS NULL) AS protected,
+    (c.world IS NOT NULL AND f.holder IS NULL) AS frontier,
+    CASE WHEN c.world IS NOT NULL AND f.holder IS NULL AND f.controller IS NULL THEN coalesce(d.strength,1) END AS "neutralResistance",
     EXISTS(SELECT FROM eco_buildings b WHERE b.fief=f.id AND b.kind='fortification' AND NOT b.damaged AND b.active_from<=$1) fort
     FROM war_sites s JOIN fiefs f ON s.fief=f.id LEFT JOIN welcome_worlds w ON w.fief=f.id
     LEFT JOIN eco_world_records r ON r.fief=f.id
-    LEFT JOIN frontier_charters_v51 c ON c.world=f.id
+    LEFT JOIN frontier_battle_charters_v51 c ON c.world=f.id
     LEFT JOIN LATERAL (SELECT strength FROM frontier_defences_v51 WHERE world=f.id ORDER BY revision DESC LIMIT 1) d ON true
     ORDER BY f.id`, [cycle])
 }
