@@ -120,11 +120,12 @@ export async function freezeWar(db: Db, cycle: number) {
     let valid=Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
     if (valid && c && o.aura_cost) {
       valid=Boolean(await one(db,'SELECT 1 FROM war_units WHERE army=$1 AND retired IS NULL',[o.army]))
-      const {action,target,carrier}=o.instructions
-      if (valid && c.orbital && action!=='bloquer')
+      const {target,carrier}=o.instructions
+      if (valid && c.orbital && String(o.instructions.action)!=='bloquer')
         valid=Boolean(target && await warAuraPassage(db,cycle,o.army,target))
       if (valid && carrier) {
-        const transport=submitted.find(p=>p.army===carrier && p.instructions.principal===o.army && p.instructions.target===target)
+        const transport=submitted.find(p=>p.army===carrier && String(p.instructions.action)==='transporter' &&
+          p.instructions.principal===o.army && p.instructions.target===target)
         const destination=terrain.find(s=>!s.protected && s.id===target)
         const passage=destination && orbitId(destination.system)
         const crew=transport && await commandRight(db,transport.issuer,carrier,cycle)

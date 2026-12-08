@@ -61,7 +61,7 @@ Les mises successives sont secrètes et définitives. Une unité d’Aura engag�
 | Retour après la première phase | 8 Aura et coût de la première phase consommés | Recette vérifiée. Le reliquat matériel est libéré au dépôt d’origine. |
 | Réserve d’accueil et cibles connues | 4 accueils et 4 expansions par duché | Répartition validée. Recette avec un monde par profil de production dans chaque groupe. |
 | Revendication officielle | 2 cycles | Durée d’essai codée, déclaration publique et non exclusive. |
-| Résistance neutre | 1 par défaut, 2 ou 3 selon le monde | Proposition d’essai. Raccordement aux assauts neutres restant à faire. |
+| Résistance neutre | 1 par défaut, 2 ou 3 selon le monde | Cinq rapports de force vérifiés dans le résolveur. La saisie par monde et les ordres d’assaut contre la frontière restent à raccorder. |
 | Installation et occupation | 4 crédits + 2 unités de vivres + 2 alliages pour le chantier, 1 crédit de réserve d’occupation | Montants expérimentaux. Chantier d’un cycle au minimum après victoire, avec garnison et livraison. Rendement après l’investiture. |
 | Trésor diocésain | Dons, dépenses et pactes à montant signé en ressources ou crédits | Codés en recette, avec fonds et dépôts existants. |
 
