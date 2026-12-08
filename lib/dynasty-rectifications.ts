@@ -13,6 +13,39 @@ export const dynasticCorrections = [
     parents:['VL3','OR3'], year:584, children:['Ronan Valdrenn'], maternal:null, transmission:null, reason:null },
 ] as const
 
+export const duchesses612=[
+  {ref:'SE1',house:'sereim',name:'Lyréa Sereïm',label:'Duchesse de Sereïm · Sœur du Grand Argentier'},
+  {ref:'AE2',house:'aelys',name:'Ysoria Aelys',label:'Duchesse d’Aelys · Sœur de l’Empereur'},
+] as const
+
+export async function inspectDuchess612(db:Db,ref:string) {
+  const subject=duchesses612.find(entry=>entry.ref===ref)
+  requireThat(subject,'duchesse','Dossier ducal indisponible.')
+  const record=await one(db,`SELECT p.id person,p.sheet->>'nom' name,d.id attestation,d.details->>'person' attested_person,
+      t.person holder
+    FROM dynasty_roles r JOIN dynasty_batches b ON b.version=r.version AND b.approved_at IS NOT NULL
+    JOIN people p ON p.id=r.person AND p.house=r.house AND p.state IN ('actif','distribution')
+    JOIN houses h ON h.id=r.house AND h.state='historique'
+    LEFT JOIN acts d ON d.house=r.house AND d.kind='attestation-duchesse-612'
+    LEFT JOIN titles t ON t.house=r.house AND t.ended_at IS NULL
+    WHERE r.ref=$1 AND r.house=$2`,[ref,subject.house])
+  const attested=Boolean(record?.attestation && record.attested_person===record.person)
+  const conflict=Boolean(record?.holder && record.holder!==record.person ||
+    record?.attestation && record.attested_person!==record.person)
+  return {subject,record,attested,conflict,ready:record?.name===subject.name && !conflict}
+}
+
+export async function attestDuchess612(db:Db,a:Actor,f:Fields) {
+  await permit(db,a,'régie')
+  const review=await inspectDuchess612(db,f.ref)
+  requireThat(review.ready && review.record?.person===f.personne && f.confirmer==='oui',
+    'duchesse','La fiche rapprochée a changé ou un titre en vigueur concerne une autre personne.')
+  if(review.attested)return
+  await db.query("INSERT INTO acts(house,kind,actor,details) VALUES($1,'attestation-duchesse-612',$2,$3)",
+    [review.subject.house,a.id,{ref:review.subject.ref,person:review.record.person,label:review.subject.label,edition:612}])
+  await audit(db,a.id,'dynasties.attestation-duchesse-612',review.record.person,review.subject.ref)
+}
+
 type Role = { candidate:string; ref:string; person:string; account:string|null; performer:string|null; name:string; revision:number }
 type Marriage = { id:string; source:string; branch:string|null; union_year:number|null; version:number|null;
   transmitted_name:string|null; transmission_reason:string|null; secret:boolean|null }
@@ -53,8 +86,11 @@ export async function inspectDynasticCorrection(db:Db,ref:string):Promise<Review
   if(!siblings.some(person=>person.person===target.person) || siblings.length!==change.children.length+1 ||
     !change.children.every(name=>siblings.some(s=>s.person!==target.person && s.name===name)))
     return missing('La fratrie attestée doit correspondre à la composition du dossier.')
-  if(change.maternal && !await one(db,'SELECT 1 FROM titles WHERE person=$1 AND house=$2 AND ended_at IS NULL',[parents[0],change.maternal]))
-    return missing('Le titre ducal de la mère doit être attesté dans le registre.')
+  if(change.maternal) {
+    const title=await inspectDuchess612(db,change.parents[0])
+    if(title.conflict || !title.record || !(title.attested || title.record.holder===parents[0]))
+      return missing('Le titre ducal de la mère doit être attesté et compatible avec le registre.')
+  }
   if(change.transmission && marriage.transmitted_name && (marriage.transmitted_name!==change.transmission ||
     marriage.transmission_reason!==change.reason))return missing('Une convention différente est déjà inscrite pour cette union.')
   const participants=change.maternal?[...roster,...siblings]:[target]

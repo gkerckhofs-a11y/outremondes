@@ -42,3 +42,7 @@ Les pièces d’une étape sont révélées à son auteur et au prestataire. La 
 Les trois corrections nominatives approuvées sont proposées dans la Régie du casting après migration. La Régie vérifie l’identité rapprochée, l’union reconnue, sa date et la fratrie. Les deux transmissions maternelles nécessitent également un titre ducal attesté et les accords de la version examinée. Les titulaires concernés disposent du formulaire de consentement dans Mon casting. Une rectification conserve l’ancien nom comme alias, crée une révision de fiche et conserve son identifiant, sa Maison et sa visibilité. Une convention créée est inscrite dans l’historique de l’acte. La migration elle-même n’applique aucune rectification.
 
 Dans le mode Aura, une étape coûte un point à son auteur. Les délais de remise à partir de la signature sont de zéro, 24 ou 48 heures pour une, deux ou trois étapes. Un devis doit laisser ce délai avant la fin du cycle. Les commandes déjà signées conservent leurs conditions. Une recherche de l’Atelier ne verse pas de prime automatique.
+
+## Attestation des duchesses de l’an 612
+
+Lyréa Sereïm (SE1) et Ysoria Aelys (AE2) sont les deux duchesses validées pour le dossier 612. Dans la Régie du casting, l’inscription vise la fiche déjà rapprochée et ajoute un acte dynastique au registre. Elle vérifie qu’aucun titre de la Maison n’est en vigueur pour une autre personne. L’attestation rend le libellé canonique visible dans le casting et sert de preuve pour les conventions de transmission. Elle ne modifie aucun titre de jeu, mandat, droit de vote ou fief.

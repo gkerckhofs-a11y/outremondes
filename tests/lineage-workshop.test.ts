@@ -268,7 +268,7 @@ test('Navigation et confidentialité de l’Atelier sur mobile et ordinateur',{s
 })
 
 test('Une rectification vérifie la fiche réelle et recueille le consentement avant de modifier le nom et la convention',async()=>{
-  const { dynasticCorrections, inspectDynasticCorrection, dynasticCorrectionAction }=await import('../lib/dynasty-rectifications')
+  const { attestDuchess612, dynasticCorrections, inspectDynasticCorrection, dynasticCorrectionAction }=await import('../lib/dynasty-rectifications')
   const db=pool(), change=dynasticCorrections[0]
   assert.ok((await inspectDynasticCorrection(db,change.ref)).block)
   const mother=await makeFixtureActor('sereim','Lyréa Sereïm')
@@ -297,7 +297,17 @@ test('Une rectification vérifie la fiche réelle et recueille le consentement a
   assert.match((await inspectDynasticCorrection(db,change.ref)).block||'',/titre ducal/)
   const deed=await one(db,"INSERT INTO acts(house,kind,actor,details) VALUES('sereim','reconnaissance',$1,'{}') RETURNING id",[fixture.staff.id])
   await db.query("UPDATE titles SET ended_at=now() WHERE house='sereim' AND ended_at IS NULL")
-  await db.query("INSERT INTO titles(house,person,act) VALUES('sereim',$1,$2)",[mother.person,deed!.id])
+  await db.query("INSERT INTO titles(house,person,act) VALUES('sereim',$1,$2)",[fixture.member.person,deed!.id])
+  const validation={ref:'SE1',personne:mother.person,confirmer:'oui'}
+  await assert.rejects(transaction(c=>attestDuchess612(c,fixture.staff,validation)),{code:'duchesse'})
+  await db.query("UPDATE titles SET ended_at=now() WHERE house='sereim' AND ended_at IS NULL")
+  await assert.rejects(transaction(c=>attestDuchess612(c,fixture.member,validation)),{code:'mandat_absent'})
+  await transaction(c=>attestDuchess612(c,fixture.staff,validation))
+  await transaction(c=>attestDuchess612(c,fixture.staff,validation))
+  assert.equal((await one(db,"SELECT count(*)::int n FROM acts WHERE kind='attestation-duchesse-612' AND house='sereim'"))?.n,1)
+  await db.query('UPDATE people SET published=true WHERE id=$1',[mother.person])
+  assert.match((await one(db,'SELECT role FROM approved_dynasties WHERE person=$1',[mother.person]))?.role,/^Duchesse de Sereïm/)
+  assert.equal(await one(db,"SELECT 1 FROM titles WHERE house='sereim' AND ended_at IS NULL"),undefined)
   const plan=await inspectDynasticCorrection(db,change.ref)
   assert.equal(plan.block,null)
   const action=(actor:FixtureActor,operation:string,relecture=plan.fingerprint!)=>transaction(c=>dynasticCorrectionAction(c,actor,
@@ -318,4 +328,8 @@ test('Une rectification vérifie la fiche réelle et recueille le consentement a
   assert.equal(rectified?.revision,2)
   assert.equal((await one(db,'SELECT transmitted_name FROM family_cases WHERE link=$1',[marriage!.id]))?.transmitted_name,'Sereïm')
   assert.equal((await one(db,'SELECT count(*)::int n FROM family_history WHERE link=$1',[marriage!.id]))?.n,2)
+  const ysoria=await issue('aelys','Ysoria Aelys')
+  await add('AE2','aelys',ysoria)
+  await transaction(c=>attestDuchess612(c,fixture.staff,{ref:'AE2',personne:ysoria,confirmer:'oui'}))
+  assert.match((await one(db,'SELECT role FROM approved_dynasties WHERE person=$1',[ysoria]))?.role,/^Duchesse d’Aelys/)
 })

@@ -1,4 +1,4 @@
-import { dynasticCorrections, inspectDynasticCorrection } from '../lib/dynasty-rectifications'
+import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCorrection } from '../lib/dynasty-rectifications'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
@@ -171,9 +171,10 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
   if (a) {
     const personal = await rows(
       db,
-      `SELECT r.candidate,r.person,r.house,p.sheet->>'nom' name,r.draft->>'role_public_propose' role,r.draft->>'sexe_rp' gender,
+      `SELECT r.candidate,r.person,r.house,p.sheet->>'nom' name,coalesce(ducal.details->>'label',r.draft->>'role_public_propose') role,r.draft->>'sexe_rp' gender,
       r.draft->>'presentation' biography,r.draft->>'generation' generation,612-(r.draft->>'naissance')::int age,r.status,true personal
       FROM dynasty_roles r JOIN dynasty_batches b ON b.version=r.version JOIN people p ON p.id=r.person JOIN houses h ON h.id=p.house
+      LEFT JOIN acts ducal ON ducal.house=r.house AND ducal.kind='attestation-duchesse-612' AND ducal.details->>'person'=r.person::text AND ducal.details->>'ref'=r.ref
       WHERE b.approved_at IS NOT NULL AND p.account=$1 AND NOT p.published AND h.listed AND r.status='ouvert' AND r.draft->>'vie'='vivant'
       AND NOT EXISTS(SELECT FROM casting_requests x WHERE x.candidate=r.candidate AND x.state='attribué')`,
       [a.id],
@@ -352,6 +353,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
     db,
     "SELECT id,house,sheet->>'nom' name,published FROM people ORDER BY name",
   )
+  const duchesses=await Promise.all(duchesses612.map(c=>inspectDuchess612(db,c.ref)))
   const corrections=await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref)))
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
@@ -386,6 +388,19 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
           </>
         )}
       </Panel>
+      <Panel title="Duchesses de l’an 612">
+        {duchesses.map(d=><article key={d.subject.ref}>
+          <h3>{d.subject.name}</h3>
+          {d.attested && <p>{d.subject.label} · Attestation inscrite.</p>}
+          {d.conflict && <p>Un titre ou un acte existe pour une autre fiche. Examiner le registre de la Maison.</p>}
+          {!d.attested && d.ready && <Command op="attester-duchesse" back={office}
+            extra={{ref:d.subject.ref,personne:d.record!.person}}>
+            {confirm('J’inscris cette attestation dynastique dans le registre.')}
+            <Btn>Inscrire l’attestation</Btn>
+          </Command>}
+          {!d.conflict && !d.ready && <p>La fiche doit correspondre au dossier approuvé.</p>}
+        </article>)}
+      </Panel>
       <Panel title="Rectifications dynastiques de l’an 612">
         {corrections.map(c=><article className="record" key={c.change.ref}>
           <h3>{c.change.previous} → {c.change.name}</h3>
@@ -405,13 +420,14 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
         {roles.map((r) => {
           const d = r.draft,
             related = requests.filter((x) => x.candidate === r.candidate)
+          const role=duchesses.find(item=>item.attested && item.subject.ref===r.ref)?.subject.label || d.role_public_propose
           const status = related.some((x) => x.state === 'attribué')
             ? 'attribué'
             : r.status
           if (
             !matches(q, {
               house: r.house,
-              role: d.role_public_propose,
+              role,
               name: d.nom,
               gender: d.sexe_rp,
               generation: d.generation,
@@ -426,7 +442,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
                 {d.nom} · {status}
               </summary>
               <p>
-                {d.role_public_propose} · {d.naissance}
+                {role} · {d.naissance}
                 {d.deces ? '–' + d.deces : ''} · {r.ref}
               </p>
               <p>{d.presentation}</p>
