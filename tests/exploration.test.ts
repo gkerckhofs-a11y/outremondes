@@ -260,7 +260,7 @@ test('Une restauration indépendante retrouve les étapes, les trouvailles et le
   }
 })
 
-test('Les petits sites et carnets restent gratuits sous Aura avec un départ personnel par cycle', async () => {
+test('Les petits sites et carnets restent gratuits sous Aura avec les quotas existants', async () => {
   await configure('pa', false)
   await configure('exploration', true)
   await pool().query("DELETE FROM individual_cycle_modules WHERE cycle=2 AND module='pa'")
@@ -276,10 +276,14 @@ test('Les petits sites et carnets restent gratuits sous Aura avec un départ per
   await decide(partner, id, 1, 'b')
   await decide(partner, id, 2, 'b')
   assert.equal((await explorationDetail(pool(), partner, id))?.state, 'terminée')
-  assert.equal((await explorationDesk(pool(), partner))?.sites.find(s => s.id === secondSite)?.canStart, false)
-  await assert.rejects(depart(partner, secondSite, randomUUID(), '2'), { code: 'expédition-quotas' })
+  assert.equal((await explorationDesk(pool(), partner))?.sites.find(s => s.id === secondSite)?.canStart, true)
+  const second=randomUUID()
+  await depart(partner,secondSite,second,'2')
+  assert.equal((await explorationDetail(pool(),partner,second))?.auraFree,true)
+  await assert.rejects(depart(partner,firstSite,randomUUID(),'2'),{code:'expédition-en-cours'})
   assert.deepEqual(await one(pool(), 'SELECT pa_cost,aura_free FROM individual_expeditions WHERE id=$1', [id]),
     { pa_cost: 0, aura_free: true })
   assert.deepEqual(await rows(pool(), 'SELECT * FROM pro_slots WHERE ref=$1', [id]), [])
+  assert.deepEqual(await rows(pool(), 'SELECT * FROM pro_slots WHERE ref=$1', [second]), [])
   assert.equal((await auraBalance(pool(), partner, partner.person))?.total, 0)
 })

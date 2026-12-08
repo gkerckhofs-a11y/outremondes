@@ -37,7 +37,7 @@ Un titre seul, une nomination sans activité, un achat, un clic ou une publicati
 | Enquête ou expertise significative | 2 à 5 | À valider | Vérifier mandat et modèle. |
 | Espionnage ou contre-espionnage exact | 3 à 8 ; **3 pour la mission actuelle en recette** | À valider | `aura_action_policies`, version `V5.1-essai-1`, désactivée par défaut ; 1 C et un seul acte/cycle conservés. |
 | Sabotage mécanique prévu au jeu | 3 à 8 | À valider | Pas de coût pour le RP libre. |
-| Lancement d'une expédition collective | 8 | À valider | Chef de projet, contributions consenties ; les petits sites personnels restent gratuits, un départ/cycle. |
+| Lancement d'une expédition collective | 8 | À valider | Chef de projet, contributions consenties ; les petits sites personnels restent gratuits selon leurs quotas existants. |
 | Action professionnelle complexe | 1 à 5 | À classifier et valider | Aucun coût générique ou nouvelle action gratuite par défaut. |
 | Mobilisation institutionnelle exceptionnelle | 3 à 10 | À classifier et valider | Droit et mandat définis ; exercice ordinaire gratuit. |
 | Offensive terrestre ou orbitale | 3 par ordre engagé | À valider | Général ou amiral habilité ; coûts C/A/transport préservés. |

@@ -75,14 +75,11 @@ export async function explorationDesk(db: Db, a: Actor) {
     site,count(*)::int AS entries,bool_or(person=$2) AS visited FROM individual_expeditions
     WHERE cycle=$1 AND site=ANY($3::uuid[]) GROUP BY site`, [config.cycle, person.id, authored.map(site => site.id)]) : []
   const occupancy = new Map(activity.map(site => [site.site, site]))
-  const freeUsed = config?.auraFree && await one(db,
-    'SELECT 1 FROM individual_expeditions WHERE person=$1 AND cycle=$2', [person.id, config.cycle])
   const sites = authored.map(site => {
     const used = occupancy.get(site.id)
     const reason = !config ? 'Les départs d’expédition sont fermés pour ce cycle.' :
       !site.mayEnter ? 'Ce site demande une autorisation de prospection.' :
       live ? 'Une expédition est déjà en cours.' :
-      freeUsed ? 'Vous avez déjà engagé votre exploration personnelle de ce cycle.' :
       used?.visited ? 'Vous avez déjà engagé une expédition sur ce site pendant ce cycle.' :
       (used?.entries ?? 0) >= site.capacity ? 'Le quota d’expéditions est atteint pour ce cycle.' :
       !config.auraFree && (!points || points.available < config.cost) ? 'Le budget de PA disponible ne couvre pas ce départ.' : null
@@ -160,9 +157,6 @@ async function start(db: Db, a: Actor, person: GamePerson, id: string, f: Fields
   await atWorld(db, person.id, site.world)
   requireThat(!await one(db, "SELECT 1 FROM individual_expeditions WHERE person=$1 AND state='active'", [person.id]),
     'expédition-en-cours', 'Terminez ou abandonnez d’abord votre expédition en cours.')
-  if (terms.auraFree) requireThat(!await one(db,
-    'SELECT 1 FROM individual_expeditions WHERE person=$1 AND cycle=$2', [person.id, cycle]),
-    'expédition-quotas', 'Une seule exploration personnelle est possible par cycle.')
   const usage = await one<{ entries: number; visited: boolean }>(db, `SELECT count(*)::int AS entries,
     bool_or(person=$2) AS visited FROM individual_expeditions WHERE site=$1 AND cycle=$3`, [siteId, person.id, cycle])
   requireThat(!usage?.visited, 'expédition-quotas', 'Vous avez déjà engagé une expédition sur ce site pendant ce cycle.')
