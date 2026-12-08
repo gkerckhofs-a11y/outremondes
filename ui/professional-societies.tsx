@@ -3,7 +3,7 @@ import { authority } from '../lib/economy-ledger'
 import { auraEnabled } from '../lib/aura'
 import { CollectiveDesk } from './collective-expeditions'
 import { guilds } from '../lib/professional'
-import { artRights, representsHouse } from '../lib/professional-arts'
+import { artAuraPrice, artRights, representsHouse } from '../lib/professional-arts'
 import { Empty, Panel, Select } from './shared'
 import { Act, Decision, Note, type Desk, type Options } from './professional-common'
 
@@ -74,7 +74,7 @@ export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
 }
 export async function ArtsDesk({ p, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0, representative = await representsHouse(db, p.id, p.house)
-  const aura = await auraEnabled(db)
+  const price = await artAuraPrice(db), terms = price?.terms
   const guildSeat = await one(db, "SELECT seat FROM political_seats WHERE holder=$1 AND chamber='guildes'", [p.account])
   const guildVote = guildSeat ? await one(db, 'SELECT piece FROM pro_art_guild_votes WHERE cycle=$1 AND guild=$2', [n, guildSeat.seat]) : undefined
   const editions = await rows(db, `SELECT e.work,e.version,e.title FROM editions e JOIN works w ON w.id=e.work WHERE e.author=$1 AND NOT w.hidden
@@ -90,15 +90,16 @@ export async function ArtsDesk({ p, cycle, paPrices }: Desk) {
   const prestige = await rows(db, `SELECT DISTINCT ON (target_kind,target) * FROM pro_prestige WHERE
     (target_kind='personnage' AND target=$1) OR (target_kind='maison' AND target=$2) ORDER BY target_kind,target,cycle DESC`, [p.id, p.house])
   return <><Panel title="Jardins des Arts"><p><a href="/bibliotheque/contribuer">Écrire ou retrouver une complainte</a></p>
-    {aura && <p>La rédaction et la lecture restent libres. La présentation d’une œuvre avec effet sur le prestige attend sa politique d’Aura ; le registre des œuvres antérieures reste consultable.</p>}
-    {!aura && artRights(p) && cycle?.trading && editions.length > 0 && <details className="record"><summary>Présenter une œuvre au cycle {n}</summary>
+    {price && !terms && <p>La rédaction et la lecture restent libres. L’effet de prestige attend l’ouverture de son barème d’Aura.</p>}
+    {(!price || terms) && artRights(p) && cycle?.trading && editions.length > 0 && <details className="record"><summary>Présenter une œuvre au cycle {n}</summary>
       {([['maison', 'une Maison', houses], ['personnage', 'un personnage', people]] as const).map(([kind, label, targets]) =>
-        <details className="record" key={kind}><summary>Consacrer l’œuvre à {label}</summary><Act op="présenter-œuvre" view="arts" values={{ cycle: n, sujet_type: kind }} label="Présenter cette version">
+        <details className="record" key={kind}><summary>Consacrer l’œuvre à {label}</summary><Act op="présenter-œuvre" view="arts" values={{ cycle: n, sujet_type: kind, ...(terms && { aura_version: terms.version, aura_points: terms.points }) }} label="Présenter cette version">
           <Select name="edition" label="Œuvre et version" items={editions.map(e => [e.work + '/' + e.version, e.title + ' · version ' + e.version])} required />
           <Select name="sujet" label="Sujet de l’œuvre" items={targets.map(x => [x.id, x.name])} required />
           <Select name="effet" label="Effet demandé" items={[['1', '+1 de prestige'], ['-1', '−1 de prestige']]} required />
           <Note name="fait" label="Faits ou tradition à l’origine de l’œuvre" max={700} /><Decision name="partage" label="J’autorise la présentation de cette version de mon texte aux participants de la campagne." />
-          <small>{paPrices ? `${paPrices.œuvre} PA.` : 'Une action du cycle.'} Deux organisations indépendantes doivent reconnaître la même version.</small></Act></details>)}</details>}
+          {terms && <Decision name="aura_accord" label={`Je réserve ${terms.points} points d’Aura pour l’effet de prestige.`} />}
+          <small>{terms ? 'Le débit s’applique si l’œuvre est retenue. Il s’ajoute au coût de parution d’une complainte.' : paPrices ? `${paPrices.œuvre} PA.` : 'Une action du cycle.'} Deux organisations indépendantes doivent reconnaître la même version.</small></Act></details>)}</details>}
     {works.length === 0 && <Empty>Aucune œuvre présentée dans cette campagne.</Empty>}{works.map(w => <details className="record" key={w.id}><summary>{w.title} · cycle {w.cycle} · {w.state}</summary>
       <p>{w.artist} · version {w.edition} · {w.subjecthouse || w.subjectperson} · {w.effect > 0 ? '+1' : '−1'} demandé.</p><p>{w.context}</p><p className="pro-manuscript">{w.body}</p>
       {w.reason && <p>{w.reason}</p>}{w.votes != null && <p>Reconnaissances indépendantes · {w.votes}.</p>}

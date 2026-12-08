@@ -533,6 +533,55 @@ test('Recherche en recette Aura · deux tarifs confirmés, annulation et règlem
   assert.equal((await one(db, 'SELECT result FROM pro_research WHERE id=$1', [project.id]))?.result, 'Une liaison ancienne est établie.')
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/recherche/' + project.id]), 1)
 })
+test('Prestige en recette Aura · la parution et l’effet sont distincts, seul un effet retenu est débité', async () => {
+  const { awardAura, auraBalance } = await import('../lib/aura')
+  const { reserveComplaintePublication, commitComplaintePublication } = await import('../lib/edition-aura')
+  const db = pool(), n = 18, artist = f.artist
+  await publishStep(f.staff, n, 'ouvrir')
+  await transaction(c => awardAura(c, artist.person, 15, 'recette/prestige', 'Recette des Arts', n))
+  const wallet = () => auraBalance(db, artist, artist.person)
+  const initial = (await wallet())!.total
+  const work = randomUUID(), rejectedWork = randomUUID(), withdrawnWork = randomUUID()
+  for (const [id, title] of [[work, 'La complainte du cristal'], [rejectedWork, 'La complainte du verre'], [withdrawnWork, 'La complainte de l’ambre']]) {
+    await db.query("INSERT INTO works(id,category) VALUES($1,'Complainte')", [id])
+    await db.query("INSERT INTO editions(work,version,author,title,body,sources) VALUES($1,1,$2,$3,'Un texte des Verrières.','Acte des verrières')", [id, artist.id, title])
+  }
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code='parution-complainte'")
+  const receipt = { aura_version: 'V5.1-essai-1', aura_points: '2', aura_accord: 'oui' }
+  await transaction(async c => {
+    await reserveComplaintePublication(c, artist, work, 1, receipt)
+    await commitComplaintePublication(c, work, 1, artist.id)
+    await c.query('UPDATE works SET public_version=1 WHERE id=$1', [work])
+  })
+  assert.equal((await wallet())?.total, initial - 2)
+  const offer = { operation: 'présenter-œuvre', id: randomUUID(), cycle: String(n), edition: work + '/1',
+    sujet_type: 'maison', sujet: opal, effet: '1', fait: 'La remise du manuscrit', partage: 'oui', ...receipt, aura_points: '3' }
+  assert.deepEqual(await one(db, "SELECT points,enabled FROM aura_action_policies WHERE code='oeuvre-prestige'"), {points: 3, enabled: false})
+  await assert.rejects(play(artist, offer), /barème/)
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code='oeuvre-prestige'")
+  await assert.rejects(play(artist, { ...offer, aura_points: '2' }), /confirmez/)
+  await play(artist, offer)
+  await play(artist, offer)
+  const rejected = { ...offer, id: randomUUID(), edition: rejectedWork + '/1' }
+  const withdrawn = { ...offer, id: randomUUID(), edition: withdrawnWork + '/1' }
+  await play(artist, rejected)
+  await play(artist, withdrawn)
+  assert.equal((await wallet())?.reserved, 9)
+  await play(artist, { operation: 'retirer-œuvre', id: withdrawn.id, cycle: String(n) })
+  assert.equal((await wallet())?.reserved, 6)
+  const attest = { operation: 'reconnaître-œuvre', id: offer.id, cycle: String(n), independant: 'oui' }
+  for (const patron of f.patrons) await play(patron, attest)
+  await freeze(f.staff, n)
+  await simulate(n, 'publier')
+  assert.equal((await wallet())?.total, initial - 2)
+  await publishStep(f.staff, n, 'publier')
+  assert.equal((await wallet())?.total, initial - 5)
+  assert.equal((await wallet())?.reserved, 0)
+  assert.equal((await one(db, 'SELECT state FROM pro_art WHERE id=$1', [offer.id]))?.state, 'retenue')
+  assert.equal((await one(db, 'SELECT state FROM pro_art WHERE id=$1', [rejected.id]))?.state, 'écartée')
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/oeuvre/' + offer.id]), 1)
+  assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [offer.id]), 0)
+})
 test('Une sauvegarde complète restaure les actes professionnels, les arbres de droits et les dossiers confidentiels', async () => {
   const { default: pg } = await import('pg'), { readFile, readdir } = await import('node:fs/promises')
   const copy = await snapshot(pool()), target = await startCluster(), dest = new pg.Pool({ connectionString: target.url })
@@ -545,7 +594,7 @@ test('Une sauvegarde complète restaure les actes professionnels, les arbres de 
     await dest.query("INSERT INTO campaign(kind) VALUES('test')")
     await restore(dest, copy)
     const reloaded = await snapshot(dest)
-    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || k === 'research_aura_funding_v51'))
+    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51'].includes(k)))
       assert.deepEqual(reloaded.data[table], copy.data[table], table)
   }
   finally {
