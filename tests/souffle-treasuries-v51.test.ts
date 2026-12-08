@@ -5,13 +5,19 @@ import { readFile, readdir } from 'node:fs/promises'
 import pg from 'pg'
 import { restore, snapshot } from '../lib/backup'
 import { awardAura } from '../lib/aura'
-import { pool, transaction } from '../lib/db'
+import { staffEconomy } from '../lib/economy-cycle'
+import { pool, transaction, type Actor } from '../lib/db'
 import { available, checkBooks, personalAccount, post } from '../lib/economy-ledger'
 import { migrate } from '../lib/setup'
 import { souffleAccount } from '../lib/souffle-treasuries'
-import { a0, a1 } from './campagne-terrestre'
+import { a0, a1, publishStep } from './campagne-terrestre'
 import { greffe, play, professionFixture } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
+
+async function greffeCycle(staff: Actor, cycle: number) {
+  await transaction(db=>staffEconomy(db,staff,{operation:'geler',cycle:String(cycle)}))
+  await publishStep(staff,cycle,'publier')
+}
 
 test('Dons volontaires et mandat synodal unique, au dépôt voté',async()=>{
   const cluster=await startCluster()
@@ -76,7 +82,34 @@ test('Dons volontaires et mandat synodal unique, au dépôt voté',async()=>{
     assert.equal(await available(pool(),treasury,'A',a1),0)
     assert.equal(await available(pool(),treasury,'A',a0),2)
     assert.equal(await available(pool(),treasury,'C'),1)
-    await checkBooks(pool(),1)
+    const pact=(id:string,ressource:string,depot:string)=>({id,operation:'souffle-proposer-pacte',trésor:fund,
+      ressource,depot,quantite:'1',début:'2',fin:'4',accord:'oui'})
+    const credits=randomUUID(), goods=randomUUID(), unsigned=randomUUID()
+    await play(donor,pact(credits,'C',''))
+    await play(donor,pact(goods,'A',a0))
+    await play(donor,pact(unsigned,'C',''))
+    const sign=(id:string)=>({id,operation:'souffle-signer-pacte',accord:'oui'})
+    await assert.rejects(play(other,sign(credits)),{code:'souffle_pacte'})
+    await play(bishop,sign(credits))
+    await play(bishop,sign(goods))
+    await greffeCycle(staff,1)
+    await publishStep(staff,2,'ouvrir')
+    assert.equal(await available(pool(),treasury,'C'),2)
+    assert.equal(await available(pool(),treasury,'A',a0),2)
+    assert.deepEqual((await pool().query('SELECT paid FROM souffle_pledge_installments_v51 WHERE pledge=$1',[goods])).rows,[{paid:false}])
+    assert.equal((await pool().query('SELECT count(*)::int AS n FROM souffle_pledge_installments_v51 WHERE pledge=$1',[unsigned])).rows[0].n,0)
+    await assert.rejects(play(bishop,sign(unsigned)),{code:'souffle_pacte'})
+    await play(donor,{id:credits,operation:'souffle-retirer-pacte',accord:'oui'})
+    await transaction(db=>post(db,{id:'recette/depot-suivant',cycle:2,kind:'recette',label:'Bien au dépôt',detail:{}},[
+      {asset:'A',units:1,from:'source:recette',to:donorAccount,fief:a0},
+    ]))
+    await greffeCycle(staff,2)
+    await publishStep(staff,3,'ouvrir')
+    assert.equal(await available(pool(),treasury,'C'),2)
+    assert.equal(await available(pool(),treasury,'A',a0),3)
+    assert.deepEqual((await pool().query('SELECT cycle,paid FROM souffle_pledge_installments_v51 WHERE pledge=$1 ORDER BY cycle',[goods])).rows,
+      [{cycle:2,paid:false},{cycle:3,paid:true}])
+    await checkBooks(pool(),3)
     const copy=await snapshot(pool())
     const restored=await startCluster()
     const destination=new pg.Pool({connectionString:restored.url})
@@ -89,9 +122,9 @@ test('Dons volontaires et mandat synodal unique, au dépôt voté',async()=>{
       await destination.query("INSERT INTO campaign(kind) VALUES('test')")
       await restore(destination,copy)
       const roundtrip=await snapshot(destination)
-      for (const table of ['souffle_treasuries_v51','souffle_budget_orders_v51','eco_operations','eco_moves'])
+      for (const table of ['souffle_treasuries_v51','souffle_budget_orders_v51','souffle_donation_pledges_v51','souffle_pledge_installments_v51','eco_operations','eco_moves'])
         assert.deepEqual(roundtrip.data[table],copy.data[table],table)
-      await checkBooks(destination,1)
+      await checkBooks(destination,3)
     } finally {
       await closeTestPool(destination)
       await restored.stop()

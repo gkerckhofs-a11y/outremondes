@@ -2,7 +2,7 @@ import { pool, rows } from '../lib/db'
 import { holdings, personalAccount } from '../lib/economy-ledger'
 import { names, resources, type Resource } from '../lib/economy-rules'
 import { bishopDioceses } from '../lib/souffle-synods'
-import { souffleAccount, treasuriesForBishop } from '../lib/souffle-treasuries'
+import { souffleAccount, treasuriesForBishop, visibleSoufflePledges } from '../lib/souffle-treasuries'
 import { Act, Decision, type Desk, type Options } from './professional-common'
 import { Panel, Select, type R } from './shared'
 
@@ -38,9 +38,10 @@ export async function SouffleTreasuryDesk({p,cycle}:{p:Desk['p'];cycle:Desk['cyc
   const db=pool()
   const all=await rows(db,'SELECT id,diocese FROM souffle_treasuries_v51 ORDER BY diocese,id')
   const own=p.profession==='DESSERVANT' ? await treasuriesForBishop(db,p.id) : []
+  const pledges=await visibleSoufflePledges(db,p)
   const seats=p.profession==='DESSERVANT' ? await bishopDioceses(db,p.id) : []
   const unopened=seats.filter(s=>!own.some(t=>t.diocese.toLowerCase()===s.place.toLowerCase()))
-  if (!all.length && !unopened.length) return null
+  if (!all.length && !unopened.length && !pledges.length) return null
   const personal=cycle?.trading && all.length ? await holdings(db,personalAccount(p.id)) : []
   const assets=assetNames.filter(([asset])=>personal.some(h=>h.resource===asset && Number(h.available)>0))
   return <Panel title="Trésors diocésains">
@@ -55,6 +56,36 @@ export async function SouffleTreasuryDesk({p,cycle}:{p:Desk['p'];cycle:Desk['cyc
         </li>)}</ul> : <p>Aucun crédit ni bien en dépôt.</p>}
       </details>
     }))}
+    {cycle?.trading && assets.length>0 && <details className="record"><summary>Proposer un don à chaque cycle</summary>
+      <Act view="souffle" op="souffle-proposer-pacte" label="Proposer le pacte">
+        <Select name="trésor" label="Diocèse bénéficiaire" items={all.map(t=>[t.id,t.diocese])} required/>
+        <Select name="ressource" label="Ressource donnée" items={assets} required/>
+        <label>Quantité par cycle<input name="quantite" type="number" min={1} max={1000000} required/></label>
+        <Select name="depot" label="Dépôt des biens (vide pour les crédits)" items={deposits(personal)}/>
+        <label>Premier cycle<input name="début" type="number" min={cycle.number+1} defaultValue={cycle.number+1} required/></label>
+        <label>Dernier cycle inclus<input name="fin" type="number" min={cycle.number+1} required/></label>
+        <Decision name="accord" label="J’autorise le don à chaque ouverture de cycle après signature par l’évêque."/>
+      </Act>
+    </details>}
+    {pledges.map(pledge => {
+      const current=cycle?.number??0
+      const valid=pledge.state!=='retiré' && pledge.ends_cycle>=current &&
+        (pledge.state!=='proposé' || pledge.starts_cycle>current)
+      const bishop=own.some(t=>t.id===pledge.treasury)
+      return <details className="record" key={pledge.id}>
+        <summary>Pacte · {pledge.diocese} · {!valid && pledge.state!=='retiré' ? 'échu' : pledge.state}</summary>
+        <p>{pledge.donor_name} · {pledge.units} {names[pledge.asset as Resource]} par cycle, des cycles {pledge.starts_cycle} à {pledge.ends_cycle}.
+          {pledge.depot_name ? ' Dépôt de '+pledge.depot_name+'.' : ''}</p>
+        {pledge.last_cycle && <p>Cycle {pledge.last_cycle} · {pledge.last_paid ? 'don versé' : 'échéance non prélevée, solde insuffisant'}.</p>}
+        {valid && bishop && pledge.donor!==p.id && pledge.state==='proposé' &&
+          <Act view="souffle" op="souffle-signer-pacte" row={pledge} label="Signer pour le diocèse">
+            <Decision name="accord" label="Je signe ce pacte selon les conditions affichées."/>
+          </Act>}
+        {valid && <Act view="souffle" op="souffle-retirer-pacte" row={pledge} label="Arrêter ce pacte">
+          <Decision name="accord" label="Je confirme l’arrêt des prochaines contributions."/>
+        </Act>}
+      </details>
+    })}
     {cycle?.trading && assets.length>0 && <details className="record"><summary>Faire un don volontaire</summary>
       <Act view="souffle" op="souffle-don-diocèse" values={{cycle:cycle.number}} label="Verser mon don">
         <Select name="trésor" label="Diocèse bénéficiaire" items={all.map(t=>[t.id,t.diocese])} required/>

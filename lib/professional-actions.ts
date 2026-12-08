@@ -21,6 +21,9 @@ import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
+    case 'souffle-proposer-pacte':
+    case 'souffle-signer-pacte':
+    case 'souffle-retirer-pacte':
     case 'souffle-ouvrir-trésor':
     case 'souffle-don-diocèse':
     case 'souffle-payer-synode': return souffleTreasuryAction(db,a,p,f)

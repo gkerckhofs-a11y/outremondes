@@ -1,5 +1,5 @@
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
-import { available, openForOrders, personalAccount, post, recorded } from './economy-ledger'
+import { available, latestCycle, openForOrders, personalAccount, post, recorded } from './economy-ledger'
 import { resources, type Resource } from './economy-rules'
 import { amount, mayContact, profile, uuid, type Professional } from './professional'
 import { souffleEnabled } from './souffle-offices'
@@ -55,6 +55,10 @@ export async function synodBudgetTerms(db: Db, poll: string) {
 export async function souffleTreasuryAction(db: Db, actor: Actor, person: Professional, fields: Fields) {
   requireThat(await souffleEnabled(db),'souffle_fermé','Les trésors diocésains sont fermés.')
   const id=uuid(fields.id)
+  if (['souffle-proposer-pacte','souffle-signer-pacte','souffle-retirer-pacte'].includes(fields.operation)) {
+    await changeSoufflePledge(db,actor,person,fields,id)
+    return
+  }
   if (fields.operation==='souffle-ouvrir-trésor') {
     const office=(await bishopDioceses(db,person.id)).find(o=>o.id===fields.diocèse)
     requireThat(person.profession==='DESSERVANT' && office,'souffle_trésor','Choisissez un de vos diocèses.')
@@ -95,4 +99,66 @@ export async function souffleTreasuryAction(db: Db, actor: Actor, person: Profes
     await db.query('UPDATE souffle_budget_orders_v51 SET executed_operation=$2 WHERE poll=$1',[id,operation])
   }
   await audit(db,actor.id,fields.operation,id)
+}
+
+async function changeSoufflePledge(db: Db, actor: Actor, person: Professional, fields: Fields, id: string) {
+  requireThat(fields.accord==='oui','souffle_pacte','Confirmez votre décision sur ce pacte.')
+  const last = await latestCycle(db)
+  const next = (last?.number??0)+1
+  if (fields.operation==='souffle-proposer-pacte') {
+    const treasury=await one(db,'SELECT id FROM souffle_treasuries_v51 WHERE id=$1',[uuid(fields.trésor)])
+    requireThat(treasury,'souffle_trésor','Choisissez un trésor diocésain.')
+    const {asset,units,depot}=await transferTerms(db,fields)
+    const start=amount(fields.début,2147483647), end=amount(fields.fin,2147483647)
+    requireThat(start>=next && end>=start,'souffle_pacte','La période doit commencer au plus tôt au prochain cycle et avoir une fin.')
+    const inserted = await one(db,`INSERT INTO souffle_donation_pledges_v51(id,treasury,donor,asset,units,depot,starts_cycle,ends_cycle)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id`,
+      [id,treasury.id,person.id,asset,units,depot,start,end])
+    requireThat(inserted,'souffle_pacte','Cette référence de pacte existe déjà.')
+  } else {
+    const pledge=await one(db,`SELECT p.*,t.diocese FROM souffle_donation_pledges_v51 p
+      JOIN souffle_treasuries_v51 t ON t.id=p.treasury WHERE p.id=$1 FOR UPDATE OF p`,[id])
+    requireThat(pledge && pledge.state!=='retiré','souffle_pacte','Ce pacte est indisponible.')
+    const bishop=person.profession==='DESSERVANT' && await diocesanBishop(db,person.id,pledge.diocese)
+    if (fields.operation==='souffle-signer-pacte') {
+      requireThat(bishop && pledge.donor!==person.id && pledge.state==='proposé' && pledge.starts_cycle>=next &&
+        await profile(db,pledge.donor),'souffle_pacte','Le pacte exige la signature d’un évêque distinct du donateur avant le premier cycle prévu.')
+      await db.query("UPDATE souffle_donation_pledges_v51 SET state='signé',signed_by=$2,signed_at=now() WHERE id=$1",[id,actor.id])
+    } else {
+      requireThat(pledge.donor===person.id || bishop,'souffle_pacte','Seul le donateur ou l’évêque du diocèse peut arrêter le pacte.')
+      await db.query("UPDATE souffle_donation_pledges_v51 SET state='retiré' WHERE id=$1",[id])
+    }
+  }
+  await audit(db,actor.id,fields.operation,id)
+}
+
+export async function collectSoufflePledges(db: Db, cycle: number) {
+  if (!await souffleEnabled(db)) return
+  const pledges=await rows(db,`SELECT p.* FROM souffle_donation_pledges_v51 p
+    JOIN pro_players donor ON donor.id=p.donor
+    WHERE p.state='signé' AND $1 BETWEEN p.starts_cycle AND p.ends_cycle
+    AND NOT EXISTS(SELECT 1 FROM souffle_pledge_installments_v51 i WHERE i.pledge=p.id AND i.cycle=$1)
+    ORDER BY p.signed_at,p.id`,[cycle])
+  for (const pledge of pledges) {
+    const asset=assetOf(pledge.asset), from=personalAccount(pledge.donor)
+    const paid=await available(db,from,asset,pledge.depot??undefined)>=pledge.units
+    const operation=paid ? 'souffle/pacte/'+pledge.id+'/'+cycle : null
+    if (operation) await post(db,{id:operation,cycle,kind:'don-diocésain',label:'Échéance d’un pacte diocésain',
+      detail:{treasury:pledge.treasury,pledge:pledge.id}},[
+      {asset,units:pledge.units,from,to:souffleAccount(pledge.treasury),fief:pledge.depot??undefined},
+    ])
+    await db.query('INSERT INTO souffle_pledge_installments_v51(pledge,cycle,paid,operation) VALUES($1,$2,$3,$4)',
+      [pledge.id,cycle,paid,operation])
+  }
+}
+
+export function visibleSoufflePledges(db: Db, person: Professional) {
+  return rows(db,`SELECT p.*,t.diocese,coalesce(d.sheet->>'nom','Personnage') AS donor_name,f.name AS depot_name,
+    (SELECT i.paid FROM souffle_pledge_installments_v51 i WHERE i.pledge=p.id ORDER BY i.cycle DESC LIMIT 1) AS last_paid,
+    (SELECT i.cycle FROM souffle_pledge_installments_v51 i WHERE i.pledge=p.id ORDER BY i.cycle DESC LIMIT 1) AS last_cycle
+    FROM souffle_donation_pledges_v51 p JOIN souffle_treasuries_v51 t ON t.id=p.treasury JOIN people d ON d.id=p.donor
+    LEFT JOIN fiefs f ON f.id=p.depot WHERE p.donor=$1 OR ($2::boolean AND EXISTS(
+      SELECT 1 FROM souffle_offices_v51 o WHERE o.holder=$1 AND o.tradition='naera'
+        AND o.role='évêque' AND o.state='active' AND lower(o.place)=lower(t.diocese)))
+    ORDER BY p.created_at DESC,p.id`,[person.id,person.profession==='DESSERVANT'])
 }

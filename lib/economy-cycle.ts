@@ -1,3 +1,4 @@
+import { collectSoufflePledges } from './souffle-treasuries'
 import { finishAuctions } from './auctions'
 import { observePublication } from './pilot-observation'
 import { projectModes } from './pass-mode'
@@ -35,6 +36,7 @@ async function openBooks(db: Db, n: number) {
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
+  await collectSoufflePledges(db,n)
   if (!await projectModes(db,n)) await db.query(`INSERT INTO eco_modes SELECT $1,id,CASE WHEN mode='Expansion' THEN 'Expansion' ELSE 'Conservation' END
     FROM houses WHERE state IN ('reconnu','historique')`, [n])
   const effects = []
