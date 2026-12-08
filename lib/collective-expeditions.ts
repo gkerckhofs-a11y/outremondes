@@ -1,6 +1,7 @@
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { economyTest, openForOrders } from './economy-ledger'
 import { mayContact, profile, uuid, visitor } from './professional'
+import { fundCollective, releaseCollectiveFunding } from './collective-budget'
 
 export const collectiveEnabled = async (db: Db) => process.env.OUTRECIEL_V51_COLLECTIVE === '1' && await economyTest(db)
 export async function collectiveProjects(db: Db, a: Actor) {
@@ -28,7 +29,12 @@ export async function collectiveAction(db: Db, a: Actor, f: Fields) {
     const member = await one(db, 'SELECT * FROM collective_crew_v51 WHERE expedition=$1 AND person=$2', [id,p.id])
     requireThat(e && member && ['invité','accepté'].includes(member.consent), 'collectif_accès', 'Ce projet est indisponible.')
     requireThat(e.state === 'préparation' && e.revision === Number(f.version), 'version', 'Le projet a changé ou sa préparation est close. Relisez-le.')
-    if (f.operation === 'collectif-partage') {
+    if (f.operation === 'collectif-financer') {
+      requireThat(member.consent==='accepté','consentement','Acceptez votre rôle avant de contribuer.')
+      await fundCollective(db,a,p,e,f)
+    } else if (f.operation === 'collectif-retirer-fonds') {
+      await releaseCollectiveFunding(db,a,id,e.cycle,p.id)
+    } else if (f.operation === 'collectif-partage') {
       requireThat(e.leader === p.id, 'mandat', 'Le chef propose le partage.')
       const crew=await rows(db,"SELECT person FROM collective_crew_v51 WHERE expedition=$1 AND consent='accepté' ORDER BY person",[id])
       const shares=crew.map(c=>({person:c.person,raw:f['part_'+c.person]}))
@@ -61,9 +67,11 @@ export async function collectiveAction(db: Db, a: Actor, f: Fields) {
       requireThat(f.choix !== 'accepté' || await mayContact(db,p.id,e.leader), 'destinataire', 'Ce projet est indisponible.')
       await db.query('UPDATE collective_crew_v51 SET consent=$3,decided_at=now() WHERE expedition=$1 AND person=$2',[id,p.id,f.choix])
       if (f.choix !== 'accepté') await db.query('UPDATE collective_expeditions_v51 SET proposed_leader=NULL WHERE id=$1 AND proposed_leader=$2',[id,p.id])
+      if (f.choix !== 'accepté') await releaseCollectiveFunding(db,a,id,e.cycle,p.id)
     } else {
       requireThat(f.operation === 'collectif-annuler' && e.leader === p.id, 'mandat', 'Seul le chef peut annuler la préparation.')
       await db.query("UPDATE collective_expeditions_v51 SET state='annulée' WHERE id=$1",[id])
+      await releaseCollectiveFunding(db,a,id,e.cycle)
     }
     if (['collectif-répondre','collectif-accepter-relève'].includes(f.operation))
       await db.query('DELETE FROM collective_reward_shares_v51 WHERE expedition=$1',[id])

@@ -21,6 +21,8 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'collectif-accepter-relève':
     case 'collectif-partage':
     case 'collectif-signer-partage':
+    case 'collectif-financer':
+    case 'collectif-retirer-fonds':
     case 'collectif-annuler': return collectiveAction(db, a, f)
     case 'lire-invitation':
     case 'quitter-cellule':

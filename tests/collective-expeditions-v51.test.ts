@@ -4,6 +4,8 @@ import { before, after, test } from 'node:test'
 import { pool, transaction, type Fields } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { collectiveAction, collectiveProjects } from '../lib/collective-expeditions'
+import { auraBalance, awardAura } from '../lib/aura'
+import { available, personalAccount } from '../lib/economy-ledger'
 import { professionFixture } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof professionFixture>>
@@ -52,4 +54,24 @@ test('Le partage totalise 15 points et toute révision efface les accords antér
   assert.equal((await pool().query('SELECT count(*)::int n FROM collective_reward_shares_v51 WHERE signed_at IS NOT NULL')).rows[0].n,0)
   await run(f.scholar,{operation:'collectif-répondre',version:'5',choix:'retiré'})
   assert.equal((await pool().query('SELECT count(*)::int n FROM collective_reward_shares_v51 WHERE expedition=$1',[project])).rows[0].n,0)
+})
+test('Budget plafonné, contribution privée idempotente et annulation sans perte ni double restitution',async()=>{
+  await pool().query('INSERT INTO aura_settings(singleton,enabled) VALUES(true,true)')
+  await transaction(db=>awardAura(db,f.cartographer.person,10,'recette-collectif','Dotation de recette'))
+  const project=randomUUID(), credit=randomUUID(), influence=randomUUID()
+  const run=(fields:Fields)=>act(f.cartographer,{id:project,...fields})
+  await run({operation:'collectif-créer',cycle:'1',titre:'Voyage financé',piste:f.lead})
+  const initial=await available(pool(),personalAccount(f.cartographer.person),'C')
+  const funds={operation:'collectif-financer',cycle:'1',accord:'oui',ressource:'C',quantite:'3',compte:'personnel',contribution:credit}
+  await run({...funds,version:'0'})
+  await run({...funds,version:'1'})
+  assert.equal(await available(pool(),personalAccount(f.cartographer.person),'C'),initial-3)
+  await assert.rejects(run({...funds,version:'2',contribution:randomUUID(),quantite:'4'}),{code:'budget'})
+  await run({operation:'collectif-financer',cycle:'1',accord:'oui',ressource:'I',quantite:'8',compte:'maison',contribution:influence,version:'2'})
+  assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))?.available,2)
+  await run({operation:'collectif-annuler',version:'3'})
+  assert.equal(await available(pool(),personalAccount(f.cartographer.person),'C'),initial)
+  assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))?.available,10)
+  await assert.rejects(run({operation:'collectif-annuler',version:'4'}),{code:'version'})
+  assert.equal(await available(pool(),personalAccount(f.cartographer.person),'C'),initial)
 })

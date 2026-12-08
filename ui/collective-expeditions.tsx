@@ -1,4 +1,6 @@
 import { pool, rows } from '../lib/db'
+import { randomUUID } from 'node:crypto'
+import { authority } from '../lib/economy-ledger'
 import { collectiveEnabled, collectiveProjects } from '../lib/collective-expeditions'
 import { Act, type Desk } from './professional-common'
 import { Panel, Select } from './shared'
@@ -6,6 +8,8 @@ export async function CollectiveDesk({a,p,cycle}: Desk) {
   const db=pool()
   if (!await collectiveEnabled(db)) return null
   const projects=await collectiveProjects(db,a)
+  const manage=(await authority(db,a,p.house)).manage
+  const depots=await rows(db,'SELECT id,name FROM fiefs WHERE holder=$1 AND controller=$1 ORDER BY name',[p.house])
   const leads=await rows(db,'SELECT l.id,l.title FROM pro_leads l JOIN pro_lead_readers r ON r.lead=l.id AND r.person=$1 ORDER BY l.title',[p.id])
   const contacts=await rows(db,`SELECT id,name FROM pro_players q WHERE id<>$1 AND (published OR house=$2)
     AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$3 AND b.contact=q.account) OR (b.contact=$3 AND b.owner=q.account)) ORDER BY name,id`,[p.id,p.house,p.account])
@@ -15,8 +19,18 @@ export async function CollectiveDesk({a,p,cycle}: Desk) {
       const crew=e.consent==='accepté'?await rows(db,`SELECT c.person,c.role,c.consent,p.name,p.profession FROM collective_crew_v51 c JOIN pro_players p ON p.id=c.person WHERE c.expedition=$1 AND c.consent IN ('invité','accepté') ORDER BY p.name`,[e.id]):[]
       const lead=e.leader===p.id, preparing=e.state==='préparation'
       const shares=e.consent==='accepté'?await rows(db,'SELECT * FROM collective_reward_shares_v51 WHERE expedition=$1',[e.id]):[]
+      const funding=e.consent==='accepté'?await rows(db,`SELECT asset,sum(units)::int units FROM collective_funding_v51 f WHERE expedition=$1 AND state='réservé' AND (asset<>'I' OR EXISTS(SELECT 1 FROM aura_reservations r WHERE r.reference='collectif/'||f.id::text AND r.state='reserved')) GROUP BY asset ORDER BY asset`,[e.id]):[]
       return <article className="article" key={e.id}><h3>{e.title}</h3><p>Chef : {e.leader_name} · {e.state} · votre rôle : {e.role} ({e.consent}).</p>
         {crew.length>0 && <ul>{crew.map(c=><li key={c.person}>{c.name} · {c.role} · {c.consent}</li>)}</ul>}
+        {e.consent==='accepté' && <><p>Budget de recette : 6 crédits, 3 vivres, 3 alliages et 8 points d’Aura. Réserves du voyage : {funding.map(x=>x.units+' '+x.asset).join(' · ')||'aucune'}.</p>
+          {preparing && cycle?.trading && <details className="record"><summary>Contribuer au budget</summary><Act view="expeditions" op="collectif-financer" row={e} values={{cycle:cycle.number,contribution:randomUUID()}} label="Réserver ma contribution">
+            <Select name="ressource" label="Ressource" items={['C','V','A','I'].map(x=>[x,({C:'Crédits',V:'Vivres',A:'Alliages',I:'Points d’Aura'})[x as 'C'|'V'|'A'|'I']])} required/>
+            <label>Quantité<input name="quantite" type="number" min={1} max={8} required/></label>
+            <Select name="compte" label="Origine des crédits et matières" items={manage?[['personnel','Ma bourse'],['maison','Ma Maison, selon mon mandat']]:[['personnel','Ma bourse']]} empty={null}/>
+            <Select name="depot" label="Dépôt des vivres et alliages" items={depots.map(d=>[d.id,d.name])}/>
+            <label><input name="accord" value="oui" type="checkbox" required/>Je réserve cette contribution. L’Aura provient toujours de mon Nexus personnel.</label>
+          </Act><Act view="expeditions" op="collectif-retirer-fonds" row={e} label="Retirer mes contributions"/></details>}
+        </>}
         {shares.length>0 && <><p>Partage proposé des 15 points d’Aura, uniquement si la première découverte est reconnue :</p><ul>{shares.map(s=><li key={s.person}>{crew.find(c=>c.person===s.person)?.name} : {s.points} points · {s.signed_at?'accord signé':'accord attendu'}</li>)}</ul>{preparing && !shares.find(s=>s.person===p.id)?.signed_at && <Act view="expeditions" op="collectif-signer-partage" row={e} label="Signer le partage"><label><input type="checkbox" name="accord" value="oui" required/>J’accepte la répartition présentée.</label></Act>}</>}
         {preparing && e.consent==='invité' && <Act view="expeditions" op="collectif-répondre" row={e} label="Répondre"><Select name="choix" label="Votre décision" items={['accepté','refusé']} required/></Act>}
         {preparing && !lead && e.consent==='accepté' && <Act view="expeditions" op="collectif-répondre" row={e} values={{choix:'retiré'}} label="Retirer ma participation"/>}
