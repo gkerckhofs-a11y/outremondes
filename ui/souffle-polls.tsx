@@ -1,3 +1,4 @@
+import { activePontiff, soufflePublishedActs } from '../lib/souffle-acts'
 import { randomUUID } from 'node:crypto'
 import { auraEnabled } from '../lib/aura'
 import { one, pool, rows } from '../lib/db'
@@ -27,15 +28,27 @@ function BallotResult({ poll, choices }: { poll: R; choices: R[] }) {
 
 export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
   const db = pool()
-  const polls = await rows(db, `SELECT s.*,s.closes_at>statement_timestamp() AS accepting,
+  const pontiff = await activePontiff(db,p.id)
+  const acts = await soufflePublishedActs(db)
+  const polls = await rows(db, `SELECT s.*,a.promulgated_at,s.closes_at>statement_timestamp() AS accepting,
     (o.state='active') AS can_vote
     FROM souffle_polls_v51 s LEFT JOIN souffle_voters_v51 v ON v.poll=s.id AND v.person=$1
     LEFT JOIN souffle_offices_v51 o ON o.id=v.office
+    LEFT JOIN souffle_acts_v51 a ON a.poll=s.id
     WHERE v.person IS NOT NULL OR (s.kind='conclave' AND s.opened_at IS NULL AND EXISTS(
       SELECT 1 FROM souffle_offices_v51 WHERE holder=$1 AND role='cardinal' AND tradition='naera' AND state='active'))
-    ORDER BY s.opened_at DESC NULLS FIRST,s.id`,[p.id])
-  if (!polls.length) return null
-  return <Panel title="Scrutins du Souffle">
+    OR ($2::boolean AND s.tradition='naera' AND s.kind<>'conclave'
+      AND s.result->>'adopted'='true' AND a.poll IS NULL)
+    ORDER BY s.opened_at DESC NULLS FIRST,s.id`,[p.id,Boolean(pontiff)])
+  if (!polls.length && !acts.length) return null
+  return <>
+    {acts.length>0 && <Panel title="Actes promulgués du Souffle">
+      {acts.map(act=><details className="record" key={act.poll}>
+        <summary>{act.title} · {act.tradition ? souffleTraditions[act.tradition as keyof typeof souffleTraditions].name : kindName(act.kind)}</summary>
+        <p>{act.text_version}</p>
+      </details>)}
+    </Panel>}
+    <Panel title="Scrutins du Souffle">
     {await Promise.all(polls.map(async poll => {
       const candidates = poll.kind==='conclave'
         ? await rows(db,'SELECT person,name FROM souffle_candidates_v51 WHERE poll=$1 ORDER BY name,person',[poll.id])
@@ -50,6 +63,10 @@ export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
         <p>{poll.text_version}</p>
         <p>{rules[poll.kind]}</p>
         <BallotResult poll={poll} choices={candidates}/>
+        {pontiff && poll.kind!=='conclave' && poll.tradition==='naera' && poll.result?.adopted && !poll.promulgated_at &&
+          <Act view="souffle" op="souffle-promulguer-acte" row={poll} label="Promulguer le texte">
+            <label>Référence de l’acte<input name="acte" maxLength={400} required/></label>
+          </Act>}
         {!poll.opened_at && (candidates.some(candidate=>candidate.person===p.id) ?
           <Act view="souffle" op="souffle-candidature" row={poll} values={{accord:'non'}} label="Retirer ma candidature"/> :
           <Act view="souffle" op="souffle-candidature" row={poll} label="Déposer ma candidature">
@@ -72,21 +89,25 @@ export async function SoufflePollDesk({ p }: { p: Desk['p'] }) {
         </>}
       </details>
     }))}
-  </Panel>
+  </Panel></>
 }
 
 export async function SoufflePollOffice() {
   const db = pool()
   if (!await souffleEnabled(db) || !await auraEnabled(db)) return null
   const [electors,polls] = await Promise.all([souffleElectors(db),rows(db,`SELECT s.*,
-    s.closes_at<=statement_timestamp() AS elapsed,
+    s.closes_at<=statement_timestamp() AS elapsed,a.promulgated_at,
+    o.state AS installation, EXISTS(SELECT 1 FROM souffle_polls_v51 n WHERE n.previous_round=s.id) AS followed,
+    EXISTS(SELECT 1 FROM pro_players p WHERE p.id::text=s.result->>'elected' AND p.profession='DESSERVANT') AS eligible,
     (SELECT count(*)::int FROM souffle_candidates_v51 WHERE poll=s.id) AS candidates
-    FROM souffle_polls_v51 s ORDER BY opened_at DESC NULLS FIRST,id`)])
+    FROM souffle_polls_v51 s LEFT JOIN souffle_acts_v51 a ON a.poll=s.id
+    LEFT JOIN souffle_offices_v51 o ON o.election=s.id ORDER BY s.opened_at DESC NULLS FIRST,s.id`)])
   return <Panel title="Scrutins du Souffle">
     <details className="record"><summary>Préparer un scrutin</summary>
       <Act staff op="souffle-préparer-scrutin" label="Consigner le texte du scrutin">
         <Select name="type_scrutin" label="Instance" items={Object.entries(soufflePollKinds)} required/>
         <Select name="tradition" label="Tradition pour un concile ou une décision doctrinale" items={Object.entries(souffleTraditions).map(([id,t])=>[id,t.name])}/>
+        <label>Référence de la vacance (conclave)<input name="vacance" maxLength={400}/></label>
         <label>Titre<input name="titre" maxLength={150} required/></label>
         <Note name="texte" label="Texte soumis ou objet du tour" max={4000}/>
       </Act>
@@ -96,6 +117,18 @@ export async function SoufflePollOffice() {
       <p>{poll.text_version}</p>
       {poll.result && <BallotResult poll={poll} choices={poll.kind==='conclave' ?
         await rows(db,'SELECT person,name FROM souffle_candidates_v51 WHERE poll=$1',[poll.id]) : []}/>}
+      {poll.closed_at && poll.kind==='conclave' && !poll.result?.elected && !poll.followed &&
+        <Act staff op="souffle-tour-suivant" row={poll} values={{tour:randomUUID()}} label="Préparer le tour suivant"/>}
+      {poll.result?.elected && !poll.installation &&
+        <Act staff op={poll.eligible?'souffle-installer-élu':'souffle-clore-installation'} row={poll}
+          label={poll.eligible?'Proposer l’installation à l’élu':'Consigner l’impossibilité d’installation'}>
+          <label>Référence de l’acte motivé<input name="acte" maxLength={400} required/></label>
+        </Act>}
+      {poll.installation && <p>Installation · {poll.installation}</p>}
+      {poll.kind!=='conclave' && poll.tradition!=='naera' && poll.result?.adopted && !poll.promulgated_at &&
+        <Act staff op="souffle-promulguer-acte" row={poll} label="Consigner la promulgation">
+          <label>Référence de l’acte de l’institution<input name="acte" maxLength={400} required/></label>
+        </Act>}
       {!poll.opened_at && <Act staff op="souffle-ouvrir-scrutin" row={poll} label="Figer le collège et ouvrir le scrutin">
         {poll.kind==='trois-voix' && Object.entries(souffleTraditions).map(([id,t])=>
           <Select key={id} name={'siège_'+id} label={t.name} required

@@ -1,3 +1,4 @@
+import { requireConclaveVacancy } from './souffle-acts'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { auraBalance, auraEnabled } from './aura'
 import { personalAccount, post } from './economy-ledger'
@@ -30,8 +31,17 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
     const tradition = kind === 'trois-voix' ? null : kind === 'conclave' ? 'naera' : fields.tradition
     requireThat(Object.hasOwn(soufflePollKinds, kind) && (tradition===null || traditions.includes(tradition)),
       'souffle_scrutin', 'Choisissez une institution du Souffle.')
-    await db.query('INSERT INTO souffle_polls_v51(id,kind,tradition,title,text_version,prepared_by) VALUES($1,$2,$3,$4,$5,$6)',
-      [id,kind,tradition,field(fields,'titre',150),field(fields,'texte',4000),actor.id])
+    const vacancy = kind==='conclave' ? field(fields,'vacance',400) : null
+    if (kind==='conclave') {
+      await requireConclaveVacancy(db)
+      requireThat(!await one(db, `SELECT 1 FROM souffle_polls_v51 p WHERE kind='conclave'
+        AND (closed_at IS NULL OR (result->>'elected' IS NULL
+          AND NOT EXISTS(SELECT 1 FROM souffle_polls_v51 next WHERE next.previous_round=p.id)))`),
+        'souffle_tour','Poursuivez le conclave déjà engagé.')
+    }
+    await db.query(`INSERT INTO souffle_polls_v51(id,kind,tradition,title,text_version,prepared_by,vacancy_source)
+      VALUES($1,$2,$3,$4,$5,$6,$7)`,
+      [id,kind,tradition,field(fields,'titre',150),field(fields,'texte',4000),actor.id,vacancy])
   } else {
     const poll = await one(db, 'SELECT *,closes_at<=statement_timestamp() AS elapsed FROM souffle_polls_v51 WHERE id=$1 FOR UPDATE', [id])
     requireThat(poll && !poll.closed_at, 'souffle_scrutin', 'Ce scrutin est indisponible.')
@@ -53,6 +63,7 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
       const voters = [...new Map(electorate.map(office => [office.holder,office])).values()]
       requireThat(voters.length>0, 'souffle_collège', 'Le collège doit compter au moins un électeur.')
       if (poll.kind==='conclave') {
+        await requireConclaveVacancy(db)
         requireThat(!await one(db, "SELECT 1 FROM souffle_polls_v51 WHERE kind='conclave' AND opened_at IS NOT NULL AND closed_at IS NULL"),
           'souffle_scrutin', 'Clôturez le tour de conclave en cours.')
         await db.query('DELETE FROM souffle_candidates_v51 WHERE poll=$1 AND NOT(person=ANY($2::uuid[]))', [id,voters.map(v=>v.holder)])

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { readFile, readdir } from 'node:fs/promises'
+import pg from 'pg'
+import { restore, snapshot } from '../lib/backup'
+import { activePontiff, soufflePublishedActs } from '../lib/souffle-acts'
 import { createElement } from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { publishAuraRadiance } from '../lib/aura-radiance'
@@ -44,8 +48,8 @@ test('Conseil des Trois Voix et conclave par les parcours de jeu', async () => {
       await transaction(db=>awardAura(db,actor.person,20,'recette/'+actor.person,'Dotation de recette'))
       if (actor!==artist) offices['siège_'+tradition]=office
     }
-    const prepare = async (id: string, type_scrutin: string) => greffe(staff,
-      {id,operation:'souffle-préparer-scrutin',type_scrutin,titre:'Accord du Souffle',texte:'Accord de recette'})
+    const prepare = async (id: string, type_scrutin: string, tradition = '') => greffe(staff,
+      {id,operation:'souffle-préparer-scrutin',type_scrutin,tradition,titre:'Accord du Souffle',texte:'Accord de recette',vacance:'Vacance consignée en recette'})
     const open = async (id: string) => greffe(staff,{id,operation:'souffle-ouvrir-scrutin',heures:'24',...offices})
     const close = async (id: string) => {
       await pool().query("UPDATE souffle_polls_v51 SET closes_at=now()-interval '1 second' WHERE id=$1",[id])
@@ -88,8 +92,27 @@ test('Conseil des Trois Voix et conclave par les parcours de jeu', async () => {
     for (const elector of [peer,scholar,examiner]) await agreement(adopted,elector)
     assert.equal((await close(adopted)).adopted,true)
 
+    const publish = {operation:'souffle-promulguer-acte',acte:'Acte daté de recette'}
+    await assert.rejects(greffe(staff,{...publish,id:missing}),{code:'souffle_acte'})
+    assert.deepEqual(await soufflePublishedActs(pool()),[])
+    await greffe(staff,{...publish,id:adopted})
+    await assert.rejects(greffe(staff,{...publish,id:adopted}),{code:'souffle_acte'})
+    assert.equal((await soufflePublishedActs(pool()))[0].text_version,'Accord de recette')
+
+    const firstRound=randomUUID()
+    await prepare(firstRound,'conclave')
+    await assert.rejects(prepare(randomUUID(),'conclave'),{code:'souffle_tour'})
+    for (const candidate of [peer,artist]) await play(candidate,{id:firstRound,operation:'souffle-candidature',accord:'oui'})
+    await open(firstRound)
+    await vote(firstRound,peer,peer.person,'1')
+    await vote(firstRound,artist,artist.person,'1')
+    assert.equal((await close(firstRound)).elected,null)
+    assert.equal((await auraBalance(pool(),artist,artist.person))!.total,19)
+
     const conclave=randomUUID()
-    await prepare(conclave,'conclave')
+    await assert.rejects(prepare(conclave,'conclave'),{code:'souffle_tour'})
+    await greffe(staff,{id:firstRound,operation:'souffle-tour-suivant',tour:conclave})
+    await assert.rejects(greffe(staff,{id:firstRound,operation:'souffle-tour-suivant',tour:randomUUID()}),{code:'souffle_tour'})
     await assert.rejects(open(conclave),{code:'souffle_candidat'})
     await play(artist,{id:conclave,operation:'souffle-candidature',accord:'oui'})
     await open(conclave)
@@ -99,6 +122,44 @@ test('Conseil des Trois Voix et conclave par les parcours de jeu', async () => {
     await play(peer,{id:offices['siège_naera'],operation:'souffle-quitter',accord:'oui'})
     await assert.rejects(vote(conclave,peer,artist.person,'1'),{code:'souffle_collège'})
     assert.equal((await close(conclave)).elected,artist.person)
+    await assert.rejects(prepare(randomUUID(),'conclave'),{code:'souffle_vacance'})
+    const install={id:conclave,operation:'souffle-installer-élu',acte:'Installation consignée'}
+    await greffe(staff,install)
+    await assert.rejects(greffe(staff,install),{code:'souffle_élection'})
+    assert.equal(await activePontiff(pool(),artist.person),undefined)
+    const office=(await pool().query('SELECT id FROM souffle_offices_v51 WHERE election=$1',[conclave])).rows[0].id
+    await play(artist,{id:office,operation:'souffle-répondre',accord:'oui',choix:'accepter'})
+    assert.ok(await activePontiff(pool(),artist.person))
+    await assert.rejects(prepare(randomUUID(),'conclave'),{code:'souffle_vacance'})
+
+    const doctrine=randomUUID()
+    await prepare(doctrine,'doctrine','naera')
+    await open(doctrine)
+    await vote(doctrine,artist,'pour','2')
+    assert.equal((await close(doctrine)).adopted,true)
+    await assert.rejects(greffe(staff,{...publish,id:doctrine}),{code:'souffle_acte'})
+    await play(artist,{...publish,id:doctrine})
+    assert.equal((await soufflePublishedActs(pool())).length,2)
+    assert.ok(!(await visible(artist.person)).includes('Promulguer le texte'))
+
+    const backup = await snapshot(pool())
+    const restored = await startCluster()
+    const destination = new pg.Pool({connectionString:restored.url})
+    try {
+      await destination.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
+      for (const name of (await readdir('migrations')).filter(n=>n.endsWith('.sql')).sort()) {
+        await destination.query(await readFile('migrations/'+name,'utf8'))
+        await destination.query('INSERT INTO migrations(name) VALUES($1)',[name])
+      }
+      await destination.query("INSERT INTO campaign(kind) VALUES('test')")
+      await restore(destination,backup)
+      const roundtrip=await snapshot(destination)
+      for (const table of ['souffle_polls_v51','souffle_offices_v51','souffle_vote_stakes_v51','souffle_acts_v51'])
+        assert.deepEqual(roundtrip.data[table],backup.data[table],table)
+    } finally {
+      await closeTestPool(destination)
+      await restored.stop()
+    }
   } finally {
     await closeTestPool(pool())
     await cluster.stop()
