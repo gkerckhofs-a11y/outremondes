@@ -14,7 +14,7 @@ import {
 } from './db'
 import { getPerson } from './characters'
 import { auraEnabled } from './aura'
-import { commitComplaintePublication, releaseComplaintePublication, reserveComplaintePublication } from './edition-aura'
+import { commitComplaintePublication, recognizeComplainteSubject, releaseComplaintePublication, reserveComplaintePublication } from './edition-aura'
 
 import { copyEditionImages, editionImageList, type ImageUpload } from './edition-images'
 import { checkPassage, wikiPassages } from './wiki-passages'
@@ -229,6 +229,13 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
     Number(f.version),
   ])
   requireThat(e, 'édition', 'Version introuvable.')
+  if (f.choix==='reconnaître-sujet') {
+    await permit(db,a,'éditer','arts')
+    requireThat(existing.category==='Complainte' && !existing.hidden && existing.public_version===e.version && e.state==='publié',
+      'édition','Choisissez la version actuellement publiée d’une complainte.')
+    await recognizeComplainteSubject(db,a,{work:e.work,version:e.version,author:e.author,refs:e.refs},f)
+    return
+  }
   if (f.choix==='retirer-soumission') {
     requireThat(existing.category==='Complainte' && e.author===a.id && e.state==='soumis',
       'version_obsolète','Seul l’auteur peut reprendre cette complainte encore en relecture.')

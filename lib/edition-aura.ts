@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { auraEnabled, reserveAura, resolveAura } from './aura'
-import { one, requireThat, type Actor, type Db, type Fields } from './db'
-import { economyTest } from './economy-ledger'
+import { auraEnabled, awardAura, reserveAura, resolveAura } from './aura'
+import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { economyTest, latestCycle, openForOrders } from './economy-ledger'
 
 const code='parution-complainte'
 export async function complainteAuraPrice(db:Db) {
@@ -40,4 +40,41 @@ export async function commitComplaintePublication(db:Db,work:string,version:numb
   requireThat(funding?.state==='reserved','aura_réservation','L’auteur doit soumettre une version assortie d’une réservation active.')
   await resolveAura(db,{id:author,elevated:false},funding.person,funding.reference,'committed')
   await releaseComplaintePublication(db,work,version,true)
+}
+
+async function recognitionPolicy(db:Db) {
+  if (!await auraEnabled(db) || !await economyTest(db)) return undefined
+  return one<{points:number;version:string}>(db,`SELECT points,version FROM aura_action_policies
+    WHERE code='reconnaissance-complainte' AND enabled`)
+}
+
+const publicSubjects = `SELECT p.id,p.account,p.sheet->>'nom' AS name FROM people p JOIN houses h ON h.id=p.house
+  JOIN accounts a ON a.id=p.account
+  WHERE p.state='actif' AND p.published AND h.listed AND h.state IN ('historique','reconnu')
+    AND a.verified AND NOT a.suspended AND NOT EXISTS(SELECT FROM aura_wallets w WHERE w.person=p.id AND w.closed_at IS NOT NULL)`
+
+export async function complainteRecognitionOptions(db:Db,viewer:string,refs:string[]) {
+  if (!refs.length) return null
+  const policy=await recognitionPolicy(db), cycle=policy && await latestCycle(db)
+  if (!policy || !cycle?.trading) return null
+  const people=await rows<{id:string;name:string}>(db,`SELECT s.id,s.name FROM (${publicSubjects}) s
+    WHERE s.account<>$1 AND s.id::text=ANY($2) ORDER BY s.name,s.id`,[viewer,refs])
+  return people.length ? {people,cycle:cycle.number,...policy} : null
+}
+
+export async function recognizeComplainteSubject(db:Db,actor:Actor,edition:{work:string;version:number;author:string;refs:string[]},f:Fields) {
+  const policy=await recognitionPolicy(db)
+  requireThat(policy && f.aura_version===policy.version && f.aura_points===String(policy.points) && f.aura_accord==='oui',
+    'aura_consentement','Confirmez le barème de reconnaissance du cycle.')
+  const cycle=await openForOrders(db,Number(f.cycle))
+  const subject=edition.refs.includes(f.sujet) && await one<{id:string;account:string}>(db,
+    `SELECT s.id,s.account FROM (${publicSubjects}) s WHERE s.id::text=$1`,[f.sujet])
+  requireThat(subject && actor.id!==edition.author && actor.id!==subject.account,
+    'indépendance','Un autre relecteur mandaté doit reconnaître un personnage actif cité dans cette version.')
+  const reason=field(f,'motif',1000)
+  const event='complainte/sujet/'+subject.id+'/'+cycle
+  requireThat(!await one(db,'SELECT 1 FROM eco_operations WHERE id=$1',['aura/attribution/'+event]),
+    'aura_plafond','Ce personnage a déjà reçu sa reconnaissance de complainte pour ce cycle.')
+  await awardAura(db,subject.id,policy.points,event,'Sujet reconnu d’une complainte',cycle)
+  await audit(db,actor.id,'complainte.sujet-reconnu',edition.work,'Version '+edition.version+' · '+subject.id+' · '+reason)
 }

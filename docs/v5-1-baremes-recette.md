@@ -10,7 +10,7 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Ouverture de cycle | +1 Aura | Montant validé et codé, pour chaque personnage actif éligible. |
 | Rencontre RP ou GN | +5 Aura | Validé et codé avec trois présences distinctes au minimum et un gain par personnage et cycle. Cas des grands GN et rattrapage hors réseau à homologuer séparément. |
 | Service professionnel effectivement rendu | +2 Aura | Proposition, une reconnaissance par cycle sur preuve et destinataire distinct. |
-| Personnage cité comme sujet d’une complainte publiée | +1 Aura | Proposition, une reconnaissance indépendante par cycle. |
+| Personnage cité comme sujet d’une complainte publiée | +1 Aura | Politique d’essai fermée par défaut. Un relecteur des Arts distinct de l’auteur et du sujet signe la reconnaissance, dans la limite d’un gain par personnage et par cycle. |
 | Fonction officielle ou haute fonction active | +1 ou +2 Aura | Proposition, plafond cumulé de 2 et activité attestée. |
 | Œuvre ou recherche majeure | +3 à +8 Aura | Proposition selon le modèle, une attribution par accomplissement. |
 | Première découverte reconnue d’un système inédit | +15 Aura pour tout l’équipage | Montant d’essai codé, parts convenues et signées avant le départ. Plafond de 15 sur l’ensemble de la mission. |

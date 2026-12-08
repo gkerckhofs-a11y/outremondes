@@ -23,7 +23,7 @@ import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { canIllustrateWiki, illustrationMandate, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiCoauthorList, wikiIllustratorList } from '../lib/wiki-editorial'
 import { editorial, publicWorks } from '../lib/community'
-import { complainteAuraPrice } from '../lib/edition-aura'
+import { complainteAuraPrice, complainteRecognitionOptions } from '../lib/edition-aura'
 import { getPerson } from '../lib/characters'
 import {
   Empty,
@@ -530,7 +530,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
       {q.edition && !picked && !editing && <p className="panel">Cette version vous est indisponible.</p>}
       <Panel title="Versions accessibles">
         {!rr.length && <Empty>Aucune contribution.</Empty>}
-        {rr.map((e) => {
+        {await Promise.all(rr.map(async (e) => {
           const section = wikiByCategory.get(e.category)
           const authors: EditionContributor[] = e.coauteurs
           const illustrators: EditionContributor[] = e.illustrateurs
@@ -544,6 +544,8 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           const values = { ouvrage: e.work, version: e.version, revision: e.wiki_revision }
           const price=e.category==='Complainte' ? complaintePrice : null
           const terms=price?.terms
+          const recognition=mayReview && !isAuthor && e.category==='Complainte' && e.version===e.public_version && e.state==='publié'
+            ? await complainteRecognitionOptions(db,a.id,e.refs) : null
           return <details className="record" key={e.work + e.version} id={editionAnchor(e.work, e.version)} open={picked === e}>
             <summary>
               {e.title} · v{e.version} · {e.state}
@@ -586,6 +588,13 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             {price && !terms && isAuthor && draft && <p>La parution officielle attend l’ouverture de son barème.</p>}
             {isAuthor && e.category==='Complainte' && e.state==='soumis' && <Form action="édition" back={back} values={values}>
               <Btn choice="retirer-soumission" quiet>Reprendre le brouillon</Btn>
+            </Form>}
+            {recognition && <Form action="édition" back={back} values={{...values,cycle:recognition.cycle,
+              aura_version:recognition.version,aura_points:recognition.points}}>
+              <Select name="sujet" label="Personnage à reconnaître" items={recognition.people.map(p=>[p.id,p.name])} required/>
+              <Area name="motif" label="Fait reconnu dans cette complainte" required/>
+              <label><input name="aura_accord" value="oui" type="checkbox" required/> Je confirme la reconnaissance de {recognition.points} point(s) d’Aura pour le cycle {recognition.cycle}.</label>
+              <Btn choice="reconnaître-sujet">Reconnaître le sujet</Btn>
             </Form>}
             {isAuthor && draft && !accepted && <p>La relecture s’ouvre quand tous les coauteurs ont signé la version.</p>}
             {mayReview &&
@@ -631,7 +640,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               </Btn>
             </Form>}
           </details>
-        })}
+        }))}
       </Panel>
     </Page>
   )

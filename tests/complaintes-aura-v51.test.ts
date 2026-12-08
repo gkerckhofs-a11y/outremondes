@@ -5,7 +5,7 @@ import { decideDeath, requestDeath } from '../lib/aura-death'
 import { editWork, publicWorks } from '../lib/community'
 import { one, pool, transaction, type Fields } from '../lib/db'
 import { migrate } from '../lib/setup'
-import { landFixture } from './campagne-terrestre'
+import { landFixture, opal, publishStep } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
 
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof landFixture>>
@@ -67,4 +67,31 @@ test('Une correction ou un décès reconnu libère la réservation en attente',a
   await transaction(db=>decideDeath(db,f.staff,request,'recognized','Décès reconnu dans la recette'))
   await assert.rejects(edit(f.staff,{...submitted,choix:'publier'}),{code:'aura_réservation'})
   assert.equal(await one(pool(),publicWorks+' AND w.id=$1',[next.work]),undefined)
+})
+
+test('Un relecteur indépendant reconnaît le sujet public d’une complainte une seule fois par cycle',async()=>{
+  await publishStep(f.staff,1,'ouvrir')
+  await pool().query('UPDATE houses SET listed=true WHERE id=$1',[opal])
+  await pool().query('UPDATE people SET published=true WHERE id=$1',[f.other.person])
+  await pool().query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','arts'),($2,'éditer','arts')",[f.other.id,f.lord.id])
+  await transaction(db=>awardAura(db,f.lord.person,6,'recette-complainte/rédaction','Crédits de rédaction en Aura'))
+  const publish=async(titre:string)=>{
+    await edit(f.lord,{...form,titre,références:f.other.person})
+    const piece=(await edition(titre))!
+    const fields={ouvrage:piece.work,version:String(piece.version),aura_accord:'oui',aura_version:'prix suivant',aura_points:'3'}
+    await edit(f.lord,{...fields,choix:'soumettre'})
+    await edit(f.staff,{...fields,choix:'publier'})
+    return {ouvrage:piece.work,version:String(piece.version),cycle:'1',sujet:f.other.person,choix:'reconnaître-sujet',
+      aura_accord:'oui',aura_version:'V5.1-essai-1',aura_points:'1',motif:'Le personnage figure au centre du récit publié.'}
+  }
+  const first=await publish('Chant de la reconnaissance')
+  await assert.rejects(edit(f.staff,first),{code:'aura_consentement'})
+  await pool().query("UPDATE aura_action_policies SET enabled=true WHERE code='reconnaissance-complainte'")
+  await assert.rejects(edit(f.other,first),{code:'indépendance'})
+  await assert.rejects(edit(f.lord,first),{code:'indépendance'})
+  const before=(await balance(f.other))?.total
+  await edit(f.staff,first)
+  await assert.rejects(edit(f.staff,first),{code:'aura_plafond'})
+  await assert.rejects(edit(f.staff,await publish('Autre chant sur le même sujet')),{code:'aura_plafond'})
+  assert.equal((await balance(f.other))?.total,(before??0)+1)
 })
