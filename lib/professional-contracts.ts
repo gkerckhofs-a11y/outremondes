@@ -1,6 +1,6 @@
-import { auraEnabled, resolveAura } from './aura'
+import { auraEnabled, awardAura, resolveAura } from './aura'
 import { prepareProfessionalAura, professionalAuraPrice, releaseProfessionalAura } from './professional-aura'
-import { field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { openForOrders, personalAccount } from './economy-ledger'
 import { closeContractItem, contractItemReady, holdContractItem, type DeliverableContract } from './possession-delivery'
 import { amount, current, escrow, finishSlots, mayContact, payerFor, profile, reserveSlot, stillPayer, uuid, writing, type Professional } from './professional'
@@ -20,6 +20,21 @@ type Contract = DeliverableContract & {
   revision: number
   reservation: string | null
   aura_state: string | null
+}
+
+async function recognizeCompletedService(db: Db, contract: Contract) {
+  const reward = (await professionalAuraPrice(db, 'service-rendu'))?.terms
+  if (!reward) return
+  const proof = await one(db, `SELECT 1 FROM pro_contracts c JOIN people p ON p.id=c.provider
+    JOIN accounts a ON a.id=p.account JOIN people client ON client.id=c.client
+    WHERE c.id=$1 AND c.state='réglée' AND btrim(c.delivery)<>'' AND p.state='actif'
+      AND a.verified AND NOT a.suspended AND p.account<>client.account
+      AND NOT EXISTS(SELECT FROM aura_wallets w WHERE w.person=p.id AND w.closed_at IS NOT NULL)`, [contract.id])
+  if (!proof) return
+  const event = 'service/' + contract.provider + '/' + contract.cycle
+  if (await one(db, 'SELECT 1 FROM eco_operations WHERE id=$1', ['aura/attribution/' + event])) return
+  await awardAura(db, contract.provider, reward.points, event, 'Service professionnel rendu', contract.cycle)
+  await audit(db, null, 'aura-service-reconnu', contract.id, reward.version)
 }
 
 export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
@@ -90,6 +105,7 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
     state = 'annulée'
   }
   await db.query('UPDATE pro_contracts SET state=$2,revision=revision+1 WHERE id=$1', [id, state])
+  if (state === 'réglée') await recognizeCompletedService(db, c)
 }
 export async function sealContracts(db: Db, n: number) {
   const list = await rows<Contract & { skills: string[] | null }>(db, `SELECT c.*,p.skills,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state
@@ -128,6 +144,7 @@ export async function settleContracts(db: Db, n: number) {
       VALUES($1,$2,$3,$4,$5,$6,$7,$1)`, ['commande/' + c.id, c.provider, n, c.skill, c.terms, c.delivery, c.client])
     const state = accepted ? 'réglée' : 'expirée'
     await db.query('UPDATE pro_contracts SET state=$2,reason=$3,revision=revision+1 WHERE id=$1', [c.id, state, reason])
+    if (accepted) await recognizeCompletedService(db, c)
     results.push({ commande: c.id, résultat: state })
   }
   return results

@@ -685,6 +685,64 @@ test('Commande à effet de cycle · le prestataire réserve 3 points et paie apr
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/commande/' + delivered]), 1)
   assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [delivered]), 0)
 })
+test('Service rendu · récompense au règlement, plafond commun et cumul avec le coût du cycle suivant', async () => {
+  const { auraBalance } = await import('../lib/aura')
+  const db = pool(), provider = f.artist, client = f.scholar
+  const wallet = () => auraBalance(db, provider, provider.person)
+  const prepare = async (n: number, scope: 'ordinaire' | 'cycle') => {
+    const id = randomUUID(), cycle = String(n)
+    await play(client, commissionFields(id, f.listing, cycle, { prix: '0', portee: scope }))
+    await play(provider, { operation: 'signer-commande', id, cycle, version: '1',
+      aura_accord: 'oui', aura_points: '3', aura_version: 'V5.1-essai-1' })
+    await play(provider, { operation: 'livrer', id, cycle, version: '2', preuve: 'La partition a été remise au client.' })
+    return { operation: 'recevoir', id, cycle, version: '3' }
+  }
+  await publishStep(f.staff, 22, 'ouvrir')
+  const initial = (await wallet())!.total
+  const disabled = await prepare(22, 'ordinaire')
+  await play(client, disabled)
+  assert.equal((await wallet())?.total, initial)
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code='service-rendu'")
+
+  const ordinary = await prepare(22, 'ordinaire')
+  assert.equal((await wallet())?.total, initial)
+  await assert.rejects(play(provider, ordinary), /commanditaire/)
+  await play(client, ordinary)
+  assert.equal((await wallet())?.total, initial + 2)
+  await assert.rejects(play(client, ordinary), /dossier a changé/)
+  await play(client, await prepare(22, 'ordinaire'))
+  const significant = await prepare(22, 'cycle')
+  await play(client, significant)
+  assert.equal((await wallet())?.total, initial + 2)
+  assert.equal((await wallet())?.reserved, 3)
+  await freeze(f.staff, 22)
+  await publishStep(f.staff, 22, 'publier')
+  assert.equal((await wallet())?.total, initial - 1)
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/attribution/service/' + provider.person + '/22']), 1)
+
+  await publishStep(f.staff, 23, 'ouvrir')
+  const next = (await wallet())!.total
+  const qualifying = await prepare(23, 'cycle')
+  await play(client, qualifying)
+  assert.equal((await wallet())?.total, next)
+  await freeze(f.staff, 23)
+  await simulate(23, 'publier')
+  assert.equal((await wallet())?.total, next)
+  await publishStep(f.staff, 23, 'publier')
+  assert.equal((await wallet())?.total, next - 1)
+  assert.equal(await count("SELECT count(*) n FROM events WHERE action='aura-service-reconnu' AND target=$1", [qualifying.id]), 1)
+})
+test('Le règlement d’un service dont le prestataire est devenu historique ne déclenche aucun gain posthume', async () => {
+  const db = pool(), n = 24, cycle = String(n), id = randomUUID(), provider = f.artist, client = f.scholar
+  await publishStep(f.staff, n, 'ouvrir')
+  await play(client, commissionFields(id, f.listing, cycle, { prix: '0', portee: 'ordinaire' }))
+  await play(provider, { operation: 'signer-commande', id, cycle, version: '1' })
+  await play(provider, { operation: 'livrer', id, cycle, version: '2', preuve: 'Le recueil avait été remis au client.' })
+  await db.query("UPDATE people SET state='historique' WHERE id=$1", [provider.person])
+  await play(client, { operation: 'recevoir', id, cycle, version: '3' })
+  assert.equal((await one(db, 'SELECT state FROM pro_contracts WHERE id=$1', [id]))?.state, 'réglée')
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/attribution/service/' + provider.person + '/24']), 0)
+})
 test('Une sauvegarde complète restaure les actes professionnels, les arbres de droits et les dossiers confidentiels', async () => {
   const { default: pg } = await import('pg'), { readFile, readdir } = await import('node:fs/promises')
   const copy = await snapshot(pool()), target = await startCluster(), dest = new pg.Pool({ connectionString: target.url })

@@ -9,7 +9,7 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Premier éveil d’un personnage jouable | +5 Aura | Codé en recette. Prévention des créations successives à éprouver avant activation. |
 | Ouverture de cycle | +1 Aura | Montant validé et codé, pour chaque personnage actif éligible. |
 | Rencontre RP ou GN | +5 Aura | Validé et codé avec trois présences distinctes au minimum et un gain par personnage et cycle. Cas des grands GN et rattrapage hors réseau à homologuer séparément. |
-| Service professionnel effectivement rendu | +2 Aura | Proposition, une reconnaissance par cycle sur preuve et destinataire distinct. |
+| Service professionnel effectivement rendu | +2 Aura | Validé en recette. Après réception par un client distinct et règlement d’une commande ordinaire ou à effet de cycle, au plus un gain par prestataire et par cycle. Politique fermée par défaut. |
 | Personnage cité comme sujet d’une complainte publiée | +1 Aura | Politique d’essai fermée par défaut. Un relecteur des Arts distinct de l’auteur et du sujet signe la reconnaissance, dans la limite d’un gain par personnage et par cycle. |
 | Fonction officielle ou haute fonction active | +1 ou +2 Aura | Proposition, plafond cumulé de 2 et activité attestée. |
 | Œuvre ou recherche majeure | +3 à +8 Aura | Proposition selon le modèle, une attribution par accomplissement. |
