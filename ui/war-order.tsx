@@ -14,7 +14,7 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
   const support = action === 'soutenir', attack = action === 'attaquer', needsTarget = siege || reorganize || support || attack || action === 'marcher'
   const targets = sites.filter(s => siege ? s.id!==origin && s.fort && s.controller!==house && (mode==='Expansion'||s.holder===house) : reorganize ? s.id!==origin && s.holder===house && s.controller===house : support || (s.id !== origin && (attack ? s.controller !== house && (mode === 'Expansion' || s.holder === house) : s.controller === house)))
   const friends = sites.filter(s => s.id !== origin && s.controller === house)
-  const depots = sites.filter(s => s.holder === house && s.controller === house)
+  const depots = sites.filter(s => s.controller === house && (s.holder === house || !s.holder && s.id === origin))
   const options = (xs: Place[]) => xs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)
   useEffect(()=>{if(mapTarget)setTarget(mapTarget)},[mapTarget])
   const occupation = attack && Boolean(target) && sites.find(s => s.id === target)?.holder !== house

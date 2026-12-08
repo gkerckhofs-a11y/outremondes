@@ -73,8 +73,14 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
   const sources = new Map<string, string>()
   for (const g of groups) {
     const choice = authorised.get(g.id) ? commands.get(g.id)?.instructions.depot : undefined
-    const legal = (id: string) => { const s = bySite.get(id); return s && !s.protected && s.holder === g.house && s.controller === g.house && (g.orbital ? orbitId(s.system)===g.orbit : s.system===bySite.get(g.place)?.system && (!previousBlocks.has(g.place) || id===g.place)) }
-    const depot = choice && legal(choice) ? choice : g.depot
+    const legal = (id: string) => {
+      const s = bySite.get(id)
+      return s && !s.protected && s.controller===g.house &&
+        (s.holder===g.house || !g.orbital && s.frontier && id===g.place) &&
+        (g.orbital ? orbitId(s.system)===g.orbit : s.system===bySite.get(g.place)?.system && (!previousBlocks.has(g.place) || id===g.place))
+    }
+    const defaultDepot=bySite.get(g.place)?.frontier && !legal(g.depot) ? g.place : g.depot
+    const depot = choice && legal(choice) ? choice : defaultDepot
     if (legal(depot)) {
       sources.set(g.id, depot)
       if (depot !== g.depot) await db.query('UPDATE war_groups SET depot=$2 WHERE id=$1', [g.id, depot])

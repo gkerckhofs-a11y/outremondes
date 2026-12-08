@@ -161,8 +161,9 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   order.ranking = [...new Set((f.classement || '').split(',').map(s => s.trim()).filter(Boolean))]
   requireThat(order.ranking.length <= 20 && order.ranking.every(id => id.length <= 200), 'soutien', 'Classement trop long.')
   const depot = field(f, 'depot', 160, false)
-  const eligible = sites.filter(s => s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house)
-  requireThat(!eligible.length && !depot || sites.some(s => s.id === depot && s.system === here.system && !s.protected && s.controller === right.house && s.holder === right.house),
+  const eligible = sites.filter(s => s.system === here.system && !s.protected && s.controller === right.house &&
+    (s.holder === right.house || s.frontier && s.id === here.id))
+  requireThat(!eligible.length && !depot || eligible.some(s=>s.id===depot),
     'dépôt', 'Choisissez un dépôt légitime contrôlé dans le même système.')
   if(f.operation==='ordre' && action==='assiéger')requireThat(depot && await available(db,houseAccount(right.house),'A',depot)>=1,'alliages','Le siège demande un alliage dans le dépôt sélectionné.')
   const cost = (action==='assiéger'?2:action==='réorganiser'&&order.detach?.length?1:0) + Number(choices.length > 0) + Number(['marcher', 'attaquer', 'soutenir'].includes(action)) +
