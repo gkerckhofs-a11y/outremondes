@@ -10,6 +10,7 @@ export type AtlasWorld = {
   system: string
   profile: string
   publishedImage?: string | null
+  noticeOnly?: boolean
   biome: string
   banner: string
   status: string
@@ -28,8 +29,11 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
     db,
     `SELECT f.id,coalesce(nullif(e.name,''),f.name) name,f.system_name AS system,CASE WHEN discovery.public_notice IS NULL THEN coalesce(w.profile,eco.profile) END AS profile,
  CASE WHEN discovery.public_notice IS NULL THEN w.banner END AS banner,CASE WHEN discovery.public_notice IS NULL THEN w.record
- ELSE jsonb_build_object('geography',discovery.public_notice) END AS record,e.image AS "publishedImage",
- CASE WHEN discovery.public_notice IS NULL THEN coalesce(w.record->>'biome','') ELSE '' END AS biome,coalesce(ar.approved,false) art,h.id holder,h.name "houseName",h.image "houseImage", h.overlord liege,h.open recruiting,c.name controller,
+ ELSE jsonb_build_object('geography',discovery.public_notice) END AS record,
+ discovery.public_notice IS NOT NULL AS "noticeOnly",
+ CASE WHEN discovery.public_notice IS NULL THEN e.image END AS "publishedImage",
+ CASE WHEN discovery.public_notice IS NULL THEN coalesce(w.record->>'biome','') ELSE '' END AS biome,
+ discovery.public_notice IS NULL AND coalesce(ar.approved,false) art,h.id holder,h.name "houseName",h.image "houseImage", h.overlord liege,h.open recruiting,c.name controller,
  CASE WHEN f.holder IS NOT NULL THEN 'Attribué' WHEN discovery.public_notice IS NOT NULL THEN 'Découverte publiée' WHEN NOT atlas_accueil_v51(f.id) THEN 'Zone d’expansion' WHEN w.fief IS NULL THEN 'Monde historique' WHEN r.id IS NOT NULL THEN 'Réservé' WHEN w.opening='ouvert' AND policy.viable AND f.kind='accueil' AND f.controller IS NULL AND (f.system_name=(SELECT home FROM jsonb_to_recordset($3::jsonb) AS b(id text,home text) WHERE b.id=w.banner) OR EXISTS(SELECT FROM reception_passages rp WHERE rp.suzerain=w.banner AND rp.destination=f.system_name AND rp.functional AND rp.permitted AND EXISTS(SELECT FROM jsonb_to_recordset($3::jsonb) AS b(id text,near jsonb) WHERE b.id=w.banner AND b.near ? f.system_name))) THEN 'Disponible' ELSE 'Indisponible' END status
  FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN reception_policies policy ON policy.fief=f.id LEFT JOIN atlas_reviews ar ON ar.asset='p/'||f.id
  LEFT JOIN eco_world_records eco ON eco.fief=f.id AND eco.house=f.holder
@@ -88,7 +92,9 @@ export async function chartedWorlds(db:Db,id?:string) {
   }
   return [...entries.values()].map(w=>{
     const historical=historicNotices.get(w.id),note=referenceWorlds.get(w.id)
-    const sheet=worldSheet(w.id,w.name,w.profile,historical?.localResources??'',note?.geography??historical?.tag??'',w.record.viability)
+    const sheet=w.noticeOnly
+      ? worldSheet(w.id,w.name,'','','')
+      : worldSheet(w.id,w.name,w.profile,historical?.localResources??'',note?.geography??historical?.tag??'',w.record.viability)
     return {...w,sheet}
   }).sort((a,b)=>a.name.localeCompare(b.name,'fr'))
 }

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { publicWorlds } from '../lib/atlas'
+import { NextRequest } from 'next/server'
+import { GET as plate } from '../app/planche/[type]/[id]/route'
+import welcome from '../data/mondes-accueil.json'
+import { chartedWorlds, publicWorlds } from '../lib/atlas'
 import { activeCollectiveClaims, claimableDiscoveries } from '../lib/collective-claims'
 import { pool } from '../lib/db'
 import { profile } from '../lib/professional'
@@ -54,7 +57,7 @@ test('Une revendication dévoile la notice, reste non exclusive et ne donne aucu
     await pool().query("INSERT INTO eco_cycles(number,state) VALUES(3,'ouvert')")
     assert.deepEqual(await activeCollectiveClaims(pool()),[])
     assert.equal((await publicWorlds(pool(),'recette-claim')).length,1)
-    const {frontiers}=atlasOpeningPlan()
+    const {frontiers,selected}=atlasOpeningPlan()
     const expansion=frontiers.find(world=>world.purpose==='expansion')!
     const accueil=frontiers.find(world=>world.purpose==='accueil')!
     for (const target of [expansion,accueil]) {
@@ -70,6 +73,37 @@ test('Une revendication dévoile la notice, reste non exclusive et ne donne aucu
     assert.equal((await activeCollectiveClaims(pool()))[0].world_id,expansion.id)
     assert.equal((await pool().query('SELECT holder,controller FROM fiefs WHERE id=$1',[expansion.id])).rows[0].holder,null)
 
+    const hidden=welcome.find(world=>!selected.has(world.id))!
+    const requestPlate=(type:string)=>plate(new NextRequest('http://127.0.0.1/planche/'+type+'/'+hidden.id),{
+      params:Promise.resolve({type,id:hidden.id}),
+    })
+    assert.deepEqual(await chartedWorlds(pool(),hidden.id),[])
+    for (const type of ['p','paysage']) {
+      const response=await requestPlate(type)
+      assert.equal(response.status,404)
+      assert.equal(response.headers.get('Cache-Control'),'private, no-store')
+    }
+
+    // Publishing the discovery notice alone does not publish the separate catalogue assets.
+    await pool().query("UPDATE atlas_reviews SET approved=true WHERE asset='p/'||$1",[hidden.id])
+    const secondExpedition=randomUUID()
+    await pool().query(`INSERT INTO collective_expeditions_v51(id,leader,cycle,title,scenario,state,phase)
+      VALUES($1,$2,3,'Autre mission achevée',$3,'retour',3)`,[secondExpedition,lord.person,lead])
+    await pool().query(`INSERT INTO collective_missions_v51(expedition,world,stages,registrar,source)
+      VALUES($1,$2,'["un","deux","trois"]',$3,'Seconde mission de recette')`,[secondExpedition,a0,staff.id])
+    await pool().query(`INSERT INTO collective_discoveries_v51
+      (expedition,world,system_name,kind,dossier,public_notice,recognized_at,recognized_by,published_at)
+      VALUES($1,$2,$3,'monde','Relevé de la seconde mission','Notice de la seconde mission',now(),$4,now())`,
+      [secondExpedition,hidden.id,hidden.system,staff.id])
+    const [revealed]=await chartedWorlds(pool(),hidden.id)
+    assert.deepEqual(revealed.record,{geography:'Notice de la seconde mission'})
+    assert.equal(revealed.sheet.alt,'Paysage de '+revealed.name)
+    assert.equal(revealed.sheet.production,'Rendement non consigné')
+    assert.equal(revealed.art,false)
+    const publishedPlate=await requestPlate('paysage')
+    assert.equal(publishedPlate.status,307)
+    assert.equal(publishedPlate.headers.get('Location'),'/art/fresques/terrasses-du-fief.webp')
+    assert.equal((await requestPlate('p')).status,404)
   } finally {
     await closeTestPool(pool())
     await cluster.stop()

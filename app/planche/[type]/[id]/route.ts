@@ -19,7 +19,7 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{type:string;
     const world=(await chartedWorlds(db,id))[0]
     if(!world) return missing()
     if(world.publishedImage) return new Response(null,{status:307,headers:{...headers,Location:'/media/'+world.publishedImage}})
-    if(!Object.hasOwn(landscapes,id)) return new Response(null,{status:307,headers:{...headers,Location:'/art/fresques/terrasses-du-fief.webp'}})
+    if(world.noticeOnly || !Object.hasOwn(landscapes,id)) return new Response(null,{status:307,headers:{...headers,Location:'/art/fresques/terrasses-du-fief.webp'}})
   }
   const key=surface?id:type+'/'+id
   const index=(surface?landscapes:orbits) as unknown as Pack
