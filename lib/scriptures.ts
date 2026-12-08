@@ -46,6 +46,15 @@ export function extractScriptures(body: readonly (readonly string[])[]): Verse[]
 
 export const scriptures=extractScriptures(source.body)
 export const scriptureHref=(verse:Verse)=>'/bibliotheque/ecritures#'+verse.id
+export function scriptureSearchResults(term: string) {
+  if (process.env.OUTRECIEL_V51_EDITORIAL !== '1' || !term.trim()) return []
+  return findScriptures(term).map((verse) => ({
+    href: scriptureHref(verse),
+    title: verse.reference + ' · ' + verse.chapterTitle,
+    detail: verse.text,
+  }))
+}
+
 export function findScriptures(query:string,tradition?:Tradition,chapterKey?:string) {
   const needle=searchForm(query.trim().slice(0,120))
   return scriptures.filter(v=>(!tradition||v.tradition===tradition) &&

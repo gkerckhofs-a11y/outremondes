@@ -10,12 +10,11 @@ export type Book = {
   body: [string, string][]
 }
 let cached: Promise<Book[]> | undefined
-export function books(): Promise<Book[]> {
-  return (cached ??= (async () => {
+export async function books(): Promise<Book[]> {
+  const catalogueBooks = await (cached ??= (async () => {
     const dir = join(process.cwd(), 'data', 'books')
     const names = (await readdir(dir)).filter((n) =>
-      /^(?:monde-[1-9]|regles-(?:i|ii|iii|iv|v|vi|vii))\.json$/.test(n) ||
-      (n === 'monde-10.json' && process.env.OUTRECIEL_V51_EDITORIAL === '1'),
+      /^(?:monde-(?:[1-9]|10)|regles-(?:i|ii|iii|iv|v|vi|vii))\.json$/.test(n),
     )
     const list: Book[] = await Promise.all(
       names.map(async (n) => JSON.parse(await readFile(join(dir, n), 'utf8'))),
@@ -29,4 +28,7 @@ export function books(): Promise<Book[]> {
           : Number(a.slug.slice(6)) - Number(b.slug.slice(6))),
     )
   })())
+  return process.env.OUTRECIEL_V51_EDITORIAL === '1'
+    ? catalogueBooks
+    : catalogueBooks.filter((book) => book.slug !== 'monde-10')
 }

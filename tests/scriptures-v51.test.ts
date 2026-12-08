@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import source from '../data/books/monde-3.json'
-import { extractScriptures, findScriptures, scriptureHref, scriptures, traditions } from '../lib/scriptures'
+import { extractScriptures, findScriptures, scriptureHref, scriptureSearchResults, scriptures, traditions } from '../lib/scriptures'
 import { Scriptures } from '../ui/scriptures'
 
 test('Les Écritures réutilisent les 48 lignes du Livre du Souffle sans modification',()=>{
@@ -33,7 +33,11 @@ test('L’édition demeure fermée hors recette et expose les liens de citation 
   try {
     delete process.env.OUTRECIEL_V51_EDITORIAL
     assert.throws(()=>Scriptures({q:{}}),/NEXT_HTTP_ERROR_FALLBACK;404/)
+    assert.deepEqual(scriptureSearchResults('profaner'), [])
     process.env.OUTRECIEL_V51_EDITORIAL='1'
+    assert.deepEqual(scriptureSearchResults('  '), [])
+    assert.ok(scriptureSearchResults('profaner').some(item =>
+      item.href === '/bibliotheque/ecritures#ilyr-2-1' && item.title.startsWith('Ilyr II, 1')))
     const markup=renderToStaticMarkup(Scriptures({q:{q:'profaner',tradition:'ilyr'}}))
     assert.match(markup,/Ilyr II, 1/)
     assert.match(markup,/bibliotheque\/ecritures#ilyr-2-1/)

@@ -146,6 +146,8 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       {aura && <Panel title="Mon Aura">
         <p><strong>{aura.available} points d’Aura disponibles</strong> · {aura.reserved} réservés · {aura.total} au total</p>
         <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
+        {process.env.OUTRECIEL_V51_EDITORIAL === '1' &&
+          <p><a href="/bibliotheque/monde-10">Lire le Livre du Nexus</a></p>}
         {radiance && <p>Rayonnement publié : <strong>{radiance.tier}</strong> · cycle {radiance.cycle},
           le {new Date(radiance.publishedAt).toLocaleDateString('fr-BE')}.
           {radiance.nextThreshold !== null && <> Prochain palier à {radiance.nextThreshold} points

@@ -3,6 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { after, before, test } from 'node:test'
 import pg from 'pg'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Character } from '../ui/onboarding'
+import { Terminal } from '../ui/workspace'
+import { DeathOffice } from '../ui/aura-death'
 import { restore, snapshot } from '../lib/backup'
 import { auraHistory, awardAura, offerAuraGift, reserveAura, transferAura } from '../lib/aura'
 import { configureApprovedCouncilAuraPoll } from '../lib/aura-votes'
@@ -91,7 +95,22 @@ test('Décès reconnu : dons en attente libérés, Aura détruite, bulletin cons
   const archive=await auraHistory(pool(),f.lord,f.lord.person)
   assert.ok(archive.some(entry=>entry.kind==='aura-décès'))
   await assert.rejects(auraHistory(pool(),f.other,f.lord.person),{code:'aura_accès'})
+  const character = renderToStaticMarkup(await Character({ a: f.lord, q: {} }))
+  assert.match(character, /href="\/jeu\/patrimoine">Consulter les archives de mon Nexus/)
+  const terminal = renderToStaticMarkup(await Terminal({ a: f.lord, section: 'patrimoine' }))
+  assert.match(terminal, /Archives de mon Nexus/)
+  assert.match(terminal, /Retour au Souffle/)
+  assert.doesNotMatch(terminal, /points d’Aura disponibles|Demander la reconnaissance/)
   await checkBooks(pool(),1)
+})
+
+test('La page de la Régie dédiée au Nexus est fermée proprement avant activation', async () => {
+  await pool().query('UPDATE aura_settings SET enabled=false WHERE singleton')
+  try {
+    await assert.rejects(DeathOffice({ a: f.staff }), /NEXT_HTTP_ERROR_FALLBACK;404/)
+  } finally {
+    await pool().query('UPDATE aura_settings SET enabled=true WHERE singleton')
+  }
 })
 
 test('La Régie contrôle la circulation et les concentrations ; aucun joueur ne lit les soldes globaux',async()=>{

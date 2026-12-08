@@ -5,12 +5,13 @@ import { after, before, test } from 'node:test'
 import pg from 'pg'
 import { restore, snapshot } from '../lib/backup'
 import { auraBalance } from '../lib/aura'
+import { decideDeath, requestDeath } from '../lib/aura-death'
 import { claimMeetingSeal, hostMeetingClaims, hostSeal, issueMeetingSeal, meetingSealPreview, revokeMeetingSeal } from '../lib/aura-meetings'
 import { checkBooks } from '../lib/economy-ledger'
 import { encounterAction } from '../lib/encounter-actions'
 import { one, pool, rows, transaction } from '../lib/db'
 import { migrate } from '../lib/setup'
-import { amber, landFixture } from './campagne-terrestre'
+import { amber, landFixture, makeFixtureActor } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
 
 let cluster: Awaited<ReturnType<typeof startCluster>>
@@ -112,6 +113,23 @@ test('Deux présences, code incorrect, invitation absente et hors fenêtre ne cr
   assert.equal((await one(pool(),"SELECT count(*)::int n FROM aura_meeting_claims WHERE event=$1 AND state='rewarded'",[event]))?.n,0)
   await pool().query("UPDATE gn_events SET ends_at=now()-interval '1 minute' WHERE event=$1",[event])
   await assert.rejects(claim(f.member,token), {code:'aura_présence'})
+})
+
+test('Une présence enregistrée compte après un décès reconnu, et les autres primes sont versées', async () => {
+  const surviving = await makeFixtureActor(amber, 'Garde de la rencontre')
+  const event = await meeting([f.officer.id, surviving.id])
+  const seal = await transaction(db => issueMeetingSeal(db, f.lord, event))
+  assert.equal(await claim(f.lord, seal), 'provisional')
+  assert.equal(await claim(f.officer, seal), 'provisional')
+  const request = await transaction(db => requestDeath(db, f.officer, f.officer.person, '', 'oui'))
+  await transaction(db => decideDeath(db, f.staff, request, 'recognized', 'Décès confirmé en recette après le scan de présence.'))
+  assert.equal(await claim(surviving, seal), 'rewarded')
+  assert.equal((await auraBalance(pool(), surviving, surviving.person))?.total, 5)
+  assert.equal((await one(pool(), 'SELECT state FROM aura_meeting_claims WHERE event=$1 AND person=$2',
+    [event, f.officer.person]))?.state, 'forfeited')
+  assert.ok(!(await one(pool(), 'SELECT 1 FROM eco_operations WHERE id=$1',
+    ['aura/attribution/meeting/' + event + '/' + f.officer.person])))
+  await checkBooks(pool(), 1)
 })
 
 test('La reprise après sauvegarde conserve QR, présences et gains sans duplication', async () => {

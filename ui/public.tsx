@@ -48,6 +48,7 @@ import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import { publicPossessionExhibits } from '../lib/possession-qr'
 import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
 import { Scriptures } from './scriptures'
+import { scriptureSearchResults } from '../lib/scriptures'
 import {
   Form,
   Area,
@@ -602,6 +603,9 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
                 <a href="/regles/competences">Consulter une compétence</a>
               </nav>
             )}
+            {book.slug === 'monde-3' && process.env.OUTRECIEL_V51_EDITORIAL === '1' && (
+              <p><a href="/bibliotheque/ecritures">Rechercher un verset dans les Saintes Écritures</a></p>
+            )}
             {(!rules || book.edition > 0) && (
               <p className="meta">
                 {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
@@ -694,6 +698,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     ['planetes','Planètes de l’Atlas', global && term ? (await publicWorlds(db)).filter(w=>foldSearch([w.name,w.system,w.biome].join(' ')).includes(foldSearch(term))).map(w=>({href:'/atlas/'+w.id,title:w.name,detail:[w.system,w.biome].filter(Boolean).join(' · ')})) : []],
     ['maisons','Maisons', global && term ? hs.map(h=>({href:'/maisons/'+h.id,title:h.name})) : []],
     ['mondes', 'Livres du Monde', worldItems],
+    ['ecritures', 'Saintes Écritures du Souffle', filter ? [] : scriptureSearchResults(term)],
     ['guides', 'Guides des règles', guideItems],
     ['wiki', 'Rubriques du wiki', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
       .map(s => ({href: s.href, title: s.section + ' · ' + s.name})) : []],
@@ -725,7 +730,8 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     ],
   ] as const
   const scoped = groups.filter(([key]) =>
-    ['planetes','maisons'].includes(key) ? global : filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero' && key !== 'wiki'),
+    ['planetes','maisons'].includes(key) ? global : filter ? key === filter :
+      !!term || !['guides', 'numero', 'wiki', 'ecritures'].includes(key),
   )
   const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)

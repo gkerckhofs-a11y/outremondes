@@ -78,13 +78,15 @@ export function IllustratedWorldBooks({ books }: { books: Book[] }) {
             kind === 'h' ? [[title, index] as const] : [],
           ),
         )
-        const scene = frescoes.find((f) => f.book === book.slug && sections.has(f.heading))
+        const fresco = frescoes.find((f) => f.book === book.slug && sections.has(f.heading))
+        const heading = fresco?.heading ?? sections.keys().next().value
+        const scene = fresco ?? (heading && illustrationFor(book.slug + '/' + heading))
         return (
           <li key={book.slug}>
             {scene && (
               <a className="volume-thumbnail" href={url} aria-hidden="true" tabIndex={-1}>
                 <img
-                  src={art + scene.file + '-vignette.webp'}
+                  src={('src' in scene && scene.src) || art + scene.file + '-vignette.webp'}
                   alt=""
                   width={scene.width}
                   height={scene.height}
@@ -98,8 +100,8 @@ export function IllustratedWorldBooks({ books }: { books: Book[] }) {
                 {book.title}
               </a>
               {scene && (
-                <a className="volume-passage" href={url + '/p' + sections.get(scene.heading)}>
-                  {scene.heading} <span aria-hidden="true">↗</span>
+                <a className="volume-passage" href={url + '/p' + sections.get(heading!)}>
+                  {heading} <span aria-hidden="true">↗</span>
                 </a>
               )}
             </div>

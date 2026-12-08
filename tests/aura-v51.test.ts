@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { before, after, test } from 'node:test'
 import pg from 'pg'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Today } from '../ui/player-home'
+import { Library } from '../ui/public'
 import { restore, snapshot } from '../lib/backup'
 import { auraBalance, auraHistory, awardAura, awardCycleAura, decideAuraGift, offerAuraGift,
   reserveAura, resolveAura, transferAura } from '../lib/aura'
@@ -26,6 +29,7 @@ after(async () => { if (cluster) { await closeTestPool(pool()); await cluster.st
 test('Aura fermée par défaut, portefeuille privé et C indépendant', async () => {
   const { lord, member } = fixture
   assert.equal(await auraBalance(pool(), lord, lord.person), null)
+  assert.doesNotMatch(renderToStaticMarkup(await Today({ a: lord })), /Ouvrir mon Nexus/)
   await assert.rejects(transaction(db => awardAura(db, lord.person, 5, 'initial/' + lord.person, 'Ouverture')),
     { code: 'aura_inactive' })
   await pool().query('INSERT INTO aura_settings(singleton,enabled) VALUES(true,true)')
@@ -33,9 +37,31 @@ test('Aura fermée par défaut, portefeuille privé et C indépendant', async ()
   await transaction(db => awardAura(db, lord.person, 5, 'initial/' + lord.person, 'Ouverture'))
   await transaction(db => awardAura(db, lord.person, 5, 'initial/' + lord.person, 'Ouverture'))
   assert.deepEqual(await auraBalance(pool(), lord, lord.person), { total: 5, reserved: 0, available: 5, closed: false })
+  const lordHome = renderToStaticMarkup(await Today({ a: lord }))
+  const memberHome = renderToStaticMarkup(await Today({ a: member }))
+  assert.match(lordHome, /<strong>5<\/strong> points d’Aura disponibles/)
+  assert.match(memberHome, /<strong>0<\/strong> points d’Aura disponibles/)
+  assert.match(lordHome, /href="\/jeu\/patrimoine">Ouvrir mon Nexus/)
   await assert.rejects(auraBalance(pool(), member, lord.person), { code: 'aura_accès' })
   assert.equal(await available(pool(), personalAccount(lord.person), 'C'), credits)
   assert.equal((await auraHistory(pool(), lord, lord.person)).length, 1)
+})
+
+test('Les deux recherches trouvent le verset exact seulement quand l’édition de recette est ouverte', async () => {
+  const previous = process.env.OUTRECIEL_V51_EDITORIAL
+  const page = async (global: boolean) => renderToStaticMarkup(await Library({
+    path: ['bibliotheque'], q: { q: 'profaner' }, a: global ? fixture.lord : null, global,
+  }))
+  try {
+    delete process.env.OUTRECIEL_V51_EDITORIAL
+    assert.doesNotMatch(await page(false), /ecritures#ilyr-2-1/)
+    process.env.OUTRECIEL_V51_EDITORIAL = '1'
+    assert.match(await page(false), /ecritures#ilyr-2-1/)
+    assert.match(await page(true), /ecritures\?recherche=profaner#ilyr-2-1/)
+  } finally {
+    if (previous === undefined) delete process.env.OUTRECIEL_V51_EDITORIAL
+    else process.env.OUTRECIEL_V51_EDITORIAL = previous
+  }
 })
 
 test('Transferts concurrents atomiques et idempotents, références incompatibles refusées', async () => {

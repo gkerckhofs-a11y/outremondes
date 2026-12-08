@@ -3,6 +3,7 @@ import { one, pool, rows, type Actor } from '../lib/db'
 import { dailyAgenda, type DailyItem } from '../lib/daily-agenda'
 import { houseRoom } from '../lib/court'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { auraBalance } from '../lib/aura'
 import { rankLabel } from '../lib/identity'
 import { individualModule } from '../lib/individual-modules'
 import { member } from '../lib/politics'
@@ -32,7 +33,7 @@ export async function Today({ a }: { a: Actor }) {
     p = await member(db, a.id)
   if (!p) redirect('/accueil')
   const pilot = await economyTest(db)
-  const [room, profile, day, news, cycle] = await Promise.all([
+  const [room, profile, day, news, cycle, aura] = await Promise.all([
     houseRoom(db, p.house),
     one(
       db,
@@ -45,6 +46,7 @@ export async function Today({ a }: { a: Actor }) {
       'SELECT id,title,publish_at FROM imperial_dispatches WHERE NOT withdrawn AND publish_at<=now() ORDER BY publish_at DESC,id LIMIT 4',
     ),
     pilot ? latestCycle(db) : undefined,
+    auraBalance(db, a, p.person),
   ])
   const title = p.lord ? rankLabel(profile?.state === 'historique' ? 'DUC' : 'LORD', profile?.address) : ''
   return (
@@ -55,6 +57,10 @@ export async function Today({ a }: { a: Actor }) {
       intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Préparation de la campagne'}
     >
       {profile?.portrait && <Portrait id={profile.portrait} name={p.name}/>}
+      {aura && <Panel title="Mon Nexus">
+        <p><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</p>
+        <a href="/jeu/patrimoine">Ouvrir mon Nexus</a>
+      </Panel>}
       <Panel title="Actions en attente">
         <Schedule items={day.actions} empty="Aucune décision à prendre pour le moment." />
         <a href="/jeu/correspondances">Ouvrir mes correspondances</a>

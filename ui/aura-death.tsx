@@ -8,8 +8,8 @@ import { Area, Btn, Empty, Form, Page, Panel } from './shared'
 
 export async function DeathOffice({a}:{a:Actor}) {
   const db=pool()
-  const [requests,overview]=await Promise.all([pendingDeathRequests(db,a),auraOffice(db,a)])
   if(!await auraEnabled(db))notFound()
+  const [requests,overview]=await Promise.all([pendingDeathRequests(db,a),auraOffice(db,a)])
   return <Page title="Décès et Nexus" kicker="Régie de l’Imperium">
     <p><a href="/regie">Retour à la Régie</a></p>
     <Panel title="Circulation de l’Aura · registre privé">

@@ -337,6 +337,12 @@ async function MeetingSeal({ a, event }: { a: Actor; event: string }) {
   const claims = await hostMeetingClaims(db, a, event)
   const url = seal && !seal.revoked ? origin() + fieldDesk + '?sceau=' + seal.token : ''
   const drawing = url ? qrDrawing(url) : null
+  const claimLabels = {
+    rewarded: 'récompensée',
+    capped: 'plafond atteint',
+    forfeited: 'présence enregistrée, prime perdue',
+    provisional: 'provisoire',
+  }
   return <Panel title="Sceau de résonance · présence">
     <p>Les personnages présents et admis peuvent scanner ce QR pendant la rencontre. Le gain éventuel est attribué une seule fois après le minimum de participants prévu.</p>
     {drawing && <figure className="gn-qr">
@@ -347,7 +353,7 @@ async function MeetingSeal({ a, event }: { a: Actor; event: string }) {
     {seal && !seal.revoked ? <Act event={event} op="sceau-révoquer" label="Révoquer ce QR"/> :
       <Act event={event} op="sceau-créer" label="Créer un QR de présence"/>}
     {claims.length>0 && <details className="record"><summary>Présences déclarées ({claims.length})</summary>
-      <ul>{claims.map((claim,i) => <li key={i}>{claim.name} · {claim.state==='rewarded'?'récompensée':claim.state==='capped'?'plafond atteint':'provisoire'}</li>)}</ul>
+      <ul>{claims.map((claim,i) => <li key={i}>{claim.name} · {claimLabels[claim.state]}</li>)}</ul>
     </details>}
   </Panel>
 }

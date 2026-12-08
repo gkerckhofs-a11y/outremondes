@@ -31,7 +31,8 @@ export async function hostMeetingClaims(db: Db, actor: Actor, event: string) {
   const person = await activeGuest(db, actor)
   const view = await eventAccess(db, person, event)
   requireThat(view?.host, 'aura_rencontre', 'La liste de présence appartient à l’organisateur.')
-  return rows(db, `SELECT p.sheet->>'nom' name,c.claimed_at,c.state FROM aura_meeting_claims c
+  return rows<{ name: string; claimed_at: Date; state: 'provisional' | 'rewarded' | 'capped' | 'forfeited' }>(db,
+    `SELECT p.sheet->>'nom' name,c.claimed_at,c.state FROM aura_meeting_claims c
     JOIN people p ON p.id=c.person JOIN gn_events e ON e.event=c.event AND e.revision=c.revision
     WHERE c.event=$1 ORDER BY c.claimed_at,c.person`, [event])
 }
@@ -107,12 +108,21 @@ export async function claimMeetingSeal(db: Db, actor: Actor, token: string) {
   }
   const validCycle = prior?.cycle ?? cycle.number
   if (validCycle !== cycle.number) return prior?.state ?? 'provisional'
-  const participants = await rows(db, `SELECT c.person,c.state FROM aura_meeting_claims c
+  const participants = await rows(db, `SELECT c.person,c.state,d.person IS NOT NULL AS deceased,
+      (p.state='actif' AND a.verified AND NOT a.suspended AND w.closed_at IS NULL) AS eligible
+    FROM aura_meeting_claims c JOIN people p ON p.id=c.person LEFT JOIN accounts a ON a.id=p.account
+    LEFT JOIN aura_wallets w ON w.person=c.person LEFT JOIN aura_death_recognitions d ON d.person=c.person
     WHERE c.event=$1 AND c.cycle=$2 AND c.revision=$3 ORDER BY c.claimed_at,c.person`,
     [seal.event, cycle.number, seal.issued_revision])
   if (participants.length < seal.minimum) return prior?.state ?? 'provisional'
   for (const claim of participants) {
     if (claim.state !== 'provisional') continue
+    if (claim.deceased) {
+      await db.query("UPDATE aura_meeting_claims SET state='forfeited' WHERE event=$1 AND person=$2 AND revision=$3",
+        [seal.event, claim.person, seal.issued_revision])
+      continue
+    }
+    if (!claim.eligible) continue
     const awarded = await one(db, `SELECT count(*)::int count FROM aura_meeting_claims
       WHERE person=$1 AND cycle=$2 AND state='rewarded'`, [claim.person, cycle.number])
     const alreadyEvent = await one(db, `SELECT 1 FROM aura_meeting_claims
