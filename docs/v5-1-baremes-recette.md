@@ -31,6 +31,7 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Relevé de vestige et étude de liaison | 3 chacun | Coût de recette choisi par Guillaume. Le chercheur réserve le montant dans son Nexus et le paie une seule fois au lancement. Le mécène finance séparément 3 crédits, 2 alliages et 1 Nacre. Politiques fermées par défaut. |
 | Autre recherche significative ou exceptionnelle | 2 à 5 ou 7 | Proposition à définir par modèle. |
 | Analyse approfondie d’un support | 3 | Barème validé pour la recette. Dans les salons et sur les cartons de rencontre, l’analyste paie à la révélation du résultat préparé par la Régie. La lecture simple reste gratuite. Politique fermée par défaut. |
+| Étude cartographique à deux | 3 pour le cartographe | Barème validé pour la recette. Le partenaire consent au relevé et ne paie aucune Aura. Le débit intervient à l’achèvement. 2 crédits et 1 alliage sont réservés séparément. Politique fermée par défaut. |
 | Autre enquête ou expertise significative | 2 à 5 | Proposition par modèle. |
 | Sabotage à effet mécanique | 3 à 8 | Proposition, après définition du modèle et des consentements. |
 | Autre action complexe de métier | 1 à 5 | Proposition, classification des actes du moteur encore requise. |
@@ -63,8 +64,8 @@ Les mises successives sont secrètes et définitives. Une unité d’Aura engag�
 | Expédition standard | 8 Aura au départ, 2 crédits + 1 unité de vivres + 1 alliage par phase sur trois phases | Codé en recette. Passages existants sur devis séparé. Les frais supplémentaires de scénario nécessitent un consentement et restent à intégrer. |
 | Retour après la première phase | 8 Aura et coût de la première phase consommés | Recette vérifiée. Le reliquat matériel est libéré au dépôt d’origine. |
 | Réserve d’accueil et cibles connues | 4 accueils et 4 expansions par duché | Répartition validée. Recette avec un monde par profil de production dans chaque groupe. |
-| Revendication officielle | 2 cycles | Durée d’essai codée, déclaration publique et non exclusive. |
-| Résistance neutre | 1 par défaut, 2 ou 3 selon le monde | Réglage des cibles connues et simulation en Régie. Cinq rapports de force vérifiés dans le résolveur. Les ordres d’assaut contre la frontière restent à raccorder. |
+| Revendication officielle | 2 cycles | Durée d’essai codée, déclaration publique et non exclusive, renouvelable au dernier cycle si les conditions restent réunies. |
+| Résistance neutre | 1 par défaut, 2 ou 3 selon le monde | Réglage des cibles connues et simulation en Régie. Cinq rapports de force vérifiés dans le résolveur. La résistance est prise en compte dans les assauts autorisés. |
 | Installation et occupation | 4 crédits + 2 unités de vivres + 2 alliages pour le chantier, 1 crédit de fret local, 1 crédit de réserve d’occupation | Montants expérimentaux. Après un assaut terrestre local, le chantier requiert un cycle au minimum, une garnison entretenue, un dépôt relié et la charte enregistrée. Investiture automatique à la clôture selon la décision de Guillaume. Rendement à l’ouverture suivante. |
 | Chantier embarqué | Tarif existant d’un passage militaire, matériel embarqué avec les cohortes | Guillaume valide le même visa des Passeurs. La recette embarque aussi une ration d’entretien par cohorte. Le chantier et les vivres sont déchargés après la prise, sans fret local supplémentaire. |
 | Trésor diocésain | Dons, dépenses et pactes à montant signé en ressources ou crédits | Codés en recette, avec fonds et dépôts existants. |

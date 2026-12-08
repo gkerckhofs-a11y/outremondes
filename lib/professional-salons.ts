@@ -67,7 +67,8 @@ export async function salonCard(db: Db, person: string, id: string) {
     return
   const notes = await rows(db, `SELECT n.skill,n.note,NOT(n.skill=ANY(p.skills)) AND EXISTS(SELECT FROM gn_shares s WHERE s.card=$5 AND s.person=p.id AND s.skill=n.skill) AS transmitted FROM pro_notes n JOIN pro_players p ON p.id=$1 WHERE n.card=$2 AND
     (n.skill=ANY(p.skills) OR $3 AND $4::uuid IS NULL AND NOT EXISTS(SELECT FROM gn_editions WHERE card=$5) OR EXISTS(SELECT FROM gn_shares s WHERE s.card=$5 AND s.person=p.id AND s.skill=n.skill)) ORDER BY n.skill`, [person, v.model || v.id, v.owner === person, v.model, v.id])
-  const reading = await one(db, 'SELECT id,state,result FROM pro_analyses WHERE card=$1 AND person=$2 ORDER BY cycle DESC,id DESC LIMIT 1', [id, person])
+  const reading = await one(db, `SELECT id,state,result FROM pro_analyses WHERE card=$1 AND person=$2
+    ORDER BY cycle DESC,(state IN ('engagée','résolue')) DESC,id DESC LIMIT 1`, [id, person])
   return { ...v, notes, reading }
 }
 export async function salon(db: Db, p: Professional, f: Fields) {

@@ -1,6 +1,12 @@
+import { auraEnabled, resolveAura } from './aura'
+import { pilotPremium } from './premium'
+import { prepareProfessionalAura, professionalAuraPrice, releaseProfessionalAura } from './professional-aura'
 import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { authority, houseAccount, available, economyTest, openForOrders, personalAccount, post } from './economy-ledger'
 import { amount, current, escrow, finishSlots, mayContact, payerFor, profile, reserveSlot, stillPayer, uuid, writing, type Professional } from './professional'
+const studyAuraCode = 'etude-cartographique'
+export const studyAuraPrice = (db: Db) => professionalAuraPrice(db, studyAuraCode)
+
 const costs = (depot: string) => [{ asset: 'C' as const, units: 2 }, { asset: 'A' as const, units: 1, fief: depot }]
 const canRead = (db: Db, lead: string, person: string) => one(db, 'SELECT 1 FROM pro_lead_readers WHERE lead=$1 AND person=$2', [lead, person])
 async function mayUseDepot(db: Db, person: string, id: string) {
@@ -39,7 +45,8 @@ export async function administerLead(db: Db, a: Actor, f: Fields) {
 }
 export async function study(db: Db, a: Actor, p: Professional, f: Fields) {
   const id = uuid(f.id), n = await openForOrders(db, Number(f.cycle))
-  const s = await one(db, 'SELECT * FROM pro_studies WHERE id=$1', [id])
+  const s = await one(db, `SELECT s.*,d.reservation,r.state AS aura_state FROM pro_studies s LEFT JOIN study_aura_funding_v51 d ON d.study=s.id
+    LEFT JOIN aura_reservations r ON r.reference=d.reservation WHERE s.id=$1`, [id])
   if (f.operation === 'proposer-étude') {
     const lead = await one(db, 'SELECT id,title,degree FROM pro_leads WHERE id=$1', [uuid(f.piste)])
     requireThat(lead && await canRead(db, lead.id, p.id) && lead.degree < 3 && p.skills.includes('CARTOGRAPHIE'), 'piste', 'Une piste connue et la compétence Cartographie sont nécessaires.')
@@ -52,7 +59,10 @@ export async function study(db: Db, a: Actor, p: Professional, f: Fields) {
       requireThat(s.cartographer === p.id && s.lead === lead.id && s.partner === other.id && s.cycle === n && s.payer === payer && s.depot === depot, 'étude', 'Cette référence est déjà utilisée.')
       return
     }
+    const reservation = 'etude/' + id
+    const terms = await prepareProfessionalAura(db, p, n, f, studyAuraCode, reservation)
     await db.query('INSERT INTO pro_studies(id,lead,step,cycle,cartographer,partner,payer,depot) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [id, lead.id, lead.degree + 1, n, p.id, other.id, payer, depot])
+    if (terms) await db.query('INSERT INTO study_aura_funding_v51 VALUES($1,$2,$3)', [id, reservation, terms.version])
     await writing(db, p, other.id, 'Invitation à une étude locale', 'Une proposition d’étude commune vous attend dans les Comptoirs professionnels.')
     return
   }
@@ -62,6 +72,7 @@ export async function study(db: Db, a: Actor, p: Professional, f: Fields) {
     requireThat(['proposée', 'réservée'].includes(s.state), 'étude', 'Cette étude est close.')
     if (s.state === 'réservée')
       await escrow(db, n, id, 'étude', 'rendre', s.payer, 'puits:étude', costs(s.depot))
+    if (s.reservation) await releaseProfessionalAura(db, s.reservation)
     await finishSlots(db, n, 'étude', id, false)
     await db.query("UPDATE pro_studies SET state='annulée',revision=revision+1 WHERE id=$1", [id])
     return
@@ -69,7 +80,12 @@ export async function study(db: Db, a: Actor, p: Professional, f: Fields) {
   const lead = await one(db, 'SELECT degree FROM pro_leads WHERE id=$1', [s.lead])
   requireThat(p.id === s.partner && s.state === 'proposée' && lead?.degree + 1 === s.step && await studyRights(db, s) &&
     !await one(db, "SELECT 1 FROM pro_studies WHERE lead=$1 AND step=$2 AND state IN ('réservée','achevée')", [s.lead, s.step]), 'étude', 'Les participants, le degré et leurs autorisations doivent être disponibles.')
-  await reserveSlot(db, n, [s.cartographer, s.partner], 'étude', id)
+  if (s.reservation) {
+    requireThat(s.aura_state === 'reserved' && await auraEnabled(db), 'aura_réservation', 'La réservation du cartographe doit être active.')
+    requireThat(await pilotPremium(db, 'individuel', p.account, n), 'premium_individuel', 'Cette activité requiert le droit individuel pour ce cycle.')
+  } else {
+    await reserveSlot(db, n, [s.cartographer, s.partner], 'étude', id)
+  }
   await escrow(db, n, id, 'étude', 'réserver', s.payer, 'puits:étude', costs(s.depot))
   await db.query("UPDATE pro_studies SET state='réservée',partner_skill=$2,revision=revision+1 WHERE id=$1", [id, p.skills.includes('RECHERCHE') ? 'RECHERCHE' : 'NAVIGATION'])
 }
@@ -80,20 +96,32 @@ async function studyRights(db: Db, s: Record<string, any>) {
     await canRead(db, s.lead, s.cartographer) && await canRead(db, s.lead, s.partner)
 }
 export async function sealStudies(db: Db, n: number) {
-  for (const s of await rows(db, "SELECT * FROM pro_studies WHERE cycle=$1 AND state IN ('réservée','proposée') ORDER BY id", [n])) {
-    const ok = s.state === 'réservée' && await studyRights(db, s) && Number((await one(db, `SELECT count(*) n FROM pro_slots WHERE cycle=$1 AND ref=$2 AND kind='étude'
-      AND state='réservée' AND person=ANY($3::uuid[])`, [n, s.id, [s.cartographer, s.partner]]))!.n) === 2
+  for (const s of await rows(db, `SELECT s.*,d.reservation,r.state AS aura_state FROM pro_studies s LEFT JOIN study_aura_funding_v51 d ON d.study=s.id
+    LEFT JOIN aura_reservations r ON r.reference=d.reservation WHERE s.cycle=$1 AND s.state IN ('réservée','proposée') ORDER BY s.id`, [n])) {
+    const ok = s.state === 'réservée' && await studyRights(db, s) && (s.reservation ?
+      s.aura_state === 'reserved' && await auraEnabled(db) :
+      Number((await one(db, `SELECT count(*) n FROM pro_slots WHERE cycle=$1 AND ref=$2 AND kind='étude'
+        AND state='réservée' AND person=ANY($3::uuid[])`, [n, s.id, [s.cartographer, s.partner]]))!.n) === 2)
     await db.query("INSERT INTO pro_seals VALUES($1,'étude',$2,$3,$4)", [n, s.id, Boolean(ok), ok ? '' : 'Accords, actions ou autorisations incomplets au gel.'])
   }
 }
 export async function settleStudies(db: Db, n: number) {
   const results = []
-  for (const s of await rows(db, `SELECT t.*,z.accepted,l.stages[t.step] AS revelation,l.title FROM pro_studies t
-    JOIN pro_seals z ON z.ref=t.id AND z.kind='étude' JOIN pro_leads l ON l.id=t.lead WHERE z.cycle=$1 ORDER BY t.id`, [n])) {
+  for (const s of await rows(db, `SELECT t.*,z.accepted,l.stages[t.step] AS revelation,l.title,d.reservation,r.state AS aura_state FROM pro_studies t
+    JOIN pro_seals z ON z.ref=t.id AND z.kind='étude' JOIN pro_leads l ON l.id=t.lead
+    LEFT JOIN study_aura_funding_v51 d ON d.study=t.id LEFT JOIN aura_reservations r ON r.reference=d.reservation
+    WHERE z.cycle=$1 ORDER BY t.id`, [n])) {
+    let accepted = s.accepted
+    if (s.reservation) {
+      const cartographer = accepted && await profile(db, s.cartographer)
+      accepted = Boolean(cartographer && s.aura_state === 'reserved' && await auraEnabled(db) && await studyRights(db, s))
+      if (accepted && cartographer) await resolveAura(db, { id: cartographer.account, elevated: false }, s.cartographer, s.reservation, 'committed')
+      else await releaseProfessionalAura(db, s.reservation)
+    }
     if (s.state === 'réservée')
-      await escrow(db, n, s.id, 'étude', s.accepted ? 'régler' : 'rendre', s.payer, 'puits:étude', costs(s.depot))
-    await finishSlots(db, n, 'étude', s.id, s.accepted)
-    if (s.accepted) {
+      await escrow(db, n, s.id, 'étude', accepted ? 'régler' : 'rendre', s.payer, 'puits:étude', costs(s.depot))
+    await finishSlots(db, n, 'étude', s.id, accepted)
+    if (accepted) {
       const updated = await db.query('UPDATE pro_leads SET degree=degree+1 WHERE id=$1 AND degree=$2', [s.lead, s.step - 1])
       requireThat(updated.rowCount === 1, 'piste', 'Le degré de la piste ne correspond plus à l’étude gelée.')
       for (const [person, skill] of [[s.cartographer, 'CARTOGRAPHIE'], [s.partner, s.partner_skill]]) {
@@ -103,8 +131,8 @@ export async function settleStudies(db: Db, n: number) {
         await db.query('INSERT INTO pro_marks(person,cycle,evidence) VALUES($1,$2,$3) ON CONFLICT(person,cycle) DO NOTHING', [person, n, source])
       }
     }
-    await db.query('UPDATE pro_studies SET state=$2,result=$3,revision=revision+1 WHERE id=$1', [s.id, s.accepted ? 'achevée' : 'expirée', s.accepted ? s.revelation : ''])
-    results.push({ étude: s.id, résultat: s.accepted ? 'achevée' : 'expirée', degré: s.accepted ? s.step : null })
+    await db.query('UPDATE pro_studies SET state=$2,result=$3,revision=revision+1 WHERE id=$1', [s.id, accepted ? 'achevée' : 'expirée', accepted ? s.revelation : ''])
+    results.push({ étude: s.id, résultat: accepted ? 'achevée' : 'expirée', degré: accepted ? s.step : null })
   }
   return results
 }

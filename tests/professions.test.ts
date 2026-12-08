@@ -588,7 +588,7 @@ test('Analyse approfondie · révélation privée débitée une seule fois à l�
   const db = pool(), n = 19, scholar = f.scholar
   await publishStep(f.staff, n, 'ouvrir')
   const model = (await one(db, "SELECT id,finding FROM pro_cards WHERE registrar IS NOT NULL AND technique='ANALYSE' ORDER BY id LIMIT 1"))!
-  const card = randomUUID(), id = randomUUID()
+  const card = randomUUID(), id = 'ffff0000-0000-4000-8000-000000000001'
   await play(f.artist, { operation: 'ouvrir-modèle', id: card, modele: model.id })
   await play(f.artist, { operation: 'inviter-salon', id: randomUUID(), support: card, personne: scholar.person })
   const form = { operation: 'analyse-support', id, support: card, cycle: String(n), aura_points: '3', aura_accord: 'oui', aura_version: 'V5.1-essai-1' }
@@ -603,7 +603,7 @@ test('Analyse approfondie · révélation privée débitée une seule fois à l�
   await play(scholar, { operation: 'retirer-analyse', id, support: card, cycle: String(n) })
   assert.equal((await wallet())?.reserved, 0)
   assert.equal((await wallet())?.total, initial)
-  const second = randomUUID()
+  const second = '00000000-0000-4000-8000-000000000001'
   await play(scholar, { ...form, id: second })
   assert.equal((await salonCard(db, scholar.person, card))?.reading?.result, '')
   await freeze(f.staff, n)
@@ -612,6 +612,46 @@ test('Analyse approfondie · révélation privée débitée une seule fois à l�
   assert.equal((await salonCard(db, scholar.person, card))?.reading?.result, model.finding)
   assert.equal((await salonCard(db, f.artist.person, card))?.reading, undefined)
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/analyse/' + second]), 1)
+})
+test('Étude cartographique · le cartographe paie le relevé achevé et le partenaire ne paie aucune Aura', async () => {
+  const { awardAura, auraBalance } = await import('../lib/aura')
+  const { post } = await import('../lib/economy-ledger')
+  const db = pool(), n = 20, cart = f.cartographer, partner = f.scholar
+  await publishStep(f.staff, n, 'ouvrir')
+  await transaction(async c => {
+    await awardAura(c, cart.person, 8, 'recette/cartographie', 'Recette cartographique', n)
+    await post(c, { id: 'mécénat-cartographique', cycle: n, kind: 'scénario', label: 'Commandite de cartographie', detail: {} },
+      [{ asset: 'A', units: 1, fief: a0, from: 'source:scénario', to: houseAccount(amber) }])
+  })
+  const wallet = (p: typeof cart) => auraBalance(db, p, p.person)
+  const initial = (await wallet(cart))!.total, freePartner = (await wallet(partner))!.total
+  const lead = randomUUID(), id = randomUUID(), unsigned = randomUUID()
+  await greffe(f.staff, { operation: 'préparer-piste', id: lead, titre: 'Les balises des verrières', indice: 'Deux routes à comparer.',
+    source: 'Cahier de campagne', degre1: 'Un relevé des deux routes.', degre2: 'Le trajet principal réapparaît.', degre3: 'Les bornes d’accès sont reconnues.' })
+  for (const p of [cart, partner]) await greffe(f.staff, { operation: 'confier-piste', id: lead, personne: p.person })
+  const proposal = { ...studyFields(id, lead, partner, n), aura_accord: 'oui', aura_points: '3', aura_version: 'V5.1-essai-1' }
+  await assert.rejects(play(cart, proposal), /barème/)
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code='etude-cartographique'")
+  await assert.rejects(play(cart, { ...proposal, aura_version: 'ancienne' }), /confirmez/)
+  await play(cart, proposal)
+  await play(cart, proposal)
+  await play(cart, { ...proposal, id: unsigned })
+  const accept = { operation: 'accepter-étude', cycle: String(n), id, version: '1' }
+  await assert.rejects(play(cart, accept), /participants/)
+  await play(partner, accept)
+  assert.equal((await wallet(cart))?.reserved, 6)
+  assert.equal((await wallet(partner))?.reserved, 0)
+  await freeze(f.staff, n)
+  await simulate(n, 'publier')
+  assert.equal((await wallet(cart))?.total, initial)
+  await publishStep(f.staff, n, 'publier')
+  assert.equal((await wallet(cart))?.total, initial - 3)
+  assert.equal((await wallet(cart))?.reserved, 0)
+  assert.equal((await wallet(partner))?.total, freePartner)
+  assert.equal((await one(db, 'SELECT result FROM pro_studies WHERE id=$1', [id]))?.result, 'Un relevé des deux routes.')
+  assert.equal((await one(db, 'SELECT state FROM pro_studies WHERE id=$1', [unsigned]))?.state, 'expirée')
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/etude/' + id]), 1)
+  assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [id]), 0)
 })
 test('Une sauvegarde complète restaure les actes professionnels, les arbres de droits et les dossiers confidentiels', async () => {
   const { default: pg } = await import('pg'), { readFile, readdir } = await import('node:fs/promises')
@@ -625,7 +665,7 @@ test('Une sauvegarde complète restaure les actes professionnels, les arbres de 
     await dest.query("INSERT INTO campaign(kind) VALUES('test')")
     await restore(dest, copy)
     const reloaded = await snapshot(dest)
-    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51'].includes(k)))
+    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51','study_aura_funding_v51'].includes(k)))
       assert.deepEqual(reloaded.data[table], copy.data[table], table)
   }
   finally {

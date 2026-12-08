@@ -1,6 +1,6 @@
 import { one, pool, rows } from '../lib/db'
 import { authority } from '../lib/economy-ledger'
-import { auraEnabled } from '../lib/aura'
+import { studyAuraPrice } from '../lib/professional-exploration'
 import { CollectiveDesk } from './collective-expeditions'
 import { guilds } from '../lib/professional'
 import { artAuraPrice, artRights, representsHouse } from '../lib/professional-arts'
@@ -27,10 +27,11 @@ export async function GuildDesk({ p }: Desk) {
 }
 export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0
-  const aura = await auraEnabled(db)
+  const studyPrice = await studyAuraPrice(db), studyTerms = studyPrice?.terms
   const leads = await rows(db, `SELECT l.id,l.title,l.brief,l.degree FROM pro_leads l JOIN pro_lead_readers r ON r.lead=l.id AND r.person=$1 ORDER BY l.title`, [p.id])
-  const studies = await rows(db, `SELECT s.*,l.title,c.sheet->>'nom' carto,z.sheet->>'nom' savant FROM pro_studies s JOIN pro_leads l ON l.id=s.lead
-    JOIN people c ON c.id=s.cartographer JOIN people z ON z.id=s.partner WHERE s.cartographer=$1 OR s.partner=$1 ORDER BY s.cycle DESC,s.id`, [p.id])
+  const studies = await rows(db, `SELECT s.*,l.title,c.sheet->>'nom' carto,z.sheet->>'nom' savant,held.state AS aura_state,held.amount AS aura_cost
+    FROM pro_studies s JOIN pro_leads l ON l.id=s.lead JOIN people c ON c.id=s.cartographer JOIN people z ON z.id=s.partner
+    LEFT JOIN study_aura_funding_v51 d ON d.study=s.id LEFT JOIN aura_reservations held ON held.reference=d.reservation WHERE s.cartographer=$1 OR s.partner=$1 ORDER BY s.cycle DESC,s.id`, [p.id])
   const canManage = (await authority(db, a, p.house)).manage
   const dossiers = await rows(db, `SELECT l.id,l.title,l.recognition,r.transferable,'personnel' AS owner FROM pro_dossier_rights r JOIN pro_leads l ON l.id=r.lead WHERE r.person=$1
     UNION ALL SELECT l.id,l.title,l.recognition,r.transferable,'maison' FROM pro_house_dossiers r JOIN pro_leads l ON l.id=r.lead WHERE r.house=$2 AND $3 ORDER BY title,id,owner`, [p.id, p.house, canManage])
@@ -40,24 +41,28 @@ export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
   const pay: Options = [['personnel', 'Ma bourse et mes alliages']]
   if (canManage) pay.push(['maison', 'Trésorerie et dépôt de ma Maison'])
   const contacts = await rows(db, 'SELECT id,name FROM pro_players WHERE id<>$1 AND (published OR house=$2) ORDER BY name,id', [p.id, p.house])
-  return <><CollectiveDesk p={p} a={a} cycle={cycle}/><Panel title="Mes pistes d’exploration">{aura && <p>Les études professionnelles à effet mécanique attendent leur barème d’Aura. Les pistes et relevés déjà obtenus restent consultables ; les petits sites personnels se jouent dans les expéditions individuelles sans coût d’Aura.</p>}{!leads.length && <Empty>Aucune piste ne vous a encore été confiée.</Empty>}
+  return <><CollectiveDesk p={p} a={a} cycle={cycle}/><Panel title="Mes pistes d’exploration">{studyPrice && !studyTerms && <p>Les études cartographiques attendent l’ouverture de leur barème. Les petits sites des expéditions individuelles restent gratuits en Aura.</p>}{!leads.length && <Empty>Aucune piste ne vous a encore été confiée.</Empty>}
     {await Promise.all(leads.map(async l => {
       const partners = await rows(db, `SELECT pp.id,pp.name FROM pro_players pp JOIN pro_lead_readers r ON r.person=pp.id
         WHERE r.lead=$1 AND pp.id<>$2 AND (pp.published OR pp.house=$3 OR EXISTS(SELECT FROM pro_listings a WHERE a.person=pp.id AND a.active AND a.kind='service' AND a.skill IN ('RECHERCHE','NAVIGATION')))
         AND pp.skills && ARRAY['RECHERCHE','NAVIGATION'] AND NOT EXISTS(SELECT 1 FROM social_blocks b JOIN people me ON me.id=$2
         WHERE (b.owner=me.account AND b.contact=pp.account) OR (b.contact=me.account AND b.owner=pp.account)) ORDER BY pp.name`, [l.id, p.id, p.house])
       return <article className="article" key={l.id}><h3>{l.title}</h3><p>{l.brief}</p><p>{l.degree} degré{l.degree > 1 ? 's' : ''} sur 3 reconnus.</p>
-        {!aura && cycle?.trading && l.degree < 3 && p.skills.includes('CARTOGRAPHIE') && (partners.length && depots.length ? <details className="record"><summary>Composer une équipe</summary>
-          <Act op="proposer-étude" view="expeditions" values={{ cycle: n, piste: l.id }} label="Inviter le partenaire">
+        {(!studyPrice || studyTerms) && cycle?.trading && l.degree < 3 && p.skills.includes('CARTOGRAPHIE') && (partners.length && depots.length ? <details className="record"><summary>Composer une équipe</summary>
+          <Act op="proposer-étude" view="expeditions" values={{ cycle: n, piste: l.id, ...(studyTerms && { aura_version: studyTerms.version, aura_points: studyTerms.points }) }} label="Inviter le partenaire">
             <Select name="partenaire" label="Partenaire de recherche ou de navigation" items={partners.map(x => [x.id, x.name])} required />
             <Select name="depot" label="Dépôt d’alliages" items={depots.map(x => [x.id, x.name])} required />
             <Select name="compte" label="Financement de l’étude" items={pay} empty={null} />
-            <p>Étude locale · 2 crédits et 1 alliage. L’accord du partenaire réserve ces ressources et {paPrices ? `${paPrices.étude} PA par participant` : 'l’action personnelle des deux participants'}.</p>
+            {studyTerms && <Decision name="aura_accord" label={`Je réserve ${studyTerms.points} points d’Aura pour le relevé. Mon partenaire ne paie aucun point d’Aura.`} />}
+            <p>Étude locale · 2 crédits et 1 alliage. {studyTerms ? 'L’accord du partenaire réserve les ressources. L’Aura du cartographe est débitée si le relevé est achevé.' : `L’accord du partenaire réserve ces ressources et ${paPrices ? `${paPrices.étude} PA par participant` : 'l’action personnelle des deux participants'}.`}</p>
           </Act></details> : <p>Un partenaire habilité et un dépôt sont nécessaires pour préparer l’étude.</p>)}</article>
     }))}</Panel>
     <Panel title="Études de mon équipe">{!studies.length && <Empty>Aucune étude en cours.</Empty>}{studies.map(s => <article key={s.id} className="article">
       <h3>{s.title} · degré {s.step}</h3><p>{s.carto} et {s.savant} · cycle {s.cycle} · {s.state}</p>{s.result && <p>{s.result}</p>}
-      {!aura && cycle?.trading && s.cycle === n && s.state === 'proposée' && s.partner === p.id && <Act op="accepter-étude" view="expeditions" row={s} values={{ cycle: n }} label={paPrices ? `Accepter · ${paPrices.étude} PA par participant` : 'Accepter et réserver nos deux actions'} />}
+      {(s.aura_cost ? studyPrice && s.aura_state === 'reserved' : !studyPrice) && cycle?.trading && s.cycle === n && s.state === 'proposée' && s.partner === p.id &&
+        <Act op="accepter-étude" view="expeditions" row={s} values={{ cycle: n }} label={s.aura_cost ? 'Accepter l’étude' : paPrices ? `Accepter · ${paPrices.étude} PA par participant` : 'Accepter et réserver nos deux actions'}>
+          {s.aura_cost && <p>Le cartographe a réservé {s.aura_cost} points d’Aura. Votre participation ne coûte aucun point d’Aura.</p>}
+        </Act>}
       {cycle?.trading && s.cycle === n && ['proposée', 'réservée'].includes(s.state) && <Act op="annuler-étude" view="expeditions" row={s} values={{ cycle: n }} label="Retirer ma participation" />}
     </article>)}</Panel>
     <Panel title="Bourse des découvertes">{!dossiers.length && !sales.length && <Empty>Les relevés reconnus et les offres qui vous sont destinées apparaîtront ici.</Empty>}
