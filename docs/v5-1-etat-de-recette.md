@@ -24,6 +24,7 @@ Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fourn
 | 3 — renseignement exact | `064-aura-renseignement-essai-v51.sql` propose 3 I par mission en recette, politique désactivée par défaut. L’agent autorisé voit le montant et confirme sa version ; la mission garde son coût C, son plafond d’une mission/cycle, son rapport privé et son blocage. Débit I atomique et définitif avec l’acte ; anciens rapports PA conservés. Prix public à valider dans la matrice complète. |
 | 3 — actes professionnels | Le fallback gratuit de `reserveSlot` est fermé sous Aura pour les actions professionnelles à effet mécanique non classifiées. Seul l’atelier ordinaire y passe explicitement. Les Comptoirs masquent maintenant les offres de signature ou lancement de recherche, étude, œuvre à effet, analyse approfondie et commande significative sous Aura, avec une explication visible. Les dossiers, annulations, lecture et services ordinaires restent accessibles. Les politiques de coûts, réservations, clôtures et recettes des actes significatifs restent à coder avant activation publique. |
 | 4 — Atlas filtré en recette | `npm run audit:atlas-v51` vérifie sans écriture les 25 historiques, les 48 nouveaux proposés et les droits ou publications acquis hors liste. `065-atlas-filtre-v51.sql` ajoute un filtre désactivé par défaut ; `prepareAtlasVisibility` refuse de l'ouvrir hors campagne de test ou en présence d'un conflit. En recette isolée, Atlas et carte de guerre affichent 73 mondes après activation, sans point indiquant le nombre des 72 cachés ; le choix du premier fief suit le même filtre. Les titres, réservations, publications et sites militaires existants restent visibles. Audit de la campagne réelle, remplacement des mondes conflictuels, confidentialité des autres surfaces et parcours de découverte restent à faire avant mise en service. |
+| 4 — équipage collectif | `066-expeditions-collectives-v51.sql` crée les dossiers de mission et les invitations avec consentement explicite et états bornés. Aucun appareillage, débit, récompense ni scénario n'est encore exposé : le service et la salle de jeu restent à coder. |
 | 2 — correspondances | Don optionnel joint à une missive : réservation à l’envoi, acceptation, refus ou retrait avant réception ; transaction conservatrice et interface limitée aux deux parties. |
 | 2 — rencontres | `migrations/053-aura-rencontres-v51.sql` et `lib/aura-meetings.ts` ajoutent un QR distinct des supports. Jeton opaque révocable et lié à la version du carton, invitation et fenêtre contrôlées, attribution idempotente et liste de présences privée pour l’organisateur. Un changement de version invalide les anciens scans provisoires sans effacer leur historique. `migrations/056-aura-bareme-valide-v51.sql` consigne le barème validé, désactivé par défaut. |
 | 2 — scrutins politiques | `migrations/054-aura-scrutins-v51.sql` et `lib/aura-votes.ts` ajoutent une politique par scrutin, sans conversion des bulletins existants. Électorat actuel conservé, mises privées successives et irréversibles, abstention gratuite, quorum en personnes, seuil pondéré et résultat à la clôture. Les deux Chambres restent séparées. Le barème validé pour Conseils de Maison et Chambres dispose d’une configuration explicite, sans bascule automatique des scrutins. |
@@ -37,32 +38,165 @@ Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fourn
 | Lot | Écart |
 |---|---|
 | 0 | Confronter la branche au déploiement réel, inventorier les éditions actives et les droits en cours ; préparer le plan de migration et le retour arrière. |
-| 1 | La demande explicite, la décision motivée, le solde retourné au Souffle, les engagements ouverts résolus et l’archive privée sont codés en recette. Le transfert concurrent et la sauvegarde/restauration après décès ont une recette ciblée ; intégrer les procédures successorales et les simulations multi-modules avant activation coordonnée. |
-| 2 | Homologuer la matrice des scrutins (institutions, électorats, quorum, majorité, départage, publication), étendre le moteur aux institutions non politiques et traiter l’annulation administrative. Étendre le rayonnement aux autres vues de membres habilités et homologuer ses seuils ; la publication différée globale et la fiche des personnages publics sont codées. Pour les QR, définir la procédure de rattrapage hors réseau et les contrôles d’abus avant activation. Les procédures constitutionnelles demandent homologation (§26). |
-| 3 | L’atelier ordinaire et les petits sites personnels fonctionnent sans PA ni coût Aura. Le renseignement exact a une politique d’essai désactivée par défaut. Classifier les autres actes professionnels importants, puis coder leurs coûts et clôtures sans débiter le RP ni la production courante. Conserver les journaux antérieurs. Compléter le corpus et les offices religieux. |
-| 4–5 | Institutions religieuses, Atlas filtré, expéditions multijoueurs, découverte et guerre avec coûts et récompenses uniques. |
-| É | Raccorder les neuf Livres du Monde, règles, Charte, accueil, recherche globale, liens, images et éditions publiées ; finaliser la validation artistique des Écritures. Garder l’Oracle désactivé (§23). |
-| 6 | Simulations R, EXP, REL, N et X de la V5.1, sécurité, accessibilité, sauvegarde/restauration, cohérence intégrée. |
-
-## Inventaire PA vérifié pour la migration
-
-| Parcours | Dépendance constatée dans le pilote | État sous Aura en recette |
-|---|---|---|
-| Comptoirs professionnels (`lib/professional.ts`, `lib/individual-pa.ts`) | Le module PA, quand il est ouvert, débite un barème et conserve des créneaux. Sans PA, le mode de droit individuel conserve une action par cycle avec un créneau gratuit. | Préserver le créneau et les autres droits ; classer chaque action avant d’attribuer un coût en Aura. Aucun montant automatique déduit des anciens PA. |
-| Ateliers (`lib/workshops.ts`) | Sous l’ancien régime, la préparation exige PA, possessions, métier, lieu et composants. | Production ordinaire sans PA ni coût Aura, avec composants et une action par cycle ; une fabrication préparée avec PA doit être résolue avant bascule. Les publications officielles et projets exceptionnels seront classés séparément. |
-| Expéditions individuelles (`lib/exploration.ts`) | Ouverture liée aux PA ; prix, solde, carnet et historique `pa_cost` y font référence. | Maintenues gratuitement sous Aura avec les limites d'accès et de capacité déjà en place ; les expéditions collectives V5.1 demandent un parcours et des barèmes distincts. |
-| Renseignement exact (`lib/war-intelligence.ts`) | La mission exige explicitement PA, compétence, créneau et un crédit. | Sous Aura, compétence, mission/cycle et 1 C restent dus ; proposition fermée de 3 I, version affichée et enregistrée, sans créneau PA. Activation publique soumise à validation. |
-| Santé fictionnelle (`lib/fictional-health.ts`) | Aucun appel direct au budget PA dans le service examiné. | La consultation et les droits restent indépendants des PA ; à reprendre dans la recette intégrée. |
-
-La garde porte sur les réglages du prochain cycle, les modules du cycle actuellement ouvert, les créneaux PA réservés, les actes professionnels réservés et les fabrications anciennes préparées sous PA. Elle ne modifie ni les dépenses passées ni les sauvegardes. Une action en cours au moment d’une future bascule doit être reprise selon son droit et son coût d’origine ; le cahier ne fixe pas de conversion automatique des PA vers l’Aura.
-
-## Recette exécutée
-
-`tests/aura-v51.test.ts` couvre feature flag fermé, confidentialité, transferts concurrents et idempotents, réservations, refus, dépense, don par missive, dotation par cycle, conservation de C, bilan et sauvegarde/restauration. `tests/aura-meetings-v51.test.ts` couvre QR, seuil, plafond, invitation, fenêtre, révocation, confidentialité et absence de double gain. `tests/aura-votes-v51.test.ts` couvre ancien vote statutaire, mises privées, option verrouillée, abstention, concurrence, quorum et seuils. `tests/aura-closure-v51.test.ts` et `tests/aura-death-v51.test.ts` couvrent demande, décision, clôture, dons et réserves, vote survivant, refus de prime posthume, suivi privé Régie, transfert concurrent et reprise après sauvegarde. `tests/aura-radiance-v51.test.ts` protège les 48 versets et la publication sans fuite de scrutin. Les autres tests du pilote et le typage doivent passer avant demande de revue.
-
-Le 8 décembre 2026, Guillaume a confirmé le maintien des petits sites et carnets personnels gratuits sous Aura. Les barèmes proposés comme « test » peuvent être éprouvés en recette fermée ; leur activation publique attend le tableau complet et sa validation.
-
-Ne pas activer `aura_settings.enabled` sur une campagne réelle avant la résolution des portes ci-dessus. Ne pas définir `OUTRECIEL_V51_EDITORIAL=1` pour le site public avant validation de ses images et éditions.
-Le 8 décembre 2026, Guillaume a validé 5 I, trois présences distinctes au minimum et un gain par personnage/cycle. `aura_meeting_rules` porte ce barème avec `enabled=false`. La mise en service demeure liée à la bascule coordonnée de V5.1.
-Le 8 décembre 2026, Guillaume a validé pour les Conseils de Maison et les deux Chambres un quorum d’au moins la moitié des électeurs inscrits puis une majorité stricte de l’Aura engagée. Chaque Chambre ratifie séparément. `configureApprovedCouncilAuraPoll` applique cette règle aux seuls scrutins politiques concernés. Les politiques sont attachées individuellement à `aura_poll_policies`, après vérification de l’absence de bulletins préexistants. Aucun scrutin ancien ne bascule par défaut. Les autres instances et les procédures constitutionnelles à remplacer exigent encore la matrice et la recette intégrées.
-Guillaume a également validé qu’une mise déjà déposée survit au décès reconnu de l’électeur jusqu’à la clôture du scrutin. Une récompense acquise mais non versée est perdue en Aura ; l’accomplissement peut rester inscrit sans crédit posthume. Le joueur demande explicitement la reconnaissance du décès ; la Régie prend une décision motivée. Le parcours et la clôture sont codés derrière le drapeau de recette. Leur activation publique demeure soumise à la recette intégrée et à la mise en service coordonnée.
+| 1 | La demande explicite, la décision motivée, le solde retourné au Souffle, les engagements ouverts résolus et l’archive privée so…4899 tokens truncated…006-identite-rp.sql', migration, atlasMigration, armorialMigration, politicsMigration, economyMigration, warMigration, professionalMigration, encounterMigration, reviewMigration, passMigration, pilotMigration, imageMigration, wikiMigration, ...Object.keys(individualMigrations)].includes(name),
+        ) &&
+        (legacy || kind?.reference_rules === copy.campaign?.reference_rules),
+      'schéma',
+      'Les migrations doivent correspondre.',
+    )
+    const atlas = schema.includes(atlasMigration)
+    if (atlas) {
+      const ids = welcomeRecords.map((p) => p.id)
+      requireThat(
+        !(await one(
+          c,
+          "SELECT 1 FROM welcome_worlds WHERE NOT(fief=ANY($1)) OR opening<>record->>'opening' OR published",
+          [ids],
+        )) &&
+          !(await one(
+            c,
+            'SELECT 1 FROM reception_policies WHERE NOT(fief=ANY($1)) OR NOT viable OR NOT official',
+            [ids],
+          )) &&
+          !(await one(
+            c,
+            'SELECT 1 FROM welcome_settings WHERE initial_days<>7 OR renewal_days<>7 OR review_days<>7',
+          )),
+        'cible_non_vide',
+        'La restauration requiert une base neuve.',
+      )
+    }
+    for (const t of tables) {
+      if (!individualTableAvailable(t, schema)) continue
+      if (isLibraryImage(t) && !schema.includes(imageMigration)) continue
+      if (isWikiTable(t) && !schema.includes(wikiMigration)) continue
+      if (isPilot(t) && !schema.includes(pilotMigration)) continue
+      if (isPass(t) && !schema.includes(passMigration)) continue
+      if (isReview(t) && !schema.includes(reviewMigration)) continue
+      if (isEncounter(t) && !schema.includes(encounterMigration)) continue
+      if (isProfessional(t) && !schema.includes(professionalMigration)) continue
+      if (isWar(t) && !schema.includes(warMigration)) continue
+      if (isEconomy(t) && !schema.includes(economyMigration)) continue
+      if (isPolitics(t) && !schema.includes(politicsMigration)) continue
+      if (t === 'political_seats') {
+        requireThat(!(await one(c,'SELECT 1 FROM political_seats WHERE holder IS NOT NULL')),'cible_non_vide','La cible comporte des sièges attribués.')
+        continue
+      }
+      if (!atlas && atlasTables.some((x) => x === t)) continue
+      if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
+        continue
+      if (t === 'aura_settings') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_settings WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà une configuration Aura activée.')
+        continue
+      }
+      if (t === 'aura_meeting_rules') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_meeting_rules WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà des rencontres Aura actives.')
+        continue
+      }
+      if (t === 'aura_action_policies') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_action_policies WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà des actions Aura actives.')
+        continue
+      }
+      if (t === 'atlas_visibility_settings_v51') {
+        requireThat(!(await one(c, 'SELECT 1 FROM atlas_visibility_settings_v51 WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà un filtre Atlas actif.')
+        continue
+      }
+      if (t === 'houses' || t === 'fiefs') continue
+      requireThat(
+        !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
+        'cible_non_vide',
+        'La restauration requiert une base neuve, migrée et sans partie.',
+      )
+    }
+    requireThat(
+      !(await one(c, "SELECT 1 FROM houses WHERE state<>'historique' OR open")) &&
+        !(await one(
+          c,
+          `SELECT 1 FROM fiefs f LEFT JOIN jsonb_to_recordset($2::jsonb) d(id text, house text) ON f.id=d.id
+           WHERE holder IS DISTINCT FROM d.house OR ancestral IS DISTINCT FROM d.house
+             OR controller IS DISTINCT FROM d.house OR reserved_for IS NOT NULL OR reserved_until IS NOT NULL
+             OR (kind<>'fermé' AND NOT(f.id=ANY($1) AND kind='accueil'))`,
+          [atlas ? welcomeRecords.map(p => p.id) : [], JSON.stringify(schema.includes(ducalMigration)
+            ? ducalFiefs : [])],
+        )),
+      'cible_non_vide',
+      'La base cible contient une configuration de jeu.',
+    )
+    if (atlas) {
+      await c.query('DELETE FROM welcome_worlds')
+      await c.query('DELETE FROM reception_policies')
+      await c.query('DELETE FROM welcome_settings')
+    }
+    if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
+    if (copy.migrations.includes('052-aura-v51.sql')) await c.query('DELETE FROM aura_settings')
+    if (schema.includes('056-aura-bareme-valide-v51.sql'))
+      await c.query('DELETE FROM aura_meeting_rules')
+    if (schema.includes('064-aura-renseignement-essai-v51.sql'))
+      await c.query('DELETE FROM aura_action_policies')
+    if (schema.includes('065-atlas-filtre-v51.sql')) {
+      await c.query('DELETE FROM atlas_visibility_v51')
+      await c.query('DELETE FROM atlas_visibility_settings_v51')
+    }
+    await c.query('DELETE FROM fiefs')
+    await c.query('DELETE FROM houses')
+    for (const t of tables) {
+      if (!individualTableAvailable(t, copy.migrations)) continue
+      if (isLibraryImage(t) && !copy.migrations.includes(imageMigration)) continue
+      if (isWikiTable(t) && !copy.migrations.includes(wikiMigration)) continue
+      if (isPilot(t) && !copy.migrations.includes(pilotMigration)) continue
+      if (isPass(t) && !copy.migrations.includes(passMigration)) continue
+      if (isReview(t) && !copy.migrations.includes(reviewMigration)) continue
+      if (isEncounter(t) && !copy.migrations.includes(encounterMigration)) continue
+      if (isProfessional(t) && !copy.migrations.includes(professionalMigration)) continue
+      if (isWar(t) && !copy.migrations.includes(warMigration)) continue
+      if (isEconomy(t) && !copy.migrations.includes(economyMigration)) continue
+      if (isPolitics(t) && !copy.migrations.includes(politicsMigration)) continue
+      if ((!atlas || pending.includes(atlasMigration)) && atlasTables.some((x) => x === t)) continue
+      if (pending.includes(migration) && extension.some((x) => x === t)) continue
+      if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
+        continue
+      requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
+      const compatible = t === 'editions' && pending.includes(wikiMigration)
+        ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
+        : t === 'war_groups' && pending.includes('034-operations-orbitales.sql')
+          ? copy.data[t].map(record => ({ ...(record as object), orbital: false }))
+          : t === 'war_caps' && pending.includes('034-operations-orbitales.sql')
+            ? copy.data[t].map(record => ({ ...(record as object), squadrons: 0 }))
+            : copy.data[t]
+      const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
+        ? compatible.map(record => ({...(record as object),description:''})) : compatible
+      await c.query(
+        `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
+        [JSON.stringify(records)],
+      )
+    }
+    if (pending.includes(atlasMigration)) {
+      await c.query('INSERT INTO welcome_settings DEFAULT VALUES')
+      await installReferenceWorlds(c)
+      await installWelcome(c)
+      await c.query('SELECT import_legacy_reception()')
+    }
+    if (atlas && !pending.includes(atlasMigration)) await installWelcome(c)
+    if (legacy) await c.query(await readFile('migrations/' + fix, 'utf8'))
+    if (pending.includes(armorialMigration))
+      await c.query(await readFile('migrations/' + armorialMigration, 'utf8'))
+    if (pending.includes(ducalMigration)) await c.query(await readFile('migrations/'+ducalMigration,'utf8'))
+    if (pending.includes('044-livree-rouge-ordan.sql'))
+      await c.query(await readFile('migrations/044-livree-rouge-ordan.sql','utf8'))
+    await c.query(
+      `SELECT setval(pg_get_serial_sequence('events','seq'),COALESCE(max(seq),1),max(seq) IS NOT NULL) FROM events`,
+    )
+    if(schema.includes('046-complaintes-et-rumeurs.sql'))
+      await c.query("SELECT setval(pg_get_serial_sequence('premium_policies','seq'),coalesce(max(seq),1),max(seq) IS NOT NULL) FROM premium_policies")
+    await c.query('COMMIT')
+  } catch (e) {
+    await c.query('ROLLBACK')
+    throw e
+  } finally {
+    c.release()
+  }
+}
