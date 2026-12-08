@@ -15,8 +15,8 @@ import { migrate } from '../lib/setup'
 import { collectiveAction, collectiveProjects } from '../lib/collective-expeditions'
 import { auraBalance, awardAura } from '../lib/aura'
 import { available, personalAccount, post } from '../lib/economy-ledger'
-import { authorizeCollectiveMission } from '../lib/collective-missions'
-import { a0 } from './campagne-terrestre'
+import { authorizeCollectiveMission, collectiveRendezvous } from '../lib/collective-missions'
+import { a0, a1 } from './campagne-terrestre'
 import { greffe, play, professionFixture } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof professionFixture>>
@@ -86,6 +86,17 @@ test('Budget plafonné, contribution privée idempotente et annulation sans pert
   await assert.rejects(run({operation:'collectif-annuler',version:'4'}),{code:'version'})
   assert.equal(await available(pool(),personalAccount(f.cartographer.person),'C'),initial)
 })
+test('Un rendez-vous public ouvre le parcours civil au membre attendu', async()=>{
+  const project=randomUUID()
+  const [known]=await publicWorlds(pool())
+  assert.ok(known)
+  await act(f.cartographer,{id:project,operation:'collectif-créer',cycle:'1',titre:'Ralliement de recette',piste:f.lead})
+  await transaction(db=>authorizeCollectiveMission(db,f.staff,{id:project,monde:known.id,source:'Point de rendez-vous'}))
+  assert.equal((await collectiveRendezvous(pool(),project,f.cartographer.person))?.travelHref,null)
+  await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(1,'voyages','{}') ON CONFLICT DO NOTHING")
+  const rendezvous=await collectiveRendezvous(pool(),project,f.cartographer.person)
+  assert.equal(rendezvous?.travelHref,'/jeu/voyages?destination='+encodeURIComponent(known.id))
+})
 test('Mission locale avec départ signé, pause, remplacement consenti et retour partiel',async()=>{
   const project=randomUUID(),owner=personalAccount(f.cartographer.person)
   const run=async(a:typeof f.cartographer,fields:Fields)=>{
@@ -99,6 +110,23 @@ test('Mission locale avec départ signé, pause, remplacement consenti et retour
   await run(f.cartographer,{operation:'collectif-inviter',personne:f.scholar.person,role:'Analyse'})
   await run(f.scholar,{operation:'collectif-répondre',choix:'accepté'})
   await transaction(db=>authorizeCollectiveMission(db,f.staff,{id:project,monde:a0,source:'Mission locale de recette'}))
+  assert.equal(await collectiveRendezvous(pool(),project,f.other.person),null)
+  await pool().query('UPDATE civil_locations SET world=$2 WHERE person=$1',[f.scholar.person,a1])
+  const awaiting=await collectiveRendezvous(pool(),project,f.cartographer.person)
+  assert.equal(awaiting?.members.find(member=>member.person===f.scholar.person)?.status,'Attendu')
+  assert.equal(awaiting?.members.find(member=>member.person===f.cartographer.person)?.status,'Sur place')
+  assert.doesNotMatch(JSON.stringify(awaiting),new RegExp(a1))
+  assert.equal(awaiting?.travelHref,null)
+  const journey=randomUUID()
+  await pool().query(`INSERT INTO civil_journeys(id,person,origin,destination,route,fare,minutes,payer_choice,payer,
+    quote_cycle,quote_expires_at,state,departure_cycle,departed_at,arrives_at)
+    VALUES($1,$2,$3,$4,ARRAY['recette'],1,1,'personnel',$5,1,now()+interval '1 hour','en cours',1,now(),now()+interval '1 minute')`,
+    [journey,f.scholar.person,a1,a0,personalAccount(f.scholar.person)])
+  const underway=await collectiveRendezvous(pool(),project,f.cartographer.person)
+  assert.equal(underway?.members.find(member=>member.person===f.scholar.person)?.status,'En route vers le rendez-vous')
+  await pool().query("UPDATE civil_journeys SET state='arrivé',settled_at=now() WHERE id=$1",[journey])
+  await pool().query('UPDATE civil_locations SET world=$2 WHERE person=$1',[f.scholar.person,a0])
+
   for(const [ressource,quantite] of [['C','6'],['V','3'],['A','3'],['I','8']]) await run(f.cartographer,{operation:'collectif-financer',ressource,quantite,accord:'oui',contribution:randomUUID(),compte:'personnel',depot:a0})
   await assert.rejects(run(f.cartographer,{operation:'collectif-départ',accord:'oui'}),{code:'partage'})
   await run(f.cartographer,{operation:'collectif-partage',['part_'+f.cartographer.person]:'8',['part_'+f.scholar.person]:'7'})

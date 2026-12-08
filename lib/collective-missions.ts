@@ -1,9 +1,38 @@
+import { publicWorlds } from './atlas'
+import { individualModule } from './individual-modules'
+import { systems } from './gate-network'
 import { prepareCollectiveDiscovery } from './collective-discoveries'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { civilPresence } from './civil-travel'
 import { economyTest, openForOrders, personalAccount, post } from './economy-ledger'
 import { profile, uuid, type Professional } from './professional'
 import { collectiveBudget, releaseCollectiveFunding } from './collective-budget'
+
+export async function collectiveRendezvous(db: Db, expedition: string, person: string) {
+  const mission = await one(db,`SELECT m.world FROM collective_missions_v51 m
+    JOIN collective_expeditions_v51 e ON e.id=m.expedition
+    JOIN collective_crew_v51 c ON c.expedition=e.id
+    WHERE e.id=$1 AND c.person=$2 AND c.consent='accepté' AND e.state IN ('préparation','en route')`,[expedition,person])
+  if (!mission) return null
+  const members = await rows(db,`SELECT c.person,coalesce(nullif(p.sheet->>'nom',''),'Personnage') AS name,
+    CASE WHEN active.id IS NULL THEN 'Indisponible'
+         WHEN j.destination=$2 THEN 'En route vers le rendez-vous'
+         WHEN j.id IS NULL AND l.world=$2 THEN 'Sur place'
+         ELSE 'Attendu' END AS status
+    FROM collective_crew_v51 c JOIN people p ON p.id=c.person
+    LEFT JOIN pro_players active ON active.id=p.id LEFT JOIN civil_locations l ON l.person=p.id
+    LEFT JOIN civil_journeys j ON j.person=p.id AND j.state='en cours'
+    WHERE c.expedition=$1 AND c.consent='accepté' ORDER BY name,c.person`,[expedition,mission.world])
+  const mine = members.find(member=>member.person===person)
+  let travelHref:string|null=null
+  if (mine?.status==='Attendu' && await individualModule(db,'voyages')) {
+    const [world] = await publicWorlds(db,mission.world)
+    if (world && systems.some(system=>system.name===world.system)) {
+      travelHref='/jeu/voyages?destination='+encodeURIComponent(world.id)
+    }
+  }
+  return {members,travelHref}
+}
 
 export async function authorizeCollectiveMission(db:Db,a:Actor,f:Fields) {
   await permit(db,a,'régie')

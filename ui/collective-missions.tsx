@@ -1,3 +1,4 @@
+import { collectiveRendezvous } from '../lib/collective-missions'
 import { ExpansionOfferOffice } from './collective-claims'
 import { one, pool, rows } from '../lib/db'
 import { collectiveEnabled } from '../lib/collective-expeditions'
@@ -11,8 +12,14 @@ export async function CollectiveMission({p,cycle,e}:{p:Desk['p'];cycle:Desk['cyc
   const discovery=await one(db, `SELECT d.*,f.name FROM collective_discoveries_v51 d JOIN fiefs f ON f.id=d.world
     WHERE d.expedition=$1 AND d.recognized_at IS NOT NULL`,[e.id])
   const pauses=await rows(db,'SELECT person FROM collective_pauses_v51 WHERE expedition=$1 AND active',[e.id])
+  const rendezvous=await collectiveRendezvous(db,e.id,p.id)
   const ownPause=pauses.some(x=>x.person===p.id)
   return <section><p>Mission locale à {mission.name}. L’équipage et ses matières doivent être réunis sur place.</p>
+    {rendezvous && <details className="record" open={e.state==='préparation'}>
+      <summary>Rendez-vous · {mission.name}</summary>
+      <ul>{rendezvous.members.map(member=><li key={member.person}>{member.name} · {member.status}</li>)}</ul>
+      {rendezvous.travelHref && <p><a href={rendezvous.travelHref}>Préparer mon trajet par les voyages civils</a></p>}
+    </details>}
     {log.map(l=><div key={l.phase}><h4>Rapport de la phase {l.phase}</h4><p>{l.result}</p></div>)}
     {discovery && <section>
       <h4>Découverte reconnue · {discovery.name}</h4>
