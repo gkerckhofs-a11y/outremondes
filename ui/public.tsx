@@ -47,6 +47,7 @@ import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import { publicPossessionExhibits } from '../lib/possession-qr'
 import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
+import { Scriptures } from './scriptures'
 import {
   Form,
   Area,
@@ -360,6 +361,10 @@ function publicationAuthors(author: string | null, coauthors: { name: string }[]
   return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
 }
 export async function Library({ path, q, a, global = false }: { global?: boolean; path: string[]; q: Search; a: Actor | null }) {
+  if (path[0] === 'bibliotheque' && path[1] === 'ecritures') {
+    if (path.length!==2) notFound()
+    return <Scriptures q={q}/>
+  }
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
   if (path[0] === 'bibliotheque' && path[1] === 'armorial') {
@@ -753,6 +758,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         ) : !filter && (
           <nav className="library-shortcuts" aria-label="Accès directs">
             <a href="/bibliotheque/mondes">Livres du Monde</a>
+            {process.env.OUTRECIEL_V51_EDITORIAL==='1'&&<a href="/bibliotheque/ecritures">Saintes Écritures du Souffle</a>}
             <a href="/bibliotheque/wiki">Wiki par compétence</a>
             <a href="/regles">Règles du jeu</a>
             <a href="/bibliotheque/lignages">Lignages</a>
