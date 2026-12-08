@@ -52,3 +52,5 @@ Un titre seul, une nomination sans activité, un achat, un clic ou une publicati
 | Arrêt après phase 1 | 8 I consommés ; 2 C + 1 V + 1 A consommés ; solde matériel réservé libéré selon localisation | À tester et valider |
 
 Les échanges, rencontres, missives, création ordinaire, consultations, production courante, soin de base, défense et déplacements ordinaires sont gratuits en Aura selon §3.3. Les paramètres publics seront activés seulement après validation des montants, droits, plafonds, procédures constitutionnelles et résultats de la recette intégrée. Le moteur actuel n'implémente pas encore toutes les lignes de cette matrice.
+
+Scrutins religieux : Guillaume valide le quorum d’au moins la moitié des sièges pour les conciles ordinaires, d’au moins deux tiers pour le conclave et la doctrine, et l’assentiment explicite de chacune des trois traditions en plus du vote pondéré du Conseil des Trois Voix. Le moteur conserve la proposition de deux tiers de l’Aura engagée au conclave et pour la doctrine en recette.

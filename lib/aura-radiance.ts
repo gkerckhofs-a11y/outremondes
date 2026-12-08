@@ -67,7 +67,8 @@ export async function publishAuraRadiance(db: Db, actor: Actor, cycle: number, v
     'aura_cycle', 'Le cycle doit être clos avant publication du rayonnement.')
   // Defer globally, so the very fact of a deferral cannot identify an elector.
   requireThat(!(await one(db, `SELECT 1 FROM aura_poll_policies ap
-    JOIN political_polls p ON p.id=ap.poll WHERE p.result IS NULL LIMIT 1`)),
+    JOIN political_polls p ON p.id=ap.poll WHERE p.result IS NULL
+    UNION ALL SELECT 1 FROM souffle_polls_v51 WHERE opened_at IS NOT NULL AND closed_at IS NULL LIMIT 1`)),
     'aura_scrutin_ouvert', 'Le rayonnement attend la clôture des scrutins à l’Aura.')
   const candidates = await rows<{ id: string; total: string }>(db, `SELECT p.id,
     coalesce(b.total,0)::text AS total FROM people p JOIN accounts a ON a.id=p.account

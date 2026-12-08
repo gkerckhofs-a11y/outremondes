@@ -1,3 +1,4 @@
+import { SoufflePollDesk, SoufflePollOffice } from './souffle-polls'
 import { SouffleDesk, SouffleOffice } from './souffle-offices'
 import { souffleEnabled } from '../lib/souffle-offices'
 import { CollectiveMissionOffice } from './collective-missions'
@@ -41,7 +42,7 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
     <details className="pro-mobile-nav"><summary>Rubriques · {areas[view as keyof typeof areas]}</summary><nav className="pro-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav></details>
     <nav className="pro-nav pro-wide-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav>
-    {view === 'souffle' ? <SouffleDesk p={p}/> : view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><p><a href="/jeu/illustrations-militaires#chevalet">Illustrer une légion ou une flotte</a></p><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
+    {view === 'souffle' ? <><SouffleDesk p={p}/><SoufflePollDesk p={p}/></> : view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><p><a href="/jeu/illustrations-militaires#chevalet">Illustrer une légion ou une flotte</a></p><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
   </Page>
 }
 export async function ProfessionalOffice({ a }: { a: Actor }) {
@@ -56,7 +57,7 @@ export async function ProfessionalOffice({ a }: { a: Actor }) {
     WHERE active AND until_at>now() ORDER BY name,role,scope`)
   return <Page title="Greffe des professions" kicker="Campagne d’essai" room={rooms.guildes}>
     <nav className="subnav"><a href="/regie/economie">Cycles et bilans à blanc</a><a href="/regie">Retour à la régie</a></nav>
-    <CollectiveMissionOffice/><SouffleOffice/><Panel title="Mandats professionnels">{charges.map(m => <p key={m.person + m.role + m.scope}>{m.name} · {m.role} · {guilds[m.scope] || chapters[m.scope] || skillName(m.scope)} · {m.source}</p>)}
+    <CollectiveMissionOffice/><SouffleOffice/><SoufflePollOffice/><Panel title="Mandats professionnels">{charges.map(m => <p key={m.person + m.role + m.scope}>{m.name} · {m.role} · {guilds[m.scope] || chapters[m.scope] || skillName(m.scope)} · {m.source}</p>)}
       {people.length > 0 && <details className="record"><summary>Consigner ou retirer un mandat</summary>{(['admettre', 'enseigner', 'attester', 'examiner', 'trésor-guilde', 'maître-chevalier', 'garde-chapitre'] as const).map(role =>
         <details className="record" key={role}><summary>{({ admettre: 'Admissions de guilde', enseigner: 'Transmission du savoir', attester: 'Attestation des réalisations', examiner: 'Examen des maîtrises', 'trésor-guilde': 'Trésorerie de guilde', 'maître-chevalier': 'Noviciat chevaleresque', 'garde-chapitre': 'Garde du chapitre' })[role]}</summary>
           <Act staff op="mandat" values={{ charge: role }} label="Enregistrer l’acte"><Select name="personne" label="Titulaire" items={people.map(p => [p.id, p.name])} required />

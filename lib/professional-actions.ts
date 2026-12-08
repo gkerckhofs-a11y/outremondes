@@ -1,3 +1,4 @@
+import { soufflePollAction, soufflePollStaff } from './souffle-polls'
 import { souffleOfficeAction, souffleOfficeStaff } from './souffle-offices'
 import { collectiveDiscoveryStaff } from './collective-discoveries'
 import { salonStaff, salon, sealAnalyses, settleAnalyses } from './professional-salons'
@@ -17,6 +18,9 @@ import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
+    case 'souffle-candidature':
+    case 'souffle-voter':
+    case 'souffle-assentiment': return soufflePollAction(db,a,p,f)
     case 'souffle-répondre':
     case 'souffle-quitter': return souffleOfficeAction(db,a,p,f)
     case 'collectif-créer':
@@ -121,6 +125,7 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
 }
 export async function professionalStaff(db: Db, a: Actor, f: Fields) {
   const op = field(f, 'operation', 40)
+  if (['souffle-préparer-scrutin','souffle-ouvrir-scrutin','souffle-clore-scrutin'].includes(op)) return soufflePollStaff(db,a,f)
   if (['souffle-proposer-charge','souffle-clore-charge'].includes(op)) return souffleOfficeStaff(db,a,f)
   if (['collectif-reconnaître-découverte', 'collectif-publier-découverte'].includes(op)) return collectiveDiscoveryStaff(db,a,f)
   if(op==='collectif-autoriser-mission') return authorizeCollectiveMission(db,a,f)
