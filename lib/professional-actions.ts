@@ -42,6 +42,7 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'souffle-répondre':
     case 'souffle-quitter': return souffleOfficeAction(db,a,p,f)
     case 'collectif-revendiquer':
+    case 'collectif-renouveler-revendication':
     case 'collectif-retirer-revendication': return collectiveClaimAction(db,a,p,f)
     case 'collectif-créer':
     case 'collectif-inviter':

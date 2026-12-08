@@ -104,6 +104,31 @@ test('Une revendication dévoile la notice, reste non exclusive et ne donne aucu
     assert.equal(publishedPlate.status,307)
     assert.equal(publishedPlate.headers.get('Location'),'/art/fresques/terrasses-du-fief.webp')
     assert.equal((await requestPlate('p')).status,404)
+
+    const renew={...frontierClaim,id:randomUUID(),operation:'collectif-renouveler-revendication',
+      précédente:frontierClaim.id,texte:'Renouvellement public'}
+    await assert.rejects(play(lord,renew),{code:'revendication'})
+    await pool().query("UPDATE eco_cycles SET state='publié' WHERE number=3")
+    await pool().query("INSERT INTO eco_cycles(number,state) VALUES(4,'ouvert')")
+    await pool().query("INSERT INTO eco_modes (cycle,house,mode) VALUES(4,$1,'Expansion'),(4,$2,'Expansion')",[house,opal.house])
+    await assert.rejects(play(other,{...renew,cycle:'4'}),{code:'revendication'})
+    const competing={...frontierClaim,id:randomUUID(),cycle:'4'}
+    await play(other,competing)
+    const results=await Promise.allSettled([play(lord,{...renew,cycle:'4'}),play(lord,{...renew,id:randomUUID(),cycle:'4'})])
+    assert.equal(results.filter(result=>result.status==='fulfilled').length,1)
+    const [active]=(await activeCollectiveClaims(pool(),house))
+    assert.equal(active.declaration,'Renouvellement public')
+    assert.equal(active.until_cycle,6)
+    const chain=await pool().query('SELECT id,renewed_from,until_cycle,withdrawn_at FROM collective_claims_v51 WHERE house=$1 AND world=$2 ORDER BY cycle',
+      [house,expansion.id])
+    assert.deepEqual(chain.rows,[
+      {id:frontierClaim.id,renewed_from:null,until_cycle:5,withdrawn_at:null},
+      {id:active.id,renewed_from:frontierClaim.id,until_cycle:6,withdrawn_at:null},
+    ])
+    await assert.rejects(play(lord,{id:frontierClaim.id,operation:'collectif-retirer-revendication',cycle:'4',accord:'oui'}),{code:'revendication'})
+    assert.deepEqual(new Set((await activeCollectiveClaims(pool())).map(c=>c.id)),new Set([active.id,competing.id]))
+    assert.equal((await pool().query('SELECT count(*)::int AS n FROM eco_moves')).rows[0].n,before)
+    assert.deepEqual((await pool().query('SELECT holder,controller FROM fiefs WHERE id=$1',[expansion.id])).rows,[{holder:null,controller:null}])
   } finally {
     await closeTestPool(pool())
     await cluster.stop()

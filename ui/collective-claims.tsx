@@ -8,7 +8,8 @@ export async function CollectiveClaimsDesk({p,cycle}: {p:Desk['p']; cycle:Desk['
   if (!cycle?.trading) return null
   const db=pool()
   if (!await isLord(db,p)) return null
-  const targets=await claimRight(db,p,cycle.number) ? await claimableDiscoveries(db,p,cycle.number) : []
+  const canClaim=await claimRight(db,p,cycle.number)
+  const targets=canClaim ? await claimableDiscoveries(db,p,cycle.number) : []
   const claims=await activeCollectiveClaims(db,p.house)
   if (!targets.length && !claims.length) return null
   return <Panel title="Revendications de ma Maison">
@@ -21,6 +22,11 @@ export async function CollectiveClaimsDesk({p,cycle}: {p:Desk['p']; cycle:Desk['
     </details>)}
     {claims.map(claim=><details className="record" key={claim.id}><summary>{claim.world} · jusqu’au cycle {claim.until_cycle-1}</summary>
       <p>{claim.declaration}</p>
+      {canClaim && claim.until_cycle===cycle.number+1 && <Act view="expeditions" op="collectif-renouveler-revendication"
+        values={{cycle:cycle.number,précédente:claim.id}} label="Renouveler la revendication">
+        <label>Déclaration renouvelée<textarea name="texte" defaultValue={claim.declaration} rows={2} maxLength={1000} required/></label>
+        <Decision name="accord" label="J’autorise cette déclaration pour ce cycle et le suivant."/>
+      </Act>}
       <Act view="expeditions" op="collectif-retirer-revendication" row={claim} values={{cycle:cycle.number}} label="Retirer la revendication">
         <Decision name="accord" label="Je confirme le retrait de cette revendication."/>
       </Act>

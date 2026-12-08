@@ -34,7 +34,7 @@ export async function claimRight(db: Db, p: Professional, cycle: number) {
     "SELECT 1 FROM eco_modes WHERE cycle=$1 AND house=$2 AND mode='Expansion'",[cycle,p.house]))
 }
 
-export async function claimableDiscoveries(db: Db, p: Professional, cycle: number) {
+export async function claimableDiscoveries(db: Db, p: Professional, cycle: number, currentClaim?: string) {
   return rows(db,`SELECT target.* FROM (
     SELECT d.expedition,f.id AS world,f.name,d.public_notice FROM collective_discoveries_v51 d
     JOIN fiefs f ON f.id=d.world WHERE d.recognized_at IS NOT NULL AND d.expansion_open AND (${neutral})
@@ -44,7 +44,9 @@ export async function claimableDiscoveries(db: Db, p: Professional, cycle: numbe
     FROM (${openFrontierWorlds}) f
     ) target
     WHERE NOT EXISTS(SELECT 1 FROM collective_claims_v51 cl WHERE cl.world=target.world AND cl.house=$2
-      AND cl.until_cycle>$3 AND cl.withdrawn_at IS NULL) ORDER BY target.name,target.world`,[p.id,p.house,cycle])
+      AND cl.until_cycle>$3 AND cl.withdrawn_at IS NULL AND cl.id IS DISTINCT FROM $4::uuid
+      AND NOT EXISTS(SELECT FROM collective_claims_v51 successor WHERE successor.renewed_from=cl.id))
+    ORDER BY target.name,target.world`,[p.id,p.house,cycle,currentClaim??null])
 }
 
 export async function collectiveClaimAction(db: Db, actor: Actor, p: Professional, fields: Fields) {
@@ -53,16 +55,24 @@ export async function collectiveClaimAction(db: Db, actor: Actor, p: Professiona
   requireThat(await isLord(db,p),'revendication','Le titulaire du titre doit signer pour sa Maison.')
   if (fields.operation==='collectif-retirer-revendication') {
     const changed=await one(db,`UPDATE collective_claims_v51 SET withdrawn_at=now(),withdrawn_by=$3
-      WHERE id=$1 AND house=$2 AND until_cycle>$4 AND withdrawn_at IS NULL RETURNING id`,[id,p.house,actor.id,cycle])
+      WHERE id=$1 AND house=$2 AND until_cycle>$4 AND withdrawn_at IS NULL
+      AND NOT EXISTS(SELECT FROM collective_claims_v51 successor WHERE successor.renewed_from=$1) RETURNING id`,[id,p.house,actor.id,cycle])
     requireThat(changed,'revendication','Cette revendication ne peut plus être retirée.')
   } else {
     requireThat(await claimRight(db,p,cycle),'revendication','La Maison doit être en Expansion pour ce cycle.')
-    const expedition=fields.découverte ? uuid(fields.découverte) : null
-    const target=(await claimableDiscoveries(db,p,cycle)).find(world=>
-      expedition ? world.expedition===expedition : world.expedition===null && world.world===fields.monde)
+    const renewing=fields.operation==='collectif-renouveler-revendication'
+    const previous=renewing ? await one(db,`SELECT c.id,c.expedition,c.world FROM collective_claims_v51 c
+      WHERE c.id=$1 AND c.house=$2 AND c.until_cycle=$3+1 AND c.withdrawn_at IS NULL
+      AND NOT EXISTS(SELECT FROM collective_claims_v51 successor WHERE successor.renewed_from=c.id)`,
+      [uuid(fields.précédente),p.house,cycle]) : undefined
+    requireThat(!renewing || previous,'revendication','Le renouvellement se signe pendant le dernier cycle de la déclaration active.')
+    const expedition=previous ? previous.expedition : fields.découverte ? uuid(fields.découverte) : null
+    const worldId=previous ? previous.world : fields.monde
+    const target=(await claimableDiscoveries(db,p,cycle,previous?.id)).find(world=>
+      expedition ? world.expedition===expedition : world.expedition===null && world.world===worldId)
     requireThat(target,'revendication','Ce dossier est indisponible pour une revendication.')
-    await db.query(`INSERT INTO collective_claims_v51(id,expedition,world,house,declared_by,cycle,until_cycle,declaration)
-      VALUES($1,$2,$3,$4,$5,$6,$6+2,$7)`,[id,expedition,target.world,p.house,actor.id,cycle,field(fields,'texte',1000)])
+    await db.query(`INSERT INTO collective_claims_v51(id,expedition,world,house,declared_by,cycle,until_cycle,declaration,renewed_from)
+      VALUES($1,$2,$3,$4,$5,$6,$6+2,$7,$8)`,[id,expedition,target.world,p.house,actor.id,cycle,field(fields,'texte',1000),previous?.id??null])
     if (expedition) await db.query('UPDATE collective_discoveries_v51 SET published_at=coalesce(published_at,now()) WHERE expedition=$1',[expedition])
 
   }
@@ -75,6 +85,7 @@ export async function activeCollectiveClaims(db: Db, house?: string) {
     FROM collective_claims_v51 c LEFT JOIN collective_discoveries_v51 d ON d.expedition=c.expedition
     JOIN houses h ON h.id=c.house JOIN fiefs f ON f.id=c.world
     WHERE c.withdrawn_at IS NULL AND c.until_cycle>(SELECT max(number) FROM eco_cycles)
+      AND NOT EXISTS(SELECT FROM collective_claims_v51 successor WHERE successor.renewed_from=c.id)
       AND (d.published_at IS NOT NULL OR c.expedition IS NULL AND atlas_visible_v51(c.world)) AND ($1::text IS NULL OR c.house=$1)
     ORDER BY c.declared_at,c.id`,[house??null])
 }
