@@ -166,7 +166,7 @@ export async function settleArts(db: Db, n: number) {
       else await releaseArtAura(db, e.reservation)
     }
     if (retained) {
-      group.pieces.push(e)
+      group.pieces.push({ id: e.id, work: e.work, author: e.author, effect: e.effect })
       effects.set(key, group)
     }
     await finishSlots(db, n, 'œuvre', e.id, true)
