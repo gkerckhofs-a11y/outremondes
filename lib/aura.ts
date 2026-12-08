@@ -163,6 +163,16 @@ export async function decideAuraGift(db: Db, actor: Actor, message: string,
   requireThat(gift.state === 'offered' || gift.state === choice,
     'aura_don_résolu', 'Ce don a déjà été résolu.')
   if (gift.state === choice) return
+  if (choice === 'accepted') {
+    const accessible = await one(db, `SELECT 1 FROM political_messages msg
+      JOIN people sender ON sender.id=$2 JOIN people recipient ON recipient.id=$3
+      WHERE msg.id=$1 AND NOT msg.hidden AND msg.author=sender.account AND msg.recipient=recipient.account
+      AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE
+        (b.owner=sender.account AND b.contact=recipient.account) OR
+        (b.owner=recipient.account AND b.contact=sender.account))`,
+      [message, gift.sender, gift.recipient])
+    requireThat(accessible, 'aura_missive', 'Cette missive ne peut plus être acceptée.')
+  }
   const ref = 'missive/' + message
   const held = await one(db, 'SELECT * FROM aura_reservations WHERE reference=$1 AND person=$2', [ref, gift.sender])
   requireThat(held?.state === 'reserved' && held.amount === gift.amount,

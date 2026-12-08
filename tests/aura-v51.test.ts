@@ -114,6 +114,13 @@ test('Missive avec don : réserve puis acceptation, refus ou retrait sans accès
   await letter(withdrawn)
   await transaction(db => offerAuraGift(db, deputy, deputy.person, member.person, withdrawn, 2))
   await transaction(db => decideAuraGift(db, deputy, withdrawn, 'cancelled'))
+  const hidden = randomUUID()
+  await letter(hidden)
+  await transaction(db => offerAuraGift(db, deputy, deputy.person, member.person, hidden, 1))
+  await pool().query('UPDATE political_messages SET hidden=true WHERE id=$1', [hidden])
+  await assert.rejects(transaction(db => decideAuraGift(db, member, hidden, 'accepted')),
+    { code: 'aura_missive' })
+  await transaction(db => decideAuraGift(db, deputy, hidden, 'cancelled'))
   assert.equal((await auraBalance(pool(), deputy, deputy.person))?.reserved, 0)
   await checkBooks(pool(), 90)
 })
