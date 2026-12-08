@@ -9,6 +9,8 @@ import { workshop } from './encounter-props'
 import { missionOffice, missionPlayer } from './encounter-missions'
 import { writtenCare } from './encounter-treatment'
 import { scene } from './encounter-scenes'
+import { eventUrl } from './encounter-formats'
+import { claimMeetingSeal, issueMeetingSeal, revokeMeetingSeal } from './aura-meetings'
 export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false) {
   requireThat(await economyTest(db), 'campagne', 'Cette rencontre appartient à l’essai privé.')
   const request = uuid(f.requete)
@@ -33,9 +35,19 @@ export async function encounterAction(db: Db, a: Actor, f: Fields, staff = false
     const p = await activeGuest(db, a)
     if (f.operation === 'nouvelle') dest = await createEvent(db, p, f)
     else if (f.operation === 'préparer') dest = await adoptEvent(db, p, f)
+    else if (f.operation === 'résonance') {
+      await claimMeetingSeal(db, a, f.sceau)
+      dest = '/jeu/rencontres?sceau=' + encodeURIComponent(f.sceau)
+    }
     else {
       const v = await access(db, p, uuid(f.rencontre))
-      if (f.operation === 'dupliquer') {
+      if (f.operation === 'sceau-créer') {
+        await issueMeetingSeal(db, a, v.e.event)
+        dest = eventUrl(v.e.event)
+      } else if (f.operation === 'sceau-révoquer') {
+        await revokeMeetingSeal(db, a, v.e.event)
+        dest = eventUrl(v.e.event)
+      } else if (f.operation === 'dupliquer') {
         requireThat(v.host, 'hôte', 'Ce modèle appartient à son hôte.')
         dest = await createEvent(db, p, {
           ...f,

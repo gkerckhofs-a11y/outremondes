@@ -15,6 +15,9 @@ import { Act, EventFields, options } from './encounter-common'
 import { rankLabel } from '../lib/identity'
 import { Connection } from './encounter-connection'
 import { Scan } from './encounter-scan'
+import { hostMeetingClaims, hostSeal, meetingRules, meetingSealPreview } from '../lib/aura-meetings'
+import { origin } from '../lib/auth'
+import { qrDrawing } from '../lib/encounter-qr'
 import { Stationery } from './encounter-paper'
 import { Programme } from './encounter-programme'
 import { Workshop } from './encounter-workshop'
@@ -321,8 +324,30 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
         </Panel>
       )}
       {(host || power('accueil')) && <Host a={a} v={v} />}
+      {host && <MeetingSeal a={a} event={id} />}
     </>
   )
+}
+async function MeetingSeal({ a, event }: { a: Actor; event: string }) {
+  const db = pool()
+  if (!await meetingRules(db)) return null
+  const seal = await hostSeal(db, a, event)
+  const claims = await hostMeetingClaims(db, a, event)
+  const url = seal && !seal.revoked ? origin() + fieldDesk + '?sceau=' + seal.token : ''
+  const drawing = url ? qrDrawing(url) : null
+  return <Panel title="Sceau de résonance · présence">
+    <p>Les personnages présents et admis peuvent scanner ce QR pendant la rencontre. Le gain éventuel est attribué une seule fois après le minimum de participants prévu.</p>
+    {drawing && <figure className="gn-qr">
+      <svg role="img" aria-label="QR de présence de la rencontre" viewBox={`0 0 ${drawing.size} ${drawing.size}`} shapeRendering="crispEdges">
+        <rect width={drawing.size} height={drawing.size} fill="white"/><path d={drawing.path} fill="#111"/>
+      </svg><figcaption><a href={url}>Ouvrir le sceau de présence</a></figcaption>
+    </figure>}
+    {seal && !seal.revoked ? <Act event={event} op="sceau-révoquer" label="Révoquer ce QR"/> :
+      <Act event={event} op="sceau-créer" label="Créer un QR de présence"/>}
+    {claims.length>0 && <details className="record"><summary>Présences déclarées ({claims.length})</summary>
+      <ul>{claims.map((claim,i) => <li key={i}>{claim.name} · {claim.state==='rewarded'?'récompensée':claim.state==='capped'?'plafond atteint':'provisoire'}</li>)}</ul>
+    </details>}
+  </Panel>
 }
 export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
@@ -331,6 +356,23 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   if (!m) notFound()
   const p = { ...a, person: m.person, house: m.house, name: m.name },
     view = q.vue || 'accueil'
+  if ('sceau' in q) {
+    const seal = await meetingSealPreview(db, a, q.sceau)
+    return <Page title="Présence et Aura" room={rooms.saison}>
+      <Panel title={seal?.title || 'Sceau indisponible'}>
+        {!seal ? <p>Ce sceau est indisponible pour votre personnage.</p> : <>
+          <p>Résonance proposée : {seal.reward} I lorsque {seal.minimum} personnes admissibles ont confirmé leur présence.</p>
+          {seal.capped && !seal.status && <p>Votre plafond de gain est atteint pour ce cycle. Vous pouvez confirmer votre présence sans nouveau gain.</p>}
+          {seal.status==='rewarded' ? <p role="status">Votre Aura a été attribuée pour cette rencontre.</p> :
+            seal.status==='capped' ? <p role="status">Votre plafond de rencontres récompensées est atteint pour ce cycle.</p> :
+            seal.status==='provisional' ? <p role="status">Présence enregistrée, en attente des autres participants.</p> :
+            seal.open ? <Act event={seal.event} op="résonance" values={{sceau:q.sceau}} label="Confirmer ma présence"/> :
+            <p>La validation de présence n’est pas ouverte actuellement.</p>}
+        </>}
+        <p><a href={fieldDesk}>Revenir aux rencontres</a></p>
+      </Panel>
+    </Page>
+  }
   if ('code' in q) {
     const read = await readProp(db, p, q.code)
     if (!read)

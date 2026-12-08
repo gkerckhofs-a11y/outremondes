@@ -16,6 +16,7 @@ Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fourn
 | 1 — registre | `migrations/052-aura-v51.sql` ajoute I au journal C/V/A/N, sans conversion, comptes personnels uniquement, réservations, portefeuille clos et snapshots. La configuration n’a aucune ligne active par défaut. |
 | 1 — services | `lib/aura.ts` contrôle le titulaire, l’état du personnage, les montants, les références uniques et le solde disponible. Dotation de création et de cycle seulement si activé en recette. Dépense réservée vers un puits irréversible. |
 | 2 — correspondances | Don optionnel joint à une missive : réservation à l’envoi, acceptation, refus ou retrait avant réception ; transaction conservatrice et interface limitée aux deux parties. |
+| 2 — rencontres | `migrations/053-aura-rencontres-v51.sql` et `lib/aura-meetings.ts` ajoutent un QR distinct des supports. Jeton opaque révocable et lié à la version du carton, invitation et fenêtre contrôlées, seuil et plafond configurables en recette, attribution idempotente et liste de présences privée pour l’organisateur. Un changement de version invalide les anciens scans provisoires sans effacer leur historique. Aucun paramètre n’est actif par défaut. |
 | É — édition | `data/books/monde-10.json` reprend le texte intégral proposé au §19. `OUTRECIEL_V51_EDITORIAL=1` charge le livre en recette ; il reste caché en l’absence de fresques et de vérification des versions. |
 | Sauvegarde | `lib/backup.ts` inclut les nouvelles tables, et sait restaurer des sauvegardes antérieures sur une cible migrée. |
 
@@ -25,7 +26,7 @@ Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fourn
 |---|---|
 | 0 | Confronter la branche au déploiement réel, inventorier les éditions actives et les droits en cours ; préparer le plan de migration et le retour arrière. |
 | 1 | Valider le traitement des engagements ouverts au décès, puis coder la clôture unique et ses conflits. Aucun décès n’éteint actuellement le portefeuille. Ajouter l’interface de Régie motivée, les politiques et l’historique à solde après opération. |
-| 2 | Scrutins pondérés secrets, seuils et quorums, rayonnement différé, QR de rencontre et limites anti-rejeu. Les barèmes de recette et les procédures constitutionnelles demandent homologation (§26). |
+| 2 | Scrutins pondérés secrets, seuils et quorums, rayonnement différé. Pour les QR, homologuer le seuil et le plafond, définir la procédure de rattrapage hors réseau et les contrôles d’abus avant activation. Les paramètres de recette et les procédures constitutionnelles demandent homologation (§26). |
 | 3 | Retirer les PA actifs après migration de tous les métiers et conserver leurs journaux, sans débiter des actions gratuites. Compléter le corpus et les offices religieux. |
 | 4–5 | Institutions religieuses, Atlas filtré, expéditions multijoueurs, découverte et guerre avec coûts et récompenses uniques. |
 | É | Raccorder les neuf Livres du Monde, règles, Charte, accueil, recherche, liens, images et éditions publiées ; auditer les 48 versets sans les réécrire. Garder l’Oracle désactivé (§23). |
@@ -33,6 +34,7 @@ Source : `OUTRECIEL_Cahier_des_charges_unique_V5.1_Nexus_Aura.md`, version fourn
 
 ## Recette exécutée
 
-`tests/aura-v51.test.ts` couvre feature flag fermé, confidentialité, transferts concurrents et idempotents, réservations, refus, dépense, don par missive, dotation par cycle, conservation de C, bilan et sauvegarde/restauration. Les autres tests du pilote et le typage doivent passer avant demande de revue.
+`tests/aura-v51.test.ts` couvre feature flag fermé, confidentialité, transferts concurrents et idempotents, réservations, refus, dépense, don par missive, dotation par cycle, conservation de C, bilan et sauvegarde/restauration. `tests/aura-meetings-v51.test.ts` couvre QR, seuil, plafond, invitation, fenêtre, révocation, confidentialité et absence de double gain. Les autres tests du pilote et le typage doivent passer avant demande de revue.
 
 Ne pas activer `aura_settings.enabled` sur une campagne réelle avant la résolution des portes ci-dessus. Ne pas définir `OUTRECIEL_V51_EDITORIAL=1` pour le site public avant validation de ses images et éditions.
+Les paramètres de recette des rencontres s’insèrent explicitement dans `aura_meeting_rules` (`enabled`, `reward`, `minimum`, `maximum_per_cycle`, `version`) ; aucune ligne n’est préinstallée. La valeur de test proposée est 5 I, trois présences et un gain par personnage/cycle.

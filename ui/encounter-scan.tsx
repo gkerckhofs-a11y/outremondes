@@ -20,15 +20,16 @@ export function Scan() {
       if (!read) throw Error()
       const url = new URL(read.data, location.origin)
       const code = url.searchParams.get('code') || ''
+      const seal = url.searchParams.get('sceau') || ''
       if (
         url.origin !== location.origin ||
         url.pathname !== '/jeu/rencontres' ||
-        !/^[a-f0-9]{10}$/i.test(code)
+        !(/^[a-f0-9]{10}$/i.test(code) || /^[A-Za-z0-9_-]{32}$/.test(seal))
       )
         throw Error()
-      location.assign('/jeu/rencontres?code=' + code.toUpperCase())
+      location.assign(code ? '/jeu/rencontres?code=' + code.toUpperCase() : '/jeu/rencontres?sceau=' + seal)
     } catch {
-      setMsg('Lecture impossible. Saisissez les dix caractères imprimés sous le carré.')
+      setMsg('Lecture impossible. Vérifiez le QR ou saisissez le code du support.')
     } finally {
       img?.close()
       ev.target.value = ''
@@ -53,7 +54,7 @@ export function Scan() {
         <button className="button">Lire le code</button>
       </form>
       <details className="record">
-        <summary>Photographier ou importer un QR</summary>
+        <summary>Photographier un support ou un sceau de présence</summary>
         <label>
           Photo du support
           <input type="file" accept="image/*" capture="environment" onChange={decode} />
