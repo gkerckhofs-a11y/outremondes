@@ -1,8 +1,23 @@
 import { audit, one, permit, requireThat, rows, type Actor, type Db } from './db'
-import { auraEnabled } from './aura'
+import { auraBalance, auraEnabled, ownAura } from './aura'
 
 export const AURA_TIERS = ['Discret', 'Reconnu', 'Influent', 'Très influent',
   'Figure majeure', 'Figure incontournable'] as const
+
+export async function ownAuraRadiance(db: Db, actor: Actor, person: string) {
+  if (!await auraEnabled(db)) return null
+  await ownAura(db,actor,person)
+  const published=await one<{ tier:string; published_at:Date; cycle:number; thresholds:number[] }>(db,
+    `SELECT s.tier,b.published_at,s.cycle,p.thresholds FROM aura_snapshots s
+      JOIN aura_radiance_batches b ON b.cycle=s.cycle
+      JOIN aura_radiance_policies p ON p.version=b.policy_version
+      WHERE s.person=$1 ORDER BY s.cycle DESC LIMIT 1`,[person])
+  if (!published) return null
+  const balance=await auraBalance(db,actor,person)
+  const next=published.thresholds.find(limit=>limit>(balance?.total ?? 0))
+  return {tier:published.tier,publishedAt:published.published_at,cycle:published.cycle,
+    nextThreshold:next ?? null,pointsToNext:next===undefined ? null : next-(balance?.total ?? 0)}
+}
 
 export async function publishAuraRadiance(db: Db, actor: Actor, cycle: number, version: string) {
   await permit(db, actor, 'régie')

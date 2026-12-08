@@ -5,7 +5,7 @@ import { before, after, test } from 'node:test'
 import pg from 'pg'
 import { restore, snapshot } from '../lib/backup'
 import { awardAura } from '../lib/aura'
-import { publishAuraRadiance } from '../lib/aura-radiance'
+import { ownAuraRadiance, publishAuraRadiance } from '../lib/aura-radiance'
 import { one, pool, rows, transaction } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { landFixture, amber, opal } from './campagne-terrestre'
@@ -35,6 +35,10 @@ test('Publication réservée à la Régie, après clôture, idempotente et par c
   await transaction(db=>publishAuraRadiance(db,fixture.staff,96,'recette-1'))
   assert.equal((await one(pool(),'SELECT tier FROM aura_snapshots WHERE person=$1 AND cycle=96',
     [fixture.lord.person]))?.tier,'Influent')
+  assert.deepEqual(((r)=>r && {tier:r.tier,nextThreshold:r.nextThreshold,pointsToNext:r.pointsToNext})(
+    await ownAuraRadiance(pool(),fixture.lord,fixture.lord.person)),
+    {tier:'Influent',nextThreshold:50,pointsToNext:25})
+  await assert.rejects(ownAuraRadiance(pool(),fixture.member,fixture.lord.person),{code:'aura_accès'})
   assert.equal((await rows(pool(),'SELECT * FROM aura_radiance_batches WHERE cycle=96')).length,1)
   await assert.rejects(pool().query('UPDATE aura_snapshots SET tier=$1 WHERE cycle=96',['Discret']),
     /immuable/)
