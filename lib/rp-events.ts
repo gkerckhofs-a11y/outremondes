@@ -1,6 +1,6 @@
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeGuest } from './encounter-access'
-import { createEvent, eventFields } from './encounter-events'
+import { createEvent, eventFields, finishEncounter } from './encounter-events'
 import { eventUrl, fieldDesk, fieldOffice } from './encounter-formats'
 import { uuid } from './professional'
 import { economyTest } from './economy-ledger'
@@ -46,7 +46,7 @@ export const rpEditions = (db: Db, account: string) => rows(db,
 export async function rpQueue(db: Db, actor: Actor, event?: string) {
   await permit(db, actor, 'régie')
   return rows(db,
-  `SELECT v.*,p.sheet->>'nom' organizer,a.email,r.host,e.state AS event_state,
+  `SELECT v.*,p.sheet->>'nom' organizer,a.email,r.host,e.state AS event_state,r.cancelled,
      EXISTS(SELECT FROM aura_meeting_seals s WHERE s.event=v.event AND s.issued_revision=e.revision AND s.approval IS NOT NULL AND NOT s.revoked) AS has_qr
    FROM rp_event_editions_v51 v JOIN social_receptions r ON r.id=v.event JOIN gn_events e ON e.event=v.event
    JOIN accounts a ON a.id=r.host JOIN people p ON p.account=a.id
@@ -162,6 +162,17 @@ export async function rpReview(db: Db, actor: Actor, f: Fields) {
   requireThat(await economyTest(db), 'campagne', 'Cette régie est réservée à l’essai.')
   const event = uuid(f.rencontre)
   const edition = Number(f.version)
+  if (f.operation==='annuler') {
+    const active = await one(db,`SELECT r.host,r.title FROM rp_event_editions_v51 v
+      JOIN gn_events e ON e.event=v.event JOIN social_receptions r ON r.id=e.event
+      WHERE v.event=$1 AND v.edition=$2 AND v.state='published' AND e.state='publié' AND NOT r.cancelled`,[event,edition])
+    requireThat(active,'rendez-vous','Ce rendez-vous ne peut plus être annulé.')
+    const reason = field(f,'motif',1000)
+    await finishEncounter(db,event,active.title,true,true,'')
+    await audit(db,actor.id,'rendez-vous.annulé',event,reason)
+    await notify(db,active.host,'La Régie a annulé ton rendez-vous · '+active.title)
+    return rpRegie+'&rencontre='+event
+  }
   if (f.operation==='kit-approuver') {
     const kit = await one(db,`UPDATE rp_event_editions_v51 v SET kit_approved_at=now(),kit_approved_by=$3
       FROM gn_events e JOIN social_receptions r ON r.id=e.event

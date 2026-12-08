@@ -158,7 +158,7 @@ export async function RpRegiePage({a,q}: {a:Actor;q:Search}) {
     <nav className="actions"><a href="/regie/rencontres">Rencontres et sceaux d’Aura</a><a href={rpRegie}>Toutes les propositions</a></nav>
     {!proposals.length && <Empty>Aucune proposition à afficher.</Empty>}
     {proposals.map(item=><Panel key={item.event+'/'+item.edition} title={item.content.fields.titre}>
-      <p>{states[item.state]} · {item.organizer} · {clock(item.content.start)} – {clock(item.content.end)}</p>
+      <p>{item.cancelled?'Annulé':states[item.state]} · {item.organizer} · {clock(item.content.start)} – {clock(item.content.end)}</p>
       <p>{item.content.fields.portee==='ouverte'?'Agenda des membres':'Sur invitation'} · {item.content.format} · {item.content.fields.lieu}</p>
       {item.image && <img className="possession-picture" alt="" src={'/media/'+item.image}/>}
       <p className="political-prose">{item.content.fields.texte}</p>
@@ -175,6 +175,14 @@ export async function RpRegiePage({a,q}: {a:Actor;q:Search}) {
           <Btn>Approuver le kit de rencontre</Btn>
         </Form>}
       {item.reason && <p>{item.reason}</p>}
+      {item.state==='published' && item.event_state==='publié' && !item.cancelled &&
+        <details className="record"><summary>Annuler le rendez-vous</summary>
+          <Form action="régie-rendez-vous" back={rpRegie+'&rencontre='+item.event}
+            values={{rencontre:item.event,version:item.edition,operation:'annuler'}}>
+            <Area name="motif" label="Motif privé de l’annulation" max={1000} required/>
+            <Btn>Confirmer l’annulation</Btn>
+          </Form>
+        </details>}
       {item.state==='submitted' && <Form action="régie-rendez-vous" back={rpRegie+'&rencontre='+item.event}
         values={{rencontre:item.event,version:item.edition}}>
         <Area name="motif" label="Motif de la demande de complément ou du refus" max={1000}/>
