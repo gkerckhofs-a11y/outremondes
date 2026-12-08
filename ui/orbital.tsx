@@ -11,6 +11,7 @@ import { publicWorlds } from '../lib/atlas'
 import { adjacent, orbitId, orbitalCycle } from '../lib/war-orbit'
 import { systems, systemById } from '../lib/gate-network'
 import { Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
+import { MobilisationPrices, WarAuraFunding } from './war-aura'
 
 const name=(system:string)=>systemById.get(system)?.name??system
 type Choice = [string,string]
@@ -34,6 +35,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
   const officers=canSign?await rows(db,"SELECT account,name FROM pro_players WHERE house=$1 AND 'COMMANDEMENT'=ANY(skills) ORDER BY name,id",[person.house]):[]
   const content=<>{!withinPalace && <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
     <Panel title="Flottilles en station">{!fleet.length && <Empty>Le premier lancement demande un chantier naval actif et une escadre financée depuis l’Intendance.</Empty>}
+    {cycle.trading && <MobilisationPrices/>}
     {await Promise.all(fleet.filter(g=>!focus||g.id===focus).map(async g=>{
       const right=await commandRight(db,a.id,g.id,n)
       const sheet=right && cycle.trading?await orbitalOrderSheet(db,a.id,g.id,n):undefined
@@ -43,6 +45,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
         LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2 WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
       return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
         {sheet && <details className="record" open={sheet.draft}><summary>Préparer un ordre orbital</summary><OrbitalOrder sheet={sheet} back={back}/></details>}
+        {right && cycle.trading && <WarAuraFunding a={a} cycle={n} army={g.id} back={back}/>}
         {cycle.trading && units.length>0 && canSign && g.house===person.house && <details><summary>Nom, commandement et entretien</summary>
           <Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" value={g.name} required/><label>Notice RP<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
           {right && <Form action="guerre" back={back} values={{operation:'officiers',cycle:n,groupe:g.id,version:right.revision}}>
@@ -62,7 +65,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
       const previous=await one(db,'SELECT revision FROM war_orders WHERE cycle=$1 AND army=$2',[n,p.id])
       const targets=sites.filter(s=>adjacent(orbitId(p.system)??'',orbitId(s.system)??''))
       const retreats=sites.filter(s=>s.system===p.system && s.controller===p.house && s.id!==right.place).map(s=>[s.id,s.name] as Choice)
-      return <Panel key={p.id} title={'Embarquement · '+p.name}>{['marcher','attaquer'].map(action=>{
+      return <Panel key={p.id} title={'Embarquement · '+p.name}><WarAuraFunding a={a} cycle={n} army={p.id} back={back}/>{['marcher','attaquer'].map(action=>{
         const legal=targets.filter(s=>action==='marcher'?s.controller===p.house:s.controller!==p.house && (right.mode==='Expansion'||s.holder===p.house))
         return legal.length>0 && <Form key={action} action="orbite" back={back} values={{operation:'embarquer',ordre:action,cycle:n,groupe:p.id,version:previous?.revision??0}}>
           <Select name="flottille" label="Flottille convenue" items={carriers.map(f=>[f.id,f.name])} required/><Select name="cible" label={action==='marcher'?'Débarquement ami':'Objectif de l’assaut'} items={legal.map(s=>[s.id,s.name])} required/>

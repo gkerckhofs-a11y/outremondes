@@ -11,6 +11,7 @@ import { cohortsEnabled, commandRight, isLord, warEnabled, warMap } from '../lib
 import { houseRoom, rooms } from '../lib/court'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 import { OrderForm } from './war-order'
+import { MobilisationPrices, WarAuraFunding } from './war-aura'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
 const desk = '/jeu/armees', office = '/regie/guerres'
@@ -45,6 +46,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
     {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
     {section!=='rapports' && <section id="armees"><Panel title="Armées de la Maison">
+      {cycle?.trading && warrant && <MobilisationPrices/>}
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
       {!groups.length && <Empty>Aucune légion stationnée sur la carte d’essai. L’intendance présente les projets disponibles.</Empty>}
       {await Promise.all(groups.map(async g => {
@@ -64,6 +66,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
           <p>{v2 && !lord && !c ? '?' : g.size} {v2?'cohorte(s)':g.size === 1 ? 'légion' : 'légions'} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
           <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
+          {c && cycle?.trading && <WarAuraFunding a={a} cycle={n} army={g.id} back={back}/>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
             <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={(draft??o)?.instructions || { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
@@ -83,7 +86,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
         const recognition=r.commander && <p>Commandement au gel · {r.commander}{r.points!=null && ' · Mérite '+(r.points>0?'+':'')+r.points}</p>
         const field=landscape.get(b.bataille?.lieu??b.origine)
         if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
-          {recognition}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
+          {recognition}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.motif && <p>{b.motif}</p>}{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
           {recognition}
           {field && <a href={field.sheet.href}><img width={320} height={180} loading="lazy" src={field.sheet.landscape+'?largeur=640'} alt={field.sheet.alt}/></a>}

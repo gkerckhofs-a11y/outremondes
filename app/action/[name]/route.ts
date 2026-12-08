@@ -1,4 +1,5 @@
 import { auraSaleAction } from '../../../lib/aura-sales'
+import { warAuraAction } from '../../../lib/war-aura'
 import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
 import { googleStaffLogin } from '../../../lib/google-staff'
@@ -280,6 +281,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'guerre':
               await warAction(db,a,f)
               msg = f.operation === 'officiers' ? 'Les charges ont été enregistrées.' : 'Votre ordre est scellé.'
+              break
+            case 'aura-ordre':
+              await warAuraAction(db,a,f)
+              msg = f.operation==='retirer' ? 'Votre part d’Aura a été libérée.' : 'Votre part d’Aura est réservée.'
               break
             case 'régie-guerres':
               await staffWar(db,a,f)

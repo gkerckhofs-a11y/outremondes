@@ -34,8 +34,8 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Mobilisation institutionnelle exceptionnelle | 3 à 10 | Proposition sur mandat défini. |
 | Candidature importante ou impériale | 5 ou 20 | Propositions. La candidature religieuse et la nomination ordinaire sont exonérées dans le cahier. |
 | Tenir, défendre, marche non offensive, repli, entretien et logistique | 0 | Principe validé, coûts matériels existants applicables. |
-| Offensive terrestre, orbitale, siège ou blocus offensif | 3 par ordre | Proposition. Les coûts matériels restent à distinguer du débit d’Aura, et le payeur doit être habilité. |
-| Soutien offensif | 1 par ordre | Proposition. |
+| Offensive terrestre, orbitale, siège ou blocus offensif | 3 par ordre | Politique d’essai fermée par défaut. Le suzerain et le général désigné, ou l’amiral pour la flottille, peuvent payer seul ou se répartir le coût en signant chacun leur part. Les coûts matériels suivent le mandat et le cycle. |
+| Soutien offensif | 1 par ordre | Politique d’essai fermée par défaut. Même autorité de paiement, sans fraction de point. |
 | Résultat militaire | +2 mineur, +5 majeur, +3 défense, +8 conquête contestée | Propositions non cumulables pour un même fait. Prise sans opposition et défaite à 0. Catégories et bénéficiaires à homologuer. |
 
 ## Scrutins et visibilité

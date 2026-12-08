@@ -3,6 +3,7 @@ import { allowed, audit, field, one, requireThat, rows, type Actor, type Db, typ
 import { activeMember, available, houseAccount, openForOrders, post, type Move } from './economy-ledger'
 import { neighbours, systemById, systems } from './gate-network'
 import { commandRight, isLord, type MapSite } from './war-command'
+import { prepareWarAura } from './war-aura'
 import { resolveLand, battleVerdict, type Army, type Order, type Site } from './war-resolver'
 
 export const porters = 'guilde:passeurs'
@@ -16,6 +17,12 @@ export type NavalOrder = { action: NavalAction; detach?:string[]; target: string
 type Vessel = {id:string;house:string;orbit:string;depot:string}
 type Sealed = {army:string;instructions:NavalOrder;priority:number;revision:number}
 type Passage = {army:string;origin:string;destination:string;depot:string}
+
+export async function warAuraPassage(db:Db,cycle:number,fleet:string,destination:string) {
+  const passage=await one<Passage>(db,`SELECT p.* FROM war_passages p JOIN war_groups g ON g.id=p.army
+    WHERE p.cycle=$1 AND p.army=$2 AND p.destination=$3 AND p.active AND g.orbit=p.origin`,[cycle,fleet,destination])
+  return Boolean(passage && adjacent(passage.origin,destination) && await available(db,porters,'N',passage.depot)>0)
+}
 export type Embarkation = {army:string;fleet:string;target:string;action:'marcher'|'attaquer'}
 export type Reserve = (house:string, cost:number, budget?:boolean)=>boolean
 
@@ -135,10 +142,12 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
       [n,f.groupe,a.id,instructions,priority])
     return
   }
-  await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
-    command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,priority=excluded.priority`,
-    [n,f.groupe,Number(f.version)+1,a.id,right.revision,right.warrant_revision,instructions,priority])
+  const aura=await prepareWarAura(db,n,f.groupe,instructions)
+  await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority,aura_cost,aura_policy)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
+    command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,
+    priority=excluded.priority,aura_cost=excluded.aura_cost,aura_policy=excluded.aura_policy`,
+    [n,f.groupe,Number(f.version)+1,a.id,right.revision,right.warrant_revision,instructions,priority,aura.cost,aura.version])
   await db.query('DELETE FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,f.groupe,a.id])
 }
 
@@ -274,7 +283,9 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
     else if(fee) await charge(db,n,fleet,fee)
     const battle=resolved.battles.find(b=>b.defenders?.group===fleet.id || b.attackers.some(s=>s.group===fleet.id))
     await db.query('INSERT INTO war_reports VALUES($1,$2,$3,$4)',[n,fleet.id,fleet.house,{orbital:true,origine:fleet.orbit,position:p?.place??null,
-      ordre:o?.action??'tenir',...(o?.action==='réorganiser'&&{escadres_transférées:transfers.get(fleet.id)??0}),repli:p?.retreat??null,bataille:battle?{lieu:battle.site,verdict:battleVerdict(battle,fleet.id)}:null}])
+      ordre:o?.action??'tenir',...(o?.action==='réorganiser'&&{escadres_transférées:transfers.get(fleet.id)??0}),
+      ...(!permissions.get(fleet.id) && orders.some(entry=>entry.army===fleet.id) && {motif:'Ordre écarté au gel. Vérifiez le mandat et la mobilisation.'}),
+      repli:p?.retreat??null,bataille:battle?{lieu:battle.site,verdict:battleVerdict(battle,fleet.id)}:null}])
   }
   return {actual,battles:resolved.battles, async settle(dispatched:Set<string>){
     for(const {fleet,order,passage,fee} of invoices.values()) await charge(db,n,fleet,fee,

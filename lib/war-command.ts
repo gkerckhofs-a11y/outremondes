@@ -2,6 +2,7 @@ import { operatingLoan } from './house-assistance'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, available, economyTest, houseAccount, latestCycle, openForOrders } from './economy-ledger'
 import type { Action, Order, Site } from './war-resolver'
+import { prepareWarAura, releaseWarAura } from './war-aura'
 
 export const warEnabled = async (db: Db) => await economyTest(db) && Boolean(await one(db, 'SELECT 1 FROM war_sites LIMIT 1'))
 export const cohortsEnabled = async (db: Db, cycle: number) => Boolean(await one(db,
@@ -72,6 +73,10 @@ export async function staffWar(db: Db, a: Actor, f: Fields) {
       ON CONFLICT(cycle,house) DO UPDATE SET decision=excluded.decision,credits=excluded.credits,registrar=excluded.registrar,active=true,revision=war_warrants.revision+1
       WHERE NOT war_warrants.active OR (war_warrants.decision,war_warrants.credits) IS DISTINCT FROM (excluded.decision,excluded.credits)`,
       [n, f.house, field(f, 'source', 300), integer(f.credits, 0, 1000000), a.id])
+    const obsolete=await rows<{army:string}>(db,`SELECT o.army FROM war_orders o JOIN war_groups g ON g.id=o.army
+      JOIN war_warrants w ON w.house=g.house AND w.cycle=o.cycle
+      WHERE o.cycle=$1 AND g.house=$2 AND o.aura_cost IS NOT NULL AND (NOT w.active OR w.revision<>o.warrant_revision)`,[n,f.house])
+    for (const order of obsolete) await releaseWarAura(db,n,order.army)
   }
   await audit(db, a.id, 'guerres.' + f.operation, f.fief || f.house, 'Campagne d’essai')
 }
@@ -116,6 +121,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
     await db.query(`INSERT INTO war_commands(cycle,army,officer,deputy) VALUES($1,$2,$3,$4)
       ON CONFLICT(cycle,army) DO UPDATE SET officer=excluded.officer,deputy=excluded.deputy,revision=war_commands.revision+1`,
       [n, army, f.officier || null, f.suppleant || null])
+    await releaseWarAura(db,n,army)
     await audit(db,a.id,'guerres.commandement',army,'Cycle '+n)
     return
   }
@@ -160,9 +166,11 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
       [n,army,a.id,{...order,depot},priority])
     return
   }
-  await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
-    command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,priority=excluded.priority`,
-    [n, army, revision + 1, a.id, right.revision, right.warrant_revision, { ...order, depot }, priority])
+  const aura=await prepareWarAura(db,n,army,order)
+  await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority,aura_cost,aura_policy)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(cycle,army) DO UPDATE SET revision=excluded.revision,issuer=excluded.issuer,
+    command_revision=excluded.command_revision,warrant_revision=excluded.warrant_revision,instructions=excluded.instructions,
+    priority=excluded.priority,aura_cost=excluded.aura_cost,aura_policy=excluded.aura_policy`,
+    [n, army, revision + 1, a.id, right.revision, right.warrant_revision, { ...order, depot }, priority,aura.cost,aura.version])
   await db.query('DELETE FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,army,a.id])
 }

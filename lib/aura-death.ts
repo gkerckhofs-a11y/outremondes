@@ -2,6 +2,7 @@ import { cancelAuraSalesAtDeath } from './aura-sales'
 import { audit, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { auraEnabled, ownAura } from './aura'
 import { personalAccount, post } from './economy-ledger'
+import { releaseWarAuraAtDeath } from './war-aura'
 
 const uuid=(value:string)=>/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value)
 const active=async(db:Db)=>requireThat(await auraEnabled(db),'aura_inactive','L’Aura n’est pas encore ouverte.')
@@ -83,6 +84,7 @@ export async function decideDeath(db:Db,actor:Actor,requestId:string,
     if(contact?.account)await notify(db,contact.account,'Une offre d’Aura en attente a été annulée après un décès reconnu.')
   }
   await cancelAuraSalesAtDeath(db,request.person)
+  await releaseWarAuraAtDeath(db,request.person,request.account)
   const released=await db.query(`UPDATE aura_reservations SET state='released',resolved_at=now()
     WHERE person=$1 AND state='reserved'`,[request.person])
   const position=await one(db,`SELECT total,reserved FROM eco_positions WHERE owner=$1 AND resource='I'

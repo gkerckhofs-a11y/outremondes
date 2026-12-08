@@ -78,6 +78,7 @@ const individualMigrations = {
   '085-troc-aura-v51.sql': [],
   '086-repartition-frontiere-v51.sql': ['atlas_frontiers_v51'],
   '087-revendications-frontiere-v51.sql': [],
+  '088-aura-ordres-offensifs-v51.sql': ['war_aura_shares_v51'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -344,7 +345,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     if (schema.includes('056-aura-bareme-valide-v51.sql'))
       await c.query('DELETE FROM aura_meeting_rules')
     if (schema.includes('064-aura-renseignement-essai-v51.sql'))
-      await c.query('DELETE FROM aura_action_policies')
+      await c.query(`DELETE FROM aura_action_policies WHERE $1 OR code NOT IN ('mobilisation-offensive','soutien-offensif')`,
+        [copy.migrations.includes('088-aura-ordres-offensifs-v51.sql')])
     if (schema.includes('065-atlas-filtre-v51.sql')) {
       await c.query('DELETE FROM atlas_visibility_v51')
       await c.query('DELETE FROM atlas_visibility_settings_v51')

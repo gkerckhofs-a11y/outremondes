@@ -1,13 +1,14 @@
 import { alliedSupport } from './house-assistance'
 import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
 import { captureCampaignFrame } from './campaign-replay'
-import { orbitalCycle, orbitId, resolveOrbit } from './war-orbit'
+import { orbitalCycle, orbitId, resolveOrbit, warAuraPassage } from './war-orbit'
 import { recordCommanders,recordGlory } from './war-intelligence'
 import { one, requireThat, rows, type Db } from './db'
 import { available, houseAccount, post, type Move } from './economy-ledger'
 import {effectAtFreeze} from './encounter-effects'
 import { cohortsEnabled, commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
 import { assignRetreats, battleVerdict, paidCount, resolveLand, type Army, type Order } from './war-resolver'
+import { freezeWarAura } from './war-aura'
 
 export async function registerLegion(db: Db, cycle: number, house: string, place: string, source: string) {
   if (await one(db, 'SELECT 1 FROM war_units WHERE source=$1', [source])) return
@@ -63,7 +64,7 @@ export async function militaryProjectBlock(db: Db, house: string, fief: string, 
   return ''
 }
 
-type Submitted = { army: string; issuer: string; command_revision: number; warrant_revision: number; revision: number; instructions: Order & { depot: string }; priority: number; submitted: Date }
+type Submitted = { army: string; issuer: string; command_revision: number; warrant_revision: number; revision: number; instructions: Order & { depot: string }; priority: number; submitted: Date; aura_cost: number|null }
 type Funded = { amount: number; budget: number }
 type Station = { id: string; house: string; place: string; depot: string; orbit?:string; orbital?:boolean }
 async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSite>, groups: Station[], commands: Map<string, Submitted>, authorised: Map<string, boolean>) {
@@ -112,12 +113,29 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
 export async function freezeWar(db: Db, cycle: number) {
   if (!await warEnabled(db)) return
   const permissions: Record<string, boolean> = {}
-  for (const o of await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY army', [cycle])) {
+  const terrain=await warMap(db,cycle)
+  const submitted=await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY army', [cycle])
+  for (const o of submitted) {
     const c = await commandRight(db, o.issuer, o.army, cycle)
-    permissions[o.army] = Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
+    let valid=Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
+    if (valid && c && o.aura_cost) {
+      valid=Boolean(await one(db,'SELECT 1 FROM war_units WHERE army=$1 AND retired IS NULL',[o.army]))
+      const {action,target,carrier}=o.instructions
+      if (valid && c.orbital && action!=='bloquer')
+        valid=Boolean(target && await warAuraPassage(db,cycle,o.army,target))
+      if (valid && carrier) {
+        const transport=submitted.find(p=>p.army===carrier && p.instructions.principal===o.army && p.instructions.target===target)
+        const destination=terrain.find(s=>!s.protected && s.id===target)
+        const passage=destination && orbitId(destination.system)
+        const crew=transport && await commandRight(db,transport.issuer,carrier,cycle)
+        valid=Boolean(crew && transport && crew.revision===transport.command_revision && crew.warrant_revision===transport.warrant_revision &&
+          passage && await warAuraPassage(db,cycle,carrier,passage))
+      }
+      if (valid && !c.orbital && !carrier) valid=!localReason(terrain,c.place,c.house,c.mode,o.instructions)
+    }
+    permissions[o.army]=await freezeWarAura(db,cycle,o.army,valid)
   }
   if(await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='gloire' AND cycle=$1",[cycle])) await recordCommanders(db,cycle)
-  const terrain=await warMap(db,cycle)
   for(const x of await effectAtFreeze(db,cycle)){
     const site=terrain.find(s=>s.id===x.site&&!s.protected)
     if(site)site.encounterEffect={kind:x.kind,army:x.army}
@@ -170,7 +188,8 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
   const orders: Record<string, Order> = {}, reasons = new Map<string, string>(), fees = new Map<string, number>()
   for (const o of submitted) {
     const g = byGroup.get(o.army), order = o.instructions
-    let reason = !g || !paidCount(g) ? 'Aucune légion entretenue.' : !authorised.get(o.army) ? 'Le mandat a pris fin.' : ''
+    let reason = !g || !paidCount(g) ? 'Aucune légion entretenue.' : !authorised.get(o.army)
+      ? 'Ordre écarté au gel. Vérifiez le mandat et la mobilisation.' : ''
     if (g && !reason) {
       reason = order.carrier ? orbit?.actual.has(g.id) ? '' : 'Transport concordant indisponible.' : localReason(sites, g.origin, g.house, modes.get(g.house), order)
       const target = bySite.get(order.target || '')
