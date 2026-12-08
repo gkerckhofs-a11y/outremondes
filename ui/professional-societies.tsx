@@ -1,6 +1,7 @@
 import { one, pool, rows } from '../lib/db'
 import { authority } from '../lib/economy-ledger'
 import { auraEnabled } from '../lib/aura'
+import { CollectiveDesk } from './collective-expeditions'
 import { guilds } from '../lib/professional'
 import { artRights, representsHouse } from '../lib/professional-arts'
 import { Empty, Panel, Select } from './shared'
@@ -39,7 +40,7 @@ export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
   const pay: Options = [['personnel', 'Ma bourse et mes alliages']]
   if (canManage) pay.push(['maison', 'Trésorerie et dépôt de ma Maison'])
   const contacts = await rows(db, 'SELECT id,name FROM pro_players WHERE id<>$1 AND (published OR house=$2) ORDER BY name,id', [p.id, p.house])
-  return <><Panel title="Mes pistes d’exploration">{aura && <p>Les études professionnelles à effet mécanique attendent leur barème d’Aura. Les pistes et relevés déjà obtenus restent consultables ; les petits sites personnels se jouent dans les expéditions individuelles sans coût d’Aura.</p>}{!leads.length && <Empty>Aucune piste ne vous a encore été confiée.</Empty>}
+  return <><CollectiveDesk p={p} a={a} cycle={cycle}/><Panel title="Mes pistes d’exploration">{aura && <p>Les études professionnelles à effet mécanique attendent leur barème d’Aura. Les pistes et relevés déjà obtenus restent consultables ; les petits sites personnels se jouent dans les expéditions individuelles sans coût d’Aura.</p>}{!leads.length && <Empty>Aucune piste ne vous a encore été confiée.</Empty>}
     {await Promise.all(leads.map(async l => {
       const partners = await rows(db, `SELECT pp.id,pp.name FROM pro_players pp JOIN pro_lead_readers r ON r.person=pp.id
         WHERE r.lead=$1 AND pp.id<>$2 AND (pp.published OR pp.house=$3 OR EXISTS(SELECT FROM pro_listings a WHERE a.person=pp.id AND a.active AND a.kind='service' AND a.skill IN ('RECHERCHE','NAVIGATION')))

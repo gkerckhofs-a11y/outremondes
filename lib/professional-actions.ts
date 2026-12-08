@@ -10,9 +10,18 @@ import { commission, sealContracts, settleContracts } from './professional-contr
 import { evidence, grade, lesson } from './professional-learning'
 import { administerLead, dossierSale, sealStudies, settleStudies, study } from './professional-exploration'
 import { arts, sealArts, settleArts } from './professional-arts'
+import { collectiveAction } from './collective-expeditions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
+    case 'collectif-créer':
+    case 'collectif-inviter':
+    case 'collectif-répondre':
+    case 'collectif-relève':
+    case 'collectif-accepter-relève':
+    case 'collectif-partage':
+    case 'collectif-signer-partage':
+    case 'collectif-annuler': return collectiveAction(db, a, f)
     case 'lire-invitation':
     case 'quitter-cellule':
     case 'répondre-mission':

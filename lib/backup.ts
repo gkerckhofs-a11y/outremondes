@@ -56,6 +56,9 @@ const individualMigrations = {
   '063-aura-explorations-personnelles-v51.sql': [],
   '064-aura-renseignement-essai-v51.sql': ['aura_action_policies'],
   '065-atlas-filtre-v51.sql': ['atlas_visibility_settings_v51','atlas_visibility_v51'],
+  '066-expeditions-collectives-v51.sql': ['collective_expeditions_v51','collective_crew_v51'],
+  '067-expeditions-releve-v51.sql': [],
+  '068-expeditions-partage-v51.sql': ['collective_reward_shares_v51'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
