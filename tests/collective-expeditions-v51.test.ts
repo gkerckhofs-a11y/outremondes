@@ -3,6 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { before, after, test } from 'node:test'
 import pg from 'pg'
+import { createElement } from 'react'
+import { renderToReadableStream } from 'react-dom/server'
+import { ReplacementRecords } from '../ui/collective-replacements'
+import { profile } from '../lib/professional'
 import { restore, snapshot } from '../lib/backup'
 import { pool, transaction, type Fields } from '../lib/db'
 import { migrate } from '../lib/setup'
@@ -11,7 +15,7 @@ import { auraBalance, awardAura } from '../lib/aura'
 import { available, personalAccount, post } from '../lib/economy-ledger'
 import { authorizeCollectiveMission } from '../lib/collective-missions'
 import { a0 } from './campagne-terrestre'
-import { professionFixture } from './campagne-professions'
+import { play, professionFixture } from './campagne-professions'
 import { closeTestPool, startCluster } from './cluster'
 let cluster:Awaited<ReturnType<typeof startCluster>>, f:Awaited<ReturnType<typeof professionFixture>>
 const id=randomUUID()
@@ -80,7 +84,7 @@ test('Budget plafonné, contribution privée idempotente et annulation sans pert
   await assert.rejects(run({operation:'collectif-annuler',version:'4'}),{code:'version'})
   assert.equal(await available(pool(),personalAccount(f.cartographer.person),'C'),initial)
 })
-test('Départ signé, deux contributions par phase, débit unique et retour partiel sans remboursement Aura',async()=>{
+test('Mission locale avec départ signé, pause, remplacement consenti et retour partiel',async()=>{
   const project=randomUUID(),owner=personalAccount(f.cartographer.person)
   const run=async(a:typeof f.cartographer,fields:Fields)=>{
     const e=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
@@ -129,12 +133,87 @@ test('Départ signé, deux contributions par phase, débit unique et retour part
   await run(f.cartographer,{operation:'collectif-confirmer-phase'})
   await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase',version:String(revision)}),{code:'version'})
   await run(f.scholar,{operation:'collectif-pause'})
-  await run(f.cartographer,{operation:'collectif-retour'})
-  await assert.rejects(run(f.scholar,{operation:'collectif-prêt'}),{code:'mission'})
+  const replacementAction = async (actor: typeof f.cartographer, operation: string, fields: Fields = {}) => {
+    const {revision}=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
+    return play(actor,{id:project,operation,version:String(revision),...fields})
+  }
+  const offer = {
+    sortant:f.scholar.person, volontaire:f.peer.person,
+    ['part_'+f.cartographer.person]:'8', ['part_'+f.scholar.person]:'3', part_volontaire:'4',
+  }
+  const propose = async () => {
+    await replacementAction(f.cartographer,'collectif-proposer-remplacement',offer)
+    return (await pool().query("SELECT id FROM collective_replacements_v51 WHERE expedition=$1 AND state='proposé'",[project])).rows[0].id
+  }
+  await assert.rejects(replacementAction(f.cartographer,'collectif-proposer-remplacement',
+    {...offer,volontaire:f.artist.person}),{code:'compétences'})
+  const refused = await propose()
+  await assert.rejects(replacementAction(f.other,'collectif-signer-remplacement',{replacement:refused,accord:'oui'}),{code:'collectif_accès'})
+  await assert.rejects(run(f.peer,{operation:'collectif-contribuer-phase',competence:'RECHERCHE'}),{code:'collectif_accès'})
+  await replacementAction(f.peer,'collectif-refuser-remplacement',{replacement:refused})
+  const replacement = await propose()
+  const records = async (person: string) => {
+    const p = (await profile(pool(),person))!
+    const html = await new Response(await renderToReadableStream(createElement(ReplacementRecords,{p}))).text()
+    return html.replaceAll('<!-- -->','')
+  }
+  const invitation = await records(f.peer.person)
+  assert.match(invitation, /Signer le remplacement/)
+  assert.match(invitation, new RegExp(replacement))
+  assert.doesNotMatch(invitation, /Rapport de la phase/)
+  assert.doesNotMatch(await records(f.other.person), /Mission locale/)
+  await assert.rejects(replacementAction(f.peer,'collectif-signer-remplacement',{replacement:refused,accord:'oui'}),{code:'collectif_accès'})
+  await replacementAction(f.peer,'collectif-signer-remplacement',{replacement,accord:'oui'})
+  await replacementAction(f.cartographer,'collectif-signer-remplacement',{replacement,accord:'oui'})
+  await assert.rejects(replacementAction(f.cartographer,'collectif-appliquer-remplacement',{replacement}),{code:'partage'})
+  await replacementAction(f.scholar,'collectif-signer-remplacement',{replacement,accord:'oui'})
+  await assert.rejects(replacementAction(f.cartographer,'collectif-appliquer-remplacement',{replacement}),{code:'présence'})
+  await pool().query('INSERT INTO civil_locations(person,initial_world,world) VALUES($1,$2,$2)',[f.peer.person,a0])
+  await run(f.cartographer,{operation:'collectif-pause'})
+  const {shares: previousShares,...beforeReplacement}=await preserved()
+  assert.equal(previousShares.find(share=>share.person===f.scholar.person)?.points,7)
+  await replacementAction(f.cartographer,'collectif-appliquer-remplacement',{replacement})
+  const {shares: updatedShares,...afterReplacement}=await preserved()
+  assert.deepEqual(afterReplacement,beforeReplacement)
+  assert.equal(updatedShares.find(share=>share.person===f.scholar.person)?.points,3)
+  assert.equal(updatedShares.find(share=>share.person===f.peer.person)?.points,4)
+  assert.ok(updatedShares.every(share=>share.signed_at))
+  assert.equal((await pool().query('SELECT report_through FROM collective_replacements_v51 WHERE id=$1',[replacement])).rows[0].report_through,1)
+  await assert.rejects(run(f.scholar,{operation:'collectif-contribuer-phase',competence:'RECHERCHE'}),{code:'collectif_accès'})
+  await assert.rejects(run(f.peer,{operation:'collectif-contribuer-phase',competence:'RECHERCHE'}),{code:'pause'})
+  await run(f.cartographer,{operation:'collectif-prêt'})
+  await run(f.peer,{operation:'collectif-contribuer-phase',competence:'RECHERCHE'})
+  await run(f.cartographer,{operation:'collectif-contribuer-phase',competence:'CARTOGRAPHIE'})
+  await run(f.cartographer,{operation:'collectif-confirmer-phase'})
+  const departure = await records(f.scholar.person)
+  assert.match(departure, /Rapport de la phase 1/)
+  assert.doesNotMatch(departure, /Rapport de la phase 2/)
+
+  await run(f.cartographer,{operation:'collectif-pause'})
+  const succession = {
+    sortant:f.cartographer.person, volontaire:f.examiner.person, part_volontaire:'4',
+    ['part_'+f.cartographer.person]:'4', ['part_'+f.peer.person]:'4',
+  }
+  await assert.rejects(replacementAction(f.cartographer,'collectif-proposer-remplacement',succession),{code:'compétences'})
+  await pool().query("UPDATE people SET profession='EXPLORATEUR',skills=array_append(skills,'CARTOGRAPHIE') WHERE id=$1",[f.examiner.person])
+  await pool().query('INSERT INTO civil_locations(person,initial_world,world) VALUES($1,$2,$2)',[f.examiner.person,a0])
+  await replacementAction(f.cartographer,'collectif-proposer-remplacement',succession)
+  const handover = (await pool().query("SELECT id FROM collective_replacements_v51 WHERE expedition=$1 AND state='proposé'",[project])).rows[0].id
+  for (const actor of [f.cartographer,f.peer,f.examiner]) {
+    await replacementAction(actor,'collectif-signer-remplacement',{replacement:handover,accord:'oui'})
+  }
+  await replacementAction(f.cartographer,'collectif-appliquer-remplacement',{replacement:handover})
+  assert.equal((await collectiveProjects(pool(),f.examiner))[0].leader,f.examiner.person)
+  const finalShares=(await pool().query('SELECT person,points FROM collective_reward_shares_v51 WHERE expedition=$1',[project])).rows
+  assert.equal(finalShares.find(share=>share.person===f.scholar.person)?.points,3)
+  assert.equal(finalShares.reduce((total,share)=>total+share.points,0),15)
+  await run(f.peer,{operation:'collectif-pause'})
+  await run(f.examiner,{operation:'collectif-retour'})
+  await assert.rejects(run(f.peer,{operation:'collectif-prêt'}),{code:'mission'})
   assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total,auraBefore-8)
-  assert.equal((await pool().query('SELECT count(*)::int n FROM collective_log_v51 WHERE expedition=$1',[project])).rows[0].n,1)
+  assert.equal((await pool().query('SELECT count(*)::int n FROM collective_log_v51 WHERE expedition=$1',[project])).rows[0].n,2)
   const materials=(await pool().query("SELECT asset,sum(spent)::int spent FROM collective_funding_v51 WHERE expedition=$1 GROUP BY asset ORDER BY asset",[project])).rows
-  assert.deepEqual(materials,[{asset:'A',spent:1},{asset:'C',spent:2},{asset:'I',spent:8},{asset:'V',spent:1}])
+  assert.deepEqual(materials,[{asset:'A',spent:2},{asset:'C',spent:4},{asset:'I',spent:8},{asset:'V',spent:2}])
 })
 test('La restauration conserve équipage, accords, pauses, rapports et dépenses sans réexécution',async()=>{
   const copy=await snapshot(pool()), clusterCopy=await startCluster()
@@ -150,7 +229,7 @@ test('La restauration conserve équipage, accords, pauses, rapports et dépenses
     const roundtrip=await snapshot(destination)
     for(const table of ['collective_expeditions_v51','collective_crew_v51','collective_reward_shares_v51',
       'collective_funding_v51','collective_missions_v51','collective_contributions_v51','collective_log_v51',
-      'collective_pauses_v51','aura_reservations','eco_operations','eco_moves']) {
+      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','aura_reservations','eco_operations','eco_moves']) {
       assert.ok(copy.data[table].length>0,table+' doit contenir un exemple réel de recette')
       assert.deepEqual(roundtrip.data[table],copy.data[table],table)
     }

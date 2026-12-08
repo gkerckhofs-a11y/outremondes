@@ -3,6 +3,7 @@ import { economyTest, openForOrders } from './economy-ledger'
 import { mayContact, profile, uuid, visitor } from './professional'
 import { fundCollective, releaseCollectiveFunding } from './collective-budget'
 import { collectiveMissionAction } from './collective-missions'
+import { collectiveReplacementAction, replacementOperations } from './collective-replacements'
 
 export const collectiveEnabled = async (db: Db) => process.env.OUTRECIEL_V51_COLLECTIVE === '1' && await economyTest(db)
 export async function collectiveProjects(db: Db, a: Actor) {
@@ -15,7 +16,7 @@ export async function collectiveProjects(db: Db, a: Actor) {
 export async function collectiveAction(db: Db, a: Actor, f: Fields) {
   requireThat(await collectiveEnabled(db), 'collectif_fermé', 'Les expéditions collectives ne sont pas ouvertes.')
   const p = await visitor(db, a), id = uuid(f.id)
-  const e = await one(db, 'SELECT * FROM collective_expeditions_v51 WHERE id=$1 FOR UPDATE', [id])
+  const e = await one<{id:string;leader:string;state:string;revision:number;cycle:number;title:string;scenario:string;proposed_leader:string|null}>(db, 'SELECT * FROM collective_expeditions_v51 WHERE id=$1 FOR UPDATE', [id])
   if (f.operation === 'collectif-créer') {
     const cycle = await openForOrders(db, Number(f.cycle)), title = field(f, 'titre', 160), lead = uuid(f.piste)
     requireThat(title.length >= 3 && p.profession === 'EXPLORATEUR' && p.skills.some(s => ['CARTOGRAPHIE','ANALYSE','NAVIGATION'].includes(s)), 'métier', 'Un Explorateur habilité doit préparer le voyage.')
@@ -27,6 +28,13 @@ export async function collectiveAction(db: Db, a: Actor, f: Fields) {
     await db.query('INSERT INTO collective_expeditions_v51(id,leader,cycle,title,scenario) VALUES($1,$2,$3,$4,$5)', [id,p.id,cycle,title,lead])
     await db.query("INSERT INTO collective_crew_v51(expedition,person,role,consent,decided_at) VALUES($1,$2,'Chef d’expédition','accepté',now())", [id,p.id])
   } else {
+    if (replacementOperations.includes(f.operation)) {
+      requireThat(e, 'collectif_accès', 'Ce projet est indisponible.')
+      await collectiveReplacementAction(db, a, p, e, f)
+      await db.query('UPDATE collective_expeditions_v51 SET revision=revision+1 WHERE id=$1', [id])
+      await audit(db, a.id, f.operation, id)
+      return
+    }
     const member = await one(db, 'SELECT * FROM collective_crew_v51 WHERE expedition=$1 AND person=$2', [id,p.id])
     requireThat(e && member && ['invité','accepté'].includes(member.consent), 'collectif_accès', 'Ce projet est indisponible.')
     if(['collectif-départ','collectif-contribuer-phase','collectif-confirmer-phase','collectif-retour','collectif-pause','collectif-prêt'].includes(f.operation)) {

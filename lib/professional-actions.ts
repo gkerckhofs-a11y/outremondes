@@ -28,6 +28,10 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'collectif-contribuer-phase':
     case 'collectif-confirmer-phase':
     case 'collectif-retour':
+    case 'collectif-proposer-remplacement':
+    case 'collectif-signer-remplacement':
+    case 'collectif-refuser-remplacement':
+    case 'collectif-appliquer-remplacement':
     case 'collectif-pause':
     case 'collectif-prêt':
     case 'collectif-annuler': return collectiveAction(db, a, f)

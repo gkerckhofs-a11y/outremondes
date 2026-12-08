@@ -33,6 +33,7 @@ export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Rec
       ON CONFLICT(expedition,person) DO UPDATE SET active=true,paused_at=now(),resumed_at=NULL`,[e.id,p.id])
     else {
       requireThat(await one(db,'SELECT 1 FROM collective_pauses_v51 WHERE expedition=$1 AND person=$2 AND active',[e.id,p.id]),'pause','Vous n’avez pas de demande de pause en cours.')
+      await db.query("UPDATE collective_replacements_v51 SET state='annulé' WHERE expedition=$1 AND outgoing=$2 AND state='proposé'",[e.id,p.id])
       await db.query('UPDATE collective_pauses_v51 SET active=false,resumed_at=now() WHERE expedition=$1 AND person=$2',[e.id,p.id])
     }
     return
@@ -40,6 +41,7 @@ export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Rec
   const n=await openForOrders(db,Number(f.cycle))
   if(f.operation==='collectif-retour') {
     requireThat(e.leader===p.id && e.state==='en route','mandat','Le chef confirme le retour anticipé.')
+    await db.query("UPDATE collective_replacements_v51 SET state='annulé' WHERE expedition=$1 AND state='proposé'",[e.id])
     await releaseCollectiveFunding(db,a,e.id,n)
     await db.query("UPDATE collective_expeditions_v51 SET state='retour' WHERE id=$1",[e.id]);return
   }
