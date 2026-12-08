@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { readFile, readdir } from 'node:fs/promises'
 import { before, after, test } from 'node:test'
+import pg from 'pg'
+import { restore, snapshot } from '../lib/backup'
 import { pool, transaction, type Fields } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { collectiveAction, collectiveProjects } from '../lib/collective-expeditions'
@@ -100,12 +103,59 @@ test('Départ signé, deux contributions par phase, débit unique et retour part
   await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase'}),{code:'compétences'})
   await run(f.cartographer,{operation:'collectif-contribuer-phase',competence:'CARTOGRAPHIE'})
   await run(f.scholar,{operation:'collectif-contribuer-phase',competence:'RECHERCHE'})
+  const preserved=async()=>({
+    funds:(await pool().query('SELECT id,units,spent,state FROM collective_funding_v51 WHERE expedition=$1 ORDER BY id',[project])).rows,
+    contributions:(await pool().query('SELECT phase,person,skill FROM collective_contributions_v51 WHERE expedition=$1 ORDER BY person',[project])).rows,
+    shares:(await pool().query('SELECT person,points,signed_at FROM collective_reward_shares_v51 WHERE expedition=$1 ORDER BY person',[project])).rows,
+    phase:(await pool().query('SELECT phase FROM collective_expeditions_v51 WHERE id=$1',[project])).rows,
+    logs:(await pool().query('SELECT phase,result FROM collective_log_v51 WHERE expedition=$1 ORDER BY phase',[project])).rows,
+    aura:await auraBalance(pool(),f.cartographer,f.cartographer.person),
+  })
+  const beforePause=await preserved()
+  await assert.rejects(run(f.other,{operation:'collectif-pause'}),{code:'collectif_accès'})
+  // The cycle input is deliberately invalid: availability is not an economic order.
+  await run(f.scholar,{operation:'collectif-pause',cycle:'0'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase'}),{code:'pause'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-contribuer-phase',competence:'CARTOGRAPHIE'}),{code:'pause'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-prêt',personne:f.scholar.person}),{code:'pause'})
+  await run(f.cartographer,{operation:'collectif-pause'})
+  await run(f.scholar,{operation:'collectif-prêt',cycle:'0'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase'}),{code:'pause'})
+  await run(f.cartographer,{operation:'collectif-prêt'})
+  await assert.rejects(run(f.cartographer,{operation:'collectif-prêt'}),{code:'pause'})
+  assert.deepEqual(await preserved(),beforePause)
+  assert.equal((await pool().query('SELECT count(*)::int n FROM collective_pauses_v51 WHERE expedition=$1 AND NOT active AND resumed_at IS NOT NULL',[project])).rows[0].n,2)
   const revision=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0].revision
   await run(f.cartographer,{operation:'collectif-confirmer-phase'})
   await assert.rejects(run(f.cartographer,{operation:'collectif-confirmer-phase',version:String(revision)}),{code:'version'})
+  await run(f.scholar,{operation:'collectif-pause'})
   await run(f.cartographer,{operation:'collectif-retour'})
+  await assert.rejects(run(f.scholar,{operation:'collectif-prêt'}),{code:'mission'})
   assert.equal((await auraBalance(pool(),f.cartographer,f.cartographer.person))!.total,auraBefore-8)
   assert.equal((await pool().query('SELECT count(*)::int n FROM collective_log_v51 WHERE expedition=$1',[project])).rows[0].n,1)
   const materials=(await pool().query("SELECT asset,sum(spent)::int spent FROM collective_funding_v51 WHERE expedition=$1 GROUP BY asset ORDER BY asset",[project])).rows
   assert.deepEqual(materials,[{asset:'A',spent:1},{asset:'C',spent:2},{asset:'I',spent:8},{asset:'V',spent:1}])
+})
+test('La restauration conserve équipage, accords, pauses, rapports et dépenses sans réexécution',async()=>{
+  const copy=await snapshot(pool()), clusterCopy=await startCluster()
+  const destination=new pg.Pool({connectionString:clusterCopy.url})
+  try {
+    await destination.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
+    for(const name of (await readdir('migrations')).filter(n=>n.endsWith('.sql')).sort()) {
+      await destination.query(await readFile('migrations/'+name,'utf8'))
+      await destination.query('INSERT INTO migrations(name) VALUES($1)',[name])
+    }
+    await destination.query("INSERT INTO campaign(kind) VALUES('test')")
+    await restore(destination,copy)
+    const roundtrip=await snapshot(destination)
+    for(const table of ['collective_expeditions_v51','collective_crew_v51','collective_reward_shares_v51',
+      'collective_funding_v51','collective_missions_v51','collective_contributions_v51','collective_log_v51',
+      'collective_pauses_v51','aura_reservations','eco_operations','eco_moves']) {
+      assert.ok(copy.data[table].length>0,table+' doit contenir un exemple réel de recette')
+      assert.deepEqual(roundtrip.data[table],copy.data[table],table)
+    }
+  } finally {
+    await closeTestPool(destination)
+    await clusterCopy.stop()
+  }
 })

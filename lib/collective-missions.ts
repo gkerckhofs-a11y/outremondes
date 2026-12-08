@@ -27,12 +27,23 @@ async function localCrew(db:Db,e:Record<string,any>,world:string) {
 export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Record<string,any>,f:Fields) {
   const mission=await one(db,'SELECT * FROM collective_missions_v51 WHERE expedition=$1',[e.id])
   requireThat(mission,'mission','Le scénario doit être autorisé avant l’appareillage.')
+  if(['collectif-pause','collectif-prêt'].includes(f.operation)) {
+    requireThat(e.state==='en route','mission','Seule une mission en cours peut être mise en pause ou reprise.')
+    if(f.operation==='collectif-pause') await db.query(`INSERT INTO collective_pauses_v51(expedition,person) VALUES($1,$2)
+      ON CONFLICT(expedition,person) DO UPDATE SET active=true,paused_at=now(),resumed_at=NULL`,[e.id,p.id])
+    else {
+      requireThat(await one(db,'SELECT 1 FROM collective_pauses_v51 WHERE expedition=$1 AND person=$2 AND active',[e.id,p.id]),'pause','Vous n’avez pas de demande de pause en cours.')
+      await db.query('UPDATE collective_pauses_v51 SET active=false,resumed_at=now() WHERE expedition=$1 AND person=$2',[e.id,p.id])
+    }
+    return
+  }
   const n=await openForOrders(db,Number(f.cycle))
   if(f.operation==='collectif-retour') {
     requireThat(e.leader===p.id && e.state==='en route','mandat','Le chef confirme le retour anticipé.')
     await releaseCollectiveFunding(db,a,e.id,n)
     await db.query("UPDATE collective_expeditions_v51 SET state='retour' WHERE id=$1",[e.id]);return
   }
+  requireThat(!await one(db,'SELECT 1 FROM collective_pauses_v51 WHERE expedition=$1 AND active',[e.id]),'pause','La mission est en pause. Chaque membre concerné doit confirmer sa disponibilité avant la reprise.')
   const crew=await localCrew(db,e,mission.world)
   if(f.operation==='collectif-départ') {
     requireThat(e.leader===p.id && p.profession==='EXPLORATEUR' && e.state==='préparation' && f.accord==='oui','départ','Le chef habilité doit confirmer l’appareillage.')

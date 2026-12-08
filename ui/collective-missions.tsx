@@ -7,12 +7,18 @@ export async function CollectiveMission({p,cycle,e}:{p:Desk['p'];cycle:Desk['cyc
   const db=pool(), mission=(await rows(db,'SELECT f.name FROM collective_missions_v51 m JOIN fiefs f ON f.id=m.world WHERE expedition=$1',[e.id]))[0]
   if(!mission)return <p>Le scénario attend l’autorisation du greffe.</p>
   const log=await rows(db,'SELECT phase,result FROM collective_log_v51 WHERE expedition=$1 ORDER BY phase',[e.id])
+  const pauses=await rows(db,'SELECT person FROM collective_pauses_v51 WHERE expedition=$1 AND active',[e.id])
+  const ownPause=pauses.some(x=>x.person===p.id)
   return <section><p>Mission locale à {mission.name}. L’équipage et ses matières doivent être réunis sur place.</p>
     {log.map(l=><div key={l.phase}><h4>Rapport de la phase {l.phase}</h4><p>{l.result}</p></div>)}
+    {e.state==='en route' && <><p role="status">{pauses.length?'Mission en pause. Les réserves, contributions et rapports sont conservés.':'La mission peut poursuivre sa phase actuelle.'}</p>
+      <Act view="expeditions" op={ownPause?'collectif-prêt':'collectif-pause'} row={e} label={ownPause?'Je suis prêt à reprendre':'Mettre la mission en pause'}/>
+      {pauses.length>0 && <p>La reprise est possible lorsque chaque membre ayant demandé une pause confirme sa disponibilité. Aucun coût n’est ajouté.</p>}
+    </>}
     {cycle?.trading && <>
       {e.state==='préparation' && e.leader===p.id && <Act view="expeditions" op="collectif-départ" row={e} values={{cycle:cycle.number}} label="Confirmer l’appareillage"><label><input type="checkbox" name="accord" value="oui" required/>Je confirme le départ et la consommation définitive des 8 points d’Aura réservés.</label></Act>}
-      {e.state==='en route' && <><p>Phase {e.phase} sur 3.</p><Act view="expeditions" op="collectif-contribuer-phase" row={e} values={{cycle:cycle.number}} label="Apporter ma contribution"><Select name="competence" label="Compétence mobilisée" items={p.skills.filter(s=>['CARTOGRAPHIE','NAVIGATION','ANALYSE','RECHERCHE'].includes(s))} required/></Act>
-        {e.leader===p.id && <><Act view="expeditions" op="collectif-confirmer-phase" row={e} values={{cycle:cycle.number}} label="Confirmer la phase · 2 crédits, 1 vivre et 1 alliage"/><Act view="expeditions" op="collectif-retour" row={e} values={{cycle:cycle.number}} label="Retour anticipé et libération des réserves inutilisées"/></>}
+      {e.state==='en route' && <><p>Phase {e.phase} sur 3.</p>{!pauses.length && <Act view="expeditions" op="collectif-contribuer-phase" row={e} values={{cycle:cycle.number}} label="Apporter ma contribution"><Select name="competence" label="Compétence mobilisée" items={p.skills.filter(s=>['CARTOGRAPHIE','NAVIGATION','ANALYSE','RECHERCHE'].includes(s))} required/></Act>}
+        {e.leader===p.id && <>{!pauses.length && <Act view="expeditions" op="collectif-confirmer-phase" row={e} values={{cycle:cycle.number}} label="Confirmer la phase · 2 crédits, 1 vivre et 1 alliage"/>}<Act view="expeditions" op="collectif-retour" row={e} values={{cycle:cycle.number}} label="Retour anticipé et libération des réserves inutilisées"/></>}
       </>}
     </>}
   </section>

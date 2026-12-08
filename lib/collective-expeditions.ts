@@ -29,7 +29,7 @@ export async function collectiveAction(db: Db, a: Actor, f: Fields) {
   } else {
     const member = await one(db, 'SELECT * FROM collective_crew_v51 WHERE expedition=$1 AND person=$2', [id,p.id])
     requireThat(e && member && ['invité','accepté'].includes(member.consent), 'collectif_accès', 'Ce projet est indisponible.')
-    if(['collectif-départ','collectif-contribuer-phase','collectif-confirmer-phase','collectif-retour'].includes(f.operation)) {
+    if(['collectif-départ','collectif-contribuer-phase','collectif-confirmer-phase','collectif-retour','collectif-pause','collectif-prêt'].includes(f.operation)) {
       requireThat(member.consent==='accepté' && e.revision===Number(f.version),'version','Votre participation ou la version du projet a changé.')
       await collectiveMissionAction(db,a,p,e,f)
       await db.query('UPDATE collective_expeditions_v51 SET revision=revision+1 WHERE id=$1',[id])
