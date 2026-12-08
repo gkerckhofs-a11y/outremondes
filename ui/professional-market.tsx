@@ -1,7 +1,7 @@
 import { ordinationTrainingSkills } from '../lib/souffle-ordinations'
 import { souffleEnabled } from '../lib/souffle-offices'
 import { catalogue } from '../lib/catalogue'
-import { auraEnabled } from '../lib/aura'
+import { commissionAuraPrice } from '../lib/professional-contracts'
 import { one, pool, rows } from '../lib/db'
 import { authority, personalAccount } from '../lib/economy-ledger'
 import { individualModule } from '../lib/individual-modules'
@@ -9,11 +9,11 @@ import { listPossessions } from '../lib/possessions'
 import { civilSkills, directory, hasMandate, skillName } from '../lib/professional'
 import { Empty, Panel, Select, type Search } from './shared'
 import { JobPortrait } from './job-portrait'
-import { Act, at, Note, type Desk, type Options } from './professional-common'
+import { Act, at, Decision, Note, type Desk, type Options } from './professional-common'
 
 export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Search } & Desk) {
   const db = pool(), skill = q.competence || '', type = q.type || ''
-  const aura = await auraEnabled(db)
+  const price = await commissionAuraPrice(db), terms = price?.terms
   const offers = await directory(db, p.id, skill, type), mine = await rows(db, 'SELECT * FROM pro_listings WHERE person=$1 ORDER BY kind,skill', [p.id])
   const teach = await rows(db, `SELECT scope FROM pro_mandates WHERE person=$1 AND role='enseigner' AND active AND until_at>now() AND scope=ANY($2::text[]) ORDER BY scope`, [p.id, p.skills])
   const funds: Options = [['personnel', 'Ma bourse']]
@@ -21,7 +21,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
   const ordinationTraining = p.profession==='DESSERVANT' && await souffleEnabled(db)
   const candidates = p.skills.filter(id => civilSkills.some(s => s.id === id) && !mine.some(m => m.skill === id && m.kind === 'service')).map(id => [id, skillName(id)] as [string, string])
   const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
-  return <><Panel title="Trouver un professionnel">{aura && <p>Les commandes ordinaires restent disponibles. Les prestations qui engagent une action professionnelle à effet mécanique attendent leur barème d’Aura.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
+  return <><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes à effet de cycle attendent l’ouverture de leur barème d’Aura.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
     <input type="hidden" name="vue" value="annuaire" />
     <Select name="competence" label="Compétence" empty="Toutes les compétences" value={skill} items={civilSkills.map(s => [s.id, s.name])} />
     <Select name="type" label="Prestation" empty="Toutes les prestations" value={type} items={[['service', 'Service'], ['formation', 'Formation']]} />
@@ -41,9 +41,9 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
             <label>Droits de publication<input required name="diffusion" maxLength={350} defaultValue="Remise privée au commanditaire" /></label>
             <Select name="compte" label="Payeur" items={funds} empty={null} />
             <label>Prix convenu en crédits<input type="number" min={0} max={1000000} name="prix" required defaultValue="0" /></label>
-            <Select name="portee" label="Engagement du prestataire" items={aura ? [['ordinaire', 'Service ordinaire']] : [
+            <Select name="portee" label="Engagement du prestataire" items={price && !terms ? [['ordinaire', 'Service ordinaire']] : [
               ['ordinaire', 'Service ordinaire'],
-              ['cycle', paPrices ? `Réalisation · ${paPrices.commande} PA pour le prestataire` : 'Réalisation avec action du cycle'],
+              ['cycle', terms ? `Effet de cycle · ${terms.points} points d’Aura pour le prestataire` : paPrices ? `Réalisation · ${paPrices.commande} PA pour le prestataire` : 'Réalisation avec action du cycle'],
             ]} empty={null} />
             <small>À la signature, le prix est mis en réserve. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
           </Act></details>)}
@@ -61,7 +61,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
     </Panel></>
 }
 export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
-  const db = pool(), aura = await auraEnabled(db)
+  const db = pool(), price = await commissionAuraPrice(db), terms = price?.terms
   const list = await rows(db, `SELECT c.*,pc.sheet->>'nom' customer,pp.sheet->>'nom' professional,
    d.title item_name,d.quantity item_quantity,received.id received_item
    FROM pro_contracts c JOIN people pc ON pc.id=c.client JOIN people pp ON pp.id=c.provider
@@ -84,7 +84,12 @@ export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
         {c.item_name && <p>Bien joint · {c.item_quantity} × {c.item_name}. {c.state === 'réglée' ?
           'Livré dans l’inventaire du commanditaire.' : ['annulée', 'expirée'].includes(c.state) ? 'Réserve libérée.' : 'Réservé au commanditaire.'}
           {c.received_item && <>{' '}<a href={'/jeu/possessions?objet=' + c.received_item}>Voir le bien reçu</a></>}</p>}
-        {can && provider && c.state === 'proposée' && (!aura || !c.significant) && <Act op="signer-commande" view="commandes" row={c} values={params} label={c.significant ? paPrices ? `Signer et réserver ${paPrices.commande} PA` : 'Signer et réserver mon action' : 'Signer la commande'} />}
+        {can && provider && c.state === 'proposée' && (!c.significant || !price || terms) &&
+          <Act op="signer-commande" view="commandes" row={c}
+            values={{ ...params, ...(c.significant && terms && { aura_version: terms.version, aura_points: terms.points }) }}
+            label={c.significant && !terms ? paPrices ? `Signer et réserver ${paPrices.commande} PA` : 'Signer et réserver mon action' : 'Signer la commande'}>
+            {c.significant && terms && <Decision name="aura_accord" label={`Je réserve ${terms.points} points d’Aura. Ils seront débités si la remise est confirmée et la commande réglée.`} />}
+          </Act>}
         {can && provider && c.state === 'signée' && <Act op="livrer" view="commandes" row={c} values={params} label="Remettre le travail">
           <Note name="preuve" label="Livrable ou preuve de remise" max={1600} />
           {personalDelivery(c.client, c.payer) && inventoryOptions.length > 0 && <>

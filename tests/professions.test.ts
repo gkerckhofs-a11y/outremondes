@@ -653,6 +653,38 @@ test('Étude cartographique · le cartographe paie le relevé achevé et le part
   assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/etude/' + id]), 1)
   assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [id]), 0)
 })
+test('Commande à effet de cycle · le prestataire réserve 3 points et paie après confirmation et règlement', async () => {
+  const { auraBalance } = await import('../lib/aura')
+  const db = pool(), n = 21, cycle = String(n), provider = f.artist, client = f.scholar
+  await publishStep(f.staff, n, 'ouvrir')
+  const wallet = () => auraBalance(db, provider, provider.person)
+  const initial = (await wallet())!.total
+  const [delivered, expired, cancelled] = Array.from({ length: 3 }, () => randomUUID())
+  const sign = (id: string) => ({ operation: 'signer-commande', id, cycle, version: '1',
+    aura_accord: 'oui', aura_points: '3', aura_version: 'V5.1-essai-1' })
+  for (const id of [delivered, expired, cancelled])
+    await play(client, commissionFields(id, f.listing, cycle, { prix: '0' }))
+  await assert.rejects(play(provider, sign(delivered)), /barème/)
+  await db.query("UPDATE aura_action_policies SET enabled=true WHERE code='commande-cycle'")
+  await assert.rejects(play(provider, { ...sign(delivered), aura_points: '2' }), /confirmez/)
+  for (const id of [delivered, expired, cancelled]) await play(provider, sign(id))
+  assert.equal((await wallet())?.reserved, 9)
+  await play(client, { operation: 'annuler-commande', id: cancelled, cycle, version: '2' })
+  assert.equal((await wallet())?.reserved, 6)
+  await play(provider, { operation: 'livrer', id: delivered, cycle, version: '2', preuve: 'Le manuscrit est remis au client.' })
+  await play(client, { operation: 'recevoir', id: delivered, cycle, version: '3' })
+  assert.equal((await wallet())?.total, initial)
+  await freeze(f.staff, n)
+  await simulate(n, 'publier')
+  assert.equal((await wallet())?.reserved, 6)
+  await publishStep(f.staff, n, 'publier')
+  assert.equal((await wallet())?.total, initial - 3)
+  assert.equal((await wallet())?.reserved, 0)
+  assert.equal((await one(db, 'SELECT state FROM pro_contracts WHERE id=$1', [delivered]))?.state, 'réglée')
+  assert.equal((await one(db, 'SELECT state FROM pro_contracts WHERE id=$1', [expired]))?.state, 'expirée')
+  assert.equal(await count('SELECT count(*) n FROM eco_operations WHERE id=$1', ['aura/engagement/commande/' + delivered]), 1)
+  assert.equal(await count('SELECT count(*) n FROM pro_slots WHERE ref=$1', [delivered]), 0)
+})
 test('Une sauvegarde complète restaure les actes professionnels, les arbres de droits et les dossiers confidentiels', async () => {
   const { default: pg } = await import('pg'), { readFile, readdir } = await import('node:fs/promises')
   const copy = await snapshot(pool()), target = await startCluster(), dest = new pg.Pool({ connectionString: target.url })
@@ -665,7 +697,7 @@ test('Une sauvegarde complète restaure les actes professionnels, les arbres de 
     await dest.query("INSERT INTO campaign(kind) VALUES('test')")
     await restore(dest, copy)
     const reloaded = await snapshot(dest)
-    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51','study_aura_funding_v51'].includes(k)))
+    for (const table of Object.keys(copy.data).filter(k => k.startsWith('pro_') || ['research_aura_funding_v51','art_aura_funding_v51','analysis_aura_funding_v51','study_aura_funding_v51','contract_aura_funding_v51'].includes(k)))
       assert.deepEqual(reloaded.data[table], copy.data[table], table)
   }
   finally {

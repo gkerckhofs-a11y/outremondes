@@ -1,7 +1,12 @@
+import { auraEnabled, resolveAura } from './aura'
+import { prepareProfessionalAura, professionalAuraPrice, releaseProfessionalAura } from './professional-aura'
 import { field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { openForOrders, personalAccount } from './economy-ledger'
 import { closeContractItem, contractItemReady, holdContractItem, type DeliverableContract } from './possession-delivery'
 import { amount, current, escrow, finishSlots, mayContact, payerFor, profile, reserveSlot, stillPayer, uuid, writing, type Professional } from './professional'
+
+const commissionAuraCode = 'commande-cycle'
+export const commissionAuraPrice = (db: Db) => professionalAuraPrice(db, commissionAuraCode)
 
 type Contract = DeliverableContract & {
   listing: string
@@ -13,12 +18,15 @@ type Contract = DeliverableContract & {
   skill: string
   delivery: string
   revision: number
+  reservation: string | null
+  aura_state: string | null
 }
 
 export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
   const id = uuid(f.id), n = await openForOrders(db, Number(f.cycle))
-  const prior = await one<Contract>(db, `SELECT c.*,to_jsonb(d) AS possession_delivery FROM pro_contracts c
-    LEFT JOIN pro_contract_deliveries d ON d.contract=c.id WHERE c.id=$1 FOR UPDATE OF c`, [id])
+  const prior = await one<Contract>(db, `SELECT c.*,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state FROM pro_contracts c
+    LEFT JOIN pro_contract_deliveries d ON d.contract=c.id LEFT JOIN contract_aura_funding_v51 f ON f.contract=c.id
+    LEFT JOIN aura_reservations r ON r.reference=f.reservation WHERE c.id=$1 FOR UPDATE OF c`, [id])
   if (f.operation === 'commander') {
     const listing = await one(db, `SELECT l.* FROM pro_listings l JOIN pro_players pp ON pp.id=l.person
       WHERE l.id=$1 AND l.kind='service' AND l.active AND l.skill=ANY(pp.skills)`, [uuid(f.annonce)])
@@ -43,8 +51,12 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
   let state: string
   if (f.operation === 'signer-commande') {
     requireThat(isProvider && c.state === 'proposée' && p.skills.includes(c.skill) && await stillPayer(db, c.client, c.payer) && await mayContact(db, p.id, c.client), 'signature', 'Les parties, la compétence et le paiement doivent être habilités.')
-    if (c.significant)
-      await reserveSlot(db, n, [p.id], 'commande', id)
+    if (c.significant) {
+      const reservation = 'commande/' + id
+      const terms = await prepareProfessionalAura(db, p, n, f, commissionAuraCode, reservation)
+      if (terms) await db.query('INSERT INTO contract_aura_funding_v51 VALUES($1,$2,$3)', [id, reservation, terms.version])
+      else await reserveSlot(db, n, [p.id], 'commande', id)
+    }
     await escrow(db, n, id, 'commande', 'réserver', c.payer, personalAccount(p.id), fees)
     state = 'signée'
   }
@@ -73,29 +85,40 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
     if (c.state !== 'proposée')
       await escrow(db, n, id, 'commande', 'rendre', c.payer, personalAccount(c.provider), fees)
     await closeContractItem(db, c, false)
+    if (c.reservation) await releaseProfessionalAura(db, c.reservation)
     await finishSlots(db, n, 'commande', id, false)
     state = 'annulée'
   }
   await db.query('UPDATE pro_contracts SET state=$2,revision=revision+1 WHERE id=$1', [id, state])
 }
 export async function sealContracts(db: Db, n: number) {
-  const list = await rows<Contract & { skills: string[] | null }>(db, `SELECT c.*,p.skills,to_jsonb(d) AS possession_delivery
+  const list = await rows<Contract & { skills: string[] | null }>(db, `SELECT c.*,p.skills,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state
     FROM pro_contracts c LEFT JOIN pro_players p ON p.id=c.provider
-    LEFT JOIN pro_contract_deliveries d ON d.contract=c.id
+    LEFT JOIN pro_contract_deliveries d ON d.contract=c.id LEFT JOIN contract_aura_funding_v51 f ON f.contract=c.id
+    LEFT JOIN aura_reservations r ON r.reference=f.reservation
     WHERE c.cycle=$1 AND c.state IN ('proposée','signée','livrée','confirmée') ORDER BY c.id`, [n])
   for (const c of list) {
     const ok = c.state === 'confirmée' && c.significant && c.skills?.includes(c.skill) && await stillPayer(db, c.client, c.payer) && await contractItemReady(db, c) &&
-      await one(db, "SELECT 1 FROM pro_slots WHERE cycle=$1 AND person=$2 AND kind='commande' AND ref=$3 AND state='réservée'", [n, c.provider, c.id])
+      (c.reservation ? c.aura_state === 'reserved' && await auraEnabled(db) :
+        await one(db, "SELECT 1 FROM pro_slots WHERE cycle=$1 AND person=$2 AND kind='commande' AND ref=$3 AND state='réservée'", [n, c.provider, c.id]))
     await db.query("INSERT INTO pro_seals VALUES($1,'commande',$2,$3,$4)", [n, c.id, !!ok, ok ? '' : 'Commande sans remise confirmée ou droits valides au gel.'])
   }
 }
 export async function settleContracts(db: Db, n: number) {
   const results = []
-  for (const c of await rows<Contract & { accepted: boolean; verdict: string }>(db, `SELECT c.*,s.accepted,s.reason AS verdict,to_jsonb(d) AS possession_delivery
+  for (const c of await rows<Contract & { accepted: boolean; verdict: string }>(db, `SELECT c.*,s.accepted,s.reason AS verdict,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state
     FROM pro_seals s JOIN pro_contracts c ON c.id=s.ref LEFT JOIN pro_contract_deliveries d ON d.contract=c.id
+    LEFT JOIN contract_aura_funding_v51 f ON f.contract=c.id LEFT JOIN aura_reservations r ON r.reference=f.reservation
     WHERE s.cycle=$1 AND s.kind='commande' ORDER BY c.id`, [n])) {
-    const accepted = c.accepted && await contractItemReady(db, c)
-    const reason = c.accepted && !accepted ? 'La remise du bien n’est plus possible. Les réserves sont libérées.' : c.verdict
+    let accepted = c.accepted && await contractItemReady(db, c)
+    if (c.reservation) {
+      const provider = accepted && await profile(db, c.provider)
+      accepted = Boolean(provider && provider.skills.includes(c.skill) && c.aura_state === 'reserved' && await auraEnabled(db)
+        && await stillPayer(db, c.client, c.payer))
+      if (accepted && provider) await resolveAura(db, { id: provider.account, elevated: false }, c.provider, c.reservation, 'committed')
+      else await releaseProfessionalAura(db, c.reservation)
+    }
+    const reason = c.accepted && !accepted ? 'La remise, les droits ou les fonds ne sont plus disponibles. Les réserves sont libérées.' : c.verdict
     if (c.state !== 'proposée')
       await escrow(db, n, c.id, 'commande', accepted ? 'régler' : 'rendre', c.payer, personalAccount(c.provider), [{ asset: 'C', units: c.price }])
     await closeContractItem(db, c, accepted)

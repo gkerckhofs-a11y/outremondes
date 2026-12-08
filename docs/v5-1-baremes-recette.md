@@ -34,6 +34,7 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Étude cartographique à deux | 3 pour le cartographe | Barème validé pour la recette. Le partenaire consent au relevé et ne paie aucune Aura. Le débit intervient à l’achèvement. 2 crédits et 1 alliage sont réservés séparément. Politique fermée par défaut. |
 | Autre enquête ou expertise significative | 2 à 5 | Proposition par modèle. |
 | Sabotage à effet mécanique | 3 à 8 | Proposition, après définition du modèle et des consentements. |
+| Commande professionnelle à effet de cycle | 3 pour le prestataire | Barème validé pour la recette. Le prestataire réserve à la signature et paie si la livraison est confirmée et la commande réglée à la clôture. Les commandes ordinaires restent gratuites en Aura. Politique fermée par défaut. |
 | Autre action complexe de métier | 1 à 5 | Proposition, classification des actes du moteur encore requise. |
 | Mobilisation institutionnelle exceptionnelle | 3 à 10 | Proposition sur mandat défini. |
 | Candidature importante ou impériale | 5 ou 20 | Propositions. La candidature religieuse et la nomination ordinaire sont exonérées dans le cahier. |
