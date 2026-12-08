@@ -3,6 +3,7 @@ import { audit, field, notify, one, permit, requireThat, rows, type Actor, type 
 import { economyTest, personalAccount, post } from './economy-ledger'
 import { uuid } from './professional'
 import { rpAttestationVersion } from './rp-events'
+import { accountLegalStatus } from './legal-access'
 
 export const grantReasons = {
   'fait-armes':'Fait d’armes', service:'Service reconnu', contribution:'Contribution exceptionnelle', autre:'Autre attribution',
@@ -67,6 +68,7 @@ export async function rpGrantAction(db: Db, actor: Actor, f: Fields) {
   if (grant.confirmed_at) return rpAuraOffice + '&dossier=' + id
   const recipient = await one(db,recipients+' AND p.id=$2',[rpAttestationVersion,grant.person])
   requireThat(recipient,'aura_personnage','Ce personnage ne peut plus recevoir d’Aura.')
+  requireThat(await accountLegalStatus(db,recipient.account)==='admis','majorité','Le compte du personnage doit être admissible au jeu en ligne.')
   await ensureGrantReference(db,grant.person,grant.reference_key)
   const label = grantReasons[grant.reason as keyof typeof grantReasons]
   await db.query('INSERT INTO aura_wallets(person) VALUES($1) ON CONFLICT DO NOTHING',[grant.person])

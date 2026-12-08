@@ -289,7 +289,7 @@ export async function Recruiting({ a }: { a: Actor }) {
     </Page>
   )
 }
-export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
+export async function Help({ a, suivi, dataRequest = false }: { a: Actor | null; suivi?: string; dataRequest?: boolean }) {
   const ticket = a
     ? await rows(pool(), 'SELECT * FROM support WHERE account=$1 ORDER BY created_at DESC', [a.id])
     : []
@@ -304,14 +304,15 @@ export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
         </p>
         <a href="/regles/regles-i">Lire le guide de démarrage</a>
       </Panel>
-      <Panel title="Écrire à la régie">
+      <Panel title={dataRequest?'Exercer un droit ou demander la fermeture du compte':'Écrire à la régie'}>
+        {dataRequest && <p>Indiquez le droit que vous souhaitez exercer. Si une vérification d’identité est nécessaire, l’organisation vous précisera comment la faire. Ce formulaire ouvre une demande privée.</p>}
         {a ? (
-          <Form action="aider" back="/aide">
+          <Form action="aider" back={dataRequest?'/aide?vue=donnees':'/aide'}>
             <Select
               name="objet"
               label="Objet"
               required
-              items={[
+              items={dataRequest ? ['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données'] : [
                 'Question sur mon parcours',
                 'Candidature sans réponse',
                 'Signalement',
@@ -324,13 +325,15 @@ export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
             <Btn>Envoyer à la régie</Btn>
           </Form>
         ) : (
-          <Form action="aide-publique" back="/aide">
+          <Form action="aide-publique" back={dataRequest?'/aide?vue=donnees':'/aide'}>
             <p>
               Vous pouvez contacter la régie même si votre compte est inaccessible. Vous recevrez le
               lien de suivi par courriel.
             </p>
             <Input name="email" label="Adresse de réponse" type="email" required />
-            <Input name="objet" label="Objet" required />
+            {dataRequest ? <Select name="objet" label="Objet" required
+              items={['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données']}/> :
+              <Input name="objet" label="Objet" required />}
             <Area name="message" label="Votre demande privée" required />
             <Btn>Envoyer ma demande</Btn>
           </Form>

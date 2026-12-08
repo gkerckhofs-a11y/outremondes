@@ -1,4 +1,5 @@
 import { auraEnabled, awardAura } from './aura'
+import { personMayReceiveAura } from './legal-access'
 import { audit, one, rows, type Db } from './db'
 import { economyTest, latestCycle } from './economy-ledger'
 
@@ -29,6 +30,7 @@ export async function settleOfficialDuties(db: Db, cycle: number) {
     WHERE f.cycle=$1 AND p.state='actif' AND a.verified AND NOT a.suspended AND w.closed_at IS NULL
     ORDER BY f.person,f.points DESC,f.recorded_at,f.action,f.reference`, [cycle])
   for (const reward of recipients) {
+    if(!await personMayReceiveAura(db,reward.person))continue
     const event = 'fonction/' + reward.person + '/' + cycle
     if (await one(db, 'SELECT 1 FROM eco_operations WHERE id=$1', ['aura/attribution/' + event])) continue
     await awardAura(db, reward.person, reward.points, event, 'Prime de fonction officielle', cycle)

@@ -2630,3 +2630,15 @@ details.related-readings {
   .scriptures blockquote a {display:none}
   .scriptures blockquote footer {font-size:.8rem;color:#333}
 }
+.legal-age-dialog {
+  width: min(27rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: clamp(1rem, 5vw, 1.75rem);
+  border: 1px solid #9a8050;
+  border-radius: .75rem;
+  background: #192333;
+  color: #f5eedb;
+}
+.legal-age-dialog::backdrop { background: rgb(5 10 18 / .73); }
+.legal-age-dialog h2 { margin: 0 0 .4rem; }
+.legal-age-dialog .actions { margin-top: 1rem; }

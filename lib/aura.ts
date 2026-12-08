@@ -1,5 +1,6 @@
 import { audit, one, requireThat, rows, type Actor, type Db } from './db'
 import { personalAccount, post } from './economy-ledger'
+import { accountLegalStatus } from './legal-access'
 
 type Wallet = { total: number; reserved: number; available: number; closed: boolean }
 const positive = (n: number) => {
@@ -19,6 +20,8 @@ async function activePerson(db: Db, person: string) {
   const found = await one(db, `SELECT p.id,p.account FROM people p JOIN accounts a ON a.id=p.account
     WHERE p.id=$1 AND p.state='actif' AND a.verified AND NOT a.suspended FOR SHARE OF p`, [person])
   requireThat(found, 'aura_personnage', 'Le personnage doit être actif et disponible.')
+  requireThat(await accountLegalStatus(db,found.account)==='admis','majorité',
+    'Le compte du personnage doit être admissible au jeu en ligne.')
   requireThat(!(await one(db, 'SELECT 1 FROM aura_wallets WHERE person=$1 AND closed_at IS NOT NULL', [person])),
     'aura_clôturée', 'Le Nexus de ce personnage est clos.')
   return found
@@ -73,12 +76,17 @@ export async function awardInitialAura(db: Db, person: string) {
 
 export async function awardCycleAura(db: Db, cycle: number) {
   if (!await auraEnabled(db)) return 0
-  const eligible = await rows<{ id: string }>(db, `SELECT p.id FROM people p JOIN accounts a ON a.id=p.account
+  const eligible = await rows<{ id: string; account: string }>(db, `SELECT p.id,p.account FROM people p JOIN accounts a ON a.id=p.account
     WHERE p.state='actif' AND a.verified AND NOT a.suspended AND
       NOT EXISTS(SELECT 1 FROM aura_wallets w WHERE w.person=p.id AND w.closed_at IS NOT NULL)
     ORDER BY p.id`)
-  for (const p of eligible) await awardAura(db, p.id, 1, 'cycle/' + cycle + '/' + p.id, 'Dotation du cycle', cycle)
-  return eligible.length
+  let count=0
+  for (const p of eligible) {
+    if(await accountLegalStatus(db,p.account)!=='admis')continue
+    await awardAura(db, p.id, 1, 'cycle/' + cycle + '/' + p.id, 'Dotation du cycle', cycle)
+    count++
+  }
+  return count
 }
 
 export async function transferAura(db: Db, actor: Actor, from: string, to: string, units: number, event: string) {

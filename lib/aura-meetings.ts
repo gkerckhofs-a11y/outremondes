@@ -3,6 +3,7 @@ import { audit, notify, one, permit, requireThat, rows, type Actor, type Db } fr
 import { auraEnabled, awardAura } from './aura'
 import { activeGuest, eventAccess, type EventView } from './encounter-access'
 import { latestCycle } from './economy-ledger'
+import { accountLegalStatus, personMayReceiveAura } from './legal-access'
 
 export async function meetingRules(db: Db) {
   if (!await auraEnabled(db)) return null
@@ -180,6 +181,7 @@ export async function attestMeetingPresence(db: Db, actor: Actor, event: string,
   const recipient = await one(db,`SELECT p.account FROM people p JOIN rp_adult_attestations_v51 age ON age.account=p.account
     LEFT JOIN aura_wallets w ON w.person=p.id WHERE p.id=$1 AND p.state='actif' AND w.closed_at IS NULL`,[person])
   requireThat(recipient,'aura_personnage','Ce personnage ne peut pas recevoir d’Aura.')
+  requireThat(await accountLegalStatus(db,recipient.account)==='admis','majorité','Le compte du personnage doit être admissible au jeu en ligne.')
   const guest = await activeGuest(db,{id:recipient.account,elevated:false})
   const view = await eventAccess(db,guest,event)
   requireThat(view && mayClaim(view),'aura_présence','Ce personnage ne peut pas déclarer une présence pour cette rencontre.')
@@ -211,7 +213,7 @@ async function recordMeetingClaim(db:Db, actor:Actor, person:string, seal:Record
         [seal.event, claim.person, seal.issued_revision])
       continue
     }
-    if (!claim.eligible) continue
+    if (!claim.eligible || !await personMayReceiveAura(db,claim.person)) continue
     const awarded = await one(db, `SELECT count(*)::int count FROM aura_meeting_claims
       WHERE person=$1 AND cycle=$2 AND state='rewarded'`, [claim.person, cycle])
     const alreadyEvent = await one(db, `SELECT 1 FROM aura_meeting_claims

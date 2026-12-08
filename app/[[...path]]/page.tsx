@@ -36,7 +36,9 @@ import { Registry } from '../../ui/registry'
 import { shareMetadata } from '../../lib/metadata'
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
-import { session } from '../../lib/auth'
+import { identitySession, session } from '../../lib/auth'
+import { legalDesk, legalRecipe } from '../../lib/legal-access'
+import { LegalAccount, LegalDocument } from '../../ui/legal'
 import { safePath } from '../../lib/db'
 import { Home, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
 import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboarding'
@@ -57,7 +59,7 @@ import {Encounters} from '../../ui/encounters'
 import {EncounterOffice} from '../../ui/encounter-missions'
 export async function generateMetadata({ params }: Props) {
   const path=(await params).path || []
-  if(!publicPortalPath(path))return {robots:{index:false,follow:false}}
+  if(!publicPortalPath(path) || (legalRecipe() && ['conditions','confidentialite'].includes(path[0])))return {robots:{index:false,follow:false}}
   return shareMetadata(path)
 }
 export default async function Screen({ params, searchParams }: Props) {
@@ -70,6 +72,12 @@ export default async function Screen({ params, searchParams }: Props) {
   if(route==='bibliotheque' && id==='complaintes' && Array.isArray(raw.categorie)) q.categorie=raw.categorie.slice(0,12).join('|')
   const jar = await cookies(),
     a = await session(jar.get('om_session')?.value)
+  const restricted = legalRecipe() && !a ? await identitySession(jar.get('om_session')?.value) : null
+  if (route==='compte' && id==='conditions' && !third && legalRecipe()) {
+    const account=a || restricted
+    if (!account) redirect('/connexion?suite='+encodeURIComponent(legalDesk))
+    return <LegalAccount actor={account} next={q.suite || '/accueil'} fingerprint={q.edition}/>
+  }
   const privatePage = () => {
     if (!a) {
       const suite = new URLSearchParams()
@@ -77,7 +85,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
           suite.set(k,v.slice(0,220))
       }
-      redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
+      redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
+        encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
     }
     return a
   }
@@ -213,7 +222,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
         return <Staff a={privatePage()} />
       case 'aide':
-        return <Help a={a} suivi={q.suivi} />
+        return <Help a={a} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
       case 'contact':
         if(id)notFound()
         return q.vue==='proposer' ? <RpProposalPage a={privatePage()} q={q}/> : <Contact signedIn={Boolean(a)}/>
@@ -225,6 +234,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return (
           <Page title="Mon compte" kicker={who.alias}>
             <Panel>
+              {legalRecipe() && <p><a href={legalDesk}>Conditions acceptées et données personnelles</a></p>}
               {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
               {await allowed(pool(),who,'finance') && <p><a href="/regie/abonnements">Gestion des abonnements</a></p>}
               {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}
@@ -254,6 +264,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'confidentialite':
       case 'conditions':
       case 'securite':
+        if (legalRecipe() && (route==='conditions' || route==='confidentialite')) return <LegalDocument slug={route}/>
         return <Info path={route} encounterDesk={route==='rencontres' && !!a && !!await member(pool(),a.id) && await economyTest(pool())} />
       default:
         notFound()

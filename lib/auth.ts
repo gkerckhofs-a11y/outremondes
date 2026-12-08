@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import nodemailer from 'nodemailer'
 import { TOTP } from 'otpauth'
+import { acceptLegalTerms, accountLegalStatus, legalDesk, legalRecipe, requireLegalForm } from './legal-access'
 import {
   audit,
   field,
@@ -100,7 +101,8 @@ export async function sendMail(to: string, subject: string, body: string, replyT
 export async function register(f: Fields) {
   const email = emailAddress(f),
     alias = field(f, 'pseudonyme', 60)
-  requireThat(f.conditions === 'oui', 'conditions', 'Lisez et acceptez les conditions du pilote.')
+  if (legalRecipe()) requireLegalForm(f)
+  else requireThat(f.conditions === 'oui', 'conditions', 'Lisez et acceptez les conditions du pilote.')
   await limit('register:' + email, 5, 30)
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {
@@ -112,7 +114,9 @@ export async function register(f: Fields) {
       ON CONFLICT(email) DO NOTHING RETURNING id`,
       [email, alias, hash, TERMS, inv ? '/invitation/reprise' : next, inv ? digest(inv[1]) : null],
     )
-    return a ? issue(db, a.id, 'verification') : null
+    if (!a) return null
+    if (legalRecipe()) await acceptLegalTerms(db,a.id,f,'inscription')
+    return issue(db, a.id, 'verification')
   })
   if (raw)
     await sendMail(
@@ -213,9 +217,11 @@ export async function openSession(
   )
   await db.query('DELETE FROM throttle WHERE key=$1', [digest('login:' + account.email)])
   await db.query("UPDATE accounts SET resume='/accueil' WHERE id=$1", [account.id])
-  return { raw, dest: safePath(next && next !== '/accueil' ? next : account.resume) }
+  const dest = safePath(next && next !== '/accueil' ? next : account.resume)
+  return { raw, dest: await accountLegalStatus(db,account.id)==='admis' ? dest :
+    legalDesk+'?suite='+encodeURIComponent(dest) }
 }
-export async function session(raw?: string): Promise<(Actor & { alias: string }) | null> {
+export async function identitySession(raw?: string): Promise<(Actor & { alias: string }) | null> {
   if (!raw) return null
   const a = await one(
     pool(),
@@ -224,4 +230,8 @@ export async function session(raw?: string): Promise<(Actor & { alias: string })
     [digest(raw)],
   )
   return (a as (Actor & { alias: string }) | undefined) || null
+}
+export async function session(raw?: string): Promise<(Actor & { alias: string }) | null> {
+  const a = await identitySession(raw)
+  return a && await accountLegalStatus(pool(),a.id)==='admis' ? a : null
 }

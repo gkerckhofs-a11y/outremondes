@@ -1,4 +1,5 @@
 import { auraEnabled, awardAura, resolveAura } from './aura'
+import { personMayReceiveAura } from './legal-access'
 import { prepareProfessionalAura, professionalAuraPrice, releaseProfessionalAura } from './professional-aura'
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { openForOrders, personalAccount } from './economy-ledger'
@@ -30,7 +31,7 @@ async function recognizeCompletedService(db: Db, contract: Contract) {
     WHERE c.id=$1 AND c.state='réglée' AND btrim(c.delivery)<>'' AND p.state='actif'
       AND a.verified AND NOT a.suspended AND p.account<>client.account
       AND NOT EXISTS(SELECT FROM aura_wallets w WHERE w.person=p.id AND w.closed_at IS NOT NULL)`, [contract.id])
-  if (!proof) return
+  if (!proof || !await personMayReceiveAura(db,contract.provider)) return
   const event = 'service/' + contract.provider + '/' + contract.cycle
   if (await one(db, 'SELECT 1 FROM eco_operations WHERE id=$1', ['aura/attribution/' + event])) return
   await awardAura(db, contract.provider, reward.points, event, 'Service professionnel rendu', contract.cycle)

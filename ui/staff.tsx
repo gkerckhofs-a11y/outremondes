@@ -1,5 +1,6 @@
 import { economyTest } from '../lib/economy-ledger'
 import { auraEnabled } from '../lib/aura'
+import { legalRecipe } from '../lib/legal-access'
 import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
@@ -466,6 +467,18 @@ export async function Staff({ a }: { a: Actor }) {
               </p>
             ))}
           </details>
+          {accounts && legalRecipe() && <details>
+            <summary>Examen de la majorité d’un compte</summary>
+            <Form action="régie-majorité" back={back}>
+              <Select name="compte" label="Compte à examiner" items={recruits.map(c=>[c.id,c.alias])} required/>
+              <Select name="operation" label="Décision" items={[
+                ['restreindre','Restreindre le jeu en ligne'],
+                ['lever','Lever la restriction'],
+              ]} required/>
+              <Area name="motif" label="Motif administratif privé" max={1000} required/>
+              <Btn>Enregistrer la décision</Btn>
+            </Form>
+          </details>}
           {mod && (
             <details>
               <summary>Modération</summary>

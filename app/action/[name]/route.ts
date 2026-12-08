@@ -49,7 +49,8 @@ import {
   revokeRecognition,
 } from '../../../lib/nobility'
 import sharp from 'sharp'
-import { askLink, consume, digest, login, origin, register, session } from '../../../lib/auth'
+import { askLink, consume, digest, identitySession, login, origin, register, session } from '../../../lib/auth'
+import { acceptLegalTerms, accountLegalStatus, legalResume, reviewAccountAge } from '../../../lib/legal-access'
 import {
   checkCampaign,
   audit,
@@ -160,7 +161,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         break
       case 'aide-publique':
         await publicHelp(f)
-        dest = '/aide'
+        dest = back==='/aide?vue=donnees' ? back : '/aide'
         msg = 'Votre demande a été enregistrée. Consultez votre messagerie pour la suivre.'
         break
       case 'inscrire':
@@ -205,11 +206,26 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         dest = '/'
         msg = 'Vous êtes déconnecté.'
         break
+      case 'conditions-v51': {
+        const raw = req.cookies.get('om_session')?.value
+        const account = await identitySession(raw)
+        requireThat(account, 'session', 'Connectez-vous pour continuer.')
+        await transaction(async db => {
+          await player(db, account)
+          requireThat(await one(db,'SELECT 1 FROM sessions WHERE digest=$1 AND account=$2 AND expires>now()',
+            [digest(raw!),account.id]),'session','Votre session a expiré.')
+          await acceptLegalTerms(db,account.id,f,'reprise')
+        })
+        dest=legalResume(f.suite || '')
+        msg='Votre acceptation a été enregistrée.'
+        break
+      }
       default: {
         const a = await session(req.cookies.get('om_session')?.value)
         requireThat(a, 'session', 'Connectez-vous pour continuer.')
         await transaction(async (db) => {
           await player(db, a)
+          requireThat(await accountLegalStatus(db,a.id)==='admis','conditions','Consultez les conditions en vigueur avant de reprendre le jeu.')
           // Recheck revocation after entering the transaction, including a session revoked by password recovery.
           requireThat(
             await one(
@@ -221,6 +237,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'régie-majorité':
+              await reviewAccountAge(db,a,f)
+              break
             case 'aura-vente':
               await auraSaleAction(db,a,f)
               msg = 'Votre décision sur l’offre est enregistrée.'
