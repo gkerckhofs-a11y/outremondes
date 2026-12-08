@@ -5,6 +5,13 @@ import { requireIndividualModule } from './individual-modules'
 import { finishSlots, reserveSlot, uuid, visitor,mayContact,profile } from './professional'
 import { publicWorlds } from './atlas'
 import { battleVerdict,type Battle } from './war-resolver'
+import { auraEnabled, reserveAura, resolveAura } from './aura'
+
+export async function intelligenceAuraTerms(db:Db) {
+  if (!await auraEnabled(db)) return null
+  return one<{version:string;points:number}>(db,
+    "SELECT version,points FROM aura_action_policies WHERE code='renseignement-exact' AND enabled")
+}
 
 export async function intelligenceAction(db:Db,a:Actor,f:Fields) {
   const agent=await visitor(db,a)
@@ -42,20 +49,26 @@ export async function intelligenceAction(db:Db,a:Actor,f:Fields) {
   requireThat(['observer','protéger'].includes(task),'mission','Mission inconnue.')
   if(previous){requireThat(previous.army===army && previous.task===task,'référence','Cette mission est déjà consignée.');return}
   const active=await requireIndividualModule(db,'renseignement',Number(f.cycle))
-  await requireIndividualModule(db,'pa',active.cycle)
+  const aura=await auraEnabled(db),terms=aura?await intelligenceAuraTerms(db):null
+  if (aura) requireThat(terms && f.politique===terms.version,'aura_politique',
+    'La politique de coût de cette mission n’est pas ouverte ou a changé. Relisez le montant avant de confirmer.')
+  else await requireIndividualModule(db,'pa',active.cycle)
   const target=await one(db,`SELECT g.house,g.place,count(u.id)::int strength FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
     JOIN houses h ON h.id=g.house AND h.listed WHERE g.id=$1 AND g.place IS NOT NULL GROUP BY g.id`,[army])
   requireThat(target && (await publicWorlds(db,target.place)).length && (task==='protéger'?target.house===agent.house:target.house!==agent.house),'cible','Cette cible est indisponible.')
   requireThat(!await one(db,'SELECT 1 FROM war_intelligence WHERE cycle=$1 AND agent=$2',[active.cycle,agent.id]),'mission','Votre mission de ce cycle est déjà engagée.')
   const owner=personalAccount(agent.id)
   requireThat(await available(db,owner,'C')>=1,'crédits','Cette mission demande un crédit disponible.')
-  await reserveSlot(db,active.cycle,[agent.id],'analyse',id)
+  if (aura) await reserveAura(db,a,agent.id,terms!.points,'renseignement-exact','renseignement/'+id)
+  else await reserveSlot(db,active.cycle,[agent.id],'analyse',id)
   const protectedTarget=await one(db,"SELECT 1 FROM war_intelligence WHERE cycle=$1 AND army=$2 AND task='protéger'",[active.cycle,army])
-  await db.query('INSERT INTO war_intelligence(id,cycle,agent,army,task,strength,location) VALUES($1,$2,$3,$4,$5,$6,$7)',
-    [id,active.cycle,agent.id,army,task,task==='observer'&&!protectedTarget?target.strength:null,target.place])
+  await db.query('INSERT INTO war_intelligence(id,cycle,agent,army,task,strength,location,aura_cost,aura_policy) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+    [id,active.cycle,agent.id,army,task,task==='observer'&&!protectedTarget?target.strength:null,target.place,
+      terms?.points??null,terms?.version??null])
   await post(db,{id:'mission-renseignement/'+id,cycle:active.cycle,kind:'renseignement',label:'Mission privée',actor:a.id,detail:{}},
     [{asset:'C',units:1,from:owner,to:'puits:renseignement'}])
-  await finishSlots(db,active.cycle,'analyse',id,true)
+  if (aura) await resolveAura(db,a,agent.id,'renseignement/'+id,'committed')
+  else await finishSlots(db,active.cycle,'analyse',id,true)
 }
 export async function recordCommanders(db:Db,n:number) {
   await db.query(`INSERT INTO war_command_roll(cycle,army,person,house)

@@ -174,7 +174,7 @@ test('La base refuse toute coexistence de PA actifs et d’Aura ouverte', async 
   await pool().query('UPDATE aura_settings SET enabled=true')
 })
 
-test('Les ateliers et explorations personnelles restent possibles ; renseignement et engagements PA bloquent la bascule', async () => {
+test('Les ateliers, explorations et renseignements sont compatibles avec Aura ; les engagements PA bloquent la bascule', async () => {
   await pool().query('UPDATE aura_settings SET enabled=false')
   await pool().query(`INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
     VALUES('ateliers',true,'{}',$1)`, [fixture.staff.id])
@@ -182,7 +182,8 @@ test('Les ateliers et explorations personnelles restent possibles ; renseignemen
   await pool().query('UPDATE aura_settings SET enabled=false')
   await pool().query("UPDATE individual_module_settings SET enabled=false WHERE module='ateliers'")
   await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(91,'renseignement','{}')")
-  await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'), /parcours qui en dépendent/)
+  await pool().query('UPDATE aura_settings SET enabled=true')
+  await pool().query('UPDATE aura_settings SET enabled=false')
   await pool().query("DELETE FROM individual_cycle_modules WHERE cycle=91 AND module='renseignement'")
   const ref = randomUUID()
   await pool().query(`INSERT INTO pro_slots(cycle,person,kind,ref,state,pa_cost)
@@ -195,10 +196,11 @@ test('Les ateliers et explorations personnelles restent possibles ; renseignemen
   await assert.rejects(pool().query('UPDATE aura_settings SET enabled=true'), /parcours qui en dépendent/)
   await pool().query("UPDATE pro_slots SET state='libérée' WHERE cycle=91 AND ref=$1",[unpriced])
   await pool().query('UPDATE aura_settings SET enabled=true')
-  await assert.rejects(pool().query(`INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
-    VALUES('renseignement',true,'{}',$1)`,[fixture.staff.id]),/dépend encore des PA/)
+  await pool().query(`INSERT INTO individual_module_settings(module,enabled,parameters,updated_by)
+    VALUES('renseignement',true,'{}',$1)`,[fixture.staff.id])
+  await pool().query("UPDATE individual_module_settings SET enabled=false WHERE module='renseignement'")
   await assert.rejects(pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(91,'pa','{}')"),
-    /dépend encore des PA/)
+    /PA ne peuvent être ouverts/)
   await pool().query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(90,'pa','{}')")
   await pool().query('UPDATE aura_settings SET enabled=false')
   const legacy=randomUUID()
