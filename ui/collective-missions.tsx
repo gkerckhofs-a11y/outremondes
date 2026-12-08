@@ -1,3 +1,4 @@
+import { ExpansionOfferOffice } from './collective-claims'
 import { one, pool, rows } from '../lib/db'
 import { collectiveEnabled } from '../lib/collective-expeditions'
 import { Act, type Desk } from './professional-common'
@@ -17,7 +18,7 @@ export async function CollectiveMission({p,cycle,e}:{p:Desk['p'];cycle:Desk['cyc
       <h4>Découverte reconnue · {discovery.name}</h4>
       <p>{discovery.dossier}</p>
       <p>{discovery.published_at ? 'Notice publiée dans l’Atlas.' : discovery.publication_requested_at ? 'Publication demandée à la Régie.' : 'Dossier réservé à l’équipage.'}</p>
-      {!discovery.publication_requested_at && e.leader===p.id && <Act view="expeditions" op="collectif-demander-publication" row={e} label="Demander la publication de la notice">
+      {!discovery.published_at && !discovery.publication_requested_at && e.leader===p.id && <Act view="expeditions" op="collectif-demander-publication" row={e} label="Demander la publication de la notice">
         <p>{discovery.public_notice}</p>
         <label><input type="checkbox" name="accord" value="oui" required/>Je demande la publication de cette notice.</label>
       </Act>}
@@ -44,7 +45,7 @@ export async function CollectiveMissionOffice() {
     JOIN collective_expeditions_v51 e ON e.id=d.expedition JOIN fiefs f ON f.id=d.world
     JOIN collective_log_v51 l ON l.expedition=e.id AND l.phase=3
     WHERE d.published_at IS NULL ORDER BY e.created_at`)
-  return <Panel title="Missions collectives locales">
+  return <><ExpansionOfferOffice/><Panel title="Missions collectives locales">
     {projects.map(e=><details className="record" key={e.id}>
       <summary>{e.title}</summary>
       <Act staff op="collectif-autoriser-mission" values={{id:e.id}} label="Autoriser cette mission locale">
@@ -70,5 +71,5 @@ export async function CollectiveMissionOffice() {
         <Act staff op="collectif-publier-découverte" values={{id:d.expedition}} label="Publier la notice dans l’Atlas"/> :
         <p>Découverte reconnue. Le chef peut demander la publication.</p>)}
     </details>)}
-  </Panel>
+  </Panel></>
 }

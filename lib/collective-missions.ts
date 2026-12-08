@@ -32,7 +32,7 @@ export async function collectiveMissionAction(db:Db,a:Actor,p:Professional,e:Rec
   if (f.operation === 'collectif-demander-publication') {
     requireThat(e.leader === p.id && f.accord === 'oui', 'mandat', 'Le chef doit confirmer la demande de publication.')
     const requested = await one(db, `UPDATE collective_discoveries_v51 SET publication_requested_at=now()
-      WHERE expedition=$1 AND recognized_at IS NOT NULL AND publication_requested_at IS NULL RETURNING expedition`, [e.id])
+      WHERE expedition=$1 AND recognized_at IS NOT NULL AND publication_requested_at IS NULL AND published_at IS NULL RETURNING expedition`, [e.id])
     requireThat(requested, 'découverte', 'Aucune découverte reconnue à publier.')
     return
   }

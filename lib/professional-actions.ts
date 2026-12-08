@@ -1,3 +1,4 @@
+import { collectiveClaimAction, expansionOfferStaff } from './collective-claims'
 import { souffleTreasuryAction } from './souffle-treasuries'
 import { souffleOrdinationAction } from './souffle-ordinations'
 import { promulgateSouffleAct, souffleActStaff } from './souffle-acts'
@@ -40,6 +41,8 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'souffle-juger-ordination': return souffleOrdinationAction(db,a,p,f)
     case 'souffle-répondre':
     case 'souffle-quitter': return souffleOfficeAction(db,a,p,f)
+    case 'collectif-revendiquer':
+    case 'collectif-retirer-revendication': return collectiveClaimAction(db,a,p,f)
     case 'collectif-créer':
     case 'collectif-inviter':
     case 'collectif-répondre':
@@ -145,6 +148,7 @@ export async function professionalStaff(db: Db, a: Actor, f: Fields) {
   if (['souffle-tour-suivant','souffle-installer-élu','souffle-clore-installation','souffle-promulguer-acte'].includes(op)) return souffleActStaff(db,a,f)
   if (['souffle-préparer-scrutin','souffle-ouvrir-scrutin','souffle-clore-scrutin'].includes(op)) return soufflePollStaff(db,a,f)
   if (['souffle-proposer-charge','souffle-clore-charge'].includes(op)) return souffleOfficeStaff(db,a,f)
+  if (op==='collectif-ouverture-expansion') return expansionOfferStaff(db,a,f)
   if (['collectif-reconnaître-découverte', 'collectif-publier-découverte'].includes(op)) return collectiveDiscoveryStaff(db,a,f)
   if(op==='collectif-autoriser-mission') return authorizeCollectiveMission(db,a,f)
   if (['fonder-cellule', 'inviter-cellule', 'retirer-invitation', 'proposer-mission', 'clore-mission', 'retirer-mission'].includes(op))
