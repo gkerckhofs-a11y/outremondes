@@ -11,13 +11,14 @@ export async function SouffleDesk({ p }: { p: Desk['p'] }) {
     <p>Les charges religieuses s’exercent avec votre accord. Elles sont distinctes des responsabilités de votre Maison et des Ordres de chevalerie.</p>
     {!offices.length && <p>Aucune charge à votre nom.</p>}
     {offices.map(office => <details className="record" key={office.id}>
-      <summary>{traditionName(office.tradition)} · {office.role} · {office.place} · {office.state}</summary>
+      <summary>{traditionName(office.tradition)} · {office.role} · {office.place} · {office.state==='active' && office.expired ? 'mandat échu' : office.state}</summary>
       <p>{office.source}</p>
+      {office.term_until_cycle && <p>Fin du mandat à l’ouverture du cycle {office.term_until_cycle}.</p>}
       {office.state==='proposée' && <Act view="souffle" op="souffle-répondre" row={office} label="Confirmer ma réponse">
         <Select name="choix" label="Votre réponse" items={['accepter','refuser']} required/>
         <Decision name="accord" label="Je confirme ma décision."/>
       </Act>}
-      {office.state==='active' && <Act view="souffle" op="souffle-quitter" row={office} label="Renoncer à cette charge">
+      {office.state==='active' && !office.expired && <Act view="souffle" op="souffle-quitter" row={office} label="Renoncer à cette charge">
         <Decision name="accord" label="Je confirme ma renonciation."/>
       </Act>}
       {office.end_reason && <p>{office.end_reason}</p>}

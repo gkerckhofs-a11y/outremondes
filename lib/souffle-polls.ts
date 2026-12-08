@@ -1,13 +1,13 @@
-import { requireConclaveVacancy } from './souffle-acts'
+import { requireSouffleVacancy } from './souffle-acts'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { auraBalance, auraEnabled } from './aura'
 import { personalAccount, post } from './economy-ledger'
 import { uuid, type Professional } from './professional'
-import { souffleEnabled, souffleTraditions } from './souffle-offices'
+import { eligibleSouffleOffice, isSouffleElection, souffleElectionOffice, souffleEnabled, souffleTraditions } from './souffle-offices'
 
 export const soufflePollKinds = {
   ordinaire: 'Concile ordinaire', doctrine: 'Décision doctrinale',
-  conclave: 'Conclave', 'trois-voix': 'Conseil des Trois Voix',
+  conclave: 'Conclave', direction: 'Élection de la direction', 'trois-voix': 'Conseil des Trois Voix',
 } as const
 const traditions = Object.keys(souffleTraditions)
 type PollKind = keyof typeof soufflePollKinds
@@ -29,14 +29,15 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
   if (fields.operation === 'souffle-préparer-scrutin') {
     const kind = fields.type_scrutin
     const tradition = kind === 'trois-voix' ? null : kind === 'conclave' ? 'naera' : fields.tradition
-    requireThat(Object.hasOwn(soufflePollKinds, kind) && (tradition===null || traditions.includes(tradition)),
+    requireThat(Object.hasOwn(soufflePollKinds, kind) && (tradition===null || traditions.includes(tradition)) &&
+      (kind!=='direction' || tradition==='eren' || tradition==='ilyr'),
       'souffle_scrutin', 'Choisissez une institution du Souffle.')
-    const vacancy = kind==='conclave' ? field(fields,'vacance',400) : null
-    if (kind==='conclave') {
-      await requireConclaveVacancy(db)
-      requireThat(!await one(db, `SELECT 1 FROM souffle_polls_v51 p WHERE kind='conclave'
+    const vacancy = isSouffleElection(kind) ? field(fields,'vacance',400) : null
+    if (isSouffleElection(kind)) {
+      await requireSouffleVacancy(db,tradition as 'naera'|'eren'|'ilyr')
+      requireThat(!await one(db, `SELECT 1 FROM souffle_polls_v51 p WHERE kind=$1 AND tradition=$2
         AND (closed_at IS NULL OR (result->>'elected' IS NULL
-          AND NOT EXISTS(SELECT 1 FROM souffle_polls_v51 next WHERE next.previous_round=p.id)))`),
+          AND NOT EXISTS(SELECT 1 FROM souffle_polls_v51 next WHERE next.previous_round=p.id)))`,[kind,tradition]),
         'souffle_tour','Poursuivez le conclave déjà engagé.')
     }
     await db.query(`INSERT INTO souffle_polls_v51(id,kind,tradition,title,text_version,prepared_by,vacancy_source)
@@ -50,7 +51,7 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
       requireThat(!poll.opened_at && Number.isInteger(hours) && hours>=1 && hours<=336, 'souffle_scrutin',
         'Choisissez une durée de 1 à 336 heures pour un scrutin préparé.')
       const offices = await souffleElectors(db)
-      let electorate = offices.filter(office => office.tradition===poll.tradition && (poll.kind!=='conclave' || office.role==='cardinal'))
+      let electorate = offices.filter(office => office.tradition===poll.tradition && (!isSouffleElection(poll.kind) || office.role===souffleElectionOffice(poll.tradition)))
       if (poll.kind === 'trois-voix') {
         electorate = traditions.map(tradition => {
           const office = offices.find(candidate =>
@@ -62,13 +63,13 @@ export async function soufflePollStaff(db: Db, actor: Actor, fields: Fields) {
       }
       const voters = [...new Map(electorate.map(office => [office.holder,office])).values()]
       requireThat(voters.length>0, 'souffle_collège', 'Le collège doit compter au moins un électeur.')
-      if (poll.kind==='conclave') {
-        await requireConclaveVacancy(db)
-        requireThat(!await one(db, "SELECT 1 FROM souffle_polls_v51 WHERE kind='conclave' AND opened_at IS NOT NULL AND closed_at IS NULL"),
-          'souffle_scrutin', 'Clôturez le tour de conclave en cours.')
+      if (isSouffleElection(poll.kind)) {
+        await requireSouffleVacancy(db,poll.tradition)
+        requireThat(!await one(db, "SELECT 1 FROM souffle_polls_v51 WHERE kind=$1 AND tradition=$2 AND opened_at IS NOT NULL AND closed_at IS NULL",[poll.kind,poll.tradition]),
+          'souffle_scrutin', 'Clôturez le tour en cours de cette élection.')
         await db.query('DELETE FROM souffle_candidates_v51 WHERE poll=$1 AND NOT(person=ANY($2::uuid[]))', [id,voters.map(v=>v.holder)])
         requireThat(await one(db,'SELECT 1 FROM souffle_candidates_v51 WHERE poll=$1',[id]),
-          'souffle_candidat', 'Au moins un cardinal inscrit doit avoir consenti à sa candidature.')
+          'souffle_candidat', 'Au moins un membre du collège doit avoir consenti à sa candidature.')
       }
       for (const voter of voters) await db.query('INSERT INTO souffle_voters_v51(poll,person,office,tradition) VALUES($1,$2,$3,$4)',
         [id,voter.holder,voter.id,voter.tradition])
@@ -93,11 +94,11 @@ export function tallySouffle(kind: PollKind, seats: number, turnout: number,
   const qualified = kind==='conclave' || kind==='doctrine'
   const quorum = seats>0 && (qualified ? 3*turnout>=2*seats : 2*turnout>=seats)
   const total = votes.reduce((sum,vote)=>sum+vote.weight,0n)
-  const choice = votes.find(vote => vote.choice!=='abstention' && (kind==='conclave' || vote.choice==='pour') &&
+  const choice = votes.find(vote => vote.choice!=='abstention' && (isSouffleElection(kind) || vote.choice==='pour') &&
     (qualified ? 3n*vote.weight>=2n*total : 2n*vote.weight>total))?.choice
   const agreement = kind!=='trois-voix' || traditions.every(tradition=>assents.includes(tradition))
   return {quorum, agreement, adopted:quorum && total>0n && Boolean(choice) && agreement,
-    elected:kind==='conclave' && quorum && total>0n ? choice??null : null}
+    elected:isSouffleElection(kind) && quorum && total>0n ? choice??null : null}
 }
 
 export async function soufflePollAction(db: Db, actor: Actor, person: Professional, fields: Fields) {
@@ -106,9 +107,9 @@ export async function soufflePollAction(db: Db, actor: Actor, person: Profession
   const poll = await one(db,'SELECT *,closes_at>statement_timestamp() AS accepting FROM souffle_polls_v51 WHERE id=$1 FOR UPDATE',[id])
   requireThat(poll && !poll.closed_at && person.profession==='DESSERVANT', 'souffle_scrutin', 'Ce scrutin est indisponible.')
   if (fields.operation==='souffle-candidature') {
-    requireThat(poll.kind==='conclave' && !poll.opened_at && ['oui','non'].includes(fields.accord) && await one(db,
-      "SELECT 1 FROM souffle_offices_v51 WHERE holder=$1 AND tradition='naera' AND role='cardinal' AND state='active'", [person.id]),
-      'souffle_candidat', 'Seul un cardinal habilité peut consentir à une candidature avant le tour.')
+    requireThat(isSouffleElection(poll.kind) && !poll.opened_at && ['oui','non'].includes(fields.accord) &&
+      await eligibleSouffleOffice(db,person.id,poll.tradition,souffleElectionOffice(poll.tradition)),
+      'souffle_candidat', 'Seul un membre habilité du collège peut consentir à une candidature avant le tour.')
     if (fields.accord==='oui') await db.query('INSERT INTO souffle_candidates_v51(poll,person,name) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,person.id,person.name])
     else await db.query('DELETE FROM souffle_candidates_v51 WHERE poll=$1 AND person=$2',[id,person.id])
     await audit(db,actor.id,fields.operation,id)
@@ -126,7 +127,7 @@ export async function soufflePollAction(db: Db, actor: Actor, person: Profession
     const amount = Number(fields.quantite)
     requireThat(/^\d+$/.test(fields.quantite) && Number.isSafeInteger(amount) && amount<=1_000_000 &&
       (choice==='abstention' ? amount===0 : amount>0), 'aura_mise', 'Saisissez une mise entière positive, ou zéro pour l’abstention.')
-    const valid = choice==='abstention' || (poll.kind==='conclave' ?
+    const valid = choice==='abstention' || (isSouffleElection(poll.kind) ?
       Boolean(await one(db,'SELECT 1 FROM souffle_candidates_v51 WHERE poll=$1 AND person::text=$2',[id,choice])) :
       ['pour','contre'].includes(choice))
     requireThat(valid,'souffle_scrutin','Choisissez une option du scrutin.')

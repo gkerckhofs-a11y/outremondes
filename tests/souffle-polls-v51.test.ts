@@ -99,6 +99,54 @@ test('Conseil des Trois Voix et conclave par les parcours de jeu', async () => {
     await assert.rejects(greffe(staff,{...publish,id:adopted}),{code:'souffle_acte'})
     assert.equal((await soufflePublishedActs(pool()))[0].text_version,'Accord de recette')
 
+    const doyen=randomUUID()
+    await greffe(staff,{id:doyen,operation:'souffle-proposer-charge',personne:peer.person,
+      tradition:'naera',charge:'doyen',siège:'Astréa',acte:'Suppléance consignée'})
+    await play(peer,{id:doyen,operation:'souffle-répondre',accord:'oui',choix:'accepter'})
+    for (const kind of ['ordinaire','doctrine']) {
+      const decision = randomUUID()
+      await prepare(decision,kind,'naera')
+      await open(decision)
+      await vote(decision,peer,'pour','1')
+      await vote(decision,artist,'abstention','0')
+      assert.equal((await close(decision)).adopted,true)
+      if (kind==='ordinaire') await play(peer,{...publish,id:decision})
+      else await assert.rejects(play(peer,{...publish,id:decision}),{code:'souffle_acte'})
+    }
+    for (const [tradition,leader,other,role] of [
+      ['eren',scholar,examiner,'premier guide'],['ilyr',examiner,scholar,'premier maître'],
+    ] as const) {
+      const election=randomUUID()
+      await prepare(election,'direction',tradition)
+      const candidate={id:election,operation:'souffle-candidature',accord:'oui'}
+      await assert.rejects(play(other,candidate),{code:'souffle_candidat'})
+      await play(leader,candidate)
+      await open(election)
+      await vote(election,leader,leader.person,'2')
+      assert.equal((await close(election)).elected,leader.person)
+      await greffe(staff,{id:election,operation:'souffle-installer-élu',acte:'Installation consignée'})
+      const proposed=(await pool().query('SELECT id,role FROM souffle_offices_v51 WHERE election=$1',[election])).rows[0]
+      assert.equal(proposed.role,role)
+      await play(leader,{id:proposed.id,operation:'souffle-répondre',accord:'oui',choix:'accepter'})
+      assert.equal((await pool().query('SELECT term_until_cycle FROM souffle_offices_v51 WHERE id=$1',[proposed.id])).rows[0].term_until_cycle,102)
+      await assert.rejects(prepare(randomUUID(),'direction',tradition),{code:'souffle_vacance'})
+      const decision=randomUUID()
+      await prepare(decision,'ordinaire',tradition)
+      await open(decision)
+      await vote(decision,leader,'pour','2')
+      await close(decision)
+      await assert.rejects(play(other,{...publish,id:decision}),{code:'souffle_acte'})
+      await play(leader,{...publish,id:decision})
+    }
+    const afterTerm=randomUUID()
+    await prepare(afterTerm,'ordinaire','eren')
+    await open(afterTerm)
+    await vote(afterTerm,scholar,'pour','2')
+    await close(afterTerm)
+    await pool().query("INSERT INTO eco_cycles(number,state) VALUES(102,'publié')")
+    await assert.rejects(play(scholar,{...publish,id:afterTerm}),{code:'souffle_acte'})
+    await prepare(randomUUID(),'direction','eren')
+
     const firstRound=randomUUID()
     await prepare(firstRound,'conclave')
     await assert.rejects(prepare(randomUUID(),'conclave'),{code:'souffle_tour'})
@@ -139,8 +187,9 @@ test('Conseil des Trois Voix et conclave par les parcours de jeu', async () => {
     assert.equal((await close(doctrine)).adopted,true)
     await assert.rejects(greffe(staff,{...publish,id:doctrine}),{code:'souffle_acte'})
     await play(artist,{...publish,id:doctrine})
-    assert.equal((await soufflePublishedActs(pool())).length,2)
-    assert.ok(!(await visible(artist.person)).includes('Promulguer le texte'))
+    assert.equal((await soufflePublishedActs(pool())).length,5)
+    await assert.rejects(play(artist,{...publish,id:doctrine}),{code:'souffle_acte'})
+    assert.match(await visible(artist.person),/Actes promulgués du Souffle/)
 
     const backup = await snapshot(pool())
     const restored = await startCluster()
