@@ -1,3 +1,5 @@
+import { DiscoveryAlternatives } from './discovery-allocation'
+import { discoveryRewardTotals } from '../lib/collective-discoveries'
 import { one, pool, rows } from '../lib/db'
 import { mayContact } from '../lib/professional'
 import { Act, Decision, type Desk, type Options } from './professional-common'
@@ -12,11 +14,17 @@ async function ReplacementAgreement({ p, project, proposal, invitation = false }
   const mine = shares.find(share => share.person === p.id)
   if (!mine) return null
   const values = { replacement: proposal.id }
+  const totals = await discoveryRewardTotals(pool(),project.id)
+  const retired = totals.length > 1 ? await rows<{person:string;points:number;name:string}>(pool(), `
+    SELECT s.person,s.points,'Ancien membre' AS name FROM collective_reward_shares_v51 s
+    JOIN collective_crew_v51 c USING(expedition,person)
+    WHERE s.expedition=$1 AND c.consent='retiré'`,[project.id]) : []
   return <section>
     <h4>Accord de remplacement</h4>
     <p>{shares.find(share => share.person === proposal.outgoing)?.name} céderait sa place à {shares.find(share => share.person === proposal.incoming)?.name}.
       La répartition s’applique si la première découverte est reconnue.</p>
     <ul>{shares.map(share => <li key={share.person}>{share.name} · {share.points} points · {share.signed_at ? 'Signé' : 'À signer'}</li>)}</ul>
+    <DiscoveryAlternatives totals={totals} shares={[...shares.map(s=>({person:s.person,points:s.points,name:s.name})),...retired]}/>
     {!mine.signed_at && <Act view="expeditions" op="collectif-signer-remplacement" row={project} values={values} label="Signer le remplacement">
       <Decision name="accord" label="J’accepte le remplacement et le partage affiché."/>
     </Act>}

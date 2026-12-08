@@ -1,4 +1,5 @@
-import { discoveryShareTotal } from './collective-discoveries'
+import { discoveryAllocation } from './discovery-allocation'
+import { discoveryRewardTotals } from './collective-discoveries'
 import { audit, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { civilPresence } from './civil-travel'
 import { amount, mayContact, profile, uuid, type Professional } from './professional'
@@ -71,14 +72,23 @@ export async function collectiveReplacementAction(db: Db, actor: Actor, person: 
     requireThat(!pending, 'remplacement', 'Une proposition attend déjà une réponse.')
     requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1 AND (published OR house=$2)',
       [incoming, person.house]), 'destinataire', 'Ce personnage est indisponible.')
-    const total = await discoveryShareTotal(db,expedition.id)
+    const totals = await discoveryRewardTotals(db,expedition.id), total = totals[0] ?? 15
     const shares = crew.map(member => ({ person: member.person, points: amount(fields['part_' + member.person], total) }))
     shares.push({ person: incoming, points: amount(fields.part_volontaire, total) })
-    const retired = await one(db, `SELECT coalesce(sum(s.points),0)::int AS points
+    const retired = await rows<{person:string;points:number}>(db, `SELECT s.person,s.points
       FROM collective_reward_shares_v51 s JOIN collective_crew_v51 c USING(expedition,person)
       WHERE s.expedition=$1 AND c.consent='retiré'`, [expedition.id])
-    requireThat(shares.reduce((sum, share) => sum + share.points, retired!.points) === total,
+    requireThat([...shares,...retired].reduce((sum, share) => sum + share.points, 0) === total,
       'partage', `Répartissez exactement ${total} points, en comptant les parts déjà conservées par les anciens membres.`)
+    if (retired.length && totals.length > 1) {
+      const current = await rows<{person:string;points:number}>(db,
+        'SELECT person,points FROM collective_reward_shares_v51 WHERE expedition=$1',[expedition.id])
+      for (const lower of totals.slice(1)) {
+        const before = discoveryAllocation(current,lower), after = discoveryAllocation([...shares,...retired],lower)
+        requireThat(retired.every(share => before.get(share.person) === after.get(share.person)), 'partage',
+          `Conservez la part signée des anciens membres pour la prime de ${lower} points.`)
+      }
+    }
     const replacement = await one(db, `INSERT INTO collective_replacements_v51(expedition,outgoing,incoming)
       VALUES($1,$2,$3) RETURNING id`, [expedition.id, outgoing, incoming])
     for (const share of shares) {

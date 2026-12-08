@@ -15,7 +15,8 @@ Références : cahier des charges unique V5.1, parties I à III et §26–28, et
 | Œuvre ou recherche majeure | +3, ou +8 si exceptionnelle | Validé en recette. La Régie qualifie une œuvre ayant changé le prestige ou une recherche achevée avec résultat. La qualification exceptionnelle exige un motif et une preuve référencée. Un seul versement par œuvre ou recherche. Politiques fermées par défaut. |
 | Première découverte reconnue d’un système inédit | +15 Aura pour tout l’équipage | Montant d’essai codé, parts convenues et signées avant le départ. Plafond de 15 sur l’ensemble de la mission. |
 | Première planète reconnue dans un système déjà connu | +3 Aura pour tout l’équipage | Validé en recette. Parts signées avant le départ, seuil unique par planète, sans cumul avec la prime de premier système. Politique fermée par défaut. |
-| Découverte d’un passage ou d’un objet | À fixer | Barème et preuve à définir. |
+| Première découverte d’un passage | +5 Aura pour l’équipage | Les Passeurs vérifient les deux lieux et la reproductibilité du trajet. La Régie reconnaît le passage. |
+| Première découverte d’un objet remarquable | +2 Aura pour l’équipage | Les Sciences ou les Archivistes attestent l’identité, la provenance et l’intérêt. La Régie reconnaît l’objet. |
 | Exploit exceptionnel | +1 à +5 Aura ou montant de l’événement | Proposition, preuve et décision Régie. |
 | Décès reconnu | Solde restant éteint | Validé et codé. Les mises déposées restent dans leur vote ; une récompense acquise mais non versée est perdue. |
 
@@ -73,3 +74,5 @@ Les mises successives sont secrètes et définitives. Une unité d’Aura engag�
 | Trésor diocésain | Dons, dépenses et pactes à montant signé en ressources ou crédits | Codés en recette, avec fonds et dépôts existants. |
 
 Le tableau reprend les valeurs proposées par le cahier. Les fourchettes et les actions signalées à intégrer nécessitent une politique par modèle et des essais avant de soumettre les valeurs définitives.
+
+Une mission reçoit uniquement sa prime de découverte la plus élevée. L’équipage signe le partage maximal et les partages alternatifs affichés avant le départ. Ils sont calculés au prorata avec arrondi par les plus grands restes. Les rapports de passages et d’objets demeurent privés. Les deux politiques d’essai sont fermées par défaut.

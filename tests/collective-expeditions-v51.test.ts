@@ -369,6 +369,75 @@ test('Première planète d’un système connu · partage de 3 signé avant dép
   assert.equal((await publicWorlds(pool(),world))[0].id,world)
   assert.equal((await wallet(f.cartographer))?.total,before[0]!.total+2)
 })
+test('Passage et objet reconnus ensemble · le registre verse seulement les 5 points du passage',async()=>{
+  const project=randomUUID(), owner=personalAccount(f.cartographer.person)
+  const run=async(actor:typeof f.cartographer,operation:string,fields:Fields={})=>{
+    const current=(await pool().query('SELECT revision FROM collective_expeditions_v51 WHERE id=$1',[project])).rows[0]
+    return play(actor,{id:project,operation,cycle:'1',version:String(current?.revision??0),...fields})
+  }
+  await transaction(async db=>{
+    await awardAura(db,f.cartographer.person,8,'recette/passage','Dotation de recette')
+    await post(db,{id:'recette/passage-stocks',cycle:1,kind:'recette',label:'Dotation de recette',detail:{}},[
+      {asset:'C',units:6,from:'source:recette',to:owner},
+      {asset:'V',units:3,from:'source:recette',to:owner,fief:a0},
+      {asset:'A',units:3,from:'source:recette',to:owner,fief:a0},
+    ])
+  })
+  await run(f.cartographer,'collectif-créer',{titre:'Passage et relique',piste:f.lead})
+  await run(f.cartographer,'collectif-inviter',{personne:f.scholar.person,role:'Analyse'})
+  await run(f.scholar,'collectif-répondre',{choix:'accepté'})
+  const dossier={id:project,operation:'collectif-autoriser-mission',monde:a0,source:'Mission de recette',
+    passage_a:a0,passage_b:a1,passage_dossier:'Un couloir reliant les deux lieux.',
+    objet_reference:'INVENTAIRE 42',objet_dossier:'Un instrument exceptionnel décrit par le rapport.'}
+  await assert.rejects(greffe(f.staff,dossier),{code:'aura-barème'})
+  await pool().query("UPDATE aura_action_policies SET enabled=true WHERE code IN ('premier-passage','premier-objet-remarquable')")
+  await greffe(f.staff,dossier)
+  await run(f.cartographer,'collectif-partage',{['part_'+f.cartographer.person]:'3',['part_'+f.scholar.person]:'2'})
+  for(const actor of [f.cartographer,f.scholar]) await run(actor,'collectif-signer-partage',{accord:'oui'})
+  for(const [ressource,quantite] of [['C','6'],['V','3'],['A','3'],['I','8']])
+    await run(f.cartographer,'collectif-financer',{ressource,quantite,accord:'oui',contribution:randomUUID(),compte:'personnel',depot:a0})
+  await run(f.cartographer,'collectif-départ',{accord:'oui'})
+  for(let phase=1;phase<=3;phase++){
+    await run(f.cartographer,'collectif-contribuer-phase',{competence:'CARTOGRAPHIE'})
+    await run(f.scholar,'collectif-contribuer-phase',{competence:'RECHERCHE'})
+    await run(f.cartographer,'collectif-confirmer-phase')
+  }
+  const wallet = (p: typeof f.cartographer) => auraBalance(pool(),p,p.person)
+  const before=await Promise.all([wallet(f.cartographer),wallet(f.scholar)])
+  const decision={id:project,operation:'collectif-reconnaître-découverte',reconnaitre_passage:'oui',reconnaitre_objet:'oui',
+    preuve_passage:'Rapport des Passeurs n° 4',preuve_objet:'Inventaire attesté par les Archivistes',institution_objet:'archivistes'}
+  await assert.rejects(greffe(f.staff,decision),{code:'découverte'})
+  await greffe(f.staff,{...decision,trajet_reproductible:'oui'})
+  assert.equal((await wallet(f.cartographer))?.total,before[0]!.total+3)
+  assert.equal((await wallet(f.scholar))?.total,before[1]!.total+2)
+  assert.deepEqual((await pool().query('SELECT winning_kind,points FROM collective_discovery_resolutions_v51 WHERE expedition=$1',[project])).rows,
+    [{winning_kind:'passage',points:5}])
+  await assert.rejects(greffe(f.staff,{...decision,reconnaitre_passage:''}),{code:'découverte'})
+  assert.ok(!(await publicDiscoveryNotices(pool())).some(notice=>notice.expedition===project))
+})
+test('Un passage déjà reconnu reste unique dans les deux sens et la prime de repli paie les parts signées',async()=>{
+  const project=randomUUID()
+  await pool().query(`INSERT INTO collective_expeditions_v51(id,leader,cycle,title,scenario)
+    VALUES($1,$2,1,'Mission de repli',$3)`,[project,f.cartographer.person,f.lead])
+  await greffe(f.staff,{id:project,operation:'collectif-autoriser-mission',monde:a0,source:'Dossier de repli',
+    passage_a:a1,passage_b:a0,passage_dossier:'Même trajet dans l’autre sens.',
+    objet_reference:'INVENTAIRE 43',objet_dossier:'Objet remarquable distinct.'})
+  await pool().query(`INSERT INTO collective_reward_shares_v51(expedition,person,points,signed_at)
+    VALUES($1,$2,3,now()),($1,$3,2,now())`,[project,f.cartographer.person,f.scholar.person])
+  await pool().query("UPDATE collective_expeditions_v51 SET state='retour',phase=3 WHERE id=$1",[project])
+  await pool().query("INSERT INTO collective_log_v51(expedition,phase,result) VALUES($1,3,'Rapport de clôture')",[project])
+  const report={id:project,operation:'collectif-reconnaître-découverte',reconnaitre_passage:'oui',reconnaitre_objet:'oui',
+    trajet_reproductible:'oui',preuve_passage:'Avis des Passeurs',preuve_objet:'Rapport des Sciences',institution_objet:'sciences'}
+  await assert.rejects(greffe(f.staff,report),{code:'découverte'})
+  await assert.rejects(greffe(f.staff,{...report,reconnaitre_passage:'',institution_objet:''}),{code:'découverte'})
+  const wallet = (p: typeof f.cartographer) => auraBalance(pool(),p,p.person)
+  const before=await Promise.all([wallet(f.cartographer),wallet(f.scholar)])
+  await greffe(f.staff,{...report,reconnaitre_passage:''})
+  assert.equal((await wallet(f.cartographer))?.total,before[0]!.total+1)
+  assert.equal((await wallet(f.scholar))?.total,before[1]!.total+1)
+  assert.deepEqual((await pool().query('SELECT winning_kind,points FROM collective_discovery_resolutions_v51 WHERE expedition=$1',[project])).rows,
+    [{winning_kind:'objet',points:2}])
+})
 test('La restauration conserve équipage, accords, pauses, rapports et dépenses sans réexécution',async()=>{
   const copy=await snapshot(pool()), clusterCopy=await startCluster()
   const destination=new pg.Pool({connectionString:clusterCopy.url})
@@ -383,7 +452,7 @@ test('La restauration conserve équipage, accords, pauses, rapports et dépenses
     const roundtrip=await snapshot(destination)
     for(const table of ['collective_expeditions_v51','collective_crew_v51','collective_reward_shares_v51',
       'collective_funding_v51','collective_missions_v51','collective_contributions_v51','collective_log_v51',
-      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','collective_discoveries_v51','collective_scene_choices_v51','aura_reservations','eco_operations','eco_moves']) {
+      'collective_pauses_v51','collective_replacements_v51','collective_replacement_shares_v51','collective_discoveries_v51','collective_additional_discoveries_v51','collective_discovery_resolutions_v51','collective_scene_choices_v51','aura_reservations','eco_operations','eco_moves']) {
       assert.ok(copy.data[table].length>0,table+' doit contenir un exemple réel de recette')
       assert.deepEqual(roundtrip.data[table],copy.data[table],table)
     }
