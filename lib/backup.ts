@@ -315,7 +315,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     if (copy.migrations.includes('052-aura-v51.sql')) await c.query('DELETE FROM aura_settings')
     if (schema.includes('056-aura-bareme-valide-v51.sql'))
       await c.query('DELETE FROM aura_meeting_rules')
-    if (copy.migrations.includes('064-aura-renseignement-essai-v51.sql'))
+    if (schema.includes('064-aura-renseignement-essai-v51.sql'))
       await c.query('DELETE FROM aura_action_policies')
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
