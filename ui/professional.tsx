@@ -20,6 +20,7 @@ import { Act, at, Note } from './professional-common'
 import { ProfessionalMarket, ProfessionalOrders } from './professional-market'
 import { EvidenceReview, ProfessionalLearning } from './professional-learning'
 import { ArtsDesk, ExplorationDesk, GuildDesk } from './professional-societies'
+import { lineageOfficePath, lineagePractitioner, lineageRecipe, workshopPath } from '../lib/lineage-workshop'
 import { ActivityBalance } from './individual-treasury'
 
 const professionalAreas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
@@ -38,7 +39,7 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const slot = cycle && !points ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée' AND pa_cost IS NULL", [p.id, cycle.number]) : null
   const desk = { p, a, cycle, paPrices }
   return <Page title="Comptoirs professionnels" kicker={p.name} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
-    <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a></nav>
+    <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</nav>
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points ? <ActivityBalance points={points} /> : <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
@@ -58,7 +59,7 @@ export async function ProfessionalOffice({ a }: { a: Actor }) {
   const charges = await rows(db, `SELECT m.*,coalesce(p.sheet->>'nom','Personnage') name FROM pro_mandates m JOIN people p ON p.id=m.person
     WHERE active AND until_at>now() ORDER BY name,role,scope`)
   return <Page title="Greffe des professions" kicker="Campagne d’essai" room={rooms.guildes}>
-    <nav className="subnav"><a href="/regie/economie">Cycles et bilans à blanc</a><a href="/regie">Retour à la régie</a></nav>
+    <nav className="subnav"><a href="/regie/economie">Cycles et bilans à blanc</a><a href="/regie">Retour à la régie</a>{await lineageRecipe(db) && <a href={lineageOfficePath}>Archives généalogiques</a>}</nav>
     <CollectiveMissionOffice/><SouffleOffice/><SoufflePollOffice/><Panel title="Mandats professionnels">{charges.map(m => <p key={m.person + m.role + m.scope}>{m.name} · {m.role} · {guilds[m.scope] || chapters[m.scope] || skillName(m.scope)} · {m.source}</p>)}
       {people.length > 0 && <details className="record"><summary>Consigner ou retirer un mandat</summary>{(['admettre', 'enseigner', 'attester', 'examiner', 'trésor-guilde', 'maître-chevalier', 'garde-chapitre'] as const).map(role =>
         <details className="record" key={role}><summary>{({ admettre: 'Admissions de guilde', enseigner: 'Transmission du savoir', attester: 'Attestation des réalisations', examiner: 'Examen des maîtrises', 'trésor-guilde': 'Trésorerie de guilde', 'maître-chevalier': 'Noviciat chevaleresque', 'garde-chapitre': 'Garde du chapitre' })[role]}</summary>

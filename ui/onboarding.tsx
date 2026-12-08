@@ -965,7 +965,8 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
   )
   return (
     <Panel title="Famille et lignage">
-      <a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
+      <nav className="actions"><a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
+        <a href="/jeu/lignages">Explorer l’Atelier des lignages</a></nav>
       <p>
         Chaque personne choisit librement son lien. Une proposition en attente laisse la fondation
         se poursuivre.

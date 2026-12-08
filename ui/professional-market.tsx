@@ -67,7 +67,7 @@ export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
    FROM pro_contracts c JOIN people pc ON pc.id=c.client JOIN people pp ON pp.id=c.provider
    LEFT JOIN pro_contract_deliveries d ON d.contract=c.id
    LEFT JOIN possessions received ON received.id=d.received_item AND received.owner=$1 AND received.status='active'
-   WHERE c.client=$1 OR c.provider=$1 ORDER BY c.cycle DESC,c.id`, [p.id])
+   WHERE (c.client=$1 OR c.provider=$1) AND NOT EXISTS(SELECT FROM lineage_orders lo WHERE lo.contract=c.id) ORDER BY c.cycle DESC,c.id`, [p.id])
   const personalDelivery = (client: string, payer: string) => payer === personalAccount(client)
   const mayDeliver = cycle?.trading && list.some(c => c.provider === p.id && c.state === 'signée' && c.cycle === cycle.number && personalDelivery(c.client, c.payer))
   const inventoryOptions: Options = mayDeliver && await individualModule(db, 'possessions', cycle.number)

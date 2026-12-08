@@ -491,7 +491,7 @@ export async function publicDynastyCourt(db: Db, house: string) {
     WHERE a.house=$1 OR b.house=$1 ORDER BY a.nom,b.nom`,[house])
 }
 
-export async function publicLineageTrail(db: Db, person: string, direction: 'ascendance'|'descendance') {
+export async function publicLineageTrail(db: Db, person: string, direction: 'ascendance'|'descendance', depth=4) {
   const origin=direction==='ascendance'?'b':'a', destination=direction==='ascendance'?'a':'b'
   return rows(db,`WITH RECURSIVE visible AS MATERIALIZED (${publicPeople}),
     parentage AS MATERIALIZED (
@@ -503,9 +503,9 @@ export async function publicLineageTrail(db: Db, person: string, direction: 'asc
       SELECT id,0,ARRAY[id] FROM visible WHERE id::text=$1
       UNION
       SELECT f.${destination},w.depth+1,w.path||f.${destination} FROM walk w
-      JOIN parentage f ON f.${origin}=w.id WHERE w.depth<4 AND NOT f.${destination}=ANY(w.path)
+      JOIN parentage f ON f.${origin}=w.id WHERE w.depth<least(greatest($2::integer,1),5) AND NOT f.${destination}=ANY(w.path)
     ),
     nearest AS (SELECT id,min(depth) AS depth FROM walk WHERE depth>0 GROUP BY id)
     SELECT p.id,p.nom,p.house,p.maison,n.depth FROM nearest n JOIN visible p ON p.id=n.id
-    ORDER BY n.depth,p.nom,p.id`,[person])
+    ORDER BY n.depth,p.nom,p.id LIMIT 200`,[person,depth])
 }

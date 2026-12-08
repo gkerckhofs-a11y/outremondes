@@ -1,3 +1,5 @@
+import { LineageResearchOffice } from '../../ui/lineage-research'
+import { LineageWorkshop } from '../../ui/lineage-workshop'
 import { publicPortalPath } from '../../lib/portal-access'
 import { Discover, Contact } from '../../ui/portal'
 import { Casting, CastingOffice, Crown } from '../../ui/casting'
@@ -194,6 +196,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q.vue==='lettre' && !q.onglet ? {...q,onglet:'historique'} : q} />
+        if (id === 'lignages') return <LineageWorkshop a={privatePage()} q={q} />
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
@@ -207,6 +210,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='pilote')return <PilotDesk a={privatePage()} q={q}/>
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
+        if (id === 'lignages') return <LineageResearchOffice a={privatePage()} />
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
         if (id === 'corsaires') return <Corsairs a={privatePage()} staff/>

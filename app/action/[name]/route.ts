@@ -1,3 +1,4 @@
+import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-research'
 import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
 import { auraSaleAction } from '../../../lib/aura-sales'
@@ -237,6 +238,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'recherche-lignages': await lineageResearch(db,a,f); break
+            case 'régie-recherche-lignages': await lineageResearch(db,a,f,true); break
+            case 'régie-piste-lignages': await registerLineageTrail(db,a,f); break
             case 'régie-majorité':
               await reviewAccountAge(db,a,f)
               break

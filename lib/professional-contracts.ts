@@ -38,11 +38,13 @@ async function recognizeCompletedService(db: Db, contract: Contract) {
   await audit(db, null, 'aura-service-reconnu', contract.id, reward.version)
 }
 
-export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
+export async function commission(db: Db, a: Actor, p: Professional, f: Fields, workshop = false) {
   const id = uuid(f.id), n = await openForOrders(db, Number(f.cycle))
   const prior = await one<Contract>(db, `SELECT c.*,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state FROM pro_contracts c
     LEFT JOIN pro_contract_deliveries d ON d.contract=c.id LEFT JOIN contract_aura_funding_v51 f ON f.contract=c.id
     LEFT JOIN aura_reservations r ON r.reference=f.reservation WHERE c.id=$1 FOR UPDATE OF c`, [id])
+  const lineage=await one(db,'SELECT 1 FROM lineage_orders WHERE id=$1 OR contract=$1',[id])
+  requireThat(Boolean(lineage)===workshop,'commande','Ouvrez cette commande dans son espace de travail.')
   if (f.operation === 'commander') {
     const listing = await one(db, `SELECT l.* FROM pro_listings l JOIN pro_players pp ON pp.id=l.person
       WHERE l.id=$1 AND l.kind='service' AND l.active AND l.skill=ANY(pp.skills)`, [uuid(f.annonce)])
@@ -106,7 +108,7 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields) {
     state = 'annulée'
   }
   await db.query('UPDATE pro_contracts SET state=$2,revision=revision+1 WHERE id=$1', [id, state])
-  if (state === 'réglée') await recognizeCompletedService(db, c)
+  if (state === 'réglée' && !workshop) await recognizeCompletedService(db, c)
 }
 export async function sealContracts(db: Db, n: number) {
   const list = await rows<Contract & { skills: string[] | null }>(db, `SELECT c.*,p.skills,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state

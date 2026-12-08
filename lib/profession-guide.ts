@@ -10,7 +10,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   HERAUT: [
     'Héraut et généalogiste',
-    'Vous gardez les lignages, examinez les pièces des familles et signez les notices publiques.',
+    'Vous comparez les sources dans l’Atelier des lignages, préparez des notices et soumettez les actes aux personnes habilitées.',
   ],
   COURTISAN: [
     'Courtisan et conseiller',
@@ -83,8 +83,8 @@ export const skillExample: Record<string, string> = {
   NEGOCE: 'Proposez quatre unités d’alliages à une Maison et discutez des conditions de vente.',
   LOGISTIQUE:
     'Regroupez plusieurs commandes dans un convoi et vérifiez sa capacité avant le départ.',
-  HERALDIQUE: 'Présentez au registre une filiation acceptée par les personnes concernées.',
-  ARCHIVES: 'Retrouvez la version datée d’une chronique pour éclairer un différend.',
+  HERALDIQUE: 'Comparez deux signatures de blason, puis présentez au registre une filiation consentie.',
+  ARCHIVES: 'Comparez une chronique datée et un acte de famille. Indiquez la provenance de chaque pièce et le degré de certitude de votre conclusion.',
   ARTS: 'Composez une complainte à présenter au prochain Jardin des Arts.',
   CHRONIQUE:
     'Réunissez deux témoignages sur un banquet et indiquez les points sur lesquels ils divergent.',

@@ -25,6 +25,8 @@ export async function Registry({ a }: { a: Actor }) {
     `SELECT p.*,h.name maison FROM ancestor_proposals p JOIN houses h ON h.id=p.house WHERE $1 OR author=$2 OR p.house=ANY($3) ORDER BY name`,
     [staff, a.id, scopes],
   )
+  const reviewTargets=staff && ancestors.some(item=>item.state==='soumis')
+    ? await rows(db,publicPeople+" AND p.historical AND p.state='historique' ORDER BY nom") : []
   const historic = scopes.length
     ? await rows(
         db,
@@ -40,7 +42,8 @@ export async function Registry({ a }: { a: Actor }) {
   )
   return (
     <Page title="Registre généalogique impérial" kicker="Lignages de l’Imperium">
-      <a href="/bibliotheque/lignages">Consulter les lignages publics</a>
+      <nav className="actions"><a href="/bibliotheque/lignages">Consulter les lignages publics</a>
+        <a href="/jeu/lignages">Ouvrir l’Atelier des lignages</a></nav>
       <Panel title="Actes qui vous concernent">
         {!links.length && <Empty>Aucun dossier à examiner.</Empty>}
         {links.map((l) => (
@@ -133,7 +136,7 @@ export async function Registry({ a }: { a: Actor }) {
       </Panel>
       {historic.length > 0 && (
         <Panel title="Raccorder un ancêtre existant">
-          <Form action="famille" back={back} values={{ choix: 'proposer', sens: 'parent' }}>
+          <Form action="famille" back={back} values={{ choix: 'proposer' }}>
             <Select
               name="originePersonne"
               label="Ancêtre de votre Maison"
@@ -152,7 +155,15 @@ export async function Registry({ a }: { a: Actor }) {
               items={['filiation', 'adoption', 'union']}
               required
             />
+            <Select name="sens" label="Pour une filiation ou une adoption, l’ancêtre sélectionné est…"
+              items={[[ 'parent','Le parent' ],[ 'enfant','L’enfant' ]]} value="parent" empty={null}/>
             <Input name="branche" label="Branche cadette éventuelle" />
+            <Area name="source" label="Motif et référence de l’acte" max={800}/>
+            <details className="record"><summary>Convention d’union</summary>
+              <Input name="annee" label="Année RP attestée, si connue"/>
+              <Input name="transmission" label="Nom transmis" max={100}/>
+              <Area name="motifTransmission" label="Motif de la transmission" max={800}/>
+            </details>
             <label>
               <input type="checkbox" name="secret" value="oui" />
               Lien confidentiel
@@ -173,7 +184,13 @@ export async function Registry({ a }: { a: Actor }) {
             <Input name="nom" label="Nom de l’ancêtre" required />
             <Input name="naissance" label="Année de naissance RP (facultative)" />
             <Input name="décès" label="Année du décès RP (facultative)" />
-            <Area name="présentation" label="Notice historique et source" required />
+            <label><input type="checkbox" name="naissanceEstimee" value="oui"/> L’année de naissance est estimée</label>
+            <label><input type="checkbox" name="decesEstime" value="oui"/> L’année du décès est estimée</label>
+            <Area name="présentation" label="Notice historique" required />
+            <Input name="lieu" label="Lieu RP" max={140}/>
+            <Input name="branche" label="Branche proposée" max={100}/>
+            <Area name="source" label="Sources et provenance" max={800}/>
+            <Area name="liensProposés" label="Personnes et liens à examiner, génération par génération" max={800}/>
             <Btn>Soumettre l’ancêtre à la régie</Btn>
           </Form>
         </Panel>
@@ -184,10 +201,19 @@ export async function Registry({ a }: { a: Actor }) {
             {p.maison} · {p.state}
           </p>
           <p>{p.story}</p>
+          {p.dossier.source && <p>Source · {p.dossier.source}</p>}
+          {p.dossier.place && <p>Lieu · {p.dossier.place}</p>}
+          {p.dossier.branch && <p>Branche proposée · {p.dossier.branch}</p>}
+          {p.dossier.proposedLinks && <p>Liens à examiner · {p.dossier.proposedLinks}</p>}
+          {p.birth!=null && <p>Naissance · {p.birth}{p.dossier.estimatedBirth?' (estimation)':''}</p>}
+          {p.death!=null && <p>Décès · {p.death}{p.dossier.estimatedDeath?' (estimation)':''}</p>}
+          {p.person && <a href={'/personnages/'+p.person}>Consulter la fiche reconnue</a>}
           {staff && p.state === 'soumis' && (
             <Form action="famille" back={back} values={{ id: p.id }}>
               <Input name="motif" label="Motif de la décision" required />
-              <Btn choice="approuver-ancêtre">Inscrire cet ancêtre</Btn>
+              {reviewTargets.length>0 && <Select name="personne" label="Fiche existante à rapprocher" items={reviewTargets.map(x=>[x.id,x.nom+' · '+x.maison])}/>}
+              <Btn choice="rapprocher-ancêtre" quiet>Rapprocher de cette fiche</Btn>
+              <Btn choice="approuver-ancêtre">Inscrire une nouvelle fiche</Btn>
               <Btn quiet choice="refuser-ancêtre">
                 Refuser
               </Btn>
