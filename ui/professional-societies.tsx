@@ -1,5 +1,6 @@
 import { one, pool, rows } from '../lib/db'
 import { authority } from '../lib/economy-ledger'
+import { auraEnabled } from '../lib/aura'
 import { guilds } from '../lib/professional'
 import { artRights, representsHouse } from '../lib/professional-arts'
 import { Empty, Panel, Select } from './shared'
@@ -25,6 +26,7 @@ export async function GuildDesk({ p }: Desk) {
 }
 export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0
+  const aura = await auraEnabled(db)
   const leads = await rows(db, `SELECT l.id,l.title,l.brief,l.degree FROM pro_leads l JOIN pro_lead_readers r ON r.lead=l.id AND r.person=$1 ORDER BY l.title`, [p.id])
   const studies = await rows(db, `SELECT s.*,l.title,c.sheet->>'nom' carto,z.sheet->>'nom' savant FROM pro_studies s JOIN pro_leads l ON l.id=s.lead
     JOIN people c ON c.id=s.cartographer JOIN people z ON z.id=s.partner WHERE s.cartographer=$1 OR s.partner=$1 ORDER BY s.cycle DESC,s.id`, [p.id])
@@ -37,14 +39,14 @@ export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
   const pay: Options = [['personnel', 'Ma bourse et mes alliages']]
   if (canManage) pay.push(['maison', 'Trésorerie et dépôt de ma Maison'])
   const contacts = await rows(db, 'SELECT id,name FROM pro_players WHERE id<>$1 AND (published OR house=$2) ORDER BY name,id', [p.id, p.house])
-  return <><Panel title="Mes pistes d’exploration">{!leads.length && <Empty>Aucune piste ne vous a encore été confiée.</Empty>}
+  return <><Panel title="Mes pistes d’exploration">{aura && <p>Les études professionnelles à effet mécanique attendent leur barème d’Aura. Les pistes et relevés déjà obtenus restent consultables ; les petits sites personnels se jouent dans les expéditions individuelles sans coût d’Aura.</p>}{!leads.length && <Empty>Aucune piste ne vous a encore été confiée.</Empty>}
     {await Promise.all(leads.map(async l => {
       const partners = await rows(db, `SELECT pp.id,pp.name FROM pro_players pp JOIN pro_lead_readers r ON r.person=pp.id
         WHERE r.lead=$1 AND pp.id<>$2 AND (pp.published OR pp.house=$3 OR EXISTS(SELECT FROM pro_listings a WHERE a.person=pp.id AND a.active AND a.kind='service' AND a.skill IN ('RECHERCHE','NAVIGATION')))
         AND pp.skills && ARRAY['RECHERCHE','NAVIGATION'] AND NOT EXISTS(SELECT 1 FROM social_blocks b JOIN people me ON me.id=$2
         WHERE (b.owner=me.account AND b.contact=pp.account) OR (b.contact=me.account AND b.owner=pp.account)) ORDER BY pp.name`, [l.id, p.id, p.house])
       return <article className="article" key={l.id}><h3>{l.title}</h3><p>{l.brief}</p><p>{l.degree} degré{l.degree > 1 ? 's' : ''} sur 3 reconnus.</p>
-        {cycle?.trading && l.degree < 3 && p.skills.includes('CARTOGRAPHIE') && (partners.length && depots.length ? <details className="record"><summary>Composer une équipe</summary>
+        {!aura && cycle?.trading && l.degree < 3 && p.skills.includes('CARTOGRAPHIE') && (partners.length && depots.length ? <details className="record"><summary>Composer une équipe</summary>
           <Act op="proposer-étude" view="expeditions" values={{ cycle: n, piste: l.id }} label="Inviter le partenaire">
             <Select name="partenaire" label="Partenaire de recherche ou de navigation" items={partners.map(x => [x.id, x.name])} required />
             <Select name="depot" label="Dépôt d’alliages" items={depots.map(x => [x.id, x.name])} required />
@@ -54,7 +56,7 @@ export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
     }))}</Panel>
     <Panel title="Études de mon équipe">{!studies.length && <Empty>Aucune étude en cours.</Empty>}{studies.map(s => <article key={s.id} className="article">
       <h3>{s.title} · degré {s.step}</h3><p>{s.carto} et {s.savant} · cycle {s.cycle} · {s.state}</p>{s.result && <p>{s.result}</p>}
-      {cycle?.trading && s.cycle === n && s.state === 'proposée' && s.partner === p.id && <Act op="accepter-étude" view="expeditions" row={s} values={{ cycle: n }} label={paPrices ? `Accepter · ${paPrices.étude} PA par participant` : 'Accepter et réserver nos deux actions'} />}
+      {!aura && cycle?.trading && s.cycle === n && s.state === 'proposée' && s.partner === p.id && <Act op="accepter-étude" view="expeditions" row={s} values={{ cycle: n }} label={paPrices ? `Accepter · ${paPrices.étude} PA par participant` : 'Accepter et réserver nos deux actions'} />}
       {cycle?.trading && s.cycle === n && ['proposée', 'réservée'].includes(s.state) && <Act op="annuler-étude" view="expeditions" row={s} values={{ cycle: n }} label="Retirer ma participation" />}
     </article>)}</Panel>
     <Panel title="Bourse des découvertes">{!dossiers.length && !sales.length && <Empty>Les relevés reconnus et les offres qui vous sont destinées apparaîtront ici.</Empty>}
@@ -71,6 +73,7 @@ export async function ExplorationDesk({ p, a, cycle, paPrices }: Desk) {
 }
 export async function ArtsDesk({ p, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0, representative = await representsHouse(db, p.id, p.house)
+  const aura = await auraEnabled(db)
   const guildSeat = await one(db, "SELECT seat FROM political_seats WHERE holder=$1 AND chamber='guildes'", [p.account])
   const guildVote = guildSeat ? await one(db, 'SELECT piece FROM pro_art_guild_votes WHERE cycle=$1 AND guild=$2', [n, guildSeat.seat]) : undefined
   const editions = await rows(db, `SELECT e.work,e.version,e.title FROM editions e JOIN works w ON w.id=e.work WHERE e.author=$1 AND NOT w.hidden
@@ -86,7 +89,8 @@ export async function ArtsDesk({ p, cycle, paPrices }: Desk) {
   const prestige = await rows(db, `SELECT DISTINCT ON (target_kind,target) * FROM pro_prestige WHERE
     (target_kind='personnage' AND target=$1) OR (target_kind='maison' AND target=$2) ORDER BY target_kind,target,cycle DESC`, [p.id, p.house])
   return <><Panel title="Jardins des Arts"><p><a href="/bibliotheque/contribuer">Écrire ou retrouver une complainte</a></p>
-    {artRights(p) && cycle?.trading && editions.length > 0 && <details className="record"><summary>Présenter une œuvre au cycle {n}</summary>
+    {aura && <p>La rédaction et la lecture restent libres. La présentation d’une œuvre avec effet sur le prestige attend sa politique d’Aura ; le registre des œuvres antérieures reste consultable.</p>}
+    {!aura && artRights(p) && cycle?.trading && editions.length > 0 && <details className="record"><summary>Présenter une œuvre au cycle {n}</summary>
       {([['maison', 'une Maison', houses], ['personnage', 'un personnage', people]] as const).map(([kind, label, targets]) =>
         <details className="record" key={kind}><summary>Consacrer l’œuvre à {label}</summary><Act op="présenter-œuvre" view="arts" values={{ cycle: n, sujet_type: kind }} label="Présenter cette version">
           <Select name="edition" label="Œuvre et version" items={editions.map(e => [e.work + '/' + e.version, e.title + ' · version ' + e.version])} required />

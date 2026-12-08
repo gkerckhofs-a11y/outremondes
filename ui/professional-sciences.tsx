@@ -1,4 +1,5 @@
 import { pool, rows } from '../lib/db'
+import { auraEnabled } from '../lib/aura'
 import { authority } from '../lib/economy-ledger'
 import { guilds, skillName } from '../lib/professional'
 import { Empty, Panel, Select } from './shared'
@@ -6,6 +7,7 @@ import { Act, Note, type Desk, type Options } from './professional-common'
 
 export async function SciencesDesk({ a, p, cycle, paPrices }: Desk) {
   const db = pool(), n = cycle?.number || 0, open = cycle?.trading
+  const aura = await auraEnabled(db)
   const master = await rows(db, "SELECT scope FROM pro_mandates WHERE person=$1 AND role='enseigner' AND active AND until_at>now() AND scope=ANY($2::text[]) ORDER BY scope", [p.id, p.skills])
   const treasuries = await rows(db, "SELECT scope FROM pro_mandates WHERE person=$1 AND role='trésor-guilde' AND active AND until_at>now() ORDER BY scope", [p.id])
   const manage = (await authority(db, a, p.house)).manage, guildWallets = treasuries.map(g => 'guilde:' + g.scope), own = 'maison:' + p.house
@@ -41,15 +43,15 @@ export async function SciencesDesk({ a, p, cycle, paPrices }: Desk) {
       <Select name="fief" label="Fief d’accueil" items={places.map(w => [w.id, w.name])} required /><Select name="proprietaire" label="Propriétaire et financeur" items={[['maison', 'Maison titulaire du fief'], ...Object.entries(guilds) as Options]} required />
       <small>3 crédits et 2 alliages, un créneau de projet. Le financeur et l’autorité du fief doivent donner leur accord.</small></Act></details>}
   </Panel>
-    <Panel title="Recherches documentaires">{projects.map(r => <article className="article" key={r.id}><h3>{r.title}</h3>
+    <Panel title="Recherches documentaires">{aura && <p>Les recherches à effet mécanique attendent leur barème d’Aura. Vous pouvez consulter les dossiers et annuler une proposition déjà ouverte.</p>}{projects.map(r => <article className="article" key={r.id}><h3>{r.title}</h3>
       <p>{r.lab} · {r.stage}/2 cycles de travail · {r.state}</p>{r.result && <p>{r.result}</p>}
-      {open && r.cycle === n && r.state === 'proposée' && r.patron === p.id && <Act op="financer-recherche" view="sciences" row={r} values={{ cycle: n }} label="Financer le lancement">
+      {!aura && open && r.cycle === n && r.state === 'proposée' && r.patron === p.id && <Act op="financer-recherche" view="sciences" row={r} values={{ cycle: n }} label="Financer le lancement">
         <Select name="compte" label="Compte et stocks du mécène" items={sponsors} empty={null} /><p>3 crédits, 2 alliages et 1 Nacre du dépôt du laboratoire.{paPrices && ` Le lancement réserve ${paPrices.recherche} PA au chercheur.`}</p></Act>}
-      {open && r.state === 'en cours' && r.cycle < n && r.researcher === p.id && <Act op="reprendre-recherche" view="sciences" row={r} values={{ cycle: n }} label={r.pa_started || paPrices ? `Poursuivre la recherche · ${r.pa_started ? 0 : paPrices?.recherche} PA` : 'Consacrer mon action au second cycle'} />}
+      {!aura && open && r.state === 'en cours' && r.cycle < n && r.researcher === p.id && <Act op="reprendre-recherche" view="sciences" row={r} values={{ cycle: n }} label={r.pa_started || paPrices ? `Poursuivre la recherche · ${r.pa_started ? 0 : paPrices?.recherche} PA` : 'Consacrer mon action au second cycle'} />}
       {open && ['en cours', 'proposée', 'réservée'].includes(r.state) && <details className="record"><summary>Clore le projet</summary><Act op="annuler-recherche" view="sciences" row={r} values={{ cycle: n }} label="Annuler la recherche" /></details>}
     </article>)}
       {!projects.length && <Empty>Aucun projet de recherche à votre nom.</Empty>}
-      {open && labs.length > 0 && p.skills.includes('RECHERCHE') && models.length > 0 && <details className="record"><summary>Préparer une recherche</summary><Act op="proposer-recherche" view="sciences" values={{ cycle: n }} label="Proposer la recherche au mécène">
+      {!aura && open && labs.length > 0 && p.skills.includes('RECHERCHE') && models.length > 0 && <details className="record"><summary>Préparer une recherche</summary><Act op="proposer-recherche" view="sciences" values={{ cycle: n }} label="Proposer la recherche au mécène">
         <Select name="modele" label="Modèle reconnu" items={models.map(m => [m.id, m.title + ' · ' + m.brief])} required /><Select name="laboratoire" label="Laboratoire autorisé" items={labs.map(l => [l.id, l.name])} required />
         <Select name="mecene" label="Mécène sollicité" items={known.map(k => [k.id, k.name])} required /><small>Deux cycles de travail personnel. {paPrices ? `Le lancement coûte ${paPrices.recherche} PA. Confirmez la poursuite au second cycle.` : 'Le second demande un nouvel engagement du chercheur.'}</small></Act></details>}</Panel>
     {open && <Panel title="Financement des guildes">{balances.map(b => <p key={b.owner + b.resource + b.name}>{guilds[b.owner.slice(7)]} · {b.name || 'Trésorerie'} · {b.available} {b.resource}</p>)}

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { PrintReading } from './professional-print'
 import { pool, rows } from '../lib/db'
+import { auraEnabled } from '../lib/aura'
 import { civilSkills, skillName, type Professional } from '../lib/professional'
 import { salonCard } from '../lib/professional-salons'
 import { Act, at, Note, type Desk, type Options } from './professional-common'
@@ -15,6 +16,7 @@ function CardFields({ model = false }: { model?: boolean }) {
 }
 export async function SalonDesk({ p, cycle, paPrices, q }: Desk & { q: Search }) {
   const db = pool(), id = q.support || '', n = cycle?.number || 0
+  const aura = await auraEnabled(db)
   const list = await rows(db, `SELECT c.id,c.title FROM pro_cards c WHERE NOT EXISTS(SELECT FROM gn_editions d WHERE d.card=c.id) AND (c.owner=$1 OR EXISTS(SELECT FROM pro_guests g WHERE g.card=c.id AND g.person=$1 AND g.active))
     ORDER BY c.title,c.id`, [p.id])
   const card = list.some(x => x.id === id) ? await salonCard(db, p.id, id) : undefined
@@ -23,13 +25,13 @@ export async function SalonDesk({ p, cycle, paPrices, q }: Desk & { q: Search })
   const contacts = canInvite ? await rows(db, 'SELECT id,name FROM pro_players WHERE id<>$1 AND (published OR house=$2) ORDER BY name', [p.id, p.house]) : []
   const guests = canInvite ? await rows(db, 'SELECT p.id,p.name FROM pro_guests g JOIN pro_players p ON p.id=g.person WHERE g.card=$1 AND g.active ORDER BY p.name', [id]) : []
   const pending=cycle?.trading?await rows(db,"SELECT a.id,a.card FROM pro_analyses a JOIN gn_editions d ON d.card=a.card WHERE a.person=$1 AND a.cycle=$2 AND a.state='engagée'",[p.id,n]):[]
-  return <><Panel title="Salons et lectures">{pending.map(x=><Act key={x.id} op="retirer-analyse" view="salons" values={{id:x.id,support:x.card,cycle:n}} label="Libérer mon créneau de lecture de rencontre"/>)}{list.length ? <ul>{list.map(v => <li key={v.id}><a href={at('salons') + '&support=' + v.id}>{v.title}</a></li>)}</ul> : <Empty>Aucun support ne vous attend pour l’instant.</Empty>}
+  return <><Panel title="Salons et lectures">{aura && <p>La lecture simple et les invitations restent libres. La lecture approfondie avec effet mécanique attend son barème d’Aura.</p>}{pending.map(x=><Act key={x.id} op="retirer-analyse" view="salons" values={{id:x.id,support:x.card,cycle:n}} label="Libérer mon créneau de lecture de rencontre"/>)}{list.length ? <ul>{list.map(v => <li key={v.id}><a href={at('salons') + '&support=' + v.id}>{v.title}</a></li>)}</ul> : <Empty>Aucun support ne vous attend pour l’instant.</Empty>}
     {id && !card && <p>Ce support est indisponible.</p>}
     <details className="record"><summary>Recevoir mes invités dans un salon</summary><Act view="salons" op="créer-salon" label="Préparer le support local"><CardFields /><p>Les invités lisent une présentation commune et les notes destinées à leurs compétences.</p></Act></details>
     {hosts.length > 0 && <details className="record"><summary>Recevoir autour d’un modèle reconnu</summary><Act view="salons" op="ouvrir-modèle" label="Préparer la présentation"><Select name="modele" label="Modèle confié par le greffe" items={hosts.map(m => [m.id, m.title])} required /></Act></details>}</Panel>
     {card && <Panel title={card.title}><p><a href={at('salons') + '&support=' + id + '&fiche=papier'}>Ouvrir ma fiche à imprimer</a></p><p>{card.brief}</p><p>Provenance · {card.source}</p>{card.notes.map(x => <p key={x.skill}><strong>{skillName(x.skill)}</strong> · {x.note}</p>)}
       {card.technique && p.skills.includes(card.technique) && <><p>{card.question}</p>{card.reading?.result && <p>{card.reading.result}</p>}
-        {cycle?.trading && (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && <Act view="salons" op="analyse-support" values={{ support: id, cycle: n }} label={paPrices ? `Réserver cette lecture · ${paPrices.analyse} PA` : 'Consacrer mon action à cette lecture'} />}
+        {!aura && cycle?.trading && (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && <Act view="salons" op="analyse-support" values={{ support: id, cycle: n }} label={paPrices ? `Réserver cette lecture · ${paPrices.analyse} PA` : 'Consacrer mon action à cette lecture'} />}
         {cycle?.trading && card.reading?.state === 'engagée' && <Act view="salons" op="retirer-analyse" values={{ id: card.reading.id, support: id, cycle: n }} label={paPrices ? 'Annuler la lecture et libérer les PA' : 'Libérer mon action'} />}</>}
       {canInvite && <details className="record"><summary>Invitations du salon</summary>{contacts.length > 0 && <Act view="salons" op="inviter-salon" values={{ support: id }} label="Adresser l’invitation"><Select name="personne" label="Invité du salon" items={contacts.map(x => [x.id, x.name])} required /></Act>}
         {guests.map(g => <Act key={g.id} view="salons" op="retirer-invité" values={{ support: id, personne: g.id }} label={'Retirer l’invitation de ' + g.name} />)}</details>}</Panel>}</>
