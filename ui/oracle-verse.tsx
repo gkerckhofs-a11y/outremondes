@@ -11,7 +11,10 @@ export function OracleVerse({ title, lines, sources, kind }: OracleAnswer) {
         {source.available===false ? <span>{source.label} (édition signalée indisponible)</span>
           : <a href={source.href}>{source.label}</a>}
       </li>)}</ul>
-    </> : <p>{lines[0]}</p>}
+    </> : <>
+      {lines.map((line,i) => <p key={i}>{line}</p>)}
+      {kind==='aide' && <p><a href="/aide">Aide et contact</a></p>}
+    </>}
   </article>
 }
 

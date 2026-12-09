@@ -118,6 +118,20 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     assert.match(jobs.preview?.sources[0]?.href ?? '',/^\/regles\/regles-iii\/p/)
     const indistinct = await consult('Chancelier ou Grand Argentier ?')
     assert.equal(indistinct.preview?.canSave,false)
+    for (const [question,expected] of [
+      ['Une joueuse est inconsciente pendant le GN.','112'],
+      ['Une participante me menace.','101'],
+      ['Mon personnage est interrogé et cette scène me met mal à l’aise.','interrompre'],
+    ]) {
+      const help=await consult(question)
+      assert.equal(help.preview?.kind,'aide')
+      assert.equal(help.preview?.canSave,false)
+      assert.deepEqual(help.preview?.sources,[])
+      assert(help.preview?.lines.join(' ').includes(expected))
+      await assert.rejects(action(lord,'conserver',help.id),{code:'oracle'})
+    }
+    const roleplay=await consult('Mon personnage a été blessé dans la fiction. Que dit la Cour des Sceaux ?')
+    assert.notEqual(roleplay.preview?.kind,'aide')
     const rawVerse = scriptures.find(v=>v.id==='eren-2-2')!
     process.env.OUTRECIEL_V51_EDITORIAL='0'
     assert.equal((await consult('Peux-tu citer Éren II, 2 ?')).preview?.canSave,false)

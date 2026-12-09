@@ -22,6 +22,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
       <a href={oraclePath} aria-current={collection ? undefined : 'page'}>Interroger</a>
       <a href={oraclePath+'?vue=versets'} aria-current={collection ? 'page' : undefined}>Mes versets</a>
       <a href={revelationsPath}>Livre des Révélations</a>
+      <a href="/aide">Aide hors jeu</a>
     </nav>
     {collection ? <Panel title="Mes versets">
       <p>Ce recueil est privé.</p>

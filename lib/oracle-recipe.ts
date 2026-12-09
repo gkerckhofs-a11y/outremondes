@@ -1,3 +1,4 @@
+import { oracleHelpAnswer, oracleHelpKey } from './oracle-help'
 import { createHash } from 'node:crypto'
 import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { accountLegalStatus, legalRecipe } from './legal-access'
@@ -104,8 +105,8 @@ export async function oraclePreview(db: Db, person: string, id: string) {
   if (!uuid(id)) return
   const preview = await one(db, 'SELECT sample,version FROM oracle_previews WHERE id=$1 AND person=$2 AND expires_at>now()', [id,person])
   if (!preview) return
-  const result = compiledAnswer(await oracleCorpus(db),preview.sample)
-  if (result.version === preview.version) return { ...result, canSave:result.version!=='inconnu' }
+  const result = oracleHelpAnswer(preview.sample) ?? compiledAnswer(await oracleCorpus(db),preview.sample)
+  if (result.version === preview.version) return { ...result, canSave:result.kind!=='aide' && result.version!=='inconnu' }
 }
 
 export async function oracleAction(db: Db, actor: Actor, f: Fields) {
@@ -116,11 +117,19 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
   if (f.operation==='interroger') {
     requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
     const question = field(f,'question',1000)
-    const corpus = await oracleCorpus(db)
-    const clean = (text: string) => searchForm(text).replace(/[?!.,]+/g,'').trim()
-    const sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt => clean(prompt)===clean(question)))?.[0] ??
-      oracleMatch(corpus,question) ?? 'inconnu'
-    const result = compiledAnswer(corpus,sample)
+    const helpKey = oracleHelpKey(question)
+    let sample: string
+    let result: OracleAnswer
+    if (helpKey) {
+      sample = helpKey
+      result = oracleHelpAnswer(helpKey)!
+    } else {
+      const corpus = await oracleCorpus(db)
+      const clean = (text: string) => searchForm(text).replace(/[?!.,]+/g,'').trim()
+      sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt => clean(prompt)===clean(question)))?.[0] ??
+        oracleMatch(corpus,question) ?? 'inconnu'
+      result = compiledAnswer(corpus,sample)
+    }
     await db.query('DELETE FROM oracle_previews WHERE expires_at<=now()')
     await db.query(`INSERT INTO oracle_previews(id,person,sample,version)
       SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM oracle_verses WHERE id=$1)

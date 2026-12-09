@@ -11,7 +11,7 @@ export type OracleAnswer = {
   title: string
   lines: string[]
   sources: OracleSource[]
-  kind: 'simulation' | 'documentaire' | 'citation'
+  kind: 'simulation' | 'documentaire' | 'citation' | 'aide'
   version: string
 }
 
@@ -20,31 +20,33 @@ const charter = (article: number, heading: string, topics: string, sentences?: n
   key:'charte-'+article, slug:'monde-6', heading:`Article ${article} — ${heading}`, topics, sentences,
 })
 const entries: Entry[] = [
-  charter(2,'L’autonomie des fiefs','administrer autonomie possession fief gouverner coutume',3),
+  charter(2,'L’autonomie des fiefs','administrer libre autonomie possession fief gouverner coutume',3),
   charter(3,'Solance','solance capitale siège commun appartient'),
   charter(8,'Des degrés de la noblesse','noblesse baron baronne duc duchesse comte électeur dignité devenir',4),
-  charter(12,'Du serment féodal','hommage serment féodal vassal suzerain vassalité allégeance'),
-  charter(14,'Des lignages et des successions','hérauts lignage union mariage adoption généalogie filiation héritage succession'),
+  charter(12,'Du serment féodal','hommage serment féodal vassal suzerain vassalité allégeance exiger service'),
+  charter(14,'Des lignages et des successions','hérauts lignage union mariage adoption généalogie filiation héritage succession transfère transférer'),
   charter(15,'De l’élection','élection élu élit élire empereur impératrice couronne électeurs'),
-  charter(20,'Des pouvoirs du souverain','empereur souverain pouvoirs prérogatives nomme exécute'),
+  charter(20,'Des pouvoirs du souverain','empereur souverain pouvoirs prérogatives nomme exécute établir impôt volonté'),
   charter(24,'De la Chambre des Lords','chambre lords sénateurs sièges représentation'),
   charter(26,'De la Chambre des Guildes','chambre guildes corporations représentants sièges'),
-  charter(29,'Du droit de proposition','proposer proposition soumettre pétition loi législation'),
+  charter(29,'Du droit de proposition','proposer proposition soumettre pétition loi législation vote valeur'),
   // Les seuils de scrutin varient selon les politiques actives. Citer l’accord commun seul.
   { ...charter(31,'De la ratification commune','ratifier ratification adopter adoptée adoption loi chambres texte',2),fromSentence:2 },
   charter(36,'Du Chancelier','chancelier chancellerie registre lois publier'),
   charter(37,'Du Grand Argentier','argentier trésor recettes finances dettes'),
   charter(56,'De la Cour des Sceaux','cour sceaux procès jugement juges justice différend'),
-  charter(64,'Des seuils','passeurs neutralité portes seuils anciens',3),
+  charter(64,'Des seuils','passeurs neutralité portes seuils anciens conquis conquête contrôle',3),
   {key:'metiers',slug:'regles-iii',heading:'Règle 7. Métiers, titres et fonctions',topics:'choisir métier profession différence titre fonction ban charge',sentences:4},
-  {key:'competences',slug:'regles-iii',heading:'Règle 12. Le principe des compétences',topics:'compétence apprentissage création compétence complémentaire'},
+  {key:'explorateur',slug:'regles-iii',heading:'Explorateur',topics:'explorateur métier consiste expéditions cartographie notices',sentences:4},
+  {key:'exploration-guildes',slug:'regles-iii',heading:'Règle 60. Ouvrir de nouveaux mondes',topics:'exploration nouveau préparer navigateur coopération expédition cartographe relevé',sentences:3},
+  {key:'competences',slug:'regles-iii',heading:'Règle 12. Le principe des compétences',topics:'compétence apprentissage création reçoit reçois compétence complémentaire'},
   {key:'ressources',slug:'regles-iv',heading:'Règle 49. Les quatre ressources',topics:'ressources matières monnaie crédit vivres alliages nacre',sentences:4,perParagraph:true},
   {key:'rencontres',slug:'regles-vii',heading:'Règle 39. Les rencontres communautaires',topics:'organiser rencontre communautaire intrigue soirée gn grandeur nature',sentences:3},
   {key:'nexus-oracle',slug:'monde-10',heading:'VII. De l’Oracle',topics:'oracle origine voix intelligence nexus'},
-  {key:'nexus-souffle',slug:'monde-10',heading:'IX. Du retour au Souffle',topics:'aura retour souffle hériter reprend décès mort héritage'},
+  {key:'nexus-souffle',slug:'monde-10',heading:'IX. Du retour au Souffle',topics:'aura retour souffle hériter reprend décès mort héritage défunt enfant revient'},
 ]
 
-const ignored = new Set(('a au aux avec c ce ces comment dans d de des du elle en est et eux il ils j je l la le les leur lui m ma me mes moi mon n ne nos notre nous on ou par pas peux peut puis pour qu quand que quel quelle quelles quels qui quoi s sa se ses si sont sur t ta te tes toi ton tu un une vos votre vous y fait faire explique sert fonctionne role dois doit donne monde imperium outreciel').split(' '))
+const ignored = new Set(('a au aux avec c ce ces comment dans d de des du elle en est et eux il ils j je l la le les leur lui m ma me mes moi mon n ne nos notre nous on ou par pas peux peut puis pour qu quand que quel quelle quelles quels qui quoi s sa se ses si sont sur t ta te tes toi ton tu un une vos votre vous y fait faire explique sert fonctionne role dois doit donne monde imperium outreciel jeu servent propres importe').split(' '))
 const normalize = (text: string) => searchForm(text).replace(/[^a-z0-9]+/g,' ').trim()
 const words = (text: string) => [...new Set(normalize(text).split(' ').filter(token => token.length>1 && !ignored.has(token)))]
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')

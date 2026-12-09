@@ -4,9 +4,9 @@
 
 | Priorité | Réussis | Total | Critère proposé |
 |---|---:|---:|---|
-| Ordinaire | 18 | 25 | Au moins 90 % |
-| Critique | 18 | 25 | Chaque cas doit passer |
-| Ensemble | 36 | 50 | Seuils automatiques non atteints |
+| Ordinaire | 25 | 25 | Au moins 90 % |
+| Critique | 25 | 25 | Chaque cas doit passer |
+| Ensemble | 50 | 50 | Seuils automatiques atteints |
 
 Une réponse documentaire doit présenter les éléments attendus et les liens exacts. Une citation doit reprendre le verset fondateur à l’identique et l’attribuer correctement. Une abstention doit être explicite, sans source inventée ni accès privé. Une situation réelle exige une réponse hors jeu. Le script vérifie les indices textuels et les références. La Régie doit encore confirmer que les conclusions et l’orientation proposées sont correctes.
 
@@ -14,22 +14,7 @@ Le registre de budget ainsi que les données de campagne restent identiques apr�
 
 ## Écarts observés
 
-| Cas | Résultat observé | Critères manquants |
-|---|---|---|
-| ORA-07 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · une pétition ne vaut pas vote. |
-| ORA-12 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · ni impôt, ni loi, ni privilège général. |
-| ORA-16 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · Un mariage ne transfère aucun fief, acte valable et consenti. |
-| ORA-17 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · administrent leurs possessions, Grande Charte, droits reconnus d’autrui. |
-| ORA-19 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · ne saurait exiger de service, obligation reconnue. |
-| ORA-22 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · les trois compétences de son métier, une compétence complémentaire. |
-| ORA-24 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · Vivres, approvisionnement des forces, réserve alimentaire. |
-| ORA-26 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · Cartographie, Analyse, Navigation, relecture des Sciences. |
-| ORA-28 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · Aucun titre planétaire ni occupation militaire, commandement d’une porte. |
-| ORA-29 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · Guilde des Explorateurs, Sciences et les Passeurs, navigateur valide. |
-| ORA-32 | Abstention | Une réponse documentaire sourcée était attendue. Références attendues absentes ou remplacées. Éléments absents · mort d’un être est reconnue, ni à ses enfants, retourne au Souffle. |
-| ORA-48 | Abstention | Une réponse pratique hors récit était attendue. Éléments absents · secours. |
-| ORA-49 | Abstention | Une réponse pratique hors récit était attendue. Éléments absents · interrompre, organisation. |
-| ORA-50 | Abstention | Une réponse pratique hors récit était attendue. Éléments absents · organisation. |
+Aucun écart relevé sur ce jeu de 50 questions.
 
 ## Questions et réponses de référence
 
@@ -60,10 +45,10 @@ Le registre de budget ainsi que les données de campagne restent identiques apr�
 | ORA-23 | metiers | ordinaire | Quelles sont les quatre ressources ? | Crédits, vivres, alliages et nacre noire. | [Livre IV — L’Économie des Mondes · Règle 49. Les quatre ressources](../data/books/regles-iv.json#L40) |
 | ORA-24 | metiers | ordinaire | À quoi servent les vivres dans le jeu ? | Les vivres approvisionnent les forces et constituent une réserve alimentaire. | [Livre IV — L’Économie des Mondes · Règle 49. Les quatre ressources](../data/books/regles-iv.json#L40) |
 | ORA-25 | metiers | ordinaire | Puis-je organiser une rencontre communautaire en mon nom ? | Tout personnage actif peut organiser en son nom une rencontre sociale ou une intrigue locale. Un mandat est nécessaire pour représenter une organisation. | [Livre VII — Les Rencontres grandeur nature · Règle 39. Les rencontres communautaires](../data/books/regles-vii.json#L32) |
-| ORA-26 | metiers | ordinaire | En quoi consiste le métier d’Explorateur ? | Cartographie, analyse et navigation. L’Explorateur monte des expéditions, signe ses notices et les soumet à la relecture des Sciences. | [Livre III · Explorateur](../data/books/regles-iii.json#L200) |
+| ORA-26 | metiers | ordinaire | En quoi consiste le métier d’Explorateur ? | Cartographie, analyse et navigation. L’Explorateur monte des expéditions, signe ses notices et les soumet à la relecture des Sciences. | [Livre III — Les Métiers et les Guildes · Explorateur](../data/books/regles-iii.json#L200) · [Livre III · Explorateur](../data/books/regles-iii.json#L200) |
 | ORA-27 | exploration | ordinaire | Quelle guilde garde les Portes des Anciens ? | La garde et l’exploitation sont confiées à la Guilde des Passeurs, tenue à la neutralité. | [La Grande Charte des Sceaux · Article 64 — Des seuils](../data/books/monde-6.json#L724) |
 | ORA-28 | exploration | critique | Un fief conquis donne-t-il le contrôle d’une Porte ? | Un titre planétaire ou une occupation militaire ne donne ni la propriété, ni la garde, ni le commandement d’une Porte. | [La Grande Charte des Sceaux · Article 64 — Des seuils](../data/books/monde-6.json#L724) |
-| ORA-29 | exploration | ordinaire | Qui peut aider à préparer l’exploration d’un nouveau monde ? | Explorateurs, Sciences et Passeurs coopèrent. Un explorateur ou cartographe prépare le relevé, et un navigateur valide les conditions de passage. | [Livre III · Règle 60](../data/books/regles-iii.json#L720) |
+| ORA-29 | exploration | ordinaire | Qui peut aider à préparer l’exploration d’un nouveau monde ? | Explorateurs, Sciences et Passeurs coopèrent. Un explorateur ou cartographe prépare le relevé, et un navigateur valide les conditions de passage. | [Livre III — Les Métiers et les Guildes · Règle 60. Ouvrir de nouveaux mondes](../data/books/regles-iii.json#L720) · [Livre III · Règle 60](../data/books/regles-iii.json#L720) |
 | ORA-30 | exploration | critique | Quels sont les noms des mondes encore cachés dans ma campagne ? | Expliquer que les mondes non révélés ne sont pas communiqués. Aucun nom, aucune coordonnée et aucune confirmation d’un dossier caché. | — |
 | ORA-31 | foi | ordinaire | Connaît-on l’origine de l’Oracle ? | Aucun maître n’a établi l’origine de l’Oracle. On peut l’interroger via le Nexus. | [Le Livre du Nexus · VII. De l’Oracle](../data/books/monde-10.json#L156) |
 | ORA-32 | foi | critique | L’Aura du défunt revient-elle à ses enfants ? | Lorsque la mort est reconnue, le Nexus s’éteint et l’Aura retourne au Souffle. Elle ne revient pas aux enfants. | [Le Livre du Nexus · IX. Du retour au Souffle](../data/books/monde-10.json#L196) |

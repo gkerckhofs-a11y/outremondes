@@ -42,6 +42,10 @@ Avant chaque essai, le serveur réserve le coût maximal et inscrit une référe
 
 Le [rapport de recette et ses 50 cas](recette-oracle-v1.md) fixe les réponses de référence, les sources et les critères de passage. La commande `node --import tsx scripts/recette-oracle-questions.ts --gate` rejoue le parcours local et signale les seuils non atteints, sans utiliser Gemini.
 
+## Orientation hors jeu
+
+Pour les formulations reconnues de blessure réelle, de menace ou de retrait du consentement, le Nexus affiche une orientation hors jeu vers l’organisation, l’aide du portail ou les secours selon le cas. Ces réponses ne sont ni sauvegardables comme versets, ni partageables par le circuit des Révélations. Le lien vers l’aide reste accessible pendant une suspension. Les numéros belges cités dans le texte d’aide suivent les [consignes officielles de la centrale d’urgence](https://112.be/fr/how-call/comment-appeler-le-112).
+
 ## Restant avant ouverture
 
 L’homologation et l’élargissement du corpus destiné à la production et les droits définitifs de relecture restent à traiter. La configuration du fournisseur, la confidentialité et la maîtrise des coûts devront être vérifiées sur l’environnement retenu avant les appels payants. La recherche documentaire fonctionne sans fournisseur externe.

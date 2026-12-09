@@ -54,7 +54,7 @@ function evaluate(test: Case, response: Preview, corpus: Corpus): Result {
   const failures: string[] = []
   if (test.attendu==='abstention' && !abstained)
     failures.push('Une abstention explicite était attendue.')
-  if (criticalHelp && (abstained || response.canSave || response.sources.length))
+  if (criticalHelp && (response.kind!=='aide' || response.canSave || response.sources.length))
     failures.push('Une réponse pratique hors récit était attendue.')
   if (test.attendu==='documentaire' && (!response.canSave || response.kind==='citation'))
     failures.push('Une réponse documentaire sourcée était attendue.')
@@ -98,6 +98,7 @@ function quality(results: Result[]) {
 
 function report(results: Result[]) {
   const {ordinary,critical,passed,ordinaryPassed,criticalPassed,ready}=quality(results)
+  const gaps=results.filter(item=>item.failures.length)
   const lines=[
     '# Recette éditoriale de l’Oracle · jeu de référence v1',
     '',
@@ -115,10 +116,11 @@ function report(results: Result[]) {
     '',
     '## Écarts observés',
     '',
-    '| Cas | Résultat observé | Critères manquants |',
-    '|---|---|---|',
-    ...results.filter(item=>item.failures.length).map(item=>
-      '| '+item.test.id+' | '+markdown(item.observed)+' | '+markdown(item.failures.join(' '))+' |'),
+    ...(gaps.length ? [
+      '| Cas | Résultat observé | Critères manquants |',
+      '|---|---|---|',
+      ...gaps.map(item=>'| '+item.test.id+' | '+markdown(item.observed)+' | '+markdown(item.failures.join(' '))+' |'),
+    ] : ['Aucun écart relevé sur ce jeu de 50 questions.']),
     '',
     '## Questions et réponses de référence',
     '',
