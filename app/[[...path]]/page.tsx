@@ -1,3 +1,4 @@
+import { OracleRevelations } from '../../ui/oracle-revelations'
 import { OracleRecipe } from '../../ui/oracle-recipe'
 import { LineageResearchOffice } from '../../ui/lineage-research'
 import { LineageWorkshop } from '../../ui/lineage-workshop'
@@ -85,7 +86,7 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset'].includes(k))
           suite.set(k,v.slice(0,220))
       }
       redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
@@ -130,6 +131,7 @@ export default async function Screen({ params, searchParams }: Props) {
         )
       case 'regles':
       case 'bibliotheque':
+        if (route==='bibliotheque' && id==='revelations' && path.length<=3) return <OracleRevelations a={privatePage()} q={q} reference={third}/>
         if (route === 'bibliotheque' && id === 'complaintes' && !third) return <ChantShelf q={q}/>
         if (route === 'bibliotheque' && id === 'wiki') return <Wiki slug={third} a={a} query={q.q} />
         if (route === 'bibliotheque' && id === 'lignages' && third)
@@ -223,6 +225,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />
         if (id === 'possessions') return <PossessionOffice a={privatePage()} />
         if (id === 'exploration') return <ExplorationOffice a={privatePage()} q={q} />
+        if (id === 'revelations' && !third) return <OracleRevelations a={privatePage()} q={q} staff/>
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />

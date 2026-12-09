@@ -1,3 +1,7 @@
+import { oracleMissiveAttachments } from '../lib/oracle-revelations'
+import { oracleOwnedVerse } from '../lib/oracle-recipe'
+import { OracleVerse } from './oracle-verse'
+import type { OracleAnswer } from '../lib/oracle-corpus'
 import { letterMessages } from '../lib/war-intelligence'
 import { OathForm } from './feudal-register'
 import { Companions } from './house-palace'
@@ -45,10 +49,11 @@ function TextForm({kind,houses=[],previous}:{kind:'alliance'|'loi';houses?:R[];p
     <Btn>{previous?'Soumettre la nouvelle version':kind==='alliance'?'Proposer le traité':'Soumettre au contrôle de la régie'}</Btn>
   </Command>
 }
-function Messages({items,view,account}:{items:R[];view:string;account:string}) {
+function Messages({items,view,account,attachments}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>}) {
   return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
     <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
+    {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
     {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
     {view === 'lettre' && x.aura_gift && <div>Don d’Aura : {x.aura_gift} points · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
       {x.aura_gift_state==='offered' && <>
@@ -90,14 +95,27 @@ async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
   if (tab!=='historique' && !tabs.some(([id])=>id===tab)) notFound()
   const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,letterMessages,[a.id]) : []
   const contacts = tab==='rediger' ? await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id]) : []
+  const attachments = await oracleMissiveAttachments(db,a,items.map(message=>message.id))
+  const verse = tab==='rediger' && q.verset ? await oracleOwnedVerse(db,a,q.verset) : undefined
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" kicker="Missives en personnage" room={rooms.lettre}>
     <nav className="player-local" aria-label="Boîte de correspondance">{tabs.map(([id,label])=><a key={id} href={path+'?onglet='+id} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
-    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts} recipient={q.destinataire} aura={await auraEnabled(db)}/>
-      {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>}
+    {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
+      <OracleVerse {...verse}/>
+      <Form action="oracle-missive" back={path+'?onglet=rediger&verset='+q.verset} values={{id:randomUUID(),verset:q.verset}}>
+        <Select name="destinataire" label="Destinataire" items={records(contacts,'account','name')} required/>
+        <Input name="titre" label="Objet" value={verse.title} max={140} required/>
+        <Area name="texte" label="Votre message en personnage (facultatif)" max={5000}/>
+        <label><input name="accord" type="checkbox" value="oui" required/> Je confirme l’envoi de ce verset au destinataire choisi.</label>
+        <Btn>Envoyer le verset par missive</Btn>
+      </Form>
+    </> : <p>Ce verset est indisponible. <a href="/jeu/oracle?vue=versets">Retour à Mes versets</a></p> : <>
+      <MessageForm mode="lettre" people={contacts} recipient={q.destinataire} aura={await auraEnabled(db)}/>
+      {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}
+    </>}</Panel>}
     {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
-    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre"/></Panel>}
+    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre" attachments={attachments}/></Panel>}
     {notices.length>0 && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><strong>{n.company}</strong><p>{n.body}</p><a href="/jeu/corsaires">Ouvrir la scène du voyage</a></article>)}</Panel>}
   </Page>
 }

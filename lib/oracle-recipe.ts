@@ -8,10 +8,13 @@ import { oracleCorpus, oracleMatch, type OracleAnswer } from './oracle-corpus'
 export const oraclePath = '/jeu/oracle'
 export const oracleQuestion = 'Comment fonctionne l’Imperium ?'
 
+export async function oracleEnabled(db: Db) {
+  return process.env.OUTRECIEL_ORACLE_RECETTE==='1' && legalRecipe() &&
+    Boolean(await one(db,"SELECT 1 FROM campaign WHERE kind='test'"))
+}
+
 export async function oracleReader(db: Db, actor: Actor) {
-  if (process.env.OUTRECIEL_ORACLE_RECETTE !== '1' || !legalRecipe()) return
-  if (!await one(db, "SELECT 1 FROM campaign WHERE kind='test'")) return
-  if (await accountLegalStatus(db, actor.id) !== 'admis') return
+  if (!await oracleEnabled(db) || await accountLegalStatus(db, actor.id) !== 'admis') return
   const reader = await member(db, actor.id)
   if (reader && !await one(db, 'SELECT 1 FROM aura_death_recognitions WHERE person=$1', [reader.person])) return reader
 }
@@ -58,15 +61,35 @@ function compiledAnswer(corpus: Corpus, key: string): OracleAnswer {
   return corpus.get(key)?.answer ?? unknown
 }
 
+export function resolveOracleSources(corpus: Corpus, sources: OracleAnswer['sources']) {
+  return sources.map(source => {
+    if (!source.key) return source
+    const current = corpus.get(source.key)?.answer.sources[0]
+    return current && current.fingerprint===source.fingerprint ? current : { ...source, available:false }
+  })
+}
+
+export function oracleTransmissible(answer: OracleAnswer) {
+  return answer.sources.length>0 && answer.sources.every(source=>source.key && source.fingerprint && source.available!==false)
+}
+
+export async function oracleOwnedVerse(db: Db, actor: Actor, id: string) {
+  if (!uuid(id)) return
+  const reader = await oracleReader(db,actor)
+  if (!reader) return
+  const row = await one<SavedVerse>(db,'SELECT id,version,title,lines,sources,kind,saved_at FROM oracle_verses WHERE person=$1 AND id=$2',
+    [reader.person,id])
+  if (!row) return
+  const {kind,version,title,lines} = row
+  const verse = {kind,version,title,lines,sources:resolveOracleSources(await oracleCorpus(db),row.sources)}
+  return oracleTransmissible(verse) ? verse : undefined
+}
+
 export async function oracleRecueil(db: Db, person: string) {
   const verses = await rows<SavedVerse>(db,'SELECT * FROM oracle_verses WHERE person=$1 ORDER BY saved_at DESC,id', [person])
   if (!verses.length) return verses
   const corpus = await oracleCorpus(db)
-  return verses.map(verse => ({ ...verse, sources:verse.sources.map(source => {
-    if (!source.key) return source
-    const current = corpus.get(source.key)?.answer.sources[0]
-    return current && current.fingerprint===source.fingerprint ? current : { ...source, available:false }
-  }) }))
+  return verses.map(verse => ({ ...verse, sources:resolveOracleSources(corpus,verse.sources) }))
 }
 
 export async function oraclePreview(db: Db, person: string, id: string) {

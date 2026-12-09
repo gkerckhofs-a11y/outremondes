@@ -1,3 +1,4 @@
+import { revelationAction, sendOracleMissive } from '../../../lib/oracle-revelations'
 import { oracleAction } from '../../../lib/oracle-recipe'
 import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-research'
 import { qualifyMajorAchievement } from '../../../lib/major-achievements'
@@ -239,6 +240,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'oracle-missive':
+              dest = await sendOracleMissive(db,a,f)
+              msg = 'Verset transmis par missive.'
+              break
+            case 'révélation-oracle':
+              dest = await revelationAction(db,a,f)
+              msg = 'Dossier du Livre des Révélations mis à jour.'
+              break
             case 'oracle':
               dest = await oracleAction(db,a,f)
               msg = ''

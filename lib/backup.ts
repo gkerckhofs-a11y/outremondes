@@ -104,6 +104,7 @@ const individualMigrations = {
   // Les aperçus du Nexus restent éphémères. Seuls les versets conservés rejoignent la sauvegarde.
   '119-oracle-recette.sql': ['oracle_verses'],
   '120-oracle-corpus.sql': [],
+  '121-oracle-revelations.sql': ['oracle_missive_verses','oracle_revelations','oracle_revelation_comments'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

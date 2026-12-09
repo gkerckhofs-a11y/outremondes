@@ -83,7 +83,7 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
       }
       await destination.query("INSERT INTO campaign(kind) VALUES('test')")
       const earlier = {
-        ...copy, migrations:copy.migrations.filter(n=>n!=='120-oracle-corpus.sql'),
+        ...copy, migrations:copy.migrations.filter(n=>n<'120-oracle-corpus.sql'),
         data:{ ...copy.data, oracle_verses:copy.data.oracle_verses.map(raw => {
           const verse = { ...raw as Record<string,unknown> }
           delete verse.kind
