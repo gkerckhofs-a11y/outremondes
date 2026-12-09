@@ -1,4 +1,8 @@
+import { oracleEnabled } from '../lib/oracle-recipe'
+import { oracleBudgetPath } from '../lib/oracle-budget'
 import { economyTest } from '../lib/economy-ledger'
+import { auraEnabled } from '../lib/aura'
+import { legalRecipe } from '../lib/legal-access'
 import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
@@ -122,6 +126,7 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="#actes">Actes</a>
             <a href="/regie/casting">Régie du casting</a>
             <a href="/regie/politique">Régie politique</a>
+            {await auraEnabled(db) && <a href="/regie/nexus">Décès et Nexus</a>}
             {await economyTest(db) && <><a href="/regie/pilote">Suivi du pilote</a><a href="/regie/economie">Régie économique</a><a href="/regie/guerres">Régie des guerres</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/rencontres">Régie des rencontres</a></>}
             <a href="/regie/noblesse">Registre de la noblesse</a>
             <a href="#journal">Journal</a>
@@ -130,6 +135,7 @@ export async function Staff({ a }: { a: Actor }) {
         {(await allowed(db,a,'canon') || await allowed(db,a,'éditer','arts')) && <a href="/regie/actualite">Actualité et Complaintes</a>}
         {await allowed(db,a,'modération') && <a href="/regie/rumeurs">Modération des rumeurs</a>}
         {(await allowed(db, a, 'canon')) && <a href="/regie/editions">Ouvrages publics</a>}
+        {await allowed(db,a,'régie') && await oracleEnabled(db) && <a href={oracleBudgetPath}>Régie de l’Oracle</a>}
         {edit && <a href="/bibliotheque/contribuer">Relecture éditoriale</a>}
         {support && <a href="#aide">Aide ({tickets.filter((t) => !t.reply).length})</a>}
       </nav>
@@ -137,6 +143,8 @@ export async function Staff({ a }: { a: Actor }) {
         <>
           <section id="fiches">
             <Panel title="Fiches à examiner">
+              {await economyTest(db) && await auraEnabled(db) &&
+                <p><a href="/regie/nexus?vue=attribution#attribution">Fiches administratives actives et attributions d’Aura</a></p>}
               {!sheets.length && <Empty>Aucune fiche soumise.</Empty>}
               {sheets.map((p) => (
                 <details className="record" key={p.id}>
@@ -462,6 +470,18 @@ export async function Staff({ a }: { a: Actor }) {
               </p>
             ))}
           </details>
+          {accounts && legalRecipe() && <details>
+            <summary>Examen de la majorité d’un compte</summary>
+            <Form action="régie-majorité" back={back}>
+              <Select name="compte" label="Compte à examiner" items={recruits.map(c=>[c.id,c.alias])} required/>
+              <Select name="operation" label="Décision" items={[
+                ['restreindre','Restreindre le jeu en ligne'],
+                ['lever','Lever la restriction'],
+              ]} required/>
+              <Area name="motif" label="Motif administratif privé" max={1000} required/>
+              <Btn>Enregistrer la décision</Btn>
+            </Form>
+          </details>}
           {mod && (
             <details>
               <summary>Modération</summary>

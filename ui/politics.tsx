@@ -1,3 +1,7 @@
+import { oracleMissiveAttachments } from '../lib/oracle-revelations'
+import { oracleOwnedVerse } from '../lib/oracle-recipe'
+import { OracleVerse } from './oracle-verse'
+import type { OracleAnswer } from '../lib/oracle-corpus'
 import { letterMessages } from '../lib/war-intelligence'
 import { OathForm } from './feudal-register'
 import { Companions } from './house-palace'
@@ -17,6 +21,9 @@ import { Area, Btn, Empty, Form, Input, Page, Panel, Select, type R, type Search
 import { catalogue } from '../lib/catalogue'
 import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
+import { auraEnabled } from '../lib/aura'
+import { auraPollOutcome, auraPollPolicy, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
+import { auraBalance } from '../lib/aura'
 
 const home = '/jeu/politique'
 const sections = {
@@ -42,11 +49,19 @@ function TextForm({kind,houses=[],previous}:{kind:'alliance'|'loi';houses?:R[];p
     <Btn>{previous?'Soumettre la nouvelle version':kind==='alliance'?'Proposer le traité':'Soumettre au contrôle de la régie'}</Btn>
   </Command>
 }
-function Messages({items,view,account}:{items:R[];view:string;account:string}) {
+function Messages({items,view,account,attachments}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>}) {
   return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
     <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
+    {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
     {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
+    {view === 'lettre' && x.aura_gift && <div>Don d’Aura : {x.aura_gift} points · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
+      {x.aura_gift_state==='offered' && <>
+        {x.recipient===account && <><Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'accepted'}}><Btn>Accepter le don</Btn></Form>
+          <Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'refused'}}><Btn quiet>Refuser</Btn></Form></>}
+        {x.author===account && <Form action="politique" back="/jeu/correspondances?onglet=envoyees" values={{operation:'aura-don',document:x.id,choix:'cancelled'}}><Btn quiet>Annuler le don</Btn></Form>}
+      </>}
+    </div>}
     {x.author!==account&&<details><summary>Signaler ce message</summary><Form action="social" back={home} values={{operation:'signaler',id:x.id,vue:view}}>
       <Area name="motif" label="Motif du signalement à la régie" required/><Btn>Transmettre à la régie</Btn></Form>
       {x.recipient===account&&<Form action="social" back={home} values={{operation:x.masked?(x.cover_blocked?'réadmettre-correspondant':'bloquer-correspondant'):'bloquer',id:x.masked?x.id:x.author}}><Btn quiet>{x.cover_blocked?'Réadmettre ce correspondant':'Bloquer ce contact'}</Btn></Form>}</details>}
@@ -55,10 +70,17 @@ function Messages({items,view,account}:{items:R[];view:string;account:string}) {
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
-function MessageForm({mode,people=[],thread,recipient}:{mode:string;people?:R[];thread?:string;recipient?:string}) {
+function MessageForm({mode,people=[],thread,recipient,aura=false}:{mode:string;people?:R[];thread?:string;recipient?:string;aura?:boolean}) {
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
     {mode==='lettre'&&<Select name="destinataire" label="Destinataire" value={people.some(p=>p.account===recipient)?recipient:undefined} items={records(people,'account','name')} required/>}
     <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message hors-jeu':'Votre message en personnage'} required/>
+    {mode==='lettre'&&aura&&<label>Transmettre de l’Aura (nombre de points facultatif)
+      <input type="number" name="aura" min="1" step="1" inputMode="numeric"/>
+      <small>Le montant est réservé à l’envoi et transféré lorsque le destinataire accepte.</small>
+    </label>}
+    {mode==='lettre'&&aura&&<label><input type="checkbox" name="confirmation_aura" value="oui"/>
+      Si je joins un don, je confirme sa réservation au destinataire choisi. Je pourrai le retirer avant acceptation.
+    </label>}
     <Btn>{mode==='lettre'?'Envoyer la missive':'Ajouter au débat'}</Btn>
   </Command>
 }
@@ -73,14 +95,27 @@ async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
   if (tab!=='historique' && !tabs.some(([id])=>id===tab)) notFound()
   const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,letterMessages,[a.id]) : []
   const contacts = tab==='rediger' ? await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id]) : []
+  const attachments = await oracleMissiveAttachments(db,a,items.map(message=>message.id))
+  const verse = tab==='rediger' && q.verset ? await oracleOwnedVerse(db,a,q.verset) : undefined
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" kicker="Missives en personnage" room={rooms.lettre}>
     <nav className="player-local" aria-label="Boîte de correspondance">{tabs.map(([id,label])=><a key={id} href={path+'?onglet='+id} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
-    {tab==='rediger' && <Panel title="Rédiger une missive"><MessageForm mode="lettre" people={contacts} recipient={q.destinataire}/>
-      {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}</Panel>}
+    {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
+      <OracleVerse {...verse}/>
+      <Form action="oracle-missive" back={path+'?onglet=rediger&verset='+q.verset} values={{id:randomUUID(),verset:q.verset}}>
+        <Select name="destinataire" label="Destinataire" items={records(contacts,'account','name')} required/>
+        <Input name="titre" label="Objet" value={verse.title} max={140} required/>
+        <Area name="texte" label="Votre message en personnage (facultatif)" max={5000}/>
+        <label><input name="accord" type="checkbox" value="oui" required/> Je confirme l’envoi de ce verset au destinataire choisi.</label>
+        <Btn>Envoyer le verset par missive</Btn>
+      </Form>
+    </> : <p>Ce verset est indisponible. <a href="/jeu/oracle?vue=versets">Retour à Mes versets</a></p> : <>
+      <MessageForm mode="lettre" people={contacts} recipient={q.destinataire} aura={await auraEnabled(db)}/>
+      {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}
+    </>}</Panel>}
     {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
-    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre"/></Panel>}
+    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre" attachments={attachments}/></Panel>}
     {notices.length>0 && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><strong>{n.company}</strong><p>{n.body}</p><a href="/jeu/corsaires">Ouvrir la scène du voyage</a></article>)}</Panel>}
   </Page>
 }
@@ -145,15 +180,28 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       {d.kind==='loi'&&d.state==='débat'&&(rep||sovereign)&&new Date(d.debate_until)<=new Date()&&<Panel title="Ouvrir le scrutin impérial"><Command op="ouvrir" id={d.id} back={href}><Btn>Soumettre cette version aux deux chambres</Btn></Command></Panel>}
       {await Promise.all(polls.map(async p=>{
         const tally=(await one(db,totals,[p.id]))!
+        const weighted=await auraPollPolicy(db,p.id)
+        const own=weighted ? await ownAuraBallot(db,a,p.id) : null
+        const mises=weighted ? await ownAuraMises(db,a,p.id) : []
+        const wallet=weighted ? await auraBalance(db,a,m.person) : null
+        const outcome=weighted&&p.result&&p.result!=='caduc' ? await auraPollOutcome(db,p.id) : null
         const myPoll=d.kind==='loi' ? rep?.seat===p.my_seat : p.constituency===m.house
         return <Panel key={p.id} title={d.kind==='loi'?label(p.constituency)+(p.round===2?' · Réexamen':''):'Conseil de '+(p.constituency===d.first_house?d.first_name:d.second_name)}>
-          <p>{tally.registered} inscrits · {d.kind==='loi'?'Majorité requise '+(Math.floor(tally.registered/2)+1):'Quorum '+Math.ceil(tally.registered/2)} · Clôture le {when(p.closes_at)} (Bruxelles).</p>
+          <p>{tally.registered} inscrits · {weighted ? `Quorum ${weighted.quorum_numerator}/${weighted.quorum_denominator} des inscrits · Seuil ${weighted.majority_numerator}/${weighted.majority_denominator} de l’Aura engagée` : d.kind==='loi'?'Majorité requise '+(Math.floor(tally.registered/2)+1):'Quorum '+Math.ceil(tally.registered/2)} · Clôture le {when(p.closes_at)} (Bruxelles).</p>
           {p.diplomat&&<p>Mandat de signature proposé à {p.diplomat}, valable jusqu’au {when(p.mandate_until)}.</p>}
-          {p.result ? <><p><strong>{p.result}</strong> · {tally.yes} pour · {tally.no} contre · {tally.abstentions} abstention(s).</p>
-            {d.kind==='loi'&&p.result!=='caduc'&&<details><summary>Votes par siège</summary><ul>{(await rows(db,'SELECT seat,ballot FROM political_voters WHERE poll=$1 ORDER BY seat',[p.id])).map(v=><li key={v.seat}>{label(v.seat)} · {v.ballot||'aucun bulletin'}</li>)}</ul></details>}</> :
-            myPoll&&p.my_seat&&<Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
+          {p.result ? <><p><strong>{p.result}</strong>{weighted ?
+            outcome?.showTotals && outcome.yesPeople>=2 && outcome.noPeople>=2 ? ` · ${outcome.yes} points d’Aura pour · ${outcome.no} contre` : ' · mises individuelles privées' :
+            ` · ${tally.yes} pour · ${tally.no} contre · ${tally.abstentions} abstention(s)`}.</p>
+            {weighted&&own&&<details><summary>Mon bulletin privé · {own.units} points d’Aura engagés</summary><p>{own.choice}</p><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} points · {when(x.created_at)}</li>)}</ul></details>}
+            {!weighted&&d.kind==='loi'&&p.result!=='caduc'&&<details><summary>Votes par siège</summary><ul>{(await rows(db,'SELECT seat,ballot FROM political_voters WHERE poll=$1 ORDER BY seat',[p.id])).map(v=><li key={v.seat}>{label(v.seat)} · {v.ballot||'aucun bulletin'}</li>)}</ul></details>}</> :
+            myPoll&&p.my_seat&&(weighted ? <Command op="voter" id={d.id} values={{scrutin:p.id,mise_ref:randomUUID()}} back={href}>
+              <p>{own ? `Votre choix · ${own.choice} · ${own.units} points d’Aura engagés.` : 'Votre voix est ouverte.'} Votre solde disponible : {wallet?.available ?? 0} points d’Aura. Une mise engagée est définitive ; vous pourrez l’augmenter dans le même camp jusqu’à la clôture.</p>
+              {mises.length>0&&<details><summary>Mes mises précédentes</summary><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} points d’Aura · {when(x.created_at)}</li>)}</ul></details>}
+              <label>Mise additionnelle en points d’Aura (vide pour s’abstenir)<input name="mise" type="number" min="1" step="1" max={wallet?.available || undefined}/></label>
+              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div>
+            </Command> : <Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
               <p>{p.my_vote?'Votre bulletin actuel · '+p.my_vote:'Votre voix est ouverte.'} Vous pouvez modifier votre choix jusqu’à la clôture.</p>
-              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>}
+              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>)}
           {p.signed_at?<p>Signé par {p.signed_name} le {when(p.signed_at)}.</p>:
             ['débat','signé'].includes(d.state)&&p.result==='adopté'&&p.delegate===a.id&&new Date(p.mandate_until)>new Date()&&
               <Command op="signer" id={d.id} back={href}><Btn>Signer cette version au nom de ma Maison</Btn></Command>}

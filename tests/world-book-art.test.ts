@@ -23,9 +23,30 @@ test('Chaque rubrique du Livre du monde possède une scène, y compris les inter
       }
     }
   }
-  assert.equal(worlds.length, 9)
+  assert.equal(worlds.length, process.env.OUTRECIEL_V51_EDITORIAL === '1' ? 10 : 9)
   assert.deepEqual(landscapes, new Set(catalogue.planets.map(p => p.id)))
   await Promise.all([...sources].map(src => access('public' + src)))
+})
+
+test('Le Livre du Nexus reste masqué hors recette et toutes ses rubriques sont illustrées en recette', async () => {
+  const previous = process.env.OUTRECIEL_V51_EDITORIAL
+  try {
+    delete process.env.OUTRECIEL_V51_EDITORIAL
+    assert.ok(!(await books()).some(book => book.slug === 'monde-10'))
+    process.env.OUTRECIEL_V51_EDITORIAL = '1'
+    const nexus = (await books()).find(book => book.slug === 'monde-10')
+    assert.ok(nexus)
+    const scenes = nexus.body.filter(([kind]) => kind === 'h').map(([, heading]) => {
+      const scene = illustrationFor(nexus.slug + '/' + heading)
+      assert.ok(scene?.alt, heading)
+      return scene
+    })
+    assert.equal(new Set(scenes.map(scene => scene.file)).size, 11)
+    await Promise.all(scenes.map(scene => access('public' + (scene.src || '/art/fresques/' + scene.file + '.webp'))))
+  } finally {
+    if (previous === undefined) delete process.env.OUTRECIEL_V51_EDITORIAL
+    else process.env.OUTRECIEL_V51_EDITORIAL = previous
+  }
 })
 
 test('Les six accueils ducaux ont chacun leur scène', async () => {

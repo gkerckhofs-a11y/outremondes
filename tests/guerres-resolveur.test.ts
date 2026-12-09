@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { assignRetreats, resolveLand, selectAssaults, type Army, type Order, type Site } from '../lib/war-resolver'
+import { assignRetreats, battleVerdict, resolveLand, selectAssaults, type Army, type Order, type Site } from '../lib/war-resolver'
 
 const site = (id: string, owner = id): Site => ({ id, system: 'Essai', holder: owner, controller: owner, ancestral: null, fort: false })
 const army = (id: string, count = 1, house = id): Army => ({ id, house, origin: id, units: Array.from({ length: count }, (_, i) => ({ id: id + i, paid: true })) })
@@ -71,4 +71,39 @@ test('W58–68 · replis à deux choix, places initiales, marches concurrentes e
   assert.deepEqual(v.positions.map(g => g.place), ['a', 'c'])
   const w = resolveLand([site('a'), site('b', 'a')], [mixed], { a: { action: 'marcher', target: 'b' } })
   assert.deepEqual(w.positions[0].residual, ['a1']); assert.deepEqual(w.positions[0].units, ['a0'])
+})
+
+test('EXP-08 · les cinq assauts neutres du cahier respectent pertes, égalités et contrôle avec survivant', () => {
+  const cases=[
+    [1,1,1,false],[2,1,1,true],[3,1,0,true],[3,2,1,true],[3,3,1,false],
+  ] as const
+  for (const [units,resistance,losses,capture] of cases) {
+    const target:Site={...site('neutre',''),neutralResistance:resistance}
+    const r=resolveLand([site('a'),target],[army('a',units)],{a:attack(target.id)})
+    const battle=r.battles[0]
+    assert.deepEqual(battle.defenders,{group:null,strength:resistance,supports:[]})
+    assert.equal(battleVerdict(battle,'a'),capture?'victoire':'statu quo')
+    assert.equal(r.positions[0].lost.length,losses)
+    assert.deepEqual(r.captures,capture?{neutre:'a'}:{})
+  }
+})
+
+test('EXP-08 · deux assauts concurrents sont départagés par la force, avec soutien et sans priorité de dépôt', () => {
+  const contenders=[army('a',2),army('b',2),army('c')]
+  const target:Site={...site('neutre',''),neutralResistance:1}
+  const sites=[...board(contenders),target]
+  const tied={a:attack(target.id),b:attack(target.id)}
+  const both=resolveLand(sites,contenders,tied)
+  assert.deepEqual(both,resolveLand([...sites].reverse(),[...contenders].reverse(),{b:tied.b,a:tied.a}))
+  assert.deepEqual(both.captures,{})
+  assert.deepEqual(both.positions.map(p=>p.lost.length),[1,1,0])
+  const favored=resolveLand(sites,contenders,{...tied,c:support('b',target.id)})
+  assert.deepEqual(favored.captures,{neutre:'b'})
+  assert.equal(favored.positions.find(p=>p.id==='b')?.units.length,1)
+  const bastion=resolveLand([site('a'),{...target,fort:true}],[army('a',2)],{a:attack(target.id)})
+  assert.equal(bastion.battles[0].defenders?.strength,2)
+  assert.deepEqual(bastion.captures,{})
+  const invested=resolveLand([site('a'),{...target,holder:'b',controller:'b'}],[army('a')],{a:attack(target.id)})
+  assert.equal(invested.battles[0].defenders?.strength,0)
+  assert.deepEqual(invested.captures,{neutre:'a'})
 })

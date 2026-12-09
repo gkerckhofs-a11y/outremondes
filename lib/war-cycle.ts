@@ -1,13 +1,17 @@
+import { officialDutiesEnabled, recordOfficialDuty } from './official-duty'
 import { alliedSupport } from './house-assistance'
 import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
 import { captureCampaignFrame } from './campaign-replay'
-import { orbitalCycle, orbitId, resolveOrbit } from './war-orbit'
+import { orbitalCycle, orbitId, resolveOrbit, warAuraPassage } from './war-orbit'
 import { recordCommanders,recordGlory } from './war-intelligence'
 import { one, requireThat, rows, type Db } from './db'
-import { available, houseAccount, post, type Move } from './economy-ledger'
+import { activeMember, available, houseAccount, post, type Move } from './economy-ledger'
 import {effectAtFreeze} from './encounter-effects'
-import { cohortsEnabled, commandRight, localReason, warEnabled, warMap, type MapSite } from './war-command'
+import { cohortsEnabled, commandRight, isLord, localReason, warEnabled, warMap, type MapSite } from './war-command'
 import { assignRetreats, battleVerdict, paidCount, resolveLand, type Army, type Order } from './war-resolver'
+import { freezeWarAura } from './war-aura'
+import { freezeWarRewardPlans, recordWarRewardFacts } from './war-rewards'
+import { colonialPreparationValid, reconcileColonialAssaults } from './frontier-colony'
 
 export async function registerLegion(db: Db, cycle: number, house: string, place: string, source: string) {
   if (await one(db, 'SELECT 1 FROM war_units WHERE source=$1', [source])) return
@@ -63,7 +67,7 @@ export async function militaryProjectBlock(db: Db, house: string, fief: string, 
   return ''
 }
 
-type Submitted = { army: string; issuer: string; command_revision: number; warrant_revision: number; revision: number; instructions: Order & { depot: string }; priority: number; submitted: Date }
+type Submitted = { army: string; issuer: string; command_revision: number; warrant_revision: number; revision: number; instructions: Order & { depot: string }; priority: number; submitted: Date; aura_cost: number|null }
 type Funded = { amount: number; budget: number }
 type Station = { id: string; house: string; place: string; depot: string; orbit?:string; orbital?:boolean }
 async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSite>, groups: Station[], commands: Map<string, Submitted>, authorised: Map<string, boolean>) {
@@ -71,8 +75,14 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
   const sources = new Map<string, string>()
   for (const g of groups) {
     const choice = authorised.get(g.id) ? commands.get(g.id)?.instructions.depot : undefined
-    const legal = (id: string) => { const s = bySite.get(id); return s && !s.protected && s.holder === g.house && s.controller === g.house && (g.orbital ? orbitId(s.system)===g.orbit : s.system===bySite.get(g.place)?.system && (!previousBlocks.has(g.place) || id===g.place)) }
-    const depot = choice && legal(choice) ? choice : g.depot
+    const legal = (id: string) => {
+      const s = bySite.get(id)
+      return s && !s.protected && s.controller===g.house &&
+        (s.holder===g.house || !g.orbital && s.frontier && id===g.place) &&
+        (g.orbital ? orbitId(s.system)===g.orbit : s.system===bySite.get(g.place)?.system && (!previousBlocks.has(g.place) || id===g.place))
+    }
+    const defaultDepot=bySite.get(g.place)?.frontier && !legal(g.depot) ? g.place : g.depot
+    const depot = choice && legal(choice) ? choice : defaultDepot
     if (legal(depot)) {
       sources.set(g.id, depot)
       if (depot !== g.depot) await db.query('UPDATE war_groups SET depot=$2 WHERE id=$1', [g.id, depot])
@@ -112,12 +122,42 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
 export async function freezeWar(db: Db, cycle: number) {
   if (!await warEnabled(db)) return
   const permissions: Record<string, boolean> = {}
-  for (const o of await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY army', [cycle])) {
-    const c = await commandRight(db, o.issuer, o.army, cycle)
-    permissions[o.army] = Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
-  }
-  if(await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='gloire' AND cycle=$1",[cycle])) await recordCommanders(db,cycle)
+  const recognizesDuty = await officialDutiesEnabled(db)
   const terrain=await warMap(db,cycle)
+  const submitted=await rows<Submitted>(db, 'SELECT * FROM war_orders WHERE cycle=$1 ORDER BY army', [cycle])
+  for (const o of submitted) {
+    const c = await commandRight(db, o.issuer, o.army, cycle)
+    let valid=Boolean(c && c.revision === o.command_revision && c.warrant_revision === o.warrant_revision)
+    if (valid && c && o.aura_cost) {
+      valid=Boolean(await one(db,'SELECT 1 FROM war_units WHERE army=$1 AND retired IS NULL',[o.army]))
+      const {target,carrier}=o.instructions
+      if (valid && c.orbital && String(o.instructions.action)!=='bloquer')
+        valid=Boolean(target && await warAuraPassage(db,cycle,o.army,target))
+      if (valid && carrier) {
+        const transport=submitted.find(p=>p.army===carrier && String(p.instructions.action)==='transporter' &&
+          p.instructions.principal===o.army && p.instructions.target===target)
+        const destination=terrain.find(s=>!s.protected && s.id===target)
+        const passage=destination && orbitId(destination.system)
+        const crew=transport && await commandRight(db,transport.issuer,carrier,cycle)
+        valid=Boolean(crew && transport && crew.revision===transport.command_revision && crew.warrant_revision===transport.warrant_revision &&
+          passage && await warAuraPassage(db,cycle,carrier,passage))
+        if (valid && destination?.frontier) valid=await colonialPreparationValid(db,cycle,o.army,destination.id)
+      }
+      if (valid && !c.orbital && !carrier) {
+        valid=!localReason(terrain,c.place,c.house,c.mode,o.instructions)
+        const objective=terrain.find(s=>s.id===target)
+        if (valid && o.instructions.action==='attaquer' && objective?.frontier)
+          valid=await colonialPreparationValid(db,cycle,o.army,objective.id)
+      }
+    }
+    permissions[o.army]=await freezeWarAura(db,cycle,o.army,valid)
+    if (recognizesDuty && permissions[o.army] && c && await one(db,'SELECT 1 FROM war_units WHERE army=$1 AND retired IS NULL',[o.army])) {
+      const signer = await activeMember(db,o.issuer)
+      if (signer) await recordOfficialDuty(db,signer.id,await isLord(db,signer),'ordre militaire au gel',o.army,cycle)
+    }
+  }
+  await freezeWarRewardPlans(db,cycle,permissions)
+  if(await one(db,"SELECT 1 FROM individual_cycle_modules WHERE module='gloire' AND cycle=$1",[cycle])) await recordCommanders(db,cycle)
   for(const x of await effectAtFreeze(db,cycle)){
     const site=terrain.find(s=>s.id===x.site&&!s.protected)
     if(site)site.encounterEffect={kind:x.kind,army:x.army}
@@ -154,7 +194,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     return true
   }
   const maintained = new Set<string>(), retreat = new Map<string, string[]>(), quota = new Set<string>()
-  for (const s of sites) if (s.controller && s.holder && s.holder !== s.controller && reserve(s.controller, 1, false)) maintained.add(s.id)
+  for (const s of sites) if (s.controller && s.holder !== s.controller && (s.holder || s.frontier) && reserve(s.controller, 1, false)) maintained.add(s.id)
   const orbit=orbital ? await resolveOrbit(db,cycle,sites,fleets,maintainedForces.filter(g=>fleetIds.has(g.id)),armies,
     authorised,reserve,commands,modes,quota) : null
   for (const o of submitted) {
@@ -170,11 +210,15 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
   const orders: Record<string, Order> = {}, reasons = new Map<string, string>(), fees = new Map<string, number>()
   for (const o of submitted) {
     const g = byGroup.get(o.army), order = o.instructions
-    let reason = !g || !paidCount(g) ? 'Aucune légion entretenue.' : !authorised.get(o.army) ? 'Le mandat a pris fin.' : ''
+    let reason = !g || !paidCount(g) ? 'Aucune légion entretenue.' : !authorised.get(o.army)
+      ? 'Ordre écarté au gel. Vérifiez le mandat et la mobilisation.' : ''
     if (g && !reason) {
       reason = order.carrier ? orbit?.actual.has(g.id) ? '' : 'Transport concordant indisponible.' : localReason(sites, g.origin, g.house, modes.get(g.house), order)
       const target = bySite.get(order.target || '')
       if (!reason && order.action === 'attaquer' && armies.some(p => p.origin === order.target && p.house === g.house)) reason = 'La cible est indisponible.'
+      if (!reason && order.action==='attaquer' && target?.frontier && !await one(db,`SELECT 1 FROM frontier_colonies_v51
+        WHERE requested_cycle=$1 AND army=$2 AND world=$3 AND state='préparée'`,[cycle,g.id,target.id]))
+        reason='L’installation de la colonie n’est pas réservée.'
       if (!reason && order.action === 'soutenir') {
         const main = byGroup.get(order.principal || '')
         if (!main || main.id === g.id || bySite.get(main.origin)?.system !== target?.system) reason = 'Le soutien est sans destinataire admissible.'
@@ -214,7 +258,7 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     if (bySite.get(site)!.holder !== h) charges.set(site, 1)
   }
   const restored: string[] = []
-  for (const s of sites) if (s.holder !== s.controller && s.holder && s.controller && !Object.hasOwn(land.captures, s.id)) {
+  for (const s of sites) if (s.holder !== s.controller && s.controller && (s.holder || s.frontier) && !Object.hasOwn(land.captures, s.id)) {
     const still = land.positions.some(p => p.place === s.id && byGroup.get(p.id)!.house === s.controller &&
       byGroup.get(p.id)!.units.some(u => u.paid && p.units.includes(u.id)))
     if (still && maintained.has(s.id)) charges.set(s.id, 1)
@@ -245,7 +289,9 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
   }
   for (const [id, controller] of controlling) if (bySite.get(id)!.controller !== controller) {
     const start = bySite.get(id)!
-    const applied = await db.query('UPDATE fiefs SET controller=$2 WHERE id=$1 AND holder=$3 AND controller=$4', [id, controller, start.holder, start.controller])
+    const applied = await db.query(`UPDATE fiefs SET controller=nullif($2,'') WHERE id=$1
+      AND holder IS NOT DISTINCT FROM nullif($3,'') AND controller IS NOT DISTINCT FROM nullif($4,'')`,
+      [id, controller, start.holder, start.controller])
     requireThat(applied.rowCount === 1, 'contrôle', 'Un titre ou contrôle du plateau gelé a changé depuis le gel.')
   }
   for (const [site, n] of charges) {
@@ -287,6 +333,9 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     await db.query('INSERT INTO war_reports VALUES($1,$2,$3,$4)', [cycle, g.id, g.house, result])
     reports.push({ groupe: g.id, house: g.house, ...result })
   }
+  await reconcileColonialAssaults(db,cycle,land.captures,land.positions)
+  await recordWarRewardFacts(db,cycle,'terre',land.battles,bySite,land.captures)
+  if (orbit) await recordWarRewardFacts(db,cycle,'orbite',orbit.battles,bySite,{})
   const liberated=new Set(land.positions.filter(p=>p.place && bySite.get(p.place)?.ancestral===byGroup.get(p.id)?.house
     && bySite.get(p.place)?.holder===byGroup.get(p.id)?.house && bySite.get(p.place)?.controller!==controlling.get(p.place)
     && controlling.get(p.place!)===byGroup.get(p.id)?.house).map(p=>p.id))

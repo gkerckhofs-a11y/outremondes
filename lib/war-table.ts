@@ -50,7 +50,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     LEFT JOIN war_groups g ON g.place=f.id LEFT JOIN houses owner ON owner.id=g.house AND ((owner.listed AND owner.state IN ('reconnu','historique')) OR $3)
     LEFT JOIN war_commands cmd ON cmd.army=g.id AND cmd.cycle=$2 LEFT JOIN accounts officer ON officer.id=cmd.officer
     LEFT JOIN people p ON p.account=officer.id
-    WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve')) ORDER BY f.system_name,f.id`,[ids,n,registry,projection,member?.house??null])
+    WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve' AND atlas_visible_v51(f.id))) ORDER BY f.system_name,f.id`,[ids,n,registry,projection,member?.house??null])
   const legionArt=await publishedFormationImages(db,facts.filter(f=>f.army && f.army_house).map(f=>f.army))
   const chartedNames=new Map<string,string>(facts.map(r=>[r.id,byId.get(r.id)?.name||r.name]))
   const worlds:Territory[]=[]
@@ -86,7 +86,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       liege:f.liege,profile:w?.profile||(registry?f.profile:'')||'',status:projection?'':w?.status||(registry?f.opening:'')||'',fort:f.fort,blockaded:blocks.has(f.id),counter})
   }
   // Counts describe the size of each system without exposing reserved world IDs, names or positions.
-  if (!registry) {
+  if (!registry && !(await one(db,'SELECT enabled FROM atlas_visibility_settings_v51 WHERE singleton'))?.enabled) {
     const reserves=await rows<{system:string;total:number}>(db,`SELECT f.system_name AS system, count(*)::int AS total
       FROM welcome_worlds w JOIN fiefs f ON f.id=w.fief WHERE w.opening='réserve' AND NOT (f.id=ANY($1::text[]))
       GROUP BY f.system_name ORDER BY f.system_name`,[ids])

@@ -257,7 +257,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
     <Page title={'Lignage de la Maison ' + house.name} kicker="Registre impérial" intro="Parcourez les générations, les unions et les descendances attestées. Les notices et les dates s’ouvrent directement dans l’arbre.">
       <LibraryShelf title="Naviguer dans les lignages" entries={entries}>
         <nav className="reader-crumb">
-          {mine && <><a href="/jeu/ma-maison">Retour à ma Maison</a><a href="/jeu/registre">Mes actes de lignage</a></>}
+          {mine && <><a href="/jeu/ma-maison">Retour à ma Maison</a><a href="/jeu/registre">Mes actes de lignage</a><a href="/jeu/lignages">Atelier des lignages</a></>}
           <a href={directory}>Les lignages</a>
           <a href={'/maisons/' + id}>Voir la Maison {house.name}</a>
         </nav>

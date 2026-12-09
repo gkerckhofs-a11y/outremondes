@@ -1,3 +1,4 @@
+import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
 import { warEnabled } from '../lib/war-command'
 import { latestCycle } from '../lib/economy-ledger'
@@ -21,7 +22,6 @@ import {
   endOfSection,
   headingLabel,
   currentRules,
-  publicRuleEdition,
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { findBookPassages } from '../lib/library-search'
@@ -46,6 +46,9 @@ import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../l
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import { publicPossessionExhibits } from '../lib/possession-qr'
+import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
+import { Scriptures } from './scriptures'
+import { scriptureSearchResults } from '../lib/scriptures'
 import {
   Form,
   Area,
@@ -175,6 +178,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   const portraitWidth = id === 'ordan' ? 1448 : 1536
   const portraitHeight = id === 'ordan' ? 1086 : 1024
   const people = a ? await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id]) : []
+  const radiances = await visibleAuraRadiances(db,a,people.map(p=>p.id))
   return (
     <Page
       title={'Maison ' + h.name}
@@ -271,11 +275,12 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
             items={people.map((p) => ({
               href: '/personnages/' + p.id,
               title: p.nom,
-              detail: p.historical
+              detail: (p.historical
                 ? 'Personnage historique'
                 : p.lord
                   ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' de la Maison'
-                  : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre',
+                  : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre') +
+                (radiances.has(p.id) ? ' · Rayonnement : ' + radiances.get(p.id) : ''),
             }))}
           />
         ) : (
@@ -287,7 +292,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   )
 }
 export { Lineage } from './lineage-explorer'
-export async function Profile({ id }: { id: string }) {
+export async function Profile({ id, a }: { id: string; a: Actor | null }) {
   const db = pool(),
     p = await one(db, publicPeople + ' AND p.id::text=$1', [id])
   if (!p) notFound()
@@ -295,6 +300,7 @@ export async function Profile({ id }: { id: string }) {
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
   const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
   const status = lifeStatus({ life: p.vie || '', death: p.décès || '' })
+  const radiance = await visibleAuraRadiance(db, a, id)
   return (
     <Page
       title={p.nom}
@@ -315,6 +321,9 @@ export async function Profile({ id }: { id: string }) {
         {catalogue.jobs.find((j) => j.id === p.profession)?.name} {p.origine}
       </p>
       <IdentityDetails identity={p.identity} />
+      {radiance && <p>Rayonnement de l’Aura : <strong>{radiance.tier}</strong> ·
+        dernier instantané publié le {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
+      </p>}
       <PublicNobility eligible={p.eligible} kinds={p.public_kinds} />
       {p.source && <p>Source · {p.source}</p>}
       {exhibits.length > 0 && <Panel title="Possessions exposées">
@@ -353,6 +362,10 @@ function publicationAuthors(author: string | null, coauthors: { name: string }[]
   return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
 }
 export async function Library({ path, q, a, global = false }: { global?: boolean; path: string[]; q: Search; a: Actor | null }) {
+  if (path[0] === 'bibliotheque' && path[1] === 'ecritures') {
+    if (path.length!==2) notFound()
+    return <Scriptures q={q}/>
+  }
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />
   if (path[0] === 'bibliotheque' && path[1] === 'armorial') {
@@ -363,23 +376,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   const db = pool(),
     rules = path[0] === 'regles',
     baseBooks = await books(),
-    edits = await rows(
-      db,
-      "SELECT slug,title,body,version,updated_at FROM canon_editions WHERE state='publié'",
-    ),
-    list = baseBooks.map((b) => {
-      const e = edits.find((e) => e.slug === b.slug)
-      const edition = e && (b.category === 'guide' ? publicRuleEdition(b, e.title, e.body) : e)
-      return edition
-        ? {
-            ...b,
-            title: edition.title,
-            body: edition.body as [string, string][],
-            edition: e.version,
-            date: new Date(e.updated_at).toLocaleDateString('fr-BE'),
-          }
-        : { ...b, edition: 0, date: '01/12/2026' }
-    })
+    list = await publishedBookEditions(db,baseBooks)
   if (rules && (path[1] === 'metiers' || path[1] === 'competences')) {
     return (
       <ProfessionGuide
@@ -590,6 +587,9 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
                 <a href="/regles/competences">Consulter une compétence</a>
               </nav>
             )}
+            {book.slug === 'monde-3' && process.env.OUTRECIEL_V51_EDITORIAL === '1' && (
+              <p><a href="/bibliotheque/ecritures">Rechercher un verset dans les Saintes Écritures</a></p>
+            )}
             {(!rules || book.edition > 0) && (
               <p className="meta">
                 {book.edition ? 'Révision ' + book.edition : 'Édition de référence'} · {book.date}
@@ -682,6 +682,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     ['planetes','Planètes de l’Atlas', global && term ? (await publicWorlds(db)).filter(w=>foldSearch([w.name,w.system,w.biome].join(' ')).includes(foldSearch(term))).map(w=>({href:'/atlas/'+w.id,title:w.name,detail:[w.system,w.biome].filter(Boolean).join(' · ')})) : []],
     ['maisons','Maisons', global && term ? hs.map(h=>({href:'/maisons/'+h.id,title:h.name})) : []],
     ['mondes', 'Livres du Monde', worldItems],
+    ['ecritures', 'Saintes Écritures du Souffle', filter ? [] : scriptureSearchResults(term)],
     ['guides', 'Guides des règles', guideItems],
     ['wiki', 'Rubriques du wiki', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
       .map(s => ({href: s.href, title: s.section + ' · ' + s.name})) : []],
@@ -713,7 +714,8 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     ],
   ] as const
   const scoped = groups.filter(([key]) =>
-    ['planetes','maisons'].includes(key) ? global : filter ? key === filter : !!term || (key !== 'guides' && key !== 'numero' && key !== 'wiki'),
+    ['planetes','maisons'].includes(key) ? global : filter ? key === filter :
+      !!term || !['guides', 'numero', 'wiki', 'ecritures'].includes(key),
   )
   const visible = term ? scoped.filter(([, , items]) => items.length > 0) : scoped
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)
@@ -746,6 +748,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         ) : !filter && (
           <nav className="library-shortcuts" aria-label="Accès directs">
             <a href="/bibliotheque/mondes">Livres du Monde</a>
+            {process.env.OUTRECIEL_V51_EDITORIAL==='1'&&<a href="/bibliotheque/ecritures">Saintes Écritures du Souffle</a>}
             <a href="/bibliotheque/wiki">Wiki par compétence</a>
             <a href="/regles">Règles du jeu</a>
             <a href="/bibliotheque/lignages">Lignages</a>

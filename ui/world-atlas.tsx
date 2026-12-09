@@ -1,3 +1,5 @@
+import { activeCollectiveClaims } from '../lib/collective-claims'
+import { publicDiscoveryNotices } from '../lib/collective-discoveries'
 import { RelatedChants } from './imperial-news'
 import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
@@ -272,6 +274,7 @@ export async function Atlas({
       </Page>
     )
   }
+  const [discoveries, claims] = await Promise.all([publicDiscoveryNotices(db),activeCollectiveClaims(db)])
   return (
     <Page
       room={rooms.atlas}
@@ -293,6 +296,22 @@ export async function Atlas({
         Le blason voisin d’une étoile indique une association historique. La bannière d’accueil, le
         titre et le contrôle sont précisés séparément sur la fiche du monde.
       </p>
+      {discoveries.length>0 && <Panel title="Découvertes publiées">
+        {discoveries.map(discovery=><article key={discovery.expedition}>
+          <h3><a href={'/atlas/'+encodeURIComponent(discovery.world)}>{discovery.name}</a> · {discovery.system_name}</h3>
+          <p>{discovery.public_notice}</p>
+          {claims.filter(claim=>claim.expedition===discovery.expedition).map(claim=><details className="record" key={claim.id}>
+            <summary>Revendication de {claim.house_name} · jusqu’au cycle {claim.until_cycle-1}</summary>
+            <p>{claim.declaration}</p>
+          </details>)}
+        </article>)}
+      </Panel>}
+      {claims.some(claim=>!claim.expedition) && <Panel title="Revendications sur les mondes d’expansion">
+        {claims.filter(claim=>!claim.expedition).map(claim=><article key={claim.id}>
+          <h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3>
+          <p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p>
+        </article>)}
+      </Panel>}
       <Panel title="Catalogue des mondes">
         <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>

@@ -1,3 +1,10 @@
+import { collectiveClaimAction, expansionOfferStaff } from './collective-claims'
+import { souffleTreasuryAction } from './souffle-treasuries'
+import { souffleOrdinationAction } from './souffle-ordinations'
+import { promulgateSouffleAct, souffleActStaff } from './souffle-acts'
+import { soufflePollAction, soufflePollStaff } from './souffle-polls'
+import { souffleOfficeAction, souffleOfficeStaff } from './souffle-offices'
+import { collectiveDiscoveryStaff } from './collective-discoveries'
 import { salonStaff, salon, sealAnalyses, settleAnalyses } from './professional-salons'
 import { proposeAward, recordAward, agenda } from './professional-awards'
 import { sealChapters, giftChapter, chapterStaff, novitiate, custody, communion, champion } from './professional-chapters'
@@ -10,9 +17,54 @@ import { commission, sealContracts, settleContracts } from './professional-contr
 import { evidence, grade, lesson } from './professional-learning'
 import { administerLead, dossierSale, sealStudies, settleStudies, study } from './professional-exploration'
 import { arts, sealArts, settleArts } from './professional-arts'
+import { collectiveAction } from './collective-expeditions'
+import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   const p = await visitor(db, a)
   switch (f.operation) {
+    case 'souffle-proposer-pacte':
+    case 'souffle-signer-pacte':
+    case 'souffle-retirer-pacte':
+    case 'souffle-ouvrir-trésor':
+    case 'souffle-don-diocèse':
+    case 'souffle-payer-synode': return souffleTreasuryAction(db,a,p,f)
+    case 'souffle-promulguer-acte': return promulgateSouffleAct(db,a,f,p)
+    case 'souffle-préparer-synode':
+    case 'souffle-ouvrir-synode':
+    case 'souffle-clore-synode':
+      return soufflePollStaff(db,a,{...f,operation:f.operation.replace('synode','scrutin')},p)
+    case 'souffle-candidature':
+    case 'souffle-voter':
+    case 'souffle-assentiment': return soufflePollAction(db,a,p,f)
+    case 'souffle-demander-ordination':
+    case 'souffle-retirer-ordination':
+    case 'souffle-juger-ordination': return souffleOrdinationAction(db,a,p,f)
+    case 'souffle-répondre':
+    case 'souffle-quitter': return souffleOfficeAction(db,a,p,f)
+    case 'collectif-revendiquer':
+    case 'collectif-renouveler-revendication':
+    case 'collectif-retirer-revendication': return collectiveClaimAction(db,a,p,f)
+    case 'collectif-créer':
+    case 'collectif-inviter':
+    case 'collectif-répondre':
+    case 'collectif-relève':
+    case 'collectif-accepter-relève':
+    case 'collectif-partage':
+    case 'collectif-signer-partage':
+    case 'collectif-financer':
+    case 'collectif-retirer-fonds':
+    case 'collectif-demander-publication':
+    case 'collectif-départ':
+    case 'collectif-contribuer-phase':
+    case 'collectif-confirmer-phase':
+    case 'collectif-retour':
+    case 'collectif-proposer-remplacement':
+    case 'collectif-signer-remplacement':
+    case 'collectif-refuser-remplacement':
+    case 'collectif-appliquer-remplacement':
+    case 'collectif-pause':
+    case 'collectif-prêt':
+    case 'collectif-annuler': return collectiveAction(db, a, f)
     case 'lire-invitation':
     case 'quitter-cellule':
     case 'répondre-mission':
@@ -94,6 +146,12 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
 }
 export async function professionalStaff(db: Db, a: Actor, f: Fields) {
   const op = field(f, 'operation', 40)
+  if (['souffle-tour-suivant','souffle-installer-élu','souffle-clore-installation','souffle-promulguer-acte'].includes(op)) return souffleActStaff(db,a,f)
+  if (['souffle-préparer-scrutin','souffle-ouvrir-scrutin','souffle-clore-scrutin'].includes(op)) return soufflePollStaff(db,a,f)
+  if (['souffle-proposer-charge','souffle-clore-charge'].includes(op)) return souffleOfficeStaff(db,a,f)
+  if (op==='collectif-ouverture-expansion') return expansionOfferStaff(db,a,f)
+  if (['collectif-reconnaître-découverte', 'collectif-publier-découverte'].includes(op)) return collectiveDiscoveryStaff(db,a,f)
+  if(op==='collectif-autoriser-mission') return authorizeCollectiveMission(db,a,f)
   if (['fonder-cellule', 'inviter-cellule', 'retirer-invitation', 'proposer-mission', 'clore-mission', 'retirer-mission'].includes(op))
     return sealedStaff(db, a, f)
   if (['constater-honneur', 'adoubement', 'investiture-attestée', 'inscrire-relique'].includes(op)) {

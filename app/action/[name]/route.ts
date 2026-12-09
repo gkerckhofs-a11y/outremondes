@@ -1,3 +1,13 @@
+import { oracleBudgetPath } from '../../../lib/oracle-budget'
+import { revelationAction, sendOracleMissive } from '../../../lib/oracle-revelations'
+import { oracleAction, oracleBudgetAction } from '../../../lib/oracle-recipe'
+import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-research'
+import { qualifyMajorAchievement } from '../../../lib/major-achievements'
+import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
+import { auraSaleAction } from '../../../lib/aura-sales'
+import { warAuraAction } from '../../../lib/war-aura'
+import { frontierDefenceAction } from '../../../lib/frontier-defence'
+import { registerFrontierCharter } from '../../../lib/frontier-colony'
 import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
 import { googleStaffLogin } from '../../../lib/google-staff'
@@ -43,7 +53,8 @@ import {
   revokeRecognition,
 } from '../../../lib/nobility'
 import sharp from 'sharp'
-import { askLink, consume, digest, login, origin, register, session } from '../../../lib/auth'
+import { askLink, consume, digest, identitySession, login, origin, register, session } from '../../../lib/auth'
+import { acceptLegalTerms, accountLegalStatus, legalResume, reviewAccountAge } from '../../../lib/legal-access'
 import {
   checkCampaign,
   audit,
@@ -76,6 +87,9 @@ import { publicHelp } from '../../../lib/help'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
 import { wikiEditorialAction } from '../../../lib/wiki-editorial'
+import { deathAction } from '../../../lib/aura-death'
+import { rpPlayerAction, rpReview } from '../../../lib/rp-events'
+import { rpGrantAction } from '../../../lib/rp-aura'
 
 async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
@@ -151,7 +165,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         break
       case 'aide-publique':
         await publicHelp(f)
-        dest = '/aide'
+        dest = back==='/aide?vue=donnees' ? back : '/aide'
         msg = 'Votre demande a été enregistrée. Consultez votre messagerie pour la suivre.'
         break
       case 'inscrire':
@@ -196,11 +210,26 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         dest = '/'
         msg = 'Vous êtes déconnecté.'
         break
+      case 'conditions-v51': {
+        const raw = req.cookies.get('om_session')?.value
+        const account = await identitySession(raw)
+        requireThat(account, 'session', 'Connectez-vous pour continuer.')
+        await transaction(async db => {
+          await player(db, account)
+          requireThat(await one(db,'SELECT 1 FROM sessions WHERE digest=$1 AND account=$2 AND expires>now()',
+            [digest(raw!),account.id]),'session','Votre session a expiré.')
+          await acceptLegalTerms(db,account.id,f,'reprise')
+        })
+        dest=legalResume(f.suite || '')
+        msg='Votre acceptation a été enregistrée.'
+        break
+      }
       default: {
         const a = await session(req.cookies.get('om_session')?.value)
         requireThat(a, 'session', 'Connectez-vous pour continuer.')
         await transaction(async (db) => {
           await player(db, a)
+          requireThat(await accountLegalStatus(db,a.id)==='admis','conditions','Consultez les conditions en vigueur avant de reprendre le jeu.')
           // Recheck revocation after entering the transaction, including a session revoked by password recovery.
           requireThat(
             await one(
@@ -212,6 +241,51 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'oracle-missive':
+              dest = await sendOracleMissive(db,a,f)
+              msg = 'Verset transmis par missive.'
+              break
+            case 'révélation-oracle':
+              dest = await revelationAction(db,a,f)
+              msg = 'Dossier du Livre des Révélations mis à jour.'
+              break
+            case 'régie-oracle':
+              await oracleBudgetAction(db,a,f)
+              dest = oracleBudgetPath
+              msg = 'Registre de recette de l’Oracle mis à jour.'
+              break
+            case 'oracle':
+              dest = await oracleAction(db,a,f)
+              msg = ''
+              break
+            case 'recherche-lignages': await lineageResearch(db,a,f); break
+            case 'régie-recherche-lignages': await lineageResearch(db,a,f,true); break
+            case 'régie-piste-lignages': await registerLineageTrail(db,a,f); break
+            case 'régie-majorité':
+              await reviewAccountAge(db,a,f)
+              break
+            case 'aura-vente':
+              await auraSaleAction(db,a,f)
+              msg = 'Votre décision sur l’offre est enregistrée.'
+              break
+            case 'aura-deces':
+              await deathAction(db,a,f)
+              msg = f.operation==='demander' ? 'Votre demande a été transmise à la Régie.' :
+                f.operation==='retirer' ? 'Votre demande a été retirée.' : 'La décision motivée a été enregistrée.'
+              break
+            case 'rendez-vous-rp':
+              dest=await rpPlayerAction(db,a,f,async () => {
+                const file=form.get('image')
+                return file instanceof File && file.size ? imageBytes(file,1200) : null
+              })
+              if (f.operation==='soumettre') msg='Votre proposition a été transmise à la Régie. Elle apparaîtra dans les Rendez-vous RP après validation si elle est ouverte.'
+              break
+            case 'régie-rendez-vous':
+              dest=await rpReview(db,a,f)
+              break
+            case 'aura-attribution-régie':
+              dest=await rpGrantAction(db,a,f)
+              break
             case 'commerce':
               dest=await commerce(db,a,f);break
             case 'suivi-pilote':
@@ -270,9 +344,33 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await warAction(db,a,f)
               msg = f.operation === 'officiers' ? 'Les charges ont été enregistrées.' : 'Votre ordre est scellé.'
               break
+            case 'aura-ordre':
+              await warAuraAction(db,a,f)
+              msg = f.operation==='retirer' ? 'Votre part d’Aura a été libérée.' : 'Votre part d’Aura est réservée.'
+              break
+            case 'prime-militaire':
+              await warRewardPlanAction(db,a,f)
+              msg = 'La répartition a été signée.'
+              break
+            case 'régie-prime-réalisation':
+              await qualifyMajorAchievement(db,a,f)
+              msg = 'La réalisation a été qualifiée et sa prime versée.'
+              break
+            case 'régie-prime-militaire':
+              await qualifyMilitaryReward(db,a,f)
+              msg = 'La prime a été qualifiée et les parts éligibles ont été versées.'
+              break
             case 'régie-guerres':
               await staffWar(db,a,f)
               msg = 'Le registre de campagne a été mis à jour.'
+              break
+            case 'régie-frontière':
+              await frontierDefenceAction(db,a,f)
+              msg = 'La résistance du monde a été enregistrée.'
+              break
+            case 'régie-charte-frontière':
+              await registerFrontierCharter(db,a,f.monde,f.source)
+              msg = 'La charte d’expansion a été enregistrée.'
               break
             case 'économie':
               await supplyOrProject(db, a, f)

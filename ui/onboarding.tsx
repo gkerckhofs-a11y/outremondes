@@ -1,5 +1,7 @@
 import { FamilyLinkPreview } from './family-link-preview'
 import {performerBrief} from '../lib/dynasty-casting'
+import { auraEnabled } from '../lib/aura'
+import { ownDeathRequest } from '../lib/aura-death'
 import { entryUrl } from '../lib/profession-guide'
 import { member } from '../lib/politics'
 import { houseRoom } from '../lib/court'
@@ -645,6 +647,14 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   const db = pool(),
     p = await getPerson(db, a.id),
     s = await seat(db, a.id)
+  if (p?.state === 'historique' && await auraEnabled(db) &&
+      (await ownDeathRequest(db, a, p.id))?.state === 'recognized') {
+    return <Page title={p.sheet.nom} kicker="Mon personnage">
+      <Panel title="Décès reconnu">
+        <LinkBtn href="/jeu/patrimoine">Consulter les archives de mon Nexus</LinkBtn>
+      </Panel>
+    </Page>
+  }
   const cast=await performerBrief(db,a.id)
   if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier de jeu confidentiel</a></p></Panel></Page>
   if (!s || !p)
@@ -665,7 +675,8 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
     const title = await one(db, 'SELECT 1 FROM titles WHERE person=$1 AND ended_at IS NULL', [p.id])
     const tab = q.onglet || 'fiche'
     if (tab==='patrimoine') redirect('/jeu/patrimoine')
-    const tabs = [['fiche','Fiche'],['modifier','Modifier ma fiche'],['competences','Compétences'],['patrimoine','Patrimoine'],['titres','Titres'],['famille','Famille']]
+    const patrimonyLabel = await auraEnabled(db) ? 'Mon Nexus' : 'Patrimoine'
+    const tabs = [['fiche','Fiche'],['modifier','Modifier ma fiche'],['competences','Compétences'],['patrimoine',patrimonyLabel],['titres','Titres'],['famille','Famille']]
     if (!tabs.some(([key])=>key===tab)) notFound()
     return (
       <Page title={sh.nom} kicker="Mon personnage">
@@ -955,7 +966,7 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
   return (
     <Panel title="Famille et lignage">
       <nav className="actions"><a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
-        </nav>
+        <a href="/jeu/lignages">Explorer l’Atelier des lignages</a></nav>
       <p>
         Chaque personne choisit librement son lien. Une proposition en attente laisse la fondation
         se poursuivre.

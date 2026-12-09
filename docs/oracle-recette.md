@@ -1,0 +1,51 @@
+# L’Oracle · Consultation et recherche documentaire
+
+Référence de conception · Le Ludificateur, patch V5.1.02, 8 décembre 2026.
+
+## Socle vérifié
+
+- La branche V5.1 de recette fournit les comptes, le personnage actif, Mon Nexus, la Bibliothèque et les acceptations 18+ V5.1.01. Cette dernière vérification est réservée aux campagnes de test dans le socle actuel.
+- La Grande Charte des Sceaux fournit les passages de référence pour les deux exemples. Le registre du Gouvernement impérial et les procédures en cours de recette n’alimentent pas ces réponses.
+- L’état du déploiement public, les éditions effectivement ouvertes aux joueurs et les prestataires en production ne sont pas attestés par ce lot.
+
+## Parcours en campagne de test
+
+Activer `OUTRECIEL_ORACLE_RECETTE=1` et `OUTRECIEL_V51_LEGAL=1` avec `CAMPAIGN_KIND=test`, puis appliquer les migrations sur PostgreSQL de recette. Depuis Mon Nexus, un personnage actif dont le compte a accepté l’édition courante des conditions peut ouvrir L’Oracle. La restriction de majorité, l’inactivation et le décès reconnu ferment les lectures et écritures de ce parcours.
+
+Le formulaire accepte une question libre. « Comment fonctionne l’Imperium ? » renvoie aux articles 20, 24, 26 et 31 de la Charte. Toute consultation est gratuite.
+
+Le texte de la question n’est jamais écrit en base ni renvoyé dans l’URL. Un aperçu privé enregistre l’identifiant de la réponse simulée et son empreinte. Il expire au bout de 15 minutes et les consultations suivantes purgent les aperçus expirés. Les aperçus sont exclus des sauvegardes. Une conservation volontaire copie le verset et ses références dans le recueil privé, sauvegardé avec la campagne. Le joueur peut retirer sa propre copie.
+
+## Recherche documentaire
+
+Les réponses d’exemple restent identifiées comme des versets simulés. Pour les autres formulations, l’Oracle cherche localement dans un ensemble explicite de passages de la Grande Charte, des guides et du Livre du Nexus. Il restitue un court extrait exact et propose un lien vers la section. La recherche compare des mots normalisés et des termes associés au passage, sans lancer de génération. Lorsque les indices ne suffisent pas ou désignent plusieurs passages à égalité, l’Oracle indique qu’il ne sait pas. Les seuils de scrutin propres à la campagne ne sont pas interprétés à partir des chiffres imprimés dans une édition.
+
+Les livres et les liens suivent la même édition publiée que la Bibliothèque. Une section ajoutée, modifiée ou retirée dans une édition publiée attend une nouvelle revue avant de pouvoir être citée par l’Oracle. Un aperçu calculé avant le retrait de sa source devient indisponible. Le verset déjà conservé reste lisible et son renvoi est signalé si le passage de référence n’est plus disponible à l’identique. Les demandes de citation explicites, par exemple « Éren II, 2 », réutilisent les 48 versets de l’édition des Saintes Écritures lorsque cette édition est ouverte. Les requêtes consultent le catalogue des livres et les éditions publiées. Les correspondances, portefeuilles, votes et dossiers privés ne sont pas des sources de cette recherche.
+
+## Missives et Livre des Révélations
+
+Depuis Mes versets, le joueur ouvre le rédacteur de missive avec un aperçu de la pièce jointe. Il choisit le destinataire et confirme l’envoi. Le serveur applique les droits et blocages des correspondances existantes et joint une copie du verset seul, sans question, historique ni lien vers le recueil. L’auteur peut retirer sa propre copie du recueil. Une missive déjà reçue conserve sa pièce jointe. Les sources doivent être vérifiables au moment de l'envoi.
+
+Le joueur peut soumettre un verset à la Bibliothèque ou le confier à une tradition lorsqu’un registre du Souffle est ouvert. Il choisit un thème et l’attribution de son dépôt, anonyme par défaut. Le dossier privé est accessible au déposant, aux titulaires en exercice de la tradition désignée et aux agents habilités au canon. Le joueur peut annuler une soumission en cours. Un éditeur du canon distinct du déposant doit ouvrir la relecture puis publier ou motiver le refus. Seules les entrées publiées figurent au sommaire, avec une référence REV stable, des filtres, une recherche et un mode imprimable. Un retrait conserve la référence et masque le contenu dans la consultation courante.
+
+Les titulaires d’une charge active du Souffle peuvent proposer une interprétation signée d’un dossier confié à leur tradition ou d’une révélation publiée. Un éditeur distinct peut rendre l’interprétation visible après publication de la révélation. Ces commentaires coexistent avec les textes et les renvois d’origine. Ce circuit de recette utilise le mandat `canon` pour la relecture éditoriale ; l’homologation des mandats et le rattachement facultatif des commentaires aux actes doctrinaux restent à traiter.
+
+## Pilotage et budget simulé
+
+Dans la campagne de test, la Régie de l’Oracle se trouve dans la Régie de l’Imperium. Un compte admis avec mandat de Régie renforcé peut ouvrir les simulations, suspendre les nouvelles consultations, ou modifier les paramètres avec justification. La recherche locale, les versets conservés et les Révélations restent consultables lorsque les simulations sont fermées. Une suspension bloque aussi les nouvelles consultations locales ; la lecture et le partage des versets déjà conservés restent disponibles.
+
+Les montants du registre sont exclusivement synthétiques et exprimés en micro-euros. Le réglage initial de recette utilise 10 € par mois, une marge de 20 %, cinq essais par jour et vingt par mois et par compte, ainsi que trois essais simultanés. La projection compare cinq tailles de communauté avec ce quota et une réponse type. Elle ne sert pas de devis fournisseur. Le plafond d’admission s’applique à la somme du coût simulé rapproché et des réservations du mois civil de Bruxelles. Les tentatives réservées comptent dans le quota, y compris si aucun coût ne leur est finalement attribué.
+
+Avant chaque essai, le serveur réserve le coût maximal et inscrit une référence unique dans la transaction de campagne. Un rejeu de cette référence ne réserve rien de plus. Un dossier incertain conserve sa réservation dans son mois d’origine et occupe une place tant qu’il reste à rapprocher. Une réponse manquée mais facturée en simulation reste comptabilisée. Un dépassement de la réservation ou des bornes de jetons est enregistré et provoque une suspension. Les barèmes de calcul et bornes appliqués sont figés pour chaque réservation. Le registre ne contient aucun texte de joueur. Aucune clé et aucun appel Gemini ne sont nécessaires à ces essais.
+
+## Évaluation éditoriale
+
+Le [rapport de recette et ses 50 cas](recette-oracle-v1.md) fixe les réponses de référence, les sources et les critères de passage. La commande `node --import tsx scripts/recette-oracle-questions.ts --gate` rejoue le parcours local et signale les seuils non atteints, sans utiliser Gemini.
+
+## Orientation hors jeu
+
+Pour les formulations reconnues de blessure réelle, de menace ou de retrait du consentement, le Nexus affiche une orientation hors jeu vers l’organisation, l’aide du portail ou les secours selon le cas. Ces réponses ne sont ni sauvegardables comme versets, ni partageables par le circuit des Révélations. Le lien vers l’aide reste accessible pendant une suspension. Les numéros belges cités dans le texte d’aide suivent les [consignes officielles de la centrale d’urgence](https://112.be/fr/how-call/comment-appeler-le-112).
+
+## Restant avant ouverture
+
+L’homologation et l’élargissement du corpus destiné à la production et les droits définitifs de relecture restent à traiter. La configuration du fournisseur, la confidentialité et la maîtrise des coûts devront être vérifiées sur l’environnement retenu avant les appels payants. La recherche documentaire fonctionne sans fournisseur externe.

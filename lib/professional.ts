@@ -4,6 +4,7 @@ import { catalogue } from './catalogue'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, economyTest, houseAccount, personalAccount, post, type Move } from './economy-ledger'
 import { reserveActivitySlots, settleActivitySlots, type ProfessionalActivity } from './individual-pa'
+import { auraEnabled } from './aura'
 export const guilds: Record<string, string> = { commerce: 'Guilde du Commerce', sciences: 'Guilde des Sciences', arts: 'Guilde des Arts', passeurs: 'Guilde des Passeurs', explorateurs: 'Guilde des Explorateurs' }
 export const chapters = Object.fromEntries(Object.entries(societies).filter(([, v]) => !v.guild).map(([id, v]) => [id, v.name]))
 export const knightAt = (db: Db, person: string, chapter: string) => one(db, `SELECT 1 FROM pro_knights k JOIN nobility_recognitions r
@@ -72,7 +73,12 @@ export async function stillPayer(db: Db, person: string, wallet: string) {
     return Boolean(m && await hasMandate(db, person, 'garde-chapitre', wallet.slice(9)))
   return Boolean(m && (wallet === personalAccount(person) || wallet === houseAccount(m.house) && (await authority(db, { id: m.account, elevated: false }, m.house)).manage))
 }
-export async function reserveSlot(db: Db, cycle: number, people: string[], kind: ProfessionalActivity, id: string) {
+export async function reserveSlot(db: Db, cycle: number, people: string[], kind: ProfessionalActivity, id: string,
+  exception?: 'atelier-ordinaire') {
+  // The legacy free fallback is only appropriate for ordinary production. A
+  // significant action needs a versioned Aura policy and its own reservation.
+  requireThat(!await auraEnabled(db) || exception === 'atelier-ordinaire', 'aura_politique',
+    'Cette action à effet mécanique attend sa politique d’Aura avant de pouvoir être engagée.')
   if (await reserveActivitySlots(db, cycle, people, kind, id)) return
   requireThat(new Set(people).size === people.length && !await one(db, `SELECT 1 FROM pro_slots
     WHERE cycle=$1 AND person=ANY($2::uuid[]) AND pa_cost IS NULL AND state<>'libérée'`, [cycle, people]),

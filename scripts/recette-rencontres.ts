@@ -207,7 +207,7 @@ try {
       'Planche A4 du carton : véritable QR, texte commun, aucune lecture privée dans la réponse HTML'
     )
     await g.goto('/jeu/rencontres')
-    await g.getByText('Photographier ou importer un QR', { exact: true }).click()
+    await g.getByText('Photographier un support ou un sceau de présence', { exact: true }).click()
     await g
       .locator('input[type=file]')
       .setInputFiles({ name: 'carton.png', mimeType: 'image/png', buffer: qr })

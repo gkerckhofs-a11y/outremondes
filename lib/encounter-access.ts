@@ -16,13 +16,15 @@ export const eventRecord = (db: Db, id: string) =>
   one(
     db,
     `SELECT r.*,e.*,p.sheet->>'nom' AS host_name,p.sheet->>'formeAdresse' AS address,EXISTS(SELECT FROM titles t WHERE t.person=p.id AND t.house=h.id AND t.ended_at IS NULL) AS titled,h.id AS host_house,h.name AS house_name,h.image,
-  e.ends_at>statement_timestamp() AS current,r.starts_at<=statement_timestamp() AS begun
+  e.ends_at>statement_timestamp() AS current,r.starts_at<=statement_timestamp() AS begun,
+  EXISTS(SELECT FROM rp_event_editions_v51 v WHERE v.event=e.event) AS managed_rp
   FROM gn_events e JOIN social_receptions r ON r.id=e.event JOIN people p ON p.account=r.host JOIN houses h ON h.id=e.house_scope WHERE r.id=$1`,
     [id]
   )
 export async function eventAccess(db: Db, a: GuestActor, id: string) {
   const e = await eventRecord(db, id)
   if (!e) return
+  if (e.managed_rp && !await one(db, 'SELECT 1 FROM rp_adult_attestations_v51 WHERE account=$1', [a.id])) return
   const host = e.host === a.id
   const reply = (
     await one(db, 'SELECT reply FROM social_guests WHERE reception=$1 AND guest=$2', [id, a.id])
@@ -40,8 +42,10 @@ export async function eventAccess(db: Db, a: GuestActor, id: string) {
     (!host &&
       !reply &&
       !(
-        e.state === 'publié' &&
-        e.current &&
+        ((e.state === 'publié' && e.current) || (e.managed_rp && (
+          (e.state==='clos' || (e.state==='publié' && !e.current)) && e.audience==='ouverte' ||
+          e.state==='annulé' && await one(db,'SELECT 1 FROM rp_event_interests_v51 WHERE event=$1 AND person=$2',[id,a.person])
+        ))) &&
         (e.audience === 'ouverte' || (e.audience === 'maison' && inHouse))
       ))
   )

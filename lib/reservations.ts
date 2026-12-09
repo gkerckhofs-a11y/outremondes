@@ -52,7 +52,7 @@ export async function availableWorlds(db: Db, house: string, banner: string) {
     db,
     `SELECT f.id,f.name,f.system_name,w.profile,w.record,w.banner,(w.published AND COALESCE(ar.approved,false)) art FROM welcome_worlds w JOIN fiefs f ON f.id=w.fief JOIN reception_policies p ON p.fief=f.id
  LEFT JOIN atlas_reviews ar ON ar.asset='p/'||w.fief LEFT JOIN reception_passages g ON g.suzerain=w.banner AND g.destination=f.system_name
- WHERE w.banner=$2 AND w.opening='ouvert' AND ((w.published AND ar.approved) OR EXISTS(SELECT FROM world_reservations l WHERE l.house=$1 AND l.fief=f.id AND l.legacy IS NOT NULL AND ${live}))
+ WHERE w.banner=$2 AND w.opening='ouvert' AND atlas_visible_v51(f.id) AND atlas_accueil_v51(f.id) AND ((w.published AND ar.approved) OR EXISTS(SELECT FROM world_reservations l WHERE l.house=$1 AND l.fief=f.id AND l.legacy IS NOT NULL AND ${live}))
  AND p.viable AND f.kind='accueil' AND f.holder IS NULL AND f.ancestral IS NULL AND f.controller IS NULL
  AND (f.system_name=$3 OR (f.system_name=ANY($4) AND g.functional AND g.permitted))
  AND NOT EXISTS(SELECT FROM world_reservations r WHERE r.fief=f.id AND r.house<>$1 AND ${live}) ORDER BY f.name`,
@@ -281,7 +281,10 @@ export async function reviewChoice(db: Db, a: Actor, f: Fields) {
         ? (
             await rows(
               db,
-              "SELECT DISTINCT ON(profile) fief FROM welcome_worlds WHERE banner=$1 AND opening='réserve' ORDER BY profile,fief",
+              `SELECT DISTINCT ON(profile) fief FROM welcome_worlds
+               WHERE banner=$1 AND opening='réserve' AND NOT EXISTS(SELECT FROM frontier_charters_v51 c
+                 WHERE c.world=fief AND c.discovery IS NOT NULL AND c.enabled)
+               ORDER BY profile,fief`,
               [f.bannière],
             )
           ).map((p) => p.fief)
@@ -306,6 +309,8 @@ export async function reviewChoice(db: Db, a: Actor, f: Fields) {
         'monde',
         'Monde déjà attribué ou inconnu.',
       )
+      requireThat(!await one(db,'SELECT 1 FROM frontier_charters_v51 WHERE world=$1 AND discovery IS NOT NULL AND enabled',[id]),
+        'charte','Ce monde découvert relève de sa charte d’expansion.')
       if (f.choix === 'suspendre')
         requireThat(
           !(await one(db, `SELECT 1 FROM world_reservations WHERE fief=$1 AND ${live}`, [id])),

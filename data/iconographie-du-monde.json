@@ -1040,6 +1040,19 @@
       "Le métier de recevoir": "gardien-ceremonials",
       "Repères de conception": "archives",
       "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+    },
+    "monde-10": {
+      "Prologue — Celui qui n’était rien": "medecin-en-visite",
+      "I. Du Souffle et de sa manifestation": "paix-des-trois-voix",
+      "II. De l’Aura que l’on confie": "accord-de-reparation",
+      "III. De l’Aura que l’on engage": "scrutin-des-electeurs",
+      "IV. Des assemblées et de la grandeur des humbles": "assemblee-des-metiers",
+      "V. Du Nexus": "registre-a-ouvrir",
+      "VI. Du lien inviolable": "preuve-sous-sceau",
+      "VII. De l’Oracle": "veille-du-silence",
+      "VIII. Des trois lectures": "les-trois-lampes",
+      "IX. Du retour au Souffle": "derniere-veille",
+      "Épilogue — Ce que nous laissons": "veille-du-souvenir"
     }
   }
 }

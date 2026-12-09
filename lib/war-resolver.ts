@@ -1,5 +1,5 @@
 /** Land phase, rules 65 and 71–75. The caller supplies only admissible, funded orders. */
-export type Site = { id: string; system: string; holder: string; controller: string; fort: boolean; ancestral: string | null; encounterEffect?: {kind:string;army:string|null} }
+export type Site = { id: string; system: string; holder: string; controller: string; fort: boolean; ancestral: string | null; neutralResistance?: 1|2|3; encounterEffect?: {kind:string;army:string|null} }
 export type Legion = { id: string; paid: boolean }
 export type Army = { id: string; house: string; origin: string; units: Legion[] }
 export type Action = 'tenir' | 'défendre' | 'marcher' | 'attaquer' | 'soutenir' | 'assiéger' | 'réorganiser'
@@ -96,7 +96,8 @@ export function resolveLand(sites: Site[], input: Army[], orders: Record<string,
   }
   for (const [target, origins] of [...grouped].sort(([a], [b]) => compare(a, b))) {
     const node = nodes.get(target)!, defender = at.get(target)
-    const d: Side = defender ? side(defender, target, 'défense') : { group: null, strength: 0, supports: [] }
+    const neutral = !node.holder && !node.controller ? node.neutralResistance ?? 0 : 0
+    const d: Side = defender ? side(defender, target, 'défense') : { group: null, strength: neutral, supports: [] }
     if (defender && paidCount(defender) && order(defender).action === 'défendre') d.strength++
     if (node.fort && node.encounterEffect?.kind !== 'neutralisation') d.strength++
     if (node.ancestral && node.ancestral === node.controller && node.holder === node.controller) d.strength++

@@ -215,7 +215,7 @@ export async function landingOrderSheet(
   ])
   const position = sites.find((s) => !s.protected && s.id === group?.place),
     origin = position && orbitId(position.system)
-  if (!origin || !position) return
+  if (!origin || !position || position.frontier) return
   const carriers = await rows(
     db,
     `SELECT g.id,coalesce(g.display_name,h.name) label

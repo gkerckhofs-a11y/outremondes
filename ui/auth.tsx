@@ -1,6 +1,8 @@
 import { safePath } from '../lib/db'
 import { googleStaffConfig } from '../lib/google-staff-config'
 import { GoogleStaffSignIn } from './google-staff-sign-in'
+import { legalRecipe } from '../lib/legal-access'
+import { LegalCheckboxes } from './legal'
 import { Btn, Form, Input, Page, Panel, type Search } from './shared'
 export function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
@@ -24,7 +26,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
                 auto="new-password"
                 required
               />
-              <label className="check">
+              {legalRecipe() ? <LegalCheckboxes/> : <label className="check">
                 <input type="checkbox" required name="conditions" value="oui" />
                 <span>
                   J’accepte les{' '}
@@ -37,7 +39,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
                   </a>
                   .
                 </span>
-              </label>
+              </label>}
               <Btn>Créer mon compte gratuit</Btn>
             </Form>
             <p>

@@ -13,6 +13,8 @@ import {
   type Fields,
 } from './db'
 import { getPerson } from './characters'
+import { auraEnabled } from './aura'
+import { commitComplaintePublication, recognizeComplainteSubject, releaseComplaintePublication, reserveComplaintePublication } from './edition-aura'
 
 import { copyEditionImages, editionImageList, type ImageUpload } from './edition-images'
 import { checkPassage, wikiPassages } from './wiki-passages'
@@ -137,6 +139,8 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
     requireThat(!existing.hidden, 'article', 'Cette notice est retirée.')
   if (f.choix === 'proposer' || f.choix === 'brouillon') {
     const category = passage?.section.category || existing?.category || f.catégorie
+    if (category==='Complainte' && f.choix==='proposer')
+      requireThat(!await auraEnabled(db),'aura_consentement','Enregistrez le brouillon, puis confirmez sa parution depuis la version enregistrée.')
     const wiki = wikiByCategory.has(category)
     requireThat(Object.hasOwn(editorial, category), 'catégorie', 'Catégorie inconnue.')
     requireThat(
@@ -233,6 +237,21 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
     Number(f.version),
   ])
   requireThat(e, 'édition', 'Version introuvable.')
+  if (f.choix==='reconnaître-sujet') {
+    await permit(db,a,'éditer','arts')
+    requireThat(existing.category==='Complainte' && !existing.hidden && existing.public_version===e.version && e.state==='publié',
+      'édition','Choisissez la version actuellement publiée d’une complainte.')
+    await recognizeComplainteSubject(db,a,{work:e.work,version:e.version,author:e.author,refs:e.refs},f)
+    return
+  }
+  if (f.choix==='retirer-soumission') {
+    requireThat(existing.category==='Complainte' && e.author===a.id && e.state==='soumis',
+      'version_obsolète','Seul l’auteur peut reprendre cette complainte encore en relecture.')
+    await releaseComplaintePublication(db,e.work,e.version)
+    await db.query("UPDATE editions SET state='brouillon' WHERE work=$1 AND version=$2",[e.work,e.version])
+    await audit(db,a.id,'édition.retirer-soumission',e.work)
+    return
+  }
   if (f.choix === 'discuter') {
     requireThat(
       e.author === a.id || (await allowed(db, a, 'éditer', editorial[existing.category])),
@@ -254,6 +273,10 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
       'Seul l’auteur peut soumettre ce brouillon.',
     )
     let signature: string | null = null
+    if (existing.category==='Complainte') {
+      requireThat(!existing.hidden && existing.public_version===e.base_version,'version_obsolète','Le texte public a changé ou la contribution a été retirée.')
+      await reserveComplaintePublication(db,a,e.work,e.version,f)
+    }
     if (wikiByCategory.has(existing.category)) {
       await requireWikiProfession(db, a.id, existing.category)
       requireThat(
@@ -302,6 +325,12 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
   if (f.choix !== 'publier' && wikiByCategory.has(existing.category))
     await requireIndependentWikiReviewer(db, e.work, e.version, a.id)
   const note = field(f, 'motif', 1000, f.choix !== 'publier')
+  if (existing.category==='Complainte') {
+    if (f.choix==='publier') {
+      requireThat(!existing.hidden,'article','Le texte doit être visible pour publier cette version.')
+      await commitComplaintePublication(db,e.work,e.version,e.author)
+    } else await releaseComplaintePublication(db,e.work,e.version)
+  }
   await db.query(
     `UPDATE editions SET state=$3,reviewer=$4,note=$5,published_at=CASE WHEN $3='publié' THEN now() END WHERE work=$1 AND version=$2`,
     [e.work, e.version, f.choix === 'publier' ? 'publié' : f.choix, a.id, note],
@@ -384,6 +413,7 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
     case 'masquer':
       await permit(db, a, 'modération')
       await db.query('UPDATE works SET hidden=$2 WHERE id=$1', [f.ouvrage, f.masqué === 'oui'])
+      if (f.masqué === 'oui') await releaseComplaintePublication(db,f.ouvrage)
       break
     case 'répondre-public':
       await permit(db, a, 'support')

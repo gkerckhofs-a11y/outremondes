@@ -1,6 +1,11 @@
+import { auraEnabled, resolveAura } from './aura'
+import { prepareProfessionalAura, professionalAuraPrice, releaseProfessionalAura } from './professional-aura'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { economyTest, openForOrders } from './economy-ledger'
 import { civil, finishSlots, mayContact, profile, reserveSlot, uuid, type Professional } from './professional'
+const analysisAuraCode = 'analyse-approfondie'
+export const analysisAuraPrice = (db: Db) => professionalAuraPrice(db, analysisAuraCode)
+
 async function describe(db: Db, id: string, owner: string | null, registrar: string | null, f: Fields) {
   const title = field(f, 'titre', 150), brief = field(f, 'description', 1000), source = field(f, 'source', 300)
   const technique = registrar ? f.technique || null : null
@@ -62,7 +67,8 @@ export async function salonCard(db: Db, person: string, id: string) {
     return
   const notes = await rows(db, `SELECT n.skill,n.note,NOT(n.skill=ANY(p.skills)) AND EXISTS(SELECT FROM gn_shares s WHERE s.card=$5 AND s.person=p.id AND s.skill=n.skill) AS transmitted FROM pro_notes n JOIN pro_players p ON p.id=$1 WHERE n.card=$2 AND
     (n.skill=ANY(p.skills) OR $3 AND $4::uuid IS NULL AND NOT EXISTS(SELECT FROM gn_editions WHERE card=$5) OR EXISTS(SELECT FROM gn_shares s WHERE s.card=$5 AND s.person=p.id AND s.skill=n.skill)) ORDER BY n.skill`, [person, v.model || v.id, v.owner === person, v.model, v.id])
-  const reading = await one(db, 'SELECT id,state,result FROM pro_analyses WHERE card=$1 AND person=$2 ORDER BY cycle DESC,id DESC LIMIT 1', [id, person])
+  const reading = await one(db, `SELECT id,state,result FROM pro_analyses WHERE card=$1 AND person=$2
+    ORDER BY cycle DESC,(state IN ('engagée','résolue')) DESC,id DESC LIMIT 1`, [id, person])
   return { ...v, notes, reading }
 }
 export async function salon(db: Db, p: Professional, f: Fields) {
@@ -83,6 +89,8 @@ export async function salon(db: Db, p: Professional, f: Fields) {
   if (op === 'retirer-analyse') {
     const n = await openForOrders(db, Number(f.cycle))
     requireThat(await one(db, "UPDATE pro_analyses SET state='retirée' WHERE id=$1 AND card=$2 AND person=$3 AND cycle=$4 AND state='engagée' RETURNING id", [id, uuid(f.support), p.id, n]), 'analyse', 'Lecture indisponible.')
+    const funding = await one(db, 'SELECT reservation FROM analysis_aura_funding_v51 WHERE analysis=$1', [id])
+    if (funding) await releaseProfessionalAura(db, funding.reservation)
     await finishSlots(db, n, 'analyse', id, false)
     return
   }
@@ -109,22 +117,39 @@ export async function salon(db: Db, p: Professional, f: Fields) {
     return
   }
   requireThat(!await one(db, "SELECT 1 FROM pro_analyses WHERE card=$1 AND person=$2 AND state IN ('engagée','résolue')", [card.id, p.id]), 'analyse', 'Vous avez déjà engagé ou achevé cette lecture.')
-  await reserveSlot(db, n, [p.id], 'analyse', id)
+  const reservation = 'analyse/' + id
+  const terms = await prepareProfessionalAura(db, p, n, f, analysisAuraCode, reservation)
+  if (!terms) await reserveSlot(db, n, [p.id], 'analyse', id)
   await db.query('INSERT INTO pro_analyses(id,card,person,cycle) VALUES($1,$2,$3,$4)', [id, card.id, p.id, n])
+  if (terms) await db.query('INSERT INTO analysis_aura_funding_v51 VALUES($1,$2,$3)', [id, reservation, terms.version])
 }
 export async function sealAnalyses(db: Db, n: number) {
-  for (const r of await rows(db, "SELECT * FROM pro_analyses WHERE cycle=$1 AND state='engagée' ORDER BY id", [n])) {
-    const card = await salonCard(db, r.person, r.card), actor = await profile(db, r.person), ok = Boolean(card && actor?.skills.includes(card.technique))
-    await db.query("INSERT INTO pro_seals VALUES($1,'analyse',$2,$3,$4)", [n, r.id, ok, ok ? '' : 'Le droit de lecture ou l’aptitude a changé.'])
+  for (const r of await rows(db, `SELECT a.*,d.reservation,r.state AS aura_state FROM pro_analyses a
+    LEFT JOIN analysis_aura_funding_v51 d ON d.analysis=a.id LEFT JOIN aura_reservations r ON r.reference=d.reservation
+    WHERE a.cycle=$1 AND a.state='engagée' ORDER BY a.id`, [n])) {
+    const card = await salonCard(db, r.person, r.card), actor = await profile(db, r.person)
+    const funded = !r.reservation || r.aura_state === 'reserved' && await auraEnabled(db)
+    const ok = funded && Boolean(card && actor?.skills.includes(card.technique))
+    await db.query("INSERT INTO pro_seals VALUES($1,'analyse',$2,$3,$4)", [n, r.id, ok, ok ? '' : funded ? 'Le droit de lecture ou l’aptitude a changé.' : 'La réservation d’Aura n’est plus disponible.'])
   }
 }
 export async function settleAnalyses(db: Db, n: number) {
   const receipts = []
-  for (const r of await rows(db, `SELECT a.id,m.finding,s.accepted FROM pro_analyses a JOIN pro_cards c ON c.id=a.card JOIN pro_cards m ON m.id=c.model
+  for (const r of await rows(db, `SELECT a.id,a.person,a.card,m.finding,s.accepted,d.reservation,r.state AS aura_state FROM pro_analyses a
+    JOIN pro_cards c ON c.id=a.card JOIN pro_cards m ON m.id=c.model
+    LEFT JOIN analysis_aura_funding_v51 d ON d.analysis=a.id LEFT JOIN aura_reservations r ON r.reference=d.reservation
     JOIN pro_seals s ON s.kind='analyse' AND s.ref=a.id AND s.cycle=a.cycle WHERE a.cycle=$1 ORDER BY a.id`, [n])) {
-    await finishSlots(db, n, 'analyse', r.id, r.accepted)
-    await db.query('UPDATE pro_analyses SET state=$2,result=$3 WHERE id=$1', [r.id, r.accepted ? 'résolue' : 'écartée', r.accepted ? r.finding : ''])
-    receipts.push({ lecture: r.id, accomplie: r.accepted })
+    let accepted = r.accepted
+    if (r.reservation) {
+      const analyst = accepted && await profile(db, r.person)
+      const card = analyst && await salonCard(db, r.person, r.card)
+      accepted = Boolean(card && analyst && analyst.skills.includes(card.technique) && r.aura_state === 'reserved' && await auraEnabled(db))
+      if (accepted && analyst) await resolveAura(db, { id: analyst.account, elevated: false }, r.person, r.reservation, 'committed')
+      else await releaseProfessionalAura(db, r.reservation)
+    }
+    await finishSlots(db, n, 'analyse', r.id, accepted)
+    await db.query('UPDATE pro_analyses SET state=$2,result=$3 WHERE id=$1', [r.id, accepted ? 'résolue' : 'écartée', accepted ? r.finding : ''])
+    receipts.push({ lecture: r.id, accomplie: accepted })
   }
   return receipts
 }

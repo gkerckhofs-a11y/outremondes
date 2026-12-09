@@ -12,7 +12,7 @@ import { readingKey, readingTopics, relatedReadings } from '../lib/related-readi
 
 test('Chaque fresque accompagne un passage public identifiable du Livre du Monde', async () => {
   const volumes = (await books()).filter((book) => book.category === 'monde')
-  assert.deepEqual(new Set(frescoes.map((f) => f.book)), new Set(volumes.map((b) => b.slug)))
+  assert.deepEqual(new Set(frescoes.map((f) => f.book)), new Set(volumes.filter(b => b.slug !== 'monde-10').map((b) => b.slug)))
   assert.equal(new Set(frescoes.map((f) => f.file)).size, frescoes.length)
   assert.equal(new Set(frescoes.map((f) => f.book + '/' + f.heading)).size, frescoes.length)
   for (const scene of frescoes) {

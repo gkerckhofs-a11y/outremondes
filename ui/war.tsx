@@ -11,6 +11,8 @@ import { cohortsEnabled, commandRight, isLord, warEnabled, warMap } from '../lib
 import { houseRoom, rooms } from '../lib/court'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 import { OrderForm } from './war-order'
+import { MilitaryRewardOffice, MobilisationPrices, WarAuraFunding, WarRewardPlan } from './war-aura'
+import { frontierDefences, simulateFrontierDefence } from '../lib/frontier-defence'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
 const desk = '/jeu/armees', office = '/regie/guerres'
@@ -27,6 +29,8 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
   const groups = await rows(db, `SELECT g.id,g.display_name,g.description,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
     FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
   const pictures=await publishedFormationImages(db,groups.map(g=>g.id))
+  const colonies=lord && section!=='logistique' ? await rows(db,`SELECT p.id,f.name,p.state,p.requested_cycle,p.captured_cycle,p.invested_cycle
+    FROM frontier_colonies_v51 p JOIN fiefs f ON f.id=p.world WHERE p.house=$1 ORDER BY p.requested_cycle DESC,p.id`,[m.house]) : []
   const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
   const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
@@ -45,6 +49,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
     {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
     <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
     {section!=='rapports' && <section id="armees"><Panel title="Armées de la Maison">
+      {cycle?.trading && warrant && <MobilisationPrices/>}
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
       {!groups.length && <Empty>Aucune légion stationnée sur la carte d’essai. L’intendance présente les projets disponibles.</Empty>}
       {await Promise.all(groups.map(async g => {
@@ -64,7 +69,9 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
           <p>{v2 && !lord && !c ? '?' : g.size} {v2?'cohorte(s)':g.size === 1 ? 'légion' : 'légions'} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
           <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
+          {c && cycle?.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
           {c && cycle?.trading && <details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
+            {local.some(s=>s.frontier) && <p>Un assaut sur la frontière réserve 4 crédits, 2 unités de vivres et 2 alliages pour le chantier, plus 1 crédit pour le fret local. Les coûts militaires et l’Aura s’y ajoutent.</p>}
             <OrderForm v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={(draft??o)?.instructions || { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
           {lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
@@ -76,6 +83,11 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
         </article>
       }))}
     </Panel></section>}
+    {colonies.length>0 && <Panel title="Chantiers de colonisation"><ul className="eco-list">
+      {colonies.map(project=><li key={project.id}><span>{project.name}<small>Ordre du cycle {project.requested_cycle}
+        {project.captured_cycle && ' · Contrôle provisoire au cycle '+project.captured_cycle}
+        {project.invested_cycle && ' · Investiture au cycle '+project.invested_cycle}</small></span><strong>{project.state}</strong></li>)}
+    </ul></Panel>}
     {!section && <Panel title="Carte de campagne"><ul className="eco-list">{sites.map(s => <li key={s.id}><span>{s.name}<small>{s.system} · {s.protected ? 'Hors opérations' : s.holder === s.controller ? 'Contrôle légitime' : 'Sous occupation'}</small></span></li>)}</ul></Panel>}
     {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
       {reports.map(r => {
@@ -83,7 +95,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
         const recognition=r.commander && <p>Commandement au gel · {r.commander}{r.points!=null && ' · Mérite '+(r.points>0?'+':'')+r.points}</p>
         const field=landscape.get(b.bataille?.lieu??b.origine)
         if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
-          {recognition}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.bataille && <p>{b.bataille.verdict}</p>}</details>
+          {recognition}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.motif && <p>{b.motif}</p>}{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
           {recognition}
           {field && <a href={field.sheet.href}><img width={320} height={180} loading="lazy" src={field.sheet.landscape+'?largeur=640'} alt={field.sheet.alt}/></a>}
@@ -103,6 +115,7 @@ export async function WarOffice({ a }: { a: Actor }) {
   const db = pool()
   if (!await economyTest(db) || !await allowed(db, a, 'régie')) notFound()
   const cycle = await latestCycle(db), sites = await warMap(db, cycle?.number || 0)
+  const frontier=await frontierDefences(db)
   const choices = await rows(db, `SELECT f.id,f.name,f.system_name FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id
     WHERE f.holder IS NOT NULL AND f.controller IS NOT NULL AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL
     AND coalesce(w.opening='ouvert',true) AND NOT EXISTS(SELECT FROM war_sites s WHERE s.fief=f.id) ORDER BY f.system_name,f.name`)
@@ -110,6 +123,29 @@ export async function WarOffice({ a }: { a: Actor }) {
   const warrants = cycle?.trading ? await rows(db, 'SELECT w.house,h.name FROM war_warrants w JOIN houses h ON h.id=w.house WHERE w.cycle=$1 AND w.active ORDER BY h.name', [cycle.number]) : []
   return <Page title="Régie des guerres" room={rooms.atlas} kicker="Campagne terrestre d’essai">
     <nav className="subnav"><a href="/regie/table-de-guerre">Table de guerre du greffe</a><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
+    <MilitaryRewardOffice a={a} back={office}/>
+    {frontier.length>0 && <Panel title="Résistance des mondes d’expansion">
+      <p>Simulez un assaut sans soutien ni bastion. Le résultat sert à la recette et n’engage ni troupes ni ressources.</p>
+      {frontier.map(world=><details className="record" key={world.id}><summary>{world.name} · {world.system} · Résistance {world.strength}</summary>
+        <p>Profil du catalogue · {world.profile}</p>
+        {world.source && <p>Révision {world.revision} · {world.source}</p>}
+        {world.charter && <p>Charte d’expansion · {world.charter}</p>}
+        <table><caption>Assaut simulé sur {world.name}</caption>
+          <thead><tr><th scope="col">Cohortes</th><th scope="col">Résultat</th><th scope="col">Pertes</th><th scope="col">Contrôle</th></tr></thead>
+          <tbody>{simulateFrontierDefence(world).map(r=><tr key={r.cohorts}>
+            <th scope="row">{r.cohorts}</th><td>{r.verdict}</td><td>{r.losses}</td><td>{r.control?'Oui':'Non'}</td>
+          </tr>)}</tbody>
+        </table>
+        {(!cycle||cycle.state==='publié') && <Form action="régie-frontière" back={office} values={{monde:world.id,version:world.revision}}>
+          <Select name="force" label="Force de résistance" items={['1','2','3']} value={String(world.strength)} required/>
+          <label>Référence du réglage<input name="source" maxLength={300} required/></label><Btn>Enregistrer la résistance</Btn>
+        </Form>}
+        {(!cycle||cycle.state==='publié') && <Form action="régie-charte-frontière" back={office} values={{monde:world.id}}>
+          <label>Référence de la charte autorisant les assauts<input name="source" maxLength={300} defaultValue={world.charter??''} required/></label>
+          <Btn>Inscrire la charte d’expansion</Btn>
+        </Form>}
+      </details>)}
+    </Panel>}
     <Panel title="Fiefs du scénario"><p>Les Maisons participantes partagent cette carte. Chaque fief ajouté devient visible dans leur conseil de guerre.</p>
       {sites.length > 0 && <ul>{sites.map(s => <li key={s.id}>{s.name} · {s.system}</li>)}</ul>}
       {(!cycle || cycle.state === 'publié') && choices.length > 0 && <Form action="régie-guerres" back={office} values={{ operation: 'site' }}>

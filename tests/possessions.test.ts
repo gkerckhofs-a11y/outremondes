@@ -93,7 +93,8 @@ test('La fiche privée masque un objet inconnu jusqu’à une identification sé
     assert.equal(ownerView?.[key], null, key)
   assert.equal(ownerView?.canTransfer, false)
   assert.equal(await possessionForOwner(pool(), other.person, item), null)
-  assert.doesNotMatch(JSON.stringify(ownerView), /Pierre confidentielle|sceau.webp|vit[rR]ail secret|700|Ancien expert/)
+  const { id: _opaqueId, ...privateFields } = ownerView!
+  assert.doesNotMatch(JSON.stringify(privateFields), /Pierre confidentielle|sceau.webp|vit[rR]ail secret|700|Ancien expert/)
   await assert.rejects(transaction(db => reservePossession(db, { ref: randomUUID(), item, owner: member.person, quantity: 1 })),
     { code: 'possession-cession' })
   await action(staff, { operation: 'identifier', objet: item, motif: 'Expertise jouée auprès du greffe.' })
