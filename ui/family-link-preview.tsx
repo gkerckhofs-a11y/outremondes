@@ -22,9 +22,10 @@ export function FamilyLinkPreview({name,people}:{name:string;people:Person[]}) {
     <label>Lien proposé
       <select name="lien" required value={kind} onChange={event=>setKind(event.target.value)}>
         <option value="">Choisir…</option>
-        {['filiation','adoption','union','fraternité jurée'].map(value=><option key={value}>{value}</option>)}
+        {['filiation','adoption','union','concubinage','fraternité jurée'].map(value=><option key={value} value={value}>{value==='concubinage'?'Concubinage (concubin ou concubine)':value}</option>)}
       </select>
     </label>
+    {kind==='concubinage' && <p>Les deux personnages consentent au lien. Leurs titres, droits de succession et filiations relèvent d’actes distincts.</p>}
     {parentage && <label>Quel rôle tient votre personnage ?
       <select name="sens" required value={role} onChange={event=>setRole(event.target.value)}>
         <option value="">Choisir…</option>

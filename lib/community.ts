@@ -76,7 +76,7 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
     requireThat(
       other &&
         other.id !== origin.id &&
-        ['filiation', 'adoption', 'union', 'fraternité jurée'].includes(f.lien),
+        ['filiation', 'adoption', 'union', 'concubinage', 'fraternité jurée'].includes(f.lien),
       'lien',
       'Choisissez une personne et un lien distincts.',
     )
@@ -84,7 +84,7 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
       second = other.id
     if (
       (['filiation', 'adoption'].includes(f.lien) && f.sens === 'enfant') ||
-      (['union', 'fraternité jurée'].includes(f.lien) && first > second)
+      (['union', 'concubinage', 'fraternité jurée'].includes(f.lien) && first > second)
     ) {
       first = other.id
       second = origin.id

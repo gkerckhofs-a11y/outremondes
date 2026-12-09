@@ -167,7 +167,7 @@ function Entourage({ person, links, mine=false }: { person: Member; links: R[]; 
         : 'Parents'
       : l.kind === 'union'
         ? 'Unions'
-        : 'Fraternités jurées'
+        : l.kind === 'concubinage' ? 'Concubinages' : 'Fraternités jurées'
     const detail = [
       l.kind === 'adoption' ? 'Adoption' : '',
       l.branch ? 'Branche ' + l.branch : '',
@@ -196,7 +196,7 @@ function Entourage({ person, links, mine=false }: { person: Member; links: R[]; 
     <section className="panel kin-panel" id="entourage">
       <h2>Entourage de {person.nom}</h2>
       <a href={'/personnages/' + person.id+(mine?'?palais=lignage':'')}>Lire la fiche de {person.nom}</a>
-      {['Parents', 'Fratrie connue', 'Unions', 'Enfants', 'Fraternités jurées']
+      {['Parents', 'Fratrie connue', 'Unions', 'Concubinages', 'Enfants', 'Fraternités jurées']
         .filter((x) => groups.has(x))
         .map((group) => (
           <section key={group}>
@@ -229,7 +229,8 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
   ])
   const selected = q.personne ? members.find((p) => p.id === q.personne) : undefined
   if (q.personne && !selected) notFound()
-  const { branches, isolated } = groupBranches(members, links)
+  const partnerships = links.filter(link=>link.kind==='concubinage')
+  const { branches, isolated } = groupBranches(members, links.filter(link=>link.kind!=='concubinage'))
   branches.sort((a,b)=>Number(b.members.some(p=>p.dyn_ref))-Number(a.members.some(p=>p.dyn_ref)))
   const view=q.vue==='alliances'?'alliances':q.vue==='archives'?'archives':'contemporaine'
   const currentBranches=branches.filter(branch=>branch.members.some(p=>p.dyn_ref))
@@ -249,7 +250,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
   const entries = [
     { href: directory, label: 'Toutes les Maisons' },
     ...visibleBranches.map((b) => ({ href: '#' + b.id, label: b.title })),
-    ...(isolated.length ? [{ href: '#sans-lien', label: 'Fiches sans lien publié' }] : []),
+    ...(isolated.length ? [{ href: '#sans-lien', label: 'Fiches hors des branches familiales' }] : []),
     ...houseEntries(houses, id),
   ]
   return (
@@ -322,9 +323,12 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
               </li>
             })}</ul>}
         </section>}
-        {court.length>0 && <section className="panel">
+        {(court.length>0 || partnerships.length>0) && <section className="panel">
           <h2>Autres liens reconnus</h2>
-          <ul>{court.map(link=><li key={link.a+':'+link.b+':'+link.label}>
+          <ul>{partnerships.map(link=><li key={link.a+':'+link.b+':concubinage'}>
+            <a href={relativesUrl(link.house_a,link.a)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b)}>{link.nom_b}</a>
+            {' · Concubinage'}{link.source && <small> · {link.source}</small>}
+          </li>)}{court.map(link=><li key={link.a+':'+link.b+':'+link.label}>
             <a href={relativesUrl(link.house_a,link.a)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b)}>{link.nom_b}</a>
             {' · '}{link.label}{link.source && <small> · {link.source}</small>}
           </li>)}</ul>
@@ -351,7 +355,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
         {view==='archives' && !visibleBranches.length && <Empty>Aucune branche d’archives publiée pour cette Maison.</Empty>}
         {view==='contemporaine' && !!isolated.length && (
           <section id="sans-lien" className="panel lineage-branch">
-            <h2>Fiches sans lien publié</h2>
+            <h2>Fiches hors des branches familiales</h2>
             <MemberLinks mine={mine} members={isolated} />
           </section>
         )}

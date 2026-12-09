@@ -152,7 +152,7 @@ export async function Registry({ a }: { a: Actor }) {
             <Select
               name="lien"
               label="Nature du lien"
-              items={['filiation', 'adoption', 'union']}
+              items={['filiation', 'adoption', 'union', ['concubinage','Concubinage']]}
               required
             />
             <Select name="sens" label="Pour une filiation ou une adoption, l’ancêtre sélectionné est…"
