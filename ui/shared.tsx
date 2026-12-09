@@ -276,7 +276,7 @@ export function FamilyList({ items }: { items: R[] }) {
         {node.historical && <small>Historique</small>}
         {peers.get(id)?.map((peer) => (
           <span className="family-peer" key={peer.id + peer.kind}>
-            {peer.kind === 'union' ? 'Union avec' : 'Fraternité jurée avec'}{' '}
+            {peer.kind === 'union' ? 'Union avec' : peer.kind === 'concubinage' ? 'Concubinage avec' : 'Fraternité jurée avec'}{' '}
             <a href={'/personnages/' + peer.id}>{nodes.get(peer.id)?.name}</a>
           </span>
         ))}
@@ -302,7 +302,9 @@ export function FamilyList({ items }: { items: R[] }) {
                     ? 'parent adoptif de'
                     : x.kind === 'union'
                       ? 'en union avec'
-                      : 'fraternité jurée avec'}
+                      : x.kind === 'concubinage'
+                        ? 'en concubinage avec'
+                        : 'fraternité jurée avec'}
               </span>
               <a href={'/personnages/' + x.b}>{x.nom_b}</a>
               {x.source && <small>{x.source}</small>}
