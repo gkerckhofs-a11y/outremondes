@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
-import { field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { accountLegalStatus, legalRecipe } from './legal-access'
 import { searchForm } from './lecture'
 import { member, uuid } from './politics'
 import { oracleCorpus, oracleMatch, type OracleAnswer } from './oracle-corpus'
+import { oracleBudgetPolicy, runOracleBudgetAction } from './oracle-budget'
 
 export const oraclePath = '/jeu/oracle'
 export const oracleQuestion = 'Comment fonctionne l’Imperium ?'
@@ -11,6 +12,13 @@ export const oracleQuestion = 'Comment fonctionne l’Imperium ?'
 export async function oracleEnabled(db: Db) {
   return process.env.OUTRECIEL_ORACLE_RECETTE==='1' && legalRecipe() &&
     Boolean(await one(db,"SELECT 1 FROM campaign WHERE kind='test'"))
+}
+
+export async function oracleBudgetAction(db: Db, actor: Actor, f: Fields) {
+  requireThat(await oracleEnabled(db) && await accountLegalStatus(db,actor.id)==='admis',
+    'oracle_budget','La Régie de l’Oracle est réservée à la recette.')
+  await permit(db,actor,'régie')
+  await runOracleBudgetAction(db,actor.id,f)
 }
 
 export async function oracleReader(db: Db, actor: Actor) {
@@ -106,6 +114,7 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
   const id = field(f,'id',36)
   requireThat(uuid(id),'oracle','Référence de verset invalide.')
   if (f.operation==='interroger') {
+    requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
     const question = field(f,'question',1000)
     const corpus = await oracleCorpus(db)
     const clean = (text: string) => searchForm(text).replace(/[?!.,]+/g,'').trim()

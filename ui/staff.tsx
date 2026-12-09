@@ -1,3 +1,5 @@
+import { oracleEnabled } from '../lib/oracle-recipe'
+import { oracleBudgetPath } from '../lib/oracle-budget'
 import { economyTest } from '../lib/economy-ledger'
 import { auraEnabled } from '../lib/aura'
 import { legalRecipe } from '../lib/legal-access'
@@ -133,6 +135,7 @@ export async function Staff({ a }: { a: Actor }) {
         {(await allowed(db,a,'canon') || await allowed(db,a,'éditer','arts')) && <a href="/regie/actualite">Actualité et Complaintes</a>}
         {await allowed(db,a,'modération') && <a href="/regie/rumeurs">Modération des rumeurs</a>}
         {(await allowed(db, a, 'canon')) && <a href="/regie/editions">Ouvrages publics</a>}
+        {await allowed(db,a,'régie') && await oracleEnabled(db) && <a href={oracleBudgetPath}>Régie de l’Oracle</a>}
         {edit && <a href="/bibliotheque/contribuer">Relecture éditoriale</a>}
         {support && <a href="#aide">Aide ({tickets.filter((t) => !t.reply).length})</a>}
       </nav>

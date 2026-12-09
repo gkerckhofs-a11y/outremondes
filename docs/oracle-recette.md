@@ -30,6 +30,14 @@ Le joueur peut soumettre un verset à la Bibliothèque ou le confier à une trad
 
 Les titulaires d’une charge active du Souffle peuvent proposer une interprétation signée d’un dossier confié à leur tradition ou d’une révélation publiée. Un éditeur distinct peut rendre l’interprétation visible après publication de la révélation. Ces commentaires coexistent avec les textes et les renvois d’origine. Ce circuit de recette utilise le mandat `canon` pour la relecture éditoriale ; l’homologation des mandats et le rattachement facultatif des commentaires aux actes doctrinaux restent à traiter.
 
+## Pilotage et budget simulé
+
+Dans la campagne de test, la Régie de l’Oracle se trouve dans la Régie de l’Imperium. Un compte admis avec mandat de Régie renforcé peut ouvrir les simulations, suspendre les nouvelles consultations, ou modifier les paramètres avec justification. La recherche locale, les versets conservés et les Révélations restent consultables lorsque les simulations sont fermées. Une suspension bloque aussi les nouvelles consultations locales ; la lecture et le partage des versets déjà conservés restent disponibles.
+
+Les montants du registre sont exclusivement synthétiques et exprimés en micro-euros. Le réglage initial de recette utilise 10 € par mois, une marge de 20 %, cinq essais par jour et vingt par mois et par compte, ainsi que trois essais simultanés. La projection compare cinq tailles de communauté avec ce quota et une réponse type. Elle ne sert pas de devis fournisseur. Le plafond d’admission s’applique à la somme du coût simulé rapproché et des réservations du mois civil de Bruxelles. Les tentatives réservées comptent dans le quota, y compris si aucun coût ne leur est finalement attribué.
+
+Avant chaque essai, le serveur réserve le coût maximal et inscrit une référence unique dans la transaction de campagne. Un rejeu de cette référence ne réserve rien de plus. Un dossier incertain conserve sa réservation dans son mois d’origine et occupe une place tant qu’il reste à rapprocher. Une réponse manquée mais facturée en simulation reste comptabilisée. Un dépassement de la réservation ou des bornes de jetons est enregistré et provoque une suspension. Les barèmes de calcul et bornes appliqués sont figés pour chaque réservation. Le registre ne contient aucun texte de joueur. Aucune clé et aucun appel Gemini ne sont nécessaires à ces essais.
+
 ## Restant avant ouverture
 
 L’homologation et l’élargissement du corpus destiné à la production et les droits définitifs de relecture restent à traiter. La configuration du fournisseur, la confidentialité et la maîtrise des coûts devront être vérifiées sur l’environnement retenu avant les appels payants. La recherche documentaire fonctionne sans fournisseur externe.

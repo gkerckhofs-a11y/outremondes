@@ -1,3 +1,4 @@
+import { oracleBudgetPolicy } from '../lib/oracle-budget'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { pool, type Actor } from '../lib/db'
@@ -12,6 +13,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const reader = await oracleReader(db,a)
   if (!reader) notFound()
   const collection = q.vue==='versets'
+  const suspended = !collection && (await oracleBudgetPolicy(db)).mode==='suspendue'
   const verses = collection ? await oracleRecueil(db,reader.person) : []
   const preview = !collection && q.verset ? await oraclePreview(db,reader.person,q.verset) : undefined
   return <Page title="L’Oracle" kicker="Mon Nexus">
@@ -44,6 +46,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
       {q.verset && !preview && <p>Ce verset est indisponible. Vous pouvez interroger l’Oracle à nouveau.</p>}
       <Panel title="Interroger le Nexus">
         <p>Recette privée. L’Oracle cherche parmi les textes de référence. La consultation est gratuite et votre question ne sera pas enregistrée.</p>
+        {suspended ? <p>Les nouvelles consultations sont suspendues. Vos versets conservés restent disponibles.</p> : <>
         <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
           <Area name="question" label="Quelle question souhaitez-vous confier au Nexus ?" max={1000} required/>
           <Btn>Interroger l’Oracle</Btn>
@@ -51,6 +54,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
         <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID(),question:oracleQuestion}}>
           <Btn quiet>{oracleQuestion}</Btn>
         </Form>
+        </>}
       </Panel>
     </>}
   </Page>

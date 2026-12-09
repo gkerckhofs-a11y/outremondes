@@ -1,5 +1,6 @@
+import { oracleBudgetPath } from '../../../lib/oracle-budget'
 import { revelationAction, sendOracleMissive } from '../../../lib/oracle-revelations'
-import { oracleAction } from '../../../lib/oracle-recipe'
+import { oracleAction, oracleBudgetAction } from '../../../lib/oracle-recipe'
 import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-research'
 import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
@@ -247,6 +248,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'révélation-oracle':
               dest = await revelationAction(db,a,f)
               msg = 'Dossier du Livre des Révélations mis à jour.'
+              break
+            case 'régie-oracle':
+              await oracleBudgetAction(db,a,f)
+              dest = oracleBudgetPath
+              msg = 'Registre de recette de l’Oracle mis à jour.'
               break
             case 'oracle':
               dest = await oracleAction(db,a,f)

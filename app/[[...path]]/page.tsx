@@ -1,3 +1,4 @@
+import { OracleBudgetOffice } from '../../ui/oracle-budget'
 import { OracleRevelations } from '../../ui/oracle-revelations'
 import { OracleRecipe } from '../../ui/oracle-recipe'
 import { LineageResearchOffice } from '../../ui/lineage-research'
@@ -206,6 +207,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
