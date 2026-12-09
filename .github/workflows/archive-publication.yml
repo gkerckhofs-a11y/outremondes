@@ -1,9 +1,7 @@
-name: Archive des sources publiées
+name: Archive vérifiée du candidat Oracle
 on:
   push:
-    tags: ['firebase/build-*']
-  pull_request:
-    paths: ['.github/workflows/archive-publication.yml']
+    branches: [archive-recette-oracle-v51]
 permissions:
   contents: read
 jobs:
@@ -13,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: 'fbe6839e42c37d7cfcbfd02de67dc5c8d7fec8f5'
       - name: Exporter les fichiers suivis du commit
         shell: bash
         run: |
@@ -61,8 +60,7 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag'
         with:
-          name: sources-${{ github.sha }}
+          name: sources-fbe6839e42c37d7cfcbfd02de67dc5c8d7fec8f5
           path: ${{ runner.temp }}/archive-outreciel/
           if-no-files-found: error
