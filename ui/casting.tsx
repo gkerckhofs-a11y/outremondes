@@ -421,6 +421,8 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
           const d = r.draft,
             related = requests.filter((x) => x.candidate === r.candidate)
           const role=duchesses.find(item=>item.attested && item.subject.ref===r.ref)?.subject.label || d.role_public_propose
+          const correction = corrections.find(item => item.applied && item.change.ref === r.ref)
+          const name = correction && r.person ? members.find(member => member.id === r.person)?.name || d.nom : d.nom
           const status = related.some((x) => x.state === 'attribué')
             ? 'attribué'
             : r.status
@@ -428,7 +430,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
             !matches(q, {
               house: r.house,
               role,
-              name: d.nom,
+              name,
               gender: d.sexe_rp,
               generation: d.generation,
               age: (d.deces ?? 612) - d.naissance,
@@ -439,7 +441,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
           return (
             <details key={r.candidate} className="record">
               <summary>
-                {d.nom} · {status}
+                {name} · {status}
               </summary>
               <p>
                 {role} · {d.naissance}
