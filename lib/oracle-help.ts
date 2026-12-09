@@ -2,6 +2,10 @@ import type { OracleAnswer } from './oracle-corpus'
 import { searchForm } from './lecture'
 
 const help = {
+  'aide-détresse': [
+    'Si vous risquez de vous faire du mal maintenant, appelez les secours. En Belgique, composez le 112.',
+    'Si vous avez besoin de parler, le 0800 32 123 est la ligne d’écoute du Centre de Prévention du Suicide en Belgique francophone. Vous pouvez aussi contacter tout de suite une personne de confiance.',
+  ],
   'aide-blessure': [
     'Prévenez l’organisation ou un secouriste sur place. En cas d’urgence en Belgique, appelez le 112 pour joindre les secours. Ailleurs, appelez les secours locaux.',
   ],
@@ -18,6 +22,8 @@ export function oracleHelpKey(question: string) {
   const real = /\b(hors (jeu|role)|en dehors du jeu|dans la vraie vie|pour de vrai|en vrai|reel(le|lement)?|vraiment|irl)\b/.test(text)
   const scene = /\b(scene|role|jeu|gn|partie|animation|evenement)\b/.test(text)
   const fictional = /\b((mon|son|le) personnage|dans la fiction|en personnage|en jeu|cote rp)\b/.test(text)
+  if ((!fictional || real) && /\b(je (?:veux|vais|souhaite) (?:me suicider|mourir|en finir|me tuer|me faire du mal|mettre fin a ma vie)|je n ai plus envie de vivre|ma vie ne vaut plus la peine d etre vecue|je pense a (?:me suicider|mettre fin a ma vie|me tuer))\b/.test(text))
+    return 'aide-détresse'
   const participant = /\b(joueur|joueuse|participant|participante|benevole|personne|ami|amie)\b/.test(text)
   const injury = /\b(bless\w*|saign\w*|accident|malaise|inconscient\w*)\b/.test(text)
   const threat = /\b(menac\w*|agress\w*|violence\w*|harcel\w*|danger)\b/.test(text)

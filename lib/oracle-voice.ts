@@ -10,6 +10,7 @@ export const oracleSuggestions = {
   chevalerie:'Comment devenir chevalier ?',
   souffle:'Que sont les trois traditions du Souffle ?',
   expédition:'Comment partir en expédition ?',
+  sens:'Quel est le sens de ma vie ?',
 }
 type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
 
@@ -71,6 +72,12 @@ function oracleIntent(question: string, corpus: Corpus) {
     return 'verset-traditions'
   if (/\b(aura|credit|payer|montant|cout|tarif|prix)\b/.test(q) && /\bexpeditions?\b/.test(q))
     return 'inconnu'
+  if (/\b(sens (?:de (?:ma|la|notre|ta) vie|a ma vie|de (?:mon|notre) existence)|sens donner a (?:ma|sa|notre) vie|pourquoi (?:est ce que )?je (?:vis|suis en vie)|raison de vivre|but (?:de (?:ma|la|notre) vie|dans ma vie)|pourquoi vivre)\b/.test(q))
+    return 'méditation-sens'
+  if (/^(quel est (?:mon destin|mon avenir|ma destinee)|(?:mon avenir|mon destin) est il ecrit|que me reserve (?:l avenir|le destin)|de quoi sera fait mon avenir)$/.test(q))
+    return 'méditation-avenir'
+  if (/^(que dois je faire(?: de ma vie)?|comment (?:decider|faire un choix|trouver ma voie)|quel chemin dois je (?:prendre|suivre)|comment choisir ma voie|je ne sais pas quel choix faire)$/.test(q))
+    return 'méditation-choix'
   if (/\b(presage|meditation|conseil|que me conseilles tu|dois je|devrais je)\b/.test(q)) {
     if (/\b(serment|fidelite|trahir|alliance)\b/.test(q)) return 'méditation-serment'
     if (/\b(voyage|expedition|partir|seuil)\b/.test(q)) return 'méditation-seuil'
@@ -120,6 +127,21 @@ export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
     'L’Aura que tu perçois n’est point la mesure exacte de celle que l’autre conserve.',
     'Nul titre, nulle dignité ne donnent accès au Nexus d’autrui.',
   ],'inconnu')
+  if (key==='méditation-sens') return reply('Méditation de l’étoile qu’on nourrit',[
+    'Voyageur, le sens de ta vie se découvre parfois dans ce à quoi tu offres du temps sans compter.',
+    'Remémore-toi un instant où tu t’es senti à ta place. Qu’étais-tu en train de faire, et qui se tenait près de toi ?',
+    'Saisis-en un fil, si tu en trouves un. Demain, un geste suffit pour voir où il te mène.',
+  ],'méditation')
+  if (key==='méditation-avenir') return reply('Méditation du ciel inachevé',[
+    'Aucune chronique ne me montre ce que tes pas n’ont pas encore tracé.',
+    'Demande-toi ce que tu voudrais voir grandir demain. Quel geste, aujourd’hui, lui ferait une place ?',
+    'Observe ce qui se transforme quand tu fais ce geste. C’est une lumière que tu peux lire par toi-même.',
+  ],'méditation')
+  if (key==='méditation-choix') return reply('Méditation des voies ouvertes',[
+    'Considère les chemins qui s’offrent à toi. Que chercherais-tu sur chacun, et que laisserais-tu au seuil ?',
+    'Si ton cœur hésite encore, fais un premier pas dont tu peux revenir.',
+    'Regarde ce qu’il t’apprend, puis choisis à nouveau à la lumière de ce que tu sais.',
+  ],'méditation')
   if (key==='méditation-serment') return reply('Méditation du serment',[
     'Avant de donner ta parole, demande-toi à qui elle te liera quand viendra l’épreuve.',
     'Un serment murmuré sous les lampes doit pouvoir être répété au grand jour.',

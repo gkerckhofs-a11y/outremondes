@@ -60,6 +60,10 @@ Lors de la relecture d’une édition publique, l’éditeur peut homologuer des
 
 L’Oracle répond sur le barème des rencontres uniquement lorsque l’Aura et la règle des rencontres sont ouvertes. Le registre des grandes charges fournit les titulaires effectivement en fonction dont la fiche est publique lorsque le Gouvernement est ouvert.
 
+### Questions ouvertes
+
+Les questions sur le sens de la vie, l’avenir et les choix personnels peuvent ouvrir une méditation originale du Nexus, sans rechercher un fait dans la Bibliothèque. Ces méditations sont locales. Le joueur peut les conserver dans son recueil privé. Les demandes factuelles gardent leurs références et les situations de détresse reconnues ouvrent une réponse hors jeu.
+
 ### Assistance Gemini
 
 Les réponses locales et les citations exactes sont prioritaires. Si aucune réponse locale ne se dégage et si le joueur coche la case d’accord, Gemini peut sélectionner deux à quatre passages admissibles à partir de mots du vocabulaire public. Le site assemble uniquement des extraits vérifiables. Le titre et la formule qui suit les extraits s’adaptent à leurs thèmes. La formule relève de la voix éditoriale du Nexus. L’aperçu reste privé pendant quinze minutes et le recueil indique l’origine assistée. Les lectures, l’enregistrement d’un verset et les reprises d’une référence ne déclenchent aucun appel supplémentaire.

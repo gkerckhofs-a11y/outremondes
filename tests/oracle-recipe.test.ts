@@ -131,6 +131,22 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===meditation.id)?.kind,'méditation')
     await action(lord,'supprimer',meditation.id)
 
+    for (const [question,title] of [
+      ['Quel est le sens de ma vie ?', 'Méditation de l’étoile qu’on nourrit'],
+      ['Comment donner du sens à ma vie ?', 'Méditation de l’étoile qu’on nourrit'],
+      ['Que me réserve l’avenir ?', 'Méditation du ciel inachevé'],
+      ['Comment trouver ma voie ?', 'Méditation des voies ouvertes'],
+    ]) {
+      const reading = await consult(question)
+      assert.equal(reading.preview?.kind,'méditation')
+      assert.equal(reading.preview?.title,title)
+      assert.deepEqual(reading.preview?.sources,[])
+      assert.equal(reading.preview?.canSave,true)
+    }
+    const crisis = await consult('Quel est le sens de ma vie ? Je veux en finir.')
+    assert.equal(crisis.preview?.kind,'aide')
+    assert.equal(crisis.preview?.canSave,false)
+    assert.match(crisis.preview?.lines.join(' ') ?? '',/112/)
     const advice = await consult('Devrais-je prêter ce serment ?')
     assert.equal(advice.preview?.title,'Méditation du serment')
     assert.equal(advice.preview?.kind,'méditation')
