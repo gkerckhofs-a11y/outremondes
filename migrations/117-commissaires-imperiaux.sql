@@ -12,6 +12,7 @@ CREATE TABLE imperial_commissions (
   accepted_at timestamptz,
   published_at timestamptz,
   published_by uuid REFERENCES imperial_appointments,
+  reference_appointment uuid REFERENCES imperial_appointments,
   effective_at timestamptz,
   expires_at timestamptz,
   closed_at timestamptz,
@@ -19,6 +20,7 @@ CREATE TABLE imperial_commissions (
   CHECK (ends_on IS NULL OR starts_on IS NULL OR ends_on >= starts_on),
   CHECK ((closed_at IS NULL) = (closure IS NULL)),
   CHECK ((published_at IS NULL) = (published_by IS NULL) AND (published_at IS NULL) = (effective_at IS NULL)),
+  CHECK ((published_at IS NULL) = (reference_appointment IS NULL)),
   CHECK (published_at IS NULL OR accepted_at IS NOT NULL),
   CHECK (expires_at IS NULL OR expires_at > effective_at)
 );

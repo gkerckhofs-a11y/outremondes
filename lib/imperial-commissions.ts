@@ -12,6 +12,7 @@ export type Commission = {
   candidate: string
   candidate_account: string
   reference_office: Office
+  reference_name: string | null
   mission: string
   starts_on: string | null
   ends_on: string | null
@@ -33,7 +34,7 @@ export const ministersSql = `SELECT a.document,a.office,a.nominee person,a.nomin
   FROM imperial_appointments a JOIN (${memberSql}) m ON m.person=a.nominee AND m.account=a.nominee_account
   WHERE a.state='en fonction'`
 export const commissionSql = `SELECT c.*,to_char(c.starts_on,'YYYY-MM-DD') starts_on,to_char(c.ends_on,'YYYY-MM-DD') ends_on,
-  h.name house_name,n.sheet->>'nom' candidate_name,p.nominee proposer_person,
+  h.name house_name,n.sheet->>'nom' candidate_name,p.nominee proposer_person, ref_person.sheet->>'nom' reference_name,
   EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=c.candidate) AS deceased,
   (c.closed_at IS NULL AND c.effective_at<=now() AND (c.expires_at IS NULL OR c.expires_at>now())
    AND EXISTS(SELECT 1 FROM (${memberSql}) m WHERE m.person=c.candidate AND m.account=c.candidate_account
@@ -42,7 +43,9 @@ export const commissionSql = `SELECT c.*,to_char(c.starts_on,'YYYY-MM-DD') start
    AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=c.candidate)
    AND h.state IN ('historique','reconnu')) IS TRUE AS active
   FROM imperial_commissions c JOIN houses h ON h.id=c.house
-  JOIN people n ON n.id=c.candidate JOIN imperial_appointments p ON p.document=c.proposer`
+  JOIN people n ON n.id=c.candidate JOIN imperial_appointments p ON p.document=c.proposer
+  LEFT JOIN imperial_appointments ref ON ref.document=c.reference_appointment
+  LEFT JOIN people ref_person ON ref_person.id=ref.nominee`
 
 function demand(condition: unknown, detail: string): asserts condition {
   requireThat(condition,'commissariat',detail)
@@ -67,8 +70,8 @@ async function eligible(db: Db, house: string, account: string) {
 }
 
 export async function activeCommissionOpinions(db: Db, id: string) {
-  return rows<{ signer: string; office: Office; approved: boolean; reason: string | null; name: string }>(db,
-    `SELECT o.signer,m.office,o.approved,o.reason,m.name FROM imperial_commission_opinions o
+  return rows<{ signer: string; appointment: string; office: Office; approved: boolean; reason: string | null; name: string }>(db,
+    `SELECT o.signer,o.appointment,m.office,o.approved,o.reason,m.name FROM imperial_commission_opinions o
       JOIN (${ministersSql}) m ON m.document=o.appointment AND m.person=o.signer
       WHERE o.commission=$1 ORDER BY o.signed_at,o.signer`,[id])
 }
@@ -149,7 +152,9 @@ export async function imperialCommissionAction(db: Db, actor: Actor, f: Fields) 
       return
     } else if(operation==='publier') {
       demand(chancery && pending && dossier.accepted_at,'Le Chancelier publie les désignations acceptées.')
-      demand(commissionAgreed(await activeCommissionOpinions(db,id),dossier.reference_office),
+      const opinions=await activeCommissionOpinions(db,id)
+      const referent=opinions.find(o=>o.office===dossier.reference_office)
+      demand(referent && commissionAgreed(opinions,dossier.reference_office),
         'Deux signatures de ministres en exercice, dont celle du référent, sont requises. Une opposition reste à lever.')
       const target=await eligible(db,dossier.house,dossier.candidate_account)
       demand(target.person===dossier.candidate,'Le personnage désigné a changé.')
@@ -157,16 +162,16 @@ export async function imperialCommissionAction(db: Db, actor: Actor, f: Fields) 
         WHERE house=$1 AND published_at IS NOT NULL AND closed_at IS NULL AND expires_at<=now()`,[dossier.house])
       demand(!await one(db,`SELECT 1 FROM imperial_commissions WHERE house=$1
         AND published_at IS NOT NULL AND closed_at IS NULL`,[dossier.house]),'Un commissariat est déjà publié pour cette Maison.')
-      const published=await one(db,`UPDATE imperial_commissions SET published_at=now(),published_by=$2,
+      const published=await one(db,`UPDATE imperial_commissions SET published_at=now(),published_by=$2,reference_appointment=$3,
         effective_at=greatest(now(),starts_on::timestamp AT TIME ZONE 'Europe/Brussels'),
         expires_at=(ends_on+1)::timestamp AT TIME ZONE 'Europe/Brussels'
         WHERE id=$1 AND (ends_on IS NULL OR ends_on>=(now() AT TIME ZONE 'Europe/Brussels')::date)
-        RETURNING effective_at,expires_at`,[id,chancery.document])
+        RETURNING effective_at,expires_at`,[id,chancery.document,referent.appointment])
       demand(published,'La période de l’affectation est échue.')
       const date=(value: Date)=>value.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})
       const notice=[`Commissaire impérial : ${dossier.candidate_name}. Maison : ${dossier.house_name}.`,
         `Prise d’effet le ${date(published.effective_at)}${dossier.ends_on ? ' · Dernier jour : '+dossier.ends_on : ''}.`,
-        `Ministre référent : ${imperialOffices[dossier.reference_office].title}.`,dossier.mission,
+        `Ministre référent : ${imperialOffices[dossier.reference_office].title} · ${referent.name}.`,dossier.mission,
         'Mandat de représentation administrative. Le Conseil de la Maison peut en demander le réexamen.'].join('\n')
       const recipients=await rows<{ recipient:string }>(db,`INSERT INTO political_messages(id,author,recipient,title,body)
         SELECT gen_random_uuid(),$1,m.account,'Affectation d’un Commissaire impérial',$3 FROM (${memberSql}) m

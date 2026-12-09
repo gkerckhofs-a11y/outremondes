@@ -62,6 +62,8 @@ test('Commissariat : consentement, décision collégiale, publication, réexamen
     assert.notEqual(newAppointment,appointed)
     await act(chancellor,id,'publier')
     assert.equal((await dossier(id))?.active,true)
+    assert.equal((await dossier(id))?.reference_appointment,newAppointment)
+    assert.equal((await dossier(id))?.reference_name,'Capitaine Astrée')
     assert.deepEqual(new Set((await rows(db,`SELECT recipient FROM political_messages WHERE title='Affectation d’un Commissaire impérial'`))
       .map(row=>row.recipient)),new Set([f.lord.id,f.officer.id,f.other.id]))
     await assert.rejects(act(chancellor,id,'publier'),{code:'commissariat'})

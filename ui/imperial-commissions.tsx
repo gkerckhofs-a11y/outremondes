@@ -20,7 +20,7 @@ function CommissionTerms({ row }: { row: Commission }) {
   return <>
     <p>{row.candidate_name} · {status}</p>
     <p>{row.mission}</p>
-    <p>Ministre référent · {imperialOffices[row.reference_office].title}</p>
+    <p>Ministre référent · {imperialOffices[row.reference_office].title}{row.reference_name && ' · '+row.reference_name}</p>
     {(row.effective_at || row.starts_on || row.ends_on) && <p>
       {row.effective_at ? 'Prise d’effet le '+format(row.effective_at) : row.starts_on ? 'Prise d’effet prévue le '+row.starts_on : 'Prise d’effet à la publication'}
       {row.ends_on && ' · Dernier jour : '+row.ends_on}
@@ -87,6 +87,7 @@ export async function CommissionerDesk({ a }: { a:Actor }) {
         {pending && (chancellor || minister && row.proposer_person===viewer.person) &&
           <Command id={row.id} operation="retirer"><Btn quiet>Retirer la proposition</Btn></Command>}
         {minister && pending && row.accepted_at && <>
+          {!commissionAgreed(opinions,row.reference_office) && <p>La publication demande deux signatures, dont celle du référent. Toute opposition en cours doit être levée.</p>}
           <ul>{opinions.map(o=><li key={o.signer}>{o.name} · {o.approved?'accord':'opposition · '+o.reason}</li>)}</ul>
           {!own && <>
             <Command id={row.id} operation="signer"><Btn>Signer la désignation</Btn></Command>
