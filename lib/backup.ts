@@ -42,6 +42,7 @@ const individualMigrations = {
   '050-commandement-maison.sql': ['war_order_drafts'],
   '051-connexion-google-regie.sql': [],
   '111-conventions-matrimoniales.sql': [],
+  '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
   '114-duchesses-612.sql': [],
   '115-concubinage.sql': [],
