@@ -84,13 +84,14 @@ export default async function Screen({ params, searchParams }: Props) {
     return <LegalAccount actor={account} next={q.suite || '/accueil'} fingerprint={q.edition}/>
   }
   const privatePage = () => {
-    if (!a) {
+    const upgrade = route === 'regie' && a?.needsSecondFactor
+    if (!a || upgrade) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
         if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset'].includes(k))
           suite.set(k,v.slice(0,220))
       }
-      redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
+      redirect((!upgrade && restricted ? legalDesk : '/connexion')+'?suite=' +
         encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
     }
     return a

@@ -5,7 +5,7 @@ import { getAuth } from 'firebase-admin/auth'
 import { Secret, TOTP } from 'otpauth'
 import { googleStaffLogin } from '../lib/google-staff'
 import { login, passwordHash, session } from '../lib/auth'
-import { one, pool } from '../lib/db'
+import { allowed, one, pool } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { closeTestPool, startCluster } from './cluster'
 test('Google conserve le mandat Régie, le second facteur et le compte Outreciel existant', async (t) => {
@@ -27,6 +27,17 @@ test('Google conserve le mandat Régie, le second facteur et le compte Outreciel
     const request = {credential:'test-provider-token',code:totp.generate(),suite:'/regie/casting'}
     await assert.rejects(googleStaffLogin(request),{code:'accès'})
     await db.query("INSERT INTO mandates(account,role) VALUES($1,'régie')",[a!.id])
+    await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','arts')",[a!.id])
+    const password = 'm0t de passe de recette'
+    const playerLogin = await login({email,password,suite:'/jeu/oracle'})
+    assert.equal(playerLogin.dest,'/jeu/oracle')
+    const player = await session(playerLogin.raw)
+    assert.equal(player?.id,a!.id)
+    assert.equal(player?.elevated,false)
+    assert.equal(player?.needsSecondFactor,true)
+    assert.equal(await allowed(db,player!,'régie'),false)
+    assert.equal(await allowed(db,player!,'éditer','arts'),false)
+    await assert.rejects(login({email,password,suite:'/regie'}),{code:'second_facteur'})
     for(const candidate of [null,{...authToken,email_verified:false},{...authToken,auth_time:now-600},{...authToken,firebase:{...authToken.firebase,sign_in_provider:'password'}}]){
       payload=candidate
       await assert.rejects(googleStaffLogin(request),{code:'accès'})
@@ -42,6 +53,7 @@ test('Google conserve le mandat Régie, le second facteur et le compte Outreciel
     await assert.rejects(googleStaffLogin({...request,code:totp.generate({timestamp:Date.now()+30000})}),{code:'accès'})
     const pass=await login({email,password:'m0t de passe de recette',code:totp.generate({timestamp:Date.now()+30000}),suite:'/regie'})
     assert.equal((await session(pass.raw))?.elevated,true)
+    assert.equal((await session(pass.raw))?.needsSecondFactor,false)
     assert.equal((await one(db,'SELECT count(*)::int AS account_count, max(google_subject) AS bound FROM accounts'))?.bound,'google-fixture-id')
   } finally {
     await closeTestPool(pool())

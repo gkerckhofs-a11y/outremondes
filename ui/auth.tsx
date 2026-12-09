@@ -1,4 +1,4 @@
-import { safePath } from '../lib/db'
+import { isRegieDestination, safePath } from '../lib/db'
 import { googleStaffConfig } from '../lib/google-staff-config'
 import { GoogleStaffSignIn } from './google-staff-sign-in'
 import { legalRecipe } from '../lib/legal-access'
@@ -6,7 +6,8 @@ import { LegalCheckboxes } from './legal'
 import { Btn, Form, Input, Page, Panel, type Search } from './shared'
 export function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
-  const google = path === 'connexion' && /^\/regie(?:[/?#]|$)/u.test(suite) ? googleStaffConfig() : null
+  const regie = path === 'connexion' && isRegieDestination(suite)
+  const google = regie ? googleStaffConfig() : null
   if (path === 'inscription')
     return (
       <Page
@@ -52,7 +53,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
     )
   if (path === 'connexion')
     return (
-      <Page title="Se connecter" kicker="Accès au portail">
+      <Page title={regie ? 'Se connecter à la Régie' : 'Se connecter'} kicker="Accès au portail">
         <div className="narrow">
           {google && <Panel title="Connexion Régie"><GoogleStaffSignIn config={google} suite={suite} /></Panel>}
           <Panel>
@@ -71,17 +72,16 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
                 auto="current-password"
                 required
               />
-              <details>
-                <summary>Compte avec authentification renforcée</summary>
-                <Input name="code" label="Code de votre application" auto="one-time-code" max={6} />
-              </details>
+              {regie && <Input name="code" label="Code de votre application d’authentification" auto="one-time-code" max={6} />}
               <Btn>Se connecter</Btn>
             </Form>
             <p>
               <a href="/mot-de-passe-oublie">Mot de passe oublié</a> ·{' '}
               <a href={'/confirmer-compte?suite='+encodeURIComponent(suite)}>Renvoyer le lien de confirmation</a>
             </p>
-            <a href={'/inscription?suite=' + encodeURIComponent(suite)}>Créer un compte gratuit</a>
+            {regie
+              ? <a href="/connexion">Connexion à l’espace joueur</a>
+              : <a href={'/inscription?suite=' + encodeURIComponent(suite)}>Créer un compte gratuit</a>}
           </Panel>
         </div>
       </Page>

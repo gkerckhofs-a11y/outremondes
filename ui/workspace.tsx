@@ -423,7 +423,7 @@ function InviteContributor({ people, field, label, choice, button, values, back 
 
 export async function Contributions({ a, q }: { a: Actor; q: Search }) {
   const db = pool(),
-    perms = await rows(db, "SELECT scope FROM mandates WHERE account=$1 AND role='éditer'", [a.id]),
+    perms = a.needsSecondFactor ? [] : await rows(db, "SELECT scope FROM mandates WHERE account=$1 AND role='éditer'", [a.id]),
     scopes = perms.map((s) => s.scope)
   const p = await getPerson(db, a.id)
   if (p?.state !== 'actif' && !scopes.length)
