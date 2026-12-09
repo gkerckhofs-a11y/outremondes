@@ -1,9 +1,7 @@
-name: Archive des sources publiées
+name: Archive vérifiée des accès d’Outreciel
 on:
   push:
-    tags: ['firebase/build-*']
-  pull_request:
-    paths: ['.github/workflows/archive-publication.yml']
+    branches: [archive-regie-admissions]
 permissions:
   contents: read
 jobs:
@@ -13,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: 'e00b0a3ce18508ebe9c85459afad9408b1bf3330'
       - name: Exporter les fichiers suivis du commit
         shell: bash
         run: |
@@ -61,8 +60,7 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag'
         with:
-          name: sources-${{ github.sha }}
+          name: sources-e00b0a3ce18508ebe9c85459afad9408b1bf3330
           path: ${{ runner.temp }}/archive-outreciel/
           if-no-files-found: error
