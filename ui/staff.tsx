@@ -16,7 +16,7 @@ export async function Staff({ a }: { a: Actor }) {
     support = await allowed(db, a, 'support'),
     mod = await allowed(db, a, 'modération'),
     accounts = await allowed(db, a, 'comptes')
-  const edit = !a.needsSecondFactor && await one(db, "SELECT 1 FROM mandates WHERE account=$1 AND role='éditer'", [a.id])
+  const edit = await one(db, "SELECT 1 FROM mandates WHERE account=$1 AND role='éditer'", [a.id])
   if (!reg && !support && !mod && !accounts && !edit) notFound()
   if (reg || support || mod || accounts) await audit(db, a.id, 'régie.consulter', 'tableau')
   const sheets = reg

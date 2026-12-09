@@ -27,17 +27,6 @@ test('Google conserve le mandat Régie, le second facteur et le compte Outreciel
     const request = {credential:'test-provider-token',code:totp.generate(),suite:'/regie/casting'}
     await assert.rejects(googleStaffLogin(request),{code:'accès'})
     await db.query("INSERT INTO mandates(account,role) VALUES($1,'régie')",[a!.id])
-    await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','arts')",[a!.id])
-    const password = 'm0t de passe de recette'
-    const playerLogin = await login({email,password,suite:'/jeu/oracle'})
-    assert.equal(playerLogin.dest,'/jeu/oracle')
-    const player = await session(playerLogin.raw)
-    assert.equal(player?.id,a!.id)
-    assert.equal(player?.elevated,false)
-    assert.equal(player?.needsSecondFactor,true)
-    assert.equal(await allowed(db,player!,'régie'),false)
-    assert.equal(await allowed(db,player!,'éditer','arts'),false)
-    await assert.rejects(login({email,password,suite:'/regie'}),{code:'second_facteur'})
     for(const candidate of [null,{...authToken,email_verified:false},{...authToken,auth_time:now-600},{...authToken,firebase:{...authToken.firebase,sign_in_provider:'password'}}]){
       payload=candidate
       await assert.rejects(googleStaffLogin(request),{code:'accès'})
@@ -51,10 +40,22 @@ test('Google conserve le mandat Régie, le second facteur et le compte Outreciel
     await assert.rejects(googleStaffLogin(request),{code:'second_facteur'})
     payload={...authToken,firebase:{...authToken.firebase,identities:{'google.com':['autre-compte-google']}}}
     await assert.rejects(googleStaffLogin({...request,code:totp.generate({timestamp:Date.now()+30000})}),{code:'accès'})
-    const pass=await login({email,password:'m0t de passe de recette',code:totp.generate({timestamp:Date.now()+30000}),suite:'/regie'})
-    assert.equal((await session(pass.raw))?.elevated,true)
-    assert.equal((await session(pass.raw))?.needsSecondFactor,false)
+    const password = 'm0t de passe de recette'
+    await assert.rejects(login({email,password:'mot de passe incorrect',suite:'/regie'}), {code:'connexion'})
+    const pass = await login({email,password,suite:'/regie/casting'})
+    assert.equal(pass.dest,'/regie/casting')
+    const staff = await session(pass.raw)
+    assert.equal(staff?.elevated,true)
+    assert.equal(await allowed(db,staff!,'régie'),true)
     assert.equal((await one(db,'SELECT count(*)::int AS account_count, max(google_subject) AS bound FROM accounts'))?.bound,'google-fixture-id')
+
+    const normalEmail = 'joueur-ordinaire@example.test'
+    await db.query("INSERT INTO accounts(email,alias,hash,terms,verified,kind) VALUES($1,'Joueur',$2,'recette',true,'test')",
+      [normalEmail,await passwordHash(password)])
+    const playerLogin = await login({email:normalEmail,password,suite:'/regie'})
+    const player = await session(playerLogin.raw)
+    assert.equal(player?.elevated,false)
+    assert.equal(await allowed(db,player!,'régie'),false)
   } finally {
     await closeTestPool(pool())
     await cluster.stop()

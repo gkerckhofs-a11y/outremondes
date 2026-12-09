@@ -11,7 +11,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ work
   await checkCampaign()
   const actor = await session(req.cookies.get('om_session')?.value)
   if(!actor)return miss()
-  const data = await editionImageBytes(pool(),work,Number(version),Number(position),actor.id,editorial,!actor.needsSecondFactor)
+  const data = await editionImageBytes(pool(),work,Number(version),Number(position),actor?.id || null,editorial)
   return data ? new Response(new Uint8Array(data.bytes),{headers:{
     'Content-Type':'image/webp','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
   }}) : miss()

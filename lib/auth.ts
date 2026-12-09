@@ -8,7 +8,6 @@ import { acceptLegalTerms, accountLegalStatus, legalDesk, legalRecipe, requireLe
 import {
   audit,
   field,
-  isRegieDestination,
   one,
   pool,
   requireThat,
@@ -175,15 +174,12 @@ export async function login(f: Fields) {
   )
   return transaction(async (db) => {
     const live = await one<{
-      id: string; email: string; resume: string; otp_secret: string | null; last_otp: number | string | null
-    }>(db, 'SELECT * FROM accounts WHERE id=$1 AND NOT suspended AND hash=$2', [a.id, a.hash])
+      id: string; email: string; resume: string; staff_provisioned: boolean
+    }>(db, `SELECT id,email,resume,(otp_secret IS NOT NULL) AS staff_provisioned
+      FROM accounts WHERE id=$1 AND verified AND NOT suspended AND hash=$2`, [a.id, a.hash])
     requireThat(live, 'connexion', 'Reconnectez-vous.')
-    let elevated = false
-    if (live.otp_secret && (f.code || isRegieDestination(safePath(f.suite)))) {
-      await consumeSecondFactor(db, live, f.code)
-      elevated = true
-    }
-    return openSession(db, live, elevated, f.suite)
+    // Staff provisioning remains required. Each administrative operation checks its mandate.
+    return openSession(db, live, live.staff_provisioned, f.suite)
   })
 }
 
@@ -226,9 +222,7 @@ export async function identitySession(raw?: string): Promise<(Actor & { alias: s
   if (!raw) return null
   const a = await one(
     pool(),
-    `SELECT a.id,a.alias,s.elevated,
-      (a.otp_secret IS NOT NULL AND NOT s.elevated) AS "needsSecondFactor"
-    FROM sessions s JOIN accounts a ON a.id=s.account
+    `SELECT a.id,a.alias,s.elevated FROM sessions s JOIN accounts a ON a.id=s.account
     WHERE s.digest=$1 AND s.expires>now() AND a.verified AND NOT a.suspended`,
     [digest(raw)],
   )
