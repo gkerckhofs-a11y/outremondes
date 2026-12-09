@@ -1,3 +1,4 @@
+import { SacredBooks } from './sacred-books'
 import { oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice } from '../lib/oracle-sanctuary'
 import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
 import { rooms } from '../lib/court'
@@ -48,8 +49,10 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
     <nav className="oracle-tabs" aria-label="L’Oracle">
       <a href={oraclePath} aria-current={collection ? undefined : 'page'}>Interroger</a>
       <a href={oraclePath+'?vue=versets'} aria-current={collection ? 'page' : undefined}>Mon recueil</a>
-      <a href="/bibliotheque/ecritures">Saintes Écritures</a>
-      <a href={revelationsPath}>Livre des Révélations</a>
+      {collection && <>
+        <a href="/bibliotheque/ecritures">Saintes Écritures</a>
+        <a href={revelationsPath}>Livre des Révélations</a>
+      </>}
       <a href="/aide">Aide hors jeu</a>
     </nav>
     {collection ? <Panel title="Mon recueil">
@@ -96,6 +99,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
             </section>)}
           </div>
         </Panel>
+        <SacredBooks revelations />
         <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
           <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
           <p>Hors jeu. L’Oracle est un personnage fictif. La lecture des textes et la consultation locale restent gratuites. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>

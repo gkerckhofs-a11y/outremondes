@@ -1,3 +1,4 @@
+import { SacredBooks } from './sacred-books'
 import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
@@ -749,13 +750,14 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         ) : !filter && (
           <nav className="library-shortcuts" aria-label="Accès directs">
             <a href="/bibliotheque/mondes">Livres du Monde</a>
-            {process.env.OUTRECIEL_V51_EDITORIAL==='1'&&<a href="/bibliotheque/ecritures">Saintes Écritures du Souffle</a>}
             <a href="/bibliotheque/wiki">Wiki par compétence</a>
             <a href="/regles">Règles du jeu</a>
             <a href="/bibliotheque/lignages">Lignages</a>
             <a href="/regles/lexique">Lexique</a>
           </nav>
         )}
+        {!filter && !term && process.env.OUTRECIEL_V51_EDITORIAL==='1' &&
+          <SacredBooks revelations={Boolean(a && (await revelationAccess(db,a))?.reader)} />}
         {filter === 'mondes' && !term && <ImperialArms />}
         {!filter && !term && (
           <figure className="library-hero">

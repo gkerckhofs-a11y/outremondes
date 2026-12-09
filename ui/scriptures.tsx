@@ -1,3 +1,4 @@
+import { SacredBookCover } from './sacred-books'
 import { notFound } from 'next/navigation'
 import { findScriptures, scriptureHref, traditions, type Tradition } from '../lib/scriptures'
 import { Page, Panel, type Search } from './shared'
@@ -18,6 +19,7 @@ export function Scriptures({ q, revelations=false }: { q:Search;revelations?:boo
     <p className="scriptures-tools"><a href="/bibliotheque/monde-3">Lire le Livre du Souffle et ses commentaires historiques</a>
       {' · '}<a href="/bibliotheque/ecritures?impression=1">Édition intégrale imprimable</a>
       {print&&<ScripturePrint/>}</p>
+    {!print&&<SacredBookCover volume="scriptures" />}
     {!print&&<nav className="actions" aria-label="Grande Bibliothèque">
       <a href="/bibliotheque">Grande Bibliothèque</a>
       {revelations && <a href="/bibliotheque/revelations">Livre des Révélations</a>}

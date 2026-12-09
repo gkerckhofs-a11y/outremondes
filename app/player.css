@@ -353,3 +353,49 @@
 .oracle-preferences summary {
   cursor: pointer;
 }
+
+.sacred-books > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.sacred-books a {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: .45rem;
+}
+.sacred-book-cover {
+  --leather: #202a3f;
+  --gilding: #c9ab72;
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 13rem);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: .3rem double var(--gilding);
+  border-inline-start-width: .8rem;
+  border-radius: .28rem .65rem .65rem .28rem;
+  background: var(--leather);
+}
+.sacred-book-cover.revelations {
+  --leather: #432334;
+  --gilding: #bb9c92;
+}
+.sacred-book-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .8;
+}
+.sacred-book-cover::after {
+  position: absolute;
+  inset: .35rem;
+  border: 1px solid var(--gilding);
+  content: '';
+  pointer-events: none;
+}
+@media print {
+  .sacred-book-cover { display: none; }
+}

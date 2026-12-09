@@ -1,3 +1,4 @@
+import { SacredBookCover } from './sacred-books'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { pool, type Actor } from '../lib/db'
@@ -42,6 +43,7 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
       <a href={path}>{staff ? 'Dossiers à la Régie' : 'Révélations publiées'}</a>
       {!staff && <><a href={path+'?vue=dossiers'}>Mes dossiers</a><a href={oraclePath+'?vue=versets'}>Mon recueil</a><a href="/bibliotheque/ecritures">Saintes Écritures</a><a href="/bibliotheque">Grande Bibliothèque</a></>}
     </nav>
+    {!staff && !editing && !q.verset && <SacredBookCover volume="revelations" />}
     {q.verset && <Panel title="Soumettre un verset">{ownVerse ? <>
       <OracleVerse {...ownVerse}/>
       <Form action="révélation-oracle" back={path+'?verset='+q.verset} values={{operation:'soumettre',id:randomUUID(),verset:q.verset}}>
