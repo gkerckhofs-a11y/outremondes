@@ -60,7 +60,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
           <p>Les réponses proviennent des textes de référence et des versets éditoriaux d’Outreciel. Votre question est traitée sur le site. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
           {gemini && <p>Avec votre accord, Google Gemini traite en Europe des mots-clés issus du vocabulaire public du jeu et les passages pertinents de la Bibliothèque. Le texte de votre question et votre compte restent sur le site. Les réponses assistées par IA portent une mention.</p>}
           <p>La consultation ne coûte ni crédit ni Aura. Les consultations peuvent être suspendues.</p>
-          <a href="/confidentialite">Politique de confidentialité</a>
+          <a href="/confidentialite#article-11">Politique de confidentialité</a>
         </details>
         {suspended ? <p>Les nouvelles consultations sont suspendues. Vos versets conservés restent disponibles.</p> : <>
         <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
