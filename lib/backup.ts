@@ -413,7 +413,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
         ? compatible.map(record => ({...(record as object),description:''}))
         : t==='frontier_colonies_v51' && pending.includes('091-chantier-embarque-v51.sql')
-          ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false})) : compatible
+          ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false}))
+          : t==='oracle_verses' && pending.includes('120-oracle-corpus.sql')
+            ? compatible.map(record=>({...(record as object),kind:'simulation'})) : compatible
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],

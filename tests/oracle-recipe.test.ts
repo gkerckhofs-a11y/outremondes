@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { readFile, readdir } from 'node:fs/promises'
+import pg from 'pg'
 import { books } from '../lib/catalogue'
 import { scriptures } from '../lib/scriptures'
-import { snapshot } from '../lib/backup'
+import { restore, snapshot } from '../lib/backup'
 import { one, pool, transaction, type Fields } from '../lib/db'
 import { acceptLegalTerms, legalFingerprint } from '../lib/legal-access'
 import { oracleCorpus } from '../lib/oracle-corpus'
@@ -71,6 +73,27 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     const copy = await snapshot(db)
     assert.equal(copy.data.oracle_verses.length,1)
     assert.equal(Object.hasOwn(copy.data,'oracle_previews'),false)
+
+    const restored = await startCluster(), destination = new pg.Pool({connectionString:restored.url})
+    try {
+      await destination.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
+      for (const migration of (await readdir('migrations')).filter(n=>n.endsWith('.sql')).sort()) {
+        await destination.query(await readFile('migrations/'+migration,'utf8'))
+        await destination.query('INSERT INTO migrations(name) VALUES($1)',[migration])
+      }
+      await destination.query("INSERT INTO campaign(kind) VALUES('test')")
+      const earlier = {
+        ...copy, migrations:copy.migrations.filter(n=>n!=='120-oracle-corpus.sql'),
+        data:{ ...copy.data, oracle_verses:copy.data.oracle_verses.map(raw => {
+          const verse = { ...raw as Record<string,unknown> }
+          delete verse.kind
+          return verse
+        }) },
+      }
+      await restore(destination,earlier)
+      assert.deepEqual((await oracleRecueil(destination,lord.person))[0],verses[0])
+    } finally { await closeTestPool(destination); await restored.stop() }
+
 
     const consult = async (question: string) => {
       const id = randomUUID()
