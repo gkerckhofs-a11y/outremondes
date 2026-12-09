@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { cookies } from 'next/headers'
 import { checkCampaign, one, pool, rows } from '../lib/db'
 import { session } from '../lib/auth'
+import { legalRecipe } from '../lib/legal-access'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/source-sans-3/latin-400.css'
@@ -79,8 +80,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <span>Un jeu de rôle du Ludificateur</span>
         <nav aria-label="Pied de page">
           {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Impérium</a><a href="/aide">Aide</a></>:<a href="/contact">Contact</a>}
+          {a && legalRecipe() && <a href="/contact">Contact</a>}
           <a href="/offres">Gratuité</a>
-          <a href="/conditions">Conditions</a>
+          <a href="/conditions">Conditions d’utilisation</a>
           <a href="/confidentialite">Confidentialité</a>
           <a href="/securite">Sécurité</a>
           <a href="/regie">Régie</a>

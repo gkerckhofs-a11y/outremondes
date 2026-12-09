@@ -1,3 +1,5 @@
+import { ordinationTrainingSkills } from './souffle-ordinations'
+import { souffleEnabled } from './souffle-offices'
 import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { civil, current, hasMandate, mayContact, profile, skillName, uuid, writing, type Professional } from './professional'
 import { economyTest } from './economy-ledger'
@@ -42,7 +44,9 @@ export async function lesson(db: Db, p: Professional, f: Fields) {
   const l = await one(db, 'SELECT * FROM pro_lessons WHERE id=$1', [id])
   if (f.operation === 'solliciter') {
     const offer = await one(db, "SELECT * FROM pro_listings WHERE id=$1 AND active AND kind='formation'", [uuid(f.annonce)])
-    requireThat(offer && offer.person !== p.id && await hasMandate(db, offer.person, 'enseigner', offer.skill) && !p.skills.includes(civil(offer.skill)) && await mayContact(db, p.id, offer.person), 'formation', 'Cette formation est indisponible.')
+    const knownTraining = offer && p.profession==='DESSERVANT' &&
+      ordinationTrainingSkills.includes(offer.skill) && await souffleEnabled(db)
+    requireThat(offer && offer.person !== p.id && await hasMandate(db, offer.person, 'enseigner', offer.skill) && (!p.skills.includes(civil(offer.skill)) || knownTraining) && await mayContact(db, p.id, offer.person), 'formation', 'Cette formation est indisponible.')
     const subject = field(f, 'objet', 600), format = f.format
     requireThat(['à distance', 'en présence', 'travail accompagné'].includes(format), 'formation', 'Choisissez une forme de transmission.')
     if (l) {

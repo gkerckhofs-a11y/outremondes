@@ -14,6 +14,7 @@
     "dynasties:612": "node --env-file-if-exists=.env.local --import tsx scripts/dynasties-612.ts",
     "db:local": "node scripts/local-db.mjs",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts migrate",
+    "audit:atlas-v51": "node --env-file-if-exists=.env.local --import tsx scripts/audit-atlas-v51.ts",
     "db:expire": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts expire",
     "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts seed",
     "db:backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.ts",

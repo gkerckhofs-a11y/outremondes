@@ -7,10 +7,18 @@ const transit = (id: string) => 'transit:' + id
 function cargo(f: Record<string, unknown>) {
   return { V: Number(f.v), A: Number(f.a), N: Number(f.n) }
 }
+const acceptsFreight = `b.controller=$1 AND (b.holder=$1 OR (b.holder IS NULL AND EXISTS(
+  SELECT FROM frontier_colonies_v51 p WHERE p.world=b.id AND p.house=$1 AND p.state='chantier')))`
+
+export async function localFreightDepots(db:Db,house:string) {
+  return rows<{id:string;name:string;system_name:string;source:boolean}>(db,`SELECT b.id,b.name,b.system_name,coalesce(b.holder=$1,false) AS source
+    FROM fiefs b WHERE ${acceptsFreight} ORDER BY b.system_name,b.name,b.id`,[house])
+}
+
 async function route(db: Db, house: string, origin: string, destination: string) {
   return one(db, `SELECT a.name start,b.name finish FROM fiefs a JOIN fiefs b ON b.system_name=a.system_name
     WHERE a.id=$2 AND b.id=$3 AND a.id<>b.id AND a.holder=$1 AND a.controller=$1
-    AND b.holder=$1 AND b.controller=$1`, [house, origin, destination])
+    AND ${acceptsFreight}`, [house, origin, destination])
 }
 export async function freightList(db: Db, house: string) {
   return rows(db, `SELECT c.*,a.name start,b.name finish FROM eco_freight c JOIN fiefs a ON a.id=c.origin
@@ -81,7 +89,7 @@ export async function resolveFreight(db: Db, cycle: number) {
       continue
     }
     const { used, cap } = await storage(db, f.destination, cycle)
-    const accepts = await one(db, 'SELECT 1 FROM fiefs WHERE id=$1 AND holder=$2 AND controller=$2', [f.destination, f.house])
+    const accepts = await one(db, `SELECT 1 FROM fiefs b WHERE b.id=$2 AND ${acceptsFreight}`, [f.house, f.destination])
     if (!accepts || materials.some(k => used[k] + lot[k] > cap[k])) {
       result.résultat = accepts ? 'En attente de place pour la cargaison entière' : 'En attente de droit de dépôt'
       await db.query('UPDATE eco_freight SET reason=$2 WHERE id=$1', [f.id, result.résultat])

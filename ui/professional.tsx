@@ -1,3 +1,9 @@
+import { SouffleTreasuryDesk } from './souffle-treasuries'
+import { SouffleOrdinations } from './souffle-ordinations'
+import { SoufflePollDesk, SoufflePollOffice } from './souffle-polls'
+import { SouffleDesk, SouffleOffice } from './souffle-offices'
+import { souffleEnabled } from '../lib/souffle-offices'
+import { CollectiveMissionOffice } from './collective-missions'
 import { SalonDesk, SalonOffice, ReadingSheet } from './professional-salons'
 import { HonorsDesk, HonorsOffice } from './professional-awards'
 import { LettersDesk, LettersOffice } from './professional-secrets'
@@ -14,15 +20,17 @@ import { Act, at, Note } from './professional-common'
 import { ProfessionalMarket, ProfessionalOrders } from './professional-market'
 import { EvidenceReview, ProfessionalLearning } from './professional-learning'
 import { ArtsDesk, ExplorationDesk, GuildDesk } from './professional-societies'
+import { lineageOfficePath, lineagePractitioner, lineageRecipe, workshopPath } from '../lib/lineage-workshop'
 import { ActivityBalance } from './individual-treasury'
 
-const areas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
+const professionalAreas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
 export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
   if (!await economyTest(db)) notFound()
   const p = await one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [a.id])
   if (!p) return <Page title="Comptoirs professionnels" room={rooms.guildes}><Panel>Rejoignez une Maison avec votre personnage actif pour accéder aux Comptoirs.</Panel></Page>
   const cycle = await latestCycle(db), view = q.vue || 'annuaire'
+  const areas = {...professionalAreas,...(await souffleEnabled(db)?{souffle:'Institutions du Souffle'}:{})}
   if (!Object.hasOwn(areas, view)) notFound()
   if (view === 'salons' && q.fiche === 'papier') return <ReadingSheet p={p} id={q.support || ''} />
   const [points, paPrices] = cycle ? await Promise.all([
@@ -31,13 +39,13 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const slot = cycle && !points ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée' AND pa_cost IS NULL", [p.id, cycle.number]) : null
   const desk = { p, a, cycle, paPrices }
   return <Page title="Comptoirs professionnels" kicker={p.name} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
-    <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a></nav>
+    <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</nav>
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points ? <ActivityBalance points={points} /> : <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
     <details className="pro-mobile-nav"><summary>Rubriques · {areas[view as keyof typeof areas]}</summary><nav className="pro-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav></details>
     <nav className="pro-nav pro-wide-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav>
-    {view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><p><a href="/jeu/illustrations-militaires#chevalet">Illustrer une légion ou une flotte</a></p><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
+    {view === 'souffle' ? <><SouffleDesk p={p}/><SouffleOrdinations p={p}/><SouffleTreasuryDesk p={p} cycle={cycle}/><SoufflePollDesk p={p} cycle={cycle}/></> : view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><p><a href="/jeu/illustrations-militaires#chevalet">Illustrer une légion ou une flotte</a></p><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
   </Page>
 }
 export async function ProfessionalOffice({ a }: { a: Actor }) {
@@ -51,8 +59,8 @@ export async function ProfessionalOffice({ a }: { a: Actor }) {
   const charges = await rows(db, `SELECT m.*,coalesce(p.sheet->>'nom','Personnage') name FROM pro_mandates m JOIN people p ON p.id=m.person
     WHERE active AND until_at>now() ORDER BY name,role,scope`)
   return <Page title="Greffe des professions" kicker="Campagne d’essai" room={rooms.guildes}>
-    <nav className="subnav"><a href="/regie/economie">Cycles et bilans à blanc</a><a href="/regie">Retour à la régie</a></nav>
-    <Panel title="Mandats professionnels">{charges.map(m => <p key={m.person + m.role + m.scope}>{m.name} · {m.role} · {guilds[m.scope] || chapters[m.scope] || skillName(m.scope)} · {m.source}</p>)}
+    <nav className="subnav"><a href="/regie/economie">Cycles et bilans à blanc</a><a href="/regie">Retour à la régie</a>{await lineageRecipe(db) && <a href={lineageOfficePath}>Archives généalogiques</a>}</nav>
+    <CollectiveMissionOffice/><SouffleOffice/><SoufflePollOffice/><Panel title="Mandats professionnels">{charges.map(m => <p key={m.person + m.role + m.scope}>{m.name} · {m.role} · {guilds[m.scope] || chapters[m.scope] || skillName(m.scope)} · {m.source}</p>)}
       {people.length > 0 && <details className="record"><summary>Consigner ou retirer un mandat</summary>{(['admettre', 'enseigner', 'attester', 'examiner', 'trésor-guilde', 'maître-chevalier', 'garde-chapitre'] as const).map(role =>
         <details className="record" key={role}><summary>{({ admettre: 'Admissions de guilde', enseigner: 'Transmission du savoir', attester: 'Attestation des réalisations', examiner: 'Examen des maîtrises', 'trésor-guilde': 'Trésorerie de guilde', 'maître-chevalier': 'Noviciat chevaleresque', 'garde-chapitre': 'Garde du chapitre' })[role]}</summary>
           <Act staff op="mandat" values={{ charge: role }} label="Enregistrer l’acte"><Select name="personne" label="Titulaire" items={people.map(p => [p.id, p.name])} required />

@@ -43,7 +43,7 @@ export async function Registry({ a }: { a: Actor }) {
   return (
     <Page title="Registre généalogique impérial" kicker="Lignages de l’Imperium">
       <nav className="actions"><a href="/bibliotheque/lignages">Consulter les lignages publics</a>
-        </nav>
+        <a href="/jeu/lignages">Ouvrir l’Atelier des lignages</a></nav>
       <Panel title="Actes qui vous concernent">
         {!links.length && <Empty>Aucun dossier à examiner.</Empty>}
         {links.map((l) => (

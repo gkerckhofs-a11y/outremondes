@@ -56,9 +56,8 @@ export async function eventFields(db: Db, a: GuestActor, f: Fields) {
     fees: field(f, 'frais', 200, false),
   }
 }
-export async function createEvent(db: Db, a: GuestActor, f: Fields) {
-  const x = await eventFields(db, a, f),
-    id = randomUUID()
+export async function createEvent(db: Db, a: GuestActor, f: Fields, id: string = randomUUID()) {
+  const x = await eventFields(db, a, f)
   await db.query(
     'INSERT INTO social_receptions(id,host,kind,title,invitation,starts_at,practical) VALUES($1,$2,$3,$4,$5,$6,$7)',
     [id, a.id, f.format, x.title, x.invitation, x.start, x.practical]
@@ -177,11 +176,37 @@ async function removeArrangements(db: Db, id: string, account: string | null) {
     [id, account]
   )
 }
+export async function finishEncounter(db: Db, id: string, title: string, managed: boolean, cancel: boolean, report: string) {
+  if (cancel) {
+    await removeArrangements(db, id, null)
+    await db.query('UPDATE social_receptions SET cancelled=true WHERE id=$1', [id])
+    await db.query('UPDATE aura_meeting_seals SET revoked=true,revoked_at=now() WHERE event=$1 AND NOT revoked', [id])
+    if (managed) {
+      await db.query("UPDATE rp_event_editions_v51 SET state='withdrawn' WHERE event=$1 AND state IN ('submitted','draft')", [id])
+      await db.query(`INSERT INTO notifications(account,body)
+        SELECT DISTINCT p.account,$2 FROM rp_event_interests_v51 i JOIN people p ON p.id=i.person
+        WHERE i.event=$1 AND p.account IS NOT NULL AND NOT EXISTS(SELECT FROM social_guests g
+          WHERE g.reception=$1 AND g.guest=p.account AND g.reply IN ('invité','accepté','place proposée','en attente','à confirmer','demande'))`,
+        [id,'Rendez-vous RP annulé · '+title])
+    }
+  }
+  await db.query(
+    'UPDATE gn_events SET state=$2,report=$3,revision=revision+1,paused=false WHERE event=$1',
+    [id,cancel ? 'annulé' : 'clos',report])
+  await db.query("UPDATE gn_windows SET state='close' WHERE state<>'close' AND mission IN (SELECT id FROM gn_missions WHERE event=$1)",[id])
+  await db.query(
+    `INSERT INTO notifications(account,body) SELECT guest,$2 FROM social_guests WHERE reception=$1 AND reply IN ('invité','accepté','place proposée','en attente','à confirmer','demande')`,
+    [id,(cancel ? 'Annulation · ' : 'Clôture · ')+title])
+}
+
 export async function manageEvent(db: Db, a: GuestActor, v: EventView, f: Fields) {
   const { e, host, live, admitted, reply, power } = v,
     id = e.event,
     op = f.operation
   if (op === 'publier' || op === 'modifier' || op === 'annuler' || op === 'clore') {
+    const managed = await one(db, 'SELECT 1 FROM rp_event_editions_v51 WHERE event=$1 LIMIT 1', [id])
+    requireThat(!managed || op==='annuler' || op==='clore', 'rendez-vous',
+      'Utilisez le suivi de la proposition pour soumettre cette annonce à la Régie.')
     requireThat(
       host && ['brouillon', 'publié'].includes(e.state),
       'hôte',
@@ -260,22 +285,8 @@ export async function manageEvent(db: Db, a: GuestActor, v: EventView, f: Fields
       if (live && !material) await offerNext(db, id, x.cap)
     } else {
       const cancel = op === 'annuler'
-      if (cancel) {
-        await removeArrangements(db, id, null)
-        await db.query('UPDATE social_receptions SET cancelled=true WHERE id=$1', [id])
-      } else requireThat(live && e.begun, 'clôture', 'La rencontre doit avoir commencé.')
-      await db.query(
-        'UPDATE gn_events SET state=$2,report=$3,revision=revision+1,paused=false WHERE event=$1',
-        [id, cancel ? 'annulé' : 'clos', field(f, 'bilan', 1800, false)]
-      )
-      await db.query(
-        "UPDATE gn_windows SET state='close' WHERE state<>'close' AND mission IN (SELECT id FROM gn_missions WHERE event=$1)",
-        [id]
-      )
-      await db.query(
-        `INSERT INTO notifications(account,body) SELECT guest,$2 FROM social_guests WHERE reception=$1 AND reply IN ('invité','accepté','place proposée','en attente','à confirmer','demande')`,
-        [id, (cancel ? 'Annulation · ' : 'Clôture · ') + e.title]
-      )
+      if (!cancel) requireThat(live && e.begun, 'clôture', 'La rencontre doit avoir commencé.')
+      await finishEncounter(db,id,e.title,Boolean(managed),cancel,field(f,'bilan',1800,false))
     }
     await audit(db, a.id, 'rencontre.' + op, id)
     return eventUrl(id)

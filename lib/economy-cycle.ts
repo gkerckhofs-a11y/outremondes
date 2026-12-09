@@ -1,3 +1,6 @@
+import { settleOfficialDuties } from './official-duty'
+import { expireAuraSales } from './aura-sales'
+import { collectSoufflePledges } from './souffle-treasuries'
 import { finishAuctions } from './auctions'
 import { observePublication } from './pilot-observation'
 import { projectModes } from './pass-mode'
@@ -12,6 +15,7 @@ import { appointIntendant, resolveProjects } from './economy-orders'
 import { fiefIncome, materials } from './economy-rules'
 import { snapshotIndividualModules } from './individual-modules'
 import { openIndividualPoints } from './individual-pa'
+import { awardCycleAura } from './aura'
 import { expireCreditLetters } from './individual-credit'
 import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
@@ -21,18 +25,21 @@ import { expireWork } from './workshops'
 import { launchSquadron } from './war-orbit'
 import { settleAssistance } from './house-assistance'
 import { applicablePolicies, imperialContribution, imperialPolicy, postLevy, postTributes } from './feudal-tax'
+import { closeFrontierColonies } from './frontier-colony'
 
 async function openBooks(db: Db, n: number) {
   await db.query("UPDATE pro_communions SET state='échue' WHERE cycle<$1 AND state='active'",[n])
   await db.query("INSERT INTO eco_cycles(number,state) VALUES($1,'ouvert')", [n])
   const modules = await snapshotIndividualModules(db, n)
   const points = await openIndividualPoints(db, n)
+  await awardCycleAura(db, n)
   const expiredLetters = await expireCreditLetters(db, n)
   const expiredTrades = await expirePossessionTrades(db, n)
   const civilArrivals = await resolveCivilJourneys(db, n)
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
+  await collectSoufflePledges(db,n)
   if (!await projectModes(db,n)) await db.query(`INSERT INTO eco_modes SELECT $1,id,CASE WHEN mode='Expansion' THEN 'Expansion' ELSE 'Conservation' END
     FROM houses WHERE state IN ('reconnu','historique')`, [n])
   const effects = []
@@ -114,9 +121,12 @@ async function closeBooks(db: Db, n: number) {
   const guerre = await closeWar(db,n,communion.groups)
   const projects = await resolveProjects(db, n)
   const freight = await resolveFreight(db, n)
+  const colonies = await closeFrontierColonies(db,n)
   const assistance=obligations.concat(await settleAssistance(db,n,'après-combats'))
   const professions = await closeProfessions(db,n)
-  return { ...(assistance.length && {assistance}), ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
+  await settleOfficialDuties(db,n)
+  return { ...(assistance.length && {assistance}), ...(expiredWork && { travauxLibérés:expiredWork }), ...(guerre && { guerre }),
+    ...(colonies.length>0 && {colonies}), ...(Object.values(professions).some(list=>list.length) || communion.receipts.length ? { professions: { ...professions, communions: communion.receipts } } : {}), ...(civilArrivals > 0 && { individus: { arrivéesCiviles: civilArrivals } }), production: [], aides: [], ouvrages: [], charges, projets: projects, convois: freight }
 }
 export type CycleStep = 'ouvrir' | 'publier'
 export async function calculate(db: Db, n: number, step: CycleStep) {
@@ -155,6 +165,7 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
   if (f.operation === 'geler') {
     requireThat(last?.number === n && last.state !== 'publié', 'cycle', 'Cycle indisponible.')
     if (last.state === 'gelé') return
+    await expireAuraSales(db,n)
     await finishAuctions(db,n)
     await freezeWar(db,n)
     await freezeProfessions(db,n)

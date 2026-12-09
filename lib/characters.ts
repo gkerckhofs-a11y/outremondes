@@ -3,6 +3,7 @@ import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
 import { catalogue } from './catalogue'
 import { grantOpenActivityPoints } from './individual-pa'
+import { auraEnabled, awardInitialAura } from './aura'
 import {
   audit,
   field,
@@ -68,7 +69,10 @@ export async function activate(db: Db, account: string, houseId: string, source:
     [p.id, { crédits: 3, 'sceaux rouges': 3, prestige: 3 }, source],
   )
   await grantOpenActivityPoints(db, p.id)
-  await notify(db, account, 'Votre personnage est actif. Votre terminal est ouvert.')
+  await awardInitialAura(db, p.id)
+  await notify(db, account, await auraEnabled(db)
+    ? 'Votre personnage est actif. Votre Nexus est ouvert.'
+    : 'Votre personnage est actif. Votre terminal est ouvert.')
 }
 
 function updateChronology(sheet: Record<string, string>, f: Fields) {

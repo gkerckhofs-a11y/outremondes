@@ -1,13 +1,22 @@
 import { NextRequest } from 'next/server'
 import { session } from '../../../lib/auth'
-import { checkCampaign, one, pool } from '../../../lib/db'
+import { allowed, checkCampaign, one, pool } from '../../../lib/db'
+import { member } from '../../../lib/politics'
+import { rpEventPictureVisible } from '../../../lib/rp-events'
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!/^[a-f0-9-]{36}$/.test(id)) return new Response(null, { status: 404 })
   await checkCampaign()
   const a = await session(req.cookies.get('om_session')?.value)
-  const m = await one(
-    pool(),
+  const db = pool()
+  const proposal = await one(db,`SELECT m.owner FROM media m WHERE m.id::text=$1
+    AND EXISTS (SELECT FROM rp_event_editions_v51 v WHERE v.image=m.id)`,[id])
+  const m = proposal
+    ? a && (proposal.owner===a.id || await allowed(db,a,'régie'))
+      ? await one(db,'SELECT bytes FROM media WHERE id::text=$1',[id])
+      : a && await member(db,a.id) ? await rpEventPictureVisible(db,a,id) : null
+    : await one(
+    db,
     `SELECT bytes FROM media m WHERE id::text=$1 AND (owner=$2 OR
     EXISTS(SELECT FROM war_illustrations i JOIN war_groups g ON g.id=i.formation AND g.house=i.house
       JOIN houses h ON h.id=i.house LEFT JOIN welcome_worlds w ON w.fief=g.place

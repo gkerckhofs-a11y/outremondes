@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { defaultActivityCosts, defaultCivilTerms, personalModules, type IndividualModule } from '../lib/individual-modules'
+import { auraEnabled } from '../lib/aura'
 import { Btn, Form, Input, Page, Panel, Select } from './shared'
 
 type SettingsRow = {
@@ -20,6 +21,7 @@ export async function IndividualSettings({ a }: { a: Actor }) {
   const db = pool()
   if (!await economyTest(db) || !await allowed(db, a, 'régie')) notFound()
   const previous = await latestCycle(db)
+  const aura = await auraEnabled(db)
   const [settings, applied] = await Promise.all([
     rows<SettingsRow>(db, 'SELECT module,enabled,parameters FROM individual_module_settings'),
     previous
@@ -40,6 +42,7 @@ export async function IndividualSettings({ a }: { a: Actor }) {
       const snapshot = applied.some(row => row.module === module)
       return <Panel key={module} title={personalModules[module]}>
         {previous && <p>Cycle {previous.number} · {snapshot ? 'Autorisé à l’ouverture' : 'Fermé'}</p>}
+        {aura && module === 'pa' ? <p>Les points d’activité sont clos sous Aura. Les anciens journaux restent consultables.</p> :
         <Form action="régie-économie-individuelle" back="/regie/economie-individuelle" values={{ module }}>
           <Select name="actif" label="Prochain cycle" items={[[ 'non', 'Fermé' ], [ 'oui', 'Actif' ]]} value={current?.enabled ? 'oui' : 'non'} empty={null} required />
           {module === 'pa' && <>
@@ -52,9 +55,10 @@ export async function IndividualSettings({ a }: { a: Actor }) {
           {module === 'voyages' && (Object.keys(defaultCivilTerms) as (keyof typeof defaultCivilTerms)[]).map(key =>
             <Input key={key} name={key} label={civilLabels[key]} type="number"
               value={String(current?.parameters[key] ?? defaultCivilTerms[key])} required />)}
-          {module === 'exploration' && <p>L’ouverture d’une expédition exige aussi un budget de PA et les possessions actives.</p>}
+          {module === 'exploration' && <p>{aura ? 'Les petits sites personnels demandent les possessions actives, les accès et les capacités du site ; aucun coût d’Aura.' : 'L’ouverture d’une expédition exige aussi un budget de PA et les possessions actives.'}</p>}
+          {module === 'renseignement' && aura && <p>Le renseignement exact demande une politique de coût Aura active avant d’ouvrir les missions.</p>}
           <Btn>Enregistrer pour le prochain cycle</Btn>
-        </Form>
+        </Form>}
       </Panel>
     })}
   </Page>

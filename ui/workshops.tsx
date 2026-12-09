@@ -5,12 +5,14 @@ import { allowed, pool, rows, type Actor } from '../lib/db'
 import { fictionalSymptoms, healthDesk } from '../lib/fictional-health'
 import { workshopDesk } from '../lib/workshops'
 import { individualModule } from '../lib/individual-modules'
+import { auraEnabled } from '../lib/aura'
 import { Area, Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
 const shop='/jeu/ateliers',registry='/regie/ateliers',health='/jeu/sante'
 export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
   const db=pool()
   if(staff&&!await allowed(db,a,'régie'))notFound()
   const desk=await workshopDesk(db,a,staff),back=staff?registry:shop
+  const aura=await auraEnabled(db)
   const models=staff?await rows(db,`SELECT model,version,name,category FROM possession_model_versions WHERE published_at IS NOT NULL AND legal_status='licite'
     AND work IS NULL ORDER BY name,version DESC`):[]
   const items=(categories:string[])=>models.filter(m=>categories.includes(m.category)).map(m=>[m.model+'/'+m.version,m.name+' · éd. '+m.version] as [string,string])
@@ -39,7 +41,7 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
         <p>{r.materials}{r.facility && ' · '+r.facility+' requis'}</p>{staff && <code>{r.id}</code>}
         {!staff && desk.active && <Form action="ateliers" back={back} values={{id:randomUUID(),recette:r.id,edition:r.edition,cycle:desk.n,operation:r.known?'préparer':'apprendre'}}>
           {r.facility && r.known && <Select name="installation" label="Établissement accessible sur place" required items={desk.places.filter(p=>p.kind===r.facility).map(p=>[p.id,p.name])}/>}
-          <Btn>{r.known?'Réserver les composants et les PA':'Apprendre cette édition'}</Btn></Form>}</article>)}</Panel>
+          <Btn>{r.known?(aura?'Réserver les composants et mon action du cycle':'Réserver les composants et les PA'):'Apprendre cette édition'}</Btn></Form>}</article>)}</Panel>
     {!staff && <Panel title="Travaux et créations">{!desk.jobs.length&&<Empty>Aucune fabrication en cours.</Empty>}{desk.jobs.map(j=><article key={j.id}><h3>{j.name}</h3><p>Cycle {j.cycle} · {j.state}</p>
       {j.state==='préparé' && ['achever','annuler'].map(op=><Form key={op} action="ateliers" back={back} values={{operation:op,id:j.id,cycle:j.cycle,recette:j.recipe,edition:j.edition}}>
         <Btn>{op==='achever'?'Achever la fabrication':'Annuler et libérer les réserves'}</Btn></Form>)}</article>)}</Panel>}

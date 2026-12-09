@@ -3,7 +3,7 @@ import { fiscalScope } from '../lib/feudal-tax'
 import { dockProjectBlock, orbitalCycle } from '../lib/war-orbit'
 import { cohortsEnabled } from '../lib/war-command'
 import { militaryProjectBlock } from '../lib/war-cycle'
-import { freightList } from '../lib/economy-freight'
+import { freightList, localFreightDepots } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { houseRoom, rooms } from '../lib/court'
@@ -239,9 +239,9 @@ export async function Freight({ a }: { a: Actor }) {
   if (!member) return <EmptyDesk />
   const home = member.house, rights = await authority(db, a, home), cycle = await latestCycle(db)
   const shipments = rights.read ? await freightList(db, home) : []
-  const worlds = rights.manage && cycle?.trading ? await rows(db, 'SELECT id,name,system_name FROM fiefs WHERE holder=$1 AND controller=$1 ORDER BY system_name,name,id', [home]) : []
+  const worlds = rights.manage && cycle?.trading ? await localFreightDepots(db,home) : []
   const stock = rights.manage ? await holdings(db, houseAccount(home)) : []
-  const starts = worlds.filter(w => worlds.some(v => w.system_name === v.system_name && v.id !== w.id))
+  const starts = worlds.filter(w => w.source && worlds.some(v => w.system_name === v.system_name && v.id !== w.id))
   return <Page title="Les Convois" kicker={'Maison ' + member.name} room={await houseRoom(db, home)}>
     <EconomicNav active={freight} /><CycleLine cycle={cycle} />
     {rights.read ? <><Panel title="Carnet des transports">

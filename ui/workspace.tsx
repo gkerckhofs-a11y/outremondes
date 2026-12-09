@@ -1,6 +1,11 @@
+import { oraclePath, oracleReader } from '../lib/oracle-recipe'
+import { AuraSalesDesk } from './aura-sales'
 import { warEnabled } from '../lib/war-command'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { activityPoints } from '../lib/individual-pa'
+import { auraBalance, auraEnabled, auraHistory } from '../lib/aura'
+import { ownAuraRadiance } from '../lib/aura-radiance'
+import { ownDeathRequest } from '../lib/aura-death'
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
 import { individualModule } from '../lib/individual-modules'
@@ -19,6 +24,7 @@ import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { canIllustrateWiki, illustrationMandate, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiCoauthorList, wikiIllustratorList } from '../lib/wiki-editorial'
 import { editorial, publicWorks } from '../lib/community'
+import { complainteAuraPrice, complainteRecognitionOptions } from '../lib/edition-aura'
 import { getPerson } from '../lib/characters'
 import {
   Empty,
@@ -71,11 +77,26 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       </Page>
     )
   }
+  if(p?.state==='historique' && await auraEnabled(db) &&
+    await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[p.id])) {
+    const [history,request]=await Promise.all([auraHistory(db,a,p.id),ownDeathRequest(db,a,p.id)])
+    return <Page title="Archives de mon Nexus" kicker={p.sheet.nom}>
+      <Panel title="Décès reconnu">
+        <p>Le Nexus de ce personnage est clos. Son Aura non engagée est retournée au Souffle. Ses actes restent consignés.</p>
+        {request?.reason && <p>Décision de la Régie : {request.reason}</p>}
+        <details><summary>Historique privé</summary>
+          {history.length ? <ul>{history.map(entry=><li key={entry.id}>
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} points d’Aura
+          </li>)}</ul> : <p>Aucune opération.</p>}
+        </details>
+      </Panel>
+    </Page>
+  }
   if (p?.state !== 'actif')
     return (
-      <Page title="Votre terminal">
+      <Page title={await auraEnabled(db) ? 'Votre Nexus' : 'Votre terminal'}>
         <Panel>
-          <p>Le terminal s’ouvre à l’activation de votre personnage.</p>
+          <p>{await auraEnabled(db) ? 'Le Nexus' : 'Le terminal'} s’ouvre à l’activation de votre personnage.</p>
           <LinkBtn href="/accueil">Reprendre mon parcours</LinkBtn>
         </Panel>
       </Page>
@@ -91,6 +112,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     economicPilot ? distributionOffice(db, a) : null,
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
+  const [aura, auraEntries, radiance, deathRequest] = await Promise.all([
+    auraBalance(db, a, p.id), auraHistory(db, a, p.id), ownAuraRadiance(db, a, p.id),
+    auraEnabled(db).then(enabled=>enabled?ownDeathRequest(db,a,p.id):null)])
   const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
   const canBrowsePossessions = economicPilot && Boolean(
     await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
@@ -105,8 +129,9 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     explorationSiteOffice(db,a),
   ]) : [null, null, null]
   const landPilot = economicPilot && await warEnabled(db)
-  return <Page title="Mon patrimoine" kicker={p.sheet.nom} room={room}>
+  return <Page title={aura ? 'Mon Nexus · patrimoine' : 'Mon patrimoine'} kicker={p.sheet.nom} room={room}>
       <p><a href="/personnage">Retour à mon personnage</a></p>
+      {await oracleReader(db,a) && <p><LinkBtn href={oraclePath}>L’Oracle</LinkBtn></p>}
           <Panel title="Dotation et bourse">
             {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
             {points && <ActivityBalance points={points} />}
@@ -120,6 +145,40 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             </details>
             {economicPilot && <a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a>}
           </Panel>
+      {aura && <Panel title="Mon Aura">
+        <p><strong>{aura.available} points d’Aura disponibles</strong> · {aura.reserved} réservés · {aura.total} au total</p>
+        <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
+        {process.env.OUTRECIEL_V51_EDITORIAL === '1' &&
+          <p><a href="/bibliotheque/monde-10">Lire le Livre du Nexus</a></p>}
+        {radiance && <p>Rayonnement publié : <strong>{radiance.tier}</strong> · cycle {radiance.cycle},
+          le {new Date(radiance.publishedAt).toLocaleDateString('fr-BE')}.
+          {radiance.nextThreshold !== null && <> Prochain palier à {radiance.nextThreshold} points
+            ({radiance.pointsToNext} à acquérir au solde actuel).</>}
+        </p>}
+        <details><summary>Historique privé</summary>
+          {auraEntries.length ? <ul>{auraEntries.map(entry => <li key={entry.id}>
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} points d’Aura
+          </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
+        </details>
+      </Panel>}
+      {aura && <AuraSalesDesk person={{id:p.id,house:p.house,account:a.id}} cycle={cycle} points={aura.available}/>}
+      {aura && <Panel title="Décès du personnage et clôture du Nexus">
+        <p>Une mention « décédé » sur la fiche est descriptive. Seule une demande explicite suivie d’une validation motivée par la Régie reconnaît le décès.</p>
+        <p>Une fois reconnu, le décès clôt le Nexus : l’Aura restante retourne au Souffle, les récompenses acquises mais non versées sont perdues. Une mise déjà déposée reste valable pour le scrutin en cours. Les biens et les titres suivent leurs procédures propres.</p>
+        {deathRequest?.state==='requested' ? <>
+          <p>Demande envoyée le {new Date(deathRequest.requested_at).toLocaleString('fr-BE')} · en attente de décision.</p>
+          <Form action="aura-deces" back="/jeu/patrimoine" values={{operation:'retirer',personne:p.id}}>
+            <Btn quiet>Retirer ma demande</Btn>
+          </Form>
+        </> : <>
+          {deathRequest?.state==='rejected' && <p>Demande refusée par la Régie : {deathRequest.reason}</p>}
+          <Form action="aura-deces" back="/jeu/patrimoine" values={{operation:'demander',personne:p.id}}>
+            <Area label="Contexte du décès (facultatif)" name="note" max={1000}/>
+            <label><input type="checkbox" name="confirmation" value="oui" required/> Je demande la reconnaissance du décès de mon personnage et comprends les conséquences sur son Aura.</label>
+            <Btn>Demander la reconnaissance</Btn>
+          </Form>
+        </>}
+      </Panel>}
       <nav className="player-local" aria-label="Mes outils disponibles">
         {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
         {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
@@ -232,7 +291,7 @@ export async function Recruiting({ a }: { a: Actor }) {
     </Page>
   )
 }
-export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
+export async function Help({ a, suivi, dataRequest = false }: { a: Actor | null; suivi?: string; dataRequest?: boolean }) {
   const ticket = a
     ? await rows(pool(), 'SELECT * FROM support WHERE account=$1 ORDER BY created_at DESC', [a.id])
     : []
@@ -247,14 +306,15 @@ export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
         </p>
         <a href="/regles/regles-i">Lire le guide de démarrage</a>
       </Panel>
-      <Panel title="Écrire à la régie">
+      <Panel title={dataRequest?'Exercer un droit ou demander la fermeture du compte':'Écrire à la régie'}>
+        {dataRequest && <p>Indiquez le droit que vous souhaitez exercer. Si une vérification d’identité est nécessaire, l’organisation vous précisera comment la faire. Ce formulaire ouvre une demande privée.</p>}
         {a ? (
-          <Form action="aider" back="/aide">
+          <Form action="aider" back={dataRequest?'/aide?vue=donnees':'/aide'}>
             <Select
               name="objet"
               label="Objet"
               required
-              items={[
+              items={dataRequest ? ['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données'] : [
                 'Question sur mon parcours',
                 'Candidature sans réponse',
                 'Signalement',
@@ -267,13 +327,15 @@ export async function Help({ a, suivi }: { a: Actor | null; suivi?: string }) {
             <Btn>Envoyer à la régie</Btn>
           </Form>
         ) : (
-          <Form action="aide-publique" back="/aide">
+          <Form action="aide-publique" back={dataRequest?'/aide?vue=donnees':'/aide'}>
             <p>
               Vous pouvez contacter la régie même si votre compte est inaccessible. Vous recevrez le
               lien de suivi par courriel.
             </p>
             <Input name="email" label="Adresse de réponse" type="email" required />
-            <Input name="objet" label="Objet" required />
+            {dataRequest ? <Select name="objet" label="Objet" required
+              items={['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données']}/> :
+              <Input name="objet" label="Objet" required />}
             <Area name="message" label="Votre demande privée" required />
             <Btn>Envoyer ma demande</Btn>
           </Form>
@@ -381,7 +443,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
     EXISTS(SELECT 1 FROM edition_coauthors c WHERE c.work=e.work AND c.version=e.version AND c.account=$1) OR
     EXISTS(SELECT 1 FROM edition_illustrators i WHERE i.work=e.work AND i.version=e.version AND i.account=$1)
   )`
-  const [target, withdrawn, rr, rights, illustrator, notes] = await Promise.all([
+  const [target, withdrawn, rr, rights, illustrator, notes, complaintePrice] = await Promise.all([
     workId ? one(db, publicWorks + ' AND w.id::text=$1', [workId]) : undefined,
     passage ? one(db, 'SELECT 1 FROM works WHERE id=$1 AND hidden', [passage.id]) : undefined,
     rows(db, `SELECT e.*,w.category,w.public_version,${editionImageList},${wikiCoauthorList},${wikiIllustratorList},
@@ -394,6 +456,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
        ON e.work=n.work AND e.version=n.version JOIN works w ON w.id=e.work
        WHERE (NOT w.hidden OR w.category NOT LIKE 'Wiki · %') AND (e.author=$1 OR w.category=ANY($2::text[]))
        ORDER BY n.created_at`, args),
+    complainteAuraPrice(db),
   ])
   const picked = q.edition
     ? rr.find((x) => x.work === q.ouvrage && String(x.version) === q.edition)
@@ -463,17 +526,18 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           />
           <div className="actions">
             <Btn choice="brouillon">Garder en brouillon</Btn>
-            {!(category && wikiByCategory.has(category)) &&
+            {!(category && wikiByCategory.has(category)) && !(category==='Complainte' && complaintePrice) &&
               <Btn choice="proposer" quiet>Soumettre à relecture</Btn>}
           </div>
           {category && wikiByCategory.has(category) && <p>Enregistrez un brouillon pour inviter des coauteurs ou des illustrateurs. Chaque nouvelle rédaction demande de nouvelles signatures.</p>}
+          {complaintePrice && (!category || category==='Complainte') && <p>Pour une complainte, enregistrez d’abord le brouillon. La parution officielle se confirme depuis la version enregistrée.</p>}
         </Form>
       </Panel></div>}
       {editing && !writable && <p className="panel">La rédaction de cette notice est indisponible pour votre personnage.</p>}
       {q.edition && !picked && !editing && <p className="panel">Cette version vous est indisponible.</p>}
       <Panel title="Versions accessibles">
         {!rr.length && <Empty>Aucune contribution.</Empty>}
-        {rr.map((e) => {
+        {await Promise.all(rr.map(async (e) => {
           const section = wikiByCategory.get(e.category)
           const authors: EditionContributor[] = e.coauteurs
           const illustrators: EditionContributor[] = e.illustrateurs
@@ -485,6 +549,10 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           const mayIllustrate = illustrator && (isAuthor ? canWrite(e.category) : illustrators.some(artist => artist.account === a.id))
           const back = editionPath(e.work, e.version)
           const values = { ouvrage: e.work, version: e.version, revision: e.wiki_revision }
+          const price=e.category==='Complainte' ? complaintePrice : null
+          const terms=price?.terms
+          const recognition=mayReview && !isAuthor && e.category==='Complainte' && e.version===e.public_version && e.state==='publié'
+            ? await complainteRecognitionOptions(db,a.id,e.refs) : null
           return <details className="record" key={e.work + e.version} id={editionAnchor(e.work, e.version)} open={picked === e}>
             <summary>
               {e.title} · v{e.version} · {e.state}
@@ -514,15 +582,27 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               <Form key={image.position} action="édition" back={back} values={{ ...values, position: image.position }}>
                 <Btn choice="retirer-fresque" quiet>Retirer la fresque « {image.caption} »</Btn>
               </Form>)}
-            {canWrite(e.category) && isAuthor && draft && accepted && (
+            {canWrite(e.category) && isAuthor && draft && accepted && (!price || terms) && (
               <Form
                 action="édition"
                 back={back}
-                values={values}
+                values={{...values,...(terms && {aura_version:terms.version,aura_points:terms.points})}}
               >
+                {terms && <label><input name="aura_accord" type="checkbox" value="oui" required/> Je réserve {terms.points} points d’Aura pour cette version. Ils seront débités à sa parution.</label>}
                 <Btn choice="soumettre">{section ? 'Signer et soumettre cette version' : 'Soumettre cette version'}</Btn>
               </Form>
             )}
+            {price && !terms && isAuthor && draft && <p>La parution officielle attend l’ouverture de son barème.</p>}
+            {isAuthor && e.category==='Complainte' && e.state==='soumis' && <Form action="édition" back={back} values={values}>
+              <Btn choice="retirer-soumission" quiet>Reprendre le brouillon</Btn>
+            </Form>}
+            {recognition && <Form action="édition" back={back} values={{...values,cycle:recognition.cycle,
+              aura_version:recognition.version,aura_points:recognition.points}}>
+              <Select name="sujet" label="Personnage à reconnaître" items={recognition.people.map(p=>[p.id,p.name])} required/>
+              <Area name="motif" label="Fait reconnu dans cette complainte" required/>
+              <label><input name="aura_accord" value="oui" type="checkbox" required/> Je confirme la reconnaissance de {recognition.points} point(s) d’Aura pour le cycle {recognition.cycle}.</label>
+              <Btn choice="reconnaître-sujet">Reconnaître le sujet</Btn>
+            </Form>}
             {isAuthor && draft && !accepted && <p>La relecture s’ouvre quand tous les coauteurs ont signé la version.</p>}
             {mayReview &&
               !isAuthor && !contributor && !e.illustrated &&
@@ -567,7 +647,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               </Btn>
             </Form>}
           </details>
-        })}
+        }))}
       </Panel>
     </Page>
   )

@@ -41,12 +41,76 @@ const individualMigrations = {
   '048-dossiers-feodaux.sql': [],
   '050-commandement-maison.sql': ['war_order_drafts'],
   '051-connexion-google-regie.sql': [],
+  '049-dynasties-casting.sql': ['dynasty_batches','dynasty_roles','dynasty_briefings','dynasty_court_relations','casting_requests'],
+  '052-aura-v51.sql': ['aura_settings','aura_wallets','aura_reservations','aura_gifts','aura_snapshots'],
+  '053-aura-rencontres-v51.sql': ['aura_meeting_rules','aura_meeting_seals','aura_meeting_claims'],
+  '054-aura-scrutins-v51.sql': ['aura_poll_policies','aura_ballots','aura_ballot_mises'],
+  '055-aura-rayonnement-v51.sql': ['aura_radiance_policies','aura_radiance_batches'],
+  '056-aura-bareme-valide-v51.sql': [],
+  '057-aura-cloture-garde-v51.sql': [],
+  '058-aura-bulletins-survivants-v51.sql': [],
+  '059-aura-deces-reconnu-v51.sql': ['aura_death_requests','aura_death_recognitions'],
+  '060-aura-gardes-modules-pa-v51.sql': [],
+  '061-aura-ateliers-ordinaires-v51.sql': [],
+  '062-aura-professions-gardes-v51.sql': [],
+  '063-aura-explorations-personnelles-v51.sql': [],
+  '064-aura-renseignement-essai-v51.sql': ['aura_action_policies'],
+  '065-atlas-filtre-v51.sql': ['atlas_visibility_settings_v51','atlas_visibility_v51'],
+  '066-expeditions-collectives-v51.sql': ['collective_expeditions_v51','collective_crew_v51'],
+  '067-expeditions-releve-v51.sql': [],
+  '068-expeditions-partage-v51.sql': ['collective_reward_shares_v51'],
+  '069-expeditions-budget-v51.sql': ['collective_funding_v51'],
+  '070-expeditions-missions-v51.sql': ['collective_missions_v51','collective_contributions_v51','collective_log_v51'],
+  '071-expeditions-pauses-v51.sql': ['collective_pauses_v51'],
+  '072-expeditions-remplacements-v51.sql': ['collective_replacements_v51','collective_replacement_shares_v51'],
+  '073-expeditions-decouvertes-v51.sql': ['collective_discoveries_v51'],
+  '074-charges-du-souffle-v51.sql': ['souffle_offices_v51'],
+  '075-scrutins-du-souffle-v51.sql': ['souffle_polls_v51','souffle_voters_v51','souffle_candidates_v51','souffle_vote_stakes_v51','souffle_assents_v51'],
+  '076-actes-du-souffle-v51.sql': ['souffle_acts_v51'],
+  '077-directions-du-souffle-v51.sql': [],
+  '078-ordinations-du-souffle-v51.sql': ['souffle_ordinations_v51'],
+  '079-synodes-diocesains-v51.sql': [],
+  '080-tresors-diocesains-v51.sql': ['souffle_treasuries_v51','souffle_budget_orders_v51'],
+  '081-pactes-diocesains-v51.sql': ['souffle_donation_pledges_v51','souffle_pledge_installments_v51'],
+  '082-revendications-v51.sql': ['collective_claims_v51'],
+  '083-ventes-aura-v51.sql': ['aura_sales_v51'],
+  '084-issues-expeditions-v51.sql': ['collective_scene_choices_v51'],
+  '085-troc-aura-v51.sql': [],
+  '086-repartition-frontiere-v51.sql': ['atlas_frontiers_v51'],
+  '087-revendications-frontiere-v51.sql': [],
+  '088-aura-ordres-offensifs-v51.sql': ['war_aura_shares_v51'],
+  '089-resistance-frontiere-v51.sql': ['frontier_defences_v51'],
+  '090-installations-frontiere-v51.sql': ['frontier_charters_v51','frontier_colonies_v51'],
+  '091-chantier-embarque-v51.sql': [],
+  '092-chartes-des-mondes-decouverts-v51.sql': [],
+  '093-renouvellement-revendications-v51.sql': [],
+  '094-aura-parution-complaintes-v51.sql': ['edition_aura_funding_v51'],
+  '095-aura-sujet-complainte-v51.sql': [],
+  '096-aura-recherches-documentaires-v51.sql': ['research_aura_funding_v51'],
+  '097-aura-oeuvres-de-prestige-v51.sql': ['art_aura_funding_v51'],
+  '098-aura-analyses-approfondies-v51.sql': ['analysis_aura_funding_v51'],
+  '099-aura-etudes-cartographiques-v51.sql': ['study_aura_funding_v51'],
+  '100-aura-commandes-v51.sql': ['contract_aura_funding_v51'],
+  '101-aura-services-rendus-v51.sql': [],
+  '102-aura-primes-militaires-v51.sql': ['war_reward_plans_v51','war_reward_facts_v51','war_reward_awards_v51'],
+  '103-aura-primes-de-fonction-v51.sql': ['official_duty_facts_v51'],
+  '104-aura-realisations-majeures-v51.sql': ['major_achievement_facts_v51','major_achievement_awards_v51'],
+  '105-aura-premiere-planete-v51.sql': [],
+  '106-aura-passages-et-objets-v51.sql': ['collective_additional_discoveries_v51','collective_discovery_resolutions_v51'],
+  '107-aura-presences-deces-v51.sql': [],
+  '108-aura-qr-regie-v51.sql': ['aura_meeting_requests_v51'],
+  '109-rendez-vous-rp-v51.sql': ['rp_adult_attestations_v51','rp_event_editions_v51','rp_event_interests_v51','rp_aura_grants_v51'],
+  '110-acceptations-18-ans-v51.sql': ['legal_documents_v51','account_legal_acceptances_v51','account_age_reviews_v51'],
+  // Les aperçus du Nexus restent éphémères. Seuls les versets conservés rejoignent la sauvegarde.
+  '119-oracle-recette.sql': ['oracle_verses'],
+  '120-oracle-corpus.sql': [],
+  '121-oracle-revelations.sql': ['oracle_missive_verses','oracle_revelations','oracle_revelation_comments'],
+  '122-oracle-budget.sql': ['oracle_budget_policies','oracle_generation_ledger'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
   '114-duchesses-612.sql': [],
   '115-concubinage.sql': [],
-  '049-dynasties-casting.sql': ['dynasty_batches','dynasty_roles','dynasty_briefings','dynasty_court_relations','casting_requests'],
 } as const
 const individualTableMigrations = new Map<string, string>(
   Object.entries(individualMigrations).flatMap(([name, list]) => list.map(table => [table, name] as const)),
@@ -262,6 +326,26 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (!atlas && atlasTables.some((x) => x === t)) continue
       if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
         continue
+      if (t === 'aura_settings') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_settings WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà une configuration Aura activée.')
+        continue
+      }
+      if (t === 'aura_meeting_rules') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_meeting_rules WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà des rencontres Aura actives.')
+        continue
+      }
+      if (t === 'aura_action_policies') {
+        requireThat(!(await one(c, 'SELECT 1 FROM aura_action_policies WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà des actions Aura actives.')
+        continue
+      }
+      if (t === 'atlas_visibility_settings_v51') {
+        requireThat(!(await one(c, 'SELECT 1 FROM atlas_visibility_settings_v51 WHERE enabled')),
+          'cible_non_vide', 'La cible comporte déjà un filtre Atlas actif.')
+        continue
+      }
       if (t === 'houses' || t === 'fiefs') continue
       requireThat(
         !(await one(c, `SELECT 1 FROM "${t}" LIMIT 1`)),
@@ -289,6 +373,19 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       await c.query('DELETE FROM welcome_settings')
     }
     if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
+    if (copy.migrations.includes('052-aura-v51.sql')) await c.query('DELETE FROM aura_settings')
+    if (schema.includes('056-aura-bareme-valide-v51.sql'))
+      await c.query('DELETE FROM aura_meeting_rules')
+    if (schema.includes('064-aura-renseignement-essai-v51.sql'))
+      await c.query(`DELETE FROM aura_action_policies WHERE NOT $1 OR CASE code
+        WHEN 'mobilisation-offensive' THEN $2 WHEN 'soutien-offensif' THEN $2 WHEN 'parution-complainte' THEN $3
+        WHEN 'reconnaissance-complainte' THEN $4 ELSE true END`,
+        [copy.migrations.includes('064-aura-renseignement-essai-v51.sql'),copy.migrations.includes('088-aura-ordres-offensifs-v51.sql'),
+          copy.migrations.includes('094-aura-parution-complaintes-v51.sql'),copy.migrations.includes('095-aura-sujet-complainte-v51.sql')])
+    if (schema.includes('065-atlas-filtre-v51.sql')) {
+      await c.query('DELETE FROM atlas_visibility_v51')
+      await c.query('DELETE FROM atlas_visibility_settings_v51')
+    }
     await c.query('DELETE FROM fiefs')
     await c.query('DELETE FROM houses')
     for (const t of tables) {
@@ -316,7 +413,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
             ? copy.data[t].map(record => ({ ...(record as object), squadrons: 0 }))
             : copy.data[t]
       const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
-        ? compatible.map(record => ({...(record as object),description:''})) : compatible
+        ? compatible.map(record => ({...(record as object),description:''}))
+        : t==='frontier_colonies_v51' && pending.includes('091-chantier-embarque-v51.sql')
+          ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false}))
+          : t==='oracle_verses' && pending.includes('120-oracle-corpus.sql')
+            ? compatible.map(record=>({...(record as object),kind:'simulation'})) : compatible
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],

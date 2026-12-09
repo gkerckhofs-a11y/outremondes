@@ -1320,6 +1320,34 @@ test('Registre · actes inter-Maisons, chronologie, secret, révélation et reco
   )
   const proof = await rows(db(), 'SELECT decision FROM family_history WHERE link=$1', [link])
   assert.ok(proof.some((x) => x.decision === 'révéler'))
+
+  await tx(c=>familyAction(c,a,{choix:'proposer',personne:q.id,lien:'concubinage',secret:'oui',
+    annee:'612',transmission:'Nom ignoré',motifTransmission:'Hors convention'}))
+  const partnership=(await one(db(),`SELECT f.id,f.a<f.b canonical,c.union_year,c.transmitted_name
+    FROM family f JOIN family_cases c ON c.link=f.id WHERE f.proposed_by=$1 AND f.kind='concubinage'`,[a.id]))!
+  assert.equal(partnership.canonical,true)
+  assert.equal(partnership.union_year,null)
+  assert.equal(partnership.transmitted_name,null)
+  await assert.rejects(tx(c=>familyAction(c,b,{choix:'proposer',personne:p.id,lien:'concubinage'})),{code:'23505'})
+  const partnershipAct=(who:Actor,choice:string,extra:Fields={})=>act(who,choice,{id:partnership.id,...extra})
+  await partnershipAct(a,'accord-maison',{maison:p.house})
+  await partnershipAct(b,'accord-maison',{maison:q.house})
+  await assert.rejects(partnershipAct(admin,'reconnaître'),/consenti/)
+  await partnershipAct(b,'accepter')
+  await partnershipAct(admin,'reconnaître')
+  assert.ok(!(await publicFamily(db(),q.id,true)).some(l=>l.kind==='concubinage'))
+  await partnershipAct(a,'révéler',{motif:'Le lien peut être présenté au registre.'})
+  await partnershipAct(a,'accepter',{version:'2'})
+  await partnershipAct(b,'accepter',{version:'2'})
+  await partnershipAct(a,'accord-maison',{version:'2',maison:p.house})
+  await partnershipAct(b,'accord-maison',{version:'2',maison:q.house})
+  await partnershipAct(admin,'reconnaître',{version:'2'})
+  for(const person of [p,q]){
+    const visible=(await publicFamily(db(),person.id,true)).filter(l=>l.kind==='concubinage')
+    assert.equal(visible.length,1)
+    assert.equal(visible[0].transmitted_name,null)
+  }
+  assert.equal((await one(db(),"SELECT count(*)::int n FROM titles WHERE person=$1",[q.id]))!.n,1)
 })
 test('Ancêtres et cousinage · revue indépendante, mêmes noms distincts, fermeture de toute dérivation confidentielle', async () => {
   const leader = firstGroup[0]

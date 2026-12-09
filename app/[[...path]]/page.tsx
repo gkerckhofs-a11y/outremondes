@@ -1,3 +1,8 @@
+import { OracleBudgetOffice } from '../../ui/oracle-budget'
+import { OracleRevelations } from '../../ui/oracle-revelations'
+import { OracleRecipe } from '../../ui/oracle-recipe'
+import { LineageResearchOffice } from '../../ui/lineage-research'
+import { LineageWorkshop } from '../../ui/lineage-workshop'
 import { publicPortalPath } from '../../lib/portal-access'
 import { Discover, Contact } from '../../ui/portal'
 import { Casting, CastingOffice, Crown } from '../../ui/casting'
@@ -36,7 +41,9 @@ import { Registry } from '../../ui/registry'
 import { shareMetadata } from '../../lib/metadata'
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
-import { session } from '../../lib/auth'
+import { identitySession, session } from '../../lib/auth'
+import { legalDesk, legalRecipe } from '../../lib/legal-access'
+import { LegalAccount, LegalDocument } from '../../ui/legal'
 import { safePath } from '../../lib/db'
 import { Home, Houses, Lineage, Atlas, Profile, Library, Info } from '../../ui/public'
 import { Dashboard, Foundation, Character, Invitation } from '../../ui/onboarding'
@@ -46,6 +53,8 @@ import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
 import { NobilityDesk } from '../../ui/nobility'
 import { Staff } from '../../ui/staff'
+import { DeathOffice } from '../../ui/aura-death'
+import { RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
   params: Promise<{ path?: string[] }>
@@ -55,7 +64,7 @@ import {Encounters} from '../../ui/encounters'
 import {EncounterOffice} from '../../ui/encounter-missions'
 export async function generateMetadata({ params }: Props) {
   const path=(await params).path || []
-  if(!publicPortalPath(path))return {robots:{index:false,follow:false}}
+  if(!publicPortalPath(path) || (legalRecipe() && ['conditions','confidentialite'].includes(path[0])))return {robots:{index:false,follow:false}}
   return shareMetadata(path)
 }
 export default async function Screen({ params, searchParams }: Props) {
@@ -68,14 +77,21 @@ export default async function Screen({ params, searchParams }: Props) {
   if(route==='bibliotheque' && id==='complaintes' && Array.isArray(raw.categorie)) q.categorie=raw.categorie.slice(0,12).join('|')
   const jar = await cookies(),
     a = await session(jar.get('om_session')?.value)
+  const restricted = legalRecipe() && !a ? await identitySession(jar.get('om_session')?.value) : null
+  if (route==='compte' && id==='conditions' && !third && legalRecipe()) {
+    const account=a || restricted
+    if (!account) redirect('/connexion?suite='+encodeURIComponent(legalDesk))
+    return <LegalAccount actor={account} next={q.suite || '/accueil'} fingerprint={q.edition}/>
+  }
   const privatePage = () => {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset'].includes(k))
           suite.set(k,v.slice(0,220))
       }
-      redirect('/connexion?suite=' + encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
+      redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
+        encodeURIComponent(safePath('/'+path.join('/')+(suite.size?'?'+suite:''))))
     }
     return a
   }
@@ -103,7 +119,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return <Houses id={id} a={a} q={q} />
       case 'personnages':
         if (!id) notFound()
-        return <Profile id={id} />
+        return <Profile id={id} a={a} />
       case 'atlas':
         return (
           <Atlas
@@ -116,6 +132,7 @@ export default async function Screen({ params, searchParams }: Props) {
         )
       case 'regles':
       case 'bibliotheque':
+        if (route==='bibliotheque' && id==='revelations' && path.length<=3) return <OracleRevelations a={privatePage()} q={q} reference={third}/>
         if (route === 'bibliotheque' && id === 'complaintes' && !third) return <ChantShelf q={q}/>
         if (route === 'bibliotheque' && id === 'wiki') return <Wiki slug={third} a={a} query={q.q} />
         if (route === 'bibliotheque' && id === 'lignages' && third)
@@ -139,6 +156,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (id==='oracle' && !third) return <OracleRecipe a={privatePage()} q={q}/>
         if (id==='ma-maison') return <HousePalace a={privatePage()} q={third==='lignage'?{...q,onglet:'lignage'}:q}/>
         if (!id) return <Today a={privatePage()}/>
         if(id==='casting' && !third)return <Casting a={privatePage()} q={q}/>
@@ -183,11 +201,14 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q.vue==='lettre' && !q.onglet ? {...q,onglet:'historique'} : q} />
+        if (id === 'lignages') return <LineageWorkshop a={privatePage()} q={q} />
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
+        if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
@@ -195,6 +216,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='pilote')return <PilotDesk a={privatePage()} q={q}/>
         if(id==='commerce')return <CommercialOffice a={privatePage()}/>
         if(id==='rencontres')return <EncounterOffice a={privatePage()} q={q}/>
+        if (id === 'lignages') return <LineageResearchOffice a={privatePage()} />
         if (id === 'professions') return <ProfessionalOffice a={privatePage()} />
         if (id === 'fiscalite') return <FeudalCouncil a={privatePage()} staff />
         if (id === 'corsaires') return <Corsairs a={privatePage()} staff/>
@@ -205,15 +227,16 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'economie-individuelle') return <IndividualSettings a={privatePage()} />
         if (id === 'possessions') return <PossessionOffice a={privatePage()} />
         if (id === 'exploration') return <ExplorationOffice a={privatePage()} q={q} />
+        if (id === 'revelations' && !third) return <OracleRevelations a={privatePage()} q={q} staff/>
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
         return <Staff a={privatePage()} />
       case 'aide':
-        return <Help a={a} suivi={q.suivi} />
+        return <Help a={a} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
       case 'contact':
         if(id)notFound()
-        return <Contact/>
+        return q.vue==='proposer' ? <RpProposalPage a={privatePage()} q={q}/> : <Contact signedIn={Boolean(a)}/>
       case 'compte': {
         const who = privatePage()
         if(id==='achats')return <PurchaseDesk a={who}/>
@@ -222,6 +245,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return (
           <Page title="Mon compte" kicker={who.alias}>
             <Panel>
+              {legalRecipe() && <p><a href={legalDesk}>Conditions acceptées et données personnelles</a></p>}
               {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
               {await allowed(pool(),who,'finance') && <p><a href="/regie/abonnements">Gestion des abonnements</a></p>}
               {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}
@@ -251,6 +275,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'confidentialite':
       case 'conditions':
       case 'securite':
+        if (legalRecipe() && (route==='conditions' || route==='confidentialite')) return <LegalDocument slug={route}/>
         return <Info path={route} encounterDesk={route==='rencontres' && !!a && !!await member(pool(),a.id) && await economyTest(pool())} />
       default:
         notFound()

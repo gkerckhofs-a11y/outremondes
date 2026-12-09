@@ -21,6 +21,9 @@ export async function workshop(db: Db, a: GuestActor, v: EventView, f: Fields) {
       id: op === 'approfondir' ? randomUUID() : uuid(f.analyse),
       support: reading.card.id,
       cycle: f.cycle,
+      aura_accord: f.aura_accord,
+      aura_points: f.aura_points,
+      aura_version: f.aura_version,
     })
     return fieldDesk + '?code=' + reading.prop.code
   }

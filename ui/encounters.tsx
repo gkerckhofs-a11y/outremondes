@@ -3,6 +3,8 @@ import { pool, rows, one, allowed, type Actor } from '../lib/db'
 import { member, memberSql, uuid } from '../lib/politics'
 import { profile, skillName, guilds, chapters } from '../lib/professional'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { analysisAuraPrice } from '../lib/professional-salons'
+import { Decision } from './professional-common'
 import { activityPointPrices } from '../lib/individual-pa'
 import { eventAccess, type EventView, type GuestActor } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
@@ -15,10 +17,15 @@ import { Act, EventFields, options } from './encounter-common'
 import { rankLabel } from '../lib/identity'
 import { Connection } from './encounter-connection'
 import { Scan } from './encounter-scan'
+import { hostMeetingClaims, hostMeetingRequest, hostSeal, meetingRules, meetingSealPreview } from '../lib/aura-meetings'
+import { origin } from '../lib/auth'
+import { qrDrawing } from '../lib/encounter-qr'
 import { Stationery } from './encounter-paper'
 import { Programme } from './encounter-programme'
 import { Workshop } from './encounter-workshop'
 import { Missions } from './encounter-missions'
+import { RpAgendaPage, RpEventDetails } from './rp-events'
+import { rpDesk, rpProposal } from '../lib/rp-events'
 function Invitation({ v }: { v: EventView }) {
   const { e, host, reply, admitted, live } = v,
     id = e.event
@@ -107,7 +114,8 @@ async function Host({ a, v }: { a: GuestActor; v: EventView }) {
     <>
       {host && (
         <Panel title="Organiser la rencontre">
-          {e.state === 'brouillon' && (
+          {e.managed_rp && <p><a href={rpProposal+'&rencontre='+id}>Suivre ou modifier la proposition</a></p>}
+          {!e.managed_rp && e.state === 'brouillon' && (
             <Act
               event={id}
               op="publier"
@@ -115,7 +123,7 @@ async function Host({ a, v }: { a: GuestActor; v: EventView }) {
               label="Publier dans la Saison mondaine"
             />
           )}
-          {['brouillon', 'publié'].includes(e.state) && (
+          {!e.managed_rp && ['brouillon', 'publié'].includes(e.state) && (
             <details className="record">
               <summary>Modifier le carton</summary>
               <p>
@@ -260,6 +268,7 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
         </Panel>
       )}
       <Invitation v={v} />
+      {e.managed_rp && <RpEventDetails v={v} a={a}/>}
       {admitted && live && e.current && (
         <Panel title="Sur place">
           {messages.map((x, i) => (
@@ -321,8 +330,46 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
         </Panel>
       )}
       {(host || power('accueil')) && <Host a={a} v={v} />}
+      {host && <MeetingSeal a={a} event={id} canRequest={live && e.current} />}
     </>
   )
+}
+async function MeetingSeal({ a, event, canRequest }: { a: Actor; event: string; canRequest: boolean }) {
+  const db = pool()
+  if (!await meetingRules(db)) return null
+  const seal = await hostSeal(db, a, event)
+  const pending = await hostMeetingRequest(db, a, event)
+  const claims = await hostMeetingClaims(db, a, event)
+  const url = canRequest && seal && !seal.revoked ? origin() + fieldDesk + '?sceau=' + seal.token : ''
+  const drawing = url ? qrDrawing(url) : null
+  const claimLabels = {
+    rewarded: 'récompensée',
+    capped: 'plafond atteint',
+    forfeited: 'présence enregistrée, prime perdue',
+    provisional: 'provisoire',
+  }
+  return <Panel id="qr-presence" title="Sceau de résonance · présence">
+    <p>Les personnages présents et admis peuvent scanner ce QR pendant la rencontre. Le gain éventuel est attribué une seule fois après le minimum de participants prévu.</p>
+    {drawing && <figure className="gn-qr">
+      <svg role="img" aria-label="QR de présence de la rencontre" viewBox={`0 0 ${drawing.size} ${drawing.size}`} shapeRendering="crispEdges">
+        <rect width={drawing.size} height={drawing.size} fill="white"/><path d={drawing.path} fill="#111"/>
+      </svg><figcaption>
+        <p>{seal?.reward} points d’Aura par présence éligible · minimum {seal?.minimum} présences.</p>
+        <a href={url}>Ouvrir le sceau de présence</a>{' · '}
+        <a download="outreciel-presences.svg" href={'data:image/svg+xml,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 ${drawing.size} ${drawing.size}" shape-rendering="crispEdges"><rect width="${drawing.size}" height="${drawing.size}" fill="white"/><path d="${drawing.path}" fill="#111"/></svg>`
+        )}>Télécharger le QR</a>
+      </figcaption>
+    </figure>}
+    {drawing && <Act event={event} op="sceau-révoquer" label="Révoquer ce QR"/>}
+    {canRequest && !drawing && (pending ? <p role="status">Demande transmise à la Régie. Le QR apparaîtra ici après validation.</p> :
+      <Act event={event} op="sceau-demander" label="Demander un QR à la Régie">
+        <Area name="projet" label="Que souhaites-tu organiser ?" max={2000} required />
+      </Act>)}
+    {claims.length>0 && <details className="record"><summary>Présences déclarées ({claims.length})</summary>
+      <ul>{claims.map((claim,i) => <li key={i}>{claim.name} · {claimLabels[claim.state]}</li>)}</ul>
+    </details>}
+  </Panel>
 }
 export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
@@ -331,6 +378,23 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   if (!m) notFound()
   const p = { ...a, person: m.person, house: m.house, name: m.name },
     view = q.vue || 'accueil'
+  if ('sceau' in q) {
+    const seal = await meetingSealPreview(db, a, q.sceau)
+    return <Page title="Présence et Aura" room={rooms.saison}>
+      <Panel title={seal?.title || 'Sceau indisponible'}>
+        {!seal ? <p>Ce sceau est indisponible pour votre personnage.</p> : <>
+          <p>Résonance proposée : {seal.reward} points d’Aura lorsque {seal.minimum} personnes admissibles ont confirmé leur présence.</p>
+          {seal.capped && !seal.status && <p>Votre plafond de gain est atteint pour ce cycle. Vous pouvez confirmer votre présence sans nouveau gain.</p>}
+          {seal.status==='rewarded' ? <p role="status">Votre Aura a été attribuée pour cette rencontre.</p> :
+            seal.status==='capped' ? <p role="status">Votre plafond de rencontres récompensées est atteint pour ce cycle.</p> :
+            seal.status==='provisional' ? <p role="status">Présence enregistrée, en attente des autres participants.</p> :
+            seal.open ? <Act event={seal.event} op="résonance" values={{sceau:q.sceau}} label="Confirmer ma présence"/> :
+            <p>La validation de présence n’est pas ouverte actuellement.</p>}
+        </>}
+        <p><a href={fieldDesk}>Revenir aux rencontres</a></p>
+      </Panel>
+    </Page>
+  }
   if ('code' in q) {
     const read = await readProp(db, p, q.code)
     if (!read)
@@ -347,6 +411,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
       me = await profile(db, p.person),
       cycle = await latestCycle(db)
     const paPrices = cycle?.trading ? await activityPointPrices(db, cycle.number) : null
+    const price = await analysisAuraPrice(db), terms = price?.terms
     return (
       <Page title={card.title} room={rooms.saison} kicker={event.title}>
         <div className="gn-reading">
@@ -368,15 +433,18 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
               <>
                 <p>{card.question}</p>
                 {card.reading?.result && <p>{card.reading.result}</p>}
-                {cycle?.trading &&
+                {price && !terms && <p>L’analyse approfondie attend l’ouverture de son barème d’Aura.</p>}
+                {(!price || terms) && cycle?.trading &&
                   (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && (
                     <Act
                       event={event.event}
                       view="atelier"
                       op="approfondir"
-                      values={{ code: prop.code, cycle: cycle.number }}
-                      label={paPrices ? `Réserver cette analyse · ${paPrices.analyse} PA` : 'Consacrer mon action à l’analyse'}
-                    />
+                      values={{ code: prop.code, cycle: cycle.number, ...(terms && { aura_version: terms.version, aura_points: terms.points }) }}
+                      label={terms ? 'Réserver cette analyse' : paPrices ? `Réserver cette analyse · ${paPrices.analyse} PA` : 'Consacrer mon action à l’analyse'}
+                    >
+                      {terms && <Decision name="aura_accord" label={`Je réserve ${terms.points} points d’Aura pour le résultat de l’analyse.`} />}
+                    </Act>
                   )}
                 {cycle?.trading && card.reading?.state === 'engagée' && (
                   <Act
@@ -437,6 +505,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     )
   }
   if (!q.rencontre) {
+    if (view === 'rendez-vous') return <RpAgendaPage a={a}/>
     if (view === 'nouvelle')
       return (
         <Page title="Préparer une rencontre" kicker="Saison mondaine" room={rooms.saison}>
@@ -458,6 +527,8 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     return (
       <Page title="Mon carnet de rencontre" kicker="Saison mondaine" room={rooms.saison}>
         <nav className="actions">
+          <a href={rpDesk}>Rendez-vous RP</a>
+          <a href={rpProposal}>Proposer un événement</a>
           <a href={season}>Calendrier de la Saison</a>
           <a href={fieldDesk + '?vue=nouvelle'}>Préparer une rencontre</a>
         </nav>
@@ -485,6 +556,21 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     id = e.event,
     paper = view === 'papier',
     plates = view === 'planches'
+  if (view==='kit-rp') {
+    if (!v.host || !e.managed_rp || e.cancelled || !(await one(db,
+      "SELECT 1 FROM rp_event_editions_v51 WHERE event=$1 AND state='published' AND kit_approved_at IS NOT NULL",[id]))) notFound()
+    return <Page title="Kit de rencontre" kicker={e.title} room={rooms.saison}>
+      <div className="actions no-print"><PrintReading/><a href={eventUrl(id)}>Retour à la rencontre</a></div>
+      <Panel title={e.title}>
+        <p>{e.kind} · {clock(e.starts_at)} – {clock(e.ends_at)} · Référence {id}</p>
+        <p>Avant la rencontre, annoncez les conditions d’accueil, les règles de consentement et les consignes adaptées au lieu et aux participants, y compris les mineurs accueillis physiquement.</p>
+        <p>Pendant la rencontre, expliquez le signal STOP JEU et la possibilité de quitter une scène. Présentez le sceau sur place si la Régie en a remis un.</p>
+        <p>Après la rencontre, signalez tout incident ou présence à régulariser à la Régie. L’organisateur assume les démarches et assurances applicables à sa rencontre.</p>
+        <a href="/contact">Contacter l’organisation</a>
+      </Panel>
+      <MeetingSeal a={a} event={id} canRequest={v.live && e.current}/>
+    </Page>
+  }
   if (
     !['accueil', 'programme', 'atelier', 'missions', 'papier', 'planches', 'papeterie'].includes(view) ||
     (view !== 'accueil' && !admitted) ||

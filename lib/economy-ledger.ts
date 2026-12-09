@@ -36,7 +36,7 @@ export async function openForOrders(db: Db, expected: number) {
   requireThat(cycle?.trading && cycle.number === expected, 'cycle', 'Ce cycle ne reçoit plus d’opérations. Rechargez votre terminal.')
   return expected
 }
-export type Move = { asset: Resource; units: number; from: string; to: string; fief?: string; arrival?: string }
+export type Move = { asset: Resource | 'I'; units: number; from: string; to: string; fief?: string; arrival?: string }
 export type JournalEntry = { id: string; cycle: number | null; kind: string; label: string; actor?: string; detail: Record<string, unknown> }
 export async function recorded(db: Db, entry: JournalEntry) {
   const prior = await one(db, `SELECT kind=$2 AND cycle IS NOT DISTINCT FROM $3::integer AND actor IS NOT DISTINCT FROM $4::uuid AND detail=$5::jsonb AS same
@@ -83,7 +83,7 @@ export async function checkBooks(db: Db, cycle: number) {
   const negative = await one(db, `SELECT owner FROM eco_positions WHERE owner NOT LIKE 'source:%' AND owner NOT LIKE 'puits:%'
     AND (available<0 OR total<0) LIMIT 1`)
   const missing = await one(db, `SELECT 1 FROM eco_reserves r WHERE NOT EXISTS (SELECT FROM eco_balances b
-    WHERE (b.owner,b.resource,b.fief)=(r.owner,r.resource,r.fief)) LIMIT 1`)
+    WHERE b.owner=r.owner AND b.resource=r.resource AND b.fief IS NOT DISTINCT FROM r.fief) LIMIT 1`)
   requireThat(!negative && !missing, 'bilan', 'Le registre comporte un solde ou une réservation sans couverture.')
   const overflow = await rows(db, `SELECT b.fief,b.resource,sum(b.total)::int AS units,
     coalesce(bool_or(w.active_from<=$1 AND NOT w.damaged),false) AS warehouse
@@ -100,7 +100,9 @@ export type TitledWorld = {
 // Reference follows the oldest title still held, including during an occupation.
 export async function titledWorlds(db: Db) {
   return rows<TitledWorld>(db, `WITH deeds AS (
-    SELECT f.id,f.name,f.holder,f.controller,f.ancestral,f.reserved_for,w.opening,coalesce(w.profile,r.profile) profile,
+    SELECT f.id,f.name,f.holder,f.controller,f.ancestral,f.reserved_for,
+      CASE WHEN EXISTS(SELECT FROM frontier_colonies_v51 p WHERE p.world=f.id AND p.state='investie')
+        THEN 'ouvert' ELSE w.opening END opening,coalesce(w.profile,r.profile) profile,
       coalesce(a.created_at,r.title_since) since FROM fiefs f
     JOIN houses h ON h.id=f.holder AND h.state IN ('historique','reconnu')
     LEFT JOIN welcome_worlds w ON w.fief=f.id

@@ -4,6 +4,7 @@ import { rooms } from '../lib/court'
 import { pool, type Actor } from '../lib/db'
 import { explorationDesk, explorationDetail } from '../lib/exploration'
 import { explorationSiteOffice } from '../lib/exploration-sites'
+import { auraEnabled } from '../lib/aura'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
 
 const explorerPath = '/jeu/exploration'
@@ -31,7 +32,7 @@ function SiteCards({ desk }: { desk: Desk }) {
                 <Form action="exploration" back={expeditionPath(id)} values={{
                   operation: 'partir', id, site: site.id, version: site.version, cycle: desk.cycle ?? 0,
                 }}>
-                  <p>Coût de l’expédition · {desk.cost} PA</p>
+                  <p>{desk.auraFree ? 'Exploration personnelle sans coût en Aura' : `Coût de l’expédition · ${desk.cost} PA`}</p>
                   <Btn>Partir en expédition</Btn>
                 </Form>
               ) : site.reason && <p>{site.reason}</p>}
@@ -86,7 +87,7 @@ function ExpeditionView({ expedition }: { expedition: Expedition }) {
       <p>
         <a href={'/atlas/' + encodeURIComponent(expedition.world)}>{expedition.worldName}</a>
         {' · '}{stateNames[expedition.state]}
-        {expedition.isOwner && ` · ${expedition.cost} PA engagés`}
+        {expedition.isOwner && (expedition.auraFree ? ' · sans coût en Aura' : ` · ${expedition.cost} PA engagés`)}
       </p>
       {expedition.state === 'active' && expedition.isOwner && <Panel title={`Étape ${expedition.step + 1}`}>
         {expedition.prompt && <p className="prose">{expedition.prompt}</p>}
@@ -130,13 +131,14 @@ function ExpeditionView({ expedition }: { expedition: Expedition }) {
 
 export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
+  const aura = await auraEnabled(db)
   if (q.expedition && !uuid.test(q.expedition)) notFound()
   const [desk, expedition] = await Promise.all([
     explorationDesk(db, a), q.expedition ? explorationDetail(db, a, q.expedition) : null,
   ])
   if (!desk || (q.expedition && !expedition) || (!desk.enabled && !desk.expeditions.length && !expedition)) notFound()
   return (
-    <Page title={expedition?.title || 'Exploration planétaire'} kicker="Terminal du personnage" room={rooms.atlas}>
+    <Page title={expedition?.title || 'Exploration planétaire'} kicker={aura ? 'Mon Nexus' : 'Terminal du personnage'} room={rooms.atlas}>
 
       <nav className="subnav" aria-label="Exploration et déplacements">
         <a href={explorerPath} aria-current={expedition ? undefined : 'page'}>Exploration</a>
@@ -145,12 +147,13 @@ export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
         <a href="/jeu/possessions">Mes possessions</a>
       </nav>
       {expedition ? <ExpeditionView expedition={expedition} /> : <>
-        <Panel title="Position et points d’activité">
+        <Panel title={desk.auraFree ? 'Position et exploration' : 'Position et points d’activité'}>
           {desk.enRoute ? <p>En transit · <a href="/jeu/voyages">Suivre mon voyage</a></p>
             : desk.world && desk.worldName ? <p>Votre position · <a href={'/atlas/' + encodeURIComponent(desk.world)}>{desk.worldName}</a></p>
               : <p>Aucune position accessible pour une expédition.</p>}
           {desk.enabled && !desk.canExplore && <p>Les départs d’expédition sont réservés aux Explorateurs.</p>}
-          {desk.cost !== null && desk.available !== null && <ul className="eco-list">
+          {desk.auraFree && <p>Les petits sites et carnets personnels restent ouverts aux Explorateurs selon les accès et capacités de chaque site.</p>}
+          {!desk.auraFree && desk.cost !== null && desk.available !== null && <ul className="eco-list">
             <li><span>Points d’activité disponibles</span><b>{desk.available} PA</b></li>
             <li><span>Coût d’une expédition</span><b>{desk.cost} PA</b></li>
           </ul>}

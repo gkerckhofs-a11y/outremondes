@@ -78,10 +78,12 @@ export async function activityPoints(db: Db, cycle: number, person: string): Pro
   return { dotation, reserved, spent, available: dotation - reserved - spent }
 }
 
-export async function reserveActivitySlots(db: Db, cycle: number, participants: string[], kind: ProfessionalActivity, ref: string) {
+export async function reserveActivitySlots(db: Db, cycle: number, participants: string[], kind: ProfessionalActivity, ref: string, explicitCost?: number) {
   const config = await individualModule(db, 'pa', cycle)
   if (!config) requireThat(!await one(db, "SELECT 1 FROM individual_cycle_modules WHERE cycle=$1 AND module='pa'", [cycle]),
     'pa_cycle', 'Ce cycle ne reçoit plus de nouvelles réservations de PA.')
+  if (explicitCost !== undefined) requireThat(config && Number.isInteger(explicitCost) && explicitCost>=0 && explicitCost<=42,
+    'pa_paramètres','Ce cycle ne permet pas cet engagement de PA.')
   const previous = kind === 'recherche' ? await rows<{ person: string; with_pa: boolean }>(db, `SELECT person,
     bool_or(pa_cost IS NOT NULL) AS with_pa FROM pro_slots WHERE person=ANY($1::uuid[]) AND ref=$2
     AND kind='recherche' AND state='effectuée' AND cycle<$3 GROUP BY person`, [participants, ref, cycle]) : []
@@ -113,7 +115,7 @@ export async function reserveActivitySlots(db: Db, cycle: number, participants: 
     const owner=await one(db,'SELECT account FROM pro_players WHERE id=$1',[person])
     requireThat(owner && await pilotPremium(db,'individuel',owner.account,cycle),'premium_individuel','Cette activité requiert le droit individuel pour ce cycle.')
   }
-  const baseCost = config ? prices(config.parameters)[kind] : 0
+  const baseCost = explicitCost ?? (config ? prices(config.parameters)[kind] : 0)
   for (const person of people) {
     requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [person]), 'pa_personnages',
       'Le personnage doit être actif pour engager cette activité.')
