@@ -101,6 +101,11 @@ const individualMigrations = {
   '108-aura-qr-regie-v51.sql': ['aura_meeting_requests_v51'],
   '109-rendez-vous-rp-v51.sql': ['rp_adult_attestations_v51','rp_event_editions_v51','rp_event_interests_v51','rp_aura_grants_v51'],
   '110-acceptations-18-ans-v51.sql': ['legal_documents_v51','account_legal_acceptances_v51','account_age_reviews_v51'],
+  // Les aperçus du Nexus restent éphémères. Seuls les versets conservés rejoignent la sauvegarde.
+  '119-oracle-recette.sql': ['oracle_verses'],
+  '120-oracle-corpus.sql': [],
+  '121-oracle-revelations.sql': ['oracle_missive_verses','oracle_revelations','oracle_revelation_comments'],
+  '122-oracle-budget.sql': ['oracle_budget_policies','oracle_generation_ledger'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
@@ -410,7 +415,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
         ? compatible.map(record => ({...(record as object),description:''}))
         : t==='frontier_colonies_v51' && pending.includes('091-chantier-embarque-v51.sql')
-          ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false})) : compatible
+          ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false}))
+          : t==='oracle_verses' && pending.includes('120-oracle-corpus.sql')
+            ? compatible.map(record=>({...(record as object),kind:'simulation'})) : compatible
       await c.query(
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],

@@ -292,3 +292,18 @@
 .war-table .war-command-roster{background:#152737;color:#e8eef1;border-color:#516679;padding:.6rem .8rem}
 .war-table .war-command-roster button{color:#e8eef1;background:#223a4c;border:1px solid #6c8495;margin:.2rem .35rem .2rem 0}
 .war-table .war-command-roster button:hover,.war-table .war-command-roster button:focus-visible{background:#37556b}
+
+.oracle-verset {
+  border-inline-start: 2px solid #b69a63;
+  padding-inline-start: 1rem;
+  margin-block: 0.75rem 1rem;
+}
+.oracle-verset ol {
+  padding-inline-start: 1.5rem;
+}
+.oracle-verset ol li + li {
+  margin-block-start: 0.4rem;
+}
+.oracle-sources {
+  padding-inline-start: 1.25rem;
+}

@@ -1,3 +1,5 @@
+import { oracleEnabled } from '../lib/oracle-recipe'
+import { revelationsOffice } from '../lib/oracle-revelations'
 import { notFound } from 'next/navigation'
 import { publicRuleEdition } from '../lib/rulebook'
 import { books } from '../lib/catalogue'
@@ -10,6 +12,7 @@ export async function Canon({ a, slug }: { a: Actor; slug?: string }) {
   if (!book)
     return (
       <Page title="Éditions publiques">
+        {await oracleEnabled(pool()) && <p><a href={revelationsOffice}>Relire le Livre des Révélations</a></p>}
         <Listing items={all.map((b) => ({ title: b.title, href: '/regie/editions/' + b.slug }))} />
       </Page>
     )

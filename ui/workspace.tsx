@@ -1,3 +1,4 @@
+import { oraclePath, oracleReader } from '../lib/oracle-recipe'
 import { AuraSalesDesk } from './aura-sales'
 import { warEnabled } from '../lib/war-command'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
@@ -130,6 +131,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
   const landPilot = economicPilot && await warEnabled(db)
   return <Page title={aura ? 'Mon Nexus · patrimoine' : 'Mon patrimoine'} kicker={p.sheet.nom} room={room}>
       <p><a href="/personnage">Retour à mon personnage</a></p>
+      {await oracleReader(db,a) && <p><LinkBtn href={oraclePath}>L’Oracle</LinkBtn></p>}
           <Panel title="Dotation et bourse">
             {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
             {points && <ActivityBalance points={points} />}
