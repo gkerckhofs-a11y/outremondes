@@ -1,21 +1,22 @@
 import { notFound } from 'next/navigation'
-import { publicFamily, publicPeople } from '../lib/community'
+import { publicDynastyCourt, publicFamily, publicLineageTrail, publicPeople } from '../lib/community'
 import { pool, rows } from '../lib/db'
 import { Emblem, Empty, Page, type R, type Search } from './shared'
 import { DynastyTree } from './dynasty-tree'
-import type { DynastyMember, DynastyRecord } from '../lib/dynasty-tree'
+import { dynastyGraph, familyUnits, unionYear, type DynastyMember, type DynastyRecord } from '../lib/dynasty-tree'
 import { LibraryShelf } from './library-navigation'
 
-type Member = DynastyMember
+type Member = DynastyMember & {aliases?:string[]}
 type House = { id: string; name: string }
 const publicHouses =
   "SELECT id,name FROM houses WHERE listed AND state IN ('historique','reconnu') ORDER BY name"
-const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord,dyn_ref FROM (' + publicPeople + ') members'
+const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord,dyn_ref,aliases FROM (' + publicPeople + ') members'
 const directory = '/bibliotheque/lignages'
 const treeUrl = (house: string) => '/maisons/' + encodeURIComponent(house) + '/lignage'
 export const relativesUrl = (house: string, person: string) =>
   treeUrl(house) + '?personne=' + encodeURIComponent(person) + '#entourage'
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr')
+const nameMatches=(person:Member,needle:string)=>[person.nom,...(person.aliases||[])].some(name=>fold(name).includes(needle))
 const houseEntries = (houses: House[], current?: string) =>
   houses.map((h) => ({ href: treeUrl(h.id), label: 'Maison ' + h.name, current: h.id === current }))
 
@@ -52,7 +53,7 @@ export async function LineageDirectory({ search }: { search: string }) {
       return {
         h,
         people,
-        found: whole ? people : people.filter((p) => fold(p.nom).includes(needle)),
+        found: whole ? people : people.filter(p=>nameMatches(p,needle)),
         whole,
       }
     })
@@ -153,8 +154,9 @@ function groupBranches(members: Member[], links: R[]) {
   return { branches, isolated: members.filter((p) => !seen.has(p.id)) }
 }
 
+type Relative = { name: string; id: string; house: string; detail: string }
 function Entourage({ person, links, mine=false }: { person: Member; links: R[]; mine?:boolean }) {
-  const groups = new Map<string, { name: string; id: string; house: string; detail: string }[]>()
+  const groups = new Map<string, Relative[]>()
   for (const l of links) {
     if (l.a !== person.id && l.b !== person.id) continue
     const a = person.id === l.a,
@@ -165,7 +167,7 @@ function Entourage({ person, links, mine=false }: { person: Member; links: R[]; 
         : 'Parents'
       : l.kind === 'union'
         ? 'Unions'
-        : 'Fraternités jurées'
+        : l.kind === 'concubinage' ? 'Concubinages' : 'Fraternités jurées'
     const detail = [
       l.kind === 'adoption' ? 'Adoption' : '',
       l.branch ? 'Branche ' + l.branch : '',
@@ -180,11 +182,21 @@ function Entourage({ person, links, mine=false }: { person: Member; links: R[]; 
       { name: a ? l.nom_b : l.nom_a, id: a ? l.b : l.a, house: a ? l.house_b : l.house_a, detail },
     ])
   }
+  const parentage=links.filter(link=>link.kind==='filiation'||link.kind==='adoption')
+  const parents=new Set(parentage.filter(link=>link.b===person.id).map(link=>link.a))
+  const siblings=new Map<string,Relative>()
+  for(const link of parentage){
+    if(link.b===person.id||!parents.has(link.a))continue
+    const theirs=new Set(parentage.filter(tie=>tie.b===link.b).map(tie=>tie.a))
+    const half=parents.size===2 && theirs.size===2 && [...theirs].filter(p=>parents.has(p)).length===1
+    siblings.set(link.b,{id:link.b,name:link.nom_b,house:link.house_b,detail:half?'Demi-fratrie attestée':''})
+  }
+  if(siblings.size)groups.set('Fratrie connue',[...siblings.values()])
   return (
     <section className="panel kin-panel" id="entourage">
       <h2>Entourage de {person.nom}</h2>
       <a href={'/personnages/' + person.id+(mine?'?palais=lignage':'')}>Lire la fiche de {person.nom}</a>
-      {['Parents', 'Enfants', 'Unions', 'Fraternités jurées']
+      {['Parents', 'Fratrie connue', 'Unions', 'Concubinages', 'Enfants', 'Fraternités jurées']
         .filter((x) => groups.has(x))
         .map((group) => (
           <section key={group}>
@@ -210,20 +222,35 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
   const houses = await rows<House>(pool(), publicHouses),
     house = houses.find((h) => h.id === id)
   if (!house) notFound()
-  const [members, links] = await Promise.all([
+  const [members, links, court] = await Promise.all([
     rows<Member>(pool(), memberList + ' WHERE house=$1 ORDER BY nom', [id]),
     publicFamily(pool(), id),
+    publicDynastyCourt(pool(), id),
   ])
   const selected = q.personne ? members.find((p) => p.id === q.personne) : undefined
   if (q.personne && !selected) notFound()
-  const { branches, isolated } = groupBranches(members, links)
+  const partnerships = links.filter(link=>link.kind==='concubinage')
+  const { branches, isolated } = groupBranches(members, links.filter(link=>link.kind!=='concubinage'))
   branches.sort((a,b)=>Number(b.members.some(p=>p.dyn_ref))-Number(a.members.some(p=>p.dyn_ref)))
+  const view=q.vue==='alliances'?'alliances':q.vue==='archives'?'archives':'contemporaine'
+  const currentBranches=branches.filter(branch=>branch.members.some(p=>p.dyn_ref))
+  const visibleBranches=view==='alliances'?[]:view==='archives'?
+    branches.filter(branch=>!currentBranches.includes(branch)):
+    (currentBranches.length ? currentBranches : branches)
+  const relatives=selected ? await publicFamily(pool(),selected.id,true,true) : []
+  const axis=q.axe==='descendance'?'descendance':q.axe==='ascendance'?'ascendance':null
+  const trail=selected && axis ? await publicLineageTrail(pool(),selected.id,axis) : []
+  const graph=dynastyGraph(members,links as DynastyRecord[])
+  const people=new Map(graph.people.map(person=>[person.id,person]))
+  const alliances=familyUnits(graph).unions.filter(({tie})=>people.get(tie.a)?.house!==people.get(tie.b)?.house)
+    .filter(({tie})=>q.epoque==='612'?tie.branch==="Dynasties de l’an 612":
+      q.epoque==='archives'?tie.branch!=="Dynasties de l’an 612":true)
   const term = (q.q || '').trim().slice(0, 120)
-  const matches = term && members.filter((p) => fold(p.nom).includes(fold(term)))
+  const matches = term && members.filter(p=>nameMatches(p,fold(term)))
   const entries = [
     { href: directory, label: 'Toutes les Maisons' },
-    ...branches.map((b) => ({ href: '#' + b.id, label: b.title })),
-    ...(isolated.length ? [{ href: '#sans-lien', label: 'Fiches sans lien publié' }] : []),
+    ...visibleBranches.map((b) => ({ href: '#' + b.id, label: b.title })),
+    ...(isolated.length ? [{ href: '#sans-lien', label: 'Fiches hors des branches familiales' }] : []),
     ...houseEntries(houses, id),
   ]
   return (
@@ -233,6 +260,10 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           {mine && <><a href="/jeu/ma-maison">Retour à ma Maison</a><a href="/jeu/registre">Mes actes de lignage</a></>}
           <a href={directory}>Les lignages</a>
           <a href={'/maisons/' + id}>Voir la Maison {house.name}</a>
+        </nav>
+        <nav className="player-local" aria-label="Vues du lignage">
+          {([['contemporaine','Famille contemporaine'],['archives','Archives historiques'],['alliances','Alliances matrimoniales']] as const)
+            .map(([mode,label])=><a key={mode} href={treeUrl(id)+'?vue='+mode} aria-current={view===mode?'page':undefined}>{label}</a>)}
         </nav>
         <form className="search" action={mine?'/jeu/ma-maison/lignage':treeUrl(id)}>
           <input
@@ -244,7 +275,25 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           />
           <button className="button">Rechercher</button>
         </form>
-        {selected && <Entourage person={selected} links={links} mine={mine} />}
+        {selected && <>
+          <Entourage person={selected} links={relatives} mine={mine} />
+          <section className="panel" id="generations">
+            <h2>Remonter les branches de {selected.nom}</h2>
+            <nav className="player-local" aria-label="Explorer les générations">
+              {([['ascendance','Ascendance'],['descendance','Descendance']] as const).map(([key,label])=>
+                <a key={key} href={treeUrl(id)+'?personne='+encodeURIComponent(selected.id)+'&axe='+key+'#generations'}
+                  aria-current={axis===key?'page':undefined}>{label}</a>)}
+            </nav>
+            {axis && (trail.length ? [1,2,3,4].map(depth=>{
+              const level=trail.filter(person=>person.depth===depth)
+              return level.length>0 && <section key={depth}>
+                <h3>{depth===1?'Génération directe':depth+' générations'}</h3>
+                <ul>{level.map(person=><li key={person.id}><a href={relativesUrl(person.house,person.id)}>
+                  {person.nom}</a> · {person.maison}</li>)}</ul>
+              </section>
+            }) : <Empty>Aucun lien reconnu dans cette direction.</Empty>)}
+          </section>
+        </>}
         {matches && (
           <section className="panel">
             <h2>Résultats pour « {term} »</h2>
@@ -255,7 +304,36 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
             )}
           </section>
         )}
-        {branches.length > 0 && (
+        {view==='alliances' && <section className="panel">
+          <h2>Mariages entre Maisons</h2>
+          <form className="search" action={treeUrl(id)}>
+            <input type="hidden" name="vue" value="alliances"/>
+            <label>Époque <select name="epoque" defaultValue={q.epoque || ''}>
+              <option value="">Toutes</option><option value="612">Dynasties de 612</option><option value="archives">Autres unions reconnues</option>
+            </select></label><button className="button">Afficher</button>
+          </form>
+          {alliances.length===0 ? <Empty>Aucune union publiée pour cette sélection.</Empty> :
+            <ul>{alliances.map(({tie,children})=>{
+              const a=people.get(tie.a)!,b=people.get(tie.b)!,date=unionYear(tie)
+              return <li key={tie.a+':'+tie.b}>
+                <a href={relativesUrl(a.house,a.id)}>{a.name}</a> · <a href={relativesUrl(b.house,b.id)}>{b.name}</a>
+                <p>{date ? 'Mariage en '+date : 'Date non renseignée'} · {tie.transmittedName || 'Transmission non documentée'}</p>
+                {children.length>0 && <p>Enfants communs · {children.map(child=>people.get(child.child)?.name).join(', ')}</p>}
+                {tie.source && <small>Source · {tie.source}</small>}
+              </li>
+            })}</ul>}
+        </section>}
+        {(court.length>0 || partnerships.length>0) && <section className="panel">
+          <h2>Autres liens reconnus</h2>
+          <ul>{partnerships.map(link=><li key={link.a+':'+link.b+':concubinage'}>
+            <a href={relativesUrl(link.house_a,link.a)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b)}>{link.nom_b}</a>
+            {' · Concubinage'}{link.source && <small> · {link.source}</small>}
+          </li>)}{court.map(link=><li key={link.a+':'+link.b+':'+link.label}>
+            <a href={relativesUrl(link.house_a,link.a)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b)}>{link.nom_b}</a>
+            {' · '}{link.label}{link.source && <small> · {link.source}</small>}
+          </li>)}</ul>
+        </section>}
+        {visibleBranches.length > 0 && (
           <>
             <h2>Branches familiales</h2>
             <p>
@@ -264,7 +342,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
             </p>
           </>
         )}
-        {branches.map((b) => (
+        {visibleBranches.map((b) => (
           <section key={b.id} id={b.id} className="panel lineage-branch">
             <h3>{b.members.some(p=>p.dyn_ref)?'Branche contemporaine · an 612':b.title}</h3>
             <DynastyTree mine={mine} members={b.members} links={b.links as DynastyRecord[]} focus={selected?.id} />
@@ -274,9 +352,10 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
             </details>
           </section>
         ))}
-        {!!isolated.length && (
+        {view==='archives' && !visibleBranches.length && <Empty>Aucune branche d’archives publiée pour cette Maison.</Empty>}
+        {view==='contemporaine' && !!isolated.length && (
           <section id="sans-lien" className="panel lineage-branch">
-            <h2>Fiches sans lien publié</h2>
+            <h2>Fiches hors des branches familiales</h2>
             <MemberLinks mine={mine} members={isolated} />
           </section>
         )}

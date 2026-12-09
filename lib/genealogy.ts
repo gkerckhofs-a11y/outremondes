@@ -44,9 +44,14 @@ export async function ancestorAction(db: Db, a: Actor, f: Fields) {
       'chronologie',
       'Le décès précède la naissance.',
     )
+    const dossier={
+      source:field(f,'source',800,false), place:field(f,'lieu',140,false),
+      proposedLinks:field(f,'liensProposés',800,false), branch:field(f,'branche',100,false),
+      estimatedBirth:f.naissanceEstimee==='oui', estimatedDeath:f.decesEstime==='oui',
+    }
     await db.query(
-      'INSERT INTO ancestor_proposals(house,author,name,story,birth,death) VALUES($1,$2,$3,$4,$5,$6)',
-      [f.maison, a.id, field(f, 'nom', 80), field(f, 'présentation', 1400), birth, death],
+      'INSERT INTO ancestor_proposals(house,author,name,story,birth,death,dossier) VALUES($1,$2,$3,$4,$5,$6,$7)',
+      [f.maison, a.id, field(f, 'nom', 80), field(f, 'présentation', 1400), birth, death,dossier],
     )
   } else {
     await permit(db, a, 'régie')
@@ -56,18 +61,30 @@ export async function ancestorAction(db: Db, a: Actor, f: Fields) {
       [f.id, a.id],
     )
     requireThat(
-      prop && ['approuver-ancêtre', 'refuser-ancêtre'].includes(f.choix),
+      prop && ['approuver-ancêtre', 'rapprocher-ancêtre', 'refuser-ancêtre'].includes(f.choix),
       'ancêtre',
       'Proposition indisponible.',
     )
     let person = null
+    if (f.choix==='rapprocher-ancêtre') {
+      const existing=await one(db,"SELECT id FROM people WHERE id::text=$1 AND historical AND published AND state='historique'",[f.personne])
+      requireThat(existing,'ancêtre','Choisissez une fiche historique reconnue.')
+      person=existing.id
+    }
     if (f.choix === 'approuver-ancêtre') {
+      const fold=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr').trim()
+      const known=await rows(db,`SELECT sheet->>'nom' name,sheet->'aliasPublics' aliases FROM people
+        WHERE house=$1 AND historical AND state='historique'`,[prop.house])
+      requireThat(!known.some(entry=>[entry.name,...(Array.isArray(entry.aliases)?entry.aliases:[])]
+        .some(value=>typeof value==='string' && fold(value)===fold(prop.name))),
+        'ancêtre','Une notice ou un alias correspondant existe déjà dans cette Maison. Examinez le rapprochement.')
       const created = await one(
         db,
         "INSERT INTO people(historical,state,published,house,sheet) VALUES(true,'historique',true,$1,$2) RETURNING id",
         [
           prop.house,
-          { nom: prop.name, présentation: prop.story, naissance: prop.birth, décès: prop.death },
+          { nom: prop.name, présentation: prop.story, source: prop.dossier.source, origine: prop.dossier.place,
+            naissance: prop.dossier.estimatedBirth ? null : prop.birth, décès: prop.dossier.estimatedDeath ? null : prop.death },
         ],
       )
       person = created!.id
@@ -85,7 +102,8 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
   const l = await one(
     db,
     `SELECT f.*,pa.account aa,pb.account ab,pa.house home_a,pb.house home_b,pa.historical ha,pb.historical hb,
- pa.sheet->>'naissance' birth_a,pb.sheet->>'naissance' birth_b,c.version,c.secret,c.approved_a,c.approved_b,c.house_a,c.house_b
+ pa.sheet->>'naissance' birth_a,pb.sheet->>'naissance' birth_b,pa.sheet->>'décès' death_a,pb.sheet->>'décès' death_b,
+ c.version,c.secret,c.approved_a,c.approved_b,c.house_a,c.house_b,c.union_year
  FROM family f JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b LEFT JOIN family_cases c ON c.link=f.id WHERE f.id=$1`,
     [f.id],
   )
@@ -127,6 +145,14 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
         l.home_b,
       ],
     )
+    if(f.choix==='rectifier' && l.kind==='union' && Object.hasOwn(f,'transmission')){
+      const unionYear=fictionalYear(f.annee)
+      const name=field(f,'transmission',100,false)
+      const explanation=field(f,'motifTransmission',800,false)
+      requireThat(Boolean(name)===Boolean(explanation),'union','Renseignez le nom transmis et son motif, ou laissez les deux champs vides.')
+      await db.query('UPDATE family_cases SET union_year=$2,transmitted_name=$3,transmission_reason=$4 WHERE link=$1',
+        [l.id,unionYear,name || null,explanation || null])
+    }
     await db.query('UPDATE family SET state=$2,consent_a=false,consent_b=false WHERE id=$1', [
       l.id,
       f.choix === 'contester' ? 'contesté' : 'proposé',
@@ -178,6 +204,13 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
         )
         requireThat(!cycle, 'cycle_familial', 'Cette filiation créerait un cycle dans le lignage.')
       }
+      if(l.kind==='union' && l.union_year!=null){
+        const births=[fictionalYear(l.birth_a),fictionalYear(l.birth_b)]
+        const deaths=[fictionalYear(l.death_a),fictionalYear(l.death_b)]
+        requireThat(births.every(birth=>birth===null||birth<=l.union_year) &&
+          deaths.every(death=>death===null||death>=l.union_year),
+          'chronologie','La date de l’union doit être compatible avec les dates de vie attestées.')
+      }
       await db.query("UPDATE family SET state='reconnu' WHERE id=$1", [l.id])
     } else if (f.choix === 'accepter') {
       requireThat(part, 'consentement', 'Chaque personne confirme son propre lien.')
@@ -199,14 +232,14 @@ export async function familyDecision(db: Db, a: Actor, f: Fields) {
   await audit(db, a.id, 'lignage.' + f.choix, l.id)
 }
 
-export async function publicCousins(db: Db, id: string) {
+export async function publicCousins(db: Db, id: string, witnesses=false) {
   return rows(
     db,
     `WITH parents AS (SELECT f.a,f.b FROM family f LEFT JOIN family_cases c ON c.link=f.id
  JOIN public_family_people a ON a.id=f.a JOIN public_family_people b ON b.id=f.b WHERE f.kind='filiation' AND f.state='reconnu' AND NOT coalesce(c.secret,false))
- SELECT DISTINCT p.id,p.nom FROM parents x JOIN parents g ON g.b=x.a JOIN parents aunt ON aunt.a=g.a AND aunt.b<>x.a
- JOIN parents cousin ON cousin.a=aunt.b AND cousin.b<>x.b JOIN public_family_people p ON p.id=cousin.b
- WHERE x.b=$1 AND NOT EXISTS(SELECT FROM parents a JOIN parents b ON a.a=b.a WHERE a.b=x.b AND b.b=p.id) ORDER BY nom`,
+ SELECT DISTINCT p.id,p.nom${witnesses?',g.a ancestor,root.nom ancestor_name':''} FROM parents x JOIN parents g ON g.b=x.a JOIN parents aunt ON aunt.a=g.a AND aunt.b<>x.a
+ JOIN parents cousin ON cousin.a=aunt.b AND cousin.b<>x.b JOIN public_family_people p ON p.id=cousin.b JOIN public_family_people root ON root.id=g.a
+ WHERE x.b=$1 AND NOT EXISTS(SELECT FROM parents a JOIN parents b ON a.a=b.a WHERE a.b=x.b AND b.b=p.id) ORDER BY p.nom,p.id${witnesses?',g.a':''}`,
     [id],
   )
 }

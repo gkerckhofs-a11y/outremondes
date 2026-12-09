@@ -1,3 +1,4 @@
+import { FamilyLinkPreview } from './family-link-preview'
 import {performerBrief} from '../lib/dynasty-casting'
 import { entryUrl } from '../lib/profession-guide'
 import { member } from '../lib/politics'
@@ -938,6 +939,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   )
 }
 async function FamilyForms({ a, p }: { a: Actor; p: R }) {
+  const back=p.state==='actif'?'/personnage?onglet=famille':'/personnage?etape=2'
   const db = pool(),
     others = await rows(
       db,
@@ -952,34 +954,23 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
   )
   return (
     <Panel title="Famille et lignage">
-      <a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
+      <nav className="actions"><a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
+        </nav>
       <p>
         Chaque personne choisit librement son lien. Une proposition en attente laisse la fondation
         se poursuivre.
       </p>
       {others.length > 0 && (
-        <Form action="famille" back="/personnage?etape=2" values={{ choix: 'proposer' }}>
-          <Select
-            name="personne"
-            label="Avec quel personnage ?"
-            items={others.map((o) => [o.id, o.nom])}
-            required
-          />
-          <Select
-            name="lien"
-            label="Lien proposé"
-            items={['filiation', 'adoption', 'union', 'fraternité jurée']}
-            required
-          />
-          <Select
-            name="sens"
-            label="Pour une filiation ou adoption, je suis…"
-            items={[
-              ['parent', 'Le parent'],
-              ['enfant', 'L’enfant'],
-            ]}
-          />
+        <Form action="famille" back={back} values={{ choix: 'proposer' }}>
+          <FamilyLinkPreview name={p.sheet.nom || 'Votre personnage'}
+            people={others.map(other=>({id:other.id,name:other.nom}))}/>
           <Input name="branche" label="Branche cadette éventuelle" />
+          <Area name="source" label="Provenance ou référence RP (facultative)" max={800}/>
+          <details className="record"><summary>Date et transmission du nom pour une union</summary>
+            <Input name="annee" label="Année RP du mariage (si connue)"/>
+            <Input name="transmission" label="Nom transmis (facultatif)" max={100}/>
+            <Area name="motifTransmission" label="Motif de la transmission" max={800}/>
+          </details>
           <label>
             <input type="checkbox" name="secret" value="oui" /> Garder le lien confidentiel après
             reconnaissance
@@ -995,7 +986,7 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
           {['proposé', 'consenti'].includes(l.state) && (
             <Form
               action="famille"
-              back="/personnage?etape=2"
+              back={back}
               values={{ id: l.id, version: l.version }}
             >
               <div className="actions">

@@ -1,3 +1,4 @@
+import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCorrection } from '../lib/dynasty-rectifications'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
@@ -170,9 +171,10 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
   if (a) {
     const personal = await rows(
       db,
-      `SELECT r.candidate,r.person,r.house,p.sheet->>'nom' name,r.draft->>'role_public_propose' role,r.draft->>'sexe_rp' gender,
+      `SELECT r.candidate,r.person,r.house,p.sheet->>'nom' name,coalesce(ducal.details->>'label',r.draft->>'role_public_propose') role,r.draft->>'sexe_rp' gender,
       r.draft->>'presentation' biography,r.draft->>'generation' generation,612-(r.draft->>'naissance')::int age,r.status,true personal
       FROM dynasty_roles r JOIN dynasty_batches b ON b.version=r.version JOIN people p ON p.id=r.person JOIN houses h ON h.id=p.house
+      LEFT JOIN acts ducal ON ducal.house=r.house AND ducal.kind='attestation-duchesse-612' AND ducal.details->>'person'=r.person::text AND ducal.details->>'ref'=r.ref
       WHERE b.approved_at IS NOT NULL AND p.account=$1 AND NOT p.published AND h.listed AND r.status='ouvert' AND r.draft->>'vie'='vivant'
       AND NOT EXISTS(SELECT FROM casting_requests x WHERE x.candidate=r.candidate AND x.state='attribué')`,
       [a.id],
@@ -183,7 +185,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
   const requests = a
     ? await rows(
         db,
-        `SELECT r.id,r.candidate,r.state,d.draft->>'nom' name FROM casting_requests r JOIN dynasty_roles d ON d.candidate=r.candidate WHERE applicant=$1 ORDER BY created_at DESC`,
+        `SELECT r.id,r.candidate,r.state,coalesce(p.sheet->>'nom',d.draft->>'nom') name FROM casting_requests r JOIN dynasty_roles d ON d.candidate=r.candidate LEFT JOIN people p ON p.id=d.person WHERE applicant=$1 ORDER BY r.created_at DESC`,
         [a.id],
       )
     : []
@@ -194,6 +196,8 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
         [a.id],
       )
     : []
+  const corrections=a ? (await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref))))
+    .filter(c=>c.required.includes(a.id)) : []
   const own = a
     ? await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
     : null
@@ -208,6 +212,17 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
           <p>{brief.objective}</p>
         </Panel>
       )}
+      {corrections.length>0 && <Panel title="Accords de lignage en attente">
+        {corrections.map(c=><article key={c.change.ref}>
+          <p>{c.change.previous} → {c.change.name}</p>
+          {c.change.transmission && <p>Convention de transmission · {c.change.transmission} · an {c.change.year}</p>}
+          {c.signed.includes(a!.id)?<p>Votre accord est consigné.</p>:
+            <Command op="consentir-rectification" back={desk} extra={{ref:c.change.ref,relecture:c.fingerprint!}}>
+              {confirm('J’accepte cette version de la rectification et la convention indiquée.')}
+              <Btn>Enregistrer mon accord</Btn>
+            </Command>}
+        </article>)}
+      </Panel>}
       {agreements.map((r) => (
         <Panel title="Rapprochement de mon personnage" key={r.candidate}>
           <p>
@@ -338,6 +353,8 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
     db,
     "SELECT id,house,sheet->>'nom' name,published FROM people ORDER BY name",
   )
+  const duchesses=await Promise.all(duchesses612.map(c=>inspectDuchess612(db,c.ref)))
+  const corrections=await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref)))
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
     <Page title="Régie du casting" kicker={'Dossier ' + version}>
@@ -371,18 +388,46 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
           </>
         )}
       </Panel>
+      <Panel title="Duchesses de l’an 612">
+        {duchesses.map(d=><article key={d.subject.ref}>
+          <h3>{d.subject.name}</h3>
+          {d.attested && <p>{d.subject.label} · Attestation inscrite.</p>}
+          {d.conflict && <p>Un titre ou un acte existe pour une autre fiche. Examiner le registre de la Maison.</p>}
+          {!d.attested && d.ready && <Command op="attester-duchesse" back={office}
+            extra={{ref:d.subject.ref,personne:d.record!.person}}>
+            {confirm('J’inscris cette attestation dynastique dans le registre.')}
+            <Btn>Inscrire l’attestation</Btn>
+          </Command>}
+          {!d.conflict && !d.ready && <p>La fiche doit correspondre au dossier approuvé.</p>}
+        </article>)}
+      </Panel>
+      <Panel title="Rectifications dynastiques de l’an 612">
+        {corrections.map(c=><article className="record" key={c.change.ref}>
+          <h3>{c.change.previous} → {c.change.name}</h3>
+          {c.change.reason && <p>{c.change.reason} · Union de l’an {c.change.year}</p>}
+          {c.applied?<p>Rectification consignée.</p>:c.block?<p>{c.block}</p>:<>
+            <p>{c.signed.length} / {c.required.length} accords reçus.</p>
+            {c.required.every(id=>c.signed.includes(id)) && <Command op="appliquer-rectification" back={office}
+              extra={{ref:c.change.ref,relecture:c.fingerprint!}}>
+              {confirm('J’ai vérifié le registre et j’applique cette rectification à la fiche rapprochée.')}
+              <Btn>Inscrire la rectification</Btn>
+            </Command>}
+          </>}
+        </article>)}
+      </Panel>
       <Panel title="Distribution">
         <Filters q={q} staff />
         {roles.map((r) => {
           const d = r.draft,
             related = requests.filter((x) => x.candidate === r.candidate)
+          const role=duchesses.find(item=>item.attested && item.subject.ref===r.ref)?.subject.label || d.role_public_propose
           const status = related.some((x) => x.state === 'attribué')
             ? 'attribué'
             : r.status
           if (
             !matches(q, {
               house: r.house,
-              role: d.role_public_propose,
+              role,
               name: d.nom,
               gender: d.sexe_rp,
               generation: d.generation,
@@ -397,7 +442,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
                 {d.nom} · {status}
               </summary>
               <p>
-                {d.role_public_propose} · {d.naissance}
+                {role} · {d.naissance}
                 {d.deces ? '–' + d.deces : ''} · {r.ref}
               </p>
               <p>{d.presentation}</p>

@@ -1,3 +1,4 @@
+import { attestDuchess612, dynasticCorrectionAction } from './dynasty-rectifications'
 import {
   audit,
   field,
@@ -207,6 +208,8 @@ async function eligible(db: Db, account: string, r: Record<string, any>) {
 export async function castingAction(db: Db, a: Actor, f: Fields) {
   const op = f.operation
   await player(db, a)
+  if (op==='attester-duchesse') return attestDuchess612(db,a,f)
+  if (op==='appliquer-rectification' || op==='consentir-rectification') return dynasticCorrectionAction(db,a,f)
   if (op === 'publier') {
     await permit(db, a, 'régie')
     await approve(db, a, f)

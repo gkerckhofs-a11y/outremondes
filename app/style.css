@@ -2617,3 +2617,48 @@ details.related-readings {
 .portal-welcome{padding-block:3rem}
 @media(max-width:850px){.portal-account .account-link{display:inline-flex}.portal-account{gap:.4rem}.portal-signup{font-size:.83rem}}
 @media(max-width:680px){.portal-split{grid-template-columns:1fr}.portal-hero::before{background:rgba(13,23,34,.8)}.portal-hero picture img{object-position:center}.portal-account{flex-direction:column;align-items:flex-end}.portal-account .account-link{font-size:.82rem}.portal-account .link-arrow{display:none}}
+
+.dynasty-union-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #ac812e;
+  border-radius: 999px;
+  padding: .18rem .32rem;
+  background: #fcf9f2;
+  color: #4c370e;
+  font: inherit;
+  font-size: .72rem;
+  cursor: pointer;
+  z-index: 1;
+}
+.dynasty-units { margin: 1rem 0; }
+.dynasty-units h5 { margin: 0 0 .45rem; }
+.dynasty-unit { padding: .5rem .65rem; }
+.dynasty-couple {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1fr);
+  gap: .35rem;
+  align-items: center;
+  max-width: 31rem;
+  margin-top: .5rem;
+}
+.dynasty-couple > span { border-top: 2px solid #ac812e; }
+.dynasty-reference {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: .2rem .35rem;
+  border: 1px solid #887962;
+  border-radius: .2rem;
+  color: #17232f;
+  background: #fcf9f2;
+  font: inherit;
+  cursor: pointer;
+}
+.dynasty-children { padding-inline-start: 1.65rem; }
+.dynasty-children li + li { margin-top: .2rem; }
+.dynasty-node-head .portrait { width: 1.5rem; height: 1.5rem; border-radius: 50%; object-fit: cover; }
+.dynasty-mobile-toggle { display: none; }
+@media (max-width: 650px) {
+  .dynasty-viewer:not(.dynasty-viewer-map, .dynasty-viewer-expanded) .dynasty-canvas { display: none; }
+  .dynasty-mobile-toggle { display: block; }
+}

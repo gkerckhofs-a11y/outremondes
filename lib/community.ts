@@ -1,4 +1,4 @@
-import { ancestorAction, familyDecision, represents } from './genealogy'
+import { ancestorAction, familyDecision, fictionalYear, represents } from './genealogy'
 import {
   allowed,
   audit,
@@ -74,7 +74,7 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
     requireThat(
       other &&
         other.id !== origin.id &&
-        ['filiation', 'adoption', 'union', 'fraternité jurée'].includes(f.lien),
+        ['filiation', 'adoption', 'union', 'concubinage', 'fraternité jurée'].includes(f.lien),
       'lien',
       'Choisissez une personne et un lien distincts.',
     )
@@ -82,14 +82,20 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
       second = other.id
     if (
       (['filiation', 'adoption'].includes(f.lien) && f.sens === 'enfant') ||
-      (['union', 'fraternité jurée'].includes(f.lien) && first > second)
+      (['union', 'concubinage', 'fraternité jurée'].includes(f.lien) && first > second)
     ) {
       first = other.id
       second = origin.id
     }
+    const provenance=field(f,'source',800,false)
+    const unionYear=f.lien==='union'?fictionalYear(f.annee):null
+    const transmittedName=f.lien==='union'?field(f,'transmission',100,false):''
+    const transmissionReason=f.lien==='union'?field(f,'motifTransmission',800,false):''
+    requireThat(Boolean(transmittedName)===Boolean(transmissionReason),'union',
+      'Renseignez le nom transmis et son motif, ou laissez les deux champs vides.')
     const link = await one(
       db,
-      `INSERT INTO family(a,b,kind,proposed_by,consent_a,consent_b) VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,
+      `INSERT INTO family(a,b,kind,proposed_by,consent_a,consent_b,source) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
       [
         first,
         second,
@@ -97,16 +103,18 @@ export async function familyAction(db: Db, a: Actor, f: Fields) {
         a.id,
         !origin.historical && first === origin.id,
         !origin.historical && second === origin.id,
+        provenance,
       ],
     )
     await db.query(
-      'INSERT INTO family_cases(link,secret,branch,house_a,house_b) VALUES($1,$2,$3,$4,$5)',
+      'INSERT INTO family_cases(link,secret,branch,house_a,house_b,union_year,transmitted_name,transmission_reason) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
       [
         link!.id,
         f.secret === 'oui',
         field(f, 'branche', 100, false),
         first === origin.id ? origin.house : other.house,
         second === origin.id ? origin.house : other.house,
+        unionYear, transmittedName || null, transmissionReason || null,
       ],
     )
     await db.query(
@@ -404,17 +412,72 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
   await audit(db, a.id, 'régie.' + f.choix, f.compte || f.maison || f.ouvrage || f.id, reason)
 }
 export const publicPeople = `SELECT p.id,p.house,h.name maison,h.state house_state,p.historical,p.sheet->>'nom' nom,p.sheet->>'présentation' présentation,
+  ARRAY(SELECT jsonb_array_elements_text(CASE WHEN jsonb_typeof(p.sheet->'aliasPublics')='array'
+    THEN p.sheet->'aliasPublics' ELSE '[]'::jsonb END)) aliases,
   p.sheet->>'source' source,p.sheet->>'origine' origine,p.sheet->>'portrait' portrait,coalesce(p.sheet->>'naissance',dy.birth) naissance,coalesce(p.sheet->>'décès',dy.death) décès,coalesce(p.sheet->>'vie',dy.life) vie,dy.ref dyn_ref,dy.role dyn_role,dy.biography dyn_bio,dy.source dyn_source,p.profession, public_rp_identity(p.sheet) identity, t.person IS NOT NULL AS lord, coalesce(n.eligible,false) eligible,coalesce(n.public_kinds,ARRAY[]::text[]) public_kinds
   FROM people p JOIN houses h ON h.id=p.house LEFT JOIN approved_dynasties dy ON dy.person=p.id LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL LEFT JOIN public_nobility n ON n.person=p.id
   WHERE p.published AND h.listed AND p.state IN ('actif','historique','distribution') AND h.state IN ('historique','reconnu')`
 export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,${editionImageList},${wikiPublishedCoauthors},
   COALESCE(e.wiki_author_name,p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version
   LEFT JOIN people p ON p.account=e.author AND p.state='actif' AND p.published AND EXISTS(SELECT 1 FROM houses ah WHERE ah.id=p.house AND ah.listed) WHERE NOT w.hidden AND e.state='publié'`
-export async function publicFamily(db: Db, id: string, byPerson = false) {
+export async function publicFamily(db: Db, id: string, byPerson = false, includeSiblings = false) {
   return rows(
     db,
-    `WITH public AS (${publicPeople}) SELECT f.kind,f.source,c.branch,a.house house_a,a.maison maison_a,b.house house_b,b.maison maison_b,a.id a,a.nom nom_a,a.lord lord_a,a.identity->>'formeAdresse' address_a,a.historical hist_a,a.présentation présentation_a,a.naissance naissance_a,a.décès décès_a,a.vie vie_a,a.portrait portrait_a,b.id b,b.nom nom_b,b.lord lord_b,b.identity->>'formeAdresse' address_b,b.historical hist_b,b.présentation présentation_b,b.naissance naissance_b,b.décès décès_b,b.vie vie_b,b.portrait portrait_b FROM family f LEFT JOIN family_cases c ON c.link=f.id
-    JOIN public a ON a.id=f.a JOIN public b ON b.id=f.b WHERE f.state='reconnu' AND NOT coalesce(c.secret,false) AND (${byPerson ? 'a.id::text=$1 OR b.id::text=$1' : 'a.house=$1 OR b.house=$1'}) ORDER BY a.nom,b.nom`,
-    [id],
+    `WITH public AS (${publicPeople}),
+    visible AS MATERIALIZED (
+      SELECT f.id,f.a,f.b,f.kind,f.source,c.branch,c.union_year,c.transmitted_name,c.transmission_reason,a.house house_a,b.house house_b
+      FROM family f LEFT JOIN family_cases c ON c.link=f.id JOIN public a ON a.id=f.a JOIN public b ON b.id=f.b
+      WHERE f.state='reconnu' AND NOT coalesce(c.secret,false)
+    ),
+    direct AS (SELECT * FROM visible WHERE ${byPerson?'a::text=$1 OR b::text=$1':'house_a=$1 OR house_b=$1'}),
+    children AS (
+      SELECT x.id first_link,y.id second_link
+      FROM direct u
+      JOIN visible x ON x.a=u.a AND x.kind IN ('adoption','filiation')
+      JOIN visible y ON y.a=u.b AND y.b=x.b AND y.kind IN ('adoption','filiation')
+      WHERE u.kind='union' AND NOT $2
+    ),
+    siblings AS (SELECT v.b FROM visible v JOIN direct parent ON parent.a=v.a
+      WHERE $3 AND parent.b::text=$1 AND parent.kind IN ('adoption','filiation') AND v.kind IN ('adoption','filiation')),
+    selected AS (
+      SELECT id FROM direct UNION SELECT first_link FROM children UNION SELECT second_link FROM children
+      UNION SELECT v.id FROM visible v JOIN siblings s ON s.b=v.b WHERE v.kind IN ('adoption','filiation')
+    )
+    SELECT f.kind,f.source,f.branch,f.union_year,f.transmitted_name,f.transmission_reason,
+      a.house house_a,a.maison maison_a,b.house house_b,b.maison maison_b,
+      a.id a,a.nom nom_a,a.lord lord_a,a.identity->>'formeAdresse' address_a,a.historical hist_a,a.présentation présentation_a,
+      a.naissance naissance_a,a.décès décès_a,a.vie vie_a,a.portrait portrait_a,
+      b.id b,b.nom nom_b,b.lord lord_b,b.identity->>'formeAdresse' address_b,b.historical hist_b,b.présentation présentation_b,
+      b.naissance naissance_b,b.décès décès_b,b.vie vie_b,b.portrait portrait_b
+    FROM selected s JOIN visible f ON f.id=s.id JOIN public a ON a.id=f.a JOIN public b ON b.id=f.b ORDER BY a.nom,b.nom,f.id`,
+    [id,byPerson,byPerson && includeSiblings],
   )
+}
+
+export async function publicDynastyCourt(db: Db, house: string) {
+  return rows(db,`WITH public AS (${publicPeople})
+    SELECT a.id a,b.id b,a.house house_a,b.house house_b,a.nom nom_a,b.nom nom_b,c.label,c.source
+    FROM dynasty_court_relations c JOIN approved_dynasties da ON da.person=c.subject
+    JOIN approved_dynasties db ON db.person=c.companion
+    JOIN public a ON a.id=c.subject JOIN public b ON b.id=c.companion
+    WHERE a.house=$1 OR b.house=$1 ORDER BY a.nom,b.nom`,[house])
+}
+
+export async function publicLineageTrail(db: Db, person: string, direction: 'ascendance'|'descendance', depth=4) {
+  const origin=direction==='ascendance'?'b':'a', destination=direction==='ascendance'?'a':'b'
+  return rows(db,`WITH RECURSIVE visible AS MATERIALIZED (${publicPeople}),
+    parentage AS MATERIALIZED (
+      SELECT f.a,f.b FROM family f JOIN visible a ON a.id=f.a JOIN visible b ON b.id=f.b
+      LEFT JOIN family_cases c ON c.link=f.id
+      WHERE f.state='reconnu' AND NOT coalesce(c.secret,false) AND f.kind IN ('filiation','adoption')
+    ),
+    walk(id,depth,path) AS (
+      SELECT id,0,ARRAY[id] FROM visible WHERE id::text=$1
+      UNION
+      SELECT f.${destination},w.depth+1,w.path||f.${destination} FROM walk w
+      JOIN parentage f ON f.${origin}=w.id WHERE w.depth<least(greatest($2::integer,1),5) AND NOT f.${destination}=ANY(w.path)
+    ),
+    nearest AS (SELECT id,min(depth) AS depth FROM walk WHERE depth>0 GROUP BY id)
+    SELECT p.id,p.nom,p.house,p.maison,n.depth FROM nearest n JOIN visible p ON p.id=n.id
+    ORDER BY n.depth,p.nom,p.id LIMIT 200`,[person,depth])
 }

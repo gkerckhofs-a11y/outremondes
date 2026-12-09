@@ -17,7 +17,7 @@ import {
   reviewRoles,
 } from '../lib/dynasty-casting'
 import { dynastyAge } from '../lib/dynasty-tree'
-import { publicPeople } from '../lib/community'
+import { publicFamily, publicLineageTrail, publicPeople } from '../lib/community'
 import { snapshot, restore } from '../lib/backup'
 import { migrate, setStaff } from '../lib/setup'
 import { historicalReferences } from '../lib/history'
@@ -76,6 +76,43 @@ test('Import, arbitrage ducal, attribution concurrente, confidentialité et rest
   try {
     await migrate()
     await transaction(historicalReferences)
+    await transaction(async (client) => {
+      async function person(house: string, name: string, published = true) {
+        const created = await one(client, `INSERT INTO people(house,historical,state,published,sheet)
+          VALUES($1,true,'historique',$2,jsonb_build_object('nom',$3::text)) RETURNING id`,
+          [house,published,name])
+        return created!.id as string
+      }
+      const parentA=await person('varkhan','Parent A')
+      const parentB=await person('ordan','Parent B')
+      const child=await person('valdrenn','Enfant transféré')
+      const secretParent=await person('valdrenn','Parent sous scellés')
+      const privateChild=await person('valdrenn','Enfant privé',false)
+      async function record(a:string,b:string,kind:string) {
+        const link=await one(client,`INSERT INTO family(a,b,kind,state,source) VALUES($1,$2,$3,'reconnu','Archive témoin') RETURNING id`,[a,b,kind])
+        return link!.id
+      }
+      const marriage=await record(parentA,parentB,'union')
+      const secret=await record(secretParent,child,'filiation')
+      await record(parentA,child,'filiation')
+      await record(parentB,child,'adoption')
+      await record(parentA,privateChild,'filiation')
+      await record(parentB,privateChild,'filiation')
+      await client.query('INSERT INTO family_cases(link,secret) VALUES($1,true)',[secret])
+      await client.query(`INSERT INTO family_cases(link,union_year,transmitted_name,transmission_reason) VALUES($1,570,'Maison témoin','Convention reconnue')`,[marriage])
+      for(const house of ['varkhan','ordan']) {
+        const links=await publicFamily(client,house)
+        assert.deepEqual(new Set(links.filter(link=>link.b===child).map(link=>link.a)),new Set([parentA,parentB]))
+        assert.equal(links.find(link=>link.a===parentA && link.b===parentB)?.union_year,570)
+        assert.ok(!links.some(link=>link.b===privateChild || link.a===secretParent))
+      }
+      assert.deepEqual(new Set((await publicLineageTrail(client,child,'ascendance')).map(person=>person.id)),new Set([parentA,parentB]))
+      assert.deepEqual((await publicLineageTrail(client,parentA,'descendance')).map(person=>person.id),[child])
+      await client.query('DELETE FROM family_cases WHERE link=ANY($1::uuid[])',[[marriage,secret]])
+      const fixtures=[parentA,parentB,child,secretParent,privateChild]
+      await client.query('DELETE FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[])',[fixtures])
+      await client.query('DELETE FROM people WHERE id=ANY($1::uuid[])',[fixtures])
+    })
     const owner = await makeFixtureActor('varkhan', 'Titulaire de recette'),
       gm = { ...(await accounts()), elevated: true },
       first = await accounts(),
