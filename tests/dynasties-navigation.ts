@@ -219,7 +219,7 @@ export async function checkBrowser(
           await page.getByText('Aperçu de la proposition').waitFor()
           if (secret) await page.getByLabel('Garder le lien confidentiel après reconnaissance').check()
           await page.getByRole('button', { name: 'Proposer le lien' }).click()
-          await page.getByText(new RegExp(name + '.*proposé|proposé.*' + name)).waitFor()
+          await page.locator('.article p').filter({ hasText: new RegExp(name + '.*\\(proposé\\)') }).waitFor()
 
           await useAccount(owner)
           await page.goto(registry)
