@@ -207,8 +207,6 @@ export async function checkBrowser(
       try {
         await db.query('UPDATE people SET published=true WHERE id=ANY($1::uuid[])',
           [[proposer.id, ...fixtures.map(person => person.person)]])
-        await db.query('INSERT INTO genealogy_delegates(house,account) VALUES($1,$2) ON CONFLICT DO NOTHING',
-          ['varkhan', partner.id])
 
         for (const [person, name, secret] of [
           [partner, 'Partenaire du registre', false],
@@ -223,7 +221,7 @@ export async function checkBrowser(
           await page.getByRole('button', { name: 'Proposer le lien' }).click()
           await page.getByText(new RegExp(name + '.*proposé|proposé.*' + name)).waitFor()
 
-          await useAccount(partner.id)
+          await useAccount(owner)
           await page.goto(registry)
           const dossier = page.locator('details').filter({
             has: page.locator('summary').filter({ hasText: new RegExp(name) }),
@@ -276,7 +274,6 @@ export async function checkBrowser(
         await db.query('DELETE FROM family_history WHERE link IN (SELECT id FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[]))', [people])
         await db.query('DELETE FROM family_cases WHERE link IN (SELECT id FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[]))', [people])
         await db.query('DELETE FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[])', [people])
-        await db.query('DELETE FROM genealogy_delegates WHERE account=ANY($1::uuid[])', [accounts])
         await db.query('DELETE FROM seats WHERE account=ANY($1::uuid[])', [accounts])
         await db.query('UPDATE people SET published=$2 WHERE id=$1', [proposer.id, original.published])
       }
