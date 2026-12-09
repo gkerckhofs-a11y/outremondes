@@ -254,7 +254,10 @@ export async function checkBrowser(
           await page.getByRole('heading', { name: proposer.name, exact: true }).waitFor()
           const visible = page.getByRole('link', { name, exact: true })
           if (secret) assert.equal(await visible.count(), 0)
-          else await visible.first().waitFor()
+          else {
+            await visible.first().waitFor()
+            await page.locator('.family-peer').filter({ has: visible, hasText: 'Concubinage avec' }).first().waitFor()
+          }
 
           await useAccount(person.id)
           await page.goto(familyTab)
