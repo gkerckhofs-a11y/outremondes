@@ -15,4 +15,10 @@ Référence au 9 décembre 2026 : patch V5.1.04 du Ludificateur, articles 20, 36
 
 La page `/institutions/gouvernement` est accessible aux membres actifs via Vie impériale. Elle répertorie les cinq fonctions impériales déjà prévues par la Charte et indique les deux confirmations requises. Le Chancelier est rapproché du mandat existant si son titulaire est actif. Les figures de cour et autres fonctions restent à rapprocher de leurs actes avant de mettre un titulaire en exercice dans ce registre.
 
-La tranche suivante doit enregistrer des nominations versionnées, recueillir le consentement, obtenir les confirmations exigées et traiter la fin de mandat. Les ministres pourront ensuite désigner les Commissaires par acte distinct. Les nouveaux portefeuilles du patch restent soumis à leur fondement et à leurs compétences homologuées.
+## Circuit de nomination en recette
+
+Le moteur s’ouvre uniquement dans une campagne de test avec `OUTRECIEL_GOUVERNEMENT_RECETTE=1`. Le mandat de souverain permet une proposition versionnée. Le titulaire désigné accepte ou refuse depuis son espace. L’acceptation consigne son serment à la Grande Charte. Un retrait motivé est possible avant l’ouverture des scrutins.
+
+L’Empereur ouvre les deux confirmations après acceptation du Chancelier ou du Grand Argentier. Chaque Chambre emploie son collège et son bulletin d’Aura, avec le quorum et la majorité du barème de recette déjà utilisé par les deux Chambres. Une Chambre seule ne permet aucune prise de charge. Le dossier rejeté libère l’office. Pour les trois autres fonctions, le titulaire peut prendre sa charge après le serment. Une démission motivée met fin à l’acte. Le registre conserve les versions et l’historique.
+
+La prise de charge du Chancelier raccorde le mandat de chancellerie existant. Les autres charges figurent dans le registre. Aucun siège, budget ou droit d’administration n’est créé. La prochaine tranche porte sur les désignations des Commissaires et les conditions de suppléance ou de révocation des offices confirmés.

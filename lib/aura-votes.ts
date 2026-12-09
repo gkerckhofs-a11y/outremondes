@@ -22,9 +22,23 @@ export async function configureApprovedCouncilAuraPoll(db: Db, actor: Actor, pol
   return configureAuraPoll(db,actor,poll,APPROVED_COUNCIL_AURA_RULES)
 }
 
+export async function configureImperialAuraPoll(db: Db, actor: Actor, poll: string) {
+  await permit(db,actor,'souverain')
+  const nomination = await one(db,`SELECT 1 FROM political_polls p JOIN political_texts t ON t.id=p.document
+    JOIN imperial_appointments a ON a.document=t.id
+    WHERE p.id=$1 AND p.constituency IN ('lords','guildes') AND t.kind='nomination' AND t.state='vote'
+      AND t.author=$2 AND a.state='acceptée' AND a.office IN ('chancelier','argentier')`,[poll,actor.id])
+  requireThat(nomination,'aura_instance','Scrutin de nomination indisponible.')
+  return setAuraPollPolicy(db,actor,poll,APPROVED_COUNCIL_AURA_RULES)
+}
+
 // For an explicitly homologated poll only. Existing fixed ballots cannot be converted in place.
 export async function configureAuraPoll(db: Db, actor: Actor, poll: string, rules: PollParameters) {
   await permit(db,actor,'régie')
+  await setAuraPollPolicy(db,actor,poll,rules)
+}
+
+async function setAuraPollPolicy(db: Db, actor: Actor, poll: string, rules: PollParameters) {
   requireThat(await auraEnabled(db),'aura_scrutin_inactif','L’Aura n’est pas ouverte.')
   requireThat(Number.isInteger(rules.quorumNumerator) && Number.isInteger(rules.quorumDenominator) &&
     rules.quorumDenominator>=1 && rules.quorumDenominator<=100 && rules.quorumNumerator>=0 && rules.quorumNumerator<=rules.quorumDenominator &&
@@ -93,8 +107,8 @@ export async function commitAuraBallot(db: Db, actor: Actor, poll: string, docum
     WHERE p.id=$1 AND p.document=$2 AND p.result IS NULL AND p.closes_at>statement_timestamp()
     AND t.state IN ('vote','débat') AND
       ((t.kind IN ('alliance','serment') AND p.constituency=$4) OR
-       (t.kind='loi' AND EXISTS(SELECT 1 FROM political_seats s
-        WHERE s.seat=v.seat AND s.holder=v.account AND (s.chamber<>'lords' OR s.seat=$4))))`,
+       (t.kind IN ('loi','nomination') AND EXISTS(SELECT 1 FROM political_seats s
+        WHERE s.seat=v.seat AND s.chamber=p.constituency AND s.holder=v.account AND (s.chamber<>'lords' OR s.seat=$4))))`,
     [poll,document,actor.id,person.house])
   requireThat(right, 'aura_électeur', 'Vous ne disposez pas de voix dans ce scrutin ouvert.')
   const ballot = await one(db, 'SELECT choice,units FROM aura_ballots WHERE poll=$1 AND person=$2',

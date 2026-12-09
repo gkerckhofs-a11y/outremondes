@@ -40,6 +40,7 @@ import { explorationAction } from '../../../lib/exploration'
 import { explorationSiteAction } from '../../../lib/exploration-sites'
 import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
+import { governmentPath, imperialAppointmentAction } from '../../../lib/imperial-appointments'
 import { manageReception, worldEdition } from '../../../lib/reception'
 import { NextRequest, NextResponse } from 'next/server'
 import {
@@ -403,6 +404,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'exploration-site':
               await explorationSiteAction(db, a, f)
               msg = 'Registre des sites mis à jour.'
+              break
+            case 'nomination-impériale':
+              await imperialAppointmentAction(db, a, f)
+              dest = governmentPath
               break
             case 'politique':
               dest = await politicalAction(db, a, f)

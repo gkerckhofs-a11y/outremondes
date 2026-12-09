@@ -129,9 +129,7 @@ export function CourtHub() {
     <Page title="Vie impériale">
       <Panel title="Institutions et décisions">
         <nav className="player-local">
-          <a href="/institutions/couronne">La Couronne</a>
-          <a href="/institutions/gouvernement">Gouvernement impérial</a>
-          <a href="/jeu/casting">Casting des dynasties</a>
+          <a href="/institutions/couronne">La Couronne</a><a href="/jeu/casting">Casting des dynasties</a>
           <a href="/institutions">Guildes et ordres de chevalerie</a>
           <a href="/jeu/politique?vue=lois&chambre=lords">Chambre des Lords</a>
           <a href="/jeu/politique?vue=lois&chambre=guildes">Chambre des Guildes</a>

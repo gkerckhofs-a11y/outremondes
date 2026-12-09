@@ -108,7 +108,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'gouvernement' && !third) {
           const who = privatePage()
           if (!await member(pool(), who.id)) redirect('/accueil')
-          return <ImperialGovernment />
+          return <ImperialGovernment a={who} />
         }
         if(id==='couronne' && !third)return <Crown/>
         if (id) return <SocietySalon id={id} a={a} />
