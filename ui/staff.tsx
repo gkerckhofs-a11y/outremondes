@@ -2,6 +2,7 @@ import { oracleEnabled } from '../lib/oracle-recipe'
 import { oracleBudgetPath } from '../lib/oracle-budget'
 import { economyTest } from '../lib/economy-ledger'
 import { auraEnabled } from '../lib/aura'
+import { invitationOnly } from '../lib/auth'
 import { legalRecipe } from '../lib/legal-access'
 import { ReceptionDesk } from './reception'
 import { rankLabel } from '../lib/identity'
@@ -49,7 +50,8 @@ export async function Staff({ a }: { a: Actor }) {
     reg || accounts || mod
       ? await rows(
           db,
-          `SELECT a.id,a.alias,a.verified,a.suspended,s.house,p.state,
+          `SELECT a.id,a.alias,a.verified,a.suspended,a.kind,s.house,p.state,
+             EXISTS(SELECT 1 FROM mandates m WHERE m.account=a.id AND m.role='régie' AND m.scope='') AS admin,
              EXISTS(SELECT 1 FROM mandates m WHERE m.account=a.id AND m.role=$1 AND m.scope=$2) AS illustrator
            FROM accounts a LEFT JOIN seats s ON s.account=a.id
            LEFT JOIN people p ON p.account=a.id ORDER BY a.alias`,
@@ -59,6 +61,10 @@ export async function Staff({ a }: { a: Actor }) {
   const illustrationCandidates = recruits.filter(
     (r) => r.illustrator || (r.state === 'actif' && r.verified && !r.suspended),
   )
+  const administrators = recruits.filter(r => r.id !== a.id && (r.admin || (r.verified && !r.suspended && r.kind !== 'npc')))
+  const registrationApprovals = reg && invitationOnly()
+    ? await rows(db, 'SELECT email FROM approved_registrations ORDER BY email')
+    : []
   const indicator =
     reg || accounts
       ? await one(
@@ -342,6 +348,31 @@ export async function Staff({ a }: { a: Actor }) {
           </Panel>
           <section id="mandats">
             <Panel title="Accueil et mandats">
+              <details className="record">
+                <summary>Droits d’administration</summary>
+                <p>Un compte vérifié peut recevoir le mandat Régie. La personne devra se reconnecter après le changement.</p>
+                {administrators.length ? <Form action="régie" back={back + '#mandats'}>
+                  <Select name="compte" label="Compte" items={administrators.map(r =>
+                    [r.id, r.alias + (r.admin ? ' · administration accordée' : '')])} required />
+                  <Input name="motif" label="Motif" required />
+                  <Btn choice="accorder-administration">Accorder le mandat Régie</Btn>
+                  <Btn choice="retirer-administration" quiet>Retirer le mandat Régie</Btn>
+                </Form> : <Empty>Aucun autre compte éligible.</Empty>}
+              </details>
+              {invitationOnly() && <details className="record">
+                <summary>Autorisations d’inscription</summary>
+                <p>Autorisez une adresse. Son titulaire pourra créer un compte après l’autorisation et devra confirmer son e-mail.</p>
+                <Form action="régie" back={back + '#mandats'} values={{ choix: 'autoriser-inscription' }}>
+                  <Input name="email" label="Adresse à autoriser" type="email" required />
+                  <Input name="motif" label="Motif" required />
+                  <Btn>Autoriser l’inscription</Btn>
+                </Form>
+                {registrationApprovals.length > 0 && <Form action="régie" back={back + '#mandats'} values={{ choix: 'retirer-inscription' }}>
+                  <Select name="email" label="Adresse autorisée" items={registrationApprovals.map(r => r.email)} required />
+                  <Input name="motif" label="Motif" required />
+                  <Btn quiet>Retirer l’autorisation</Btn>
+                </Form>}
+              </details>}
               <details className="record">
                 <summary>Ouvrir ou fermer le recrutement</summary>
                 <Form action="régie" back={back} values={{ choix: 'accueil' }}>

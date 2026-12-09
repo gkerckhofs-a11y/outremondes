@@ -23,6 +23,9 @@ env:
   - variable: CAMPAIGN_KIND
     value: test
     availability: [RUNTIME]
+  - variable: OUTRECIEL_INSCRIPTIONS_AUTORISEES
+    value: "1"
+    availability: [RUNTIME]
   - variable: DATABASE_URL
     secret: OUTRECIEL_PILOTE_DATABASE_URL
     availability: [RUNTIME]

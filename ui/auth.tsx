@@ -1,4 +1,5 @@
 import { safePath } from '../lib/db'
+import { invitationOnly } from '../lib/auth'
 import { googleStaffConfig } from '../lib/google-staff-config'
 import { GoogleStaffSignIn } from './google-staff-sign-in'
 import { legalRecipe } from '../lib/legal-access'
@@ -12,7 +13,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
       <Page
         title="Rejoindre l’Imperium"
         kicker="Inscription gratuite"
-        intro={suite === '/fondation' ? "Après confirmation de votre adresse et connexion, vous pourrez commencer la fondation de votre Maison." : suite === '/maisons' ? "Après confirmation de votre adresse et connexion, choisissez une Maison dans l’annuaire pour déposer votre candidature." : "Créez votre compte, puis confirmez votre adresse grâce au lien reçu par e-mail."}
+        intro={invitationOnly() ? 'La Régie doit autoriser votre adresse e-mail avant l’inscription. Vous devrez ensuite confirmer cette adresse.' : suite === '/fondation' ? "Après confirmation de votre adresse et connexion, vous pourrez commencer la fondation de votre Maison." : suite === '/maisons' ? "Après confirmation de votre adresse et connexion, choisissez une Maison dans l’annuaire pour déposer votre candidature." : "Créez votre compte, puis confirmez votre adresse grâce au lien reçu par e-mail."}
       >
         <div className="narrow">
           <Panel>

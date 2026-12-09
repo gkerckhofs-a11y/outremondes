@@ -46,7 +46,9 @@ async function matches(password: string, stored: string) {
     Buffer.from(expected, 'hex'),
   )
 }
-function emailAddress(f: Fields) {
+export const invitationOnly = () => process.env.OUTRECIEL_INSCRIPTIONS_AUTORISEES === '1'
+
+export function emailAddress(f: Fields) {
   const email = field(f, 'email', 254).toLowerCase()
   requireThat(
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
@@ -106,6 +108,13 @@ export async function register(f: Fields) {
   await limit('register:' + email, 5, 30)
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {
+    if (invitationOnly()) {
+      requireThat(
+        await one(db, 'SELECT 1 FROM approved_registrations WHERE email=$1', [email]),
+        'inscription_sur_autorisation',
+        'La Régie doit autoriser cette adresse avant l’inscription.',
+      )
+    }
     const next = safePath(f.suite),
       inv = next.match(/^\/invitation\/([\w-]{43})$/)
     const a = await one(
@@ -116,6 +125,7 @@ export async function register(f: Fields) {
     )
     if (!a) return null
     if (legalRecipe()) await acceptLegalTerms(db,a.id,f,'inscription')
+    if (invitationOnly()) await db.query('DELETE FROM approved_registrations WHERE email=$1', [email])
     return issue(db, a.id, 'verification')
   })
   if (raw)
@@ -175,7 +185,9 @@ export async function login(f: Fields) {
   return transaction(async (db) => {
     const live = await one<{
       id: string; email: string; resume: string; staff_provisioned: boolean
-    }>(db, `SELECT id,email,resume,(otp_secret IS NOT NULL) AS staff_provisioned
+    }>(db, `SELECT id,email,resume,(otp_secret IS NOT NULL OR EXISTS (
+        SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope=''
+      )) AS staff_provisioned
       FROM accounts WHERE id=$1 AND verified AND NOT suspended AND hash=$2`, [a.id, a.hash])
     requireThat(live, 'connexion', 'Reconnectez-vous.')
     // Staff provisioning remains required. Each administrative operation checks its mandate.

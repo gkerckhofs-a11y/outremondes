@@ -1,4 +1,5 @@
 import { ancestorAction, familyDecision, fictionalYear, represents } from './genealogy'
+import { emailAddress } from './auth'
 import {
   allowed,
   audit,
@@ -343,6 +344,35 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
 export async function staffAction(db: Db, a: Actor, f: Fields) {
   const reason = field(f, 'motif', 1000)
   switch (f.choix) {
+    case 'autoriser-inscription':
+    case 'retirer-inscription': {
+      await permit(db, a, 'régie')
+      const email = emailAddress(f)
+      if (f.choix === 'autoriser-inscription') {
+        requireThat(!await one(db, 'SELECT 1 FROM accounts WHERE email=$1', [email]),
+          'compte_existant', 'Un compte existe déjà pour cette adresse.')
+        await db.query(`INSERT INTO approved_registrations(email,approved_by) VALUES($1,$2)
+          ON CONFLICT(email) DO NOTHING`, [email, a.id])
+      } else {
+        await db.query('DELETE FROM approved_registrations WHERE email=$1', [email])
+      }
+      await audit(db, a.id, 'régie.' + f.choix, email, reason)
+      return
+    }
+    case 'accorder-administration':
+    case 'retirer-administration': {
+      await permit(db, a, 'régie')
+      requireThat(a.id !== f.compte, 'compte', 'Choisissez un autre compte.')
+      if (f.choix === 'accorder-administration') {
+        requireThat(await one(db, "SELECT 1 FROM accounts WHERE id=$1 AND verified AND NOT suspended AND kind<>'npc'", [f.compte]),
+          'compte', 'Choisissez un compte vérifié et disponible.')
+        await db.query("INSERT INTO mandates(account,role) VALUES($1,'régie') ON CONFLICT DO NOTHING", [f.compte])
+      } else {
+        await db.query("DELETE FROM mandates WHERE account=$1 AND role='régie' AND scope=''", [f.compte])
+      }
+      await db.query('DELETE FROM sessions WHERE account=$1', [f.compte])
+      break
+    }
     case 'accueil': {
       await permit(db, a, 'régie')
       const h = await one(
