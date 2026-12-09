@@ -5,13 +5,14 @@ const label = {
   verset:'Verset de l’Oracle',
   documentaire:'Extrait documentaire',
   citation:'Citation des Saintes Écritures',
+  synthèse:'Passages sélectionnés avec Gemini (IA)',
   méditation:'Méditation de l’Oracle',
   inconnu:'Limite documentaire',
   aide:'Aide hors jeu',
 }
 
 export function OracleVerse({ title, lines, sources, kind }: OracleAnswer) {
-  const composed = ['simulation','verset','méditation','inconnu'].includes(kind)
+  const composed = ['simulation','verset','synthèse','méditation','inconnu'].includes(kind)
   return <article className="oracle-verset">
     <h3>{title}</h3>
     {kind!=='aide' && <p>{label[kind]}</p>}

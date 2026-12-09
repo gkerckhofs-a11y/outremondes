@@ -47,6 +47,19 @@ function oracleIntent(question: string, corpus: Corpus) {
     if (/\bgrand heraut\b/.test(q)) return 'titulaire-heraut'
     if (/\bgardien des passages\b/.test(q)) return 'titulaire-passages'
   }
+  if (/\b(commissaire|commissaires|commissariat|commissariats)\b/.test(q)) {
+    if (/\b(qui|titulaire|nom|identite)\b/.test(q) && !/\b(signe|designe|nomme)\b/.test(q)) {
+      const holders = [...corpus].filter(([key,value])=>key.startsWith('commissaire-') &&
+        (' '+q+' ').includes(' '+normalizeOracleQuestion(value.topics)+' '))
+      return holders.length===1 ? holders[0][0] : 'inconnu'
+    }
+    return 'commissaires-regle'
+  }
+  if (/\b(loi|acte|decret|promulgue)\b/.test(q)) {
+    const acts=[...corpus].filter(([key,value])=>key.startsWith('acte-') &&
+      (' '+q+' ').includes(' '+normalizeOracleQuestion(value.topics)+' '))
+    if (acts.length===1) return acts[0][0]
+  }
   if (/\b(gagner|obtenir|rapportent|rapporte|remporter|acquerir)\b/.test(q) && /\baura\b/.test(q) &&
       !/\bexpeditions?\b/.test(q)) return 'aura-rencontres'
   if (/\b(origine|cree|invente|vient)\b/.test(q) && /\bnexus\b/.test(q)) return 'verset-origine'

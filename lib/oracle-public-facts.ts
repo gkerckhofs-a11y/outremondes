@@ -4,6 +4,8 @@ import { glossary, glossaryUrl } from './lecture'
 import { rows, type Db } from './db'
 import { imperialOffices, imperialRecipe, governmentPath } from './imperial-appointments'
 import { meetingRules } from './aura-meetings'
+import { commissionPath, publishedCommissioners } from './imperial-commissions'
+import { soufflePublishedActs } from './souffle-acts'
 import { memberSql } from './politics'
 import type { OracleAnswer } from './oracle-corpus'
 
@@ -40,7 +42,40 @@ export async function oraclePublicFacts(db: Db) {
       [term.short,term.definition])
     facts.set(key,{answer:{...entry.answer,kind:'documentaire'},topics:[term.term,...term.aliases].join('|')})
   }
+  const laws=await rows<{id:string;title:string;body:string;version:number}>(db,
+    "SELECT id,title,body,version FROM political_texts WHERE kind='loi' AND state='publié' ORDER BY decision_at DESC,id")
+  const acts=await soufflePublishedActs(db)
+  const sentences=new Intl.Segmenter('fr',{granularity:'sentence'})
+  const passage=(body:string)=>[...sentences.segment(body.trim())].slice(0,3).map(line=>line.segment.trim()).filter(Boolean)
+  for (const {id,title,body,version} of laws) {
+    const key='acte-'+id, lines=passage(body)
+    if (!lines.length) continue
+    const fact=publicFact(key,'/institutions#loi-'+id,'Lois promulguées · '+title,title,lines,version)
+    facts.set(key,{answer:{...fact.answer,kind:'documentaire'},topics:title})
+  }
+  for (const act of acts) {
+    const key='acte-souffle-'+act.poll, lines=passage(act.text_version)
+    if (!lines.length) continue
+    const fact=publicFact(key,'/jeu/professions?vue=souffle#acte-souffle-'+act.poll,
+      'Actes promulgués du Souffle · '+act.title,act.title,lines,act.promulgated_at)
+    facts.set(key,{answer:{...fact.answer,kind:'documentaire'},topics:act.title})
+  }
   if (!await imperialRecipe(db)) return facts
+  facts.set('commissaires-regle',publicFact(
+    'commissaires-regle',commissionPath,'Gouvernement impérial · Commissariats impériaux',
+    'Verset des Commissariats',[
+      'Deux ministres distincts doivent approuver la désignation, dont le ministre référent.',
+      'L’opposition d’un ministre en exercice empêche la publication tant qu’elle n’est pas levée.',
+    ],
+  ))
+  for (const {id,house_name:house,candidate_name:name,effective_at:effective} of await publishedCommissioners(db)) {
+    const key='commissaire-'+id
+    facts.set(key,{...publicFact(key,commissionPath.replace('#commissariats','#commission-publiee-'+id),
+      'Registre des Commissariats · '+house,'Verset du Commissariat',[
+        name+' exerce la charge de Commissaire impérial auprès de la Maison '+house+'.',
+        'Sa désignation figure au registre des Commissariats impériaux.',
+      ],effective),topics:house})
+  }
   const holders = await rows<{office:Office; document:string; name:string}>(db,`
     SELECT n.office,n.document,p.sheet->>'nom' AS name
     FROM imperial_appointments n

@@ -303,7 +303,7 @@ export async function PublicInstitutions() {
     </Panel>)}</div>
     <div id="guildes"><SocietyDirectory guilds /></div>
     <div id="ordres"><SocietyDirectory guilds={false} /></div>
-    <section id="lois"><h2>Lois promulguées</h2>{laws.length?laws.map(d=><article className="panel" key={d.id}>
+    <section id="lois"><h2>Lois promulguées</h2>{laws.length?laws.map(d=><article className="panel" key={d.id} id={'loi-'+d.id}>
       <h3>{d.title}</h3><small>Version {d.version} · {when(d.decision_at)} (Bruxelles)</small>
       <p className="political-prose">{d.body}</p></article>):<Empty>Aucune loi narrative promulguée.</Empty>}</section>
   </Page>

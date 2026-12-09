@@ -38,6 +38,9 @@ env:
   - variable: OUTRECIEL_LIGNAGES_RECETTE
     value: "1"
     availability: [RUNTIME]
+  - variable: OUTRECIEL_GOUVERNEMENT_RECETTE
+    value: "1"
+    availability: [RUNTIME]
   - variable: DATABASE_URL
     secret: OUTRECIEL_PILOTE_DATABASE_URL
     availability: [RUNTIME]

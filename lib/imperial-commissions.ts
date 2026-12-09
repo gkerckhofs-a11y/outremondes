@@ -47,6 +47,17 @@ export const commissionSql = `SELECT c.*,to_char(c.starts_on,'YYYY-MM-DD') start
   LEFT JOIN imperial_appointments ref ON ref.document=c.reference_appointment
   LEFT JOIN people ref_person ON ref_person.id=ref.nominee`
 
+export async function publishedCommissioners(db:Db) {
+  if (!await imperialRecipe(db)) return []
+  return rows<{id:string;house_name:string;candidate_name:string;effective_at:Date}>(db,`
+    SELECT d.id,d.house_name,d.candidate_name,d.effective_at FROM (${commissionSql}) d
+    JOIN people person ON person.id=d.candidate AND person.published
+    JOIN houses house ON house.id=d.house AND house.listed
+    WHERE d.published_at IS NOT NULL AND d.active AND nullif(d.candidate_name,'') IS NOT NULL
+    ORDER BY d.house_name,d.id
+  `)
+}
+
 function demand(condition: unknown, detail: string): asserts condition {
   requireThat(condition,'commissariat',detail)
 }

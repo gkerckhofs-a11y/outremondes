@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { allowed, pool, type Actor } from '../lib/db'
+import { oracleGeminiConfig } from '../lib/oracle-gemini'
 import { oracleBudgetOverview, oracleBudgetPath, oracleSimulationCases } from '../lib/oracle-budget'
 import { oracleManifest } from '../lib/oracle-manifest'
 import { oracleEnabled } from '../lib/oracle-recipe'
@@ -9,23 +10,33 @@ import { Btn, Form, Input, Page, Panel, Select } from './shared'
 const euros = new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:6})
 const amount = (micros: number) => euros.format(micros/1_000_000)
 const time = (date: Date) => new Date(date).toLocaleString('fr-BE',{timeZone:'Europe/Brussels',dateStyle:'short',timeStyle:'short'})
-const modes: [string,string][] = [['désactivée','Simulations fermées'],['recette','Simulations ouvertes'],['suspendue','Consultations suspendues']]
+const modes: [string,string][] = [['désactivée','Consultations documentaires'],['recette','Simulations ouvertes'],['active','Assistance Gemini ouverte'],['suspendue','Consultations suspendues']]
 const scenarios: [string,string][] = oracleSimulationCases.map(([key,label])=>[key,label])
 
 export async function OracleBudgetOffice({ a }: {a:Actor}) {
   const db = pool()
   if (!await oracleEnabled(db) || !await allowed(db,a,'régie')) notFound()
-  const {policy,usage,recent,history,cap,remaining,ratio,maximum,projections} = await oracleBudgetOverview(db)
+  const {policy,usage,gemini,recent,history,cap,remaining,ratio,maximum,projections} = await oracleBudgetOverview(db)
   const manifest = await oracleManifest(db)
+  const ready=Boolean(oracleGeminiConfig())
   const alert = [95,80,50].find(threshold=>ratio*100>=threshold)
   const status = modes.find(([mode])=>mode===policy.mode)![1]
   return <Page title="Régie de l’Oracle" kicker="Campagne de recette">
-    <p>Les essais utilisent des mesures synthétiques. Aucun service externe n’est appelé.</p>
+    <p>Les essais simulés et les appels Gemini ont chacun leur registre de consommation.</p>
     <Panel title="État des consultations">
-      <p>{status}</p>
+      <p>{policy.mode==='active' && !ready ? 'Consultations documentaires · configuration Gemini indisponible' : status}</p>
       {policy.mode!=='suspendue' && <Form action="régie-oracle" back={oracleBudgetPath} values={{operation:'suspendre'}}>
         <Btn quiet>Suspendre les nouvelles consultations</Btn>
       </Form>}
+    </Panel>
+    <Panel title={'Budget Gemini · '+gemini.month}>
+      <dl>
+        <dt>Plafond d’admission après marge</dt><dd>{amount(cap)}</dd>
+        <dt>Coût estimé à partir de l’usage reçu</dt><dd>{amount(gemini.spent)}</dd>
+        <dt>Réservé pour le mois</dt><dd>{amount(gemini.reserved)}</dd>
+        <dt>Appels en cours ou à rapprocher</dt><dd>{gemini.pending}</dd>
+      </dl>
+      {gemini.uncertain>0 && <p role="status">Une consommation incertaine suspend les nouveaux appels Gemini.</p>}
     </Panel>
     <Panel title={'Budget simulé · '+usage.month}>
       {alert && <p role="status">Seuil de {alert} % du plafond d’admission atteint.</p>}
@@ -52,11 +63,11 @@ export async function OracleBudgetOffice({ a }: {a:Actor}) {
         </tr>)}</tbody>
       </table>
     </details>
-    <Panel title="Paramètres de simulation">
+    <Panel title="Paramètres des consultations">
       <p>Réservation maximale par essai · {amount(maximum)}. Les lectures documentaires et les versets conservés ne consomment aucun quota de simulation.</p>
       <Form action="régie-oracle" back={oracleBudgetPath} values={{operation:'paramétrer',version:policy.version}}>
-        <Select name="mode" label="État" value={policy.mode} items={modes} required empty={null}/>
-        <Input name="budget" label="Budget simulé mensuel en euros (maximum 10 €)" value={(policy.budget_cents/100).toFixed(2)} max={6} required/>
+        <Select name="mode" label="État" value={policy.mode} items={modes.filter(([value])=>value!=='active' || ready || policy.mode==='active')} required empty={null}/>
+        <Input name="budget" label="Budget mensuel en euros (maximum 10 €)" value={(policy.budget_cents/100).toFixed(2)} max={6} required/>
         <Input name="marge" label="Marge de sécurité en pourcentage" type="number" value={String(policy.margin)} required/>
         <Input name="journalier" label="Quota journalier par compte" type="number" value={String(policy.daily_limit)} required/>
         <Input name="mensuel" label="Quota mensuel par compte" type="number" value={String(policy.monthly_limit)} required/>
@@ -74,11 +85,17 @@ export async function OracleBudgetOffice({ a }: {a:Actor}) {
     <Panel title="Registre des essais">
       {!recent.length && <p>Aucun essai enregistré.</p>}
       {recent.map(entry=><article key={entry.id} className="record">
-        <h3>{scenarios.find(([key])=>key===entry.scenario)?.[1]} · {entry.state}</h3>
+        <h3>{entry.provider==='gemini' ? 'Gemini' : scenarios.find(([key])=>key===entry.scenario)?.[1]} · {entry.state}</h3>
         <p>{time(entry.requested_at)} · Mois {entry.month} · Politique v{entry.policy}</p>
-        <p>Réservation {amount(entry.reserved)} · {entry.actual===null ? 'Coût à rapprocher' : 'Coût simulé '+amount(entry.actual)}</p>
+        <p>Réservation {amount(entry.reserved)} · {entry.actual===null ? 'Coût à rapprocher' : (entry.provider==='gemini' ? 'Coût estimé ' : 'Coût simulé ')+amount(entry.actual)}</p>
         {entry.settlement_note && <p>{entry.settlement_note}</p>}
-        {entry.actual===null && <Form action="régie-oracle" back={oracleBudgetPath} values={{operation:'rapprocher',id:entry.id}}>
+        {entry.actual===null && entry.provider==='gemini' && <Form action="régie-oracle" back={oracleBudgetPath} values={{operation:'rapprocher-gemini',id:entry.id}}>
+          <Input name="entrée" label="Jetons d’entrée facturés" type="number" required/>
+          <Input name="sortie" label="Jetons de sortie facturés" type="number" required/>
+          <label><input type="checkbox" name="releve" value="oui" required/> Usage vérifié sur le relevé fournisseur</label>
+          <Btn>Consigner le rapprochement Gemini</Btn>
+        </Form>}
+        {entry.actual===null && entry.provider==='simulation' && <Form action="régie-oracle" back={oracleBudgetPath} values={{operation:'rapprocher',id:entry.id}}>
           <Select name="decision" label="Issue du rapprochement" items={['facturée','non-facturée']} required/>
           <Input name="motif" label="Justification du rapprochement simulé" max={500} required/>
           <Btn>Consigner le rapprochement</Btn>
