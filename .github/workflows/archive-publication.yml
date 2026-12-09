@@ -1,9 +1,7 @@
-name: Archive des sources publiées
+name: Archive vérifiée de la connexion joueur
 on:
   push:
-    tags: ['firebase/build-*']
-  pull_request:
-    paths: ['.github/workflows/archive-publication.yml']
+    branches: [archive-connexion-simple]
 permissions:
   contents: read
 jobs:
@@ -13,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: '2895aed996575bffb84112f855a1f126a07fa555'
       - name: Exporter les fichiers suivis du commit
         shell: bash
         run: |
@@ -61,8 +60,7 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag'
         with:
-          name: sources-${{ github.sha }}
+          name: sources-2895aed996575bffb84112f855a1f126a07fa555
           path: ${{ runner.temp }}/archive-outreciel/
           if-no-files-found: error
