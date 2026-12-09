@@ -130,6 +130,16 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===meditation.id)?.kind,'méditation')
     await action(lord,'supprimer',meditation.id)
 
+    const combined = await consult('Qui est l’Empereur ? Comment élit-on l’Empereur ?')
+    assert.match(combined.preview?.lines.join(' ') ?? '',/Élian III Aelys.*Comtes électeurs/)
+    assert.equal(combined.preview?.sources.length,4)
+    const atlas = await consult('Quelles sont les ressources de la planète Ronce ?')
+    assert.equal(atlas.preview?.sources[0]?.href,'/atlas/ronce')
+    assert.match(atlas.preview?.lines.join(' ') ?? '',/Ressources répertoriées/)
+    assert.equal((await consult('Quelles sont les ressources du monde caché de Ronce ?')).preview?.kind,'inconnu')
+    const lexicon = await consult('Que veut dire Imperium ?')
+    assert.equal(lexicon.preview?.sources[0]?.href,'/regles/lexique/imperium')
+
     const overview = await consult('Peux-tu me présenter les institutions de l’Imperium ?')
     assert.equal(overview.preview?.kind,'documentaire')
     assert.deepEqual(overview.preview?.sources.map(s=>s.key),['charte-20','charte-24','charte-26','charte-31'])

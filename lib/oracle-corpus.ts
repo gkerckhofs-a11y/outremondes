@@ -172,6 +172,7 @@ export function oracleMatch(corpus: Corpus, question: string) {
   const tokens = words(question)
   if (!tokens.length) return
   const matches = [...corpus].flatMap(([key,{topics}]) => {
+    if (key.startsWith('atlas-') || key.startsWith('lexique-')) return []
     if (key==='institutions-imperiales' && !/\b(imperium|imperial|imperiale|imperiaux|imperiales)\b/.test(q)) return []
     const vocabulary = words(topics)
     const matching = tokens.filter(token => vocabulary.includes(token) ||

@@ -4,7 +4,7 @@ import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields
 import { accountLegalStatus, legalRecipe } from './legal-access'
 import { member, uuid } from './politics'
 import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
-import { oracleIntent, oracleVoice } from './oracle-voice'
+import { oracleQuestionKey, oracleVoice } from './oracle-voice'
 import { oracleBudgetPolicy, runOracleBudgetAction } from './oracle-budget'
 
 export const oraclePath = '/jeu/oracle'
@@ -120,7 +120,7 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
     } else {
       requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
       const corpus = await oracleCorpus(db)
-      sample = oracleIntent(question,corpus)
+      sample = oracleQuestionKey(question,corpus)
       if (!['seuil-inviolable','méditation-couronne'].includes(sample))
         sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt =>
           normalizeOracleQuestion(prompt)===normalizeOracleQuestion(question)))?.[0] ?? sample

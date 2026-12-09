@@ -13,7 +13,18 @@ export const oracleSuggestions = {
 }
 type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
 
-export function oracleIntent(question: string, corpus: Corpus) {
+export function oracleQuestionKey(question: string, corpus: Corpus) {
+  const parts = question.split(/\?\s*(?=\S)|\s+et\s+(?=(?:qui|comment|quel(?:le)?s?|quels?|combien|pourquoi)\s)/iu)
+  if (parts.length===2) {
+    const keys = parts.map(part=>oracleIntent(part,corpus))
+    if (keys[0]!==keys[1] && keys.some(key=>key==='inconnu' || oracleVoice(corpus,key).sources.length>0) &&
+        keys.every(key=>oracleVoice(corpus,key).kind!=='citation'))
+      return 'double:'+keys.join(':')
+  }
+  return oracleIntent(question,corpus)
+}
+
+function oracleIntent(question: string, corpus: Corpus) {
   const q = normalizeOracleQuestion(question)
   if (/\b(missive|solde|portefeuille|prive|privee|secret|secrete|caches?|cachees?|confidentiel\w*)\b/.test(q)) {
     if (/\b(aura|nexus)\b/.test(q)) return 'seuil-inviolable'
@@ -49,7 +60,15 @@ export function oracleIntent(question: string, corpus: Corpus) {
     return 'inconnu'
   if (/\b(partir|lancer|monter|organiser|preparer)\b/.test(q) && /\bexpeditions?\b/.test(q))
     return 'exploration-guildes'
-  return oracleMatch(corpus,question) ?? 'inconnu'
+  if (/\b(planetes?|mondes?|ressources?|paysages?|atlas|systeme)\b/.test(q)) {
+    const names = [...corpus].filter(([key,value])=>key.startsWith('atlas-') &&
+      (' '+q+' ').includes(' '+normalizeOracleQuestion(value.topics)+' '))
+    if (names.length===1) return names[0][0]
+  }
+  const exactTerm = /^(?:(?:que signifie|que veut dire|qu est ce que|c est quoi|definis|definition de) (?:le |la |l |les |un |une )?)?(.+)$/.exec(q)?.[1]
+  const term = [...corpus].filter(([key,value])=>key.startsWith('lexique-') &&
+    value.topics.split('|').some(alias=>normalizeOracleQuestion(alias)===exactTerm))
+  return oracleMatch(corpus,question) ?? (term.length===1 ? term[0][0] : 'inconnu')
 }
 
 function reply(title: string, lines: string[], kind: OracleAnswer['kind'], sources: OracleAnswer['sources'] = []): OracleAnswer {
@@ -63,6 +82,22 @@ const unknown = reply('Verset de la page manquante',[
 ],'inconnu')
 
 export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
+  if (key.startsWith('double:')) {
+    const keys = key.slice(7).split(':')
+    if (keys.length===2) {
+      const answers = keys.map(part=>oracleVoice(corpus,part))
+      const [first,second] = answers
+      if (first.sources.length && second.sources.length) {
+        const sources = [...new Map(answers.flatMap(a=>a.sources).map(source=>[source.key,source])).values()]
+        return reply('Verset des deux questions',[...first.lines.slice(0,2),...second.lines.slice(0,2)],'verset',sources)
+      }
+      const known = answers.find(answer=>answer.sources.length)
+      if (known) return reply('Verset des deux questions',[
+        ...known.lines.slice(0,3),'Les chroniques accessibles ne me permettent pas d’établir l’autre réponse.',
+      ],'verset',known.sources)
+    }
+    return unknown
+  }
   if (key==='seuil-inviolable') return reply('Verset du seuil inviolable',[
     'L’Aura que tu perçois n’est point la mesure exacte de celle que l’autre conserve.',
     'Nul titre, nulle dignité ne donnent accès au Nexus d’autrui.',

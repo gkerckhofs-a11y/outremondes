@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { chartedWorlds } from './atlas'
+import { glossary, glossaryUrl } from './lecture'
 import { rows, type Db } from './db'
 import { imperialOffices, imperialRecipe, governmentPath } from './imperial-appointments'
 import { meetingRules } from './aura-meetings'
@@ -23,6 +25,21 @@ export async function oraclePublicFacts(db: Db) {
       `Il faut au moins ${meeting.minimum} présences reconnues. Le nombre de gains par personnage et par cycle est plafonné à ${meeting.maximum_per_cycle}.`,
     ],meeting.version,
   ))
+  for (const world of await chartedWorlds(db)) {
+    const key = 'atlas-'+world.id
+    const lines = [
+      world.name+' figure dans l’Atlas impérial, dans le système '+world.system+'.',
+      world.noticeOnly ? world.record.geography : 'Ressources répertoriées : '+world.sheet.resources,
+      !world.noticeOnly && world.record.geography,
+    ].filter((line):line is string=>typeof line==='string' && line.length>0)
+    facts.set(key,{...publicFact(key,world.sheet.href,'Atlas impérial · '+world.name,world.name,lines),topics:world.name})
+  }
+  for (const term of glossary) {
+    const key = 'lexique-'+term.id
+    const entry = publicFact(key,glossaryUrl(term.id),'Lexique impérial · '+term.term,term.term,
+      [term.short,term.definition])
+    facts.set(key,{answer:{...entry.answer,kind:'documentaire'},topics:[term.term,...term.aliases].join('|')})
+  }
   if (!await imperialRecipe(db)) return facts
   const holders = await rows<{office:Office; document:string; name:string}>(db,`
     SELECT n.office,n.document,p.sheet->>'nom' AS name
