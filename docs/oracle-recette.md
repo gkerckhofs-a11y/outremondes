@@ -38,6 +38,10 @@ Les montants du registre sont exclusivement synthétiques et exprimés en micro-
 
 Avant chaque essai, le serveur réserve le coût maximal et inscrit une référence unique dans la transaction de campagne. Un rejeu de cette référence ne réserve rien de plus. Un dossier incertain conserve sa réservation dans son mois d’origine et occupe une place tant qu’il reste à rapprocher. Une réponse manquée mais facturée en simulation reste comptabilisée. Un dépassement de la réservation ou des bornes de jetons est enregistré et provoque une suspension. Les barèmes de calcul et bornes appliqués sont figés pour chaque réservation. Le registre ne contient aucun texte de joueur. Aucune clé et aucun appel Gemini ne sont nécessaires à ces essais.
 
+## Évaluation éditoriale
+
+Le [rapport de recette et ses 50 cas](recette-oracle-v1.md) fixe les réponses de référence, les sources et les critères de passage. La commande `node --import tsx scripts/recette-oracle-questions.ts --gate` rejoue le parcours local et signale les seuils non atteints, sans utiliser Gemini.
+
 ## Restant avant ouverture
 
 L’homologation et l’élargissement du corpus destiné à la production et les droits définitifs de relecture restent à traiter. La configuration du fournisseur, la confidentialité et la maîtrise des coûts devront être vérifiées sur l’environnement retenu avant les appels payants. La recherche documentaire fonctionne sans fournisseur externe.
