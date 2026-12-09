@@ -1,4 +1,5 @@
-import { privateReference } from './rulebook'
+import { oracleSection } from './oracle-manifest'
+import { privateReference, publicRuleEdition } from './rulebook'
 import { books } from './catalogue'
 import { one, permit, field, requireThat, audit, type Actor, type Db, type Fields } from './db'
 export async function canonEdit(db: Db, a: Actor, f: Fields) {
@@ -53,10 +54,23 @@ export async function canonEdit(db: Db, a: Actor, f: Fields) {
         'édition',
         'Révisez cette proposition avant publication dans le règlement public.',
       )
-    if (f.choix === 'publier')
+    if (f.choix === 'publier') {
+      const proposed = field(f,'sections_oracle',12000,false).split('\n').map(line=>line.trim()).filter(Boolean)
+      requireThat(proposed.length<=100 && new Set(proposed).size===proposed.length,
+        'édition','Renseignez au plus cent intertitres distincts pour l’Oracle.')
+      const edition = book.category==='guide' ? publicRuleEdition(book,edit.title,edit.body) : edit
+      for (const heading of proposed) {
+        const section = edition && heading.length<=300 && oracleSection({...book,body:edition.body},heading)
+        requireThat(section,'édition','Intertitre absent, vide ou ambigu dans cette édition : '+heading)
+        await db.query(
+          'INSERT INTO oracle_book_sections(slug,version,heading,fingerprint) VALUES($1,$2,$3,$4)',
+          [book.slug,edit.version,heading,section.fingerprint],
+        )
+      }
       await db.query("UPDATE canon_editions SET state='archivé' WHERE slug=$1 AND state='publié'", [
         book.slug,
       ])
+    }
     await db.query(
       'UPDATE canon_editions SET state=$3,reviewer=$4,updated_at=now() WHERE slug=$1 AND version=$2',
       [book.slug, edit.version, f.choix === 'publier' ? 'publié' : 'refusé', a.id],

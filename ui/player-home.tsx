@@ -7,6 +7,7 @@ import { auraBalance } from '../lib/aura'
 import { rankLabel } from '../lib/identity'
 import { individualModule } from '../lib/individual-modules'
 import { member } from '../lib/politics'
+import { oraclePath, oracleReader } from '../lib/oracle-recipe'
 import { catalogue, skills } from '../lib/catalogue'
 import { entryUrl, jobNotes } from '../lib/profession-guide'
 import { Empty, Page, Panel, Portrait } from './shared'
@@ -33,7 +34,7 @@ export async function Today({ a }: { a: Actor }) {
     p = await member(db, a.id)
   if (!p) redirect('/accueil')
   const pilot = await economyTest(db)
-  const [room, profile, day, news, cycle, aura] = await Promise.all([
+  const [room, profile, day, news, cycle, aura, oracle] = await Promise.all([
     houseRoom(db, p.house),
     one(
       db,
@@ -47,6 +48,7 @@ export async function Today({ a }: { a: Actor }) {
     ),
     pilot ? latestCycle(db) : undefined,
     auraBalance(db, a, p.person),
+    oracleReader(db,a),
   ])
   const title = p.lord ? rankLabel(profile?.state === 'historique' ? 'DUC' : 'LORD', profile?.address) : ''
   return (
@@ -57,9 +59,12 @@ export async function Today({ a }: { a: Actor }) {
       intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Préparation de la campagne'}
     >
       {profile?.portrait && <Portrait id={profile.portrait} name={p.name}/>}
-      {aura && <Panel title="Mon Nexus">
-        <p><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</p>
-        <a href="/jeu/patrimoine">Ouvrir mon Nexus</a>
+      {(aura || oracle) && <Panel title="Mon Nexus">
+        {aura && <p><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</p>}
+        <div className="actions">
+          {aura && <a href="/jeu/patrimoine">Ouvrir mon Nexus</a>}
+          {oracle && <a href={oraclePath}>Interroger l’Oracle</a>}
+        </div>
       </Panel>}
       <Panel title="Actions en attente">
         <Schedule items={day.actions} empty="Aucune décision à prendre pour le moment." />

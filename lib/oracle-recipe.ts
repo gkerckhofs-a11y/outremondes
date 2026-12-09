@@ -2,9 +2,9 @@ import { oracleHelpAnswer, oracleHelpKey } from './oracle-help'
 import { createHash } from 'node:crypto'
 import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { accountLegalStatus, legalRecipe } from './legal-access'
-import { searchForm } from './lecture'
 import { member, uuid } from './politics'
-import { oracleCorpus, oracleMatch, type OracleAnswer } from './oracle-corpus'
+import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
+import { oracleIntent, oracleVoice } from './oracle-voice'
 import { oracleBudgetPolicy, runOracleBudgetAction } from './oracle-budget'
 
 export const oraclePath = '/jeu/oracle'
@@ -50,24 +50,18 @@ const samples = {
     articles: [3],
   },
 }
-const noSample = {
-  title: 'Le Nexus demeure silencieux',
-  lines: ['Je ne sais pas. Je n’ai pas trouvé de passage suffisamment précis dans les textes de référence.'],
-  sources: [],
-}
 type SavedVerse = OracleAnswer & { id: string; saved_at: Date }
 type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
 
 function compiledAnswer(corpus: Corpus, key: string): OracleAnswer {
-  const unknown = { ...noSample, version:'inconnu', kind:'documentaire' as const }
   if (Object.hasOwn(samples,key)) {
     const sample = samples[key as keyof typeof samples]
     const sources = sample.articles.map(number => corpus.get('charte-'+number)?.answer.sources[0])
-    if (sources.some(source => !source)) return unknown
+    if (sources.some(source => !source)) return oracleVoice(corpus,'inconnu')
     const version = createHash('sha256').update(JSON.stringify([sample.title,sample.lines,sources])).digest('hex')
     return { title:sample.title, lines:sample.lines, sources:sources.filter(s=>s!==undefined), version, kind:'simulation' }
   }
-  return corpus.get(key)?.answer ?? unknown
+  return oracleVoice(corpus,key)
 }
 
 export function resolveOracleSources(corpus: Corpus, sources: OracleAnswer['sources']) {
@@ -106,7 +100,8 @@ export async function oraclePreview(db: Db, person: string, id: string) {
   const preview = await one(db, 'SELECT sample,version FROM oracle_previews WHERE id=$1 AND person=$2 AND expires_at>now()', [id,person])
   if (!preview) return
   const result = oracleHelpAnswer(preview.sample) ?? compiledAnswer(await oracleCorpus(db),preview.sample)
-  if (result.version === preview.version) return { ...result, canSave:result.kind!=='aide' && result.version!=='inconnu' }
+  if (result.version === preview.version || preview.sample==='inconnu' && preview.version==='inconnu')
+    return { ...result, canSave:result.kind!=='aide' && result.kind!=='inconnu' }
 }
 
 export async function oracleAction(db: Db, actor: Actor, f: Fields) {
@@ -115,7 +110,6 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
   const id = field(f,'id',36)
   requireThat(uuid(id),'oracle','Référence de verset invalide.')
   if (f.operation==='interroger') {
-    requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
     const question = field(f,'question',1000)
     const helpKey = oracleHelpKey(question)
     let sample: string
@@ -124,10 +118,12 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
       sample = helpKey
       result = oracleHelpAnswer(helpKey)!
     } else {
+      requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
       const corpus = await oracleCorpus(db)
-      const clean = (text: string) => searchForm(text).replace(/[?!.,]+/g,'').trim()
-      sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt => clean(prompt)===clean(question)))?.[0] ??
-        oracleMatch(corpus,question) ?? 'inconnu'
+      sample = oracleIntent(question,corpus)
+      if (!['seuil-inviolable','méditation-couronne'].includes(sample))
+        sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt =>
+          normalizeOracleQuestion(prompt)===normalizeOracleQuestion(question)))?.[0] ?? sample
       result = compiledAnswer(corpus,sample)
     }
     await db.query('DELETE FROM oracle_previews WHERE expires_at<=now()')

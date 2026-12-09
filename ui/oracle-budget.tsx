@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { allowed, pool, type Actor } from '../lib/db'
 import { oracleBudgetOverview, oracleBudgetPath, oracleSimulationCases } from '../lib/oracle-budget'
+import { oracleManifest } from '../lib/oracle-manifest'
 import { oracleEnabled } from '../lib/oracle-recipe'
 import { Btn, Form, Input, Page, Panel, Select } from './shared'
 
@@ -15,6 +16,7 @@ export async function OracleBudgetOffice({ a }: {a:Actor}) {
   const db = pool()
   if (!await oracleEnabled(db) || !await allowed(db,a,'régie')) notFound()
   const {policy,usage,recent,history,cap,remaining,ratio,maximum,projections} = await oracleBudgetOverview(db)
+  const manifest = await oracleManifest(db)
   const alert = [95,80,50].find(threshold=>ratio*100>=threshold)
   const status = modes.find(([mode])=>mode===policy.mode)![1]
   return <Page title="Régie de l’Oracle" kicker="Campagne de recette">
@@ -82,6 +84,12 @@ export async function OracleBudgetOffice({ a }: {a:Actor}) {
           <Btn>Consigner le rapprochement</Btn>
         </Form>}
       </article>)}
+    </Panel>
+    <Panel title="Sections homologuées pour l’Oracle">
+      {!manifest.length && <p>Les consultations s’appuient sur les passages de référence. Les nouvelles sections se sélectionnent lors de la relecture d’une édition publique.</p>}
+      <ul>{manifest.map(source=><li key={source.slug+source.heading}>
+        <a href={'/regie/editions/'+source.slug}>{source.heading}</a> · édition {source.version}
+      </li>)}</ul>
     </Panel>
     <Panel title="Historique des politiques">
       {!history.length && <p>Aucun changement enregistré.</p>}

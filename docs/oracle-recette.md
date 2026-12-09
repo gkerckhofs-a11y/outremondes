@@ -49,3 +49,15 @@ Pour les formulations reconnues de blessure réelle, de menace ou de retrait du 
 ## Restant avant ouverture
 
 L’homologation et l’élargissement du corpus destiné à la production et les droits définitifs de relecture restent à traiter. La configuration du fournisseur, la confidentialité et la maîtrise des coûts devront être vérifiées sur l’environnement retenu avant les appels payants. La recherche documentaire fonctionne sans fournisseur externe.
+
+## V5.1.05 — Consultation locale
+
+La consultation reconnaît les formulations courantes de l’identité de l’Empereur et compose un verset historique sourcé par les chroniques de 612. Les pouvoirs et le mode d’élection restent des réponses distinctes. Les méditations demeurent dans le recueil privé, tandis que le partage exige toujours des références en vigueur.
+
+Pour rendre un acte de la Couronne applicable aux réponses actuelles, publier dans le Livre des Maisons un unique intertitre « Registre de la Couronne — Acte en vigueur », suivi de trois paragraphes. Le premier indique « Couronne occupée : Nom », « Couronne vacante. », « Régence reconnue : Nom » ou « Empêchement constaté. ». Les suivants commencent par « Prise d’effet : » et « Acte public : ». L’édition doit être approuvée par un éditeur distinct. Un dossier incohérent renvoie vers la Chancellerie. L’Oracle ne lit pas les mandats de comptes pour déduire une succession.
+
+Lors de la relecture d’une édition publique, l’éditeur peut homologuer des passages pour l’Oracle en indiquant leurs intertitres (un par ligne). La Régie montre les sections homologuées de la version courante. Une édition retirée ou remplacée invalide les aperçus et les références devenues indisponibles. L’index éditorial couvre les livres qui suivent ce parcours. L’Atlas, les actes admis et les autres registres ont besoin de leurs propres projections publiables.
+
+L’Oracle répond sur le barème des rencontres uniquement lorsque l’Aura et la règle des rencontres sont ouvertes. Le registre des grandes charges fournit les titulaires effectivement en fonction dont la fiche est publique lorsque le Gouvernement est ouvert.
+
+La consultation documentaire fonctionne sur le serveur du jeu. Le budget de génération reste en simulation. La mise en service de Gemini exige un adaptateur réel, des tests de rapprochement, une notice adaptée et la vérification des conditions de traitement des questions.

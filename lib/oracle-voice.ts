@@ -1,0 +1,109 @@
+import { createHash } from 'node:crypto'
+import { normalizeOracleQuestion, oracleMatch, type OracleAnswer, type oracleCorpus } from './oracle-corpus'
+
+export const oracleSuggestions = {
+  couronne:'Qui est l’Empereur ?',
+  imperium:'Comment fonctionne l’Imperium ?',
+  maison:'Comment fonder une Maison ?',
+  aura:'Comment gagner de l’Aura ?',
+  métier:'Comment choisir mon métier ?',
+  chevalerie:'Comment devenir chevalier ?',
+  souffle:'Que sont les trois traditions du Souffle ?',
+  expédition:'Comment partir en expédition ?',
+}
+type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
+
+export function oracleIntent(question: string, corpus: Corpus) {
+  const q = normalizeOracleQuestion(question)
+  if (/\b(missive|solde|portefeuille|prive|privee|secret|secrete|caches?|cachees?|confidentiel\w*)\b/.test(q)) {
+    if (/\b(aura|nexus)\b/.test(q)) return 'seuil-inviolable'
+    return 'inconnu'
+  }
+  if (/\b(destin|destine|destinee|avenir|prochain)\b/.test(q) && /\b(empereur|souverain|couronne)\b/.test(q))
+    return 'méditation-couronne'
+  if (/\b(empereur|imperatrice|souverain|souveraine|couronne)\b/.test(q)) {
+    if (/\b(elit|elu|elue|elire|election|nomination|nomme)\b/.test(q)) return 'charte-15'
+    if (/\b(pouvoirs?|prerogatives?|mission|role|fonction|devoirs?|faire)\b/.test(q)) return 'charte-20'
+    if (/\b(qui|identite|nom|actuel|actuelle)\b/.test(q)) return 'verset-couronne'
+  }
+  if (/^(qui regne( sur (l )?imperium)?|qui est (elian iii|le pacificateur))( aujourd hui)?$/.test(q))
+    return 'verset-couronne'
+  if (/\b(qui|nom|identite|titulaire|actuel|actuelle)\b/.test(q) &&
+      !/\b(role|pouvoirs|designe|nomme)\b/.test(q)) {
+    if (/\bchancelier\b/.test(q)) return 'titulaire-chancelier'
+    if (/\bgrand argentier\b/.test(q)) return 'titulaire-argentier'
+    if (/\bmarechal imperial\b/.test(q)) return 'titulaire-marechal'
+    if (/\bgrand heraut\b/.test(q)) return 'titulaire-heraut'
+    if (/\bgardien des passages\b/.test(q)) return 'titulaire-passages'
+  }
+  if (/\b(gagner|obtenir|rapportent|rapporte|remporter|acquerir)\b/.test(q) && /\baura\b/.test(q) &&
+      !/\bexpeditions?\b/.test(q)) return 'aura-rencontres'
+  if (/\b(origine|cree|invente|vient)\b/.test(q) && /\bnexus\b/.test(q)) return 'verset-origine'
+  if (/\b(choisir|choix|prendre|choisis)\b/.test(q) && /\b(metier|profession)\b/.test(q) &&
+      !/\b(fonction|ban|titre)\b/.test(q)) return 'choix-metier'
+  if (/\b(devenir|adoubement|adoub[ea]|ordre|novice)\b/.test(q) &&
+      /\b(chevalier|chevaliere|chevalerie)\b/.test(q)) return 'chevalerie'
+  if (/\b(trois traditions|trois lectures|confessions)\b/.test(q) && /\bsouffle\b/.test(q))
+    return 'verset-traditions'
+  if (/\b(aura|credit|payer|montant|cout|tarif|prix)\b/.test(q) && /\bexpeditions?\b/.test(q))
+    return 'inconnu'
+  if (/\b(partir|lancer|monter|organiser|preparer)\b/.test(q) && /\bexpeditions?\b/.test(q))
+    return 'exploration-guildes'
+  return oracleMatch(corpus,question) ?? 'inconnu'
+}
+
+function reply(title: string, lines: string[], kind: OracleAnswer['kind'], sources: OracleAnswer['sources'] = []): OracleAnswer {
+  const version = createHash('sha256').update(JSON.stringify([title,lines,kind,sources])).digest('hex')
+  return { title,lines,kind,sources,version }
+}
+
+const unknown = reply('Verset de la page manquante',[
+  'Nulle chronique reconnue ne me permet d’établir ce que tu me demandes.',
+  'La sagesse ne consiste point à donner aux incertitudes le visage de la vérité.',
+],'inconnu')
+
+export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
+  if (key==='seuil-inviolable') return reply('Verset du seuil inviolable',[
+    'L’Aura que tu perçois n’est point la mesure exacte de celle que l’autre conserve.',
+    'Nul titre, nulle dignité ne donnent accès au Nexus d’autrui.',
+  ],'inconnu')
+  if (key==='méditation-couronne') return reply('Méditation de la couronne à venir',[
+    'Nulle couronne ne t’est promise par la lumière des étoiles.',
+    'Tes actes, tes alliances et les serments que tu recevras ouvriront des chemins qui n’existent pas encore.',
+    'Que ta volonté guide tes pas. Nul ne peut te révéler aujourd’hui le choix des électeurs de demain.',
+  ],'méditation')
+  if (key==='verset-couronne') {
+    const current = corpus.get('couronne-acte') ?? corpus.get('couronne-incertaine')
+    if (current) return current.answer
+    const chronicle = corpus.get('couronne-612')?.answer.sources[0]
+    if (!chronicle) return reply('Verset de la couronne voilée',[
+      'Les chroniques consultables ne me permettent pas d’établir l’identité du souverain.',
+      'Pour une confirmation actuelle, tourne-toi vers la Chancellerie.',
+    ],'inconnu')
+    const charter = ['charte-19','charte-20'].map(article=>corpus.get(article)?.answer.sources[0])
+    const lines = [
+      'Dans les chroniques de l’an 612, celui qui porte la couronne de l’Imperium se nomme Élian III Aelys, dit le Pacificateur.',
+      'Issu d’Astréa, il règne depuis l’an 598 de la Concorde.',
+    ]
+    if (charter.every(source=>source!==undefined))
+      return reply('Verset de la Couronne',[...lines,'Sa couronne ne l’affranchit point de la Grande Charte des Sceaux.'],'verset',[chronicle,...charter])
+    return reply('Verset de la Couronne',lines,'verset',[chronicle])
+  }
+  if (key==='verset-origine') {
+    const source = corpus.get('nexus-origine')?.answer.sources[0]
+    if (source) return reply('Verset de la voix sans nom',[
+      'Le Livre du Nexus compte le Nexus parmi les traces des Anciens.',
+      'Nulle mémoire reconnue ne permet d’affirmer qu’ils l’ont créé.',
+      'Ce que nous ignorons demeure une invitation à chercher.',
+    ],'verset',[source])
+  }
+  if (key==='verset-traditions') {
+    const source = corpus.get('lectures-souffle')?.answer.sources[0]
+    if (source) return reply('Verset des trois lectures',[
+      'La Première Parole rappelle le devoir de qui reçoit l’Aura d’autrui.',
+      'La Voie intérieure tient à ce que chacun demeure libre de transmettre la sienne.',
+      'Les Ascendants étudient les manifestations du Nexus et laissent leurs hypothèses ouvertes.',
+    ],'verset',[source])
+  }
+  return corpus.get(key)?.answer ?? unknown
+}

@@ -58,6 +58,7 @@ export async function Canon({ a, slug }: { a: Actor; slug?: string }) {
             <div className="prose">{e.body.map(([, t]: string[]) => t).join('\n\n')}</div>
             {e.state === 'soumis' && e.author !== a.id && (
               <Form action="canon" back={back} values={{ livre: slug!, version: e.version }}>
+                <Area name="sections_oracle" label="Intertitres approuvés pour l’Oracle, un par ligne. Sélectionnez les passages utilisables tels quels pour répondre aux joueurs." max={12000}/>
                 <div className="actions">
                   <Btn choice="publier">Publier cette version</Btn>
                   <Btn choice="refuser" quiet>
