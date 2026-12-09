@@ -1,3 +1,4 @@
+import { oracleAction } from '../../../lib/oracle-recipe'
 import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-research'
 import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
@@ -238,6 +239,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'oracle':
+              dest = await oracleAction(db,a,f)
+              msg = ''
+              break
             case 'recherche-lignages': await lineageResearch(db,a,f); break
             case 'régie-recherche-lignages': await lineageResearch(db,a,f,true); break
             case 'régie-piste-lignages': await registerLineageTrail(db,a,f); break

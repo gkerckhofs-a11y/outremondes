@@ -1,3 +1,4 @@
+import { OracleRecipe } from '../../ui/oracle-recipe'
 import { LineageResearchOffice } from '../../ui/lineage-research'
 import { LineageWorkshop } from '../../ui/lineage-workshop'
 import { publicPortalPath } from '../../lib/portal-access'
@@ -152,6 +153,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'personnage':
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if (id==='oracle' && !third) return <OracleRecipe a={privatePage()} q={q}/>
         if (id==='ma-maison') return <HousePalace a={privatePage()} q={third==='lignage'?{...q,onglet:'lignage'}:q}/>
         if (!id) return <Today a={privatePage()}/>
         if(id==='casting' && !third)return <Casting a={privatePage()} q={q}/>
