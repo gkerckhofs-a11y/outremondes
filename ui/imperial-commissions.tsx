@@ -5,6 +5,7 @@ import { imperialOffices, imperialRecipe } from '../lib/imperial-appointments'
 import { activeCommissionOpinions, commissionAgreed, commissionPath, commissionSql, houseCommissionPath, ministersSql, type Commission } from '../lib/imperial-commissions'
 import { member, memberSql } from '../lib/politics'
 import { Area, Btn, Form, Input, Panel, Select } from './shared'
+import { CommissionDelegations } from './imperial-delegations'
 
 function Command({ id, operation, children, back=commissionPath, extra }: {
   id:string; operation:string; children:ReactNode; back?:string; extra?:Record<string,string>
@@ -82,6 +83,7 @@ export async function CommissionerDesk({ a }: { a:Actor }) {
       return <article className="record" key={row.id}>
         <h3>{row.house_name}</h3>
         <CommissionTerms row={row}/>
+        <CommissionDelegations row={row} own={own} argentier={posts.some(p=>p.office==='argentier')} marshal={posts.some(p=>p.office==='marechal')}/>
         {own && pending && !row.accepted_at && <Command id={row.id} operation="accepter"><Btn>Accepter l’affectation</Btn></Command>}
         {own && pending && <Command id={row.id} operation="refuser"><Btn quiet>Refuser l’affectation</Btn></Command>}
         {pending && (chancellor || minister && row.proposer_person===viewer.person) &&

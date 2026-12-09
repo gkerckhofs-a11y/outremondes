@@ -42,6 +42,7 @@ import { socialAction } from '../../../lib/social'
 import { politicalAction } from '../../../lib/politics'
 import { governmentPath, imperialAppointmentAction } from '../../../lib/imperial-appointments'
 import { commissionPath, houseCommissionPath, imperialCommissionAction } from '../../../lib/imperial-commissions'
+import { imperialDelegationAction } from '../../../lib/imperial-delegations'
 import { manageReception, worldEdition } from '../../../lib/reception'
 import { NextRequest, NextResponse } from 'next/server'
 import {
@@ -405,6 +406,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'exploration-site':
               await explorationSiteAction(db, a, f)
               msg = 'Registre des sites mis à jour.'
+              break
+            case 'délégation-impériale':
+              await imperialDelegationAction(db, a, f)
+              dest = f.operation==='autoriser-garde' ? '/regie/politique#autorisation-garde' : commissionPath
               break
             case 'commissaire-impérial':
               await imperialCommissionAction(db, a, f)

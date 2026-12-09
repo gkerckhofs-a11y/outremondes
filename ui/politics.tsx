@@ -4,6 +4,7 @@ import { Companions } from './house-palace'
 import { oathNames, oathAuthority } from '../lib/feudal-dossiers'
 import { councilRooms, councilHref, palaceHref } from '../lib/palace-routes'
 import { HouseCommissioner } from './imperial-commissions'
+import { GuardAuthorizationOffice } from './imperial-delegations'
 import { WarRoom } from './war'
 import { warEnabled } from '../lib/war-command'
 import { houseRoom, rooms, societies } from '../lib/court'
@@ -256,6 +257,7 @@ export async function PoliticalOffice({a}:{a:Actor}) {
   const seats=await rows(db,"SELECT s.*,p.sheet->>'nom' name FROM political_seats s LEFT JOIN people p ON p.account=s.holder ORDER BY s.chamber,s.seat")
   const back='/regie/politique'
   return <Page title="Régie politique" kicker="Mandats et contrôle technique"><a href="/regie">← Régie de l’Imperium</a>
+    <GuardAuthorizationOffice a={a}/>
     <Panel title="Signalements à examiner">{(await rows(db,`SELECT r.id,r.reason,m.title,m.body FROM social_reports r JOIN political_messages m ON m.id=r.message WHERE r.decision IS NULL ORDER BY r.created_at`)).map(r=><article key={r.id}><h3>{r.title}</h3><p>{r.body}</p><p>Motif · {r.reason}</p><Form action="social" back={back} values={{operation:'modérer',id:r.id}}><Area name="motif" label="Motif de la décision" required/><div className="actions"><Btn choice="masquer">Masquer le message</Btn><Btn quiet choice="classer">Classer le signalement</Btn></div></Form></article>)}</Panel>
     <Panel title="Textes soumis au contrôle">{(await rows(db,"SELECT * FROM political_texts WHERE state='contrôle' ORDER BY created_at")).map(d=><article key={d.id}>
       <h3>{d.title} · v{d.version}</h3><p className="political-prose">{d.body}</p><Command op="examiner" id={d.id} back={back}><Area name="motif" label="Motif de la décision technique" required/><div className="actions"><Btn choice="recevoir">Ouvrir les sept jours de débat</Btn><Btn choice="refuser" quiet>Renvoyer le texte</Btn></div></Command></article>)}</Panel>

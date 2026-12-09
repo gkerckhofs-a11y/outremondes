@@ -33,3 +33,11 @@ La règle de recette demande l’accord de deux ministres distincts, dont le ré
 Le Chancelier consigne et publie l’acte. Le registre conserve le mandat ministériel du référent qui a signé. Le titulaire, le Lord et les conseillers de la Maison reçoivent une missive. La Maison voit le mandat dans la Salle du Conseil et peut déposer une demande de réexamen, que la Chancellerie peut instruire et clore. Cette demande ne suspend pas l’acte. La date d’effet et le dernier jour éventuel suivent le calendrier de Bruxelles. Un seul acte publié et non clos réserve l’affectation d’une Maison, y compris pour une prise d’effet future. La démission, l’échéance ou le constat d’un décès reconnu libèrent le poste.
 
 Ce lot donne un mandat de représentation administrative. Les délégations fiscales et l’affectation de la Garde relèvent des circuits du Grand Argentier et du Maréchal. Le mandat n’ouvre aucun accès à la trésorerie ni au commandement.
+
+## Fiscalité impériale et Garde en recette
+
+Le Grand Argentier délègue à un Commissaire en exercice le contrôle d’une loi fiscale impériale publiée pour sa Maison d’affectation. Le Commissaire voit l’assiette, le montant dû, les versements réels au Trésor et le solde de chaque écriture du périmètre. Il consigne ses constats sur ces écritures. Le Grand Argentier peut retirer la délégation et retrouver les constats. Le calcul et le paiement restent ceux du cycle économique, avec les identifiants du grand livre et le compte existant `imperium:trésor`.
+
+La Garde possède une réserve impériale en dépôt. En Régie, l’inscription d’une autorisation d’escorte exige une loi approuvée par les deux Chambres, avec une clause nommant la légion, son commandant et son plafond de crédits. Le Maréchal affecte une légion de un à trois cohortes à un Commissaire en exercice pour le cycle ouvert. Le Trésor règle un crédit et une unité de vivres par cohorte au dépôt. L’affectation prend fin au rappel, à la fin du cycle ou à la perte de disponibilité du mandat, du commandement ou de la légion financée. La trace d’entretien et le mandat d’escorte restent consultables après un rappel.
+
+Ce circuit couvre le palier G1, pour les escortes RP. La réserve démarre vide. Les affectations stratégiques G2 et G3 demandent encore une dotation impériale autorisée et un raccordement aux actes exécutoires et au moteur d’ordres.
