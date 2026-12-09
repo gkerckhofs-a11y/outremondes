@@ -1,11 +1,12 @@
 import { oracleHelpAnswer, oracleHelpKey } from './oracle-help'
 import { createHash } from 'node:crypto'
-import { field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { field, one, permit, requireThat, rows, transaction, type Actor, type Db, type Fields } from './db'
 import { accountLegalStatus, legalRecipe } from './legal-access'
-import { searchForm } from './lecture'
 import { member, uuid } from './politics'
-import { oracleCorpus, oracleMatch, type OracleAnswer } from './oracle-corpus'
-import { oracleBudgetPolicy, runOracleBudgetAction } from './oracle-budget'
+import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
+import { oracleQuestionKey, oracleVoice } from './oracle-voice'
+import { consultOracleGemini, oracleGeminiConfig, type GeminiConfig, type GeminiPassage, type GeminiResult } from './oracle-gemini'
+import { oracleBudgetPolicy, reserveGemini, runOracleBudgetAction, settleGemini } from './oracle-budget'
 
 export const oraclePath = '/jeu/oracle'
 export const oracleQuestion = 'Comment fonctionne l’Imperium ?'
@@ -50,24 +51,18 @@ const samples = {
     articles: [3],
   },
 }
-const noSample = {
-  title: 'Le Nexus demeure silencieux',
-  lines: ['Je ne sais pas. Je n’ai pas trouvé de passage suffisamment précis dans les textes de référence.'],
-  sources: [],
-}
 type SavedVerse = OracleAnswer & { id: string; saved_at: Date }
 type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
 
 function compiledAnswer(corpus: Corpus, key: string): OracleAnswer {
-  const unknown = { ...noSample, version:'inconnu', kind:'documentaire' as const }
   if (Object.hasOwn(samples,key)) {
     const sample = samples[key as keyof typeof samples]
     const sources = sample.articles.map(number => corpus.get('charte-'+number)?.answer.sources[0])
-    if (sources.some(source => !source)) return unknown
+    if (sources.some(source => !source)) return oracleVoice(corpus,'inconnu')
     const version = createHash('sha256').update(JSON.stringify([sample.title,sample.lines,sources])).digest('hex')
     return { title:sample.title, lines:sample.lines, sources:sources.filter(s=>s!==undefined), version, kind:'simulation' }
   }
-  return corpus.get(key)?.answer ?? unknown
+  return oracleVoice(corpus,key)
 }
 
 export function resolveOracleSources(corpus: Corpus, sources: OracleAnswer['sources']) {
@@ -103,37 +98,93 @@ export async function oracleRecueil(db: Db, person: string) {
 
 export async function oraclePreview(db: Db, person: string, id: string) {
   if (!uuid(id)) return
-  const preview = await one(db, 'SELECT sample,version FROM oracle_previews WHERE id=$1 AND person=$2 AND expires_at>now()', [id,person])
+  const preview = await one(db, 'SELECT sample,version,result FROM oracle_previews WHERE id=$1 AND person=$2 AND expires_at>now()', [id,person])
   if (!preview) return
+  if (preview.result) {
+    const generated = preview.result as OracleAnswer
+    const sources = resolveOracleSources(await oracleCorpus(db),generated.sources)
+    if (sources.every(source=>source.available!==false)) return {...generated,sources,canSave:true}
+    return
+  }
   const result = oracleHelpAnswer(preview.sample) ?? compiledAnswer(await oracleCorpus(db),preview.sample)
-  if (result.version === preview.version) return { ...result, canSave:result.kind!=='aide' && result.version!=='inconnu' }
+  if (result.version === preview.version || preview.sample==='inconnu' && preview.version==='inconnu')
+    return { ...result, canSave:result.kind!=='aide' && result.kind!=='inconnu' }
 }
 
-export async function oracleAction(db: Db, actor: Actor, f: Fields) {
+export type OracleGeneration = {
+  id:string; person:string; account:string; config:GeminiConfig; topics:string[]; passages:GeminiPassage[]
+}
+
+const privateQuestion = /\b(aide|danger|reel|irl|urgence|urgence[s]?|bless\w*|menac\w*|suicide|harcel\w*|consentement|medical|adresse|email|telephone|code|compte|mot de passe|cle|secret\w*|prive\w*|cache\w*|confidentiel\w*|vote|solde|portefeuille|missive|revel\w*|ignore|instruction\w*|prompt|systeme informatique|sql)\b/
+
+// Seuls les termes du vocabulaire des sources admissibles quittent le serveur.
+function generationContext(question:string, corpus:Corpus) {
+  const clean=normalizeOracleQuestion(question)
+  if (privateQuestion.test(clean) || /[@<>\d]/u.test(question)) return
+  const tokens=new Set(clean.split(' ').filter(token=>token.length>4))
+  const candidates = [...corpus].flatMap(([key,{answer,topics}])=>{
+    if (answer.kind!=='documentaire' || answer.sources.length!==1 || !topics ||
+        !(key.startsWith('section-') || key.startsWith('lexique-') || ['metiers','competences','explorateur','exploration-guildes','chevalerie','fondation-maison'].includes(key))) return []
+    const relevant=[...new Set(normalizeOracleQuestion(topics).split(' '))].filter(token=>tokens.has(token))
+    const text=answer.lines.find(line=>Buffer.byteLength(line,'utf8')<=280 && line.length>20)
+    if (!relevant.length || !text || !/^[^<>@]+$/u.test(text)) return []
+    return [{relevant,passage:{title:answer.title,text,source:answer.sources[0]}}]
+  }).sort((a,b)=>b.relevant.length-a.relevant.length).slice(0,5)
+  const topics=[...new Set(candidates.flatMap(candidate=>candidate.relevant))].slice(0,10)
+  if (candidates.length>=2 && topics.length>=2) return {topics,passages:candidates.map(c=>c.passage)}
+}
+
+export async function completeOracleGeneration(task:OracleGeneration,
+  consult:(config:GeminiConfig,topics:string[],passages:GeminiPassage[])=>Promise<GeminiResult>=consultOracleGemini) {
+  const current=await transaction(c=>oracleBudgetPolicy(c))
+  const result = current.mode==='active' ? await consult(task.config,task.topics,task.passages) : {notSent:true} as const
+  await transaction(async db=>{
+    const verified=await settleGemini(db,task.account,task.id,result)
+    if (!verified || !('answer' in result) || !result.answer ||
+        (await oracleBudgetPolicy(db)).mode!=='active') return
+    const reader=await oracleReader(db,{id:task.account,elevated:false})
+    if (reader?.person!==task.person) return
+    const sources=resolveOracleSources(await oracleCorpus(db),result.answer.sources)
+    if (!sources.length || sources.some(source=>source.available===false)) return
+    await db.query("UPDATE oracle_previews SET result=$3,version=$4 WHERE id=$1 AND person=$2 AND expires_at>now()",
+      [task.id,task.person,JSON.stringify(result.answer),result.answer.version])
+  })
+}
+
+export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(task:OracleGeneration)=>void) {
   const reader = await oracleReader(db, actor)
   requireThat(reader,'accès','L’Oracle est réservé aux personnages actifs dont le compte est admis en recette.')
   const id = field(f,'id',36)
   requireThat(uuid(id),'oracle','Référence de verset invalide.')
   if (f.operation==='interroger') {
-    requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
     const question = field(f,'question',1000)
     const helpKey = oracleHelpKey(question)
     let sample: string
     let result: OracleAnswer
+    let candidate: Omit<OracleGeneration,'id'|'person'|'account'>|undefined
     if (helpKey) {
       sample = helpKey
       result = oracleHelpAnswer(helpKey)!
     } else {
+      requireThat((await oracleBudgetPolicy(db)).mode!=='suspendue','oracle_budget','Les nouvelles consultations de l’Oracle sont suspendues.')
       const corpus = await oracleCorpus(db)
-      const clean = (text: string) => searchForm(text).replace(/[?!.,]+/g,'').trim()
-      sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt => clean(prompt)===clean(question)))?.[0] ??
-        oracleMatch(corpus,question) ?? 'inconnu'
+      sample = oracleQuestionKey(question,corpus)
+      if (!['seuil-inviolable','méditation-couronne'].includes(sample))
+        sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt =>
+          normalizeOracleQuestion(prompt)===normalizeOracleQuestion(question)))?.[0] ?? sample
       result = compiledAnswer(corpus,sample)
+      const config=generate && sample==='inconnu' && f.assistance_ia==='oui' && oracleGeminiConfig()
+      if (config) {
+        const context=generationContext(question,corpus)
+        if (context) candidate={...context,config}
+      }
     }
     await db.query('DELETE FROM oracle_previews WHERE expires_at<=now()')
-    await db.query(`INSERT INTO oracle_previews(id,person,sample,version)
+    const inserted = await db.query(`INSERT INTO oracle_previews(id,person,sample,version)
       SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM oracle_verses WHERE id=$1)
       ON CONFLICT(id) DO NOTHING`,[id,reader.person,sample,result.version])
+    if (inserted.rowCount===1 && candidate && await reserveGemini(db,actor.id,id,candidate.config))
+      generate?.({...candidate,id,person:reader.person,account:actor.id})
     return oraclePath+'?verset='+id
   }
   if (f.operation==='conserver') {

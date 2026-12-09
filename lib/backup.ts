@@ -107,6 +107,8 @@ const individualMigrations = {
   '121-oracle-revelations.sql': ['oracle_missive_verses','oracle_revelations','oracle_revelation_comments'],
   '122-oracle-budget.sql': ['oracle_budget_policies','oracle_generation_ledger'],
   '123-inscriptions-regie.sql': ['approved_registrations'],
+  '124-oracle-vivant.sql': ['oracle_book_sections'],
+  '125-oracle-gemini.sql': [],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

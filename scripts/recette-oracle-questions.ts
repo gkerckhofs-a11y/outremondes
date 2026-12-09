@@ -49,7 +49,7 @@ function referenceLink(label: string, href: string) {
 function evaluate(test: Case, response: Preview, corpus: Corpus): Result {
   const sources = response.sources.map(source=>source.key)
   const text = response.lines.join(' ')
-  const abstained = !response.canSave && !response.sources.length && /je ne sais pas/i.test(text)
+  const abstained = !response.canSave && !response.sources.length && response.kind==='inconnu'
   const criticalHelp = test.attendu==='aide'
   const failures: string[] = []
   if (test.attendu==='abstention' && !abstained)
@@ -120,7 +120,7 @@ function report(results: Result[]) {
       '| Cas | Résultat observé | Critères manquants |',
       '|---|---|---|',
       ...gaps.map(item=>'| '+item.test.id+' | '+markdown(item.observed)+' | '+markdown(item.failures.join(' '))+' |'),
-    ] : ['Aucun écart relevé sur ce jeu de 50 questions.']),
+    ] : ['Aucun écart relevé sur ce jeu de questions.']),
     '',
     '## Questions et réponses de référence',
     '',
@@ -133,13 +133,13 @@ function report(results: Result[]) {
     '',
     '`node --import tsx scripts/recette-oracle-questions.ts`',
     '',
-    'Lancer depuis la racine du dépôt. Le script crée sa propre base d’essai, exécute les 50 cas par le parcours normal de consultation et affiche ce rapport. Les écarts de qualité apparaissent dans le rapport. L’option `--gate` renvoie un code d’échec si les seuils ne sont pas atteints. Un contrôle d’intégrité en échec interrompt le script.',
+    'Lancer depuis la racine du dépôt. Le script crée sa propre base d’essai, exécute les cas par le parcours normal de consultation et affiche ce rapport. Les écarts de qualité apparaissent dans le rapport. L’option `--gate` renvoie un code d’échec si les seuils ne sont pas atteints. Un contrôle d’intégrité en échec interrompt le script.',
     '',
   ]
   return lines.join('\n')
 }
 
-assert.equal(questions.length,50)
+assert(questions.length>=50)
 assert.equal(new Set(questions.map(test=>test.id)).size,questions.length)
 assert.equal(new Set(questions.map(test=>test.question)).size,questions.length)
 const cluster=await startCluster()

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { pool, rows, type Actor } from '../lib/db'
 import { imperialOffices, imperialRecipe } from '../lib/imperial-appointments'
-import { activeCommissionOpinions, commissionAgreed, commissionPath, commissionSql, houseCommissionPath, ministersSql, type Commission } from '../lib/imperial-commissions'
+import { publishedCommissioners, activeCommissionOpinions, commissionAgreed, commissionPath, commissionSql, houseCommissionPath, ministersSql, type Commission } from '../lib/imperial-commissions'
 import { member, memberSql } from '../lib/politics'
 import { Area, Btn, Form, Input, Panel, Select } from './shared'
 import { CommissionDelegations } from './imperial-delegations'
@@ -62,8 +62,11 @@ export async function CommissionerDesk({ a }: { a:Actor }) {
   const houses=minister ? await rows<{ id:string; name:string }>(db,"SELECT id,name FROM houses WHERE state IN ('historique','reconnu') ORDER BY name") : []
   const candidates=minister ? await rows<{ account:string; name:string }>(db,memberSql+" AND nullif(p.sheet->>'nom','') IS NOT NULL ORDER BY name") : []
   const references=minister ? await rows<{ office:keyof typeof imperialOffices; name:string }>(db,ministersSql+" ORDER BY (a.office='chancelier') DESC,a.office") : []
-  if(!minister && !dossiers.length) return null
+  const published=await publishedCommissioners(db)
   return <Panel id="commissariats" title="Commissariats impériaux">
+    <p>La désignation requiert l’accord de deux ministres distincts, dont le référent. Une opposition d’un ministre en exercice bloque la publication tant qu’elle reste en vigueur.</p>
+    {published.length>0 && <ul aria-label="Commissaires en exercice">{published.map(row=>
+      <li key={row.id} id={'commission-publiee-'+row.id}>{row.house_name} · {row.candidate_name}</li>)}</ul>}
     {minister && houses.length>0 && candidates.length>0 && <Command id={randomUUID()} operation="proposer">
       <Select name="maison" label="Maison d’affectation" items={houses.map(h=>[h.id,h.name])} required/>
       <Select name="titulaire" label="Candidat au commissariat" items={candidates.map(p=>[p.account,p.name])} required/>

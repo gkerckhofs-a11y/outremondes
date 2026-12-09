@@ -1,6 +1,6 @@
 import { oracleBudgetPath } from '../../../lib/oracle-budget'
 import { revelationAction, sendOracleMissive } from '../../../lib/oracle-revelations'
-import { oracleAction, oracleBudgetAction } from '../../../lib/oracle-recipe'
+import { completeOracleGeneration, oracleAction, oracleBudgetAction, type OracleGeneration } from '../../../lib/oracle-recipe'
 import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-research'
 import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
@@ -230,6 +230,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
       default: {
         const a = await session(req.cookies.get('om_session')?.value)
         requireThat(a, 'session', 'Connectez-vous pour continuer.')
+        let generation:OracleGeneration|undefined
         await transaction(async (db) => {
           await player(db, a)
           requireThat(await accountLegalStatus(db,a.id)==='admis','conditions','Consultez les conditions en vigueur avant de reprendre le jeu.')
@@ -258,7 +259,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               msg = 'Registre de recette de l’Oracle mis à jour.'
               break
             case 'oracle':
-              dest = await oracleAction(db,a,f)
+              dest = await oracleAction(db,a,f,task=>{generation=task})
               msg = ''
               break
             case 'recherche-lignages': await lineageResearch(db,a,f); break
@@ -679,6 +680,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               throw new Refus('action_inconnue', 'Cette action est inconnue.')
           }
         })
+        if (generation) await completeOracleGeneration(generation)
       }
     }
     const url = new URL(dest, responseOrigin)

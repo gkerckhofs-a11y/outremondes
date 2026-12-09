@@ -8,6 +8,7 @@ import { scriptures } from '../lib/scriptures'
 import { restore, snapshot } from '../lib/backup'
 import { one, pool, transaction, type Fields } from '../lib/db'
 import { acceptLegalTerms, legalFingerprint } from '../lib/legal-access'
+import { canonEdit } from '../lib/publication'
 import { oracleCorpus } from '../lib/oracle-corpus'
 import { oracleAction, oraclePreview, oracleQuestion, oracleReader, oracleRecueil } from '../lib/oracle-recipe'
 import { migrate } from '../lib/setup'
@@ -100,6 +101,45 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
       await action(lord,'interroger',id,{question})
       return { id, preview:await oraclePreview(db,lord.person,id) }
     }
+    const crown = await consult('Qui est l’emperueur')
+    assert.equal(crown.preview?.kind,'verset')
+    assert.match(crown.preview?.lines[0] ?? '',/an 612.*Élian III Aelys/)
+    await db.query("INSERT INTO mandates(account,role) VALUES($1,'souverain')",[other.id])
+    assert.equal((await consult('Qui règne sur l’Imperium ?')).preview?.version,crown.preview?.version)
+    const chronicles = (await books()).find(b=>b.slug==='monde-2')!
+    const publicNotice = async (version: number, status: string) => {
+      await db.query("UPDATE canon_editions SET state='archivé' WHERE slug='monde-2' AND state='publié'")
+      const body = [...chronicles.body,['h','Registre de la Couronne — Acte en vigueur'],
+        ['p',status],['p','Prise d’effet : an 613'],['p','Acte public : Registre d’essai, acte 1']]
+      await db.query(`INSERT INTO canon_editions(slug,version,base,title,body,state,author,reviewer)
+        VALUES('monde-2',$1,0,$2,$3,'publié',$4,$5)`,[version,chronicles.title,JSON.stringify(body),other.id,lord.id])
+    }
+    await publicNotice(1,'Couronne occupée : Salomé de Solance.')
+    assert.equal(await oraclePreview(db,lord.person,crown.id),undefined)
+    assert.equal((await consult('Qui est l’Empereur ?')).preview?.lines[0],'Couronne occupée : Salomé de Solance.')
+    await publicNotice(2,'Couronne vacante.')
+    assert.equal((await consult('Qui règne ?')).preview?.lines[0],'Couronne vacante.')
+    await publicNotice(3,'Régence reconnue : Salomé de Solance.')
+    assert.match((await consult('Qui règne ?')).preview?.lines[0] ?? '',/^Régence reconnue/)
+    await publicNotice(4,'Couronne vacante. Couronne occupée : Salomé.')
+    assert.equal((await consult('Qui règne ?')).preview?.kind,'inconnu')
+    await db.query("UPDATE canon_editions SET state='archivé' WHERE slug='monde-2' AND state='publié'")
+    const meditation = await consult('Est-ce que mon destin est de devenir Empereur ?')
+    assert.equal(meditation.preview?.kind,'méditation')
+    await action(lord,'conserver',meditation.id)
+    assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===meditation.id)?.kind,'méditation')
+    await action(lord,'supprimer',meditation.id)
+
+    const combined = await consult('Qui est l’Empereur ? Comment élit-on l’Empereur ?')
+    assert.match(combined.preview?.lines.join(' ') ?? '',/Élian III Aelys.*Comtes électeurs/)
+    assert.equal(combined.preview?.sources.length,4)
+    const atlas = await consult('Quelles sont les ressources de la planète Ronce ?')
+    assert.equal(atlas.preview?.sources[0]?.href,'/atlas/ronce')
+    assert.match(atlas.preview?.lines.join(' ') ?? '',/Ressources répertoriées/)
+    assert.equal((await consult('Quelles sont les ressources du monde caché de Ronce ?')).preview?.kind,'inconnu')
+    const lexicon = await consult('Que veut dire Imperium ?')
+    assert.equal(lexicon.preview?.sources[0]?.href,'/regles/lexique/imperium')
+
     const overview = await consult('Peux-tu me présenter les institutions de l’Imperium ?')
     assert.equal(overview.preview?.kind,'documentaire')
     assert.deepEqual(overview.preview?.sources.map(s=>s.key),['charte-20','charte-24','charte-26','charte-31'])
@@ -167,6 +207,32 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     await action(lord,'supprimer',baron.id)
     await db.query("UPDATE canon_editions SET state='archivé' WHERE slug='monde-6' AND version=1")
 
+
+    const sectionTitle = 'Le protocole de l’ambre opalin'
+    const world = (await books()).find(b=>b.slug==='monde-10')!
+    const writer = {...other,elevated:true}, reviewer = {...lord,elevated:true}
+    await db.query("INSERT INTO mandates(account,role) VALUES($1,'canon'),($2,'canon')",[writer.id,reviewer.id])
+    const offer = (base: number, version: number) => transaction(c=>canonEdit(c,writer,{
+      choix:'proposer',base:String(base),livre:world.slug,titre:world.title,
+      texte:'# '+sectionTitle+'\nL’ambre opalin est proposé pour la cérémonie d’essai, édition '+version+'.',
+    }))
+    const approve = (version: number, sections_oracle: string) => transaction(c=>canonEdit(c,reviewer,{
+      choix:'publier',version:String(version),livre:world.slug,sections_oracle,
+    }))
+    const manifestQuestion = 'À quoi sert le protocole de l’ambre opalin ?'
+    await offer(0,1)
+    assert.equal((await consult(manifestQuestion)).preview?.kind,'inconnu')
+    await assert.rejects(approve(1,'Intertitre manquant'),{code:'édition'})
+    await approve(1,sectionTitle)
+    const published = await consult(manifestQuestion)
+    assert.match(published.preview?.lines[0] ?? '',/cérémonie d’essai/)
+    await action(lord,'conserver',published.id)
+    assert.equal((await snapshot(db)).data.oracle_book_sections.length,1)
+    await offer(1,2)
+    await approve(2,'')
+    assert.equal((await consult(manifestQuestion)).preview?.kind,'inconnu')
+    assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===published.id)?.sources[0]?.available,false)
+    await action(lord,'supprimer',published.id)
 
     const old = randomUUID()
     await action(lord,'interroger',old,query)

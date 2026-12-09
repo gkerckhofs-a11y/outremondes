@@ -57,7 +57,7 @@ export async function SoufflePollDesk({ p,cycle }: { p: Desk['p']; cycle?: Desk[
     {acts.length>0 && <Panel title="Actes promulgués du Souffle">
       {await Promise.all(acts.map(async act=>{
         const order = act.kind==='synode' ? await synodBudgetTerms(db,act.poll) : null
-        return <details className="record" key={act.poll}>
+        return <details className="record" key={act.poll} id={'acte-souffle-'+act.poll}>
           <summary>{act.title} · {act.diocese || (act.tradition ? souffleTraditions[act.tradition as keyof typeof souffleTraditions].name : kindName(act.kind))}</summary>
           <p>{act.text_version}</p>
           {order && <BudgetTerms order={order}/>}
