@@ -6,6 +6,7 @@ import { pool, type Actor } from '../lib/db'
 import { digest, token } from '../lib/auth'
 import type { PublicDossier, PrivateDossier } from '../lib/dynasty-import'
 import { freePort } from './cluster'
+import { makeFixtureActor } from './campagne-terrestre'
 
 export async function checkBrowser(
   pub: PublicDossier,
@@ -181,6 +182,100 @@ export async function checkBrowser(
           assert.equal((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width,expected)
         }
         assert.ok(await image.evaluate(async (node)=>{const img=node as HTMLImageElement;await img.decode();return img.getBoundingClientRect().width<=250 && img.naturalWidth>=img.getBoundingClientRect().width}))
+      }
+
+      await page.setViewportSize({ width: 390, height: 850 })
+      const db = pool()
+      const { rows: [proposer] } = await db.query(
+        'SELECT id, sheet->>\'nom\' AS name FROM people WHERE account=$1',
+        [owner],
+      )
+      assert.ok(proposer)
+      const partner = await makeFixtureActor('varkhan', 'Partenaire du registre')
+      const confidential = await makeFixtureActor('varkhan', 'Partenaire sous scellés')
+      const fixtures = [partner, confidential]
+      const familyTab = origin + '/personnage?onglet=famille'
+      const registry = origin + '/jeu/registre'
+      const useAccount = async (id: string, elevated = false) => {
+        await ctx.addCookies([{
+          url: origin,
+          name: 'om_session',
+          value: (await cookie(id, elevated)).slice('om_session='.length),
+        }])
+      }
+      const { rows: [original] } = await db.query('SELECT published FROM people WHERE id=$1', [proposer.id])
+      try {
+        await db.query('UPDATE people SET published=true WHERE id=ANY($1::uuid[])',
+          [[proposer.id, ...fixtures.map(person => person.person)]])
+
+        for (const [person, name, secret] of [
+          [partner, 'Partenaire du registre', false],
+          [confidential, 'Partenaire sous scellés', true],
+        ] as const) {
+          await useAccount(owner)
+          await page.goto(familyTab)
+          await page.getByLabel('Avec quel personnage ?').selectOption(person.person)
+          await page.getByLabel('Lien proposé').selectOption('concubinage')
+          await page.getByText('Aperçu de la proposition').waitFor()
+          if (secret) await page.getByLabel('Garder le lien confidentiel après reconnaissance').check()
+          await page.getByRole('button', { name: 'Proposer le lien' }).click()
+          await page.locator('.article p').filter({ hasText: new RegExp(name + '.*\\(proposé\\)') }).waitFor()
+
+          await useAccount(owner)
+          await page.goto(registry)
+          const dossier = page.locator('details').filter({
+            has: page.locator('summary').filter({ hasText: new RegExp(name) }),
+          })
+          await dossier.locator('summary').click()
+          await dossier.getByRole('button', { name: 'Consentir pour cette Maison' }).click()
+
+          await useAccount(gm.id, true)
+          await page.goto(registry)
+          await dossier.locator('summary').click()
+          await dossier.getByRole('button', { name: 'Reconnaître cette version' }).click()
+          await page.getByRole('alert').filter({ hasText: 'doivent avoir consenti' }).waitFor()
+
+          await useAccount(person.id)
+          await page.goto(familyTab)
+          await page.getByRole('button', { name: 'Accepter', exact: true }).click()
+          await page.getByText(/concubinage.*\(consenti\)/).waitFor()
+
+          await useAccount(gm.id, true)
+          await page.goto(registry)
+          await dossier.locator('summary').click()
+          await dossier.getByRole('button', { name: 'Reconnaître cette version' }).click()
+          await dossier.locator('summary').click()
+          await dossier.getByText(/reconnu.*Version/).waitFor()
+
+          await useAccount(loser)
+          await page.goto(origin + '/personnages/' + proposer.id)
+          await page.getByRole('heading', { name: proposer.name, exact: true }).waitFor()
+          const visible = page.getByRole('link', { name, exact: true })
+          if (secret) assert.equal(await visible.count(), 0)
+          else {
+            await visible.first().waitFor()
+            await page.locator('.family-peer').filter({ has: visible, hasText: 'Concubinage avec' }).first().waitFor()
+          }
+
+          await useAccount(person.id)
+          await page.goto(familyTab)
+          await page.getByText(/concubinage.*\(reconnu\)/).waitFor()
+        }
+
+        await useAccount(partner.id)
+        await page.goto(familyTab)
+        await page.getByLabel('Avec quel personnage ?').selectOption(proposer.id)
+        await page.getByLabel('Lien proposé').selectOption('concubinage')
+        await page.getByRole('button', { name: 'Proposer le lien' }).click()
+        await page.getByRole('alert').filter({ hasText: 'Cette opération a déjà eu lieu' }).waitFor()
+      } finally {
+        const people = fixtures.map(person => person.person)
+        const accounts = fixtures.map(person => person.id)
+        await db.query('DELETE FROM family_history WHERE link IN (SELECT id FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[]))', [people])
+        await db.query('DELETE FROM family_cases WHERE link IN (SELECT id FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[]))', [people])
+        await db.query('DELETE FROM family WHERE a=ANY($1::uuid[]) OR b=ANY($1::uuid[])', [people])
+        await db.query('DELETE FROM seats WHERE account=ANY($1::uuid[])', [accounts])
+        await db.query('UPDATE people SET published=$2 WHERE id=$1', [proposer.id, original.published])
       }
     } finally {
       await browser.close()
