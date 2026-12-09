@@ -34,14 +34,17 @@ function idField(f: Fields,key: string) {
   return id
 }
 
-async function chamberPolls(db: Db, doc: string, round: number) {
+export async function chamberPolls(db: Db, doc: string, round: number) {
+  const ids: string[] = []
   for (const chamber of ['lords','guildes']) {
     const poll = await one(db,`INSERT INTO political_polls(document,constituency,round,closes_at)
       VALUES($1,$2,$3,now()+interval '3 days') RETURNING id`,[doc,chamber,round])
     await db.query(`INSERT INTO political_voters(poll,seat,account)
       SELECT $1,s.seat,m.account FROM political_seats s LEFT JOIN (${memberSql}) m ON m.account=s.holder
       WHERE s.chamber=$2`,[poll!.id,chamber])
+    ids.push(poll!.id)
   }
+  return ids
 }
 
 // Called inside the same serialized campaign transaction as voting. Only expired ballots close.
@@ -51,6 +54,7 @@ export async function settlePolitics(db: Db) {
   for (const p of due) {
     const count = (await one(db,totals,[p.id]))!
     const policy = await auraPollPolicy(db,p.id)
+    if (p.kind==='nomination' && !policy) continue
     const accepted = policy ? (await auraPollOutcome(db,p.id)).accepted :
       p.kind === 'loi' ? count.yes > count.registered / 2 :
         count.registered > 0 && count.turnout >= Math.ceil(count.registered/2) && count.yes > count.no
@@ -63,6 +67,11 @@ export async function settlePolitics(db: Db) {
     if (polls.some(p=>p.result==='rejeté')) {
       await db.query("UPDATE political_texts SET state='rejeté',decision_at=now() WHERE id=$1",[doc])
       await db.query("UPDATE political_polls SET result='caduc' WHERE document=$1 AND result IS NULL",[doc])
+      if (text.kind==='nomination') await db.query(`UPDATE imperial_appointments
+        SET state='rejetée',ended_at=now(),end_reason='Confirmation refusée par une Chambre.'
+        WHERE document=$1 AND state='acceptée'`,[doc])
+    } else if (text.kind==='nomination' && polls.length===2 && polls.every(p=>p.result==='adopté')) {
+      await db.query("UPDATE political_texts SET state='ratifié',decision_at=now() WHERE id=$1",[doc])
     } else if (text.kind==='loi' && polls.length===2 && polls.every(p=>p.result==='adopté')) {
       await db.query(`UPDATE political_texts SET state=CASE WHEN reexamined THEN 'publié' ELSE 'ratifié' END,
         decision_at=now(),review_until=now()+interval '3 days' WHERE id=$1`,[doc])
@@ -96,6 +105,8 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
         if (f.choix==='retirer') await db.query("DELETE FROM mandates WHERE account=$1 AND role='conseiller' AND scope=$2",[who,target!.house])
         else await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'conseiller',$2) ON CONFLICT DO NOTHING",[who,target!.house])
       } else {
+        if (scope==='chancelier') need(!await one(db,"SELECT 1 FROM imperial_appointments WHERE office='chancelier' AND state='en fonction'"),
+          'La chancellerie en exercice est attachée à un acte du registre impérial.')
         await db.query("DELETE FROM mandates WHERE role=$1 AND scope=''",[scope])
         if (who) await db.query('INSERT INTO mandates(account,role) VALUES($1,$2)',[who,scope])
       }
@@ -105,6 +116,7 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   }
   const docId = idField(f,'document')
   const doc = await one(db,'SELECT * FROM political_texts WHERE id=$1',[docId])
+  need(doc?.kind!=='nomination','Ce dossier relève du registre des grandes charges.')
   if (op==='examiner') {
     await permit(db,a,'régie')
     need(doc?.kind==='loi' && doc.state==='contrôle','Aucun texte en attente de contrôle.')

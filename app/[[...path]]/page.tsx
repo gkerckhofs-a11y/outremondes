@@ -38,6 +38,7 @@ import { ExplorationOffice, ExplorationPage } from '../../ui/exploration'
 import { SocietySalon } from '../../ui/societies'
 import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
 import { Registry } from '../../ui/registry'
+import { ImperialGovernment } from '../../ui/imperial-government'
 import { shareMetadata } from '../../lib/metadata'
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
@@ -107,6 +108,11 @@ export default async function Screen({ params, searchParams }: Props) {
         return <WarAtlas a={a} official archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
       case 'casting': if(id)notFound(); return <Casting a={null} q={q}/>
       case 'institutions':
+        if (id === 'gouvernement' && !third) {
+          const who = privatePage()
+          if (!await member(pool(), who.id)) redirect('/accueil')
+          return <ImperialGovernment a={who} />
+        }
         if(id==='couronne' && !third)return <Crown/>
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />

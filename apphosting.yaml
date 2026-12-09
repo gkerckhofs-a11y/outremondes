@@ -26,6 +26,18 @@ env:
   - variable: OUTRECIEL_INSCRIPTIONS_AUTORISEES
     value: "1"
     availability: [RUNTIME]
+  - variable: OUTRECIEL_V51_EDITORIAL
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_V51_SOUFFLE
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_V51_COLLECTIVE
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_LIGNAGES_RECETTE
+    value: "1"
+    availability: [RUNTIME]
   - variable: DATABASE_URL
     secret: OUTRECIEL_PILOTE_DATABASE_URL
     availability: [RUNTIME]
