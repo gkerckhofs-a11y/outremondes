@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
-import { books } from './catalogue'
 import { field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { accountLegalStatus, legalRecipe } from './legal-access'
 import { searchForm } from './lecture'
 import { member, uuid } from './politics'
+import { oracleCorpus, oracleMatch, type OracleAnswer } from './oracle-corpus'
 
 export const oraclePath = '/jeu/oracle'
 export const oracleQuestion = 'Comment fonctionne l’Imperium ?'
@@ -40,41 +40,40 @@ const samples = {
 }
 const noSample = {
   title: 'Le Nexus demeure silencieux',
-  lines: ['Je ne sais pas. La recette de l’Oracle ne contient pas de réponse à cette question.'],
+  lines: ['Je ne sais pas. Je n’ai pas trouvé de passage suffisamment précis dans les textes de référence.'],
   sources: [],
 }
-type Source = { href: string; label: string }
-type Answer = { title: string; lines: string[]; sources: Source[]; version: string }
-type SavedVerse = Answer & { id: string; saved_at: Date }
+type SavedVerse = OracleAnswer & { id: string; saved_at: Date }
+type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
 
-function normalize(question: string) {
-  return searchForm(question).replace(/[^a-z0-9]+/g, ' ').trim()
+function compiledAnswer(corpus: Corpus, key: string): OracleAnswer {
+  const unknown = { ...noSample, version:'inconnu', kind:'documentaire' as const }
+  if (Object.hasOwn(samples,key)) {
+    const sample = samples[key as keyof typeof samples]
+    const sources = sample.articles.map(number => corpus.get('charte-'+number)?.source)
+    if (sources.some(source => !source)) return unknown
+    const version = createHash('sha256').update(JSON.stringify([sample.title,sample.lines,sources])).digest('hex')
+    return { title:sample.title, lines:sample.lines, sources:sources.filter(s=>s!==undefined), version, kind:'simulation' }
+  }
+  return corpus.get(key)?.answer ?? unknown
 }
 
-async function answer(key: string): Promise<Answer> {
-  const sample = samples[key as keyof typeof samples]
-  if (!sample) return { ...noSample, version:'inconnu' }
-  const charter = (await books()).find(b => b.slug==='monde-6')
-  if (!charter) return { ...noSample, version:'inconnu' }
-  const citations = sample.articles.map(number => {
-    const index = charter.body.findIndex(([kind, text]) => kind==='h' && text.startsWith(`Article ${number} —`))
-    return { index, heading: charter.body[index]?.[1], paragraph: charter.body[index+1]?.[1] }
-  })
-  if (citations.some(c => c.index<0 || !c.paragraph)) return { ...noSample, version:'inconnu' }
-  const sources = citations.map(c => ({ href: `/bibliotheque/monde-6/p${c.index}`, label: c.heading }))
-  const version = createHash('sha256').update(JSON.stringify([sample.title,sample.lines,citations])).digest('hex')
-  return { title:sample.title, lines:sample.lines, sources, version }
-}
-
-export function oracleRecueil(db: Db, person: string) {
-  return rows<SavedVerse>(db,'SELECT * FROM oracle_verses WHERE person=$1 ORDER BY saved_at DESC,id', [person])
+export async function oracleRecueil(db: Db, person: string) {
+  const verses = await rows<SavedVerse>(db,'SELECT * FROM oracle_verses WHERE person=$1 ORDER BY saved_at DESC,id', [person])
+  if (!verses.length) return verses
+  const corpus = await oracleCorpus(db)
+  return verses.map(verse => ({ ...verse, sources:verse.sources.map(source => {
+    if (!source.key) return source
+    const current = corpus.get(source.key)?.source
+    return current && current.fingerprint===source.fingerprint ? current : { ...source, available:false }
+  }) }))
 }
 
 export async function oraclePreview(db: Db, person: string, id: string) {
   if (!uuid(id)) return
   const preview = await one(db, 'SELECT sample,version FROM oracle_previews WHERE id=$1 AND person=$2 AND expires_at>now()', [id,person])
   if (!preview) return
-  const result = await answer(preview.sample)
+  const result = compiledAnswer(await oracleCorpus(db),preview.sample)
   if (result.version === preview.version) return { ...result, canSave:result.version!=='inconnu' }
 }
 
@@ -84,9 +83,12 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
   const id = field(f,'id',36)
   requireThat(uuid(id),'oracle','Référence de verset invalide.')
   if (f.operation==='interroger') {
-    const question = normalize(field(f,'question',1000))
-    const sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt => normalize(prompt)===question))?.[0] ?? 'inconnu'
-    const result = await answer(sample)
+    const question = field(f,'question',1000)
+    const corpus = await oracleCorpus(db)
+    const clean = (text: string) => searchForm(text).replace(/[?!.,]+/g,'').trim()
+    const sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt => clean(prompt)===clean(question)))?.[0] ??
+      oracleMatch(corpus,question) ?? 'inconnu'
+    const result = compiledAnswer(corpus,sample)
     await db.query('DELETE FROM oracle_previews WHERE expires_at<=now()')
     await db.query(`INSERT INTO oracle_previews(id,person,sample,version)
       SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM oracle_verses WHERE id=$1)
@@ -97,8 +99,8 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields) {
     if (!await one(db,'SELECT 1 FROM oracle_verses WHERE id=$1 AND person=$2',[id,reader.person])) {
       const result = await oraclePreview(db,reader.person,id)
       requireThat(result?.canSave,'oracle','Ce verset est indisponible. Interrogez de nouveau l’Oracle.')
-      await db.query(`INSERT INTO oracle_verses(id,person,version,title,lines,sources) VALUES($1,$2,$3,$4,$5,$6)`,
-        [id,reader.person,result.version,result.title,JSON.stringify(result.lines),JSON.stringify(result.sources)])
+      await db.query(`INSERT INTO oracle_verses(id,person,version,title,lines,sources,kind) VALUES($1,$2,$3,$4,$5,$6,$7)`,
+        [id,reader.person,result.version,result.title,JSON.stringify(result.lines),JSON.stringify(result.sources),result.kind])
       await db.query('DELETE FROM oracle_previews WHERE id=$1 AND person=$2',[id,reader.person])
     }
     return oraclePath+'?vue=versets'

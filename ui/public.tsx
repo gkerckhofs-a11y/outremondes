@@ -1,3 +1,4 @@
+import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
 import { warEnabled } from '../lib/war-command'
 import { latestCycle } from '../lib/economy-ledger'
@@ -21,7 +22,6 @@ import {
   endOfSection,
   headingLabel,
   currentRules,
-  publicRuleEdition,
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { findBookPassages } from '../lib/library-search'
@@ -376,23 +376,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   const db = pool(),
     rules = path[0] === 'regles',
     baseBooks = await books(),
-    edits = await rows(
-      db,
-      "SELECT slug,title,body,version,updated_at FROM canon_editions WHERE state='publié'",
-    ),
-    list = baseBooks.map((b) => {
-      const e = edits.find((e) => e.slug === b.slug)
-      const edition = e && (b.category === 'guide' ? publicRuleEdition(b, e.title, e.body) : e)
-      return edition
-        ? {
-            ...b,
-            title: edition.title,
-            body: edition.body as [string, string][],
-            edition: e.version,
-            date: new Date(e.updated_at).toLocaleDateString('fr-BE'),
-          }
-        : { ...b, edition: 0, date: '01/12/2026' }
-    })
+    list = await publishedBookEditions(db,baseBooks)
   if (rules && (path[1] === 'metiers' || path[1] === 'competences')) {
     return (
       <ProfessionGuide

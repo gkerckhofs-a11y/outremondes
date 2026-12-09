@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { books } from '../lib/catalogue'
+import { scriptures } from '../lib/scriptures'
 import { snapshot } from '../lib/backup'
 import { one, pool, transaction, type Fields } from '../lib/db'
 import { acceptLegalTerms, legalFingerprint } from '../lib/legal-access'
+import { oracleCorpus } from '../lib/oracle-corpus'
 import { oracleAction, oraclePreview, oracleQuestion, oracleReader, oracleRecueil } from '../lib/oracle-recipe'
 import { migrate } from '../lib/setup'
 import { landFixture, type FixtureActor } from './campagne-terrestre'
@@ -43,7 +46,7 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     assert.equal(await action(lord,'interroger',id,query),'/jeu/oracle?verset='+id)
     const result = await oraclePreview(db,lord.person,id)
     assert.equal(result?.title,'Verset des deux Chambres')
-    assert.deepEqual(result?.sources.map(s => Number(s.label.match(/^Article (\d+)/)?.[1])),[20,24,26,31])
+    assert.deepEqual(result?.sources.map(s => Number(s.label.match(/Article (\d+)/)?.[1])),[20,24,26,31])
     assert.equal(await oraclePreview(db,other.person,id),undefined)
     assert.equal((await oracleRecueil(db,lord.person)).length,0)
     await assert.rejects(action(other,'conserver',id),{code:'oracle'})
@@ -68,6 +71,62 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     const copy = await snapshot(db)
     assert.equal(copy.data.oracle_verses.length,1)
     assert.equal(Object.hasOwn(copy.data,'oracle_previews'),false)
+
+    const consult = async (question: string) => {
+      const id = randomUUID()
+      await action(lord,'interroger',id,{question})
+      return { id, preview:await oraclePreview(db,lord.person,id) }
+    }
+    const baron = await consult('Comment devenir baronne ?')
+    assert.equal(baron.preview?.kind,'documentaire')
+    assert.match(baron.preview?.lines.join(' ') ?? '',/allégeance directe d’au moins trois Lords/)
+    const elected = await consult('Comment élit-on l’Empereur ?')
+    assert.match(elected.preview?.sources[0]?.label ?? '',/Article 15/)
+    const adopted = await consult('Comment une loi est-elle adoptée par les deux chambres ?')
+    assert.match(adopted.preview?.sources[0]?.label ?? '',/Article 31/)
+    assert.doesNotMatch(adopted.preview?.lines.join(' ') ?? '',/moitié/)
+    const resources = await consult('Quelles sont les quatre ressources ?')
+    assert.equal(resources.preview?.kind,'documentaire')
+    assert.match(resources.preview?.lines.join(' ') ?? '',/Crédit.*Vivres.*Alliages.*Nacre noire/)
+    const jobs = await consult('Quelle différence entre un métier et une fonction de ban ?')
+    assert.match(jobs.preview?.sources[0]?.href ?? '',/^\/regles\/regles-iii\/p/)
+    const indistinct = await consult('Chancelier ou Grand Argentier ?')
+    assert.equal(indistinct.preview?.canSave,false)
+    const rawVerse = scriptures.find(v=>v.id==='eren-2-2')!
+    process.env.OUTRECIEL_V51_EDITORIAL='0'
+    assert.equal((await consult('Peux-tu citer Éren II, 2 ?')).preview?.canSave,false)
+    process.env.OUTRECIEL_V51_EDITORIAL='1'
+    const corpus = await oracleCorpus(db)
+    for (const original of scriptures)
+      assert.deepEqual(corpus.get('ecriture-'+original.id)?.answer.lines,[original.text])
+    const verse = await consult('Peux-tu citer Éren II, 2 ?')
+    assert.equal(verse.preview?.kind,'citation')
+    assert.deepEqual(verse.preview?.lines,[rawVerse.text])
+    assert.equal(verse.preview?.sources[0]?.href,'/bibliotheque/ecritures#eren-2-2')
+    await action(lord,'conserver',verse.id)
+    assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===verse.id)?.kind,'citation')
+    assert.equal((await consult('Cite Naëra V, 99')).preview?.canSave,false)
+    await action(lord,'supprimer',verse.id)
+
+    const charter = (await books()).find(b=>b.slug==='monde-6')!
+    const updated = charter.body.map(([kind,text])=>[kind,text])
+    const offset = charter.body.findIndex(([kind,text])=>kind==='h' && text.startsWith('Article 8 —'))
+    updated[offset+1] = ['p','Contenu d’essai non homologué pour l’Oracle.']
+    const insertEdition = (version: number, state: string, body: string[][]) => db.query(
+      'INSERT INTO canon_editions(slug,version,base,title,body,state,author) VALUES($1,$2,0,$3,$4,$5,$6)',
+      [charter.slug,version,charter.title,JSON.stringify(body),state,other.id])
+    await action(lord,'conserver',baron.id)
+    const previewBeforePublication = await consult('Comment devenir baronne ?')
+    await insertEdition(1,'brouillon',updated)
+    assert.equal((await consult('Comment devenir baronne ?')).preview?.kind,'documentaire')
+    await db.query("UPDATE canon_editions SET state='publié' WHERE slug='monde-6' AND version=1")
+    assert.equal(await oraclePreview(db,lord.person,previewBeforePublication.id),undefined)
+    assert.equal((await consult('Comment devenir baronne ?')).preview?.canSave,false)
+    assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===baron.id)?.sources[0]?.available,false)
+    assert.equal((await consult('Comment élit-on l’Empereur ?')).preview?.kind,'documentaire')
+    await action(lord,'supprimer',baron.id)
+    await db.query("UPDATE canon_editions SET state='archivé' WHERE slug='monde-6' AND version=1")
+
 
     const old = randomUUID()
     await action(lord,'interroger',old,query)
