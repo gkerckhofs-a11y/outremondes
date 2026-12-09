@@ -3,6 +3,7 @@ import { OathForm } from './feudal-register'
 import { Companions } from './house-palace'
 import { oathNames, oathAuthority } from '../lib/feudal-dossiers'
 import { councilRooms, councilHref, palaceHref } from '../lib/palace-routes'
+import { HouseCommissioner } from './imperial-commissions'
 import { WarRoom } from './war'
 import { warEnabled } from '../lib/war-command'
 import { houseRoom, rooms, societies } from '../lib/court'
@@ -243,6 +244,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details></Panel>
   if(salon==='diplomatie')return layout(<>{diplomacy}<Panel title="Affaires féodales"><Dossiers items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
   return layout(<><Panel title="Ordre du jour"><Dossiers items={open}/><a href={councilHref('ordre')}>Ouvrir les délibérations</a></Panel>
+    <HouseCommissioner a={a} house={m.house}/>
     <Companions a={a} h={h} context="conseil"/>{diplomacy}</>)
 
 }

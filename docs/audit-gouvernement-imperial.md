@@ -21,4 +21,15 @@ Le moteur s’ouvre uniquement dans une campagne de test avec `OUTRECIEL_GOUVERN
 
 L’Empereur ouvre les deux confirmations après acceptation du Chancelier ou du Grand Argentier. Chaque Chambre emploie son collège et son bulletin d’Aura, avec le quorum et la majorité du barème de recette déjà utilisé par les deux Chambres. Une Chambre seule ne permet aucune prise de charge. Le dossier rejeté libère l’office. Pour les trois autres fonctions, le titulaire peut prendre sa charge après le serment. Une démission motivée met fin à l’acte. Le registre conserve les versions et l’historique.
 
-La prise de charge du Chancelier raccorde le mandat de chancellerie existant. Les autres charges figurent dans le registre. Aucun siège, budget ou droit d’administration n’est créé. La prochaine tranche porte sur les désignations des Commissaires et les conditions de suppléance ou de révocation des offices confirmés.
+La prise de charge du Chancelier raccorde le mandat de chancellerie existant. Les autres charges figurent dans le registre. Aucun siège, budget ou droit d’administration n’est créé. Les conditions de suppléance et de révocation des offices confirmés suivent la procédure prévue par la Charte.
+
+
+## Désignation des Commissaires en recette
+
+Un ministre en exercice propose un candidat actif, une Maison reconnue, une mission, un portefeuille référent et des dates facultatives. L’affectation à la propre Maison du candidat ou à une Maison dont il porte le titre est refusée. Le candidat consent ou refuse depuis son espace.
+
+La règle de recette demande l’accord de deux ministres distincts, dont le référent, et la levée de toute opposition d’un ministre encore en exercice. Le candidat ne signe pas sa propre désignation. Les signatures sont rattachées à leurs mandats ministériels et revérifiées à la publication. Le seuil ou le scrutin interne du Conseil reste soumis à homologation en cas de désaccord persistant.
+
+Le Chancelier consigne et publie l’acte. Le titulaire, le Lord et les conseillers de la Maison reçoivent une missive. La Maison voit le mandat dans la Salle du Conseil et peut déposer une demande de réexamen, que la Chancellerie peut instruire et clore. Cette demande ne suspend pas l’acte. La date d’effet et le dernier jour éventuel suivent le calendrier de Bruxelles. Un seul acte publié et non clos réserve l’affectation d’une Maison, y compris pour une prise d’effet future. La démission, l’échéance ou le constat d’un décès reconnu libèrent le poste.
+
+Ce lot donne un mandat de représentation administrative. Les délégations fiscales et l’affectation de la Garde relèvent des circuits du Grand Argentier et du Maréchal. Le mandat n’ouvre aucun accès à la trésorerie ni au commandement.

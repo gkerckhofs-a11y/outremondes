@@ -6,6 +6,7 @@ import { allowed, pool, rows, transaction, type Actor } from '../lib/db'
 import { governmentPath, imperialOffices, imperialRecipe } from '../lib/imperial-appointments'
 import { member, memberSql, settlePolitics } from '../lib/politics'
 import { Area, Btn, Form, Input, Page, Panel, Select } from './shared'
+import { CommissionerDesk } from './imperial-commissions'
 
 type Office = keyof typeof imperialOffices
 type Dossier = {
@@ -131,6 +132,7 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
           </article>
         }))}
       </Panel>}
+      <CommissionerDesk a={a}/>
     </Page>
   )
 }
