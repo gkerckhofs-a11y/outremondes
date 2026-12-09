@@ -225,11 +225,20 @@
     flex-direction: column;
     padding: 0.25rem 0;
   }
+  .player-bottom-with-oracle {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
   .player-bottom [aria-current] {
     box-shadow: inset 0 3px var(--gold);
   }
   .player-content :target {
     scroll-margin-bottom: 5rem;
+  }
+}
+@media (max-width: 360px) {
+  .player-bottom-with-oracle a,
+  .player-bottom-with-oracle button {
+    font-size: .68rem;
   }
 }
 @media print {

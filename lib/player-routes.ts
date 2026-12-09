@@ -28,6 +28,13 @@ export const destinations = [
     icon: 'M2 5h20v14H2z M2 6l10 8L22 6',
   },
   {
+    id: 'oracle',
+    label: 'L’Oracle',
+    short: 'Oracle',
+    href: '/jeu/oracle',
+    icon: 'M12 2v4m0 12v4M2 12h4m12 0h4M7 12l5-5 5 5-5 5z',
+  },
+  {
     id: 'court',
     label: 'Vie impériale',
     short: 'Impérium',
@@ -62,6 +69,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
   if (root === 'jeu') {
     if (!sub) return 'today'
     if (sub === 'recherche') return 'search'
+    if (sub === 'oracle') return 'oracle'
     if (sub === 'politique') {
       if (view === 'lettre') return 'mail'
       if (view === 'hrp') return 'off'
@@ -98,6 +106,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
   if (['institutions', 'gazette', 'actualite'].includes(root)) return 'court'
   if (root === 'carte') return 'map'
   if (root === 'rencontres') return 'court'
+  if (root === 'bibliotheque' && sub === 'revelations') return 'oracle'
   if (['atlas', 'regles', 'bibliotheque'].includes(root)) return 'books'
   return 'off'
 }

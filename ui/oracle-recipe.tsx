@@ -1,4 +1,5 @@
 import { oracleBudgetPolicy } from '../lib/oracle-budget'
+import { rooms } from '../lib/court'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { pool, type Actor } from '../lib/db'
@@ -16,9 +17,9 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const suspended = !collection && (await oracleBudgetPolicy(db)).mode==='suspendue'
   const verses = collection ? await oracleRecueil(db,reader.person) : []
   const preview = !collection && q.verset ? await oraclePreview(db,reader.person,q.verset) : undefined
-  return <Page title="L’Oracle" kicker="Mon Nexus">
-    <nav className="actions" aria-label="L’Oracle">
-      <a href="/jeu/patrimoine">Mon Nexus</a>
+  return <Page title="L’Oracle" kicker="Le Nexus sacré" room={rooms.oracle}
+    intro="Confiez votre question au Nexus. L’Oracle répond à la lumière des textes de l’Imperium.">
+    <nav className="oracle-tabs" aria-label="L’Oracle">
       <a href={oraclePath} aria-current={collection ? undefined : 'page'}>Interroger</a>
       <a href={oraclePath+'?vue=versets'} aria-current={collection ? 'page' : undefined}>Mes versets</a>
       <a href={revelationsPath}>Livre des Révélations</a>
@@ -46,7 +47,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
       </Panel>}
       {q.verset && !preview && <p>Ce verset est indisponible. Vous pouvez interroger l’Oracle à nouveau.</p>}
       <Panel title="Interroger le Nexus">
-        <p>Recette privée. L’Oracle cherche parmi les textes de référence. La consultation est gratuite et votre question ne sera pas enregistrée.</p>
+        <p>La consultation est gratuite. Votre question ne sera pas conservée.</p>
         {suspended ? <p>Les nouvelles consultations sont suspendues. Vos versets conservés restent disponibles.</p> : <>
         <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
           <Area name="question" label="Quelle question souhaitez-vous confier au Nexus ?" max={1000} required/>

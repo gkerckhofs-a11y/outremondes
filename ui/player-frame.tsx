@@ -6,7 +6,7 @@ import { PalaceHeader } from './palace-header'
 import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
 import { destinations, playerSection } from '../lib/player-routes'
 
-export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][] }
+export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean }
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -57,7 +57,9 @@ export function PlayerFrame({
     )
   const palace=palaceContext(path,query,player.house)
   const current = palace?'house':playerSection(path, query.get('vue'), player.house)
-  const section = destinations.find((d) => d.id === current)
+  const available = destinations.filter(d => d.id !== 'oracle' || player.oracle)
+  const mobileCount = player.oracle ? 5 : 4
+  const section = available.find((d) => d.id === current)
   const link = (d: (typeof destinations)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === current ? 'location' : undefined}>
       <Icon path={d.icon} />
@@ -100,7 +102,7 @@ export function PlayerFrame({
         </div>
       </header>
       <aside className="player-rail">
-        <nav aria-label="Espace joueur">{destinations.map((d) => link(d))}</nav>
+        <nav aria-label="Espace joueur">{available.map((d) => link(d))}</nav>
       </aside>
       <div className="player-content">
         {palace && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu/ma-maison">Ma Maison</a><span>›</span><a href={palaceHref(palace)}>{palaceTabs.find(([id])=>id===palace)?.[1]}</a>
@@ -133,13 +135,13 @@ export function PlayerFrame({
         )}
         {children}
       </div>
-      <nav className="player-bottom" aria-label="Navigation du joueur sur mobile">
-        {destinations.slice(0, 4).map((d) => link(d, true))}
+      <nav className={player.oracle ? 'player-bottom player-bottom-with-oracle' : 'player-bottom'} aria-label="Navigation du joueur sur mobile">
+        {available.slice(0, mobileCount).map((d) => link(d, true))}
         <button
           type="button"
           aria-haspopup="dialog"
           aria-current={
-            section && !destinations.slice(0, 4).some((d) => d.id === section.id) ? 'location' : undefined
+            section && !available.slice(0, mobileCount).some((d) => d.id === section.id) ? 'location' : undefined
           }
           onClick={() => more.current?.showModal()}
         >
@@ -151,7 +153,7 @@ export function PlayerFrame({
         <form method="dialog">
           <button autoFocus>Fermer</button>
         </form>
-        <nav aria-label="Autres rubriques">{destinations.slice(4).map((d) => link(d))}</nav>
+        <nav aria-label="Autres rubriques">{available.slice(mobileCount).map((d) => link(d))}</nav>
         <h2>Hors jeu</h2>
         <nav aria-label="Compte et assistance">{personal}</nav>
       </dialog>

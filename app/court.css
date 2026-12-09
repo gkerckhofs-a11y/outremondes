@@ -104,6 +104,45 @@ body {
 .salon-arms { flex: 0 0 auto; }
 .salon-arms .emblem { display: block; width: clamp(65px, 7.5vw, 110px); height: clamp(85px, 9.5vw, 134px); object-fit: contain; filter: drop-shadow(0 3px 7px #050b12ac); }
 .salon-arms .seal { border-color: var(--trim); color: #fff2d6; }
+.room-page:has(> .oracle-tabs) .salon-head {
+  min-height: clamp(205px, 30vw, 350px);
+}
+.room-page:has(> .oracle-tabs) .salon-art {
+  object-position: 70% 50%;
+}
+.oracle-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0 0 1.15rem;
+  padding: .6rem;
+  border: 1px solid #d5c5a9;
+  background: var(--paper);
+}
+.oracle-tabs a {
+  padding: .65rem .85rem;
+  border-radius: .2rem;
+}
+.oracle-tabs a[aria-current] {
+  background: #172c46;
+  color: #fff5df;
+  text-decoration: none;
+}
+.oracle-tabs a:focus-visible {
+  outline: 2px solid #927139;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .oracle-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .oracle-tabs a {
+    display: flex;
+    align-items: center;
+    padding-inline: .55rem;
+  }
+}
 .panel, .tile, details.record { background-color: var(--paper); border-color: #d5c5a9; box-shadow: 0 3px 10px #48381908; }
 .panel:not(.book) > h2:first-child { padding-bottom: .3em; border-bottom: 1px solid #cfbc9b; }
 .room-page .panel:not(.book) { border-top: 2px solid color-mix(in srgb, var(--cloth) 75%, var(--trim)); }

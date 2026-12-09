@@ -15,6 +15,7 @@ export type Room = {
 const imperial: Room = { art: gallery, field: '#20436d', trim: '#d8b979' }
 export const rooms = {
   imperial,
+  oracle: { art: '/art/nexus/oracle.webp', field: '#172c46', trim: '#d9b677' },
   lords: { art: mural('chambre-des-lords'), field: '#703846', trim: '#ddb881' },
   guildes: { art: mural('deliberation-des-chambres'), field: '#1e5257', trim: '#cda979' },
   saison: { art: mural('bal-sous-les-etoiles'), field: '#633f58', trim: '#e0bd87' },
