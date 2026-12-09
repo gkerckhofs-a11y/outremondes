@@ -50,7 +50,7 @@ function compiledAnswer(corpus: Corpus, key: string): OracleAnswer {
   const unknown = { ...noSample, version:'inconnu', kind:'documentaire' as const }
   if (Object.hasOwn(samples,key)) {
     const sample = samples[key as keyof typeof samples]
-    const sources = sample.articles.map(number => corpus.get('charte-'+number)?.source)
+    const sources = sample.articles.map(number => corpus.get('charte-'+number)?.answer.sources[0])
     if (sources.some(source => !source)) return unknown
     const version = createHash('sha256').update(JSON.stringify([sample.title,sample.lines,sources])).digest('hex')
     return { title:sample.title, lines:sample.lines, sources:sources.filter(s=>s!==undefined), version, kind:'simulation' }
@@ -64,7 +64,7 @@ export async function oracleRecueil(db: Db, person: string) {
   const corpus = await oracleCorpus(db)
   return verses.map(verse => ({ ...verse, sources:verse.sources.map(source => {
     if (!source.key) return source
-    const current = corpus.get(source.key)?.source
+    const current = corpus.get(source.key)?.answer.sources[0]
     return current && current.fingerprint===source.fingerprint ? current : { ...source, available:false }
   }) }))
 }

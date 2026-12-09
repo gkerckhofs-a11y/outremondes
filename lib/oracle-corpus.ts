@@ -69,7 +69,7 @@ function passageLines(blocks: Book['body'], entry: Entry) {
 export async function oracleCorpus(db: Db) {
   const originals = await books()
   const published = await publishedBookEditions(db,originals)
-  const passages = new Map<string,{ answer:OracleAnswer; topics:string; source:OracleSource }>()
+  const passages = new Map<string,{ answer:OracleAnswer; topics:string }>()
   for (const entry of entries) {
     const original = originals.find(book => book.slug===entry.slug)
     const current = published.find(book => book.slug===entry.slug)
@@ -86,7 +86,18 @@ export async function oracleCorpus(db: Db) {
       title:entry.heading, lines, sources:[source], kind:'documentaire',
       version:hash([source.fingerprint,lines]),
     }
-    passages.set(entry.key,{ answer, topics:entry.topics, source })
+    passages.set(entry.key,{ answer, topics:entry.topics })
+  }
+  const institutions = ['charte-20','charte-24','charte-26','charte-31'].map(key=>passages.get(key)?.answer)
+  const confirmed = institutions.filter(entry=>entry!==undefined)
+  if (confirmed.length===institutions.length) {
+    const key = 'institutions-imperiales'
+    const sources = confirmed.flatMap(entry=>entry.sources)
+    const lines = confirmed.map(entry=>entry.lines[0])
+    passages.set(key,{
+      topics:'institutions gouvernement organisation fonctionnement structure gouverné présenter',
+      answer:{title:'Les institutions de l’Imperium',lines,sources,kind:'documentaire',version:hash(confirmed.map(entry=>entry.version))},
+    })
   }
   if (process.env.OUTRECIEL_V51_EDITORIAL==='1') {
     for (const verse of scriptures) {
@@ -95,7 +106,7 @@ export async function oracleCorpus(db: Db) {
         key, fingerprint:hash(verse.text), href:scriptureHref(verse),
         label:'Saintes Écritures du Souffle · '+verse.reference,
       }
-      passages.set(key,{topics:'',source,answer:{
+      passages.set(key,{topics:'',answer:{
         title:verse.reference,lines:[verse.text],sources:[source],kind:'citation',version:source.fingerprint,
       }})
     }
@@ -116,6 +127,7 @@ export function oracleMatch(corpus: Corpus, question: string) {
   const tokens = words(question)
   if (!tokens.length) return
   const matches = [...corpus].flatMap(([key,{topics}]) => {
+    if (key==='institutions-imperiales' && !/\b(imperium|imperial|imperiale|imperiaux|imperiales)\b/.test(q)) return []
     const vocabulary = words(topics)
     const matching = tokens.filter(token => vocabulary.includes(token) ||
       (token.length>3 && vocabulary.includes(token.endsWith('s') ? token.slice(0,-1) : token+'s')))

@@ -100,6 +100,9 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
       await action(lord,'interroger',id,{question})
       return { id, preview:await oraclePreview(db,lord.person,id) }
     }
+    const overview = await consult('Peux-tu me présenter les institutions de l’Imperium ?')
+    assert.equal(overview.preview?.kind,'documentaire')
+    assert.deepEqual(overview.preview?.sources.map(s=>s.key),['charte-20','charte-24','charte-26','charte-31'])
     const baron = await consult('Comment devenir baronne ?')
     assert.equal(baron.preview?.kind,'documentaire')
     assert.match(baron.preview?.lines.join(' ') ?? '',/allégeance directe d’au moins trois Lords/)
