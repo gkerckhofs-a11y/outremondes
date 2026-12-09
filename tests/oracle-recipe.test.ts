@@ -49,6 +49,7 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     assert.equal(await action(lord,'interroger',id,query),'/jeu/oracle?verset='+id)
     const result = await oraclePreview(db,lord.person,id)
     assert.equal(result?.title,'Verset des deux Chambres')
+    assert.equal(result?.kind,'verset')
     assert.deepEqual(result?.sources.map(s => Number(s.label.match(/Article (\d+)/)?.[1])),[20,24,26,31])
     assert.equal(await oraclePreview(db,other.person,id),undefined)
     assert.equal((await oracleRecueil(db,lord.person)).length,0)
@@ -92,7 +93,7 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
         }) },
       }
       await restore(destination,earlier)
-      assert.deepEqual((await oracleRecueil(destination,lord.person))[0],verses[0])
+      assert.deepEqual((await oracleRecueil(destination,lord.person))[0],{...verses[0],kind:'simulation'})
     } finally { await closeTestPool(destination); await restored.stop() }
 
 
@@ -130,6 +131,13 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     assert.equal((await oracleRecueil(db,lord.person)).find(v=>v.id===meditation.id)?.kind,'méditation')
     await action(lord,'supprimer',meditation.id)
 
+    const advice = await consult('Devrais-je prêter ce serment ?')
+    assert.equal(advice.preview?.title,'Méditation du serment')
+    assert.equal(advice.preview?.kind,'méditation')
+    assert.deepEqual(advice.preview?.sources,[])
+    const journey = await consult('Dois-je partir en expédition ?')
+    assert.equal(journey.preview?.title,'Méditation du seuil')
+    assert.equal(journey.preview?.canSave,true)
     const combined = await consult('Qui est l’Empereur ? Comment élit-on l’Empereur ?')
     assert.match(combined.preview?.lines.join(' ') ?? '',/Élian III Aelys.*Comtes électeurs/)
     assert.equal(combined.preview?.sources.length,4)

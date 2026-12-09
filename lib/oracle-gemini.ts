@@ -1,6 +1,7 @@
 import { applicationDefault } from 'firebase-admin/app'
 import { createHash } from 'node:crypto'
 import type { OracleAnswer } from './oracle-corpus'
+import { oracleCadence } from './oracle-voice-style'
 
 const model = 'gemini-3.1-flash-lite'
 export const geminiInputLimit = 4096
@@ -73,7 +74,9 @@ export async function consultOracleGemini(config:GeminiConfig, topics:string[], 
       ids.some(id=>!inRange(id) || id>=passages.length)) return {usage}
   const selected = ids.map(id=>passages[id])
   if (new Set(selected.map(p=>p.source.key)).size<2) return {usage}
-  const title = 'Verset des chroniques', lines=selected.map(p=>p.text), sources=selected.map(p=>p.source)
+  const sources=selected.map(p=>p.source)
+  const {title}=oracleCadence(sources)
+  const lines=selected.map(p=>p.text)
   const kind = 'synthèse'
   const version = createHash('sha256').update(JSON.stringify([config.model,title,lines,sources])).digest('hex')
   return {usage,answer:{title,lines,sources,kind,version}}

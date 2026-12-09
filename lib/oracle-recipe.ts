@@ -34,10 +34,10 @@ const samples = {
     prompts: [oracleQuestion, "Explique-moi le fonctionnement de l’Imperium"],
     title: 'Verset des deux Chambres',
     lines: [
-      'L’Empereur représente l’Imperium et veille à l’exécution des lois.',
-      'Les grandes Maisons ducales envoient leurs représentants à la Chambre des Lords.',
-      'Les guildes reconnues envoient les leurs à la Chambre des Guildes.',
-      'Pour devenir loi, un même texte doit recevoir l’accord des deux Chambres.',
+      'À l’Empereur revient de représenter l’Imperium et de veiller à l’exécution de ses lois.',
+      'Les grandes Maisons ducales font entendre leur voix par leurs représentants à la Chambre des Lords.',
+      'Les guildes reconnues portent la leur à la Chambre des Guildes.',
+      'Deux voix, un même texte. Pour devenir loi, ce texte doit recevoir l’accord des deux Chambres.',
     ],
     articles: [20, 24, 26, 31],
   },
@@ -45,8 +45,8 @@ const samples = {
     prompts: ['Qu’est-ce que Solance ?', 'À qui appartient Solance ?'],
     title: 'Verset de Solance',
     lines: [
-      'Solance est le domaine commun de l’Imperium et le siège de ses institutions.',
-      'Les officiers impériaux en administrent les affaires dans les limites de leurs mandats.',
+      'Retiens le nom de Solance. C’est le domaine commun de l’Imperium et le siège de ses institutions.',
+      'Les officiers impériaux en tiennent les affaires dans les limites de ce qui leur fut confié.',
     ],
     articles: [3],
   },
@@ -60,7 +60,7 @@ function compiledAnswer(corpus: Corpus, key: string): OracleAnswer {
     const sources = sample.articles.map(number => corpus.get('charte-'+number)?.answer.sources[0])
     if (sources.some(source => !source)) return oracleVoice(corpus,'inconnu')
     const version = createHash('sha256').update(JSON.stringify([sample.title,sample.lines,sources])).digest('hex')
-    return { title:sample.title, lines:sample.lines, sources:sources.filter(s=>s!==undefined), version, kind:'simulation' }
+    return { title:sample.title, lines:sample.lines, sources:sources.filter(s=>s!==undefined), version, kind:'verset' }
   }
   return oracleVoice(corpus,key)
 }

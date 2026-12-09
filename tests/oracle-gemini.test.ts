@@ -6,6 +6,7 @@ import { acceptLegalTerms, legalFingerprint } from '../lib/legal-access'
 import { oracleBudgetOverview, oracleBudgetPolicy, reserveGemini, settleGemini } from '../lib/oracle-budget'
 import { consultOracleGemini, oracleGeminiConfig } from '../lib/oracle-gemini'
 import { completeOracleGeneration, oracleAction, oracleBudgetAction, oraclePreview, oracleRecueil, type OracleGeneration } from '../lib/oracle-recipe'
+import { oracleCadence } from '../lib/oracle-voice-style'
 import { migrate } from '../lib/setup'
 import { landFixture } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
@@ -62,6 +63,8 @@ test('Gemini : transport européen simulé, passage vérifié, usage et aperçu 
     await completeOracleGeneration(task,(...args)=>consultOracleGemini(...args,transport,async()=>'faux-jeton'))
     const preview=await oraclePreview(db,lord.person,id)
     assert.equal(preview?.kind,'synthèse')
+    assert.equal(preview?.title,oracleCadence(task.passages.slice(0,2).map(p=>p.source)).title)
+    assert.match(preview?.title ?? '',/^Verset /)
     assert.deepEqual(preview?.lines,task.passages.slice(0,2).map(p=>p.text))
     assert.equal((await oracleBudgetOverview(db)).gemini.spent,284)
     assert.equal((await oracleBudgetOverview(db)).usage.count,0)

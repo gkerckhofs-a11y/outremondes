@@ -71,6 +71,10 @@ function oracleIntent(question: string, corpus: Corpus) {
     return 'verset-traditions'
   if (/\b(aura|credit|payer|montant|cout|tarif|prix)\b/.test(q) && /\bexpeditions?\b/.test(q))
     return 'inconnu'
+  if (/\b(presage|meditation|conseil|que me conseilles tu|dois je|devrais je)\b/.test(q)) {
+    if (/\b(serment|fidelite|trahir|alliance)\b/.test(q)) return 'méditation-serment'
+    if (/\b(voyage|expedition|partir|seuil)\b/.test(q)) return 'méditation-seuil'
+  }
   if (/\b(partir|lancer|monter|organiser|preparer)\b/.test(q) && /\bexpeditions?\b/.test(q))
     return 'exploration-guildes'
   if (/\b(planetes?|mondes?|ressources?|paysages?|atlas|systeme)\b/.test(q)) {
@@ -90,8 +94,9 @@ function reply(title: string, lines: string[], kind: OracleAnswer['kind'], sourc
 }
 
 const unknown = reply('Verset de la page manquante',[
-  'Nulle chronique reconnue ne me permet d’établir ce que tu me demandes.',
-  'La sagesse ne consiste point à donner aux incertitudes le visage de la vérité.',
+  'Écoute, voyageur. Les chroniques qui me sont confiées ne portent point cette réponse.',
+  'Les étoiles éclairent le seuil. Au-delà, je ne vois pas ce que la nuit garde.',
+  'Confie-moi un nom, un lieu ou un temps, et je chercherai de nouveau.',
 ],'inconnu')
 
 export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
@@ -115,6 +120,16 @@ export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
     'L’Aura que tu perçois n’est point la mesure exacte de celle que l’autre conserve.',
     'Nul titre, nulle dignité ne donnent accès au Nexus d’autrui.',
   ],'inconnu')
+  if (key==='méditation-serment') return reply('Méditation du serment',[
+    'Avant de donner ta parole, demande-toi à qui elle te liera quand viendra l’épreuve.',
+    'Un serment murmuré sous les lampes doit pouvoir être répété au grand jour.',
+    'Garde pour toi le dernier mot. C’est toi qui porteras la promesse.',
+  ],'méditation')
+  if (key==='méditation-seuil') return reply('Méditation du seuil',[
+    'Si tu hésites à partir, nomme d’abord ce qui te retient et ce que tu espères trouver.',
+    'Prends le temps de demander à ceux qui t’accompagneront ce qu’ils laissent derrière eux.',
+    'Une étoile indique une direction. Le pas, lui, t’appartient.',
+  ],'méditation')
   if (key==='méditation-couronne') return reply('Méditation de la couronne à venir',[
     'Nulle couronne ne t’est promise par la lumière des étoiles.',
     'Tes actes, tes alliances et les serments que tu recevras ouvriront des chemins qui n’existent pas encore.',
@@ -130,8 +145,8 @@ export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
     ],'inconnu')
     const charter = ['charte-19','charte-20'].map(article=>corpus.get(article)?.answer.sources[0])
     const lines = [
-      'Dans les chroniques de l’an 612, celui qui porte la couronne de l’Imperium se nomme Élian III Aelys, dit le Pacificateur.',
-      'Issu d’Astréa, il règne depuis l’an 598 de la Concorde.',
+      'Écoute le nom que gardent les chroniques de l’an 612. Élian III Aelys, dit le Pacificateur, porte la couronne de l’Imperium.',
+      'C’est d’Astréa qu’il vient. C’est depuis l’an 598 de la Concorde qu’il règne.',
     ]
     if (charter.every(source=>source!==undefined))
       return reply('Verset de la Couronne',[...lines,'Sa couronne ne l’affranchit point de la Grande Charte des Sceaux.'],'verset',[chronicle,...charter])
