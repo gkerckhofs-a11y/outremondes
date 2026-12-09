@@ -55,8 +55,8 @@ async function totals(db: Db, account: string|null=null, provider:Provider='simu
       coalesce(sum(g.actual) FILTER (WHERE g.month=t.month),0)::int spent,
       coalesce(sum(g.reserved) FILTER (WHERE g.month=t.month AND ${pending}),0)::int reserved,
       count(*) FILTER (WHERE g.month=t.month)::int count,
-      count(*) FILTER (WHERE g.account=$1 AND g.day=t.day AND g.state<>'annulée')::int daily,
-      count(*) FILTER (WHERE g.account=$1 AND g.month=t.month AND g.state<>'annulée')::int monthly,
+      count(*) FILTER (WHERE g.account=$1 AND g.day=t.day AND (g.state<>'annulée' AND (g.provider<>'gemini' OR g.state<>'échec-facturé')))::int daily,
+      count(*) FILTER (WHERE g.account=$1 AND g.month=t.month AND (g.state<>'annulée' AND (g.provider<>'gemini' OR g.state<>'échec-facturé')))::int monthly,
       count(*) FILTER (WHERE ${pending})::int pending,
       count(*) FILTER (WHERE state='incertaine' OR state='réservée' AND requested_at<now()-interval '1 minute')::int uncertain,
       count(*) FILTER (WHERE g.account=$1 AND ${pending})::int mine,
@@ -123,6 +123,20 @@ async function settle(db: Db, actor: string, id: string, result: 'réglée'|'ann
 }
 
 // Les appelants réservent et rapprochent sous le verrou transactionnel de campagne.
+export async function oracleResonances(db:Db, account:string, config:GeminiConfig) {
+  const policy=await oracleBudgetPolicy(db)
+  const used=await totals(db,account,'gemini')
+  const reserve=cost(geminiInputLimit,geminiOutputLimit,config.inputRate,config.outputRate)
+  const available=Math.max(0, Math.min(
+    Math.min(5,policy.daily_limit)-used.daily,
+    Math.min(20,policy.monthly_limit)-used.monthly,
+  ))
+  return {
+    available,
+    paused:policy.mode!=='active' || used.uncertain>0 || used.spent+used.reserved+reserve>ceiling(policy),
+  }
+}
+
 export async function reserveGemini(db:Db, account:string, id:string, config:GeminiConfig) {
   const policy=await oracleBudgetPolicy(db)
   if (policy.mode!=='active' || !uuid(id) || await one(db,'SELECT 1 FROM oracle_generation_ledger WHERE id=$1',[id]))

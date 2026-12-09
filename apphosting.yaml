@@ -50,3 +50,6 @@ env:
   - variable: SMTP_URL
     secret: OUTRECIEL_SMTP_URL
     availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_SANCTUAIRE
+    value: "1"
+    availability: [RUNTIME]

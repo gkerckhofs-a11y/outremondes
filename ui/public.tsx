@@ -1,3 +1,4 @@
+import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
 import { warEnabled } from '../lib/war-command'
@@ -364,7 +365,7 @@ function publicationAuthors(author: string | null, coauthors: { name: string }[]
 export async function Library({ path, q, a, global = false }: { global?: boolean; path: string[]; q: Search; a: Actor | null }) {
   if (path[0] === 'bibliotheque' && path[1] === 'ecritures') {
     if (path.length!==2) notFound()
-    return <Scriptures q={q}/>
+    return <Scriptures q={q} revelations={Boolean(a && (await revelationAccess(pool(),a))?.reader)}/>
   }
   if (path[0] === 'bibliotheque' && path[1] === 'lignages')
     return <LineageDirectory search={q.q || ''} />

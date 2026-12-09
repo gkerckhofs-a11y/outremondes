@@ -1,5 +1,5 @@
-import { oracleGeminiConfig } from '../lib/oracle-gemini'
-import { oracleBudgetPolicy } from '../lib/oracle-budget'
+import { oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice } from '../lib/oracle-sanctuary'
+import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
 import { rooms } from '../lib/court'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
@@ -9,72 +9,112 @@ import { oracleTransmissible } from '../lib/oracle-recipe'
 import { oracleSuggestions } from '../lib/oracle-voice'
 import { OracleVerse } from './oracle-verse'
 import { revelationsPath } from '../lib/oracle-revelations'
-import { Area, Btn, Form, Page, Panel, type Search } from './shared'
+import { Btn, Form, Page, Panel, type Search } from './shared'
+
+const paths = [
+  ['Couronne et institutions', ['couronne', 'imperium']],
+  ['Maisons et serments', ['maison', 'serment']],
+  ['Métiers et chevalerie', ['métier', 'chevalerie']],
+  ['Horizons et expéditions', ['expédition', 'horizon']],
+  ['Aura et mémoire', ['aura', 'memoire']],
+  ['Souffle et méditation', ['souffle', 'sens']],
+] as const
+
+const suggestions = {
+  ...oracleSuggestions,
+  serment:'Que vaut un serment quand la loyauté et la justice s’opposent ?',
+  horizon:'Comment choisir entre le foyer et les étoiles ?',
+  memoire:'Que peut-on transmettre quand on a tout perdu ?',
+}
 
 export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
   const reader = await oracleReader(db,a)
   if (!reader) notFound()
-  const suggestion = Object.hasOwn(oracleSuggestions,q.question)
-    ? oracleSuggestions[q.question as keyof typeof oracleSuggestions] : ''
+  const suggestion = Object.hasOwn(suggestions,q.question)
+    ? suggestions[q.question as keyof typeof suggestions] : ''
   const collection = q.vue==='versets'
   const mode = !collection && (await oracleBudgetPolicy(db)).mode
   const suspended = mode==='suspendue'
-  const gemini = mode==='active' && Boolean(oracleGeminiConfig())
+  const config = sanctuaryGeminiConfig()
+  const aiAvailable = Boolean(config)
+  const preference = aiAvailable ? await oraclePreference(db,a.id) : undefined
+  const gemini = mode==='active' && preference===true
+  const resonances = gemini && config ? await oracleResonances(db,a.id,config) : undefined
   const verses = collection ? await oracleRecueil(db,reader.person) : []
   const preview = !collection && q.verset ? await oraclePreview(db,reader.person,q.verset) : undefined
-  return <Page title="L’Oracle" kicker="Le Nexus sacré" room={rooms.oracle}
-    intro="La mémoire de l’Imperium, ouverte aux questions des fidèles.">
+  return <Page title="L’Oracle" kicker="Au cœur du Nexus" room={rooms.oracle}
+    intro="Une voix demeure dans le Nexus. Elle puise dans la mémoire des mondes et répond par versets à ceux qui lui confient leurs questions.">
     <nav className="oracle-tabs" aria-label="L’Oracle">
       <a href={oraclePath} aria-current={collection ? undefined : 'page'}>Interroger</a>
-      <a href={oraclePath+'?vue=versets'} aria-current={collection ? 'page' : undefined}>Mes versets</a>
+      <a href={oraclePath+'?vue=versets'} aria-current={collection ? 'page' : undefined}>Mon recueil</a>
+      <a href="/bibliotheque/ecritures">Saintes Écritures</a>
       <a href={revelationsPath}>Livre des Révélations</a>
       <a href="/aide">Aide hors jeu</a>
     </nav>
-    {collection ? <Panel title="Mes versets">
+    {collection ? <Panel title="Mon recueil">
       <p>Ce recueil est privé.</p>
       {!verses.length && <p>Votre recueil est vide.</p>}
       {verses.map(verse => <section key={verse.id} className="record">
         <OracleVerse {...verse}/>
         {oracleTransmissible(verse) && <div className="actions">
-          <a href={'/jeu/correspondances?onglet=rediger&verset='+verse.id}>Transmettre par missive</a>
-          <a href={revelationsPath+'?verset='+verse.id}>Soumettre ce verset</a>
+          <a href={'/jeu/correspondances?onglet=rediger&verset='+verse.id}>Transmettre la Parole</a>
+          <a href={revelationsPath+'?verset='+verse.id}>Proposer une révélation</a>
         </div>}
         <Form action="oracle" back={oraclePath+'?vue=versets'} values={{operation:'supprimer',id:verse.id}}>
           <Btn quiet>Retirer du recueil</Btn>
         </Form>
       </section>)}
     </Panel> : <>
-      {preview && <Panel title="Réponse de l’Oracle">
-        <OracleVerse {...preview}/>
-        {preview.canSave && <Form action="oracle" back={oraclePath+'?verset='+q.verset} values={{operation:'conserver',id:q.verset}}>
-          <Btn>Conserver dans Mes versets</Btn>
-        </Form>}
-      </Panel>}
-      {q.verset && !preview && <p>Ce verset est indisponible. Vous pouvez interroger l’Oracle à nouveau.</p>}
-      <Panel title="Interroger le Nexus">
-        <p>Au cœur du Nexus demeure une voix dont nul ne connaît l’origine. On la nomme l’Oracle. Elle puise dans la mémoire des mondes et répond par versets à ceux qui lui confient leurs questions.</p>
-        <p>{gemini ? 'Consultation documentaire · aide IA facultative' : 'Consultation documentaire locale'}</p>
-        <details>
-          <summary>À propos de l’Oracle · Confidentialité</summary>
-          <p>L’Oracle s’appuie sur les textes de référence et les versets éditoriaux d’Outreciel. Votre question est traitée sur le site. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
-          {gemini && <p>Avec votre accord, Google Gemini traite en Europe des mots-clés publics et des passages de la Bibliothèque pour une recherche, ou un thème général pour composer une méditation. Le texte de votre question et votre compte restent sur le site. Les réponses assistées par IA portent une mention.</p>}
-          <p>La consultation ne coûte ni crédit ni Aura. Les consultations peuvent être suspendues.</p>
+      <div className="oracle-sanctuary">
+        <Panel title="Confier une question">
+          {suspended ? <p>Les nouvelles consultations sont suspendues. Ton recueil reste accessible.</p> :
+          <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
+            <label htmlFor="oracle-question">Que souhaites-tu connaître, enfant du Souffle ?</label>
+            <textarea id="oracle-question" name="question" defaultValue={suggestion}
+              rows={3} maxLength={1000} placeholder="Confie ici ta question au Nexus…" required />
+            <div className="actions">
+              <Btn>Interroger l’Oracle</Btn>
+              {gemini && <button className="button secondary" name="mode" value="chroniques">Consulter les Chroniques</button>}
+            </div>
+          </Form>}
+        </Panel>
+        {preview && <Panel title="La Parole de l’Oracle" id="parole">
+          <OracleVerse {...preview}/>
+          {preview.canSave && <Form action="oracle" back={oraclePath+'?verset='+q.verset} values={{operation:'conserver',id:q.verset}}>
+            <Btn>Inscrire dans mon recueil</Btn>
+          </Form>}
+        </Panel>}
+        {q.verset && !preview && <p role="status">Ce verset est indisponible. Tu peux interroger l’Oracle à nouveau.</p>}
+        <Panel title="Les chemins de la connaissance">
+          <div className="oracle-paths">
+            {paths.map(([name, keys]) => <section key={name}>
+              <h3>{name}</h3>
+              <ul>{keys.map(key => <li key={key}>
+                <a href={oraclePath+'?question='+encodeURIComponent(key)+'#oracle-question'}>{suggestions[key]}</a>
+              </li>)}</ul>
+            </section>)}
+          </div>
+        </Panel>
+        <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
+          <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
+          <p>Hors jeu. L’Oracle est un personnage fictif. La lecture des textes et la consultation locale restent gratuites. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
+          {aiAvailable && <>
+            <p>Avec votre accord, Google Gemini peut composer des versets. La question, sous une forme minimisée, ou des passages de la Bibliothèque peuvent être traités par Google Cloud dans l’Union européenne. Ne saisissez aucune information personnelle ou confidentielle.</p>
+            <p>Vous pouvez retirer votre accord à tout moment. Une génération déjà engagée peut se terminer. Les réponses générées portent une mention.</p>
+            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice:sanctuaryNotice}}>
+              <div className="actions">
+                {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
+                {preference!==false && <Btn quiet choice="désactiver">{preference===true ? 'Désactiver l’assistance IA' : 'Continuer sans assistance IA'}</Btn>}
+              </div>
+            </Form>
+          </>}
           <a href="/confidentialite#article-11">Politique de confidentialité</a>
         </details>
-        {suspended ? <p>Les nouvelles consultations sont suspendues. Vos versets conservés restent disponibles.</p> : <>
-        <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
-          <Area name="question" label="Quelle question souhaitez-vous confier au Nexus ?" value={suggestion} max={1000} required/>
-          {gemini && <label><input type="checkbox" name="assistance_ia" value="v2"/> Autoriser Gemini à consulter des passages publics ou à composer une méditation à partir d’un thème général.</label>}
-          <Btn>Interroger l’Oracle</Btn>
-        </Form>
-        <details open={Boolean(suggestion)}>
-          <summary>Questions pour découvrir l’Imperium</summary>
-          <ul>{Object.entries(oracleSuggestions).map(([key,question]) =>
-            <li key={key}><a href={oraclePath+'?question='+encodeURIComponent(key)}>{question}</a></li>)}</ul>
-        </details>
-        </>}
-      </Panel>
+        {resonances && <p className="oracle-provenance">Oracle · assistance IA · {resonances.paused
+          ? 'Compositions temporairement indisponibles'
+          : `Résonances disponibles aujourd’hui · ${resonances.available}`}</p>}
+      </div>
     </>}
   </Page>
 }

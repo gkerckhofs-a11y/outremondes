@@ -40,7 +40,7 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
   return <Page title={staff ? 'Relecture des Révélations' : 'Livre des Révélations'} kicker="Grande Bibliothèque impériale">
     <nav className="actions" aria-label="Accès au Livre des Révélations">
       <a href={path}>{staff ? 'Dossiers à la Régie' : 'Révélations publiées'}</a>
-      {!staff && <><a href={path+'?vue=dossiers'}>Mes dossiers</a><a href={oraclePath+'?vue=versets'}>Mes versets</a></>}
+      {!staff && <><a href={path+'?vue=dossiers'}>Mes dossiers</a><a href={oraclePath+'?vue=versets'}>Mon recueil</a><a href="/bibliotheque/ecritures">Saintes Écritures</a><a href="/bibliotheque">Grande Bibliothèque</a></>}
     </nav>
     {q.verset && <Panel title="Soumettre un verset">{ownVerse ? <>
       <OracleVerse {...ownVerse}/>

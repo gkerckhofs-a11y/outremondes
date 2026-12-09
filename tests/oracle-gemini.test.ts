@@ -81,7 +81,9 @@ test('Gemini : transport européen simulé, passage vérifié, usage et aperçu 
     }),async()=>'faux-jeton'))
     assert.equal((await oraclePreview(db,lord.person,failed))?.kind,'inconnu')
     assert.equal((await one(db,'SELECT state FROM oracle_generation_ledger WHERE id=$1',[failed]))?.state,'échec-facturé')
-    assert.equal(await ask(randomUUID()),undefined)
+    const refunded = await ask(randomUUID())
+    assert(refunded,'Un échec facturé rend la consultation, tout en conservant la dépense.')
+    await transaction(c=>settleGemini(c,lord.id,refunded.id,{notSent:true}))
 
     const unknown=randomUUID()
     assert.equal(await transaction(c=>reserveGemini(c,other.id,unknown,config)),true)

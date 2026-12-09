@@ -3,7 +3,7 @@ import { findScriptures, scriptureHref, traditions, type Tradition } from '../li
 import { Page, Panel, type Search } from './shared'
 import { ScriptureCopy, ScripturePrint } from './scripture-copy'
 
-export function Scriptures({ q }: { q:Search }) {
+export function Scriptures({ q, revelations=false }: { q:Search;revelations?:boolean }) {
   if (process.env.OUTRECIEL_V51_EDITORIAL!=='1') notFound()
   const print=q.impression==='1'
   const selected=print ? undefined : traditions.find(t=>t.id===q.tradition)?.id as Tradition|undefined
@@ -18,6 +18,10 @@ export function Scriptures({ q }: { q:Search }) {
     <p className="scriptures-tools"><a href="/bibliotheque/monde-3">Lire le Livre du Souffle et ses commentaires historiques</a>
       {' · '}<a href="/bibliotheque/ecritures?impression=1">Édition intégrale imprimable</a>
       {print&&<ScripturePrint/>}</p>
+    {!print&&<nav className="actions" aria-label="Grande Bibliothèque">
+      <a href="/bibliotheque">Grande Bibliothèque</a>
+      {revelations && <a href="/bibliotheque/revelations">Livre des Révélations</a>}
+    </nav>}
     {!print&&<Panel title="Chercher et parcourir">
       <form className="search" role="search" action="/bibliotheque/ecritures">
         <label>Rechercher dans les versets<input type="search" name="q" defaultValue={term} maxLength={120}/></label>

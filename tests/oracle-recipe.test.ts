@@ -46,7 +46,7 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     await db.query("UPDATE seats SET state='préparatoire' WHERE account=$1",[member.id])
     assert.equal(await oracleReader(db,member),undefined)
 
-    assert.equal(await action(lord,'interroger',id,query),'/jeu/oracle?verset='+id)
+    assert.equal(await action(lord,'interroger',id,query),'/jeu/oracle?verset='+id+'#parole')
     const result = await oraclePreview(db,lord.person,id)
     assert.equal(result?.title,'Verset des deux Chambres')
     assert.equal(result?.kind,'verset')
