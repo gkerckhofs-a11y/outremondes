@@ -1,5 +1,7 @@
 import type { OracleSource } from './oracle-corpus'
 
+export const geminiMeditationPrefix = 'gemini-meditation:'
+
 const cadences = [
   {
     keys:/^(couronne|charte-(?!49\b)|acte-(?!souffle-)|titulaire-|commissair|institutions)/u,

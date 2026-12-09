@@ -57,15 +57,15 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
         <p>{gemini ? 'Consultation documentaire · aide IA facultative' : 'Consultation documentaire locale'}</p>
         <details>
           <summary>À propos de l’Oracle · Confidentialité</summary>
-          <p>Les réponses proviennent des textes de référence et des versets éditoriaux d’Outreciel. Votre question est traitée sur le site. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
-          {gemini && <p>Avec votre accord, Google Gemini traite en Europe des mots-clés issus du vocabulaire public du jeu et les passages pertinents de la Bibliothèque. Le texte de votre question et votre compte restent sur le site. Les réponses assistées par IA portent une mention.</p>}
+          <p>L’Oracle s’appuie sur les textes de référence et les versets éditoriaux d’Outreciel. Votre question est traitée sur le site. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
+          {gemini && <p>Avec votre accord, Google Gemini traite en Europe des mots-clés publics et des passages de la Bibliothèque pour une recherche, ou un thème général pour composer une méditation. Le texte de votre question et votre compte restent sur le site. Les réponses assistées par IA portent une mention.</p>}
           <p>La consultation ne coûte ni crédit ni Aura. Les consultations peuvent être suspendues.</p>
           <a href="/confidentialite#article-11">Politique de confidentialité</a>
         </details>
         {suspended ? <p>Les nouvelles consultations sont suspendues. Vos versets conservés restent disponibles.</p> : <>
         <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
           <Area name="question" label="Quelle question souhaitez-vous confier au Nexus ?" value={suggestion} max={1000} required/>
-          {gemini && <label><input type="checkbox" name="assistance_ia" value="oui"/> En cas de besoin, autoriser Gemini à sélectionner des passages à partir des mots-clés publics de ma question.</label>}
+          {gemini && <label><input type="checkbox" name="assistance_ia" value="v2"/> Autoriser Gemini à consulter des passages publics ou à composer une méditation à partir d’un thème général.</label>}
           <Btn>Interroger l’Oracle</Btn>
         </Form>
         <details open={Boolean(suggestion)}>

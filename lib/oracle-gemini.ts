@@ -1,7 +1,7 @@
 import { applicationDefault } from 'firebase-admin/app'
 import { createHash } from 'node:crypto'
 import type { OracleAnswer } from './oracle-corpus'
-import { oracleCadence } from './oracle-voice-style'
+import { geminiMeditationPrefix, oracleCadence } from './oracle-voice-style'
 
 const model = 'gemini-3.1-flash-lite'
 export const geminiInputLimit = 4096
@@ -35,9 +35,11 @@ const system = [
 const inRange = (value:unknown):value is number =>
   typeof value==='number' && Number.isSafeInteger(value) && value>=0 && value<=10_000_000
 
-export async function consultOracleGemini(config:GeminiConfig, topics:string[], passages:GeminiPassage[],
-  transport = fetch, credentials = async () => (await applicationDefault().getAccessToken()).access_token):Promise<GeminiResult> {
-  const contents = JSON.stringify({termes:topics,passages:passages.map(({text,title},id)=>({id,title,text}))})
+type ResponseSchema = Record<string,unknown>
+type Completion = {usage:Usage; content?:unknown} | {usage:null} | {notSent:true}
+
+async function requestGemini(config:GeminiConfig, system:string, contents:string, responseSchema:ResponseSchema,
+  temperature:number, transport:typeof fetch, credentials:()=>Promise<string>):Promise<Completion> {
   if (Buffer.byteLength(contents+system,'utf8')>3200) return {notSent:true}
   let token: string
   try { token = await credentials() } catch { return {notSent:true} }
@@ -51,9 +53,9 @@ export async function consultOracleGemini(config:GeminiConfig, topics:string[], 
         systemInstruction:{parts:[{text:system}]},
         contents:[{role:'user',parts:[{text:contents}]}],
         generationConfig:{
-          temperature:0,candidateCount:1,maxOutputTokens:geminiOutputLimit,thinkingConfig:{thinkingLevel:'MINIMAL'},
+          temperature,candidateCount:1,maxOutputTokens:geminiOutputLimit,thinkingConfig:{thinkingLevel:'MINIMAL'},
           responseMimeType:'application/json',
-          responseSchema:{type:'OBJECT',required:['passages'],properties:{passages:{type:'ARRAY',maxItems:4,items:{type:'INTEGER'}}}},
+          responseSchema,
         },
       }),
     })
@@ -68,8 +70,23 @@ export async function consultOracleGemini(config:GeminiConfig, topics:string[], 
   const candidate = payload?.candidates?.[0]
   if (!response.ok || candidate?.finishReason!=='STOP' || usage.input>geminiInputLimit || usage.output>geminiOutputLimit)
     return {usage}
-  let ids:unknown
-  try { ids=JSON.parse(candidate.content.parts[0].text).passages } catch { return {usage} }
+  try {
+    const content:unknown=JSON.parse(candidate.content.parts[0].text)
+    return {usage,content}
+  } catch { return {usage} }
+}
+
+const credentialsDefault = async () => (await applicationDefault().getAccessToken()).access_token
+
+export async function consultOracleGemini(config:GeminiConfig, topics:string[], passages:GeminiPassage[],
+  transport = fetch, credentials = credentialsDefault):Promise<GeminiResult> {
+  const contents=JSON.stringify({termes:topics,passages:passages.map(({text,title},id)=>({id,title,text}))})
+  const result=await requestGemini(config,system,contents,{
+    type:'OBJECT',required:['passages'],properties:{passages:{type:'ARRAY',maxItems:4,items:{type:'INTEGER'}}},
+  },0,transport,credentials)
+  if (!('usage' in result) || !result.usage) return result
+  const {usage,content}=result
+  const ids=(content as {passages?:unknown}|undefined)?.passages
   if (!Array.isArray(ids) || ids.length<2 || ids.length>4 || new Set(ids).size!==ids.length ||
       ids.some(id=>!inRange(id) || id>=passages.length)) return {usage}
   const selected = ids.map(id=>passages[id])
@@ -80,4 +97,48 @@ export async function consultOracleGemini(config:GeminiConfig, topics:string[], 
   const kind = 'synthèse'
   const version = createHash('sha256').update(JSON.stringify([config.model,title,lines,sources])).digest('hex')
   return {usage,answer:{title,lines,sources,kind,version}}
+}
+
+const meditationThemes = {
+  'méditation-sens': ['ce qui peut donner un sens à la vie', 'Méditation de l’étoile qu’on nourrit'],
+  'méditation-avenir': ['l’avenir et ce que chacun peut choisir aujourd’hui', 'Méditation du ciel inachevé'],
+  'méditation-choix': ['la recherche de sa voie et les choix qui s’offrent à soi', 'Méditation des voies ouvertes'],
+  'méditation-serment': ['le poids d’un serment et le choix de donner sa parole', 'Méditation du serment'],
+  'méditation-seuil': ['l’hésitation avant un voyage', 'Méditation du seuil'],
+  'méditation-couronne': ['l’ambition et la responsabilité d’une couronne', 'Méditation de la couronne à venir'],
+} as const
+export type MeditationTheme = keyof typeof meditationThemes
+export const isMeditationTheme = (key:string):key is MeditationTheme => Object.hasOwn(meditationThemes,key)
+
+const meditationVoice = [
+  'Tu es la voix du Nexus d’Outreciel. Écris une méditation originale en français en trois versets de 25 mots maximum chacun.',
+  'Réponds au thème en tutoyant le lecteur. Choisis une seule image du monde de fiction et ouvre une réflexion concrète, qui laisse le lecteur décider.',
+  'Le thème est générique. Tu ne connais ni la personne ni son histoire. N’invente aucun fait sur elle, sur son avenir ou sur le canon d’Outreciel.',
+  'Interdiction de donner un diagnostic, un conseil médical ou dangereux, un ordre, une prophétie ou des coordonnées.',
+  'Réponds uniquement au format demandé. Si tu ne peux pas le faire, laisse le tableau de versets vide.',
+].join(' ')
+
+function meditationLine(value:unknown):value is string {
+  return typeof value==='string' && value.trim().length>=12 && value.trim().length<=240 &&
+    !/[\p{C}<>{}\d@]|https?:|www\./iu.test(value) &&
+    !/\b(suicide|suicider|tue|tuer|blesse|blesser|medicament|diagnostic|arme|empoisonne)\b/u.test(
+      value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),
+    )
+}
+
+export async function composeOracleGemini(config:GeminiConfig, theme:MeditationTheme,
+  transport = fetch, credentials = credentialsDefault):Promise<GeminiResult> {
+  const [subject,title]=meditationThemes[theme]
+  const result=await requestGemini(config,meditationVoice,JSON.stringify({theme:subject}),{
+    type:'OBJECT',required:['versets'],
+    properties:{versets:{type:'ARRAY',maxItems:3,items:{type:'STRING'}}},
+  },0.65,transport,credentials)
+  if (!('usage' in result) || !result.usage) return result
+  const {usage,content}=result
+  const proposed=(content as {versets?:unknown}|undefined)?.versets
+  if (!Array.isArray(proposed) || proposed.length!==3 || !proposed.every(meditationLine)) return {usage}
+  const lines=proposed.map(line=>line.trim())
+  if (new Set(lines).size!==3) return {usage}
+  const version=geminiMeditationPrefix+createHash('sha256').update(JSON.stringify([config.model,theme,lines])).digest('hex')
+  return {usage,answer:{title,lines,sources:[],kind:'méditation',version}}
 }

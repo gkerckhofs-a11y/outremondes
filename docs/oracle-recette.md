@@ -62,7 +62,7 @@ L’Oracle répond sur le barème des rencontres uniquement lorsque l’Aura et 
 
 ### Questions ouvertes
 
-Les questions sur le sens de la vie, l’avenir et les choix personnels peuvent ouvrir une méditation originale du Nexus, sans rechercher un fait dans la Bibliothèque. Ces méditations sont locales. Le joueur peut les conserver dans son recueil privé. Les demandes factuelles gardent leurs références et les situations de détresse reconnues ouvrent une réponse hors jeu.
+Les questions sur le sens de la vie, l’avenir et les choix personnels peuvent ouvrir une méditation originale du Nexus, sans rechercher un fait dans la Bibliothèque. L’Oracle propose une méditation locale. Avec l’accord explicite du joueur, Gemini peut en composer une nouvelle en trois versets à partir du seul thème général. Elle porte une mention d’origine. Le joueur peut conserver l’une ou l’autre dans son recueil privé. Les demandes factuelles gardent leurs références et les situations de détresse reconnues ouvrent une réponse hors jeu.
 
 ### Assistance Gemini
 

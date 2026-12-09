@@ -1,4 +1,4 @@
-import { oracleCadence } from '../lib/oracle-voice-style'
+import { geminiMeditationPrefix, oracleCadence } from '../lib/oracle-voice-style'
 import type { OracleAnswer } from '../lib/oracle-corpus'
 
 const label = {
@@ -12,13 +12,15 @@ const label = {
   aide:'Aide hors jeu',
 }
 
-export function OracleVerse({ title, lines, sources, kind }: OracleAnswer) {
+export function OracleVerse({ title, lines, sources, kind, version }: OracleAnswer) {
   const composed = ['simulation','verset','synthèse','méditation','inconnu'].includes(kind)
   const coda = (kind==='documentaire' || kind==='synthèse') && sources.some(source=>source.available!==false)
     ? oracleCadence(sources).coda : undefined
+  const provenance = kind==='méditation' && version.startsWith(geminiMeditationPrefix)
+    ? 'Méditation composée par Gemini (IA)' : label[kind]
   return <article className="oracle-verset">
     <h3>{title}</h3>
-    {kind!=='aide' && <p>{label[kind]}</p>}
+    {kind!=='aide' && <p>{provenance}</p>}
     {composed ? <ol>{lines.map((line,i) => <li key={i}>{line}</li>)}</ol>
       : kind==='aide' ? lines.map((line,i) => <p key={i}>{line}</p>)
       : <blockquote>{lines.map((line,i) => <p key={i}>{line}</p>)}</blockquote>}

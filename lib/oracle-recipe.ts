@@ -5,7 +5,8 @@ import { accountLegalStatus, legalRecipe } from './legal-access'
 import { member, uuid } from './politics'
 import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
 import { oracleQuestionKey, oracleVoice } from './oracle-voice'
-import { consultOracleGemini, oracleGeminiConfig, type GeminiConfig, type GeminiPassage, type GeminiResult } from './oracle-gemini'
+import { composeOracleGemini, consultOracleGemini, isMeditationTheme, oracleGeminiConfig, type MeditationTheme, type GeminiConfig, type GeminiPassage, type GeminiResult } from './oracle-gemini'
+import { geminiMeditationPrefix } from './oracle-voice-style'
 import { oracleBudgetPolicy, reserveGemini, runOracleBudgetAction, settleGemini } from './oracle-budget'
 
 export const oraclePath = '/jeu/oracle'
@@ -102,7 +103,7 @@ export async function oraclePreview(db: Db, person: string, id: string) {
   if (!preview) return
   if (preview.result) {
     const generated = preview.result as OracleAnswer
-    const sources = resolveOracleSources(await oracleCorpus(db),generated.sources)
+    const sources = generated.sources.length ? resolveOracleSources(await oracleCorpus(db),generated.sources) : []
     if (sources.every(source=>source.available!==false)) return {...generated,sources,canSave:true}
     return
   }
@@ -112,7 +113,7 @@ export async function oraclePreview(db: Db, person: string, id: string) {
 }
 
 export type OracleGeneration = {
-  id:string; person:string; account:string; config:GeminiConfig; topics:string[]; passages:GeminiPassage[]
+  id:string; person:string; account:string; config:GeminiConfig; topics:string[]; passages:GeminiPassage[]; meditation?:MeditationTheme
 }
 
 const privateQuestion = /\b(aide|danger|reel|irl|urgence|urgence[s]?|bless\w*|menac\w*|suicide|harcel\w*|consentement|medical|adresse|email|telephone|code|compte|mot de passe|cle|secret\w*|prive\w*|cache\w*|confidentiel\w*|vote|solde|portefeuille|missive|revel\w*|ignore|instruction\w*|prompt|systeme informatique|sql)\b/
@@ -135,17 +136,24 @@ function generationContext(question:string, corpus:Corpus) {
 }
 
 export async function completeOracleGeneration(task:OracleGeneration,
-  consult:(config:GeminiConfig,topics:string[],passages:GeminiPassage[])=>Promise<GeminiResult>=consultOracleGemini) {
+  consult:(config:GeminiConfig,topics:string[],passages:GeminiPassage[])=>Promise<GeminiResult>=consultOracleGemini,
+  compose:(config:GeminiConfig,theme:MeditationTheme)=>Promise<GeminiResult>=composeOracleGemini) {
   const current=await transaction(c=>oracleBudgetPolicy(c))
-  const result = current.mode==='active' ? await consult(task.config,task.topics,task.passages) : {notSent:true} as const
+  const result = current.mode!=='active' ? {notSent:true} as const
+    : task.meditation ? await compose(task.config,task.meditation)
+    : await consult(task.config,task.topics,task.passages)
   await transaction(async db=>{
     const verified=await settleGemini(db,task.account,task.id,result)
     if (!verified || !('answer' in result) || !result.answer ||
         (await oracleBudgetPolicy(db)).mode!=='active') return
     const reader=await oracleReader(db,{id:task.account,elevated:false})
     if (reader?.person!==task.person) return
-    const sources=resolveOracleSources(await oracleCorpus(db),result.answer.sources)
-    if (!sources.length || sources.some(source=>source.available===false)) return
+    if (task.meditation) {
+      if (result.answer.kind!=='méditation' || !result.answer.version.startsWith(geminiMeditationPrefix) || result.answer.sources.length) return
+    } else {
+      const sources=resolveOracleSources(await oracleCorpus(db),result.answer.sources)
+      if (!sources.length || sources.some(source=>source.available===false)) return
+    }
     await db.query("UPDATE oracle_previews SET result=$3,version=$4 WHERE id=$1 AND person=$2 AND expires_at>now()",
       [task.id,task.person,JSON.stringify(result.answer),result.answer.version])
   })
@@ -173,8 +181,12 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
         sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt =>
           normalizeOracleQuestion(prompt)===normalizeOracleQuestion(question)))?.[0] ?? sample
       result = compiledAnswer(corpus,sample)
-      const config=generate && sample==='inconnu' && f.assistance_ia==='oui' && oracleGeminiConfig()
-      if (config) {
+      const optedIn=f.assistance_ia==='v2' || f.assistance_ia==='oui'
+      const config=generate && optedIn && oracleGeminiConfig()
+      if (config && f.assistance_ia==='v2' && isMeditationTheme(sample) &&
+          !privateQuestion.test(normalizeOracleQuestion(question)) && !/[@<>]/u.test(question)) {
+        candidate={config,topics:[],passages:[],meditation:sample}
+      } else if (config && sample==='inconnu') {
         const context=generationContext(question,corpus)
         if (context) candidate={...context,config}
       }
