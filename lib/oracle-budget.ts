@@ -1,6 +1,6 @@
 import { audit, field, one, requireThat, rows, type Db, type Fields } from './db'
 import { uuid } from './politics'
-import { geminiInputLimit, geminiOutputLimit, oracleGeminiConfig, type GeminiConfig, type GeminiResult } from './oracle-gemini'
+import { geminiLimits, oracleGeminiConfig, type GeminiConfig, type GeminiResult } from './oracle-gemini'
 
 export const oracleBudgetPath = '/regie/oracle'
 // Montants de test en micro-euros. Le simulateur n’utilise aucun tarif fournisseur.
@@ -126,7 +126,8 @@ async function settle(db: Db, actor: string, id: string, result: 'réglée'|'ann
 export async function oracleResonances(db:Db, account:string, config:GeminiConfig) {
   const policy=await oracleBudgetPolicy(db)
   const used=await totals(db,account,'gemini')
-  const reserve=cost(geminiInputLimit,geminiOutputLimit,config.inputRate,config.outputRate)
+  const {input,output}=geminiLimits(config)
+  const reserve=cost(input,output,config.inputRate,config.outputRate)
   const available=Math.max(0, Math.min(
     Math.min(5,policy.daily_limit)-used.daily,
     Math.min(20,policy.monthly_limit)-used.monthly,
@@ -142,15 +143,22 @@ export async function reserveGemini(db:Db, account:string, id:string, config:Gem
   if (policy.mode!=='active' || !uuid(id) || await one(db,'SELECT 1 FROM oracle_generation_ledger WHERE id=$1',[id]))
     return false
   const used=await totals(db,account,'gemini')
-  const reserve=cost(geminiInputLimit,geminiOutputLimit,config.inputRate,config.outputRate)
+  const {input,output}=geminiLimits(config)
+  const reserve=cost(input,output,config.inputRate,config.outputRate)
   if (used.uncertain || used.daily>=Math.min(5,policy.daily_limit) || used.monthly>=Math.min(20,policy.monthly_limit) ||
       used.pending>=policy.concurrency || used.spent+used.reserved+reserve>ceiling(policy) ||
       await one(db,`SELECT 1 FROM oracle_generation_ledger WHERE account=$1 AND ${pending}`,[account])) return false
   await db.query(`INSERT INTO oracle_generation_ledger(id,account,policy,provider,model,scenario,day,month,reserved,state,
       input_rate,output_rate,input_limit,output_limit)
     SELECT $1,$2,$3,'gemini',$4,'attente',t.day,t.month,$5,'réservée',$6,$7,$8,$9 FROM (${localPeriod}) t`,
-    [id,account,policy.version,config.model,reserve,config.inputRate,config.outputRate,geminiInputLimit,geminiOutputLimit])
+    [id,account,policy.version,config.model,reserve,config.inputRate,config.outputRate,input,output])
   return true
+}
+
+export async function claimGemini(db:Db, account:string, id:string) {
+  const claimed=await db.query(`UPDATE oracle_generation_ledger SET settlement_note='Appel engagé'
+    WHERE id=$1 AND account=$2 AND provider='gemini' AND state='réservée' AND settlement_note IS NULL`,[id,account])
+  return claimed.rowCount===1
 }
 
 export async function settleGemini(db:Db, actor:string, id:string, result:GeminiResult, verifiedUsage=false) {
@@ -168,7 +176,7 @@ export async function settleGemini(db:Db, actor:string, id:string, result:Gemini
   const scenario=state==='anomalie' ? 'dépassement' : state==='réglée' ? 'réussite' : sent ? 'échec-facturé' : 'attente'
   await db.query(`UPDATE oracle_generation_ledger SET actual=$2,input_tokens=$3,output_tokens=$4,state=$5,scenario=$6,
     settled_at=now(),settlement_note=$7 WHERE id=$1`,[id,actual,input,output,state,scenario,verifiedUsage
-      ? 'Compte vérifié contre le relevé fournisseur' : sent ? 'Mesures retournées par Gemini' : 'Requête non envoyée'])
+      ? 'Compte vérifié contre le relevé fournisseur' : result.reason ?? (sent ? result.answer ? 'Réponse fournisseur validée' : 'Sortie fournisseur rejetée' : 'Requête non envoyée')])
   if (anomalous) {
     const policy=await oracleBudgetPolicy(db)
     if (policy.mode==='active') await changePolicy(db,{...policy,mode:'désactivée'},actor,'Anomalie Gemini · limites de réservation dépassées')

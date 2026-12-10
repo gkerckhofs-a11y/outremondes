@@ -1,5 +1,5 @@
 import { SacredBooks } from './sacred-books'
-import { oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice } from '../lib/oracle-sanctuary'
+import { currentSanctuaryNotice, oraclePreference, sanctuaryGeminiConfig } from '../lib/oracle-sanctuary'
 import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
 import { rooms } from '../lib/court'
 import { randomUUID } from 'node:crypto'
@@ -38,6 +38,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const mode = !collection && (await oracleBudgetPolicy(db)).mode
   const suspended = mode==='suspendue'
   const config = sanctuaryGeminiConfig()
+  const notice = currentSanctuaryNotice()
   const aiAvailable = Boolean(config)
   const preference = aiAvailable ? await oraclePreference(db,a.id) : undefined
   const gemini = mode==='active' && preference===true
@@ -104,9 +105,12 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
           <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
           <p>Hors jeu. L’Oracle est un personnage fictif. La lecture des textes et la consultation locale restent gratuites. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
           {aiAvailable && <>
-            <p>Avec votre accord, Google Gemini peut composer des versets. La question, sous une forme minimisée, ou des passages de la Bibliothèque peuvent être traités par Google Cloud dans l’Union européenne. Ne saisissez aucune information personnelle ou confidentielle.</p>
+            <p>Avec votre accord, Google Gemini peut composer des versets. {config?.voice
+              ? 'La question minimisée et, selon la consultation, les faits homologués nécessaires à la réponse peuvent être traités ensemble par Google Cloud dans l’Union européenne.'
+              : 'La question, sous une forme minimisée, ou des passages de la Bibliothèque peuvent être traités par Google Cloud dans l’Union européenne.'}
+              {' '}Ne saisissez aucune information personnelle ou confidentielle.</p>
             <p>Vous pouvez retirer votre accord à tout moment. Une génération déjà engagée peut se terminer. Les réponses générées portent une mention.</p>
-            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice:sanctuaryNotice}}>
+            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
               <div className="actions">
                 {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
                 {preference!==false && <Btn quiet choice="désactiver">{preference===true ? 'Désactiver l’assistance IA' : 'Continuer sans assistance IA'}</Btn>}

@@ -5,10 +5,10 @@ import { accountLegalStatus, legalRecipe } from './legal-access'
 import { member, uuid } from './politics'
 import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
 import { oracleQuestionKey, oracleVoice } from './oracle-voice'
-import { oracleFreeQuestion, oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice, setOraclePreference } from './oracle-sanctuary'
-import { composeSanctuaryGemini, composeOracleGemini, consultOracleGemini, isMeditationTheme, oracleGeminiConfig, type MeditationTheme, type GeminiConfig, type GeminiPassage, type GeminiResult } from './oracle-gemini'
-import { geminiMeditationPrefix } from './oracle-voice-style'
-import { oracleBudgetPolicy, reserveGemini, runOracleBudgetAction, settleGemini } from './oracle-budget'
+import { currentSanctuaryNotice, oracleFreeQuestion, oracleLiteraryQuestion, oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice, sanctuaryNoticeV2, setOraclePreference } from './oracle-sanctuary'
+import { composeSanctuaryGemini, composeOracleGemini, consultOracleGemini, isMeditationTheme, oracleGeminiConfig, voiceOracleGemini, type MeditationTheme, type GeminiConfig, type GeminiPassage, type GeminiResult, type OracleVoiceRequest } from './oracle-gemini'
+import { geminiMeditationPrefix, oracleComposedVersion } from './oracle-voice-style'
+import { claimGemini, oracleBudgetPolicy, reserveGemini, runOracleBudgetAction, settleGemini } from './oracle-budget'
 
 export const oraclePath = '/jeu/oracle'
 export const oracleQuestion = 'Comment fonctionne l’Imperium ?'
@@ -114,7 +114,7 @@ export async function oraclePreview(db: Db, person: string, id: string) {
 }
 
 export type OracleGeneration = {
-  id:string; person:string; account:string; config:GeminiConfig; topics:string[]; passages:GeminiPassage[]; meditation?:MeditationTheme; sanctuary?:{question?:string}
+  id:string; person:string; account:string; config:GeminiConfig; topics:string[]; passages:GeminiPassage[]; meditation?:MeditationTheme; sanctuary?:{question?:string}; voice?:OracleVoiceRequest
 }
 
 const privateQuestion = /\b(aide|danger|reel|irl|urgence|urgence[s]?|bless\w*|menac\w*|suicide|harcel\w*|consentement|medical|adresse|email|telephone|code|compte|mot de passe|cle|secret\w*|prive\w*|cache\w*|confidentiel\w*|vote|solde|portefeuille|missive|revel\w*|ignore|instruction\w*|prompt|systeme informatique|sql)\b/
@@ -136,38 +136,94 @@ function generationContext(question:string, corpus:Corpus) {
   if (candidates.length>=2 && topics.length>=2) return {topics,passages:candidates.map(c=>c.passage)}
 }
 
+function literaryContext(question:string, sample:string, result:OracleAnswer):OracleVoiceRequest|undefined {
+  const clean=normalizeOracleQuestion(question)
+  if (sample==='seuil-inviolable' || sample.startsWith('ecriture-') || result.kind==='citation' ||
+      /\b(que pensent les autres|votes? secrets?|lis les messages)\b/u.test(clean)) return
+  const prepared=oracleLiteraryQuestion(question)
+  if (!prepared) return
+  const creative=/\b(relier|concilier|imagin\w*|dilemme|pourrait)\b/u.test(clean)
+  if (result.sources.length && (!creative || sample.startsWith('double:'))) {
+    if (result.lines.length>4 || !result.lines.length) return
+    const {lines,sources,version}=result
+    const mixed=creative || sample.startsWith('double:') && lines.some(line=>line.includes('établir l’autre réponse'))
+    return {question:prepared,mode:mixed?'mixte':'documentaire',facts:{lines,sources,version}}
+  }
+  const factual=/\b(qui (?:est|sera|dirige|regne|occupera)|d ou vient|quelle? (?:date|origine)|quel monde|qu est ce que|combien|nomme moi)\b/u.test(clean)
+  return {question:prepared,mode:factual?'inconnu':'méditation'}
+}
+
+async function generationAllowed(db:Db, task:OracleGeneration) {
+  if ((await oracleBudgetPolicy(db)).mode!=='active') return false
+  if (!task.sanctuary) return true
+  const current=sanctuaryGeminiConfig()
+  const notice=task.voice ? sanctuaryNoticeV2 : sanctuaryNotice
+  return Boolean(current && current.voice===task.config.voice && current.model===task.config.model &&
+    current.project===task.config.project && current.inputRate===task.config.inputRate &&
+    current.outputRate===task.config.outputRate) && await oraclePreference(db,task.account,notice)===true
+}
+
 export async function completeOracleGeneration(task:OracleGeneration,
   consult:(config:GeminiConfig,topics:string[],passages:GeminiPassage[])=>Promise<GeminiResult>=consultOracleGemini,
   compose:(config:GeminiConfig,theme:MeditationTheme)=>Promise<GeminiResult>=composeOracleGemini,
-  composeFree:(config:GeminiConfig,question:string)=>Promise<GeminiResult>=composeSanctuaryGemini) {
-  const allowed=await transaction(async db=>(await oracleBudgetPolicy(db)).mode==='active' &&
-    (!task.sanctuary || Boolean(sanctuaryGeminiConfig()) && await oraclePreference(db,task.account)===true))
-  const result = !allowed ? {notSent:true} as const
+  composeFree:(config:GeminiConfig,question:string)=>Promise<GeminiResult>=composeSanctuaryGemini,
+  composeVoice:(config:GeminiConfig,request:OracleVoiceRequest)=>Promise<GeminiResult>=voiceOracleGemini) {
+  const admission=await transaction(async db=>{
+    if (!await claimGemini(db,task.account,task.id)) return null
+    if (!await generationAllowed(db,task)) return 'Politique ou préférence modifiée'
+    const reader=await oracleReader(db,{id:task.account,elevated:false})
+    if (reader?.person!==task.person) return 'Accès au Sanctuaire modifié'
+    if (task.voice?.question && oracleLiteraryQuestion(task.voice.question)!==task.voice.question)
+      return 'Question exclue par le filtre'
+    const sources=task.voice?.facts?.sources
+    if (sources && resolveOracleSources(await oracleCorpus(db),sources).some(source=>source.available===false))
+      return 'Sources modifiées'
+    return true
+  })
+  if (admission===null) return
+  const result = admission!==true ? {notSent:true,reason:admission} as const
+    : task.voice ? await composeVoice(task.config,task.voice)
     : task.sanctuary?.question ? await composeFree(task.config,task.sanctuary.question)
     : task.meditation ? await compose(task.config,task.meditation)
     : await consult(task.config,task.topics,task.passages)
   await transaction(async db=>{
-    const verified=await settleGemini(db,task.account,task.id,result)
-    if (!verified || !('answer' in result) || !result.answer ||
-        (await oracleBudgetPolicy(db)).mode!=='active') return
-    const reader=await oracleReader(db,{id:task.account,elevated:false})
-    if (reader?.person!==task.person) return
-    if (task.meditation || task.sanctuary?.question) {
-      if (result.answer.kind!=='méditation' || !result.answer.version.startsWith(geminiMeditationPrefix) || result.answer.sources.length) return
-    } else {
-      const sources=resolveOracleSources(await oracleCorpus(db),result.answer.sources)
-      if (!sources.length || sources.some(source=>source.available===false)) return
-    }
+    const answer='answer' in result ? result.answer : undefined
+    const rejection=answer && await generatedVerseRejection(db,task,answer)
+    const settled=await settleGemini(db,task.account,task.id,
+      rejection && 'usage' in result && result.usage ? {usage:result.usage,reason:rejection} : result)
+    if (!settled || !answer || rejection) return
     await db.query("UPDATE oracle_previews SET result=$3,version=$4 WHERE id=$1 AND person=$2 AND expires_at>now()",
-      [task.id,task.person,JSON.stringify(result.answer),result.answer.version])
+      [task.id,task.person,JSON.stringify(answer),answer.version])
   })
+}
+
+async function generatedVerseRejection(db:Db, task:OracleGeneration, answer:OracleAnswer) {
+  if (!await generationAllowed(db,task)) return 'Politique ou préférence modifiée pendant la génération'
+  const reader=await oracleReader(db,{id:task.account,elevated:false})
+  if (reader?.person!==task.person) return 'Accès au Sanctuaire modifié pendant la génération'
+  if (task.voice) {
+    const metadata=oracleComposedVersion(answer.version)
+    const expected=task.voice.facts?.sources ?? []
+    const facts=task.voice.facts?.lines ?? []
+    if (metadata?.mode!==task.voice.mode || metadata.model!==task.config.model ||
+        answer.sources.length!==expected.length ||
+        answer.sources.some((source,index)=>source.key!==expected[index].key ||
+          source.fingerprint!==expected[index].fingerprint) ||
+        facts.some((line,index)=>answer.lines[index]!==line)) return 'Composition incompatible avec la consultation'
+  } else if (task.meditation || task.sanctuary?.question) {
+    if (answer.kind!=='méditation' || !answer.version.startsWith(geminiMeditationPrefix) || answer.sources.length)
+      return 'Méditation incompatible avec la consultation'
+  } else if (!answer.sources.length) return 'Références nécessaires absentes'
+  if (answer.sources.length &&
+      resolveOracleSources(await oracleCorpus(db),answer.sources).some(source=>source.available===false)) return 'Sources modifiées'
+
 }
 
 export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(task:OracleGeneration)=>void) {
   const reader = await oracleReader(db, actor)
   requireThat(reader,'accès','L’Oracle est réservé aux personnages actifs dont le compte est admis en recette.')
   if (f.operation==='préférence') {
-    requireThat(f.notice===sanctuaryNotice && ['activer','désactiver'].includes(f.choix) &&
+    requireThat(f.notice===currentSanctuaryNotice() && ['activer','désactiver'].includes(f.choix) &&
       (f.choix==='désactiver' || Boolean(sanctuaryGeminiConfig())),
     'oracle','La préférence ne peut pas être enregistrée.')
     await setOraclePreference(db,actor.id,f.choix==='activer')
@@ -196,7 +252,10 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
       const consent=sanctuary && await oraclePreference(db,actor.id)===true
       const local=f.mode==='chroniques'
       const open=result.kind==='méditation' || sample==='inconnu'
-      if (sanctuary && consent && open && !local && !privateQuestion.test(normalizeOracleQuestion(question))) {
+      if (sanctuary && consent && !local && sanctuary.voice) {
+        const voice=literaryContext(question,sample,result)
+        if (voice) candidate={config:sanctuary,topics:[],passages:[],sanctuary:{},voice}
+      } else if (sanctuary && consent && open && !local && !privateQuestion.test(normalizeOracleQuestion(question))) {
         const context=sample==='inconnu' ? generationContext(question,corpus) : undefined
         const prepared=oracleFreeQuestion(question,result.kind==='méditation')
         if (prepared && (!context || /\b(relier|concilier|choisir|hesit\w*|dilemme|imagin\w*)\b/.test(normalizeOracleQuestion(question))))
@@ -204,7 +263,7 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
         else if (context && result.kind==='inconnu') candidate={...context,config:sanctuary,sanctuary:{}}
         else if (prepared) candidate={config:sanctuary,topics:[],passages:[],sanctuary:{question:prepared}}
       }
-      const optIn=!sanctuary && (f.assistance_ia==='v2' || f.assistance_ia==='oui')
+      const optIn=!local && !sanctuary && (f.assistance_ia==='v2' || f.assistance_ia==='oui')
       const config=generate && optIn && oracleGeminiConfig()
       if (config && f.assistance_ia==='v2' && isMeditationTheme(sample) &&
           !privateQuestion.test(normalizeOracleQuestion(question)) && !/[@<>]/u.test(question)) {

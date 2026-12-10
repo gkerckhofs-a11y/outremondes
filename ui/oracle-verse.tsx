@@ -1,4 +1,4 @@
-import { geminiMeditationPrefix, oracleCadence } from '../lib/oracle-voice-style'
+import { geminiMeditationPrefix, oracleCadence, oracleComposedVersion } from '../lib/oracle-voice-style'
 import type { OracleAnswer } from '../lib/oracle-corpus'
 
 const label = {
@@ -16,21 +16,28 @@ export function OracleVerse({ title, lines, sources, kind, version }: OracleAnsw
   const composed = ['simulation','verset','synthèse','méditation','inconnu'].includes(kind)
   const coda = (kind==='documentaire' || kind==='synthèse') && sources.some(source=>source.available!==false)
     ? oracleCadence(sources).coda : undefined
-  const provenance = kind==='méditation' && version.startsWith(geminiMeditationPrefix)
-    ? 'Texte généré par IA · non canonique'
-    : kind==='synthèse' ? 'Passages sélectionnés avec assistance IA' : undefined
-  return <article className="oracle-verset">
+  const generated = oracleComposedVersion(version)
+  const withFacts = generated?.mode==='documentaire' || generated?.mode==='mixte'
+  const aiText = Boolean(generated) || kind==='méditation' && version.startsWith(geminiMeditationPrefix)
+  const provenance = withFacts ? 'Faits homologués · réflexion composée avec l’IA'
+    : aiText ? 'Texte composé avec l’IA · non canonique'
+    : kind==='synthèse' ? 'Passages sélectionnés avec assistance IA'
+    : kind==='citation' ? 'Texte fondateur homologué'
+    : kind==='aide' ? undefined : 'Réponse locale'
+  return <article className="oracle-verset" data-oracle-mode={generated?.mode ?? kind} data-oracle-version={generated ? version : undefined}>
     <h3>{title}</h3>
-    {kind!=='aide' && <p>{label[kind]}</p>}
-    {composed ? <ol>{lines.map((line,i) => <li key={i}>{line}</li>)}</ol>
+    {kind!=='aide' && <p>{withFacts ? 'Faits des Chroniques et réflexion de l’Oracle' : label[kind]}</p>}
+    {composed ? <ol>{lines.map((line,i) => <li key={i}>
+      {withFacts && i===generated.protectedLines && <strong>Réflexion · </strong>}{line}
+    </li>)}</ol>
       : kind==='aide' ? lines.map((line,i) => <p key={i}>{line}</p>)
       : <blockquote>{lines.map((line,i) => <p key={i}>{line}</p>)}</blockquote>}
     {coda && <p className="oracle-coda">{coda}</p>}
-    {sources.length>0 && <ul className="oracle-sources">{sources.map(source => <li key={source.href}>
+    {sources.length>0 && <ul className="oracle-sources">{sources.map(source => <li key={source.key ?? source.href}>
       {source.available===false ? <span>{source.label} (édition signalée indisponible)</span>
         : <a href={source.href}>{source.label}</a>}
     </li>)}</ul>}
-    {provenance && <p className="oracle-provenance" data-oracle-provenance={kind==='synthèse' ? 'ai-selection' : 'ai-generated'}>{provenance}</p>}
+    {provenance && <p className="oracle-provenance" data-oracle-provenance={aiText ? 'ai-generated' : kind==='synthèse' ? 'ai-selection' : kind==='citation' ? 'citation' : 'local'}>{provenance}</p>}
     {kind==='aide' && <p><a href="/aide">Aide et contact</a></p>}
   </article>
 }
