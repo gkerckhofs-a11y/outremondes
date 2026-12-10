@@ -4,7 +4,8 @@ import { searchForm } from './lecture'
 import { publishedBookEditions } from './library-editions'
 import { oraclePublicFacts } from './oracle-public-facts'
 import { oracleFingerprint as hash, oracleManifest, oracleSection as section } from './oracle-manifest'
-import { scriptures, scriptureHref, traditions } from './scriptures'
+import { traditions } from './scriptures'
+import { sacredLines, sacredLineHref, sacredReferenceKeys } from './sacred-edition'
 
 export type OracleSource = { href: string; label: string; key?: string; fingerprint?: string; available?: boolean }
 export type OracleAnswer = {
@@ -145,11 +146,12 @@ export async function oracleCorpus(db: Db) {
     })
   }
   if (process.env.OUTRECIEL_V51_EDITORIAL==='1') {
-    for (const verse of scriptures) {
+    for (const verse of sacredLines()) {
       const key = 'ecriture-'+verse.id
       const source = {
-        key, fingerprint:hash(verse.text), href:scriptureHref(verse),
-        label:'Saintes Écritures du Souffle · '+verse.reference,
+        key, fingerprint:hash(verse.text), href:sacredLineHref(verse),
+        label:(verse.tradition==='commun' ? 'Chants et prières des Trois Lampes'
+          : verse.foundational ? 'Saintes Écritures du Souffle' : 'Écrits transmis du Souffle')+' · '+verse.reference,
       }
       passages.set(key,{topics:'',answer:{
         title:verse.reference,lines:[verse.text],sources:[source],kind:'citation',version:source.fingerprint,
@@ -163,11 +165,8 @@ type Corpus = Awaited<ReturnType<typeof oracleCorpus>>
 
 export function oracleMatch(corpus: Corpus, question: string) {
   const q = normalize(question)
-  const verse = /\b(naera|eren|ilyr) +(i{1,3}|iv|[1-4]) +([1-4])\b/.exec(q)
-  if (verse) {
-    const chapter = ['i','ii','iii','iv'].indexOf(verse[2])+1 || Number(verse[2])
-    return 'ecriture-'+verse[1]+'-'+chapter+'-'+verse[3]
-  }
+  const [reference] = sacredReferenceKeys(q)
+  if (reference) return 'ecriture-'+reference
   if (traditions.some(t=>q.split(' ').includes(t.id))) return
   const tokens = words(question)
   if (!tokens.length) return

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { sacredReferenceKeys } from './sacred-edition'
 import { normalizeOracleQuestion, oracleMatch, type OracleAnswer, type oracleCorpus } from './oracle-corpus'
 
 export const oracleSuggestions = {
@@ -31,6 +32,8 @@ function oracleIntent(question: string, corpus: Corpus) {
     if (/\b(aura|nexus)\b/.test(q)) return 'seuil-inviolable'
     return 'inconnu'
   }
+  const [reference]=sacredReferenceKeys(q)
+  if (reference) return 'ecriture-'+reference
   if (/\b(destin|destine|destinee|avenir|prochain)\b/.test(q) && /\b(empereur|souverain|couronne)\b/.test(q))
     return 'méditation-couronne'
   if (/\b(empereur|imperatrice|souverain|souveraine|couronne)\b/.test(q)) {

@@ -4,6 +4,7 @@ import { field, one, permit, requireThat, rows, transaction, type Actor, type Db
 import { accountLegalStatus, legalRecipe } from './legal-access'
 import { member, uuid } from './politics'
 import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
+import { oracleScriptureReading, sacredQuestionForGemini } from './oracle-scriptures'
 import { oracleQuestionKey, oracleVoice } from './oracle-voice'
 import { currentSanctuaryNotice, oracleFreeQuestion, oracleLiteraryQuestion, oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice, sanctuaryNoticeV2, setOraclePreference } from './oracle-sanctuary'
 import { composeSanctuaryGemini, composeOracleGemini, consultOracleGemini, isMeditationTheme, oracleGeminiConfig, voiceOracleGemini, type MeditationTheme, type GeminiConfig, type GeminiPassage, type GeminiResult, type OracleVoiceRequest } from './oracle-gemini'
@@ -76,7 +77,7 @@ export function resolveOracleSources(corpus: Corpus, sources: OracleAnswer['sour
 }
 
 export function oracleTransmissible(answer: OracleAnswer) {
-  return answer.sources.length>0 && answer.sources.every(source=>source.key && source.fingerprint && source.available!==false)
+  return oracleComposedVersion(answer.version)?.mode!=='méditation-scripturaire' && answer.sources.length>0 && answer.sources.every(source=>source.key && source.fingerprint && source.available!==false)
 }
 
 export async function oracleOwnedVerse(db: Db, actor: Actor, id: string) {
@@ -236,6 +237,7 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
     const helpKey = oracleHelpKey(question)
     let sample: string
     let result: OracleAnswer
+    let reading: ReturnType<typeof oracleScriptureReading>
     let candidate: Omit<OracleGeneration,'id'|'person'|'account'>|undefined
     if (helpKey) {
       sample = helpKey
@@ -247,15 +249,20 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
       if (!['seuil-inviolable','méditation-couronne'].includes(sample))
         sample = Object.entries(samples).find(([, v]) => v.prompts.some(prompt =>
           normalizeOracleQuestion(prompt)===normalizeOracleQuestion(question)))?.[0] ?? sample
-      result = compiledAnswer(corpus,sample)
+      reading=oracleScriptureReading(question,corpus)
+      result = reading?.answer ?? compiledAnswer(corpus,sample)
       const sanctuary=generate && sanctuaryGeminiConfig()
       const consent=sanctuary && await oraclePreference(db,actor.id)===true
       const local=f.mode==='chroniques'
       const open=result.kind==='méditation' || sample==='inconnu'
       if (sanctuary && consent && !local && sanctuary.voice) {
-        const voice=literaryContext(question,sample,result)
+        const prepared=reading && oracleLiteraryQuestion(sacredQuestionForGemini(question))
+        const voice:OracleVoiceRequest|undefined=reading
+          ? prepared ? {question:prepared,mode:reading.meditation?'méditation-scripturaire':'lecture-scripturaire',
+            facts:{...reading.answer,lines:reading.anchors}} : undefined
+          : literaryContext(question,sample,result)
         if (voice) candidate={config:sanctuary,topics:[],passages:[],sanctuary:{},voice}
-      } else if (sanctuary && consent && open && !local && !privateQuestion.test(normalizeOracleQuestion(question))) {
+      } else if (!reading && sanctuary && consent && open && !local && !privateQuestion.test(normalizeOracleQuestion(question))) {
         const context=sample==='inconnu' ? generationContext(question,corpus) : undefined
         const prepared=oracleFreeQuestion(question,result.kind==='méditation')
         if (prepared && (!context || /\b(relier|concilier|choisir|hesit\w*|dilemme|imagin\w*)\b/.test(normalizeOracleQuestion(question))))
@@ -263,7 +270,7 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
         else if (context && result.kind==='inconnu') candidate={...context,config:sanctuary,sanctuary:{}}
         else if (prepared) candidate={config:sanctuary,topics:[],passages:[],sanctuary:{question:prepared}}
       }
-      const optIn=!local && !sanctuary && (f.assistance_ia==='v2' || f.assistance_ia==='oui')
+      const optIn=!reading && !local && !sanctuary && (f.assistance_ia==='v2' || f.assistance_ia==='oui')
       const config=generate && optIn && oracleGeminiConfig()
       if (config && f.assistance_ia==='v2' && isMeditationTheme(sample) &&
           !privateQuestion.test(normalizeOracleQuestion(question)) && !/[@<>]/u.test(question)) {
@@ -274,9 +281,9 @@ export async function oracleAction(db: Db, actor: Actor, f: Fields, generate?:(t
       }
     }
     await db.query('DELETE FROM oracle_previews WHERE expires_at<=now()')
-    const inserted = await db.query(`INSERT INTO oracle_previews(id,person,sample,version)
-      SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM oracle_verses WHERE id=$1)
-      ON CONFLICT(id) DO NOTHING`,[id,reader.person,sample,result.version])
+    const inserted = await db.query(`INSERT INTO oracle_previews(id,person,sample,version,result)
+      SELECT $1,$2,$3,$4,$5 WHERE NOT EXISTS(SELECT 1 FROM oracle_verses WHERE id=$1)
+      ON CONFLICT(id) DO NOTHING`,[id,reader.person,sample,result.version,reading ? JSON.stringify(result) : null])
     if (inserted.rowCount===1 && candidate && await reserveGemini(db,actor.id,id,candidate.config))
       generate?.({...candidate,id,person:reader.person,account:actor.id})
     return oraclePath+'?verset='+id+'#parole'
