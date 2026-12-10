@@ -32,6 +32,9 @@ env:
   - variable: OUTRECIEL_V51_SOUFFLE
     value: "1"
     availability: [RUNTIME]
+  - variable: OUTRECIEL_SOUFFLE_INTEGRAL
+    value: "1"
+    availability: [RUNTIME]
   - variable: OUTRECIEL_V51_COLLECTIVE
     value: "1"
     availability: [RUNTIME]

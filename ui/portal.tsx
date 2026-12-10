@@ -3,80 +3,131 @@ import copy from '../data/portail-public.json'
 import { Emblem, Area, Btn, Form, Input, LinkBtn, Page, Panel } from './shared'
 import type { Actor } from '../lib/db'
 
-const art='/art/fresques/'
+const art = '/art/portail/v510/'
+const portraits = [
+  { src: '/art/chevalier.webp', alt: 'Une chevalière en uniforme de parade.', width: 751, height: 1000 },
+  { src: '/art/metiers/diplomate.webp', alt: 'Une diplomate, une missive à la main.', width: 660, height: 825 },
+  { src: '/art/metiers/explorateur.webp', alt: 'Une exploratrice déplie une carte au-dessus d’une vallée.', width: 660, height: 825 },
+]
 
-export function PortalHome({ actor, strategyReady }: { actor: Actor|null; strategyReady:boolean }) {
-  const [intro,...opening]=copy.intro,[meeting,...meet]=copy.meet,[online,...during]=copy.online
-  const [place,...roles]=copy.place,[begin,...welcome]=copy.begin
-  const activities=meet.filter(line=>line.startsWith('•')).map(line=>line.replace(/^•\s+/,''))
+function Fresco({ name, width, sizes, alt }: { name: string; width: 960 | 1280; sizes: string; alt: string }) {
+  const path = art + name
+  return <img src={path + '-' + width + '.webp'} srcSet={path + '-640.webp 640w, ' + path + '-' + width + '.webp ' + width + 'w'}
+    sizes={sizes} width={width} height={Math.round(width * 941 / 1672)} alt={alt} loading="lazy" decoding="async"/>
+}
+
+function Paragraphs({ lines }: { lines: string[] }) {
+  return lines.map(line => <p key={line}>{line}</p>)
+}
+
+export function PortalHome({ actor }: { actor: Actor | null }) {
+  const { hero, play, empire, destinies, houses, start } = copy
+  const destination = actor ? '/accueil' : '/inscription'
+  const invitation = actor ? 'Ouvrir mon espace' : 'Rejoindre l’aventure'
   return <main id="contenu" className="portal-home">
-    <section className="portal-hero">
-      <picture>
-        <source media="(max-width: 720px)" srcSet={art+'galerie-de-solance-lecture.webp'}/>
-        <img src={art+'galerie-de-solance.webp'} alt="La cour impériale dans une galerie de Solance." fetchPriority="high"/>
-      </picture>
-      <div className="wrap portal-hero-content">
-        <h1>Les Complaintes d’Outreciel</h1>
-        <p className="portal-tagline">Votre histoire ne s’arrête pas à la fin d’une rencontre.</p>
-        <h2>{intro}</h2>
-        {opening.map(line=><p key={line}>{line}</p>)}
-        <div className="actions">
-          <LinkBtn href="/decouvrir">Découvrir l’aventure</LinkBtn>
-          <LinkBtn quiet href={actor?'/accueil':'/inscription'}>{actor?'Ouvrir mon espace':'Rejoindre l’aventure'}</LinkBtn>
+    <section className="portal-hero" aria-labelledby="titre-portail">
+      <img className="portal-panorama" src={hero.image}
+        srcSet={art + 'galerie-imperiale-640.webp 640w, ' + art + 'galerie-imperiale-960.webp 960w, ' + hero.image + ' 1600w'}
+        sizes="(max-width: 760px) 100vw, 72vw" width={1600} height={900}
+        alt="La cour impériale sur une terrasse ouverte sur les planètes et les Portes du Ciel." fetchPriority="high"/>
+      <div className="portal-frame portal-hero-content">
+        <div className="portal-hero-copy">
+          <h1 id="titre-portail">{hero.title}</h1>
+          <p className="portal-tagline">{hero.tagline}</p>
+          <Paragraphs lines={hero.text}/>
+          <div className="actions">
+            <LinkBtn href={destination}>{invitation}</LinkBtn>
+            <LinkBtn quiet href="/decouvrir">Découvrir le jeu</LinkBtn>
+          </div>
+          <p className="portal-access">{hero.access}</p>
         </div>
       </div>
     </section>
-    <section className="wrap section portal-section">
-      <h2>{meeting}</h2>
-      <div className="portal-split">
+
+    <section className="portal-light portal-chapter" aria-labelledby="titre-jeu">
+      <div className="portal-frame">
+        <h2 id="titre-jeu">{play.title}</h2>
+        <div className="portal-diptych">
+          <article>
+            <figure>
+              <Fresco name="banquet-diplomatique" width={960} sizes="(max-width: 760px) 94vw, 48vw"
+                alt="Des convives échangent autour d’une table dans un salon impérial."/>
+              <figcaption>Illustration de l’univers</figcaption>
+            </figure>
+            <h3>{play.meeting.title}</h3>
+            <Paragraphs lines={play.meeting.text}/>
+          </article>
+          <article>
+            <figure>
+              <img src="/art/portail/terminal.webp" width={1000} height={680} loading="lazy" decoding="async"
+                alt="Aperçu du Nexus : activités et agenda d’un personnage de démonstration."/>
+              <figcaption>Nexus · Personnage de démonstration</figcaption>
+            </figure>
+            <h3>{play.nexus.title}</h3>
+            <Paragraphs lines={play.nexus.text}/>
+          </article>
+        </div>
+        <div className="portal-transition">
+          <p>{play.transition}</p>
+        </div>
+      </div>
+    </section>
+
+    <section className="portal-dark portal-empire" aria-labelledby="titre-empire">
+      <div className="portal-frame portal-empire-layout">
+        <Fresco name="crepuscule-concorde" width={960} sizes="(max-width: 760px) 94vw, 53vw"
+          alt="Des dignitaires observent la cité impériale de Solance depuis les balcons du palais."/>
         <div>
-          {meet.filter(line=>!line.startsWith('•')).slice(0,3).map(line=><p key={line}>{line}</p>)}
-          <ul>{activities.map(line=><li key={line}>{line}</li>)}</ul>
-          {meet.filter(line=>!line.startsWith('•')).slice(3).map(line=><p key={line}>{line}</p>)}
-        </div>
-        <div className="portal-pictures">
-          <Scene name="banquet-des-delegations" alt="Un banquet dans une salle éclairée aux bougies."/>
-          <Scene name="accord-sous-les-sceaux" alt="Des délégations concluent un accord autour d’une table."/>
+          <p className="portal-date">{empire.date}</p>
+          <h2 id="titre-empire">{empire.title}</h2>
+          <Paragraphs lines={empire.text}/>
+          <p><strong>{empire.question}</strong></p>
+          <LinkBtn quiet href="/atlas">Explorer les mondes d’Outreciel</LinkBtn>
         </div>
       </div>
     </section>
-    <section className="portal-online">
-      <div className="wrap section portal-section">
-        <h2>{online}</h2>
-        <div className="portal-split">
-          <div>
-            {during.map(line=><p key={line}>{line}</p>)}
-            {!strategyReady&&<p className="notice">Les campagnes de la Table de guerre sont à venir. Les aperçus montrent une partie de démonstration.</p>}
-          </div>
-          <div className="portal-pictures">
-            <figure><img width={1000} height={680} src="/art/portail/table-de-guerre.webp" loading="lazy" decoding="async" alt="Table de guerre de démonstration avec les systèmes et leurs liaisons."/><figcaption>Table de guerre · Campagne de démonstration</figcaption></figure>
-            <figure><img width={1000} height={680} src="/art/portail/terminal.webp" loading="lazy" decoding="async" alt="Terminal de démonstration avec le résumé des activités d’un personnage."/><figcaption>Terminal · Personnage de démonstration</figcaption></figure>
-          </div>
+
+    <section className="portal-light portal-chapter" aria-labelledby="titre-destinees">
+      <div className="portal-frame">
+        <h2 id="titre-destinees">{destinies.title}</h2>
+        <div className="portal-intro"><Paragraphs lines={destinies.text}/></div>
+        <div className="portal-portraits">
+          {destinies.roles.map(({ title, text }, index) => <figure key={title}>
+            <img {...portraits[index]} loading="lazy" decoding="async"/>
+            <figcaption><h3>{title}</h3><p>{text}</p></figcaption>
+          </figure>)}
         </div>
       </div>
     </section>
-    <section className="wrap section portal-section">
-      <h2>{place}</h2>
-      <div className="portal-split"><div>{roles.map(line=><p key={line}>{line}</p>)}</div>
-        <div className="portal-pictures"><Scene name="chemins-de-la-chevalerie" alt="Les chevaliers de l’Imperium en grand costume."/><Scene name="bal-sous-les-etoiles" alt="Un bal de la noblesse impériale sous les étoiles."/></div>
+
+    <section className="portal-dark portal-chapter portal-houses" aria-labelledby="titre-maisons">
+      <div className="portal-frame">
+        <h2 id="titre-maisons">{houses.title}</h2>
+        <div className="portal-intro"><Paragraphs lines={houses.text}/></div>
+        <Fresco name="assemblee-imperiale" width={1280} sizes="(max-width: 1360px) 94vw, 1280px"
+          alt="Des délégations en grand costume se réunissent sous leurs bannières."/>
+        <div className="house-row">{catalogue.houses.map(h => <a className="house-cell" key={h.id} href={'/maisons/' + h.id}>
+          <Emblem id={h.id} name={h.name} loading="lazy"/><b>{h.name}</b><small>{h.home}</small>
+        </a>)}</div>
+        <div className="actions"><LinkBtn quiet href="/maisons">Découvrir les Maisons de l’Imperium</LinkBtn></div>
       </div>
-      <div className="house-row">{catalogue.houses.map(h=><a className="house-cell" key={h.id} href={'/maisons/'+h.id}>
-        <Emblem id={h.id} name={h.name}/><b>{h.name}</b><small>{h.home}</small></a>)}</div>
-      <div className="actions"><LinkBtn href="/maisons">Explorez les Maisons</LinkBtn><LinkBtn quiet href="/atlas">Parcourez les mondes d’Outreciel</LinkBtn></div>
     </section>
-    <section className="wrap section portal-welcome">
-      <h2>{begin}</h2>
-      {welcome.map(line=><p key={line}>{line}</p>)}
-      <div className="actions">
-        <LinkBtn quiet href="/atlas">Découvrir l’univers</LinkBtn><LinkBtn quiet href="/decouvrir">Découvrir le jeu</LinkBtn>
-        <LinkBtn href={actor?'/accueil':'/inscription'}>Commencer mon histoire</LinkBtn>
+
+    <section className="portal-light portal-chapter portal-start" aria-labelledby="titre-premiers-pas">
+      <div className="portal-frame">
+        <h2 id="titre-premiers-pas">{start.title}</h2>
+        <p className="portal-intro">{start.text}</p>
+        <ol className="portal-steps">
+          {start.steps.map(({ title, text }, index) => <li key={title}>
+            <span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p>
+          </li>)}
+        </ol>
+        <div className="actions"><LinkBtn href={destination}>{invitation}</LinkBtn></div>
+        <p className="portal-access">{start.access}</p>
+        <p>Une question ? <a href="/contact">Contactez l’organisation.</a></p>
       </div>
     </section>
   </main>
-}
-
-function Scene({name,alt}:{name:string;alt:string}) {
-  return <img className="portal-scene" src={art+name+'-lecture.webp'} alt={alt} loading="lazy" decoding="async"/>
 }
 
 const discovery = [
@@ -89,6 +140,11 @@ const discovery = [
 
 export function Discover() {
   return <Page title="Découvrir Outreciel" intro="Un jeu de rôle grandeur nature qui continue entre les rencontres.">
+    <figure className="portal-discovery-fresco">
+      <Fresco name="salle-de-guerre" width={1280} sizes="(max-width: 1360px) 94vw, 1280px"
+        alt="Des officiers et des diplomates réunis autour d’une carte des étoiles holographique."/>
+      <figcaption>Un conseil de guerre dans l’Imperium · Illustration de l’univers</figcaption>
+    </figure>
     {discovery.map(([title,text])=><Panel key={title} title={title}><p>{text}</p></Panel>)}
     <div className="actions"><LinkBtn quiet href="/maisons">Explorer les Maisons</LinkBtn><LinkBtn quiet href="/atlas">Parcourir l’Atlas</LinkBtn><LinkBtn href="/inscription">Rejoindre l’aventure</LinkBtn></div>
   </Page>

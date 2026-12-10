@@ -24,4 +24,4 @@ Avec l’accord existant, l’Oracle peut développer une interprétation ou une
 
 ## Activation et retour arrière
 
-L’homologation conditionne l’activation de `OUTRECIEL_SOUFFLE_INTEGRAL=1` dans le build publié. La version fondatrice reste accessible avec le réglage désactivé. Les chapitres complémentaires retirés affichent un état d’indisponibilité, et le rapprochement des sources de l’Oracle empêche leur réutilisation comme sources actives. Firebase permet aussi de rétablir le build `build-2026-12-10-001`.
+Le concepteur a homologué le corpus le 10 décembre 2026. La configuration du build active `OUTRECIEL_SOUFFLE_INTEGRAL=1` pour ouvrir l’édition et ses références dans l’Oracle. La version fondatrice reste accessible avec le réglage désactivé. Les chapitres complémentaires retirés affichent un état d’indisponibilité, et le rapprochement des sources de l’Oracle empêche leur réutilisation comme sources actives. Firebase permet aussi de rétablir le build précédent `build-2026-12-10-002`.

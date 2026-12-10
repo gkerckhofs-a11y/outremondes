@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, type Browser, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { pool } from '../lib/db'
 import { digest, token } from '../lib/auth'
@@ -12,19 +13,83 @@ import { migrate } from '../lib/setup'
 import { closeTestPool, freePort, startCluster } from '../tests/cluster'
 import { makeFixtureActor } from '../tests/campagne-terrestre'
 
+const reference = process.env.PORTAIL_REFERENCE && resolve(process.env.PORTAIL_REFERENCE)
+const captures = process.env.PORTAIL_CAPTURES && resolve(process.env.PORTAIL_CAPTURES)
+
+async function startPortal(port: number, cwd = process.cwd()) {
+  const url = 'http://127.0.0.1:' + port
+  const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'],
+    { cwd, env: { ...process.env, APP_URL: url }, stdio: 'ignore' })
+  for (let i = 0; i < 80; i++) {
+    try { if ((await fetch(url + '/connexion')).ok) return app } catch {}
+    if (app.exitCode !== null) break
+    await delay(250)
+  }
+  app.kill()
+  throw Error('Le portail de recette ne répond pas.')
+}
+
+async function stopPortal(app?: ReturnType<typeof spawn>) {
+  if (!app || app.exitCode !== null || app.signalCode !== null) return
+  const exited = new Promise(resolve => app.once('exit', resolve))
+  app.kill()
+  await exited
+}
+
+async function loadImages(page: Page) {
+  for (const asset of await page.locator('.portal-home img').all()) {
+    await asset.scrollIntoViewIfNeeded()
+    await expect.poll(() => asset.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  }
+}
+
+async function measurePortal(browser: Browser, url: string, width: number, label: string) {
+  const runs = []
+  for (let trial = 0; trial < 3; trial++) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 })
+    try {
+      const page = await context.newPage()
+      await page.addInitScript(() => {
+        new PerformanceObserver(entries => {
+          document.documentElement.dataset.portalLcp = String(entries.getEntries().at(-1)?.startTime ?? '')
+        }).observe({ type: 'largest-contentful-paint', buffered: true })
+      })
+      await page.goto(url)
+      assert.equal(await page.locator('.portal-hero').evaluate(el => getComputedStyle(el).position), 'relative')
+      await page.evaluate(() => document.fonts.ready)
+      await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.portalLcp))).toBeGreaterThan(0)
+      const metrics = () => page.evaluate(() => ({
+        lcp: Number(document.documentElement.dataset.portalLcp),
+        images: (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+          .filter(entry => /\.(?:avif|png|svg|webp)$/.test(new URL(entry.name).pathname))
+          .reduce((sum, entry) => sum + entry.transferSize, 0),
+      }))
+      await page.waitForLoadState('networkidle')
+      const first = await metrics()
+      await loadImages(page)
+      const full = await metrics()
+      runs.push({ lcp: Math.round(first.lcp), initialBytes: first.images, fullBytes: full.images })
+      if (captures && trial === 0) {
+        await mkdir(captures, { recursive: true })
+        await page.evaluate(() => scrollTo(0, 0))
+        const image = await page.screenshot({ fullPage: true, animations: 'disabled' })
+        await sharp(image).resize({ width: Math.min(width, 1200) }).webp({ quality: 78 })
+          .toFile(join(captures, label + '-' + width + '.webp'))
+      }
+    } finally { await context.close() }
+  }
+  console.log(label, width, JSON.stringify(runs))
+}
+
 const cluster=await startCluster(),dir=await mkdtemp(join(tmpdir(),'outreciel-portail-')),port=await freePort(),base='http://127.0.0.1:'+port
 Object.assign(process.env,{CAMPAIGN_KIND:'test',DATABASE_URL:cluster.url,APP_URL:base,OUTREMONDES_LOCAL_DIR:dir,MAIL_MODE:'file'})
 let app:ReturnType<typeof spawn>|undefined
+let referenceApp:ReturnType<typeof spawn>|undefined
 try {
   await migrate()
   const actor=await makeFixtureActor('varkhan','Personnage de démonstration'),raw=token()
   await pool().query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,false,now()+interval '20 minutes')",[digest(raw),actor.id])
-  app=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p',String(port),'-H','127.0.0.1'],{env:process.env,stdio:'ignore'})
-  for(let i=0;i<80;i++){
-    try { if((await fetch(base+'/connexion')).ok)break }catch{}
-    if(i===79)throw Error('Le portail de recette ne répond pas.')
-    await delay(250)
-  }
+  app = await startPortal(port)
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--disable-dev-shm-usage']})
   try {
     const member=await browser.newContext({viewport:{width:1440,height:950}})
@@ -43,26 +108,51 @@ try {
       console.log('Illustrations créées sur un compte et une campagne de démonstration.')
     }else{
       const ctx=await browser.newContext()
-      for(const width of [390,1440]){
+      for(const width of [320,375,768,1024,1440]){
         const page=await ctx.newPage()
         await page.setViewportSize({width,height:900})
         await page.goto(base+'/')
-        for(const title of ['Un empire au crépuscule de sa grandeur','Une autre manière de vivre le jeu de rôle grandeur nature','Lorsque la rencontre s’achève, l’aventure continue','Trouvez votre place dans l’Imperium'])
-          await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible()
-        const nav=page.getByRole('navigation',{name:width===390?'Navigation mobile':'Navigation principale'})
-        if(width===390)await page.locator('.mobile-menu summary').click()
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Les Complaintes d’Outreciel')
+        await expect(page.locator('.portal-home h2')).toHaveText([
+          'Deux façons de jouer. Une seule histoire.', 'Un empire au bord du basculement',
+          'Quelle sera votre destinée ?', 'Sous quelle bannière marcherez-vous ?', 'Votre histoire commence ici',
+        ])
+        await expect(page.getByText('Un empire. Mille destinées. Une histoire à écrire.', { exact: true })).toBeVisible()
+        await expect(page.getByText(/Votre histoire ne s’arrête pas à la fin d’une rencontre|Lorsque la rencontre s’achève, l’aventure continue/)).toHaveCount(0)
+        const hero = page.locator('.portal-hero')
+        await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toHaveAttribute('href', '/inscription')
+        await expect(hero.getByRole('link', { name: 'Découvrir le jeu' })).toHaveAttribute('href', '/decouvrir')
+        await expect(hero.getByText(/Inscription gratuite.*18 ans et plus/)).toBeVisible()
+        await expect(page.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
+        await expect(page.locator('.portal-home a[href^="/carte"], .portal-home a[href^="/jeu"]')).toHaveCount(0)
+        await page.keyboard.press('Tab')
+        await expect(page.getByText('Aller au contenu')).toBeFocused()
+        const mobile = await page.locator('.mobile-menu summary').isVisible()
+        const nav = page.getByRole('navigation', { name: mobile ? 'Navigation mobile' : 'Navigation principale' })
+        if (mobile) await page.locator('.mobile-menu summary').click()
         await expect(nav.getByRole('link')).toHaveCount(5)
-        await expect(nav.getByRole('link',{name:'Accueil',exact:true})).toHaveAttribute('aria-current','page')
+        await expect(nav.getByRole('link', { name: 'Accueil', exact: true })).toHaveAttribute('aria-current', 'page')
         await expect(page.locator('.mast a[href="/connexion"]')).toBeVisible()
         await expect(page.locator('.mast a[href="/inscription"]')).toBeVisible()
-        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-        for(const asset of await page.locator('.portal-home picture img,.portal-pictures img').all()){
-          await asset.scrollIntoViewIfNeeded()
-          await expect.poll(()=>asset.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), String(width))
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /galerie-imperiale-1600\.webp$/)
+        for (const link of await page.locator('.house-row .house-cell').all()) {
+          const href = await link.getAttribute('href')
+          await expect(link.locator('img')).toHaveAttribute('src', '/art/' + href?.split('/').at(-1) + '.png')
+        }
+        await expect(page.locator('.house-row .house-cell')).toHaveCount(6)
+        await loadImages(page)
+        if (width === 375) {
+          const zoom = await ctx.newCDPSession(page)
+          // Simulate 200% browser zoom on a 640-pixel window: 320 CSS pixels at 2×.
+          await zoom.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 450, deviceScaleFactor: 2, mobile: false })
+          assert.ok(await page.evaluate(() => devicePixelRatio === 2 && document.documentElement.scrollWidth <= innerWidth + 1), 'zoom 200 %')
+          await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toBeVisible()
+          await zoom.detach()
         }
         await page.close()
       }
-      for(const path of ['/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/regles','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce']){
+      for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/regles','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce']){
         const resp=await fetch(base+path,{redirect:'manual'})
         assert.ok([303,307,308].includes(resp.status),path)
         const dest=new URL(resp.headers.get('location')!,base)
@@ -70,6 +160,29 @@ try {
         assert.equal(dest.searchParams.get('suite'),path)
       }
       const browse=await ctx.newPage()
+      await browse.goto(base)
+      await browse.locator('.portal-hero').getByRole('link', { name: 'Rejoindre l’aventure' }).click()
+      await expect(browse).toHaveURL(base + '/inscription')
+      await browse.goBack()
+      await browse.locator('.portal-hero').getByRole('link', { name: 'Découvrir le jeu' }).click()
+      await expect(browse).toHaveURL(base + '/decouvrir')
+      await expect(browse.locator('.portal-discovery-fresco figcaption')).toContainText('Illustration de l’univers')
+      await expect.poll(() => browse.locator('.portal-discovery-fresco img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      for (const path of ['/conditions', '/confidentialite', '/contact', '/atlas', '/connexion', '/maisons']) {
+        assert.equal((await fetch(base + path)).status, 200, path)
+      }
+      const account = randomUUID(), newcomer = token()
+      await pool().query("INSERT INTO accounts(id,email,alias,hash,terms,verified,kind) VALUES($1,$2,'Compte de démonstration','-','recette',true,'test')", [account, account + '@example.test'])
+      await pool().query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,false,now()+interval '20 minutes')", [digest(newcomer), account])
+      for (const [rawSession, destination] of [[raw, '/jeu'], [newcomer, '/accueil']]) {
+        await member.addCookies([{ name: 'om_session', value: rawSession, url: base }])
+        await game.goto(base)
+        const link = game.locator('.portal-hero').getByRole('link', { name: 'Ouvrir mon espace' })
+        await expect(link).toHaveAttribute('href', '/accueil')
+        await link.click()
+        await expect(game).toHaveURL(base + destination)
+      }
+      await member.addCookies([{ name: 'om_session', value: raw, url: base }])
       await browse.goto(base+'/atlas/ronce')
       await expect(browse.getByRole('heading',{name:'Ronce',exact:true})).toBeVisible()
       await expect(browse.locator('a[href^="/carte"],a[href^="/bibliotheque"]')).toHaveCount(0)
@@ -97,10 +210,25 @@ try {
       await expect(game.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link')).toHaveCount(7)
       await game.goto(base+'/bibliotheque/monde-9/p13')
       await expect(game.locator('figure.world-fresco img')).toBeVisible()
-      console.log('Portail 390 et 1440 px, accès directs, annuaire dynamique, Atlas, contact et espace membre vérifiés.')
+      console.log('Portail de 320 à 1440 px, accès directs, annuaire dynamique, Atlas, contact et espace membre vérifiés.')
+      if (reference) {
+        const referencePort = await freePort()
+        referenceApp = await startPortal(referencePort, reference)
+        for (const width of [375, 1440]) {
+          await measurePortal(browser, 'http://127.0.0.1:' + referencePort, width, 'avant')
+          await measurePortal(browser, base, width, 'apres')
+        }
+      }
+      await pool().query("INSERT INTO war_sites(fief,source) SELECT id,'Recette locale' FROM fiefs LIMIT 1")
+      await pool().query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
+      await browse.goto(base)
+      await expect(browse.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
+      await expect(browse.locator('.portal-home a[href^="/carte"]')).toHaveCount(0)
+      console.log('Cycle stratégique ouvert : pas de mention de préparation ni d’accès public ajouté.')
     }
   } finally {await browser.close()}
 } finally {
-  if(app && app.exitCode===null){const exited=new Promise(r=>app!.once('exit',r));app.kill();await exited}
+  await stopPortal(referenceApp)
+  await stopPortal(app)
   await closeTestPool(pool());await cluster.stop();await rm(dir,{recursive:true,force:true})
 }

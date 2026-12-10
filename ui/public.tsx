@@ -2,8 +2,6 @@ import { SacredBooks } from './sacred-books'
 import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
-import { warEnabled } from '../lib/war-command'
-import { latestCycle } from '../lib/economy-ledger'
 import {dynastyAge} from '../lib/dynasty-tree'
 import { publicWorlds } from '../lib/atlas'
 import { searchForm as foldSearch } from '../lib/lecture'
@@ -66,9 +64,8 @@ import {
   type Search,
 } from './shared'
 
-export async function Home({ a }: { a: Actor | null }) {
-  const db=pool()
-  return <PortalHome actor={a} strategyReady={!!(await warEnabled(db) && (await latestCycle(db))?.trading)}/>
+export function Home({ a }: { a: Actor | null }) {
+  return <PortalHome actor={a}/>
 }
 export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; q?: Search }) {
   const db = pool()

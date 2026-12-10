@@ -18,6 +18,7 @@ import './style.css'
 import './court.css'
 import './guerres.css'
 import './rencontres.css'
+import './portal.css'
 import './souffle.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
