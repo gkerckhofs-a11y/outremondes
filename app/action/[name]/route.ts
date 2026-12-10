@@ -1,3 +1,4 @@
+import { characterContext, characterHref } from '../../../lib/character-routes'
 import { oracleBudgetPath } from '../../../lib/oracle-budget'
 import { revelationAction, sendOracleMissive } from '../../../lib/oracle-revelations'
 import { completeOracleGeneration, oracleAction, oracleBudgetAction, type OracleGeneration } from '../../../lib/oracle-recipe'
@@ -84,6 +85,7 @@ import {
   redeem,
 } from '../../../lib/recruit'
 import { reviewSheet, saveSheet } from '../../../lib/characters'
+import { journalAction } from '../../../lib/character-chronicles'
 import { chooseWorld } from '../../../lib/reservations'
 import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding'
 import { publicHelp } from '../../../lib/help'
@@ -128,6 +130,21 @@ function localReturn(raw: string | undefined) {
   if (raw==='/contact' || authPaths.includes(raw || '')) return raw!
   return safePath(raw)
 }
+function withCharacterOrigin(path: string, referer: string | null, base: string) {
+  if (!referer) return path
+  try {
+    const source = new URL(referer)
+    const target = new URL(path, base)
+    if (source.origin !== base || target.origin !== base ||
+      source.searchParams.get('origine') !== 'personnage' ||
+      !characterContext(source.pathname, source.searchParams.get('vue'), 'personnage') ||
+      !characterContext(target.pathname, target.searchParams.get('vue'), 'personnage')) return path
+    target.searchParams.set('origine', 'personnage')
+    return target.pathname + target.search + target.hash
+  } catch {
+    return path
+  }
+}
 export async function POST(req: NextRequest, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params
   const requestOrigin=req.headers.get('origin')
@@ -159,7 +176,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
     for (const [key, value] of form) if (typeof value === 'string') f[key] = value
     for (const key of ['membres', 'nobles', 'maisons']) if (form.has(key)) f[key] = form.getAll(key).join(',')
     if (['connexion','connexion-google','inscrire'].includes(name) && f.suite) resume = safePath(f.suite)
-    back = localReturn(f.retour)
+    back = withCharacterOrigin(localReturn(f.retour), req.headers.get('referer'), responseOrigin)
     dest = back
     switch (name) {
       case 'contact':
@@ -272,6 +289,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await auraSaleAction(db,a,f)
               msg = 'Votre décision sur l’offre est enregistrée.'
               break
+            case 'journal-personnage': {
+              const sent = await journalAction(db, a, f)
+              dest = sent || (back.startsWith(characterHref('chroniques','journal')) ? back : characterHref('chroniques','journal') + '#journal')
+              msg = sent ? 'Souvenir envoyé par missive privée.' : f.operation === 'supprimer' ? 'Souvenir supprimé.' : 'Souvenir enregistré.'
+              break
+            }
             case 'aura-deces':
               await deathAction(db,a,f)
               msg = f.operation==='demander' ? 'Votre demande a été transmise à la Régie.' :
@@ -550,9 +573,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'fiche':
               await saveSheet(db, a, f)
-              dest =
-                '/personnage?etape=' +
-                Math.max(1, Math.min(4, (Number(f.étape) || 1) + (f.choix === 'suivant' ? 1 : 0)))
+              dest = f.étape ?
+                '/personnage?etape=' + Math.max(1, Math.min(4, (Number(f.étape) || 1) + (f.choix === 'suivant' ? 1 : 0))) :
+                back.startsWith('/personnage?etape=') ? back : characterHref('identite','modifier')
               break
             case 'examiner':
               await reviewSheet(db, a, f)
@@ -683,6 +706,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         if (generation) await completeOracleGeneration(generation)
       }
     }
+    dest = withCharacterOrigin(dest, req.headers.get('referer'), responseOrigin)
     const url = new URL(dest, responseOrigin)
     url.searchParams.set('info', msg)
     const response = wantsJson

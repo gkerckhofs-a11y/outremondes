@@ -121,7 +121,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     const saved = await db.query('UPDATE people SET sheet=$2,published=$3,revision=revision+1 WHERE id=$1 AND revision=$4', [
       p.id,
       revised,
-      'publication' in f || 'présentation' in f ? f.publication === 'oui' : p.published,
+      f.modifierPublication === 'oui' || 'publication' in f ? f.publication === 'oui' : p.published,
       p.revision,
     ])
     requireThat(saved.rowCount === 1, 'revision_obsolète', 'Votre fiche a changé. Rechargez-la avant de réessayer.')

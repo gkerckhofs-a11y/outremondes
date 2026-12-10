@@ -1,3 +1,5 @@
+import { characterContext, characterHref, characterReturn } from '../../lib/character-routes'
+import { PersonalToolContext } from '../../ui/character-dossier'
 import { OracleBudgetOffice } from '../../ui/oracle-budget'
 import { OracleRevelations } from '../../ui/oracle-revelations'
 import { OracleRecipe } from '../../ui/oracle-recipe'
@@ -7,7 +9,7 @@ import { publicPortalPath } from '../../lib/portal-access'
 import { Discover, Contact } from '../../ui/portal'
 import { Casting, CastingOffice, Crown } from '../../ui/casting'
 import { HousePalace } from '../../ui/house-palace'
-import { Today, Career, CourtHub } from '../../ui/player-home'
+import { Today, CourtHub } from '../../ui/player-home'
 import { member } from '../../lib/politics'
 import { Auctions } from '../../ui/auctions'
 import { PremiumOffice } from '../../ui/premium-office'
@@ -88,7 +90,7 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','page','origine','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset'].includes(k))
           suite.set(k,v.slice(0,220))
       }
       redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
@@ -160,6 +162,7 @@ export default async function Screen({ params, searchParams }: Props) {
           />
         )
       case 'personnage':
+        if (id) notFound()
         return <Character a={privatePage()} q={q} />
       case 'jeu':
         if (id==='oracle' && !third) return <OracleRecipe a={privatePage()} q={q}/>
@@ -167,7 +170,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (!id) return <Today a={privatePage()}/>
         if(id==='casting' && !third)return <Casting a={privatePage()} q={q}/>
         if (id === 'correspondances') return <Politics a={privatePage()} q={{...q,vue:'lettre',dossier:''}}/>
-        if (id === 'metier') return <Career a={privatePage()}/>
+        if (id === 'metier') { privatePage(); redirect(characterHref('carriere')) }
         if (id === 'vie-imperiale' || id === 'recherche') {
           const who = privatePage()
           if (!await member(pool(),who.id)) redirect('/accueil')
@@ -299,8 +302,15 @@ export default async function Screen({ params, searchParams }: Props) {
       !(route === 'jeu' && id === 'ma-maison' && third === 'lignage'))
   )
     notFound()
+  const pathName = '/'+path.join('/')
+  const personal = characterContext(pathName, q.vue, q.origine)
+  const returnTab = characterReturn(pathName, q.origine)
   return (
     <>
+      {a && personal && <PersonalToolContext a={a} tab={personal}/>}
+      {a && returnTab && <nav aria-label="Retour au personnage" className="wrap">
+        <a href={characterHref(returnTab)}>Retour à mon personnage</a>
+      </nav>}
       {(q.erreur || q.info) && (
         <p
           className={'wrap notice ' + (q.erreur ? 'error' : '')}

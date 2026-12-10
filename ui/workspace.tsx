@@ -1,8 +1,11 @@
+import { characterHref } from '../lib/character-routes'
+import { oracleReader } from '../lib/oracle-recipe'
+import { revelationAccess } from '../lib/oracle-revelations'
 import { AuraSalesDesk } from './aura-sales'
 import { warEnabled } from '../lib/war-command'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { activityPoints } from '../lib/individual-pa'
-import { auraBalance, auraEnabled, auraHistory } from '../lib/aura'
+import { auraBalance, auraEnabled, auraHistory, ownAuraReservations } from '../lib/aura'
 import { ownAuraRadiance } from '../lib/aura-radiance'
 import { ownDeathRequest } from '../lib/aura-death'
 import { distributionOffice } from '../lib/individual-distribution'
@@ -10,10 +13,9 @@ import { creditLetterDesk } from '../lib/individual-credit'
 import { individualModule } from '../lib/individual-modules'
 import { explorationSiteOffice } from '../lib/exploration-sites'
 import { ActivityBalance, argentierDesk } from './individual-treasury'
-import { houseRoom } from '../lib/court'
 import { rankLabel } from '../lib/identity'
 import { helpReply } from '../lib/help'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { editionImageList, type EditionImage } from '../lib/edition-images'
@@ -39,7 +41,7 @@ import {
   type Search,
 } from './shared'
 
-export async function Terminal({ a, section }: { a: Actor; section?: string }) {
+export async function Terminal({ a, section, personal }: { a: Actor; section?: string; personal?: 'nexus' | 'patrimoine' | 'cloture' }) {
   const db = pool(),
     p = await getPerson(db, a.id)
   if (section === 'notifications') {
@@ -76,7 +78,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
       </Page>
     )
   }
-  if(p?.state==='historique' && await auraEnabled(db) &&
+  if(p?.state==='historique' &&
     await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[p.id])) {
     const [history,request]=await Promise.all([auraHistory(db,a,p.id),ownDeathRequest(db,a,p.id)])
     return <Page title="Archives de mon Nexus" kicker={p.sheet.nom}>
@@ -100,20 +102,79 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
         </Panel>
       </Page>
     )
-  const h = (await one(db, 'SELECT * FROM houses WHERE id=$1', [p.house]))!
-  const room = await houseRoom(db,h.id)
+  if (!personal) redirect(characterHref(await auraEnabled(db) ? 'nexus' : 'patrimoine'))
+  if (personal === 'cloture') {
+    if (!await auraBalance(db, a, p.id)) return <Panel title="Clôture du Nexus"><Empty>La démarche est indisponible.</Empty></Panel>
+    const deathRequest = await ownDeathRequest(db, a, p.id)
+    return <Panel title="Décès du personnage et clôture du Nexus">
+        <p>Une mention « décédé » sur la fiche est descriptive. Seule une demande explicite suivie d’une validation motivée par la Régie reconnaît le décès.</p>
+        <p>Une fois reconnu, le décès clôt le Nexus : l’Aura restante retourne au Souffle, les récompenses acquises mais non versées sont perdues. Une mise déjà déposée reste valable pour le scrutin en cours. Les biens et les titres suivent leurs procédures propres.</p>
+        {deathRequest?.state==='requested' ? <>
+          <p>Demande envoyée le {new Date(deathRequest.requested_at).toLocaleString('fr-BE')} · en attente de décision.</p>
+          <Form action="aura-deces" back={characterHref('identite', 'cloture')} values={{operation:'retirer',personne:p.id}}>
+            <Btn quiet>Retirer ma demande</Btn>
+          </Form>
+        </> : <>
+          {deathRequest?.state==='rejected' && <p>Demande refusée par la Régie : {deathRequest.reason}</p>}
+          <Form action="aura-deces" back={characterHref('identite', 'cloture')} values={{operation:'demander',personne:p.id}}>
+            <Area label="Contexte du décès (facultatif)" name="note" max={1000}/>
+            <label><input type="checkbox" name="confirmation" value="oui" required/> Je demande la reconnaissance du décès de mon personnage et comprends les conséquences sur son Aura.</label>
+            <Btn>Demander la reconnaissance</Btn>
+          </Form>
+        </>}
+      </Panel>
+  }
   const economicPilot = await economyTest(db)
   const cycle = economicPilot ? await latestCycle(db) : undefined
-  const my = await rows(db,'SELECT goods FROM grants WHERE beneficiary=$1',[p.id])
-  const [wallet, points, office, letters] = await Promise.all([
+  const aura = await auraBalance(db, a, p.id)
+  if (personal === 'nexus') {
+    const [auraEntries, reserves, radiance, oracle, revelations] = await Promise.all([
+      aura ? auraHistory(db, a, p.id) : [],
+      aura && aura.reserved > 0 ? ownAuraReservations(db, a, p.id) : [],
+      aura ? ownAuraRadiance(db, a, p.id) : null,
+      oracleReader(db, a), revelationAccess(db, a),
+    ])
+    return <>
+      {!aura && <Panel title="Mon Aura"><Empty>Le registre de l’Aura est indisponible.</Empty></Panel>}
+      {aura && <Panel title="Mon Aura">
+        <p><strong>{aura.available} points d’Aura disponibles</strong> · {aura.reserved} réservés · {aura.total} au total</p>
+        <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
+        {process.env.OUTRECIEL_V51_EDITORIAL === '1' &&
+          <p><a href="/bibliotheque/monde-10">Lire le Livre du Nexus</a></p>}
+        {radiance && <p>Rayonnement publié : <strong>{radiance.tier}</strong> · cycle {radiance.cycle},
+          le {new Date(radiance.publishedAt).toLocaleDateString('fr-BE')}.
+          {radiance.nextThreshold !== null && <> Prochain palier à {radiance.nextThreshold} points
+            ({radiance.pointsToNext} à acquérir au solde actuel).</>}
+        </p>}
+        <details><summary>Historique privé · 100 dernières écritures</summary>
+          {auraEntries.length ? <ul>{auraEntries.map(entry => <li key={entry.id}>
+            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} points d’Aura
+          </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
+        </details>
+      </Panel>}
+      {aura && <Panel title="Mes engagements ouverts">
+        {reserves.length ? <ul className="personal-register">{reserves.map(entry => <li key={entry.reference}>
+          <strong>{entry.amount} points réservés</strong> · {new Date(entry.created_at).toLocaleDateString('fr-BE')}
+          <small>Référence · {entry.reference}</small>
+        </li>)}</ul> : <Empty>Aucune réservation d’Aura en cours.</Empty>}
+      </Panel>}
+      {aura && <AuraSalesDesk person={{id:p.id,house:p.house,account:a.id}} cycle={cycle} points={aura.available}/>}
+      {(oracle || revelations) && <Panel title="L’Oracle">
+        <nav className="actions" aria-label="Accès à l’Oracle">
+          {oracle && <><a href="/jeu/oracle?origine=personnage">Interroger l’Oracle</a><a href="/jeu/oracle?vue=versets&origine=personnage">Mon recueil</a></>}
+          {revelations && <a href="/bibliotheque/revelations?origine=personnage">Livre des Révélations</a>}
+        </nav>
+      </Panel>}
+    </>
+  }
+
+  const [my, wallet, points, office, letters] = await Promise.all([
+    rows(db, 'SELECT goods FROM grants WHERE beneficiary=$1', [p.id]),
     cycle ? available(db, personalAccount(p.id), 'C') : null,
-    cycle ? activityPoints(db, cycle.number, p.id) : null,
+    cycle && !aura ? activityPoints(db, cycle.number, p.id) : null,
     economicPilot ? distributionOffice(db, a) : null,
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
-  const [aura, auraEntries, radiance, deathRequest] = await Promise.all([
-    auraBalance(db, a, p.id), auraHistory(db, a, p.id), ownAuraRadiance(db, a, p.id),
-    auraEnabled(db).then(enabled=>enabled?ownDeathRequest(db,a,p.id):null)])
   const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
   const canBrowsePossessions = economicPilot && Boolean(
     await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
@@ -128,8 +189,7 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
     explorationSiteOffice(db,a),
   ]) : [null, null, null]
   const landPilot = economicPilot && await warEnabled(db)
-  return <Page title={aura ? 'Mon Nexus · patrimoine' : 'Mon patrimoine'} kicker={p.sheet.nom} room={room}>
-      <p><a href="/personnage">Retour à mon personnage</a></p>
+  return <>
           <Panel title="Dotation et bourse">
             {wallet !== null && <p className="eco-figure"><strong>{wallet}</strong> <small>{wallet === 1 ? 'crédit personnel disponible' : 'crédits personnels disponibles'}</small></p>}
             {points && <ActivityBalance points={points} />}
@@ -143,52 +203,19 @@ export async function Terminal({ a, section }: { a: Actor; section?: string }) {
             </details>
             {economicPilot && <a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a>}
           </Panel>
-      {aura && <Panel title="Mon Aura">
-        <p><strong>{aura.available} points d’Aura disponibles</strong> · {aura.reserved} réservés · {aura.total} au total</p>
-        <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
-        {process.env.OUTRECIEL_V51_EDITORIAL === '1' &&
-          <p><a href="/bibliotheque/monde-10">Lire le Livre du Nexus</a></p>}
-        {radiance && <p>Rayonnement publié : <strong>{radiance.tier}</strong> · cycle {radiance.cycle},
-          le {new Date(radiance.publishedAt).toLocaleDateString('fr-BE')}.
-          {radiance.nextThreshold !== null && <> Prochain palier à {radiance.nextThreshold} points
-            ({radiance.pointsToNext} à acquérir au solde actuel).</>}
-        </p>}
-        <details><summary>Historique privé</summary>
-          {auraEntries.length ? <ul>{auraEntries.map(entry => <li key={entry.id}>
-            {new Date(entry.created_at).toLocaleString('fr-BE')} · {entry.label} · {Number(entry.delta)>0?'+':''}{entry.delta} points d’Aura
-          </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
-        </details>
-      </Panel>}
-      {aura && <AuraSalesDesk person={{id:p.id,house:p.house,account:a.id}} cycle={cycle} points={aura.available}/>}
-      {aura && <Panel title="Décès du personnage et clôture du Nexus">
-        <p>Une mention « décédé » sur la fiche est descriptive. Seule une demande explicite suivie d’une validation motivée par la Régie reconnaît le décès.</p>
-        <p>Une fois reconnu, le décès clôt le Nexus : l’Aura restante retourne au Souffle, les récompenses acquises mais non versées sont perdues. Une mise déjà déposée reste valable pour le scrutin en cours. Les biens et les titres suivent leurs procédures propres.</p>
-        {deathRequest?.state==='requested' ? <>
-          <p>Demande envoyée le {new Date(deathRequest.requested_at).toLocaleString('fr-BE')} · en attente de décision.</p>
-          <Form action="aura-deces" back="/jeu/patrimoine" values={{operation:'retirer',personne:p.id}}>
-            <Btn quiet>Retirer ma demande</Btn>
-          </Form>
-        </> : <>
-          {deathRequest?.state==='rejected' && <p>Demande refusée par la Régie : {deathRequest.reason}</p>}
-          <Form action="aura-deces" back="/jeu/patrimoine" values={{operation:'demander',personne:p.id}}>
-            <Area label="Contexte du décès (facultatif)" name="note" max={1000}/>
-            <label><input type="checkbox" name="confirmation" value="oui" required/> Je demande la reconnaissance du décès de mon personnage et comprends les conséquences sur son Aura.</label>
-            <Btn>Demander la reconnaissance</Btn>
-          </Form>
-        </>}
-      </Panel>}
       <nav className="player-local" aria-label="Mes outils disponibles">
         {canBrowsePossessions && <a href="/jeu/possessions">Mes possessions</a>}
-        {canBrowseTravel && <a href="/jeu/voyages">Mes voyages</a>}
-        {canBrowseExploration && <a href="/jeu/exploration">Mon carnet d’exploration</a>}
+        {cycle && <a href="/jeu/possessions?vue=echanges">Mes transactions</a>}
+        {canBrowseTravel && <a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
+        {canBrowseExploration && <a href="/jeu/exploration?origine=personnage">Mon carnet d’exploration</a>}
         {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
         {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
         {siteOffice?.sites.some(s=>s.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
         {landPilot && <a href="/jeu/armees">Mes armées</a>}
-        {await individualModule(db,'ateliers') && <a href="/jeu/ateliers">Mon atelier et mon grimoire</a>}
-        {await individualModule(db,'santé') && <a href="/jeu/sante">Santé de mon personnage</a>}
+        {await individualModule(db,'ateliers') && <a href="/jeu/ateliers?origine=personnage">Mon atelier et mon grimoire</a>}
+        {await individualModule(db,'santé') && <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>}
       </nav>
-    </Page>
+    </>
 }
 export async function Recruiting({ a }: { a: Actor }) {
   const db = pool(),

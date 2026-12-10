@@ -56,7 +56,7 @@ export function PlayerFrame({
       </>
     )
   const palace=palaceContext(path,query,player.house)
-  const current = palace?'house':playerSection(path, query.get('vue'), player.house)
+  const current = palace?'house':playerSection(path, query.get('vue'), player.house, query.get('origine'))
   const available = destinations.filter(d => d.id !== 'oracle' || player.oracle)
   const mobileCount = player.oracle ? 5 : 4
   const section = available.find((d) => d.id === current)

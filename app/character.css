@@ -1,0 +1,122 @@
+.personal-dossier {
+  padding-top: 1.15rem;
+}
+
+.personal-tool-header {
+  padding-top: 1.15rem;
+}
+
+.personal-header {
+  margin-bottom: 1.6rem;
+}
+
+.personal-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .85rem 1.25rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #f7eedc;
+  background: linear-gradient(117deg, #25394c, #111e2c 80%);
+  border: 1px solid #9a794f;
+  border-bottom: 2px solid #bd9b64;
+  border-radius: .6rem .6rem 0 0;
+}
+
+.personal-name, .personal-indicators, .personal-shortcuts { min-width: 0; }
+.personal-name h1, .personal-name .personal-display-name {
+  font: 600 clamp(2.15rem, 5vw, 3.9rem)/.98 'Cormorant Garamond', Georgia, serif;
+  color: #fff3da;
+  margin: .25rem 0 .45rem;
+  overflow-wrap: anywhere;
+}
+.personal-name p { margin: 0; }
+.personal-name .eyebrow { color: #dfc395; }
+.personal-portrait {
+  width: clamp(3.2rem, 11vw, 7rem);
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  border: 1px solid #8e7655;
+  background: #192b3b;
+  border-radius: .25rem;
+  overflow: hidden;
+  color: #e4c994;
+  font-size: 1.8rem;
+}
+.personal-portrait .portrait { width: 100%; height: 100%; object-fit: cover; margin: 0; border: 0; }
+.personal-arms .emblem { width: clamp(2.5rem, 9vw, 6rem); height: auto; margin: 0; }
+.personal-indicators, .personal-shortcuts {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.personal-indicators a, .personal-shortcuts a { color: #f5dfb6; }
+.personal-indicators a { font-size: .95rem; }
+.personal-indicators strong { color: #fff3da; font-variant-numeric: tabular-nums; }
+.personal-shortcuts a { padding-block: .35rem; }
+.personal-header-compact .personal-banner { padding-block: .65rem; }
+.personal-header-compact .personal-portrait { width: 2.8rem; }
+.personal-header-compact .personal-display-name { font-size: clamp(1.75rem,4vw,2.4rem); }
+.personal-header-compact .personal-arms .emblem { max-width: 2.6rem; }
+.personal-tabs {
+  background: #faf4e9;
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(7.4rem,1fr));
+  border: 1px solid #c9b797;
+  border-top: 0;
+  border-radius: 0 0 .6rem .6rem;
+  padding: .3rem;
+  gap: .22rem;
+}
+.personal-tabs a {
+  display: flex;
+  gap: .4rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .35rem;
+  color: #344156;
+  text-decoration: none;
+  border-radius: .35rem;
+  border: 1px solid transparent;
+}
+.personal-tabs a:hover { background: #eddcbb; }
+.personal-tabs a[aria-current="page"] { color: #fff3dc; background: #263b51; border-color: #263b51; font-weight: 600; }
+.personal-tabs a:focus-visible { outline: 2px solid #8d632f; outline-offset: 2px; }
+.personal-facts, .personal-family > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); gap: .75rem; }
+.personal-facts dd { margin: 0; }
+.personal-facts dt { font-weight: 600; }
+.personal-family { text-align: center; margin: 0 0 1.2rem; }
+.personal-family > div > section { border-top: 1px solid #ae9167; padding: .5rem; background: #f7eddd; }
+.personal-family ul { list-style: none; padding: 0; }
+.personal-family small { color: #574637; }
+.personal-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.personal-timeline, .personal-register, .personal-journal { list-style: none; margin: 1rem 0; padding: 0; }
+.personal-timeline { margin-inline-start: .45rem; border-inline-start: 1px solid #9f7d4d; }
+.personal-timeline li { position: relative; padding: 0 0 1rem 1.25rem; }
+.personal-timeline li::before {
+  content: '';
+  position: absolute;
+  width: .55rem;
+  aspect-ratio: 1;
+  background: #785629;
+  border-radius: 50%;
+  inset-inline-start: -.3rem;
+  top: .44rem;
+}
+.personal-timeline h3 { margin: .2rem 0; }
+.personal-register li + li { margin-top: .75rem; }
+.personal-register time, .personal-register small { display: block; overflow-wrap: anywhere; }
+.personal-journal-actions { display: grid; gap: .4rem; }
+.personal-journal-actions summary { cursor: pointer; min-height: 32px; }
+@media (max-width: 550px) {
+  .personal-banner { gap: .65rem; }
+  .personal-indicators, .personal-shortcuts { grid-column: 1 / -1; gap: .35rem .7rem; }
+  .personal-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .personal-tabs a { font-size: .9rem; }
+}
+@media print {
+  .personal-dossier, .personal-tool-header { display: none !important; }
+}

@@ -1,3 +1,5 @@
+import { characterContext } from './character-routes'
+
 export const destinations = [
   {
     id: 'today',
@@ -42,13 +44,6 @@ export const destinations = [
     icon: 'M2 8l10-6 10 6z M5 10v8m5-8v8m4-8v8m5-8v8 M2 21h20',
   },
   {
-    id: 'job',
-    label: 'Mon métier',
-    short: 'Métier',
-    href: '/jeu/metier',
-    icon: 'M2 7h20v13H2z M8 7V4h8v3 M2 11l10 3 10-3',
-  },
-  {
     id: 'map',
     label: 'Carte stratégique',
     short: 'Carte',
@@ -64,7 +59,8 @@ export const destinations = [
   },
 ] as const
 
-export function playerSection(path: string, view: string | null, ownHouse: string) {
+export function playerSection(path: string, view: string | null, ownHouse: string, origin?: string | null) {
+  if (characterContext(path, view, origin)) return 'person'
   const [, root, sub, child] = path.split('/')
   if (root === 'jeu') {
     if (!sub) return 'today'
@@ -81,14 +77,14 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
     )
       return {
         correspondances: 'mail',
-        metier: 'job',
+        metier: 'person',
         'ma-maison': 'house',
         'vie-imperiale': 'court',
         notifications: 'updates',
         rencontres: 'court',
       }[sub]
-    if (['professions', 'ateliers', 'sante', 'exploration', 'illustrations-militaires'].includes(sub))
-      return 'job'
+    if (sub === 'illustrations-militaires') return 'house'
+    if (['professions', 'ateliers', 'sante', 'exploration'].includes(sub)) return 'off'
     if (
       ['table-de-guerre', 'armees', 'flottilles', 'alliances-militaires', 'chroniques-militaires'].includes(
         sub,

@@ -80,8 +80,7 @@ try {
     }
     const desk = '/jeu/professions', tab = (v: string) => desk + '?vue=' + v
     await p.goto('/jeu')
-    await p.getByRole('navigation',{name:'Mes raccourcis'}).getByRole('link',{name:'Mon métier'}).click()
-    await p.getByRole('link', { name: 'Ouvrir mes activités professionnelles' }).click()
+    await p.getByRole('navigation',{name:'Mes raccourcis'}).getByRole('link',{name:'Mes activités professionnelles'}).click()
     await expect(p.getByRole('heading', { name: 'Comptoirs professionnels' })).toBeVisible()
     await p.getByRole('combobox', { name: 'Compétence', exact: true }).selectOption('ARTS')
     await p.getByRole('button', { name: 'Filtrer' }).click()

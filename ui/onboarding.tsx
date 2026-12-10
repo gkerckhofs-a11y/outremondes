@@ -1,8 +1,9 @@
 import { FamilyLinkPreview } from './family-link-preview'
 import {performerBrief} from '../lib/dynasty-casting'
-import { auraEnabled } from '../lib/aura'
 import { ownDeathRequest } from '../lib/aura-death'
-import { entryUrl } from '../lib/profession-guide'
+import { publicFamily } from '../lib/community'
+import { ActiveCharacter, ArchivedCharacter } from './character-dossier'
+import { characterHref } from '../lib/character-routes'
 import { member } from '../lib/politics'
 import { houseRoom } from '../lib/court'
 import { Armorial } from './armorial'
@@ -647,14 +648,8 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   const db = pool(),
     p = await getPerson(db, a.id),
     s = await seat(db, a.id)
-  if (p?.state === 'historique' && await auraEnabled(db) &&
-      (await ownDeathRequest(db, a, p.id))?.state === 'recognized') {
-    return <Page title={p.sheet.nom} kicker="Mon personnage">
-      <Panel title="Décès reconnu">
-        <LinkBtn href="/jeu/patrimoine">Consulter les archives de mon Nexus</LinkBtn>
-      </Panel>
-    </Page>
-  }
+  if (p?.state === 'historique' && (await ownDeathRequest(db, a, p.id))?.state === 'recognized')
+    return ArchivedCharacter({a,p,q})
   const cast=await performerBrief(db,a.id)
   if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier de jeu confidentiel</a></p></Panel></Page>
   if (!s || !p)
@@ -670,52 +665,11 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
     step = Math.max(1, Math.min(4, parseInt(q.etape) || 1)),
     labels = ['Identité', 'Histoire et famille', 'Métier et rumeurs', 'Relecture']
   const declaration = step === 4 ? await latestDeclaration(db, p.id) : null
-  if (p.state === 'actif') {
-    const h = await one(db, 'SELECT name,listed,state FROM houses WHERE id=$1', [p.house])
-    const title = await one(db, 'SELECT 1 FROM titles WHERE person=$1 AND ended_at IS NULL', [p.id])
-    const tab = q.onglet || 'fiche'
-    if (tab==='patrimoine') redirect('/jeu/patrimoine')
-    const patrimonyLabel = await auraEnabled(db) ? 'Mon Nexus' : 'Patrimoine'
-    const tabs = [['fiche','Fiche'],['modifier','Modifier ma fiche'],['competences','Compétences'],['patrimoine',patrimonyLabel],['titres','Titres'],['famille','Famille']]
-    if (!tabs.some(([key])=>key===tab)) notFound()
-    return (
-      <Page title={sh.nom} kicker="Mon personnage">
-        <nav className="player-local" aria-label="Mon dossier">{tabs.map(([key,label])=><a key={key} href={key==='patrimoine'?'/jeu/patrimoine':'/personnage?onglet='+key} aria-current={tab===key?'page':undefined}>{label}</a>)}</nav>
-        {tab==='fiche' && (          <Panel title="Fiche personnelle">
-            <Portrait id={sh.portrait} name={sh.nom} />
-            <h3>
-              {h?.name}
-              {title ? ' · ' + rankLabel(h?.state === 'historique' ? 'DUC' : 'LORD', sh.formeAdresse) : ''}
-            </h3>
-            <p>
-              {sh.origine} · {catalogue.jobs.find((j) => j.id === p.profession)?.name}
-            </p>
-            <p>{sh.présentation}</p>
-            <IdentityDetails identity={sh} />
-            <p>Croyance · {sh.croyance || 'Non renseignée'}</p>
-            <p>Fonction de ban · {sh.ban || 'Aucune'}</p>
-            <h3>Fiche privée</h3>
-            <p>{sh.histoire}</p>
-            <p>Ambition · {sh.ambition}</p>
-            {sh.prétention && <p>Prétention examinée · {sh.prétention}</p>}
-            <details>
-              <summary>Mes trois rumeurs</summary>
-              {[1, 2, 3].map((i) => (
-                <p key={i}>
-                  {sh['cercle' + i]} · {sh['rumeur' + i]}
-                </p>
-              ))}
-            </details>
-            {p.published && h?.listed ? (
-              <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>
-            ) : (
-              <p>Votre fiche RP est privée.</p>
-            )}
-          </Panel>
-          )}
-          {tab==='competences' && <Panel title="Compétences"><ul>{p.skills.map((id:string)=><li key={id}><a href={entryUrl('competences',id)}>{skills.get(id)?.name || id}</a></li>)}</ul><a href="/jeu/metier">Mon métier</a></Panel>}
-          {tab==='modifier' && <Panel title="Modifier ma fiche">
-            <Form action="fiche" back="/personnage?onglet=modifier" values={{ revision: p.revision }}>
+  if (p.state === 'actif') return <ActiveCharacter a={a} p={p} q={q}
+    nobility={<PrivateNobility person={p.id} home={p.house} edit/>}
+    family={<FamilyForms a={a} p={p}/>}
+    edit={<Panel title="Modifier mon identité">
+            <Form action="fiche" back={characterHref('identite','modifier')} values={{ revision: p.revision, modifierPublication: 'oui' }}>
               <Input label="Nom du personnage" name="nom" value={sh.nom} required max={80} />
               <p>Indiquez le nom utilisé en jeu. Votre titre est affiché séparément.</p>
               <Input name="naissance" label="Année de naissance RP (facultative)" value={sh.naissance} />
@@ -741,15 +695,11 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 />
                 Autoriser la publication de ma fiche RP.
               </label>
-              <Btn>Enregistrer</Btn>
+              <div className="actions"><Btn>Enregistrer</Btn><a href={characterHref('identite')}>Annuler</a></div>
             </Form>
-            <ImageForm back="/personnage" />
+            <ImageForm back={characterHref('identite','modifier')} />
           </Panel>}
-        {tab==='titres' && <PrivateNobility person={p.id} home={p.house} edit />}
-        {tab==='famille' && <><a href="/jeu/ma-maison/lignage">Arbre généalogique de ma Maison</a><FamilyForms a={a} p={p} /></>}
-      </Page>
-    )
-  }
+  />
   if (!['brouillon', 'correction', 'refusé'].includes(p.state))
     return (
       <Page title={sh.nom || 'Mon personnage'} kicker="Fiche en cours">
@@ -950,7 +900,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   )
 }
 async function FamilyForms({ a, p }: { a: Actor; p: R }) {
-  const back=p.state==='actif'?'/personnage?onglet=famille':'/personnage?etape=2'
+  const back=p.state==='actif'?characterHref('lignage'):'/personnage?etape=2'
   const db = pool(),
     others = await rows(
       db,
@@ -963,9 +913,15 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
     `SELECT f.*,coalesce(c.version,1) version,coalesce(pa.sheet->>'nom','Compagnon') nom_a,coalesce(pb.sheet->>'nom','Compagnon') nom_b FROM family f LEFT JOIN family_cases c ON c.link=f.id JOIN people pa ON f.a=pa.id JOIN people pb ON f.b=pb.id WHERE f.a=$1 OR f.b=$1`,
     [p.id],
   )
+  const visible = p.state === 'actif' ? await publicFamily(db, p.id, true, true) : []
+  const recognizedParents = new Set(visible.filter(l => l.b===p.id && ['filiation','adoption'].includes(l.kind)).map(l=>l.a))
+  const siblings = new Map(visible.filter(l=>l.b!==p.id && recognizedParents.has(l.a) &&
+    ['filiation','adoption'].includes(l.kind)).map(l=>[l.b,l.nom_b]))
   return (
     <Panel title="Famille et lignage">
-      <nav className="actions"><a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
+      {p.state === 'actif' && <FamilyCircle person={p} links={links} siblings={siblings}/>}
+      <nav className="actions">{p.state === 'actif' && <a href="/jeu/ma-maison/lignage">Lignage de ma Maison</a>}
+        <a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
         <a href="/jeu/lignages">Explorer l’Atelier des lignages</a></nav>
       <p>
         Chaque personne choisit librement son lien. Une proposition en attente laisse la fondation
@@ -1012,4 +968,28 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
       ))}
     </Panel>
   )
+}
+
+function FamilyCircle({ person, links, siblings }: { person: R; links: R[]; siblings: Map<string,string> }) {
+  const groups = [
+    { label: 'Parents', personFirst: false, kinds: ['filiation','adoption'] },
+    { label: 'Unions et concubinages', personFirst: undefined, kinds: ['union','concubinage'] },
+    { label: 'Enfants', personFirst: true, kinds: ['filiation','adoption'] },
+  ] as const
+  const recognized = links.filter(link=>link.state==='reconnu')
+  return <section aria-label="Mon cercle familial" className="personal-family">
+    <h3>{person.sheet.nom}</h3>
+    <div>{groups.map(({ label, personFirst, kinds }) => {
+      const relatives = recognized.filter(l=>(kinds as readonly string[]).includes(l.kind) &&
+        (personFirst===undefined || (l.a===person.id)===personFirst))
+      return <section key={label}><h4>{label}</h4>
+        {relatives.length ? <ul>{relatives.map(relative=><li key={relative.id}>
+          {relative.a===person.id ? relative.nom_b : relative.nom_a} <small>· {relative.kind==='union'?'Mariage':relative.kind}</small>
+        </li>)}</ul> : <p>Aucun lien reconnu.</p>}
+      </section>
+    })}
+    {siblings.size > 0 && <section><h4>Fratrie attestée</h4>
+      <ul>{[...siblings].map(([id,name])=><li key={id}>{name}</li>)}</ul>
+    </section>}</div>
+  </section>
 }

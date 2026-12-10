@@ -4,12 +4,13 @@ import { dailyAgenda, type DailyItem } from '../lib/daily-agenda'
 import { houseRoom } from '../lib/court'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { auraBalance } from '../lib/aura'
-import { rankLabel } from '../lib/identity'
+import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { individualModule } from '../lib/individual-modules'
 import { member } from '../lib/politics'
 import { oraclePath, oracleReader } from '../lib/oracle-recipe'
 import { catalogue, skills } from '../lib/catalogue'
 import { entryUrl, jobNotes } from '../lib/profession-guide'
+import { JobPortrait } from './job-portrait'
 import { Empty, Page, Panel, Portrait } from './shared'
 const date = new Intl.DateTimeFormat('fr-BE', {
   dateStyle: 'medium',
@@ -38,7 +39,7 @@ export async function Today({ a }: { a: Actor }) {
     houseRoom(db, p.house),
     one(
       db,
-      "SELECT h.state,p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait FROM people p JOIN houses h ON h.id=p.house WHERE p.account=$1",
+      "SELECT p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               act.details->>'rang' rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house WHERE p.account=$1",
       [a.id],
     ),
     dailyAgenda(db, a.id, p.house, pilot),
@@ -50,7 +51,7 @@ export async function Today({ a }: { a: Actor }) {
     auraBalance(db, a, p.person),
     oracleReader(db,a),
   ])
-  const title = p.lord ? rankLabel(profile?.state === 'historique' ? 'DUC' : 'LORD', profile?.address) : ''
+  const title = p.lord ? recognizedHouseTitle(p.house, profile?.kind, profile?.rank, profile?.address) : ''
   return (
     <Page
       title="Aujourd’hui"
@@ -90,7 +91,7 @@ export async function Today({ a }: { a: Actor }) {
       </Panel>
       <nav className="actions" aria-label="Mes raccourcis">
         <a href="/jeu/ma-maison">Ma Maison</a>
-        <a href="/jeu/metier">Mon métier</a>
+        {pilot && <a href="/jeu/professions?origine=personnage">Mes activités professionnelles</a>}
         <a href="/personnage">Mon personnage</a>
       </nav>
     </Page>
@@ -102,31 +103,36 @@ export async function Career({ a }: { a: Actor }) {
   if (!p) redirect('/accueil')
   const job = catalogue.jobs.find((j) => j.id === p.profession)
   return (
-    <Page title="Mon métier" kicker={job?.name}>
       <Panel title={job?.name || 'Profession'}>
         {job && (
           <>
+            <JobPortrait id={job.id} small/>
             <p>{jobNotes[job.id]?.[1]}</p>
-            <a href={entryUrl('metiers', job.id)}>Lire la fiche métier</a>
+            <a href={entryUrl('metiers', job.id) + '?origine=personnage'}>Lire la fiche métier</a>
           </>
         )}
-        <h3>Mes compétences</h3>
+        <h3>Compétences acquises</h3>
+        {!p.skills.length && <Empty>Aucune compétence acquise.</Empty>}
         <ul>
           {p.skills.map((id: string) => (
             <li key={id}>
-              <a href={entryUrl('competences', id)}>{skills.get(id)?.name || id}</a>
+              <a href={entryUrl('competences', id) + '?origine=personnage'}>{skills.get(id)?.name || id}</a>
             </li>
           ))}
         </ul>
         <nav className="player-local" aria-label="Outils du métier">
-          {(await economyTest(db)) && <a href="/jeu/professions">Ouvrir mes activités professionnelles</a>}
+          {(await economyTest(db)) && <>
+            <a href="/jeu/professions?origine=personnage">Ouvrir mes activités professionnelles</a>
+            <a href="/jeu/professions?vue=parcours&origine=personnage">Apprentissage et compétences</a>
+          </>}
           {(await individualModule(db, 'ateliers')) && (
-            <a href="/jeu/ateliers">Mon atelier et mon grimoire</a>
+            <a href="/jeu/ateliers?origine=personnage">Mon atelier et mon grimoire</a>
           )}
-          {(await individualModule(db, 'santé')) && <a href="/jeu/sante">Santé de mon personnage</a>}
+          {(await individualModule(db, 'santé')) && <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>}
+          {await individualModule(db, 'voyages') && <a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
+          {await individualModule(db, 'exploration') && <a href="/jeu/exploration?origine=personnage">Mon carnet d’exploration</a>}
         </nav>
       </Panel>
-    </Page>
   )
 }
 export function CourtHub() {

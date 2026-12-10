@@ -53,6 +53,13 @@ export async function auraHistory(db: Db, actor: Actor, person: string) {
     ORDER BY o.created_at DESC,o.id DESC LIMIT 100`, [personalAccount(person)])
 }
 
+export async function ownAuraReservations(db: Db, actor: Actor, person: string) {
+  if (!await auraEnabled(db)) return []
+  await ownAura(db, actor, person)
+  return rows(db, `SELECT reference,amount,created_at FROM aura_reservations
+    WHERE person=$1 AND state='reserved' ORDER BY created_at DESC,reference LIMIT 100`, [person])
+}
+
 // Trusted campaign jobs call this inside transaction. A stable event key is mandatory.
 export async function awardAura(db: Db, person: string, units: number, event: string,
   label: string, cycle: number | null = null) {

@@ -23,6 +23,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
   const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
   return <><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes à effet de cycle attendent l’ouverture de leur barème d’Aura.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
     <input type="hidden" name="vue" value="annuaire" />
+    {q.origine === 'personnage' && <input type="hidden" name="origine" value="personnage" />}
     <Select name="competence" label="Compétence" empty="Toutes les compétences" value={skill} items={civilSkills.map(s => [s.id, s.name])} />
     <Select name="type" label="Prestation" empty="Toutes les prestations" value={type} items={[['service', 'Service'], ['formation', 'Formation']]} />
     <button className="button secondary" type="submit">Filtrer</button>

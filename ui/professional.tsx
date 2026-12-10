@@ -1,3 +1,4 @@
+import { auraEnabled } from '../lib/aura'
 import { SouffleTreasuryDesk } from './souffle-treasuries'
 import { SouffleOrdinations } from './souffle-ordinations'
 import { SoufflePollDesk, SoufflePollOffice } from './souffle-polls'
@@ -38,13 +39,16 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   ]) : [null, null]
   const slot = cycle && !points ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée' AND pa_cost IS NULL", [p.id, cycle.number]) : null
   const desk = { p, a, cycle, paPrices }
+  const inCharacter = q.origine === 'personnage'
+  const sectionHref = (section: string) => at(section) + (inCharacter ? '&origine=personnage' : '')
+  const showPoints = !inCharacter || !await auraEnabled(db)
   return <Page title="Comptoirs professionnels" kicker={p.name} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
     <nav className="subnav" aria-label="Retour au terminal"><a href="/jeu">Mon terminal</a><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</nav>
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
-      {points ? <ActivityBalance points={points} /> : <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span>}
+      {points && showPoints ? <ActivityBalance points={points} /> : showPoints ? <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span> : <span>Registre d’Aura actif.</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
-    <details className="pro-mobile-nav"><summary>Rubriques · {areas[view as keyof typeof areas]}</summary><nav className="pro-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav></details>
-    <nav className="pro-nav pro-wide-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={at(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav>
+    <details className="pro-mobile-nav"><summary>Rubriques · {areas[view as keyof typeof areas]}</summary><nav className="pro-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={sectionHref(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav></details>
+    <nav className="pro-nav pro-wide-nav" aria-label="Activités professionnelles">{Object.entries(areas).map(([v, label]) => <a key={v} href={sectionHref(v)} aria-current={view === v ? 'page' : undefined}>{label}</a>)}</nav>
     {view === 'souffle' ? <><SouffleDesk p={p}/><SouffleOrdinations p={p}/><SouffleTreasuryDesk p={p} cycle={cycle}/><SoufflePollDesk p={p} cycle={cycle}/></> : view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><p><a href="/jeu/illustrations-militaires#chevalet">Illustrer une légion ou une flotte</a></p><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
   </Page>
 }

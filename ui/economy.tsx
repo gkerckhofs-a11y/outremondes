@@ -1,3 +1,4 @@
+import { auraEnabled } from '../lib/aura'
 import { FiscalForecast } from './fiscal-forecast'
 import { fiscalScope } from '../lib/feudal-tax'
 import { dockProjectBlock, orbitalCycle } from '../lib/war-orbit'
@@ -117,10 +118,35 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
       </Page>
     )
   }
-  if(q.vue==='personnel') {
-    const [purse,points]=await Promise.all([holdings(db,personal),cycle?activityPoints(db,cycle.number,member.id):null])
-    return <Page title="Avoirs personnels"><EconomicNav active={stewardship+'?vue=personnel'}/><a href="/personnage?onglet=patrimoine">Retour à mon patrimoine</a><Panel title="Ma bourse">{cycle ? <p className="eco-figure">{purse.find(p => p.resource === 'C')?.available ?? 0} <small>{countText(purse.find(p => p.resource === 'C')?.available, 'crédit personnel', 'crédits personnels')}</small></p> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
-      {purse.filter(x => x.fief).map(x => <p key={x.fief + x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available, 'disponible', 'disponibles')} · {x.reserved} en réserve</p>)}{points && <ActivityBalance points={points} />}</Panel></Page>
+  if (q.vue==='personnel') {
+    const [purse, points, journal] = await Promise.all([
+      holdings(db,personal),
+      cycle && !await auraEnabled(db) ? activityPoints(db,cycle.number,member.id) : null,
+      rows(db, `SELECT o.id,o.label,o.cycle,o.created_at,
+        sum(CASE WHEN m.credit=$1 THEN m.quantity ELSE -m.quantity END)::text AS delta
+        FROM eco_moves m JOIN eco_operations o ON o.id=m.operation
+        WHERE m.resource='C' AND $1 IN(m.credit,m.debit)
+        GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT 20`, [personal]),
+    ])
+    const credits = purse.find(p=>p.resource==='C' && !p.fief)
+    return <Page title="Avoirs personnels">
+      <EconomicNav active={stewardship+'?vue=personnel'}/>
+      <a href="/personnage?onglet=patrimoine">Retour à mon patrimoine</a>
+      <Panel title="Ma bourse">
+        {cycle ? <>
+          <p className="eco-figure">{credits?.available ?? 0} <small>{countText(credits?.available,'crédit personnel disponible','crédits personnels disponibles')}</small></p>
+          {Number(credits?.reserved)>0 && <p>{credits?.reserved} crédits réservés.</p>}
+        </> : <p>La dotation reconnue sera inscrite à l’ouverture.</p>}
+        {purse.filter(x=>x.fief).map(x=><p key={x.fief+x.resource}>{x.name} · {title(x.resource)} · {x.available} {countText(x.available,'disponible','disponibles')} · {x.reserved} en réserve</p>)}
+        {points && <ActivityBalance points={points}/>}
+      </Panel>
+      <Panel title="Journal des crédits personnels">
+        {journal.length ? <ul className="eco-list">{journal.map(entry=><li key={entry.id}>
+          <span>{entry.label}<small>{date(entry.created_at)}{entry.cycle && ' · cycle '+entry.cycle}</small></span>
+          <b>{Number(entry.delta)>0?'+':''}{entry.delta}</b>
+        </li>)}</ul> : <Empty>Aucune écriture de crédit personnel.</Empty>}
+      </Panel>
+    </Page>
   }
   const rights=await authority(db,a,home)
   const collective = rights.read && cycle ? await holdings(db, owner) : []

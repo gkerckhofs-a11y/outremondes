@@ -1,4 +1,5 @@
 import { rankLabel } from '../lib/identity'
+import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { books } from '../lib/catalogue'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -79,7 +80,10 @@ export async function PrivateNobility({
     ),
     one(
       db,
-      `SELECT h.name,h.state,p.sheet->>'formeAdresse' address FROM titles t JOIN people p ON p.id=t.person JOIN houses h ON h.id=t.house WHERE t.person=$1 AND t.ended_at IS NULL`,
+      `SELECT h.name,t.house,act.kind,act.details->>'rang' rank,p.sheet->>'formeAdresse' address
+      FROM titles t JOIN people p ON p.id=t.person JOIN houses h ON h.id=t.house
+      JOIN acts act ON act.id=t.act AND act.house=t.house WHERE t.person=$1 AND t.ended_at IS NULL
+      ORDER BY (t.house=p.house) DESC,act.created_at DESC,t.house LIMIT 1`,
       [person],
     ),
     rows(
@@ -93,7 +97,7 @@ export async function PrivateNobility({
     <Panel title="Noblesse et droits reconnus">
       <p>
         Titre féodal ·{' '}
-        {title ? rankLabel(title.state === 'historique' ? 'DUC' : 'LORD', title.address) + ' de la Maison ' + title.name : 'Aucun titre'}
+        {title ? recognizedHouseTitle(title.house,title.kind,title.rank,title.address) + ' de la Maison ' + title.name : 'Aucun titre'}
       </p>
       <p>Mandats · {[...new Set(mandates.map((m) => m.role))].join(', ') || 'Aucun mandat'}</p>
       <PublicNobility

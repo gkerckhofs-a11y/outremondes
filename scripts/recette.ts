@@ -1026,7 +1026,7 @@ try {
   await fc.goto(base + '/personnage?onglet=titres')
   await expect(fc.getByText(/Titre féodal · Lady/)).toBeVisible()
   await fc.goto(base + '/personnage')
-  await fc.getByRole('link',{name:'Modifier ma fiche'}).click()
+  await fc.getByRole('link',{name:'Modifier mon identité'}).click()
   await fc.getByLabel('Nom du personnage').fill('Alix des Verrières')
   await fc.getByText('Genre, pronoms et affichage du titre', { exact: true }).click()
   await fc.getByLabel('Visibilité de la forme d’adresse').selectOption('privée')

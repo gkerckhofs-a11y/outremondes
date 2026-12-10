@@ -1,8 +1,8 @@
+import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
 import { SacredBooks } from './sacred-books'
 import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
-import {dynastyAge} from '../lib/dynasty-tree'
 import { publicWorlds } from '../lib/atlas'
 import { searchForm as foldSearch } from '../lib/lecture'
 import { ChantNotes, RelatedChants } from './imperial-news'
@@ -10,7 +10,6 @@ import { houseRoom, rooms } from '../lib/court'
 import { ImperialArmorial, ImperialArms } from './imperial-armorial'
 import { armsRegister } from '../lib/figures'
 import { LineageDirectory, relativesUrl } from './lineage-explorer'
-import { lifeStatus } from '../lib/dynasty-tree'
 import {
   BookNavigation,
   LibraryShelf,
@@ -34,8 +33,6 @@ import { RuleRegister } from './rule-register'
 import practicalNotes from '../data/consignes-rencontres.json'
 import { publicCousins } from '../lib/genealogy'
 import { rankLabel } from '../lib/identity'
-import { IdentityDetails } from './identity'
-import { PublicNobility } from './nobility'
 import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
@@ -298,7 +295,6 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
   const cousins = await publicCousins(db, id)
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
   const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
-  const status = lifeStatus({ life: p.vie || '', death: p.décès || '' })
   const radiance = await visibleAuraRadiance(db, a, id)
   return (
     <Page
@@ -306,25 +302,11 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
       kicker={p.dyn_ref ? 'Dynasties de l’an 612' : p.historical ? 'Personnage historique' : 'Personnage de l’Imperium'}
       intro={p.présentation}
     >
-      <Portrait id={p.portrait} name={p.nom} />
-      {p.dyn_role && <p>{p.dyn_role}</p>}{p.dyn_bio && p.dyn_bio!==p.présentation && <p>{p.dyn_bio}</p>}{p.dyn_source && <small>{p.dyn_source}</small>}
-      <dl className="dynasty-dates" aria-label="Chronologie du personnage">
-        <div><dt>{p.décès?'Âge au décès':'Âge en 612'}</dt><dd>{dynastyAge(p.naissance,p.décès,p.vie)??'Inconnu'}{dynastyAge(p.naissance,p.décès,p.vie)!=null?' ans':''}</dd></div>
-        <div><dt>Naissance (année RP)</dt><dd>{p.naissance || 'Non documentée'}</dd></div>
-        <div><dt>Décès (année RP)</dt><dd>{p.décès || 'Non documenté'}</dd></div>
-      </dl>
-      <p className={'dynasty-life dynasty-life-' + status.kind}>{status.label}</p>
-      <p>
-        <a href={'/maisons/' + p.house}>{p.maison}</a> ·{' '}
-        {p.lord ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' · ' : ''}
-        {catalogue.jobs.find((j) => j.id === p.profession)?.name} {p.origine}
-      </p>
-      <IdentityDetails identity={p.identity} />
+      <PublicProfileFacts p={p}/>
       {radiance && <p>Rayonnement de l’Aura : <strong>{radiance.tier}</strong> ·
         dernier instantané publié le {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
       </p>}
-      <PublicNobility eligible={p.eligible} kinds={p.public_kinds} />
-      {p.source && <p>Source · {p.source}</p>}
+      <PublicProfileProvenance p={p}/>
       {exhibits.length > 0 && <Panel title="Possessions exposées">
         <div className="pro-directory">{exhibits.map(item => (
           <article className="pro-card" key={item.token}>
