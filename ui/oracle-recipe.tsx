@@ -83,6 +83,24 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
             </div>
           </Form>}
         </Panel>
+        <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
+          <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
+          <p>Hors jeu. L’Oracle est un personnage fictif. La lecture des textes et la consultation locale restent gratuites. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
+          {aiAvailable && <>
+            <p>Avec votre accord, Google Gemini peut composer des versets. {config?.voice
+              ? 'La question minimisée et, selon la consultation, les faits homologués nécessaires à la réponse peuvent être traités ensemble par Google Cloud dans l’Union européenne.'
+              : 'La question, sous une forme minimisée, ou des passages de la Bibliothèque peuvent être traités par Google Cloud dans l’Union européenne.'}
+              {' '}Ne saisissez aucune information personnelle ou confidentielle.</p>
+            <p>Vous pouvez retirer votre accord à tout moment. Une génération déjà engagée peut se terminer.</p>
+            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
+              <div className="actions">
+                {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
+                {preference!==false && <Btn quiet choice="désactiver">{preference===true ? 'Désactiver l’assistance IA' : 'Continuer sans assistance IA'}</Btn>}
+              </div>
+            </Form>
+          </>}
+          <a href="/confidentialite#article-11">Politique de confidentialité</a>
+        </details>
         {preview && <Panel title="La Parole de l’Oracle" id="parole">
           <OracleVerse {...preview}/>
           {preview.canSave && <Form action="oracle" back={oraclePath+'?verset='+q.verset} values={{operation:'conserver',id:q.verset}}>
@@ -101,24 +119,6 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
           </div>
         </Panel>
         <SacredBooks revelations />
-        <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
-          <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
-          <p>Hors jeu. L’Oracle est un personnage fictif. La lecture des textes et la consultation locale restent gratuites. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
-          {aiAvailable && <>
-            <p>Avec votre accord, Google Gemini peut composer des versets. {config?.voice
-              ? 'La question minimisée et, selon la consultation, les faits homologués nécessaires à la réponse peuvent être traités ensemble par Google Cloud dans l’Union européenne.'
-              : 'La question, sous une forme minimisée, ou des passages de la Bibliothèque peuvent être traités par Google Cloud dans l’Union européenne.'}
-              {' '}Ne saisissez aucune information personnelle ou confidentielle.</p>
-            <p>Vous pouvez retirer votre accord à tout moment. Une génération déjà engagée peut se terminer. Les réponses générées portent une mention.</p>
-            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
-              <div className="actions">
-                {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
-                {preference!==false && <Btn quiet choice="désactiver">{preference===true ? 'Désactiver l’assistance IA' : 'Continuer sans assistance IA'}</Btn>}
-              </div>
-            </Form>
-          </>}
-          <a href="/confidentialite#article-11">Politique de confidentialité</a>
-        </details>
         {resonances && <p className="oracle-provenance">Oracle · assistance IA · {resonances.paused
           ? 'Compositions temporairement indisponibles'
           : `Résonances disponibles aujourd’hui · ${resonances.available}`}</p>}

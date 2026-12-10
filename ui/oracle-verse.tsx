@@ -19,12 +19,13 @@ export function OracleVerse({ title, lines, sources, kind, version }: OracleAnsw
   const generated = oracleComposedVersion(version)
   const withFacts = generated?.mode==='documentaire' || generated?.mode==='mixte'
   const aiText = Boolean(generated) || kind==='méditation' && version.startsWith(geminiMeditationPrefix)
+  const provenanceType = aiText ? 'ai-generated' : kind==='synthèse' ? 'ai-selection' : kind==='citation' ? 'citation' : kind==='aide' ? undefined : 'local'
   const provenance = withFacts ? 'Faits homologués · réflexion composée avec l’IA'
-    : aiText ? 'Texte composé avec l’IA · non canonique'
+    : aiText ? undefined
     : kind==='synthèse' ? 'Passages sélectionnés avec assistance IA'
     : kind==='citation' ? 'Texte fondateur homologué'
     : kind==='aide' ? undefined : 'Réponse locale'
-  return <article className="oracle-verset" data-oracle-mode={generated?.mode ?? kind} data-oracle-version={generated ? version : undefined}>
+  return <article className="oracle-verset" data-oracle-provenance={provenanceType} data-oracle-mode={generated?.mode ?? kind} data-oracle-version={generated ? version : undefined}>
     <h3>{title}</h3>
     {kind!=='aide' && <p>{withFacts ? 'Faits des Chroniques et réflexion de l’Oracle' : label[kind]}</p>}
     {composed ? <ol>{lines.map((line,i) => <li key={i}>
@@ -37,7 +38,7 @@ export function OracleVerse({ title, lines, sources, kind, version }: OracleAnsw
       {source.available===false ? <span>{source.label} (édition signalée indisponible)</span>
         : <a href={source.href}>{source.label}</a>}
     </li>)}</ul>}
-    {provenance && <p className="oracle-provenance" data-oracle-provenance={aiText ? 'ai-generated' : kind==='synthèse' ? 'ai-selection' : kind==='citation' ? 'citation' : 'local'}>{provenance}</p>}
+    {provenance && <p className="oracle-provenance">{provenance}</p>}
     {kind==='aide' && <p><a href="/aide">Aide et contact</a></p>}
   </article>
 }
