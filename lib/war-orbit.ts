@@ -148,7 +148,7 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
   const aura=await prepareWarAura(db,n,f.groupe,instructions)
   await replaceColonyPreparation(db,n,f.groupe)
   if (f.operation==='embarquer' && action==='attaquer' && planet?.frontier) {
-    requireThat(aura.cost,'aura-barème','Les conquêtes neutres nécessitent l’ouverture du barème de mobilisation en recette.')
+    requireThat(aura.cost,'aura-barème','Le coût de la mobilisation doit être fixé avant toute conquête d’un monde neutre.')
     const participants=await one<{units:number}>(db,'SELECT count(*)::int AS units FROM war_units WHERE army=$1 AND retired IS NULL',[f.groupe])
     const units=participants?.units??0
     requireThat(units>0 && units<=3,'transport','Choisissez une formation d’une à trois cohortes.')

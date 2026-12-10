@@ -14,7 +14,7 @@ import { Btn, Empty, Form, Page, Panel, type Search } from './shared'
 async function Recruitment({ a }: { a: Actor }) {
   const db = pool(), member = await activeMember(db,a.id), cycle = await latestCycle(db)
   const rights = member && await authority(db,a,member.house)
-  if (!member || !cycle || !rights?.read) return <Panel title="Recrutement"><Empty>Le recrutement attend un cycle actif et un mandat de Maison.</Empty></Panel>
+  if (!member || !cycle || !rights?.read) return <Panel title="Recrutement"><Empty>Pour recruter, il faut un cycle en cours et un mandat de votre Maison.</Empty></Panel>
   const house=member.house, n=cycle.number, owner=houseAccount(house)
   const worlds=(await titledWorlds(db)).filter(w=>w.holder===house && w.controller===house)
   const credits=await available(db,owner,'C')
@@ -35,14 +35,14 @@ async function Recruitment({ a }: { a: Actor }) {
       const cost=projectCosts[task],label=task==='légion'?'Recruter une cohorte':'Construire une escadre'
       return <details className="record" key={w.id+task}><summary>{label} · {w.name}</summary>
         <p>Coût {cost.C} C et {cost.A} A · Entretien de référence 1 C et 1 V par cycle.</p>
-        <p>Disponible après ce coût, sous réserve de financement · {credits-cost.C} C.</p>
+        <p>Solde prévu si ce projet est financé · {credits-cost.C} C.</p>
         <a href={warHref()+'&monde='+encodeURIComponent(w.id)}>Situer ce fief sur la Table de guerre</a>
         <Form action="économie" back={warHref('recrutement')} values={{operation:'projet',cycle:n,fief:w.id,id:randomUUID(),modèle:task+'/'+task}}>
           <Btn>Inscrire le projet</Btn>
         </Form>
       </details>
     })}
-    {!options.length && <Empty>Aucun recrutement admissible avec les droits et installations actuels.</Empty>}
+    {!options.length && <Empty>Vos mandats et vos installations ne permettent aucun recrutement pour le moment.</Empty>}
     {projects.length>0&&<h3>Projets militaires du cycle</h3>}
     {projects.map(p=><article key={p.id}><p>{p.name} · {p.task} · {p.state}{p.reason && ' · '+p.reason}</p>
       {rights.manage && cycle.trading && p.state==='préparé' && <Form action="économie" back={warHref('recrutement')} values={{operation:'retirer-projet',cycle:n,id:p.id,fief:p.fief}}><Btn quiet>Retirer le projet</Btn></Form>}

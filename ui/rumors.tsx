@@ -19,7 +19,7 @@ export async function Rumors({ a, staff = false }: { a: Actor; staff?: boolean }
     <Page
       title="Le Livre des rumeurs"
       kicker={staff ? 'Modération' : 'Vie de cour'}
-      intro="Les feuillets sont signés sous pseudonyme. Ce que la cour murmure reste à vérifier."
+      intro="À la cour, chaque feuillet porte un nom d’emprunt. À vous de démêler la confidence de la calomnie."
     >
       {!staff && reader?.profession === 'COURTISAN' && (
         <Panel title="Proposer un feuillet">
@@ -27,7 +27,7 @@ export async function Rumors({ a, staff = false }: { a: Actor; staff?: boolean }
             {signature ? (
               <p>Votre signature · {signature.pseudonym}</p>
             ) : (
-              <Input label="Votre pseudonyme récurrent" name="signature" max={64} required />
+              <Input label="Nom de plume pour ce feuillet et les suivants" name="signature" max={64} required />
             )}
             <Area label="Texte du feuillet" name="texte" required />
             <Btn>Soumettre à la modération</Btn>
@@ -36,7 +36,7 @@ export async function Rumors({ a, staff = false }: { a: Actor; staff?: boolean }
       )}
       {!staff && (await allowed(db, a, 'modération')) && <a href="/regie/rumeurs">Modérer les feuillets</a>}
       <Panel title={staff ? 'Feuillets à examiner' : 'Feuillets de la cour'}>
-        {!pages.length && <p>Aucun feuillet pour le moment.</p>}
+        {!pages.length && <p>{staff ? 'Aucun feuillet à examiner.' : 'La cour garde ses secrets pour l’instant.'}</p>}
         {pages.map((p) => (
           <article key={p.id}>
             <h3>{p.pseudonym}</h3>

@@ -34,7 +34,7 @@ before(async () => {
   await pool().query("INSERT INTO eco_cycles(number,state,starts,ends) VALUES(1,'ouvert',now()-interval '1 hour',now()+interval '14 days')")
   await transaction(async (db) => {
     await configureIndividualModule(db, staff, { module: 'lettres', actif: 'oui' })
-    await assert.rejects(creditLetterAction(db, issuer, { operation: 'proposer', cycle: '1' }), /module n’est pas ouvert/)
+    await assert.rejects(creditLetterAction(db, issuer, { operation: 'proposer', cycle: '1' }), /activité n’est pas ouverte pour le cycle en cours/)
     await snapshotIndividualModules(db, 1)
   })
   await pool().query(`INSERT INTO grants(kind,beneficiary,goods,source)

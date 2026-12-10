@@ -15,12 +15,12 @@ const pollLabel = (poll: R) => poll.kind==='direction'
   ? (poll.tradition==='eren' ? 'Élection du Premier Guide' : 'Élection du Premier Maître')
   : kindName(poll.kind)
 const rules: Record<string,string> = {
-  ordinaire: 'Quorum de la moitié des sièges. Le texte exige plus de la moitié de l’Aura engagée.',
-  doctrine: 'Quorum des deux tiers des sièges. Le texte exige au moins deux tiers de l’Aura engagée.',
-  synode: 'Le collège réunit les charges du diocèse. Quorum de la moitié des sièges et majorité stricte de l’Aura engagée.',
-  direction: 'Quorum de la moitié des sièges. Le candidat doit réunir plus de la moitié de l’Aura engagée.',
-  conclave: 'Quorum des deux tiers des sièges. Le candidat doit réunir au moins deux tiers de l’Aura engagée.',
-  'trois-voix': 'Quorum de la moitié des sièges, majorité stricte de l’Aura engagée et accord signé des trois traditions.',
+  ordinaire: 'La moitié des sièges au moins doit participer au scrutin. Pour être adopté, le texte doit recueillir plus de la moitié de l’Aura engagée.',
+  doctrine: 'Les deux tiers des sièges au moins doivent participer au scrutin. Pour être adopté, le texte doit recueillir au moins les deux tiers de l’Aura engagée.',
+  synode: 'Le collège réunit les titulaires des charges du diocèse. Le quorum est fixé à la moitié des sièges. Le texte doit recueillir plus de la moitié de l’Aura engagée.',
+  direction: 'Le quorum est fixé à la moitié des sièges. Pour être élu, un candidat doit recueillir plus de la moitié de l’Aura engagée.',
+  conclave: 'Le quorum est fixé aux deux tiers des sièges. Pour être élu, un candidat doit recueillir au moins les deux tiers de l’Aura engagée.',
+  'trois-voix': 'Le quorum est fixé à la moitié des sièges. Le texte doit recueillir plus de la moitié de l’Aura engagée et l’accord signé de chacune des trois traditions.',
 }
 const eligibleForCouncil = (tradition: string, office: R) => office.tradition===tradition &&
   (tradition==='naera' || office.role==='délégué')
@@ -105,7 +105,7 @@ export async function SoufflePollDesk({ p,cycle }: { p: Desk['p']; cycle?: Desk[
           <label>Durée en heures<input name="heures" type="number" min={1} max={336} required/></label>
         </Act>}
         {bishop && poll.opened_at && !poll.accepting && !poll.closed_at &&
-          <Act view="souffle" op="souffle-clore-synode" row={poll} label="Décompter le synode"/>}
+          <Act view="souffle" op="souffle-clore-synode" row={poll} label="Dépouiller le scrutin du synode"/>}
         {!poll.opened_at && isSouffleElection(poll.kind) && (candidates.some(candidate=>candidate.person===p.id) ?
           <Act view="souffle" op="souffle-candidature" row={poll} values={{accord:'non'}} label="Retirer ma candidature"/> :
           <Act view="souffle" op="souffle-candidature" row={poll} label="Déposer ma candidature">
@@ -175,7 +175,7 @@ export async function SoufflePollOffice() {
         {isSouffleElection(poll.kind) && <p>Candidatures consenties · {poll.candidates}</p>}
         <label>Durée en heures<input name="heures" type="number" min={1} max={336} required/></label>
       </Act>}
-      {poll.elapsed && !poll.closed_at && <Act staff op="souffle-clore-scrutin" row={poll} label="Décompter le scrutin"/>}
+      {poll.elapsed && !poll.closed_at && <Act staff op="souffle-clore-scrutin" row={poll} label="Dépouiller le scrutin"/>}
     </details>))}
   </Panel>
 }

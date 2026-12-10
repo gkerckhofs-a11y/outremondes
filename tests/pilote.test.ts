@@ -1073,7 +1073,7 @@ test('Identité RP · même fondation, métier, compétences et droits dans les 
     assert.equal(edited.sheet.présentation, p.sheet.présentation)
     await assert.rejects(
       tx((c) => saveSheet(c, founder, { revision: String(edited.revision), formeAdresse: 'DUC' })),
-      /inconnu/,
+      /Choisissez une option d’identité dans la liste/,
     )
   }
 })

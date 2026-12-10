@@ -32,7 +32,7 @@ function SiteCards({ desk }: { desk: Desk }) {
                 <Form action="exploration" back={expeditionPath(id)} values={{
                   operation: 'partir', id, site: site.id, version: site.version, cycle: desk.cycle ?? 0,
                 }}>
-                  <p>{desk.auraFree ? 'Exploration personnelle sans coût en Aura' : `Coût de l’expédition · ${desk.cost} PA`}</p>
+                  <p>{desk.auraFree ? 'Cette exploration ne coûte aucun point d’Aura.' : `Coût de l’expédition · ${desk.cost} PA`}</p>
                   <Btn>Partir en expédition</Btn>
                 </Form>
               ) : site.reason && <p>{site.reason}</p>}
@@ -138,7 +138,7 @@ export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
   ])
   if (!desk || (q.expedition && !expedition) || (!desk.enabled && !desk.expeditions.length && !expedition)) notFound()
   return (
-    <Page title={expedition?.title || 'Exploration planétaire'} kicker={aura ? 'Mon Nexus' : 'Terminal du personnage'} room={rooms.atlas}>
+    <Page title={expedition?.title || 'Exploration planétaire'} kicker={aura ? 'Mon Nexus' : 'Carnet de voyage'} room={rooms.atlas}>
 
       <nav className="subnav" aria-label="Exploration et déplacements">
         <a href={explorerPath} aria-current={expedition ? undefined : 'page'}>Exploration</a>
@@ -152,7 +152,7 @@ export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
             : desk.world && desk.worldName ? <p>Votre position · <a href={'/atlas/' + encodeURIComponent(desk.world)}>{desk.worldName}</a></p>
               : <p>Aucune position accessible pour une expédition.</p>}
           {desk.enabled && !desk.canExplore && <p>Les départs d’expédition sont réservés aux Explorateurs.</p>}
-          {desk.auraFree && <p>Les petits sites et carnets personnels restent ouverts aux Explorateurs selon les accès et capacités de chaque site.</p>}
+          {desk.auraFree && <p>Les Explorateurs peuvent tenir un carnet personnel et visiter les sites dans la limite des places et des autorisations disponibles.</p>}
           {!desk.auraFree && desk.cost !== null && desk.available !== null && <ul className="eco-list">
             <li><span>Points d’activité disponibles</span><b>{desk.available} PA</b></li>
             <li><span>Coût d’une expédition</span><b>{desk.cost} PA</b></li>
@@ -252,10 +252,10 @@ export async function ExplorationOffice({ a, q = {} }: { a: Actor; q?: Search })
   if (!office) notFound()
   const registrar = office.staff
   return (
-    <Page title={registrar ? 'Régie de l’exploration' : 'Autorisations de prospection'} kicker="Campagne d’essai" room={rooms.atlas}>
+    <Page title={registrar ? 'Régie de l’exploration' : 'Autorisations de prospection'} kicker={registrar ? 'Campagne d’essai' : 'Exploration planétaire'} room={rooms.atlas}>
       <nav className="subnav" aria-label="Exploration et autorisations">
         <a href="/jeu/exploration">Mon carnet d’exploration</a>
-        {registrar ? <a href="/regie/economie-individuelle">Réglages économiques du pilote</a> : <a href="/jeu/ma-maison">Ma Maison</a>}
+        {registrar ? <a href="/regie/economie-individuelle">Paramètres économiques</a> : <a href="/jeu/ma-maison">Ma Maison</a>}
       </nav>
       {registrar && <Panel title="Préparer un site d’exploration">
         <details className="record"><summary>Créer un site</summary><SiteEditor office={office} /></details>

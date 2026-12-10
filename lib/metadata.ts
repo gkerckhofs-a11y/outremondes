@@ -12,17 +12,17 @@ import { one, pool } from './db'
 
 const sections: Record<string, string> = {
   '': 'Les Complaintes d’Outreciel',
-  decouvrir: 'Découvrir l’Imperium',
+  decouvrir: 'Découvrir Outreciel',
   maisons: 'Les Maisons de l’Imperium',
   atlas: 'L’Atlas d’Outreciel',
   contact: 'Contacter l’organisation',
   carte: 'Carte stratégique de l’Imperium',
-  institutions: 'Impérium',
+  institutions: 'Imperium',
   gazette: 'La Gazette impériale',
   rencontres: 'Les rencontres',
   bibliotheque: 'Grande Bibliothèque impériale',
   regles: 'Les règles du jeu',
-  offres: 'Jouer gratuitement', abonnements: 'Les abonnements', actualite: 'Le Crépuscule de la Concorde',
+  offres: 'Jouer gratuitement', abonnements: 'Les abonnements', actualite: 'Le crépuscule de la Concorde',
 }
 export async function shareMetadata(path: string[]): Promise<Metadata> {
   const [section = '', id, sub] = path
@@ -34,7 +34,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
   let socialImage=section==='carte'?'/art/atlas-ciel.webp':gallery
   let title = sections[section],
     description =
-      'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
+      'Dans l’Imperium, vos alliances se nouent au fil des rencontres et se poursuivent par missives dans le Nexus.'
   if (!section) {
     description = portal.description
     socialImage = portal.hero.image
@@ -56,8 +56,9 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     )
     if (!h) return privateView
     title = (sub === 'lignage' ? 'Lignage de la Maison ' : 'Maison ') + h.name
-    if(catalogue.houses.some(house=>house.id===id)) socialImage='/art/'+id+'.png'
-    description = h.motto + ' · ' + h.description
+    const original = catalogue.houses.find(house => house.id === id)
+    if (original) socialImage = '/art/' + id + '.png'
+    description = [h.motto, original && h.description === original.description ? original.history : h.description].filter(Boolean).join(' · ')
   } else if (section === 'personnages' && id) {
     const p = await one(pool(), publicPeople + ' AND p.id::text=$1', [id])
     if (!p) return privateView

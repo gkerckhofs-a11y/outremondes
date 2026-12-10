@@ -1,5 +1,9 @@
 import catalogue from '../data/catalogue.json'
 
+// Proper names in the Atlas use the elided form in French, including Halys.
+export const ofPlace = (name: string) =>
+  (/^(?:[aàâäeéèêëiîïoôöuûüyœæ]|Halys$)/iu.test(name) ? 'd’' : 'de ') + name
+
 export const systems = catalogue.systems
 export const systemById = new Map(systems.map((system) => [system.id, system]))
 const systemByName = new Map(systems.map((system) => [system.name, system]))

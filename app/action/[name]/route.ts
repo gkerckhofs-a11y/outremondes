@@ -305,7 +305,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                 const file=form.get('image')
                 return file instanceof File && file.size ? imageBytes(file,1200) : null
               })
-              if (f.operation==='soumettre') msg='Votre proposition a été transmise à la Régie. Elle apparaîtra dans les Rendez-vous RP après validation si elle est ouverte.'
+              if (f.operation==='soumettre') msg='La Régie a reçu votre proposition. Si la rencontre est ouverte à tous, elle figurera au calendrier après validation.'
               break
             case 'régie-rendez-vous':
               dest=await rpReview(db,a,f)

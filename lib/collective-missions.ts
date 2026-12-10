@@ -36,7 +36,7 @@ export async function collectiveRendezvous(db: Db, expedition: string, person: s
 
 export async function authorizeCollectiveMission(db:Db,a:Actor,f:Fields) {
   await permit(db,a,'régie')
-  requireThat(process.env.OUTRECIEL_V51_COLLECTIVE==='1' && await economyTest(db),'campagne','Recette collective fermée requise.')
+  requireThat(process.env.OUTRECIEL_V51_COLLECTIVE==='1' && await economyTest(db),'campagne','Les expéditions collectives ne sont pas ouvertes pour cette campagne.')
   const id=uuid(f.id), e=await one(db,'SELECT * FROM collective_expeditions_v51 WHERE id=$1 FOR UPDATE',[id])
   requireThat(e?.state==='préparation','mission','Le projet doit être en préparation.')
   const lead=await one(db,'SELECT stages FROM pro_leads WHERE id::text=$1',[e.scenario])

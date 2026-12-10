@@ -181,14 +181,14 @@ export function OrbitalOrder({
             </label>
           ))}
           <small>
-            Laisser vide pour accueillir des escadres. Un transfert vers une
-            flottille demande des ordres concordants.
+            Pour accueillir des escadres, ne cochez aucune case.
+            Les deux flottilles doivent donner des ordres concordants.
           </small>
         </fieldset>
       )}
       {action === 'transporter' && (
         <p>
-          Capacité maximale {sheet.units.length} cohorte(s). La légion doit
+          Capacité maximale · {sheet.units.length} {sheet.units.length===1?'cohorte':'cohortes'}. La légion doit
           confirmer la même destination et la même flottille.
         </p>
       )}

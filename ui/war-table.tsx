@@ -25,7 +25,7 @@ function address(region:string, world:string, orbit=false, formation?:DrillForma
 }
 function WorldDetail({w,publicView,exercise,back,mapTarget,onTargets}:{w:Territory;publicView:boolean;exercise:boolean;back?:string;mapTarget?:string;onTargets?:(ids:string[])=>void}) {
   if (w.state==='inexplorée') return <div className="world-facts"><small>Système de {w.system}</small><h2>{w.name}</h2>
-    <p>Cette planète figure à l’inventaire du système. Son nom sera révélé lors de son ouverture par la régie.</p></div>
+    <p>Les cartes signalent la présence de ce monde. Son nom n’a pas encore été rendu public.</p></div>
   return <>
     <div className={'world-cover'+(w.sheet?' illustrated':'')}>{w.sheet ? <a href={w.sheet.href} aria-label={'Voir '+w.name+' dans l’Atlas'}><img className="war-planet" src={w.sheet.landscape} alt={w.sheet.alt}/></a> : <span className="world-emblem" aria-hidden="true"/>}
       <span className={'world-status '+w.state}><i aria-hidden="true"/>{stateLabels[w.state]}</span></div>
@@ -34,7 +34,7 @@ function WorldDetail({w,publicView,exercise,back,mapTarget,onTargets}:{w:Territo
         <section className="planet-resources"><h3>Ressources répertoriées</h3><p>{w.sheet.resources}</p>
           <h4>Production brute par cycle</h4><p>{w.sheet.production}</p></section></>}
       <dl><dt>Titulaire</dt><dd>{w.shield && <img className="war-crest" src={w.shield} alt="Blason du titulaire"/>}{w.holderName || (w.titled?'Maison non publiée':'Aucun titre attribué')}</dd>
-        <dt>Contrôle</dt><dd>{w.occupierShield && <img className="war-crest" src={w.occupierShield} alt="Blason du contrôle"/>}{w.controller||'Aucune Maison publiée'}</dd>
+        <dt>Contrôle</dt><dd>{w.occupierShield && w.occupierShield !== w.shield && <img className="war-crest" src={w.occupierShield} alt="Blason de la Maison qui contrôle ce fief"/>}{w.controller||'Aucune Maison publiée'}</dd>
         {w.liege && <><dt>Suzerain</dt><dd>{w.liege}</dd></>}
         {w.profile && <><dt>Profil</dt><dd>{w.profile}</dd></>}
       </dl>
@@ -176,7 +176,7 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
           orbitTargets={navyPick?.kind==='orbite'?navyPick.choices.map(x=>x.id):[]}
           navalTrace={navalSheet&&navalDraft.cible?{origin:navalSheet.origin,target:orbitalZones.some(z=>z.id===navalDraft.cible)?navalDraft.cible:orbitalZones.find(z=>z.system===worlds.find(w=>w.id===navalDraft.cible)?.system)?.id??navalSheet.origin}:undefined} drill={drill} onSystem={openSystem} onWorld={pick} onOrbit={showOrbit}/>}
       {!visible.length && <p className="map-empty">Aucune planète ne correspond à cette sélection.</p>}
-      {!listMode && <p className="map-key">{region?'Touchez une planète pour consulter son territoire.':'Touchez un système pour explorer ses planètes.'} <span>◇ Porte du Ciel</span> <span><FormationPiece kind="legion" houseId="valdrenn" width={23} height={19}/> Légion</span> {orbital && <span><FormationPiece kind="flotte" houseId="sereim" size={2} width={24} height={19}/> Flottille</span>}</p>}
+      {!listMode && <p className="map-key">{region?'Sélectionnez une planète pour consulter sa fiche.':'Sélectionnez un système pour explorer ses planètes.'} <span>◇ Porte du Ciel</span> <span><FormationPiece kind="legion" houseId="valdrenn" width={23} height={19}/> Légion</span> {orbital && <span><FormationPiece kind="flotte" houseId="sereim" size={2} width={24} height={19}/> Flottille</span>}</p>}
       {region && !listMode && <nav className="war-minimap" aria-label="Minicarte des systèmes"><SystemsMiniMap {...{systems,links,region}} onSystem={openSystem}/><button onClick={()=>openSystem('')}>← Toute la carte</button></nav>}
       {showStudy && study && <p role="status">Étude du greffe · {region?study.local.filter(e=>e.system===region).length+' frontières proposées dans '+region:study.gates.length+' correspondances proposées'}. Les pointillés indiquent des trajets à l’étude.</p>}
       {orbital && <details><summary>Zones orbitales</summary>{orbitalZones.filter(z=>!region||z.system===region).map(z=><button key={z.system} onClick={()=>showOrbit(z.system)}>{z.system} · {z.fleet?z.fleet.name:'Zone libre de flottille'}</button>)}</details>}

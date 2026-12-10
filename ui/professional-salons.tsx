@@ -24,7 +24,7 @@ export async function SalonDesk({ p, cycle, paPrices, q }: Desk & { q: Search })
   const contacts = canInvite ? await rows(db, 'SELECT id,name FROM pro_players WHERE id<>$1 AND (published OR house=$2) ORDER BY name', [p.id, p.house]) : []
   const guests = canInvite ? await rows(db, 'SELECT p.id,p.name FROM pro_guests g JOIN pro_players p ON p.id=g.person WHERE g.card=$1 AND g.active ORDER BY p.name', [id]) : []
   const pending=cycle?.trading?await rows(db,"SELECT a.id,a.card FROM pro_analyses a JOIN gn_editions d ON d.card=a.card WHERE a.person=$1 AND a.cycle=$2 AND a.state='engagée'",[p.id,n]):[]
-  return <><Panel title="Salons et lectures">{price && !terms && <p>La lecture simple et les invitations restent libres. L’analyse approfondie attend l’ouverture de son barème d’Aura.</p>}{pending.map(x=><Act key={x.id} op="retirer-analyse" view="salons" values={{id:x.id,support:x.card,cycle:n}} label="Annuler ma demande d’analyse en rencontre"/>)}{list.length ? <ul>{list.map(v => <li key={v.id}><a href={at('salons') + '&support=' + v.id}>{v.title}</a></li>)}</ul> : <Empty>Aucun support ne vous attend pour l’instant.</Empty>}
+  return <><Panel title="Salons et lectures">{price && !terms && <p>Vous pouvez lire et inviter librement. L’analyse approfondie sera disponible dès que le barème d’Aura sera en vigueur.</p>}{pending.map(x=><Act key={x.id} op="retirer-analyse" view="salons" values={{id:x.id,support:x.card,cycle:n}} label="Annuler ma demande d’analyse en rencontre"/>)}{list.length ? <ul>{list.map(v => <li key={v.id}><a href={at('salons') + '&support=' + v.id}>{v.title}</a></li>)}</ul> : <Empty>Aucun support ne vous attend pour l’instant.</Empty>}
     {id && !card && <p>Ce support est indisponible.</p>}
     <details className="record"><summary>Recevoir mes invités dans un salon</summary><Act view="salons" op="créer-salon" label="Préparer le support local"><CardFields /><p>Les invités lisent une présentation commune et les notes destinées à leurs compétences.</p></Act></details>
     {hosts.length > 0 && <details className="record"><summary>Recevoir autour d’un modèle reconnu</summary><Act view="salons" op="ouvrir-modèle" label="Préparer la présentation"><Select name="modele" label="Modèle confié par le greffe" items={hosts.map(m => [m.id, m.title])} required /></Act></details>}</Panel>
@@ -49,7 +49,7 @@ export async function ReadingSheet({ p, id }: { p: Professional; id: string }) {
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) notFound()
   const card = await salonCard(pool(), p.id, id)
   if (!card) notFound()
-  return <section className="pro-paper"><header><p>Salons de l’Impérium · {p.name}</p><h1>{card.title}</h1></header><p>{card.brief}</p>
+  return <section className="pro-paper"><header><p>Salons de l’Imperium · {p.name}</p><h1>{card.title}</h1></header><p>{card.brief}</p>
     {card.notes.map(x => <section key={x.skill}><h2>{skillName(x.skill)}</h2><p>{x.note}</p></section>)}
     {card.reading?.result && <p>{card.reading.result}</p>}<p>Provenance · {card.source}</p><nav><PrintReading /><a href={at('salons') + '&support=' + id}>Retour au salon</a></nav></section>
 }

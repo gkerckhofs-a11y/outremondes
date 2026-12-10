@@ -21,9 +21,12 @@ export const formats: Record<string, string[]> = {
   Cérémonie: ['Accueil', 'Cérémonie', 'Congé'],
   Conclave: ['Ouverture du conclave', 'Délibérations', 'Clôture'],
   Expédition: ['Préparation', 'Expédition', 'Retour'],
-  GN: ['Accueil des joueurs', 'Déroulement de la rencontre', 'Clôture'],
+  GN: ['Accueil des invités', 'Déroulement de la rencontre', 'Clôture'],
   'Format libre': ['Accueil', 'Rencontre', 'Clôture'],
 }
+// Le code historique reste inchangé dans les cartons déjà émis.
+export const formatLabel = (kind: string) => kind === 'GN' ? 'Grandeur nature' : kind
+export const formatChoices = Object.keys(formats).map((kind): [string, string] => [kind, formatLabel(kind)])
 export const season = '/jeu/politique?vue=saison',
   fieldDesk = '/jeu/rencontres',
   fieldOffice = '/regie/rencontres'

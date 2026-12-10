@@ -4,8 +4,8 @@ import { Input, Select } from './shared'
 type Sheet = Record<string, string>
 export function IdentityFields({ sheet }: { sheet: Sheet }) {
   const visibility: [string, string][] = [
-    ['privée', 'Moi et la régie'],
-    ['publique', 'Visible en jeu'],
+    ['privée', 'Moi et la Régie'],
+    ['publique', 'Visible par les autres membres'],
   ]
   return (
     <>
@@ -23,7 +23,7 @@ export function IdentityFields({ sheet }: { sheet: Sheet }) {
           label="Si vous choisissez « Autre », précisez si vous le souhaitez"
           value={sheet.autodésignation}
         />
-        <Input name="pronoms" label="Pronoms du personnage (facultatif)" value={sheet.pronoms} />
+        <Input name="pronoms" label="Pronoms du personnage (facultatifs)" value={sheet.pronoms} />
         <Select
           name="diffusionIdentité"
           label="Visibilité du genre et des pronoms"
@@ -49,8 +49,8 @@ export function IdentityFields({ sheet }: { sheet: Sheet }) {
           items={visibility}
         />
         <p>
-          En privé, vous voyez la forme choisie. Les autres joueurs voient la forme neutre,
-          par exemple « Titulaire du duché ».
+          Si ce choix reste privé, vous verrez la forme choisie.
+          Les autres verront un titre neutre, comme « Titulaire du duché ».
         </p>
       </fieldset>
     </>

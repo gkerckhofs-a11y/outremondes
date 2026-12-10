@@ -104,7 +104,7 @@ export async function register(f: Fields) {
   const email = emailAddress(f),
     alias = field(f, 'pseudonyme', 60)
   if (legalRecipe()) requireLegalForm(f)
-  else requireThat(f.conditions === 'oui', 'conditions', 'Lisez et acceptez les conditions du pilote.')
+  else requireThat(f.conditions === 'oui', 'conditions', 'Lisez et acceptez les conditions de participation.')
   await limit('register:' + email, 5, 30)
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {

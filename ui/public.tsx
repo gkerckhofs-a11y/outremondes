@@ -4,6 +4,7 @@ import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
 import { publicWorlds } from '../lib/atlas'
+import { ofPlace } from '../lib/gate-network'
 import { searchForm as foldSearch } from '../lib/lecture'
 import { ChantNotes, RelatedChants } from './imperial-news'
 import { houseRoom, rooms } from '../lib/court'
@@ -95,7 +96,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         title="Les Maisons de l’Imperium"
         kicker="Armorial"
         room={rooms.salle}
-        intro="Consultez leurs armes, leur histoire et leurs possibilités d’accueil."
+        intro="Chaque blason porte une histoire. Choisissez une bannière pour découvrir sa devise, ses terres et celles et ceux qui la servent."
       >
         {a && <p>
           <a href={armsRegister + '#maisons-ducales'}>
@@ -130,12 +131,12 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               </datalist>
             </label>
             <label>
-              Style de jeu
+              Vie de la Maison
               <input name="style" defaultValue={q.style} />
             </label>
             {[
-              ['ouvert', 'Recrutement ouvert'],
-              ['debutants', 'Accueil débutant'],
+              ['ouvert', 'Candidatures ouvertes'],
+              ['debutants', 'Débutants bienvenus'],
               ['gn', 'Rencontres facultatives'],
             ].map(([k, l]) => (
               <label className="check" key={k}>
@@ -147,15 +148,15 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
           </form>
         </details>
         {!selected.length && <Empty>Aucune Maison ne correspond à ces critères.</Empty>}
-        <div className="tiles">
+        <div className="tiles heraldic-directory">
           {selected.map((h) => (
             <a className="tile" key={h.id} href={'/maisons/' + h.id}>
               <Emblem id={h.id} name={h.name} image={h.image} />
               <h2>{h.name}</h2>
-              <p>« {h.motto} »</p>
+              {h.motto && <p>« {h.motto} »</p>}
               <small>
                 {h.state==='historique'?'Maison ducale · ':h.state==='reconnu'?'Maison reconnue · ':'Maison en formation · '}
-                {h.open ? 'Candidatures ouvertes' : 'Accueil fermé'}
+                {h.open ? 'Candidatures ouvertes' : 'Candidatures fermées'}
               </small>
             </a>
           ))}
@@ -171,6 +172,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   if (!h) notFound()
   const original = catalogue.houses.find((x) => x.id === id)
   const portrait = original && '/art/portraits-ducaux/' + original.id
+  const room = await houseRoom(db, h.id)
   const portraitWidth = id === 'ordan' ? 1448 : 1536
   const portraitHeight = id === 'ordan' ? 1086 : 1024
   const people = a ? await rows(db, publicPeople + ' AND p.house=$1 ORDER BY nom', [id]) : []
@@ -178,30 +180,43 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
   return (
     <Page
       title={'Maison ' + h.name}
-      room={await houseRoom(db, h.id)}
+      room={room && portrait ? { ...room, art: '' } : room}
       kicker={original ? 'Maison ducale · '+original.tag : (h.state === 'reconnu' ? 'Maison reconnue' : 'Maison en formation')}
-      intro={'« ' + h.motto + ' »'}
+      intro={h.motto ? '« ' + h.motto + ' »' : undefined}
     >
-      {portrait && (
-        <figure style={{ margin: '0 0 1.5rem' }}>
-          <a href={portrait + '.webp'} aria-label={'Agrandir le portrait de la Maison ' + h.name}>
-            <img
-              src={portrait + '.webp'}
-              srcSet={`${portrait}-768.webp 768w, ${portrait}.webp ${portraitWidth}w`}
-              sizes="(max-width: 570px) calc(100vw - 30px), (max-width: 808px) calc(100vw - 40px), 768px"
-              alt={'La famille ducale ' + h.name + ' en grand costume'}
-              width={portraitWidth}
-              height={portraitHeight}
-              decoding="async"
-              style={{ display: 'block', width: 'min(100%, 768px)', height: 'auto' }}
-            />
-          </a>
-          <figcaption>Grand costume de la Maison {h.name} · {h.colors}</figcaption>
-        </figure>
-      )}
-      <div className="cols">
+      <div className={portrait ? 'ducal-profile' : 'cols'}>
+        {portrait && (
+          <figure className="house-portrait">
+            <a href={portrait + '.webp'} aria-label={'Agrandir le portrait de la Maison ' + h.name}>
+              <img
+                src={portrait + '.webp'}
+                srcSet={`${portrait}-768.webp 768w, ${portrait}.webp ${portraitWidth}w`}
+                sizes="(max-width: 860px) 94vw, (max-width: 1360px) 49vw, 670px"
+                alt={'La famille ducale ' + h.name + ' en grand costume'}
+                width={portraitWidth}
+                height={portraitHeight}
+                decoding="async"
+                fetchPriority="high"
+              />
+            </a>
+            <figcaption>La famille ducale en grand costume · {h.name}</figcaption>
+          </figure>
+        )}
         <Panel title="Sous sa bannière">
-          {!original && <Emblem id={h.id} name={h.name} image={h.image}/>}
+          <p>{original && original.description === h.description ? original.history : h.description}</p>
+          {h.preferences?.orientation && <p>Vie de la Maison · {h.preferences.orientation}</p>}
+          {original?.about && <p>{original.about}</p>}
+          {(h.arms || h.colors) && <p className="house-colours">{[h.arms, h.colors].filter(Boolean).join(' · ')}</p>}
+          {original && (
+            <a
+              href={
+                '/atlas/systemes/' +
+                original.home.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+              }
+            >
+              Explorer le système {ofPlace(original.home)} <span aria-hidden="true" className="link-arrow" />
+            </a>
+          )}
           {a && original && (
             <details className="livery">
               <summary>Signe de livrée et version monochrome</summary>
@@ -228,28 +243,12 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               Télécharger le blason
             </a>
           )}
-          <p>{h.description}</p>
-          {h.preferences?.orientation && <p>Style de jeu · {h.preferences.orientation}</p>}
-          {original?.about && <p>{original.about}</p>}
-          <p>
-            {h.arms} · {h.colors}
-          </p>
-          {original && (
-            <a
-              href={
-                '/atlas/systemes/' +
-                original.home.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-              }
-            >
-              Berceau de {original.home} <span aria-hidden="true" className="link-arrow" />
-            </a>
-          )}
         </Panel>
         <Panel title="Rejoindre cette Maison">
           {h.open ? (
             a ? (
               <Form action="candidater" back={'/maisons/' + id} values={{ maison: id }}>
-                <Area name="message" label="Votre message au recruteur (facultatif)" />
+                <Area name="message" label="Votre message à la Maison (facultatif)" />
                 <Btn>Déposer ma candidature</Btn>
               </Form>
             ) : (
@@ -272,7 +271,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               href: '/personnages/' + p.id,
               title: p.nom,
               detail: (p.historical
-                ? 'Personnage historique'
+                ? 'Figure historique'
                 : p.lord
                   ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' de la Maison'
                   : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre') +
@@ -280,9 +279,9 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
             }))}
           />
         ) : (
-          <Empty>Aucune fiche publique n’est enregistrée.</Empty>
+          <Empty>Aucun membre n’a encore rendu sa fiche publique.</Empty>
         )}
-        <p>Consultez l’arbre dynastique pour situer les générations, unions et descendances publiquement attestées.</p>
+        <p>L’arbre dynastique retrace les unions et les filiations que la Maison a rendues publiques.</p>
       </Panel></>}
     </Page>
   )
@@ -299,12 +298,12 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
   return (
     <Page
       title={p.nom}
-      kicker={p.dyn_ref ? 'Dynasties de l’an 612' : p.historical ? 'Personnage historique' : 'Personnage de l’Imperium'}
+      kicker={p.dyn_ref ? 'Dynasties de l’an 612' : p.historical ? 'Figure historique' : 'Personnage de l’Imperium'}
       intro={p.présentation}
     >
       <PublicProfileFacts p={p}/>
       {radiance && <p>Rayonnement de l’Aura : <strong>{radiance.tier}</strong> ·
-        dernier instantané publié le {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
+        relevé du {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
       </p>}
       <PublicProfileProvenance p={p}/>
       {exhibits.length > 0 && <Panel title="Possessions exposées">
@@ -397,19 +396,19 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     )
     const authors = publicationAuthors(w.auteur, w.coauteurs)
     return (
-      <Page title={w.title} kicker={w.category}>
+      <Page title={w.title} kicker={section ? section.section : w.category}>
         <LibraryShelf
           entries={collectionEntries(w.category === 'Complainte' ? 'complaintes' : 'articles')}
         >
           <article className="panel book">
             <p className="meta">
-              {authors.join(', ')} · Édition {w.version} ·{' '}
+              {authors.length > 0 && authors.join(', ') + ' · '}Édition {w.version} ·{' '}
               {new Date(w.published_at).toLocaleDateString('fr-BE')}
             </p>
-            {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Wiki de la bibliothèque</a></nav>}
+            {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Encyclopédie des compétences</a></nav>}
             {w.category === 'Complainte' && <ChantNotes id={w.id}/>}
             <IllustratedText work={w.id} version={w.version} text={w.body} images={w.illustrations}/>
-            <p>Sources et nature du récit · {w.sources}</p>
+            {w.sources && <p>Sources et nature du récit · {w.sources}</p>}
             {w.refs.length > 0 && (
               <Listing
                 items={await Promise.all(
@@ -534,7 +533,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
           chapterTitle
             ? book.title
             : rules
-              ? 'Édition joueurs · V0.5'
+              ? 'Règles de l’Imperium · V0.5'
               : 'Grande Bibliothèque impériale'
         }
       >
@@ -606,8 +605,8 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     return (
       <Page
         title="Les règles du jeu"
-        kicker="Édition joueurs · V0.5"
-        intro="Vous arrivez dans un empire gouverné par de grandes Maisons. Pour prendre part à son histoire, commencez par une personne à rencontrer, un métier à exercer et une première promesse à tenir."
+        kicker="Règles de l’Imperium · V0.5"
+        intro="Pour débuter, choisissez un métier et faites connaissance avec votre Maison. Les guides vous accompagnent ensuite au fil de vos décisions."
       >
         <LibraryShelf entries={collectionEntries('regles')}>
           <div className="rule-entry">
@@ -665,7 +664,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     ['mondes', 'Livres du Monde', worldItems],
     ['ecritures', 'Saintes Écritures du Souffle', filter ? [] : scriptureSearchResults(term)],
     ['guides', 'Guides des règles', guideItems],
-    ['wiki', 'Rubriques du wiki', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
+    ['wiki', 'Rubriques de l’encyclopédie', term ? findWikiSections(term, new Map(list.map(b => [b.slug,b.title])))
       .map(s => ({href: s.href, title: s.section + ' · ' + s.name})) : []],
     [
       'lignages',
@@ -729,7 +728,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         ) : !filter && (
           <nav className="library-shortcuts" aria-label="Accès directs">
             <a href="/bibliotheque/mondes">Livres du Monde</a>
-            <a href="/bibliotheque/wiki">Wiki par compétence</a>
+            <a href="/bibliotheque/wiki">Encyclopédie des compétences</a>
             <a href="/regles">Règles du jeu</a>
             <a href="/bibliotheque/lignages">Lignages</a>
             <a href="/regles/lexique">Lexique</a>
@@ -794,7 +793,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
                   )}
                 </>
               ) : (
-                <Empty>Aucune publication pour le moment.</Empty>
+                <Empty>Cette collection ne contient encore aucun ouvrage.</Empty>
               )}
             </section>
           ))}
@@ -807,7 +806,7 @@ export async function Info({ path, encounterDesk = false }: { path: string; enco
   const titles: Record<string, string> = {
     gazette: 'La Gazette impériale',
     rencontres: 'Les rencontres',
-    conditions: 'Conditions du pilote',
+    conditions: 'Conditions de participation',
     confidentialite: 'Confidentialité',
     securite: 'Sécurité et retrait',
   }
@@ -815,11 +814,11 @@ export async function Info({ path, encounterDesk = false }: { path: string; enco
   if (!title) notFound()
   const text: Record<string, string> = {
     conditions:
-      'Cette campagne de test sert à essayer les parcours avec des identités et des récits fictifs. Les conditions de participation à la campagne publique devront être validées par l’organisation.',
+      'Cette phase de test se déroule avec des identités et des récits fictifs. L’organisation doit encore valider les conditions de la campagne publique.',
     confidentialite:
-      'Le compte utilise une adresse électronique. La fiche publique présente les informations du personnage. Les rumeurs de la fiche personnage suivent leurs cercles de diffusion. Dans le Livre des rumeurs, les feuillets modérés sont lisibles par les personnages actifs sous le pseudonyme du Courtisan. Une demande de retrait peut être adressée à la régie depuis l’aide.',
+      'Le compte utilise une adresse électronique. La fiche publique présente les informations du personnage. Les rumeurs de la fiche personnage suivent leurs cercles de diffusion. Dans le Livre des rumeurs, les feuillets modérés sont lisibles par les personnages actifs sous le pseudonyme du Courtisan. Pour demander un retrait, contactez la Régie depuis la rubrique Aide.',
     securite:
-      'Les interactions sont volontaires. Vous pouvez interrompre une scène, vous retirer et contacter la régie. En rencontre, le signal « STOP JEU » suspend le jeu.',
+      'Vous pouvez interrompre une scène, vous retirer et contacter la Régie à tout moment. Le signal « STOP JEU » suspend immédiatement la scène.',
   }
   const cat = path === 'gazette' ? 'Gazette' : path === 'rencontres' ? 'Rencontre' : 'Information'
   const works = await rows(
@@ -848,7 +847,7 @@ export async function Info({ path, encounterDesk = false }: { path: string; enco
         ) : (
           !text[path] && (
             <Empty>
-              {path === 'gazette' ? 'Aucun numéro publié.' : 'Aucune rencontre annoncée.'}
+              {path === 'gazette' ? 'Le prochain numéro de la Gazette paraîtra ici.' : 'Aucune rencontre n’est annoncée pour le moment.'}
             </Empty>
           )
         )}

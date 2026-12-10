@@ -49,8 +49,8 @@ export async function FeudalRegister({a,house,lord}:{a:Actor;house:string;lord:b
   {may && <Panel title="Saisir le Conseil">{Object.entries(oathNames).map(([action,label])=><details key={action} className="record"><summary>{label}</summary>
     {action==='demander' && isDucal(house)?<p>Votre serment ducal vous rattache directement à l’Imperium.</p>:
       action==='rompre' && !isDucal(house) && !home.overlord?<p>Aucun serment à renier.</p>:
-      <><p>{action==='rompre'?'L’ouverture du dossier conserve le serment actuel. Une libération réciproque, une expiration, un jugement ou une rupture reconnue doit être constaté.':'Les Conseils délibèrent sur des conditions précises avant toute signature.'}</p>
-      {action==='rompre' && isDucal(house) && <p>Cette demande touche au lien impérial. La procédure de sécession et ses conséquences requièrent un arbitrage impérial.</p>}
+      <><p>{action==='rompre'?'L’ouverture du dossier ne vous délie pas de votre serment. Pour y mettre fin, il faut constater un accord des deux parties, l’arrivée du terme, un jugement ou une rupture reconnue.':'Précisez vos conditions. Les Conseils en délibéreront avant toute signature.'}</p>
+      {action==='rompre' && isDucal(house) && <p>Une demande de rupture du serment ducal exige un arbitrage impérial sur la procédure de sécession et ses conséquences.</p>}
       <OathForm action={action} choices={action==='demander'?lordChoices:vassalChoices}/></>}</details>)}</Panel>}
   <Panel title="Dossiers du Conseil">{pending.length?pending.map(d=><p key={d.id}><a href={docketUrl(d.id)}>{d.title}</a> · v{d.version} · {d.effective_at?'Acte effectif':d.state}</p>):<Empty>Aucun dossier féodal.</Empty>}</Panel>
   <Panel title="Actes d’hommage et obligations">{active.length?active.map(h=><details key={h.house+h.version} className="record"><summary>{h.vassal} → {h.liege} · v{h.version} · {h.decision}</summary><p>{h.clauses}</p><small>{when(h.created_at)}{h.signer_name && ' · Signataire '+h.signer_name}</small>{h.reason && <p>{h.reason}</p>}</details>):<Empty>Aucun acte d’hommage consigné.</Empty>}</Panel></>

@@ -385,7 +385,7 @@ export async function houseBudgetForecast(
         'conditionnel',
         {
           href: '/atlas/' + w.id,
-          note: 'Production brute avant encadrement du dépôt ; vérifier l’occupation et la capacité.',
+          note: 'Production brute. Vérifiez la place disponible dans le dépôt pour estimer la quantité que vous pourrez conserver.',
         },
       )
   }
@@ -594,7 +594,7 @@ export async function houseBudgetForecast(
         {
           remaining: 0,
           href,
-          note: 'Prêt de commandement ; l’entretien incombe au propriétaire du groupe, sans transfert monétaire au bénéficiaire.',
+          note: 'Le propriétaire de la formation conserve la charge de son entretien. Le prêt de commandement ne donne lieu à aucun versement au bénéficiaire.',
         },
       )
     if (pact.kind.endsWith('matières') && pact.state === 'signé') {
@@ -723,7 +723,7 @@ export async function houseBudgetForecast(
       'conditionnel',
       {
         remaining: 0,
-        note: 'Échéance ou restitution indisponible dans cette projection ; provision déjà débitée.',
+        note: 'La provision a déjà été débitée. Cette prévision ne permet pas de chiffrer l’échéance ou la restitution.',
       },
     )
   if (otherEscrows.length)
@@ -731,7 +731,7 @@ export async function houseBudgetForecast(
       'Les échéances des autres séquestres professionnels ou individuels ne sont pas chiffrées.',
     )
   uncovered.add(
-    'Clôture à contrôle territorial constant. Les pertes, conquêtes, effectifs futurs non engagés et nouveaux contrats ne sont pas projetés.',
+    'La prévision suppose que votre Maison garde le contrôle des mêmes territoires. Elle exclut les pertes, les conquêtes, les effectifs à venir non encore engagés et les nouveaux contrats.',
   )
   const balance = stock.find((s) => s.resource === 'C'),
     start = Number(balance?.total ?? 0),

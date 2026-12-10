@@ -18,7 +18,7 @@ import { notFound, redirect } from 'next/navigation'
 import { catalogue, skills } from '../lib/catalogue'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { seat, publicStates } from '../lib/recruit'
-import { banRoles, beliefs, circles, getPerson } from '../lib/characters'
+import { banRoles, beliefs, circleLabel, circles, getPerson } from '../lib/characters'
 import { digest, origin } from '../lib/auth'
 import {
   Form,
@@ -59,9 +59,9 @@ export async function Dashboard({ a }: { a: Actor }) {
     <Page
       room={room}
       title="Votre entrée dans l’Imperium"
-      kicker={room ? 'Maison ' + room.name + ' · Espace joueur' : 'Espace joueur'}
+      kicker={room ? 'Maison ' + room.name : 'Premiers pas'}
     >
-      <a href="/jeu/casting">Casting des dynasties et mes candidatures</a>
+      <a href="/jeu/casting">Les dynasties et mes candidatures</a>
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
@@ -85,11 +85,11 @@ export async function Dashboard({ a }: { a: Actor }) {
       ) : (
         <div className="cols">
           <Panel title="Rejoindre une Maison">
-            <p>Vous arrivez seul ou vous souhaitez intégrer une famille qui recrute.</p>
+            <p>Découvrez les familles qui recrutent et présentez votre candidature.</p>
             <LinkBtn href="/maisons">Voir les Maisons</LinkBtn>
           </Panel>
           <Panel title="Fonder une Maison">
-            <p>Vous réunissez cinq compagnons pour porter votre propre bannière.</p>
+            <p>Réunissez au moins cinq compagnons sous votre propre bannière.</p>
             <LinkBtn href="/fondation" quiet>
               Préparer une fondation
             </LinkBtn>
@@ -275,7 +275,7 @@ export async function Foundation({
       return (
         <Page title={h.name} kicker="Accueil protégé">
           <WorldSelection h={h} lead q={q} />
-          <LinkBtn href="/jeu">Ouvrir le terminal</LinkBtn>
+          <LinkBtn href="/jeu">Revenir à mon agenda</LinkBtn>
         </Page>
       )
     return (
@@ -289,7 +289,7 @@ export async function Foundation({
         )}
         {h.listed && <LinkBtn href={'/maisons/' + h.id}>Ouvrir la fiche de Maison</LinkBtn>}
         {s?.house === h.id && (
-          <LinkBtn href="/jeu/ma-maison">Rejoindre le terminal de la Maison</LinkBtn>
+          <LinkBtn href="/jeu/ma-maison">Ouvrir le palais de ma Maison</LinkBtn>
         )}
       </Page>
     )
@@ -521,7 +521,7 @@ export async function Foundation({
                 : 'Le choix du monde doit être confirmé.'}
           </p>
           <p>
-            En accueil provisoire, le délai cible est de deux cycles après le lancement du moteur.
+            En cas d’accueil protégé, la Régie vise à vous attribuer un premier fief en deux cycles au plus.
           </p>
         </Panel>
       )}
@@ -567,8 +567,8 @@ export async function Foundation({
               <fieldset>
                 <legend>Membres nobles proposés pour le lignage initial</legend>
                 <p>
-                  Cochez individuellement les demandes consenties à inclure dans l’acte. Une liste
-                  vide est recevable.
+                  Cochez chaque demande à inclure dans l’acte avec l’accord de la personne concernée.
+                  Vous pouvez laisser la liste vide.
                 </p>
                 {claimants.map((m) => (
                   <label className="check" key={m.id}>
@@ -600,8 +600,8 @@ export function DirectoryForm({ h, back }: { h: R; back: string }) {
           <input type="checkbox" name="ouvert" value="oui" defaultChecked={h.open} />
           Ouvrir les candidatures.
         </label>
-        <Input name="langue" label="Langue de jeu" value={h.preferences.langue} />
-        <Input name="orientation" label="Style de jeu" value={h.preferences.orientation} />
+        <Input name="langue" label="Langue des échanges" value={h.preferences.langue} />
+        <Input name="orientation" label="Style de la Maison" value={h.preferences.orientation} />
         <Input name="métiers" label="Métiers recherchés" value={h.preferences.métiers} />
         <label className="check">
           <input
@@ -619,7 +619,7 @@ export function DirectoryForm({ h, back }: { h: R; back: string }) {
             value="oui"
             defaultChecked={h.preferences.rencontres}
           />
-          Rencontres physiques facultatives proposées
+          Notre Maison propose des rencontres facultatives sur place.
         </label>
         <Btn>Enregistrer les préférences</Btn>
       </Form>
@@ -651,7 +651,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   if (p?.state === 'historique' && (await ownDeathRequest(db, a, p.id))?.state === 'recognized')
     return ArchivedCharacter({a,p,q})
   const cast=await performerBrief(db,a.id)
-  if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier de jeu confidentiel</a></p></Panel></Page>
+  if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier confidentiel</a></p></Panel></Page>
   if (!s || !p)
     return (
       <Page title="Créer mon personnage">
@@ -671,12 +671,12 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
     edit={<Panel title="Modifier mon identité">
             <Form action="fiche" back={characterHref('identite','modifier')} values={{ revision: p.revision, modifierPublication: 'oui' }}>
               <Input label="Nom du personnage" name="nom" value={sh.nom} required max={80} />
-              <p>Indiquez le nom utilisé en jeu. Votre titre est affiché séparément.</p>
-              <Input name="naissance" label="Année de naissance RP (facultative)" value={sh.naissance} />
-              <Input name="décès" label="Année de décès RP (si applicable)" value={sh.décès} />
+              <p>Inscrivez uniquement le nom du personnage. Son titre apparaîtra séparément.</p>
+              <Input name="naissance" label="Année de naissance du personnage (facultative)" value={sh.naissance} />
+              <Input name="décès" label="Année du décès du personnage (le cas échéant)" value={sh.décès} />
               <Select
                 name="vie"
-                label="Statut de vie du personnage"
+                label="Statut du personnage"
                 value={sh.vie || (sh.décès ? 'décédé' : '')}
                 empty="Choisir un statut"
                 items={[['vivant', 'En vie'], ['décédé', 'Décédé']]}
@@ -693,7 +693,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   value="oui"
                   defaultChecked={p.published}
                 />
-                Autoriser la publication de ma fiche RP.
+                Autoriser la publication de ma fiche de personnage.
               </label>
               <div className="actions"><Btn>Enregistrer</Btn><a href={characterHref('identite')}>Annuler</a></div>
             </Form>
@@ -709,7 +709,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
           </p>
           <p>
             {p.state === 'approuvé'
-              ? 'Votre personnage entrera en jeu à la reconnaissance de la Maison.'
+              ? 'Votre personnage rejoindra sa Maison dès qu’elle sera reconnue.'
               : 'La régie examine la version soumise.'}
           </p>
           <a href="/accueil">Retrouver mon parcours</a>
@@ -742,14 +742,14 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             {step === 1 ? (
               <>
                 <Input
-                  label="Année de naissance RP (facultative)"
+                  label="Année de naissance du personnage (facultative)"
                   name="naissance"
                   value={sh.naissance}
                 />
-                <Input name="décès" label="Année de décès RP (si applicable)" value={sh.décès} />
+                <Input name="décès" label="Année du décès du personnage (le cas échéant)" value={sh.décès} />
                 <Select
                   name="vie"
-                  label="Statut de vie du personnage"
+                  label="Statut du personnage"
                   value={sh.vie || (sh.décès ? 'décédé' : '')}
                   empty="Choisir un statut"
                   items={[['vivant', 'En vie'], ['décédé', 'Décédé']]}
@@ -765,7 +765,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 <Area label="Présentation publique" name="présentation" value={sh.présentation} />
                 <Select
                   name="portrait"
-                  label="Portrait de galerie (facultatif)"
+                  label="Portrait (facultatif)"
                   value={sh.portrait}
                   empty="Sans portrait"
                   items={[
@@ -773,7 +773,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                     ['chevalier', 'Portrait de chevalier'],
                     ['emissaires', 'Émissaires de Sereïm'],
                     ...(sh.portrait?.length === 36
-                      ? [[sh.portrait, 'Mon image téléversée'] as [string, string]]
+                      ? [[sh.portrait, 'Mon portrait importé'] as [string, string]]
                       : []),
                   ]}
                 />
@@ -782,7 +782,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               <>
                 <Select
                   name="croyance"
-                  label="Croyance (facultatif)"
+                  label="Croyance (facultative)"
                   items={beliefs}
                   value={sh.croyance}
                 />
@@ -790,7 +790,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 <Area label="Histoire du personnage · privée" name="histoire" value={sh.histoire} />
                 <Area label="Ambition · privée" name="ambition" value={sh.ambition} />
                 <Area
-                  label="Prétention particulière à examiner (facultatif)"
+                  label="Prétention particulière à examiner (facultative)"
                   name="prétention"
                   value={sh.prétention}
                 />
@@ -804,7 +804,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   extra={sh.complément}
                 />
                 <Select
-                  label="Fonction de ban souhaitée (facultatif)"
+                  label="Fonction de ban souhaitée (facultative)"
                   name="ban"
                   value={sh.ban}
                   items={banRoles}
@@ -813,7 +813,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 {[
                   'Une rumeur favorable',
                   'Une rumeur ambiguë',
-                  'Une rumeur qui suscite du jeu',
+                  'Une rumeur qui pourrait provoquer une rencontre',
                 ].map((l, i) => (
                   <fieldset key={l}>
                     <legend>{l}</legend>
@@ -825,7 +825,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                     <Select
                       name={'cercle' + (i + 1)}
                       label="Diffusion proposée après validation"
-                      items={circles}
+                      items={circles.map(value => [value, circleLabel(value)])}
                       value={sh['cercle' + (i + 1)] || 'Régie'}
                     />
                   </fieldset>
@@ -851,7 +851,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                     value="oui"
                     defaultChecked={p.published}
                   />
-                  Autoriser la publication de ma fiche RP à l’activation, si ma Maison figure dans
+                  Autoriser la publication de ma fiche de personnage à l’activation, si ma Maison figure dans
                   l’annuaire.
                 </label>
                 <Portrait id={sh.portrait} name={sh.nom} />
@@ -867,12 +867,12 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   <p>{sh.ambition}</p>
                   {[1, 2, 3].map((i) => (
                     <p key={i}>
-                      {sh['rumeur' + i]} · {sh['cercle' + i]}
+                      {sh['rumeur' + i]} · {circleLabel(sh['cercle' + i])}
                     </p>
                   ))}
                 </details>
                 <p>
-                  Règles V0.5 · Compétence complémentaire{' '}
+                  Compétence complémentaire ·{' '}
                   {skills.get(sh.complément)?.name || 'à choisir'}.
                 </p>
               </>
@@ -924,17 +924,17 @@ async function FamilyForms({ a, p }: { a: Actor; p: R }) {
         <a href="/jeu/registre">Ouvrir le registre généalogique impérial</a>
         <a href="/jeu/lignages">Explorer l’Atelier des lignages</a></nav>
       <p>
-        Chaque personne choisit librement son lien. Une proposition en attente laisse la fondation
-        se poursuivre.
+        Un lien familial suppose l’accord de chacun. Vous pouvez poursuivre la fondation
+        sans attendre les réponses.
       </p>
       {others.length > 0 && (
         <Form action="famille" back={back} values={{ choix: 'proposer' }}>
           <FamilyLinkPreview name={p.sheet.nom || 'Votre personnage'}
             people={others.map(other=>({id:other.id,name:other.nom}))}/>
           <Input name="branche" label="Branche cadette éventuelle" />
-          <Area name="source" label="Provenance ou référence RP (facultative)" max={800}/>
+          <Area name="source" label="Origine du lien ou pièce de référence (facultative)" max={800}/>
           <details className="record"><summary>Date et transmission du nom pour une union</summary>
-            <Input name="annee" label="Année RP du mariage (si connue)"/>
+            <Input name="annee" label="Année du mariage (si connue)"/>
             <Input name="transmission" label="Nom transmis (facultatif)" max={100}/>
             <Area name="motifTransmission" label="Motif de la transmission" max={800}/>
           </details>

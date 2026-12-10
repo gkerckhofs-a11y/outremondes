@@ -18,17 +18,17 @@ export async function WarChronicle({a}:{a:Actor}) {
     JOIN houses h ON h.id=r.house AND h.listed JOIN war_groups g ON g.id=r.army LEFT JOIN people p ON p.id=r.person
     ORDER BY r.cycle DESC,h.name,r.army`)
   return <Page title="Chroniques militaires"><nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a></nav>
-    <Panel title="Livre des Gloires">{!glory.length && <p>Aucune rencontre publiée.</p>}{glory.map((g,i)=><p key={i}>Cycle {g.cycle} · {g.name} · {g.display_name||'Légion'} · {g.general||'Charge vacante'} · {g.result} · {g.points} prestige militaire</p>)}</Panel>
+    <Panel title="Livre des Gloires">{!glory.length && <p>Aucun fait d’armes n’a encore été publié.</p>}{glory.map((g,i)=><p key={i}>Cycle {g.cycle} · {g.name} · {g.display_name||'Légion'} · {g.general||'Charge vacante'} · {g.result} · {g.points} prestige militaire</p>)}</Panel>
     {active && agent?.profession==='ECLAIREUR_COURTIER' && <Panel title="Signature de couverture">{cover?<p>{cover.signature}</p>:
-      <Form action="renseignement" back={back} values={{operation:'couverture',cycle:active.cycle}}><Input name="signature" label="Pseudonyme de jeu pour vos rapports" required/><Btn>Déposer la signature</Btn></Form>}</Panel>}
-    {!!targets.length && active && aura && !terms && <Panel title="Renseignement privé"><p>Les missions exactes attendent la validation de leur politique d’Aura.</p></Panel>}
+      <Form action="renseignement" back={back} values={{operation:'couverture',cycle:active.cycle}}><Input name="signature" label="Nom de couverture pour vos rapports" required/><Btn>Déposer la signature</Btn></Form>}</Panel>}
+    {!!targets.length && active && aura && !terms && <Panel title="Renseignement privé"><p>Les missions de renseignement reprendront dès que leur coût en Aura sera fixé.</p></Panel>}
     {!!targets.length && active && (!aura || terms) && <Panel title="Renseignement privé">{['observer','protéger'].map(task=>{
       const choices=targets.filter(t=>task==='protéger'?t.house===agent!.house:t.house!==agent!.house)
       return choices.length>0 && <Form key={task} action="renseignement" back={back} values={{id:randomUUID(),operation:task,cycle:active.cycle,...(terms?{politique:terms.version}:{})}}>
         <Select name="groupe" label={task==='protéger'?'Protéger une légion de la Maison':'Observer une légion adverse'} items={choices.map(g=>[g.id,g.name])} required/>
         <Btn>{terms?`Engager la mission · 1 C et ${terms.points} points d’Aura`:'Engager la mission · 1 C et les PA d’analyse'}</Btn></Form>})}</Panel>}
     {!!reports.length && <Panel title="Vos rapports datés">{reports.map(r=><article key={r.id}><h3>Cycle {r.cycle} · {r.army}</h3>
-      <p>{r.task==='protéger'?'Protection en place.':r.strength?r.strength+' cohorte(s) au moment du relevé.':'Renseignement indisponible.'}</p>
+      <p>{r.task==='protéger'?'Protection en place.':r.strength?r.strength+(r.strength===1?' cohorte':' cohortes')+' au moment du relevé.':'Renseignement indisponible.'}</p>
       {r.strength && <Form action="renseignement" back={back} values={{operation:'transmettre',id:r.id}}><Input name="destinataire" label="Référence du personnage destinataire" required/><Select name="signature" label="Signature de la missive" items={[[ 'nom','Nom du personnage'],['anonyme','Correspondant anonyme'],...(cover?[[ 'couverture',cover.signature] as [string,string]]:[])]}/><Btn>Transmettre par missive</Btn></Form>}</article>)}</Panel>}
   </Page>
 }

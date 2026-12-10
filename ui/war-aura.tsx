@@ -9,9 +9,9 @@ export async function MobilisationPrices() {
   if (!prices) return null
   const offensive=prices.find(p=>p.code==='mobilisation-offensive')
   const support=prices.find(p=>p.code==='soutien-offensif')
-  return <p>Mobilisation en recette · {offensive ? 'Attaque, siège ou blocus : '+offensive.points+' points d’Aura.' : 'Attaque, siège et blocus fermés.'}{' '}
-    {support ? 'Soutien offensif : '+support.points+' point(s) d’Aura.' : 'Soutien offensif fermé.'}{' '}
-    Le suzerain et le général titulaire peuvent signer leur part après enregistrement de l’ordre.</p>
+  return <p>Coût de la mobilisation · {offensive ? 'Attaque, siège ou blocus · '+offensive.points+(offensive.points===1?' point':' points')+' d’Aura.' : 'Attaque, siège et blocus indisponibles.'}{' '}
+    {support ? 'Soutien offensif · '+support.points+(support.points===1?' point':' points')+' d’Aura.' : 'Soutien offensif indisponible.'}{' '}
+    Une fois l’ordre enregistré, le suzerain et le général titulaire peuvent signer leur part.</p>
 }
 
 export async function WarAuraFunding({a,cycle,army,back}:{a:Actor;cycle:number;army:string;back:string}) {
@@ -24,10 +24,10 @@ export async function WarAuraFunding({a,cycle,army,back}:{a:Actor;cycle:number;a
     systemById.get(target)?.name)
   return <details className="record" open>
     <summary>Mobilisation en Aura · {view.funded} / {view.cost}</summary>
-    <p>Ordre {view.order.instructions.action}{destination && ' · '+destination} · version {view.order.revision}. Le montant complet doit être réservé au gel.</p>
+    <p>Ordre {view.order.instructions.action}{destination && ' · '+destination} · version {view.order.revision}. Réservez la totalité des points avant le gel des ordres.</p>
     {view.own>0
       ? <Form action="aura-ordre" back={back} values={{...values,operation:'retirer'}}>
-        <p>Votre part réservée · {view.own} point(s) d’Aura.</p>
+        <p>Votre part réservée · {view.own} {view.own===1?'point':'points'} d’Aura.</p>
         <label><input name="accord" type="checkbox" value="oui" required/> Je retire ma part.</label>
         <Btn>Libérer ma réservation</Btn>
       </Form>
@@ -88,7 +88,7 @@ export async function MilitaryRewardOffice({a,back}:{a:Actor;back:string}) {
       return <details className="record" key={f.id}>
         <summary>Cycle {f.cycle} · {f.house_name} · {f.site_name ?? f.site ?? 'Rencontre'} · {f.theatre}</summary>
         <p>Formation {f.army} · {allocationLabels[f.allocation]} · {f.lord_name ?? 'Suzerain'}{f.officer_name && ' / ' + f.officer_name}</p>
-        <p>Rapport du jeu · {f.report.type} · force défensive {f.report.defenders?.strength ?? 0}
+        <p>Rapport de campagne · {f.report.type} · force défensive {f.report.defenders?.strength ?? 0}
           {' · forces d’attaque ' + f.report.attackers.map(side => side.strength).join(', ')}.</p>
         {f.objective && <p>Objectif déclaré · {f.objective}</p>}
         {f.qualified ? <>

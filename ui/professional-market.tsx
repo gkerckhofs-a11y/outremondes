@@ -21,7 +21,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
   const ordinationTraining = p.profession==='DESSERVANT' && await souffleEnabled(db)
   const candidates = p.skills.filter(id => civilSkills.some(s => s.id === id) && !mine.some(m => m.skill === id && m.kind === 'service')).map(id => [id, skillName(id)] as [string, string])
   const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
-  return <><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes à effet de cycle attendent l’ouverture de leur barème d’Aura.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
+  return <><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes qui engagent une action du cycle seront possibles dès que le barème d’Aura sera en vigueur.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
     <input type="hidden" name="vue" value="annuaire" />
     {q.origine === 'personnage' && <input type="hidden" name="origine" value="personnage" />}
     <Select name="competence" label="Compétence" empty="Toutes les compétences" value={skill} items={civilSkills.map(s => [s.id, s.name])} />
@@ -46,7 +46,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
               ['ordinaire', 'Service ordinaire'],
               ['cycle', terms ? `Effet de cycle · ${terms.points} points d’Aura pour le prestataire` : paPrices ? `Réalisation · ${paPrices.commande} PA pour le prestataire` : 'Réalisation avec action du cycle'],
             ]} empty={null} />
-            <small>À la signature, le prix est mis en réserve. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
+            <small>La somme convenue est réservée dès la signature. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
           </Act></details>)}
     </article>)}</div></Panel>
     <Panel title="Mon étal">{mine.map(l => <details className="record" key={l.id}><summary>{skillName(l.skill)} · {l.kind} · {l.active ? 'visible' : 'retirée'}</summary>
@@ -58,7 +58,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
         <details className="record" key={kind}><summary>{kind === 'service' ? 'Proposer un service' : 'Proposer une formation'}</summary>
           <Act op="annonce" values={{ type: kind }} label="Publier mon offre"><Select name="competence" label="Compétence proposée" items={opts} required />
             <Note name="description" label="Ma proposition" max={500} /><label>Mes disponibilités<input name="disponibilite" required maxLength={120} /></label>
-            <small>Votre nom de personnage et cette offre seront visibles aux participants de la campagne.</small></Act></details>)}
+            <small>Votre offre paraîtra dans l’annuaire sous le nom de votre personnage.</small></Act></details>)}
     </Panel></>
 }
 export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {

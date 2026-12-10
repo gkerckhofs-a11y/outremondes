@@ -34,8 +34,8 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
   return (
     <Panel title="Attribution du premier fief">
       <p>
-        {free.size} mondes libres parmi {opened} fiches d’accueil ouvertes et publiées, y compris
-        les réservations et titres dans le dénominateur.{' '}
+        Mondes libres · {free.size} sur {opened}. Ce total inclut les mondes
+        d’accueil réservés et attribués parmi les fiches ouvertes et publiées.{' '}
         {free.size < 3 || free.size <= opened * 0.25 ? '⚑ Alerte globale de disponibilité.' : ''}
       </p>
       <table className="welcome-stats">
@@ -115,7 +115,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
       <details>
         <summary>Relecture des illustrations</summary>
         <p>
-          Vérifiez le motif propre au monde, la fiche et les droits indiqués dans l’inventaire. Les
+          Vérifiez que l’illustration correspond au monde décrit et consultez les droits indiqués dans l’inventaire. Les
           validations de la campagne de test sont simulées.
         </p>
         {[
@@ -149,7 +149,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
         <Form action="accueil-fief" back="/regie" values={{ choix: 'renommer-officiel' }}>
           <Select name="fief" label="Monde à renommer" items={fiefs.map((w) => [w.id, w.name])} />
           <Input name="nom" label="Nouveau nom officiel" required />
-          <Input name="motif" label="Motif de la révision du canon" required />
+          <Input name="motif" label="Motif du changement de nom officiel" required />
           <label className="check">
             <input type="checkbox" name="confirmer" value="oui" required /> Je confirme cette
             révision et son inscription au registre.
@@ -158,7 +158,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
         </Form>
       </details>
       <details>
-        <summary>Échéances et nettoyage</summary>
+        <summary>Échéances des réservations</summary>
         <Form
           action="accueil-fief"
           back="/regie"
@@ -299,18 +299,23 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
     </Panel>
   )
 }
-function WorldText({ e }: { e: R }) {
+function WorldText({ e, landscapeImage }: { e: R; landscapeImage?: string | null }) {
   return (
     <>
       <h3>{e.name || 'Chronique du fief'}</h3>
       {e.capital && <p>Capitale · {e.capital}</p>}
       {e.palace && <p>Palais · {e.palace}</p>}
       <p>{e.story}</p>
-      {e.image && <img className="portrait" src={'/media/' + e.image} alt="Illustration du fief" />}
+      {e.image && e.image !== landscapeImage && <img className="portrait" src={'/media/' + e.image} alt="Illustration du fief" />}
     </>
   )
 }
-export async function WorldRecord({ id, member = false, account }: { id: string; member?: boolean; account?: string }) {
+export async function WorldRecord({ id, member = false, account, landscapeImage }: {
+  id: string
+  member?: boolean
+  account?: string
+  landscapeImage?: string | null
+}) {
   const db = pool(),
     p = await one(
       db,
@@ -333,7 +338,7 @@ export async function WorldRecord({ id, member = false, account }: { id: string;
     : null
   return (
     <Panel title={'Registre de ' + p.name}>
-      {e && <WorldText e={e} />}
+      {e && <WorldText e={e} landscapeImage={landscapeImage} />}
       {leader && <details><summary>Modifier la fiche du fief</summary>
         <Form action="édition-monde" back={'/atlas/'+id} values={{choix:'modifier-fiche', fief:id, version:e?.version ?? 0}}>
           <Input name="capitale" label="Capitale" value={e?.capital}/>

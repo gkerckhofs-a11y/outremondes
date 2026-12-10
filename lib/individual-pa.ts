@@ -11,7 +11,7 @@ type Points = { dotation: number; reserved: number; spent: number; available: nu
 function wholePoints(value: unknown, fallback: number, minimum = 0) {
   if (value === undefined) return fallback
   requireThat(typeof value === 'number' && Number.isInteger(value) && value >= minimum && value <= 1000,
-    'pa_paramètres', 'Les barèmes de PA doivent être des entiers dans les limites du pilote.')
+    'pa_paramètres', 'Les barèmes de PA doivent respecter les limites prévues et ne comporter aucune décimale.')
   return value
 }
 

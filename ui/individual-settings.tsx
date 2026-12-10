@@ -42,7 +42,7 @@ export async function IndividualSettings({ a }: { a: Actor }) {
       const snapshot = applied.some(row => row.module === module)
       return <Panel key={module} title={personalModules[module]}>
         {previous && <p>Cycle {previous.number} · {snapshot ? 'Autorisé à l’ouverture' : 'Fermé'}</p>}
-        {aura && module === 'pa' ? <p>Les points d’activité sont clos sous Aura. Les anciens journaux restent consultables.</p> :
+        {aura && module === 'pa' ? <p>L’Aura remplace les points d’activité. Les anciens journaux restent consultables.</p> :
         <Form action="régie-économie-individuelle" back="/regie/economie-individuelle" values={{ module }}>
           <Select name="actif" label="Prochain cycle" items={[[ 'non', 'Fermé' ], [ 'oui', 'Actif' ]]} value={current?.enabled ? 'oui' : 'non'} empty={null} required />
           {module === 'pa' && <>
@@ -55,8 +55,8 @@ export async function IndividualSettings({ a }: { a: Actor }) {
           {module === 'voyages' && (Object.keys(defaultCivilTerms) as (keyof typeof defaultCivilTerms)[]).map(key =>
             <Input key={key} name={key} label={civilLabels[key]} type="number"
               value={String(current?.parameters[key] ?? defaultCivilTerms[key])} required />)}
-          {module === 'exploration' && <p>{aura ? 'Les petits sites personnels demandent les possessions actives, les accès et les capacités du site ; aucun coût d’Aura.' : 'L’ouverture d’une expédition exige aussi un budget de PA et les possessions actives.'}</p>}
-          {module === 'renseignement' && aura && <p>Le renseignement exact demande une politique de coût Aura active avant d’ouvrir les missions.</p>}
+          {module === 'exploration' && <p>{aura ? 'Explorer un petit site ne coûte pas d’Aura. Les possessions doivent être activées et les conditions d’accès et de capacité du site respectées.' : 'L’ouverture d’une expédition exige aussi un budget de PA et les possessions actives.'}</p>}
+          {module === 'renseignement' && aura && <p>Activez le barème d’Aura avant d’ouvrir les missions de renseignement exact.</p>}
           <Btn>Enregistrer pour le prochain cycle</Btn>
         </Form>}
       </Panel>

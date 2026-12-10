@@ -157,7 +157,7 @@ function distributeReward(f: Fact, points: number) {
 
 export async function qualifyMilitaryReward(db: Db, actor: Actor, f: Fields) {
   await permit(db, actor, 'régie')
-  requireThat(await economyTest(db) && await auraEnabled(db), 'campagne', 'Les primes militaires sont réservées à la recette Aura.')
+  requireThat(await economyTest(db) && await auraEnabled(db), 'campagne', 'Les primes militaires en Aura ne sont pas ouvertes pour cette campagne.')
   const [fact] = await rewardFacts(db, field(f, 'fait', 140))
   const category = f.categorie as Category
   requireThat(fact && militaryRewardCategories(fact).includes(category), 'résultat', 'Ce résultat publié ne permet pas cette prime ou a déjà été qualifié.')

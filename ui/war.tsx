@@ -47,11 +47,11 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
   const landscape=new Map((!section||section==='rapports'?await chartedWorlds(db):[]).map(w=>[w.id,w]))
   return <Page title={section==='rapports'?'Rapports militaires':section==='ordres'?'Ordres du cycle':section==='logistique'?'Logistique et entretien':'État-major'} room={room} kicker={m.name}>
     {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
-    <p className="notice">{cycle ? <>Campagne terrestre d’essai · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'La régie prépare le premier cycle.'}</p>
+    <p className="notice">{cycle ? <>Campagne terrestre · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'Le premier cycle n’est pas encore ouvert.'}</p>
     {section!=='rapports' && <section id="armees"><Panel title="Armées de la Maison">
       {cycle?.trading && warrant && <MobilisationPrices/>}
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
-      {!groups.length && <Empty>Aucune légion stationnée sur la carte d’essai. L’intendance présente les projets disponibles.</Empty>}
+      {!groups.length && <Empty>Aucune légion de la Maison n’est en station. Consultez les projets de recrutement de l’Intendance.</Empty>}
       {await Promise.all(groups.map(async g => {
         const c = await commandRight(db, a.id, g.id, n)
         const o = c ? await one(db, 'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2', [n, g.id]) : undefined
@@ -62,11 +62,11 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
           {g.description && <p>{g.description}</p>}<StudioPrint kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
           {v2 && lord && cycle?.trading && <details><summary>Nom et entretien des cohortes</summary><Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}>
-            <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><label>Notice RP<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
+            <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><label>Histoire de la légion<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
             {units.map((u,i)=><Form key={u.id} action="guerre" back={back} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
               <h4>Cohorte {i+1}</h4><Select name="choix" label="À la clôture" value={u.release?'licencier':'conserver'} items={[[ 'conserver','Entretenir'],['licencier','Licencier']]} required/>
               <label>Priorité (1 en premier)<input type="number" name="priorite" min={1} max={999} defaultValue={u.priority??999} required/></label><Btn>Enregistrer le choix</Btn></Form>)}</details>}
-          <p>{v2 && !lord && !c ? '?' : g.size} {v2?'cohorte(s)':g.size === 1 ? 'légion' : 'légions'} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
+          <p>{v2 && !lord && !c ? 'Effectif inconnu' : g.size + ' ' + (v2 ? (g.size===1?'cohorte':'cohortes') : (g.size===1?'légion':'légions'))} · {(!v2||lord||c) && <>{g.arrears} en défaut d’entretien · </>} Dépôt de {label(g.depot)}</p>
           <p>Référence à transmettre à vos alliés <code>{g.id}</code></p>
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
           {c && cycle?.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
@@ -79,7 +79,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
               <Select name="officier" label="Général" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
               <Select name="suppleant" label="Suppléant" value={c.deputy || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
               <Btn>Enregistrer les charges</Btn></Form></details>}
-          {!c && cycle?.trading && <p>{warrant ? 'Les officiers mandatés préparent les ordres de ce groupe.' : 'La Maison attend l’enregistrement d’une décision de son Conseil pour ce cycle.'}</p>}
+          {!c && cycle?.trading && <p>{warrant ? 'Les officiers mandatés préparent les ordres de ce groupe.' : 'Le Conseil n’a pas encore consigné sa décision pour ce cycle.'}</p>}
         </article>
       }))}
     </Panel></section>}
@@ -89,7 +89,7 @@ export async function WarRoom({ a, section, back=desk }: { a: Actor; section?:st
         {project.invested_cycle && ' · Investiture au cycle '+project.invested_cycle}</small></span><strong>{project.state}</strong></li>)}
     </ul></Panel>}
     {!section && <Panel title="Carte de campagne"><ul className="eco-list">{sites.map(s => <li key={s.id}><span>{s.name}<small>{s.system} · {s.protected ? 'Hors opérations' : s.holder === s.controller ? 'Contrôle légitime' : 'Sous occupation'}</small></span></li>)}</ul></Panel>}
-    {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra après la résolution du cycle.</Empty>}
+    {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra à l’issue du cycle.</Empty>}
       {reports.map(r => {
         const b = r.result
         const recognition=r.commander && <p>Commandement au gel · {r.commander}{r.points!=null && ' · Mérite '+(r.points>0?'+':'')+r.points}</p>
@@ -125,7 +125,7 @@ export async function WarOffice({ a }: { a: Actor }) {
     <nav className="subnav"><a href="/regie/table-de-guerre">Table de guerre du greffe</a><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
     <MilitaryRewardOffice a={a} back={office}/>
     {frontier.length>0 && <Panel title="Résistance des mondes d’expansion">
-      <p>Simulez un assaut sans soutien ni bastion. Le résultat sert à la recette et n’engage ni troupes ni ressources.</p>
+      <p>Simulez un assaut sans soutien ni bastion. Cet exercice n’engage ni troupes ni ressources.</p>
       {frontier.map(world=><details className="record" key={world.id}><summary>{world.name} · {world.system} · Résistance {world.strength}</summary>
         <p>Profil du catalogue · {world.profile}</p>
         {world.source && <p>Révision {world.revision} · {world.source}</p>}
@@ -151,7 +151,7 @@ export async function WarOffice({ a }: { a: Actor }) {
       {(!cycle || cycle.state === 'publié') && choices.length > 0 && <Form action="régie-guerres" back={office} values={{ operation: 'site' }}>
         <Select name="fief" label="Fief à inclure" required items={choices.map(s => [s.id, s.name + ' · ' + s.system_name])} />
         <label>Référence du scénario<input name="source" required maxLength={300} /></label><Btn>Inclure le fief dans l’essai</Btn></Form>}
-      {!sites.length && !choices.length && <Empty>Un fief investi et contrôlé est nécessaire. Le scénario de recette fournit une carte prête à jouer.</Empty>}</Panel>
+      {!sites.length && !choices.length && <Empty>Un fief investi et contrôlé est nécessaire pour commencer cette campagne.</Empty>}</Panel>
     {cycle?.trading && sites.length > 0 && <Panel title="Décisions des Conseils"><p>Inscrivez l’orientation déjà adoptée par le Conseil et le montant qu’il a confié à ses officiers pour ce cycle.</p>
       <Form action="régie-guerres" back={office} values={{ operation: 'mandat', cycle: cycle.number }}>
         <Select name="house" label="Maison" required items={houses.map(h => [h.id, h.name])} />

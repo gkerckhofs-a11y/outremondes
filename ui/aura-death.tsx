@@ -23,9 +23,9 @@ export async function DeathOffice({a,q={}}:{a:Actor;q?:Search}) {
       {overview.concentrations.length>0&&<details><summary>Concentrations · dix réserves les plus élevées</summary>
         <ol>{overview.concentrations.map(row=><li key={row.id}>{row.name} · {row.house} · {row.aura} points d’Aura</li>)}</ol>
       </details>}
-      <p><small>Les transferts déplacent des points existants ; les réservations restent comprises dans les points détenus.</small></p>
+      <p><small>Les transferts portent sur des points existants. Le total des points détenus inclut les réservations.</small></p>
     </Panel>
-    {overview.duties.length>0&&<Panel title="Actes officiels en recette">
+    {overview.duties.length>0&&<Panel title="Suivi des actes officiels">
       <ul>{overview.duties.map(row=><li key={[row.cycle,row.person,row.action,row.reference].join('/')}>
         Cycle {row.cycle} · {row.name} · {row.action} · {row.reference} · {row.awarded ? 'Prime du cycle versée' : row.cycle_state==='publié' ? 'Cycle clos sans versement' : 'Prime du cycle en attente'}
       </li>)}</ul>
@@ -37,7 +37,7 @@ export async function DeathOffice({a,q={}}:{a:Actor;q?:Search}) {
         <h3>{r.name} · {r.house}</h3>
         <p>Demandé le {new Date(r.requested_at).toLocaleString('fr-BE')}. Aura au compte : {r.aura} points.</p>
         {r.note && <p>Contexte communiqué par le joueur : {r.note}</p>}
-        <p>La reconnaissance clôt définitivement le Nexus et retourne son solde au Souffle. Les mises déjà déposées restent dans les scrutins. Vérifiez le dossier avant de décider.</p>
+        <p>La reconnaissance clôt définitivement le Nexus et rend son solde au Souffle. Les mises déjà déposées restent dans les scrutins. Vérifiez le dossier avant de décider.</p>
         <Form action="aura-deces" back="/regie/nexus" values={{demande:r.id}}>
           <Area label="Motif de la décision (10 à 1 000 caractères)" name="motif" max={1000} required/>
           <div className="actions"><Btn choice="reconnaitre">Reconnaître le décès</Btn><Btn quiet choice="refuser">Refuser</Btn></div>

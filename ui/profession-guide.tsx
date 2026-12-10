@@ -166,7 +166,7 @@ export function ProfessionGuide({
             <p>Votre personnage les reçoit dès sa création.</p>
             {skillCards(job.initial, 'depart')}
             <h2 id="complement">Votre quatrième compétence</h2>
-            <p>Choisissez une seule des trois options selon ce que vous souhaitez faire en jeu.</p>
+            <p>Choisissez l’une des trois compétences suivantes pour compléter votre métier.</p>
             {skillCards(job.options, 'complement')}
             {play && (
               <>
@@ -199,7 +199,7 @@ export function ProfessionGuide({
               <div>
                 <h2>Ce que vous pouvez faire</h2>
                 <p>{linked(skill.description, 'role')}</p>
-                <a href={'/bibliotheque/wiki/' + slug}>Ouvrir la rubrique du wiki associée à {skill.name}</a>
+                <a href={'/bibliotheque/wiki/' + slug}>Lire la rubrique « {skill.name} » de l’Encyclopédie des compétences</a>
                 {skill.id === 'HERALDIQUE' && (
                   <a href={armsRegister}>Consulter l’armorial illustré</a>
                 )}
@@ -252,17 +252,17 @@ export function ProfessionGuide({
               <div>
                 <h2>{isJob ? 'Choisir son métier' : 'Comprendre une compétence'}</h2>
                 <p>
-                  <strong>Le métier</strong> décrit le rôle que vous voulez jouer.{' '}
-                  <strong>Une compétence</strong> précise ce que votre personnage sait faire. Votre
-                  métier vous donne trois compétences. À la création, vous en choisissez une
-                  quatrième parmi les trois compléments de sa fiche.
+                  Votre <strong>métier</strong> vous donne une place dans l’Imperium.
+                  Vos <strong>compétences</strong> déterminent ce que vous savez faire.
+                  Chaque métier vous en confère trois. À la création du personnage, choisissez
+                  la quatrième parmi les trois compléments proposés.
                 </p>
                 <p>
                   Par exemple, <a href="/regles/metiers/intendant">l’intendant</a> reçoit Gestion,
                   Comptes et Contrats. Pour organiser lui-même un convoi, il peut choisir Logistique
                   en complément.
                 </p>
-                {isJob && <p>Les fiches proposent du jeu en rencontre et entre les rencontres. Dans le terminal, les actes suivent les fonctionnalités ouvertes dans la campagne.</p>}
+                {isJob && <p>Chaque fiche vous propose une première scène, des pistes à suivre entre les rencontres et une façon de contribuer à la Grande Bibliothèque. Les actions disponibles varient au fil de la campagne.</p>}
               </div>
               {isJob && <JobPortrait id="atelier-des-metiers" priority />}
             </div>
@@ -283,9 +283,11 @@ export function ProfessionGuide({
             ))}
             <p>
               <a href={entryUrl('metiers', 'ECUYER')}>L’Écuyer</a> prépare l’adoubement et conserve
-              son métier civil après sa reconnaissance comme Chevalier.{' '}
-              <a href={entryUrl('metiers', 'DESSERVANT')}>Le Novice</a> apprend les rites auprès
-              d’un Desservant. <a href="/regles/regles-vi">Lire le parcours chevaleresque</a>
+              son métier civil une fois adoubé. <a href="/regles/regles-vi">Lire le parcours chevaleresque</a>
+            </p>
+            <p>
+              <a href={entryUrl('metiers', 'DESSERVANT')}>Le Novice</a> apprend les rites du Souffle auprès
+              d’un Desservant.
             </p>
           </section>
         )}

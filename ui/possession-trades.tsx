@@ -65,7 +65,7 @@ function TradeComposer({ desk, q }: { desk: Desk; q: Search }) {
               <label>Quantité souhaitée<input name="quantite_demandee" type="number" min="1" step="1" defaultValue="1" inputMode="numeric" required /></label>
             </>
           )}
-          {!isPublic && <label>Message en personnage<textarea name="message" rows={3} maxLength={1200} /></label>}
+          {!isPublic && <label>Message au destinataire<textarea name="message" rows={3} maxLength={1200} /></label>}
           <p>Le bien ou les crédits proposés sont réservés jusqu’à la décision du destinataire ou à l’échéance. L’envoi individuel est gratuit.</p>
           <Btn>{selectedMode.submit}</Btn>
         </Form>
@@ -96,7 +96,7 @@ function OfferCard({ offer, desk }: { offer: Offer; desk: Desk }) {
       </ul>
       {offer.notes && <p className="prose">{offer.notes}</p>}
       {offer.state === 'ouverte' && <p>Échéance le {deadline.format(new Date(offer.expiresAt))}.</p>}
-      {offer.canAccept && needCounterpart && <p>Il vous faut disposer de la quantité demandée pour accepter.</p>}
+      {offer.canAccept && needCounterpart && <p>Pour accepter, vous devez disposer de la quantité demandée.</p>}
       {offer.canAccept && !needCounterpart && (
         <Form action="echange-possessions" back={exchangesPath} values={{ ...actions, operation: 'accepter' }}>
           {requiresHolding && <Select name="objet" label={offer.mode === 'demande' ? 'Bien à vendre' : 'Bien à remettre en échange'} items={requested.map(item => [item.id, `${item.name} · ${item.available} disponible${item.available === 1 ? '' : 's'}`])} required />}

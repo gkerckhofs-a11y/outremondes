@@ -28,7 +28,7 @@ const integer = (raw: string, min=0) => {
   return n
 }
 export async function fiscalAction(db: Db, a: Actor, f: Fields) {
-  requireThat(await economyTest(db),'campagne','Cette opération relève de la campagne d’essai.')
+  requireThat(await economyTest(db),'campagne','Les actes fiscaux ne sont pas ouverts pour cette campagne.')
   if(f.operation==='loi-impériale')return recognizeImperial(db,a,f)
   const scope=await fiscalScope(db,a)
   if (f.operation==='mandat') {

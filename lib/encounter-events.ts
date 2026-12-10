@@ -187,7 +187,7 @@ export async function finishEncounter(db: Db, id: string, title: string, managed
         SELECT DISTINCT p.account,$2 FROM rp_event_interests_v51 i JOIN people p ON p.id=i.person
         WHERE i.event=$1 AND p.account IS NOT NULL AND NOT EXISTS(SELECT FROM social_guests g
           WHERE g.reception=$1 AND g.guest=p.account AND g.reply IN ('invité','accepté','place proposée','en attente','à confirmer','demande'))`,
-        [id,'Rendez-vous RP annulé · '+title])
+        [id,'Rendez-vous annulé · '+title])
     }
   }
   await db.query(

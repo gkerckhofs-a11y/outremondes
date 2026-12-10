@@ -55,11 +55,11 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
         <a href="/bibliotheque/ecritures">Saintes Écritures</a>
         <a href={revelationsPath}>Livre des Révélations</a>
       </>}
-      <a href="/aide">Aide hors jeu</a>
+      <a href="/aide">Aide et sécurité</a>
     </nav>
     {collection ? <Panel title="Mon recueil">
-      <p>Ce recueil est privé.</p>
-      {!verses.length && <p>Votre recueil est vide.</p>}
+      <p>Vous seul avez accès à ce recueil.</p>
+      {!verses.length && <p>Les versets que vous choisirez de garder paraîtront ici.</p>}
       {verses.map(verse => <section key={verse.id} className="record">
         <OracleVerse {...verse}/>
         {oracleTransmissible(verse) && <div className="actions">
@@ -73,7 +73,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
     </Panel> : <>
       <div className="oracle-sanctuary">
         <Panel title="Confier une question">
-          {suspended ? <p>Les nouvelles consultations sont suspendues. Ton recueil reste accessible.</p> :
+          {suspended ? <p>Les nouvelles consultations sont suspendues. Votre recueil reste accessible.</p> :
           <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
             <label htmlFor="oracle-question">Que souhaites-tu connaître, enfant du Souffle ?</label>
             <textarea id="oracle-question" name="question" defaultValue={suggestion}
@@ -89,7 +89,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
           <h3>À propos de l’Oracle</h3>
           <p>L’Oracle est un personnage fictif d’Outreciel.{aiAvailable && ' Avec votre accord, l’intelligence artificielle Google Gemini compose des versets à partir de votre question et, si nécessaire, des connaissances de notre univers.'}</p>
           {aiAvailable && <p>Seules les informations nécessaires sont transmises à Google Cloud et traitées dans l’Union européenne. Ne partagez aucune donnée personnelle ou confidentielle.</p>}
-          <p>Vous choisissez les versets à conserver dans votre recueil ; les autres deviennent indisponibles après 15 minutes.</p>
+          <p>Vous avez 15 minutes pour inscrire un verset dans votre recueil. Passé ce délai, les versets non enregistrés deviennent indisponibles.</p>
           {aiAvailable && <>
             <p>Les réponses générées par IA sont identifiées. Vous pouvez retirer votre accord à tout moment, sans interrompre une génération déjà engagée.</p>
             <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
@@ -108,7 +108,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
             <Btn>Inscrire dans mon recueil</Btn>
           </Form>}
         </Panel>}
-        {q.verset && !preview && <p role="status">Ce verset est indisponible. Tu peux interroger l’Oracle à nouveau.</p>}
+        {q.verset && !preview && <p role="status">Ce verset est indisponible. Vous pouvez interroger de nouveau l’Oracle.</p>}
         <Panel title="Les chemins de la connaissance">
           <div className="oracle-paths">
             {paths.map(([name, keys]) => <section key={name}>
@@ -119,7 +119,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
             </section>)}
           </div>
         </Panel>
-        <SacredBooks revelations />
+        <SacredBooks revelations covers={false} />
         {resonances && <p className="oracle-provenance">Oracle · assistance IA · {resonances.paused
           ? 'Compositions temporairement indisponibles'
           : `Résonances disponibles aujourd’hui · ${resonances.available}`}</p>}

@@ -15,7 +15,7 @@ async function publicSystem(db: Db, system: string) {
 
 async function hiddenTarget(db: Db, world: string, kind: string) {
   const target = await one<{id: string; system_name: string}>(db, 'SELECT id,system_name FROM fiefs WHERE id=$1 AND NOT atlas_visible_v51(id)', [world])
-  requireThat(target, 'découverte', 'La cible doit être un monde encore caché dans l’Atlas de recette.')
+  requireThat(target, 'découverte', 'Choisissez un monde encore absent de l’Atlas public.')
   if (kind === 'système') requireThat(!await publicSystem(db, target.system_name), 'découverte', 'Le système figure déjà au registre public.')
   return target
 }
@@ -96,7 +96,7 @@ async function recognizeWorld(db: Db, actor: Actor, id: string, record: Discover
 export async function collectiveDiscoveryStaff(db: Db, actor: Actor, fields: Fields) {
   await permit(db, actor, 'régie')
   requireThat(process.env.OUTRECIEL_V51_COLLECTIVE === '1' && await economyTest(db),
-    'campagne', 'Recette collective fermée requise.')
+    'campagne', 'Les expéditions collectives ne sont pas ouvertes pour cette campagne.')
   const id = uuid(fields.id)
   const record = await one<Discovery>(db, 'SELECT * FROM collective_discoveries_v51 WHERE expedition=$1 FOR UPDATE', [id])
   if (fields.operation === 'collectif-publier-découverte') {
@@ -127,7 +127,7 @@ export async function collectiveDiscoveryStaff(db: Db, actor: Actor, fields: Fie
   }
   const [winner] = rewards.sort((a,b) => b.points-a.points)
   if (winner.points) {
-    requireThat(await auraEnabled(db), 'aura_inactive', 'Ouvrez le registre Aura de recette.')
+    requireThat(await auraEnabled(db), 'aura_inactive', 'Ouvrez le registre de l’Aura.')
     const basis = await discoveryShareTotal(db,id)
     const shares = await rows<{person:string;points:number;signed_at:Date|null}>(db,
       'SELECT person,points,signed_at FROM collective_reward_shares_v51 WHERE expedition=$1 ORDER BY person', [id])

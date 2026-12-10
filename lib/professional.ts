@@ -39,7 +39,7 @@ export type Professional = {
 }
 export const profile = (db: Db, person: string) => one<Professional>(db, 'SELECT * FROM pro_players WHERE id=$1', [person])
 export async function visitor(db: Db, a: Actor) {
-  requireThat(await economyTest(db), 'campagne', 'Cette campagne professionnelle est réservée à l’essai.')
+  requireThat(await economyTest(db), 'campagne', 'Les Comptoirs professionnels sont fermés pour le moment.')
   const p = await one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [a.id])
   requireThat(p, 'personnage', 'Un personnage actif est nécessaire.')
   return p
@@ -78,7 +78,7 @@ export async function reserveSlot(db: Db, cycle: number, people: string[], kind:
   // The legacy free fallback is only appropriate for ordinary production. A
   // significant action needs a versioned Aura policy and its own reservation.
   requireThat(!await auraEnabled(db) || exception === 'atelier-ordinaire', 'aura_politique',
-    'Cette action à effet mécanique attend sa politique d’Aura avant de pouvoir être engagée.')
+    'Pour engager cette action, attendez l’entrée en vigueur du barème d’Aura.')
   if (await reserveActivitySlots(db, cycle, people, kind, id)) return
   requireThat(new Set(people).size === people.length && !await one(db, `SELECT 1 FROM pro_slots
     WHERE cycle=$1 AND person=ANY($2::uuid[]) AND pa_cost IS NULL AND state<>'libérée'`, [cycle, people]),

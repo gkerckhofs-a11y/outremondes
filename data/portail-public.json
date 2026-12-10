@@ -1,94 +1,83 @@
 {
-  "description": "Incarnez un personnage dans un empire interstellaire. Outreciel est un jeu de rôle grandeur nature persistant, entre rencontres immersives, intrigues de cour et stratégie.",
+  "description": "Six Maisons ducales, un trône fragilisé et une place à prendre à la cour. Découvrez Outreciel, un jeu de rôle grandeur nature qui se poursuit en ligne.",
   "hero": {
     "title": "Les Complaintes d’Outreciel",
     "tagline": "Un empire. Mille destinées. Une histoire à écrire.",
     "text": [
-      "Incarnez un personnage au cœur d’un vaste empire interstellaire. Tissez des alliances, poursuivez vos ambitions et participez à une aventure collective dont vous contribuez à écrire l’histoire.",
-      "Outreciel est un jeu de rôle grandeur nature persistant, à la croisée du space opera, des intrigues de cour et de la stratégie."
+      "À Solance, les portes des appartements de l’Empereur restent closes. Dans les salons du palais, on s’arrache une invitation à la table de Lady Séraphine Varkhan.",
+      "Si elle vous réservait une place, à côté de qui aimeriez-vous dîner ?"
     ],
     "image": "/art/portail/v510/galerie-imperiale-1600.webp",
-    "access": "Inscription gratuite · Accessible aux débutants · 18 ans et plus"
+    "access": "Inscription gratuite · 18 ans et plus"
   },
   "play": {
-    "title": "Deux façons de jouer. Une seule histoire.",
+    "title": "Du banquet au Nexus",
     "meeting": {
-      "title": "Incarnez votre personnage",
+      "title": "À la table de vos rivaux",
       "text": [
-        "Un banquet dans un château, une négociation dans un jardin, un conseil de guerre entre amis, une cérémonie ou un bal impérial…",
-        "Outreciel privilégie les rencontres immersives à taille humaine, que les joueurs peuvent eux-mêmes prendre l’initiative d’organiser.",
-        "Chaque rencontre donne vie aux personnages, aux alliances et aux rivalités de l’Imperium."
+        "Au cours du dîner, votre voisin vous propose une alliance. Il attend votre réponse avant le bal. Une danse vous laisserait juste le temps de prendre conseil auprès d’un ami."
       ]
     },
     "nexus": {
-      "title": "Façonnez son destin",
+      "title": "Le lendemain, une missive",
       "text": [
-        "Depuis votre Nexus, l’univers est à portée de main.",
-        "Échangez des missives, exercez votre métier, participez aux décisions de votre Maison, développez votre influence et préparez vos prochaines rencontres.",
-        "Vos alliances, vos décisions et vos ambitions contribuent à façonner un univers commun qui évolue avec ses joueurs."
+        "Le sceau vous est familier. Votre allié de la veille vous demande déjà une faveur. Depuis votre Nexus, vous pouvez lui répondre, consulter votre Maison ou écrire en secret à l’autre camp."
       ]
     },
-    "transition": "Les intrigues prennent vie lors des rencontres. Vos décisions en ligne leur donnent de nouvelles perspectives. Une même histoire se poursuit, que vous soyez réunis autour d’une table ou connectés à votre Nexus."
+    "transition": "Qu’avez-vous promis, au juste ? Et qui d’autre était assez près pour l’entendre ?"
   },
   "empire": {
-    "title": "Un empire au bord du basculement",
+    "title": "Le crépuscule de la Concorde",
     "date": "An 612 de la Concorde",
     "text": [
-      "Depuis plus de six siècles, les Portes du Ciel relient les mondes de l’Imperium.",
-      "Mais à Solance, un Empereur vieillissant voit son autorité s’affaiblir. Les grandes dynasties s’observent, la Nacre noire se fait rare et les anciennes rivalités refont surface.",
-      "Dans les palais comme aux confins des mondes connus, chacun entrevoit de nouvelles possibilités.",
-      "Une époque touche à sa fin."
+      "Depuis plus de six siècles, les Portes du Ciel relient les mondes de l’Imperium. Pour les franchir, les Passeurs ont besoin de Nacre noire. Or elle se fait rare.",
+      "Aux confins d’Orvane, des équipages disparaissent. À Teras, des seigneurs réclament les terres de leurs ancêtres. À Solance, Élian III, que l’on surnommait le Pacificateur, ne donne presque plus d’audiences."
     ],
-    "question": "Quelle place occuperez-vous dans celle qui s’annonce ?"
+    "question": "Combien de temps son sceau suffira-t-il à maintenir la paix ?"
   },
   "destinies": {
     "title": "Quelle sera votre destinée ?",
     "text": [
-      "Il n’existe pas une seule manière de vivre Outreciel.",
-      "Devenez un diplomate dont la parole façonne les alliances, un chevalier au service de ses idéaux, un marchand influent, un savant en quête de découvertes, un artiste dont les œuvres traverseront les générations ou un religieux en quête de vérité.",
-      "Vous pouvez servir une grande dynastie, rejoindre une guilde ou fonder votre propre Maison.",
-      "Votre personnage n’a pas besoin d’être noble pour marquer l’histoire de l’Imperium."
+      "À la cour, un artiste peut faire d’une défaite une légende. Un marchand peut décider du sort d’un monde en choisissant où livrer sa cargaison. Il est bien des façons de servir l’Imperium."
     ],
     "roles": [
       {
         "title": "La chevalerie",
-        "text": "Défendez vos idéaux et donnez un sens à vos serments."
+        "text": "Vous avez juré fidélité à votre seigneur. Jusqu’où le suivrez-vous si votre conscience vous commande de désobéir ?"
       },
       {
         "title": "La diplomatie",
-        "text": "Négociez, rapprochez les Maisons et faites entendre votre parole."
+        "text": "Deux Maisons refusent de s’asseoir à la même table. À qui adresserez-vous la première invitation ?"
       },
       {
-        "title": "Les sciences et l’exploration",
-        "text": "Étudiez les mystères des mondes et ouvrez de nouveaux horizons."
+        "title": "L’exploration",
+        "text": "Au-delà de la Porte, un monde attend son premier nom. Avec qui partagerez-vous votre découverte ?"
       }
     ]
   },
   "houses": {
     "title": "Sous quelle bannière marcherez-vous ?",
     "text": [
-      "Six grandes dynasties ont façonné l’histoire des mondes reliés.",
-      "Chacune possède ses traditions, son identité, ses ambitions et ses rivalités.",
-      "Découvrez leurs histoires, rencontrez leurs membres ou rassemblez vos compagnons pour écrire celle d’une nouvelle Maison."
+      "Des greniers de Meros aux ateliers de Kareth, six dynasties veillent sur leurs fiefs. Lisez leurs devises. Elles disent ce que chaque Maison tient à transmettre et, parfois, ce qu’elle redoute de perdre."
     ]
   },
   "start": {
-    "title": "Votre histoire commence ici",
-    "text": "Vous n’avez jamais participé à un jeu de rôle grandeur nature ? Outreciel vous accompagne dans vos premiers pas. Nul besoin de tout connaître pour commencer.",
+    "title": "Vos premiers pas dans l’Imperium",
+    "text": "Il suffit parfois d’un nom, d’une ambition et d’une personne à qui écrire.",
     "steps": [
       {
-        "title": "Découvrez l’univers",
-        "text": "Explorez les mondes, les Maisons et l’esprit du jeu."
+        "title": "Choisissez une Maison",
+        "text": "Demandez à rejoindre une bannière ou rassemblez vos proches pour fonder la vôtre."
       },
       {
-        "title": "Imaginez votre personnage",
-        "text": "Choisissez une voie qui vous inspire, sans devoir tout connaître."
+        "title": "Prenez un nom",
+        "text": "Choisissez votre métier, vos attaches et la part de votre histoire que vous souhaitez révéler."
       },
       {
-        "title": "Rejoignez d’autres joueurs",
-        "text": "Trouvez votre place dans une Maison et vivez vos premières aventures."
+        "title": "Envoyez une missive",
+        "text": "Présentez-vous à un membre de votre Maison. Une première invitation pourrait suivre."
       }
     ],
-    "access": "Inscription gratuite. Réservé aux personnes majeures."
+    "access": "Inscription gratuite · 18 ans et plus"
   }
 }

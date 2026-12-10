@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { activeGuest, type EventView } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
-import { clock, eventUrl, formats } from '../lib/encounter-formats'
+import { clock, eventUrl, formatChoices, formatLabel } from '../lib/encounter-formats'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { member, uuid } from '../lib/politics'
 import { economyTest } from '../lib/economy-ledger'
@@ -15,12 +15,11 @@ const states: Record<string,string> = {
   draft:'Brouillon', submitted:'En attente de la Régie', changes:'À compléter', rejected:'Refusée',
   published:'Approuvée', withdrawn:'Retirée',
 }
-const defaultArt = '/art/fresques/complainte-au-port-lecture.webp'
 
 function AdultForm({ back }: { back: string }) {
   return <Form action="rendez-vous-rp" back={back} values={{operation:'attester'}}>
     <LegalAgeDialog/>
-    <Btn>Accéder aux Rendez-vous RP</Btn>
+    <Btn>Consulter les rendez-vous</Btn>
   </Form>
 }
 
@@ -37,8 +36,8 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
   const event = existing?.event || randomUUID()
   const target = existing ? rpProposal+'&rencontre='+event : rpProposal
   const adult=await adultForRp(db,a.id)
-  return <Page title="Proposer un événement" kicker="Rendez-vous RP">
-    <nav className="actions"><a href="/contact">Contact général</a><a href={rpDesk}>Rendez-vous RP</a>
+  return <Page title="Proposer un événement" kicker="Rendez-vous">
+    <nav className="actions"><a href="/contact">Contact général</a><a href={rpDesk}>Rendez-vous</a>
       {existing && <a href={rpProposal}>Nouvelle proposition</a>}</nav>
     <Panel title="Mes propositions">
       {mine.length ? <ul>{mine.map(row=><li key={row.event}>
@@ -46,8 +45,8 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
       </li>)}</ul> : <Empty>Aucune proposition enregistrée.</Empty>}
     </Panel>
     <Panel title={existing ? 'Suivi de la proposition' : 'Votre projet de rencontre'}>
-      <p>Vous préparez un banquet, un bal, un conseil ou une expédition ? Proposez votre projet à la Régie pour les Rendez-vous RP et demandez un kit si nécessaire.</p>
-      <p>La validation concerne l’annonce ou le support de jeu. L’organisation physique de la rencontre relève de son responsable.</p>
+      <p>Un bal à la cour, un Conseil de Maison ou une expédition en vue ? Adressez votre invitation à la Régie. Vous pouvez aussi demander un kit de rencontre.</p>
+      <p>La Régie valide l’annonce ou le matériel demandé. L’organisateur reste responsable de l’accueil sur place.</p>
       {existing && <p><strong>{states[existing.state]}</strong>{existing.reason && ' · '+existing.reason}</p>}
       {existing?.state==='published' && <p><a href={eventUrl(event)}>Ouvrir la rencontre approuvée</a></p>}
       {existing && ['draft','submitted'].includes(existing.state) && <Form action="rendez-vous-rp" back={target}
@@ -56,14 +55,14 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
         values={{rencontre:event,version:existing?.edition ?? 0}}>
         {!adult && <LegalAgeDialog/>}
         <Input name="titre" label="Titre de l’événement" max={140} value={fields.titre} required/>
-        <Select name="format" label="Type de rencontre" items={Object.keys(formats)} value={fields.format} required/>
+        <Select name="format" label="Type de rencontre" items={formatChoices} value={fields.format} required/>
         <Select name="modalite" label="Mode de rencontre" items={['physique','en ligne','hybride']} value={content.format} required/>
-        <Area name="texte" label="Présentation immersive" value={fields.texte} max={2500} required/>
-        <Input name="debut" type="datetime-local" label="Début à Bruxelles" value={fields.debut} required/>
-        <Input name="fin" type="datetime-local" label="Fin à Bruxelles" value={fields.fin} required/>
-        <Input name="lieu" label="Commune ou lieu publiable" value={fields.lieu} max={160}/>
+        <Area name="texte" label="Texte de l’invitation" value={fields.texte} max={2500} required/>
+        <Input name="debut" type="datetime-local" label="Début (heure de Bruxelles)" value={fields.debut} required/>
+        <Input name="fin" type="datetime-local" label="Fin (heure de Bruxelles)" value={fields.fin} required/>
+        <Input name="lieu" label="Commune ou lieu à annoncer" value={fields.lieu} max={160}/>
         <Area name="pratique" label="Lieu exact et informations réservées aux invités" value={fields.pratique} max={1200}/>
-        <Select name="portee" label="Visibilité" items={[[ 'ouverte','Rendez-vous RP, ouvert aux membres' ],[ 'cartons','Privé, sur invitation' ]]}
+        <Select name="portee" label="Visibilité" items={[[ 'ouverte','Ouvert aux membres' ],[ 'cartons','Privé, sur invitation' ]]}
           value={fields.portee || 'cartons'} required/>
         <Select name="signature" label="Signature de l’événement" items={await signatures(db,actor)} value={fields.signature} required/>
         <Area name="acces" label="Conditions d’âge et consignes" max={600} value={fields.acces}/>
@@ -80,7 +79,7 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
         </details>
         <Tick name="kit" label="Demander un kit de rencontre à la Régie" checked={content.kit}/>
         <fieldset>
-          <legend>Organisation réelle et attestations pour une rencontre physique ou hybride</legend>
+          <legend>Attestations pour les rencontres sur place ou hybrides</legend>
           <p>Adresse de contact réservée à la Régie · {account?.email}</p>
           <Input name="responsable" label="Nom du responsable réel" value={content.contact} max={160}/>
           {Object.entries(organizerTerms).map(([name,label])=><Tick key={name} name={name} label={label}
@@ -105,14 +104,14 @@ export async function RpAgendaPage({a}: {a:Actor}) {
   const approved = await adultForRp(db,a.id) ? await rpAgenda(db,a.id) : null
   const upcoming = approved?.filter(item=>item.state==='publié' && new Date(item.ends_at)>new Date())
   const archive = approved?.filter(item=>!upcoming?.includes(item))
-  return <Page title="Rendez-vous RP" kicker="Saison mondaine">
+  return <Page title="Rendez-vous" kicker="Saison mondaine">
     <nav className="actions"><a href="/jeu/rencontres">Mes rencontres</a><LinkBtn href={rpProposal}>Proposer un événement</LinkBtn></nav>
     {approved ? <>
       <Panel title="À venir">
         {upcoming?.length ? <div className="pro-grid">{upcoming.map(event=><article key={event.event} className="pro-card">
-          <img className="possession-picture" src={event.image ? '/media/'+event.image : defaultArt} alt="" loading="lazy"/>
+          {event.image && <img className="possession-picture" src={'/media/'+event.image} alt="" loading="lazy"/>}
           <h3><a href={eventUrl(event.event)}>{event.title}</a></h3>
-          <p>{event.kind} · {event.organizer} · {clock(event.starts_at)} · {event.public_place || event.content.format}</p>
+          <p>{formatLabel(event.kind)} · {event.organizer} · {clock(event.starts_at)} · {event.public_place || event.content.format}</p>
           <p>{event.invitation.slice(0,200)}</p>
           {event.has_qr && <p>Sceau de résonance prévu</p>}
         </article>)}</div> : <Empty>Aucun rendez-vous annoncé.</Empty>}
@@ -121,7 +120,7 @@ export async function RpAgendaPage({a}: {a:Actor}) {
         <ul>{archive!.map(event=><li key={event.event}><a href={eventUrl(event.event)}>{event.title}</a> · {clock(event.starts_at)}
           {event.state==='annulé'?' · Annulé':' · Terminé'}</li>)}</ul>
       </Panel>}
-    </> : <Panel title="Accès aux Rendez-vous RP"><AdultForm back={rpDesk}/></Panel>}
+    </> : <Panel title="Accès aux rendez-vous"><AdultForm back={rpDesk}/></Panel>}
   </Page>
 }
 
@@ -134,7 +133,7 @@ export async function RpEventDetails({v,a}: {v:EventView;a:Actor}) {
   const interest=await rows(db,`SELECT p.account,p.sheet->>'nom' name FROM rp_event_interests_v51 i JOIN people p ON p.id=i.person
     WHERE i.event=$1 ORDER BY name`,[id])
   const hasQr=await one(db,'SELECT 1 FROM aura_meeting_seals WHERE event=$1 AND issued_revision=$2 AND approval IS NOT NULL AND NOT revoked',[id,v.e.revision])
-  return <Panel title="Rendez-vous RP">
+  return <Panel title="Informations pratiques">
     {edition.image && !v.e.cancelled && <img className="possession-picture" alt="" src={'/media/'+edition.image}/>}
     {v.e.cancelled ? <p>Rendez-vous annulé.</p> : <UsefulLinks links={edition.content.links}/>}
     {edition.content.kit && v.host && (edition.kit_approved_at ?
@@ -144,8 +143,8 @@ export async function RpEventDetails({v,a}: {v:EventView;a:Actor}) {
     {v.host && interest.length>0 && <ul>{interest.map((player,index)=><li key={index}>{player.name}</li>)}</ul>}
     {open && v.live && v.e.current && !v.host && <Form action="rendez-vous-rp" back={eventUrl(id)}
       values={{rencontre:id,operation:interest.some(player=>player.account===a.id)?'se-retirer':'participer'}}>
-      <p>Cette intention ne réserve pas de place et ne valide pas votre présence. Suivez le lien d’inscription de l’organisateur s’il est indiqué.</p>
-      <Btn>{interest.some(player=>player.account===a.id)?'Retirer ma participation':'Je souhaite participer'}</Btn>
+      <p>Vous signalez ici votre intérêt. Pour réserver une place, suivez le lien d’inscription de l’organisateur s’il est indiqué. La présence se confirme séparément.</p>
+      <Btn>{interest.some(player=>player.account===a.id)?'Retirer mon intention de participer':'Je souhaite participer'}</Btn>
     </Form>}
   </Panel>
 }

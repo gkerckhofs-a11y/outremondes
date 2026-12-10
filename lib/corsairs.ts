@@ -7,7 +7,7 @@ import { systemById } from './gate-network'
 import { uuid } from './professional'
 const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
-const integer=(s:string,min:number,max:number)=>{const v=Number(s);requireThat(/^\d+$/.test(s)&&Number.isInteger(v)&&v>=min&&v<=max,'montant','Montant hors barème du pilote.');return v}
+const integer=(s:string,min:number,max:number)=>{const v=Number(s);requireThat(/^\d+$/.test(s)&&Number.isInteger(v)&&v>=min&&v<=max,'montant','Ce montant dépasse les limites du barème.');return v}
 type Incident = {journey:string;cycle:number;person:string;house:string;until_at:Date;state:string;demand:number;offer:number|null;revision:number;expired:boolean}
 export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean) {
   if(!consent || j.route.length<2 || !await individualModule(db,'corsaires',n))return
@@ -44,7 +44,7 @@ export async function expireIncidents(db:Db,cycle:number|null) {
   for(const incident of expired)await release(db,incident,'Délai écoulé',false,cycle)
 }
 export async function corsairAction(db:Db,a:Actor,f:Fields) {
-  requireThat(await economyTest(db),'campagne','Cette intrigue appartient à la campagne d’essai.')
+  requireThat(await economyTest(db),'campagne','Les compagnies corsaires ne sont pas disponibles dans cette campagne.')
   const op=f.operation,member=await activeMember(db,a.id)
   if(op==='compagnie'){
     await permit(db,a,'régie')
@@ -62,7 +62,7 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     const mode=await one(db,'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2',[house,cycle])
     const rival=await one(db,"SELECT id FROM houses WHERE id=$1 AND listed AND state IN ('historique','reconnu')",[f.rivale])
     const c=await one(db,'SELECT * FROM corsair_companies WHERE id=$1',[company])
-    requireThat(c && rival && rival.id!==house && mode?.mode==='Expansion','lettre','La lettre d’essai demande une Maison en Expansion et une Maison rivale reconnue.')
+    requireThat(c && rival && rival.id!==house && mode?.mode==='Expansion','lettre','La lettre de course exige une Maison en Expansion et une Maison rivale reconnue.')
     requireThat(await available(db,houseAccount(house),'C')>=c.price,'crédits','Le budget ne couvre pas la lettre de course.')
     await db.query('INSERT INTO corsair_commissions(id,cycle,company,sponsor,rival,signer) VALUES($1,$2,$3,$4,$5,$6)',[id,cycle,company,house,rival.id,a.id])
     await post(db,{id:'corsaire/mandat/'+id,cycle,kind:'lettre de course',label:'Prestation confidentielle',actor:a.id,detail:{house}},[{asset:'C',units:c.price,from:houseAccount(house),to:'puits:corsaires'}])
@@ -96,7 +96,7 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     if(op==='évasion' && roll(mission!.seed,i.person,i.cycle,'évasion')<50)return release(db,i,'Évasion narrative',false,cycle)
     if(!i.demand)return release(db,i,'Passage accordé',false,cycle)
     await db.query("UPDATE corsair_incidents SET state='captif',revision=revision+1 WHERE journey=$1",[i.journey])
-    const body=mission!.name+' propose une libération contre '+i.demand+' crédits de jeu. Consultez le registre des voyages.'
+    const body=mission!.name+' propose une libération contre '+i.demand+' crédits. Consultez le registre des voyages.'
     await db.query(`INSERT INTO corsair_notices(journey,person,chapter,company,body) SELECT $4,p.id,'négociation',$5,$2 FROM pro_players p WHERE p.id=$1 OR
       EXISTS(SELECT FROM titles t WHERE t.house=$3 AND t.person=p.id AND t.ended_at IS NULL) ON CONFLICT DO NOTHING`,[i.person,body,i.house,i.journey,mission!.name])
     await db.query(`INSERT INTO notifications(account,body) SELECT DISTINCT p.account,$2 FROM pro_players p WHERE p.id=$1 OR

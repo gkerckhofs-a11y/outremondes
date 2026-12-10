@@ -88,7 +88,7 @@ async function Mission({
       )}
       {m.report && (
         <p>
-          {m.reported_paper ? 'Constat papier du ' + clock(m.occurred_at) : 'Rapport arbitrable'} ·{' '}
+          {m.reported_paper ? 'Constat papier du ' + clock(m.occurred_at) : 'Rapport à examiner'} ·{' '}
           {m.report}
         </p>
       )}
@@ -539,7 +539,7 @@ export async function EncounterOffice({ a, q }: { a: Actor; q: Search }) {
           <p className="political-prose">{request.purpose}</p>
           {request.kit_pending ? <a href={rpRegie+'&rencontre='+request.event}>Examiner le kit demandé</a> :
           <Act staff event={request.event} op="sceau-remettre" values={{ demande: request.id }} label="Remettre le QR à l’organisateur">
-            <label>Points d’Aura par joueur présent
+            <label>Points d’Aura par personnage présent
               <input name="aura" type="number" min={1} max={100} step={1} defaultValue={request.proposed_reward} required />
             </label>
           </Act>}

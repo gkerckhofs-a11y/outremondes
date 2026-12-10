@@ -7,7 +7,7 @@ type Props={drill:FormationDrill;house:string;selected?:string;onHouse:(s:string
 export function FormationGallery({drill,house,selected,onHouse,onPick,phaseLink}:Props) {
   const banners=drill.units.filter(u=>u.kind==='legion'),units=drill.units.filter(u=>u.houseId===house)
   return <section className="formation-gallery" aria-label="Forces des trois Maisons">
-    <div className="drill-sequence"><nav aria-label="Étapes de la simulation">
+    <div className="drill-sequence"><nav aria-label="Étapes de la manœuvre">
       <a href={phaseLink('deploiement')} aria-current={drill.phase==='deploiement'?'step':undefined}>Déploiement</a>
       <span aria-hidden="true">→</span>
       <a href={phaseLink('bilan')} aria-current={drill.phase==='bilan'?'step':undefined}>Après la manœuvre</a>

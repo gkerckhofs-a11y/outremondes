@@ -104,7 +104,7 @@ export async function imperialAppointmentAction(db: Db, actor: Actor, f: Fields)
   } else if (operation==='ouvrir') {
     requireAppointment(author && confirmation && dossier.state==='acceptée' && dossier.decision==='contrôle',
       'L’Empereur peut soumettre aux Chambres une nomination acceptée et non encore examinée.')
-    requireAppointment(await auraEnabled(db),'Le moteur de scrutin à l’Aura doit être ouvert pour cette confirmation.')
+    requireAppointment(await auraEnabled(db),'Les deux Chambres ne peuvent confirmer la nomination qu’après l’ouverture des scrutins à l’Aura.')
     const nominee = await member(db,dossier.nominee_account)
     requireAppointment(nominee?.person===dossier.nominee,'Le personnage nommé doit être actif.')
     await db.query("UPDATE political_texts SET state='vote' WHERE id=$1",[id])

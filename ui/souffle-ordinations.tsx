@@ -28,7 +28,7 @@ export async function SouffleOrdinations({p}:{p:Desk['p']}) {
         <label>Communauté pour Éren ou Ilyr<input name="communauté" maxLength={120}/></label>
         <Decision name="accord" label="Je consens à l’ordination si mon dossier est accepté."/>
       </Act>
-    </details> : <p>Pour candidater, réunissez une formation attestée, deux rites ou travaux reconnus et un examinateur habilité.</p>)}
+    </details> : <p>Pour demander l’ordination, présentez une attestation de formation et deux rites ou travaux reconnus. Un examinateur habilité doit pouvoir étudier votre dossier.</p>)}
     {records.map(record=><details className="record" key={record.id}>
       <summary>{record.name} · {souffleTraditions[record.tradition as keyof typeof souffleTraditions].name} · {record.state}</summary>
       <p>{record.place}</p>

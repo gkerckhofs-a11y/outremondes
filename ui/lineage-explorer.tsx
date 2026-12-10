@@ -62,13 +62,13 @@ export async function LineageDirectory({ search }: { search: string }) {
     <Page
       title="Lignages de l’Imperium"
       kicker="Grande Bibliothèque impériale"
-      intro="Ouvrez le lignage d’une Maison ou cherchez une personne par son nom. Son entourage vous permet de suivre les liens reconnus de proche en proche."
+      intro="Choisissez une Maison ou cherchez un nom pour remonter le fil des générations, d’une branche à l’autre."
     >
       <LibraryShelf
         title="Maisons du registre"
         entries={[{ href: '/bibliotheque', label: 'Grande Bibliothèque' }, ...houseEntries(houses)]}
       >
-        <nav className="player-local"><a href="/institutions/couronne">La branche impériale</a><a href="/casting">Rôles ouverts au casting</a></nav>
+        <nav className="player-local"><a href="/institutions/couronne">La branche impériale</a><a href="/casting">Rôles ouverts dans les dynasties</a></nav>
         <form className="search" action={directory}>
           <input
             type="search"
@@ -100,7 +100,7 @@ export async function LineageDirectory({ search }: { search: string }) {
           ))}
         </div>
         {!matches.length && (
-          <Empty>Aucune Maison ni aucun personnage public ne correspond à cette recherche.</Empty>
+          <Empty>Aucun nom du registre public ne correspond à cette recherche.</Empty>
         )}
       </LibraryShelf>
     </Page>
@@ -250,11 +250,11 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
   const entries = [
     { href: directory, label: 'Toutes les Maisons' },
     ...visibleBranches.map((b) => ({ href: '#' + b.id, label: b.title })),
-    ...(isolated.length ? [{ href: '#sans-lien', label: 'Fiches hors des branches familiales' }] : []),
+    ...(isolated.length ? [{ href: '#sans-lien', label: 'Personnes sans branche connue' }] : []),
     ...houseEntries(houses, id),
   ]
   return (
-    <Page title={'Lignage de la Maison ' + house.name} kicker="Registre impérial" intro="Parcourez les générations, les unions et les descendances attestées. Les notices et les dates s’ouvrent directement dans l’arbre.">
+    <Page title={'Lignage de la Maison ' + house.name} kicker="Registre impérial" intro="Suivez les unions et les filiations de la Maison. Chaque portrait ouvre une notice avec les dates connues.">
       <LibraryShelf title="Naviguer dans les lignages" entries={entries}>
         <nav className="reader-crumb">
           {mine && <><a href="/jeu/ma-maison">Retour à ma Maison</a><a href="/jeu/registre">Mes actes de lignage</a><a href="/jeu/lignages">Atelier des lignages</a></>}
@@ -337,8 +337,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           <>
             <h2>Branches familiales</h2>
             <p>
-              Chaque carte ouvre une notice biographique ; les traits représentent uniquement les
-              liens publiquement reconnus. Les liens confidentiels n’y figurent pas.
+              Seuls les liens reconnus et publics figurent sur l’arbre.
             </p>
           </>
         )}
@@ -355,7 +354,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
         {view==='archives' && !visibleBranches.length && <Empty>Aucune branche d’archives publiée pour cette Maison.</Empty>}
         {view==='contemporaine' && !!isolated.length && (
           <section id="sans-lien" className="panel lineage-branch">
-            <h2>Fiches hors des branches familiales</h2>
+            <h2>Personnes sans branche connue</h2>
             <MemberLinks mine={mine} members={isolated} />
           </section>
         )}

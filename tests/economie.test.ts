@@ -198,7 +198,7 @@ test('E08, E17, E72, E74 · capacité partagée, aide bornée, investiture tardi
   await assert.rejects(transaction(async db => {
     await db.query("UPDATE campaign SET kind='production'")
     await supplyOrProject(db, steward, { ...reliefOrder('A'), cycle: '3' })
-  }), /économie d’essai/)
+  }), /Les opérations économiques ne sont pas ouvertes pour cette campagne/)
   assert.equal((await authority(pool(), regular, 'varkhan')).read, false)
 })
 test('E39–E40, E43–E45, E71 · fret local, séquestre, dépôt plein et déchargement groupé', async () => {

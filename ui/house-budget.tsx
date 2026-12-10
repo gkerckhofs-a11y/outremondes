@@ -1,4 +1,5 @@
 import { Panel } from './shared'
+import { names } from '../lib/economy-rules'
 import type { houseBudgetForecast } from '../lib/house-budget-forecast'
 
 type Forecast = NonNullable<
@@ -62,7 +63,7 @@ export function HouseBudget({
           <dd>{money(start)}</dd>
         </div>
         <div>
-          <dt>Fonds réservés dans la trésorerie</dt>
+          <dt>Fonds réservés</dt>
           <dd>{money(reserved)}</dd>
         </div>
         <div>
@@ -71,7 +72,7 @@ export function HouseBudget({
         </div>
       </dl>
       {(closing < 0 || following < 0) && (
-        <p role="status">Risque de déficit sur la période projetée.</p>
+        <p role="status">Les prévisions indiquent un risque de déficit.</p>
       )}
       <div className="house-budget-chart" aria-hidden="true">
         {periods.map((p, i) => (
@@ -127,7 +128,7 @@ export function HouseBudget({
             </tr>
           ))}
           <tr>
-            <th scope="row">Net du cycle hors conditionnel</th>
+            <th scope="row">Solde du cycle hors opérations conditionnelles</th>
             {periods.map((p) => (
               <td key={p.cycle}>
                 {sign(
@@ -137,13 +138,13 @@ export function HouseBudget({
             ))}
           </tr>
           <tr>
-            <th scope="row">Clôture estimée hors conditionnel</th>
+            <th scope="row">Clôture estimée hors opérations conditionnelles</th>
             <td>{money(closing)}</td>
             <td>{money(following)}</td>
           </tr>
           <tr>
             <th scope="row">
-              Si tous les flux conditionnels chiffrés se réalisent
+              Clôture avec toutes les opérations conditionnelles chiffrées
             </th>
             <td>{money(closing + current.risk)}</td>
             <td>{money(following + current.risk + next.risk)}</td>
@@ -159,14 +160,14 @@ export function HouseBudget({
             value="oui"
             defaultChecked={showDrafts}
           />{' '}
-          Inclure mes brouillons dans un scénario isolé
+          Estimer séparément l’effet de mes brouillons
         </label>
         <button className="btn quiet">Calculer</button>
       </form>
       {showDrafts && (
         <p>
-          Scénario brouillons uniquement · incidence brute {sign(current.draft)}
-          . Le budget de référence reste distinct.
+          Effet des brouillons sur le cycle en cours · {sign(current.draft)}.
+          Le budget de référence reste inchangé.
         </p>
       )}
       {periods.map((p) => (
@@ -179,7 +180,7 @@ export function HouseBudget({
             return (
               entries.length > 0 && (
                 <section key={asset}>
-                  <h3>{asset}</h3>
+                  <h3>{names[asset]} · {asset}</h3>
                   <ul>
                     {entries.map((l) => (
                       <li key={l.id}>

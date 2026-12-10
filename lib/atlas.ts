@@ -110,20 +110,21 @@ export async function approvedSystems(db: Db) {
 }
 export const systemStories: Record<string, string> = {
   solance:
-    'Les Chambres siègent à Solance. Les délégations installées à Clairval témoignent du rôle de ce système dans la vie impériale.',
+    'Les deux Chambres siègent à Solance. Tout près de la capitale, les délégations trouvent à Clairval des maisons où séjourner et travailler.',
   meros:
-    'Les communautés fluviales de Meros nourrissent la tradition d’hospitalité des Valdrenn. Les vergers d’Ilyne et les plateaux de Ronce donnent des visages très différents au système.',
-  veyr: 'Les écoles de service de Veyr, les forges de Dravenn et les veilles d’Ostel entretiennent la mémoire des frontières.',
+    'Sur les rives des fleuves de Meros, les Valdrenn ont appris l’art de recevoir. D’une escale à l’autre, les vergers d’Ilyne cèdent la place aux plateaux rouges de Ronce.',
+  veyr:
+    'Les écoles de Veyr forment ceux qui veillent sur les frontières. Des forges de Dravenn aux postes de veille d’Ostel, la mémoire des anciens conflits reste vive.',
   halys:
-    'Les cités de marché d’Halys accueillent des délégations et des créanciers. Les entrepôts de Névane prolongent le travail des cours de commerce.',
+    'À Halys, les négociants lisent les contrats à voix haute devant témoins. À Névane, des familles entreposent et transforment les marchandises.',
   astrea:
-    'Les sanctuaires d’Astréa inscrivent les engagements spirituels dans le paysage. Les jardins de Sépale comptent parmi les lieux de mémoire du système.',
+    'Les pèlerins font halte dans les vallées de Luméa. Les jardins silencieux de Sépale accueillent ceux qui cherchent le recueillement, à l’écart des grands sanctuaires d’Astréa.',
   kareth:
-    'Les ateliers de Kareth entretiennent une tradition de transmission. Les relevés de Tessyr et les filons de Nacrel intéressent les savants comme les artisans.',
+    'Que disent les inscriptions de Tessyr ? Quelle est la richesse véritable des filons de Nacrel ? Dans les ateliers et les écoles de Kareth, savants et artisans se transmettent ce qu’ils ont appris.',
   orvane:
-    'Les ports d’Orvane gardent le souvenir des voyages et des refuges. Des compagnies trouvent sur Vélune et Asterne des relais de ravitaillement.',
+    'Les ports d’Orvane gardent le souvenir des pèlerins qui y trouvèrent refuge. Pour gagner les confins, les compagnies d’exploration comptent sur les cités de Vélune et l’hospitalité d’Asterne.',
   teras:
-    'Les actes conservés à Teras et les anciennes bornes de Marn nourrissent des revendications. Leur présence ne tranche pas la légitimité d’un titre.',
+    'À Teras, les prétendants invoquent les actes de leurs ancêtres et les vieilles bornes de Marn. Reste à savoir ce que valent encore les promesses faites au temps des Portes closes.',
   neris:
-    'Les premiers relevés publics de Neris décrivent des communautés dispersées. Sur Vespéra, la lecture des anciennes inscriptions reste discutée.',
+    'Les communautés de Neris sont dispersées. Leur avenir dans l’Imperium fait débat, tout comme le sens des inscriptions découvertes sur le monde froid de Vespéra.',
 }

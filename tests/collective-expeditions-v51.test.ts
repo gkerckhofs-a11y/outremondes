@@ -199,7 +199,7 @@ test('Mission locale avec départ signé, pause, remplacement consenti et retour
   assert.match(invitation, /Signer le remplacement/)
   assert.match(invitation, new RegExp(replacement))
   assert.doesNotMatch(invitation, /Rapport de la phase/)
-  assert.doesNotMatch(await records(f.other.person), /Mission locale/)
+  assert.doesNotMatch(await records(f.other.person), /Mission locale|Pour cette mission, l’équipage/)
   await assert.rejects(replacementAction(f.peer,'collectif-signer-remplacement',{replacement:refused,accord:'oui'}),{code:'collectif_accès'})
   await replacementAction(f.peer,'collectif-signer-remplacement',{replacement,accord:'oui'})
   await replacementAction(f.cartographer,'collectif-signer-remplacement',{replacement,accord:'oui'})

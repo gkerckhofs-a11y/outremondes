@@ -57,8 +57,8 @@
 .portal-home .portal-hero h1 {
   margin: 0;
   font-size: clamp(3rem, 6vw, 6rem);
-  line-height: .87;
-  text-wrap: initial;
+  line-height: .98;
+  text-wrap: balance;
 }
 .portal-home .portal-tagline {
   margin: .8em 0 .55em;
@@ -86,13 +86,15 @@
   margin-top: 2rem;
 }
 .portal-home .portal-diptych img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.portal-home .portal-diptych article:nth-child(2) img { object-position: top; }
-.portal-home .portal-diptych figcaption, .portal-discovery-fresco figcaption { font-size: .91rem; }
-.portal-home .portal-diptych h3 { margin-top: .8rem; }
+.portal-home .portal-diptych { align-items: center; }
+.portal-home .portal-diptych h3 { margin: 0 0 .5rem; }
+.portal-home .portal-diptych p + h3 { margin-top: 1.4rem; }
 
 .portal-home .portal-transition {
-  max-width: 70ch;
-  margin: 2rem auto 0;
+  max-width: 46ch;
+  margin: 1.5rem auto 0;
+  font: 500 clamp(1.35rem, 2.3vw, 1.85rem)/1.2 var(--serif);
+  text-wrap: balance;
   padding-top: 1rem;
   border-top: 1px solid var(--portal-line);
   text-align: center;
@@ -100,12 +102,19 @@
 
 .portal-home .portal-empire-layout {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr);
   align-items: center;
   gap: clamp(1.5rem, 4.5vw, 4.5rem);
   padding-block: clamp(2.5rem, 6vw, 5rem);
 }
-.portal-home .portal-empire img { width: 100%; height: auto; }
+.portal-home .portal-empire-layout { max-width: 69rem; }
+.portal-home .portal-empire-layout > :last-child {
+  padding-inline-start: clamp(1.5rem, 4vw, 3.6rem);
+  border-inline-start: 1px solid #b89a6277;
+}
+.portal-home .portal-empire h2 { max-width: 14ch; }
+.portal-home .portal-empire-layout > :first-child { justify-self: center; }
+.portal-home .portal-empire-layout > :last-child p:first-child { margin-top: 0; }
 .portal-home .portal-empire .button { margin-top: .7rem; }
 .portal-home .portal-date {
   color: var(--portal-gold);
@@ -128,7 +137,6 @@
   height: auto;
   object-fit: cover;
 }
-.portal-home .portal-houses > .portal-frame > img { width: 100%; height: auto; }
 .portal-home .portal-houses .house-row {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -143,12 +151,13 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: .8rem .35rem;
+  padding: 1.45rem .35rem;
+  gap: .4rem;
 }
 .portal-home .portal-houses .house-cell small { color: #e8d8ba; }
 .portal-home .portal-houses .house-cell::before { display: none; }
 .portal-home .portal-houses .house-cell:hover { background: #2a3848; }
-.portal-home .portal-houses .emblem { width: clamp(48px, 6.5vw, 91px); height: auto; aspect-ratio: 1; object-fit: contain; }
+.portal-home .portal-houses .emblem { width: clamp(55px, 8.5vw, 116px); height: auto; aspect-ratio: 1; object-fit: contain; }
 .portal-home :is(.portal-houses, .portal-start) .actions { justify-content: center; }
 
 .portal-home .portal-start { text-align: center; }
@@ -172,6 +181,9 @@
   .portal-home .portal-houses .house-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
+  .portal-home .portal-empire-layout > :first-child { justify-self: start; }
+  .portal-home .portal-empire-layout > :last-child { border: 0; padding: 0; }
+  .portal-home .portal-empire-layout { gap: 0; }
   .portal-home .portal-hero { display: block; min-height: 0; }
   .portal-home .portal-hero::before { display: none; }
   .portal-home .portal-panorama { position: static; width: 100%; height: auto; aspect-ratio: 1672 / 941; }
@@ -179,11 +191,120 @@
   .portal-home .portal-hero-content { padding-block: 1.35rem 2rem; }
   .portal-home .portal-hero h1 { font-size: clamp(2.6rem, 8.5vw, 4.2rem); }
   .portal-home .portal-diptych, .portal-home .portal-empire-layout { grid-template-columns: 1fr; }
-  .portal-home .portal-portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-home .portal-portraits { grid-template-columns: 1fr; max-width: 36rem; }
+  .portal-home .portal-portraits figure { display: grid; grid-template-columns: 35% 1fr; align-items: center; gap: 1rem; text-align: left; }
+  .portal-home .portal-portraits figcaption { margin: 0; }
   .portal-home .portal-steps { grid-template-columns: 1fr; gap: .55rem; }
 }
 @media (max-width: 480px) {
   .portal-home .portal-frame { width: 91%; }
-  .portal-home .portal-portraits { grid-template-columns: 1fr; max-width: 24rem; }
+  .portal-home .portal-portraits { gap: 1.4rem; font-size: 1rem; }
   .portal-home .portal-hero .actions > .button { flex: 1 1 100%; }
+}
+
+/* Les récits du portail et les notices des Maisons. */
+.portal-home p, .portal-discovery p, .ducal-profile p, .portal-contact p { text-wrap: pretty; }
+.portal-home .portal-hero-copy { max-width: 38rem; }
+.portal-home .portal-portraits h3 { margin-block: .6rem .3rem; }
+.portal-home .portal-chapter h2, .portal-home .portal-empire h2 { margin-block: 0 1.25rem; }
+.portal-home .portal-intro { max-width: 64ch; }
+.portal-start .portal-steps li { padding-inline: .8rem; }
+.portal-discovery, .portal-contact, .ducal-profile {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+}
+.portal-discovery-fresco, .house-portrait { margin: 0; }
+.portal-discovery-fresco figcaption, .house-portrait figcaption {
+  color: var(--slate);
+  font-size: .95rem;
+  margin-top: .55rem;
+  text-align: center;
+}
+.portal-scenes h2, .portal-invitation h2 {
+  font-size: clamp(1.7rem, 2.7vw, 2.25rem);
+  margin: 0 0 .5rem;
+  text-wrap: balance;
+}
+.portal-scenes p { margin: 0; max-width: 64ch; }
+.portal-scenes section + section { margin-top: 1.6rem; }
+.portal-invitation {
+  text-align: center;
+  border-block-start: 1px solid var(--line);
+  padding: 2rem 0 1rem;
+  margin-top: 2.2rem;
+}
+.portal-invitation p { margin-inline: auto; max-width: 64ch; text-wrap: pretty; }
+.portal-invitation .actions { justify-content: center; }
+.portal-contact { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.portal-contact .panel { margin: 0; }
+.portal-contact .button { max-width: 100%; text-align: center; }
+.page:has(> .narrow) { max-width: 46rem; }
+.page > .narrow { max-width: none; }
+.page:has(> nav[aria-label="Sommaire du document"]) {
+  max-width: 63rem;
+  overflow-wrap: anywhere;
+}
+.page > nav[aria-label="Sommaire du document"] ol { padding-inline-start: 1.35rem; }
+.page > nav[aria-label="Sommaire du document"] li { padding-block: .24rem; }
+.heraldic-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.heraldic-directory .tile { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0; }
+.heraldic-directory .emblem { width: 5rem; height: 6rem; object-fit: contain; }
+.heraldic-directory .tile h2 { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.heraldic-directory .tile p { margin: .55rem 0 1rem; text-wrap: balance; }
+.heraldic-directory .tile small { margin-top: auto; color: var(--slate); }
+.house-portrait img { display: block; width: 100%; height: auto; }
+.ducal-profile { gap: 1.5rem 2rem; margin-bottom: 1.7rem; }
+.ducal-profile > .panel { margin: 0; }
+.ducal-profile > .panel:first-of-type { grid-area: 1 / 2 / span 2; }
+.ducal-profile > .panel:first-of-type > a { display: block; width: fit-content; padding-block: .4rem; }
+.ducal-profile > .panel:last-of-type { align-self: start; }
+.house-colours { border-block-start: 1px solid var(--line); padding-top: 1rem; font-style: italic; }
+.house-colours::first-letter { text-transform: uppercase; }
+.page:has(> .ducal-profile) .salon-head { min-height: 0; padding-block: 1.3rem; }
+.page:has(> .ducal-profile) .salon-head .page-heading { max-width: 100%; }
+@media (max-width: 860px) {
+  .portal-discovery, .portal-contact, .ducal-profile { grid-template-columns: minmax(0, 1fr); }
+  .ducal-profile > .panel:first-of-type { grid-area: auto; }
+  .heraldic-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .heraldic-directory { grid-template-columns: 1fr; gap: .8rem; }
+  .heraldic-directory .tile { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: .3rem 1rem; text-align: left; padding: 1rem; }
+  .heraldic-directory .tile > :first-child { grid-row: 1 / span 3; }
+  .heraldic-directory .emblem { width: 100%; height: auto; margin: 0; }
+  .heraldic-directory .tile p, .heraldic-directory .tile h2 { margin: 0; }
+  .heraldic-directory .tile h2 { font-size: 1.8rem; }
+  .portal-invitation .button { flex: 1 1 100%; justify-content: center; }
+}
+
+@media (min-width: 761px) {
+  .library-content > .library-shortcuts { display: none; }
+}
+.library-content > .sacred-books { margin-block: 1rem 1.8rem; }
+.library-content > .library-hero { margin-bottom: 1.5rem; }
+@media (max-width: 590px) {
+  .mast-inner:has(.portal-signup) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem .8rem;
+    padding-block: .6rem .75rem;
+  }
+  .mast-inner:has(.portal-signup) .mobile-menu { grid-area: 1 / 2; }
+  .mast-inner:has(.portal-signup) .portal-account {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: .5rem;
+    align-items: stretch;
+  }
+  .mast-inner .portal-account :is(.portal-signup, .account-link) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: .94rem;
+    min-height: 2.6rem;
+    padding: .25rem .4rem;
+  }
 }

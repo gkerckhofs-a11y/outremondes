@@ -37,7 +37,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
           <Paragraphs lines={hero.text}/>
           <div className="actions">
             <LinkBtn href={destination}>{invitation}</LinkBtn>
-            <LinkBtn quiet href="/decouvrir">Découvrir le jeu</LinkBtn>
+            <LinkBtn quiet href="/decouvrir">Découvrir Outreciel</LinkBtn>
           </div>
           <p className="portal-access">{hero.access}</p>
         </div>
@@ -48,24 +48,14 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
       <div className="portal-frame">
         <h2 id="titre-jeu">{play.title}</h2>
         <div className="portal-diptych">
-          <article>
-            <figure>
-              <Fresco name="banquet-diplomatique" width={960} sizes="(max-width: 760px) 94vw, 48vw"
-                alt="Des convives échangent autour d’une table dans un salon impérial."/>
-              <figcaption>Illustration de l’univers</figcaption>
-            </figure>
+          <Fresco name="banquet-diplomatique" width={960} sizes="(max-width: 760px) 94vw, 48vw"
+            alt="Des convives échangent autour d’une table dans un salon impérial."/>
+          <div>
             <h3>{play.meeting.title}</h3>
             <Paragraphs lines={play.meeting.text}/>
-          </article>
-          <article>
-            <figure>
-              <img src="/art/portail/terminal.webp" width={1000} height={680} loading="lazy" decoding="async"
-                alt="Aperçu du Nexus : activités et agenda d’un personnage de démonstration."/>
-              <figcaption>Nexus · Personnage de démonstration</figcaption>
-            </figure>
             <h3>{play.nexus.title}</h3>
             <Paragraphs lines={play.nexus.text}/>
-          </article>
+          </div>
         </div>
         <div className="portal-transition">
           <p>{play.transition}</p>
@@ -75,11 +65,11 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
 
     <section className="portal-dark portal-empire" aria-labelledby="titre-empire">
       <div className="portal-frame portal-empire-layout">
-        <Fresco name="crepuscule-concorde" width={960} sizes="(max-width: 760px) 94vw, 53vw"
-          alt="Des dignitaires observent la cité impériale de Solance depuis les balcons du palais."/>
         <div>
           <p className="portal-date">{empire.date}</p>
           <h2 id="titre-empire">{empire.title}</h2>
+        </div>
+        <div>
           <Paragraphs lines={empire.text}/>
           <p><strong>{empire.question}</strong></p>
           <LinkBtn quiet href="/atlas">Explorer les mondes d’Outreciel</LinkBtn>
@@ -104,8 +94,6 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
       <div className="portal-frame">
         <h2 id="titre-maisons">{houses.title}</h2>
         <div className="portal-intro"><Paragraphs lines={houses.text}/></div>
-        <Fresco name="assemblee-imperiale" width={1280} sizes="(max-width: 1360px) 94vw, 1280px"
-          alt="Des délégations en grand costume se réunissent sous leurs bannières."/>
         <div className="house-row">{catalogue.houses.map(h => <a className="house-cell" key={h.id} href={'/maisons/' + h.id}>
           <Emblem id={h.id} name={h.name} loading="lazy"/><b>{h.name}</b><small>{h.home}</small>
         </a>)}</div>
@@ -124,49 +112,62 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
         </ol>
         <div className="actions"><LinkBtn href={destination}>{invitation}</LinkBtn></div>
         <p className="portal-access">{start.access}</p>
-        <p>Une question ? <a href="/contact">Contactez l’organisation.</a></p>
+        <p><a href="/contact">Écrire à l’organisation</a></p>
       </div>
     </section>
   </main>
 }
 
 const discovery = [
-  ['Qu’est-ce qu’un GN ?', 'Dans un jeu de rôle grandeur nature, vous incarnez un personnage et jouez vos scènes avec les autres participants. Vous pouvez commencer par une conversation, une invitation à dîner ou une rencontre diplomatique.'],
-  ['Comment l’histoire continue-t-elle en ligne ?', 'Entre les rencontres, échangez des missives, discutez des choix de votre Maison et développez votre personnage. Les décisions et les alliances prises en ligne donnent matière à de nouvelles rencontres.'],
-  ['Pourquoi rejoindre une Maison ?', 'Votre personnage appartient à une Maison. Elle vous donne des compagnons, des responsabilités et des raisons de rencontrer les autres. Vous pouvez rejoindre une Maison qui recrute ou rassembler vos proches pour en fonder une.'],
-  ['Que puis-je vivre ?', 'Imaginez une négociation dans un jardin, un banquet dans une auberge, un conseil de guerre dans un salon ou un bal dans un château. Diplomates, chevaliers, artistes, marchands et savants façonnent l’Imperium à leur manière.'],
-  ['Comment m’inscrire ?', 'Créez un compte gratuit et confirmez votre adresse électronique. Vous pourrez explorer les Maisons et choisir comment faire vos premiers pas.'],
+  ['La lettre scellée', 'Votre Maison brigue cette place pour sa cartographe. On vous confie une lettre à remettre au capitaine avant le départ. Lorsque vous arrivez dans la salle du Conseil, son fauteuil est vide.'],
+  ['Le prix d’une faveur', 'Une émissaire vous prend à part. Elle sait où trouver le capitaine. En échange, elle voudrait être la première à consulter les cartes au retour de l’expédition. Jusqu’où pouvez-vous engager la parole de votre Maison ?'],
+  ['Une missive dans le Nexus', 'À l’aube, un message vous attend dans votre Nexus. « Le capitaine me reçoit dans une heure. Que dois-je lui dire ? » Vous avez encore le temps de consulter votre Conseil. Ou d’écrire directement à la cartographe.'],
 ] as const
 
-export function Discover() {
-  return <Page title="Découvrir Outreciel" intro="Un jeu de rôle grandeur nature qui continue entre les rencontres.">
-    <figure className="portal-discovery-fresco">
-      <Fresco name="salle-de-guerre" width={1280} sizes="(max-width: 1360px) 94vw, 1280px"
-        alt="Des officiers et des diplomates réunis autour d’une carte des étoiles holographique."/>
-      <figcaption>Un conseil de guerre dans l’Imperium · Illustration de l’univers</figcaption>
-    </figure>
-    {discovery.map(([title,text])=><Panel key={title} title={title}><p>{text}</p></Panel>)}
-    <div className="actions"><LinkBtn quiet href="/maisons">Explorer les Maisons</LinkBtn><LinkBtn quiet href="/atlas">Parcourir l’Atlas</LinkBtn><LinkBtn href="/inscription">Rejoindre l’aventure</LinkBtn></div>
+export function Discover({ signedIn = false }: { signedIn?: boolean }) {
+  return <Page title="Découvrir Outreciel" kicker="Aux confins de l’Imperium"
+    intro="Demain, un équipage franchira une Porte du Ciel. Il reste une place à bord.">
+    <div className="portal-discovery">
+      <figure className="portal-discovery-fresco">
+        <Fresco name="salle-de-guerre" width={1280} sizes="(max-width: 860px) 94vw, 48vw"
+          alt="Des officiers et des diplomates réunis autour d’une carte des étoiles."/>
+        <figcaption>Le Conseil se réunit autour de la carte des Portes.</figcaption>
+      </figure>
+      <div className="portal-scenes">
+        {discovery.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+      </div>
+    </div>
+    <section className="portal-invitation">
+      <h2>Et vous, qui serez-vous ?</h2>
+      <p>Porterez-vous la lettre, tracerez-vous les cartes ou prendrez-vous le commandement du vaisseau ? Choisissez une Maison et un métier. Le reste se décidera au fil des rencontres.</p>
+      <div className="actions">
+        <LinkBtn quiet href="/maisons">Explorer les Maisons</LinkBtn>
+        <LinkBtn quiet href="/atlas">Parcourir l’Atlas</LinkBtn>
+        {signedIn ? <LinkBtn href="/accueil">Ouvrir mon espace</LinkBtn> : <LinkBtn href="/inscription">Rejoindre l’aventure</LinkBtn>}
+      </div>
+    </section>
   </Page>
 }
 
 export function Contact({ signedIn = false }: { signedIn?: boolean }) {
-  return <Page title="Contacter l’organisation" intro="Une question sur Outreciel ou ses rencontres ? Écrivez au Ludificateur.">
-    <Panel title="Proposer un événement">
-      <p>Les joueurs peuvent soumettre une rencontre à la Régie pour les Rendez-vous RP.</p>
-      {signedIn ? <LinkBtn href="/contact?vue=proposer">Proposer un événement</LinkBtn> :
-        <LinkBtn href="/connexion?suite=%2Fcontact%3Fvue%3Dproposer">Se connecter pour proposer un événement</LinkBtn>}
-    </Panel>
-    <Panel title="Votre message">
-      <Form action="contact" back="/contact">
-        <Input label="Nom ou pseudonyme" name="nom" max={80} required/>
-        <Input label="Adresse de réponse" name="email" type="email" max={254} required/>
-        <Input label="Objet" name="objet" max={120} required/>
-        <Area label="Message" name="message" max={4000} required/>
-        <div hidden><label>Site internet<input type="text" name="site" tabIndex={-1} autoComplete="off"/></label></div>
-        <p>L’organisation utilise ces informations pour traiter votre message et vous répondre. <a href="/confidentialite">Politique de confidentialité</a></p>
-        <Btn>Envoyer mon message</Btn>
-      </Form>
-    </Panel>
+  return <Page title="Contacter l’organisation" intro="Écrivez au Ludificateur pour toute question sur Outreciel ou pour préparer une rencontre.">
+    <div className="portal-contact">
+      <Panel title="Votre message">
+        <Form action="contact" back="/contact">
+          <Input label="Nom ou pseudonyme" name="nom" max={80} required/>
+          <Input label="Adresse de réponse" name="email" type="email" max={254} required/>
+          <Input label="Objet" name="objet" max={120} required/>
+          <Area label="Message" name="message" max={4000} required/>
+          <div hidden><label>Site internet<input type="text" name="site" tabIndex={-1} autoComplete="off"/></label></div>
+          <p>L’organisation utilise ces informations pour vous répondre. <a href="/confidentialite">Politique de confidentialité</a></p>
+          <Btn>Envoyer mon message</Btn>
+        </Form>
+      </Panel>
+      <Panel title="Organiser une rencontre">
+        <p>Un conseil de Maison, un bal, un banquet… Soumettez votre invitation à la Régie pour la faire inscrire au calendrier.</p>
+        {signedIn ? <LinkBtn href="/contact?vue=proposer">Proposer un événement</LinkBtn> :
+          <LinkBtn href="/connexion?suite=%2Fcontact%3Fvue%3Dproposer">Se connecter pour proposer un événement</LinkBtn>}
+      </Panel>
+    </div>
   </Page>
 }

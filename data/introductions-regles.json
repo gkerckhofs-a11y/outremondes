@@ -7,7 +7,7 @@
     "5": "Le Conseil attend une réponse et vous serez absent plusieurs jours. Consultez le calendrier du cycle pour savoir quand négocier, quand faire enregistrer une décision et à qui confier votre charge.",
     "6": "Votre Maison possède déjà un monde. Son Conseil veut-il défendre ce qu’il a ou s’étendre vers un autre fief ? Ce chapitre explique les droits de la Maison dans ces deux situations et la place que chacun peut prendre dans sa vie quotidienne.",
     "7": "Un repas peut suffire pour réunir une cour. Choisissez une question à discuter et invitez des personnages qui ont chacun une raison d’y répondre. Vous trouverez ici ce que l’hôte peut organiser lui-même.",
-    "8": "Pour vos premiers quatorze jours, donnez-vous un objectif à votre portée. Vous pourriez rencontrer un fournisseur, vous proposer comme témoin ou présenter une œuvre. Ce chapitre vous aide à choisir une première démarche et à en garder une trace.",
+    "8": "Pour vos quatorze premiers jours, fixez-vous un objectif à votre portée. Vous pourriez rencontrer un fournisseur, vous proposer comme témoin ou présenter une œuvre. Ce chapitre vous aide à choisir une première démarche et à en garder une trace.",
     "9": "Vous connaissez désormais les usages les plus courants. Votre prochaine lecture dépend de votre envie de jeu. Un héritier cherchera le registre des familles, une navigatrice la carte des passages et un hôte le guide des rencontres."
   },
   "regles-ii": {
@@ -26,12 +26,12 @@
     "3": "Un apprenti vient de livrer son premier ouvrage. Pour le faire reconnaître et poursuivre sa formation, il lui faut des traces de son travail et des personnes qui puissent en témoigner. Voici comment se construit un parcours professionnel.",
     "4": "Quelqu’un chante les hauts faits d’une Maison dans un Jardin des Arts. L’œuvre peut rester un souvenir ou être présentée pour faire évoluer le prestige de son sujet. Suivez-la de la commande à sa reconnaissance.",
     "5": "Une carte incomplète circule à la cour. Qui peut vérifier le relevé, financer une expédition et négocier l’accès à la découverte ? Suivez le travail des explorateurs et des chercheurs, puis les droits que leur travail permet de transmettre.",
-    "6": "Vous allez rencontrer un client ou un maître pour la première fois. Apportez un exemple de votre travail et préparez une question à lui poser. Les scènes de ce chapitre vous donnent un point de départ pour nouer une relation professionnelle."
+    "6": "Vous allez rencontrer un client ou un maître pour la première fois. Apportez un exemple de votre travail et préparez une question à lui poser. Ces premières conversations peuvent déboucher sur une commande ou un apprentissage."
   },
   "regles-iv": {
     "1": "Au début du cycle, un intendant ouvre les livres de comptes. Où se trouvent les vivres ? À qui appartiennent les crédits ? Commencez par distinguer l’argent d’une personne, les biens de sa Maison et la production de chaque planète.",
     "2": "Un atelier a besoin de réparations et une force attend son ravitaillement. Avant de promettre une dépense, vérifiez les réserves du fief et le moment où elles seront utilisées. Le chapitre explique comment financer et suivre ces engagements.",
-    "3": "Un acheteur d’un autre monde accepte votre prix. Reste à s’entendre sur la quantité, le lieu de remise et la date de livraison. Suivez une offre depuis sa mise au marché jusqu’au règlement du contrat.",
+    "3": "Un acheteur d’un autre monde accepte votre prix. Reste à s’entendre sur la quantité, le lieu de remise et la date de livraison. Suivez l’offre depuis sa publication sur le marché jusqu’au règlement du contrat.",
     "4": "Une cargaison est prête à quitter le quai. Cherchez d’abord si sa destination se trouve dans le même système. Pour franchir une Porte du Ciel, il faudra aussi prévoir un passage avec les Passeurs et les autorisations du trajet.",
     "5": "Un chercheur apporte un indice, mais il lui manque un atelier ou un financement. Découvrez comment réunir les partenaires d’un projet, répartir les dépenses et décider qui pourra consulter ou céder le résultat."
   },
@@ -40,13 +40,13 @@
     "2": "Une Maison demande votre soutien. Repérez sur la carte le fief et la zone orbitale concernés. Le point de départ d’une armée ou d’une flottille détermine quelles opérations elle peut soutenir.",
     "3": "Deux commandants se sont entendus pour agir ensemble. Chacun doit encore enregistrer son propre ordre avant la clôture du cycle. Suivez leurs engagements depuis la négociation jusqu’à la publication du résultat.",
     "4": "Vous ouvrez un rapport de bataille et votre allié n’y figure pas parmi les soutiens. Pour comprendre le résultat, vérifiez quels groupes ont réellement pris part à l’opération, puis comment ont été calculés la force, les pertes et les replis.",
-    "5": "Une armée occupe une planète, mais le registre porte encore le nom de son ancien titulaire. Le contrôle militaire et le droit de gouverner suivent des règles distinctes. Voyez ce qu’un siège, un traité ou une investiture peut changer.",
+    "5": "Une armée occupe une planète, mais le registre porte toujours le nom du titulaire légitime. Le contrôle militaire et le droit de gouverner suivent des règles distinctes. Voyez ce qu’un siège, un traité ou une investiture peut changer.",
     "6": "Installez la carte sur la table du Conseil. Les exemples de Meros vous invitent à prévoir un résultat, puis à vérifier votre calcul. Reprenez le même cas en changeant un soutien ou le statut du fief.",
     "7": "Votre commandant s’intéresse aux opérations dans l’espace autour des planètes. Avant d’y engager des forces, consultez le périmètre ouvert pour la campagne. Ce chapitre situe la place de l’orbite dans les opérations déjà reconnues."
   },
   "regles-vi": {
     "1": "Au sortir d’une audience, deux personnages donnent des sens différents au même présage. Vous pouvez partager une conviction, la mettre en doute ou rester à l’écart. Commencez par choisir ce que croit votre personnage et ce dont il aimerait débattre.",
-    "2": "Votre personnage souhaite entrer au service d’un Ordre. Chacun porte ses propres vœux. Découvrez qui peut accueillir un novice, ce qu’un écuyer peut jouer et comment un adoubement se prépare.",
+    "2": "Votre personnage souhaite entrer au service d’un Ordre. Découvrez les vœux de chacun des quatre Ordres, le parcours de l’écuyer auprès de son maître et les préparatifs de l’adoubement.",
     "3": "À la cour, un noble porte une lame à sa ceinture. Un chevalier a, lui, la garde d’une lame consacrée. Apprenez à reconnaître ces deux situations et les conditions qui permettent d’invoquer le champ chevaleresque.",
     "4": "Dans les ports, les Passeurs parlent de Nacre. Dans les chapitres chevaleresques, on parle aussi d’Érébium. Ces noms désignent la même substance dans l’univers d’Outreciel. Son usage dans les Portes et sa place dans les rites obéissent à des règles différentes.",
     "5": "Un personnage vous propose un serment dont il veut taire l’existence. Avant de répondre, voyez ce que votre personnage est libre d’accepter et ce qui peut être rendu public. Les mystères se découvrent au fil du jeu.",

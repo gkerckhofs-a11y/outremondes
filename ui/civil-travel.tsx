@@ -50,10 +50,10 @@ function Ticket({ voyage, desk }: { voyage: Journey; desk: Desk }) {
       )}
       {voyage.canConfirm && (
         <Form action={crossingAction} back={travelPath} values={{ ...terms, operation: 'confirmer' }}>
-          <p>La confirmation réserve {voyage.fare} C et lance le trajet. Une annulation avant l’heure d’arrivée restitue la réserve.</p>
+          <p>Votre confirmation fait démarrer le voyage et réserve {voyage.fare} C. Si vous annulez avant l’heure d’arrivée, vous récupérez cette somme.</p>
           {desk.corsairs && voyage.route.length>1 && <fieldset><legend>Scène corsaire facultative</legend>
             <label><input type="checkbox" name="corsaires" value="oui"/> J’accepte une éventuelle rencontre corsaire sur ce voyage.</label>
-            <p>Même tarif dans les deux cas. Retrait immédiat, 48 h au plus et aucune contribution obligatoire. <a href="/jeu/corsaires">Consulter les compagnies et les conditions</a></p></fieldset>}
+            <p>Le prix du voyage reste le même. La scène dure au maximum 48 h. Vous pouvez la quitter à tout moment et toute contribution reste facultative. <a href="/jeu/corsaires">Consulter les compagnies et les conditions</a></p></fieldset>}
           <Btn>Confirmer et réserver le voyage</Btn>
         </Form>
       )}
@@ -94,7 +94,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
   const desk = await civilTravelDesk(pool(), a, q.destination || undefined)
   if (!desk) return (
     <Page title="Voyages civils" kicker="Portes du Ciel">
-      <Panel><p>Le service des voyages civils est indisponible pour ce personnage.</p><LinkBtn href="/atlas">Consulter l’Atlas</LinkBtn></Panel>
+      <Panel><p>Vous n’avez pas accès aux voyages civils pour le moment.</p><LinkBtn href="/atlas">Consulter l’Atlas</LinkBtn></Panel>
     </Page>
   )
 
@@ -116,14 +116,14 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
       </nav>
 
       {(desk.corsairs||desk.corsairHistory) && <p><a href="/jeu/corsaires">Incidents et négociations de voyage</a></p>}
-      <Panel title={desk.presence.enRoute ? 'Voyage en cours' : 'Position de votre personnage'}>
+      <Panel title={desk.presence.enRoute ? 'Voyage en cours' : 'Votre position'}>
         {current ? <Ticket voyage={current} desk={desk} /> : desk.presence.enRoute ? (
-          <p>Votre personnage est en trajet.{desk.presence.arrivalAt && ' Arrivée prévue le ' + brusselsTime.format(new Date(desk.presence.arrivalAt)) + '.'}</p>
+          <p>Vous êtes en route.{desk.presence.arrivalAt && ' Arrivée prévue le ' + brusselsTime.format(new Date(desk.presence.arrivalAt)) + '.'}</p>
         ) : desk.presence.world ? (
           onWorld ? <p>{onWorld.name}{onWorld.system && ' · ' + (systemById.get(onWorld.system)?.name ?? onWorld.system)}</p>
           : <p>Votre monde actuel est enregistré.</p>
         ) : (
-          <p>Choisissez le monde où se situe votre personnage avant son premier voyage.</p>
+          <p>Avant de partir, indiquez sur quel monde vous vous trouvez.</p>
         )}
         {desk.presence.enRoute && desk.presence.tripId && (
           <Form action={crossingAction} back={travelPath} values={{
@@ -138,7 +138,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
             <Btn>Indiquer mon monde de départ</Btn>
           </Form>
         )}
-        {desk.expeditionActive && <p>Reprenez votre exploration pour la terminer avant de préparer un voyage.</p>}
+        {desk.expeditionActive && <p>Terminez votre exploration avant de préparer un voyage.</p>}
         {!desk.enabled && <p>Les réservations de voyages civils sont fermées pour ce cycle.</p>}
       </Panel>
 
@@ -158,7 +158,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
                 <div className="pro-directory">
                   {desk.routes.map((route) => <FoundRoute key={route.key} route={route} destination={destination.id} desk={desk} />)}
                 </div>
-              ) : <Empty>Aucun itinéraire civil admissible vers ce monde.</Empty>}
+              ) : <Empty>Aucune liaison civile ne dessert ce monde actuellement.</Empty>}
             </section>
           )}
         </Panel>

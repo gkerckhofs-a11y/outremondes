@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { Area, Btn, Form, Input, Select, type R } from './shared'
-import { eventUrl, fieldDesk, fieldOffice, formats } from '../lib/encounter-formats'
+import { eventUrl, fieldDesk, fieldOffice, formatChoices } from '../lib/encounter-formats'
 import { origin } from '../lib/auth'
 import { qrDrawing } from '../lib/encounter-qr'
 export type Choices = [string, string][]
@@ -84,7 +84,7 @@ export function EventFields({ e = {}, signers }: { e?: R; signers: Choices }) {
       <Select
         label="Format de la rencontre"
         name="format"
-        items={Object.keys(formats)}
+        items={formatChoices}
         value={e.kind || 'Bal'}
         required
       />
@@ -137,7 +137,7 @@ export function EventFields({ e = {}, signers }: { e?: R; signers: Choices }) {
       </div>
       <Input
         type="number"
-        label="Places invitées (vide pour une jauge libre)"
+        label="Nombre de places (laissez vide si le nombre est libre)"
         name="jauge"
         value={e.capacity?.toString()}
       />

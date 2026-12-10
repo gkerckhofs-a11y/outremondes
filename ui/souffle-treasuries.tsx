@@ -30,7 +30,7 @@ export async function SynodBudgetFields({p}: {p:Desk['p']}) {
     <Select name="bénéficiaire" label="Bénéficiaire" items={recipients.map(r=>[r.id,r.name])}/>
     <Select name="ressource" label="Ressource à verser" items={assetNames}/>
     <label>Quantité<input name="quantite" type="number" min={1} max={1000000}/></label>
-    <Select name="depot" label="Dépôt des biens (vide pour les crédits)" items={deposits(reserves)}/>
+    <Select name="depot" label="Dépôt des biens (laissez ce champ vide pour les crédits)" items={deposits(reserves)}/>
   </fieldset>
 }
 
@@ -56,12 +56,12 @@ export async function SouffleTreasuryDesk({p,cycle}:{p:Desk['p'];cycle:Desk['cyc
         </li>)}</ul> : <p>Aucun crédit ni bien en dépôt.</p>}
       </details>
     }))}
-    {cycle?.trading && assets.length>0 && <details className="record"><summary>Proposer un don à chaque cycle</summary>
+    {cycle?.trading && assets.length>0 && <details className="record"><summary>Proposer un don régulier</summary>
       <Act view="souffle" op="souffle-proposer-pacte" label="Proposer le pacte">
         <Select name="trésor" label="Diocèse bénéficiaire" items={all.map(t=>[t.id,t.diocese])} required/>
         <Select name="ressource" label="Ressource donnée" items={assets} required/>
         <label>Quantité par cycle<input name="quantite" type="number" min={1} max={1000000} required/></label>
-        <Select name="depot" label="Dépôt des biens (vide pour les crédits)" items={deposits(personal)}/>
+        <Select name="depot" label="Dépôt des biens (laissez ce champ vide pour les crédits)" items={deposits(personal)}/>
         <label>Premier cycle<input name="début" type="number" min={cycle.number+1} defaultValue={cycle.number+1} required/></label>
         <label>Dernier cycle inclus<input name="fin" type="number" min={cycle.number+1} required/></label>
         <Decision name="accord" label="J’autorise le don à chaque ouverture de cycle après signature par l’évêque."/>
@@ -91,7 +91,7 @@ export async function SouffleTreasuryDesk({p,cycle}:{p:Desk['p'];cycle:Desk['cyc
         <Select name="trésor" label="Diocèse bénéficiaire" items={all.map(t=>[t.id,t.diocese])} required/>
         <Select name="ressource" label="Ressource offerte" items={assets} required/>
         <label>Quantité<input name="quantite" type="number" min={1} max={1000000} required/></label>
-        <Select name="depot" label="Dépôt des biens (vide pour les crédits)" items={deposits(personal)}/>
+        <Select name="depot" label="Dépôt des biens (laissez ce champ vide pour les crédits)" items={deposits(personal)}/>
         <Decision name="accord" label="Je verse cette contribution depuis mes avoirs personnels."/>
       </Act>
     </details>}

@@ -23,13 +23,13 @@ export async function SocialCalendar({a,house}:{a:Actor;house:string}) {
     JOIN social_receptions r ON r.id=g.reception JOIN people p ON p.account=g.guest
     WHERE r.host=$1 ORDER BY name`,[a.id])
   const contacts=(await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id])).map(p=>[p.account,p.name] as [string,string])
-  return <>{pilot&&<div className="actions"><a className="button" href={rpDesk}>Rendez-vous RP</a><a href={rpProposal}>Proposer un événement</a><a href={fieldDesk+'?vue=nouvelle'}>Préparer une rencontre</a><a href={fieldDesk}>Ouvrir mon carnet de rencontre</a></div>}<details className="panel"><summary>Organiser une réception</summary>
+  return <>{pilot&&<div className="actions"><a className="button" href={rpDesk}>Rendez-vous</a><a href={rpProposal}>Proposer un événement</a><a href={fieldDesk+'?vue=nouvelle'}>Préparer une rencontre</a><a href={fieldDesk}>Ouvrir mon carnet de rencontre</a></div>}<details className="panel"><summary>Organiser une réception</summary>
     <Form action="social" back={back} values={{operation:'recevoir',id:randomUUID()}}>
       <Select label="Type de réception" name="format" items={receptionKinds} required/>
       <Input name="titre" label="Nom de la réception" required max={140}/><Input name="debut" type="datetime-local" label="Date et heure de Bruxelles" required/>
-      <Area name="texte" label="Carton d’invitation en personnage" required/><Area name="pratique" label="Lieu et consignes hors-jeu, visibles après acceptation"/>
+      <Area name="texte" label="Carton d’invitation" required/><Area name="pratique" label="Lieu et consignes pratiques, communiqués aux invités après acceptation"/>
       <Btn>Créer la réception</Btn></Form></details>
-    <h2>Mon calendrier</h2>{!events.length&&<Empty>Vos réceptions et vos invitations apparaîtront ici.</Empty>}
+    <h2>Mon calendrier</h2>{!events.length&&<Empty>Vous n’avez encore ni réception prévue ni invitation.</Empty>}
     {events.map(e=><Panel key={e.id} title={e.title} id={'reception-'+e.id}><p>{e.kind} · {e.host_name} · {new Date(e.starts_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
       <p className="political-prose">{e.invitation}</p>{e.practical&&<p className="political-prose"><strong>Informations pratiques</strong><br/>{e.practical}</p>}
       {e.meeting?<p><a className="button secondary" href={eventUrl(e.id)}>Ouvrir la rencontre</a> · {e.meeting}{e.reply&&' · '+e.reply}</p>:e.cancelled?<p>Réception annulée.</p>:e.mine?<><Form action="social" back={back} values={{operation:'inviter',id:e.id}}><Select label="Inviter un personnage" name="destinataire" items={contacts} required/><Btn>Envoyer le carton</Btn></Form>

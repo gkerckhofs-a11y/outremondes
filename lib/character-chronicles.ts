@@ -22,7 +22,7 @@ export async function characterActs(db: Db, actor: Actor, person: string, page =
   const entries = await rows<CharacterAct>(db, `
     WITH owner AS (SELECT id, account, active_at FROM people WHERE id=$1 AND account=$2),
     milestones AS (
-      SELECT 'activation:'||id AS key, 'Entrée en jeu' AS category, 'Activation du personnage' AS label,
+      SELECT 'activation:'||id AS key, 'Entrée dans l’Imperium' AS category, 'Activation du personnage' AS label,
              active_at AS recorded, NULL::int AS cycle, 'reconnu' AS state
       FROM owner WHERE active_at IS NOT NULL
       UNION ALL
@@ -40,7 +40,7 @@ export async function characterActs(db: Db, actor: Actor, person: string, page =
       FROM owner p JOIN major_achievement_facts_v51 f ON f.person=p.id
       JOIN major_achievement_awards_v51 a ON a.kind=f.kind AND a.realization=f.realization
       UNION ALL
-      SELECT 'rencontre:'||c.event, 'Rencontre RP', 'Présence attestée', min(c.claimed_at), min(c.cycle), 'attestée'
+      SELECT 'rencontre:'||c.event, 'Rencontre', 'Présence attestée', min(c.claimed_at), min(c.cycle), 'attestée'
       FROM owner p JOIN aura_meeting_claims c ON c.person=p.id
       JOIN gn_events e ON e.event=c.event AND e.state IN ('publié','clos')
       WHERE c.state IN ('rewarded','capped') GROUP BY c.event
@@ -109,7 +109,7 @@ export async function journalAction(db: Db, a: Actor, f: Fields) {
     return politicalAction(db, a, {
       operation: 'message', canal: 'lettre', document: f.document,
       destinataire: f.destinataire, titre: 'Souvenir · ' + previous.title,
-      texte: [previous.rp_date && 'Date RP · ' + previous.rp_date, previous.body].filter(Boolean).join('\n\n'),
+      texte: [previous.rp_date && 'Date du souvenir · ' + previous.rp_date, previous.body].filter(Boolean).join('\n\n'),
     })
   }
   requireThat(operation === 'créer' || operation === 'modifier', 'journal', 'Action de journal inconnue.')

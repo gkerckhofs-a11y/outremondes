@@ -4,12 +4,12 @@ import type { OracleAnswer } from '../lib/oracle-corpus'
 const label = {
   simulation:'Verset simulé',
   verset:'Verset de l’Oracle',
-  documentaire:'Extrait documentaire',
+  documentaire:'Extrait des archives',
   citation:'Citation des Saintes Écritures',
   synthèse:'Parole des Chroniques',
   méditation:'Méditation de l’Oracle',
-  inconnu:'Limite documentaire',
-  aide:'Aide hors jeu',
+  inconnu:'Le silence des archives',
+  aide:'Aide et sécurité',
 }
 
 export function OracleVerse({ title, lines, sources, kind, version }: OracleAnswer) {

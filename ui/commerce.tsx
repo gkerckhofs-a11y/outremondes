@@ -127,9 +127,9 @@ export async function PassDesk({ a }: { a: Actor }) {
                 {poll.mode} · {poll.result || 'vote en cours'} · clôture le {dateLabel(poll.closes)}.
               </p>
               <p>
-                {poll.turnout} bulletin(s) sur {poll.total} membres inscrits. Quorum ·{' '}
+                {poll.turnout} {poll.turnout === 1 ? 'bulletin' : 'bulletins'} sur {poll.total} membres inscrits. Quorum ·{' '}
                 {Math.ceil(poll.total / 2)}.
-                {poll.result && ' Pour · ' + poll.yes + ' ; contre · ' + poll.no + '.'}
+                {poll.result && ' Pour · ' + poll.yes + ' · Contre · ' + poll.no + '.'}
               </p>
             </>
           )}
@@ -152,8 +152,9 @@ export async function PassDesk({ a }: { a: Actor }) {
             </PassForm>
           )}
           <p>
-            La moitié des membres inscrits doit participer. Les abstentions comptent pour le quorum. Il
-            faut davantage de voix pour que de voix contre. Le vote n’engage aucun membre à payer.
+            Au moins la moitié des membres inscrits doivent participer, abstentions comprises.
+            Pour être adoptée, la proposition doit recueillir plus de « pour » que de « contre ».
+            Ce vote n’oblige personne à payer.
           </p>
         </Panel>
       </div>

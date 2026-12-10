@@ -101,7 +101,7 @@
   ],
   [
    "p",
-   "Naître dans une famille noble, porter un titre et être anobli pour son mérite sont trois choses différentes. La noblesse est un statut reconnu du personnage, non un métier, un niveau de puissance ou une condition de participation. Les dispositions de ce chapitre rassemblent les règles 6, 16, 22, 26, 82, 90 et 103 du Livre des Règles V0.5 ; les usages de cour figurent dans le Cérémonial des six Maisons. La Grande Charte des Sceaux constitue leur cadre fictionnel."
+   "Naître dans une famille noble, porter un titre et être anobli pour son mérite sont trois choses différentes. La noblesse est un statut reconnu du personnage, non un métier, un niveau de puissance ou une condition de participation. Les dispositions de ce chapitre rassemblent les règles 6, 16, 22, 26, 82, 90 et 103 du Livre des Règles. Les usages de cour figurent dans le Cérémonial des six Maisons. La Grande Charte des Sceaux constitue leur cadre fictionnel."
   ],
   [
    "h",
@@ -133,7 +133,7 @@
   ],
   [
    "p",
-   "Lors de la fondation à six joueurs distincts au minimum, le dossier versionné identifie le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles. Le fondateur reçoit le titre de Lord à la reconnaissance, et le motif de lignage lorsqu’il est reconnu dans ce lignage. Les autres compagnons peuvent être nobles de lignage, nobles extérieurs reconnus ou membres non nobles de la suite. Il n’existe pas de quota de nobles. La reconnaissance du lignage peut intervenir même en attendant le premier fief ; elle ne renouvelle aucune dotation. Les membres de la suite comptent dans le seuil de fondation et disposent des mêmes voix au Conseil."
+   "Pour fonder une Maison, il faut au moins six joueurs distincts. Le dossier de fondation identifie le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles. Le fondateur reçoit le titre de Lord à la reconnaissance, et le motif de lignage lorsqu’il est reconnu dans ce lignage. Les autres compagnons peuvent être nobles de lignage, nobles extérieurs reconnus ou membres non nobles de la suite. Il n’existe pas de quota de nobles. La reconnaissance du lignage peut intervenir même en attendant le premier fief ; elle ne renouvelle aucune dotation. Les membres de la suite comptent dans le seuil de fondation et disposent des mêmes voix au Conseil."
   ],
   [
    "p",
@@ -197,11 +197,11 @@
   ],
   [
    "p",
-   "Procédure proposée : vote auquel chacun répond à son moment d’au moins trois jours, après une délibération annoncée ; liste des membres figée à l’ouverture ; une voix par compte, pour, contre ou abstention, sans procuration. Le quorum est la moitié des inscrits arrondie au supérieur, abstentions comprises. Si le quorum est atteint, la proposition est adoptée lorsqu’il y a strictement plus de pour que de contre et au moins un pour. Une égalité, une absence de voix favorable ou un quorum insuffisant ne valent pas adoption. Le Lord n’a ni seconde voix ni veto. Le bulletin est modifiable jusqu’à la clôture ; choix individuels secrets par défaut, résultats agrégés consultables par la Maison. Ces modalités de scrutin restent à confirmer après le pilote."
+   "Après les délibérations, le vote reste ouvert au moins trois jours. La liste des électeurs est fixée à l’ouverture. Chacun dépose son propre bulletin, sans procuration. Le Lord ne dispose ni d’une seconde voix ni d’un veto. Pour atteindre le quorum, il faut au moins la moitié des inscrits, en arrondissant à l’entier supérieur. Les abstentions comptent dans la participation. Sans Aura, chacun peut modifier son bulletin jusqu’à la clôture. Le texte est adopté si le quorum est atteint et si les voix pour sont plus nombreuses que les voix contre. Les choix individuels restent secrets par défaut. La Maison peut consulter le décompte global."
   ],
   [
    "p",
-   "Exemple : six membres inscrits ; quatre votants, trois pour et un contre : adoption. Deux votants pour : quorum insuffisant. Trois votants, un pour, un contre, une abstention : rejet. Une admission après l’ouverture n’ajoute pas de voix à ce scrutin ; un départ retire le droit de déposer un nouveau bulletin, mais ne modifie pas un suffrage régulièrement émis auparavant. Un amendement substantiel impose une nouvelle version et un nouveau vote."
+   "Pour un scrutin à l’Aura, chacun compte une fois dans la participation. Une abstention n’engage aucun point. La première mise fixe votre choix. Vous pouvez ensuite augmenter votre mise jusqu’à la clôture, sans la retirer ni changer de camp. Les mises individuelles restent privées. Si le quorum est atteint, le texte doit recueillir strictement plus de la moitié de l’Aura engagée. Si seuls deux membres sur six votent, le quorum manque. Avec un troisième membre qui s’abstient, il est atteint. Si le premier membre engage trois points pour et le deuxième deux points contre, le texte est adopté. Sans Aura, une voix pour et une contre donnent une égalité, donc un rejet. Une admission après l’ouverture du scrutin ne donne pas le droit d’y voter. Un départ empêche de déposer un nouveau bulletin, sans annuler un suffrage régulièrement exprimé. Tout amendement substantiel exige une nouvelle version et un nouveau vote."
   ],
   [
    "p",
@@ -221,7 +221,7 @@
   ],
   [
    "p",
-   "Accueil et présentation des besoins par l’intendant ; discussion de deux propositions ; formulation du texte à soumettre au vote ; désignation du mandataire et échéance ; clôture. Les propositions déposées par les conseillers et les pétitions des autres membres alimentent l’ordre du jour. Le vote décisionnel se poursuit dans le terminal pendant au moins trois jours, selon la procédure proposée, avec quorum de moitié des inscrits arrondi au supérieur et majorité stricte des pour sur les contre. Une discussion unanime en salle n’efface pas les droits des membres absents. Prévoir un compte rendu court."
+   "L’intendant présente les besoins. Les membres débattent de deux propositions, formulent le texte soumis au vote et précisent qui sera chargé d’agir, dans quel délai. Les conseillers et les autres membres alimentent l’ordre du jour par leurs propositions ou leurs pétitions. Le vote se poursuit dans le Nexus pendant au moins trois jours selon les modalités annoncées. Même si toutes les personnes présentes s’accordent, les absents conservent leur droit de vote. Un bref compte rendu clôt la séance."
   ],
   [
    "h",
@@ -485,7 +485,7 @@
   ],
   [
    "p",
-   "Pour une loi ordinaire, plus de la moitié des sièges reconnus doit voter pour dans chacune des chambres. Six sièges nécessitent donc quatre voix favorables ; trois sièges en nécessitent deux. Absences et abstentions ne sont pas des suffrages favorables. La ratification exige le même texte et les mêmes paramètres dans les deux chambres. Les amendements remplacent la version soumise et invalident les votes émis sur l’ancienne version."
+   "Chaque Chambre se prononce séparément sur le même texte et les mêmes dispositions. Pour une loi ordinaire soumise au vote à l’Aura, au moins la moitié des inscrits de chaque Chambre doit participer, abstentions comprises. Dans chacune, le texte doit recueillir strictement plus de la moitié de l’Aura engagée. Les mises des deux Chambres ne s’additionnent pas. Pour un vote sans Aura, il faut les voix favorables de plus de la moitié des sièges reconnus dans chaque Chambre, soit quatre voix sur six ou deux sur trois. Un amendement remplace le texte soumis et annule les suffrages exprimés sur la version précédente."
   ],
   [
    "p",

@@ -170,7 +170,7 @@ export async function rpReview(db: Db, actor: Actor, f: Fields) {
     const reason = field(f,'motif',1000)
     await finishEncounter(db,event,active.title,true,true,'')
     await audit(db,actor.id,'rendez-vous.annulé',event,reason)
-    await notify(db,active.host,'La Régie a annulé ton rendez-vous · '+active.title)
+    await notify(db,active.host,'La Régie a annulé votre rendez-vous · '+active.title)
     return rpRegie+'&rencontre='+event
   }
   if (f.operation==='kit-approuver') {
@@ -181,7 +181,7 @@ export async function rpReview(db: Db, actor: Actor, f: Fields) {
         AND e.ends_at>now() AND NOT r.cancelled RETURNING r.host`,[event,edition,actor.id])
     requireThat(kit,'rendez-vous','Ce kit n’est plus en attente.')
     await audit(db,actor.id,'rendez-vous.kit-approuvé',event,String(edition))
-    await notify(db,kit.host,'La Régie a approuvé ton kit. Il est disponible sur la page de ta rencontre.')
+    await notify(db,kit.host,'La Régie a approuvé votre kit. Retrouvez-le sur la page de votre rencontre.')
     return rpRegie + '&rencontre=' + event
   }
   const proposal = await one(db, `SELECT v.*,r.host,r.cancelled,e.state AS event_state,u.verified,u.suspended
@@ -211,14 +211,14 @@ export async function rpReview(db: Db, actor: Actor, f: Fields) {
         values.sig==='maison' ? organizer.house : null])
     if (previous) {
       await db.query('UPDATE aura_meeting_seals SET revoked=true,revoked_at=now() WHERE event=$1 AND NOT revoked', [event])
-      await notifyRpInterest(db, event, 'Le rendez-vous RP auquel tu t’intéresses a été modifié · ' + values.title)
+      await notifyRpInterest(db, event, 'Le rendez-vous qui vous intéresse a été modifié · ' + values.title)
     }
     state = 'published'
   }
   await db.query('UPDATE rp_event_editions_v51 SET state=$3,reason=$4,decided_at=now(),decided_by=$5 WHERE event=$1 AND edition=$2',
     [event, edition, state, reason, actor.id])
   await audit(db, actor.id, 'rendez-vous.'+state, event, String(edition))
-  await notify(db, proposal.host, state==='published' ? 'La Régie a approuvé ta proposition de rendez-vous.' :
-    'La Régie a rendu une décision sur ta proposition de rendez-vous. Consulte la décision dans ton dossier.')
+  await notify(db, proposal.host, state==='published' ? 'La Régie a approuvé votre proposition de rendez-vous.' :
+    'La Régie a examiné votre proposition de rendez-vous. Consultez la décision dans votre dossier.')
   return rpRegie + '&rencontre=' + event
 }

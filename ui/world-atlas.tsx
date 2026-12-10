@@ -7,9 +7,9 @@ import { catalogue } from '../lib/catalogue'
 import { chartedWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
 import { warWorldHref } from '../lib/world-sheet'
 import { pool } from '../lib/db'
-import { gates, neighbours, networkUrl, systemById, systems } from '../lib/gate-network'
+import { gates, neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
-import { yields } from '../lib/welcome-catalogue'
+import landscapes from '../data/paysages/index.json'
 import { AtlasTravel, AtlasBack, AtlasMap, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
 import { WorldRecord } from './reception'
@@ -38,22 +38,26 @@ export function Plate({
 export function WorldDetails({
   record: r,
   profile,
+  resources,
+  noticeOnly,
 }: {
   record: Record<string, any>
   profile?: string
+  resources?: string
+  noticeOnly?: boolean
 }) {
   return (
     <div className="world-facts">
       {[
-        ['Géographie et architecture', r.geography],
+        // The founding preview already shows geography and production beside the plate.
+        [noticeOnly ? 'Récit de l’expédition' : r.history ? 'Paysages et architecture' : 'Portrait du monde', !profile && r.geography],
         ['Histoire', r.history],
         ['Habitants et coutumes', r.custom],
         ['Tenues de cour', r.dress],
         ['Couleurs suggérées', r.palette?.join(' et ')],
-        ['Figures suggérées', r.figures?.join(' · ')],
-        ['Spécialité', r.viability],
-        ['Accès au monde', r.route],
-        ['Production brute par cycle', profile && yields[profile]],
+        ['Figures héraldiques suggérées', r.figures?.join(' · ')],
+        ['Spécialité', r.viability && !resources?.includes(r.viability) && r.viability],
+        ['Accès', r.route?.replace('Porte du Ciel de Halys', 'Porte du Ciel d’Halys')],
       ]
         .filter(([, v]) => v)
         .map(([k, v]) => (
@@ -90,25 +94,21 @@ function Neighbours({ system }: { system: (typeof catalogue.systems)[number] }) 
     </nav>
   )
 }
-const lean = ({
-  id,
-  name,
-  biome,
-  profile,
-  status,
-  system,
-  banner,
-  record,
-}: AtlasWorld): MapItem => ({
-  id,
-  name,
-  formerName: record.formerName,
-  art: true,
-  biome,
-  profile,
-  status,
-  system,
-  banner,
+// A new discovery may have a dispatch but no illustration yet. Never present the
+// shared placeholder as a view of that world, or repeat it on every thumbnail.
+function hasLandscape(world: AtlasWorld) {
+  return Boolean(world.publishedImage || (!world.noticeOnly && Object.hasOwn(landscapes, world.id)))
+}
+const lean = (world: AtlasWorld): MapItem => ({
+  id: world.id,
+  name: world.name,
+  formerName: world.record.formerName,
+  art: hasLandscape(world),
+  biome: world.biome,
+  profile: world.profile,
+  status: world.status,
+  system: world.system,
+  banner: world.banner,
 })
 export async function Atlas({
   id,
@@ -133,7 +133,7 @@ export async function Atlas({
       <Page
         title="Le réseau des Portes du Ciel"
         kicker="Atlas impérial"
-        intro={`${systems.length} systèmes et ${gates.length} liaisons publiques. Chaque trait relie deux portes dans les deux sens.`}
+        intro={`Les Passeurs relient ${systems.length} systèmes par ${gates.length} voies. Chacune se parcourt dans les deux sens.`}
       >
         <AtlasTravel />
         <a className="network-back" href="/atlas">
@@ -142,7 +142,7 @@ export async function Atlas({
         <AtlasMap art={art} extended departure={departure} arrival={arrival} />
         <section className="system-branches" aria-labelledby="ramifications">
           <h2 id="ramifications">Ramifications par système</h2>
-          <p>Ouvrez un système pour retrouver ses portes voisines et ses mondes publics.</p>
+          <p>Choisissez un système pour découvrir ses mondes et les Portes du Ciel les plus proches.</p>
           <div className="branch-grid">
             {systems.map((system) => {
               const local = worlds.filter((w) => w.system === system.name)
@@ -172,7 +172,7 @@ export async function Atlas({
                       </li>
                     ))}
                   </ul>
-                  <a href={'/atlas/systemes/' + system.id}>Ouvrir la carte de {system.name}</a>
+                  <a href={'/atlas/systemes/' + system.id}>Ouvrir la carte {ofPlace(system.name)}</a>
                 </details>
               )
             })}
@@ -189,56 +189,56 @@ export async function Atlas({
       <Page
         title={p.name}
         kicker={'Atlas impérial · ' + p.system}
-        intro={p.record.geography ? undefined : p.biome}
+        intro={p.biome || undefined}
       >
         <AtlasTravel />
         <nav className="atlas-crumb">
           <a href="/atlas">Atlas impérial</a> › {sys?<a href={'/atlas/systemes/' + sys.id}>{sys.name}</a>:p.system}{' '}
           › {p.name}
         </nav>
-        <div className="atlas-spread">
-          <figure className="atlas-surface"><img className="atlas-plate hero-plate" src={p.sheet.landscape} alt={p.sheet.alt} width={720} height={480}/><figcaption>Paysage de {p.name}</figcaption></figure>
+        <div className={hasLandscape(p) ? 'atlas-spread' : undefined}>
+          {hasLandscape(p) && (
+            <figure className="atlas-surface">
+              <img className="atlas-plate hero-plate" src={p.sheet.landscape}
+                alt={p.sheet.alt}
+                width={720} height={480} />
+            </figure>
+          )}
           <aside>
             {account && <h2>{p.status}</h2>}
             <h3>Ressources répertoriées</h3><p>{p.sheet.resources}</p>
             {account && <><h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
             <a className="button secondary" href={warWorldHref(sys?.id??'',p.id)}>Situer {p.name} sur la carte de guerre</a></>}
-            <p>{p.biome}</p>
-            {p.banner && <Banner id={p.banner} role="Bannière d’accueil" />}
+            {p.banner && <Banner id={p.banner} role={p.liege === p.banner ? 'Bannière d’accueil et suzeraineté' : 'Bannière d’accueil'} />}
             <p>
               Titre légitime ·{' '}
               {p.holder ? (
                 <a href={'/maisons/' + p.holder}>{p.houseName}</a>
               ) : (
-                'Aucun titulaire publié'
+                'Les registres ne nomment aucun titulaire.'
               )}
             </p>
-            {p.holder && (
+            {p.holder && p.holder !== p.banner && (p.holder !== p.liege || !catalogue.houses.some((h) => h.id === p.liege)) && (
               <Emblem id={p.holder} name={p.houseName!} image={p.houseImage ?? undefined} />
             )}
-            {p.liege && <Banner id={p.liege} role="Suzeraineté publiée" />}
-            {account && <p>Contrôle public · {p.controller || 'Non documenté'}</p>}
+            {p.liege && p.liege !== p.banner && <Banner id={p.liege} role="Suzeraineté" />}
+            {account && <p>Contrôle du monde · {p.controller || 'Non consigné'}</p>}
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
-            {account && p.status === 'Disponible' && <a href="/fondation">Découvrir la fondation</a>}
+            {account && p.status === 'Disponible' && <a href="/fondation">Fonder une Maison</a>}
             {canPlanJourney && <p><a href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
         {account && <><p><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></p><RelatedChants reference={p.id}/></>}
-        <WorldDetails record={p.record} />
-        {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale de '+p.name}/></details>}
-        {p.record.geography && !p.record.history && (
-          <p>
-            Les archives publiques peuvent être complétées par une chronique reçue par la régie.
-          </p>
-        )}
-        <WorldRecord id={p.id} account={account}/>
+        <WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly} />
+        {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
+        <WorldRecord id={p.id} account={account} landscapeImage={p.publishedImage} />
         <Panel title="Poursuivre l’exploration">
-          <h3>Autres mondes de ce système</h3>
+          {siblings.length > 0 && <h3>Autres mondes de ce système</h3>}
           <div className="other-worlds">
             {siblings.map((w) => (
               <a key={w.id} href={'/atlas/' + w.id}>
-                <img src={w.sheet.landscape} width={54} height={32} loading="lazy" alt="" />
+                {hasLandscape(w) && <img src={w.sheet.landscape + '?largeur=250'} width={54} height={32} loading="lazy" alt="" />}
                 {w.name}
               </a>
             ))}
@@ -251,19 +251,19 @@ export async function Atlas({
   if (s) {
     const h = catalogue.houses.find((h) => h.home === s.name)
     return (
-      <Page title={'Système de ' + s.name} kicker="Atlas impérial">
+      <Page title={'Système ' + ofPlace(s.name)} kicker="Atlas impérial">
         <AtlasTravel />
         <nav className="atlas-crumb">
           <a href="/atlas">Atlas impérial</a> › {s.name}
         </nav>
-        <div className="atlas-spread">
+        <div className={art.includes(s.id) ? 'atlas-spread' : undefined}>
           {art.includes(s.id) && (
-            <Plate id={s.id} alt={'Planche stellaire du système de ' + s.name} system hero />
+            <Plate id={s.id} alt={'Carte stellaire du système ' + ofPlace(s.name)} system hero />
           )}
           <aside>
             <h2>{s.name === 'Solance' ? 'Siège impérial' : 'Archives du système'}</h2>
             <p>{systemStories[s.id]}</p>
-            {h && <Banner id={h.id} role="Association ducale historique" />}
+            {h && <Banner id={h.id} role="Maison ducale d’origine" />}
           </aside>
         </div>
         <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />{account && <a href={'/carte?systeme='+s.id}>Carte stratégique du système</a>}</nav>
@@ -280,7 +280,7 @@ export async function Atlas({
       room={rooms.atlas}
       title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
-      intro={`${systems.length} systèmes, ${worlds.length} mondes publics et ${gates.length} liaisons entre les Portes du Ciel.`}
+      intro={`${systems.length} systèmes, ${worlds.length} mondes répertoriés et ${gates.length} liaisons entre les Portes du Ciel.`}
     >
       <AtlasTravel />
       {account && <nav className="subnav"><a href="/carte">Carte stratégique de l’Imperium</a></nav>}
@@ -293,8 +293,8 @@ export async function Atlas({
         ))}
       </div>
       <p>
-        Le blason voisin d’une étoile indique une association historique. La bannière d’accueil, le
-        titre et le contrôle sont précisés séparément sur la fiche du monde.
+        Près d’une étoile, le blason désigne la Maison ducale qui y a son berceau.
+        Pour savoir à qui revient le titre d’un monde, consultez son registre.
       </p>
       {discoveries.length>0 && <Panel title="Découvertes publiées">
         {discoveries.map(discovery=><article key={discovery.expedition}>

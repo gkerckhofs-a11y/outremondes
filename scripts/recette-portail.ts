@@ -114,14 +114,14 @@ try {
         await page.goto(base+'/')
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Les Complaintes d’Outreciel')
         await expect(page.locator('.portal-home h2')).toHaveText([
-          'Deux façons de jouer. Une seule histoire.', 'Un empire au bord du basculement',
-          'Quelle sera votre destinée ?', 'Sous quelle bannière marcherez-vous ?', 'Votre histoire commence ici',
+          'Du banquet au Nexus', 'Le crépuscule de la Concorde',
+          'Quelle sera votre destinée ?', 'Sous quelle bannière marcherez-vous ?', 'Vos premiers pas dans l’Imperium',
         ])
         await expect(page.getByText('Un empire. Mille destinées. Une histoire à écrire.', { exact: true })).toBeVisible()
         await expect(page.getByText(/Votre histoire ne s’arrête pas à la fin d’une rencontre|Lorsque la rencontre s’achève, l’aventure continue/)).toHaveCount(0)
         const hero = page.locator('.portal-hero')
         await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toHaveAttribute('href', '/inscription')
-        await expect(hero.getByRole('link', { name: 'Découvrir le jeu' })).toHaveAttribute('href', '/decouvrir')
+        await expect(hero.getByRole('link', { name: 'Découvrir Outreciel' })).toHaveAttribute('href', '/decouvrir')
         await expect(hero.getByText(/Inscription gratuite.*18 ans et plus/)).toBeVisible()
         await expect(page.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
         await expect(page.locator('.portal-home a[href^="/carte"], .portal-home a[href^="/jeu"]')).toHaveCount(0)
@@ -142,6 +142,10 @@ try {
         }
         await expect(page.locator('.house-row .house-cell')).toHaveCount(6)
         await loadImages(page)
+        const art = await page.locator('.portal-home img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')))
+        assert.equal(new Set(art).size, art.length, 'Une seule occurrence par illustration sur le portail')
+        await expect(page.locator('.portal-home')).not.toContainText(/\b(?:HRP|RP|GN)\b|hors[- ]jeu|personnage de démonstration/i)
+        await expect(page.locator('.portal-home img[src$="/terminal.webp"]')).toHaveCount(0)
         if (width === 375) {
           const zoom = await ctx.newCDPSession(page)
           // Simulate 200% browser zoom on a 640-pixel window: 320 CSS pixels at 2×.
@@ -164,9 +168,9 @@ try {
       await browse.locator('.portal-hero').getByRole('link', { name: 'Rejoindre l’aventure' }).click()
       await expect(browse).toHaveURL(base + '/inscription')
       await browse.goBack()
-      await browse.locator('.portal-hero').getByRole('link', { name: 'Découvrir le jeu' }).click()
+      await browse.locator('.portal-hero').getByRole('link', { name: 'Découvrir Outreciel' }).click()
       await expect(browse).toHaveURL(base + '/decouvrir')
-      await expect(browse.locator('.portal-discovery-fresco figcaption')).toContainText('Illustration de l’univers')
+      await expect(browse.locator('.portal-discovery-fresco figcaption')).toContainText('Le Conseil se réunit autour de la carte des Portes.')
       await expect.poll(() => browse.locator('.portal-discovery-fresco img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
       for (const path of ['/conditions', '/confidentialite', '/contact', '/atlas', '/connexion', '/maisons']) {
         assert.equal((await fetch(base + path)).status, 200, path)
@@ -192,6 +196,10 @@ try {
       await expect(browse.getByText('Brouillon de recette',{exact:true})).toHaveCount(0)
       await browse.goto(base+'/maisons/varkhan')
       await expect(browse.getByText('Lignage et membres')).toHaveCount(0)
+      await expect(browse.locator('main .house-portrait img')).toHaveCount(1)
+      await expect(browse.locator('main .emblem')).toHaveCount(1)
+      await expect(browse.locator('main .salon-art')).toHaveCount(0)
+      await expect(browse.locator('main a[href="/atlas/systemes/veyr"]')).toContainText('système de Veyr')
       await browse.goto(base+'/contact')
       await browse.getByLabel('Nom ou pseudonyme').fill('Visiteur de recette')
       await browse.getByLabel('Adresse de réponse').fill('visiteur@demo.invalid')

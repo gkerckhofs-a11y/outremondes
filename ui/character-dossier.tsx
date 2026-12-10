@@ -67,7 +67,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       {house && <div className="personal-arms"><Emblem id={p.house} name={house.name} image={house.image}/></div>}
       {!archived && <div className="personal-indicators">
         {aura && <a href={characterHref('nexus')}><strong>{aura.available}</strong> Aura disponible</a>}
-        {credits !== null && <a href={characterHref('patrimoine')}><strong>{credits}</strong> crédits personnels</a>}
+        {credits !== null && <a href={characterHref('patrimoine')}><strong>{credits}</strong> {credits === 1 ? 'crédit personnel' : 'crédits personnels'}</a>}
         <a href={characterHref('carriere')}><strong>{p.skills.length}</strong> {p.skills.length===1 ? 'compétence' : 'compétences'}</a>
       </div>}
       {!compact && !archived && <div className="personal-shortcuts">
@@ -101,9 +101,9 @@ async function Identity({ a, p }: { a: Actor; p: R }) {
   const shape = lifeStatus({ life: p.sheet.vie || '', death: p.sheet.décès || '' })
   const job = catalogue.jobs.find(j=>j.id===p.profession)
   return <>
-    <Panel title="Identité RP">
+    <Panel title="État civil">
       <dl className="personal-facts">
-        <div><dt>Statut biographique</dt><dd>{shape.label}</dd></div>
+        <div><dt>Statut</dt><dd>{shape.label}</dd></div>
         {p.sheet.origine && <div><dt>Origine</dt><dd>{p.sheet.origine}</dd></div>}
         {job && <div><dt>Métier</dt><dd>{job.name}</dd></div>}
         {p.sheet.croyance && <div><dt>Croyance</dt><dd>{p.sheet.croyance}</dd></div>}
@@ -111,7 +111,7 @@ async function Identity({ a, p }: { a: Actor; p: R }) {
       {health && <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>}
     </Panel>
     <Panel title="Présentation publique">
-      <p>{published ? 'La fiche est publiée.' : p.published ? 'La fiche est indisponible au public dans l’état actuel de la Maison.' : 'La fiche est privée.'}</p>
+      <p>{published ? 'La fiche est publiée.' : p.published ? 'La fiche reste invisible au public tant que votre Maison ne remplit pas les conditions de publication.' : 'La fiche est privée.'}</p>
       {p.sheet.présentation && <p className="personal-prose">{p.sheet.présentation}</p>}
       {publicIdentity && <details className="record"><summary>Aperçu des informations publiques</summary>
         <PublicProfileFacts p={publicIdentity} preview/>
@@ -161,7 +161,7 @@ async function Dignities({ a, p }: { a: Actor; p: R }) {
   const active = register.filter(d=>d.active)
   const other = register.filter(d=>!d.active)
   return <>
-    <Panel title="Mes dignités en vigueur">{active.length ? list(active) : <Empty>Aucune dignité reconnue en vigueur.</Empty>}</Panel>
+    <Panel title="Mes dignités en vigueur">{active.length ? list(active) : <Empty>Vous n’exercez aucune dignité pour le moment.</Empty>}</Panel>
     {other.length > 0 && <Panel title="Démarches et historique">{list(other)}</Panel>}
     {government && <p><a href="/institutions/gouvernement">Consulter le Gouvernement impérial</a></p>}
   </>

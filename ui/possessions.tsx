@@ -46,7 +46,7 @@ function PossessionGallery({ items, q }: { items: PossessionView[]; q: Search })
     (!search || searchForm(itemName(item) + ' ' + categoryName(item)).includes(search))
   ))
   return (
-    <Panel title="Inventaire de mon personnage">
+    <Panel title="Mon inventaire">
       <form className="form pro-filter" method="get" action={possessionsPath}>
         <Input type="search" name="q" label="Rechercher une possession" value={term} max={120} />
         <Select name="categorie" label="Catégorie" items={categories} value={q.categorie} empty="Toutes les catégories" />
@@ -82,7 +82,7 @@ function ObjectLabel({ item, label, active }: { item: PossessionView; label?: Qr
   const qr = current && scanPath ? qrDrawing(origin() + scanPath) : null
   return (
     <Panel title="Étiquette de consultation">
-      <p>Apposez l’étiquette sur l’accessoire qui représente votre objet en rencontre. Le QR ouvre une fiche de lecture.</p>
+      <p>Lors d’une rencontre, apposez cette étiquette sur l’objet. Son code QR ouvre la fiche de consultation.</p>
       {label && !current && <p>Confirmez votre choix de diffusion pour cette étiquette.</p>}
       {active && item.status === 'active' && (
         <Form action="possession-qr" back={itemPath(item.id)} values={{ operation: current ? 'régler' : 'émettre', possession: item.id }}>
@@ -179,7 +179,7 @@ export async function PossessionsPage({ a, q }: { a: Actor; q: Search }) {
   const item = !tradeView && q.objet ? await possessionForOwner(db, member.id, q.objet) : undefined
   if (!tradeView && q.objet && !item) notFound()
   const layout = (title: string, content: ReactNode) => (
-    <Page title={title} kicker="Terminal du personnage" room={rooms.guildes}>
+    <Page title={title} kicker="Mon patrimoine" room={rooms.guildes}>
 
       <nav className="subnav" aria-label="Possessions et échanges">
         <a href={possessionsPath} aria-current={tradeView ? undefined : 'page'}>Mes possessions</a>
@@ -207,7 +207,7 @@ function ModelFields({ model }: { model?: Model }) {
     <>
       <Input name="nom" label="Nom du modèle" value={model?.name} required />
       <Select name="categorie" label="Catégorie du modèle" items={categories} value={model?.category} required />
-      <label>Description en personnage<textarea name="description" defaultValue={model?.description} rows={3} required /></label>
+      <label>Description de l’objet<textarea name="description" defaultValue={model?.description} rows={3} required /></label>
       <Input name="rarete" label="Rareté" value={model?.rarity} required />
       <Select name="empilable" label="Type d’exemplaire" items={[
         ['non', 'Objet unique'], ['oui', 'Lot divisible'],
@@ -217,7 +217,7 @@ function ModelFields({ model }: { model?: Model }) {
         ['oui', 'Cessible'], ['non', 'Non cessible'],
       ]} value={model?.transferable === false ? 'non' : 'oui'} empty={null} />
       <Input name="illustration" label="Image du catalogue" value={model?.illustration ?? undefined} placeholder="/art/…" />
-      <label>Effets de jeu connus<textarea name="effets" defaultValue={model?.effects} rows={2} /></label>
+      <label>Effets connus<textarea name="effets" defaultValue={model?.effects} rows={2} /></label>
       <details className="record">
         <summary>Lier une édition de la Bibliothèque</summary>
         <Input name="ouvrage" label="Identifiant de l’œuvre publiée" value={model?.edition?.work} />
@@ -244,7 +244,7 @@ export async function PossessionOffice({ a }: { a: Actor }) {
   for (const model of models) if (!latest.has(model.id) || latest.get(model.id)!.version < model.version) latest.set(model.id, model)
   return (
     <Page title="Régie des possessions" kicker="Campagne d’essai" room={rooms.guildes}>
-      <nav className="subnav" aria-label="Régie économique"><a href="/regie/economie-individuelle">Réglages économiques du pilote</a><a href="/regie">Retour à la régie</a></nav>
+      <nav className="subnav" aria-label="Régie économique"><a href="/regie/economie-individuelle">Réglages économiques</a><a href="/regie">Retour à la régie</a></nav>
       <Panel title="Modèles de possessions">
         <details className="record">
           <summary>Créer un modèle</summary>

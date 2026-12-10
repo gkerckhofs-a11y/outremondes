@@ -29,7 +29,7 @@ const getOrder=(db:Db,id:string)=>one<Order>(db,`SELECT o.*,c.payer,c.state cont
   FROM lineage_orders o JOIN people pc ON pc.id=o.client JOIN people pp ON pp.id=o.provider
   LEFT JOIN pro_contracts c ON c.id=o.contract WHERE o.id=$1 FOR UPDATE OF o`,[id])
 const getTrail=(db:Db,id:string,version:number)=>one<Trail>(db,'SELECT * FROM lineage_trails WHERE id=$1 AND version=$2',[id,version])
-const checkRecipe=async(db:Db)=>requireThat(await lineageRecipe(db),'campagne','Les recherches généalogiques attendent l’ouverture de la recette.')
+const checkRecipe=async(db:Db)=>requireThat(await lineageRecipe(db),'campagne','Les recherches généalogiques ne sont pas encore ouvertes.')
 
 async function researchCurrency(db:Db,trail:Trail,cycle:number) {
   requireThat((trail.currency==='I')===await auraEnabled(db) &&

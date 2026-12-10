@@ -172,7 +172,7 @@ export function Page({
   return (
     <main id="contenu" className={'wrap page' + (room ? ' room-page' : '')} style={theme}>
       <header className={'page-head' + (room ? ' salon-head' : ' folio-head')}>
-        {room && <img className="salon-art" src={room.art} alt="" fetchPriority="high" />}
+        {room?.art && <img className="salon-art" src={room.art} alt="" fetchPriority="high" />}
         {room?.arms && <div className="salon-arms"><Emblem {...room.arms} large /></div>}
         <div className="page-heading">
           {kicker && <p className="eyebrow">{kicker}</p>}

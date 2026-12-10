@@ -230,7 +230,7 @@ async function share(db: Db, a: Actor, person: GamePerson, e: Expedition, f: Fie
 }
 
 export async function explorationAction(db: Db, a: Actor, f: Fields) {
-  requireThat(await economyTest(db), 'campagne', 'Les expéditions sont réservées au pilote d’essai.')
+  requireThat(await economyTest(db), 'campagne', 'Les expéditions ne sont pas ouvertes pour cette campagne.')
   const person = await character(db, a.id), id = identifier(f.id)
   requireThat(person, 'expédition-personnage', 'Un personnage actif est nécessaire.')
   if (f.operation === 'partir') return start(db, a, person, id, f)
