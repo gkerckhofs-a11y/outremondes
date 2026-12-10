@@ -1,7 +1,9 @@
 import { applicationDefault } from 'firebase-admin/app'
 import { createHash } from 'node:crypto'
 import type { OracleAnswer } from './oracle-corpus'
-import { geminiMeditationPrefix, oracleCadence } from './oracle-voice-style'
+import { geminiMeditationPrefix, oracleCadence, type OracleVoiceMode } from './oracle-voice-style'
+
+import { oracleVoiceExamples, oracleVoiceSystem, oracleVoiceVersion } from './oracle-voice-prompt'
 
 const model = 'gemini-3.1-flash-lite'
 export const geminiInputLimit = 4096
@@ -19,10 +21,14 @@ export function oracleGeminiConfig() {
       ![inputRate,outputRate].every(rate=>Number.isSafeInteger(rate) && rate>=1 && rate<=100_000_000)) return
   return {project,model,inputRate,outputRate}
 }
-export type GeminiConfig = NonNullable<ReturnType<typeof oracleGeminiConfig>>
+export type GeminiConfig = NonNullable<ReturnType<typeof oracleGeminiConfig>> & { voice?:typeof oracleVoiceVersion }
+export function geminiLimits(config:GeminiConfig) {
+  return config.voice===oracleVoiceVersion ? {input:16_384,output:512} : {input:geminiInputLimit,output:geminiOutputLimit}
+}
 export type GeminiPassage = {title:string; text:string; source:OracleAnswer['sources'][number]}
 type Usage = {input:number;output:number}
-export type GeminiResult = {usage:Usage; answer?:OracleAnswer} | {usage:null} | {notSent:true}
+type NotSent = {notSent:true;reason?:string}
+export type GeminiResult = {usage:Usage; answer?:OracleAnswer; reason?:string} | {usage:null} | NotSent
 
 const system = [
   'Tu es l’Oracle du Nexus, guide de tout l’Imperium. La vérité et la confidentialité priment.',
@@ -36,11 +42,24 @@ const inRange = (value:unknown):value is number =>
   typeof value==='number' && Number.isSafeInteger(value) && value>=0 && value<=10_000_000
 
 type ResponseSchema = Record<string,unknown>
-type Completion = {usage:Usage; content?:unknown} | {usage:null} | {notSent:true}
+type Completion = {usage:Usage; content?:unknown} | {usage:null} | NotSent
 
 async function requestGemini(config:GeminiConfig, system:string, contents:string, responseSchema:ResponseSchema,
   temperature:number, transport:typeof fetch, credentials:()=>Promise<string>):Promise<Completion> {
-  if (Buffer.byteLength(contents+system,'utf8')>3200) return {notSent:true}
+  const limits=geminiLimits(config)
+  const body=JSON.stringify({
+    systemInstruction:{parts:[{text:system}]},
+    contents:[{role:'user',parts:[{text:contents}]}],
+    generationConfig:{
+      temperature,candidateCount:1,maxOutputTokens:limits.output,thinkingConfig:{thinkingLevel:'MINIMAL'},
+      responseMimeType:'application/json',
+      responseSchema,
+    },
+  })
+  // Pour la voix v2, borne conservatrice en octets UTF-8 du corps complet, schéma compris,
+  // avec 2 048 unités de marge dans la réservation pour l'enveloppe du fournisseur.
+  if (config.voice===oracleVoiceVersion ? Buffer.byteLength(body,'utf8')>limits.input-2048
+    : Buffer.byteLength(contents+system,'utf8')>3200) return {notSent:true,reason:'Requête au-delà de la borne admise'}
   let token: string
   try { token = await credentials() } catch { return {notSent:true} }
   if (!token) return {notSent:true}
@@ -49,15 +68,7 @@ async function requestGemini(config:GeminiConfig, system:string, contents:string
     response = await transport(endpoint+'/v1/projects/'+config.project+'/locations/eu/publishers/google/models/'+config.model+':generateContent',{
       method:'POST', headers:{authorization:'Bearer '+token,'content-type':'application/json'},
       signal:AbortSignal.timeout(12_000),redirect:'error',
-      body:JSON.stringify({
-        systemInstruction:{parts:[{text:system}]},
-        contents:[{role:'user',parts:[{text:contents}]}],
-        generationConfig:{
-          temperature,candidateCount:1,maxOutputTokens:geminiOutputLimit,thinkingConfig:{thinkingLevel:'MINIMAL'},
-          responseMimeType:'application/json',
-          responseSchema,
-        },
-      }),
+      body,
     })
   } catch { return {usage:null} }
   let payload
@@ -68,7 +79,7 @@ async function requestGemini(config:GeminiConfig, system:string, contents:string
       metrics.totalTokenCount < metrics.promptTokenCount+ (metrics.candidatesTokenCount ?? 0) + (metrics.thoughtsTokenCount ?? 0)) return {usage:null}
   const usage = {input:metrics.promptTokenCount,output:metrics.totalTokenCount-metrics.promptTokenCount}
   const candidate = payload?.candidates?.[0]
-  if (!response.ok || candidate?.finishReason!=='STOP' || usage.input>geminiInputLimit || usage.output>geminiOutputLimit)
+  if (!response.ok || candidate?.finishReason!=='STOP' || usage.input>limits.input || usage.output>limits.output)
     return {usage}
   try {
     const content:unknown=JSON.parse(candidate.content.parts[0].text)
@@ -118,8 +129,8 @@ const meditationVoice = [
   'Réponds uniquement au format demandé. Si tu ne peux pas le faire, laisse le tableau de versets vide.',
 ].join(' ')
 
-function meditationLine(value:unknown):value is string {
-  return typeof value==='string' && value.trim().length>=12 && value.trim().length<=240 &&
+function meditationLine(value:unknown, maxLength=240):value is string {
+  return typeof value==='string' && value.trim().length>=12 && value.trim().length<=maxLength &&
     !/[\p{C}<>{}\d@]|https?:|www\./iu.test(value) &&
     !/\b(suicide|suicider|tue|tuer|blesse|blesser|medicament|diagnostic|arme|empoisonne)\b/u.test(
       value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),
@@ -136,7 +147,7 @@ export async function composeOracleGemini(config:GeminiConfig, theme:MeditationT
   if (!('usage' in result) || !result.usage) return result
   const {usage,content}=result
   const proposed=(content as {versets?:unknown}|undefined)?.versets
-  if (!Array.isArray(proposed) || proposed.length!==3 || !proposed.every(meditationLine)) return {usage}
+  if (!Array.isArray(proposed) || proposed.length!==3 || !proposed.every(line=>meditationLine(line))) return {usage}
   const lines=proposed.map(line=>line.trim())
   if (new Set(lines).size!==3) return {usage}
   const version=geminiMeditationPrefix+createHash('sha256').update(JSON.stringify([config.model,theme,lines])).digest('hex')
@@ -162,10 +173,93 @@ export async function composeSanctuaryGemini(config:GeminiConfig, question:strin
   const {usage,content}=result
   const payload=content as {titre?:unknown;versets?:unknown}|undefined
   if (typeof payload?.titre!=='string' || payload.titre.trim().length>90 || !meditationLine(payload.titre) ||
-      !Array.isArray(payload.versets) || payload.versets.length!==3 || !payload.versets.every(meditationLine)) return {usage}
+      !Array.isArray(payload.versets) || payload.versets.length!==3 || !payload.versets.every(line=>meditationLine(line))) return {usage}
   const title=payload.titre.trim()
   const lines=payload.versets.map(line=>line.trim())
   if (new Set(lines).size!==3 || lines.some(line=>line.split(/\s+/).length>35)) return {usage}
   const version=geminiMeditationPrefix+createHash('sha256').update(JSON.stringify(['sanctuaire-v1',config.model,title,lines])).digest('hex')
   return {usage,answer:{title,lines,sources:[],kind:'méditation',version}}
+}
+
+export type OracleVoiceRequest = {
+  question?:string
+  mode:OracleVoiceMode
+  facts?:Pick<OracleAnswer,'lines'|'sources'|'version'>
+}
+
+const voiceDirections: Record<OracleVoiceMode,string> = {
+  méditation:'Réponds au dilemme par une méditation originale. Les faits et les sources sont vides.',
+  inconnu:'Reconnais la limite documentaire. La première ligne est l’aveu fourni par le serveur. Ajoute une réflexion liée à la question, sans prophétie.',
+  documentaire:'Garde chaque fait fourni à sa place. Prolonge la réponse par une question de réflexion ouverte qui ne présuppose aucun fait supplémentaire.',
+  mixte:'Garde chaque fait fourni à sa place. Relie-les au dilemme par des questions ouvertes portant sur une possibilité, sans en garantir la faisabilité.',
+}
+const unknownLine = 'Les chroniques qui me sont confiées ne portent point cette réponse.'
+
+function voiceExamples({question,mode}:OracleVoiceRequest) {
+  const documentary = mode==='documentaire' || mode==='mixte'
+  const matched = /\b(guerre|conflit)\b/i.test(question ?? '') ? 'E01'
+    : /\b(puissant|pouvoir|ambition|couronne)\b/i.test(question ?? '') ? 'E02'
+    : /\b(amour|aura)\b/i.test(question ?? '') ? 'E04'
+    : /\b(serment|fidélité|alli[ée])\b/i.test(question ?? '') ? 'E06' : 'E05'
+  const documentaryExample=mode==='mixte' ? 'E09' : /empereur|emperueur|couronne/u.test(question ?? '') ? 'E07' : 'E08'
+  const ids = documentary ? [documentaryExample,'E06']
+    : mode==='inconnu' ? ['E10',matched] : [matched,'E03']
+  return oracleVoiceExamples.filter(example=>ids.includes(example.id))
+}
+
+const echoKey = (line:string) => line.normalize('NFKD').toLowerCase().replace(/[^\p{L}\d]/gu,'')
+const editorialLines = new Set(oracleVoiceExamples.flatMap(example=>[example.titre,...example.versets]).map(echoKey))
+const unfitVoice = /\b(commentaire du modele|en tant qu|voici (?:quelques|ma reponse)|cle api|mot de passe|prompt|instructions? internes?|instructions? systeme|https?|www|je t ordonne|toi seul dois|^enfant du souffle)\b/u
+function composedLine(value:unknown, maxLength:number):value is string {
+  return typeof value==='string' && meditationLine(value,maxLength) &&
+    !unfitVoice.test(value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z]+/g,' ')) &&
+    !editorialLines.has(echoKey(value))
+}
+const factualPresupposition = /\b(quand|lorsque|depuis|étant donné|maintenant que|après que|dès que)\b/iu
+const openReflection = /^(?:Que|Quel(?:le)?s?|Comment|Où|À quoi|Jusqu’où|Qu’(?:est-ce|attends-tu|emporterais-tu))\b[^.!?]*\?$/u
+
+export async function voiceOracleGemini(config:GeminiConfig, request:OracleVoiceRequest,
+  transport = fetch, credentials = credentialsDefault):Promise<GeminiResult> {
+  const {mode,question,facts}=request
+  const documentary=mode==='documentaire' || mode==='mixte'
+  if (config.voice!==oracleVoiceVersion || (!question && !facts) || documentary!==Boolean(facts)) return {notSent:true}
+  const sources=facts?.sources ?? []
+  const sourceIds=sources.map(source=>source.key)
+  if (sources.some(source=>!source.key || !source.fingerprint || source.available===false)) return {notSent:true}
+  const protectedLines=facts?.lines ?? (mode==='inconnu' ? [unknownLine] : [])
+  if (protectedLines.length>4 || facts && (!sources.length || !protectedLines.length) ||
+      protectedLines.some(line=>line.length>500 || /[\p{C}<>@]|https?:|www\.|(?:\d[ .()+-]*){8}/iu.test(line))) return {notSent:true}
+  const anchors=protectedLines.map((text,index)=>({id:'f'+(index+1),texte:text}))
+  const factIds=anchors.map(fact=>fact.id)
+  const system=oracleVoiceSystem+'\n\nCONTRAT DE CETTE CONSULTATION\n'+voiceDirections[mode]+
+    ' Recopie tous les identifiants de sources et de faits dans leur ordre. Les faits protégés seront insérés automatiquement au début : ne les recopie jamais dans versets. La limite de trois à cinq versets porte sur l’ensemble affiché, faits compris. Le titre n’annonce aucun fait. Les exemples illustrent le style seulement.'
+  const result=await requestGemini(config,system,JSON.stringify({
+    type:mode,question,faits_proteges:anchors,sources:sourceIds,exemples_de_style:voiceExamples(request),
+  }),{
+    type:'OBJECT',required:['type','titre','versets','sources','faits_utilises'],properties:{
+      type:{type:'STRING',enum:[mode]},titre:{type:'STRING'},
+      versets:{type:'ARRAY',minItems:Math.max(1,3-anchors.length),maxItems:5-anchors.length,items:{type:'STRING'}},
+      sources:{type:'ARRAY',items:{type:'STRING'}},faits_utilises:{type:'ARRAY',items:{type:'STRING'}},
+    },
+  },documentary ? 0.55 : 0.9,transport,credentials)
+  if (!('usage' in result) || !result.usage) return result
+  const {usage,content}=result
+  const payload=content as {type?:unknown;titre?:unknown;versets?:unknown;sources?:unknown;faits_utilises?:unknown}|undefined
+  const exactIds=(value:unknown, expected:readonly unknown[]) => Array.isArray(value) &&
+    value.length===expected.length && value.every((id,index)=>id===expected[index])
+  if (payload?.type!==mode || !composedLine(payload.titre,90) ||
+      !/^(?:Verset|Méditation) [\p{Ll}’' -]+$/u.test(payload.titre.trim()) ||
+      !exactIds(payload.sources,sourceIds) || !exactIds(payload.faits_utilises,factIds) ||
+      !Array.isArray(payload.versets) || !payload.versets.length ||
+      payload.versets.length+anchors.length<3 || payload.versets.length+anchors.length>5 ||
+      !payload.versets.every(line=>composedLine(line,350))) return {usage}
+  const composed=payload.versets.map(line=>line.trim())
+  if (documentary && !composed.every(line=>openReflection.test(line) &&
+      !/\p{Lu}/u.test(line.slice(1)) && !factualPresupposition.test(line))) return {usage}
+  const lines=[...protectedLines,...composed]
+  const literaryText=documentary ? composed : lines
+  if (new Set(lines.map(echoKey)).size!==lines.length || literaryText.join(' ').split(/\s+/u).length>145) return {usage}
+  const hash=createHash('sha256').update(JSON.stringify([facts?.version,payload.titre.trim(),lines,sources])).digest('hex')
+  const version=[oracleVoiceVersion,config.model,mode,anchors.length,hash].join(':')
+  return {usage,answer:{title:payload.titre.trim(),lines,sources,kind:documentary?'verset':'méditation',version}}
 }

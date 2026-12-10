@@ -53,3 +53,28 @@ env:
   - variable: OUTRECIEL_ORACLE_SANCTUAIRE
     value: "1"
     availability: [RUNTIME]
+  - variable: OUTRECIEL_V51_LEGAL
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_RECETTE
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_VOIX_V2
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_GEMINI
+    value: "1"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_GEMINI_PROJECT
+    value: outreciel-4dd0d
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_GEMINI_VALIDATION
+    value: eu-budget-confidentialite-v1
+    availability: [RUNTIME]
+  # Barèmes prudents de réservation en micro-euros par million de jetons.
+  - variable: OUTRECIEL_ORACLE_GEMINI_INPUT_MICROS
+    value: "400000"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_GEMINI_OUTPUT_MICROS
+    value: "2400000"
+    availability: [RUNTIME]

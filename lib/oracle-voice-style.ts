@@ -55,3 +55,10 @@ export function oracleCadence(sources:readonly OracleSource[]) {
     .filter(style=>style!==undefined))
   return styles.size>1 ? crossroads : styles.values().next().value ?? memory
 }
+
+export type OracleVoiceMode = 'documentaire' | 'mixte' | 'méditation' | 'inconnu'
+
+export function oracleComposedVersion(version:string) {
+  const match = /^oracle-voix-v2:([a-z0-9.-]+):(documentaire|mixte|méditation|inconnu):([0-4]):[a-f0-9]{64}$/u.exec(version)
+  if (match) return {model:match[1],mode:match[2] as OracleVoiceMode,protectedLines:Number(match[3])}
+}

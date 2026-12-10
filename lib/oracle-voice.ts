@@ -38,7 +38,7 @@ function oracleIntent(question: string, corpus: Corpus) {
     if (/\b(pouvoirs?|prerogatives?|mission|role|fonction|devoirs?|faire)\b/.test(q)) return 'charte-20'
     if (/\b(qui|identite|nom|actuel|actuelle)\b/.test(q)) return 'verset-couronne'
   }
-  if (/^(qui regne( sur (l )?imperium)?|qui est (elian iii|le pacificateur))( aujourd hui)?$/.test(q))
+  if (/^(qui regne( sur (l )?imperium)?|qui dirige (actuellement )?(l )?imperium|qui est (elian iii|le pacificateur))( aujourd hui)?$/.test(q))
     return 'verset-couronne'
   if (/\b(qui|nom|identite|titulaire|actuel|actuelle)\b/.test(q) &&
       !/\b(role|pouvoirs|designe|nomme)\b/.test(q)) {
