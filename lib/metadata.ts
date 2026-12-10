@@ -1,4 +1,5 @@
 import { gallery, societies } from './court'
+import portal from '../data/portail-public.json'
 import { termsById } from './lecture'
 import { chartedWorlds } from './atlas'
 import type { Metadata } from 'next'
@@ -34,6 +35,10 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
   let title = sections[section],
     description =
       'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.'
+  if (!section) {
+    description = portal.description
+    socialImage = portal.hero.image
+  }
   if (section === 'carte' && !id) description = 'Carte officielle des systèmes, des possessions des Maisons et des territoires disputés d’Outreciel.'
   if(section==='carte' && id==='manoeuvres'){
     title='Manœuvres des trois Maisons'

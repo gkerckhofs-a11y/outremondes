@@ -1,0 +1,190 @@
+.portal-home {
+  --portal-night: #111d2d;
+  --portal-ivory: #f5efdf;
+  --portal-ink: #33291f;
+  --portal-gold: #e4c187;
+  --portal-line: #b7a481;
+  color: var(--portal-ink);
+  font-size: 1.075rem;
+}
+
+.portal-home .portal-frame {
+  width: min(94%, 1280px);
+  margin-inline: auto;
+}
+
+.portal-home :is(h1, h2, h3) { color: inherit; text-wrap: balance; }
+.portal-home h2 { font-size: clamp(2.1rem, 4.1vw, 3.65rem); line-height: 1; }
+.portal-home h3 { font-size: clamp(1.6rem, 2.4vw, 2.05rem); line-height: 1.1; }
+.portal-home p { margin: .55em 0; }
+.portal-home figure, .portal-discovery-fresco { margin: 0; }
+.portal-home img, .portal-discovery-fresco img { display: block; max-width: 100%; }
+.portal-home figcaption, .portal-discovery-fresco figcaption { margin-top: .55rem; }
+.portal-home .actions { margin-top: 1.4rem; }
+.portal-home .button { min-height: 44px; justify-content: center; }
+.portal-home a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.portal-home .portal-hero {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: min(72svh, 720px);
+  color: #fff3dc;
+  background: #0b1524;
+}
+
+.portal-home .portal-panorama {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -2;
+  width: 75%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% center;
+}
+
+.portal-home .portal-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 22%, #0b152470 41%, #0b1524f7 62%, #0b1524 75%);
+}
+
+.portal-home .portal-hero-content { padding-block: clamp(2rem, 5vw, 5rem); }
+.portal-home .portal-hero-copy { width: 46%; margin-inline-start: auto; }
+.portal-home .portal-hero h1 {
+  margin: 0;
+  font-size: clamp(3rem, 6vw, 6rem);
+  line-height: .87;
+  text-wrap: initial;
+}
+.portal-home .portal-tagline {
+  margin: .8em 0 .55em;
+  font: 600 clamp(1.35rem, 2.55vw, 2.15rem)/1.1 'Cormorant Garamond', Georgia, serif;
+  color: var(--portal-gold);
+  max-width: 28ch;
+}
+.portal-home .portal-hero-copy > p:not(.portal-tagline) { max-width: 51ch; }
+.portal-home .portal-access { font-size: .95rem; margin-top: .9rem; }
+.portal-home .portal-hero .button:not(.secondary) { color: #211a12; background: var(--portal-gold); border-color: var(--portal-gold); }
+.portal-home .portal-hero .button:not(.secondary):hover { background: #f2d5a4; }
+.portal-home :is(.portal-dark, .portal-hero) .button.secondary { color: #fff3dc; background: #111d2d; border-color: var(--portal-gold); }
+.portal-home :is(.portal-dark, .portal-hero) .button.secondary:hover { background: #263645; }
+
+.portal-home .portal-chapter { padding-block: clamp(2.6rem, 7vw, 6rem); }
+.portal-home .portal-chapter h2, .portal-home .portal-intro { text-align: center; }
+.portal-home .portal-intro { max-width: 72ch; margin: 1rem auto 1.8rem; }
+.portal-home .portal-light { background: var(--portal-ivory); }
+.portal-home .portal-dark { background: var(--portal-night); color: #fff3dc; }
+
+.portal-home .portal-diptych {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.4rem, 4.5vw, 4.25rem);
+  margin-top: 2rem;
+}
+.portal-home .portal-diptych img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.portal-home .portal-diptych article:nth-child(2) img { object-position: top; }
+.portal-home .portal-diptych figcaption, .portal-discovery-fresco figcaption { font-size: .91rem; }
+.portal-home .portal-diptych h3 { margin-top: .8rem; }
+
+.portal-home .portal-transition {
+  max-width: 70ch;
+  margin: 2rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--portal-line);
+  text-align: center;
+}
+.portal-home .portal-demo { font-size: .96rem; }
+
+.portal-home .portal-empire-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 4.5vw, 4.5rem);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.portal-home .portal-empire img { width: 100%; height: auto; }
+.portal-home .portal-empire .button { margin-top: .7rem; }
+.portal-home .portal-date {
+  color: var(--portal-gold);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.portal-home .portal-portraits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 4vw, 3rem);
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.portal-home .portal-portraits img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: cover;
+}
+.portal-home .portal-houses > .portal-frame > img { width: 100%; height: auto; }
+.portal-home .portal-houses .house-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: transparent;
+  border: 0;
+  border-block: 1px solid #b89a6266;
+  margin-top: 1.55rem;
+}
+.portal-home .portal-houses .house-cell {
+  color: #fff3dc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: .8rem .35rem;
+}
+.portal-home .portal-houses .house-cell small { color: #e8d8ba; }
+.portal-home .portal-houses .house-cell::before { display: none; }
+.portal-home .portal-houses .house-cell:hover { background: #2a3848; }
+.portal-home .portal-houses .emblem { width: clamp(48px, 6.5vw, 91px); height: auto; aspect-ratio: 1; object-fit: contain; }
+.portal-home :is(.portal-houses, .portal-start) .actions { justify-content: center; }
+
+.portal-home .portal-start { text-align: center; }
+.portal-home .portal-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  margin: 2rem auto;
+  max-width: 1040px;
+  list-style: none;
+}
+.portal-home .portal-steps li { padding: .8rem .35rem; border-top: 1px solid var(--portal-line); }
+.portal-home .portal-steps span { display: block; font: 600 1.7rem 'Cormorant Garamond', Georgia, serif; color: #72521d; }
+.portal-home .portal-steps h3 { margin: .3rem 0; }
+.portal-home .portal-start > .portal-frame > p a { display: inline-block; padding-block: .6rem; }
+.portal-discovery-fresco { margin-bottom: 1.5rem; }
+.portal-discovery-fresco img { width: 100%; height: auto; }
+
+@media (max-width: 960px) {
+  .portal-home .portal-houses .house-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .portal-home .portal-hero { display: block; min-height: 0; }
+  .portal-home .portal-hero::before { display: none; }
+  .portal-home .portal-panorama { position: static; width: 100%; height: auto; aspect-ratio: 1672 / 941; }
+  .portal-home .portal-hero-copy { width: auto; margin: 0; }
+  .portal-home .portal-hero-content { padding-block: 1.35rem 2rem; }
+  .portal-home .portal-hero h1 { font-size: clamp(2.6rem, 8.5vw, 4.2rem); }
+  .portal-home .portal-diptych, .portal-home .portal-empire-layout { grid-template-columns: 1fr; }
+  .portal-home .portal-portraits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-home .portal-steps { grid-template-columns: 1fr; gap: .55rem; }
+}
+@media (max-width: 480px) {
+  .portal-home .portal-frame { width: 91%; }
+  .portal-home .portal-portraits { grid-template-columns: 1fr; max-width: 24rem; }
+  .portal-home .portal-hero .actions > .button { flex: 1 1 100%; }
+}
