@@ -24,7 +24,7 @@ export function BookNavigation({
   return (
     <nav className="book-switcher" aria-label="Changer de livre">
       <h3>Changer de livre</h3>
-      <a href="/bibliotheque/wiki">Wiki par compétence</a>
+      <a href="/bibliotheque/wiki">Encyclopédie des compétences</a>
       {current?.category !== 'guide' && <a href={armsRegister}>Armorial illustré</a>}
       <a href="/regles/numeros">Index des règles par numéro</a>
       <a
@@ -180,7 +180,7 @@ export function collectionEntries(current = '', search = '') {
       label,
       current: current === key,
     })),
-    { href: '/bibliotheque/wiki' + suffix, label: 'Wiki par compétence', current: current === 'wiki' },
+    { href: '/bibliotheque/wiki' + suffix, label: 'Encyclopédie des compétences', current: current === 'wiki' },
     { href: '/regles', label: 'Règles du jeu', current: current === 'regles' },
     { href: armsRegister, label: 'Armorial illustré' },
     { href: '/regles/lexique', label: 'Lexique de l’Imperium' },

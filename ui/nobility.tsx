@@ -273,7 +273,7 @@ export async function NobilityDesk({ a }: { a: Actor }) {
           <Form action="attester-lignage" back={desk}>
             <Select
               name="maison"
-              label="Maison reconnue avant la V0.5"
+              label="Maison ancienne reconnue"
               items={old.map((h) => [h.id, h.name])}
               required
             />

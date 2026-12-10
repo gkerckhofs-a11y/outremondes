@@ -6,7 +6,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   DIPLOMATE: [
     'Diplomate',
-    'Vous portez les propositions de votre Maison et cherchez un accord que vos mandataires pourront signer.',
+    'Vous parlez au nom de votre Maison et cherchez un accord que ses représentants pourront signer.',
   ],
   HERAUT: [
     'Héraut et généalogiste',
@@ -18,7 +18,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   OFFICIER: [
     'Officier de Maison',
-    'Vous préparez les ordres et les besoins des forces que la Maison vous confie.',
+    'Vous rédigez les ordres et veillez à l’approvisionnement des forces que la Maison vous confie.',
   ],
   NEGOCIANT: [
     'Négociant',
@@ -26,7 +26,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   BANQUIER_COURTIER: [
     'Argentier',
-    'Vous rapprochez un projet de ses financeurs. Un mandat de Maison peut aussi vous charger de répartir une partie de son revenu.',
+    'Vous réunissez les fonds nécessaires à un projet. Votre Maison peut aussi vous confier la répartition d’une part de ses revenus.',
   ],
   CHERCHEUR_ARCHIVISTE: [
     'Chercheur et archiviste des Anciens',
@@ -34,11 +34,11 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   INGENIEUR_ARTISAN: [
     'Ingénieur et artisan',
-    'Vous chiffrez un projet technique et organisez les matériaux, les mandats et les travaux nécessaires.',
+    'Vous estimez le coût des travaux, rassemblez les matériaux et veillez à obtenir les mandats nécessaires.',
   ],
   MEDECIN: [
     'Médecin',
-    'Vous interprétez les états de santé fictifs décrits sur les fiches et proposez les soins prévus par le scénario.',
+    'À la demande d’un patient, vous étudiez les symptômes fictifs qu’il vous confie. Chaque soin proposé exige son accord.',
   ],
   NAVIGATEUR_PASSEUR: [
     'Navigateur et passeur',
@@ -58,7 +58,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   ECLAIREUR_COURTIER: [
     'Espion / Contre-espion',
-    'Vous cherchez ou vérifiez des renseignements de jeu sous une identité de couverture.',
+    'Sous une identité de couverture, vous recueillez des confidences et vérifiez les renseignements qui parviennent à votre Maison.',
   ],
   DESSERVANT: [
     'Desservant et maître spirituel',
@@ -66,7 +66,7 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
   ECUYER: [
     'Écuyer',
-    'Vous servez auprès d’un maître et préparez les services et les épreuves de votre parcours chevaleresque.',
+    'Au service d’un maître, vous vous préparez aux épreuves qui mènent à l’adoubement.',
   ],
   GARDIEN_CEREMONIALS: [
     'Gardien des Cérémonials',
@@ -92,7 +92,7 @@ export const skillExample: Record<string, string> = {
     'Proposez à un artiste une commande qui précise son budget et les conditions de diffusion.',
   RECHERCHE:
     'Réunissez un responsable, un laboratoire et un financement pour étudier une inscription.',
-  ANALYSE: 'Choisissez un indice déjà reconnu et demandez le résultat prévu par sa fiche.',
+  ANALYSE: 'Examinez un indice reconnu et consignez les conclusions de votre analyse.',
   INGENIERIE: 'Préparez le devis de restauration d’une infrastructure.',
   ATELIER: 'Vérifiez les matériaux disponibles avant d’accepter une commande de réparation.',
   NAVIGATION:

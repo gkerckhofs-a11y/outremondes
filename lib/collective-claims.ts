@@ -17,7 +17,7 @@ const neutral = `f.holder IS NULL AND f.controller IS NULL AND f.ancestral IS NU
 
 export async function expansionOfferStaff(db: Db, actor: Actor, fields: Fields) {
   await permit(db,actor,'régie')
-  requireThat(await claimsEnabled(db),'campagne','Cette campagne ne dispose pas des revendications de recette.')
+  requireThat(await claimsEnabled(db),'campagne','Les revendications ne sont pas ouvertes dans cette campagne.')
   const expedition=uuid(fields.id)
   const open=fields.choix==='ouvrir'
   requireThat(open || fields.choix==='fermer','revendication','Choisissez l’ouverture ou la fermeture de la revendication.')

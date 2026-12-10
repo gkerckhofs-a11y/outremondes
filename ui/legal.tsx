@@ -36,8 +36,8 @@ function EditionDocument({title,body,version}:{title:string;body:string;version:
     const newline=s.indexOf('\n')
     return {heading:s.slice(0,newline).trim(),body:s.slice(newline+1).trim(),id:'article-'+(i+1)}
   })
-  return <Page title={title} kicker={'Outreciel · Édition '+version+' de recette'}>
-    <p>Version candidate présentée pour la recette fermée. Les durées et paramètres proposés attendent leur validation.</p>
+  return <Page title={title} kicker={'Outreciel · Édition provisoire '+version}>
+    <p>Cette édition est proposée pour la phase de test privée. Les durées et les paramètres proposés restent à valider.</p>
     <div className="actions no-print"><PrintReading/><a href="/contact">Contacter l’organisation</a></div>
     <nav aria-label="Sommaire du document"><ol>{sectionsWithTitles.map(s=>
       <li key={s.id}><a href={'#'+s.id}>{s.heading.replace(/^\d+\. /,'')}</a></li>)}</ol></nav>

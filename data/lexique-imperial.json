@@ -60,7 +60,7 @@
       "gens de la suite"
     ],
     "short": "personnes qui servent la Maison",
-    "definition": "Une intendante ou un héraut peuvent siéger et agir au sein d’une Maison sans devenir membres de sa famille.",
+    "definition": "Une intendante et un héraut peuvent siéger et agir au sein d’une Maison sans appartenir au lignage.",
     "rules": [
       6,
       22
@@ -301,7 +301,7 @@
       "renommée féodale"
     ],
     "short": "étendue du réseau des Maisons liées",
-    "definition": "Le décompte prend en compte les Maisons reconnues du réseau, qu’elles soient liées directement ou par d’autres Maisons. Chacune compte une fois.",
+    "definition": "Comptez les Maisons reconnues du réseau, y compris celles que relie un serment indirect. Chaque Maison ne compte qu’une fois.",
     "rules": [
       21,
       28
@@ -391,7 +391,7 @@
       "Jardins des Arts"
     ],
     "short": "rencontre consacrée aux œuvres et à leurs auteurs",
-    "definition": "On peut y présenter un récit ou une chanson. Une œuvre qui sollicite un effet sur le prestige suit la procédure de reconnaissance.",
+    "definition": "On peut y présenter un récit ou une chanson. Pour que l’œuvre influe sur le prestige de son sujet, son auteur doit en demander la reconnaissance.",
     "rules": [
       31
     ]
@@ -429,7 +429,7 @@
       "clôtures"
     ],
     "short": "échéance où les choix du cycle sont arrêtés",
-    "definition": "Les ordres et les engagements enregistrés à cette échéance servent au calcul des résultats. L’heure est annoncée dans le terminal.",
+    "definition": "À l’heure annoncée dans le Nexus, les ordres et les engagements sont arrêtés. Ils déterminent les résultats du cycle.",
     "rules": [
       34,
       69
@@ -441,7 +441,7 @@
     "aliases": [
       "terminaux"
     ],
-    "short": "registre en ligne du personnage",
+    "short": "accès personnel au Nexus",
     "definition": "Vous y retrouvez vos droits, votre correspondance et les actes que vos fonctions vous autorisent à consulter ou à signer.",
     "rules": [
       35
@@ -467,7 +467,7 @@
       "actions de cycle"
     ],
     "short": "activité professionnelle significative du cycle",
-    "definition": "Certaines campagnes autorisent une action significative par cycle. En essai avec les points d’activité professionnelle, le terminal indique la dotation et les coûts applicables. Les conversations, les signatures et les votes ordinaires restent possibles.",
+    "definition": "Selon la campagne, vous disposez d’une action personnelle par cycle ou d’un budget de points d’activité professionnelle. Le Nexus précise la dotation et les coûts. Les conversations, les signatures et les votes ordinaires restent possibles.",
     "rules": [
       37
     ]
@@ -837,7 +837,7 @@
       "adoubements"
     ],
     "short": "cérémonie par laquelle un personnage devient chevalier",
-    "definition": "Le parcours passe par le service et la reconnaissance d’un Ordre. Une personne peut jouer un écuyer avant d’accéder à la dignité de chevalier.",
+    "definition": "Un écuyer se met au service d’un maître et accomplit les épreuves que son Ordre doit reconnaître avant l’adoubement.",
     "rules": [
       26
     ]
@@ -957,7 +957,7 @@
     "term": "Quorum",
     "aliases": [],
     "short": "nombre minimum de membres qui doivent participer au vote",
-    "definition": "Vérifiez la règle de votre assemblée avant le scrutin. Un nombre suffisant de voix favorables et une participation suffisante sont deux conditions différentes.",
+    "definition": "Le quorum mesure la participation. Dans un scrutin à l’Aura du Conseil de Maison ou des Chambres, au moins la moitié des inscrits doit participer, abstentions comprises. La majorité se calcule sur l’Aura engagée.",
     "rules": [
       103,
       41

@@ -30,10 +30,10 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
     WHERE $1 OR $2 IN(r.vassal,r.liege) ORDER BY cycle DESC,r.vassal,r.clause`,[staff,home])
   const delegates=scope?.lord&&!staff?await rows(db,`SELECT id,name FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' ORDER BY name,id`,[home]):[]
   return <Page title="Fiscalité féodale" kicker={staff?'Greffe impérial':'Conseil de Maison'}>
-    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href={staff?'/regie/economie-individuelle':'/jeu/intendance?vue=argentier'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
-    <p>Le forfait d’essai porte sur les fiefs productifs titrés et contrôlés. Il est plafonné par la clause d’hommage et la recette du fief. La régie active la perception à l’ouverture d’un cycle d’essai.</p>
+    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href={staff?'/regie/economie-individuelle':'/jeu/intendance?vue=argentier'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
+    <p>Le forfait féodal s’applique aux fiefs productifs que la Maison vassale détient et contrôle. Il ne peut dépasser ni le plafond fixé par l’hommage ni les recettes du fief. Lorsqu’il est en vigueur, le prélèvement a lieu à l’ouverture du cycle.</p>
     {!staff && <FiscalForecast a={a}/>}
-    <Panel title="Hommages directs">{!pacts.length && <Empty>Aucun hommage direct accepté à consulter.</Empty>}
+    <Panel title="Hommages directs">{!pacts.length && <Empty>Aucun hommage direct n’a encore été accepté.</Empty>}
     {pacts.map(p=><article className="article" key={p.house}><h3>{p.name} · vassale de {p.suzerain}</h3>
       <p>Hommage n° {p.version} · {p.basis||'Clause fiscale à reconnaître au greffe.'}</p>
       {p.ceiling!=null && <p>Plafond reconnu · {p.ceiling} C par fief et par cycle.</p>}
@@ -46,7 +46,7 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
           <Select name="portee" label="Lien avec le forfait féodal" items={[[ 'même','Même obligation, déduire le forfait déjà perçu'],['distincte','Obligation distincte, expressément cumulable']]} required/>
           <Input name="montant" label="Tribut dû par cycle (C)" type="number" required/><Input name="debut" label="Premier cycle" type="number" value={String(next)} required/>
           <Input name="fin" label="Dernier cycle" type="number" required/><Btn>Enregistrer cette obligation</Btn></Form></details>}
-      {!staff && scope?.write && home===p.overlord && p.ceiling!=null && <details><summary>Fixer, suspendre ou exonérer</summary>
+      {!staff && scope?.write && home===p.overlord && p.ceiling!=null && <details><summary>Fixer le forfait, le suspendre ou accorder une exonération</summary>
         <Form action="fiscalité" back={back} values={{operation:'politique',vassal:p.house,hommage:p.version,version:p.revision}}>
           <Select name="taux" label="Forfait par fief productif" items={p.ceiling===0?[['0','0 C']]:[['0','0 C'],['1','1 C']]} required/>
           <Input name="debut" label="Premier cycle" type="number" value={String(next)} required/><Input name="fin" label="Dernier cycle inclus (facultatif)" type="number"/>

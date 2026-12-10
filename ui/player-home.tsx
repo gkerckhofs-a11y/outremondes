@@ -57,7 +57,7 @@ export async function Today({ a }: { a: Actor }) {
       title="Aujourd’hui"
       room={room}
       kicker={['Maison ' + room?.name, title, p.name].filter(Boolean).join(' · ')}
-      intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Préparation de la campagne'}
+      intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Dans l’attente du premier cycle'}
     >
       {profile?.portrait && <Portrait id={profile.portrait} name={p.name}/>}
       {(aura || oracle) && <Panel title="Mon Nexus">
@@ -72,7 +72,7 @@ export async function Today({ a }: { a: Actor }) {
         <a href="/jeu/correspondances">Ouvrir mes correspondances</a>
       </Panel>
       <Panel title="Agenda">
-        <Schedule items={day.agenda} empty="Aucune échéance inscrite à votre agenda." />
+        <Schedule items={day.agenda} empty="Votre agenda est libre." />
         <a href="/jeu/politique?vue=saison">Ma saison mondaine</a>
       </Panel>
       <Panel title="Actualités">
@@ -142,7 +142,7 @@ export function CourtHub() {
         <nav className="player-local">
           <a href="/institutions/couronne">La Couronne</a>
           <a href="/institutions/gouvernement">Gouvernement impérial</a>
-          <a href="/jeu/casting">Casting des dynasties</a>
+          <a href="/jeu/casting">Les dynasties</a>
           <a href="/institutions">Guildes et ordres de chevalerie</a>
           <a href="/jeu/politique?vue=lois&chambre=lords">Chambre des Lords</a>
           <a href="/jeu/politique?vue=lois&chambre=guildes">Chambre des Guildes</a>
@@ -156,7 +156,7 @@ export function CourtHub() {
           <a href="/jeu/rumeurs">Livre des rumeurs</a>
           <a href="/jeu/encheres">Ventes aux enchères</a>
           <a href="/gazette">Gazette impériale</a>
-          <a href="/rencontres">Rencontres GN</a>
+          <a href="/rencontres">Rencontres</a>
         </nav>
       </Panel>
     </Page>

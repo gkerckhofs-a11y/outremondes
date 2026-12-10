@@ -119,7 +119,7 @@ export async function Staff({ a }: { a: Actor }) {
       )
     : []
   return (
-    <Page title="Régie de l’Imperium" kicker="Administration du pilote">
+    <Page title="Régie de l’Imperium" kicker="Administration">
       <nav className="subnav">
         {reg && (
           <>
@@ -334,7 +334,7 @@ export async function Staff({ a }: { a: Actor }) {
             <details>
               <summary>Ajouter un personnage historique</summary>
               <Form action="famille" back={back}>
-                <Input name="nom" label="Nom RP" required />
+                <Input name="nom" label="Nom du personnage" required />
                 <Select
                   name="maison"
                   label="Maison"

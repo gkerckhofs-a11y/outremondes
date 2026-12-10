@@ -18,12 +18,12 @@ export function SacredBookCover({ volume }: { volume:keyof typeof books }) {
   </div>
 }
 
-export function SacredBooks({ revelations }: { revelations:boolean }) {
+export function SacredBooks({ revelations, covers = true }: { revelations:boolean; covers?:boolean }) {
   const volumes = revelations ? ['scriptures','revelations'] as const : ['scriptures'] as const
   return <section className="sacred-books" aria-labelledby="sacred-books-title">
     <h3 id="sacred-books-title">Les livres sacrés</h3>
     <div>{volumes.map(volume => <a key={volume} href={books[volume].href}>
-      <SacredBookCover volume={volume} />
+      {covers && <SacredBookCover volume={volume} />}
       <span>{books[volume].title}</span>
     </a>)}</div>
   </section>

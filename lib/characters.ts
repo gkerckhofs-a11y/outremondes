@@ -30,6 +30,8 @@ export const banRoles = [
   'Non-combattant',
 ]
 export const circles = ['Régie', 'Maison', 'Public RP', 'Organisation ciblée']
+// Les anciennes fiches conservent leur valeur de diffusion dans le registre.
+export const circleLabel = (value: string) => value === 'Public RP' ? 'Public' : value
 export const beliefs = [
   'Naëra',
   'Éren',
@@ -57,7 +59,7 @@ export async function activate(db: Db, account: string, houseId: string, source:
   requireThat(
     job && job.options.includes(p.sheet.complément),
     'métier',
-    'La spécialisation ne correspond pas au métier.',
+    'Cette compétence complémentaire ne correspond pas au métier choisi.',
   )
   await db.query(
     "UPDATE people SET state='actif',profession=$2,skills=$3,rules=(SELECT reference_rules FROM campaign),active_at=now(),revision=revision+1 WHERE id=$1",

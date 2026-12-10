@@ -39,7 +39,7 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
   return (
     <Page title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={s.room} intro={'« ' + s.motto + ' »'}>
       <nav className="reader-crumb" aria-label="Retour aux institutions">
-        <a href="/institutions">← Impérium</a>
+        <a href="/institutions">← Imperium</a>
         <a href={'/institutions#' + (s.guild ? 'guildes' : 'ordres')}>{s.guild ? 'Toutes les guildes' : 'Tous les ordres'}</a>
       </nav>
       <div className="cols">

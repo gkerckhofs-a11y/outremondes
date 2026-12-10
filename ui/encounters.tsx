@@ -9,7 +9,7 @@ import { activityPointPrices } from '../lib/individual-pa'
 import { eventAccess, type EventView, type GuestActor } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
 import { readProp } from '../lib/encounter-props'
-import { clock, eventUrl, fieldDesk, fieldOffice, season } from '../lib/encounter-formats'
+import { clock, eventUrl, fieldDesk, fieldOffice, formatLabel, season } from '../lib/encounter-formats'
 import { rooms } from '../lib/court'
 import { Area, Empty, Input, Page, Panel, Select, type Search } from './shared'
 import { PrintReading } from './professional-print'
@@ -127,8 +127,8 @@ async function Host({ a, v }: { a: GuestActor; v: EventView }) {
             <details className="record">
               <summary>Modifier le carton</summary>
               <p>
-                Une modification du lieu, de la date, de la portée ou des frais demande aux invités de
-                reconfirmer.
+                Si vous modifiez le lieu, la date, les destinataires ou les frais,
+                les invités devront confirmer de nouveau leur présence.
               </p>
               <Act
                 event={id}
@@ -349,7 +349,7 @@ async function MeetingSeal({ a, event, canRequest }: { a: Actor; event: string; 
     provisional: 'provisoire',
   }
   return <Panel id="qr-presence" title="Sceau de résonance · présence">
-    <p>Les personnages présents et admis peuvent scanner ce QR pendant la rencontre. Le gain éventuel est attribué une seule fois après le minimum de participants prévu.</p>
+    <p>Les invités admis sur place peuvent scanner ce code QR pendant la rencontre. Dès que le nombre de présences requis est atteint, chaque personnage admissible reçoit sa prime une seule fois.</p>
     {drawing && <figure className="gn-qr">
       <svg role="img" aria-label="QR de présence de la rencontre" viewBox={`0 0 ${drawing.size} ${drawing.size}`} shapeRendering="crispEdges">
         <rect width={drawing.size} height={drawing.size} fill="white"/><path d={drawing.path} fill="#111"/>
@@ -364,7 +364,7 @@ async function MeetingSeal({ a, event, canRequest }: { a: Actor; event: string; 
     {drawing && <Act event={event} op="sceau-révoquer" label="Révoquer ce QR"/>}
     {canRequest && !drawing && (pending ? <p role="status">Demande transmise à la Régie. Le QR apparaîtra ici après validation.</p> :
       <Act event={event} op="sceau-demander" label="Demander un QR à la Régie">
-        <Area name="projet" label="Que souhaites-tu organiser ?" max={2000} required />
+        <Area name="projet" label="Quelle rencontre souhaitez-vous organiser ?" max={2000} required />
       </Act>)}
     {claims.length>0 && <details className="record"><summary>Présences déclarées ({claims.length})</summary>
       <ul>{claims.map((claim,i) => <li key={i}>{claim.name} · {claimLabels[claim.state]}</li>)}</ul>
@@ -389,7 +389,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
             seal.status==='capped' ? <p role="status">Votre plafond de rencontres récompensées est atteint pour ce cycle.</p> :
             seal.status==='provisional' ? <p role="status">Présence enregistrée, en attente des autres participants.</p> :
             seal.open ? <Act event={seal.event} op="résonance" values={{sceau:q.sceau}} label="Confirmer ma présence"/> :
-            <p>La validation de présence n’est pas ouverte actuellement.</p>}
+            <p>Vous ne pouvez pas confirmer votre présence pour le moment.</p>}
         </>}
         <p><a href={fieldDesk}>Revenir aux rencontres</a></p>
       </Panel>
@@ -433,7 +433,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
               <>
                 <p>{card.question}</p>
                 {card.reading?.result && <p>{card.reading.result}</p>}
-                {price && !terms && <p>L’analyse approfondie attend l’ouverture de son barème d’Aura.</p>}
+                {price && !terms && <p>L’analyse approfondie sera accessible dès que le barème d’Aura sera en vigueur.</p>}
                 {(!price || terms) && cycle?.trading &&
                   (!card.reading || ['retirée', 'écartée'].includes(card.reading.state)) && (
                     <Act
@@ -527,7 +527,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     return (
       <Page title="Mon carnet de rencontre" kicker="Saison mondaine" room={rooms.saison}>
         <nav className="actions">
-          <a href={rpDesk}>Rendez-vous RP</a>
+          <a href={rpDesk}>Rendez-vous</a>
           <a href={rpProposal}>Proposer un événement</a>
           <a href={season}>Calendrier de la Saison</a>
           <a href={fieldDesk + '?vue=nouvelle'}>Préparer une rencontre</a>
@@ -562,7 +562,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     return <Page title="Kit de rencontre" kicker={e.title} room={rooms.saison}>
       <div className="actions no-print"><PrintReading/><a href={eventUrl(id)}>Retour à la rencontre</a></div>
       <Panel title={e.title}>
-        <p>{e.kind} · {clock(e.starts_at)} – {clock(e.ends_at)} · Référence {id}</p>
+        <p>{formatLabel(e.kind)} · {clock(e.starts_at)} – {clock(e.ends_at)} · Référence {id}</p>
         <p>Avant la rencontre, annoncez les conditions d’accueil, les règles de consentement et les consignes adaptées au lieu et aux participants, y compris les mineurs accueillis physiquement.</p>
         <p>Pendant la rencontre, expliquez le signal STOP JEU et la possibilité de quitter une scène. Présentez le sceau sur place si la Régie en a remis un.</p>
         <p>Après la rencontre, signalez tout incident ou présence à régulariser à la Régie. L’organisateur assume les démarches et assurances applicables à sa rencontre.</p>
@@ -590,7 +590,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   return (
     <Page
       title={e.title}
-      kicker={e.kind + ' · ' + e.state}
+      kicker={formatLabel(e.kind) + ' · ' + e.state}
       room={{ ...rooms.saison, arms: { id: e.host_house, name: e.house_name, image: e.image } }}
     >
       <a className="gn-back no-print" href={season}>

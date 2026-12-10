@@ -13,7 +13,7 @@ const help = {
     'Si vous le pouvez sans vous exposer, éloignez-vous et rejoignez un lieu sûr. Prévenez l’organisation ou une personne de confiance. Si le danger est immédiat, appelez les secours locaux. En Belgique, le 101 permet de joindre la police en urgence.',
   ],
   'aide-scène': [
-    'Vous pouvez interrompre la scène à tout moment. Dites « stop » si vous le pouvez, éloignez-vous de la scène et prévenez l’organisation ou l’arbitre. Vous pouvez choisir de ne pas reprendre la scène.',
+    'Vous pouvez interrompre la scène à tout moment. Dites « STOP JEU » si vous le pouvez, éloignez-vous de la scène et prévenez l’organisation ou l’arbitre. Vous pouvez choisir de ne pas reprendre la scène.',
   ],
 }
 
@@ -37,5 +37,5 @@ export function oracleHelpKey(question: string) {
 export function oracleHelpAnswer(key: string): OracleAnswer | undefined {
   if (!Object.hasOwn(help,key)) return
   const lines=help[key as keyof typeof help]
-  return { title:'Aide hors jeu', kind:'aide', version:key+'-v1', lines, sources:[] }
+  return { title:'Aide et sécurité', kind:'aide', version:key+'-v1', lines, sources:[] }
 }

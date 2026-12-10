@@ -24,7 +24,7 @@ import './souffle.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
-    'Un jeu de rôle permanent en ligne et en grandeur nature dans les Maisons de l’Imperium d’Outreciel.',
+    'Dans l’Imperium, vos alliances se nouent au fil des rencontres et se poursuivent par missives dans le Nexus.',
 }
 export const dynamic = 'force-dynamic'
 export default async function Layout({ children }: { children: ReactNode }) {
@@ -82,9 +82,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <a className="foot-title" href="/">
           Les Complaintes d’Outreciel
         </a>
-        <span>Un jeu de rôle du Ludificateur</span>
+        <span>Une création du Ludificateur</span>
         <nav aria-label="Pied de page">
-          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Impérium</a><a href="/aide">Aide</a></>:<a href="/contact">Contact</a>}
+          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Imperium</a><a href="/aide">Aide</a></>:<a href="/contact">Contact</a>}
           {a && legalRecipe() && <a href="/contact">Contact</a>}
           <a href="/offres">Gratuité</a>
           <a href="/conditions">Conditions d’utilisation</a>

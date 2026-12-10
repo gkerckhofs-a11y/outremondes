@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { pool, rows, one } from '../lib/db'
 import type { EventView, GuestActor } from '../lib/encounter-access'
-import { clock, eventUrl } from '../lib/encounter-formats'
+import { clock, eventUrl, formatLabel } from '../lib/encounter-formats'
 import { rankLabel } from '../lib/identity'
 import { PrintReading } from './professional-print'
 import { Emblem, Empty, Panel } from './shared'
@@ -71,12 +71,12 @@ export async function Stationery({ a, v, kind }: { a: GuestActor; v: EventView; 
               </article>
             ))
           ) : (
-            <Empty>Aucune attribution de table à imprimer pour affichage commun.</Empty>
+            <Empty>Aucune place à afficher pour le moment.</Empty>
           ))}
         {kind === 'cérémonie' && (
           <article className="gn-paper-card">
             <h3>
-              {e.kind} · {e.title}
+              {formatLabel(e.kind)} · {e.title}
             </h3>
             <p>{e.invitation}</p>
             <p>

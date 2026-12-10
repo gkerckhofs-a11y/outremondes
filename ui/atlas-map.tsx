@@ -6,6 +6,7 @@ import {
   gates,
   neighbours,
   networkUrl,
+  ofPlace,
   shortestRoutes,
   systemById,
   systems,
@@ -286,7 +287,7 @@ export function AtlasMap({
                 <a
                   key={key}
                   href={networkUrl(a, b)}
-                  aria-label={'Porte du Ciel de ' + systemName(a) + ' à ' + systemName(b)}
+                  aria-label={'Porte du Ciel ' + ofPlace(systemName(a)) + ' à ' + systemName(b)}
                   className={'gate-edge ' + state}
                   onClick={(e) => {
                     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -308,11 +309,11 @@ export function AtlasMap({
               return (
                 <a
                   key={s.id}
-                  aria-label={'Explorer le système de ' + s.name}
+                  aria-label={'Explorer le système ' + ofPlace(s.name)}
                   href={systemHref(s.id)}
                   className="chart-system"
                 >
-                  <title>{s.name + ' · ' + neighbours.get(s.id)!.length + ' liaisons'}</title>
+                  <title>{s.name + ' · ' + neighbours.get(s.id)!.length + (neighbours.get(s.id)!.length > 1 ? ' liaisons' : ' liaison')}</title>
                   {endpoint && <circle className="chart-endpoint" cx={x} cy={y} r={radius + 5} />}
                   <circle className="chart-orbit" cx={x} cy={y} r={radius} />
                   {art.includes(s.id) && (
@@ -388,7 +389,7 @@ export function AtlasMap({
             <a href={systemHref(active.a)}>{systemName(active.a)}</a>
             <span aria-hidden="true">↔</span>
             <a href={systemHref(active.b)}>{systemName(active.b)}</a>
-            <span>État opérationnel non publié.</span>
+            <span>Les registres ne précisent pas si la voie est ouverte.</span>
             <a href={networkUrl(active.a, active.b)}>Voir les ramifications</a>
           </div>
         )}
@@ -411,7 +412,7 @@ export function AtlasMap({
             <label>
               Porte d’arrivée
               <select name="arrivee" defaultValue={to?.id || ''}>
-                <option value="">Toutes les voisines</option>
+                <option value="">Toutes les Portes voisines</option>
                 {systems.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -438,9 +439,9 @@ export function AtlasMap({
           {from && to && (
             <div className="route-result" aria-live="polite">
               {from.id === to.id ? (
-                <p>Ces deux portes désignent le même système. Aucune traversée.</p>
+                <p>Le départ et l’arrivée se trouvent dans le même système. Aucune traversée n’est nécessaire.</p>
               ) : !routes.length ? (
-                <p>Aucun itinéraire public entre ces portes.</p>
+                <p>L’Atlas ne recense aucun itinéraire entre ces Portes.</p>
               ) : (
                 <>
                   <h3>
@@ -492,8 +493,8 @@ export function AtlasMap({
               dans une zone orbitale voisine. Les Portes du Ciel sont neutres.
             </p>
             <p>
-              Une traversée intersystème exige le service des Passeurs et les droits de transit
-              applicables. Un ordre franchit au plus une liaison par tour.
+              Pour changer de système, sollicitez les Passeurs et obtenez les droits de transit nécessaires.
+              Un même ordre permet de franchir une seule liaison par tour.
             </p>
             <a href="/regles/regles-v/p38">Lire les ordres dans le Livre V</a>
           </details>
@@ -545,7 +546,7 @@ export function WorldBrowser({
           w.profile,
           catalogue.houses.find((h) => h.id === w.banner)?.name,
         ].join(' '),
-      ).includes(norm(term)),
+      ).includes(norm(term.trim())),
   )
   const link = (id: string) => '/atlas/' + id + context
   return (
@@ -589,33 +590,36 @@ export function WorldBrowser({
           ))}
       </div>
       <p role="status">
-        {shown.length} monde{shown.length > 1 ? 's' : ''} à consulter.
+        {shown.length
+          ? `${shown.length} monde${shown.length > 1 ? 's' : ''} dans l’Atlas.`
+          : 'Aucun monde ne correspond à votre recherche. Essayez un autre nom ou élargissez vos critères.'}
       </p>
-      {local && (
+      {local && shown.length > 0 && (
         <MapWindow label="Carte locale des mondes">
           <div className="local-chart">
             <div className="local-star">
-              <span aria-hidden="true">✷</span> Étoile de {items[0]?.system}
+              <span aria-hidden="true">✷</span> Étoile {ofPlace(shown[0].system)}
             </div>
             {shown.map((w) => (
-              <a key={w.id} href={link(w.id)}>
+              <a key={w.id} href={link(w.id)} aria-label={w.name} aria-describedby={!narrative ? "world-" + w.id : undefined}>
                 {w.art && (
-                  <img src={'/planche/paysage/' + w.id} alt="" width="68" height="50" loading="lazy" />
+                  <img src={'/planche/paysage/' + encodeURIComponent(w.id) + '?largeur=250'} alt="" width="68" height="50" loading="lazy" />
                 )}
                 <span>{w.name}</span>
+                {!narrative && <small id={'world-' + w.id}>{[w.profile, w.status].filter(Boolean).join(' · ')}</small>}
               </a>
             ))}
           </div>
         </MapWindow>
       )}
-      <ul className="world-directory">
+      {!local && shown.length > 0 && <ul className="world-directory">
         {shown.map((w) => (
           <li key={w.id}>
             <a href={link(w.id)}>{w.name}</a>
             <span>{[w.profile || w.system, w.status].filter(Boolean).join(' · ')}</span>
           </li>
         ))}
-      </ul>
+      </ul>}
     </>
   )
 }

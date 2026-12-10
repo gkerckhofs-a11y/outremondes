@@ -4,26 +4,26 @@
     "book": "monde-2",
     "scope": "archives",
     "section": "Budgets de Maison",
-    "online": "Préparer le budget d’un projet à partir des stocks et engagements consultables, puis le transmettre au Conseil.",
-    "gn": "Présenter deux budgets au Conseil et faire débattre des dépenses à privilégier.",
-    "example": "Un exemple de budget dont la Maison a autorisé la diffusion."
+    "online": "Consulter les stocks et les engagements connus, puis soumettre le budget du projet au Conseil.",
+    "gn": "Présenter deux budgets au Conseil et ouvrir le débat sur les dépenses prioritaires.",
+    "example": "Le budget d’un projet dont la Maison a autorisé la diffusion."
   },
   {
     "id": "COMPTES",
     "book": "monde-7",
     "scope": "archives",
     "section": "Comptes et financements",
-    "online": "Lire un relevé autorisé, établir un échéancier et chiffrer les remboursements.",
+    "online": "Consulter un relevé auquel on a accès, puis chiffrer chaque remboursement et en fixer la date.",
     "gn": "Lors d’une foire, comparer deux financements et négocier une garantie.",
-    "example": "Un échéancier fictif commenté, utilisable par un Argentier."
+    "example": "Un modèle d’échéancier annoté à l’intention des Argentiers."
   },
   {
     "id": "CONTRATS",
     "book": "monde-6",
     "scope": "archives",
     "section": "Formulaires et précédents",
-    "online": "Rédiger les clauses d’un accord, en conserver les versions et le soumettre aux signataires habilités.",
-    "gn": "Négocier un traité devant témoins, puis relire ensemble la clause qui conditionne l’accord.",
+    "online": "Rédiger un accord, en conserver les versions successives et soumettre le texte aux signataires habilités.",
+    "gn": "Négocier un traité devant témoins, puis relire ensemble la clause dont dépend l’accord.",
     "example": "Une clause modèle ou un précédent dont les parties autorisent la publication."
   },
   {
@@ -40,7 +40,7 @@
     "book": "monde-7",
     "scope": "archives",
     "section": "Usages des marchés",
-    "online": "Publier une offre avec prix et quantité, préparer une commande et en convenir avec l’acheteur.",
+    "online": "Publier le prix et la quantité offerte, puis convenir des détails de la commande avec l’acheteur.",
     "gn": "Tenir un étal, comparer les offres et négocier la vente d’un lot d’alliages.",
     "example": "Le compte rendu public d’une foire et les usages observés sur place."
   },
@@ -49,17 +49,17 @@
     "book": "monde-7",
     "scope": "archives",
     "section": "Convois et ravitaillement",
-    "online": "Préparer un convoi avec lots, capacité, dépôts et payeurs, ou regrouper plusieurs livraisons.",
+    "online": "Préparer un convoi ou regrouper plusieurs livraisons. Vérifier les lots, la capacité de transport, les dépôts et la répartition des frais.",
     "gn": "Réunir plusieurs marchands autour d’une même expédition et négocier le partage des frais.",
-    "example": "Un exemple de manifeste de convoi établi après livraison."
+    "example": "Le manifeste d’un convoi arrivé à destination."
   },
   {
     "id": "HERALDIQUE",
     "book": "monde-2",
     "scope": "archives",
     "section": "Blasons et lignages commentés",
-    "online": "Documenter un blason, proposer un lien familial ou signaler une incohérence avec ses pièces.",
-    "gn": "Déployer un arbre familial au banquet et recueillir l’accord des branches concernées.",
+    "online": "Retracer l’histoire d’un blason, proposer un lien de parenté ou signaler une contradiction, pièces à l’appui.",
+    "gn": "Déployer un arbre généalogique au banquet et recueillir l’accord des branches concernées.",
     "example": "La lecture d’un blason reconnu et les pièces qui en expliquent les figures."
   },
   {
@@ -67,7 +67,7 @@
     "book": "monde-1",
     "scope": "archives",
     "section": "Sources et manuscrits",
-    "online": "Rechercher une pièce accessible, en relever la cote et l’attribution, ou lire un indice prévu pour l’archiviste.",
+    "online": "Retrouver une pièce dans les fonds accessibles, en relever la cote et l’attribution, puis examiner les indices réservés aux archivistes.",
     "gn": "Comparer deux copies d’un acte et expliquer aux témoins ce qui les distingue.",
     "example": "Une notice qui indique la provenance des copies et signale leurs divergences."
   },
@@ -76,8 +76,8 @@
     "book": "monde-7",
     "scope": "arts",
     "section": "Œuvres et expositions",
-    "online": "Déposer une œuvre et demander sa validation artistique. Un éventuel effet culturel fait l’objet d’une demande distincte.",
-    "gn": "Exposer une œuvre au Jardin des Arts et solliciter le regard des visiteurs.",
+    "online": "Soumettre une œuvre à la Guilde des Arts. Pour en faire reconnaître le rayonnement culturel, déposer une demande distincte.",
+    "gn": "Exposer une œuvre au Jardin des Arts et recueillir les impressions des visiteurs.",
     "example": "Une notice de catalogue avec l’attribution de l’œuvre et l’accord de diffusion."
   },
   {
@@ -86,7 +86,7 @@
     "scope": "rédaction",
     "section": "Chroniques et témoignages",
     "online": "Rassembler les sources d’un récit, le rédiger et le proposer à la Gazette.",
-    "gn": "Interroger deux témoins après un Conseil et raconter comment leurs versions diffèrent.",
+    "gn": "Interroger deux témoins à la sortie du Conseil et raconter les différences entre leurs récits.",
     "example": "Une chronique datée qui distingue faits attestés et paroles rapportées."
   },
   {
@@ -95,7 +95,7 @@
     "scope": "arts",
     "section": "Commandes et mécènes",
     "online": "Proposer une commande, réunir les contributions et préciser le budget et les droits de diffusion.",
-    "gn": "Présenter un savant ou un artiste à une Maison et négocier les étapes du soutien.",
+    "gn": "Présenter un savant ou un artiste à une Maison et convenir des étapes de son mécénat.",
     "example": "L’histoire publique d’une commande et le nom des mécènes qui acceptent d’y figurer."
   },
   {
@@ -104,26 +104,26 @@
     "scope": "sciences",
     "section": "Travaux savants",
     "online": "Proposer une étude, désigner un laboratoire et organiser les contributions prévues pour le cycle.",
-    "gn": "Présenter une hypothèse au colloque, écouter les objections puis exposer un résultat validé.",
-    "example": "Un compte rendu qui distingue la question ouverte du résultat acquis."
+    "gn": "Défendre une hypothèse au colloque, écouter les objections et présenter les résultats confirmés.",
+    "example": "Un compte rendu qui distingue les résultats établis des questions encore ouvertes."
   },
   {
     "id": "ANALYSE",
     "book": "monde-7",
     "scope": "sciences",
     "section": "Objets et fragments étudiés",
-    "online": "Lire l’indice spécialisé d’un objet autorisé et, si le scénario le prévoit, demander une analyse approfondie.",
-    "gn": "Examiner un fragment de jeu et comparer sa description avec les observations de deux autres spécialistes.",
-    "example": "La fiche d’un fragment dont les conclusions ont été rendues publiques."
+    "online": "Consulter les indices réservés aux spécialistes sur un objet que l’on est autorisé à étudier et, si les conditions le permettent, demander une analyse approfondie.",
+    "gn": "Examiner un fragment et confronter ses observations à celles de deux autres spécialistes.",
+    "example": "Le rapport d’étude d’un fragment dont les conclusions ont été rendues publiques."
   },
   {
     "id": "INGENIERIE",
     "book": "monde-7",
     "scope": "sciences",
     "section": "Ouvrages et mécanismes",
-    "online": "Proposer un projet de fief et consulter le diagnostic fictif prévu pour un mécanisme identifié.",
-    "gn": "Expliquer sur une maquette le rôle d’un mécanisme de jeu et proposer une réparation fictive.",
-    "example": "La description d’un ouvrage achevé, illustrée d’un schéma de fiction."
+    "online": "Proposer un ouvrage pour le fief ou consulter le diagnostic d’un mécanisme identifié.",
+    "gn": "Montrer le rôle d’un mécanisme sur une maquette et proposer une réparation.",
+    "example": "La description d’un ouvrage achevé, accompagnée d’un schéma."
   },
   {
     "id": "ATELIER",
@@ -131,25 +131,25 @@
     "scope": "sciences",
     "section": "Carnets d’atelier",
     "online": "Accepter une commande autorisée, suivre sa réalisation et en attester la livraison.",
-    "gn": "Présenter une maquette ou jouer la remise d’un objet réparé à son commanditaire.",
-    "example": "Une fiche de fabrication fictive et le récit de la remise de l’objet."
+    "gn": "Présenter une maquette ou remettre à son commanditaire un objet réparé.",
+    "example": "Une page du carnet de fabrication et le récit de la remise de l’objet."
   },
   {
     "id": "NAVIGATION",
     "book": "monde-5",
     "scope": "sciences",
     "section": "Itinéraires et escales",
-    "online": "Comparer les trajets connus et préparer une demande de passage. La validation technique exige un mandat des Passeurs.",
+    "online": "Comparer les itinéraires connus et préparer une demande de passage. Seuls les mandataires des Passeurs peuvent en confirmer la faisabilité.",
     "gn": "Conseiller deux itinéraires et négocier une convention de passage avec les délégations.",
-    "example": "Un carnet de traversée entre deux portes orbitales déjà publiques."
+    "example": "Un carnet de traversée entre deux Portes du Ciel répertoriées."
   },
   {
     "id": "CARTOGRAPHIE",
     "book": "monde-5",
     "scope": "sciences",
     "section": "Cartes et relevés",
-    "online": "Croiser les cartes connues, préparer un relevé et proposer un dossier d’exploration à validation.",
-    "gn": "Déplier une carte à la bourse des découvertes et négocier quand un relevé pourra être diffusé.",
+    "online": "Recouper les cartes, préparer un relevé et soumettre un dossier d’exploration.",
+    "gn": "Déplier une carte à la bourse des découvertes et négocier la date de publication d’un relevé.",
     "example": "Une carte datée d’une route rendue publique, avec l’origine du relevé."
   },
   {
@@ -157,8 +157,8 @@
     "book": "monde-1",
     "scope": "archives",
     "section": "Rumeurs et témoignages publics",
-    "online": "Demander un rapport sur une cible admissible et le partager dans les limites de ses droits.",
-    "gn": "Recueillir deux récits lors d’un banquet et négocier les conditions de partage.",
+    "online": "Demander un rapport sur une cible autorisée et ne le transmettre qu’aux personnes habilitées.",
+    "gn": "Recueillir deux récits lors d’un banquet et convenir avec chaque témoin de ce qui peut être divulgué.",
     "example": "Une confrontation de rumeurs déjà publiques, avec leur degré de certitude."
   },
   {
@@ -167,7 +167,7 @@
     "scope": "archives",
     "section": "Récits de campagnes",
     "online": "Préparer les ordres d’un groupe et lire ses rapports selon son mandat. Le mandataire valide l’ordre retenu.",
-    "gn": "Tenir un Conseil de guerre sur une carte avec des pions, puis convenir de l’ordre à transmettre.",
+    "gn": "Réunir le Conseil de guerre autour de la carte et convenir de l’ordre à transmettre.",
     "example": "Le récit d’une campagne achevée, fondé sur un rapport rendu public."
   },
   {
@@ -175,44 +175,44 @@
     "book": "monde-7",
     "scope": "sciences",
     "section": "Récits de secours",
-    "online": "Demander la confirmation d’une stabilisation fictive par le personnage concerné et, si nécessaire, par l’arbitre.",
-    "gn": "Jouer une brève scène de secours consentie et convenir de son issue de jeu.",
-    "example": "Une scène de secours fictive anonymisée, diffusée avec accord."
+    "online": "Faire confirmer la stabilisation par la personne secourue et, si nécessaire, par l’arbitre.",
+    "gn": "Avec l’accord de la personne concernée, mimer les secours et convenir ensemble de leur issue.",
+    "example": "Le récit anonymisé d’une intervention symbolique, publié avec l’accord de la personne concernée."
   },
   {
     "id": "MEDECINE",
     "book": "monde-7",
     "scope": "sciences",
     "section": "Observations de médecine impériale",
-    "online": "Consulter l’état fictif partagé par le patient et consigner le traitement de jeu autorisé.",
-    "gn": "Recevoir un personnage en consultation et jouer l’évolution prévue par sa fiche.",
-    "example": "Une observation fictive anonymisée publiée avec l’accord de la personne concernée."
+    "online": "Lire les observations que le patient accepte de partager dans le Nexus et consigner les soins symboliques autorisés.",
+    "gn": "Recevoir le patient et évoquer avec lui l’évolution décrite dans son dossier impérial.",
+    "example": "Une observation anonymisée, publiée avec l’accord de la personne concernée."
   },
   {
     "id": "THEOLOGIE",
     "book": "monde-3",
     "scope": "archives",
     "section": "Commentaires du Souffle",
-    "online": "Consulter les textes accessibles et relever l’interprétation prévue pour une inscription.",
+    "online": "Consulter les textes accessibles et relever les commentaires consacrés à une inscription.",
     "gn": "Mener un débat sur le Souffle en confrontant deux lectures d’un même passage.",
-    "example": "Deux interprétations attribuées d’un verset, avec leurs références."
+    "example": "Deux lectures d’un même verset, avec le nom de leurs auteurs et leurs références."
   },
   {
     "id": "CEREMONIAL",
     "book": "monde-9",
     "scope": "archives",
     "section": "Rites et hommages",
-    "online": "Préparer le texte d’une cérémonie et, avec les témoins et droits requis, attester un acte reconnu.",
+    "online": "Préparer le texte d’une cérémonie et, si le mandat le permet, attester un acte en présence des témoins requis.",
     "gn": "Officier lors d’un hommage, annoncer les témoins et recueillir leur parole.",
-    "example": "Le déroulé d’un hommage effectivement célébré avec ses variantes locales."
+    "example": "Le récit d’un hommage et les usages propres au lieu où il a été célébré."
   },
   {
     "id": "LAME_ENERGETIQUE",
     "book": "monde-4",
     "scope": "archives",
     "section": "Lames et duels attestés",
-    "online": "Consulter dignité et garde reconnues, préparer un duel autorisé et faire attester l’issue par l’arbitre.",
-    "gn": "Présenter une lame de cérémonie ou jouer un duel symbolique dans le cadre annoncé.",
+    "online": "Vérifier la dignité chevaleresque et les droits de garde, préparer un duel autorisé et en faire certifier l’issue par l’arbitre.",
+    "gn": "Présenter une lame de cérémonie ou prendre part à un duel symbolique selon le protocole annoncé.",
     "example": "L’histoire publique d’une lame ou le récit d’un duel attesté."
   },
   {
@@ -221,7 +221,7 @@
     "scope": "archives",
     "section": "Communions et traditions de chapitre",
     "online": "Demander la communion du cycle, en vérifier la durée et, si les conditions sont réunies, proposer un champion.",
-    "gn": "Figurer le Baiser de l’Abîme par un signe de jeu convenu lors d’une cérémonie de chapitre.",
+    "gn": "Lors d’une cérémonie de chapitre, représenter le Baiser de l’Abîme par un signe convenu à l’avance.",
     "example": "Le récit public d’une communion et la signification du signe choisi."
   }
 ]

@@ -38,8 +38,8 @@ function EconomicNav({ active, treasury = false }: { active: string; treasury?: 
   </nav>
 }
 function CycleLine({ cycle }: { cycle?: R }) {
-  return <p className="notice">{cycle ? <>Campagne d’essai · Cycle {cycle.number} {cycle.state}{cycle.trading && ' · Clôture le ' + date(cycle.ends) + ' (Bruxelles)'}{cycle.state === 'ouvert' && !cycle.trading && ' · Échéance atteinte'}</> :
-    'La régie prépare le premier cycle d’essai.'}</p>
+  return <p className="notice">{cycle ? <>Cycle {cycle.number} · {cycle.state}{cycle.trading && ' · Clôture le ' + date(cycle.ends) + ' (Bruxelles)'}{cycle.state === 'ouvert' && !cycle.trading && ' · Échéance atteinte'}</> :
+    'Le premier cycle n’est pas encore ouvert.'}</p>
 }
 function EmptyDesk() {
   return <Page title="Intendance" room={rooms.atlas}><Panel><p>Votre personnage doit être actif pour accéder aux comptes.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
@@ -89,7 +89,7 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
     {manage && controlled && cycle.trading && !pending && candidates.length > 0 && <details className="record"><summary>Préparer un projet</summary>
       <Form action="économie" back={stewardship} values={{ operation: 'projet', cycle: cycle.number, fief: w.id, id: randomUUID() }}>
         <Select name="modèle" label="Ouvrage et coût" items={candidates} value={candidates.length === 1 ? candidates[0][0] : ''} required />
-        <p>La régie vérifie le financement à la clôture. Un ouvrage exécuté prend effet à l’ouverture suivante.</p><Btn>Inscrire le projet</Btn>
+        <p>Le financement est vérifié à la clôture. Si le chantier aboutit, l’ouvrage entre en service au cycle suivant.</p><Btn>Inscrire le projet</Btn>
       </Form></details>}
   </article>
 }
@@ -144,7 +144,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
         {journal.length ? <ul className="eco-list">{journal.map(entry=><li key={entry.id}>
           <span>{entry.label}<small>{date(entry.created_at)}{entry.cycle && ' · cycle '+entry.cycle}</small></span>
           <b>{Number(entry.delta)>0?'+':''}{entry.delta}</b>
-        </li>)}</ul> : <Empty>Aucune écriture de crédit personnel.</Empty>}
+        </li>)}</ul> : <Empty>Votre journal de crédits est encore vide.</Empty>}
       </Panel>
     </Page>
   }
@@ -160,10 +160,10 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT 20`, [owner]) : []
   return <Page title="Intendance" kicker={'Maison ' + member.name} room={room}><EconomicNav active={stewardship} treasury={mayOpenDesk} /><CycleLine cycle={cycle} />
     <div className="cols eco-wallets">
-      {rights.read && cycle && <Panel title="Trésor de la Maison"><p className="eco-figure">{collective.find(p => p.resource === 'C')?.available ?? 0} <small>crédits disponibles</small></p><p>{mode?.mode ?? 'Mode à la prochaine ouverture'} · Cycle {cycle.number}</p></Panel>}</div>
+      {rights.read && cycle && <Panel title="Trésor de la Maison"><p className="eco-figure">{collective.find(p => p.resource === 'C')?.available ?? 0} <small>crédits disponibles</small></p><p>{mode?.mode ?? 'Orientation à préciser à l’ouverture'} · Cycle {cycle.number}</p></Panel>}</div>
     {!rights.read && <p>Les comptes collectifs sont accessibles aux membres habilités par la Maison.</p>}
     {rights.read && cycle && <><Panel title="Fiefs et dépôts">{worlds.length ? await Promise.all(worlds.map(w => HouseFief({ world: w, all: collective, home, manage: rights.manage, cycle }))) :
-      <Empty>Aucun titre ni contrôle de fief enregistré pour cette Maison.</Empty>}
+      <Empty>Aucun fief ne relève de votre Maison à ce jour.</Empty>}
       {collective.filter(p => p.fief && !worlds.some(w => w.id === p.fief)).map(p => <p key={p.fief + p.resource}>{p.name} · {p.available} {title(p.resource)} disponibles · {p.reserved} en réserve</p>)}
     </Panel>
       {rights.manage && cycle.trading && controlled.length > 0 && <Panel title="Secours impérial"><p>Retrait immédiat sur un fief de la Maison. Chaque unité coûte {relief.unitPrice} crédits.</p>
@@ -173,7 +173,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
           <Select label="Matière de secours" name="matière" items={[['V', 'Vivres'], ['A', 'Alliages']]} required />
           <Select label="Quantité et prix" name="quantité" items={[['1', '1 unité · 3 crédits'], ['2', '2 unités · 6 crédits']]} required />
           <Btn>Acheter au secours impérial</Btn></Form></Panel>}
-      <Panel title="Journal de la Maison">{journal.length ? <ul className="eco-list">{journal.map(j => <li key={j.id}><span>{j.label}<small>{j.cycle ? 'Cycle ' + j.cycle : 'Acte de fondation'}</small></span><b>{j.changes}</b></li>)}</ul> : <Empty>Aucune écriture de Maison.</Empty>}</Panel></>}
+      <Panel title="Journal de la Maison">{journal.length ? <ul className="eco-list">{journal.map(j => <li key={j.id}><span>{j.label}<small>{j.cycle ? 'Cycle ' + j.cycle : 'Acte de fondation'}</small></span><b>{j.changes}</b></li>)}</ul> : <Empty>Le journal de votre Maison est encore vide.</Empty>}</Panel></>}
   </Page>
 }
 export async function Market({ a }: { a: Actor }) {
@@ -190,11 +190,11 @@ export async function Market({ a }: { a: Actor }) {
   const offers = cycle?.trading ? await localOffers(db, cycle.number) : []
   const balance = await available(db, personal, 'C')
   return <Page title="Les Comptoirs" room={rooms.guildes} kicker="Bourse des matières"><EconomicNav active={market} /><CycleLine cycle={cycle} />
-    <Panel title="Offres au dépôt"><p>Le prix couvre le lot entier. La remise se fait sur place à la signature. Ma bourse · {balance} C.</p>
+    <Panel title="Offres au dépôt"><p>Chaque prix vaut pour le lot entier, remis au dépôt dès la signature. Votre bourse · {balance} C.</p>
       {offers.length ? offers.map(o => {
         const mine = o.seller === personal || rights.manage && o.seller === house
         return <article key={o.id} className="article"><h3>{title(o.resource)} · {o.quantity} {countText(o.quantity, 'unité', 'unités')} · {o.price} C le lot</h3>
-          <p>Remise à {o.name} · Offre ferme valable jusqu’à la clôture du cycle. Frais et taxe de cet essai · 0 C.</p>
+          <p>Remise à {o.name} · Offre ferme valable jusqu’à la clôture du cycle. Frais et taxes · 0 C.</p>
           <Form action="comptoir" back={market} values={{ id: o.id, cycle: o.cycle, operation: mine ? 'retirer-offre' : 'acheter', ...(mine ? { compte: o.seller === personal ? 'personnage' : 'maison' } : {}) }}>
             {!mine && <Select label="Compte payeur" name="compte" items={accounts} value={accounts.length === 1 ? accounts[0][0] : ''} required />}
             <Btn quiet={mine}>{mine ? 'Retirer cette offre' : 'Acheter ce lot pour ' + o.price + ' C'}</Btn></Form></article>
@@ -229,10 +229,10 @@ report = await transaction(async tx => {
     FROM people p JOIN houses h ON h.id=p.house JOIN seats s ON s.account=p.account AND s.house=h.id
     WHERE p.state='actif' AND s.state='actif' ORDER BY h.name,name,p.id`)
   const prior = await rows(db, `SELECT number,state,starts,ends,result FROM eco_cycles ORDER BY number DESC LIMIT 10`)
-  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/economie-individuelle">Réglages économiques du pilote</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
+  return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/economie-individuelle">Paramètres économiques</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
     <Panel title="Calendrier des cycles"><CycleLine cycle={cycle} />
       {canSimulate ? <a className="button" href={office + '?simuler=oui'}>Simuler {step === 'ouvrir' ? 'l’ouverture' : 'la clôture'} du cycle {n}</a> :
-        <Form action="régie-économie" back={office} values={{ operation: 'geler', cycle: cycle!.number }}><p>Le gel de l’essai ferme les achats et les offres du cycle. Il peut être déclenché avant l’échéance pour la recette.</p><Btn>Geler le cycle {cycle!.number}</Btn></Form>}
+        <Form action="régie-économie" back={office} values={{ operation: 'geler', cycle: cycle!.number }}><p>Le gel met fin aux achats et aux offres du cycle. Vous pouvez le déclencher avant l’échéance.</p><Btn>Geler le cycle {cycle!.number}</Btn></Form>}
       {problem && <p role="alert" className="notice error">{problem}</p>}
       {report && <div className="article"><h3>Bilan à blanc · cycle {n}</h3>
         <p>{report.production.length} fief(s) examiné(s) · {report.aides.length} aide(s) d’accueil · {report.charges.length} charge(s) à la clôture · {report.projets.length} projet(s) · {report.convois.length} convoi(s) traité(s).</p>
@@ -278,7 +278,7 @@ export async function Freight({ a }: { a: Actor }) {
       </article>) : <Empty>Aucun convoi de Maison inscrit.</Empty>}
     </Panel>
       {rights.manage && cycle?.trading && <Panel title="Affréter un convoi local">
-        <p>Un crédit pour transporter jusqu’à huit unités entre deux dépôts d’un même système. Le départ a lieu à la clôture. Si le dépôt d’arrivée manque de place, la cargaison entière attend en transit.</p>
+        <p>Pour un crédit, un convoi transporte jusqu’à huit unités entre deux dépôts du même système. Il part à la clôture du cycle. Si le dépôt d’arrivée manque de place, toute la cargaison reste en transit.</p>
         {starts.length ? starts.map(w => <details className="record" key={w.id}><summary>Départ · {w.name} · système {w.system_name}</summary>
           <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: randomUUID(), operation: 'préparer', origine: w.id }}>
             <Select label="Dépôt d’arrivée" name="destination" required items={worlds.filter(v => v.system_name === w.system_name && v.id !== w.id).map(v => [v.id, v.name])} />
@@ -288,6 +288,6 @@ const units = stock.find(r => r.fief === w.id && r.resource === k)?.available ??
             })}
             <Btn>Réserver le convoi pour 1 C</Btn>
           </Form></details>) : <Empty>Votre Maison doit détenir et contrôler deux fiefs dans le même système pour affréter ce transport.</Empty>}
-      </Panel>}</> : <Panel><p>Le suivi des convois de Maison demande un mandat.</p></Panel>}
+      </Panel>}</> : <Panel><p>Votre Maison doit vous mandater pour suivre ses convois.</p></Panel>}
   </Page>
 }

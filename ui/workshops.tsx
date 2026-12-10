@@ -19,12 +19,12 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
   const people=staff?await rows(db,'SELECT id,name,profession FROM pro_players ORDER BY name,id'):[]
   const docs=desk.recipes.map(r=>[r.id,r.name] as [string,string])
   return <Page title={staff?'Greffe des ateliers':'Grimoire et carnet d’atelier'}>
-    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/possessions">Mes possessions</a>{!staff && <a href="/jeu/illustrations-militaires">Illustrations militaires</a>}<a href="/jeu/sante">Santé de mon personnage</a>{staff && <a href="/regie/possessions">Modèles de possessions</a>}</nav>
+    <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/possessions">Mes possessions</a>{!staff && <a href="/jeu/illustrations-militaires">Illustrations militaires</a>}<a href="/jeu/sante">Santé de mon personnage</a>{staff && <a href="/regie/possessions">Modèles de possessions</a>}</nav>
     {staff && <Panel title="Publier un plan ou une recette"><Form action="ateliers" back={back} values={{operation:'publier'}}>
       <Input name="id" label="Référence du plan" value={randomUUID()} required/><Input name="edition" type="number" label="Édition" value="1" required/>
       <Input name="nom" label="Titre du plan ou de la recette" required/><Select name="discipline" label="Discipline" items={['artisanat','alchimie','arts']} required/>
       <Select name="portee" label="Diffusion" items={['privée','publique']} required/><Select name="resultat" label="Objet obtenu" items={items(['equipement','prestige','oeuvre','preparation'])} required/>
-      <label><input type="checkbox" name="rite" value="calice"/> Préparation individuelle du Calice de l’Abîme pour un chapitre</label><small>La Nacre stratégique sera engagée au moment de la communion.</small>
+      <label><input type="checkbox" name="rite" value="calice"/> Préparation individuelle du Calice de l’Abîme pour un chapitre</label><small>La réserve de Nacre sera engagée au moment de la communion.</small>
       <Select name="installation" label="Établissement requis" empty="Aucun" items={['atelier','laboratoire','salon']}/>
       {[1,2,3,4].map(i=><fieldset key={i}><legend>Composant {i}</legend><Select name={'matiere'+i} label="Modèle" items={items(['composant-biologique','composant-mineral'])} required={i===1}/>
         <Input type="number" name={'quantite'+i} label="Unités" value="1"/></fieldset>)}<Btn>Publier cette édition</Btn></Form></Panel>}
@@ -36,7 +36,7 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
         <Select name="personne" label="Médecin initié à l’alchimie" items={people.filter(p=>p.profession==='MEDECIN').map(p=>[p.id,p.name])} required/>
         <Input name="source" label="Référence d’une preuve médicale reconnue ou d’une formation acquise" required/><Btn>Reconnaître la spécialisation</Btn></Form>
     </Panel>}
-    <Panel title={staff?'Éditions inscrites':'Plans accessibles'}>{!desk.recipes.length && <Empty>Aucun savoir n’a encore été publié ou transmis à votre personnage.</Empty>}
+    <Panel title={staff?'Éditions inscrites':'Plans accessibles'}>{!desk.recipes.length && <Empty>Votre grimoire ne contient encore ni plan ni recette.</Empty>}
       {desk.recipes.map(r=><article key={r.id+r.edition} className="article"><h3>{r.name}</h3><p>{r.discipline} · Édition {r.edition} · {r.public?'Traité public':'Transmission personnelle'}</p>
         <p>{r.materials}{r.facility && ' · '+r.facility+' requis'}</p>{staff && <code>{r.id}</code>}
         {!staff && desk.active && <Form action="ateliers" back={back} values={{id:randomUUID(),recette:r.id,edition:r.edition,cycle:desk.n,operation:r.known?'préparer':'apprendre'}}>

@@ -62,8 +62,8 @@ export async function requireWikiProfession(db: Db, account: string, category: s
     (await wikiRights(db, account)).has(section.id),
     'métier_wiki',
     section.professions.length
-      ? 'Cette rubrique est rédigée par le métier « ' + section.professions.join(' » ou « ') + ' ».'
-      : 'La rédaction est fermée pour cette rubrique. Vous pouvez transmettre vos sources à un métier habilité.',
+      ? 'La rédaction de ces notices est réservée au métier « ' + section.professions.join(' » ou « ') + ' ».'
+      : 'Cette rubrique est réservée à la lecture. Vous pouvez confier vos sources à une personne habilitée à les recueillir.',
   )
 }
 

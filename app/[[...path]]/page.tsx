@@ -121,7 +121,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'decouvrir':
         if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
         if(id)notFound()
-        return <Discover/>
+        return <Discover signedIn={!!a}/>
       case 'maisons':
         if (id && third === 'lignage') return <Lineage id={id} q={q} mine={Boolean(a && (await member(pool(),a.id))?.house===id)}/>
         return <Houses id={id} a={a} q={q} />

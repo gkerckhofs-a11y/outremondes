@@ -91,7 +91,7 @@ export function LineageFields({
             </label>
           )}
           <label>
-            Provenance RP et référence à examiner
+            Origine et référence à examiner
             <textarea
               name="provenance"
               maxLength={1500}

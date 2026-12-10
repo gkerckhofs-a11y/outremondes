@@ -8,7 +8,7 @@ const traditionName = (id: keyof typeof souffleTraditions) => souffleTraditions[
 export async function SouffleDesk({ p }: { p: Desk['p'] }) {
   const offices = await ownSouffleOffices(pool(), p.id)
   return <Panel title="Mes charges du Souffle">
-    <p>Les charges religieuses s’exercent avec votre accord. Elles sont distinctes des responsabilités de votre Maison et des Ordres de chevalerie.</p>
+    <p>Toute charge religieuse exige votre accord. Elle reste distincte de vos responsabilités au sein de votre Maison et des Ordres de chevalerie.</p>
     {!offices.length && <p>Aucune charge à votre nom.</p>}
     {offices.map(office => <details className="record" key={office.id}>
       <summary>{traditionName(office.tradition)} · {office.role} · {office.place} · {office.state==='active' && office.expired ? 'mandat échu' : office.state}</summary>

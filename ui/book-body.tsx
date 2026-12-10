@@ -68,7 +68,7 @@ export function BookBody({
             </div> : <p id={id}>{description}</p>}
             {wiki[i] && <aside className="reader-crumb" aria-label="Édition du passage">
               {!!wiki[i].authors?.length && <span>Signé par {wiki[i].authors!.join(', ')}</span>}
-              <a href={wiki[i].href}>Wiki · {wiki[i].label}</a>
+              <a href={wiki[i].href}>Encyclopédie · {wiki[i].label}</a>
               {wiki[i].article && <a href={wiki[i].article}>Édition {wiki[i].version} et sources</a>}
               {wiki[i].edit && <a href={wiki[i].edit}>Proposer une révision du passage</a>}
             </aside>}

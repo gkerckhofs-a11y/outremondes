@@ -8,15 +8,15 @@ export const personalModules = {
   possessions: 'Possessions et échanges',
   voyages: 'Voyages civils',
   exploration: 'Exploration planétaire',
-  fiscalité: 'Fiscalité féodale · forfait pilote',
-  cohortes: 'Légions V2 · entretien et recrutement',
+  fiscalité: 'Fiscalité féodale · forfait',
+  cohortes: 'Légions · entretien et recrutement',
   renseignement: 'Renseignement militaire exact',
-  gloire: 'Prestige militaire expérimental',
+  gloire: 'Prestige militaire',
   assistance: 'Traités d’assistance entre Maisons',
   orbite: 'Flottilles, passages et blocus',
   ateliers: 'Ateliers, recettes et grimoire',
-  corsaires: 'Intrigues de voyage avec les compagnies PNJ',
-  santé: 'États et soins fictionnels',
+  corsaires: 'Compagnies corsaires et voyages',
+  santé: 'États et soins du personnage',
 } as const
 export type IndividualModule = keyof typeof personalModules
 export const defaultActivityCosts = {
@@ -45,7 +45,7 @@ export async function individualModule(
 
 export async function requireIndividualModule(db: Db, module: IndividualModule, cycle?: number) {
   const current = await individualModule(db, module, cycle)
-  requireThat(current, 'module-individuel', 'Ce module n’est pas ouvert dans le cycle d’essai courant.')
+  requireThat(current, 'module-individuel', 'Cette activité n’est pas ouverte pour le cycle en cours.')
   return current
 }
 

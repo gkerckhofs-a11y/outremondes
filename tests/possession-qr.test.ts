@@ -35,7 +35,7 @@ before(async () => {
       'Annotation privée qui ne figure dans aucun cartel.',statement_timestamp())`, [model, protectedName, art])
   await configureIndividualModule(pool(), staff, { module: 'possessions', actif: 'oui' })
   const item = await mint(true, 1)
-  await assert.rejects(mutate(keeper, item, { operation: 'émettre', portée: 'privé' }), /module n’est pas ouvert/)
+  await assert.rejects(mutate(keeper, item, { operation: 'émettre', portée: 'privé' }), /activité n’est pas ouverte pour le cycle en cours/)
   await snapshotIndividualModules(pool(), 1)
 })
 

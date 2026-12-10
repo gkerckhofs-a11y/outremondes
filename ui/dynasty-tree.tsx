@@ -134,7 +134,7 @@ export function DynastyTree({
         <div>
           <p className="dynasty-eyebrow">Archives héraldiques de l’Imperium</p>
           <h4>Arbre de la lignée</h4>
-          <p>Les générations se lisent de haut en bas. Sélectionnez un portrait pour consulter sa notice et ses liens.</p>
+          <p>De haut en bas, suivez les générations de la Maison. Sélectionnez un portrait pour découvrir son histoire et ses liens.</p>
         </div>
         {!layout.requiresBranches && <button type="button" className="dynasty-action" onClick={() => setExpanded(!expanded)}>
           {expanded ? 'Réduire la vue' : 'Agrandir l’arbre'}
@@ -293,7 +293,7 @@ export function DynastyTree({
                     {status.label}
                   </span>
                   <span className="dynasty-node-quote">
-                    {shortNotice(person.biography) || 'Notice biographique à compléter.'}
+                    {shortNotice(person.biography) || 'Biographie non renseignée.'}
                   </span>
                 </button>
               )
@@ -333,7 +333,7 @@ export function DynastyTree({
         <span><i className="dynasty-legend-adoption" /> Adoption</span>
         <span><i className="dynasty-legend-union" /> Union</span>
         <span><i className="dynasty-legend-serment" /> Fraternité jurée</span>
-        <span>Absence de date ≠ personne vivante</span>
+        <span>Une date de décès inconnue ne prouve pas que la personne est en vie.</span>
       </div>
       {selected && (
         <aside className="dynasty-biography" aria-label={'Notice de ' + selected.name} aria-live="polite">
@@ -352,11 +352,11 @@ export function DynastyTree({
           </div>
           <dl className="dynasty-dates">
             {dynastyAge(selected.birth,selected.death,selected.life)!=null && <div><dt>{selected.death?'Âge au décès':'Âge en 612'}</dt><dd>{dynastyAge(selected.birth,selected.death,selected.life)} ans</dd></div>}
-            <div><dt>Naissance (année RP)</dt><dd>{selected.birth || 'Non documentée'}</dd></div>
-            <div><dt>Décès (année RP)</dt><dd>{selected.death || 'Non documenté'}</dd></div>
+            <div><dt>Année de naissance</dt><dd>{selected.birth || 'Non documentée'}</dd></div>
+            <div><dt>Année du décès</dt><dd>{selected.death || 'Non documenté'}</dd></div>
           </dl>
           <p className="dynasty-biography-text">
-            {selected.biography || 'Aucune courte biographie publique n’a encore été consignée.'}
+            {selected.biography || 'Les archives ne contiennent encore aucune biographie publique.'}
           </p>
           <a href={'/personnages/' + selected.id+(mine?'?palais=lignage':'')}>Consulter la fiche complète de {selected.name}</a>
           <h5>Liens et alliances reconnus</h5>

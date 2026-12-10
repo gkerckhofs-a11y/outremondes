@@ -14,7 +14,7 @@ function Choice({order,op,label}:{order:Commission;op:string;label:string}) {
 }
 export async function FormationStudio({a,selected}:{a:Actor;selected?:string}) {
   const data=await commissionDesk(pool(),a)
-  if(!data) return <Page title="Illustrations militaires"><Panel>Un personnage actif dans une Maison permet de commander une illustration ou de travailler en tant qu’Artiste.</Panel></Page>
+  if(!data) return <Page title="Illustrations militaires"><Panel>Pour commander une illustration ou répondre à une commande en tant qu’Artiste, vous devez avoir un personnage actif dans une Maison.</Panel></Page>
   const {p,groups,artists,orders,lord}=data
   const queue=orders.filter(o=>['commandée','proposée'].includes(o.state) && (o.artist===p.id || !o.artist && p.artist))
   const own=groups.slice().sort((x,y)=>Number(y.id===selected)-Number(x.id===selected))
@@ -50,7 +50,7 @@ export async function FormationStudio({a,selected}:{a:Actor;selected?:string}) {
             <label>Votre illustration<input name="image" type="file" accept="image/png,image/webp,image/jpeg" required/></label>
             <small>JPEG, PNG ou WebP · 5 Mo et 20 mégapixels maximum.</small>
             <label>Description de l’image<textarea name="description" rows={2} maxLength={400} required/></label>
-            <label><input type="checkbox" name="accord" value="oui" required/> J’autorise la Maison à publier cette illustration sous ma signature de {p.name}.</label>
+            <label><input type="checkbox" name="accord" value="oui" required/> J’autorise la Maison à publier cette illustration sous le nom de {p.name}.</label>
             <Btn>Remettre ma proposition</Btn></Form>:<p>Votre proposition attend la décision de la Maison.</p>}
           <Choice order={o} op="annuler" label="Retirer ma participation"/></>}
       </article>)}

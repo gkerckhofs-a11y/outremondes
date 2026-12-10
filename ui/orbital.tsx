@@ -34,7 +34,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
     FROM war_groups g JOIN fiefs f ON f.id=g.place JOIN houses h ON h.id=g.house WHERE f.id=ANY($1) AND (h.listed OR g.house=$2) ORDER BY g.id`,[sites.map(s=>s.id),person.house])
   const officers=canSign?await rows(db,"SELECT account,name FROM pro_players WHERE house=$1 AND 'COMMANDEMENT'=ANY(skills) ORDER BY name,id",[person.house]):[]
   const content=<>{!withinPalace && <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
-    <Panel title="Flottilles en station">{!fleet.length && <Empty>Le premier lancement demande un chantier naval actif et une escadre financée depuis l’Intendance.</Empty>}
+    <Panel title="Flottilles en station">{!fleet.length && <Empty>Pour lancer votre première flottille, il faut un chantier naval en activité et une escadre financée par l’Intendance.</Empty>}
     {cycle.trading && <MobilisationPrices/>}
     {await Promise.all(fleet.filter(g=>!focus||g.id===focus).map(async g=>{
       const right=await commandRight(db,a.id,g.id,n)
@@ -43,17 +43,17 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
       const neighbours=next.map(s=>[s.id,s.name] as Choice)
       const units=right || (canSign && g.house===person.house) ? await rows(db,`SELECT u.id,c.version,c.release,c.priority FROM war_units u
         LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2 WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
-      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} escadre(s)</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
+      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} {g.size===1?'escadre':'escadres'}</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
         {sheet && <details className="record" open={sheet.draft}><summary>Préparer un ordre orbital</summary><OrbitalOrder sheet={sheet} back={back}/></details>}
         {right && cycle.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
         {cycle.trading && units.length>0 && canSign && g.house===person.house && <details><summary>Nom, commandement et entretien</summary>
-          <Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" value={g.name} required/><label>Notice RP<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
+          <Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" value={g.name} required/><label>Histoire de la flottille<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>
           {right && <Form action="guerre" back={back} values={{operation:'officiers',cycle:n,groupe:g.id,version:right.revision}}>
             <Select name="officier" label="Amiral" value={right.officer??''} items={officers.map(p=>[p.account,p.name])}/><Select name="suppleant" label="Suppléant" value={right.deputy??''} items={officers.map(p=>[p.account,p.name])}/><Btn>Nommer le commandement</Btn></Form>}
           {units.map((u,i)=><Form action="guerre" back={back} key={u.id} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
             <Select name="choix" label={'Escadre '+(i+1)} value={u.release?'licencier':'conserver'} items={['conserver','licencier']}/>
             <Input name="priorite" type="number" label="Priorité d’entretien" value={String(u.priority??999)}/><Btn>Enregistrer</Btn></Form>)}</details>}
-        {cycle.trading && gateKeeper && <details><summary>Réservation technique des Passeurs</summary><Form action="orbite" back={back} values={{operation:'passage',cycle:n,groupe:g.id}}>
+        {cycle.trading && gateKeeper && <details><summary>Autorisation des Passeurs</summary><Form action="orbite" back={back} values={{operation:'passage',cycle:n,groupe:g.id}}>
           <Select name="destination" label="Porte d’arrivée" items={neighbours} required/><Select name="depot" label="Dépôt des Passeurs au départ" items={local.map(s=>[s.id,s.name])} required/>
           <Select name="actif" label="Autorisation pour ce cycle" items={['oui','non']} required/><Btn>Consigner</Btn></Form></details>}
       </article>

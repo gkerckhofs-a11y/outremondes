@@ -46,7 +46,7 @@ export async function requireIndependentWikiReviewer(db: Db, work: string, versi
     UNION ALL SELECT 1 FROM edition_images WHERE work=$1 AND version=$2 AND illustrator=$3 LIMIT 1`,
     [work, version, reviewer])
   requireThat(!contributor, 'reviewer_conflict',
-    'La relecture est confiée à une autre personne mandatée que les auteurs et illustrateurs de cette version.')
+    'Une personne mandatée qui n’a contribué ni au texte ni aux illustrations doit assurer la relecture.')
 }
 
 type Draft = { author: string; title: string; state: string; base_version: number | null; wiki_revision: number }
@@ -75,7 +75,7 @@ function integer(f: Fields, key: string, min: number) {
 async function signerName(db: Db, account: string) {
   const p = await one<{ name: string | null }>(db, "SELECT sheet->>'nom' AS name FROM people WHERE account=$1", [account])
   const name = p?.name?.trim()
-  requireThat(name, 'wiki_signature', 'Un personnage actif avec un nom est requis pour signer.')
+  requireThat(name, 'wiki_signature', 'Pour signer, ouvrez une fiche active et renseignez votre nom.')
   return name
 }
 
@@ -109,7 +109,7 @@ export async function wikiEditorialAction(db: Db, a: Actor, f: Fields, uploads: 
   const version = integer(f, 'version', 1)
   const revision = integer(f, 'revision', 0)
   const w = await one<WikiWork>(db, 'SELECT category,hidden,public_version FROM works WHERE id=$1 FOR UPDATE', [work])
-  requireThat(w && !w.hidden && wikiByCategory.has(w.category), 'wiki_article', 'Ouvrez un brouillon du wiki.')
+  requireThat(w && !w.hidden && wikiByCategory.has(w.category), 'wiki_article', 'Ouvrez un brouillon de l’encyclopédie.')
   const edition = await one<Draft>(db, `SELECT author,title,state,base_version,wiki_revision
     FROM editions WHERE work=$1 AND version=$2 FOR UPDATE`, [work, version])
   requireThat(edition?.state === 'brouillon' && edition.base_version === w.public_version,
@@ -154,7 +154,7 @@ export async function wikiEditorialAction(db: Db, a: Actor, f: Fields, uploads: 
       const coauthor = f.choix.endsWith('coauteur')
       const recipient = await one<{ account: string | null }>(db, 'SELECT account FROM people WHERE id=$1',
         [identifier(f, coauthor ? 'coauteur' : 'illustrateur')])
-      requireThat(recipient?.account && recipient.account !== a.id, 'wiki_collaborator', 'Choisissez un autre personnage.')
+      requireThat(recipient?.account && recipient.account !== a.id, 'wiki_collaborator', 'Choisissez une autre personne.')
 
       const table = coauthor ? 'edition_coauthors' : 'edition_illustrators'
       if (f.choix.startsWith('inviter-')) {

@@ -31,7 +31,7 @@ export async function onDuty(db: Db, a: Actor, collective: boolean, trade = fals
   return { member, owner: collective ? houseAccount(member.house) : personalAccount(member.id) }
 }
 export async function openForOrders(db: Db, expected: number) {
-  requireThat(await economyTest(db), 'campagne', 'Cette campagne ne dispose pas de l’économie d’essai.')
+  requireThat(await economyTest(db), 'campagne', 'Les opérations économiques ne sont pas ouvertes pour cette campagne.')
   const cycle = await latestCycle(db)
   requireThat(cycle?.trading && cycle.number === expected, 'cycle', 'Ce cycle ne reçoit plus d’opérations. Rechargez votre terminal.')
   return expected

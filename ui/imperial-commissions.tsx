@@ -64,7 +64,7 @@ export async function CommissionerDesk({ a }: { a:Actor }) {
   const references=minister ? await rows<{ office:keyof typeof imperialOffices; name:string }>(db,ministersSql+" ORDER BY (a.office='chancelier') DESC,a.office") : []
   const published=await publishedCommissioners(db)
   return <Panel id="commissariats" title="Commissariats impériaux">
-    <p>La désignation requiert l’accord de deux ministres distincts, dont le référent. Une opposition d’un ministre en exercice bloque la publication tant qu’elle reste en vigueur.</p>
+    <p>Deux ministres, dont le référent, doivent signer la désignation. Toute opposition d’un ministre en exercice suspend la publication jusqu’à sa levée.</p>
     {published.length>0 && <ul aria-label="Commissaires en exercice">{published.map(row=>
       <li key={row.id} id={'commission-publiee-'+row.id}>{row.house_name} · {row.candidate_name}</li>)}</ul>}
     {minister && houses.length>0 && candidates.length>0 && <Command id={randomUUID()} operation="proposer">
@@ -92,7 +92,7 @@ export async function CommissionerDesk({ a }: { a:Actor }) {
         {pending && (chancellor || minister && row.proposer_person===viewer.person) &&
           <Command id={row.id} operation="retirer"><Btn quiet>Retirer la proposition</Btn></Command>}
         {minister && pending && row.accepted_at && <>
-          {!commissionAgreed(opinions,row.reference_office) && <p>La publication demande deux signatures, dont celle du référent. Toute opposition en cours doit être levée.</p>}
+          {!commissionAgreed(opinions,row.reference_office) && <p>Avant publication, vérifiez les deux signatures, dont celle du référent, et la levée de toute opposition.</p>}
           <ul>{opinions.map(o=><li key={o.signer}>{o.name} · {o.approved?'accord':'opposition · '+o.reason}</li>)}</ul>
           {!own && <>
             <Command id={row.id} operation="signer"><Btn>Signer la désignation</Btn></Command>

@@ -30,7 +30,7 @@ export function identityChanges(previous: Fields, f: Fields): Fields {
     diffusionAdresse: ['privée', 'publique'],
   })) {
     if (!(key in f)) continue
-    requireThat(!f[key] || choices.includes(f[key]), 'identité_rp', 'Choix d’identité RP inconnu.')
+    requireThat(!f[key] || choices.includes(f[key]), 'identité_rp', 'Choisissez une option d’identité dans la liste.')
     delta[key] = f[key]
   }
   if ('pronoms' in f) delta.pronoms = field(f, 'pronoms', 50, false)

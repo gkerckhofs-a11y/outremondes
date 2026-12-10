@@ -28,7 +28,7 @@ function Archives({cycles,base,projection,cycle,palace}:{cycles:number[];base:st
 
 export async function CampaignExercisePage() {
   const art=new Set((await chartedWorlds(pool())).map(w=>w.id))
-  return <Page title={exerciseTitle} kicker="Campagne fictive · système de Meros">
+  return <Page title={exerciseTitle} kicker="Exercice dans le système de Meros">
     <nav className="subnav"><a href={manoeuvresPath}>Manœuvres des trois Maisons</a><a href="/carte?systeme=meros">Carte stratégique de Meros</a><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/atlas/systemes/meros">Atlas de Meros</a></nav>
     <p>Depuis Ilyne, la Maison Valdrenn envoie la Légion des Verrières prendre Ronce, un fief d’Ordan. À Sélas, une seconde garnison d’Ordan tient encore position.</p>
     <CampaignReplay chapters={campaignExercise(art)} preferredArmy={exerciseLegion}/>
@@ -61,8 +61,8 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
     <WarTable {...data} commandBase={palace?back:undefined} commandHouse={member?.house} initialOrbit={!!region && data.orbital && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation || palace&&!operations}/>
     <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?"/jeu/table-de-guerre":"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Ouvrir ma Table de guerre":"Se connecter à la Table de guerre"}</a> : <a href="/carte">Carte officielle</a>}
       {official && operations && <a href={warHref()}>Salle de guerre de ma Maison</a>}
-      {!official && <><a href="/jeu/guide-pilote-v3">Guide du pilote</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
-      <a href={exercisePath}>Campagne d’exercice · La campagne de Ronce</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
+      {!official && <><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
+      <a href={exercisePath}>Exercice de Ronce</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
     <Archives cycles={data.cycles} base={base} palace={palace} projection={presentation}/>
   </Page>
 }
@@ -74,10 +74,10 @@ export async function FormationExercisePage({q}:{q:Record<string,string>}) {
   const world=board.worlds.find(w=>w.id===(unit ? unit.kind==='legion'?unit.location:undefined : q.monde))
   const region=unit?.system??world?.system??systems.find(s=>s.id===q.systeme)?.name??''
   const house=unit?.houseId??drill.units.find(u=>u.houseId===q.maison)?.houseId??'valdrenn'
-  return <Page title="Manœuvres des trois Maisons" kicker="Table de guerre · Simulation fictive">
-    <nav className="formation-entry" aria-label="Retour à la partie"><a href="/carte">← Carte officielle de l’Imperium</a></nav>
+  return <Page title="Manœuvres des trois Maisons" kicker="Table de guerre · Exercice">
+    <nav className="formation-entry" aria-label="Retour à la carte"><a href="/carte">← Carte officielle de l’Imperium</a></nav>
     <WarTable {...board} drill={drill} publicView initialHouse={house} initialRegion={region} initialWorld={world?.id}
       initialOrbit={unit?unit.kind==='flotte':!!region && !world && q.orbite==='1'}/>
-    <details className="record"><summary>Comment illustrer ma propre formation ?</summary><p>Chaque légion et chaque flotte commence avec une illustration par défaut. Depuis la fiche de votre formation, vous pouvez commander une œuvre à un Artiste. Lorsque vous publiez sa proposition, sa signature accompagne l’image sur la carte.</p><a href="/jeu/illustrations-militaires">Ouvrir mon atelier d’illustrations</a></details>
+    <details className="record"><summary>Commander le portrait d’une formation</summary><p>Depuis la fiche de votre légion ou de votre flotte, commandez une œuvre à un Artiste. Dès sa publication, son illustration et sa signature apparaissent sur la carte.</p><a href="/jeu/illustrations-militaires">Ouvrir mon atelier d’illustrations</a></details>
   </Page>
 }

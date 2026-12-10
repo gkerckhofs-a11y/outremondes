@@ -80,15 +80,15 @@ export async function WorldSelection({ h, lead, q }: { h: R; lead: boolean; q: S
       {waiting && (
         <p>
           {waiting.protected
-            ? 'Accueil protégé convenu · la Maison peut être reconnue avec 6 crédits. Les stocks et la légion arrivent après le choix du domaine.'
+            ? 'Votre Maison peut être reconnue sous accueil protégé avec 6 crédits. Elle recevra ses stocks et sa légion après le choix du domaine.'
             : 'Inscription sur la liste d’attente confirmée.'}
         </p>
       )}
       {lead && (
         <>
           <p>
-            Ouvrez plusieurs fiches pour comparer leurs ressources, leurs coutumes et leurs figures.
-            Seul le bouton de réservation engage votre projet.
+            Comparez les ressources, les coutumes et les figures de chaque monde.
+            Vous pouvez parcourir les fiches librement avant de confirmer votre réservation.
           </p>
           <form className="atlas-filters" method="get">
             <input type="hidden" name="etape" value="2" />
@@ -145,8 +145,8 @@ export async function WorldSelection({ h, lead, q }: { h: R; lead: boolean; q: S
           {!all.length && !current && (
             <>
               <p>
-                La bannière n’a plus de monde ouvert disponible. La régie peut ouvrir une nouvelle
-                vague.
+                Aucun monde n’est disponible sous cette bannière.
+                Vous pouvez demander à être averti dès qu’un domaine s’ouvre à vous.
               </p>
               <Form action="monde-fondateur" back={back} values={values}>
                 <Btn choice="attendre">M’avertir d’une ouverture</Btn>

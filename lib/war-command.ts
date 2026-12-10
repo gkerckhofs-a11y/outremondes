@@ -96,7 +96,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   const army = field(f, 'groupe', 200)
   if (f.operation === 'entretien' || f.operation === 'nommer') {
     requireThat(!await operatingLoan(db,n,army),'prêt','Cette formation est déjà engagée par un contrat de station.')
-    requireThat(await isLord(db,member),'mandat','Le titulaire décide pour sa légion dans le cycle V2.')
+    requireThat(await isLord(db,member),'mandat','Seul le titulaire décide pour sa légion pendant ce cycle.')
     const group=await one(db,`SELECT id FROM war_groups WHERE id=$1 AND house=$2 AND ((place IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='cohortes' AND cycle=$3)) OR (orbit IS NOT NULL AND EXISTS(SELECT FROM individual_cycle_modules WHERE module='orbite' AND cycle=$3)))`,[army,member.house,n])
     requireThat(group,'groupe','Légion indisponible.')
     if (f.operation==='nommer') {
@@ -180,7 +180,7 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
   await replaceColonyPreparation(db,n,army)
   requireThat(cost <= right.credits && cost <= await available(db, houseAccount(right.house), 'C'), 'fonds', 'Le budget ou la trésorerie ne couvre pas les réserves de cet ordre.')
   if (order.action==='attaquer' && sites.some(s=>s.id===order.target && s.frontier)) {
-    requireThat(aura.cost,'aura-barème','Les conquêtes neutres nécessitent l’ouverture du barème de mobilisation en recette.')
+    requireThat(aura.cost,'aura-barème','Le coût de la mobilisation doit être fixé avant toute conquête d’un monde neutre.')
     await prepareColonialAssault(db,a,n,revision+1,army,right.house,order.target!,depot,cost)
   }
   await db.query(`INSERT INTO war_orders(cycle,army,revision,issuer,command_revision,warrant_revision,instructions,priority,aura_cost,aura_policy)

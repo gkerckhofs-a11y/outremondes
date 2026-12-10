@@ -16,11 +16,11 @@ export async function ImperialNews() {
     'SELECT id,title,body,publish_at FROM imperial_dispatches WHERE NOT withdrawn AND publish_at<=now() ORDER BY publish_at DESC,id',
   )
   return (
-    <Page title="Le Crépuscule de la Concorde" kicker="L’Imperium aujourd’hui">
+    <Page title="Le crépuscule de la Concorde" kicker="L’Imperium aujourd’hui">
       {news.map((n) => (
         <article className="panel" key={n.id} id={'annonce-'+n.id}>
           <h2>{n.title}</h2>
-          <p>{new Date(n.publish_at).toLocaleDateString('fr-BE')}</p>
+          <p>{new Date(n.publish_at).toLocaleDateString('fr-BE', { timeZone: 'Europe/Brussels' })}</p>
           <p className="prose">{n.body}</p>
         </article>
       ))}
@@ -29,7 +29,9 @@ export async function ImperialNews() {
           text.startsWith('#### ') ? (
             <h2 key={i}>{text.slice(5)}</h2>
           ) : (
-            <p key={i}>{text.replace(/^\*+|\*+$/g, '')}</p>
+            <p key={i}>{text.startsWith('**') ? <strong>{text.slice(2, -2)}</strong>
+              : text.startsWith('*') ? <em>{text.slice(1, -1)}</em>
+              : text}</p>
           ),
         )}
       </article>
@@ -49,7 +51,7 @@ export async function NewsLinks() {
     <section className="wrap section">
       <h2>L’Imperium aujourd’hui</h2>
       <p>An 612 · À Solance, les audiences du Pacificateur se font rares.</p>
-      <a href="/actualite">Lire Le Crépuscule de la Concorde</a>
+      <a href="/actualite">Lire Le crépuscule de la Concorde</a>
       {song && (
         <p>
           Complainte à l’honneur · <a href={href(song.id)}>{song.title}</a>
@@ -140,7 +142,7 @@ export async function ChantShelf({ q }: { q: Search }) {
               <a href={href(w.id)}>{w.title}</a>
             </h3>
             <p>
-              {[w.composed ? 'An ' + w.composed : 'Date inconnue', ...w.themes, w.origin]
+              {[w.composed != null ? 'An ' + w.composed : 'Date inconnue', ...w.themes, w.origin]
                 .filter(Boolean)
                 .join(' · ')}
             </p>
@@ -169,8 +171,8 @@ export async function ChantNotes({ id }: { id: string }) {
     <aside>
       <a href={shelf}>Livre des Complaintes</a>
       <p>
-        Composition · {m?.composed ? 'an ' + m.composed : 'date inconnue'} · Époque évoquée ·{' '}
-        {m?.evoked ? 'an ' + m.evoked : 'inconnue'}
+        Composition · {m?.composed != null ? 'an ' + m.composed : 'date inconnue'} · Époque évoquée ·{' '}
+        {m?.evoked != null ? 'an ' + m.evoked : 'inconnue'}
       </p>
       {m && (
         <p>
@@ -183,7 +185,7 @@ export async function ChantNotes({ id }: { id: string }) {
         </p>
       )}
       <details>
-        <summary>QR de cette œuvre</summary>
+        <summary>Code QR de cette œuvre</summary>
         <svg
           role="img"
           aria-label="Lien permanent vers cette complainte"
@@ -224,7 +226,7 @@ export async function EditorialOffice({ a }: { a: Actor }) {
         <Panel title="Programmer une nouvelle publique">
           <Form action="édition-612" back={back} values={{ operation: 'programmer', id: randomUUID() }}>
             <Input name="titre" label="Titre public" max={150} required />
-            <Area name="texte" label="Texte destiné à tous les joueurs" required />
+            <Area name="texte" label="Texte de la nouvelle publique" required />
             <Input name="publication" label="Date réelle avec fuseau (ex. 2026-12-10T18:00+01:00)" required />
             <Btn>Programmer la publication</Btn>
           </Form>
@@ -249,7 +251,7 @@ export async function EditorialOffice({ a }: { a: Actor }) {
             <details key={w.id}>
               <summary>{w.title}</summary>
               <Form action="édition-612" back={back} values={{ operation: 'classer', oeuvre: w.id }}>
-                <Input name="composition" label="Année de composition RP" value={w.composed?.toString()} />
+                <Input name="composition" label="Année de composition (calendrier de la Concorde)" value={w.composed?.toString()} />
                 <Input name="epoque" label="Année évoquée" value={w.evoked?.toString()} />
                 <Input name="origine" label="Origine publique" value={w.origin || ''} />
                 <Input

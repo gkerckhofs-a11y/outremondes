@@ -1,3 +1,4 @@
+import { ofPlace } from './gate-network'
 import { materials, names, profiles, resources, type Profile } from './economy-rules'
 
 export type WorldSheet = {href:string; landscape:string; alt:string; resources:string; production:string}
@@ -13,7 +14,7 @@ export function worldSheet(id:string,name:string,profile:string,local:string,des
     if(r==='A' && n===1) return '1 alliage'
     return n+' '+names[r].toLocaleLowerCase('fr')
   }).join(' · '):''
-  return {href:atlasHref(id),landscape:landscapeHref(id),alt:'Paysage de '+name+(description?' · '+description:''),
+  return {href:atlasHref(id),landscape:landscapeHref(id),alt:'Paysage '+ofPlace(name)+(description?' · '+description:''),
     resources:base?([goods,specialty].filter(Boolean).join(' — ')||'Aucune ressource matérielle produite.'):(local||'Aucune ressource matérielle répertoriée.'),
     production:base?(receipt || 'Aucune production'):'Rendement non consigné'}
 }

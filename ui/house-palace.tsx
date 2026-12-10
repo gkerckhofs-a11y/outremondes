@@ -33,7 +33,7 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool()
   const dossier=await houseBudgetForecast(db,a,h.id,q.brouillons==='oui')
-  if(!dossier)return <Panel title="Comptes de la Maison"><p>Les comptes collectifs demandent un mandat de Conseil ou d’intendance.</p></Panel>
+  if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes de la Maison.</p></Panel>
   const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier
   const grants=await rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id])
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
@@ -54,7 +54,7 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
       <label>Cycle<select name="cycle" defaultValue={q.cycle??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.cycle?[Number(r.cycle)]:[]))].map(n=><option key={n}>{n}</option>)}</select></label>
       <label>Nature<select name="nature" defaultValue={q.nature??''}><option value="">Toutes</option>{[...new Set(book.map(r=>String(r.kind)))].sort().map(k=><option key={k}>{k}</option>)}</select></label>
       <label>Dépôt ou fief<select name="monde" defaultValue={q.monde??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.fief?[String(r.fief)]:[]))].map(id=><option key={id} value={id}>{worlds.find(w=>w.id===id)?.name??id}</option>)}</select></label><button className="btn quiet">Filtrer les écritures</button>
-    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture collective pour cette sélection.</Empty>}</Panel></section></>
+    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture ne correspond à ces critères.</Empty>}</Panel></section></>
 }
 async function Domains({a,h}:{a:Actor;h:R}) {
   const db=pool(), rights=await authority(db,a,h.id)
@@ -75,12 +75,12 @@ async function Domains({a,h}:{a:Actor;h:R}) {
         {mapped && <img loading="lazy" decoding="async" width={250} height={141}
           src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=250 1x, '+mapped.sheet.landscape+'?largeur=500 2x'} alt={mapped.sheet.alt}/>}
         <div><small>{w.ancestral===h.id?'Fief ancestral':w.holder===h.id?'Fief direct':w.overlord===h.id?'Fief d’une Maison vassale':w.reserved?'Réservation de la Maison':'Territoire contrôlé'}</small><h2>{mapped?.name??w.name}</h2><p>{w.system_name}</p>
-        <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôleur enregistré')}</p>
+        <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôle déclaré')}</p>
         {mapped && <p>Ressources locales · {mapped.sheet.resources}<br/>{mapped.sheet.production}</p>}
         {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}<a href="/jeu/intendance">Projets de construction</a> · <a href={palaceHref('guerre')}>Commandement et garnison</a></details>}
         {history.some(n=>n.fief===w.id) && <details><summary>Historique des noms officiels</summary>{history.filter(n=>n.fief===w.id).map(n=><p key={n.recorded_at.toISOString()}>{n.recorded_at.toLocaleDateString('fr-BE')} · {n.previous_name} → {n.new_name}</p>)}</details>}
         <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{mapped && <a href={'/carte?monde='+w.id+'&palais=domaines'}>Situer sur la carte</a>}</nav></div>
-        {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id}/>}</section>})}</>
+        {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id} landscapeImage={mapped?.publishedImage}/>}</section>})}</>
 }
 export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), m=await member(db,a.id)

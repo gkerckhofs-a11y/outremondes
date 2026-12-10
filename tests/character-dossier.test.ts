@@ -70,7 +70,7 @@ test('Publication explicite, journal privé, actes du titulaire, copie volontair
     await transaction(c=>journalAction(c,owner,share))
     await transaction(c=>journalAction(c,owner,share))
     const sent = await one(db,'SELECT title,body,recipient,forum FROM political_messages WHERE id=$1',[share.document])
-    assert.deepEqual(sent,{title:'Souvenir · ' + edit.titre,body:'Date RP · 612\n\nVoyage aux Verrières.',recipient:friend.id,forum:null})
+    assert.deepEqual(sent,{title:'Souvenir · ' + edit.titre,body:'Date du souvenir · 612\n\nVoyage aux Verrières.',recipient:friend.id,forum:null})
     assert.equal((await journalEntries(db,owner,owner.person,1)).length,1)
 
     const copy = await snapshot(db)

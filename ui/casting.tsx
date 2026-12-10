@@ -70,8 +70,8 @@ export async function Crown() {
     <Page title="La Couronne" kicker="Vie impériale">
       <Panel title="La dignité impériale">
         <p>
-          Élian III Aelys a été élu en 598. La Grande Charte des Sceaux confie
-          la succession à l’élection.
+          En 598, les Comtes électeurs ont confié la couronne à Élian III Aelys.
+          Selon la Grande Charte des Sceaux, il leur reviendra de choisir son successeur parmi leurs pairs.
         </p>
         <a href="/bibliotheque/lignages/aelys">Lignage d’Aelys</a>
       </Panel>
@@ -136,7 +136,7 @@ function Filters({ q, staff }: { q: Search; staff?: boolean }) {
         value={q.generation}
         items={['0', '1', '2']}
       />
-      <Input name="age" type="number" label="Âge en années RP" value={q.age} />
+      <Input name="age" type="number" label="Âge en l’an 612" value={q.age} />
       {staff && (
         <Select
           name="statut"
@@ -202,13 +202,13 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
     ? await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
     : null
   return (
-    <Page title="Casting des dynasties" kicker="An 612">
+    <Page title="Les dynasties" kicker="An 612">
       {brief && (
         <Panel title={'Mon rôle · ' + brief.name}>
           <a href="/personnage">Mon personnage</a>
           <h3>Tempérament</h3>
           <p>{brief.temperament}</p>
-          <h3>Mon objectif de jeu</h3>
+          <h3>Mes ambitions</h3>
           <p>{brief.objective}</p>
         </Panel>
       )}
@@ -224,16 +224,15 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
         </article>)}
       </Panel>}
       {agreements.map((r) => (
-        <Panel title="Rapprochement de mon personnage" key={r.candidate}>
+        <Panel title="Rattachement à la dynastie" key={r.candidate}>
           <p>
             {r.draft.nom} · {r.draft.role_public_propose}
           </p>
           <p>{r.draft.presentation}</p>
           <p>
-            La régie propose de rattacher cette notice et ses liens à votre
-            identité actuelle. Votre fiche conserve sa visibilité. Les liens ne
-            deviennent lisibles dans le registre public que si les deux fiches y
-            figurent.
+            La régie propose de rattacher cette notice et ses liens à votre personnage.
+            La visibilité de votre fiche reste inchangée. Un lien ne peut apparaître
+            au registre public que si les deux fiches concernées y figurent.
           </p>
           <ReviewEdges candidate={r.candidate} />
           {r.consent === a!.id ? (
@@ -245,7 +244,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
               back={desk}
               extra={{ personne: r.mapped, relecture: r.review_token }}
             >
-              <Btn>Accepter le rapprochement de ma fiche</Btn>
+              <Btn>Accepter le rattachement de ma fiche</Btn>
             </Command>
           )}
         </Panel>
@@ -303,7 +302,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
                     max={400}
                     required
                   />
-                  <Area name="jeu" label="Type de jeu souhaité" required />
+                  <Area name="jeu" label="Quels aspects de ce rôle souhaitez-vous explorer ?" required />
                   <Btn>Déposer ma candidature</Btn>
                 </Command>
               ) : (
@@ -322,8 +321,8 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
         )}
         {own && !brief && (
           <p>
-            Votre compte possède déjà une fiche. La régie peut examiner un
-            rapprochement avec votre personnage.
+            Vous avez déjà un personnage. La régie peut étudier son rattachement
+            à l’une des dynasties.
           </p>
         )}
       </Panel>
@@ -340,7 +339,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
   )
   if (!batch)
     return (
-      <Page title="Casting des dynasties" kicker="Régie">
+      <Page title="Les dynasties" kicker="Régie">
         <Empty>Aucun dossier de dynastie importé.</Empty>
       </Page>
     )
@@ -357,13 +356,13 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
   const corrections=await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref)))
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
-    <Page title="Régie du casting" kicker={'Dossier ' + version}>
+    <Page title="Régie des dynasties" kicker={'Dossier ' + version}>
       <Panel title="Revue des notices et des liens">
         <p>
           {roles.length} notices ·{' '}
           {batch.approved_at
             ? 'Édition approuvée'
-            : conflicts.length + ' rapprochement(s) en attente'}
+            : conflicts.length + (conflicts.length === 1 ? ' rapprochement en attente' : ' rapprochements en attente')}
         </p>
         {!batch.approved_at && (
           <>

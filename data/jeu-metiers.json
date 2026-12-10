@@ -1,28 +1,28 @@
 {
   "INTENDANT": {
-    "rencontre": "Au Conseil, défendez deux budgets. Si votre Maison vous a désigné comme second, recevez les délégations en l’absence du Lord ou de la Lady dans les limites du mandat. Cette désignation est ouverte aux roturiers.",
+    "rencontre": "Au Conseil, présentez deux budgets et défendez vos priorités. Si votre Maison vous a désigné comme second, recevez les délégations en l’absence du Lord ou de la Lady, dans les limites de votre mandat. Cette désignation est ouverte aux roturiers.",
     "entreRencontres": "Suivez les stocks et les engagements. Négociez un contrat, préparez un paiement ou demandez la justification d’une dépense selon votre mandat.",
     "bibliotheque": "Remettez vos pièces comptables à un chroniqueur ou à un archiviste qui pourra les utiliser et les citer."
   },
   "DIPLOMATE": {
     "rencontre": "Deux Maisons demandent la première audience du bal. Recevez-les séparément puis proposez une rencontre commune.",
-    "entreRencontres": "Une lettre de créance publique indique qui vous mandate. Gardez confidentiels les objectifs de négociation. Recueillez les contre-propositions par missive et soumettez le projet de traité aux signataires habilités.",
+    "entreRencontres": "Votre lettre de créance indique publiquement qui vous mandate. Gardez pour vous les objectifs de la négociation. Recueillez les contre-propositions par missive et soumettez le projet de traité aux signataires habilités.",
     "bibliotheque": "Transmettez les actes publics ou votre témoignage à un chroniqueur en respectant les engagements de confidentialité."
   },
   "HERAUT": {
-    "rencontre": "Réunissez deux branches d’une famille, comparez les pièces et entendez chacune avant de proposer une rectification.",
+    "rencontre": "Réunissez deux branches d’une famille. Écoutez les témoins de chacune et comparez leurs pièces avant de proposer une rectification.",
     "qr": "Scannez la copie d’un registre fourni par l’hôte. Avec Archives, lisez la note sur la convention du copiste, puis demandez la pièce d’origine à la branche concernée.",
     "entreRencontres": "Instruisez une rectification par missive, distinguez les filiations établies de celles qui sont contestées et recueillez les accords requis.",
     "bibliotheque": "En tant que gardien des lignages, signez les notices publiques de lignage et d’armoiries. Vous pouvez commander une illustration."
   },
   "COURTISAN": {
-    "rencontre": "Dans un salon, présentez deux personnages à un mécène, puis voyez ce qu’ils sont prêts à entreprendre ensemble.",
-    "entreRencontres": "Entretenez vos relations par missive et rédigez des feuillets pour le Livre des rumeurs sous un pseudonyme récurrent. Gardez secrète l’identité du personnage qui signe sous ce nom.",
-    "bibliotheque": "Tout personnage peut lire le Livre des rumeurs. Les courtisans rédigent ses feuillets. Une rumeur reste attribuée à son pseudonyme et se lit comme un récit de cour."
+    "rencontre": "Au détour d’un salon, présentez deux invités à un mécène. Que seraient-ils prêts à entreprendre ensemble ?",
+    "entreRencontres": "Entretenez vos relations par missive. Signez vos feuillets du Livre des rumeurs d’un même pseudonyme, sans jamais trahir votre identité.",
+    "bibliotheque": "Chacun peut lire le Livre des rumeurs. Les courtisans en rédigent les feuillets. À la cour, chaque récit circule sous le seul nom de plume de son auteur."
   },
   "GARDIEN_CEREMONIALS": {
-    "rencontre": "Deux branches réclament le même honneur. Présentez à l’hôte deux façons d’organiser leur entrée et mettez le déroulé retenu à l’épreuve pendant la réception.",
-    "entreRencontres": "Préparez le déroulé et les invitations avec l’hôte. Recueillez les propositions de coutumes des personnages et examinez leur place dans les usages de la cour.",
+    "rencontre": "Deux branches d’une famille réclament le même honneur. Proposez à l’hôte deux ordres d’entrée et veillez à faire respecter son choix pendant la réception.",
+    "entreRencontres": "Composez le programme et les invitations avec l’hôte. Recueillez les coutumes que l’on vous soumet et examinez leur place dans les usages de la cour.",
     "bibliotheque": "Tout personnage peut proposer une coutume. Seul un Gardien des Cérémonials peut modifier les règles d’étiquette, selon la procédure de relecture et de publication."
   },
   "OFFICIER": {
@@ -36,14 +36,14 @@
     "bibliotheque": "Vous pouvez transmettre un avis de vente public ou témoigner d’une transaction pour une chronique."
   },
   "BANQUIER_COURTIER": {
-    "rencontre": "Mettez en présence deux financeurs, comparez leurs échéances et garanties, puis convenez des conditions avec le commanditaire.",
+    "rencontre": "Réunissez deux financeurs, comparez leurs échéances et leurs garanties, puis arrêtez les conditions avec le commanditaire.",
     "qr": "Scannez la lettre de crédit présentée pour vérifier qu’elle couvre l’opération proposée. Le plafond de la lettre reste confidentiel.",
     "entreRencontres": "Seul un Argentier peut émettre une lettre de crédit après accord des financeurs. Un mandat distinct peut lui permettre de répartir une part du revenu de sa Maison dans la limite fixée par son titulaire.",
     "bibliotheque": "Vous pouvez remettre un acte de financement public ou un témoignage à un chroniqueur."
   },
   "CHERCHEUR_ARCHIVISTE": {
     "rencontre": "Présentez deux hypothèses sur un vestige. Invitez un ingénieur et un explorateur à les mettre à l’épreuve.",
-    "qr": "Scannez une fiche de fragment préparée par l’hôte. Analyse peut révéler des reflets évoquant l’Érébium, et Archives rapprocher des signes d’un registre. Demandez ensuite ce registre ou confrontez les observations.",
+    "qr": "Scannez une fiche de fragment préparée par l’hôte. La compétence Analyse peut révéler des reflets qui évoquent l’Érébium. Avec Archives, vous pourriez retrouver les mêmes signes dans un registre. Demandez ensuite ce registre ou confrontez les observations.",
     "entreRencontres": "Publiez un appel à témoins ouvert à tous. Chacun peut répondre par missive, transmettre une pièce autorisée ou proposer un rendez-vous à la prochaine rencontre. Recoupez les éléments avant de publier votre hypothèse.",
     "bibliotheque": "Signez les notices de sources ou de manuscrits et les articles savants de votre domaine. Confiez la relecture à une autre personne mandatée."
   },
@@ -56,11 +56,11 @@
   "MEDECIN": {
     "rencontre": "Proposez une consultation ou une stabilisation fictive à un personnage volontaire. Comparez au besoin vos observations avec celles d’un équipier.",
     "qr": "Avec son accord, scannez la fiche de mission du patient pour lire l’état fictif qu’il partage. Jouez la consultation, puis faites confirmer le soin séparément.",
-    "entreRencontres": "Consignez un soin confirmé ou demandez des témoignages sur des symptômes fictifs. L’Alchimie est une spécialisation réservée aux Médecins. Le catalogue des préparations et leurs effets restent à définir.",
+    "entreRencontres": "Consignez un soin confirmé ou demandez des témoignages sur des symptômes fictifs. L’Alchimie est une spécialisation réservée aux Médecins. Consultez votre grimoire pour retrouver les recettes qui vous sont accessibles.",
     "bibliotheque": "Avec l’accord nécessaire à la divulgation, transmettez vos notes signées à un chercheur ou à un chroniqueur."
   },
   "NAVIGATEUR_PASSEUR": {
-    "rencontre": "Invitez les voyageurs à comparer un itinéraire direct et un détour qui permet de prendre un autre passager.",
+    "rencontre": "Faut-il gagner du temps ou faire escale pour un dernier passager ? Présentez les deux itinéraires aux voyageurs.",
     "entreRencontres": "Préparez une traversée et choisissez un avis de départ public ou un départ sur invitation. Fixez le trajet et vérifiez les droits de passage avec les Passeurs habilités.",
     "bibliotheque": "Vous pouvez transmettre un relevé de traversée dont la diffusion est autorisée à un explorateur ou à un chroniqueur."
   },
@@ -76,26 +76,26 @@
     "bibliotheque": "Signez vos œuvres. Plusieurs illustrateurs peuvent contribuer à une même chronique. Chaque fresque publiée porte son titre et la signature de son illustrateur."
   },
   "CHRONIQUEUR": {
-    "rencontre": "Enquêtez pendant un banquet en entendant séparément le messager et les deux délégations.",
+    "rencontre": "Au banquet, écoutez séparément le messager et les deux délégations. Sur quel détail leurs récits divergent-ils ?",
     "qr": "Scannez le registre des invitations préparé par l’hôte. Avec Archives, découvrez que le signe signifie « remis au porteur », puis demandez au messager qui a réceptionné le pli.",
     "entreRencontres": "Sollicitez les témoins par missive et recoupez leurs versions. Vous pouvez répondre à une commande de Maison et proposer de faire illustrer votre récit.",
     "bibliotheque": "Signez une chronique et faites approuver la version par chacun de ses coauteurs. Identifiez le commanditaire d’un récit de cour. Les illustrateurs signent leurs fresques et une autre personne mandatée relit le texte avant publication."
   },
   "ECLAIREUR_COURTIER": {
-    "rencontre": "Adoptez l’identité de couverture prévue pour votre personnage. Interrogez un témoin dans le cadre du scénario ou jouez une enquête de contre-espionnage sur un renseignement de jeu.",
+    "rencontre": "Sous votre identité de couverture, recueillez le témoignage d’un invité. Si deux versions se contredisent, remontez à la source du renseignement.",
     "qr": "Scannez le registre de rencontre fourni par l’hôte. Avec Archives, repérez la convention de classement préparée et servez-vous de cet indice pour demander une seconde source.",
     "entreRencontres": "Proposez à des contacts choisis une prime négociée sur une question précise. Vous pouvez rémunérer une source et garder son nom confidentiel auprès du client. Indiquez dans votre rapport ce qui est établi et ce qui demande confirmation.",
     "bibliotheque": "Vous pouvez transmettre au chroniqueur une pièce dont la diffusion est autorisée ou un témoignage, en préservant la confidentialité de la source."
   },
   "DESSERVANT": {
-    "rencontre": "Dès son premier GN, un Novice peut mener une veillée funèbre seul. Lors d’un mariage, il prépare les vœux et appelle les témoins. Le Desservant reçoit les vœux et consacre l’union.",
+    "rencontre": "Dès sa première rencontre, un Novice peut mener seul une veillée funèbre. Lors d’un mariage, il prépare les vœux et appelle les témoins. Le Desservant reçoit les vœux et consacre l’union.",
     "qr": "Scannez une inscription préparée par l’hôte. Avec Théologie, lisez l’interprétation du motif en lien avec le Souffle, puis confrontez-la à celle des fidèles.",
     "entreRencontres": "Le Novice apprend auprès d’un Desservant et progresse vers cette charge par reconnaissance de la communauté. Avec Théologie, il consulte les livres des rites et peut proposer un nouveau rite.",
     "bibliotheque": "Préparez vos propositions de rites dans les livres de référence et soumettez-les à la relecture prévue avant leur reconnaissance."
   },
   "ECUYER": {
     "rencontre": "Auprès d’un maître reconnu, préparez un hommage ou une mission de protection. Recevez les délégations et négociez l’ordre de passage. Ce parcours prépare l’adoubement.",
-    "qr": "Avec l’accord du joueur et si la mission le prévoit, scannez la fiche partagée du personnage pour lire son état fictif. La stabilisation fait ensuite l’objet d’une confirmation.",
+    "qr": "Si la mission le prévoit, demandez l’accord de la personne concernée avant de scanner sa fiche et de consulter l’état fictif de son personnage. La stabilisation fait ensuite l’objet d’une confirmation.",
     "entreRencontres": "Organisez les invitations et l’ordre du programme, confirmez les présences et consignez les services accomplis avec votre maître.",
     "bibliotheque": "Remettez votre compte rendu au chroniqueur. Vous pouvez témoigner du déroulement de la cérémonie ou de la mission."
   }

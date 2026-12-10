@@ -7,7 +7,7 @@ import { Panel, Select, type R } from './shared'
 export async function CollectiveMission({p,cycle,e}:{p:Desk['p'];cycle:Desk['cycle'];e:R}) {
   if(e.consent!=='accepté')return null
   const db=pool(), mission=(await rows(db,'SELECT f.name FROM collective_missions_v51 m JOIN fiefs f ON f.id=m.world WHERE expedition=$1',[e.id]))[0]
-  if(!mission)return <p>Le scénario attend l’autorisation du greffe.</p>
+  if(!mission)return <p>Le greffe n’a pas encore autorisé le départ de cette expédition.</p>
   const log=await rows(db,'SELECT phase,result,choice_label FROM collective_log_v51 WHERE expedition=$1 ORDER BY phase',[e.id])
   const discovery=await one(db, `SELECT d.*,f.name FROM collective_discoveries_v51 d JOIN fiefs f ON f.id=d.world
     WHERE d.expedition=$1 AND d.recognized_at IS NOT NULL`,[e.id])
@@ -19,17 +19,17 @@ export async function CollectiveMission({p,cycle,e}:{p:Desk['p'];cycle:Desk['cyc
   const choices=e.state==='en route' ? await rows(db,`SELECT option,label FROM collective_scene_choices_v51
     WHERE expedition=$1 AND phase=$2 ORDER BY option`,[e.id,e.phase]) : []
   const ownPause=pauses.some(x=>x.person===p.id)
-  return <section><p>Mission locale à {mission.name}. L’équipage et ses matières doivent être réunis sur place.</p>
+  return <section><p>Pour cette mission, l’équipage et ses ressources matérielles doivent être réunis à {mission.name}.</p>
     {rendezvous && <details className="record" open={e.state==='préparation'}>
       <summary>Rendez-vous · {mission.name}</summary>
       <ul>{rendezvous.members.map(member=><li key={member.person}>{member.name} · {member.status}</li>)}</ul>
-      {rendezvous.travelHref && <p><a href={rendezvous.travelHref}>Préparer mon trajet par les voyages civils</a></p>}
+      {rendezvous.travelHref && <p><a href={rendezvous.travelHref}>Préparer mon voyage</a></p>}
     </details>}
     {log.map(l=><div key={l.phase}><h4>Rapport de la phase {l.phase}</h4>{l.choice_label && <p>Choix de l’équipage · {l.choice_label}</p>}<p>{l.result}</p></div>)}
     {discovery && <section>
       <h4>Découverte reconnue · {discovery.name}</h4>
       <p>{discovery.dossier}</p>
-      <p>{discovery.published_at ? 'Notice publiée dans l’Atlas.' : discovery.publication_requested_at ? 'Publication demandée à la Régie.' : 'Dossier réservé à l’équipage.'}</p>
+      <p>{discovery.published_at ? 'Notice publiée dans l’Atlas.' : discovery.publication_requested_at ? 'Publication demandée. La notice reste réservée à l’équipage.' : 'Dossier réservé à l’équipage.'}</p>
       {!discovery.published_at && !discovery.publication_requested_at && e.leader===p.id && <Act view="expeditions" op="collectif-demander-publication" row={e} label="Demander la publication de la notice">
         <p>{discovery.public_notice}</p>
         <label><input type="checkbox" name="accord" value="oui" required/>Je demande la publication de cette notice.</label>
@@ -38,17 +38,17 @@ export async function CollectiveMission({p,cycle,e}:{p:Desk['p'];cycle:Desk['cyc
     {extras.map(x=><section key={x.kind}><h4>{x.kind==='passage'?'Passage reconnu':'Objet remarquable reconnu'}</h4>
       <p>{x.description}</p><p>Dossier réservé à l’équipage.</p></section>)}
     {resolution && resolution.points>0 && <p>Prime de découverte pour l’équipage · {resolution.points} points d’Aura ({resolution.winning_kind}).</p>}
-    {e.state==='en route' && <><p role="status">{pauses.length?'Mission en pause. Les réserves, contributions et rapports sont conservés.':'La mission peut poursuivre sa phase actuelle.'}</p>
+    {e.state==='en route' && <><p role="status">{pauses.length?'Mission en pause. Les réserves, contributions et rapports sont conservés.':'L’équipage peut poursuivre la mission.'}</p>
       <Act view="expeditions" op={ownPause?'collectif-prêt':'collectif-pause'} row={e} label={ownPause?'Je suis prêt à reprendre':'Mettre la mission en pause'}/>
-      {pauses.length>0 && <p>La reprise est possible lorsque chaque membre ayant demandé une pause confirme sa disponibilité. Aucun coût n’est ajouté.</p>}
+      {pauses.length>0 && <p>L’expédition reprendra sans frais dès que tous les membres qui ont demandé une pause auront confirmé leur disponibilité.</p>}
     </>}
     {cycle?.trading && <>
       {e.state==='préparation' && e.leader===p.id && <Act view="expeditions" op="collectif-départ" row={e} values={{cycle:cycle.number}} label="Confirmer l’appareillage"><label><input type="checkbox" name="accord" value="oui" required/>Je confirme le départ et la consommation définitive des 8 points d’Aura réservés.</label></Act>}
       {e.state==='en route' && <><p>Phase {e.phase} sur 3.</p>
         {choices.length>0 && <ul aria-label="Choix de la phase">{choices.map(choice=><li key={choice.option}>{choice.label}</li>)}</ul>}{!pauses.length && <Act view="expeditions" op="collectif-contribuer-phase" row={e} values={{cycle:cycle.number}} label="Apporter ma contribution"><Select name="competence" label="Compétence mobilisée" items={p.skills.filter(s=>['CARTOGRAPHIE','NAVIGATION','ANALYSE','RECHERCHE'].includes(s))} required/></Act>}
-        {e.leader===p.id && <>{!pauses.length && <Act view="expeditions" op="collectif-confirmer-phase" row={e} values={{cycle:cycle.number}} label="Confirmer la phase · 2 crédits, 1 vivre et 1 alliage">
+        {e.leader===p.id && <>{!pauses.length && <Act view="expeditions" op="collectif-confirmer-phase" row={e} values={{cycle:cycle.number}} label="Confirmer la phase · 2 crédits, 1 unité de vivres et 1 d’alliage">
           {choices.length>0 && <Select name="choix" label="Choix de l’équipage" items={choices.map(choice=>[choice.option,choice.label])} required/>}
-        </Act>}<Act view="expeditions" op="collectif-retour" row={e} values={{cycle:cycle.number}} label="Retour anticipé et libération des réserves inutilisées"/></>}
+        </Act>}<Act view="expeditions" op="collectif-retour" row={e} values={{cycle:cycle.number}} label="Rentrer plus tôt et libérer les réserves inutilisées"/></>}
       </>}
     </>}
   </section>

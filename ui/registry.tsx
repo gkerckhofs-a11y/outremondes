@@ -56,7 +56,7 @@ export async function Registry({ a }: { a: Actor }) {
               {l.secret ? 'Confidentiel' : 'Publication après reconnaissance'} {l.branch}
             </p>
             <p>{l.source}</p>
-            {l.kind==='union' && <p>{l.union_year!=null?'Année RP '+l.union_year:'Année non renseignée'}
+            {l.kind==='union' && <p>{l.union_year!=null?'An '+l.union_year:'Année non renseignée'}
               {l.transmitted_name && ' · Nom transmis '+l.transmitted_name+' · '+l.transmission_reason}</p>}
             {['proposé', 'consenti'].includes(l.state) && (
               <>
@@ -101,7 +101,7 @@ export async function Registry({ a }: { a: Actor }) {
                 <Area name="motif" label="Motif du réexamen" required />
                 {l.kind==='union' && <details className="record">
                   <summary>Date et transmission dans la nouvelle version</summary>
-                  <Input name="annee" label="Année RP reconnue (si connue)" value={l.union_year!=null?String(l.union_year):''}/>
+                  <Input name="annee" label="Année reconnue (facultatif)" value={l.union_year!=null?String(l.union_year):''}/>
                   <Input name="transmission" label="Nom transmis" value={l.transmitted_name || ''} max={100}/>
                   <Area name="motifTransmission" label="Motif documenté" value={l.transmission_reason || ''} max={800}/>
                 </details>}
@@ -160,7 +160,7 @@ export async function Registry({ a }: { a: Actor }) {
             <Input name="branche" label="Branche cadette éventuelle" />
             <Area name="source" label="Motif et référence de l’acte" max={800}/>
             <details className="record"><summary>Convention d’union</summary>
-              <Input name="annee" label="Année RP attestée, si connue"/>
+              <Input name="annee" label="Année attestée (facultatif)"/>
               <Input name="transmission" label="Nom transmis" max={100}/>
               <Area name="motifTransmission" label="Motif de la transmission" max={800}/>
             </details>
@@ -182,12 +182,12 @@ export async function Registry({ a }: { a: Actor }) {
               required
             />
             <Input name="nom" label="Nom de l’ancêtre" required />
-            <Input name="naissance" label="Année de naissance RP (facultative)" />
-            <Input name="décès" label="Année du décès RP (facultative)" />
+            <Input name="naissance" label="Année de naissance (facultative)" />
+            <Input name="décès" label="Année du décès (facultative)" />
             <label><input type="checkbox" name="naissanceEstimee" value="oui"/> L’année de naissance est estimée</label>
             <label><input type="checkbox" name="decesEstime" value="oui"/> L’année du décès est estimée</label>
             <Area name="présentation" label="Notice historique" required />
-            <Input name="lieu" label="Lieu RP" max={140}/>
+            <Input name="lieu" label="Lieu dans l’Imperium" max={140}/>
             <Input name="branche" label="Branche proposée" max={100}/>
             <Area name="source" label="Sources et provenance" max={800}/>
             <Area name="liensProposés" label="Personnes et liens à examiner, génération par génération" max={800}/>

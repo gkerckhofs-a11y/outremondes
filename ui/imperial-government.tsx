@@ -65,11 +65,11 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
             return <article className="pro-card" key={key}>
               <h3>{office.title}</h3>
               <p>Grande Charte · art. {office.articles}</p>
-              {office.confirmation && <p>Confirmation requise par les deux Chambres.</p>}
-              <p>{holder ? holder.holder_active ? holder.name || 'Titulaire enregistré, fiche non publiée.' : 'Titulaire indisponible.'
+              {office.confirmation && <p>Les deux Chambres doivent confirmer cette nomination.</p>}
+              <p>{holder ? holder.holder_active ? holder.name || 'La fiche du titulaire est privée.' : 'Titulaire indisponible.'
                 : key==='chancelier' && legacy.length>1 ? 'Plusieurs mandats actifs à vérifier.'
-                : key==='chancelier' && legacy.length===1 ? legacy[0].name || 'Titulaire enregistré, fiche non publiée.'
-                : recipe || key==='chancelier' ? 'Aucun mandat actif enregistré.' : 'Titulaire à rapprocher du registre des mandats.'}</p>
+                : key==='chancelier' && legacy.length===1 ? legacy[0].name || 'La fiche du titulaire est privée.'
+                : recipe || key==='chancelier' ? 'Aucun mandat actif enregistré.' : 'Le greffe doit encore vérifier le mandat du titulaire.'}</p>
             </article>
           })}
         </div>
@@ -80,7 +80,7 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
           <Select name="titulaire" label="Personnage désigné" items={candidates.map(p => [p.account,p.name])} required/>
           <Area name="motif" label="Motif de la nomination" max={1000} required/>
           <Btn>Proposer la nomination</Btn>
-        </Command> : <p>Aucun autre personnage actif ne figure dans le registre.</p>}
+        </Command> : <p>Le registre ne compte aucun autre candidat en activité.</p>}
       </Panel>}
       {recipe && dossiers.length > 0 && <Panel title="Dossiers de nomination">
         {await Promise.all(dossiers.map(async d => {
@@ -108,7 +108,7 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
               </Command>}
             {author && office.confirmation && d.state==='acceptée' && d.decision==='contrôle' && (
               auraReady ? <Command operation="ouvrir" id={d.document}><Btn>Soumettre aux deux Chambres</Btn></Command>
-                : <p>L’ouverture des confirmations attend le moteur de scrutin à l’Aura.</p>
+                : <p>Les deux Chambres pourront se prononcer dès l’ouverture des scrutins à l’Aura.</p>
             )}
             {await Promise.all(polls.map(async p => {
               const ballot = p.seat ? await ownAuraBallot(db,a,p.id) : null

@@ -75,7 +75,7 @@ export async function novitiate(db: Db, p: Professional, f: Fields) {
       requireThat(v.person === p.id && v.mentor === mentor && v.chapter === chapter, 'référence', 'Référence déjà utilisée.')
       return
     }
-    requireThat(!await one(db, "SELECT 1 FROM pro_novices WHERE person=$1 AND state<>'retiré'", [p.id]), 'noviciat', 'Un noviciat est déjà ouvert.')
+    requireThat(!await one(db, "SELECT 1 FROM pro_novices WHERE person=$1 AND state<>'retiré'", [p.id]), 'noviciat', 'Un dossier de formation d’écuyer existe déjà.')
     await db.query('INSERT INTO pro_novices(id,person,mentor,chapter,since) VALUES($1,$2,$3,$4,$5)', [id, p.id, mentor, chapter, n])
     return
   }
@@ -91,7 +91,7 @@ export async function novitiate(db: Db, p: Professional, f: Fields) {
   requireThat([v.person, v.mentor].includes(p.id), 'noviciat', 'Ce dossier est privé.')
   current(v, f)
   if (f.operation === 'accepter-noviciat') {
-    requireThat(p.id === v.mentor && v.state === 'demandé' && await knightAt(db, p.id, v.chapter) && await hasMandate(db, p.id, 'maître-chevalier', v.chapter), 'noviciat', 'Le maître doit accepter le noviciat.')
+    requireThat(p.id === v.mentor && v.state === 'demandé' && await knightAt(db, p.id, v.chapter) && await hasMandate(db, p.id, 'maître-chevalier', v.chapter), 'noviciat', 'Le maître doit accepter la demande de l’écuyer.')
     await db.query("UPDATE pro_novices SET state='noviciat',since=$2,revision=revision+1 WHERE id=$1", [id, n])
   }
   else if (f.operation === 'retirer-noviciat') {
@@ -103,7 +103,7 @@ export async function novitiate(db: Db, p: Professional, f: Fields) {
     requireThat(p.id === v.person && v.state === 'noviciat' && n - v.since >= 2 && new Set(proofs).size === 3 &&
       seals >= 3, 'adoubement', 'Deux cycles révolus, trois services distincts et trois sceaux constatés sont nécessaires.')
     for (const proof of proofs)
-      requireThat(await one(db, "SELECT 1 FROM pro_evidence WHERE id=$1 AND person=$2 AND state='reconnue' AND cycle BETWEEN $3 AND $4", [proof, p.id, v.since, n]), 'service', 'Chaque épreuve doit correspondre à un service reconnu pendant le noviciat.')
+      requireThat(await one(db, "SELECT 1 FROM pro_evidence WHERE id=$1 AND person=$2 AND state='reconnue' AND cycle BETWEEN $3 AND $4", [proof, p.id, v.since, n]), 'service', 'Chaque épreuve doit correspondre à un service reconnu pendant la formation d’écuyer.')
     await db.query("UPDATE pro_novices SET state='examen',requested=$2,proofs=$3,visibility=$4,recorded_seals=$5,revision=revision+1 WHERE id=$1", [id, n, proofs, f.publication === 'oui' ? 'PUBLIC' : 'PRIVATE', seals])
   }
 }

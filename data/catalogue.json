@@ -10,7 +10,8 @@
    "home": "Meros",
    "motto": "Nul ne manque à notre table.",
    "description": "Les Valdrenn font remonter leur nom à Alren du Gué, protecteur des communautés fluviales de Meros durant le Long Isolement. On raconte qu’il partagea les dernières réserves de sa forteresse avec les villages qui lui avaient juré assistance. Les hérauts voient dans cet épisode l’origine de leur devise ; les adversaires de la famille rappellent qu’aucun registre de cette époque ne subsiste.",
-   "about": "Sous le règne d’Yselle I, au premier siècle de la Concorde, la Maison fit reconnaître les droits de ses fournisseurs et de ses vassaux sur les récoltes. Les cours de Meros demeurent célèbres pour leurs tables communes, leurs conseils de fief et leurs cérémonies où le seigneur remercie publiquement ceux qui lui ont porté assistance. La Première Parole de Naëra y côtoie les cultes ancestraux."
+   "history": "Les Valdrenn font remonter leur lignée à Alren du Gué. Durant le Long Isolement, il aurait partagé les dernières réserves de sa forteresse avec les villages de Meros qui lui avaient juré assistance. Les hérauts y voient l’origine de la devise familiale. Les rivaux de la Maison rappellent volontiers qu’aucun registre de cette époque ne subsiste.",
+   "about": "Sous le règne d’Yselle I, au premier siècle de la Concorde, la Maison fit reconnaître les droits de ses fournisseurs et de ses vassaux sur les récoltes. Aujourd’hui encore, à Meros, le seigneur remercie ceux qui l’ont secouru devant tous les convives réunis à sa table. La Première Parole de Naëra y côtoie les cultes ancestraux."
   },
   {
    "id": "varkhan",
@@ -22,7 +23,8 @@
    "home": "Veyr",
    "motto": "Tenir, quand les autres cèdent.",
    "description": "Les chroniques de Veyr attribuent leur unification à Varka la Vigie, maîtresse d’une forteresse qui aurait résisté à une succession de sièges avant la redécouverte des portes. Ses héritiers constituèrent des compagnies placées sous une autorité commune. De cette mémoire naquirent leur discipline, leur respect du commandement et la conviction que la sécurité des mondes exige des sacrifices.",
-   "about": "Les Varkhan ne se réduisent pas à leurs légions. Ils forment des intendants, des diplomates et des juges militaires. Les ateliers de Veyr sont réputés pour leurs alliages et leurs équipements conventionnels. La Maison demeure divisée sur la question de l’obéissance : faut-il servir le trône sans réserve, ou défendre les droits de ses vassaux même contre le souverain ?"
+   "history": "Les chroniqueurs de Veyr attribuent l’unification de leur monde à Varka la Vigie. Avant la redécouverte des Portes, sa forteresse aurait soutenu siège après siège. Ses héritiers réunirent leurs compagnies sous un même commandement.",
+   "about": "À Veyr, on forme des intendants, des diplomates et des juges militaires. Les ateliers sont réputés pour leurs alliages. Mais une question divise encore les Varkhan. Quand les droits de leurs vassaux sont en jeu, jusqu’où doivent-ils obéir au trône ?"
   },
   {
    "id": "sereim",
@@ -34,7 +36,8 @@
    "home": "Halys",
    "motto": "Toute porte a son prix, toute parole sa valeur.",
    "description": "Les premiers Sereïm protégèrent les caravanes d’Halys et établirent des maisons de dépôt autour des arches de passage. Sous Séréna I, leur fortune devint un instrument d’unification commerciale. La famille fut longtemps méprisée par des lignées qui jugeaient son origine trop marchande ; aujourd’hui encore, certains adversaires affectent de croire qu’une couronne achetée par des prêts ne saurait valoir une couronne gagnée par les armes.",
-   "about": "À Halys, les contrats sont lus à voix haute devant les témoins et conservés dans les archives de la cour. On célèbre les bonnes affaires autant que les victoires militaires. La famille entretient des salons où les artistes et les savants rencontrent des mécènes. Sa proximité avec la Guilde du Commerce ne lui confère pas d’autorité sur cette institution indépendante."
+   "history": "Les premiers Sereïm protégeaient les caravanes d’Halys. Autour des arches de passage, ils ouvrirent des maisons de dépôt. Sous Séréna I, leur fortune contribua à unifier le commerce. À la cour, certains se demandent encore ce que vaut une couronne acquise à force de prêts.",
+   "about": "À Halys, on lit les contrats à voix haute devant témoins avant de les confier aux archives de la cour. Dans les salons où artistes et savants rencontrent leurs mécènes, on célèbre les bonnes affaires avec autant de faste que les victoires. La Guilde du Commerce, proche des Sereïm, reste indépendante."
   },
   {
    "id": "aelys",
@@ -46,7 +49,8 @@
    "home": "Astréa",
    "motto": "Ce qui nous dépasse nous oblige.",
    "description": "Les Aelys descendirent, selon leurs propres annales, des gardiens qui préservèrent les sanctuaires d’Astréa durant l’isolement. Plusieurs de leurs ancêtres contribuèrent à établir les cérémonies de la Concorde. Ils ont souvent exercé leur influence par les études religieuses, l’hospitalité des pèlerins, la justice et les médiations.",
-   "about": "Les Aelys ne professent pas tous la même foi. Les disciples de Naëra dominent une partie des chapelles ; ceux d’Éren conservent leurs propres écoles ; des savants attachés à la tradition d’Ilyr ont parfois trouvé refuge à Astréa. Cette diversité fit la grandeur de leur cour autant qu’elle provoqua ses divisions pendant les croisades."
+   "history": "Selon leurs annales, les Aelys descendent des gardiens qui préservèrent les sanctuaires d’Astréa durant l’Isolement. Leurs ancêtres contribuèrent à établir les cérémonies de la Concorde. De l’accueil des pèlerins à la médiation entre les Maisons, ils firent de l’hospitalité un art de gouvernement.",
+   "about": "Les disciples de Naëra ont leurs chapelles à Astréa, ceux d’Éren leurs écoles. Les savants d’Ilyr y ont parfois trouvé refuge. Cette diversité fit la grandeur de la cour des Aelys et la divisa pendant les croisades."
   },
   {
    "id": "kryos",
@@ -58,7 +62,8 @@
    "home": "Kareth",
    "motto": "Comprendre pour transmettre.",
    "description": "Kryos tire sa noblesse de la protection des ateliers de Kareth. Les traditions familiales attribuent à ses premiers savants la maîtrise des propriétés de la Nacre noire. Que cette priorité historique soit contestée à Halys ne diminue pas le rôle considérable joué par Kareth dans la renaissance des passages.",
-   "about": "Les princes de Kryos recherchent les compétences et l’innovation. Leurs cours reçoivent des artisans, des médecins, des ingénieurs et des chercheurs venus de tous les mondes. Une partie des lignées reconnaît Ilyr comme maître spirituel ; d’autres considèrent que la science ne doit être subordonnée à aucune révélation."
+   "history": "La Maison Kryos doit sa noblesse à la protection des ateliers de Kareth. Selon la tradition familiale, ses savants furent les premiers à maîtriser les propriétés de la Nacre noire. Les chroniques d’Halys leur disputent cet honneur.",
+   "about": "À la cour de Kareth se croisent des artisans, des médecins, des ingénieurs et des chercheurs de tous les mondes. Certaines branches de la famille reconnaissent en Ilyr un maître spirituel. D’autres défendent l’indépendance de la science à l’égard de toute révélation."
   },
   {
    "id": "ordan",
@@ -70,7 +75,8 @@
    "home": "Orvane",
    "motto": "L’horizon n’est pas une frontière.",
    "description": "Les Ordan descendent de familles insulaires et de capitaines qui explorèrent les arches dispersées sur Orvane. Leurs seigneurs se plaisent à rappeler que beaucoup de leurs ancêtres n’étaient pas nés nobles : ils avaient rassemblé des équipages, trouvé des routes et protégé des établissements isolés.",
-   "about": "L’accueil des nouveaux venus et la conquête de terres inconnues constituent le cœur de leur légende. Cependant, toutes les familles d’Orvane ne partagent pas les mêmes ambitions. Certaines veulent bâtir des cités paisibles, d’autres établir des postes de passage et d’autres encore cherchent à s’émanciper de toute tutelle extérieure."
+   "history": "Les Ordan descendent de familles insulaires et de capitaines qui explorèrent les arches d’Orvane. Leurs seigneurs aiment à rappeler que nombre de leurs ancêtres gagnèrent leurs titres en rassemblant des équipages, en ouvrant des routes et en protégeant des communautés isolées.",
+   "about": "L’accueil des voyageurs et la conquête de terres inconnues nourrissent la légende des Ordan. Sur l’avenir d’Orvane, les familles se divisent. Les unes rêvent de cités paisibles, les autres de comptoirs aux confins des mondes connus. Certaines cherchent déjà à s’affranchir de toute tutelle."
   }
  ],
  "systems": [
@@ -160,7 +166,7 @@
    "tag": "Le monde des moissons",
    "localResources": "Céréales et autres vivres des plaines cultivées.",
    "system": "Meros",
-   "description": "Monde principal et berceau du titre ducal. Ses grandes cités, ses plaines et ses réserves lui permettent de soutenir de nombreuses communautés. Sa prospérité dépend des débouchés commerciaux et de la capacité des autres mondes à fournir les équipements dont il a besoin."
+   "description": "Les plaines de Meros nourrissent les grandes cités du berceau ducal des Valdrenn. Ses réserves font vivre bien des communautés. Pour écouler les récoltes et se procurer le matériel qui leur manque, les habitants comptent sur le commerce avec les autres mondes."
   },
   {
    "id": "ilyne",
@@ -168,7 +174,7 @@
    "tag": "Le monde des vergers",
    "localResources": "Fruits des vergers et plantes médicinales.",
    "system": "Meros",
-   "description": "Planète tempérée, plus modeste que Meros, dont les habitants cultivent des fruits, des plantes médicinales et des denrées recherchées dans les cours. Ses communautés conservent de nombreuses traditions d’hospitalité. Les échanges avec les savants et les marchands offrent des perspectives de prospérité à ceux qui y établiraient une Maison."
+   "description": "Sous le climat tempéré d’Ilyne, les vergers donnent des fruits recherchés à la cour. Les habitants cultivent aussi des plantes médicinales. Une Maison qui prend racine ici hérite d’une longue tradition d’hospitalité et peut nouer des liens précieux avec savants et marchands."
   },
   {
    "id": "ronce",
@@ -176,7 +182,7 @@
    "tag": "Le monde des terres rouges",
    "localResources": "Matériaux de construction et matières premières pour les ateliers des plateaux rouges.",
    "system": "Meros",
-   "description": "Les plateaux arides de Ronce recèlent des matériaux utiles aux constructions et aux ateliers. Les ressources agricoles y sont limitées. Les familles de Ronce doivent donc négocier leurs approvisionnements, et le contrôle de leurs débouchés miniers peut devenir un enjeu entre mécènes et voisins."
+   "description": "Sur les hauts plateaux de Ronce, la terre rouge fournit aux bâtisseurs et aux artisans de quoi travailler. Peu de cultures résistent à l’aridité. Les familles doivent négocier leurs provisions et veiller sur les débouchés de leurs mines, que convoitent parfois voisins et mécènes."
   },
   {
    "id": "selas",
@@ -184,7 +190,7 @@
    "tag": "Le monde des eaux froides",
    "localResources": "Poissons des mers froides.",
    "system": "Meros",
-   "description": "Les archipels et les mers de Sélas nourrissent des communautés de pêcheurs et de transporteurs. Ses habitants entretiennent des liens étroits avec les ports de Meros. Plusieurs traditions revendiquent la garde d’anciennes stations de communication situées sur ses côtes ; leur véritable fonction demeure discutée."
+   "description": "Dans les archipels de Sélas, pêcheurs et transporteurs vivent au rythme des échanges avec les ports de Meros. Plusieurs traditions se disputent la garde des anciennes stations de communication qui jalonnent les côtes. À quoi servaient-elles vraiment ? La question demeure ouverte."
   },
   {
    "id": "veyr",
@@ -192,7 +198,7 @@
    "tag": "Le monde des vigies",
    "localResources": "Production industrielle. Les domaines importent des vivres.",
    "system": "Veyr",
-   "description": "Berceau ducal. Les forteresses historiques et les grandes écoles de service y perpétuent la mémoire des anciens conflits. L’importation de vivres demeure nécessaire à ses domaines industriels et à ses légions."
+   "description": "Dans les forteresses et les grandes écoles de service de Veyr, berceau des Varkhan, le souvenir des anciens conflits reste vif. Pour nourrir ses légions et les habitants de ses domaines industriels, ce monde dépend des vivres venus d’ailleurs."
   },
   {
    "id": "dravenn",
@@ -200,15 +206,15 @@
    "tag": "Le monde des forges",
    "localResources": "Minerais et alliages issus des forges.",
    "system": "Veyr",
-   "description": "Un monde riche en matières minérales et marqué par de vastes complexes industriels. Les artisans et les intendants y jouent un rôle majeur. La production de ses alliages dépend du crédit, des installations et des échanges avec les écoles de Kareth."
+   "description": "De vastes complexes industriels s’étendent sur les terres riches en minerais de Dravenn. Pour que les forges produisent leurs alliages, artisans et intendants doivent réunir les crédits nécessaires, entretenir leurs installations et cultiver leurs liens avec les écoles de Kareth."
   },
   {
    "id": "ostel",
    "name": "Ostel",
    "tag": "Le monde des veilles",
-   "localResources": "Aucun gisement ni production de vivres répertoriés.",
+   "localResources": "Les relevés ne mentionnent ni gisement ni production de vivres.",
    "system": "Veyr",
-   "description": "Planète froide, peu densément établie, dont les installations de veille et les communautés de service occupent une place importante dans la tradition du système. Les habitants attendent de leurs protecteurs des moyens de subsistance et une reconnaissance des obligations qu’ils ont acceptées. Ses anciennes archives pourraient éclairer les engagements pris au temps de la Révolte des Bannières."
+   "description": "Sur ce monde froid et peu peuplé, des communautés assurent la veille. Elles attendent de leurs protecteurs de quoi vivre et la reconnaissance des charges qu’elles ont acceptées. Les archives d’Ostel pourraient éclairer les promesses échangées au temps de la Révolte des Bannières."
   },
   {
    "id": "halys",
@@ -216,7 +222,7 @@
    "tag": "Le monde des contrats",
    "localResources": "Marchandises échangées dans les cités de marché. Les productions locales restent à recenser.",
    "system": "Halys",
-   "description": "Berceau ducal. Les grandes cités de marché accueillent des ambassadeurs, des artistes, des créanciers et des mécènes. La richesse de leurs échanges dépend de la sécurité des routes et de la confiance accordée aux engagements."
+   "description": "Dans les cités marchandes d’Halys, berceau des Sereïm, les ambassadeurs côtoient les créanciers, les artistes et leurs mécènes. Pour que ces échanges prospèrent, il faut des routes sûres et des engagements auxquels chacun puisse se fier."
   },
   {
    "id": "nevane",
@@ -224,7 +230,7 @@
    "tag": "Le monde des entrepôts",
    "localResources": "Marchandises stockées et transformées dans les entrepôts.",
    "system": "Halys",
-   "description": "Planète aux plaines sèches et aux installations de stockage anciennes. Des familles y ont développé des activités de distribution et de transformation des marchandises. La maîtrise des réserves peut attirer aussi bien les investisseurs que les seigneurs désireux de garantir leurs approvisionnements."
+   "description": "Les vieux entrepôts de Névane se dressent au milieu des plaines sèches. Des familles y transforment les marchandises et les expédient. Leurs réserves intéressent les investisseurs autant que les seigneurs soucieux de ravitailler leurs domaines."
   },
   {
    "id": "caldris",
@@ -232,7 +238,7 @@
    "tag": "Le monde des sources",
    "localResources": "Eau douce et denrées cultivées autour des sources.",
    "system": "Halys",
-   "description": "Les rares bassins fertiles de Caldris produisent des denrées précieuses. Des communautés y préservent les droits ancestraux sur l’eau et les terres cultivées. Les contrats conclus avec les négociants d’Halys constituent une source de fortune autant que de différends lorsque les récoltes sont faibles."
+   "description": "Dans les rares bassins fertiles de Caldris, les communautés veillent sur leurs droits ancestraux à l’eau et à la terre. Les contrats conclus avec les négociants d’Halys peuvent faire leur fortune. Qu’une récolte vienne à manquer et les mêmes contrats deviennent sujets de querelle."
   },
   {
    "id": "astrea",
@@ -240,7 +246,7 @@
    "tag": "Le monde des sanctuaires",
    "localResources": "Les archives des sanctuaires ne recensent aucune ressource matérielle locale.",
    "system": "Astréa",
-   "description": "Berceau ducal. Ses cités de pierre claire abritent les grandes institutions historiques de la Première Parole, de la Voie intérieure et de l’Ascension. Les droits des sanctuaires ne se confondent pas avec les droits du seigneur du monde."
+   "description": "Les cités de pierre claire d’Astréa, berceau des Aelys, abritent les grandes institutions de la Première Parole, de la Voie intérieure et de l’Ascension. Les sanctuaires y conservent des droits distincts de ceux du seigneur du monde."
   },
   {
    "id": "lumea",
@@ -248,7 +254,7 @@
    "tag": "Le monde des lampes",
    "localResources": "Les chroniques des vallées ne recensent aucune ressource matérielle locale.",
    "system": "Astréa",
-   "description": "Une planète de vallées lumineuses et de communautés d’accueil, où de nombreux pèlerins séjournent avant de poursuivre leur chemin. Des confréries et des familles y entretiennent des maisons de repos et des archives. Le patronage de ses sanctuaires est un enjeu de prestige."
+   "description": "Dans les vallées lumineuses de Luméa, des familles et des confréries entretiennent des archives et des maisons de repos. Beaucoup de pèlerins y font halte avant de reprendre leur voyage. Le patronage d’un sanctuaire est ici un grand honneur."
   },
   {
    "id": "sepale",
@@ -256,7 +262,7 @@
    "tag": "Le monde des jardins silencieux",
    "localResources": "Plantes des jardins entretenus par les herboristes.",
    "system": "Astréa",
-   "description": "Un monde aux établissements dispersés et aux traditions de retraite. Les herboristes, les médecins et les maîtres spirituels y ont noué des relations anciennes. Ses ressources et ses usages offrent un terrain de coopération entre la Guilde des Sciences et les communautés religieuses, mais les droits d’étude de certains vestiges demeurent discutés."
+   "description": "On vient chercher le silence dans les jardins de Sépale. De longue date, herboristes, médecins et maîtres spirituels y partagent leurs savoirs. La Guilde des Sciences et les communautés religieuses ont tout intérêt à poursuivre ces échanges, même si le droit d’étudier certains vestiges reste contesté."
   },
   {
    "id": "kareth",
@@ -264,7 +270,7 @@
    "tag": "Le monde des ateliers",
    "localResources": "Matériaux travaillés par les ateliers. Leurs gisements d’origine restent à recenser.",
    "system": "Kareth",
-   "description": "Berceau ducal. Les ateliers et les écoles savantes entretiennent des connaissances spécialisées sur les portes et les matériaux. Les maîtres des Sciences cherchent à préserver leur autonomie envers les détenteurs des terres et leurs mécènes."
+   "description": "Dans les ateliers et les écoles de Kareth, berceau des Kryos, on étudie les Portes du Ciel et les propriétés des matériaux. Les maîtres des Sciences défendent leur indépendance auprès des seigneurs qui possèdent les terres et des mécènes qui financent leurs travaux."
   },
   {
    "id": "nacrel",
@@ -272,7 +278,7 @@
    "tag": "Le monde des filons",
    "localResources": "Gisements attestés de Nacre noire. Leur abondance reste à établir.",
    "system": "Kareth",
-   "description": "Un monde minéral où des gisements de Nacre noire sont attestés. Leur exploitation exige des moyens importants et des accords entre détenteurs de droits, ateliers et négociants. Les revenus associés à cette matière convoitée rendent le titre de Nacrel particulièrement sensible. La reconnaissance des droits ne préjuge pas de l’abondance réelle des réserves."
+   "description": "Combien de Nacre noire dort encore sous la roche de Nacrel ? La richesse des filons reste incertaine, mais les revenus qu’on en espère suffisent à faire convoiter le titre. Pour les exploiter, il faut réunir des moyens considérables et s’entendre avec les détenteurs des droits, les ateliers et les négociants."
   },
   {
    "id": "tessyr",
@@ -280,7 +286,7 @@
    "tag": "Le monde des relevés",
    "localResources": "Vestiges et inscriptions à l’étude. Aucun gisement matériel répertorié.",
    "system": "Kareth",
-   "description": "Une planète sèche, aux sites d’étude dispersés, dont les vestiges contiennent des inscriptions encore mal comprises. Les cartographes y recherchent des traces de correspondances oubliées. Les communautés locales, les chercheurs et les protecteurs des sites doivent s’entendre sur les usages et les conditions d’accès."
+   "description": "Dans les vestiges épars de ce monde aride, les cartographes tentent de déchiffrer des inscriptions dans l’espoir de retrouver des liaisons oubliées. L’accès à chaque site se négocie entre les communautés locales, les chercheurs et ceux qui en assurent la garde."
   },
   {
    "id": "orvane",
@@ -288,15 +294,15 @@
    "tag": "Le monde des horizons",
    "localResources": "Approvisionnements transitant par les ports. Les matières produites sur place restent à recenser.",
    "system": "Orvane",
-   "description": "Berceau ducal. Ses ports accueillent des capitaines, des passeurs, des savants et des chevaliers de l’Aube. Ses communautés cultivent la mémoire des voyages autant que celle des refuges qui protégèrent les pèlerins durant les croisades."
+   "description": "Capitaines, Passeurs, savants et chevaliers de l’Aube se croisent dans les ports d’Orvane, berceau des Ordan. Les récits de voyage s’y mêlent au souvenir des refuges qui protégèrent les pèlerins durant les croisades."
   },
   {
    "id": "velune",
    "name": "Vélune",
    "tag": "Le monde des marées",
-   "localResources": "Ravitaillement des navires dans les cités littorales. Sa composition reste à recenser.",
+   "localResources": "Les cités du littoral ravitaillent les navires. Le détail des provisions reste à établir.",
    "system": "Orvane",
-   "description": "Une petite planète aux eaux sombres et aux cités littorales, dont les activités sont étroitement liées au transport et au ravitaillement des navires. Les familles de Vélune entretiennent une tradition de service des compagnies d’exploration. Elles peuvent chercher à faire reconnaître leurs propres droits plutôt que de n’être que les dépendances des grands ports."
+   "description": "Au bord des eaux sombres de Vélune, les cités vivent du transport et du ravitaillement des navires. Depuis longtemps au service des compagnies d’exploration, les familles de ce petit monde peuvent revendiquer leurs propres droits face aux grands ports."
   },
   {
    "id": "asterne",
@@ -304,7 +310,7 @@
    "tag": "Le monde des vents",
    "localResources": "Ressources industrielles modestes, dont la nature reste à préciser.",
    "system": "Orvane",
-   "description": "Planète aux grands espaces venteux et aux établissements isolés. Ses habitants disposent de ressources industrielles modestes et de traditions d’accueil des voyageurs. Les explorateurs qui cherchent à gagner les confins y trouvent des partenaires, sous réserve d’établir clairement les obligations de leurs entreprises."
+   "description": "Sur les vastes étendues battues par les vents d’Asterne, les communautés isolées ont gardé le sens de l’hospitalité. Leurs ressources industrielles sont modestes. Les explorateurs en route vers les confins peuvent y trouver des alliés, à condition de s’entendre sur ce que chacun doit aux autres."
   },
   {
    "id": "solance",
@@ -312,7 +318,7 @@
    "tag": "Le monde des chambres",
    "localResources": "Produits de l’artisanat et marchandises de la capitale.",
    "system": "Solance",
-   "description": "La planète principale accueille la capitale impériale. Ses établissements vivent du service des institutions, des échanges, du commerce, de l’artisanat et du patronage culturel. Les cours des délégations y rivalisent de faste. Le seigneur qui reçoit une charge impériale n’acquiert pas pour autant la propriété de la planète."
+   "description": "À Solance, les délégations rivalisent de faste. La capitale impériale fait vivre artisans et marchands, serviteurs des institutions et artistes soutenus par leurs mécènes. Même la plus haute charge impériale ne confère à son titulaire aucun droit de propriété sur la planète."
   },
   {
    "id": "clairval",
@@ -320,7 +326,7 @@
    "tag": "Le monde des délégations",
    "localResources": "Les archives des domaines de fondation ne recensent aucune ressource matérielle locale.",
    "system": "Solance",
-   "description": "Un monde tempéré du même système où se trouvent des établissements d’accueil, des domaines de fondation et des terres dont les anciennes affectations doivent être distinguées des droits de la couronne. Des familles, des corporations et des communautés y entretiennent des maisons de repos ou de travail. Les modalités de reconnaissance de son titre et les usages de ses installations font l’objet de dispositions particulières, conservées aux archives impériales."
+   "description": "Sur les terres tempérées de Clairval, familles, corporations et communautés accueillent les délégations dans leurs maisons de repos et de travail. Les anciennes affectations des domaines de fondation restent distinctes des droits de la Couronne. Les archives impériales précisent les conditions de reconnaissance du titre et les usages de ces lieux."
   },
   {
    "id": "teras",
@@ -328,7 +334,7 @@
    "tag": "Le monde des prétendants",
    "localResources": "Terres fertiles. Les récoltes précises restent à recenser.",
    "system": "Teras",
-   "description": "La planète principale possède des terres fertiles et des établissements associés au transit. Elle conserve les actes de plusieurs générations de seigneurs. L’état présent des titres, des protections et des prétentions doit être établi par les autorités compétentes ; les anciennes complaintes ne peuvent en tenir lieu."
+   "description": "Entre ses terres fertiles et ses relais de transit, Teras conserve les actes de plusieurs générations de seigneurs. Les anciennes complaintes racontent leurs prétentions. Il appartient aux autorités compétentes d’établir quels titres et quelles protections demeurent en vigueur."
   },
   {
    "id": "marn",
@@ -336,7 +342,7 @@
    "tag": "Le monde des anciennes bornes",
    "localResources": "Vivres des communautés agricoles et produits des ateliers de service.",
    "system": "Teras",
-   "description": "Plus petit que Teras, Marn abrite des communautés agricoles et des ateliers de service. Certaines familles y revendiquent des engagements conclus durant les années de fermeture des portes. Les protections offertes par les Maisons voisines peuvent se révéler précieuses, mais les habitants se méfient des promesses qui ne précisent pas ce qu’elles exigent en retour."
+   "description": "Dans les fermes et les ateliers de Marn, certaines familles invoquent encore les accords conclus au temps des Portes closes. La protection des Maisons voisines leur serait précieuse. Avant d’accepter, les habitants veulent savoir ce qu’on leur demandera en retour."
   },
   {
    "id": "neris",
@@ -344,7 +350,7 @@
    "tag": "Le monde du retour",
    "localResources": "Vivres produits par les établissements dispersés.",
    "system": "Neris",
-   "description": "Ses premiers relevés publics décrivent des établissements dispersés et des activités liées à la production de vivres et à l’accueil des compagnies. Les habitants n’ont pas tous la même conception de leur avenir au sein de l’Imperium. Les chroniqueurs attendent les actes qui permettront de reconnaître les dignités et les engagements conclus avec leurs protecteurs."
+   "description": "Les premiers relevés de Neris décrivent des communautés dispersées qui produisent des vivres et accueillent les compagnies. Les habitants s’interrogent sur leur avenir dans l’Imperium. Les chroniqueurs attendent encore les actes qui permettront d’établir les dignités et les engagements pris avec leurs protecteurs."
   },
   {
    "id": "vespera",
@@ -352,7 +358,7 @@
    "tag": "Le monde des archives nocturnes",
    "localResources": "Aucun gisement de Nacre noire attesté.",
    "system": "Neris",
-   "description": "Planète froide, peu accessible aux voyageurs dépourvus de moyens locaux, où des relevés signalent des vestiges et des inscriptions dont la signification demeure incertaine. Les écoles de Kareth et les chapitres de l’Aube sollicitent de nouvelles autorisations d’étude. Les défenseurs de la Première Parole demandent que les objets retrouvés soient préservés avant d’être transportés. L’existence de gisements de Nacre noire n’y est pas attestée."
+   "description": "Il est difficile de parcourir Vespéra sans aide locale. Sur ce monde froid, les inscriptions relevées parmi les vestiges gardent leur mystère. Les écoles de Kareth et les chapitres de l’Aube sollicitent de nouvelles autorisations d’étude. Les défenseurs de la Première Parole demandent que l’on protège les objets retrouvés avant de les transporter."
   }
  ],
  "jobs": [

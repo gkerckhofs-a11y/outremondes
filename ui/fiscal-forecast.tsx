@@ -7,7 +7,7 @@ export async function FiscalForecast({a}:{a:Actor}) {
   if (!view) return null
   return <section id="prevision-fiscale"><Panel title={'Prévision du cycle '+view.cycle}>
     <p>{view.enabled ? 'D’après les titres, le contrôle des fiefs et les actes actuellement reconnus.' :
-      'Le prélèvement féodal est désactivé pour la prochaine ouverture.'}</p>
+      'Aucun impôt féodal ne sera prélevé à l’ouverture du prochain cycle.'}</p>
     <ul className="eco-list"><li><span>Impôt féodal à recevoir</span><strong>{view.receivable} C</strong></li>
       <li><span>Impôt féodal à verser</span><strong>{view.payable} C</strong></li></ul>
     {!view.pacts.length && <p>Aucun droit fiscal direct reconnu pour votre Maison.</p>}

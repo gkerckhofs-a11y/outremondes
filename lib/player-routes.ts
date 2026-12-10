@@ -39,7 +39,7 @@ export const destinations = [
   {
     id: 'court',
     label: 'Vie impériale',
-    short: 'Impérium',
+    short: 'Imperium',
     href: '/jeu/vie-imperiale',
     icon: 'M2 8l10-6 10 6z M5 10v8m5-8v8m4-8v8m5-8v8 M2 21h20',
   },

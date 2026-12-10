@@ -13,7 +13,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
       <Page
         title="Rejoindre l’Imperium"
         kicker="Inscription gratuite"
-        intro={invitationOnly() ? 'La Régie doit autoriser votre adresse e-mail avant l’inscription. Vous devrez ensuite confirmer cette adresse.' : suite === '/fondation' ? "Après confirmation de votre adresse et connexion, vous pourrez commencer la fondation de votre Maison." : suite === '/maisons' ? "Après confirmation de votre adresse et connexion, choisissez une Maison dans l’annuaire pour déposer votre candidature." : "Créez votre compte, puis confirmez votre adresse grâce au lien reçu par e-mail."}
+        intro={invitationOnly() ? 'L’inscription se fait sur invitation. Utilisez l’adresse électronique autorisée par la Régie, puis confirmez-la.' : suite === '/fondation' ? "Confirmez votre adresse électronique et connectez-vous pour fonder votre Maison." : suite === '/maisons' ? "Confirmez votre adresse électronique et connectez-vous pour proposer votre candidature à une Maison." : "Pour confirmer votre inscription, suivez le lien que vous recevrez par e-mail."}
       >
         <div className="narrow">
           <Panel>
@@ -32,7 +32,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
                 <span>
                   J’accepte les{' '}
                   <a href="/conditions" target="_blank">
-                    conditions du pilote
+                    conditions de participation
                   </a>{' '}
                   et j’ai lu les informations sur la{' '}
                   <a href="/confidentialite" target="_blank">
@@ -53,7 +53,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
     )
   if (path === 'connexion')
     return (
-      <Page title="Se connecter" kicker="Accès au portail">
+      <Page title="Se connecter" kicker="Les Complaintes d’Outreciel">
         <div className="narrow">
           <Panel>
             <Form action="connexion" back="/connexion" values={{ suite }}>
@@ -101,8 +101,8 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
       <div className="narrow">
         <Panel>
           {verify && <p>{q.jeton
-            ? 'Cliquez ci-dessous pour valider votre adresse. Vous pourrez ensuite vous connecter.'
-            : 'Ouvrez le dernier e-mail de confirmation d’Outreciel, suivez son lien puis cliquez sur « Confirmer mon adresse ». Si vous ne le trouvez pas, vérifiez les courriers indésirables ou demandez un nouveau lien ci-dessous.'}</p>}
+            ? 'Confirmez votre adresse pour pouvoir vous connecter.'
+            : 'Dans le dernier e-mail d’Outreciel, suivez le lien et choisissez « Confirmer mon adresse ». Si le message est introuvable, vérifiez vos courriers indésirables ou demandez un nouveau lien.'}</p>}
           {q.jeton && (verify || reset) ? (
             <Form
               action={verify ? 'confirmer' : 'réinitialiser'}

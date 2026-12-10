@@ -107,8 +107,9 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
     if (!await auraBalance(db, a, p.id)) return <Panel title="Clôture du Nexus"><Empty>La démarche est indisponible.</Empty></Panel>
     const deathRequest = await ownDeathRequest(db, a, p.id)
     return <Panel title="Décès du personnage et clôture du Nexus">
-        <p>Une mention « décédé » sur la fiche est descriptive. Seule une demande explicite suivie d’une validation motivée par la Régie reconnaît le décès.</p>
-        <p>Une fois reconnu, le décès clôt le Nexus : l’Aura restante retourne au Souffle, les récompenses acquises mais non versées sont perdues. Une mise déjà déposée reste valable pour le scrutin en cours. Les biens et les titres suivent leurs procédures propres.</p>
+        <p>Pour faire reconnaître le décès de votre personnage, adressez une demande à la Régie. Elle motivera sa décision. La mention « décédé » sur la fiche ne suffit pas à clore le Nexus.</p>
+        <p>Si la Régie reconnaît le décès, le Nexus se ferme. L’Aura disponible retourne au Souffle. Les récompenses acquises qui n’ont pas encore été versées sont perdues.</p>
+        <p>Les mises déjà déposées restent valables pour le scrutin en cours. Les biens et les titres suivent leurs propres règles de transmission.</p>
         {deathRequest?.state==='requested' ? <>
           <p>Demande envoyée le {new Date(deathRequest.requested_at).toLocaleString('fr-BE')} · en attente de décision.</p>
           <Form action="aura-deces" back={characterHref('identite', 'cloture')} values={{operation:'retirer',personne:p.id}}>
@@ -137,8 +138,8 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
     return <>
       {!aura && <Panel title="Mon Aura"><Empty>Le registre de l’Aura est indisponible.</Empty></Panel>}
       {aura && <Panel title="Mon Aura">
-        <p><strong>{aura.available} points d’Aura disponibles</strong> · {aura.reserved} réservés · {aura.total} au total</p>
-        <p>Votre Aura mesure les actes que votre personnage peut engager. Les autres joueurs ne voient pas votre solde.</p>
+        <p><strong>{aura.available} {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</strong> · {aura.reserved} {aura.reserved === 1 ? 'réservé' : 'réservés'} · {aura.total} au total</p>
+        <p>Vous engagez votre Aura au fil de vos actes. Votre solde reste confidentiel.</p>
         {process.env.OUTRECIEL_V51_EDITORIAL === '1' &&
           <p><a href="/bibliotheque/monde-10">Lire le Livre du Nexus</a></p>}
         {radiance && <p>Rayonnement publié : <strong>{radiance.tier}</strong> · cycle {radiance.cycle},
@@ -152,9 +153,9 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
           </li>)}</ul> : <p>Aucune opération pour le moment.</p>}
         </details>
       </Panel>}
-      {aura && <Panel title="Mes engagements ouverts">
+      {aura && <Panel title="Mes engagements en cours">
         {reserves.length ? <ul className="personal-register">{reserves.map(entry => <li key={entry.reference}>
-          <strong>{entry.amount} points réservés</strong> · {new Date(entry.created_at).toLocaleDateString('fr-BE')}
+          <strong>{entry.amount} {Number(entry.amount) === 1 ? 'point réservé' : 'points réservés'}</strong> · {new Date(entry.created_at).toLocaleDateString('fr-BE')}
           <small>Référence · {entry.reference}</small>
         </li>)}</ul> : <Empty>Aucune réservation d’Aura en cours.</Empty>}
       </Panel>}
@@ -280,7 +281,7 @@ export async function Recruiting({ a }: { a: Actor }) {
               <details className="record" key={x.id}>
                 <summary>Inviter chez {x.name}</summary>
                 <Form action="inviter" back="/recrutement" values={{ maison: x.id }}>
-                  <Input name="email" label="Adresse réservataire (facultative)" type="email" />
+                  <Input name="email" label="Adresse électronique de l’invité (facultative)" type="email" />
                   <Btn>Créer le lien</Btn>
                 </Form>
               </details>
@@ -322,7 +323,7 @@ export async function Help({ a, suivi, dataRequest = false }: { a: Actor | null;
     : []
   const receipt = suivi ? await helpReply(suivi) : null
   return (
-    <Page title="Aide et contact" kicker="Hors jeu">
+    <Page title="Aide et contact" kicker="Outreciel">
       <Panel title="Trouver sa place">
         <p>
           Vous venez seul ? Consultez les Maisons ouvertes au recrutement. Une candidature refusée
@@ -509,7 +510,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
     : []
   return (
     <Page title="Atelier de la bibliothèque" kicker="Contributions et relectures">
-      <nav className="reader-crumb"><a href="/bibliotheque/wiki">Rubriques du wiki</a></nav>
+      <nav className="reader-crumb"><a href="/bibliotheque/wiki">Encyclopédie des compétences</a></nav>
       {editing && writable && <div id="rédaction"><Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
         <Form
           action="édition"
@@ -523,8 +524,8 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
           }}
         >
           {selected ? (
-            <div><p>{selected.category}</p>
-              {passage && source && <p>Cette version sera lue dans l’ouvrage après validation. <a href={'/bibliotheque/' + passage.book + '#p' + source.index}>Relire le passage en contexte</a></p>}
+            <div><p>{wikiByCategory.get(selected.category)?.section ?? selected.category}</p>
+              {passage && source && <p>Après validation, ce texte paraîtra dans l’ouvrage. <a href={'/bibliotheque/' + passage.book + '#p' + source.index}>Relire le passage en contexte</a></p>}
               {picked && target && picked.base_version !== target.version && picked.version !== target.version &&
                 <details><summary>Comparer avec le texte actuellement publié</summary><p className="prose">{target.body}</p></details>}
             </div>
@@ -554,12 +555,12 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             {!(category && wikiByCategory.has(category)) && !(category==='Complainte' && complaintePrice) &&
               <Btn choice="proposer" quiet>Soumettre à relecture</Btn>}
           </div>
-          {category && wikiByCategory.has(category) && <p>Enregistrez un brouillon pour inviter des coauteurs ou des illustrateurs. Chaque nouvelle rédaction demande de nouvelles signatures.</p>}
-          {complaintePrice && (!category || category==='Complainte') && <p>Pour une complainte, enregistrez d’abord le brouillon. La parution officielle se confirme depuis la version enregistrée.</p>}
+          {category && wikiByCategory.has(category) && <p>Enregistrez un brouillon pour inviter des coauteurs ou des illustrateurs. À chaque révision, vos coauteurs devront signer de nouveau.</p>}
+          {complaintePrice && (!category || category==='Complainte') && <p>Enregistrez votre complainte en brouillon avant d’en demander la parution officielle.</p>}
         </Form>
       </Panel></div>}
-      {editing && !writable && <p className="panel">La rédaction de cette notice est indisponible pour votre personnage.</p>}
-      {q.edition && !picked && !editing && <p className="panel">Cette version vous est indisponible.</p>}
+      {editing && !writable && <p className="panel">Vous ne pouvez pas modifier cette notice.</p>}
+      {q.edition && !picked && !editing && <p className="panel">Vous n’avez pas accès à cette version.</p>}
       <Panel title="Versions accessibles">
         {!rr.length && <Empty>Aucune contribution.</Empty>}
         {await Promise.all(rr.map(async (e) => {
@@ -580,7 +581,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             ? await complainteRecognitionOptions(db,a.id,e.refs) : null
           return <details className="record" key={e.work + e.version} id={editionAnchor(e.work, e.version)} open={picked === e}>
             <summary>
-              {e.title} · v{e.version} · {e.state}
+              {e.title} · version {e.version} · {e.state}
               {draft && contributor && !contributor.accepted && ' · Signature demandée'}
               {draft && section && mayIllustrate && !isAuthor && ' · Invitation à illustrer'}
             </summary>
@@ -601,7 +602,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             </Form>}
             {section && draft && mayIllustrate && <Form action="édition" multipart back={back} values={values}>
               <EditionImageInput uploadChoice="déposer-fresques" />
-              {authors.some(author => author.accepted) && <p>L’ajout d’une fresque redemande les signatures déjà données.</p>}
+              {authors.some(author => author.accepted) && <p>Après l’ajout d’une fresque, les coauteurs devront signer à nouveau.</p>}
             </Form>}
             {section && draft && isAuthor && canWrite(e.category) && e.illustrations.map((image: EditionImage) =>
               <Form key={image.position} action="édition" back={back} values={{ ...values, position: image.position }}>
@@ -617,7 +618,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
                 <Btn choice="soumettre">{section ? 'Signer et soumettre cette version' : 'Soumettre cette version'}</Btn>
               </Form>
             )}
-            {price && !terms && isAuthor && draft && <p>La parution officielle attend l’ouverture de son barème.</p>}
+            {price && !terms && isAuthor && draft && <p>La parution officielle sera possible dès que le barème d’Aura sera en vigueur.</p>}
             {isAuthor && e.category==='Complainte' && e.state==='soumis' && <Form action="édition" back={back} values={values}>
               <Btn choice="retirer-soumission" quiet>Reprendre le brouillon</Btn>
             </Form>}
@@ -625,10 +626,10 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               aura_version:recognition.version,aura_points:recognition.points}}>
               <Select name="sujet" label="Personnage à reconnaître" items={recognition.people.map(p=>[p.id,p.name])} required/>
               <Area name="motif" label="Fait reconnu dans cette complainte" required/>
-              <label><input name="aura_accord" value="oui" type="checkbox" required/> Je confirme la reconnaissance de {recognition.points} point(s) d’Aura pour le cycle {recognition.cycle}.</label>
+              <label><input name="aura_accord" value="oui" type="checkbox" required/> Je confirme la reconnaissance de {recognition.points} {recognition.points === 1 ? 'point' : 'points'} d’Aura pour le cycle {recognition.cycle}.</label>
               <Btn choice="reconnaître-sujet">Reconnaître le sujet</Btn>
             </Form>}
-            {isAuthor && draft && !accepted && <p>La relecture s’ouvre quand tous les coauteurs ont signé la version.</p>}
+            {isAuthor && draft && !accepted && <p>La relecture commencera dès que tous les coauteurs auront signé cette version.</p>}
             {mayReview &&
               !isAuthor && !contributor && !e.illustrated &&
               e.state === 'soumis' && (

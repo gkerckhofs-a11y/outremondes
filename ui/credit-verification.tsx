@@ -9,7 +9,7 @@ export async function CreditVerification({ a, token }: { a: Actor; token: string
   return <Page title="Vérification d’une lettre de crédit">
     <Panel>
       <p>{covered ? 'Cette lettre couvre l’opération enregistrée.' : 'Cette lettre ne couvre pas l’opération enregistrée.'}</p>
-      <p>Le contrôle consulte la couverture de l’opération. Le paiement fait l’objet d’un acte distinct.</p>
+      <p>Cette vérification ne déclenche aucun paiement. Le versement exige un acte distinct.</p>
     </Panel>
   </Page>
 }

@@ -139,5 +139,5 @@ test('La Régie retire une annonce en urgence et informe l’organisateur et les
   await review(shared,4,'annuler','Un motif privé de recette.')
   assert.ok(!(await rpAgenda(pool(),f.other.id)).some(row=>row.event===shared))
   assert.equal((await rpAgenda(pool(),f.member.id)).find(row=>row.event===shared)?.state,'annulé')
-  assert.ok(await one(pool(),"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'La Régie a annulé ton rendez-vous%'",[f.lord.id]))
+  assert.ok(await one(pool(),"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'La Régie a annulé votre rendez-vous%'",[f.lord.id]))
 })

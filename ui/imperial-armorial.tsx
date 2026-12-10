@@ -67,7 +67,7 @@ export function ImperialArmorial({ books, atelier }: { books: Book[]; atelier: b
     <Page
       title="L’Armorial de l’Imperium"
       kicker="Grande Bibliothèque impériale"
-      intro="Une délégation arrive sous une bannière. Son blason vous permet de reconnaître la Maison qu’elle représente."
+      intro="Avant même que le héraut annonce une délégation, sa bannière vous dit quelle Maison s’avance."
     >
       <LibraryShelf
         bookNavigation={<BookNavigation books={books} />}

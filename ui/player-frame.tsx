@@ -71,7 +71,7 @@ export function PlayerFrame({
       <a href="/jeu/notifications">Notifications</a>
       <a href="/compte">Mon compte et déconnexion</a>
       <a href="/aide">Aide et contact</a>
-      <a href="/jeu/politique?vue=hrp">Échanges hors jeu</a>
+      <a href="/jeu/politique?vue=hrp">Échanges entre membres</a>
       {player.offices.map(([href, label]) => (
         <a key={href} href={href}>
           {label}
@@ -121,7 +121,7 @@ export function PlayerFrame({
                     ? 'Recherche'
                     : current === 'updates'
                       ? 'Notifications'
-                      : 'Hors jeu')}
+                      : 'Espace personnel')}
               </span>
             )}
           </nav>
@@ -154,7 +154,7 @@ export function PlayerFrame({
           <button autoFocus>Fermer</button>
         </form>
         <nav aria-label="Autres rubriques">{available.slice(mobileCount).map((d) => link(d))}</nav>
-        <h2>Hors jeu</h2>
+        <h2>Compte et assistance</h2>
         <nav aria-label="Compte et assistance">{personal}</nav>
       </dialog>
     </div>

@@ -27,10 +27,10 @@ export async function ProfessionalLearning({ p, cycle }: Desk) {
   const aff = await rows(db, "SELECT guild FROM pro_affiliations WHERE person=$1 AND state='active' AND principal", [p.id])
   const visible = await rows(db, "SELECT id,name FROM pro_players WHERE published OR house=$1 ORDER BY name,id", [p.house])
   const options = p.skills.filter(id => civilSkills.some(s => s.id === id)).map(id => [id, skillName(id)] as [string, string])
-  return <><Panel title="Mon parcours"><p>Vous disposez de <strong>{marks.filter(m => !m.spent).length} marque{marks.filter(m => !m.spent).length > 1 ? 's' : ''}</strong>. Une formation confirmée et trois marques gagnées sur trois cycles permettent une acquisition.</p>
+  return <><Panel title="Mon parcours"><p>Vous disposez de <strong>{marks.filter(m => !m.spent).length} marque{marks.filter(m => !m.spent).length > 1 ? 's' : ''}</strong>. Pour acquérir une compétence, confirmez votre formation et réunissez trois marques obtenues au cours de trois cycles distincts.</p>
     <p>Compétences civiles · {options.map(([, name]) => name).join(', ') || 'Aucune compétence reconnue'}</p>
     <details className="record"><summary>Métier actuel · {catalogue.jobs.find(j => j.id === p.profession)?.name || 'À renseigner'}</summary>
-      <p>Métier d’origine · {catalogue.jobs.find(j => j.id === (p.sheet.métier || p.profession))?.name || 'À renseigner'}. Les compétences acquises vous suivent dans votre parcours.</p>
+      <p>Métier d’origine · {catalogue.jobs.find(j => j.id === (p.sheet.métier || p.profession))?.name || 'À renseigner'}. Vous conservez vos compétences si vous changez de métier.</p>
       <Act op="métier" view="parcours" label="Enregistrer mon métier"><Select name="metier" label="Métier exercé" items={catalogue.jobs.map(j => [j.id, j.name])} value={p.profession || ''} required /></Act></details>
     {marks.length > 0 && <details className="record"><summary>Registre de mes marques</summary><ul>{marks.map(m => <li key={m.cycle}>Cycle {m.cycle} · {m.spent ? 'consommée en formation' : 'disponible'}</li>)}</ul></details>}
   </Panel>

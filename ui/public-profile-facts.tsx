@@ -8,21 +8,23 @@ import { Portrait, type R } from './shared'
 export function PublicProfileFacts({ p, preview = false }: { p: R; preview?: boolean }) {
   const status = lifeStatus({ life: p.vie || '', death: p.décès || '' })
   const age = dynastyAge(p.naissance, p.décès, p.vie)
+  const job = catalogue.jobs.find(j => j.id === p.profession)
   return <>
-    <Portrait id={p.portrait} name={p.nom}/>
+    {!preview && <Portrait id={p.portrait} name={p.nom}/>}
     {p.dyn_role && <p>{p.dyn_role}</p>}
     {p.dyn_bio && p.dyn_bio !== p.présentation && <p>{p.dyn_bio}</p>}
     {p.dyn_source && <small>{p.dyn_source}</small>}
     <dl className="dynasty-dates" aria-label="Chronologie du personnage">
-      <div><dt>{p.décès ? 'Âge au décès' : 'Âge en 612'}</dt><dd>{age == null ? 'Inconnu' : age + ' ans'}</dd></div>
-      <div><dt>Naissance (année RP)</dt><dd>{p.naissance || 'Non documentée'}</dd></div>
-      <div><dt>Décès (année RP)</dt><dd>{p.décès || 'Non documenté'}</dd></div>
+      <div><dt>{status.kind === 'deceased' ? 'Âge au décès' : 'Âge en 612'}</dt><dd>{age == null ? 'Inconnu' : age + (age === 1 ? ' an' : ' ans')}</dd></div>
+      <div><dt>Naissance</dt><dd>{p.naissance || 'Non documentée'}</dd></div>
+      {status.kind !== 'alive' && <div><dt>Décès</dt><dd>{p.décès || 'Non documenté'}</dd></div>}
     </dl>
     <p className={'dynasty-life dynasty-life-' + status.kind}>{status.label}</p>
     <p>
       {preview ? p.maison : <a href={'/maisons/' + p.house}>{p.maison}</a>}
       {p.lord && <> · {recognizedHouseTitle(p.title_house,p.title_act,p.title_rank,p.identity.formeAdresse)}</>}
-      {' · '}{catalogue.jobs.find(j => j.id === p.profession)?.name} {p.origine}
+      {job && <> · {job.name}</>}
+      {p.origine && <> · {p.origine}</>}
     </p>
     <IdentityDetails identity={p.identity}/>
   </>

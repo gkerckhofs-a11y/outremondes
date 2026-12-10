@@ -17,7 +17,7 @@ export async function PremiumOffice({ a, q }: { a: Actor; q: Record<string, stri
     Math.round((Number(counts?.joueurs) * scenario('joueurs', 100)) / 100) * scenario('prixIndividuel', 10000)
   return (
     <Page title="Abonnements" kicker="Administration">
-      <p>Au lancement, les deux offres sont gratuites. Aucun prestataire de paiement actif.</p>
+      <p>Au lancement, les deux offres sont gratuites. Aucun service de paiement n’est actif.</p>
       <Panel title="Coûts d’exploitation">
         <p>
           Maisons reconnues · {counts?.maisons}. Comptes avec un personnage actif siégeant dans une Maison ·{' '}
@@ -97,7 +97,7 @@ export async function PremiumOffice({ a, q }: { a: Actor; q: Record<string, stri
                     <td>{h ? 'Premium' : 'Gratuit'}</td>
                     <td>{i ? 'Premium' : 'Gratuit'}</td>
                     <td>{r.expansion ? 'Expansion possible' : 'Conservation'}</td>
-                    <td>{r.competences ? 'Avec compétence et mandat' : 'Vie RP et contributions'}</td>
+                    <td>{r.competences ? 'Avec compétence et mandat' : 'Vie de cour et contributions'}</td>
                   </tr>
                 )
               }),

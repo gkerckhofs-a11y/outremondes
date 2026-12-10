@@ -15,12 +15,12 @@ export async function intelligenceAuraTerms(db:Db) {
 
 export async function intelligenceAction(db:Db,a:Actor,f:Fields) {
   const agent=await visitor(db,a)
-  requireThat(await economyTest(db),'campagne','Cette intrigue appartient au pilote.')
+  requireThat(await economyTest(db),'campagne','Les missions de renseignement ne sont pas ouvertes pour cette campagne.')
   requireThat(agent.profession==='ECLAIREUR_COURTIER' && agent.skills.includes('RENSEIGNEMENTS'),'métier','La mission exacte relève de l’Espion / Contre-espion.')
   if(f.operation==='couverture'){
     await requireIndividualModule(db,'renseignement',Number(f.cycle))
     const signature=field(f,'signature',80)
-    requireThat(signature.length>=2 && !await one(db,"SELECT 1 FROM pro_players WHERE lower(name)=lower($1)",[signature]),'signature','Choisissez une signature de jeu distincte des noms du registre.')
+    requireThat(signature.length>=2 && !await one(db,"SELECT 1 FROM pro_players WHERE lower(name)=lower($1)",[signature]),'signature','Choisissez une signature de couverture distincte des noms du registre.')
     const old=await one(db,'SELECT signature FROM war_covers WHERE person=$1',[agent.id])
     requireThat(!old || old.signature===signature,'signature','La signature de couverture est déjà déposée.')
     const taken=await one(db,'SELECT person FROM war_covers WHERE lower(signature)=lower($1)',[signature])
@@ -39,7 +39,7 @@ export async function intelligenceAction(db:Db,a:Actor,f:Fields) {
     const signature=method==='nom'?null:method==='anonyme'?'Correspondant anonyme':cover!.signature
     const sent=await one(db,'SELECT signature FROM war_dispatches WHERE mission=$1 AND recipient=$2',[id,recipient.id])
     if(sent){requireThat(sent.signature===signature,'signature','Le rapport a déjà été transmis.');return}
-    const message=randomUUID(),body='Cycle '+previous!.cycle+' · '+previous!.army+' · '+name?.name+' · '+previous!.strength+' cohorte(s) au moment du relevé.'
+    const message=randomUUID(),body='Cycle '+previous!.cycle+' · '+previous!.army+' · '+name?.name+' · '+previous!.strength+(previous!.strength===1?' cohorte':' cohortes')+' au moment du relevé.'
     await db.query("INSERT INTO political_messages(id,author,recipient,title,body) VALUES($1,$2,$3,'Rapport daté de la Table de guerre',$4)",[message,a.id,recipient.account,body])
     await db.query('INSERT INTO war_dispatches VALUES($1,$2,$3,$4)',[message,id,recipient.id,signature])
     await notify(db,recipient.account,'Une missive confidentielle vous attend.')

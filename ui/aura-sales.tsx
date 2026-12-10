@@ -33,8 +33,8 @@ export async function AuraSalesDesk({person,cycle,points}: {
         <Select name="ressource" label="Contrepartie" items={[...resources.map(asset=>[asset,names[asset]] as [string,string]),
           ...(models.length ? [['objet','Objet personnel'] as [string,string]] : [])]} empty={null}/>
         <label>Quantité demandée<input name="prix" type="number" min={1} max={1_000_000} required/></label>
-        <Select name="depot" label="Dépôt demandé pour les ressources" items={worlds.map(w=>[w.id,w.name])} empty="Sans dépôt"/>
-        {models.length>0&&<Select name="modèle" label="Modèle demandé pour un objet" items={models.map(m=>[m.id,m.name])}/>}
+        <Select name="depot" label="Dépôt des ressources demandées" items={worlds.map(w=>[w.id,w.name])} empty="Sans dépôt"/>
+        {models.length>0&&<Select name="modèle" label="Modèle de l’objet demandé" items={models.map(m=>[m.id,m.name])}/>}
         <Decision name="accord" label="Je réserve ces points jusqu’à la décision sur l’offre ou au gel du cycle."/>
         <Btn>Proposer l’échange</Btn>
       </Form>

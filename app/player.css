@@ -226,7 +226,7 @@
     padding: 0.25rem 0;
   }
   .player-bottom-with-oracle {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: 1.17fr 1.2fr 1fr 1fr .88fr .75fr;
   }
   .player-bottom [aria-current] {
     box-shadow: inset 0 3px var(--gold);
@@ -235,7 +235,7 @@
     scroll-margin-bottom: 5rem;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 390px) {
   .player-bottom-with-oracle a,
   .player-bottom-with-oracle button {
     font-size: .68rem;

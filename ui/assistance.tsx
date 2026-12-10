@@ -52,10 +52,10 @@ export async function Assistance({a}:{a:Actor}){
           <Select name="origine" label="Dépôt de départ" items={names(sites.filter(s=>s.holder===m.house&&s.controller===m.house))} required/></>}
         {(cargo||kind==='prêt-groupe'||kind==='cession') && <Select name="destination" label={cargo?"Dépôt du bénéficiaire dans ce système ou un système adjacent":"Dépôt du bénéficiaire dans le même système"} items={names(sites.filter(s=>s.holder!==m.house&&s.controller===s.holder))} required/>}
         {kind.startsWith('prêt') && <Input type="number" name="echeance" label="Cycle de remboursement ou de fin de commandement" value={String(n+1)} required/>}
-        {kind==='prêt-groupe' && <p>Le titre, les frais et les pertes restent au prêteur. Le titulaire bénéficiaire commande sur place sous l’enveloppe du Conseil prêteur. Le commandement revient au prêteur à l’échéance sur la position des survivants.</p>}
+        {kind==='prêt-groupe' && <p>La Maison qui prête la garnison en conserve la propriété et assume les frais et les pertes. La Maison bénéficiaire commande sur place dans les limites fixées par le Conseil prêteur. À l’échéance, celui-ci reprend le commandement des survivants là où ils se trouvent.</p>}
         {cargo && <p>Fret à la charge de l’expéditeur · 1 C dans le système, 3 C pour une Porte directe. Les Passeurs réservent 1 N au départ. En attendant le passage, l’expéditeur peut rappeler sa cargaison.</p>}
         {kind==='prêt-matières' && <p>À l’échéance, le bénéficiaire finance le convoi de retour selon le même tarif. Le solde en matières reste dû en cas de blocus, de pénurie ou de dépôt complet.</p>}
-        {kind==='prêt-crédits' && <p>Le prêt est sans intérêt. À l’échéance le trésor rembourse le principal disponible. Le solde reste dû.</p>}
+        {kind==='prêt-crédits' && <p>Le prêt est sans intérêt. À l’échéance, le trésor rembourse le capital à hauteur des fonds disponibles. Le solde reste dû.</p>}
         <Area name="clauses" label="Engagements, garanties et conditions convenus" required/><Btn>Signer la proposition</Btn></Form></details>})}</Panel>}
     <Panel title="Registre des deux signatures">{!offers.length&&<Empty>Aucun engagement à consulter.</Empty>}
       {await Promise.all(offers.map(async p=>{
