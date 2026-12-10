@@ -48,7 +48,7 @@ import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import { publicPossessionExhibits } from '../lib/possession-qr'
 import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
 import { Scriptures } from './scriptures'
-import { scriptureSearchResults } from '../lib/scriptures'
+import { expandedScriptureSearchResults as scriptureSearchResults } from '../lib/sacred-edition'
 import {
   Form,
   Area,

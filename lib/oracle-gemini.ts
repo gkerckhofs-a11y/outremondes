@@ -192,11 +192,13 @@ const voiceDirections: Record<OracleVoiceMode,string> = {
   inconnu:'Reconnais la limite documentaire. La première ligne est l’aveu fourni par le serveur. Ajoute une réflexion liée à la question, sans prophétie.',
   documentaire:'Garde chaque fait fourni à sa place. Prolonge la réponse par une question de réflexion ouverte qui ne présuppose aucun fait supplémentaire.',
   mixte:'Garde chaque fait fourni à sa place. Relie-les au dilemme par des questions ouvertes portant sur une possibilité, sans en garantir la faisabilité.',
+  'lecture-scripturaire':'Explique les images et les idées des passages selon la question. S’il y a plusieurs traditions, relève leurs rapprochements et leurs différences. Énonce une lecture possible, sans discours attribué à un prophète, citation nouvelle, dogme, fait établi ou règle impériale. Les récits sont des paraboles et les chants communs sont des paroles collectives.',
+  'méditation-scripturaire':'Compose une méditation originale qui prolonge les images des passages cités. Interroge le dilemme du lecteur sans reprendre les passages ni présenter des paroles nouvelles comme prophétie, règle, fait ou révélation.',
 }
 const unknownLine = 'Les chroniques qui me sont confiées ne portent point cette réponse.'
 
 function voiceExamples({question,mode}:OracleVoiceRequest) {
-  const documentary = mode==='documentaire' || mode==='mixte'
+  const documentary = mode==='documentaire' || mode==='mixte' || mode==='lecture-scripturaire'
   const matched = /\b(guerre|conflit)\b/i.test(question ?? '') ? 'E01'
     : /\b(puissant|pouvoir|ambition|couronne)\b/i.test(question ?? '') ? 'E02'
     : /\b(amour|aura)\b/i.test(question ?? '') ? 'E04'
@@ -222,10 +224,13 @@ export async function voiceOracleGemini(config:GeminiConfig, request:OracleVoice
   transport = fetch, credentials = credentialsDefault):Promise<GeminiResult> {
   const {mode,question,facts}=request
   const documentary=mode==='documentaire' || mode==='mixte'
-  if (config.voice!==oracleVoiceVersion || (!question && !facts) || documentary!==Boolean(facts)) return {notSent:true}
+  const scriptural=mode==='lecture-scripturaire' || mode==='méditation-scripturaire'
+  const anchored=documentary || scriptural
+  if (config.voice!==oracleVoiceVersion || (!question && !facts) || anchored!==Boolean(facts)) return {notSent:true}
   const sources=facts?.sources ?? []
   const sourceIds=sources.map(source=>source.key)
-  if (sources.some(source=>!source.key || !source.fingerprint || source.available===false)) return {notSent:true}
+  if (sources.some(source=>!source.key || !source.fingerprint || source.available===false ||
+      scriptural && !source.key.startsWith('ecriture-'))) return {notSent:true}
   const protectedLines=facts?.lines ?? (mode==='inconnu' ? [unknownLine] : [])
   if (protectedLines.length>4 || facts && (!sources.length || !protectedLines.length) ||
       protectedLines.some(line=>line.length>500 || /[\p{C}<>@]|https?:|www\.|(?:\d[ .()+-]*){8}/iu.test(line))) return {notSent:true}
@@ -254,12 +259,13 @@ export async function voiceOracleGemini(config:GeminiConfig, request:OracleVoice
       payload.versets.length+anchors.length<3 || payload.versets.length+anchors.length>5 ||
       !payload.versets.every(line=>composedLine(line,350))) return {usage}
   const composed=payload.versets.map(line=>line.trim())
+  if (scriptural && composed.some(line=>/[«»“”"]|\b(?:ainsi parla|a prophétisé|il est écrit)\b/iu.test(line))) return {usage}
   if (documentary && !composed.every(line=>openReflection.test(line) &&
       !/\p{Lu}/u.test(line.slice(1)) && !factualPresupposition.test(line))) return {usage}
   const lines=[...protectedLines,...composed]
-  const literaryText=documentary ? composed : lines
+  const literaryText=anchored ? composed : lines
   if (new Set(lines.map(echoKey)).size!==lines.length || literaryText.join(' ').split(/\s+/u).length>145) return {usage}
   const hash=createHash('sha256').update(JSON.stringify([facts?.version,payload.titre.trim(),lines,sources])).digest('hex')
   const version=[oracleVoiceVersion,config.model,mode,anchors.length,hash].join(':')
-  return {usage,answer:{title:payload.titre.trim(),lines,sources,kind:documentary?'verset':'méditation',version}}
+  return {usage,answer:{title:payload.titre.trim(),lines,sources,kind:documentary || mode==='lecture-scripturaire' ? 'verset':'méditation',version}}
 }

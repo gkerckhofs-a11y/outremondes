@@ -28,7 +28,7 @@ test('Recherche et références tolèrent les accents sans toucher au canon',()=
     /Numérotation|incomplet|seize/)
 })
 
-test('L’édition demeure fermée hors recette et expose les liens de citation en recette',()=>{
+test('L’édition demeure fermée hors recette et préserve les ancres de citation en recette',()=>{
   const previous=process.env.OUTRECIEL_V51_EDITORIAL
   try {
     delete process.env.OUTRECIEL_V51_EDITORIAL
@@ -40,8 +40,9 @@ test('L’édition demeure fermée hors recette et expose les liens de citation 
       item.href === '/bibliotheque/ecritures#ilyr-2-1' && item.title.startsWith('Ilyr II, 1')))
     const markup=renderToStaticMarkup(Scriptures({q:{q:'profaner',tradition:'ilyr'}}))
     assert.match(markup,/Ilyr II, 1/)
-    assert.match(markup,/bibliotheque\/ecritures#ilyr-2-1/)
-    assert.doesNotMatch(markup,/naera-1-1/)
+    assert.match(markup,/id="ilyr-2-1"/)
+    assert.doesNotMatch(markup,/Lien de citation|Copier le lien de citation/)
+    assert.doesNotMatch(markup,/id="naera-1-1"/)
     const print=renderToStaticMarkup(Scriptures({q:{impression:'1',q:'profaner'}}))
     assert.match(print,/naera-1-1/)
     assert.match(print,/ilyr-4-4/)

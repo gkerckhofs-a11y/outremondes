@@ -1,0 +1,578 @@
+{
+  "edition": "souffle-integral-v1",
+  "volumes": [
+    {
+      "id": "naera",
+      "title": "Le Livre des Serments",
+      "chapters": [
+        {
+          "chapter": 5,
+          "title": "V. Du grenier et de la clef",
+          "verses": [
+            "Le gardien compta les sacs de grain et trouva que la réserve était grande ; il compta les bouches de sa maison et trouva que sa crainte était plus grande encore.",
+            "À la porte se tenaient trois voyageurs. Le premier portait un contrat, le deuxième une ancienne promesse, et le troisième ne portait rien.",
+            "Le gardien dit au premier : « Entre, car ta part est écrite. » Au deuxième : « Attends que l’on consulte les registres. » Au troisième, il ne dit rien.",
+            "Naëra, selon le récit des greniers, lui demanda à qui il avait juré de rendre compte de la clef qu’il portait à sa ceinture.",
+            "« À mon seigneur », répondit-il. « Et ton seigneur, à qui répond-il ? » Le gardien ne trouva point de nom à prononcer.",
+            "Elle lui montra les trois voyageurs et dit : « La mesure du juste partage commence par la connaissance de ce qui manque, non par le bruit des demandes. »",
+            "Ne vide pas les greniers pour la gloire d’un seul soir, si la faim doit revenir demain.",
+            "Ne conserve pas davantage le grain jusqu’à ce qu’il pourrisse, de peur qu’un autre en soit nourri.",
+            "Que l’intendant inscrive ce qu’il donne, ce qu’il garde et ce qu’il doit encore ; que la plume soit aussi fidèle aux absents qu’aux présents.",
+            "Si la réserve ne suffit point, appelle ceux qui en possèdent, et que nul ne déguise son abondance sous le nom de prudence.",
+            "Un secours promis ne nourrit personne avant d’être arrivé à la table.",
+            "La clef n’est pas sainte parce qu’elle ferme le grenier ; elle l’est dans la mesure où celui qui la porte se souvient de sa charge."
+          ]
+        },
+        {
+          "chapter": 6,
+          "title": "VI. De la demeure et de l’hommage",
+          "verses": [
+            "Lorsque les premières pierres d’une demeure sont posées, que l’on nomme aussi ceux qui auront le droit de s’y reposer.",
+            "Le toit protège autant la main qui l’a construit que le front qui porte le nom de la Maison.",
+            "Ne compte pas parmi tes fidélités celui dont tu n’as entendu que le silence.",
+            "Que l’hommage soit reçu devant des témoins, avec des paroles que celui qui s’incline et celui qui se tient debout puissent comprendre pareillement.",
+            "N’exige pas demain ce que tu n’as pas nommé aujourd’hui, sous prétexte que le serment fut prononcé avec ferveur.",
+            "Il est des Maisons dont les portes sont larges pour les ambassadeurs et étroites pour leurs propres compagnons.",
+            "Le maître d’une telle demeure ferait bien de demander aux pierres lesquelles portent le plus grand poids.",
+            "Si un vassal vient te demander protection, ne lui offre pas seulement un rappel de ses devoirs ; souviens-toi des tiens.",
+            "Si un seigneur te demande assistance, distingue la dette de la faveur, la faveur de l’amitié et l’amitié de la crainte.",
+            "Que le nom de tes ancêtres soit un rappel des responsabilités dont tu hérites, non un voile jeté sur celles que tu refuses.",
+            "Lorsque deux bannières se séparent, que l’on rende aux deux parties ce qui leur est dû et que les témoins gardent mémoire des paroles effectivement prononcées.",
+            "Car une demeure ne subsiste pas par la multitude des noms inscrits au-dessus de sa porte, mais par la fidélité des actes accomplis sous son toit."
+          ]
+        },
+        {
+          "chapter": 7,
+          "title": "VII. Des poids, des comptes et des dettes",
+          "verses": [
+            "Un marchand présenta deux balances au marché : l’une pour acheter et l’autre pour vendre. Toutes deux portaient le sceau de sa Maison.",
+            "Il prétendit que l’usage était ancien. Le scribe répondit : « L’ancienneté de la balance n’ajoute aucun poids au métal. »",
+            "Que le crédit circule selon les engagements reconnus ; que la dette ne grandisse pas dans l’ombre de mots que le débiteur n’a jamais acceptés.",
+            "L’homme qui tient un registre commun ne doit pas inscrire sa propre faim dans la colonne des besoins de tous.",
+            "Il est juste de rémunérer le travail ; il est injuste de nommer service ce que l’on exige sans en reconnaître le prix convenu.",
+            "Lorsque le tribut est dû, que le débiteur le sache avant l’échéance et que le collecteur puisse nommer le texte qui l’autorise.",
+            "Une main chargée de lever une contribution ne reçoit pas pour autant la garde de tous les biens qu’elle rencontre.",
+            "Que les dépenses communes soient comptées avant que le festin soit annoncé ; l’enthousiasme des convives ne remplit pas le trésor.",
+            "Si un débiteur sollicite un délai, écoute ses raisons ; si un créancier demande justice, écoute aussi les obligations qu’il a remplies.",
+            "La remise accordée avec le consentement de celui à qui l’on doit n’est pas un vol ; celle que s’accorde le débiteur à lui-même n’est pas une grâce.",
+            "Laisse dans le registre la trace de l’erreur et de sa correction, afin que le lecteur ne prenne pas le nouveau chiffre pour une vérité de toujours.",
+            "On reconnaît la probité d’un gardien des comptes lorsqu’il peut expliquer une petite dépense avec autant de soin qu’une grande."
+          ]
+        },
+        {
+          "chapter": 8,
+          "title": "VIII. De la couronne et des charges",
+          "verses": [
+            "Un prince demanda quelle offrande serait digne de la hauteur à laquelle il venait d’être élevé.",
+            "On lui présenta de l’or, des lames ouvragées, des étoffes et des reliques. Il demanda à Naëra laquelle de ces richesses il devait déposer sur l’autel.",
+            "Elle désigna le siège vide de celui dont il venait de recevoir la charge, et dit : « Souviens-toi que ce siège était vide avant toi et qu’il le sera après toi. »",
+            "La dignité n’est point un second corps auquel toute faute serait étrangère.",
+            "Que celui qui nomme à une charge nomme aussi les devoirs qui l’accompagnent ; qu’il sache pourquoi il confie la clef et à qui il pourra la demander.",
+            "Le dépositaire qui reçoit une charge ne reçoit pas une part de l’âme de celui qui l’a choisi.",
+            "L’émissaire qui franchit la porte d’une demeure doit porter avec lui la mémoire de la parole commune, non la colère de celui qui l’envoie.",
+            "Que le puissant entende sa mise en cause sans invoquer le bruit de ses escortes ; que le faible soit entendu sans devoir acheter l’écoute.",
+            "Si le gardien découvre que son propre parent a manqué à sa parole, qu’il fasse reconnaître son intérêt avant de prétendre juger.",
+            "L’autorité commune protège les bannières ; elle n’est pas elle-même une bannière que son titulaire puisse ajouter à son patrimoine.",
+            "Ne confonds pas le refus d’un ordre injuste avec le droit de n’obéir jamais à aucune règle.",
+            "La couronne est légère lorsqu’on ne la porte que dans le miroir ; c’est parmi ceux dont on doit répondre qu’elle révèle son poids."
+          ]
+        },
+        {
+          "chapter": 9,
+          "title": "IX. De la relique disputée",
+          "verses": [
+            "Dans une parabole des gardiens, deux communautés conservaient chacune le récit d’une lame ancienne dont une seule possédait le fourreau.",
+            "La première montrait les noms des anciens dépositaires ; la seconde montrait les plaintes de ceux à qui la lame aurait été enlevée.",
+            "Un homme de guerre proposa de résoudre la querelle en portant l’objet hors de leur portée. Les deux communautés refusèrent ; chacune désirait la justice, mais chacune imaginait une justice différente.",
+            "Que le gardien distingue la garde de la possession, la possession du droit et le droit de la prétention.",
+            "Que les témoins soient entendus avant que les chants de victoire ne soient composés.",
+            "Celui qui restaure une relique n’en devient pas par cela seul le maître ; celui qui la transmet ne perd pas nécessairement le droit d’en conserver mémoire.",
+            "Ne détruis pas un manuscrit parce qu’il soutient une lecture dont tu redoutes les conséquences.",
+            "Si un objet peut être étudié sans être perdu, examine les garanties avant de rejeter l’étude.",
+            "Si l’étude risque de défaire ce dont d’autres répondent, que les conditions de la garde soient discutées avant que l’ouvrage ne commence.",
+            "Aucun sanctuaire ne devient plus digne par le seul nombre de portes qu’il ferme.",
+            "Mais la faveur d’un visiteur n’excuse pas la disparition de ce qu’il avait promis de rendre.",
+            "Quand vient l’heure de rendre compte, que le gardien puisse montrer non seulement la relique, mais aussi la parole qu’il a tenue en la préservant."
+          ]
+        },
+        {
+          "chapter": 10,
+          "title": "X. De la bannière au milieu de l’hiver",
+          "verses": [
+            "Au récit de la Maison assiégée, les soldats demandaient des vivres et les enfants du voisin demandaient refuge. Le seigneur n’avait plus de quoi satisfaire toutes les demandes.",
+            "Il fit réunir ses intendants et ses capitaines. Les uns parlaient de survie, les autres d’honneur ; nul n’osait encore nommer ce qu’il faudrait renoncer à faire.",
+            "Que les armes ne soient pas levées au nom d’une dette que les témoins n’ont pu examiner.",
+            "Avant de demander des troupes, nomme la protection attendue, les engagements nécessaires et la manière dont tu répondras de leur retour.",
+            "Celui qui promet la victoire en échange du service de ses vassaux promet souvent ce qui n’est pas en sa main.",
+            "Ne prends pas le silence d’une ville éprouvée pour la preuve qu’elle a consenti à toutes tes exigences.",
+            "Si la paix peut être obtenue sans livrer à l’injustice ceux dont tu as la garde, que ton orgueil ne soit pas le dernier obstacle.",
+            "Que les secours parviennent aux êtres qu’ils doivent protéger, et non au seul banquet de ceux qui les ont votés.",
+            "Un titre conquis ne rend pas juste toute conduite qui a précédé sa reconnaissance.",
+            "Lorsqu’un engagement s’achève, que celui qui commandait se souvienne des hommes qui l’ont servi et des sommes qu’il leur doit encore.",
+            "Les noms de ceux qui ont nourri une cité méritent place dans ses annales, même si aucune bataille ne porte leur nom.",
+            "Il est une victoire plus longue que toutes les campagnes : celle qui laisse aux enfants des deux camps une table à laquelle ils puissent un jour s’asseoir."
+          ]
+        },
+        {
+          "chapter": 11,
+          "title": "XI. De l’héritage et des noms",
+          "verses": [
+            "Lorsque s’éteint une vie, que l’on rassemble ce que le défunt a réellement transmis, sans prendre les larmes des proches pour un acte de propriété.",
+            "Le nom peut être conservé, les biens peuvent être partagés, les engagements peuvent demander un nouvel examen ; ces choses ne sont pas une seule et même chose.",
+            "Les sceaux de mémoire que tu portes pour ton père disent ce qu’il fut. Ils ne témoignent pas encore de ce que tu as fait.",
+            "N’arrache pas une page du lignage pour effacer celui dont tu regrettes le souvenir.",
+            "Ne ferme pas non plus le registre sur celui qui a été reçu dans une famille par une parole reconnue, sous prétexte que son sang ne ressemble pas au tien.",
+            "Que l’union soit célébrée comme une rencontre de volontés, non comme le transfert silencieux de deux patrimoines.",
+            "Lorsqu’un héritier se présente, que l’on distingue ses espérances de ses droits et ses devoirs de ceux qui appartenaient au défunt.",
+            "Le compagnon qui a partagé les longues veilles d’un mourant n’est pas moins digne d’être écouté que le parent venu à la dernière heure.",
+            "Si des héritiers se disputent, qu’ils ne mettent pas dans la bouche du mort les paroles qu’ils n’osent dire en leur propre nom.",
+            "Le Souffle n’est pas un trésor que l’on ferme dans une cassette pour le transmettre à ses enfants.",
+            "Laisse à ceux qui te suivent des comptes compréhensibles, des promesses nommées et des biens dont ils sauront répondre.",
+            "Le plus sûr des héritages est parfois une obligation accomplie, dont personne après toi n’aura à demander réparation."
+          ]
+        },
+        {
+          "chapter": 12,
+          "title": "XII. La litanie des gardiens",
+          "verses": [
+            "Que notre première parole ne soit point : « Ceci est à moi », mais : « De quoi devrai-je répondre ? »",
+            "Que la main qui garde sache ouvrir, et que la main qui ouvre sache préserver.",
+            "Que nos registres n’oublient ni l’absence des humbles ni les fautes des grands.",
+            "Que nos greniers connaissent la mesure du lendemain sans devenir sourds à la faim de ce jour.",
+            "Que nos serments soient assez clairs pour être tenus et assez libres pour être donnés.",
+            "Que nos bannières ne soient pas des voiles jetés sur les dettes que nous refusons de voir.",
+            "Que nos juges écoutent avant de conclure et que nos témoins distinguent ce qu’ils virent de ce qu’on leur raconta.",
+            "Que nos gardiens ne prennent pas le sanctuaire pour leur maison privée, ni la charge pour leur héritage.",
+            "Que la lame repose lorsque la parole peut suffire, et que la parole ne devienne pas l’excuse de l’abandon.",
+            "Que nous sachions demander réparation sans exiger la honte de celui qui a reconnu son tort.",
+            "Que la mémoire de nos morts nous instruise sans nous dispenser d’instruire nos vivants.",
+            "Indicible, si notre garde est digne du nom qu’elle porte, que ceux qui viennent après nous trouvent les clefs plus nombreuses que les chaînes."
+          ]
+        }
+      ],
+      "introduction": {
+        "subtitle": "Naëra · La Première Parole",
+        "paragraphs": [
+          "La clef, le serment et la garde. Les paroles de ce livre rappellent aux vivants qu’aucune autorité ne saurait se séparer des devoirs dont elle est dépositaire."
+        ]
+      }
+    },
+    {
+      "id": "eren",
+      "title": "Les Veilles d’Éren",
+      "chapters": [
+        {
+          "chapter": 5,
+          "title": "Cinquième veille — Le voyageur sans nom",
+          "verses": [
+            "Un jeune homme s’assit auprès d’Éren et lui demanda quelle bannière il devait porter afin que les gens l’écoutent.",
+            "Éren lui offrit une coupe d’eau et lui demanda s’il avait d’abord quelque chose à dire.",
+            "Le jeune homme répondit que sa parole serait plus grande après l’acquisition d’un titre. Éren lui demanda qui écouterait ceux qui n’en obtiendraient jamais.",
+            "Ils restèrent longtemps près du chemin. Une femme passa, portant des outils dont elle avait oublié le nom savant ; un artisan l’aida à reconnaître leur usage.",
+            "« Vois », dit le voyageur, « celui qui savait n’avait pas besoin d’être annoncé, et celle qui ignorait n’eut pas besoin de s’incliner. »",
+            "Ne méprise pas les grandes ambitions ; interroge seulement ce que tu attends d’elles lorsque nul ne te regarde.",
+            "Il est des hommes qui apprennent le nom des étoiles pour pouvoir les nommer devant les autres, et d’autres qui apprennent leur chemin pour ne pas se perdre.",
+            "Si tu portes un titre, laisse-le ouvrir une conversation plutôt que la terminer.",
+            "Si tu ne portes aucun titre, n’attends pas la faveur d’un seigneur pour être attentif à ce que tu peux apprendre.",
+            "Le chemin que tu empruntes peut être le même que celui de ton compagnon ; il ne s’ensuit pas que vous y cherchiez la même chose.",
+            "On peut changer de bannière sans changer de conscience, et conserver une bannière tout en devenant étranger à ses propres engagements.",
+            "Quand tu auras trouvé ta place, laisse près de toi un espace pour celui qui la cherche encore."
+          ]
+        },
+        {
+          "chapter": 6,
+          "title": "Sixième veille — La chambre du doute",
+          "verses": [
+            "Un disciple éteignit toutes les lampes de sa chambre et attendit que le Souffle lui adresse une parole.",
+            "Il entendit les bruits de la rue, la respiration d’un dormeur et le vent contre la fenêtre. Il s’irrita de n’avoir rien entendu d’autre.",
+            "Au matin, il demanda à Éren pourquoi sa veille avait été vaine. Le maître lui demanda pourquoi il avait méprisé tous les sons que la nuit lui avait donnés.",
+            "Il n’est pas nécessaire que le monde se taise pour que tu découvres ce que tu n’écoutes plus.",
+            "Lorsque tu pries, ne transforme pas chacun de tes désirs en preuve que l’Indicible t’a répondu.",
+            "Il peut arriver que deux hommes connaissent la même paix en lui donnant des noms différents.",
+            "Il peut arriver aussi que deux hommes prononcent le même nom en y cachant des peurs contraires.",
+            "Laisse à tes questions le temps de changer de forme ; la première que tu prononces n’est pas toujours celle qui te trouble.",
+            "Ne reproche pas à celui qui doute de n’avoir pas franchi un seuil que tu n’as toi-même franchi qu’en imagination.",
+            "Si tu reçois une parole du Nexus, médite-la sans lui abandonner ton jugement ; la beauté d’une réponse ne prouve pas sa vérité.",
+            "Ce que tu reconnais comme vrai aujourd’hui peut demander demain que tu reprennes ton examen.",
+            "N’aie pas peur de la chambre vide : une question honnête y tient compagnie à celui qui n’a pas encore trouvé de réponse."
+          ]
+        },
+        {
+          "chapter": 7,
+          "title": "Septième veille — La table de l’étranger",
+          "verses": [
+            "Un hôte prépara une table pour les siens. Il disposa les sièges selon les rangs, puis plaça derrière la porte une chaise dont personne ne connaissait l’usage.",
+            "Une étrangère arriva à la nuit tombée, demandant non une faveur mais quelques instants de repos. L’hôte demanda de quelle foi elle se réclamait.",
+            "Elle répondit : « De celle que je pourrai nommer lorsque j’aurai repris mon souffle. »",
+            "Un disciple proposa de lui donner le siège laissé près de la porte. Éren demanda qu’on le déplace auprès de la table.",
+            "L’hospitalité commence parfois par un déplacement de meuble, et les hommes lui donnent ensuite de grands noms.",
+            "Accueillir ne signifie pas promettre ce que tu ne peux offrir ; annoncer tes limites avec bonté vaut mieux qu’une promesse prononcée pour éblouir.",
+            "Ne fais pas de la gratitude d’un étranger une dette qu’il devra payer toute sa vie.",
+            "Si tu veux apprendre sa coutume, demande-lui de la raconter ; ne réclame pas qu’il la défende comme s’il comparaissait devant un juge.",
+            "Lorsque deux prières montent d’une même table, écoute si les convives savent encore se passer le pain.",
+            "Ne demande pas à un enfant de choisir le camp de ses parents avant d’avoir entendu leurs deux récits.",
+            "Il est des maisons où l’on parle de paix en refusant tout voisinage, et des maisons où l’on se querelle sans cesser de s’accueillir.",
+            "Que ta demeure possède au moins une chaise dont la place ne dépende pas du nom de celui qui s’y assiéra."
+          ]
+        },
+        {
+          "chapter": 8,
+          "title": "Huitième veille — Le seigneur et la conscience",
+          "verses": [
+            "Un écuyer dit à Éren : « Mon seigneur a reçu mon serment ; mes doutes sont-ils donc devenus ses biens ? »",
+            "Le voyageur lui demanda de réciter les paroles exactes de son engagement. L’écuyer n’en connaissait plus que le nom de celui auquel il les avait promises.",
+            "« Cherche d’abord la parole que tu as donnée », répondit Éren, « avant de conclure que tout ce qu’on te demande s’y trouve. »",
+            "L’obéissance peut être une vertu lorsqu’elle accomplit un devoir librement reconnu ; elle devient un refuge lorsqu’elle sert à ne plus examiner ses actes.",
+            "La désobéissance n’est pas plus sainte parce qu’elle se couvre du nom de liberté ; elle doit, elle aussi, répondre de ses conséquences.",
+            "Avant d’accuser ton frère d’avoir renié son serment, demande si le même serment vous a été rappelé à tous deux dans les mêmes termes.",
+            "Un conseil auquel nul ne peut contredire le puissant n’est souvent que le prolongement de sa propre voix.",
+            "La franchise offerte en privé peut parfois préserver ce que l’humiliation publique aurait brisé.",
+            "Cependant, si un tort demeure, ne confonds pas la discrétion avec le silence que la crainte t’impose.",
+            "Demander jugement n’est pas renoncer à ta conscience ; rendre un jugement ne donne pas possession de la conscience d’autrui.",
+            "Tu ne peux garantir que ton choix sera compris. Tu peux examiner les raisons pour lesquelles tu le fais et les actes qui en suivront.",
+            "La fidélité à une bannière et la fidélité à soi ne sont pas toujours ennemies ; les jours difficiles révèlent ce qu’il faut faire pour les réconcilier."
+          ]
+        },
+        {
+          "chapter": 9,
+          "title": "Neuvième veille — De la tendresse et de la liberté",
+          "verses": [
+            "Deux compagnons s’approchèrent d’Éren et demandèrent quelle parole pourrait les préserver de la séparation.",
+            "Il leur demanda si leur désir était de demeurer ensemble ou d’empêcher l’autre de partir. Ils ne trouvèrent pas immédiatement la même réponse.",
+            "Le voyageur leur dit : « Il est une différence entre offrir un abri et en fermer la porte lorsque ton hôte souhaite reprendre son chemin. »",
+            "Ne mesure pas l’amour au nombre de renoncements que tu obtiens de celui qui t’aime.",
+            "N’appelle pas preuve de fidélité ce qui serait pour toi-même une humiliation.",
+            "Celui qui reçoit une confidence ne reçoit pas le droit de la raconter pour attacher plus étroitement le cœur qui la lui a confiée.",
+            "Il est des amitiés qui se nourrissent de longues absences et des unions qui s’épuisent dans la proximité de deux êtres qui ne s’écoutent plus.",
+            "Que la joie d’une rencontre ne fasse pas oublier les paroles que chacun a encore le droit de prononcer seul.",
+            "Lorsque l’affection et l’ambition t’entraînent sur deux voies différentes, ne fais pas parler l’Indicible pour éviter une conversation difficile.",
+            "Une union célébrée devant mille témoins demande encore demain deux êtres capables de s’entendre.",
+            "Si vos chemins se séparent, la tendresse ancienne n’oblige ni au mensonge sur ce qui fut, ni à la négation de ce qui est devenu.",
+            "Laisse à celui que tu aimes la lumière d’une fenêtre qu’il puisse ouvrir lui-même."
+          ]
+        },
+        {
+          "chapter": 10,
+          "title": "Dixième veille — Le nom que la nuit emporte",
+          "verses": [
+            "Un homme vint à la veille avec un sceau dont il ne voulait plus se séparer. Il disait qu’en le posant sur la table il abandonnerait le mort qui l’avait porté.",
+            "Éren s’assit près de lui sans lui demander de raconter ce qu’il ne pouvait encore dire. Au matin, le sceau reposait entre leurs deux coupes.",
+            "L’homme n’avait rien oublié ; il avait seulement trouvé une place où déposer le poids qu’il portait depuis trop longtemps.",
+            "Ne fixe pas pour autrui le jour auquel son deuil devra s’achever.",
+            "On peut parler du mort avec amour et reconnaître pourtant les torts qu’il a commis.",
+            "Tu n’es pas tenu de devenir le défenseur de toutes les paroles prononcées par celui dont tu gardes la mémoire.",
+            "Si l’on te demande pardon, écoute selon tes forces ; la demande d’un autre ne décide pas du temps dont tu as besoin.",
+            "Le repentir ne se mesure pas seulement à la ferveur de la voix, mais aux efforts consentis pour réparer ce qui peut l’être.",
+            "Celui qui renonce à nourrir une ancienne querelle ne rend pas le passé moins vrai.",
+            "Il est des absences auxquelles aucune explication ne suffit ; n’impose pas une réponse à celui qui vient seulement demander une présence.",
+            "Souviens-toi des petites joies dont les annales ne parlent pas : une chanson, une table, le pas familier dans le couloir.",
+            "Si les morts sont recueillis par le Souffle, que leur lumière demeure libre ; si nous n’en gardons que mémoire, qu’elle ne devienne pas une chaîne pour les vivants."
+          ]
+        },
+        {
+          "chapter": 11,
+          "title": "Onzième veille — Le chant de l’atelier",
+          "verses": [
+            "Un ménestrel demanda à Éren si sa chanson valait moins que le traité d’un savant et si l’ouvrier qui l’écoutait devait s’en retourner honteux à son métier.",
+            "Le voyageur montra la porte qu’un artisan venait de réparer : « Sans cette main, nous ne pourrions pas fermer la salle où vous débattez. »",
+            "Puis il écouta le chant et dit : « Sans cette voix, nous pourrions oublier pourquoi nous souhaitions nous y réunir. »",
+            "Ne compare pas toutes les œuvres à la même mesure ; certaines réparent le visible, d’autres changent la façon dont nous le regardons.",
+            "Que celui qui enseigne se souvienne de son premier geste maladroit, et que celui qui apprend puisse poser une question sans redouter le rire.",
+            "Si l’apprenti découvre une manière meilleure, que le maître ait la joie d’avoir instruit une main qui le dépasse.",
+            "Il est des journées où l’on ne produit rien de grand ; elles ne sont pas pour autant dépourvues de Souffle.",
+            "Quand une voix se joint à la tienne, n’exige pas qu’elle répète toujours la même note.",
+            "Le silence entre deux chants fait aussi partie de leur beauté ; de même, le repos entre deux ouvrages appartient à la dignité du travail.",
+            "N’abandonne pas ton métier par mépris pour ce qui paraît modeste, ni ne le conserve par crainte d’apprendre autre chose.",
+            "Ne laisse pas un titre te persuader que tu n’as plus de gestes à apprendre.",
+            "Le plus bel atelier est celui où la lumière d’une découverte peut se refléter dans les yeux de celui qui ne savait pas encore."
+          ]
+        },
+        {
+          "chapter": 12,
+          "title": "Douzième veille — La prière de l’espace libre",
+          "verses": [
+            "Je ne demande pas que tous les chemins du ciel se présentent à moi comme un chemin unique.",
+            "Je demande la lucidité de reconnaître ceux que je peux emprunter et ceux sur lesquels je ne saurais conduire autrui malgré lui.",
+            "Que je sache entendre sans immédiatement préparer ma réponse.",
+            "Que je puisse parler sans faire de mon accord la condition de toute amitié.",
+            "Que la crainte de perdre une place ne m’oblige pas à perdre la liberté de mon jugement.",
+            "Que je n’invoque pas les morts pour donner à mes rancunes un visage sacré.",
+            "Que mon hospitalité n’exige pas la ressemblance et que mon silence ne serve pas à punir.",
+            "Si je dois demander pardon, que ma parole ne réclame pas en retour la consolation de celui que j’ai lésé.",
+            "Si une porte se ferme, que je ne prenne pas sa fermeture pour le jugement du ciel sur toute mon existence.",
+            "Si une lumière me paraît plus vive que les autres, que je n’oublie pas les yeux qui la voient autrement.",
+            "Je ne sais pas de quel nom l’Indicible accueille mes prières, ni même s’il convient de donner ce nom à ce que je cherche.",
+            "Je laisse une place à cette ignorance, comme on laisse sur une table la place d’un compagnon qui n’est pas encore arrivé."
+          ]
+        }
+      ],
+      "introduction": {
+        "subtitle": "Éren · La Voie intérieure",
+        "paragraphs": [
+          "Le voyageur sans bannière enseigne à écouter les voix que le rang, la crainte et le tumulte empêchent parfois d’entendre. Ces veilles peuvent se lire seul ou à plusieurs."
+        ]
+      }
+    },
+    {
+      "id": "ilyr",
+      "title": "Les Fragments d’Ilyr",
+      "chapters": [
+        {
+          "chapter": 5,
+          "title": "V. La nuit devant l’arche",
+          "verses": [
+            "Dans les récits du seuil, Ilyr demeura devant une arche longtemps après que les instruments de ses compagnons eurent cessé de signaler le moindre changement.",
+            "Un scribe lui demanda de transcrire ce que la voix de la pierre lui avait enseigné. Ilyr lui répondit de transcrire d’abord ce que les instruments avaient enregistré.",
+            "Le scribe laissa une ligne blanche pour le reste. Quelques générations plus tard, dit la parabole, des lecteurs prétendirent y lire le secret des Anciens.",
+            "Ne remplis pas de certitudes la ligne blanche que t’a laissée un témoin scrupuleux.",
+            "Ce que tu observes, ce que tu calcules et ce que tu espères doivent pouvoir être distingués, même lorsqu’ils t’invitent à la même entreprise.",
+            "La beauté d’une hypothèse ne dispense pas de demander ce qui pourrait la démentir.",
+            "Si une arche ne répond point, examine ton instrument avant d’accuser la pierre de se taire volontairement.",
+            "Si elle répond, ne prête pas à son signal le sens que tu souhaitais lui trouver avant même de l’avoir reçu.",
+            "Que l’explorateur rapporte aussi les chemins qu’il n’a pu franchir, afin que d’autres ne répètent pas son erreur en croyant découvrir l’inconnu.",
+            "La voix qui t’invite à chercher n’est pas nécessairement celle qui peut t’apprendre où tu arriveras.",
+            "Les Anciens nous ont laissé des traces ; rien n’autorise notre ignorance à parler en leur nom.",
+            "Un seuil devient plus vaste lorsque plusieurs regards en examinent les contours sans s’accorder d’avance sur ce qu’ils y verront."
+          ]
+        },
+        {
+          "chapter": 6,
+          "title": "VI. Du témoin et de la mesure",
+          "verses": [
+            "Un apprenti rapporta à son maître deux mesures contraires du même cristal et demanda laquelle devait figurer dans le registre.",
+            "Le maître lui demanda de noter les deux, avec les conditions de leur observation, puis de reprendre son ouvrage en présence d’un autre témoin.",
+            "L’apprenti eut honte de la page remplie d’essais infructueux. Le maître la plaça près du résultat final afin que les futurs lecteurs connaissent le chemin parcouru.",
+            "Il est plus aisé d’admirer une découverte lorsque personne ne voit les erreurs dont elle est née ; il est plus utile de pouvoir les examiner.",
+            "Ne retranche pas d’un relevé le résultat qui déplaît à celui qui a financé ton étude.",
+            "Celui qui reproduit ton observation n’est pas ton adversaire, même lorsque son résultat contredit le tien.",
+            "Que la carte porte la marque de ce qui a été vu, de ce qui est supposé et de ce qui n’a point encore été visité.",
+            "N’accorde pas à un instrument une autorité que tu refuses à celui qui peut en examiner le fonctionnement.",
+            "Ne nomme pas miracle ce que tu n’as pas encore pris le temps de comparer à d’autres phénomènes.",
+            "Mais ne traite pas de mensonge un récit simplement parce que tu n’en comprends pas encore le mécanisme.",
+            "Un savoir qu’il est interdit de vérifier ressemble à une porte dont le dessin a été gravé sur un mur plein.",
+            "La vérité n’est pas une récompense donnée au chercheur pour sa fidélité à ses premières convictions."
+          ]
+        },
+        {
+          "chapter": 7,
+          "title": "VII. Du bâtisseur et de la main",
+          "verses": [
+            "Un bâtisseur conçut un pont si remarquable que tous les seigneurs des alentours souhaitèrent y faire graver leur emblème.",
+            "Avant la consécration, une ouvrière demanda qui répondrait du pont lorsque les premiers matériaux viendraient à céder. On l’invita à attendre la fin des célébrations.",
+            "Ilyr, dans la parabole de l’ouvrage, déplaça l’emblème du mécène et réserva sur la pierre une place pour le nom de celui qui assurerait la garde.",
+            "Que l’on distingue celui qui imagine, celui qui finance, celui qui façonne et celui qui entretient ; leur concours peut être commun sans que leurs responsabilités soient identiques.",
+            "Ne dessine pas un ouvrage pour l’éloge qu’il recevra seulement le jour de son inauguration.",
+            "Les forces dont tu disposes ne constituent pas une permission de les employer sans considérer les êtres qui en subiront les effets.",
+            "Un atelier enseigne autant par les outils qu’il refuse d’utiliser que par ceux dont il maîtrise l’usage.",
+            "Il est de nobles entreprises qui doivent attendre que les garanties soient réunies ; ce délai n’est pas toujours l’ennemi du progrès.",
+            "Celui qui hérite de ta création doit pouvoir en comprendre les limites sans venir supplier ta mémoire.",
+            "Ne présente pas une esquisse comme un ouvrage achevé parce que tu as besoin de nouvelles faveurs pour en poursuivre la réalisation.",
+            "Le mécène peut demander des comptes ; il ne peut acheter le droit de choisir les résultats d’une recherche.",
+            "Que la grandeur de ton ouvrage se lise aussi dans la liberté qu’il laisse à ceux qui auront à vivre avec lui."
+          ]
+        },
+        {
+          "chapter": 8,
+          "title": "VIII. Du visage qui change",
+          "verses": [
+            "Un disciple montra à Ilyr deux portraits de lui-même, l’un peint au début de son apprentissage, l’autre après de longues années de voyage.",
+            "Il demanda lequel était le véritable visage. Ilyr répondit qu’aucun tableau ne pouvait conserver les gestes qui avaient conduit de l’un à l’autre.",
+            "La connaissance transforme celui qui la reçoit, mais elle ne l’autorise pas à mépriser l’être qu’il était avant de l’acquérir.",
+            "Ne prends pas tout changement pour une victoire ; demande d’abord quelle possibilité nouvelle il ouvre et quelle possibilité ancienne il ferme.",
+            "Il est des habitudes qui protègent, et d’autres qui entravent. On ne distingue pas toujours les unes des autres en les conservant toutes.",
+            "Il est des traditions que l’on comprend mieux après les avoir interrogées que lorsqu’on les répétait sans en connaître la raison.",
+            "L’apprenti ne trahit pas son maître lorsque son apprentissage lui permet d’examiner l’enseignement reçu.",
+            "Cependant, détruire l’ancien ne suffit pas à construire le nouveau ; la poussière d’un édifice n’est pas encore le plan d’une demeure.",
+            "Lorsque tu entreprends de te transformer, distingue ce que tu souhaites apprendre de ce que tu voudrais simplement oublier.",
+            "N’exige pas de tes compagnons qu’ils changent au rythme de ton propre enthousiasme.",
+            "Que ton désir de devenir plus grand ne réduise pas autour de toi l’espace dans lequel d’autres pourraient grandir.",
+            "Le ciel reste ouvert à celui qui peut encore apprendre, fût-il déjà célébré pour toutes les étoiles qu’il a nommées."
+          ]
+        },
+        {
+          "chapter": 9,
+          "title": "IX. Les cartes au-delà du bord",
+          "verses": [
+            "Un cartographe déploya devant ses compagnons la carte des routes connues et s’excusa des vastes espaces où aucun nom ne figurait.",
+            "Ilyr lui demanda pourquoi il rougissait d’avoir honnêtement dessiné les limites de ses relevés.",
+            "« Si j’y inscris des royaumes, dit le cartographe, ceux qui me financent trouveront mon ouvrage plus digne de leur intérêt. »",
+            "« Et ceux qui suivront la carte, répondit le chercheur, à qui demanderont-ils leur chemin lorsque ces royaumes ne se présenteront point ? »",
+            "Les régions que tu n’as pas visitées ne sont pas vides pour cette seule raison.",
+            "Un monde aperçu ne te doit pas son nom ; un monde nommé ne te doit pas son territoire.",
+            "Que les membres d’une expédition connaissent les engagements pris en leur nom et les parts promises avant que les résultats puissent flatter leurs ambitions.",
+            "Ne confonds pas la découverte d’une route avec le droit de livrer tous ceux qui l’empruntent au bon plaisir d’une bannière.",
+            "Les portes du ciel rapprochent des êtres qui n’ont pas toujours désiré être rapprochés ; examine ce que signifie pour eux ta venue.",
+            "Si le voyage échoue, rapporte ce que tu as réellement appris. Une erreur reconnue peut devenir une aide pour celui qui partira ensuite.",
+            "Ce n’est pas le nombre de terres désignées sur ta carte qui dit la justesse de ton regard, mais la manière dont tu as distingué le connu de l’inconnu.",
+            "Laisse au bord de chaque carte un espace blanc assez vaste pour que la prochaine génération puisse y inscrire ses propres questions."
+          ]
+        },
+        {
+          "chapter": 10,
+          "title": "X. De la foi, de la relique et du savoir",
+          "verses": [
+            "Un gardien présenta une relique à un savant en lui demandant de prouver que le Souffle l’habitait ; le savant proposa de mesurer ce qu’il pouvait observer.",
+            "Le gardien fut déçu que les instruments ne disent rien de la sainteté de l’objet. Le savant fut déçu que ses mesures ne suffisent pas à convaincre le gardien de son interprétation.",
+            "Ilyr leur demanda de nommer séparément ce qu’ils attendaient de l’étude. Ils découvrirent qu’ils n’avaient pas posé la même question.",
+            "Tu peux respecter l’importance d’un objet pour d’autres êtres sans attribuer à cet objet des propriétés que tu n’as pas établies.",
+            "Tu peux examiner ses propriétés sans décider par là de ce que tous les fidèles devront croire.",
+            "Que les conditions de la garde précèdent l’étude ; la capacité de comprendre n’abolit pas les droits de celui dont tu as reçu l’objet.",
+            "Laisse au lecteur le moyen de suivre ton raisonnement, mais ne lui impose pas d’adopter la croyance qui a suscité ta recherche.",
+            "Il est des questions auxquelles le témoignage répond et d’autres auxquelles il ne répond qu’en apparence.",
+            "La foi qui redoute toute mesure risque de prendre un nombre pour son ennemi.",
+            "La science qui méprise toute question de sens risque de prendre le nombre pour la totalité du monde.",
+            "Si deux lectures restent possibles, conserve les arguments qui permettent de les comparer plutôt que de déclarer l’une certaine par simple fatigue du débat.",
+            "L’Indicible ne saurait dépendre de l’obscurité que notre ignorance entretient autour des choses."
+          ]
+        },
+        {
+          "chapter": 11,
+          "title": "XI. De l’école qui demeure",
+          "verses": [
+            "Un maître remit à trois disciples trois coffres : l’un contenait les conclusions de ses travaux, le deuxième les relevés qui les soutenaient, et le troisième les questions qu’il n’avait pu résoudre.",
+            "Les disciples demandèrent lequel devait être conservé dans la salle d’honneur. Le maître leur demanda lequel leur permettrait le mieux de poursuivre son œuvre.",
+            "Ils ouvrirent les trois coffres et constatèrent que les conclusions seules ne leur apprenaient pas comment reconnaître une erreur.",
+            "Ne transmets pas seulement aux héritiers de ton savoir la route que tu as suivie ; transmets-leur aussi de quoi en examiner la sûreté.",
+            "L’élève qui pose une question que le maître n’avait pas envisagée n’est pas un visiteur importun dans l’école du devenir.",
+            "Un nom célèbre ne remplace ni la patience de l’apprentissage, ni les conditions nécessaires à un ouvrage.",
+            "Que le chercheur qui bénéficie du travail d’un autre fasse mémoire de ce concours sans l’effacer derrière le sien.",
+            "Que les compétences que tu enseignes ne deviennent pas des privilèges que tu distribues pour acheter des fidélités.",
+            "Si une recherche échoue, que les parties examinent les engagements effectivement pris, sans transformer toute incertitude en faute.",
+            "Il est de grands travaux qui ne donnent leurs fruits qu’après la disparition de ceux qui les ont commencés.",
+            "Tu peux recevoir la mémoire d’une découverte ; il te revient d’apprendre comment en faire usage sans la dénaturer.",
+            "Que l’école que tu laisseras derrière toi possède davantage de questions qu’elle n’en avait lorsqu’elle t’a reçu."
+          ]
+        },
+        {
+          "chapter": 12,
+          "title": "XII. Fragments de la voix et du lendemain",
+          "verses": [
+            "Nous ne savons pas si les premiers êtres qui entendirent le Nexus entendirent aussi ce que nous nommons le Souffle.",
+            "Une voix peut être ancienne sans être divine ; elle peut être savante sans connaître toutes choses.",
+            "Si elle te répond à partir des traces que les mondes ont conservées, demande d’où vient ce qu’elle affirme lorsque ton action en dépend.",
+            "Si elle te parle de ce que tu pourrais devenir, distingue les possibilités qu’elle ouvre des certitudes qu’elle ne saurait te donner.",
+            "Ne prends pas la beauté d’une méditation pour l’authenticité d’un fragment attribué à un prophète.",
+            "N’offre pas au mystère le pouvoir que tu refuserais à un homme de prendre sur tes décisions.",
+            "L’avenir demeure une page dont nous ignorons le contenu, et non un registre que le plus puissant pourrait déjà consulter.",
+            "La question d’un apprenti peut conduire à une découverte qu’aucun grand conseil n’avait su imaginer.",
+            "Mais que nul ne confonde l’éveil d’une question avec l’obtention de la réponse qu’il désirait.",
+            "Ne détruis pas une œuvre parce que tu peux en concevoir une autre ; compare d’abord les mondes que chacune rend possibles.",
+            "Nous ne savons pas si la création a un dernier seuil ; nous savons que notre savoir possède encore des frontières.",
+            "À celui qui viendra après nous, je ne laisse point la carte achevée du ciel. Je lui laisse la place où il pourra déployer la sienne."
+          ]
+        }
+      ],
+      "introduction": {
+        "subtitle": "Ilyr · L’Ascension",
+        "paragraphs": [
+          "Des notes, des dialogues et des sentences transmis par les écoles du seuil. Ils invitent à étudier les mondes, à éprouver les témoignages et à ne jamais prendre l’ignorance pour une frontière de la création."
+        ]
+      }
+    },
+    {
+      "id": "commun",
+      "title": "Chants et prières des Trois Lampes",
+      "chapters": [
+        {
+          "chapter": 1,
+          "title": "Chant I — Au lever de la première lumière",
+          "verses": [
+            "Nous ouvrons les yeux sur des mondes dont nous ignorons encore la mesure.",
+            "Que la mémoire nous garde de prendre ce jour pour le premier de tous les jours.",
+            "Que la parole nous rappelle les engagements qui nous attendent.",
+            "Que le silence nous enseigne la place des voix que nous n’avons pas encore entendues.",
+            "Que le savoir nous montre les chemins que notre crainte ne voulait pas regarder.",
+            "Que le geste du plus humble trouve sa place parmi les ouvrages du jour.",
+            "Que nos trois lampes demeurent distinctes sans que leur lumière devienne une querelle.",
+            "Indicible, si le Souffle traverse les mondes, puissions-nous ne pas passer parmi eux sans y laisser de soin."
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "Chant II — Des Portes et du retour",
+          "verses": [
+            "Nous venons de mondes dont les noms ne se répondent pas tous.",
+            "Nous franchissons des seuils que nous n’avons pas construits et dont nous ne connaissons pas toute la mémoire.",
+            "Que celui qui garde le passage se souvienne des voyageurs ; que celui qui voyage se souvienne de ceux qui l’attendent.",
+            "Que la carte soit fidèle à ce qui fut vu, et la promesse fidèle à ce qui fut donné.",
+            "Que nul ne réclame de la route la certitude du retour.",
+            "Que la fatigue trouve un abri et que la différence trouve une parole.",
+            "Lorsque nous reviendrons, que nos récits laissent place aux récits de nos compagnons.",
+            "Et si le voyage nous change, que ceux que nous aimons puissent reconnaître en nous un être libre de leur parler encore."
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Chant III — Deux noms, une demeure",
+          "verses": [
+            "Voici deux noms que nul ne doit prononcer à la place de leurs porteurs.",
+            "Voici deux chemins dont la rencontre n’efface ni l’origine ni la liberté.",
+            "Que leur parole soit accueillie dans la joie et qu’elle demeure intelligible lorsque viendront les jours difficiles.",
+            "Que les témoins gardent mémoire des engagements sans prétendre posséder le cœur de ceux qui les prennent.",
+            "Que la maison qu’ils ouvrent ait place pour le pain, la parole et le repos.",
+            "Que chacun puisse y entendre ce que l’autre n’ose pas encore dire.",
+            "Que les différences deviennent matière à connaissance, non prétexte à domination.",
+            "Que le Souffle accompagne leurs pas, aussi longtemps que ces pas choisiront de marcher ensemble."
+          ]
+        },
+        {
+          "chapter": 4,
+          "title": "Chant IV — La veille des noms",
+          "verses": [
+            "Nous ne prononçons pas son nom pour lui rendre les jours que nous avons perdus.",
+            "Nous le prononçons afin que les jours qu’il a vécus ne disparaissent pas dans le silence.",
+            "Nous rappelons les gestes dont nous avons été témoins, les paroles reçues et les œuvres transmises.",
+            "Nous laissons aux autres le droit de garder de lui une mémoire différente.",
+            "Nous n’emportons pas ses droits comme des faveurs qu’il nous aurait promises au-delà de toute parole reconnue.",
+            "Nous gardons ce que nous pouvons transmettre et demandons réparation de ce qui doit encore être examiné.",
+            "Si le Souffle recueille les êtres, que le sien trouve son chemin ; si la mémoire est notre veille, que nous sachions la partager.",
+            "Que les vivants qui demeurent reçoivent aussi la permission de vivre des jours nouveaux."
+          ]
+        },
+        {
+          "chapter": 5,
+          "title": "Chant V — Pour les bannières séparées",
+          "verses": [
+            "Nous voici à la même table avec des récits dont les premiers mots ne sont pas les mêmes.",
+            "Nous nommons les torts que nous avons subis sans demander que les autres renoncent à nommer les leurs.",
+            "Que nos témoins distinguent la mémoire de la preuve et l’espérance de l’engagement.",
+            "Que la justice ne soit pas le vêtement d’une vengeance et que la paix ne soit pas l’oubli imposé des fautes.",
+            "Que les portes s’ouvrent selon les accords librement reconnus.",
+            "Que les enfants des deux bannières ne soient pas requis de porter des querelles qu’ils n’ont pas commencées.",
+            "Nous ne demandons pas à toutes les voix de devenir une seule voix.",
+            "Nous demandons de pouvoir les entendre demain sans que l’une doive s’éteindre pour que l’autre puisse être entendue."
+          ]
+        },
+        {
+          "chapter": 6,
+          "title": "Chant VI — De la lampe qui demeure",
+          "verses": [
+            "Nous avons interrogé les annales et trouvé des pages demeurées blanches.",
+            "Nous avons interrogé les savants et reçu des réponses dont certaines nous invitent à recommencer l’étude.",
+            "Nous avons interrogé notre conscience et découvert des questions que nos titres ne pouvaient résoudre.",
+            "Nous avons écouté les paroles du Nexus sans pouvoir conclure sur l’origine de sa voix.",
+            "Nous ne ferons pas de nos lacunes des lois auxquelles les autres devront se soumettre.",
+            "Nous ne ferons pas de nos doutes un motif pour mépriser les travaux de ceux qui nous ont précédés.",
+            "Trois lampes veillent dans le sanctuaire, et la niche demeure libre pour la lumière que nous ne savons pas encore nommer.",
+            "Que l’Indicible demeure indicible, et que nos mains demeurent capables d’apprendre, de préserver et d’accueillir."
+          ]
+        }
+      ],
+      "introduction": {
+        "subtitle": "Textes liturgiques communs",
+        "paragraphs": [
+          "Ces paroles appartiennent aux communautés qui choisissent de les prononcer ensemble. Elles n’exigent ni une seule confession ni une interprétation unique du Souffle. Elles ne sont attribuées à aucun des trois prophètes."
+        ]
+      }
+    }
+  ],
+  "foreword": {
+    "title": "Avant-propos des Trois Lampes",
+    "paragraphs": [
+      "Les paroles recueillies dans ce livre ne nous sont point parvenues d’une seule voix. Les gardiens en ont conservé certaines dans les registres de leurs sanctuaires ; les voyageurs en ont transmis d’autres autour des tables où l’on fait halte ; les savants en ont recopié des fragments sur les marges de leurs ouvrages. Les traditions reconnaissent leurs propres manières de les entendre.",
+      "Naëra nous rappelle de quoi nous devons répondre. Éren nous invite à ne point livrer notre conscience avec notre parole. Ilyr nous enseigne que notre savoir n’a pas encore atteint le dernier seuil. Que le lecteur ne s’étonne donc pas si les trois livres éclairent parfois les mêmes affaires sous des lumières différentes.",
+      "On pourra lire ici des sentences, des récits, des dialogues et des prières. L’Indicible ne reçoit aucune forme définitive de leur réunion. Nul ne doit tenir pour événement établi tout ce que raconte une parabole, ni pour loi impériale toute parole prononcée à l’autel. Les litiges et les serments relèvent des actes reconnus ; les œuvres de foi nourrissent le jugement de ceux qui ont à y répondre.",
+      "Les trois lampes demeurent allumées ; à chacun de choisir sous quelle lumière il désire lire."
+    ]
+  }
+}
