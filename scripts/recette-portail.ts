@@ -123,7 +123,7 @@ try {
         await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toHaveAttribute('href', '/inscription')
         await expect(hero.getByRole('link', { name: 'Découvrir le jeu' })).toHaveAttribute('href', '/decouvrir')
         await expect(hero.getByText(/Inscription gratuite.*18 ans et plus/)).toBeVisible()
-        await expect(page.locator('.portal-demo')).toContainText('campagne de démonstration')
+        await expect(page.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
         await expect(page.locator('.portal-home a[href^="/carte"], .portal-home a[href^="/jeu"]')).toHaveCount(0)
         await page.keyboard.press('Tab')
         await expect(page.getByText('Aller au contenu')).toBeFocused()
@@ -222,7 +222,7 @@ try {
       await pool().query("INSERT INTO war_sites(fief,source) SELECT id,'Recette locale' FROM fiefs LIMIT 1")
       await pool().query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
       await browse.goto(base)
-      await expect(browse.locator('.portal-demo')).toHaveCount(0)
+      await expect(browse.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
       await expect(browse.locator('.portal-home a[href^="/carte"]')).toHaveCount(0)
       console.log('Cycle stratégique ouvert : pas de mention de préparation ni d’accès public ajouté.')
     }

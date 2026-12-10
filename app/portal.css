@@ -97,7 +97,6 @@
   border-top: 1px solid var(--portal-line);
   text-align: center;
 }
-.portal-home .portal-demo { font-size: .96rem; }
 
 .portal-home .portal-empire-layout {
   display: grid;

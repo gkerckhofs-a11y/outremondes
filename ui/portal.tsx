@@ -20,7 +20,7 @@ function Paragraphs({ lines }: { lines: string[] }) {
   return lines.map(line => <p key={line}>{line}</p>)
 }
 
-export function PortalHome({ actor, strategyReady }: { actor: Actor | null; strategyReady: boolean }) {
+export function PortalHome({ actor }: { actor: Actor | null }) {
   const { hero, play, empire, destinies, houses, start } = copy
   const destination = actor ? '/accueil' : '/inscription'
   const invitation = actor ? 'Ouvrir mon espace' : 'Rejoindre l’aventure'
@@ -69,7 +69,6 @@ export function PortalHome({ actor, strategyReady }: { actor: Actor | null; stra
         </div>
         <div className="portal-transition">
           <p>{play.transition}</p>
-          {!strategyReady && <p className="portal-demo">{play.demo}</p>}
         </div>
       </div>
     </section>
