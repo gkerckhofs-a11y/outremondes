@@ -200,11 +200,13 @@ export function Emblem({
   name,
   image,
   large = false,
+  loading,
 }: {
   id: string
   name: string
   image?: string
   large?: boolean
+  loading?: "lazy"
 }) {
   const official = catalogue.houses.find((h) => h.id === id)
   const src = official ? '/art/' + id + '.png' : image ? '/media/' + image : undefined
@@ -212,6 +214,7 @@ export function Emblem({
     <img
       className={large ? 'emblem emblem-large' : 'emblem'}
       src={src}
+      loading={loading}
       alt={official ? 'Blason de ' + name + ' · ' + official.emblem : 'Blason de ' + name}
     />
   ) : (
