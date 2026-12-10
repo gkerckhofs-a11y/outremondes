@@ -66,6 +66,9 @@ test('Direction versionnée et réponses méditatives originales en trois à cin
     assert('usage' in result)
     assert.deepEqual(result.usage,{input:2700,output:200})
     assert.equal(oracleComposedVersion(verse.version)?.mode,'méditation')
+    const rendered=renderToStaticMarkup(createElement(OracleVerse,verse))
+    assert.match(rendered,/data-oracle-provenance="ai-generated"/u)
+    assert.doesNotMatch(rendered,/Texte composé avec l’IA|non canonique/u)
   }
 })
 

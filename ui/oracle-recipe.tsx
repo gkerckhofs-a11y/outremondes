@@ -8,6 +8,7 @@ import { pool, type Actor } from '../lib/db'
 import { oraclePath, oraclePreview, oracleReader, oracleRecueil } from '../lib/oracle-recipe'
 import { oracleTransmissible } from '../lib/oracle-recipe'
 import { oracleSuggestions } from '../lib/oracle-voice'
+import { oracleComposedByAI } from '../lib/oracle-voice-style'
 import { OracleVerse } from './oracle-verse'
 import { revelationsPath } from '../lib/oracle-revelations'
 import { Btn, Form, Page, Panel, type Search } from './shared'
@@ -83,6 +84,24 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
             </div>
           </Form>}
         </Panel>
+        <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
+          <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
+          <h3>À propos de l’Oracle</h3>
+          <p>L’Oracle est un personnage fictif d’Outreciel.{aiAvailable && ' Avec votre accord, l’intelligence artificielle Google Gemini compose des versets à partir de votre question et, si nécessaire, des connaissances de notre univers.'}</p>
+          {aiAvailable && <p>Seules les informations nécessaires sont transmises à Google Cloud et traitées dans l’Union européenne. Ne partagez aucune donnée personnelle ou confidentielle.</p>}
+          <p>Vous choisissez les versets à conserver dans votre recueil ; les autres deviennent indisponibles après 15 minutes.</p>
+          {aiAvailable && <>
+            <p>Les réponses générées par IA sont identifiées. Vous pouvez retirer votre accord à tout moment, sans interrompre une génération déjà engagée.</p>
+            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
+              <div className="actions">
+                {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
+                {preference!==false && <Btn quiet choice="désactiver">{preference===true ? 'Désactiver l’assistance IA' : 'Continuer sans assistance IA'}</Btn>}
+              </div>
+            </Form>
+          </>}
+          {preview && oracleComposedByAI(preview) && <p>Le verset affiché a été composé avec Google Gemini.</p>}
+          <a href="/confidentialite#article-11">Politique de confidentialité</a>
+        </details>
         {preview && <Panel title="La Parole de l’Oracle" id="parole">
           <OracleVerse {...preview}/>
           {preview.canSave && <Form action="oracle" back={oraclePath+'?verset='+q.verset} values={{operation:'conserver',id:q.verset}}>
@@ -101,24 +120,6 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
           </div>
         </Panel>
         <SacredBooks revelations />
-        <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
-          <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
-          <p>Hors jeu. L’Oracle est un personnage fictif. La lecture des textes et la consultation locale restent gratuites. L’aperçu privé expire après quinze minutes. Vous choisissez les versets à garder dans votre recueil.</p>
-          {aiAvailable && <>
-            <p>Avec votre accord, Google Gemini peut composer des versets. {config?.voice
-              ? 'La question minimisée et, selon la consultation, les faits homologués nécessaires à la réponse peuvent être traités ensemble par Google Cloud dans l’Union européenne.'
-              : 'La question, sous une forme minimisée, ou des passages de la Bibliothèque peuvent être traités par Google Cloud dans l’Union européenne.'}
-              {' '}Ne saisissez aucune information personnelle ou confidentielle.</p>
-            <p>Vous pouvez retirer votre accord à tout moment. Une génération déjà engagée peut se terminer. Les réponses générées portent une mention.</p>
-            <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
-              <div className="actions">
-                {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
-                {preference!==false && <Btn quiet choice="désactiver">{preference===true ? 'Désactiver l’assistance IA' : 'Continuer sans assistance IA'}</Btn>}
-              </div>
-            </Form>
-          </>}
-          <a href="/confidentialite#article-11">Politique de confidentialité</a>
-        </details>
         {resonances && <p className="oracle-provenance">Oracle · assistance IA · {resonances.paused
           ? 'Compositions temporairement indisponibles'
           : `Résonances disponibles aujourd’hui · ${resonances.available}`}</p>}
