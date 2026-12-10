@@ -1,4 +1,4 @@
-import type { OracleSource } from './oracle-corpus'
+import type { OracleAnswer, OracleSource } from './oracle-corpus'
 
 export const geminiMeditationPrefix = 'gemini-meditation:'
 
@@ -61,4 +61,9 @@ export type OracleVoiceMode = 'documentaire' | 'mixte' | 'méditation' | 'inconn
 export function oracleComposedVersion(version:string) {
   const match = /^oracle-voix-v2:([a-z0-9.-]+):(documentaire|mixte|méditation|inconnu):([0-4]):[a-f0-9]{64}$/u.exec(version)
   if (match) return {model:match[1],mode:match[2] as OracleVoiceMode,protectedLines:Number(match[3])}
+}
+
+export function oracleComposedByAI({kind,version}:Pick<OracleAnswer,'kind'|'version'>) {
+  return Boolean(oracleComposedVersion(version)) ||
+    kind==='méditation' && version.startsWith(geminiMeditationPrefix)
 }

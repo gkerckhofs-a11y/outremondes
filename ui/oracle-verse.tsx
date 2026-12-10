@@ -1,4 +1,4 @@
-import { geminiMeditationPrefix, oracleCadence, oracleComposedVersion } from '../lib/oracle-voice-style'
+import { oracleCadence, oracleComposedByAI, oracleComposedVersion } from '../lib/oracle-voice-style'
 import type { OracleAnswer } from '../lib/oracle-corpus'
 
 const label = {
@@ -18,10 +18,9 @@ export function OracleVerse({ title, lines, sources, kind, version }: OracleAnsw
     ? oracleCadence(sources).coda : undefined
   const generated = oracleComposedVersion(version)
   const withFacts = generated?.mode==='documentaire' || generated?.mode==='mixte'
-  const aiText = Boolean(generated) || kind==='méditation' && version.startsWith(geminiMeditationPrefix)
+  const aiText = oracleComposedByAI({kind,version})
   const provenanceType = aiText ? 'ai-generated' : kind==='synthèse' ? 'ai-selection' : kind==='citation' ? 'citation' : kind==='aide' ? undefined : 'local'
-  const provenance = withFacts ? 'Faits homologués · réflexion composée avec l’IA'
-    : aiText ? undefined
+  const provenance = aiText ? undefined
     : kind==='synthèse' ? 'Passages sélectionnés avec assistance IA'
     : kind==='citation' ? 'Texte fondateur homologué'
     : kind==='aide' ? undefined : 'Réponse locale'
