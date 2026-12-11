@@ -111,7 +111,7 @@ export function PlayerFrame({
         {palace && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu/ma-maison">Ma Maison</a><span>›</span><a href={palaceHref(palace)}>{palaceTabs.find(([id])=>id===palace)?.[1]}</a>
           {palace==='conseil' && <><span>›</span><a href={councilHref(councilRoom(path,query))}>{councilRooms.find(([id])=>id===councilRoom(path,query))?.[1]}</a></>}
           {query.get('dossier') && <span>› Dossier</span>}</nav><PalaceHeader player={player} tab={palace} path={path} query={query}/></>}
-        {!palace && (path !== section?.href || query.size > 0) && path !== '/jeu' && (
+        {!palace && !navigation && (path !== section?.href || query.size > 0) && path !== '/jeu' && (
           <nav aria-label="Fil d’Ariane" className="player-crumb">
             <a href="/jeu">Aujourd’hui</a>
             <span aria-hidden="true">›</span>
@@ -137,7 +137,7 @@ export function PlayerFrame({
           </nav>
         )}
         {query.get('palais')==='domaines' && !palace && <nav className="player-crumb" aria-label="Retour à ma Maison"><a href="/jeu/ma-maison?onglet=domaines">← Revenir aux domaines de ma Maison</a></nav>}
-        {navigation && <SectionHeader plan={navigation}/>}
+        {navigation && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu">Aujourd’hui</a><span aria-hidden="true">›</span><a href={section?.href||'/jeu'}>{navigation.title}</a>{navigation.current!=='accueil'&&<><span aria-hidden="true">›</span><span>{navigation.items.find(entry=>entry.id===navigation.current)?.label}</span></>}{navigation.subCurrent&&<><span aria-hidden="true">›</span><span>{navigation.subItems?.find(entry=>entry.id===navigation.subCurrent)?.label}</span></>}</nav><SectionHeader plan={navigation}/></>}
         {children}
       </div>
       <nav className="player-bottom" aria-label="Navigation du joueur sur mobile">
