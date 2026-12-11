@@ -142,7 +142,7 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
   const verse = tab==='rediger' && q.verset ? await oracleOwnedVerse(db,a,q.verset) : undefined
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
-  return <Page title="Correspondances" kicker="Missives de l’Imperium" room={rooms.lettre}>
+  return <Page title="Correspondances" room={rooms.lettre} hideBanner>
     {tab!=='rediger' && <div className="missive-new"><LinkBtn href={path+'?onglet=rediger'}><span aria-hidden="true">✉ </span> Écrire une missive</LinkBtn></div>}
     {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
       <OracleVerse {...verse}/>

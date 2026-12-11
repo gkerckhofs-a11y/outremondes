@@ -11,3 +11,5 @@
 - L'annuaire affiche les mêmes miniatures et liens publics, avec une sélection explicite du destinataire par bouton radio et une ouverture des fiches dans un nouvel onglet pour préserver la rédaction. La recherche par nom, Maison et titre demeure.
 - Répondre ouvre le formulaire avec le compte admissible de l'expéditeur présélectionné. Pour une missive entrante sous couverture, le serveur ne projette ni portrait, ni Maison, ni titre, ni identifiant de profil, ni cible de réponse. Les blocages, refus, dons et droits de consultation restent en vigueur.
 - Tests de publication et dépublication, lien vers la fiche, miniatures, réponse et absence de fuite d'identité d'un espion sous couverture ; recette navigateur sur mobile et ordinateur.
+
+- Un seul bandeau « Correspondances » : le bandeau commun de navigation est conservé, le bandeau de salon redondant est supprimé dans tous les onglets, avec un titre H1 accessible et le thème existant. Le test de partage volontaire du journal est mis en conformité avec les missives inter-Maisons, sans affaiblir les protections du journal privé ni les blocages.

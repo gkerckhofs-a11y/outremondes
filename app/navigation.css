@@ -210,3 +210,7 @@
 .missive-identity .button{min-height:44px;white-space:normal}
 .missive-contact-identity:focus-visible,.missive-identity a:focus-visible{outline:2px solid var(--nav-focus);outline-offset:2px}
 @media(max-width:480px){.missive-contact{gap:.4rem;padding:.4rem}.missive-contact-choice span{display:none}.missive-avatar{width:3.1rem;height:3.1rem}.missive-contact .missive-avatar{width:2.55rem;height:2.55rem}.missive-identity .button{width:100%;justify-content:center}}
+
+/* Correspondances : un seul bandeau visible, titre H1 conservé pour l'accessibilité. */
+.page.page-without-banner{padding-block-start:0}
+.page-accessible-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:-1px;border:0}
