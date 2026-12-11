@@ -66,7 +66,7 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
   const fields = content.fields || {}
   const account = await one(db,'SELECT email FROM accounts WHERE id=$1',[a.id])
   const event = existing?.event || randomUUID()
-  const target = existing ? rpProposal+'&rencontre='+event : rpProposal
+  const target = existing ? meetingsProposal+'&rencontre='+event : meetingsProposal
   const adult=await adultForRp(db,a.id)
   const preselected = formatChoices.some(([id])=>id===q.type) ? q.type : undefined
   return <Page title="Proposer une rencontre" kicker="Rencontres GN">
