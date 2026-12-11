@@ -1,0 +1,104 @@
+import { pool, type Actor } from '../lib/db'
+import { catalogue } from '../lib/catalogue'
+import { wikiRights, wikiSections } from '../lib/wiki'
+import { entryUrl } from '../lib/profession-guide'
+import { careerActions, careerHome, houseCareerActions, professionHref, type CareerAction, type CareerFacts } from '../lib/career-actions'
+import { careerFacts } from '../lib/career-context'
+import { JobPortrait } from './job-portrait'
+import { Empty, Panel } from './shared'
+import jobExamples from '../data/jeu-metiers.json'
+
+const modeLabels={action:'Accès à votre dossier',conditions:'Conditions à vérifier',consultation:'Consultation'} as const
+function ActionCards({actions}:{actions:CareerAction[]}) {
+  return <div className="career-actions">
+    {actions.map(action=><article className="career-action" key={action.id}>
+      <p className="career-action-reason">{action.reason}</p>
+      <h3><a href={action.href}>{action.title}</a></h3>
+      <p>{action.detail}</p><small>{modeLabels[action.mode]}</small>
+    </article>)}
+  </div>
+}
+export function HouseResponsibilities({facts,fromHouse=false}:{facts:CareerFacts;fromHouse?:boolean}) {
+  return <Panel title={fromHouse?'Mon rôle dans la Maison':'Mes responsabilités dans ma Maison'}>
+    <p>{fromHouse?'Les outils ci-dessous correspondent à votre situation dans la Maison.':'Votre métier et vos compétences sont personnels ; vos mandats et les ressources de la Maison restent collectifs.'} Une compétence ne remplace jamais un mandat. Les décisions restent dans leur rubrique de référence.</p>
+    <ActionCards actions={houseCareerActions(facts)}/>
+    {fromHouse?<p><a href={careerHome}>Retrouver mon bureau de métier et mes compétences</a></p>:<p><a href="/jeu/ma-maison">Ouvrir Ma Maison</a></p>}
+  </Panel>
+}
+export async function HouseCareerPanel({a}:{a:Actor}) {
+  const facts=await careerFacts(pool(),a)
+  return facts?<HouseResponsibilities facts={facts} fromHouse/>:null
+}
+export async function CareerWorkbench({a}:{a:Actor}) {
+  const db=pool(), facts=await careerFacts(db,a)
+  if(!facts)return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif dans une Maison.</Empty></Panel>
+  const job=catalogue.jobs.find(j=>j.id===facts.profession)
+  const actions=careerActions(facts)
+  const rights=await wikiRights(db,a.id)
+  const sections=wikiSections.filter(s=>facts.skills.includes(s.id))
+  const writing=wikiSections.filter(s=>rights.has(s.id))
+  const example=job?jobExamples[job.id as keyof typeof jobExamples]:undefined
+  return <>
+    <Panel title={job?.name || 'Mon métier'}>
+      {job&&<div className="career-identity"><JobPortrait id={job.id} small/><div>
+        <p>Votre bureau s’adapte à vos compétences acquises, à votre métier exercé, à vos dossiers et à vos responsabilités reconnues.</p>
+        <a href={entryUrl('metiers',job.id)+'?origine=personnage'}>Lire la fiche métier</a>
+      </div></div>}
+      {example&&<details className="record"><summary>Comment jouer ce métier ?</summary>
+        <p><strong>En rencontre.</strong> {example.rencontre}</p>
+        <p><strong>Entre les rencontres.</strong> {example.entreRencontres}</p>
+        {'qr' in example&&<p><strong>Supports de jeu.</strong> {example.qr}</p>}
+        <p><strong>À la Bibliothèque.</strong> {example.bibliotheque}</p>
+      </details>}
+    </Panel>
+    <Panel title="Mes actions de métier" id="actions-metier">
+      <p>Ce sont vos outils et dossiers pertinents, pas une promesse que chaque action est ouverte. Les ressources, le cycle, les consentements et les droits sont vérifiés dans chaque outil.</p>
+      {facts.pilot&&!facts.cycleOpen&&<p className="notice">Aucun cycle d’action ouvert : vos dossiers et consultations restent accessibles selon leurs règles.</p>}
+      {actions.length?<ActionCards actions={actions}/>:<Empty>Pas d’outil spécialisé ouvert actuellement. Vos compétences restent utilisables en rencontre et dans les services communs.</Empty>}
+    </Panel>
+    <HouseResponsibilities facts={facts}/>
+    <Panel title="Mes compétences acquises" id="competences-metier">
+      {!sections.length&&<Empty>Aucune compétence acquise.</Empty>}
+      <div className="career-actions">
+        {sections.map(s=><article className="career-action" key={s.id}>
+          <h3><a href={entryUrl('competences',s.id)+'?origine=personnage'}>{s.name}</a></h3>
+          <p><strong>En rencontre :</strong> {s.gn}</p>
+          <p><strong>Entre les rencontres :</strong> {s.online}</p>
+          <a href={s.href}>Consulter la rubrique de l’Encyclopédie</a>
+        </article>)}
+      </div>
+      <p>Ces usages proviennent du référentiel des compétences. Certains se jouent en présence ou nécessitent une intervention de l’organisation ; ils ne sont pas tous des actions automatisées.</p>
+    </Panel>
+    {writing.length>0&&<Panel title="Mes contributions à la Bibliothèque">
+      <p>Rubriques dans lesquelles votre métier actuel autorise une proposition de notice. La publication reste soumise à la procédure éditoriale.</p>
+      <ul>{writing.map(s=><li key={s.id}><a href={'/bibliotheque/contribuer?rubrique='+encodeURIComponent(s.slug)}>{s.section}</a></li>)}</ul>
+    </Panel>}
+    {facts.pilot&&<Panel title="Services communs et autres dossiers">
+      <p>Tout personnage peut demander une prestation ou une formation et participer à des activités accessibles. Ces accès ne vous accordent pas les compétences ou mandats des prestataires.</p>
+      <div className="actions">
+        <a href={professionHref('annuaire')}>Annuaire des services</a>
+        <a href={professionHref('commandes')}>Mes commandes</a>
+        <a href={professionHref('parcours')}>Mon apprentissage</a>
+        <a href={professionHref('guildes')}>Mes affiliations</a>
+        <a href={professionHref('salons')}>Salons et lectures</a>
+        {(facts.voyages||facts.voyageHistory)&&<a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
+        {facts.lineage&&<a href="/jeu/lignages?vue=recherches">Commander ou retrouver une recherche généalogique</a>}
+      </div>
+      <details className="record"><summary>Autres services, institutions et dossiers antérieurs</summary>
+        <p>Retrouvez un dossier ouvert, même après un changement de métier ou de mandat. Les formulaires restent soumis aux droits actuels.</p>
+        <div className="actions">
+          <a href={professionHref('arts')}>Jardins des Arts</a>
+          <a href={professionHref('sciences')}>Établissements, sciences et mécénat</a>
+          <a href={professionHref('expeditions')}>Pistes et études cartographiques</a>
+          <a href={professionHref('chapitres')}>Ordres de chevalerie</a>
+          <a href={professionHref('plis')}>Mes plis personnels</a>
+          <a href="/jeu/ateliers?origine=personnage">Plans et travaux d’atelier</a>
+          <a href="/jeu/exploration?origine=personnage">Carnets d’exploration</a>
+          <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>
+          <a href="/jeu/voyages?origine=personnage">Voyages civils</a>
+          {facts.souffle&&<a href={professionHref('souffle')}>Institutions du Souffle</a>}
+        </div>
+      </details>
+    </Panel>}
+  </>
+}
