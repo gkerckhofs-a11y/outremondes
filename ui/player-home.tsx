@@ -13,6 +13,7 @@ import { entryUrl, jobNotes } from '../lib/profession-guide'
 import { JobPortrait } from './job-portrait'
 import { Empty, Page, Panel, Portrait } from './shared'
 import { courtCollections, courtTabs } from '../lib/section-navigation'
+import { CareerWorkbench } from './career-workbench'
 const date = new Intl.DateTimeFormat('fr-BE', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -92,38 +93,14 @@ export async function Today({ a }: { a: Actor }) {
       </Panel>
       <nav className="actions" aria-label="Mes raccourcis">
         <a href="/jeu/ma-maison">Ma Maison</a>
-        {pilot && <a href="/jeu/professions?origine=personnage">Mes activités professionnelles</a>}
+        {pilot && <a href="/personnage?onglet=carriere">Mon bureau de métier</a>}
         <a href="/personnage">Mon personnage</a>
       </nav>
     </Page>
   )
 }
 export async function Career({ a }: { a: Actor }) {
-  const db = pool(),
-    p = await one(db, "SELECT profession,skills FROM people WHERE account=$1 AND state='actif'", [a.id])
-  if (!p) redirect('/accueil')
-  const job = catalogue.jobs.find((j) => j.id === p.profession)
-  return (
-      <Panel title={job?.name || 'Profession'}>
-        {job && (
-          <>
-            <JobPortrait id={job.id} small/>
-            <p>{jobNotes[job.id]?.[1]}</p>
-            <a href={entryUrl('metiers', job.id) + '?origine=personnage'}>Lire la fiche métier</a>
-          </>
-        )}
-        <h3>Compétences acquises</h3>
-        {!p.skills.length && <Empty>Aucune compétence acquise.</Empty>}
-        <ul>
-          {p.skills.map((id: string) => (
-            <li key={id}>
-              <a href={entryUrl('competences', id) + '?origine=personnage'}>{skills.get(id)?.name || id}</a>
-            </li>
-          ))}
-        </ul>
-        {(await economyTest(db)) && <p className="actions"><a href="/jeu/professions?vue=parcours&origine=personnage">Apprentissage et compétences</a></p>}
-      </Panel>
-  )
+  return <CareerWorkbench a={a}/>
 }
 export function CourtHub() {
   return <Page title="Vie impériale" intro="Institutions, décisions, rencontres et vie des mondes : choisissez une rubrique.">
