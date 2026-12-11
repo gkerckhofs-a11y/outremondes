@@ -702,7 +702,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   const shelfName = groups.find(([key]) => key === filter)?.[1]
   const catalogueUrl = global ? '/jeu/recherche' : '/bibliotheque' + (filter ? '/' + filter : '')
   const libraryHome = !global && !filter && !term
-  const collections = libraryHome ? libraryTabs({oracle:Boolean(a && (await revelationAccess(db,a))?.reader),scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1'}).filter(tab=>tab.id!=='accueil') : []
+  const catalogueTabs = libraryHome ? libraryTabs({oracle:Boolean(a && (await revelationAccess(db,a))?.reader),scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1'}).filter(tab=>tab.id!=='accueil') : []
   return (
     <Page
       title={global ? 'Recherche globale' : shelfName || 'La Grande Bibliothèque impériale'}
@@ -742,7 +742,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
           </figure>
         )}
         {libraryHome && <div className="section-collections">
-          {collections.map(tab=>{
+          {catalogueTabs.map(tab=>{
             const collection=libraryCollections.find(c=>c.id===tab.id)!
             return <a className="section-collection-card" key={tab.id} href={tab.href}>
               {'image' in collection ? <img src={collection.image} alt="" width={880} height={385} loading="lazy"/> : <span className="collection-symbol" aria-hidden="true">{tab.symbol}</span>}
