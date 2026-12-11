@@ -74,3 +74,21 @@ export const encounterCategories = [
     ['Format libre','Imaginer votre propre rencontre, du rendez-vous informel à un projet original.'],
   ] },
 ] as const
+
+/** Deux expériences de GN ; les types historiques restent les identifiants des cartons. */
+export type EncounterMode = 'salon' | 'aventure'
+export const encounterModeLabels: Record<EncounterMode,string> = {
+  salon:'Rencontre de salon', aventure:'Rencontre d’aventure',
+}
+export const encounterModeChoices: Record<EncounterMode, [string,string][]> = {
+  salon: formatChoices.filter(([kind])=>kind!=='Expédition'),
+  aventure: formatChoices.filter(([kind])=>['Expédition','GN','Format libre'].includes(kind)),
+}
+export function encounterMode(value:unknown, kind?:string):EncounterMode {
+  if(value==='salon'||value==='aventure')return value
+  return kind==='Expédition'||kind==='GN'?'aventure':'salon'
+}
+export function validEncounterMode(value:unknown,kind:string):value is EncounterMode {
+  return (value==='salon'||value==='aventure')&&encounterModeChoices[value].some(([id])=>id===kind)
+}
+export const meetingAttendanceAura = 5
