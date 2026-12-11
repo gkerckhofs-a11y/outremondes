@@ -90,3 +90,22 @@
 .career-action-reason,.career-action small {color:#624e35;font-size:.86rem}
 .career-action h3 a:focus-visible {outline:2px solid var(--nav-focus);outline-offset:2px}
 @media(max-width:540px){.career-identity{flex-wrap:wrap}.career-actions{grid-template-columns:1fr}}
+
+/* V5.2.2 : les rencontres utilisent les onglets impériaux N2/N3 et la palette commune. */
+.meeting-format-grid,.meeting-agenda-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.9rem;align-items:start}
+.meeting-format-grid>.panel,.meeting-agenda-grid>.panel {margin:0;min-width:0}
+.meeting-format-category {border:1px solid var(--nav-border);background:var(--nav-paper)}
+.meeting-format-category h3,.meeting-agenda-card h3 {color:var(--nav-selected);margin:.35rem 0 .6rem}
+.meeting-format-category ul {list-style:none;padding:0;margin:.65rem 0 0}
+.meeting-format-category li {padding:.6rem 0;border-top:1px solid var(--nav-border);display:grid;gap:.12rem}
+.meeting-format-category li a {display:inline-flex;align-items:center;min-height:44px;color:var(--nav-selected)}
+.meeting-format-category li span {font-size:.94rem}
+.meeting-process {margin:1rem 0 1.4rem}
+.meeting-process li+li {margin-top:.5rem}
+.meeting-agenda-card {padding:0;overflow:hidden;border:1px solid var(--nav-border)}
+.meeting-cover {width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.meeting-agenda-body {padding:1rem}
+.meeting-agenda-body p {margin:.5rem 0}
+.meeting-date {font-size:.9rem;font-weight:600;color:#624e35}
+.meeting-agenda-card a:focus-visible,.meeting-format-category a:focus-visible {outline:2px solid var(--nav-focus);outline-offset:2px}
+@media(max-width:540px){.meeting-format-grid,.meeting-agenda-grid {grid-template-columns:1fr}}
