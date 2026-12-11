@@ -26,10 +26,57 @@ export async function oracleBudgetAction(db: Db, actor: Actor, f: Fields) {
   await runOracleBudgetAction(db,actor.id,f)
 }
 
+// Diagnostic et autorisation partagent la même décision. Aucun mandat
+// religieux ou dérogation individuelle ne donne accès au Sanctuaire.
+export const oracleAccessNotices = {
+  'module-ferme': {title:'Oracle momentanément fermé', text:'La consultation de l’Oracle n’est pas ouverte dans cette campagne. La Régie peut vérifier son activation.', href:'/contact', action:'Contacter l’organisation'},
+  'compte-indisponible': {title:'Compte indisponible', text:'Ce compte ne dispose pas actuellement d’un accès au jeu. Contactez la Régie.', href:'/contact', action:'Contacter l’organisation'},
+  'adresse-a-confirmer': {title:'Adresse e-mail à confirmer', text:'Confirmez votre adresse e-mail avant de poursuivre votre inscription.', href:'/confirmer-compte', action:'Renvoyer le lien de confirmation'},
+  'conditions': {title:'Conditions à compléter', text:'Acceptez les conditions en vigueur et attestez votre majorité pour accéder au jeu.', href:'/compte/conditions?suite=%2Fjeu%2Foracle', action:'Consulter les conditions'},
+  'restreint': {title:'Accès au jeu restreint', text:'Contactez l’organisation pour connaître les démarches applicables à votre compte.', href:'/contact', action:'Contacter l’organisation'},
+  'personnage-manquant': {title:'Personnage à créer ou à rattacher', text:'Vous devez disposer d’un personnage joueur pour interroger l’Oracle.', href:'/accueil', action:'Reprendre mon parcours'},
+  'personnage-inactif': {title:'Personnage non actif', text:'Votre personnage doit être activé avant de pouvoir interroger l’Oracle.', href:'/accueil', action:'Reprendre mon parcours'},
+  'appartenance-inactive': {title:'Appartenance à une Maison non active', text:'Votre personnage doit disposer d’une place active dans sa Maison.', href:'/accueil', action:'Reprendre mon parcours'},
+  'maison-non-reconnue': {title:'Maison non reconnue', text:'L’accès est ouvert aux membres actifs des Maisons reconnues ou historiques.', href:'/accueil', action:'Reprendre mon parcours'},
+  'decede': {title:'Personnage déclaré décédé', text:'L’Oracle n’est plus consultable au nom de ce personnage. Contactez la Régie si son statut vous paraît incorrect.', href:'/contact', action:'Contacter l’organisation'},
+  'ouvert': {title:'Accès autorisé', text:'Ce personnage peut interroger l’Oracle sans mandat ni fonction religieuse.', href:oraclePath, action:'Interroger l’Oracle'},
+} as const
+export type OracleAccessStatus = keyof typeof oracleAccessNotices
+type OracleAccess = {status:'ouvert';reader:NonNullable<Awaited<ReturnType<typeof member>>>} |
+  {status:Exclude<OracleAccessStatus,'ouvert'>}
+
+export async function oracleAccess(db: Db, actor: Actor): Promise<OracleAccess> {
+  if (!await oracleEnabled(db)) return {status:'module-ferme'}
+  const legal = await accountLegalStatus(db, actor.id)
+  const reader = legal==='admis' ? await member(db, actor.id) : undefined
+  if (reader) {
+    if (await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[reader.person])) return {status:'decede'}
+    return {status:'ouvert',reader}
+  }
+  // Pour la personne concernée ou un écran de Régie déjà autorisé : seul
+  // un motif d’indisponibilité est retourné, jamais de données privées.
+  const account = await one(db,`SELECT a.verified,a.suspended,a.kind,p.id AS person,p.state AS person_state,
+    p.house AS person_house,s.house AS seat_house,s.state AS seat_state,h.state AS house_state,
+    EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=p.id) AS dead
+    FROM accounts a LEFT JOIN people p ON p.account=a.id
+    LEFT JOIN seats s ON s.account=a.id LEFT JOIN houses h ON h.id=p.house WHERE a.id=$1`,[actor.id])
+  if (!account || account.suspended || account.kind==='npc') return {status:'compte-indisponible'}
+  if (!account.verified) return {status:'adresse-a-confirmer'}
+  if (legal==='restreint') return {status:'restreint'}
+  if (legal!=='admis') return {status:'conditions'}
+  if (!account.person) return {status:'personnage-manquant'}
+  if (account.dead) return {status:'decede'}
+  if (account.person_state!=='actif') return {status:'personnage-inactif'}
+  if (!account.person_house || account.seat_house!==account.person_house || account.seat_state!=='actif')
+    return {status:'appartenance-inactive'}
+  if (!['historique','reconnu'].includes(account.house_state)) return {status:'maison-non-reconnue'}
+  // Ne jamais admettre un lecteur que la requête d’appartenance a refusé.
+  return {status:'compte-indisponible'}
+}
+
 export async function oracleReader(db: Db, actor: Actor) {
-  if (!await oracleEnabled(db) || await accountLegalStatus(db, actor.id) !== 'admis') return
-  const reader = await member(db, actor.id)
-  if (reader && !await one(db, 'SELECT 1 FROM aura_death_recognitions WHERE person=$1', [reader.person])) return reader
+  const access = await oracleAccess(db,actor)
+  return access.status==='ouvert' ? access.reader : undefined
 }
 
 const samples = {

@@ -64,10 +64,12 @@ test('V5.2 : la Bibliothèque garde le contexte du catalogue aux ouvrages et à 
 })
 test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',()=>{
   const closed={oracle:false,scriptures:false,pilot:false}
-  assert.equal(libraryTabs(closed).some(t=>t.id==='oracle'),false)
+  assert.deepEqual(libraryTabs(closed).find(t=>t.id==='oracle'),{id:'oracle',label:'L’Oracle',href:'/jeu/oracle',symbol:'✧'})
+  assert.deepEqual(context('/jeu/oracle',closed)[3]!.subItems!.map(t=>t.id),['interroger'])
   const sacred=context('/bibliotheque/ecritures',{...closed,scriptures:true})[3]!
   assert.equal(sacred.current,'oracle')
-  assert.deepEqual(sacred.subItems!.map(t=>t.id),['ecritures'])
+  assert.deepEqual(sacred.subItems!.map(t=>t.id),['interroger','ecritures'])
+  assert.deepEqual(context('/jeu/oracle?vue=versets',closed).slice(0,3),['books','oracle','interroger'])
   assert.deepEqual(context('/rencontres',closed)[3]!.subItems!.map(t=>t.id),['avenir'])
   assert.deepEqual(context('/rencontres')[3]!.subItems!.map(t=>t.id),['avenir','proposer'])
   assert.deepEqual(context('/jeu/politique?vue=lettre').slice(0,2),['mail','historique'])
