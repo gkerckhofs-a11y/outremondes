@@ -9,7 +9,7 @@ import { qrDrawing } from '../lib/encounter-qr'
 import { Page, Panel, Form, Input, Area, Btn, type Search } from './shared'
 
 const shelf = '/bibliotheque/complaintes'
-const href = (id: string) => '/bibliotheque/articles/' + id
+const href = (id: string) => '/bibliotheque/articles/' + id + '?collection=complaintes'
 export async function ImperialNews() {
   const news = await rows(
     pool(),
@@ -156,11 +156,7 @@ export async function ChantShelf({ q }: { q: Search }) {
           </nav>
         )}
       </Panel>
-      <nav className="subnav">
-        <a href="/bibliotheque">Grande Bibliothèque</a>
-        <a href="/bibliotheque/contribuer">Proposer une œuvre</a>
-        <a href="/actualite">L’Imperium aujourd’hui</a>
-      </nav>
+      <p className="actions"><a href="/bibliotheque/contribuer?collection=complaintes">Proposer une œuvre</a><a href="/actualite">L’Imperium aujourd’hui</a></p>
     </Page>
   )
 }
