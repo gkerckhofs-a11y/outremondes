@@ -102,7 +102,6 @@ async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" kicker="Missives de l’Imperium" room={rooms.lettre}>
-    <nav className="player-local" aria-label="Boîte de correspondance">{tabs.map(([id,label])=><a key={id} href={path+'?onglet='+id} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
     {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
       <OracleVerse {...verse}/>
       <Form action="oracle-missive" back={path+'?onglet=rediger&verset='+q.verset} values={{id:randomUUID(),verset:q.verset}}>
@@ -151,8 +150,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const layout=(children:ReactNode)=><Page title={current?.title || (view==='conseil' ? councilRooms.find(([key])=>key===salon)?.[1] : chamber ? label(chamber) : sections[view as keyof typeof sections])}
     kicker={house ? 'Maison ' + house.name : chamber ? 'Imperium' : 'Vie sociale et pouvoir'}
     room={room} intro={house?.motto ? '« ' + house.motto + ' »' : undefined}>
-    {view!=='conseil' && view!=='hrp' && <nav className="political-nav" aria-label="Vie politique">{Object.entries(sections).filter(([k])=> ['agora','saison','lois'].includes(k)).map(([k,v])=>
-      <a key={k} href={home+'?vue='+k} aria-current={k===view?'page':undefined}>{v}</a>)}</nav>}{children}
+    {children}
   </Page>
   if(current) {
     const d=current, href=home+'?dossier='+d.id
@@ -227,10 +225,6 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       FROM political_seats s LEFT JOIN people p ON p.account=s.holder
       WHERE ($2::text IS NULL OR s.chamber=$2) ORDER BY s.chamber,s.seat`,[a.id,selected||null])
     return layout(<>
-      <nav className="political-nav" aria-label="Espaces institutionnels">
-        <a href={home+'?vue=lois'} aria-current={!selected?'page':undefined}>Registre commun</a>
-        {['lords','guildes'].map(ch=><a href={home+'?vue=lois&chambre='+ch} key={ch} aria-current={ch===selected?'page':undefined}>{label(ch)}</a>)}
-      </nav>
 
       <Panel title="Dossiers législatifs"><Dossiers items={documents.filter(d=>d.kind==='loi')}/></Panel>
       <Panel title="Sièges reconnus"><ul>{seats.map(s=><li key={s.seat}>{s.chamber === 'guildes' && societies[s.seat] ? <a href={'/institutions/' + s.seat}>{societies[s.seat].name}</a> : <a href={'/maisons/' + s.seat}>{label(s.seat)}</a>} · {s.name||(s.holder?'mandat reconnu':'vacant')}</li>)}</ul></Panel>
@@ -295,8 +289,8 @@ export async function PublicInstitutions() {
   const seats = await rows(db, `SELECT s.chamber,s.seat,p.sheet->>'nom' name FROM political_seats s
     LEFT JOIN people p ON p.account=s.holder AND p.published AND p.state='actif' ORDER BY s.chamber,s.seat`)
   return <Page title="Imperium" kicker="Institutions d’Outreciel" room={rooms.imperial}>
-    <nav className="political-nav" aria-label="Cour impériale">
-      <a href="/institutions/couronne">La Couronne</a><a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a href="/jeu/politique?vue=lois">Prendre part aux débats</a>
+    <nav className="actions" aria-label="Dans le répertoire des institutions">
+      <a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a>
     </nav>
     <div id="chambres" className="cols">{['lords','guildes'].map(chamber=><Panel key={chamber} title={label(chamber)}>
       <ul>{seats.filter(s=>s.chamber===chamber).map(s=><li key={s.seat}><a href={chamber === 'guildes' ? '/institutions/' + s.seat : '/maisons/' + s.seat}>{label(s.seat)}</a>{s.name?' · '+s.name:''}</li>)}</ul>
