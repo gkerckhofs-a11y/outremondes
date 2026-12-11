@@ -1,4 +1,3 @@
-import { SacredBooks } from './sacred-books'
 import { currentSanctuaryNotice, oraclePreference, sanctuaryGeminiConfig } from '../lib/oracle-sanctuary'
 import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
 import { rooms } from '../lib/court'
@@ -111,7 +110,6 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
             </section>)}
           </div>
         </Panel>
-        <SacredBooks revelations covers={false} />
         {resonances && <p className="oracle-provenance">Oracle · assistance IA · {resonances.paused
           ? 'Compositions temporairement indisponibles'
           : `Résonances disponibles aujourd’hui · ${resonances.available}`}</p>}
