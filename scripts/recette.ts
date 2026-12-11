@@ -1116,7 +1116,7 @@ try {
   await expect(activeTab).toHaveText('Conseil')
   expect(await activeTab.evaluate(el => [getComputedStyle(el).textDecorationLine, getComputedStyle(el).backgroundColor])).toEqual(['none', 'rgb(38, 59, 81)'])
   success('Salons de l’Imperium, sources des guildes et repère de navigation unique')
-  await fc.getByRole('link',{name:'Vie impériale',exact:true}).click()
+  await fc.getByRole('navigation',{name:'Espace joueur'}).getByRole('link',{name:'Vie impériale',exact:true}).click()
   await fc.getByRole('navigation',{name:'Dans la Vie impériale'}).getByRole('link',{name:'Rencontres GN',exact:true}).click()
   await fc.getByRole('navigation',{name:'Dans cette rubrique impériale'}).getByRole('link',{name:'Saison mondaine et invitations',exact:true}).click()
   await fc.getByText('Organiser une réception', {exact:true}).click()
