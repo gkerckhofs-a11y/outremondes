@@ -22,6 +22,7 @@ import { Empty, Emblem, LinkBtn, Panel, Portrait, type R, type Search } from './
 import { Terminal } from './workspace'
 import { SectionTabs } from './section-tabs'
 import { item, type NavItem } from '../lib/section-navigation'
+import { careerCurrent, careerServices } from '../lib/career-actions'
 
 const dates = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium', timeZone: 'Europe/Brussels' })
 const tabSymbols = ['♙', '✧', '◇', '✦', '♜', '⌘', '≡']
@@ -63,12 +64,8 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       if(navigationPath==='/jeu/sante'||await individualModule(db,'santé'))children.push(item('sante','Santé','/jeu/sante?origine=personnage'))
       selected=navigationPath==='/jeu/sante'?'sante':'fiche'
     } else if(tab==='carriere') {
-      children=[item('metier','Métier et compétences',characterHref('carriere'))]
-      if(pilot)children.push(item('professions','Activités professionnelles','/jeu/professions?origine=personnage'))
-      for(const [id,label,mod] of [['ateliers','Atelier','ateliers'],['voyages','Voyages','voyages'],['exploration','Exploration','exploration']] as const){
-        if(navigationPath==='/jeu/'+id||await individualModule(db,mod))children.push(item(id,label,'/jeu/'+id+'?origine=personnage'))
-      }
-      selected=navigationPath==='/personnage'||navigationPath==='/jeu/personnage'?'metier':navigationPath.split('/').at(-1)||'metier'
+      children=pilot?[...careerServices]:[careerServices[0]]
+      selected=careerCurrent(navigationPath,navigationView)
     } else if(tab==='patrimoine') {
       children=[item('synthese','Synthèse',characterHref('patrimoine'))]
       if(pilot) {
