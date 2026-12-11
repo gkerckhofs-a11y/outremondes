@@ -1,12 +1,12 @@
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeGuest } from './encounter-access'
 import { createEvent, eventFields, finishEncounter } from './encounter-events'
-import { eventUrl, fieldDesk, fieldOffice } from './encounter-formats'
+import { eventUrl, fieldOffice, meetingsHome, meetingsProposal } from './encounter-formats'
 import { uuid } from './professional'
 import { economyTest } from './economy-ledger'
 
-export const rpDesk = fieldDesk + '?vue=rendez-vous'
-export const rpProposal = '/contact?vue=proposer'
+export const rpDesk = meetingsHome
+export const rpProposal = meetingsProposal
 export const rpRegie = fieldOffice + '?vue=propositions'
 export const rpAttestationVersion = 'V5.1.01-18ans'
 export const organizerTerms = {
@@ -117,7 +117,7 @@ async function notifyRpInterest(db: Db, event: string, body: string) {
 export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () => Promise<Buffer | null>) {
   const guest = await activeGuest(db, actor)
   await attest(db, actor, f)
-  if (f.operation === 'attester') return f.retour === rpProposal ? rpProposal : rpDesk
+  if (f.operation === 'attester') return f.retour === rpProposal || f.retour === '/contact?vue=proposer' ? rpProposal : rpDesk
   const event = uuid(f.rencontre)
   if (f.operation === 'participer' || f.operation === 'se-retirer') {
     await rpInterest(db, actor, event, f.operation)
