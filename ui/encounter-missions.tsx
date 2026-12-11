@@ -538,10 +538,8 @@ export async function EncounterOffice({ a, q }: { a: Actor; q: Search }) {
           <p>Demandé par {request.alias} · {clock(request.requested_at)}</p>
           <p className="political-prose">{request.purpose}</p>
           {request.kit_pending ? <a href={rpRegie+'&rencontre='+request.event}>Examiner le kit demandé</a> :
-          <Act staff event={request.event} op="sceau-remettre" values={{ demande: request.id }} label="Remettre le QR à l’organisateur">
-            <label>Points d’Aura par personnage présent
-              <input name="aura" type="number" min={1} max={100} step={1} defaultValue={request.proposed_reward} required />
-            </label>
+          <Act staff event={request.event} op="sceau-remettre" values={{ demande: request.id, aura: request.proposed_reward }} label="Remettre le QR à l’organisateur">
+            <p><strong>{request.proposed_reward} points d’Aura par personnage présent</strong>{request.proposed_reward!==5?' · Montant historique conservé pour les présences déjà enregistrées.':''}</p>
           </Act>}
         </article>)}
       </Panel>}
