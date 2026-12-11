@@ -67,7 +67,7 @@ export const encounterCategories = [
     ['Enquête de salon','Confronter des indices et résoudre une intrigue locale.'],
     ['Cérémonie','Faire vivre un rite, un hommage ou une tradition.'],
     ['Conclave','Réunir les membres habilités pour une délibération religieuse.'],
-    ['Expédition','Explorer un lieu ou jouer une étape d’une aventure.'],
+    ['Expédition','Réunir un équipage autour d’une mission d’exploration : une aventure collective préparée avec les outils du Nexus et la Régie.'],
   ] },
   { title: 'Autres formats', description: 'Outreciel encourage aussi les initiatives qui ne rentrent pas dans les formats précédents.', types: [
     ['GN','Proposer une rencontre grandeur nature plus structurée.'],
