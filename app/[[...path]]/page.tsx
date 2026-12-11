@@ -6,7 +6,7 @@ import { OracleRecipe } from '../../ui/oracle-recipe'
 import { LineageResearchOffice } from '../../ui/lineage-research'
 import { LineageWorkshop } from '../../ui/lineage-workshop'
 import { publicPortalPath } from '../../lib/portal-access'
-import { Discover, Contact } from '../../ui/portal'
+import { Discover, Contact, IntentLetter } from '../../ui/portal'
 import { Casting, CastingOffice, Crown } from '../../ui/casting'
 import { HousePalace } from '../../ui/house-palace'
 import { Today, CourtHub } from '../../ui/player-home'
@@ -118,6 +118,9 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='couronne' && !third)return <Crown/>
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions />
+      case 'lettre-intention':
+        if(id)notFound()
+        return <IntentLetter/>
       case 'decouvrir':
         if (id === 'campagne-de-ronce' && !third) return <CampaignExercisePage/>
         if(id)notFound()
