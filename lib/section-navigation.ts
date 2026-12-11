@@ -43,7 +43,7 @@ const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {
     case 'institutions': return [
       item('annuaire','Guildes et ordres','/institutions'),
       item('couronne','Couronne','/institutions/couronne'),
-      ...(flags.government ? [item('gouvernement','Gouvernement','/institutions/gouvernement')] : []),
+      item('gouvernement','Gouvernement','/institutions/gouvernement'),
       item('maisons','Maisons','/maisons'),
       item('dynasties','Dynasties','/jeu/casting'),
     ]
@@ -73,7 +73,7 @@ function libraryChildren(tab: string, flags: NavFlags): NavItem[] {
     case 'oracle': return [
       ...(flags.oracle ? [item('interroger','Interroger','/jeu/oracle'),item('recueil','Mon recueil','/jeu/oracle?vue=versets')] : []),
       ...(flags.scriptures ? [item('ecritures','Saintes Écritures','/bibliotheque/ecritures')] : []),
-      ...(flags.oracle ? [item('revelations','Révélations publiées','/bibliotheque/revelations'),item('dossiers','Mes dossiers','/bibliotheque/revelations?vue=dossiers')] : []),
+      ...(flags.oracle ? [item('revelations','Livre des Révélations','/bibliotheque/revelations'),item('dossiers','Mes dossiers','/bibliotheque/revelations?vue=dossiers')] : []),
     ]
     default: return []
   }
