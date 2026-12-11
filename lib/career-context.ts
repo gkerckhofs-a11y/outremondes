@@ -5,6 +5,7 @@ import { member, canConvene } from './politics'
 import { oathAuthority } from './feudal-dossiers'
 import { commandRight, warEnabled } from './war-command'
 import { lineageRecipe } from './lineage-workshop'
+import { lineageCases } from './lineage-research'
 import { souffleEnabled, ownSouffleOffices } from './souffle-offices'
 import { hasMandate, knightAt, type Professional } from './professional'
 import { personalLetters } from './professional-secrets'
@@ -31,6 +32,7 @@ export async function careerFacts(db:Db,a:Actor):Promise<CareerFacts|null> {
     personalPlis:false,researchLab:false,scienceHistory:false,studyHistory:false,artHistory:false,teaching:false,guildTreasurer:false,
     war,intelligence:false,lord:Boolean(m.lord),council,treasuryRead:rights.read,treasuryManage:rights.manage,
     recruit:Boolean(house?.founder===a.id||recruitMandate||hommage),oath,command:false,argentier:false}
+  if(lineage&&p)facts.lineageHistory=(await lineageCases(db,p.id)).length>0
   if(!pilot||!p)return facts
   const modules=await Promise.all((['ateliers','exploration','voyages','santé','renseignement'] as const).map(x=>individualModule(db,x)))
   ;[facts.workshop,facts.exploration,facts.voyages,facts.health,facts.intelligence]=modules.map(Boolean)
