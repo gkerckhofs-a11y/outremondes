@@ -121,18 +121,7 @@ export async function Career({ a }: { a: Actor }) {
             </li>
           ))}
         </ul>
-        <nav className="player-local" aria-label="Outils du métier">
-          {(await economyTest(db)) && <>
-            <a href="/jeu/professions?origine=personnage">Ouvrir mes activités professionnelles</a>
-            <a href="/jeu/professions?vue=parcours&origine=personnage">Apprentissage et compétences</a>
-          </>}
-          {(await individualModule(db, 'ateliers')) && (
-            <a href="/jeu/ateliers?origine=personnage">Mon atelier et mon grimoire</a>
-          )}
-          {(await individualModule(db, 'santé')) && <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>}
-          {await individualModule(db, 'voyages') && <a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
-          {await individualModule(db, 'exploration') && <a href="/jeu/exploration?origine=personnage">Mon carnet d’exploration</a>}
-        </nav>
+        {(await economyTest(db)) && <p className="actions"><a href="/jeu/professions?vue=parcours&origine=personnage">Apprentissage et compétences</a></p>}
       </Panel>
   )
 }
