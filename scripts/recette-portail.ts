@@ -169,8 +169,10 @@ try {
           assert.ok(await page.evaluate(() => devicePixelRatio === 2 && document.documentElement.scrollWidth <= innerWidth + 1), 'zoom 200 %')
           await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toBeVisible()
           await zoom.detach()
+          await page.setViewportSize({width,height:900})
         }
-        if (mobile && await page.locator('.mobile-menu[open]').count()) await page.locator('.mobile-menu summary').click()
+        const openedMenu = page.locator('.mobile-menu[open] > summary')
+        if (await openedMenu.isVisible()) await openedMenu.click()
         await more.click()
         await expect(page).toHaveURL(base + '/lettre-intention')
         const letter = page.locator('.portal-letter')
