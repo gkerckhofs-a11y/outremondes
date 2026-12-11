@@ -967,7 +967,7 @@ try {
     await fc.goto(base+'/jeu/ma-maison')
     const palace=fc.getByRole('navigation',{name:'Dans ma Maison'})
     await expect(palace.getByRole('link')).toHaveCount(7)
-    for(const label of ['Conseil','Salle de guerre','Lignage','Compagnons','Domaines','Vassalité']){
+    for(const label of ['Conseil','Salle de guerre','Lignage','Administration','Domaines','Vassalité']){
       await palace.getByRole('link',{name:label,exact:true}).click()
       await expect(palace.getByRole('link',{name:label,exact:true})).toHaveAttribute('aria-current','location')
       expect(await fc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
@@ -1042,7 +1042,9 @@ try {
   await expect(mainAction).toBeFocused()
   await capture(fc, '11-terminal')
   await fc.goto(base + '/jeu/ma-maison')
-  await fc.getByRole('link',{name:'Compagnons',exact:true}).click()
+  const administration = fc.getByRole('link',{name:'Administration',exact:true})
+  await expect(administration).toHaveAttribute('href','/jeu/ma-maison?onglet=compagnons')
+  await administration.click()
   await fc.getByText('Publication et recrutement de la Maison').click()
   await fc.getByLabel('Publier la Maison dans l’annuaire.').check()
   await fc.getByRole('button', { name: 'Enregistrer les préférences' }).click()
