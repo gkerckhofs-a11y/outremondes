@@ -1,7 +1,7 @@
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeGuest } from './encounter-access'
 import { createEvent, eventFields, finishEncounter } from './encounter-events'
-import { eventUrl, fieldOffice, meetingsHome, meetingsProposal } from './encounter-formats'
+import { eventUrl, fieldOffice, meetingsHome, meetingsProposal, encounterMode, validEncounterMode } from './encounter-formats'
 import { uuid } from './professional'
 import { economyTest } from './economy-ledger'
 
@@ -138,6 +138,8 @@ export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () 
   requireThat(['brouillon','soumettre'].includes(f.operation), 'rendez-vous', 'Action inconnue.')
   requireThat(last?.state!=='submitted' && Number(f.version)===(last?.edition ?? 0),
     'rendez-vous', 'Cette proposition a changé ou attend déjà la décision de la Régie.')
+  const experience = encounterMode(f.experience || last?.content?.experience, f.format)
+  requireThat(!f.experience || validEncounterMode(f.experience,f.format),'rendez-vous','Choisissez un type compatible avec votre expérience de rencontre.')
   const format = field(f, 'modalite', 20)
   requireThat(['physique','en ligne','hybride'].includes(format), 'rendez-vous', 'Indiquez le mode de rencontre.')
   requireThat(['ouverte','cartons'].includes(f.portee), 'rendez-vous', 'Choisissez qui peut voir cette rencontre.')
@@ -160,7 +162,7 @@ export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () 
   const imageId = bytes ? (await one(db, 'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id', [actor.id, bytes]))!.id
     : f.retirer_image==='oui' ? null : last?.image ?? null
   if (!main) await createEvent(db, guest, fields, event)
-  const content = { fields, format, contact, kit, declarations, declarationVersion: rpAttestationVersion, links,
+  const content = { fields, experience, format, contact, kit, declarations, declarationVersion: rpAttestationVersion, links,
     start: values.start.toISOString(), end: values.end.toISOString() }
   const submitted = f.operation==='soumettre'
   if (last?.state==='draft') await db.query("UPDATE rp_event_editions_v51 SET state='superseded' WHERE event=$1 AND edition=$2", [event, last.edition])
