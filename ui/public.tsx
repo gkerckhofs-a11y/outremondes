@@ -1,5 +1,5 @@
 import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
-import { SacredBooks } from './sacred-books'
+import { libraryCollections, libraryTabs } from '../lib/section-navigation'
 import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
@@ -398,7 +398,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     return (
       <Page title={w.title} kicker={section ? section.section : w.category}>
         <LibraryShelf
-          entries={collectionEntries(w.category === 'Complainte' ? 'complaintes' : 'articles')}
+          catalogue entries={collectionEntries(w.category === 'Complainte' ? 'complaintes' : 'articles')}
         >
           <article className="panel book">
             <p className="meta">
@@ -608,7 +608,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         kicker="Règles de l’Imperium · V0.5"
         intro="Pour débuter, choisissez un métier et faites connaissance avec votre Maison. Les guides vous accompagnent ensuite au fil de vos décisions."
       >
-        <LibraryShelf entries={collectionEntries('regles')}>
+        <LibraryShelf catalogue entries={collectionEntries('regles')}>
           <div className="rule-entry">
             <LinkBtn href="/regles/regles-i/p4">Faire mes premiers pas</LinkBtn>
             <a href="/regles/lexique">Lexique de l’Imperium</a>
@@ -690,7 +690,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
       'Complaintes',
       works
         .filter((w) => w.category === 'Complainte')
-        .map((w) => ({ href: '/bibliotheque/articles/' + w.id, title: w.title, detail: global ? w.body.slice(0,145) : undefined })),
+        .map((w) => ({ href: '/bibliotheque/articles/' + w.id + '?collection=complaintes', title: w.title, detail: global ? w.body.slice(0,145) : undefined })),
     ],
   ] as const
   const scoped = groups.filter(([key]) =>
@@ -701,12 +701,14 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   const total = visible.reduce((count, [, , items]) => count + items.length, 0)
   const shelfName = groups.find(([key]) => key === filter)?.[1]
   const catalogueUrl = global ? '/jeu/recherche' : '/bibliotheque' + (filter ? '/' + filter : '')
+  const libraryHome = !global && !filter && !term
+  const collections = libraryHome ? libraryTabs({oracle:Boolean(a && (await revelationAccess(db,a))?.reader),scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1'}).filter(tab=>tab.id!=='accueil') : []
   return (
     <Page
       title={global ? 'Recherche globale' : shelfName || 'La Grande Bibliothèque impériale'}
       kicker={filter ? 'Grande Bibliothèque impériale' : 'Archives de Solance'}
     >
-      <LibraryShelf entries={collectionEntries(filter, term)} title="Collections et outils">
+      <LibraryShelf catalogue entries={collectionEntries(filter, term)} title="Collections et outils">
         <form className="search" role="search" action={catalogueUrl}>
           <input
             type="search"
@@ -725,19 +727,9 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
             <a href={catalogueUrl}>Effacer la recherche</a>
             {filter && <a href={'/bibliotheque?q=' + encodeURIComponent(term)}>Chercher dans toute la bibliothèque</a>}
           </p>
-        ) : !filter && (
-          <nav className="library-shortcuts" aria-label="Accès directs">
-            <a href="/bibliotheque/mondes">Livres du Monde</a>
-            <a href="/bibliotheque/wiki">Encyclopédie des compétences</a>
-            <a href="/regles">Règles du jeu</a>
-            <a href="/bibliotheque/lignages">Lignages</a>
-            <a href="/regles/lexique">Lexique</a>
-          </nav>
-        )}
-        {!filter && !term && process.env.OUTRECIEL_V51_EDITORIAL==='1' &&
-          <SacredBooks revelations={Boolean(a && (await revelationAccess(db,a))?.reader)} />}
+        ) : null}
         {filter === 'mondes' && !term && <ImperialArms />}
-        {!filter && !term && (
+        {libraryHome && (
           <figure className="library-hero">
             <img
               src="/art/bibliotheque/solance.webp"
@@ -749,8 +741,18 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
             <figcaption>La salle de lecture de Solance</figcaption>
           </figure>
         )}
+        {libraryHome && <div className="section-collections">
+          {collections.map(tab=>{
+            const collection=libraryCollections.find(c=>c.id===tab.id)!
+            return <a className="section-collection-card" key={tab.id} href={tab.href}>
+              {'image' in collection ? <img src={collection.image} alt="" width={880} height={385} loading="lazy"/> : <span className="collection-symbol" aria-hidden="true">{tab.symbol}</span>}
+              <strong>{tab.label}</strong><span>{collection.description}</span>
+            </a>
+          })}
+        </div>}
+        {!global && a && !term && <p className="actions"><a href="/bibliotheque/contribuer">Proposer une contribution</a></p>}
         <div className={filter ? 'library-collection' : 'library-collections'}>
-          {visible.map(([k, title, items]) => (
+          {!libraryHome && visible.map(([k, title, items]) => (
             <section className="panel library-section" key={k}>
               {!term && ((k === 'mondes' && !filter) || k === 'lignages') && (
                 <figure>
