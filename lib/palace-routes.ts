@@ -35,7 +35,7 @@ export function palaceContext(path:string, q:{get:(key:string)=>string|null}, ho
   }
   if(path==='/jeu/politique' && (view==='conseil'||!view)) return q.get('salon')==='guerre'?'guerre':'conseil'
   if(['/jeu/armees','/jeu/table-de-guerre','/jeu/flottilles','/jeu/alliances-militaires','/jeu/chroniques-militaires','/jeu/illustrations-militaires'].includes(path))return 'guerre'
-  if(path==='/jeu/registre'||path==='/jeu/lignages'||path==='/maisons/'+house+'/lignage')return 'lignage'
+  if(path==='/jeu/registre'||path==='/jeu/lignages'||path==='/maisons/'+house+'/lignage'&&q.get('palais')==='lignage')return 'lignage'
   if(path==='/recrutement')return 'compagnons'
   if(path==='/jeu/fiscalite'||path==='/jeu/convois'||path==='/jeu/comptoirs'||path==='/jeu/intendance' && view!=='personnel')return 'intendance'
   if(path.startsWith('/personnages/') && ['compagnons','lignage','conseil'].includes(q.get('palais')||''))return q.get('palais')!
