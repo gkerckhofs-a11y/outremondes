@@ -1,0 +1,520 @@
+[
+  {
+    "path": "public/art/v53/bibliotheque/regles.webp",
+    "size": 221540,
+    "sha": "515649bf2e1c3cd161abf0faf4507369b30f9c88",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/bibliotheque/regles-vignette.webp",
+    "size": 31012,
+    "sha": "9e372167693e89b9abec176b5bbbc4f7168c881c",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/bibliotheque/encyclopedie.webp",
+    "size": 271944,
+    "sha": "9909b10140908be07336c311463c39e240b1049f",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/bibliotheque/encyclopedie-vignette.webp",
+    "size": 35700,
+    "sha": "8d927530fa31b0e597360fc84825045bfeaf394b",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/bibliotheque/oracle.webp",
+    "size": 227610,
+    "sha": "01e607bfee87443b5e94e80f1273b4e004cf522e",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/bibliotheque/oracle-vignette.webp",
+    "size": 30446,
+    "sha": "baa22abda3b70f189fc63e56a5607da27576d6bc",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/gestion.webp",
+    "size": 187378,
+    "sha": "c6be31490368600a2361ea7c3908fcd6bd2baa76",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/gestion-vignette.webp",
+    "size": 30490,
+    "sha": "8f3caac54c9caaba6ef2097f7c9d24dc1c8758c0",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/contrats.webp",
+    "size": 186346,
+    "sha": "082ae4af8e8e06f3bb9949ac759c1c2351d197c5",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/contrats-vignette.webp",
+    "size": 29204,
+    "sha": "3c677403ca705958868dbcc90bbb0f122f65e88d",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/protocole.webp",
+    "size": 206460,
+    "sha": "2c9f848aac2dad8ec20a507d1b0102c3bbac7730",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/protocole-vignette.webp",
+    "size": 32134,
+    "sha": "60e831fd2ac8158ba911536d50ff0030730ced0d",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/heraldique.webp",
+    "size": 211868,
+    "sha": "e2d809efb5f53f587fc31ada2395e22fd0cac4f4",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/heraldique-vignette.webp",
+    "size": 33146,
+    "sha": "a683e4b87052ca85365b7da74b1a557d20c4e186",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/arts.webp",
+    "size": 196882,
+    "sha": "330292801bbb010c780a47a421c014489f79b785",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/arts-vignette.webp",
+    "size": 30090,
+    "sha": "07ff73b221cba6642f6c7bfc53c9ce771d22b70b",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/chronique.webp",
+    "size": 237476,
+    "sha": "fa2421b73c73f506aeb2ae6de0a84214100d3622",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/chronique-vignette.webp",
+    "size": 33654,
+    "sha": "5c1a51931305f2148b29dcb7e2bfc320ba53f37f",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/mecenat.webp",
+    "size": 166180,
+    "sha": "ed3659c5c25840c4b4242bcfbe7323d8b5207b89",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/mecenat-vignette.webp",
+    "size": 27850,
+    "sha": "99c5eb38ef722e80f1e69cedfbc5ac78239abc00",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/ingenierie.webp",
+    "size": 227268,
+    "sha": "e5df00eaeb71beac4339d01d854008c3ba3d6e41",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/ingenierie-vignette.webp",
+    "size": 35806,
+    "sha": "3cf72812ef3a8fcd13dfe818eee22153ec3938ee",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/atelier.webp",
+    "size": 199318,
+    "sha": "c9130fe97144c24866d0c70b9df202876ecb2788",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/atelier-vignette.webp",
+    "size": 31912,
+    "sha": "94f1e254f3fe2c8f7cbd46bed4bab7b67de099c7",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/renseignements.webp",
+    "size": 117722,
+    "sha": "3c44f8cd0bcf12179f1676d1c5f94cc5362cfc18",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/renseignements-vignette.webp",
+    "size": 20910,
+    "sha": "34ef8d1cfbc11a2465471bcc0dd0c99b3f073993",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/commandement.webp",
+    "size": 129396,
+    "sha": "5e5a932893d3516d5c3618c1bb6a146a98d5432e",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/commandement-vignette.webp",
+    "size": 21534,
+    "sha": "52c38c8d8069d55a56cbb18d3fc657d65aedf024",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/premiers-soins.webp",
+    "size": 154226,
+    "sha": "05c3c6969d0e2b790c26f7f561d549da97b73bfb",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/premiers-soins-vignette.webp",
+    "size": 27586,
+    "sha": "360a5ed1736bf0360c310a97cfe6c0d92147f5ac",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/medecine.webp",
+    "size": 172904,
+    "sha": "7e54af85620d410fb9fc43493a38eb77f34eca5b",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/medecine-vignette.webp",
+    "size": 28714,
+    "sha": "ba6160f726d4a7fae1a2ca964663b9f91224c801",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/theologie.webp",
+    "size": 162154,
+    "sha": "217298d66d49315d868e281c798e39492b3af234",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/theologie-vignette.webp",
+    "size": 26812,
+    "sha": "43b6eef4693a11e82e2ede7218c202086e01431d",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/ceremonial.webp",
+    "size": 160746,
+    "sha": "0f3aaeecb79e76f039c235c6181568820b13dced",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/ceremonial-vignette.webp",
+    "size": 25964,
+    "sha": "d489563cbcc2ef79b8caf25cb39a7e81e39049e7",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/lame-energetique.webp",
+    "size": 120980,
+    "sha": "e2b5bccc755d1c5f4727db2dbf05fc0a14a8ae3f",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/lame-energetique-vignette.webp",
+    "size": 24834,
+    "sha": "b6041e24d7c9aa6042c33313a1823918a8289d06",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/competences/champ-chevaleresque.webp",
+    "size": 136986,
+    "sha": "e586c9abcf2a43c4808cb8379ac7e98eb87ee917",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/competences/champ-chevaleresque-vignette.webp",
+    "size": 23158,
+    "sha": "4c36bdea58227890d8369415ac13ea80ca57d463",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/institutions.webp",
+    "size": 220448,
+    "sha": "aaf0899340a50d95104995d4e28a586eb66d13e6",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/institutions-vignette.webp",
+    "size": 36036,
+    "sha": "444af27a0c9c911f0b7bd87b110993e7815743c8",
+    "width": 420,
+    "height": 280
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/politique.webp",
+    "size": 254752,
+    "sha": "65ce376913682a0bccf160f941babe0abca74792",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/politique-vignette.webp",
+    "size": 39390,
+    "sha": "1fb47ffc93884c0a34346af2d4fffdf0748e4585",
+    "width": 420,
+    "height": 280
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/vie-de-cour.webp",
+    "size": 258046,
+    "sha": "904a705a1c1394d94f1adf0cebde4d2b5e3f273c",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/vie-de-cour-vignette.webp",
+    "size": 38570,
+    "sha": "3185090da7bf4d06ce424d7c8f9ae143a1d99644",
+    "width": 420,
+    "height": 280
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/rencontres.webp",
+    "size": 213978,
+    "sha": "50b976d8147ab13689617c60f5bbe89a06d2c679",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/rencontres-vignette.webp",
+    "size": 34430,
+    "sha": "61c51a84d6d12e161ad53579cf9647e53dc38590",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/carte-strategique.webp",
+    "size": 177382,
+    "sha": "b3360920abe106daf7970ecf97782e2f75c3fb30",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/vie-imperiale/carte-strategique-vignette.webp",
+    "size": 30072,
+    "sha": "bc21cabe821b1992445e79503b134c4355b70398",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/guides/livre-i.webp",
+    "size": 236416,
+    "sha": "a34a76a1758afab73146448e10762fd4803fad4c",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "path": "public/art/v53/guides/livre-i-vignette.webp",
+    "size": 33794,
+    "sha": "088cddd04aa76aeb123dce1e83fc6ed7b10676af",
+    "width": 420,
+    "height": 280
+  },
+  {
+    "path": "public/art/v53/guides/livre-ii.webp",
+    "size": 266588,
+    "sha": "6df3a65e8419cdbbf112154416add820e3d10f13",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "path": "public/art/v53/guides/livre-ii-vignette.webp",
+    "size": 37644,
+    "sha": "48ee6cd01448fa9800c0c927a79ebc1a0cf00c01",
+    "width": 420,
+    "height": 280
+  },
+  {
+    "path": "public/art/v53/guides/livre-iii.webp",
+    "size": 260000,
+    "sha": "211185296c7f24a92c6c589c6a9ac1198f1298ab",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/guides/livre-iii-vignette.webp",
+    "size": 38264,
+    "sha": "eb64342a15424df852423df5ebbc5e454a4edfd0",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/guides/livre-iv.webp",
+    "size": 201638,
+    "sha": "25ae09fb360e344be8b962ead8ec5d24fb5ea852",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "path": "public/art/v53/guides/livre-iv-vignette.webp",
+    "size": 29252,
+    "sha": "438270d1b5cfecad80b3b1474515e3b02c189d40",
+    "width": 420,
+    "height": 280
+  },
+  {
+    "path": "public/art/v53/guides/livre-v.webp",
+    "size": 131950,
+    "sha": "0e9ea1325d6e36899b6b30524ced2b5aa015220d",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/guides/livre-v-vignette.webp",
+    "size": 21610,
+    "sha": "13d463b901624d2d85d17ae35325d5bb5685f49c",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/portail/appel-aventure.webp",
+    "size": 194916,
+    "sha": "6a0d14d91b4e4c985627fe783ae1634f36997578",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/portail/appel-aventure-vignette.webp",
+    "size": 31368,
+    "sha": "83640dfd1dfff8bed152691c85b4cfdeb0a52867",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/portail/crepuscule.webp",
+    "size": 204380,
+    "sha": "ec728c258c02fde95dcc5fce95bfd4bc26409596",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/portail/crepuscule-vignette.webp",
+    "size": 30916,
+    "sha": "d123a4f630f81bfe934d7c3b5b1dc2c59810e999",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/portail/maisons.webp",
+    "size": 249550,
+    "sha": "d33e0d095cd7f0e6f8f0e9d6042d3149dafb7da7",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/portail/maisons-vignette.webp",
+    "size": 36870,
+    "sha": "a4dace88783f1eee10335b1fe3da96e65574417e",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/portail/terrasse-imperiale.webp",
+    "size": 135336,
+    "sha": "81acc6d5e21b543c0934f129620c38e68fa02c3e",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "path": "public/art/v53/portail/terrasse-imperiale-vignette.webp",
+    "size": 20812,
+    "sha": "473fc07f3fe0e3323070e1fdc61ec02fbfbf8d8b",
+    "width": 420,
+    "height": 236
+  },
+  {
+    "path": "public/art/v53/uniformologie/legions-apparat.webp",
+    "size": 385002,
+    "sha": "f35b66a038195f6684d06839bef53da179b9eb2a",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "path": "public/art/v53/uniformologie/legions-apparat-vignette.webp",
+    "size": 33466,
+    "sha": "d0f9c566844c40a8402bb76c101bb5907501f93e",
+    "width": 336,
+    "height": 420
+  },
+  {
+    "path": "public/art/v53/uniformologie/legions-expedition.webp",
+    "size": 392712,
+    "sha": "0bbab14e3cbb5d583a55faea14ec24cbc07bb331",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "path": "public/art/v53/uniformologie/legions-expedition-vignette.webp",
+    "size": 34838,
+    "sha": "7ba4c0f2c07d4899840988f010597feef5736b22",
+    "width": 336,
+    "height": 420
+  },
+  {
+    "path": "public/art/v53/uniformologie/gardes.webp",
+    "size": 441160,
+    "sha": "05ad101ebed7f5bb7172644666fd054c5e348c42",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "path": "public/art/v53/uniformologie/gardes-vignette.webp",
+    "size": 38136,
+    "sha": "7587398f12f78ed5d96959e6ff75059c3cc67e53",
+    "width": 336,
+    "height": 420
+  }
+]
