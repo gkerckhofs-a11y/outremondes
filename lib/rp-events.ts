@@ -66,6 +66,26 @@ export async function rpAgenda(db: Db, account: string) {
     ORDER BY r.starts_at,e.event`, [account])
 }
 
+/** Agenda des rencontres réellement publiées, sans les brouillons, les projets en attente
+ * ni les informations pratiques réservées. Les cartons privés restent dans les invitations.
+ */
+export async function publishedMeetingAgenda(db:Db, actor:Actor) {
+  const guest=await activeGuest(db,actor)
+  if(!await adultForRp(db,actor.id))return null
+  return rows(db,`SELECT e.event,r.title,r.kind,r.invitation,r.starts_at,e.ends_at,e.public_place,
+      p.name AS organizer,v.image,coalesce(v.content->>'format','physique') AS modality,
+      e.audience,
+      EXISTS(SELECT FROM aura_meeting_seals s WHERE s.event=e.event AND s.issued_revision=e.revision AND s.approval IS NOT NULL AND NOT s.revoked) AS has_qr
+    FROM gn_events e JOIN social_receptions r ON r.id=e.event
+    JOIN LATERAL (SELECT sheet->>'nom' name FROM people WHERE account=r.host ORDER BY (state='actif') DESC,id LIMIT 1) p ON true
+    LEFT JOIN rp_event_editions_v51 v ON v.event=e.event AND v.state='published'
+    WHERE e.state='publié' AND e.ends_at>statement_timestamp() AND NOT r.cancelled
+      AND ((v.event IS NOT NULL AND e.audience='ouverte') OR
+        (NOT EXISTS(SELECT 1 FROM rp_event_editions_v51 x WHERE x.event=e.event)
+         AND (e.audience='ouverte' OR e.audience='maison' AND e.house_scope=$1)))
+    ORDER BY r.starts_at,e.event`,[guest.house])
+}
+
 export async function rpEventPictureVisible(db: Db, actor: Actor, image: string) {
   const guest = await one(db, 'SELECT id FROM people WHERE account=$1 AND state=\'actif\'', [actor.id])
   if (!guest || !await adultForRp(db, actor.id)) return null
