@@ -146,6 +146,7 @@ try {
         if (mobile) await page.locator('.mobile-menu summary').click()
         await expect(nav.getByRole('link')).toHaveCount(5)
         await expect(nav.getByRole('link', { name: 'Accueil', exact: true })).toHaveAttribute('aria-current', 'page')
+        if (mobile) await page.locator('.mobile-menu[open] > summary').click()
         await expect(page.locator('.mast a[href="/connexion"]')).toBeVisible()
         await expect(page.locator('.mast a[href="/inscription"]')).toBeVisible()
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), String(width))
@@ -171,8 +172,6 @@ try {
           await zoom.detach()
           await page.setViewportSize({width,height:900})
         }
-        const openedMenu = page.locator('.mobile-menu[open] > summary')
-        if (await openedMenu.isVisible()) await openedMenu.click()
         await more.click()
         await expect(page).toHaveURL(base + '/lettre-intention')
         const letter = page.locator('.portal-letter')
