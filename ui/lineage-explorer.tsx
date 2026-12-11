@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { SectionTabs } from './section-tabs'
 import { publicDynastyCourt, publicFamily, publicLineageTrail, publicPeople } from '../lib/community'
 import { pool, rows } from '../lib/db'
 import { Emblem, Empty, Page, type R, type Search } from './shared'
@@ -261,10 +262,7 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           <a href={directory}>Les lignages</a>
           <a href={'/maisons/' + id}>Voir la Maison {house.name}</a>
         </nav>
-        <nav className="player-local" aria-label="Vues du lignage">
-          {([['contemporaine','Famille contemporaine'],['archives','Archives historiques'],['alliances','Alliances matrimoniales']] as const)
-            .map(([mode,label])=><a key={mode} href={treeUrl(id)+'?vue='+mode} aria-current={view===mode?'page':undefined}>{label}</a>)}
-        </nav>
+        <SectionTabs level={3} label="Vues du lignage" current={view} items={([['contemporaine','Famille contemporaine'],['archives','Archives historiques'],['alliances','Alliances matrimoniales']] as const).map(([mode,label])=>({id:mode,label,href:(mine?'/jeu/ma-maison/lignage':treeUrl(id))+'?vue='+mode}))}/>
         <form className="search" action={mine?'/jeu/ma-maison/lignage':treeUrl(id)}>
           <input
             type="search"
