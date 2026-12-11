@@ -28,7 +28,7 @@ const countText = (n: unknown, one: string, many: string) => String(n) === '1' ?
 function EconomicNav({ active, treasury = false }: { active: string; treasury?: boolean }) {
   return <p className="actions">
     {active!==stewardship+'?vue=personnel' && <a href={stewardship+'?vue=personnel'}>Mes avoirs personnels</a>}
-    {active===stewardship+'?vue=personnel' && <a href="/jeu/ma-maison?onglet=intendance">Intendance de ma Maison</a>}
+    {active===stewardship+'?vue=personnel' && <><a href="/jeu/ma-maison?onglet=intendance">Intendance de ma Maison</a><a href={market}>Comptoirs</a></>}
     {treasury && active!==argentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
     <a href="/jeu/professions">Comptoirs professionnels</a>
     <a href="/regles/regles-iv">Livre de l’économie</a>
