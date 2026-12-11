@@ -307,7 +307,7 @@ export default async function Screen({ params, searchParams }: Props) {
   const returnTab = characterReturn(pathName, q.origine)
   return (
     <>
-      {a && personal && <PersonalToolContext a={a} tab={personal}/>}
+      {a && personal && <PersonalToolContext a={a} tab={personal} path={pathName} view={q.vue}/>}
       {a && returnTab && <nav aria-label="Retour au personnage" className="wrap">
         <a href={characterHref(returnTab)}>Retour à mon personnage</a>
       </nav>}
