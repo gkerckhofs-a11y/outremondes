@@ -4,6 +4,7 @@ import { auraEnabled, awardAura } from './aura'
 import { activeGuest, eventAccess, type EventView } from './encounter-access'
 import { latestCycle } from './economy-ledger'
 import { accountLegalStatus, personMayReceiveAura } from './legal-access'
+import { meetingAttendanceAura } from './encounter-formats'
 
 export async function meetingRules(db: Db) {
   if (!await auraEnabled(db)) return null
@@ -84,14 +85,14 @@ export async function meetingSealQueue(db: Db, actor: Actor) {
     JOIN social_receptions r ON r.id=q.event AND r.host=q.requester JOIN accounts a ON a.id=q.requester
     LEFT JOIN aura_meeting_seals s ON s.event=q.event AND s.issued_revision=q.revision
     WHERE q.approved_at IS NULL AND e.state='publié' AND e.ends_at>statement_timestamp() AND NOT r.cancelled
-    ORDER BY q.requested_at,q.id`, [rules.reward])
+    ORDER BY q.requested_at,q.id`, [meetingAttendanceAura])
 }
 
 export async function issueMeetingSeal(db: Db, actor: Actor, event: string, request: string, reward: number) {
   await permit(db, actor, 'régie')
   const rules = await meetingRules(db)
   requireThat(rules, 'aura_rencontre_inactive', 'La résonance des rencontres est désactivée.')
-  requireThat(Number.isSafeInteger(reward) && reward >= 1 && reward <= 100, 'aura_montant', 'Choisissez de 1 à 100 points d’Aura par présence.')
+  requireThat(Number.isSafeInteger(reward) && reward >= 1 && reward <= 100, 'aura_montant', 'Montant de présence invalide.')
   const pending = await one(db, `SELECT q.requester,q.revision,q.approved_at
     FROM aura_meeting_requests_v51 q JOIN gn_events e ON e.event=q.event AND e.revision=q.revision
     JOIN social_receptions r ON r.id=q.event AND r.host=q.requester
@@ -103,7 +104,7 @@ export async function issueMeetingSeal(db: Db, actor: Actor, event: string, requ
   const current = await one(db, 'SELECT reward,minimum,maximum_per_cycle,rule_version,issued_revision FROM aura_meeting_seals WHERE event=$1', [event])
   const hasClaims = current?.issued_revision === pending.revision && await one(db,
     'SELECT 1 FROM aura_meeting_claims WHERE event=$1 AND revision=$2 LIMIT 1', [event, pending.revision])
-  requireThat(!hasClaims || current?.reward === reward, 'aura_montant', 'Des présences ont déjà été enregistrées. Rééditez le QR avec le même montant.')
+  requireThat(reward === (hasClaims ? current!.reward : meetingAttendanceAura), 'aura_montant', hasClaims ? 'Des présences ont déjà été enregistrées. Rééditez le QR avec le même montant.' : 'La prime de présence est fixée à 5 points d’Aura.')
   const terms = hasClaims ? current! : rules
   const token = randomBytes(24).toString('base64url')
   await db.query(`INSERT INTO aura_meeting_seals(event,token,issued_by,reward,minimum,maximum_per_cycle,rule_version,issued_revision,approval)
