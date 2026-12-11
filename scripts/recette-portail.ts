@@ -114,11 +114,25 @@ try {
         await page.goto(base+'/')
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Les Complaintes d’Outreciel')
         await expect(page.locator('.portal-home h2')).toHaveText([
-          'Du banquet au Nexus', 'Le crépuscule de la Concorde',
+          'Note d’intention du GN', 'Du banquet au Nexus', 'Le crépuscule de la Concorde',
           'Quelle sera votre destinée ?', 'Sous quelle bannière marcherez-vous ?', 'Vos premiers pas dans l’Imperium',
         ])
         await expect(page.getByText('Un empire. Mille destinées. Une histoire à écrire.', { exact: true })).toBeVisible()
-        await expect(page.getByText(/Votre histoire ne s’arrête pas à la fin d’une rencontre|Lorsque la rencontre s’achève, l’aventure continue/)).toHaveCount(0)
+        await expect(page.getByText('Votre histoire ne s’arrête pas à la fin d’une rencontre', { exact: true })).toHaveCount(0)
+        const intent = page.locator('#note-intention')
+        await expect(intent.getByRole('heading', { level: 2 })).toHaveText('Note d’intention du GN')
+        await expect(intent.getByRole('heading', { level: 3 })).toHaveText([
+          'Une autre manière de vivre le jeu de rôle grandeur nature',
+          'Lorsque la rencontre s’achève, l’aventure continue',
+        ])
+        await expect(intent.getByRole('listitem')).toHaveCount(6)
+        await expect(intent).toContainText('Notre ambition est de privilégier une multitude de rencontres immersives, à taille humaine')
+        await expect(intent).toContainText('à la croisée de Fief et de Diplomacy')
+        await expect(intent).toContainText('Le jeu en ligne nourrit les rencontres. Les rencontres donnent vie au jeu en ligne.')
+        const more = intent.getByRole('link', { name: 'En savoir plus', exact: true })
+        await expect(more).toHaveAttribute('href', '/lettre-intention')
+        await expect(page.locator('.portal-home')).not.toContainText('Guillaume Kerckhofs')
+        await expect(page.locator('.portal-home')).not.toContainText('Orga de GN')
         const hero = page.locator('.portal-hero')
         await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toHaveAttribute('href', '/inscription')
         await expect(hero.getByRole('link', { name: 'Découvrir Outreciel' })).toHaveAttribute('href', '/decouvrir')
@@ -144,7 +158,9 @@ try {
         await loadImages(page)
         const art = await page.locator('.portal-home img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')))
         assert.equal(new Set(art).size, art.length, 'Une seule occurrence par illustration sur le portail')
-        await expect(page.locator('.portal-home')).not.toContainText(/\b(?:HRP|RP|GN)\b|hors[- ]jeu|personnage de démonstration/i)
+        for (const section of await page.locator('.portal-home > section:not(#note-intention)').all()) {
+          await expect(section).not.toContainText(/\b(?:HRP|RP|GN)\b|hors[- ]jeu|personnage de démonstration/i)
+        }
         await expect(page.locator('.portal-home img[src$="/terminal.webp"]')).toHaveCount(0)
         if (width === 375) {
           const zoom = await ctx.newCDPSession(page)
@@ -153,15 +169,31 @@ try {
           assert.ok(await page.evaluate(() => devicePixelRatio === 2 && document.documentElement.scrollWidth <= innerWidth + 1), 'zoom 200 %')
           await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toBeVisible()
           await zoom.detach()
+          await page.setViewportSize({width,height:900})
         }
+        const openedMenu = page.locator('.mobile-menu[open] > summary')
+        if (await openedMenu.isVisible()) await openedMenu.click()
+        await more.click()
+        await expect(page).toHaveURL(base + '/lettre-intention')
+        const letter = page.locator('.portal-letter')
+        await expect(letter.getByRole('heading', { level: 1 })).toHaveText('D’Outreterre à Outreciel')
+        await expect(letter.getByRole('heading', { level: 2 })).toHaveCount(4)
+        await expect(letter).toContainText('C’était aussi cela, le sel d’Outreterre.')
+        await expect(letter).toContainText('Un univers capable, un jour, de vivre sans moi.')
+        await expect(letter.locator('.portal-letter-signature strong')).toHaveText('Guillaume Kerckhofs')
+        await expect(letter.locator('.portal-letter-signature em')).toHaveText('Orga de GN')
+        await expect(letter.locator('.portal-letter-signature')).not.toContainText('Créateur')
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'lettre ' + width)
+        await letter.getByRole('link', { name: 'Retour à l’accueil' }).click()
+        await expect(page).toHaveURL(base + '/#note-intention')
         await page.close()
       }
-      for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/regles','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce']){
+      for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/regles','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce','/lettre-intention/prive']){
         const resp=await fetch(base+path,{redirect:'manual'})
         assert.ok([303,307,308].includes(resp.status),path)
         const dest=new URL(resp.headers.get('location')!,base)
         assert.equal(dest.pathname,'/connexion')
-        assert.equal(dest.searchParams.get('suite'),path)
+        assert.equal(dest.searchParams.get('suite'),path === '/lettre-intention/prive' ? '/accueil' : path)
       }
       const browse=await ctx.newPage()
       await browse.goto(base)
@@ -172,7 +204,7 @@ try {
       await expect(browse).toHaveURL(base + '/decouvrir')
       await expect(browse.locator('.portal-discovery-fresco figcaption')).toContainText('Le Conseil se réunit autour de la carte des Portes.')
       await expect.poll(() => browse.locator('.portal-discovery-fresco img').evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-      for (const path of ['/conditions', '/confidentialite', '/contact', '/atlas', '/connexion', '/maisons']) {
+      for (const path of ['/conditions', '/confidentialite', '/contact', '/atlas', '/connexion', '/maisons', '/lettre-intention']) {
         assert.equal((await fetch(base + path)).status, 200, path)
       }
       const account = randomUUID(), newcomer = token()
