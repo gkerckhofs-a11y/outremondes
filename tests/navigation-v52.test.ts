@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { destinations, playerSection } from '../lib/player-routes'
 import { palaceContext } from '../lib/palace-routes'
 import { libraryTabs, sectionNavigation } from '../lib/section-navigation'
-import { encounterCategories, formats } from '../lib/encounter-formats'
+import { encounterCategories, formats, encounterModeChoices, encounterMode, validEncounterMode, meetingAttendanceAura } from '../lib/encounter-formats'
 
 const flags={oracle:true,scriptures:true,pilot:true}
 function context(url:string, options=flags) {
@@ -88,4 +88,16 @@ test('V5.2.2 : les familles couvrent les 20 formats historiques sans modifier le
   assert.equal(keys.length,20)
   assert.equal(new Set(keys).size,keys.length)
   assert.deepEqual([...keys].sort(),Object.keys(formats).sort())
+})
+
+test('V5.2.2 : les deux expériences gardent tous les formats et la même prime de présence',()=>{
+  const union=new Set([...encounterModeChoices.salon,...encounterModeChoices.aventure].map(([id])=>id))
+  assert.deepEqual([...union].sort(),Object.keys(formats).sort())
+  assert.equal(validEncounterMode('salon','Expédition'),false)
+  assert.equal(validEncounterMode('aventure','Bal'),false)
+  assert.equal(validEncounterMode('aventure','Format libre'),true)
+  assert.equal(validEncounterMode('salon','Format libre'),true)
+  assert.equal(encounterMode(undefined,'Expédition'),'aventure')
+  assert.equal(encounterMode(undefined,'Bal'),'salon')
+  assert.equal(meetingAttendanceAura,5)
 })
