@@ -48,15 +48,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const preview = !collection && q.verset ? await oraclePreview(db,reader.person,q.verset) : undefined
   return <Page title="L’Oracle" kicker="Au cœur du Nexus" room={rooms.oracle}
     intro="Une voix demeure dans le Nexus. Elle puise dans la mémoire des mondes et répond par versets à ceux qui lui confient leurs questions.">
-    <nav className="oracle-tabs" aria-label="L’Oracle">
-      <a href={oraclePath} aria-current={collection ? undefined : 'page'}>Interroger</a>
-      <a href={oraclePath+'?vue=versets'} aria-current={collection ? 'page' : undefined}>Mon recueil</a>
-      {collection && <>
-        <a href="/bibliotheque/ecritures">Saintes Écritures</a>
-        <a href={revelationsPath}>Livre des Révélations</a>
-      </>}
-      <a href="/aide">Aide et sécurité</a>
-    </nav>
+    <p className="actions"><a href="/aide">Aide et sécurité</a></p>
     {collection ? <Panel title="Mon recueil">
       <p>Vous seul avez accès à ce recueil.</p>
       {!verses.length && <p>Les versets que vous choisirez de garder paraîtront ici.</p>}
