@@ -39,3 +39,15 @@
   .world-directory .world-catalogue-link { flex-wrap:wrap; }
 }
 @media print { .editorial-cover, .section-collections { display:none!important; } }
+
+/* Les études d'uniformologie sont toujours montrées dans leur intégralité. */
+.editorial-image.editorial-image-contain, .editorial-cover .editorial-image.editorial-image-contain, .job-portrait.editorial-image-contain, .skill-picture.editorial-image-contain { object-fit:contain; aspect-ratio:auto; height:auto; max-height:none; }
+.editorial-cover:has(.editorial-image-contain) { max-width:min(100%,46rem); margin-inline:auto; }
+.job-thumbnail.editorial-image-contain,.skill-thumbnail.editorial-image-contain { object-fit:contain; background:var(--nav-paper); }
+.uniformology-gallery { margin:2rem 0; min-width:0; }
+.uniformology-sheet { margin:1.5rem auto; max-width:48rem; }
+.uniformology-sheet > a { display:block; cursor:zoom-in; }
+.uniformology-sheet .uniformology-image { display:block; width:100%; height:auto; max-width:100%; max-height:none; object-fit:contain; border:1px solid var(--nav-border); border-radius:.25rem; }
+.uniformology-sheet figcaption { margin-top:.5rem; text-align:center; font-style:italic; }
+.portal-feature-fresco { width:100%; max-width:64rem; margin:1.2rem auto!important; }
+.portal-feature-fresco .editorial-image { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }

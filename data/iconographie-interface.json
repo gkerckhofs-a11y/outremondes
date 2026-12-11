@@ -10,57 +10,100 @@
       "alt": "Une cartographe et une sphère armillaire."
     },
     "regles": {
-      "src": "/art/fresques/grande-charte-des-sceaux-lecture.webp",
-      "alt": "La promulgation de la Grande Charte des Sceaux.",
-      "thumb": "/art/fresques/grande-charte-des-sceaux-vignette.webp"
+      "src": "/art/v53/bibliotheque/regles.webp",
+      "thumb": "/art/v53/bibliotheque/regles-vignette.webp",
+      "alt": "Les dignitaires entourent la Grande Charte des Sceaux.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "encyclopedie": {
-      "src": "/art/chroniques/assemblee-des-metiers.webp",
-      "alt": "Une assemblée des métiers de l’Imperium."
+      "src": "/art/v53/bibliotheque/encyclopedie.webp",
+      "thumb": "/art/v53/bibliotheque/encyclopedie-vignette.webp",
+      "alt": "Des lettrés, des artisans et des savants travaillent dans une bibliothèque impériale.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "archives": {
       "src": "/art/bibliotheque/lignages.webp",
       "alt": "Registres de lignage, portraits et sceaux."
     },
     "oracle": {
-      "src": "/art/nexus/oracle.webp",
-      "alt": "Le Nexus sacré de l’Oracle."
+      "src": "/art/v53/bibliotheque/oracle.webp",
+      "thumb": "/art/v53/bibliotheque/oracle-vignette.webp",
+      "alt": "Dans un sanctuaire, un desservant et une fidèle consultent le Nexus sacré.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     }
   },
   "court": {
     "accueil": {
-      "src": "/art/portail/v510/assemblee-imperiale-1280.webp",
-      "alt": "Les délégations des Maisons impériales.",
-      "thumb": "/art/portail/v510/assemblee-imperiale-640.webp"
+      "src": "/art/v53/portail/terrasse-imperiale.webp",
+      "thumb": "/art/v53/portail/terrasse-imperiale-vignette.webp",
+      "alt": "Des dignitaires contemplent les horizons de l’Imperium.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "institutions": {
-      "src": "/art/fresques/galerie-de-solance-lecture.webp",
-      "alt": "Les galeries de Solance.",
-      "thumb": "/art/fresques/galerie-de-solance-vignette.webp"
+      "src": "/art/v53/vie-imperiale/institutions.webp",
+      "thumb": "/art/v53/vie-imperiale/institutions-vignette.webp",
+      "alt": "Des représentants de Maisons et d’institutions sont réunis dans un grand conseil.",
+      "width": 1280,
+      "height": 853,
+      "thumbWidth": 420,
+      "thumbHeight": 280
     },
     "politique": {
-      "src": "/art/fresques/deliberation-des-chambres-lecture.webp",
-      "alt": "Une délibération des Chambres.",
-      "thumb": "/art/fresques/deliberation-des-chambres-vignette.webp"
+      "src": "/art/v53/vie-imperiale/politique.webp",
+      "thumb": "/art/v53/vie-imperiale/politique-vignette.webp",
+      "alt": "Une oratrice défend sa proposition devant une assemblée de délégations.",
+      "width": 1280,
+      "height": 853,
+      "thumbWidth": 420,
+      "thumbHeight": 280
     },
     "cour": {
-      "src": "/art/fresques/reception-diplomatique-lecture.webp",
-      "alt": "Une réception diplomatique.",
-      "thumb": "/art/fresques/reception-diplomatique-vignette.webp"
+      "src": "/art/v53/vie-imperiale/vie-de-cour.webp",
+      "thumb": "/art/v53/vie-imperiale/vie-de-cour-vignette.webp",
+      "alt": "Des courtisans venus de plusieurs mondes échangent dans un salon.",
+      "width": 1280,
+      "height": 853,
+      "thumbWidth": 420,
+      "thumbHeight": 280
     },
     "rencontres": {
-      "src": "/art/fresques/bal-sous-les-etoiles-lecture.webp",
-      "alt": "Un bal sous les étoiles.",
-      "thumb": "/art/fresques/bal-sous-les-etoiles-vignette.webp"
+      "src": "/art/v53/vie-imperiale/rencontres.webp",
+      "thumb": "/art/v53/vie-imperiale/rencontres-vignette.webp",
+      "alt": "Des personnages conversent au cours d’un banquet.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "carte": {
-      "src": "/art/fresques/conseil-de-guerre.webp",
-      "alt": "Des officiers au conseil de guerre.",
-      "thumb": "/art/fresques/conseil-de-guerre-vignette.webp"
+      "src": "/art/v53/vie-imperiale/carte-strategique.webp",
+      "thumb": "/art/v53/vie-imperiale/carte-strategique-vignette.webp",
+      "alt": "Des officiers et des diplomates consultent une carte stellaire.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "actualites": {
-      "src": "/art/chroniques/annonce-du-heraut.webp",
-      "alt": "Un héraut annonce une nouvelle."
+      "src": "/art/v53/competences/chronique.webp",
+      "thumb": "/art/v53/competences/chronique-vignette.webp",
+      "alt": "Une chroniqueuse consigne les événements de l’Imperium.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     }
   },
   "other": {
@@ -79,12 +122,22 @@
       "thumb": "/art/fresques/hommage-sous-les-bannieres-vignette.webp"
     },
     "metiers": {
-      "src": "/art/metiers/atelier-des-metiers.webp",
-      "alt": "Un atelier des métiers."
+      "src": "/art/v53/guides/livre-iii.webp",
+      "thumb": "/art/v53/guides/livre-iii-vignette.webp",
+      "alt": "Des personnages de métiers différents incarnent les voies de jeu.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "competences": {
-      "src": "/art/chroniques/ouvrage-de-maitrise.webp",
-      "alt": "Un ouvrage de maîtrise."
+      "src": "/art/v53/bibliotheque/encyclopedie.webp",
+      "thumb": "/art/v53/bibliotheque/encyclopedie-vignette.webp",
+      "alt": "Des lettrés, des artisans et des savants travaillent dans une bibliothèque impériale.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "contact": {
       "src": "/art/chroniques/escale-du-courrier.webp",
@@ -107,6 +160,51 @@
       "src": "/art/fresques/au-seuil-du-hall-lecture.webp",
       "alt": "Des visiteurs au seuil d’un hall impérial.",
       "thumb": "/art/fresques/au-seuil-du-hall-vignette.webp"
+    },
+    "terrasse": {
+      "src": "/art/v53/portail/terrasse-imperiale.webp",
+      "thumb": "/art/v53/portail/terrasse-imperiale-vignette.webp",
+      "alt": "Des dignitaires contemplent les horizons de l’Imperium.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
+    },
+    "crepuscule": {
+      "src": "/art/v53/portail/crepuscule.webp",
+      "thumb": "/art/v53/portail/crepuscule-vignette.webp",
+      "alt": "Les horizons de la capitale impériale au crépuscule.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
+    },
+    "maisons": {
+      "src": "/art/v53/portail/maisons.webp",
+      "thumb": "/art/v53/portail/maisons-vignette.webp",
+      "alt": "Une assemblée de nobles portant des livrées variées.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
+    },
+    "destinees": {
+      "src": "/art/v53/guides/livre-iii.webp",
+      "thumb": "/art/v53/guides/livre-iii-vignette.webp",
+      "alt": "Des personnages de métiers différents incarnent les voies de jeu.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
+    },
+    "appel": {
+      "src": "/art/v53/portail/appel-aventure.webp",
+      "thumb": "/art/v53/portail/appel-aventure-vignette.webp",
+      "alt": "Deux nouveaux voyageurs contemplent les mondes qui s’ouvrent à eux.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     }
   },
   "volumes": {
@@ -158,28 +256,49 @@
       "alt": "Le Nexus sacré de l’Oracle."
     },
     "regles-i": {
-      "src": "/art/fresques/seuil-de-l-imperium-lecture.webp",
-      "alt": "Le seuil de l’Imperium.",
-      "thumb": "/art/fresques/seuil-de-l-imperium-vignette.webp"
+      "src": "/art/v53/guides/livre-i.webp",
+      "thumb": "/art/v53/guides/livre-i-vignette.webp",
+      "alt": "Des livres, des cartes et les couleurs de plusieurs lignages.",
+      "width": 1280,
+      "height": 853,
+      "thumbWidth": 420,
+      "thumbHeight": 280
     },
     "regles-ii": {
-      "src": "/art/fresques/premier-hommage-lecture.webp",
-      "alt": "Un hommage devant témoins.",
-      "thumb": "/art/fresques/premier-hommage-vignette.webp"
+      "src": "/art/v53/guides/livre-ii.webp",
+      "thumb": "/art/v53/guides/livre-ii-vignette.webp",
+      "alt": "Des représentants de Maisons négocient autour d’une table.",
+      "width": 1280,
+      "height": 853,
+      "thumbWidth": 420,
+      "thumbHeight": 280
     },
     "regles-iii": {
-      "src": "/art/metiers/atelier-des-metiers.webp",
-      "alt": "Un atelier des métiers."
+      "src": "/art/v53/guides/livre-iii.webp",
+      "thumb": "/art/v53/guides/livre-iii-vignette.webp",
+      "alt": "Des personnages de métiers différents incarnent les voies de jeu.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "regles-iv": {
-      "src": "/art/fresques/conseil-de-guerre.webp",
-      "alt": "Des officiers au conseil de guerre.",
-      "thumb": "/art/fresques/conseil-de-guerre-vignette.webp"
+      "src": "/art/v53/guides/livre-iv.webp",
+      "thumb": "/art/v53/guides/livre-iv-vignette.webp",
+      "alt": "Des instruments, des livres et des cartes devant un horizon céleste.",
+      "width": 1280,
+      "height": 853,
+      "thumbWidth": 420,
+      "thumbHeight": 280
     },
     "regles-v": {
-      "src": "/art/fresques/deliberation-des-chambres-lecture.webp",
-      "alt": "Une délibération des Chambres.",
-      "thumb": "/art/fresques/deliberation-des-chambres-vignette.webp"
+      "src": "/art/v53/guides/livre-v.webp",
+      "thumb": "/art/v53/guides/livre-v-vignette.webp",
+      "alt": "Le conseil de guerre de Varkhan prépare une campagne sous la tour et l’étoile d’argent.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "regles-vi": {
       "src": "/art/fresques/chemins-de-la-chevalerie-lecture.webp",
@@ -193,80 +312,217 @@
     }
   },
   "skillFallback": {
+    "COMBAT_CONVENTIONNEL": {
+      "src": "/art/v53/uniformologie/legions-expedition.webp",
+      "thumb": "/art/v53/uniformologie/legions-expedition-vignette.webp",
+      "alt": "Planche complète de soldats en tenue de terrain, vues de face et de dos, accessoires et insignes.",
+      "width": 1122,
+      "height": 1402,
+      "thumbWidth": 336,
+      "thumbHeight": 420,
+      "fit": "contain",
+      "caption": "Les légions des Maisons — tenues d’expédition coloniale"
+    },
+    "PROTECTION": {
+      "src": "/art/v53/uniformologie/gardes.webp",
+      "thumb": "/art/v53/uniformologie/gardes-vignette.webp",
+      "alt": "Planche complète des gardes de plusieurs Maisons, avec tenues, accessoires, protections et insignes.",
+      "width": 1122,
+      "height": 1402,
+      "thumbWidth": 336,
+      "thumbHeight": 420,
+      "fit": "contain",
+      "caption": "Les gardes des Maisons — tenues de service, d’apparat et de terrain"
+    }
+  },
+  "skillDedicated": {
     "GESTION": {
-      "src": "/art/chroniques/assiette-du-tribut.webp",
-      "alt": "Un registre de gestion et de tribut."
+      "src": "/art/v53/competences/gestion.webp",
+      "thumb": "/art/v53/competences/gestion-vignette.webp",
+      "alt": "Un intendant examine les comptes et les prévisions.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "CONTRATS": {
-      "src": "/art/chroniques/serena-des-contrats.webp",
-      "alt": "Une scène consacrée aux contrats."
+      "src": "/art/v53/competences/contrats.webp",
+      "thumb": "/art/v53/competences/contrats-vignette.webp",
+      "alt": "Deux parties échangent un acte scellé devant témoins.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "PROTOCOLE": {
-      "src": "/art/fresques/reception-diplomatique-lecture.webp",
-      "alt": "Une réception diplomatique.",
-      "thumb": "/art/fresques/reception-diplomatique-vignette.webp"
+      "src": "/art/v53/competences/protocole.webp",
+      "thumb": "/art/v53/competences/protocole-vignette.webp",
+      "alt": "Une maîtresse de cérémonie présente des invités à la cour.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "HERALDIQUE": {
-      "src": "/art/fresques/hommage-sous-les-bannieres-lecture.webp",
-      "alt": "Des bannières lors d’un hommage.",
-      "thumb": "/art/fresques/hommage-sous-les-bannieres-vignette.webp"
+      "src": "/art/v53/competences/heraldique.webp",
+      "thumb": "/art/v53/competences/heraldique-vignette.webp",
+      "alt": "Des hérauts étudient des figures, des sceaux et des compositions héraldiques.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "ARTS": {
-      "src": "/art/fresques/tapisserie-de-cour-lecture.webp",
-      "alt": "Une tapisserie de cour.",
-      "thumb": "/art/fresques/tapisserie-de-cour-vignette.webp"
+      "src": "/art/v53/competences/arts.webp",
+      "thumb": "/art/v53/competences/arts-vignette.webp",
+      "alt": "Musiciens, peintre et interprète partagent un salon des arts.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "CHRONIQUE": {
-      "src": "/art/chroniques/la-complainte.webp",
-      "alt": "La transmission d’un récit."
+      "src": "/art/v53/competences/chronique.webp",
+      "thumb": "/art/v53/competences/chronique-vignette.webp",
+      "alt": "Une chroniqueuse rédige un récit illustré.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "MECENAT": {
-      "src": "/art/chroniques/financement-du-convoi.webp",
-      "alt": "Une scène de financement."
+      "src": "/art/v53/competences/mecenat.webp",
+      "thumb": "/art/v53/competences/mecenat-vignette.webp",
+      "alt": "Un mécène reçoit un projet et remet un acte de soutien.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "INGENIERIE": {
-      "src": "/art/chroniques/atelier-de-l-isolement.webp",
-      "alt": "Un atelier technique."
+      "src": "/art/v53/competences/ingenierie.webp",
+      "thumb": "/art/v53/competences/ingenierie-vignette.webp",
+      "alt": "Une ingénieure examine un mécanisme énergétique.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "ATELIER": {
-      "src": "/art/chroniques/atelier-du-compagnon.webp",
-      "alt": "Le travail du compagnon."
+      "src": "/art/v53/competences/atelier.webp",
+      "thumb": "/art/v53/competences/atelier-vignette.webp",
+      "alt": "Des artisans fabriquent des objets et des instruments.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "RENSEIGNEMENTS": {
-      "src": "/art/fresques/conversations-a-couvert-lecture.webp",
-      "alt": "Une conversation à l’écart.",
-      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp"
+      "src": "/art/v53/competences/renseignements.webp",
+      "thumb": "/art/v53/competences/renseignements-vignette.webp",
+      "alt": "Deux personnages échangent une missive confidentielle.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "COMMANDEMENT": {
-      "src": "/art/fresques/conseil-de-guerre.webp",
-      "alt": "Des officiers au conseil de guerre.",
-      "thumb": "/art/fresques/conseil-de-guerre-vignette.webp"
+      "src": "/art/v53/competences/commandement.webp",
+      "thumb": "/art/v53/competences/commandement-vignette.webp",
+      "alt": "Une officière réunit son conseil autour d’une carte.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "PREMIERS_SOINS": {
-      "src": "/art/chroniques/medecin-en-visite.webp",
-      "alt": "Une scène de médecine fictionnelle."
+      "src": "/art/v53/competences/premiers-soins.webp",
+      "thumb": "/art/v53/competences/premiers-soins-vignette.webp",
+      "alt": "Dans un camp d’expédition, une soignante porte assistance à un blessé fictif.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "MEDECINE": {
-      "src": "/art/chroniques/medecin-en-visite.webp",
-      "alt": "Un médecin en visite."
+      "src": "/art/v53/competences/medecine.webp",
+      "thumb": "/art/v53/competences/medecine-vignette.webp",
+      "alt": "Une médecin examine un patient dans une infirmerie.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "THEOLOGIE": {
-      "src": "/art/chroniques/discussion-des-ecoles.webp",
-      "alt": "Une discussion entre écoles du Souffle."
+      "src": "/art/v53/competences/theologie.webp",
+      "thumb": "/art/v53/competences/theologie-vignette.webp",
+      "alt": "Des religieux étudient les écrits du Souffle.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "CEREMONIAL": {
-      "src": "/art/fresques/premier-hommage-lecture.webp",
-      "alt": "La cérémonie d’un hommage.",
-      "thumb": "/art/fresques/premier-hommage-vignette.webp"
+      "src": "/art/v53/competences/ceremonial.webp",
+      "thumb": "/art/v53/competences/ceremonial-vignette.webp",
+      "alt": "Une cérémonie de remise d’insigne se déroule devant témoins.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "LAME_ENERGETIQUE": {
-      "src": "/art/fresques/duel-devant-temoins.webp",
-      "alt": "Un duel devant témoins.",
-      "thumb": "/art/fresques/duel-devant-temoins-vignette.webp"
+      "src": "/art/v53/competences/lame-energetique.webp",
+      "thumb": "/art/v53/competences/lame-energetique-vignette.webp",
+      "alt": "Une chevalière présente sa lame énergétique lors d’une démonstration.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "CHAMP_CHEVALERESQUE": {
-      "src": "/art/fresques/chevaliere-au-heaume.webp",
-      "alt": "Une chevalière en armure."
+      "src": "/art/v53/competences/champ-chevaleresque.webp",
+      "thumb": "/art/v53/competences/champ-chevaleresque-vignette.webp",
+      "alt": "Une vision artistique de la protection du champ chevaleresque.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
+    }
+  },
+  "uniformology": {
+    "apparat": {
+      "src": "/art/v53/uniformologie/legions-apparat.webp",
+      "thumb": "/art/v53/uniformologie/legions-apparat-vignette.webp",
+      "alt": "Six silhouettes en grande tenue, avec des livrées, des coiffes et des galons variés.",
+      "width": 1122,
+      "height": 1402,
+      "thumbWidth": 336,
+      "thumbHeight": 420,
+      "fit": "contain",
+      "caption": "Les légions des Maisons — propositions de tenues d’apparat"
+    },
+    "expedition": {
+      "src": "/art/v53/uniformologie/legions-expedition.webp",
+      "thumb": "/art/v53/uniformologie/legions-expedition-vignette.webp",
+      "alt": "Planche complète de soldats en tenue de terrain, vues de face et de dos, accessoires et insignes.",
+      "width": 1122,
+      "height": 1402,
+      "thumbWidth": 336,
+      "thumbHeight": 420,
+      "fit": "contain",
+      "caption": "Les légions des Maisons — tenues d’expédition coloniale"
+    },
+    "gardes": {
+      "src": "/art/v53/uniformologie/gardes.webp",
+      "thumb": "/art/v53/uniformologie/gardes-vignette.webp",
+      "alt": "Planche complète des gardes de plusieurs Maisons, avec tenues, accessoires, protections et insignes.",
+      "width": 1122,
+      "height": 1402,
+      "thumbWidth": 336,
+      "thumbHeight": 420,
+      "fit": "contain",
+      "caption": "Les gardes des Maisons — tenues de service, d’apparat et de terrain"
     }
   }
 }

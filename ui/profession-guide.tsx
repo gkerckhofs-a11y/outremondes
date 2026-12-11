@@ -1,4 +1,5 @@
 import { JobPortrait } from './job-portrait'
+import { UniformologyGallery } from './editorial-art'
 import { BookIllustration } from './book-illustrations'
 import type { ReadingIndex } from '../lib/related-readings'
 import { RelatedReadings } from './related-readings'
@@ -121,6 +122,7 @@ export function ProfessionGuide({
   const sections: { label: string; links: { href: string; label: string; id?: string }[] }[] =
     isJob ? jobSections : skillSections
   const play = job && jobScenes[job.id]
+  const military = Boolean(job && ['LEGIONNAIRE','GARDE'].includes(job.id))
   return (
     <Page title={title} kicker="Livre III · Les Métiers et les Guildes" cover={!job&&!skill ? (isJob?extraArt.metiers:extraArt.competences) : undefined}>
       <nav className="reader-crumb">
@@ -143,12 +145,13 @@ export function ProfessionGuide({
       >
         {job && (
           <article className="panel profession-sheet">
-            <div className="portrait-head" id="role">
+            <div className={military?undefined:'portrait-head'} id="role">
               <div>
                 <p className="intro">{linked(jobNotes[job.id][1], 'role')}</p>
                 <nav className="sheet-sections" aria-label="Dans cette fiche">
                   <a href="#depart">Compétences de départ</a>
                   <a href="#complement">Compléments au choix</a>
+                  {military && <a href="#uniformologie">Planches d’uniformologie</a>}
                   {play && (
                     <>
                       <a href="#scene">En rencontre</a>
@@ -158,7 +161,7 @@ export function ProfessionGuide({
                   )}
                 </nav>
               </div>
-              <JobPortrait id={job.id} priority />
+              {!military && <JobPortrait id={job.id} priority />}
             </div>
             <RelatedReadings
               links={readings.get(readingUrl)}
@@ -170,6 +173,7 @@ export function ProfessionGuide({
             <h2 id="complement">Votre quatrième compétence</h2>
             <p>Choisissez l’une des trois compétences suivantes pour compléter votre métier.</p>
             {skillCards(job.options, 'complement')}
+            {military && <UniformologyGallery job={job.id}/>}
             {play && (
               <>
                 <section className="first-move" id="scene">
