@@ -79,5 +79,36 @@
       }
     ],
     "access": "Inscription gratuite · 18 ans et plus"
+  },
+  "intent": {
+    "title": "Note d’intention du GN",
+    "meeting": {
+      "title": "Une autre manière de vivre le jeu de rôle grandeur nature",
+      "intro": [
+        "Les Complaintes d’Outreciel est un jeu de rôle grandeur nature (GN) persistant et hybride, à la croisée du space opera, des intrigues de cour et des grandes sagas féodales.",
+        "Notre ambition est de privilégier une multitude de rencontres immersives, à taille humaine, plutôt que de concentrer toute l’aventure autour de quelques grands rassemblements.",
+        "Imaginez…"
+      ],
+      "examples": [
+        "Un conseil de guerre dans votre salon.",
+        "Une négociation diplomatique dans votre jardin.",
+        "Un banquet dans une auberge.",
+        "Une réunion secrète à la lueur des bougies.",
+        "Un duel d’honneur entre deux chevaliers.",
+        "Un mariage dynastique ou un grand bal dans un château."
+      ],
+      "conclusion": "Chaque rencontre devient un chapitre de votre histoire. Chaque joueur peut prendre l’initiative d’organiser un événement et contribuer à faire vivre l’univers."
+    },
+    "online": {
+      "title": "Lorsque la rencontre s’achève, l’aventure continue",
+      "text": [
+        "Grâce à son application, Outreciel prolonge l’expérience de jeu entre les rencontres physiques.",
+        "Échangez des missives, exercez les compétences de votre personnage, participez aux conseils de votre Maison, développez vos activités économiques, financez des expéditions, négociez des traités ou tissez secrètement de nouvelles alliances.",
+        "Un véritable jeu de stratégie, à la croisée de Fief et de Diplomacy, vous permet également de développer la puissance de votre Maison, de lever des légions, de commander des flottilles et de conquérir de nouveaux mondes.",
+        "Mais derrière chaque décision stratégique se cachent des relations humaines, des ambitions et des histoires à raconter.",
+        "Une alliance à négocier, une dette à honorer, une guerre à préparer, un mariage à célébrer : autant de prétextes pour se retrouver et incarner à nouveau son personnage."
+      ],
+      "conclusion": "Le jeu en ligne nourrit les rencontres. Les rencontres donnent vie au jeu en ligne."
+    }
   }
 }
