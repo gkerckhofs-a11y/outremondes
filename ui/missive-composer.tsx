@@ -20,7 +20,7 @@ export function RecipientPicker({contacts,initial}:{contacts:MissiveContact[];in
     <div className="missive-contact-filters">
       <label htmlFor={id+'-search'}>Rechercher un personnage
         <input id={id+'-search'} type="search" value={query} onChange={e=>choose(e.target.value,house)}
-          placeholder="Nom du personnage ou de la Maison…" autoComplete="off" maxLength={120}/>
+          placeholder="Nom, Maison ou titre du personnage…" autoComplete="off" maxLength={120}/>
       </label>
       <label htmlFor={id+'-house'}>Maison
         <select id={id+'-house'} value={house} onChange={e=>choose(query,e.target.value)}>
@@ -33,9 +33,10 @@ export function RecipientPicker({contacts,initial}:{contacts:MissiveContact[];in
       <select id={id+'-recipient'} name="destinataire" value={selected} onChange={e=>setSelected(e.target.value)}
         required size={Math.min(6,Math.max(3,results.length+1))} aria-describedby={id+'-status'}>
         <option value="" disabled>Sélectionnez un personnage…</option>
-        {results.map(c=><option key={c.account} value={c.account}>{c.name} · {c.houseName}</option>)}
+        {results.map(c=><option key={c.account} value={c.account}>{c.name} · {c.houseName}{c.title?' · '+c.title:''}</option>)}
       </select>
     </label>
+    <small>Les personnages joueurs actifs de toutes les Maisons sont joignables, même si leur fiche n’est pas publiée.</small>
     <p id={id+'-status'} className="missive-contact-status" role="status">{results.length
       ? results.length+' personnage'+(results.length===1?'':'s')+' disponible'+(results.length===1?'':'s')
       : 'Aucun personnage disponible pour cette recherche.'}</p>

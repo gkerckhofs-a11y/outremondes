@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { auraEnabled, decideAuraGift, offerAuraGift } from './aura'
 import { attachCreditGift } from './possession-trade'
 import type { MissiveContact } from './missive-directory'
+import { recognizedHouseTitle } from './recognized-ranks'
 import { auraPollOutcome, auraPollPolicy, commitAuraBallot } from './aura-votes'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
@@ -16,14 +17,26 @@ export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' n
 
 export const member = (db: Db, account: string) => one(db, memberSql + ' AND p.account=$1', [account])
 
-// Same visibility policy as private correspondence; never include email addresses
-// or blocked, suspended, inactive, unpublished foreign characters.
-export async function missiveContacts(db: Db, actor: Actor, house: string) {
-  return rows<MissiveContact>(db,`SELECT m.account,m.name,h.name AS "houseName",m.house
-    FROM (${memberSql} AND (p.published OR p.house=$1) AND p.account<>$2
-      AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE
-        (b.owner=$2 AND b.contact=p.account) OR (b.contact=$2 AND b.owner=p.account))) m
-    JOIN houses h ON h.id=m.house ORDER BY m.name,h.name,m.account`,[house,actor.id])
+// La publication de la biographie n'est pas une condition de correspondance.
+ // Annuaire RP minimal réservé aux membres actifs : aucun e-mail, pseudo HRP,
+ // extrait de fiche ou autre information privée.
+const missiveEligibility = ` AND p.account<>$1 AND NOT EXISTS(
+  SELECT 1 FROM social_blocks b WHERE
+    (b.owner=$1 AND b.contact=p.account) OR (b.contact=$1 AND b.owner=p.account))`
+
+export async function missiveContacts(db: Db, actor: Actor, _house?: string): Promise<MissiveContact[]> {
+  if (!await member(db,actor.id)) return []
+  const contacts=await rows<MissiveContact & {lord:boolean;titleAct:string|null;titleRank:string|null}>(db,
+    `SELECT m.account,m.name,h.name AS "houseName",m.house,m.lord,ta.kind AS "titleAct",
+      CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy'
+        THEN coalesce(fr.rank,ta.details->>'rang') ELSE ta.details->>'rang' END AS "titleRank"
+      FROM (${memberSql}${missiveEligibility}) m JOIN houses h ON h.id=m.house
+      LEFT JOIN titles t ON t.person=m.person AND t.house=m.house AND t.ended_at IS NULL
+      LEFT JOIN acts ta ON ta.id=t.act AND ta.house=t.house
+      LEFT JOIN house_ranks_v54 fr ON fr.id=t.house
+      ORDER BY m.name,h.name,m.account`,[actor.id])
+  return contacts.map(c=>({account:c.account,name:c.name,house:c.house,houseName:c.houseName,
+    title:c.lord?recognizedHouseTitle(c.house,c.titleAct,c.titleRank):null}))
 }
 export const totals = `SELECT count(*)::int registered,count(ballot)::int turnout,
   count(*) FILTER(WHERE ballot='pour')::int yes,count(*) FILTER(WHERE ballot='contre')::int no,
@@ -149,8 +162,8 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   if (op==='message') {
     const mode=field(f,'canal',20)
     const recipient=mode==='lettre'?idField(f,'destinataire'):null
-    const target = recipient ? await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2)',[recipient,m.house]) : null
-    if (recipient) need(recipient!==a.id && target && !await one(db,'SELECT 1 FROM social_blocks WHERE (owner=$1 AND contact=$2) OR (owner=$2 AND contact=$1)',[a.id,recipient]),'Destinataire indisponible.')
+    const target = recipient ? await one(db,memberSql+missiveEligibility+' AND p.account=$2',[a.id,recipient]) : null
+    if (recipient) need(target,'Destinataire indisponible.')
     const thread=mode==='débat'?idField(f,'sujet'):null
     if (thread) {
       const subject=await one(db,'SELECT * FROM political_texts WHERE id=$1',[thread])

@@ -46,19 +46,70 @@ const decide=(actor:typeof sender,id:string,operation:string)=>transaction(db=>p
 
 test('Annuaire : suggestions insensibles aux accents, filtres de Maison et exclusion des contacts indisponibles',async()=>{
   const contacts=await missiveContacts(pool(),sender,'varkhan')
-  assert.deepEqual(contacts.map(c=>c.account),[receiver.id])
+  assert.deepEqual(new Set(contacts.map(c=>c.account)),new Set([receiver.id,foreign.id,staff.id]))
+  assert.equal((await one(pool(),'SELECT published FROM people WHERE id=$1',[foreign.person]))?.published,false)
+  const privateContact=contacts.find(c=>c.account===foreign.id)!
+  assert.deepEqual(Object.keys(privateContact).sort(),['account','house','houseName','name','title'])
+  assert.equal(privateContact.name,'Personnage discret')
+  assert.equal(privateContact.house,'ordan')
+  assert.equal(filterMissiveContacts(contacts,'discret','ordan')[0]?.account,foreign.id)
   assert.equal(filterMissiveContacts(contacts,'esmee etoiles','varkhan')[0]?.account,receiver.id)
   assert.equal(filterMissiveContacts(contacts,'esmee','ordan').length,0)
   assert.equal(filterMissiveContacts(contacts,'varkhan','')[0]?.account,receiver.id)
   await pool().query('UPDATE people SET published=true WHERE id=$1',[foreign.person])
   assert.ok((await missiveContacts(pool(),sender,'varkhan')).some(c=>c.account===foreign.id))
+  await pool().query('UPDATE people SET published=false WHERE id=$1',[foreign.person])
   for(const [owner,contact] of [[sender.id,foreign.id],[foreign.id,sender.id]]){
     await pool().query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2)',[owner,contact])
     assert.ok(!(await missiveContacts(pool(),sender,'varkhan')).some(c=>c.account===foreign.id))
     await pool().query('DELETE FROM social_blocks WHERE owner=$1 AND contact=$2',[owner,contact])
   }
+  // Un changement de statut retire le destinataire de l'annuaire et du serveur.
+  for(const [disable,enable] of [
+    ['UPDATE accounts SET verified=false WHERE id=$1','UPDATE accounts SET verified=true WHERE id=$1'],
+    ['UPDATE accounts SET suspended=true WHERE id=$1','UPDATE accounts SET suspended=false WHERE id=$1'],
+    ["UPDATE seats SET state='préparatoire' WHERE account=$1","UPDATE seats SET state='actif' WHERE account=$1"]
+  ]){
+    await pool().query(disable,[foreign.id])
+    assert.ok(!(await missiveContacts(pool(),sender,'varkhan')).some(c=>c.account===foreign.id))
+    const blocked={...form('',''),destinataire:foreign.id}
+    await assert.rejects(send(blocked))
+    assert.equal(await one(pool(),'SELECT 1 FROM political_messages WHERE id=$1',[blocked.document]),undefined)
+    await pool().query(enable,[foreign.id])
+  }
   const markup=renderToStaticMarkup(createElement(MissiveComposer,{document:randomUUID(),contacts,initial:receiver.id,creditsAvailable:20,creditsOpen:true,auraAvailable:10}))
   for(const value of ['Crédits disponibles','Aura disponible','20 C','10 pts','Rechercher un personnage','Envoyer la missive'])assert.ok(markup.includes(value),value)
+})
+
+test('Missives inter-Maisons : un personnage non publié reçoit texte, crédits et Aura sans ouvrir sa fiche',async()=>{
+  const envoy=await makeFixtureActor('varkhan','Ambassadeur de recette')
+  await transaction(async db=>{
+    await post(db,{id:'annuaire-credits/'+envoy.person,cycle:1,kind:'dotation',label:'Recette',detail:{person:envoy.person}},
+      [{asset:'C',units:5,from:'source:recette',to:personalAccount(envoy.person)}])
+    await awardAura(db,envoy.person,3,'annuaire/'+envoy.person,'Recette')
+  })
+  const plain={...form('',''),destinataire:foreign.id}
+  await transaction(db=>politicalAction(db,envoy,plain))
+  const gift={...form('4','2'),destinataire:foreign.id}
+  await transaction(db=>politicalAction(db,envoy,gift))
+  assert.equal(await money(envoy.person),1)
+  assert.equal((await auraBalance(pool(),envoy,envoy.person))?.available,1)
+  assert.ok((await rows(pool(),letterMessages,[foreign.id])).some(m=>m.id===gift.document&&m.credit_gift===4&&m.aura_gift===2))
+  await decide(foreign,gift.document,'accepter')
+  await transaction(db=>decideAuraGift(db,foreign,gift.document,'accepted'))
+  assert.equal(await money(foreign.person),4)
+  assert.equal((await auraBalance(pool(),foreign,foreign.person))?.available,2)
+  assert.equal((await one(pool(),'SELECT published FROM people WHERE id=$1',[foreign.person]))?.published,false)
+  // Les blocages restent opposables dans les deux sens, y compris au serveur.
+  for(const [owner,contact] of [[envoy.id,foreign.id],[foreign.id,envoy.id]]){
+    await pool().query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2)',[owner,contact])
+    for(const f of [{...form('',''),destinataire:foreign.id},{...form('1','1'),destinataire:foreign.id}]){
+      await assert.rejects(transaction(db=>politicalAction(db,envoy,f)))
+      assert.equal(await one(pool(),'SELECT 1 FROM political_messages WHERE id=$1',[f.document]),undefined)
+    }
+    await pool().query('DELETE FROM social_blocks WHERE owner=$1 AND contact=$2',[owner,contact])
+  }
+  await checkBooks(pool(),1)
 })
 
 test('Un seul envoi, deux dons indépendants, réservations atomiques et reprise sans double débit',async()=>{

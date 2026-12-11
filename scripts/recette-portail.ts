@@ -316,7 +316,8 @@ try {
       console.log('Cycle stratégique ouvert : pas de mention de préparation ni d’accès public ajouté.')
 
       // V5.4 : scénario exclusivement local, à partir de deux comptes de recette.
-      const correspondent=await makeFixtureActor('varkhan','Élise des Étoiles')
+      // Destinataire d’une autre Maison, fiche non publiée par défaut.
+      const correspondent=await makeFixtureActor('ordan','Élise des Étoiles')
       await transaction(async db=>{
         await db.query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(1,'possessions','{}') ON CONFLICT DO NOTHING")
         await db.query("INSERT INTO aura_settings(singleton,enabled) VALUES(true,true) ON CONFLICT(singleton) DO UPDATE SET enabled=true")
@@ -334,7 +335,7 @@ try {
         await expect(composer.locator('.missive-balances')).toContainText('20 C')
         await expect(composer.locator('.missive-balances')).toContainText('8 pts')
         await composer.getByLabel('Rechercher un personnage').fill('elise etoiles')
-        await composer.locator('.missive-contact-filters select').selectOption('varkhan')
+        await composer.locator('.missive-contact-filters select').selectOption('ordan')
         const recipient = composer.locator('select[name="destinataire"]')
         await expect(recipient.locator('option')).toHaveCount(2)
         await recipient.selectOption(correspondent.id)
