@@ -172,5 +172,17 @@
     "width": 580,
     "height": 870,
     "alt": "Une navigatrice étudie son registre devant un chantier spatial."
+  },
+  "LEGIONNAIRE": {
+    "file": "legionnaire",
+    "width": 660,
+    "height": 825,
+    "alt": "Un soldat en manteau sombre marche avec les légionnaires sous une bannière de l’Imperium."
+  },
+  "GARDE": {
+    "file": "garde",
+    "width": 660,
+    "height": 825,
+    "alt": "Une scène de remise de garde, devant les colonnes d’une salle de réception de l’Imperium."
   }
 }

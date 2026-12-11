@@ -17,7 +17,7 @@
   ],
   [
    "p",
-   "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 18 métiers, 23 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
+   "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
   ],
   [
    "h",
@@ -113,7 +113,7 @@
   ],
   [
    "p",
-   "Il prépare les mobilisations, transmet les instructions et veille à la cohérence des engagements militaires. Compétences : Commandement, Logistique, Renseignements. Complément : Navigation, Gestion ou Premiers soins. Il peut proposer des missions aux volontaires dans les limites de son mandat. Le commandement d’une armée exige le mandat correspondant."
+   "Il prépare les mobilisations, transmet les instructions et veille à la cohérence des engagements militaires. Compétences : Commandement, Logistique, Renseignements. Complément : Navigation, Gestion, Premiers soins ou Combat conventionnel. Il peut proposer des missions aux volontaires dans les limites de son mandat. Le commandement d’une armée exige le mandat correspondant."
   ],
   [
    "p",
@@ -806,6 +806,66 @@
   [
    "p",
    "Le catalogue des métiers est unique et non genré : toutes les personnes peuvent accéder aux mêmes métiers et compétences dans les mêmes conditions."
+  ],
+  [
+   "h",
+   "7. Les métiers de la guerre"
+  ],
+  [
+   "p",
+   "Légionnaire, garde et officier de Maison exercent des métiers distincts. Un mandat est nécessaire pour commander une légion ou une flottille."
+  ],
+  [
+   "h",
+   "Légionnaire"
+  ],
+  [
+   "p",
+   "Compétences initiales · Combat conventionnel, Logistique, Premiers soins. Complément au choix · Commandement, Renseignements ou Navigation. Le légionnaire peut préparer le ravitaillement, proposer ses services ou rejoindre une escorte dans les limites du mandat reçu."
+  ],
+  [
+   "h",
+   "Garde"
+  ],
+  [
+   "p",
+   "Compétences initiales · Combat conventionnel, Protection, Protocole. Complément au choix · Premiers soins, Renseignements ou Commandement. Le garde veille sur les personnes, les délégations, les cérémonies ou les biens qui lui sont confiés."
+  ],
+  [
+   "h",
+   "Le parcours de l’officier de Maison"
+  ],
+  [
+   "p",
+   "Compétences initiales · Commandement, Logistique, Renseignements. Complément au choix · Navigation, Gestion, Premiers soins ou Combat conventionnel. L’officier coordonne les volontaires et prépare les opérations dans les limites de son mandat."
+  ],
+  [
+   "h",
+   "Combat conventionnel et Protection"
+  ],
+  [
+   "p",
+   "Ces compétences civiles suivent les parcours de formation, d’attestation et de prestation en vigueur. Les objectifs d’une mission figurent sur sa fiche. Les compétences ne donnent aucun bonus universel ni pouvoir de contrainte."
+  ],
+  [
+   "h",
+   "Service, affectation et compagnie"
+  ],
+  [
+   "p",
+   "Une affiliation ou une affectation dépend des engagements reconnus. Une compagnie réunit des volontaires autour de missions ou de contrats. Les capacités des unités et la rémunération dépendent des opérations reconnues dans le jeu."
+  ],
+  [
+   "h",
+   "Grades et Garde impériale"
+  ],
+  [
+   "p",
+   "Une carrière peut mener de la recrue aux responsabilités d’un général. Les services attestés, le dossier et les mandats établissent les responsabilités de chacun. Pour un grade d’officier, le dossier doit établir la compétence Commandement."
+  ],
+  [
+   "p",
+   "La Garde impériale veille sur le souverain, les institutions, les délégations et les missions officielles. Servir la Garde et garder sa Maison d’origine sont compatibles. Chaque mandat relève de l’autorité qui le confie."
   ]
  ]
 }

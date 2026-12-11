@@ -23,7 +23,7 @@ import { EvidenceReview, ProfessionalLearning } from './professional-learning'
 import { ArtsDesk, ExplorationDesk, GuildDesk } from './professional-societies'
 import { lineageOfficePath, lineagePractitioner, lineageRecipe, workshopPath } from '../lib/lineage-workshop'
 import { ActivityBalance } from './individual-treasury'
-import { SectionTabs } from './section-tabs'
+import { careerHome, careerCurrent } from '../lib/career-actions'
 
 const professionalAreas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
 export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
@@ -34,6 +34,8 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const cycle = await latestCycle(db), view = q.vue || 'annuaire'
   const areas = {...professionalAreas,...(await souffleEnabled(db)?{souffle:'Institutions du Souffle'}:{})}
   if (!Object.hasOwn(areas, view)) notFound()
+  const title = areas[view as keyof typeof areas]
+  if (!title) notFound()
   if (view === 'salons' && q.fiche === 'papier') return <ReadingSheet p={p} id={q.support || ''} />
   const [points, paPrices] = cycle ? await Promise.all([
     activityPoints(db, cycle.number, p.id), activityPointPrices(db, cycle.number),
@@ -41,14 +43,13 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const slot = cycle && !points ? await one(db, "SELECT kind,state FROM pro_slots WHERE person=$1 AND cycle=$2 AND state<>'libérée' AND pa_cost IS NULL", [p.id, cycle.number]) : null
   const desk = { p, a, cycle, paPrices }
   const inCharacter = q.origine === 'personnage'
-  const sectionHref = (section: string) => at(section) + (inCharacter ? '&origine=personnage' : '')
   const showPoints = !inCharacter || !await auraEnabled(db)
-  return <Page title="Comptoirs professionnels" kicker={p.name} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
-    <p className="actions"><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>
+  const personalView=careerCurrent('/jeu/professions',view)
+  return <Page title={title} kicker={p.name+' · Carrière'} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
+    <p className="actions">{personalView==='bureau'&&<a href={careerHome}>← Retour à mon bureau de métier</a>}<a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points && showPoints ? <ActivityBalance points={points} /> : showPoints ? <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span> : <span>Le registre de l’Aura est ouvert.</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
-    <SectionTabs level={3} label="Activités professionnelles" current={view} items={Object.entries(areas).map(([id,label])=>({id,label,href:sectionHref(id)}))}/>
     {view === 'souffle' ? <><SouffleDesk p={p}/><SouffleOrdinations p={p}/><SouffleTreasuryDesk p={p} cycle={cycle}/><SoufflePollDesk p={p} cycle={cycle}/></> : view === 'annuaire' ? <ProfessionalMarket {...desk} q={q} /> : view === 'commandes' ? <ProfessionalOrders {...desk} /> : view === 'parcours' ? <ProfessionalLearning {...desk} /> : view === 'guildes' ? <GuildDesk {...desk} /> : view === 'arts' ? <><p><a href="/jeu/illustrations-militaires#chevalet">Illustrer une légion ou une flotte</a></p><ArtsDesk {...desk} /><HonorsDesk {...desk} /></> : view === 'sciences' ? <SciencesDesk {...desk} /> : view === 'expeditions' ? <ExplorationDesk {...desk} /> : view === 'chapitres' ? <ChapterDesk {...desk} /> : view === 'salons' ? <SalonDesk {...desk} q={q} /> : <LettersDesk {...desk} />}
   </Page>
 }

@@ -26,7 +26,8 @@
     "3": "Un apprenti vient de livrer son premier ouvrage. Pour le faire reconnaître et poursuivre sa formation, il lui faut des traces de son travail et des personnes qui puissent en témoigner. Voici comment se construit un parcours professionnel.",
     "4": "Quelqu’un chante les hauts faits d’une Maison dans un Jardin des Arts. L’œuvre peut rester un souvenir ou être présentée pour faire évoluer le prestige de son sujet. Suivez-la de la commande à sa reconnaissance.",
     "5": "Une carte incomplète circule à la cour. Qui peut vérifier le relevé, financer une expédition et négocier l’accès à la découverte ? Suivez le travail des explorateurs et des chercheurs, puis les droits que leur travail permet de transmettre.",
-    "6": "Vous allez rencontrer un client ou un maître pour la première fois. Apportez un exemple de votre travail et préparez une question à lui poser. Ces premières conversations peuvent déboucher sur une commande ou un apprentissage."
+    "6": "Vous allez rencontrer un client ou un maître pour la première fois. Apportez un exemple de votre travail et préparez une question à lui poser. Ces premières conversations peuvent déboucher sur une commande ou un apprentissage.",
+    "7": "Choisissez entre le service d’une légion, la protection d’une délégation et la préparation des opérations. Le mandat de votre Maison précise vos responsabilités."
   },
   "regles-iv": {
     "1": "Au début du cycle, un intendant ouvre les livres de comptes. Où se trouvent les vivres ? À qui appartiennent les crédits ? Commencez par distinguer l’argent d’une personne, les biens de sa Maison et la production de chaque planète.",
@@ -50,7 +51,8 @@
     "3": "À la cour, un noble porte une lame à sa ceinture. Un chevalier a, lui, la garde d’une lame consacrée. Apprenez à reconnaître ces deux situations et les conditions qui permettent d’invoquer le champ chevaleresque.",
     "4": "Dans les ports, les Passeurs parlent de Nacre. Dans les chapitres chevaleresques, on parle aussi d’Érébium. Ces noms désignent la même substance dans l’univers d’Outreciel. Son usage dans les Portes et sa place dans les rites obéissent à des règles différentes.",
     "5": "Un personnage vous propose un serment dont il veut taire l’existence. Avant de répondre, voyez ce que votre personnage est libre d’accepter et ce qui peut être rendu public. Les mystères se découvrent au fil du jeu.",
-    "6": "Un chevalier a perdu la garde d’un objet. Ses compagnons doivent maintenant choisir comment l’aider. Une défaite peut ouvrir une nouvelle histoire de service, de réparation ou de recherche. Ce chapitre précise les conséquences possibles pour le personnage."
+    "6": "Un chevalier a perdu la garde d’un objet. Ses compagnons doivent maintenant choisir comment l’aider. Une défaite peut ouvrir une nouvelle histoire de service, de réparation ou de recherche. Ce chapitre précise les conséquences possibles pour le personnage.",
+    "7": "Une médaille rappelle un service reconnu. Le grade, la dignité chevaleresque et les droits sur les reliques suivent chacun leur propre procédure."
   },
   "regles-vii": {
     "1": "Quelques invités, une table et une question qui divise le Conseil suffisent pour une première rencontre. Commencez par distinguer une soirée organisée par une Maison d’une mission dont l’issue engage la campagne.",
@@ -61,6 +63,7 @@
     "6": "Avant de recevoir vos invités, montrez-leur où se déroule la scène et comment la quitter. Convenez de la manière de reconnaître un indice, de respecter un refus et de demander une interruption. Chacun doit pouvoir choisir sa participation.",
     "7": "Certaines rencontres comportent un affrontement fictif annoncé à l’avance. Avant d’y prendre un rôle, repérez les limites de la scène, le signal d’arrêt et la personne chargée de l’arbitrage. Vous pouvez aussi participer comme témoin ou messager.",
     "8": "Une mission promet de changer le destin d’un fief. Avant son ouverture, ses participants doivent connaître les objectifs et les effets reconnus. Suivez une mission depuis son annonce jusqu’à l’inscription du résultat dans la campagne.",
-    "9": "La réception va commencer. Retrouvez ici les derniers repères à vérifier et les passages à consulter si une question surgit pendant la rencontre."
+    "9": "La réception va commencer. Retrouvez ici les derniers repères à vérifier et les passages à consulter si une question surgit pendant la rencontre.",
+    "10": "Avant la rencontre, fixez les rôles, les objectifs et le format avec l’organisateur. La résolution symbolique permet aussi de jouer une escorte ou une garde."
   }
 }

@@ -429,7 +429,8 @@
    "options": [
     "NAVIGATION",
     "GESTION",
-    "PREMIERS_SOINS"
+    "PREMIERS_SOINS",
+    "COMBAT_CONVENTIONNEL"
    ]
   },
   {
@@ -613,6 +614,34 @@
     "CONTRATS",
     "CHRONIQUE"
    ]
+  },
+  {
+   "id": "LEGIONNAIRE",
+   "name": "Légionnaire",
+   "initial": [
+    "COMBAT_CONVENTIONNEL",
+    "LOGISTIQUE",
+    "PREMIERS_SOINS"
+   ],
+   "options": [
+    "COMMANDEMENT",
+    "RENSEIGNEMENTS",
+    "NAVIGATION"
+   ]
+  },
+  {
+   "id": "GARDE",
+   "name": "Garde",
+   "initial": [
+    "COMBAT_CONVENTIONNEL",
+    "PROTECTION",
+    "PROTOCOLE"
+   ],
+   "options": [
+    "PREMIERS_SOINS",
+    "RENSEIGNEMENTS",
+    "COMMANDEMENT"
+   ]
   }
  ],
  "skills": [
@@ -740,6 +769,16 @@
    "id": "CHAMP_CHEVALERESQUE",
    "name": "Champ chevaleresque",
    "description": "Cette aptitude permet à un chevalier qui remplit les conditions requises d’activer son champ de protection. Sous certaines conditions, il peut aussi représenter une armée comme champion."
+  },
+  {
+   "id": "COMBAT_CONVENTIONNEL",
+   "name": "Combat conventionnel",
+   "description": "Préparer une mission armée fictive, faire attester un service et participer aux objectifs conventionnels inscrits dans la fiche de mission."
+  },
+  {
+   "id": "PROTECTION",
+   "name": "Protection",
+   "description": "Préparer une garde ou une escorte, identifier la personne ou le bien confié et rendre compte de la mission."
   }
  ]
 }

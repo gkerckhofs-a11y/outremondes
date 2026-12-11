@@ -209,6 +209,7 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
         {cycle && <a href="/jeu/possessions?vue=echanges">Mes transactions</a>}
         {canBrowseTravel && <a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
         {canBrowseExploration && <a href="/jeu/exploration?origine=personnage">Mon carnet d’exploration</a>}
+        {economicPilot && <a href="/personnage?onglet=carriere">Mon bureau de métier</a>}
         {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
         {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
         {siteOffice?.sites.some(s=>s.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
