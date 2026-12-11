@@ -157,7 +157,7 @@ try {
     await expect(guest.locator('.war-detail h2')).toBeInViewport()
     await guest.setViewportSize({width:1440,height:920})
     await guest.goto('/carte')
-    await guest.getByRole('link',{name:/Voir les flottes et les légions en exercice/}).click()
+    await guest.getByRole('navigation',{name:'Dans cette rubrique impériale'}).getByRole('link',{name:'Manœuvres',exact:true}).click()
     await expect(guest.getByRole('heading',{name:'Manœuvres des trois Maisons'})).toBeVisible()
     await expect(guest.locator('.fleet-counter:has(.fleet-base)')).toHaveCount(3)
     await expect(guest.locator('.empire-legion')).toHaveCount(3)
