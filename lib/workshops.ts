@@ -15,9 +15,12 @@ const number=(s:string,max=2147483647)=>{
   requireThat(/^\d+$/.test(s)&&Number(s)<=max&&Number(s)>0,'quantité','Quantité ou édition invalide.')
   return Number(s)
 }
+async function workshopEligible(db:Db,p:Professional,r:Recipe) {
+  return p.profession===professions[r.discipline] && (r.discipline!=='alchimie' ||
+    Boolean(await one(db,'SELECT 1 FROM craft_apothecaries WHERE person=$1',[p.id])))
+}
 async function eligible(db:Db,p:Professional,r:Recipe) {
-  requireThat(p.profession===professions[r.discipline] && (r.discipline!=='alchimie' ||
-    await one(db,'SELECT 1 FROM craft_apothecaries WHERE person=$1',[p.id])),'métier','Cette fabrication demande le métier actif et la spécialisation indiqués.')
+  requireThat(await workshopEligible(db,p,r),'métier','Cette fabrication demande le métier actif et la spécialisation indiqués.')
 }
 async function facilities(db:Db,p:Professional) {
   const presence=await civilPresence(db,p.id)
@@ -142,5 +145,6 @@ export async function workshopDesk(db:Db,a:Actor,staff:boolean){
     LEFT JOIN craft_knowledge k ON k.person=$1 AND k.recipe=r.id AND k.edition=r.edition
     WHERE $2 OR k.person IS NOT NULL OR r.public GROUP BY r.id,r.edition,k.person ORDER BY r.name,r.edition DESC`,[p?.id??null,staff]):[]
   const jobs=p?await rows(db,'SELECT j.*,r.name FROM craft_orders j JOIN craft_recipes r ON r.id=j.recipe AND r.edition=j.edition WHERE person=$1 ORDER BY cycle DESC,j.id',[p.id]):[]
-  return {p,n,active,recipes,jobs,places:p?await facilities(db,p):[],registrar:await allowed(db,a,'régie')}
+  const eligibleRecipes=await Promise.all(recipes.map(async recipe=>({...recipe,eligible:Boolean(p&&await workshopEligible(db,p,recipe))})))
+  return {p,n,active,recipes:eligibleRecipes,jobs,places:p?await facilities(db,p):[],registrar:await allowed(db,a,'régie')}
 }

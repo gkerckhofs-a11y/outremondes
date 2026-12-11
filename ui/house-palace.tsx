@@ -18,6 +18,7 @@ import { HouseBudget } from './house-budget'
 import { WarPalace } from './war-palace'
 import { houseBudgetForecast } from '../lib/house-budget-forecast'
 import { FiscalForecast } from './fiscal-forecast'
+import { HouseCareerPanel } from './career-workbench'
 
 export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context?:string}) {
   const members=await rows(pool(),`SELECT p.id,p.account,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,
@@ -98,10 +99,10 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
   return <Page title={palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
-    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/></>}
+    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/><HouseCareerPanel a={a}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && <Domains a={a} h={h}/>}
-    {key==='compagnons' && <><Companions a={a} h={h}/>{manage && <Panel title="Gestion des compagnons">{h.founder===a.id && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}</>}
+    {key==='compagnons' && <><HouseCareerPanel a={a}/><Companions a={a} h={h}/>{manage && <Panel title="Gestion des compagnons">{h.founder===a.id && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}</>}
     {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }
