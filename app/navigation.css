@@ -109,3 +109,22 @@
 .meeting-date {font-size:.9rem;font-weight:600;color:#624e35}
 .meeting-agenda-card a:focus-visible,.meeting-format-category a:focus-visible {outline:2px solid var(--nav-focus);outline-offset:2px}
 @media(max-width:540px){.meeting-format-grid,.meeting-agenda-grid {grid-template-columns:1fr}}
+
+/* Deux grandes expériences de rencontre, dans la palette commune du Nexus. */
+.meeting-experiences {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.2rem 0;align-items:stretch}
+.meeting-experience {background:var(--nav-paper);border:1px solid var(--nav-border);border-radius:.5rem;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.meeting-experience>img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.meeting-experience-body {padding:clamp(.85rem,2vw,1.35rem);display:flex;flex-direction:column;flex:1}
+.meeting-experience-body h2,.meeting-experience-body h3 {color:var(--nav-selected)}
+.meeting-experience-body h2 {margin-top:0}
+.meeting-experience-body .button {align-self:flex-start;margin-top:auto;white-space:normal}
+.meeting-aura {margin:1rem 0;padding:1rem;border:1px solid var(--nav-border);border-left:4px solid var(--nav-focus);background:var(--nav-paper);border-radius:.35rem}
+.meeting-aura>strong {display:block;font-size:1.2rem;color:var(--nav-selected)}
+.meeting-aura p {margin:.45rem 0}
+.meeting-mode-picker {display:grid;gap:.55rem;min-width:0}
+.meeting-mode-option {display:flex!important;align-items:flex-start;gap:.7rem;padding:.7rem;border:1px solid var(--nav-border);border-radius:.35rem;cursor:pointer}
+.meeting-mode-option input {flex:none;width:auto!important;min-height:0!important;margin:.25rem 0 0}
+.meeting-mode-option span {min-width:0}
+.meeting-mode-option small {display:block;margin:.2rem 0 0}
+.meeting-mode-option:has(input:checked) {background:#e8dcc5;border-color:var(--nav-selected)}
+@media(max-width:760px){.meeting-experiences {grid-template-columns:minmax(0,1fr)}}
