@@ -1,3 +1,4 @@
+import { frontierAction } from '../../../lib/frontier-groups'
 import { characterContext, characterHref } from '../../../lib/character-routes'
 import { oracleBudgetPath } from '../../../lib/oracle-budget'
 import { revelationAction, sendOracleMissive } from '../../../lib/oracle-revelations'
@@ -330,6 +331,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'rencontre':
             case 'régie-rencontre':
               dest=await encounterAction(db,a,f,name==='régie-rencontre')
+              break
+            case 'régie-confins':
+              await frontierAction(db,a,f)
+              msg = 'Le dossier des confins a été enregistré.'
               break
             case 'régie-professions':
               await professionalStaff(db,a,f)

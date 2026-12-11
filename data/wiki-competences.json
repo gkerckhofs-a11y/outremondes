@@ -223,5 +223,23 @@
     "online": "Demander la communion du cycle, en vérifier la durée et, si les conditions sont réunies, proposer un champion.",
     "gn": "Lors d’une cérémonie de chapitre, représenter le Baiser de l’Abîme par un signe convenu à l’avance.",
     "example": "Le récit public d’une communion et la signification du signe choisi."
+  },
+  {
+    "id": "COMBAT_CONVENTIONNEL",
+    "book": "regles-iii",
+    "scope": "armes",
+    "section": "Combat conventionnel",
+    "online": "Préparez une affectation et consignez les services attestés dans le cadre prévu.",
+    "gn": "Tenez le rôle déclaré dans une scène conventionnelle autorisée ou dans sa résolution symbolique.",
+    "example": "Un rapport de service pour une escorte."
+  },
+  {
+    "id": "PROTECTION",
+    "book": "regles-iii",
+    "scope": "armes",
+    "section": "Protection",
+    "online": "Convenez de la personne ou du bien à protéger et préparez le compte rendu.",
+    "gn": "Accompagnez une délégation selon les objectifs et les limites annoncés par l’organisateur.",
+    "example": "Le compte rendu protocolaire d’une escorte."
   }
 ]

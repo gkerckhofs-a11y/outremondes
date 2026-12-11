@@ -16,6 +16,14 @@ export const jobNotes: Record<string, [string, string]> = {
     'Courtisan et conseiller',
     'Vous réunissez les bons interlocuteurs à la cour et préparez les audiences de votre Maison.',
   ],
+  LEGIONNAIRE: [
+    'Légionnaire',
+    'Vous servez une Maison, une colonie ou une expédition et rendez compte des services que vous avez accomplis.',
+  ],
+  GARDE: [
+    'Garde',
+    'Vous veillez sur une personne, une délégation ou un bien confié selon les termes convenus.',
+  ],
   OFFICIER: [
     'Officier de Maison',
     'Vous rédigez les ordres et veillez à l’approvisionnement des forces que la Maison vous confie.',
@@ -99,6 +107,10 @@ export const skillExample: Record<string, string> = {
     'Pour un convoi, identifiez les portes à franchir et les services de passage à réserver.',
   CARTOGRAPHIE: 'Consignez une piste et présentez votre relevé à la Guilde des Explorateurs.',
   RENSEIGNEMENTS: 'Demandez un rapport daté sur les forces approximatives d’un fief.',
+  COMBAT_CONVENTIONNEL:
+    'Préparez une affectation et consignez un service attesté dans le cadre prévu par la mission.',
+  PROTECTION:
+    'Convenez avec votre mandant de la personne ou du bien à protéger et préparez le compte rendu de l’escorte.',
   COMMANDEMENT:
     'Sur mandat de votre Lord ou Lady, préparez un ordre de défense pour le prochain cycle.',
   PREMIERS_SOINS:

@@ -133,6 +133,7 @@ export async function Staff({ a }: { a: Actor }) {
             <a href="/regie/casting">Régie du casting</a>
             <a href="/regie/politique">Régie politique</a>
             {await auraEnabled(db) && <a href="/regie/nexus">Décès et Nexus</a>}
+            <a href="/regie/confins">Forces des confins</a>
             {await economyTest(db) && <><a href="/regie/pilote">Suivi du pilote</a><a href="/regie/economie">Régie économique</a><a href="/regie/guerres">Régie des guerres</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/rencontres">Régie des rencontres</a></>}
             <a href="/regie/noblesse">Registre de la noblesse</a>
             <a href="#journal">Journal</a>
