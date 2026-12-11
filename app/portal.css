@@ -315,3 +315,19 @@
 .portal-home .portal-intent .portal-diptych > div { min-width: 0; }
 .portal-home .portal-intent ul { padding-inline-start: 1.5em; margin-block: .75em; }
 .portal-home .portal-intent li + li { margin-top: .35em; }
+
+/* Lettre personnelle : composition éditoriale distincte du récit impérial. */
+.portal-home .portal-intent-more { justify-content: center; }
+.portal-letter { background: #f5efdf; color: #33291f; padding: clamp(2rem, 6vw, 5rem) 0; }
+.portal-letter article { width: min(90%, 54rem); margin-inline: auto; }
+.portal-letter-header { text-align: center; padding-bottom: 1.8rem; border-bottom: 1px solid #b7a481; margin-bottom: 2rem; }
+.portal-letter-header h1 { font-family: var(--serif); font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1; margin: 0 0 .75rem; color: inherit; text-wrap: balance; }
+.portal-letter-header p { color: #72521d; font-size: 1.15rem; font-style: italic; margin: 0; }
+.portal-letter-body { max-width: 68ch; margin-inline: auto; font-size: 1.1rem; line-height: 1.7; overflow-wrap: break-word; }
+.portal-letter-body p { margin: 0 0 1em; }
+.portal-letter-body h2 { font-family: var(--serif); color: inherit; font-size: clamp(1.85rem, 4vw, 2.5rem); line-height: 1.15; margin: 2.2rem 0 1rem; }
+.portal-letter-emphasis { border-inline-start: 2px solid #b7a481; padding-inline-start: 1rem; }
+.portal-letter-signature { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid #b7a481; }
+.portal-letter-signature p { margin: 0; }
+.portal-letter .actions { margin-top: 2rem; }
+.portal-letter a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
