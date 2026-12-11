@@ -32,10 +32,10 @@ export function libraryTabs(flags: NavFlags): NavItem[] {
   ]
 }
 export const libraryCollections = [
-  { id: 'monde', description: 'Les Livres du Monde, les systèmes et les Portes du Ciel.', image: '/art/bibliotheque/atlas.webp' },
+  { id: 'monde', description: 'Les Livres du Monde, les systèmes et les Portes du Ciel.' },
   { id: 'regles', description: 'Les sept guides, les règles par numéro et le lexique.' },
   { id: 'encyclopedie', description: 'Les métiers, les compétences, les notices et les articles.' },
-  { id: 'archives', description: 'Les lignages, l’Armorial et les Complaintes.', image: '/art/bibliotheque/lignages.webp' },
+  { id: 'archives', description: 'Les lignages, l’Armorial et les Complaintes.' },
   { id: 'oracle', description: 'Les textes sacrés et, selon vos droits, la consultation de l’Oracle et les Révélations.' },
 ] as const
 const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {

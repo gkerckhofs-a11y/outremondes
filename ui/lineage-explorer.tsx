@@ -1,3 +1,4 @@
+import { libraryArt } from '../lib/editorial-art'
 import { notFound } from 'next/navigation'
 import { SectionTabs } from './section-tabs'
 import { publicDynastyCourt, publicFamily, publicLineageTrail, publicPeople } from '../lib/community'
@@ -62,6 +63,7 @@ export async function LineageDirectory({ search }: { search: string }) {
   return (
     <Page
       title="Lignages de l’Imperium"
+      cover={term?undefined:libraryArt.archives}
       kicker="Grande Bibliothèque impériale"
       intro="Choisissez une Maison ou cherchez un nom pour remonter le fil des générations, d’une branche à l’autre."
     >

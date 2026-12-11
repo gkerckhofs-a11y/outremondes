@@ -1,3 +1,4 @@
+import { extraArt } from '../lib/editorial-art'
 import { catalogue, type Book } from '../lib/catalogue'
 import { armsRegister } from '../lib/figures'
 import { defaultArms, studioArms } from '../lib/armorial'
@@ -66,6 +67,7 @@ export function ImperialArmorial({ books, atelier }: { books: Book[]; atelier: b
   return (
     <Page
       title="L’Armorial de l’Imperium"
+      cover={extraArt.armorial}
       kicker="Grande Bibliothèque impériale"
       intro="Avant même que le héraut annonce une délégation, sa bannière vous dit quelle Maison s’avance."
     >

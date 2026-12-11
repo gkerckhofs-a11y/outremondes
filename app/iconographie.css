@@ -1,0 +1,53 @@
+/* V5.3 — grille éditoriale commune, distincte des outils opérationnels. */
+.editorial-cover { margin: 0 0 1.25rem; min-width: 0; }
+.editorial-image { display:block; width:100%; height:auto; object-fit:cover; border:1px solid var(--nav-border); border-radius:.3rem; box-sizing:border-box; }
+.editorial-cover .editorial-image-cover { aspect-ratio:16/9; max-height:270px; }
+.editorial-cover figcaption { margin-top:.35rem; font-style:italic; text-align:center; color:var(--slate); }
+.section-collections { align-items:stretch; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.section-collection-card .editorial-image-card { aspect-ratio:3/2; width:100%; height:auto; border-radius:.3rem; }
+.section-collection-card { min-width:0; }
+.section-collection-card:focus-visible { outline:2px solid var(--nav-focus); outline-offset:3px; }
+.editorial-directory { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.65rem; list-style:none; padding:0; }
+.editorial-directory li { min-width:0; margin:0; }
+.editorial-directory li > a { display:flex; gap:.75rem; align-items:center; min-height:44px; padding:.45rem; border:1px solid var(--nav-border); border-radius:.3rem; text-decoration:none; }
+.editorial-directory a:hover span { text-decoration:underline; }
+.editorial-directory a > span { min-width:0; overflow-wrap:anywhere; }
+.editorial-directory small { display:block; }
+.editorial-image-thumb { aspect-ratio:3/2; }
+.editorial-directory .editorial-image-thumb { width:clamp(4.5rem,10vw,6.5rem); flex:none; }
+.volume-thumbnail img.editorial-image-thumb { aspect-ratio:3/2; object-fit:cover; }
+.skill-thumbnail { display:block; width:4.5rem; height:3rem; object-fit:cover; flex-shrink:0; border:1px solid var(--nav-border); border-radius:.25rem; }
+.skill-picture { aspect-ratio:3/2; object-fit:cover; }
+.skill-directory a { min-height:44px; }
+.wiki-competence { display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; }
+.wiki-competence a { overflow-wrap:anywhere; }
+.house-catalogue-visual { position:relative; width:100%; aspect-ratio:3/2; display:grid; place-items:center; border-radius:.35rem; background:var(--nav-paper); overflow:hidden; }
+.house-catalogue-visual .house-catalogue-portrait { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.house-catalogue-visual .emblem { position:relative; object-fit:contain; max-width:48%; max-height:85%; }
+.house-catalogue-visual.has-portrait .emblem { position:absolute; bottom:.35rem; right:.35rem; width:24%; max-height:47%; height:auto; filter:drop-shadow(0 1px 5px #111); }
+.world-directory .world-catalogue-link { display:flex; align-items:center; gap:.5rem; min-width:0; }
+.world-catalogue-thumb { width:4.5rem; height:3rem; object-fit:cover; flex:none; border:1px solid var(--nav-border); border-radius:.25rem; box-sizing:border-box; }
+.world-directory .world-catalogue-empty { display:grid; place-items:center; background:var(--nav-paper); font-size:.65rem; color:var(--nav-text); text-align:center; }
+.portal-empire-fresco { margin-top:1rem!important; width:100%; max-width:36rem; }
+.portal-empire-fresco img { width:100%; height:auto; border-radius:.3rem; }
+.portal-scene-illustrated { display:grid; grid-template-columns:minmax(5rem,30%) minmax(0,1fr); align-items:start; gap:.9rem; }
+.portal-scene-illustrated .editorial-image { margin-top:.3rem; }
+.portal-scene-illustrated h2 { margin-top:0; }
+@media(max-width:550px) {
+  .editorial-cover .editorial-image-cover { max-height:180px; }
+  .portal-scene-illustrated { gap:.6rem; }
+  .world-directory .world-catalogue-link { flex-wrap:wrap; }
+}
+@media print { .editorial-cover, .section-collections { display:none!important; } }
+
+/* Les études d'uniformologie sont toujours montrées dans leur intégralité. */
+.editorial-image.editorial-image-contain, .editorial-cover .editorial-image.editorial-image-contain, .job-portrait.editorial-image-contain, .skill-picture.editorial-image-contain { object-fit:contain; aspect-ratio:auto; height:auto; max-height:none; }
+.editorial-cover:has(.editorial-image-contain) { max-width:min(100%,46rem); margin-inline:auto; }
+.job-thumbnail.editorial-image-contain,.skill-thumbnail.editorial-image-contain { object-fit:contain; background:var(--nav-paper); }
+.uniformology-gallery { margin:2rem 0; min-width:0; }
+.uniformology-sheet { margin:1.5rem auto; max-width:48rem; }
+.uniformology-sheet > a { display:block; cursor:zoom-in; }
+.uniformology-sheet .uniformology-image { display:block; width:100%; height:auto; max-width:100%; max-height:none; object-fit:contain; border:1px solid var(--nav-border); border-radius:.25rem; }
+.uniformology-sheet figcaption { margin-top:.5rem; text-align:center; font-style:italic; }
+.portal-feature-fresco { width:100%; max-width:64rem; margin:1.2rem auto!important; }
+.portal-feature-fresco .editorial-image { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }

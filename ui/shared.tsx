@@ -1,3 +1,5 @@
+import { EditorialCover } from './editorial-art'
+import type { EditorialArt } from '../lib/editorial-art'
 import { rankLabel } from '../lib/identity'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Room } from '../lib/court'
@@ -160,12 +162,13 @@ export function LinkBtn({
   )
 }
 export function Page({
-  title, kicker, intro, room, children,
+  title, kicker, intro, room, cover, children,
 }: {
   title: string
   kicker?: string
   intro?: string
   room?: Room
+  cover?: EditorialArt
   children?: ReactNode
 }) {
   const theme = room ? { '--cloth': room.field, '--trim': room.trim } as CSSProperties : undefined
@@ -180,6 +183,7 @@ export function Page({
           {intro && <p className="intro">{intro}</p>}
         </div>
       </header>
+      {cover && <EditorialCover art={cover}/>}
       {children}
     </main>
   )

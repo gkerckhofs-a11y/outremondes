@@ -615,7 +615,11 @@ export function WorldBrowser({
       {!local && shown.length > 0 && <ul className="world-directory">
         {shown.map((w) => (
           <li key={w.id}>
-            <a href={link(w.id)}>{w.name}</a>
+            <a href={link(w.id)} className="world-catalogue-link">
+              {w.art ? <img className="world-catalogue-thumb" src={'/planche/paysage/' + encodeURIComponent(w.id) + '?largeur=250'} alt="" width="90" height="60" loading="lazy" decoding="async"/> :
+                <span className="world-catalogue-thumb world-catalogue-empty" aria-label="Paysage non publié">Non illustré</span>}
+              <span>{w.name}</span>
+            </a>
             <span>{[w.profile || w.system, w.status].filter(Boolean).join(' · ')}</span>
           </li>
         ))}

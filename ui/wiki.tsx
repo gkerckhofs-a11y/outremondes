@@ -1,3 +1,5 @@
+import { libraryArt, skillArtwork } from '../lib/editorial-art'
+import { JobPortrait } from './job-portrait'
 import { notFound } from 'next/navigation'
 import { books } from '../lib/catalogue'
 import { publicWorks } from '../lib/community'
@@ -18,7 +20,7 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
     const passage = wikiPassages.find(p => p.skill === section.id)
     const source = passage && await activePassage(db, passage)
     const articles = await rows(db, publicWorks + ' AND w.category=$1 ORDER BY e.title,w.id', [section.category])
-    return <Page title={section.section} kicker="Encyclopédie des compétences">
+    return <Page title={section.section} kicker="Encyclopédie des compétences" cover={skillArtwork(section.id)}>
       <nav className="reader-crumb"><a href="/bibliotheque/wiki">Toutes les compétences</a>
         <a href={'/bibliotheque/' + section.book}>{titles.get(section.book)}</a></nav>
       <section className="panel"><h2>Notices publiées</h2>
@@ -44,7 +46,7 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
   }
   const term = query.trim().slice(0, 120)
   const visible = findWikiSections(term,titles)
-  return <Page title="Encyclopédie des compétences" kicker="Archives de Solance"
+  return <Page title="Encyclopédie des compétences" kicker="Archives de Solance" cover={term?undefined:libraryArt.encyclopedie}
     intro="Comment recevoir une délégation, lire un blason ou préparer un convoi ? Explorez les archives de Solance au gré de vos recherches.">
     <LibraryShelf catalogue entries={collectionEntries('wiki')}>
       <section className="panel wiki-panel"><h2>Les savoir-faire de l’Imperium</h2>
@@ -57,7 +59,7 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
           : `Aucune rubrique pour « ${term} ». Essayez le nom d’un livre ou d’une compétence.`}</p>}
         {visible.length > 0 && <div className="wiki-scroll" tabIndex={0} role="region" aria-label="Tableau des compétences">
           <table className="wiki-table"><thead><tr><th scope="col">Compétence</th><th scope="col">Depuis le Nexus</th><th scope="col">Lors des rencontres</th><th scope="col">Dans les archives</th></tr></thead>
-          <tbody>{visible.map(s => <tr key={s.id}><th scope="row"><a href={entryUrl('competences', s.id)}>{s.name}</a>{s.reserved && <small>Aptitude chevaleresque</small>}</th>
+          <tbody>{visible.map(s => <tr key={s.id}><th scope="row"><div className="wiki-competence"><JobPortrait id={s.id} small/><a href={entryUrl('competences', s.id)}>{s.name}</a></div>{s.reserved && <small>Aptitude chevaleresque</small>}</th>
             <td data-label="Depuis le Nexus">{s.online}</td><td data-label="Lors des rencontres">{s.gn}</td><td data-label="Dans les archives"><a href={s.href}>{s.section}</a><small>{titles.get(s.book)}</small>
               {s.professions.length > 0 && <small>Rédaction · {s.professions.join(', ')}</small>}
               {rights.has(s.id) && <small>Vous pouvez rédiger des notices ici.</small>}</td></tr>)}</tbody></table>

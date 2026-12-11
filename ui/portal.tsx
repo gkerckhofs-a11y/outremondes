@@ -1,3 +1,5 @@
+import { EditorialImage } from './editorial-art'
+import { extraArt } from '../lib/editorial-art'
 import { catalogue } from '../lib/catalogue'
 import copy from '../data/portail-public.json'
 import { Emblem, Area, Btn, Form, Input, LinkBtn, Page, Panel } from './shared'
@@ -88,6 +90,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
         <div>
           <p className="portal-date">{empire.date}</p>
           <h2 id="titre-empire">{empire.title}</h2>
+          <figure className="portal-empire-fresco"><EditorialImage art={extraArt.crepuscule} kind="cover" alt={extraArt.crepuscule.alt}/></figure>
         </div>
         <div>
           <Paragraphs lines={empire.text}/>
@@ -101,6 +104,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
       <div className="portal-frame">
         <h2 id="titre-destinees">{destinies.title}</h2>
         <div className="portal-intro"><Paragraphs lines={destinies.text}/></div>
+        <figure className="portal-feature-fresco"><EditorialImage art={extraArt.destinees} kind="cover" alt={extraArt.destinees.alt}/></figure>
         <div className="portal-portraits">
           {destinies.roles.map(({ title, text }, index) => <figure key={title}>
             <img {...portraits[index]} loading="lazy" decoding="async"/>
@@ -114,6 +118,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
       <div className="portal-frame">
         <h2 id="titre-maisons">{houses.title}</h2>
         <div className="portal-intro"><Paragraphs lines={houses.text}/></div>
+        <figure className="portal-feature-fresco"><EditorialImage art={extraArt.maisons} kind="cover" alt={extraArt.maisons.alt}/></figure>
         <div className="house-row">{catalogue.houses.map(h => <a className="house-cell" key={h.id} href={'/maisons/' + h.id}>
           <Emblem id={h.id} name={h.name} loading="lazy"/><b>{h.name}</b><small>{h.home}</small>
         </a>)}</div>
@@ -125,6 +130,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
       <div className="portal-frame">
         <h2 id="titre-premiers-pas">{start.title}</h2>
         <p className="portal-intro">{start.text}</p>
+        <figure className="portal-feature-fresco"><EditorialImage art={extraArt.appel} kind="cover" alt={extraArt.appel.alt}/></figure>
         <ol className="portal-steps">
           {start.steps.map(({ title, text }, index) => <li key={title}>
             <span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p>
@@ -147,6 +153,7 @@ export function IntentLetter() {
         <p>{letter.subtitle}</p>
       </header>
       <div className="portal-letter-body">
+        <figure className="portal-feature-fresco"><EditorialImage art={extraArt.terrasse} kind="cover" alt={extraArt.terrasse.alt}/></figure>
         <Paragraphs lines={letter.opening}/>
         {letter.sections.map(section => <section key={section.title}>
           <h2>{section.title}</h2>
@@ -179,7 +186,10 @@ export function Discover({ signedIn = false }: { signedIn?: boolean }) {
         <figcaption>Le Conseil se réunit autour de la carte des Portes.</figcaption>
       </figure>
       <div className="portal-scenes">
-        {discovery.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+        {discovery.map(([title,text],i)=><section className="portal-scene-illustrated" key={title}>
+          <EditorialImage art={[extraArt.lettre,extraArt.faveur,extraArt.missive][i]} kind="thumb"/>
+          <div><h2>{title}</h2><p>{text}</p></div>
+        </section>)}
       </div>
     </div>
     <section className="portal-invitation">
@@ -209,6 +219,7 @@ export function Contact({ signedIn = false }: { signedIn?: boolean }) {
         </Form>
       </Panel>
       <Panel title="Organiser une rencontre">
+        <EditorialImage art={extraArt.contact}/>
         <p>Un conseil de Maison, un bal, un banquet… Soumettez votre invitation à la Régie pour la faire inscrire au calendrier.</p>
         {signedIn ? <LinkBtn href="/contact?vue=proposer">Proposer un événement</LinkBtn> :
           <LinkBtn href="/connexion?suite=%2Fcontact%3Fvue%3Dproposer">Se connecter pour proposer un événement</LinkBtn>}
