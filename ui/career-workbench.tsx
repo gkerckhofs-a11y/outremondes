@@ -47,7 +47,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
       {example&&<details className="record"><summary>Comment jouer ce métier ?</summary>
         <p><strong>En rencontre.</strong> {example.rencontre}</p>
         <p><strong>Entre les rencontres.</strong> {example.entreRencontres}</p>
-        {'qr' in example&&<p><strong>Supports de jeu.</strong> {example.qr}</p>}
+        {'qr' in example&&typeof example.qr==='string'&&<p><strong>Supports de jeu.</strong> {example.qr}</p>}
         <p><strong>À la Bibliothèque.</strong> {example.bibliotheque}</p>
       </details>}
     </Panel>

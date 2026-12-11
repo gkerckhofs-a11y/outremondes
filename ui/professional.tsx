@@ -34,6 +34,8 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const cycle = await latestCycle(db), view = q.vue || 'annuaire'
   const areas = {...professionalAreas,...(await souffleEnabled(db)?{souffle:'Institutions du Souffle'}:{})}
   if (!Object.hasOwn(areas, view)) notFound()
+  const title = areas[view as keyof typeof areas]
+  if (!title) notFound()
   if (view === 'salons' && q.fiche === 'papier') return <ReadingSheet p={p} id={q.support || ''} />
   const [points, paPrices] = cycle ? await Promise.all([
     activityPoints(db, cycle.number, p.id), activityPointPrices(db, cycle.number),
@@ -43,7 +45,7 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const inCharacter = q.origine === 'personnage'
   const showPoints = !inCharacter || !await auraEnabled(db)
   const personalView=careerCurrent('/jeu/professions',view)
-  return <Page title={areas[view as keyof typeof areas]} kicker={p.name+' · Carrière'} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
+  return <Page title={title} kicker={p.name+' · Carrière'} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
     <p className="actions">{personalView==='bureau'&&<a href={careerHome}>← Retour à mon bureau de métier</a>}<a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points && showPoints ? <ActivityBalance points={points} /> : showPoints ? <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span> : <span>Le registre de l’Aura est ouvert.</span>}

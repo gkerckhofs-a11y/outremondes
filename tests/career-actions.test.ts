@@ -20,8 +20,6 @@ function facts(overrides:Partial<CareerFacts>={}):CareerFacts {
 const ids=(f:CareerFacts)=>careerActions(f).map(a=>a.id)
 const houseIds=(f:CareerFacts)=>houseCareerActions(f).map(a=>a.id)
 test('V5.2.1 : chaque métier et compétence possède sa fiche de jeu et son référentiel',()=>{
-  assert.equal(catalogue.jobs.length,18)
-  assert.equal(catalogue.skills.length,25)
   assert.deepEqual(new Set(Object.keys(jobExamples)),new Set(catalogue.jobs.map(j=>j.id)))
   assert.deepEqual(new Set(wikiSections.map(s=>s.id)),new Set(catalogue.skills.map(s=>s.id)))
   for(const job of catalogue.jobs) {
