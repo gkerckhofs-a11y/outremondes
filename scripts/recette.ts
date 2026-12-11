@@ -1151,7 +1151,7 @@ try {
   await expect(fc.getByLabel('Type de rencontre',{exact:true})).toHaveValue('Expédition')
   await expect(fc.getByRole('heading',{name:'Organiser une expédition',exact:true})).toBeVisible()
   await expect(fc.locator('#organiser-expedition')).toContainText('deux à six personnages')
-  await expect(fc.locator('#organiser-expedition')).toContainText('Carnet d’exploration individuelle'.replace('’',"'"))
+  await expect(fc.locator('#organiser-expedition')).toContainText("Carnet d'exploration individuelle")
   expect(await fc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
   await meetingNav.getByRole('link',{name:'À venir',exact:true}).click()
   await fc.getByRole('navigation',{name:'Mes rencontres personnelles'}).getByRole('link',{name:'Saison mondaine et invitations',exact:true}).click()
