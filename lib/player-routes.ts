@@ -68,7 +68,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
         'vie-imperiale': 'court',
         notifications: 'updates',
         rencontres: 'court',
-      }[sub]
+      }[sub] ?? 'off'
     if (sub === 'illustrations-militaires') return 'house'
     if (['professions', 'ateliers', 'sante', 'exploration', 'voyages', 'patrimoine'].includes(sub)) return 'person'
     if (sub === 'casting') return 'court'
