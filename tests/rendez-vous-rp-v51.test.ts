@@ -7,7 +7,7 @@ import { one, pool, transaction } from '../lib/db'
 import { eventAccess, activeGuest } from '../lib/encounter-access'
 import { encounterAction } from '../lib/encounter-actions'
 import { available, personalAccount } from '../lib/economy-ledger'
-import { rpPlayerAction, rpReview, rpAgenda, rpEventPictureVisible, rpQueue } from '../lib/rp-events'
+import { rpPlayerAction, rpReview, rpAgenda, publishedMeetingAgenda, rpEventPictureVisible, rpQueue } from '../lib/rp-events'
 import { rpGrantAction } from '../lib/rp-aura'
 import { migrate } from '../lib/setup'
 import { localTime } from '../ui/encounter-common'
@@ -52,7 +52,10 @@ test('RDV-T01–02 · brouillon, liens et image privés avant la validation nomi
   await assert.rejects(send({...form,droits:''},Buffer.from([1,2])),{code:'image'})
   await send({...form,operation:'brouillon'},Buffer.from([1,2]))
   assert.equal((await rpAgenda(pool(),f.other.id)).length,0)
+  assert.deepEqual(await publishedMeetingAgenda(pool(),f.other),[])
+  assert.equal(await publishedMeetingAgenda(pool(),f.officer),null)
   await send({...form,version:'1'})
+  assert.deepEqual(await publishedMeetingAgenda(pool(),f.other),[])
   const [submitted]=await rpQueue(pool(),f.staff,shared)
   assert.equal(submitted.content.links[0].href,'https://example.test/inscription')
   assert.equal(await rpEventPictureVisible(pool(),f.other,submitted.image),undefined)
@@ -63,6 +66,13 @@ test('RDV-T01–02 · brouillon, liens et image privés avant la validation nomi
   assert.equal(shown.has_qr,false)
   assert.ok(await rpEventPictureVisible(pool(),f.other,submitted.image))
   assert.equal((await rpAgenda(pool(),f.other.id)).length,1)
+  const agenda=await publishedMeetingAgenda(pool(),f.other)
+  assert.ok(agenda)
+  assert.equal(agenda.length,1)
+  assert.equal(agenda[0].event,shared)
+  assert.equal(agenda[0].modality,'en ligne')
+  assert.equal(agenda[0].title,'Les lanternes de recette')
+  assert.ok(!JSON.stringify(agenda).includes('Adresse strictement réservée.'))
 })
 
 test('RDV-T03–05 · invitation privée, intentions idempotentes, échéance et nouveau contrôle',async()=>{
@@ -70,6 +80,7 @@ test('RDV-T03–05 · invitation privée, intentions idempotentes, échéance et
   await send(proposal(privateEvent,{portee:'cartons',droits:'oui',titre:'Sur invitation'}),Buffer.from([3]))
   await review(privateEvent,1)
   assert.ok(!(await rpAgenda(pool(),f.other.id)).some(row=>row.event===privateEvent))
+  assert.ok(!(await publishedMeetingAgenda(pool(),f.other))!.some(row=>row.event===privateEvent))
   const [p]=await rpQueue(pool(),f.staff,privateEvent)
   assert.equal(await rpEventPictureVisible(pool(),f.other,p.image),undefined)
   const outsider=await activeGuest(pool(),f.other)
@@ -83,11 +94,13 @@ test('RDV-T03–05 · invitation privée, intentions idempotentes, échéance et
   await intent(shared,'participer')
   await send(proposal(shared,{version:'2',titre:'Le projet corrigé'}))
   assert.equal((await rpAgenda(pool(),f.other.id))[0].title,'Les lanternes de recette')
+  assert.equal((await publishedMeetingAgenda(pool(),f.other))![0].title,'Les lanternes de recette')
   await review(shared,3,'complément','Merci de préciser le programme.')
   assert.equal((await rpAgenda(pool(),f.other.id))[0].title,'Les lanternes de recette')
   await send(proposal(shared,{version:'3',titre:'L’annonce corrigée'}))
   await review(shared,4)
   assert.equal((await rpAgenda(pool(),f.other.id))[0].title,'L’annonce corrigée')
+  assert.equal((await publishedMeetingAgenda(pool(),f.other))![0].title,'L’annonce corrigée')
   assert.ok(await one(pool(),"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE '%a été modifié%'",[f.member.id]))
 })
 
@@ -139,5 +152,6 @@ test('La Régie retire une annonce en urgence et informe l’organisateur et les
   await review(shared,4,'annuler','Un motif privé de recette.')
   assert.ok(!(await rpAgenda(pool(),f.other.id)).some(row=>row.event===shared))
   assert.equal((await rpAgenda(pool(),f.member.id)).find(row=>row.event===shared)?.state,'annulé')
+  assert.ok(!(await publishedMeetingAgenda(pool(),f.member))!.some(row=>row.event===shared))
   assert.ok(await one(pool(),"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'La Régie a annulé votre rendez-vous%'",[f.lord.id]))
 })
