@@ -1,6 +1,8 @@
 export const portalLinks = [
   ['/', 'Accueil'],
   ['/decouvrir', 'Découvrir'],
+  ['/bibliotheque/mondes', 'Le Monde'],
+  ['/regles', 'Les Règles'],
   ['/maisons', 'Maisons'],
   ['/atlas', 'Atlas'],
   ['/contact', 'Contact'],
@@ -11,8 +13,24 @@ const publicEntries = new Set([
   'confirmer-compte', 'mot-de-passe-oublie', 'nouveau-mot-de-passe',
   'conditions', 'confidentialite', 'securite', 'offres', 'abonnements',
 ])
-export function publicPortalPath([section='', id, sub, extra]:string[]) {
-  if(extra)return false
+// Lecture publique : liste fermée, jamais un préfixe de la bibliothèque entière.
+export const publicWorldBook = (slug:string) => /^monde-[1-9]$/.test(slug)
+const ruleBook = (slug:string) => /^regles-(?:i|ii|iii|iv|v|vi|vii)$/.test(slug)
+const chapter = (slug?:string) => !slug || /^p\d+$/.test(slug)
+export function publicPortalPath(path:string[]) {
+  const [section='', id, sub] = path
+  if(path.length>3)return false
+  if(section==='bibliotheque') {
+    if(id==='mondes')return !sub
+    return !!id && publicWorldBook(id) && chapter(sub)
+  }
+  if(section==='regles') {
+    if(!id)return !sub
+    if(ruleBook(id))return chapter(sub)
+    if(id==='numeros')return !sub || /^\d+$/.test(sub)
+    if(['lexique','metiers','competences'].includes(id))return !sub || /^[\p{L}\p{N}_-]+$/u.test(sub)
+    return false
+  }
   if(section==='invitation')return !!id && !sub
   if(!publicEntries.has(section))return false
   if(section==='atlas')return !sub || id==='systemes'

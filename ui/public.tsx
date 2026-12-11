@@ -6,6 +6,8 @@ import { libraryCollections, libraryTabs } from '../lib/section-navigation'
 import { revelationAccess } from '../lib/oracle-revelations'
 import { publishedBookEditions } from '../lib/library-editions'
 import { PortalHome } from './portal'
+import { PublicInvitation } from './public-invitation'
+import { publicWorldBook } from '../lib/portal-access'
 import { publicWorlds } from '../lib/atlas'
 import { ofPlace } from '../lib/gate-network'
 import { searchForm as foldSearch } from '../lib/lecture'
@@ -250,23 +252,16 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
             </a>
           )}
         </Panel>
-        <Panel title="Rejoindre cette Maison">
+        {a && <Panel title="Rejoindre cette Maison">
           {h.open ? (
-            a ? (
-              <Form action="candidater" back={'/maisons/' + id} values={{ maison: id }}>
-                <Area name="message" label="Votre message à la Maison (facultatif)" />
-                <Btn>Déposer ma candidature</Btn>
-              </Form>
-            ) : (
-              <div className="actions">
-                <LinkBtn href={'/inscription?suite=' + encodeURIComponent('/maisons/' + id)}>Rejoindre cette Maison</LinkBtn>
-                <LinkBtn quiet href={'/connexion?suite=' + encodeURIComponent('/maisons/' + id)}>J’ai déjà un compte</LinkBtn>
-              </div>
-            )
+            <Form action="candidater" back={'/maisons/' + id} values={{ maison: id }}>
+              <Area name="message" label="Votre message à la Maison (facultatif)" />
+              <Btn>Déposer ma candidature</Btn>
+            </Form>
           ) : (
             <Empty>Les candidatures sont fermées pour le moment.</Empty>
           )}
-        </Panel>
+        </Panel>}
       </div>
       {a && <><RelatedChants reference={h.id}/>
       <Panel title="Lignage et membres">
@@ -289,6 +284,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         )}
         <p>L’arbre dynastique retrace les unions et les filiations que la Maison a rendues publiques.</p>
       </Panel></>}
+      {!a && <PublicInvitation kind="house" house={h.id} open={h.open}/>}
     </Page>
   )
 }
@@ -361,7 +357,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   const term = (q.q || '').trim().slice(0, 120)
   const db = pool(),
     rules = path[0] === 'regles',
-    baseBooks = await books(),
+    baseBooks = (await books()).filter(b => a || b.category==='guide' || publicWorldBook(b.slug)),
     list = await publishedBookEditions(db,baseBooks)
   if (rules && (path[1] === 'metiers' || path[1] === 'competences')) {
     return (
@@ -371,6 +367,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         slug={path[2]}
         books={list}
         book={list.find((b) => b.slug === 'regles-iii')!}
+        visitor={!a}
       />
     )
   }
@@ -480,7 +477,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   if (global || q.origine==='recherche') params.set('origine','recherche')
   if (fromWorldShelf) params.set('rayon', 'mondes')
   const context = term ? '?' + params.toString() : ''
-  const searchHome = q.origine==='recherche' ? '/jeu/recherche' : '/bibliotheque' + (fromWorldShelf ? '/mondes' : '')
+  const searchHome = !a ? '/bibliotheque/mondes' : q.origine==='recherche' ? '/jeu/recherche' : '/bibliotheque' + (fromWorldShelf ? '/mondes' : '')
   if (filter && !collections.includes(filter)) {
     const book = list.find((b) => b.slug === filter && b.category === (rules ? 'guide' : 'monde'))
     if (!book) notFound()
@@ -497,8 +494,10 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         ? headingLabel(book.body[chapter][1])
         : undefined
     const reference = baseBooks.find((b) => b.slug === book.slug)!
-    const passages = wikiPassages.map(p => ({ p, index: locatePassage(book,p) }))
-      .filter(({index}) => index >= (chapter ?? 0) && index < until)
+    // Les éditions officielles sont communes à tous. Les contributions de jeu
+    // et leurs signatures restent dans la bibliothèque réservée aux membres.
+    const passages = a ? wikiPassages.map(p => ({ p, index: locatePassage(book,p) }))
+      .filter(({index}) => index >= (chapter ?? 0) && index < until) : []
     const published = passages.length ? await rows(db, publicWorks + ' AND w.id=ANY($1::uuid[])', [passages.map(({p}) => p.id)]) : []
     const rights = a && passages.length ? await wikiRights(db, a.id) : new Set<string>()
     const wiki = Object.fromEntries(passages.map(({p,index}) => {
@@ -551,6 +550,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               books={list}
               current={book}
               readingPath={rules ? readingPath : undefined}
+              publicReader={!a}
             />
           }
           entries={[
@@ -562,7 +562,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
             <nav className="reader-actions" aria-label="Retour au catalogue">
               {term && <a href={searchHome + '?q=' + encodeURIComponent(term)}>← Résultats pour « {term} »</a>}
               <a href={rules ? '/regles' : '/bibliotheque/mondes'}>{rules ? 'Guides des règles' : 'Livres du Monde'}</a>
-              <a href="/bibliotheque">Grande Bibliothèque</a>
+              {a && <a href="/bibliotheque">Grande Bibliothèque</a>}
             </nav>
             {['monde-1', 'monde-6'].includes(book.slug) &&
               (chapter === null ||
@@ -574,7 +574,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
                 <a href="/regles/competences">Consulter une compétence</a>
               </nav>
             )}
-            {book.slug === 'monde-3' && process.env.OUTRECIEL_V51_EDITORIAL === '1' && (
+            {a && book.slug === 'monde-3' && process.env.OUTRECIEL_V51_EDITORIAL === '1' && (
               <p><a href="/bibliotheque/ecritures">Rechercher un verset dans les Saintes Écritures</a></p>
             )}
             {(!rules || book.edition > 0) && (
@@ -591,12 +591,13 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               until={until}
               url={bookUrl}
             />
-            {chapter === null && wikiSections.some(s => s.book === book.slug) && <section>
+            {a && chapter === null && wikiSections.some(s => s.book === book.slug) && <section>
               <h2>Rubriques contributives de cet ouvrage</h2>
               <ul>{wikiSections.filter(s => s.book === book.slug).map(s =>
                 <li key={s.id}><a href={s.href}>{s.section}</a> · {s.name}</li>)}</ul>
             </section>}
           </article>
+          {!a && !rules && chapter === null && <PublicInvitation kind="world"/>}
           {chapter !== null && (
             <nav className="rule-pager" aria-label="Poursuivre la lecture">
               {previous && <a rel="prev" href={bookUrl + '/p' + previous.i + context}>← {headingLabel(previous.text)}</a>}
@@ -616,7 +617,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         kicker="Règles de l’Imperium · V0.5"
         intro="Pour débuter, choisissez un métier et faites connaissance avec votre Maison. Les guides vous accompagnent ensuite au fil de vos décisions."
       >
-        <LibraryShelf catalogue entries={collectionEntries('regles')}>
+        <LibraryShelf catalogue entries={collectionEntries('regles','',!a)}>
           <div className="rule-entry">
             <LinkBtn href="/regles/regles-i/p4">Faire mes premiers pas</LinkBtn>
             <a href="/regles/lexique">Lexique de l’Imperium</a>
@@ -632,6 +633,26 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         </LibraryShelf>
       </Page>
     )
+  if (!a) {
+    // Une étagère publique ne lance aucune recherche dans les personnages,
+    // les lignages, les articles, les Complaintes ou les dossiers du Nexus.
+    if (filter !== 'mondes' || global) notFound()
+    const world = list.filter(b=>b.category==='monde')
+    const results = term ? findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString()) : []
+    return <Page title="Les Livres du Monde" cover={collectionCover('mondes')} kicker="Grande Bibliothèque impériale"
+      intro="Explorez l’histoire, les peuples, les institutions et les croyances d’Outreciel.">
+      <LibraryShelf catalogue entries={collectionEntries('mondes',term,true)} title="Collections et outils">
+        <form className="search" role="search" action="/bibliotheque/mondes">
+          <input type="search" name="q" defaultValue={term} maxLength={120} aria-label="Rechercher dans les Livres du Monde" placeholder="Rechercher dans les Livres du Monde…"/>
+          <button className="button">Rechercher</button>
+        </form>
+        {term ? <>
+          <p role="status">{results.length ? results.length+' résultat'+(results.length===1?'':'s') : 'Aucun résultat'} pour « {term} ». <a href="/bibliotheque/mondes">Effacer la recherche</a></p>
+          <Listing items={results}/>
+        </> : <><ImperialArms/><IllustratedWorldBooks books={world}/></>}
+      </LibraryShelf>
+    </Page>
+  }
   if (global && !term) return <Page title="Recherche globale"><form className="search" role="search" action="/jeu/recherche">
     <input type="search" name="q" maxLength={120} required aria-label="Rechercher dans Outreciel" placeholder="Personnage, Maison, planète, règle…"/><button className="button">Rechercher</button></form></Page>
   const world = list.filter((b) => b.category === 'monde')

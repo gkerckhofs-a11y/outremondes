@@ -102,6 +102,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
       title = w.title
     } else if (id === 'lignages' && sub) return shareMetadata(['maisons', sub, 'lignage'])
     else if (id === 'lignages') title = 'Lignages de l’Imperium'
+    else if (id === 'mondes') title = 'Les Livres du Monde'
     else if (!['mondes', 'articles', 'complaintes', 'lignages'].includes(id)) {
       const b = (await books()).find(
         (b) => b.slug === id && b.category === (section === 'regles' ? 'guide' : 'monde'),
