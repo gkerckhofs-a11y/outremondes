@@ -84,7 +84,7 @@ test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',(
 })
 
 test('V5.2.2 : les familles couvrent les 20 formats historiques sans modifier leur identifiant',()=>{
-  const keys=encounterCategories.flatMap(group=>group.types.map(([kind])=>kind))
+  const keys=encounterCategories.flatMap<string>(group=>group.types.map(([kind])=>kind))
   assert.equal(keys.length,20)
   assert.equal(new Set(keys).size,keys.length)
   assert.deepEqual([...keys].sort(),Object.keys(formats).sort())
