@@ -165,7 +165,7 @@ export async function settleGemini(db:Db, actor:string, id:string, result:Gemini
   const entry=await one<Generation>(db,"SELECT * FROM oracle_generation_ledger WHERE id=$1 AND provider='gemini'",[id])
   if (!entry || entry.actual!==null || !verifiedUsage && (entry.account!==actor || entry.state!=='réservée')) return false
   if ('usage' in result && result.usage===null) {
-    await db.query("UPDATE oracle_generation_ledger SET state='incertaine',scenario='panne',settlement_note='Usage à confirmer auprès du fournisseur' WHERE id=$1",[id])
+    await db.query("UPDATE oracle_generation_ledger SET state='incertaine',scenario='panne',settlement_note=$2 WHERE id=$1",[id,'Usage à confirmer auprès du fournisseur'+(result.reason ? ' · '+result.reason : '')])
     return false
   }
   const sent='usage' in result

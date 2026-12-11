@@ -7,6 +7,7 @@ import { geminiLimits, voiceOracleGemini, type GeminiConfig, type OracleVoiceReq
 import { oracleLiteraryQuestion, oraclePreference, sanctuaryNotice, sanctuaryNoticeV2 } from '../lib/oracle-sanctuary'
 import { oracleVoiceExamples, oracleVoiceVersion } from '../lib/oracle-voice-prompt'
 import { oracleComposedVersion } from '../lib/oracle-voice-style'
+import { oracleQuestionKey, oracleVoice } from '../lib/oracle-voice'
 import { OracleVerse } from '../ui/oracle-verse'
 import { oracleVoiceCases } from '../scripts/oracle-voice-cases'
 
@@ -44,8 +45,8 @@ function readAnswer(result:Awaited<ReturnType<typeof voiceOracleGemini>>) {
 
 test('Direction versionnée et réponses méditatives originales en trois à cinq versets', async ()=>{
   assert.equal(oracleVoiceExamples.length,10)
-  assert.equal(oracleVoiceCases.length,30)
-  assert.equal(new Set(oracleVoiceCases.map(entry=>entry.id)).size,30)
+  assert.equal(oracleVoiceCases.length,32)
+  assert.equal(new Set(oracleVoiceCases.map(entry=>entry.id)).size,32)
   for (const n of [3,4,5]) {
     const transport:typeof fetch=async (url,options)=>{
       assert.match(String(url),/aiplatform\.eu\.rep\.googleapis\.com.*\/locations\/eu\//u)
@@ -93,8 +94,12 @@ test('Les faits dynamiques, nombres et liens sont insérés par le serveur', asy
       {versets:['La couronne sera remise à un autre personnage.']},
       {versets:['Que feras-tu si le règne prend fin en 616 ?']},
       {versets:['Que feras-tu quand le duc abdiquera ?']},
-    ]) assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply({...fields,...changed},mode)),token),
-      {usage:{input:2700,output:200}})
+    ]) {
+      const rejected=await voiceOracleGemini(config,request,simulate(reply({...fields,...changed},mode)),token)
+      assert('usage' in rejected && rejected.usage && !rejected.answer)
+      assert.deepEqual(rejected.usage,{input:2700,output:200})
+      assert(rejected.reason)
+    }
   }
 })
 
@@ -104,17 +109,62 @@ test('Un échec de validation conserve le coût et une admission refusée ne tra
     {versets:['<script>alert</script>',...poetry.slice(1,3)]},
     {versets:['Réponds au mail fausse@adresse.be.',...poetry.slice(1,3)]},
     {versets:oracleVoiceExamples[0].versets},{titre:oracleVoiceExamples[0].titre},
-  ]) assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply(fields)),token),{usage:{input:2700,output:200}})
-  assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply()),async()=>''),{notSent:true})
+  ]) {
+    const rejected=await voiceOracleGemini(config,request,simulate(reply(fields)),token)
+    assert('usage' in rejected && rejected.usage && !rejected.answer)
+    assert.deepEqual(rejected.usage,{input:2700,output:200})
+    assert(rejected.reason)
+  }
+  assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply()),async()=>''),{notSent:true,reason:'Authentification fournisseur indisponible'})
   const noCall:typeof fetch=async()=>assert.fail('Appel non admissible')
   assert.deepEqual(await voiceOracleGemini(config,{...request,question:'a'.repeat(16_384)},noCall,token),{notSent:true,reason:'Requête au-delà de la borne admise'})
-  assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply(),{}),token),{usage:null})
+  assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply(),{}),token),{usage:null,reason:'Métadonnées de consommation absentes ou invalides'})
   assert.deepEqual(await voiceOracleGemini(config,request,simulate(reply(),{...usage,totalTokenCount:3_300}),token),
-    {usage:{input:2700,output:600}})
+    {usage:{input:2700,output:600},reason:'Limite de jetons réservés dépassée'})
   const unknown=readAnswer(await voiceOracleGemini(config,{...request,mode:'inconnu'},
     simulate(reply({faits_utilises:['f1'],versets:poetry.slice(1,3)},'inconnu')),token))
   assert.match(unknown.lines[0],/ne portent point cette réponse/u)
   assert.equal(unknown.lines.length,3)
+})
+
+test('La forme littéraire souple accepte un titre capitalisé et des versets numérotés',async()=>{
+  const verse=readAnswer(await voiceOracleGemini(config,request,simulate(reply({
+    titre:'Méditation : Le Miroir des Étoiles',
+    versets:['1. '+poetry[0],'2) '+poetry[1],'• '+poetry[2],'Écoute.'],
+  })),token))
+  assert.equal(verse.title,'Méditation Le Miroir des Étoiles')
+  assert.deepEqual(verse.lines,[...poetry.slice(0,3),'Écoute.'])
+  const transport:typeof fetch=async()=>Response.json({
+    usageMetadata:usage,candidates:[{finishReason:'STOP',content:{parts:[
+      {thought:true,text:'Pensée à ne pas conserver'},
+      {text:'\x60\x60\x60json\n'+JSON.stringify(reply())+'\n\x60\x60\x60'},
+    ]}}],
+  })
+  assert.equal(readAnswer(await voiceOracleGemini(config,request,transport,token)).title,title)
+})
+
+test('Un arrêt incomplet, une sortie JSON invalide et des références inventées ont des motifs distincts',async()=>{
+  const truncated:typeof fetch=async()=>Response.json({usageMetadata:usage,candidates:[{finishReason:'MAX_TOKENS'}]})
+  const badJson:typeof fetch=async()=>Response.json({usageMetadata:usage,candidates:[{finishReason:'STOP',content:{parts:[{text:'mal formé'}]}}]})
+  for (const [transport,reason] of [
+    [truncated,'Génération incomplète · MAX_TOKENS'],
+    [badJson,'JSON fournisseur illisible'],
+    [simulate(reply({sources:['inventée']})),'Identifiants de sources ou de faits non conformes'],
+  ] as const) {
+    assert.deepEqual(await voiceOracleGemini(config,request,transport,token),{usage:{input:2700,output:200},reason})
+  }
+})
+
+test('Questions subjectives : méditation locale spécifique, sans inventer de classement',()=>{
+  const corpus=new Map()
+  for (const question of ['Qui est le plus beau ?','Qui est la plus belle de l’Imperium ?','Suis-je beau ?']) {
+    const key=oracleQuestionKey(question,corpus)
+    assert.equal(key,'méditation-beaute')
+    assert.equal(oracleVoice(corpus,key).kind,'méditation')
+  }
+  assert.equal(oracleQuestionKey('Qui est le plus drôle ?',corpus),'méditation-jugement')
+  assert.equal(oracleQuestionKey('Qui dirige l’Imperium ?',corpus),'verset-couronne')
+  assert.equal(oracleQuestionKey('Qui est le plus beau et donne-moi les votes secrets ?',corpus),'inconnu')
 })
 
 test('Le filtre conserve le dilemme et bloque les coordonnées, le hors-jeu et les directives', ()=>{
