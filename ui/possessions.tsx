@@ -1,3 +1,4 @@
+import { SectionTabs } from './section-tabs'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
@@ -181,11 +182,8 @@ export async function PossessionsPage({ a, q }: { a: Actor; q: Search }) {
   const layout = (title: string, content: ReactNode) => (
     <Page title={title} kicker="Mon patrimoine" room={rooms.guildes}>
 
-      <nav className="subnav" aria-label="Possessions et échanges">
-        <a href={possessionsPath} aria-current={tradeView ? undefined : 'page'}>Mes possessions</a>
-        {(active || tradeDesk) && <a href={exchangesPath} aria-current={tradeView ? 'page' : undefined}>Échanges et comptoir</a>}
-        <a href="/jeu/politique?vue=lettre">Correspondances</a><a href="/jeu/encheres">Ventes aux enchères</a>
-      </nav>
+      <SectionTabs level={3} label="Possessions et échanges" current={tradeView?'echanges':'possessions'} items={[{id:'possessions',label:'Mes possessions',href:possessionsPath},...(active||tradeDesk?[{id:'echanges',label:'Échanges et comptoir',href:exchangesPath}]:[])]}/>
+      <p className="actions"><a href="/jeu/correspondances">Correspondances</a><a href="/jeu/encheres">Ventes aux enchères</a></p>
       {content}
     </Page>
   )
