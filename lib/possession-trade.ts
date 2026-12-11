@@ -104,7 +104,11 @@ async function propose(db: Db, player: Player, cycle: number, id: string, values
   await requireIndividualModule(db, 'possessions', cycle)
   const recipient = t.recipient ? await participant(db, t.recipient) : null
   if (t.visibility === 'privée') {
-    requireThat(recipient && recipient.id !== player.id && (recipient.published || recipient.house === player.house) &&
+    // Une lettre privée déjà validée par le service de correspondance peut
+    // porter un don de crédits, même si la biographie du destinataire est privée.
+    // Les autres échanges et les conditions du marché restent inchangés.
+    const attachedCredit = Boolean(attachedMessage && t.mode==='cadeau-crédits')
+    requireThat(recipient && recipient.id !== player.id && (attachedCredit || recipient.published || recipient.house === player.house) &&
       await mayContact(db, player.id, recipient.id), 'destinataire', 'Ce destinataire est indisponible.')
   } else {
     requireThat(player.published, 'marché', 'Publiez la fiche de votre personnage avant de proposer un échange sur le marché.')

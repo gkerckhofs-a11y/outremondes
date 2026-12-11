@@ -162,7 +162,7 @@ export function LinkBtn({
   )
 }
 export function Page({
-  title, kicker, intro, room, cover, children,
+  title, kicker, intro, room, cover, children, hideBanner = false,
 }: {
   title: string
   kicker?: string
@@ -170,11 +170,13 @@ export function Page({
   room?: Room
   cover?: EditorialArt
   children?: ReactNode
+  /** A section navigation already supplies the visible banner. Keep the semantic H1. */
+  hideBanner?: boolean
 }) {
   const theme = room ? { '--cloth': room.field, '--trim': room.trim } as CSSProperties : undefined
   return (
-    <main id="contenu" className={'wrap page' + (room ? ' room-page' : '')} style={theme}>
-      <header className={'page-head' + (room ? ' salon-head' : ' folio-head')}>
+    <main id="contenu" className={'wrap page' + (room ? ' room-page' : '') + (hideBanner ? ' page-without-banner' : '')} style={theme}>
+      {hideBanner ? <h1 className="page-accessible-heading">{title}</h1> : <header className={'page-head' + (room ? ' salon-head' : ' folio-head')}>
         {room?.art && <img className="salon-art" src={room.art} alt="" fetchPriority="high" />}
         {room?.arms && <div className="salon-arms"><Emblem {...room.arms} large /></div>}
         <div className="page-heading">
@@ -182,7 +184,7 @@ export function Page({
           <h1>{title}</h1>
           {intro && <p className="intro">{intro}</p>}
         </div>
-      </header>
+      </header>}
       {cover && <EditorialCover art={cover}/>}
       {children}
     </main>
