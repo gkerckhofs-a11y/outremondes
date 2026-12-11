@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
-import { allowed, one, pool, rows, transaction, type Actor } from '../lib/db'
+import { allowed, pool, rows, transaction, type Actor } from '../lib/db'
 import { administrativeSovereign, imperialOffices, imperialRecipe } from '../lib/imperial-appointments'
 import { imperialDignities, imperialRegiePath, judicialDignities } from '../lib/imperial-regie'
 import { launchMode } from '../lib/feudal-v54'
 import { memberSql, settlePolitics } from '../lib/politics'
-import { commissionSql } from '../lib/imperial-commissions'
+import { activeCommissionOpinions, commissionAgreed, commissionSql, ministersSql, type Commission } from '../lib/imperial-commissions'
 import { Area, Btn, Empty, Form, Input, LinkBtn, Page, Panel, Select, type Search } from './shared'
 
 export async function ImperialRegie({a,q}:{a:Actor;q:Search}) {
@@ -18,11 +18,16 @@ export async function ImperialRegie({a,q}:{a:Actor;q:Search}) {
     FROM imperial_appointments n JOIN political_texts t ON t.id=n.document JOIN people p ON p.id=n.nominee
     LEFT JOIN houses h ON h.id=p.house ORDER BY t.created_at DESC`):[]
   const term=(q.q||'').trim().slice(0,120)
-  const candidates=enabled?await rows(db,memberSql+` AND ($1='' OR strpos(lower(p.sheet->>'nom'),lower($1))>0 OR strpos(lower(a.alias),lower($1))>0 OR strpos(lower(h.name),lower($1))>0)
-    AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions death WHERE death.person=p.id) ORDER BY name,p.id`,[term]):[]
-  const people=candidates.map(p=>[p.account,p.name+' · '+p.house] as [string,string])
+  const candidates=enabled?await rows(db,`SELECT m.*,h.name house_name FROM (${memberSql}) m JOIN accounts a ON a.id=m.account JOIN houses h ON h.id=m.house
+    WHERE ($1='' OR strpos(lower(m.name),lower($1))>0 OR strpos(lower(a.alias),lower($1))>0 OR strpos(lower(h.name),lower($1))>0)
+    AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions death WHERE death.person=m.person) ORDER BY m.name,m.person`,[term]):[]
+  const people=candidates.map(p=>[p.account,(p.name||'Personnage sans nom')+' · '+p.house_name] as [string,string])
   const dignities=enabled?await imperialDignities(db):[]
-  const commissions=enabled?await rows(db,commissionSql+' ORDER BY c.created_at DESC'):[]
+  const commissions=enabled?await rows<Commission>(db,commissionSql+' ORDER BY c.created_at DESC'):[]
+  const ministers=enabled?await rows(db,ministersSql+' ORDER BY a.office'):[]
+  const houses=enabled?await rows(db,"SELECT id,name FROM houses WHERE state IN ('historique','reconnu') ORDER BY name"):[]
+  const ministerLabel=(id:string)=>imperialOffices[id as keyof typeof imperialOffices].title
+  const canPublish=ministers.some(m=>m.office==='chancelier')
   const current=dossiers.filter(d=>['proposée','acceptée','en fonction'].includes(d.state))
   const legacy=await rows(db,`SELECT m.account,p.sheet->>'nom' name FROM mandates m LEFT JOIN people p ON p.account=m.account
     WHERE m.role='chancelier' AND m.scope=''`)
@@ -93,7 +98,30 @@ export async function ImperialRegie({a,q}:{a:Actor;q:Search}) {
       <Panel id="commissariats" title="Commissaires impériaux">
         <p>Les affectations exécutoires restent liées aux ministres en exercice, au consentement du candidat et aux signatures prévues. Aucun faux avis n’est créé par la Régie.</p>
         {!commissions.length&&<Empty>Aucun commissariat enregistré.</Empty>}
-        {commissions.map(c=><p key={c.id}>{c.house_name} · {c.candidate_name} · {c.closed_at?'Clos':c.active?'En fonction':c.published_at?'Publié':c.accepted_at?'Accepté':'Proposé'}</p>)}
+        {ministers.length>0&&people.length>0&&<details className="record"><summary>Proposer un Commissaire impérial</summary>
+          <Form action="regie-empereur" back={imperialRegiePath+'#commissariats'} values={{operation:'commission-proposer',dossier:randomUUID()}}>
+            <Select name="ministre" label="Ministre proposant" items={ministers.map(m=>[m.document,ministerLabel(m.office)+' · '+m.name])} required/>
+            <Select name="reference" label="Ministre référent" items={ministers.map(m=>[m.office,ministerLabel(m.office)])} required/>
+            <Select name="maison" label="Maison d’affectation" items={houses.map(h=>[h.id,h.name])} required/>
+            <Select name="titulaire" label="Personnage (extérieur à cette Maison)" items={people} required/>
+            <Area name="mission" label="Mission du Commissaire" max={1000} required/><Input name="debut" type="date" label="Date d’effet (facultative)"/><Input name="fin" type="date" label="Fin (facultative)"/>
+            <Area name="motif" label="Motif de la Régie" max={1000} required/><label><input type="checkbox" name="confirmer" value="oui" required/> Consigner la proposition au registre, sans signer à la place du ministre.</label><Btn>Proposer le Commissaire</Btn>
+          </Form>
+        </details>}
+        {await Promise.all(commissions.map(async c=>{
+          const pending=!c.published_at&&!c.closed_at
+          const opinions=pending?await activeCommissionOpinions(db,c.id):[]
+          return <details className="record" key={c.id}><summary>{c.house_name} · {c.candidate_name} · {c.closed_at?'Clos':c.active?'En fonction':c.published_at?'Publié':c.accepted_at?'Accepté':'Proposé'}</summary>
+            <p>{ministerLabel(c.reference_office)} · {c.mission}</p>
+            {pending&&<><p>{c.accepted_at?'Accord du candidat reçu':'Accord du candidat attendu'} · {opinions.filter(o=>o.approved).length} signature(s) favorable(s).</p>
+              {canPublish&&c.accepted_at&&commissionAgreed(opinions,c.reference_office)&&<Form action="regie-empereur" back={imperialRegiePath+'#commissariats'} values={{operation:'commission-publier',dossier:c.id}}>
+                <Area name="motif" label="Motif de la publication" max={1000} required/><label><input type="checkbox" name="confirmer" value="oui" required/> Publier avec les accords existants.</label><Btn>Publier le commissariat</Btn>
+              </Form>}
+              <Form action="regie-empereur" back={imperialRegiePath+'#commissariats'} values={{operation:'commission-retirer',dossier:c.id}}><Area name="motif" label="Motif du retrait" max={1000} required/><label><input type="checkbox" name="confirmer" value="oui" required/> Retirer la proposition.</label><Btn quiet>Retirer la proposition</Btn></Form>
+            </>}
+            {canPublish&&c.deceased&&c.published_at&&!c.closed_at&&<Form action="regie-empereur" back={imperialRegiePath+'#commissariats'} values={{operation:'commission-constater-vacance',dossier:c.id}}><Area name="motif" label="Référence du constat" max={1000} required/><label><input type="checkbox" name="confirmer" value="oui" required/> Constater la vacance après décès reconnu.</label><Btn>Constater la vacance</Btn></Form>}
+          </details>
+        }))}
         <LinkBtn href="/institutions/gouvernement#commissariats" quiet>Ouvrir le registre des Commissariats</LinkBtn>
         <p><a href="/regie/politique#autorisation-garde">Autorisations de la Garde impériale</a></p>
       </Panel>

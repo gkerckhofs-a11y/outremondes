@@ -8,3 +8,5 @@
 - Dignités judiciaires : article 56, preuve de l’acte conjoint attestée ; pas de moteur judiciaire ajouté. Les missions et distinctions supplémentaires sont inscrites dans le registre du personnage sans accorder de droits mécaniques. La noblesse, les sièges, la chevalerie, les commissariats et les commandements effectifs gardent leurs propres circuits.
 - La Régie est regroupée en domaines, avec raccourcis prioritaires et vues ciblées ; les anciens liens à ancre restent utilisables. Aucun changement de phase ni nomination effective n’est exécuté par la migration.
 - Migration 130, sauvegardes intégrées. Les actes sont audités et notifiés. Ne pas déployer avant la recette.
+
+La Régie peut aussi proposer un commissariat au titre d’un ministre en fonction, retirer une proposition, publier seulement après l’accord du candidat et deux signatures effectivement recueillies, et constater une vacance après décès reconnu. Aucun consentement ni avis ministériel n’est créé à la place d’un joueur.

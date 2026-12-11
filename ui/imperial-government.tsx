@@ -7,6 +7,7 @@ import { governmentPath, imperialOffices, imperialRecipe } from '../lib/imperial
 import { member, memberSql, settlePolitics } from '../lib/politics'
 import { Area, Btn, Form, Input, Page, Panel, Select } from './shared'
 import { CommissionerDesk } from './imperial-commissions'
+import { publicImperialDignities } from '../lib/imperial-regie'
 
 type Office = keyof typeof imperialOffices
 type Dossier = {
@@ -51,6 +52,7 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
   const candidates = crown ? await rows<{ account: string; name: string }>(db,
     memberSql+" AND p.account<>$1 AND nullif(p.sheet->>'nom','') IS NOT NULL ORDER BY name",[a.id]) : []
   const auraReady = recipe && await auraEnabled(db)
+  const dignities=recipe?await publicImperialDignities(db):[]
   return (
     <Page title="Gouvernement impérial" kicker="Vie impériale">
       <Panel title="Registre des grandes charges">
@@ -128,6 +130,7 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
           </article>
         }))}
       </Panel>}
+      {dignities.length>0&&<Panel title="Autres dignitaires et missions impériales"><ul>{dignities.map(d=><li key={d.id}><strong>{d.label}</strong> · {d.name}{d.kind==='distinction'?' (distinction honorifique)':d.kind==='mission'?' (mission)': ' (Cour des Sceaux)'}</li>)}</ul></Panel>}
       <CommissionerDesk a={a}/>
     </Page>
   )

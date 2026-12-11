@@ -1,6 +1,7 @@
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { administrativeSovereign, imperialAppointmentAction, imperialRecipe } from './imperial-appointments'
 import { accountLegalStatus } from './legal-access'
+import { imperialCommissionAction } from './imperial-commissions'
 import { member, memberSql, uuid } from './politics'
 
 export const imperialRegiePath='/regie/empereur'
@@ -10,7 +11,7 @@ export const judicialDignities={
   'juge-suppleant':'Juge suppléant de la Cour des Sceaux',
 } as const
 const kinds=[...Object.keys(judicialDignities),'mission','distinction']
-const reserved=/\b(empereur|imperatrice|souverain|regent|regente|duc|duchesse|comte|comtesse|baron|baronne|lord|lady|chevalier|chevaliere|chancelier|argentier|marechal|grand heraut|gardien des passages|commissaire imperial|juge|senateur|senatrice|regie)\b/u
+const reserved=/\b(empereurs?|imperatrices?|souverains?|souveraines?|regents?|regentes?|ducs?|duchesses?|comtes?|comtesses?|barons?|baronnes?|lords?|ladys?|chevaliers?|chevalieres?|chanceliers?|chancelieres?|argentiers?|argentieres?|marechaux|marechales?|herauts?|gardien(?:ne)? des passages|commissaires? imperia(?:l|le|ux|les)|juges?|senateurs?|senatrices?|regie|anoblissement)\b/u
 export const isReservedDignity=(label:string)=>reserved.test(label.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[-’']/gu,' '))
 
 export async function imperialDignities(db:Db) {
@@ -24,6 +25,10 @@ export async function imperialRegieAction(db:Db,actor:Actor,f:Fields) {
   requireThat(await imperialRecipe(db),'nomination','Le Gouvernement impérial est fermé.')
   if(['nommer','installer','retirer','ouvrir','clore'].includes(f.operation))
     return imperialAppointmentAction(db,actor,f,true)
+  if(f.operation.startsWith('commission-')) {
+    if(f.operation==='commission-proposer')requireThat(await accountLegalStatus(db,field(f,'titulaire',36))==='admis','personnage','Le candidat doit avoir accepté les conditions en vigueur.')
+    return imperialCommissionAction(db,actor,{...f,operation:f.operation.slice('commission-'.length)},true)
+  }
   const id=field(f,'document',36)
   requireThat(uuid(id),'nomination','Référence invalide.')
   if(f.operation==='clore-dignite') {

@@ -155,7 +155,7 @@ export async function checkBrowser(
           'Conseil',
           'Salle de guerre',
           'Lignage',
-          'Compagnons',
+          'Administration',
           'Domaines',
           'Vassalité',
         ])

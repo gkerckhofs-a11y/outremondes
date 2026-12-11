@@ -107,7 +107,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/><HouseCareerPanel a={a}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && <Domains a={a} h={h}/>}
-    {key==='compagnons' && <>{m.lord&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord) && <Panel title="Recrutement et annuaire">{(m.lord||!modern&&h.founder===a.id) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
+    {key==='compagnons' && <>{m.lord&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord) && <Panel title="Recrutement et annuaire">{(modern?m.lord:h.founder===a.id) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
     {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }

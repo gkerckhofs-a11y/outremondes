@@ -267,7 +267,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
-            case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath; break
+            case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-v54': await launchAction(db,a,f); break
             case 'maison-v54': await houseAdminAction(db,a,f); break
             case 'fiche-reprendre-v54': await resumePendingSheet(db,a); dest='/personnage'; break
