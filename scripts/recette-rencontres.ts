@@ -155,7 +155,7 @@ try {
       z = await third.newPage(),
       r = await regie.newPage()
     await h.goto('/jeu/politique?vue=saison')
-    await h.getByRole('link', { name: 'Préparer une rencontre', exact: true }).click()
+    await h.getByRole('link', { name: 'Préparer un carnet de rencontre', exact: true }).click()
     await h.getByLabel('Nom de la rencontre').fill(name)
     await h.getByLabel('Texte du carton').fill(publicText)
     await h.getByLabel('Début à Bruxelles').fill(time(-15))
