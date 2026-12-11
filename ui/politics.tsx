@@ -18,12 +18,13 @@ import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import { allowed, one, pool, rows, transaction, type Actor } from '../lib/db'
-import { canConvene, courtSeat, member, memberSql, settlePolitics, totals, uuid } from '../lib/politics'
-import { Area, Btn, Empty, Form, Input, Page, Panel, Select, type R, type Search } from './shared'
+import { canConvene, courtSeat, member, memberSql, missiveContacts, settlePolitics, totals, uuid } from '../lib/politics'
+import { Area, Btn, Empty, Form, Input, LinkBtn, Page, Panel, Select, type R, type Search } from './shared'
 import { catalogue } from '../lib/catalogue'
 import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
-import { auraEnabled } from '../lib/aura'
+import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
+import { MissiveComposer, RecipientPicker } from './missive-composer'
 import { auraPollOutcome, auraPollPolicy, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
 import { auraBalance } from '../lib/aura'
 
@@ -51,13 +52,27 @@ function TextForm({kind,houses=[],previous}:{kind:'alliance'|'loi';houses?:R[];p
     <Btn>{previous?'Soumettre la nouvelle version':kind==='alliance'?'Proposer le traité':'Soumettre le projet pour examen'}</Btn>
   </Command>
 }
-function Messages({items,view,account,attachments}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>}) {
+function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>;creditCycle?:number}) {
   return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
     <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
     {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
-    {view === 'lettre' && x.possession_trade && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
-    {view === 'lettre' && x.aura_gift && <div>Don d’Aura · {x.aura_gift} {x.aura_gift === 1 ? 'point' : 'points'} · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
+    {view === 'lettre' && x.possession_trade && !x.credit_gift && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
+    {view === 'lettre' && x.credit_gift && <div className="missive-received-gift">
+      <strong>Don de crédits · {x.credit_gift} C</strong>
+      <p>{x.credit_gift_state==='ouverte' ? x.credit_gift_expired?'Échéance dépassée · restitution au traitement du don':'En attente de réponse' :
+        x.credit_gift_state==='acceptée'?'Accepté':x.credit_gift_state==='refusée'?'Refusé':x.credit_gift_state==='retirée'?'Retiré':'Expiré'}</p>
+      {x.credit_gift_state==='ouverte' && creditCycle && <div className="actions">
+        {x.recipient===account && <>
+          {!x.credit_gift_expired && x.credit_gift_contact && <Form action="echange-possessions" back="/jeu/correspondances?onglet=recues" values={{operation:'accepter',id:x.possession_trade,cycle:creditCycle}}><Btn>Accepter les crédits</Btn></Form>}
+          <Form action="echange-possessions" back="/jeu/correspondances?onglet=recues" values={{operation:'refuser',id:x.possession_trade,cycle:creditCycle}}><Btn quiet>Refuser les crédits</Btn></Form>
+        </>}
+        {x.author===account && <Form action="echange-possessions" back="/jeu/correspondances?onglet=envoyees" values={{operation:'retirer',id:x.possession_trade,cycle:creditCycle}}><Btn quiet>Retirer le don de crédits</Btn></Form>}
+      </div>}
+      {x.credit_gift_state==='ouverte' && !creditCycle && <small>Le don pourra être traité à la réouverture des échanges.</small>}
+      <p><a href={exchangeHref(x.possession_trade)}>Voir le registre de l’échange</a></p>
+    </div>}
+    {view === 'lettre' && x.aura_gift && <div className="missive-received-gift">Don d’Aura · {x.aura_gift} {x.aura_gift === 1 ? 'point' : 'points'} · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
       {x.aura_gift_state==='offered' && <>
         {x.recipient===account && <><Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'accepted'}}><Btn>Accepter le don</Btn></Form>
           <Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'refused'}}><Btn quiet>Refuser</Btn></Form></>}
@@ -72,18 +87,10 @@ function Messages({items,view,account,attachments}:{items:R[];view:string;accoun
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
-function MessageForm({mode,people=[],thread,recipient,aura=false}:{mode:string;people?:R[];thread?:string;recipient?:string;aura?:boolean}) {
+function MessageForm({mode,thread}:{mode:string;thread?:string}) {
   return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
-    {mode==='lettre'&&<Select name="destinataire" label="Destinataire" value={people.some(p=>p.account===recipient)?recipient:undefined} items={records(people,'account','name')} required/>}
-    <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message aux membres':mode==='lettre'?'Texte de la missive':'Votre intervention'} required/>
-    {mode==='lettre'&&aura&&<label>Don d’Aura en points (facultatif)
-      <input type="number" name="aura" min="1" step="1" inputMode="numeric"/>
-      <small>Les points sont réservés à l’envoi. Le destinataire les reçoit dès qu’il accepte le don.</small>
-    </label>}
-    {mode==='lettre'&&aura&&<label><input type="checkbox" name="confirmation_aura" value="oui"/>
-      Si je joins un don, je réserve ces points d’Aura au destinataire choisi. Je peux retirer mon don tant qu’il ne l’a pas accepté.
-    </label>}
-    <Btn>{mode==='lettre'?'Envoyer la missive':mode==='hrp'?'Publier le message':'Ajouter au débat'}</Btn>
+    <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message aux membres':'Votre intervention'} required/>
+    <Btn>{mode==='hrp'?'Publier le message':'Ajouter au débat'}</Btn>
   </Command>
 }
 function Dossiers({items}:{items:R[]}) {
@@ -91,39 +98,47 @@ function Dossiers({items}:{items:R[]}) {
     <a href={home+'?dossier='+x.id}>{x.title}</a><small> Version {x.version} · {x.state}{x.decision_at && ' · '+when(x.decision_at)}</small>
   </li>)}</ul>:<Empty>Aucun dossier pour le moment.</Empty>
 }
-async function Correspondence({a,house,q}:{a:Actor;house:string;q:Search}) {
+async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:string;q:Search}) {
   const db=pool(), path='/jeu/correspondances', tab=q.onglet || 'recues'
-  const tabs=[['recues','Reçues'],['envoyees','Envoyées'],['rediger','Écrire une missive'],['bloques','Contacts bloqués']]
+  const tabs=[['rediger','Écrire une missive'],['recues','Reçues'],['envoyees','Envoyées'],['bloques','Contacts bloqués']]
   if (tab!=='historique' && !tabs.some(([id])=>id===tab)) notFound()
   const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,letterMessages,[a.id]) : []
-  const contacts = tab==='rediger' ? await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id]) : []
+  const contacts = tab==='rediger' ? await missiveContacts(db,a,house) : []
+  const current = await economyTest(db) ? await latestCycle(db) : null
+  const creditCycle = current?.trading ? Number(current.number) : undefined
+  const creditOpen = tab==='rediger' && creditCycle!==undefined && Boolean(await individualModule(db,'possessions',creditCycle))
+  const creditsAvailable = tab==='rediger' ? await available(db,personalAccount(person),'C') : 0
+  const wallet = tab==='rediger' && !await one(db,'SELECT 1 FROM aura_wallets WHERE person=$1 AND closed_at IS NOT NULL',[person])
+    ? await auraBalance(db,a,person) : null
   const attachments = await oracleMissiveAttachments(db,a,items.map(message=>message.id))
   const verse = tab==='rediger' && q.verset ? await oracleOwnedVerse(db,a,q.verset) : undefined
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" kicker="Missives de l’Imperium" room={rooms.lettre}>
+    {tab!=='rediger' && <div className="missive-new"><LinkBtn href={path+'?onglet=rediger'}><span aria-hidden="true">✉ </span> Écrire une missive</LinkBtn></div>}
     {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
       <OracleVerse {...verse}/>
       <Form action="oracle-missive" back={path+'?onglet=rediger&verset='+q.verset} values={{id:randomUUID(),verset:q.verset}}>
-        <Select name="destinataire" label="Destinataire" items={records(contacts,'account','name')} required/>
+        <RecipientPicker contacts={contacts} initial={q.destinataire}/>
         <Input name="titre" label="Objet" value={verse.title} max={140} required/>
         <Area name="texte" label="Mot d’accompagnement (facultatif)" max={5000}/>
         <label><input name="accord" type="checkbox" value="oui" required/> Je confirme l’envoi de ce verset au destinataire choisi.</label>
         <Btn>Envoyer le verset par missive</Btn>
       </Form>
     </> : <p>Ce verset est indisponible. <a href="/jeu/oracle?vue=versets">Retour à Mes versets</a></p> : <>
-      <MessageForm mode="lettre" people={contacts} recipient={q.destinataire} aura={await auraEnabled(db)}/>
-      {await individualModule(db,'possessions') && <p><a href={exchangesPath}>Envoyer des possessions ou des crédits par missive</a></p>}
+      <MissiveComposer document={randomUUID()} contacts={contacts} initial={q.destinataire}
+        creditsAvailable={creditsAvailable} creditsOpen={creditOpen} auraAvailable={wallet?.available??null}/>
+      {creditOpen && <p><a href={exchangesPath}>Joindre une possession ou proposer un échange</a></p>}
     </>}</Panel>}
     {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
-    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre" attachments={attachments}/></Panel>}
+    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre" attachments={attachments} creditCycle={creditCycle}/></Panel>}
     {notices.length>0 && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><strong>{n.company}</strong><p>{n.body}</p><a href="/jeu/corsaires">Retrouver les corsaires</a></article>)}</Panel>}
   </Page>
 }
 export async function Politics({a,q}:{a:Actor;q:Search}) {
   const db=pool(),m=await member(db,a.id)
   if(!m) return <Page title="Vie politique"><Panel><p>Vous pourrez prendre part aux délibérations dès que votre personnage sera actif au sein d’une Maison.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
-  if (q.vue==='lettre' && !q.dossier) return <Correspondence a={a} house={m.house} q={q}/>
+  if (q.vue==='lettre' && !q.dossier) return <Correspondence a={a} house={m.house} person={m.person} q={q}/>
   await transaction(settlePolitics)
   const staff=await allowed(db,a,'régie'), rep=await courtSeat(db,a.id), sovereign=await allowed(db,a,'souverain')
   const houses=await rows(db,"SELECT id,name FROM houses WHERE listed AND state IN ('reconnu','historique') AND id<>$1 ORDER BY name",[m.house])

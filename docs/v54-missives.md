@@ -1,0 +1,7 @@
+# V5.4 — Correspondances, annuaire et dons
+- Premier onglet et action principale : Écrire une missive. La boîte de réception reste la vue par défaut ; aucun message entrant n'est masqué.
+- Annuaire des destinataires réellement contactables, filtrable par Maison et recherche accent-insensible sur nom et Maison. Sélection explicite de l'identité du personnage ; validation côté serveur et respect des blocages dans les deux sens.
+- Formulaire unique : objet, texte, soldes personnels disponibles, dons facultatifs de crédits et d'Aura, confirmation explicite, estimation du restant, bouton d'envoi clair. Erreurs de validation conservant le brouillon dans le navigateur.
+- Même missive, deux pièces jointes distinctes ; opération atomique, une seule notification. La réception conserve les règles existantes : accepter, refuser, retirer avant acceptation, crédits réservés pour sept jours et Aura réservée jusqu'à résolution selon les règles actuelles.
+- Les crédits réutilisent le séquestre et le registre des échanges ; aucun nouveau système monétaire, aucune nouvelle migration. Les dons restent soumis à l'ouverture du module des possessions et au cycle d'échange. Un solde est affiché même si les dons sont fermés, avec le motif d'indisponibilité. L'Aura reste soumise à l'ouverture de son portefeuille.
+- Contrôles de serveur : montants, consentement, réexécution idempotente, absence de débit partiel, permissions, blocages, refus, annulation et conservation des livres comptables. Recette CI avant publication.

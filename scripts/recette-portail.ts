@@ -7,7 +7,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { chromium, expect, type Browser, type Page } from '@playwright/test'
 import sharp from 'sharp'
-import { pool } from '../lib/db'
+import { pool,transaction } from '../lib/db'
+import { available,personalAccount,post } from '../lib/economy-ledger'
+import { awardAura,auraBalance } from '../lib/aura'
 import { digest, token } from '../lib/auth'
 import { migrate } from '../lib/setup'
 import { closeTestPool, freePort, startCluster } from '../tests/cluster'
@@ -312,6 +314,60 @@ try {
       await expect(browse.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
       await expect(browse.locator('.portal-home a[href^="/carte"]')).toHaveCount(0)
       console.log('Cycle stratégique ouvert : pas de mention de préparation ni d’accès public ajouté.')
+
+      // V5.4 : scénario exclusivement local, à partir de deux comptes de recette.
+      const correspondent=await makeFixtureActor('varkhan','Élise des Étoiles')
+      await transaction(async db=>{
+        await db.query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(1,'possessions','{}') ON CONFLICT DO NOTHING")
+        await db.query("INSERT INTO aura_settings(singleton,enabled) VALUES(true,true) ON CONFLICT(singleton) DO UPDATE SET enabled=true")
+        await post(db,{id:'portail-missives/'+actor.person,cycle:1,kind:'dotation',label:'Recette des missives',detail:{person:actor.person}},
+          [{asset:'C',units:20,from:'source:recette',to:personalAccount(actor.person)}])
+        await awardAura(db,actor.person,8,'portail-missives/'+actor.person,'Recette des missives')
+      })
+      for(const width of [375,1440]){
+        await game.setViewportSize({width,height:900})
+        await game.goto(base+'/jeu/correspondances')
+        await game.locator('.missive-new').getByRole('link',{name:'Écrire une missive'}).click()
+        await expect(game).toHaveURL(base+'/jeu/correspondances?onglet=rediger')
+        await game.waitForLoadState('networkidle')
+        const composer=game.locator('.missive-composer')
+        await expect(composer.locator('.missive-balances')).toContainText('20 C')
+        await expect(composer.locator('.missive-balances')).toContainText('8 pts')
+        await composer.getByLabel('Rechercher un personnage').fill('elise etoiles')
+        await composer.locator('.missive-contact-filters select').selectOption('varkhan')
+        const recipient = composer.locator('select[name="destinataire"]')
+        await expect(recipient.locator('option')).toHaveCount(2)
+        await recipient.selectOption(correspondent.id)
+        await expect(recipient).toHaveValue(correspondent.id)
+        assert.ok(await game.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'missives '+width)
+      }
+      const composer=game.locator('.missive-composer')
+      await composer.getByLabel('Objet',{exact:true}).fill('Invitation de recette')
+      await composer.getByLabel('Texte de la missive').fill('Une invitation avec deux dons.')
+      await composer.getByLabel('Crédits à offrir').fill('3')
+      await composer.getByLabel('Aura à offrir (points)').fill('2')
+      await expect(composer).toContainText('Restera disponible : 17 C')
+      await expect(composer).toContainText('Restera disponible : 6 pts')
+      await composer.getByRole('checkbox',{name:/Je confirme la réservation/}).check()
+      await composer.getByRole('button',{name:'Envoyer la missive'}).click()
+      await expect(game).toHaveURL(/\/jeu\/correspondances\?onglet=envoyees#missive-/)
+      await expect(game.locator('.political-ledger')).toContainText('Invitation de recette')
+      await expect(game.locator('.political-ledger')).toContainText('Don de crédits · 3 C')
+      await expect(game.locator('.political-ledger')).toContainText('Don d’Aura · 2 points')
+      assert.equal(await available(pool(),personalAccount(actor.person),'C'),17)
+      assert.equal((await auraBalance(pool(),actor,actor.person))?.available,6)
+      const recipientSession=token()
+      await pool().query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,false,now()+interval '20 minutes')",[digest(recipientSession),correspondent.id])
+      await member.addCookies([{name:'om_session',value:recipientSession,url:base}])
+      await game.goto(base+'/jeu/correspondances?onglet=recues')
+      await game.getByRole('button',{name:'Accepter les crédits'}).click()
+      await expect(game.locator('.political-ledger')).toContainText('Accepté')
+      await game.getByRole('button',{name:'Accepter le don',exact:true}).click()
+      await expect(game.locator('.political-ledger')).toContainText('Don d’Aura · 2 points · accepté')
+      assert.equal(await available(pool(),personalAccount(correspondent.person),'C'),3)
+      assert.equal((await auraBalance(pool(),correspondent,correspondent.person))?.available,2)
+      console.log('Missives : recherche sans accents, sélection, soldes, dons réservés et acceptation depuis la boîte de réception.')
+
     }
   } finally {await browser.close()}
 } finally {

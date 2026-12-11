@@ -94,7 +94,7 @@ async function creditMovement(db: Db, trade: Pick<Trade, 'id' | 'credits'>, cycl
   }, [move])
 }
 
-async function propose(db: Db, player: Player, cycle: number, id: string, values: Fields, existing?: Trade): Promise<State> {
+async function propose(db: Db, player: Player, cycle: number, id: string, values: Fields, existing?: Trade, attachedMessage?: string): Promise<State> {
   const t = parseTerms(values)
   if (existing) {
     requireThat(!existing.hidden && existing.sender === player.id && existing.created_cycle === cycle && sameTerms(existing, t),
@@ -119,9 +119,11 @@ async function propose(db: Db, player: Player, cycle: number, id: string, values
   } else {
     await creditMovement(db, { id, credits: t.credits }, cycle, 'réserver', personalAccount(player.id), box(id), player.account)
   }
-  const message = recipient
+  // Only the trusted correspondence workflow may supply an existing private letter.
+  // Never create a second message or a second notification for an attached gift.
+  const message = attachedMessage ?? (recipient
     ? await missive(db, player, recipient, modes[t.mode], t.note || 'Consultez la pièce jointe pour lire la proposition.')
-    : null
+    : null)
   await db.query(`INSERT INTO possession_trades
     (id,sender,recipient,message,note,visibility,mode,item,item_name,units,credits,wanted_model,wanted_name,wanted_units,created_cycle)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
@@ -186,6 +188,22 @@ async function accept(db: Db, player: Player, trade: Trade, cycle: number, count
 
 const tradeSelect = `SELECT t.*,t.expires_at<=statement_timestamp() AS expired,coalesce(m.hidden,false) AS hidden
   FROM possession_trades t LEFT JOIN political_messages m ON m.id=t.message`
+
+// Called inside the same campaign transaction as insertion of the private letter.
+export async function attachCreditGift(db: Db, a: Actor, message: string, recipient: string, credits: number) {
+  requireThat(await economyTest(db), 'campagne', 'Les dons de crédits ne sont pas ouverts dans cette campagne.')
+  const sender = await ownPlayer(db, a.id), target = await participant(db, recipient)
+  requireThat(sender && target && sender.id!==target.id, 'destinataire', 'Ce destinataire est indisponible.')
+  const letter = await one(db,'SELECT author,recipient,hidden FROM political_messages WHERE id=$1',[message])
+  requireThat(letter && !letter.hidden && letter.author===sender.account && letter.recipient===target.account,
+    'échange', 'Cette missive ne correspond pas au don.')
+  const cycle = await latestCycle(db)
+  requireThat(cycle?.trading,'cycle','Les dons de crédits sont fermés pour le moment.')
+  // Reuse the existing escrow, expiry, consent and immutable trade records.
+  return propose(db,sender,cycle.number,ref(message),{
+    mode:'cadeau-crédits',visibilite:'privée',destinataire:target.id,credits:String(credits)
+  },undefined,message)
+}
 
 export async function possessionTradeAction(db: Db, a: Actor, f: Fields): Promise<State> {
   requireThat(await economyTest(db), 'campagne', 'Les échanges de possessions sont réservés à l’essai.')

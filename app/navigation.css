@@ -132,3 +132,36 @@
 .registered-account-search {max-width:38rem;margin-block:1rem}
 .registered-account-search select,.registered-account select {min-width:0}
 .registered-account {overflow-wrap:anywhere}
+
+/* V5.4 — rédaction des missives, soldes disponibles et annuaire de contacts. */
+.section-tabs a[href="/jeu/correspondances?onglet=rediger"]:not([aria-current]) {
+  background:#e4c187;color:#33291f;border-color:#a88755;font-weight:600;
+}
+.missive-new{margin:0 0 1rem}
+.missive-new .button{min-height:44px;font-weight:600;white-space:normal}
+.missive-composer{max-width:none;gap:1.15rem}
+.missive-composer fieldset,.missive-directory{min-width:0;margin:0;padding:1rem;border:1px solid var(--nav-border);border-radius:.5rem;background:var(--nav-paper)}
+.missive-composer legend,.missive-directory legend{padding:0 .4rem;color:var(--nav-selected);font-weight:600}
+.missive-composer fieldset>label,.missive-directory>label{margin-top:.65rem}
+.missive-contact-filters,.missive-gift-inputs,.missive-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.missive-contact-filters label,.missive-gift-inputs label{min-width:0}
+.missive-directory select[name=destinataire]{width:100%;min-height:7rem;max-height:14rem;font-size:1rem}
+.missive-directory select[name=destinataire] option{padding:.32rem .45rem}
+.missive-contact-status{margin:.5rem 0 0;font-size:.92rem;color:#624e35}
+.missive-balances{margin:.3rem 0 1rem}
+.missive-balances>div{display:grid;gap:.22rem;padding:.8rem;background:#25394c;color:#fff3dc;border-radius:.35rem;overflow-wrap:anywhere}
+.missive-balances strong{font-size:clamp(1.25rem,3vw,1.8rem);color:#e4c187;font-variant-numeric:tabular-nums}
+.missive-gift-inputs input{width:100%;min-width:0}
+.missive-gift-inputs small,.missive-gift-note{color:#624e35}
+.missive-confirmation{display:flex!important;align-items:flex-start;gap:.6rem;line-height:1.4}
+.missive-confirmation input{flex:none}
+.missive-send{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding-top:.85rem;border-top:1px solid var(--nav-border)}
+.missive-send p{margin:0}
+.missive-send-button{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:48px;padding:.7rem 1.4rem;background:#263b51;color:#fff3dc;border:1px solid #a88755;border-radius:.35rem;font-size:1.1rem;font-weight:600}
+.missive-send-button:hover:not(:disabled){background:#354d64}
+.missive-send-button:disabled{opacity:.55;cursor:not-allowed}
+.missive-composer :is(input,textarea,select,button):focus-visible,.missive-directory :is(input,select):focus-visible{outline:2px solid var(--nav-focus);outline-offset:2px}
+.missive-received-gift{margin:.85rem 0;padding:.85rem;background:var(--nav-paper);border:1px solid var(--nav-border);border-radius:.4rem}
+.missive-received-gift .actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.missive-received-gift .form{margin:.4rem 0}
+@media(max-width:580px){.missive-contact-filters,.missive-gift-inputs{grid-template-columns:minmax(0,1fr)}.missive-send-button,.missive-new .button{width:100%;justify-content:center}.missive-composer fieldset,.missive-directory{padding:.7rem}}
