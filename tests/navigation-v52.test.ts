@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { destinations, playerSection } from '../lib/player-routes'
 import { palaceContext } from '../lib/palace-routes'
 import { libraryTabs, sectionNavigation } from '../lib/section-navigation'
+import { encounterCategories, formats } from '../lib/encounter-formats'
 
 const flags={oracle:true,scriptures:true,pilot:true}
 function context(url:string, options=flags) {
@@ -28,8 +29,12 @@ test('V5.2 : les routes des Chambres, de la cour et des rencontres conservent le
     ['/jeu/politique?vue=lois&chambre=lords','politique','lords'],
     ['/jeu/politique?vue=lois&chambre=guildes','politique','guildes'],
     ['/jeu/politique?vue=agora','politique','agora'],
-    ['/jeu/politique?vue=saison','rencontres','saison'],
-    ['/jeu/rencontres?rencontre=abc&vue=programme','rencontres','calendrier'],
+    ['/jeu/politique?vue=saison','rencontres','avenir'],
+    ['/jeu/rencontres?rencontre=abc&vue=programme','rencontres','avenir'],
+    ['/jeu/rencontres?vue=rendez-vous','rencontres','avenir'],
+    ['/rencontres','rencontres','avenir'],
+    ['/rencontres?vue=proposer&type=Expédition','rencontres','proposer'],
+    ['/contact?vue=proposer','rencontres','proposer'],
     ['/jeu/encheres','cour','encheres'],
     ['/gazette','actualites','gazette'],
   ]) assert.deepEqual(context(path).slice(0,3),['court',tab,room],path)
@@ -63,7 +68,8 @@ test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',(
   const sacred=context('/bibliotheque/ecritures',{...closed,scriptures:true})[3]!
   assert.equal(sacred.current,'oracle')
   assert.deepEqual(sacred.subItems!.map(t=>t.id),['ecritures'])
-  assert.equal(context('/rencontres',closed)[3]!.subItems!.some(t=>t.id==='calendrier'),false)
+  assert.deepEqual(context('/rencontres',closed)[3]!.subItems!.map(t=>t.id),['avenir'])
+  assert.deepEqual(context('/rencontres')[3]!.subItems!.map(t=>t.id),['avenir','proposer'])
   assert.deepEqual(context('/jeu/politique?vue=lettre').slice(0,2),['mail','historique'])
   assert.deepEqual(context('/jeu/correspondances?onglet=envoyees').slice(0,2),['mail','envoyees'])
   for(const path of ['/jeu/professions','/jeu/ateliers','/jeu/voyages','/jeu/exploration','/jeu/sante'])
@@ -75,4 +81,11 @@ test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',(
       assert.equal(new Set(entries.map(t=>t.href)).size,entries.length)
     }
   }
+})
+
+test('V5.2.2 : les familles couvrent les 20 formats historiques sans modifier leur identifiant',()=>{
+  const keys=encounterCategories.flatMap(group=>group.types.map(([kind])=>kind))
+  assert.equal(keys.length,20)
+  assert.equal(new Set(keys).size,keys.length)
+  assert.deepEqual([...keys].sort(),Object.keys(formats).sort())
 })
