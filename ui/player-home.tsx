@@ -1,3 +1,5 @@
+import { CollectionCard } from './editorial-art'
+import { courtArt } from '../lib/editorial-art'
 import { redirect } from 'next/navigation'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { dailyAgenda, type DailyItem } from '../lib/daily-agenda'
@@ -126,14 +128,11 @@ export async function Career({ a }: { a: Actor }) {
   )
 }
 export function CourtHub() {
-  return <Page title="Vie impériale" intro="Institutions, décisions, rencontres et vie des mondes : choisissez une rubrique.">
+  return <Page title="Vie impériale" intro="Institutions, décisions, rencontres et vie des mondes : choisissez une rubrique." cover={courtArt.accueil}>
     <div className="section-collections">
       {courtCollections.map(collection=>{
         const tab=courtTabs.find(t=>t.id===collection.id)!
-        return <a className="section-collection-card" key={tab.id} href={tab.href}>
-          <span className="collection-symbol" aria-hidden="true">{tab.symbol}</span>
-          <strong>{tab.label}</strong><span>{collection.description}</span>
-        </a>
+        return <CollectionCard key={tab.id} href={tab.href} label={tab.label} description={collection.description} art={courtArt[collection.id]}/>
       })}
     </div>
   </Page>

@@ -1,3 +1,5 @@
+import { CollectionCard, EditorialListing } from './editorial-art'
+import { collectionCover, extraArt, libraryArt, volumeArt } from '../lib/editorial-art'
 import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
 import { libraryCollections, libraryTabs } from '../lib/section-navigation'
 import { revelationAccess } from '../lib/oracle-revelations'
@@ -38,7 +40,7 @@ import { notFound } from 'next/navigation'
 import { books, catalogue } from '../lib/catalogue'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { editionImageList } from '../lib/edition-images'
-import { IllustratedText } from './edition-gallery'
+import { IllustratedText, imageUrl } from './edition-gallery'
 import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
@@ -151,7 +153,10 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         <div className="tiles heraldic-directory">
           {selected.map((h) => (
             <a className="tile" key={h.id} href={'/maisons/' + h.id}>
-              <Emblem id={h.id} name={h.name} image={h.image} />
+              <div className={'house-catalogue-visual'+(catalogue.houses.some(ducal=>ducal.id===h.id)?' has-portrait':'')}>
+                {catalogue.houses.some(ducal=>ducal.id===h.id) && <img className="house-catalogue-portrait" src={'/art/portraits-ducaux/'+h.id+'-768.webp'} alt="" width={768} height={512} loading="lazy" decoding="async"/>}
+                <Emblem id={h.id} name={h.name} image={h.image} />
+              </div>
               <h2>{h.name}</h2>
               {h.motto && <p>« {h.motto} »</p>}
               <small>
@@ -529,6 +534,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     return (
       <Page
         title={chapterTitle || book.title}
+        cover={chapter === null ? volumeArt[book.slug] : undefined}
         kicker={
           chapterTitle
             ? book.title
@@ -605,6 +611,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     return (
       <Page
         title="Les règles du jeu"
+        cover={libraryArt.regles}
         kicker="Règles de l’Imperium · V0.5"
         intro="Pour débuter, choisissez un métier et faites connaissance avec votre Maison. Les guides vous accompagnent ensuite au fil de vos décisions."
       >
@@ -620,7 +627,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
           </p>
           <h2>Les sept guides thématiques</h2>
           <a href="/regles/regles-i">Lire le guide pour débuter</a>
-          <Listing items={guides.map((b) => ({ href: '/regles/' + b.slug, title: b.title }))} />
+          <IllustratedWorldBooks books={guides} />
         </LibraryShelf>
       </Page>
     )
@@ -706,6 +713,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   return (
     <Page
       title={global ? 'Recherche globale' : shelfName || 'La Grande Bibliothèque impériale'}
+      cover={libraryHome ? libraryArt.accueil : !global && !term && filter ? collectionCover(filter) : undefined}
       kicker={filter ? 'Grande Bibliothèque impériale' : 'Archives de Solance'}
     >
       <LibraryShelf catalogue entries={collectionEntries(filter, term)} title="Collections et outils">
@@ -729,51 +737,28 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
           </p>
         ) : null}
         {filter === 'mondes' && !term && <ImperialArms />}
-        {libraryHome && (
-          <figure className="library-hero">
-            <img
-              src="/art/bibliotheque/solance.webp"
-              alt="Une archiviste consulte un grand livre sous la verrière orbitale des archives."
-              width="1280"
-              height="853"
-              fetchPriority="high"
-            />
-            <figcaption>La salle de lecture de Solance</figcaption>
-          </figure>
-        )}
         {libraryHome && <div className="section-collections">
           {catalogueTabs.map(tab=>{
             const collection=libraryCollections.find(c=>c.id===tab.id)!
-            return <a className="section-collection-card" key={tab.id} href={tab.href}>
-              {'image' in collection ? <img src={collection.image} alt="" width={880} height={385} loading="lazy"/> : <span className="collection-symbol" aria-hidden="true">{tab.symbol}</span>}
-              <strong>{tab.label}</strong><span>{collection.description}</span>
-            </a>
+            return <CollectionCard key={tab.id} href={tab.href} label={tab.label} description={collection.description} art={libraryArt[tab.id]}/>
           })}
         </div>}
         {!global && a && !term && <p className="actions"><a href="/bibliotheque/contribuer">Proposer une contribution</a></p>}
         <div className={filter ? 'library-collection' : 'library-collections'}>
           {!libraryHome && visible.map(([k, title, items]) => (
             <section className="panel library-section" key={k}>
-              {!term && ((k === 'mondes' && !filter) || k === 'lignages') && (
-                <figure>
-                  <img
-                    src={'/art/bibliotheque/' + (k === 'mondes' ? 'atlas' : 'lignages') + '.webp'}
-                    loading="lazy"
-                    width="880"
-                    height="587"
-                    alt={
-                      k === 'mondes'
-                        ? 'Une cartographe règle une sphère armillaire au-dessus de son atlas.'
-                        : 'Les portraits d’un lignage et ses sceaux sur un registre déplié.'
-                    }
-                  />
-                </figure>
-              )}
               {!filter && <h2>{title}</h2>}
               {items.length ? (
                 <>
                   {k === 'mondes' && filter === 'mondes' && !term ? (
                     <IllustratedWorldBooks books={world} />
+                  ) : !term && !global && (k === 'articles' || k === 'complaintes') ? (
+                    <EditorialListing items={items.map(item=>{
+                      const work=works.find(w=>item.href.split('?')[0]==='/bibliotheque/articles/'+w.id)
+                      const image=work?.illustrations?.[0]
+                      const art=work&&image?{src:imageUrl(work.id,work.version,image.position),alt:image.alt}:extraArt[k]
+                      return {...item,art}
+                    })}/>
                   ) : (
                     <Listing
                       items={global ? items.map(item=>{

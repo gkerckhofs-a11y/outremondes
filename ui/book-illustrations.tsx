@@ -1,3 +1,5 @@
+import { EditorialImage } from './editorial-art'
+import { volumeArt } from '../lib/editorial-art'
 import frescoes from '../data/fresques-du-monde.json'
 import { illustrationFor, type Illustration } from '../lib/world-book-art'
 import { BookLandscape } from './book-landscape'
@@ -72,7 +74,7 @@ export function IllustratedWorldBooks({ books }: { books: Book[] }) {
   return (
     <ul className="world-volumes">
       {books.map((book) => {
-        const url = '/bibliotheque/' + book.slug
+        const url = (book.category === 'guide' ? '/regles/' : '/bibliotheque/') + book.slug
         const sections = new Map(
           book.body.flatMap(([kind, title], index) =>
             kind === 'h' ? [[title, index] as const] : [],
@@ -81,25 +83,19 @@ export function IllustratedWorldBooks({ books }: { books: Book[] }) {
         const fresco = frescoes.find((f) => f.book === book.slug && sections.has(f.heading))
         const heading = fresco?.heading ?? sections.keys().next().value
         const scene = fresco ?? (heading && illustrationFor(book.slug + '/' + heading))
+        const cover = volumeArt[book.slug]
         return (
           <li key={book.slug}>
-            {scene && (
+            {cover && (
               <a className="volume-thumbnail" href={url} aria-hidden="true" tabIndex={-1}>
-                <img
-                  src={('src' in scene && scene.src) || art + scene.file + '-vignette.webp'}
-                  alt=""
-                  width={scene.width}
-                  height={scene.height}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <EditorialImage art={cover} kind="thumb"/>
               </a>
             )}
             <div>
               <a className="volume-title" href={url}>
                 {book.title}
               </a>
-              {scene && (
+              {scene && book.category === 'monde' && (
                 <a className="volume-passage" href={url + '/p' + sections.get(heading!)}>
                   {heading} <span aria-hidden="true">↗</span>
                 </a>

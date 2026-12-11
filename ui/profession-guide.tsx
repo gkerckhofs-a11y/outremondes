@@ -4,7 +4,7 @@ import type { ReadingIndex } from '../lib/related-readings'
 import { RelatedReadings } from './related-readings'
 import { ReadingText } from './glossary'
 import { makeReader } from '../lib/lecture'
-import portraits from '../data/portraits-metiers.json'
+import { extraArt, skillArtwork } from '../lib/editorial-art'
 import { armsRegister } from '../lib/figures'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { catalogue, skills, type Book } from '../lib/catalogue'
@@ -77,11 +77,12 @@ export function ProfessionGuide({
       .flatMap((j) => [...j.initial, ...j.options])
       .map((id) => entryUrl('competences', id)),
   )
+  const illustratedSkillLinks = skillLinks.map(l=>({...l,id:catalogue.skills.find(s=>entryUrl('competences',s.id)===l.href)?.id}))
   const skillSections = [
-    { label: 'Les compétences civiles', links: skillLinks.filter((l) => civilSkills.has(l.href)) },
+    { label: 'Les compétences civiles', links: illustratedSkillLinks.filter((l) => civilSkills.has(l.href)) },
     {
       label: 'Les aptitudes chevaleresques',
-      links: skillLinks.filter((l) => !civilSkills.has(l.href)),
+      links: illustratedSkillLinks.filter((l) => !civilSkills.has(l.href)),
     },
   ]
   const jobSections = [
@@ -120,7 +121,7 @@ export function ProfessionGuide({
     isJob ? jobSections : skillSections
   const play = job && jobScenes[job.id]
   return (
-    <Page title={title} kicker="Livre III · Les Métiers et les Guildes">
+    <Page title={title} kicker="Livre III · Les Métiers et les Guildes" cover={!job&&!skill ? (isJob?extraArt.metiers:extraArt.competences) : undefined}>
       <nav className="reader-crumb">
         <a href="/regles/regles-iii">Livre III</a>
         <a href="/regles/metiers">Tous les métiers</a>
@@ -193,7 +194,7 @@ export function ProfessionGuide({
         {skill && (
           <article className="panel profession-sheet">
             <div
-              className={Object.hasOwn(portraits, skill.id) ? 'portrait-head' : undefined}
+              className={skillArtwork(skill.id) ? 'portrait-head' : undefined}
               id="role"
             >
               <div>
@@ -248,7 +249,7 @@ export function ProfessionGuide({
         )}
         {!job && !skill && (
           <section className="panel profession-sheet">
-            <div className={isJob ? 'portrait-head' : undefined}>
+            <div>
               <div>
                 <h2>{isJob ? 'Choisir son métier' : 'Comprendre une compétence'}</h2>
                 <p>
@@ -264,12 +265,12 @@ export function ProfessionGuide({
                 </p>
                 {isJob && <p>Chaque fiche vous propose une première scène, des pistes à suivre entre les rencontres et une façon de contribuer à la Grande Bibliothèque. Les actions disponibles varient au fil de la campagne.</p>}
               </div>
-              {isJob && <JobPortrait id="atelier-des-metiers" priority />}
+
             </div>
             {sections.map((s) => (
               <section key={s.label}>
                 <h3>{s.label}</h3>
-                <ul className={isJob ? 'job-directory' : 'guide-directory'}>
+                <ul className={isJob ? 'job-directory' : 'job-directory skill-directory'}>
                   {s.links.map((e) => (
                     <li key={e.href}>
                       <a href={e.href}>

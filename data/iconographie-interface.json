@@ -1,0 +1,272 @@
+{
+  "library": {
+    "accueil": {
+      "src": "/art/bibliotheque/solance.webp",
+      "alt": "Une archiviste dans la salle de lecture de Solance.",
+      "caption": "La salle de lecture de Solance"
+    },
+    "monde": {
+      "src": "/art/bibliotheque/atlas.webp",
+      "alt": "Une cartographe et une sphère armillaire."
+    },
+    "regles": {
+      "src": "/art/fresques/grande-charte-des-sceaux-lecture.webp",
+      "alt": "La promulgation de la Grande Charte des Sceaux.",
+      "thumb": "/art/fresques/grande-charte-des-sceaux-vignette.webp"
+    },
+    "encyclopedie": {
+      "src": "/art/chroniques/assemblee-des-metiers.webp",
+      "alt": "Une assemblée des métiers de l’Imperium."
+    },
+    "archives": {
+      "src": "/art/bibliotheque/lignages.webp",
+      "alt": "Registres de lignage, portraits et sceaux."
+    },
+    "oracle": {
+      "src": "/art/nexus/oracle.webp",
+      "alt": "Le Nexus sacré de l’Oracle."
+    }
+  },
+  "court": {
+    "accueil": {
+      "src": "/art/portail/v510/assemblee-imperiale-1280.webp",
+      "alt": "Les délégations des Maisons impériales.",
+      "thumb": "/art/portail/v510/assemblee-imperiale-640.webp"
+    },
+    "institutions": {
+      "src": "/art/fresques/galerie-de-solance-lecture.webp",
+      "alt": "Les galeries de Solance.",
+      "thumb": "/art/fresques/galerie-de-solance-vignette.webp"
+    },
+    "politique": {
+      "src": "/art/fresques/deliberation-des-chambres-lecture.webp",
+      "alt": "Une délibération des Chambres.",
+      "thumb": "/art/fresques/deliberation-des-chambres-vignette.webp"
+    },
+    "cour": {
+      "src": "/art/fresques/reception-diplomatique-lecture.webp",
+      "alt": "Une réception diplomatique.",
+      "thumb": "/art/fresques/reception-diplomatique-vignette.webp"
+    },
+    "rencontres": {
+      "src": "/art/fresques/bal-sous-les-etoiles-lecture.webp",
+      "alt": "Un bal sous les étoiles.",
+      "thumb": "/art/fresques/bal-sous-les-etoiles-vignette.webp"
+    },
+    "carte": {
+      "src": "/art/fresques/conseil-de-guerre.webp",
+      "alt": "Des officiers au conseil de guerre.",
+      "thumb": "/art/fresques/conseil-de-guerre-vignette.webp"
+    },
+    "actualites": {
+      "src": "/art/chroniques/annonce-du-heraut.webp",
+      "alt": "Un héraut annonce une nouvelle."
+    }
+  },
+  "other": {
+    "articles": {
+      "src": "/art/chroniques/liora-aux-archives.webp",
+      "alt": "Une érudite dans les archives."
+    },
+    "complaintes": {
+      "src": "/art/fresques/complainte-au-port-lecture.webp",
+      "alt": "Une complainte au port du ciel.",
+      "thumb": "/art/fresques/complainte-au-port-vignette.webp"
+    },
+    "armorial": {
+      "src": "/art/fresques/hommage-sous-les-bannieres-lecture.webp",
+      "alt": "Des bannières lors d’un hommage.",
+      "thumb": "/art/fresques/hommage-sous-les-bannieres-vignette.webp"
+    },
+    "metiers": {
+      "src": "/art/metiers/atelier-des-metiers.webp",
+      "alt": "Un atelier des métiers."
+    },
+    "competences": {
+      "src": "/art/chroniques/ouvrage-de-maitrise.webp",
+      "alt": "Un ouvrage de maîtrise."
+    },
+    "contact": {
+      "src": "/art/chroniques/escale-du-courrier.webp",
+      "alt": "Une escale du courrier."
+    },
+    "lettre": {
+      "src": "/art/chroniques/carte-de-visite.webp",
+      "alt": "Un document de correspondance."
+    },
+    "faveur": {
+      "src": "/art/fresques/conversations-a-couvert-lecture.webp",
+      "alt": "Une conversation à l’écart.",
+      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp"
+    },
+    "missive": {
+      "src": "/art/chroniques/preuve-sous-sceau.webp",
+      "alt": "Un document sous sceau."
+    },
+    "premiersPas": {
+      "src": "/art/fresques/au-seuil-du-hall-lecture.webp",
+      "alt": "Des visiteurs au seuil d’un hall impérial.",
+      "thumb": "/art/fresques/au-seuil-du-hall-vignette.webp"
+    }
+  },
+  "volumes": {
+    "monde-1": {
+      "src": "/art/fresques/congres-de-solance-lecture.webp",
+      "alt": "Les délégations au Congrès de Solance.",
+      "thumb": "/art/fresques/congres-de-solance-vignette.webp"
+    },
+    "monde-2": {
+      "src": "/art/fresques/registre-des-unions-lecture.webp",
+      "alt": "Le registre des alliances et des unions.",
+      "thumb": "/art/fresques/registre-des-unions-vignette.webp"
+    },
+    "monde-3": {
+      "src": "/art/chroniques/les-trois-lampes.webp",
+      "alt": "Les trois lampes du Souffle."
+    },
+    "monde-4": {
+      "src": "/art/fresques/adoubement-devant-le-chapitre-lecture.webp",
+      "alt": "L’adoubement devant le chapitre.",
+      "thumb": "/art/fresques/adoubement-devant-le-chapitre-vignette.webp"
+    },
+    "monde-5": {
+      "src": "/art/fresques/cartes-du-ciel-lecture.webp",
+      "alt": "Les cartographes du ciel.",
+      "thumb": "/art/fresques/cartes-du-ciel-vignette.webp"
+    },
+    "monde-6": {
+      "src": "/art/fresques/grande-charte-des-sceaux-lecture.webp",
+      "alt": "La promulgation de la Grande Charte des Sceaux.",
+      "thumb": "/art/fresques/grande-charte-des-sceaux-vignette.webp"
+    },
+    "monde-7": {
+      "src": "/art/chroniques/assemblee-des-metiers.webp",
+      "alt": "Une assemblée des métiers de l’Imperium."
+    },
+    "monde-8": {
+      "src": "/art/fresques/conversations-a-couvert-lecture.webp",
+      "alt": "Une conversation à l’écart.",
+      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp"
+    },
+    "monde-9": {
+      "src": "/art/fresques/reception-diplomatique-lecture.webp",
+      "alt": "Une réception diplomatique.",
+      "thumb": "/art/fresques/reception-diplomatique-vignette.webp"
+    },
+    "monde-10": {
+      "src": "/art/nexus/oracle.webp",
+      "alt": "Le Nexus sacré de l’Oracle."
+    },
+    "regles-i": {
+      "src": "/art/fresques/seuil-de-l-imperium-lecture.webp",
+      "alt": "Le seuil de l’Imperium.",
+      "thumb": "/art/fresques/seuil-de-l-imperium-vignette.webp"
+    },
+    "regles-ii": {
+      "src": "/art/fresques/premier-hommage-lecture.webp",
+      "alt": "Un hommage devant témoins.",
+      "thumb": "/art/fresques/premier-hommage-vignette.webp"
+    },
+    "regles-iii": {
+      "src": "/art/metiers/atelier-des-metiers.webp",
+      "alt": "Un atelier des métiers."
+    },
+    "regles-iv": {
+      "src": "/art/fresques/conseil-de-guerre.webp",
+      "alt": "Des officiers au conseil de guerre.",
+      "thumb": "/art/fresques/conseil-de-guerre-vignette.webp"
+    },
+    "regles-v": {
+      "src": "/art/fresques/deliberation-des-chambres-lecture.webp",
+      "alt": "Une délibération des Chambres.",
+      "thumb": "/art/fresques/deliberation-des-chambres-vignette.webp"
+    },
+    "regles-vi": {
+      "src": "/art/fresques/chemins-de-la-chevalerie-lecture.webp",
+      "alt": "Les chemins de la chevalerie.",
+      "thumb": "/art/fresques/chemins-de-la-chevalerie-vignette.webp"
+    },
+    "regles-vii": {
+      "src": "/art/fresques/bal-sous-les-etoiles-lecture.webp",
+      "alt": "Un bal sous les étoiles.",
+      "thumb": "/art/fresques/bal-sous-les-etoiles-vignette.webp"
+    }
+  },
+  "skillFallback": {
+    "GESTION": {
+      "src": "/art/chroniques/assiette-du-tribut.webp",
+      "alt": "Un registre de gestion et de tribut."
+    },
+    "CONTRATS": {
+      "src": "/art/chroniques/serena-des-contrats.webp",
+      "alt": "Une scène consacrée aux contrats."
+    },
+    "PROTOCOLE": {
+      "src": "/art/fresques/reception-diplomatique-lecture.webp",
+      "alt": "Une réception diplomatique.",
+      "thumb": "/art/fresques/reception-diplomatique-vignette.webp"
+    },
+    "HERALDIQUE": {
+      "src": "/art/fresques/hommage-sous-les-bannieres-lecture.webp",
+      "alt": "Des bannières lors d’un hommage.",
+      "thumb": "/art/fresques/hommage-sous-les-bannieres-vignette.webp"
+    },
+    "ARTS": {
+      "src": "/art/fresques/tapisserie-de-cour-lecture.webp",
+      "alt": "Une tapisserie de cour.",
+      "thumb": "/art/fresques/tapisserie-de-cour-vignette.webp"
+    },
+    "CHRONIQUE": {
+      "src": "/art/chroniques/la-complainte.webp",
+      "alt": "La transmission d’un récit."
+    },
+    "MECENAT": {
+      "src": "/art/chroniques/financement-du-convoi.webp",
+      "alt": "Une scène de financement."
+    },
+    "INGENIERIE": {
+      "src": "/art/chroniques/atelier-de-l-isolement.webp",
+      "alt": "Un atelier technique."
+    },
+    "ATELIER": {
+      "src": "/art/chroniques/atelier-du-compagnon.webp",
+      "alt": "Le travail du compagnon."
+    },
+    "RENSEIGNEMENTS": {
+      "src": "/art/fresques/conversations-a-couvert-lecture.webp",
+      "alt": "Une conversation à l’écart.",
+      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp"
+    },
+    "COMMANDEMENT": {
+      "src": "/art/fresques/conseil-de-guerre.webp",
+      "alt": "Des officiers au conseil de guerre.",
+      "thumb": "/art/fresques/conseil-de-guerre-vignette.webp"
+    },
+    "PREMIERS_SOINS": {
+      "src": "/art/chroniques/medecin-en-visite.webp",
+      "alt": "Une scène de médecine fictionnelle."
+    },
+    "MEDECINE": {
+      "src": "/art/chroniques/medecin-en-visite.webp",
+      "alt": "Un médecin en visite."
+    },
+    "THEOLOGIE": {
+      "src": "/art/chroniques/discussion-des-ecoles.webp",
+      "alt": "Une discussion entre écoles du Souffle."
+    },
+    "CEREMONIAL": {
+      "src": "/art/fresques/premier-hommage-lecture.webp",
+      "alt": "La cérémonie d’un hommage.",
+      "thumb": "/art/fresques/premier-hommage-vignette.webp"
+    },
+    "LAME_ENERGETIQUE": {
+      "src": "/art/fresques/duel-devant-temoins.webp",
+      "alt": "Un duel devant témoins.",
+      "thumb": "/art/fresques/duel-devant-temoins-vignette.webp"
+    },
+    "CHAMP_CHEVALERESQUE": {
+      "src": "/art/fresques/chevaliere-au-heaume.webp",
+      "alt": "Une chevalière en armure."
+    }
+  }
+}

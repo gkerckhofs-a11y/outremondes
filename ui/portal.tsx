@@ -1,3 +1,5 @@
+import { EditorialImage } from './editorial-art'
+import { extraArt } from '../lib/editorial-art'
 import { catalogue } from '../lib/catalogue'
 import copy from '../data/portail-public.json'
 import { Emblem, Area, Btn, Form, Input, LinkBtn, Page, Panel } from './shared'
@@ -68,6 +70,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
         <div>
           <p className="portal-date">{empire.date}</p>
           <h2 id="titre-empire">{empire.title}</h2>
+          <figure className="portal-empire-fresco"><Fresco name="crepuscule-concorde" width={960} sizes="(max-width: 760px) 94vw, 40vw" alt="La capitale impériale au crépuscule."/></figure>
         </div>
         <div>
           <Paragraphs lines={empire.text}/>
@@ -134,7 +137,10 @@ export function Discover({ signedIn = false }: { signedIn?: boolean }) {
         <figcaption>Le Conseil se réunit autour de la carte des Portes.</figcaption>
       </figure>
       <div className="portal-scenes">
-        {discovery.map(([title,text])=><section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+        {discovery.map(([title,text],i)=><section className="portal-scene-illustrated" key={title}>
+          <EditorialImage art={[extraArt.lettre,extraArt.faveur,extraArt.missive][i]} kind="thumb"/>
+          <div><h2>{title}</h2><p>{text}</p></div>
+        </section>)}
       </div>
     </div>
     <section className="portal-invitation">
@@ -164,6 +170,7 @@ export function Contact({ signedIn = false }: { signedIn?: boolean }) {
         </Form>
       </Panel>
       <Panel title="Organiser une rencontre">
+        <EditorialImage art={extraArt.contact}/>
         <p>Un conseil de Maison, un bal, un banquet… Soumettez votre invitation à la Régie pour la faire inscrire au calendrier.</p>
         {signedIn ? <LinkBtn href="/contact?vue=proposer">Proposer un événement</LinkBtn> :
           <LinkBtn href="/connexion?suite=%2Fcontact%3Fvue%3Dproposer">Se connecter pour proposer un événement</LinkBtn>}
