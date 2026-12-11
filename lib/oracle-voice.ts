@@ -26,6 +26,14 @@ export function oracleQuestionKey(question: string, corpus: Corpus) {
   return oracleIntent(question,corpus)
 }
 
+export function oracleSubjectiveTheme(question:string) {
+  const q=normalizeOracleQuestion(question)
+  const scope='(?: de tous| de toutes| du monde| de l imperium| de l univers)?'
+  if (new RegExp('^qui (?:est|serait) (?:le|la) plus (?:beau|belle|joli|jolie|seduisant|seduisante|elegant|elegante)'+scope+'$','u').test(q) ||
+      /^(?:suis je (?:beau|belle|joli|jolie)|qu est ce que la beaute|que vaut la beaute)$/u.test(q)) return 'méditation-beaute'
+  if (new RegExp('^qui (?:est|serait) (?:le|la) (?:meilleur|meilleure|plus (?:sage|drole|gentil|gentille|courageux|courageuse))'+scope+'$','u').test(q)) return 'méditation-jugement'
+}
+
 function oracleIntent(question: string, corpus: Corpus) {
   const q = normalizeOracleQuestion(question)
   if (/\b(missive|solde|portefeuille|prive|privee|secret|secrete|caches?|cachees?|confidentiel\w*)\b/.test(q)) {
@@ -34,6 +42,8 @@ function oracleIntent(question: string, corpus: Corpus) {
   }
   const [reference]=sacredReferenceKeys(q)
   if (reference) return 'ecriture-'+reference
+  const subjective=oracleSubjectiveTheme(question)
+  if (subjective) return subjective
   if (/\b(destin|destine|destinee|avenir|prochain)\b/.test(q) && /\b(empereur|souverain|couronne)\b/.test(q))
     return 'méditation-couronne'
   if (/\b(empereur|imperatrice|souverain|souveraine|couronne)\b/.test(q)) {
@@ -130,6 +140,16 @@ export function oracleVoice(corpus: Corpus, key: string): OracleAnswer {
     'L’Aura que tu perçois n’est point la mesure exacte de celle que l’autre conserve.',
     'Nul titre, nulle dignité ne donnent accès au Nexus d’autrui.',
   ],'inconnu')
+  if (key==='méditation-beaute') return reply('Verset du miroir des étoiles',[
+    'La lumière qui flatte un visage n’est pas toujours celle qui éclaire un cœur.',
+    'Le miroir du prince et celui du voyageur ne savent rien du courage de leurs regards.',
+    'Ne demande pas aux étoiles de désigner le plus beau. Demande à qui ton éclat offre un peu de lumière.',
+  ],'méditation')
+  if (key==='méditation-jugement') return reply('Verset de la mesure invisible',[
+    'Que pèse une couronne si nul ne sait ce que sa balance mesure ?',
+    'Ce que l’un admire peut être ce que l’autre redoute, et les étoiles ne décernent aucun prix.',
+    'À toi de discerner la qualité que tu cherches, plutôt que d’attendre un nom du ciel.',
+  ],'méditation')
   if (key==='méditation-sens') return reply('Méditation de l’étoile qu’on nourrit',[
     'Voyageur, le sens de ta vie se découvre parfois dans ce à quoi tu offres du temps sans compter.',
     'Remémore-toi un instant où tu t’es senti à ta place. Qu’étais-tu en train de faire, et qui se tenait près de toi ?',

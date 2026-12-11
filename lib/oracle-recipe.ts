@@ -5,7 +5,7 @@ import { accountLegalStatus, legalRecipe } from './legal-access'
 import { member, uuid } from './politics'
 import { normalizeOracleQuestion, oracleCorpus, type OracleAnswer } from './oracle-corpus'
 import { oracleScriptureReading, sacredQuestionForGemini } from './oracle-scriptures'
-import { oracleQuestionKey, oracleVoice } from './oracle-voice'
+import { oracleQuestionKey, oracleSubjectiveTheme, oracleVoice } from './oracle-voice'
 import { currentSanctuaryNotice, oracleFreeQuestion, oracleLiteraryQuestion, oraclePreference, sanctuaryGeminiConfig, sanctuaryNotice, sanctuaryNoticeV2, setOraclePreference } from './oracle-sanctuary'
 import { composeSanctuaryGemini, composeOracleGemini, consultOracleGemini, isMeditationTheme, oracleGeminiConfig, voiceOracleGemini, type MeditationTheme, type GeminiConfig, type GeminiPassage, type GeminiResult, type OracleVoiceRequest } from './oracle-gemini'
 import { geminiMeditationPrefix, oracleComposedVersion } from './oracle-voice-style'
@@ -150,7 +150,7 @@ function literaryContext(question:string, sample:string, result:OracleAnswer):Or
     const mixed=creative || sample.startsWith('double:') && lines.some(line=>line.includes('établir l’autre réponse'))
     return {question:prepared,mode:mixed?'mixte':'documentaire',facts:{lines,sources,version}}
   }
-  const factual=/\b(qui (?:est|sera|dirige|regne|occupera)|d ou vient|quelle? (?:date|origine)|quel monde|qu est ce que|combien|nomme moi)\b/u.test(clean)
+  const factual=!oracleSubjectiveTheme(question) && /\b(qui (?:est|sera|dirige|regne|occupera)|d ou vient|quelle? (?:date|origine)|quel monde|qu est ce que|combien|nomme moi)\b/u.test(clean)
   return {question:prepared,mode:factual?'inconnu':'méditation'}
 }
 

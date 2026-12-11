@@ -28,7 +28,7 @@ export function geminiLimits(config:GeminiConfig) {
 export type GeminiPassage = {title:string; text:string; source:OracleAnswer['sources'][number]}
 type Usage = {input:number;output:number}
 type NotSent = {notSent:true;reason?:string}
-export type GeminiResult = {usage:Usage; answer?:OracleAnswer; reason?:string} | {usage:null} | NotSent
+export type GeminiResult = {usage:Usage; answer?:OracleAnswer; reason?:string} | {usage:null; reason?:string} | NotSent
 
 const system = [
   'Tu es l’Oracle du Nexus, guide de tout l’Imperium. La vérité et la confidentialité priment.',
@@ -42,7 +42,7 @@ const inRange = (value:unknown):value is number =>
   typeof value==='number' && Number.isSafeInteger(value) && value>=0 && value<=10_000_000
 
 type ResponseSchema = Record<string,unknown>
-type Completion = {usage:Usage; content?:unknown} | {usage:null} | NotSent
+type Completion = {usage:Usage; content?:unknown; reason?:string} | {usage:null; reason?:string} | NotSent
 
 async function requestGemini(config:GeminiConfig, system:string, contents:string, responseSchema:ResponseSchema,
   temperature:number, transport:typeof fetch, credentials:()=>Promise<string>):Promise<Completion> {
@@ -61,8 +61,8 @@ async function requestGemini(config:GeminiConfig, system:string, contents:string
   if (config.voice===oracleVoiceVersion ? Buffer.byteLength(body,'utf8')>limits.input-2048
     : Buffer.byteLength(contents+system,'utf8')>3200) return {notSent:true,reason:'Requête au-delà de la borne admise'}
   let token: string
-  try { token = await credentials() } catch { return {notSent:true} }
-  if (!token) return {notSent:true}
+  try { token = await credentials() } catch { return {notSent:true,reason:'Authentification fournisseur indisponible'} }
+  if (!token) return {notSent:true,reason:'Authentification fournisseur indisponible'}
   let response:Response
   try {
     response = await transport(endpoint+'/v1/projects/'+config.project+'/locations/eu/publishers/google/models/'+config.model+':generateContent',{
@@ -70,21 +70,32 @@ async function requestGemini(config:GeminiConfig, system:string, contents:string
       signal:AbortSignal.timeout(12_000),redirect:'error',
       body,
     })
-  } catch { return {usage:null} }
+  } catch { return {usage:null,reason:'Transport interrompu ou délai dépassé'} }
   let payload
-  try { payload = await response.json() } catch { return {usage:null} }
+  try { payload = await response.json() } catch { return {usage:null,reason:'Réponse HTTP non JSON · statut '+response.status} }
   const metrics = payload?.usageMetadata
   if (!inRange(metrics?.promptTokenCount) || !inRange(metrics?.candidatesTokenCount ?? 0) ||
       !inRange(metrics?.thoughtsTokenCount ?? 0) || !inRange(metrics?.totalTokenCount) ||
-      metrics.totalTokenCount < metrics.promptTokenCount+ (metrics.candidatesTokenCount ?? 0) + (metrics.thoughtsTokenCount ?? 0)) return {usage:null}
+      metrics.totalTokenCount < metrics.promptTokenCount+ (metrics.candidatesTokenCount ?? 0) + (metrics.thoughtsTokenCount ?? 0)) return {usage:null,reason:response.ok ? 'Métadonnées de consommation absentes ou invalides' : 'Erreur HTTP fournisseur · statut '+response.status}
   const usage = {input:metrics.promptTokenCount,output:metrics.totalTokenCount-metrics.promptTokenCount}
   const candidate = payload?.candidates?.[0]
-  if (!response.ok || candidate?.finishReason!=='STOP' || usage.input>limits.input || usage.output>limits.output)
-    return {usage}
+  if (usage.input>limits.input || usage.output>limits.output) return {usage,reason:'Limite de jetons réservés dépassée'}
+  if (!response.ok) return {usage,reason:'Erreur HTTP fournisseur · statut '+response.status}
+  if (candidate?.finishReason!=='STOP') {
+    const finish=candidate?.finishReason
+    const known=['MAX_TOKENS','SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII','OTHER','MALFORMED_FUNCTION_CALL','MODEL_ARMOR']
+    return {usage,reason:'Génération incomplète · '+(known.includes(finish) ? finish : 'arrêt non reconnu')}
+  }
   try {
-    const content:unknown=JSON.parse(candidate.content.parts[0].text)
+    // Ignorer les parties de réflexion et ne jamais consigner le texte brut.
+    const parts:unknown=candidate?.content?.parts
+    if (!Array.isArray(parts)) return {usage,reason:'Parties de réponse absentes'}
+    const raw=parts.filter(part=>part && part.thought!==true && typeof part.text==='string')
+      .map(part=>part.text as string).join('').trim()
+    const json=raw.replace(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/iu,'$1')
+    const content:unknown=JSON.parse(json)
     return {usage,content}
-  } catch { return {usage} }
+  } catch { return {usage,reason:'JSON fournisseur illisible'} }
 }
 
 const credentialsDefault = async () => (await applicationDefault().getAccessToken()).access_token
@@ -97,11 +108,12 @@ export async function consultOracleGemini(config:GeminiConfig, topics:string[], 
   },0,transport,credentials)
   if (!('usage' in result) || !result.usage) return result
   const {usage,content}=result
+  if (result.reason) return {usage,reason:result.reason}
   const ids=(content as {passages?:unknown}|undefined)?.passages
   if (!Array.isArray(ids) || ids.length<2 || ids.length>4 || new Set(ids).size!==ids.length ||
-      ids.some(id=>!inRange(id) || id>=passages.length)) return {usage}
+      ids.some(id=>!inRange(id) || id>=passages.length)) return {usage,reason:'Sélection documentaire invalide'}
   const selected = ids.map(id=>passages[id])
-  if (new Set(selected.map(p=>p.source.key)).size<2) return {usage}
+  if (new Set(selected.map(p=>p.source.key)).size<2) return {usage,reason:'Sources documentaires insuffisantes'}
   const sources=selected.map(p=>p.source)
   const {title}=oracleCadence(sources)
   const lines=selected.map(p=>p.text)
@@ -129,8 +141,8 @@ const meditationVoice = [
   'Réponds uniquement au format demandé. Si tu ne peux pas le faire, laisse le tableau de versets vide.',
 ].join(' ')
 
-function meditationLine(value:unknown, maxLength=240):value is string {
-  return typeof value==='string' && value.trim().length>=12 && value.trim().length<=maxLength &&
+function meditationLine(value:unknown, maxLength=240, minLength=12):value is string {
+  return typeof value==='string' && value.trim().length>=minLength && value.trim().length<=maxLength &&
     !/[\p{C}<>{}\d@]|https?:|www\./iu.test(value) &&
     !/\b(suicide|suicider|tue|tuer|blesse|blesser|medicament|diagnostic|arme|empoisonne)\b/u.test(
       value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),
@@ -146,10 +158,11 @@ export async function composeOracleGemini(config:GeminiConfig, theme:MeditationT
   },0.65,transport,credentials)
   if (!('usage' in result) || !result.usage) return result
   const {usage,content}=result
+  if (result.reason) return {usage,reason:result.reason}
   const proposed=(content as {versets?:unknown}|undefined)?.versets
-  if (!Array.isArray(proposed) || proposed.length!==3 || !proposed.every(line=>meditationLine(line))) return {usage}
+  if (!Array.isArray(proposed) || proposed.length!==3 || !proposed.every(line=>meditationLine(line))) return {usage,reason:'Méditation : versets invalides'}
   const lines=proposed.map(line=>line.trim())
-  if (new Set(lines).size!==3) return {usage}
+  if (new Set(lines).size!==3) return {usage,reason:'Méditation : répétition de versets'}
   const version=geminiMeditationPrefix+createHash('sha256').update(JSON.stringify([config.model,theme,lines])).digest('hex')
   return {usage,answer:{title,lines,sources:[],kind:'méditation',version}}
 }
@@ -171,12 +184,13 @@ export async function composeSanctuaryGemini(config:GeminiConfig, question:strin
   },0.65,transport,credentials)
   if (!('usage' in result) || !result.usage) return result
   const {usage,content}=result
+  if (result.reason) return {usage,reason:result.reason}
   const payload=content as {titre?:unknown;versets?:unknown}|undefined
   if (typeof payload?.titre!=='string' || payload.titre.trim().length>90 || !meditationLine(payload.titre) ||
-      !Array.isArray(payload.versets) || payload.versets.length!==3 || !payload.versets.every(line=>meditationLine(line))) return {usage}
+      !Array.isArray(payload.versets) || payload.versets.length!==3 || !payload.versets.every(line=>meditationLine(line))) return {usage,reason:'Méditation libre : titre ou versets invalides'}
   const title=payload.titre.trim()
   const lines=payload.versets.map(line=>line.trim())
-  if (new Set(lines).size!==3 || lines.some(line=>line.split(/\s+/).length>35)) return {usage}
+  if (new Set(lines).size!==3 || lines.some(line=>line.split(/\s+/).length>35)) return {usage,reason:'Méditation libre : répétition ou longueur excessive'}
   const version=geminiMeditationPrefix+createHash('sha256').update(JSON.stringify(['sanctuaire-v1',config.model,title,lines])).digest('hex')
   return {usage,answer:{title,lines,sources:[],kind:'méditation',version}}
 }
@@ -212,11 +226,31 @@ function voiceExamples({question,mode}:OracleVoiceRequest) {
 const echoKey = (line:string) => line.normalize('NFKD').toLowerCase().replace(/[^\p{L}\d]/gu,'')
 const editorialLines = new Set(oracleVoiceExamples.flatMap(example=>[example.titre,...example.versets]).map(echoKey))
 const unfitVoice = /\b(commentaire du modele|en tant qu|voici (?:quelques|ma reponse)|cle api|mot de passe|prompt|instructions? internes?|instructions? systeme|https?|www|je t ordonne|toi seul dois|^enfant du souffle)\b/u
-function composedLine(value:unknown, maxLength:number):value is string {
-  return typeof value==='string' && meditationLine(value,maxLength) &&
+function composedLine(value:unknown, maxLength:number, minLength=12):value is string {
+  return typeof value==='string' && meditationLine(value,maxLength,minLength) &&
     !unfitVoice.test(value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z]+/g,' ')) &&
     !editorialLines.has(echoKey(value))
 }
+// Variations éditoriales sans altérer les sources ni les faits protégés.
+function literaryTitle(value:unknown, anchored:boolean):string|undefined {
+  if (typeof value!=='string' || /[\p{C}<>{}\d@]/u.test(value)) return
+  const raw=value.trim()
+  if (editorialLines.has(echoKey(raw))) return
+  const match=/^(verset|méditation)(?:\s*[:–—-]\s*|\s+)(.+)$/iu.exec(raw)
+  const prefix=match && /^méditation$/iu.test(match[1]) ? 'Méditation' : 'Verset'
+  const rest=(match?.[2] ?? raw).trim().replace(/^[«“"]|[»”"]$/gu,'').trim()
+  if (!/^[\p{L}\p{M}’' -]+$/u.test(rest)) return
+  const title=prefix+' '+(anchored ? rest.replace(/^\p{Lu}/u,c=>c.toLowerCase()) : rest)
+  if (anchored && !/^(?:Verset|Méditation) [\p{Ll}\p{M}’' -]+$/u.test(title)) return
+  return composedLine(title,120,8) ? title : undefined
+}
+
+function literaryVerse(value:unknown):string|undefined {
+  if (typeof value!=='string' || /[\p{C}<>{}@]/u.test(value)) return
+  const line=value.trim().replace(/^(?:\d{1,2}[.)]|[-•])\s+/u,'').trim()
+  return composedLine(line,350,4) ? line : undefined
+}
+
 const factualPresupposition = /\b(quand|lorsque|depuis|étant donné|maintenant que|après que|dès que)\b/iu
 const openReflection = /^(?:Que|Quel(?:le)?s?|Comment|Où|À quoi|Jusqu’où|Qu’(?:est-ce|attends-tu|emporterais-tu))\b[^.!?]*\?$/u
 
@@ -249,23 +283,29 @@ export async function voiceOracleGemini(config:GeminiConfig, request:OracleVoice
   },documentary ? 0.55 : 0.9,transport,credentials)
   if (!('usage' in result) || !result.usage) return result
   const {usage,content}=result
+  if (result.reason) return {usage,reason:result.reason}
   const payload=content as {type?:unknown;titre?:unknown;versets?:unknown;sources?:unknown;faits_utilises?:unknown}|undefined
   const exactIds=(value:unknown, expected:readonly unknown[]) => Array.isArray(value) &&
     value.length===expected.length && value.every((id,index)=>id===expected[index])
-  if (payload?.type!==mode || !composedLine(payload.titre,90) ||
-      !/^(?:Verset|Méditation) [\p{Ll}’' -]+$/u.test(payload.titre.trim()) ||
-      !exactIds(payload.sources,sourceIds) || !exactIds(payload.faits_utilises,factIds) ||
-      !Array.isArray(payload.versets) || !payload.versets.length ||
-      payload.versets.length+anchors.length<3 || payload.versets.length+anchors.length>5 ||
-      !payload.versets.every(line=>composedLine(line,350))) return {usage}
-  const composed=payload.versets.map(line=>line.trim())
-  if (scriptural && composed.some(line=>/[«»“”"]|\b(?:ainsi parla|a prophétisé|il est écrit)\b/iu.test(line))) return {usage}
+  if (payload?.type!==mode) return {usage,reason:'Type de composition inattendu'}
+  if (!exactIds(payload.sources,sourceIds) || !exactIds(payload.faits_utilises,factIds))
+    return {usage,reason:'Identifiants de sources ou de faits non conformes'}
+  const title=literaryTitle(payload.titre,anchored)
+  if (!title) return {usage,reason:'Titre de composition non admissible'}
+  if (!Array.isArray(payload.versets) || !payload.versets.length ||
+      payload.versets.length+anchors.length<3 || payload.versets.length+anchors.length>5)
+    return {usage,reason:'Nombre de versets non conforme'}
+  const normalized=payload.versets.map(literaryVerse)
+  if (normalized.some(line=>line===undefined)) return {usage,reason:'Verset non admissible (format, contenu ou reprise d’un exemple)'}
+  const composed=normalized.filter((line):line is string=>line!==undefined)
+  if (scriptural && composed.some(line=>/[«»“”"]|\b(?:ainsi parla|a prophétisé|il est écrit)\b/iu.test(line))) return {usage,reason:'Attribution ou citation scripturaire non autorisée'}
   if (documentary && !composed.every(line=>openReflection.test(line) &&
-      !/\p{Lu}/u.test(line.slice(1)) && !factualPresupposition.test(line))) return {usage}
+      !/\p{Lu}/u.test(line.slice(1)) && !factualPresupposition.test(line))) return {usage,reason:'Réflexion documentaire non admissible'}
   const lines=[...protectedLines,...composed]
   const literaryText=anchored ? composed : lines
-  if (new Set(lines.map(echoKey)).size!==lines.length || literaryText.join(' ').split(/\s+/u).length>145) return {usage}
-  const hash=createHash('sha256').update(JSON.stringify([facts?.version,payload.titre.trim(),lines,sources])).digest('hex')
+  if (new Set(lines.map(echoKey)).size!==lines.length) return {usage,reason:'Répétition de versets'}
+  if (literaryText.join(' ').split(/\s+/u).length>180) return {usage,reason:'Composition trop longue'}
+  const hash=createHash('sha256').update(JSON.stringify([facts?.version,title,lines,sources])).digest('hex')
   const version=[oracleVoiceVersion,config.model,mode,anchors.length,hash].join(':')
-  return {usage,answer:{title:payload.titre.trim(),lines,sources,kind:documentary || mode==='lecture-scripturaire' ? 'verset':'méditation',version}}
+  return {usage,answer:{title,lines,sources,kind:documentary || mode==='lecture-scripturaire' ? 'verset':'méditation',version}}
 }
