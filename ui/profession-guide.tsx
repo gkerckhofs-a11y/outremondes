@@ -107,7 +107,8 @@ export function ProfessionGuide({
       label: 'Transmettre la culture et la foi',
       ids: ['MENESTREL_ARTISTE', 'CHRONIQUEUR', 'DESSERVANT'],
     },
-    { label: 'Servir le ban ou un Ordre', ids: ['OFFICIER', 'ECUYER'] },
+    { label: 'Les métiers de la guerre', ids: ['OFFICIER', 'LEGIONNAIRE', 'GARDE'] },
+    { label: 'Servir un Ordre', ids: ['ECUYER'] },
   ].map((section) => ({
     label: section.label,
     links: section.ids.map((id) => ({

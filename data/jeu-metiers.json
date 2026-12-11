@@ -98,5 +98,15 @@
     "qr": "Si la mission le prévoit, demandez l’accord de la personne concernée avant de scanner sa fiche et de consulter l’état fictif de son personnage. La stabilisation fait ensuite l’objet d’une confirmation.",
     "entreRencontres": "Organisez les invitations et l’ordre du programme, confirmez les présences et consignez les services accomplis avec votre maître.",
     "bibliotheque": "Remettez votre compte rendu au chroniqueur. Vous pouvez témoigner du déroulement de la cérémonie ou de la mission."
+  },
+  "LEGIONNAIRE": {
+    "rencontre": "Accompagnez une expédition ou une escorte fictive dans un rôle convenu avec l’organisateur.",
+    "entreRencontres": "Cherchez une affectation, préparez le ravitaillement selon votre mandat et faites attester les services accomplis.",
+    "bibliotheque": "Confiez un compte rendu dont la diffusion est autorisée à une personne habilitée à le publier."
+  },
+  "GARDE": {
+    "rencontre": "Accueillez une délégation et veillez sur la personne ou le bien confié dans les limites de la scène annoncée.",
+    "entreRencontres": "Proposez un service de garde, préparez une cérémonie et consignez les incidents à transmettre au mandant.",
+    "bibliotheque": "Faites relire les témoignages et comptes rendus dont la diffusion est autorisée."
   }
 }

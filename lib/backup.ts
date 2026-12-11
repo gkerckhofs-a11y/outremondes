@@ -112,6 +112,7 @@ const individualMigrations = {
   // Un ancien instantané ne doit pas réactiver une autorisation retirée entre-temps.
   '126-oracle-sanctuaire.sql': [],
   '127-journal-personnage.sql': ['character_journal'],
+  '128-dossiers-des-confins.sql': ['frontier_groups'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

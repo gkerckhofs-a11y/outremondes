@@ -73,7 +73,7 @@ test('Chaque compétence du catalogue possède une rubrique distincte et un livr
     wikiSections.map((section) => section.id).sort(),
     catalogue.skills.map((skill) => skill.id).sort(),
   )
-  assert.equal(new Set(wikiSections.map((section) => section.category)).size, 25)
+  assert.equal(new Set(wikiSections.map((section) => section.category)).size, 27)
   for (const section of wikiSections) {
     assert.ok(bookSlugs.has(section.book))
     assert.ok(section.online && section.gn && section.example)

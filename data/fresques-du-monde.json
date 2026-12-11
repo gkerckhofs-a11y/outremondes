@@ -259,5 +259,23 @@
     "alt": "Une femme en robe verte attend les mains jointes dans une galerie. D’autres silhouettes se tiennent au fond de la salle.",
     "width": 1536,
     "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "IX. Les forces des confins",
+    "file": "capitainerie-pirate",
+    "caption": "La passerelle d’un capitaine des confins. Illustration originale d’Outreciel.",
+    "alt": "Une capitaine et des membres humains de son équipage se tiennent sur la passerelle d’un vaisseau pirate.",
+    "width": 1536,
+    "height": 1024
+  },
+  {
+    "book": "monde-1",
+    "heading": "Les pirates, enfants de la route",
+    "file": "equipage-des-confins",
+    "caption": "Ceux qui naviguent sous le pavillon noir. Illustration originale d’Outreciel.",
+    "alt": "Des pirates humains aux vêtements dépareillés posent sous un pavillon à tête de mort.",
+    "width": 1536,
+    "height": 1024
   }
 ]

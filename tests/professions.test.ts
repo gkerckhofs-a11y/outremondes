@@ -28,9 +28,19 @@ after(async () => {
   }
 })
 test('Catalogue, annonces volontaires, mandat de transmission et vie privée', async () => {
-  assert.equal(catalogue.jobs.length, 18)
-  assert.equal(civilSkills.length, 23)
-  assert.ok(catalogue.jobs.every(j => j.initial.length === 3 && j.options.length === 3 && new Set([...j.initial, ...j.options]).size === 6))
+  assert.equal(catalogue.jobs.length, 20)
+  assert.equal(civilSkills.length, 25)
+  assert.ok(catalogue.jobs.every(j => j.initial.length === 3 && j.options.length === (j.id === 'OFFICIER' ? 4 : 3) && new Set([...j.initial, ...j.options]).size === 3 + j.options.length))
+  const legionnaire = catalogue.jobs.find(j => j.id==='LEGIONNAIRE')!
+  const garde = catalogue.jobs.find(j => j.id==='GARDE')!
+  assert.deepEqual(legionnaire.initial, ['COMBAT_CONVENTIONNEL','LOGISTIQUE','PREMIERS_SOINS'])
+  assert.deepEqual(legionnaire.options, ['COMMANDEMENT','RENSEIGNEMENTS','NAVIGATION'])
+  assert.deepEqual(garde.initial, ['COMBAT_CONVENTIONNEL','PROTECTION','PROTOCOLE'])
+  assert.deepEqual(garde.options, ['PREMIERS_SOINS','RENSEIGNEMENTS','COMMANDEMENT'])
+  assert.deepEqual(catalogue.jobs.find(j => j.id==='OFFICIER')?.options,
+    ['NAVIGATION','GESTION','PREMIERS_SOINS','COMBAT_CONVENTIONNEL'])
+  assert.ok(civilSkills.some(skill=>skill.id==='COMBAT_CONVENTIONNEL'))
+  assert.ok(civilSkills.some(skill=>skill.id==='PROTECTION'))
   assert.equal((await directory(pool(), f.lord.person, 'ARCHIVES', 'formation')).length, 1)
   await assert.rejects(play(f.artist, { operation: 'annonce', id: randomUUID(), competence: 'LAME_ENERGETIQUE', type: 'formation' }), /civile/)
   await assert.rejects(play(f.artist, { operation: 'annonce', id: randomUUID(), competence: 'ARTS', type: 'formation' }), /transmission/)

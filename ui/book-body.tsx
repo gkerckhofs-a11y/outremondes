@@ -49,6 +49,7 @@ export function BookBody({
     const linked = (text: string, definitions = true) => (
       <ReadingText tokens={vocabulary.read(text, definitions)} back={back} />
     )
+    if (kind === 's') return <h3 id={id} key={id}>{t}</h3>
     if (!guide) {
       if (kind !== 'h') {
         const description =
