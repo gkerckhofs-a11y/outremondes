@@ -19,7 +19,7 @@
   color:var(--nav-text); background:var(--nav-paper); border:1px solid var(--nav-border);
   border-radius:0 0 .6rem .6rem; box-shadow:none;
 }
-.section-tabs-2 {border-top:0}
+.section-tabs.section-tabs-2 {border-top:0}
 .section-tabs.section-tabs-3 {grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); margin:.45rem 0 0; border-radius:.35rem}
 .section-tabs a, .section-tabs.personal-tabs a, .section-tabs.palace-tabs a, .section-tabs.palace-rooms a,
 .section-tabs.player-local a, .section-tabs.pro-nav a, .section-tabs.gn-tabs a {
@@ -61,3 +61,6 @@
 }
 @media(max-width:360px){.section-tabs,.section-tabs.personal-tabs,.section-tabs.palace-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print {.section-navigation,.section-tabs {display:none!important}}
+
+/* Liens de secours pour les comptes sans personnage actif. */
+.player-frame .navigation-fallback {display:none!important}
