@@ -41,7 +41,7 @@ function EncounterFormats({collective}:{collective:boolean}) {
       <p>Une grande expédition est une aventure de groupe. Le chef, un Explorateur, constitue un équipage de deux à six personnages, obtient l'accord de chacun, organise le financement et fixe le rendez-vous. La Régie prépare ou autorise la mission.</p>
       <p>Les participants peuvent se réunir autour d'une table ou jouer à distance. Les métiers et les compétences donnent à chacun sa place dans l'aventure : les phases de la mission demandent la Cartographie et la contribution d'un autre personnage en Navigation, Analyse ou Recherche.</p>
       <p>Les préparatifs et les contributions sont consignés dans le Nexus. Le départ exige le budget réuni et la répartition des récompenses signée. Les découvertes sont reconnues séparément par la Régie ; leur publication est distincte de leur reconnaissance.</p>
-      <p>Les chevaliers ne sont pas les seuls personnages susceptibles de participer à une aventure comportant un affrontement. Le cadre de toute scène physique, ses rôles et ses consignes doivent être établis avec l'organisation avant le jeu.</p>
+      <p>Une escorte ne se limite pas aux chevaliers : des légionnaires ou des gardes impériaux peuvent aussi trouver leur place dans une expédition. La chevalerie demeure exceptionnelle. Le cadre de toute scène physique, ses rôles et ses consignes doivent être établis avec l'organisation avant le jeu.</p>
       <p><strong>Trois parcours distincts :</strong> les petits sites relèvent du carnet d'exploration individuel ; les expéditions collectives relèvent de la préparation de l'équipage ; la revendication et la colonisation relèvent de la stratégie de la Maison. Une invitation à une rencontre ne lance pas une mission, ne révèle pas un monde et n'accorde aucun droit de conquête.</p>
       <div className="actions">
         {collective?<a href="/jeu/professions?vue=expeditions&origine=personnage">Préparer ou retrouver une expédition collective</a>:<span>La préparation des expéditions collectives dépend de l'ouverture de ce module de campagne.</span>}
@@ -70,7 +70,7 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
   const adult=await adultForRp(db,a.id)
   const preselected = formatChoices.some(([id])=>id===q.type) ? q.type : undefined
   return <Page title="Proposer une rencontre" kicker="Rencontres GN">
-    <p className="actions"><a href={meetingsHome}>← À venir</a><a href="#mes-propositions">Mes propositions</a>
+    <p className="actions"><a href={meetingsHome}>← À venir</a><a href="#formulaire-rencontre">Accéder au formulaire</a><a href="#mes-propositions">Mes propositions</a>
       {existing && <a href={meetingsProposal}>Nouvelle proposition</a>}</p>
     {!existing && <EncounterFormats collective={await collectiveEnabled(db)}/>}
     <section className="meeting-process" aria-labelledby="rencontre-demarche">
