@@ -1,3 +1,5 @@
+import { launchEnabled } from '../lib/feudal-v54'
+import { pool } from '../lib/db'
 import { safePath } from '../lib/db'
 import { invitationOnly } from '../lib/auth'
 import { googleStaffConfig } from '../lib/google-staff-config'
@@ -5,7 +7,7 @@ import { GoogleStaffSignIn } from './google-staff-sign-in'
 import { legalRecipe } from '../lib/legal-access'
 import { LegalCheckboxes } from './legal'
 import { Btn, Form, Input, Page, Panel, type Search } from './shared'
-export function AuthPage({ path, q }: { path: string; q: Search }) {
+export async function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
   const google = path === 'connexion' && /^\/regie(?:[/?#]|$)/u.test(suite) ? googleStaffConfig() : null
   if (path === 'inscription')
@@ -13,7 +15,7 @@ export function AuthPage({ path, q }: { path: string; q: Search }) {
       <Page
         title="Rejoindre l’Imperium"
         kicker="Inscription gratuite"
-        intro={invitationOnly() ? 'L’inscription se fait sur invitation. Utilisez l’adresse électronique autorisée par la Régie, puis confirmez-la.' : suite === '/fondation' ? "Confirmez votre adresse électronique et connectez-vous pour fonder votre Maison." : suite === '/maisons' ? "Confirmez votre adresse électronique et connectez-vous pour proposer votre candidature à une Maison." : "Pour confirmer votre inscription, suivez le lien que vous recevrez par e-mail."}
+        intro={invitationOnly() && !await launchEnabled(pool()) ? 'L’inscription se fait sur invitation. Utilisez l’adresse électronique autorisée par la Régie, puis confirmez-la.' : suite === '/fondation' ? "Confirmez votre adresse électronique et connectez-vous pour fonder votre Maison." : suite === '/maisons' ? "Confirmez votre adresse électronique et connectez-vous pour proposer votre candidature à une Maison." : "Pour confirmer votre inscription, suivez le lien que vous recevrez par e-mail."}
       >
         <div className="narrow">
           <Panel>

@@ -43,7 +43,7 @@ export async function Today({ a }: { a: Actor }) {
     houseRoom(db, p.house),
     one(
       db,
-      "SELECT p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               act.details->>'rang' rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house WHERE p.account=$1",
+      "SELECT p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy' THEN coalesce(fr.rank,act.details->>'rang') ELSE act.details->>'rang' END rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house LEFT JOIN house_ranks_v54 fr ON fr.id=t.house WHERE p.account=$1",
       [a.id],
     ),
     dailyAgenda(db, a.id, p.house, pilot),

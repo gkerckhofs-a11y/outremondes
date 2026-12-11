@@ -1,3 +1,5 @@
+import { houseAdminAction, launchAction } from '../../../lib/house-admin-v54'
+import { resumePendingSheet } from '../../../lib/characters'
 import { frontierAction } from '../../../lib/frontier-groups'
 import { characterContext, characterHref } from '../../../lib/character-routes'
 import { oracleBudgetPath } from '../../../lib/oracle-budget'
@@ -263,6 +265,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'regie-v54': await launchAction(db,a,f); break
+            case 'maison-v54': await houseAdminAction(db,a,f); break
+            case 'fiche-reprendre-v54': await resumePendingSheet(db,a); dest='/personnage'; break
             case 'oracle-missive':
               dest = await sendOracleMissive(db,a,f)
               msg = 'Verset transmis par missive.'

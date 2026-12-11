@@ -1,3 +1,4 @@
+import { foundingRefs, houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from './feudal-v54'
 import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
@@ -67,11 +68,21 @@ export async function activate(db: Db, account: string, houseId: string, source:
   )
   await db.query("UPDATE seats SET state='actif' WHERE account=$1", [account])
   await db.query(
-    `INSERT INTO grants(kind,beneficiary,goods,source) VALUES('personnage',$1,$2,$3)`,
+    `INSERT INTO grants(kind,beneficiary,goods,source) VALUES('personnage',$1,$2,$3) ON CONFLICT(kind,beneficiary) DO NOTHING`,
     [p.id, { crédits: 3, 'sceaux rouges': 3, prestige: 3 }, source],
   )
   await grantOpenActivityPoints(db, p.id)
   await awardInitialAura(db, p.id)
+  if(await launchEnabled(db)) {
+    if(s.proposed_mandate && (localMandates as readonly string[]).includes(s.proposed_mandate) &&
+      s.proposed_issuer && await houseLeader(db,{id:s.proposed_issuer,elevated:false},houseId)) {
+      const accepted=await one(db,'SELECT proposed_job FROM invitations WHERE used_by=$1 AND house=$2 AND issuer=$3 AND proposed_mandate=$4 ORDER BY expires DESC LIMIT 1',[account,houseId,s.proposed_issuer,s.proposed_mandate])
+      if(accepted&&(!accepted.proposed_job||accepted.proposed_job===job.id))
+        await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[account,s.proposed_mandate,houseId])
+    }
+    await db.query('UPDATE seats SET proposed_mandate=NULL,proposed_issuer=NULL WHERE account=$1',[account])
+    await refreshFeudalRanks(db,account)
+  }
   await notify(db, account, await auraEnabled(db)
     ? 'Votre personnage est actif. Votre Nexus est ouvert.'
     : 'Votre personnage est actif. Votre terminal est ouvert.')
@@ -106,11 +117,17 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   const s = await seat(db, a.id),
     p = await getPerson(db, a.id)
   requireThat(
-    s && p && p.revision === version(f),
+    p && (s || (p.state==='actif' && !p.house && await launchEnabled(db))) && p.revision === version(f),
     'revision_obsolète',
     'Rechargez votre fiche pour reprendre sa dernière version.',
   )
   rejectDirectGrant(f)
+  const modern=await launchEnabled(db)
+  const canonical=modern && await one(db,'SELECT 1 FROM dynasty_roles WHERE person=$1 AND ref=ANY($2::text[])',[p.id,foundingRefs])
+  function protectCanonical(sheet:Record<string,string>) {
+    if(canonical) for(const key of ['nom','naissance','décès','vie'])
+      requireThat(String(sheet[key]??'')===String(p!.sheet[key]??''),'canon','L’identité et la chronologie du personnage ducal sont canoniques.')
+  }
   const identity = identityChanges(p.sheet, f)
   const publish = f.choix === 'soumettre'
   if (p.state === 'actif') {
@@ -120,6 +137,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     if ('présentation' in f) revised.présentation = field(f, 'présentation', 1400, false)
     if (f.portrait && ['duc', 'chevalier', 'emissaires', ''].includes(f.portrait))
       revised.portrait = f.portrait
+    protectCanonical(revised)
     const saved = await db.query('UPDATE people SET sheet=$2,published=$3,revision=revision+1 WHERE id=$1 AND revision=$4', [
       p.id,
       revised,
@@ -130,6 +148,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     await audit(db, a.id, 'fiche.présentation', p.id)
     return
   }
+  requireThat(s,'place','Votre place dans une Maison doit être confirmée.')
   requireThat(
     ['brouillon', 'correction', 'refusé'].includes(p.state),
     'fiche_verrouillée',
@@ -159,6 +178,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   }
   for (const [key, max] of Object.entries(limits))
     if (key in f) sheet[key] = field(f, key, max, false)
+  protectCanonical(sheet)
   requireThat(
     !sheet.ban || banRoles.includes(sheet.ban),
     'fonction_de_ban',
@@ -207,7 +227,17 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     )
   }
   await recalc(db, s.house)
-  if (publish) await audit(db, a.id, 'fiche.soumettre', p.id)
+  if (publish) {
+    await audit(db, a.id, 'fiche.soumettre', p.id)
+    if(modern) {
+      await db.query("UPDATE people SET state='approuvé',revision=revision+1 WHERE id=$1",[p.id])
+      await db.query("UPDATE sheet_versions SET state='approuvé' WHERE person=$1 AND revision=$2",[p.id,p.revision+1])
+      await audit(db,a.id,'v54.fiche-auto',p.id)
+      const h=await house(db,s.house)
+      if(publicStates.includes(h.state)) await activate(db,a.id,h.id,p.id)
+      else await notify(db,a.id,'Votre fiche est validée. Votre personnage sera activé à la reconnaissance de la Maison.')
+    }
+  }
 }
 export async function reviewSheet(db: Db, a: Actor, f: Fields) {
   await permit(db, a, 'régie')
@@ -234,4 +264,13 @@ export async function reviewSheet(db: Db, a: Actor, f: Fields) {
   else await recalc(db, h.id)
   await notify(db, p.account, `Examen de votre fiche · ${f.choix}. ${reason}`)
   await audit(db, a.id, 'fiche.' + f.choix, p.id, reason)
+}
+
+export async function resumePendingSheet(db:Db,a:Actor) {
+  requireThat(await launchEnabled(db),'campagne','Le parcours automatique est fermé.')
+  const p=await getPerson(db,a.id)
+  requireThat(p?.state==='soumis','fiche','Aucune fiche en attente.')
+  // Reuse all normal server-side checks; the transaction rolls back on any failure.
+  await db.query("UPDATE people SET state='brouillon' WHERE id=$1",[p.id])
+  await saveSheet(db,a,{revision:String(p.revision),choix:'soumettre',publication:p.published?'oui':''})
 }

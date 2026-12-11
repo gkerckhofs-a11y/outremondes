@@ -1,3 +1,5 @@
+import { launchEnabled } from '../lib/feudal-v54'
+import { rankLabel } from '../lib/identity'
 import { randomUUID } from 'node:crypto'
 import { oathNames, oathAuthority, isDucal, docketUrl } from '../lib/feudal-dossiers'
 import { one, pool, rows, type Actor } from '../lib/db'
@@ -6,7 +8,7 @@ const when=(d:Date)=>d.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})
 function HouseCard({h,label}:{h:R;label:string}) {
   return <article className="oath-house"><Emblem id={h.id} name={h.name} image={h.image}/>
     <div><small>{label}</small><strong>{h.listed?<a href={'/maisons/'+h.id}>{h.name}</a>:h.name}</strong>
-    {isDucal(h.id) && <span>Maison ducale</span>}{h.leader && <span>{h.leader}</span>}</div></article>
+    {h.rank ? <span>{rankLabel(h.rank)}{h.renegade?' · Renégat':''}</span> : isDucal(h.id) && <span>Maison ducale</span>}{h.leader && <span>{h.leader}</span>}</div></article>
 }
 export function OathForm({action,choices,previous}:{action:string;choices?:R[];previous?:R}){
   return <Form action="politique" back={previous?docketUrl(previous.id):'/jeu/ma-maison?onglet=vassalite'} values={{operation:'serment',document:randomUUID(),nature:action,precedent:previous?.id??''}}>
@@ -18,9 +20,10 @@ export function OathForm({action,choices,previous}:{action:string;choices?:R[];p
 }
 export async function FeudalRegister({a,house,lord}:{a:Actor;house:string;lord:boolean}) {
   const db=pool(), home=(await one(db,'SELECT * FROM houses WHERE id=$1',[house]))!
-  const houses=await rows(db,`SELECT h.id,h.name,h.listed,h.image,h.overlord,h.state,
+  const modern=await launchEnabled(db)
+  const houses=await rows(db,`SELECT h.id,h.name,h.listed,h.image,h.overlord,h.state,CASE WHEN $3 THEN r.rank END rank,CASE WHEN $3 THEN r.renegade ELSE false END renegade,
     (SELECT p.sheet->>'nom' FROM titles t JOIN people p ON p.id=t.person WHERE t.house=h.id AND t.ended_at IS NULL AND (p.published OR p.house=$1) LIMIT 1) leader
-    FROM houses h WHERE h.state IN ('reconnu','historique') AND (h.listed OR h.id=$1 OR h.id=$2 OR h.overlord=$1) ORDER BY h.name`,[house,home.overlord])
+    FROM houses h LEFT JOIN house_ranks_v54 r ON r.id=h.id WHERE h.state IN ('reconnu','historique') AND (h.listed OR h.id=$1 OR h.id=$2 OR h.overlord=$1) ORDER BY h.name`,[house,home.overlord,modern])
   const active=await rows(db,`SELECT o.*,h.name vassal,l.name liege,p.sheet->>'nom' signer_name FROM homages o JOIN houses h ON h.id=o.house
     JOIN houses l ON l.id=o.overlord LEFT JOIN people p ON p.account=o.signer AND (p.published OR p.house=$1)
     WHERE $1 IN(o.house,o.overlord) AND h.state IN ('historique','reconnu') ORDER BY o.house,o.version DESC`,[house])
@@ -42,12 +45,12 @@ export async function FeudalRegister({a,house,lord}:{a:Actor;house:string;lord:b
   const vassalChoices=houses.filter(h=>h.listed&&!isDucal(h.id)&&!ancestors.has(h.id)&&h.overlord!==house)
   const may=await oathAuthority(db,a,house,lord)
   return <><Panel title="Arbre des serments">
-    {isDucal(house)?<article className="oath-house"><img src="/art/heraldique/ecu-imperial.webp" alt="Armes de l’Imperium" width="48"/><div><small>Suzerain institutionnel</small><strong>Imperium</strong></div></article>:
+    {(isDucal(house)||(modern&&find(house)?.rank==='DUC'))?<article className="oath-house"><img src="/art/heraldique/ecu-imperial.webp" alt="Armes de l’Imperium" width="48"/><div><small>Suzerain institutionnel</small><strong>Imperium</strong></div></article>:
       home.overlord && find(home.overlord)?<HouseCard h={find(home.overlord)!} label="Suzerain direct"/>:<p>Aucun suzerain direct enregistré.</p>}
     <HouseCard h={find(house)??home} label="Ma Maison"/>{descendants(house,new Set([house]),1)||<Empty>Aucune Maison vassale directe.</Empty>}
   </Panel>
   {may && <Panel title="Saisir le Conseil">{Object.entries(oathNames).map(([action,label])=><details key={action} className="record"><summary>{label}</summary>
-    {action==='demander' && isDucal(house)?<p>Votre serment ducal vous rattache directement à l’Imperium.</p>:
+    {modern&&action==='rompre'&&!isDucal(house)&&home.overlord?(lord?<Form action="maison-v54" back="/jeu/ma-maison?onglet=vassalite" values={{operation:'renier',maison:house}}><p>La rupture est immédiate. Votre rang sera recalculé; elle ne déclenche pas automatiquement une guerre.</p><Area name="motif" label="Motif de la rupture" required/><label><input type="checkbox" name="confirmer" value="oui" required/> Je renie mon allégeance actuelle.</label><Btn quiet>Renier mon allégeance</Btn></Form>:<p>Seul le seigneur de la Maison peut renier son allégeance.</p>):action==='demander' && isDucal(house)?<p>Votre serment ducal vous rattache directement à l’Imperium.</p>:
       action==='rompre' && !isDucal(house) && !home.overlord?<p>Aucun serment à renier.</p>:
       <><p>{action==='rompre'?'L’ouverture du dossier ne vous délie pas de votre serment. Pour y mettre fin, il faut constater un accord des deux parties, l’arrivée du terme, un jugement ou une rupture reconnue.':'Précisez vos conditions. Les Conseils en délibéreront avant toute signature.'}</p>
       {action==='rompre' && isDucal(house) && <p>Une demande de rupture du serment ducal exige un arbitrage impérial sur la procédure de sécession et ses conséquences.</p>}

@@ -1,3 +1,4 @@
+import { launchMode } from '../lib/feudal-v54'
 import { FamilyLinkPreview } from './family-link-preview'
 import {performerBrief} from '../lib/dynasty-casting'
 import { ownDeathRequest } from '../lib/aura-death'
@@ -55,6 +56,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     [a.id],
   )
   const room = s?.house ? await houseRoom(db, s.house) : undefined
+  const launch=await launchMode(db)
   return (
     <Page
       room={room}
@@ -62,6 +64,7 @@ export async function Dashboard({ a }: { a: Actor }) {
       kicker={room ? 'Maison ' + room.name : 'Premiers pas'}
     >
       <a href="/jeu/casting">Les dynasties et mes candidatures</a>
+      {!s&&p?.state==='actif'&&<Panel title="Personnage sans Maison"><p>Votre identité et votre patrimoine restent conservés. Choisissez une nouvelle Maison ou consultez votre personnage.</p><LinkBtn href="/personnage">Mon personnage</LinkBtn></Panel>}
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
@@ -88,12 +91,12 @@ export async function Dashboard({ a }: { a: Actor }) {
             <p>Découvrez les familles qui recrutent et présentez votre candidature.</p>
             <LinkBtn href="/maisons">Voir les Maisons</LinkBtn>
           </Panel>
-          <Panel title="Fonder une Maison">
+          {launch!=='fondateurs'&&<Panel title="Fonder une Maison">
             <p>Réunissez au moins cinq compagnons sous votre propre bannière.</p>
             <LinkBtn href="/fondation" quiet>
               Préparer une fondation
             </LinkBtn>
-          </Panel>
+          </Panel>}
         </div>
       )}
       {applications.length > 0 && (
@@ -153,7 +156,7 @@ export async function Invitation({
       : digest(raw)
   const x = await one(
     pool(),
-    `SELECT h.name,h.id,i.used_by,i.revoked,i.expires FROM invitations i JOIN houses h ON h.id=i.house WHERE i.digest=$1`,
+    `SELECT h.name,h.id,i.used_by,i.revoked,i.expires,i.proposed_job,i.proposed_mandate FROM invitations i JOIN houses h ON h.id=i.house WHERE i.digest=$1`,
     [key],
   )
   if (!x || x.used_by || x.revoked || new Date(x.expires) <= new Date())
@@ -170,6 +173,7 @@ export async function Invitation({
       kicker="Accueil personnel"
     >
       <Panel>
+        {(x.proposed_job||x.proposed_mandate)&&<p>Proposition d’accueil : {catalogue.jobs.find(j=>j.id===x.proposed_job)?.name||''}{x.proposed_mandate?' · Mandat '+x.proposed_mandate:''}. Le mandat reste soumis à la validité de l’invitation et aux règles du métier.</p>}
         {created ? (
           <>
             <p>
@@ -238,6 +242,7 @@ export async function Foundation({
 }) {
   const db = pool(),
     s = await seat(db, a.id)
+  if(!id&&await launchMode(db)==='fondateurs') return <Page title="Campagne fondatrice"><Panel><p>La fondation de nouvelles Maisons ouvrira au lancement public. Rejoignez l’une des six Maisons ducales.</p><LinkBtn href="/maisons">Voir les Maisons</LinkBtn></Panel></Page>
   if (!id && s) {
     const mine = await one(db, 'SELECT founder FROM houses WHERE id=$1', [s.house])
     if (mine?.founder === a.id) redirect('/fondation/' + s.house)
@@ -652,7 +657,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
     return ArchivedCharacter({a,p,q})
   const cast=await performerBrief(db,a.id)
   if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier confidentiel</a></p></Panel></Page>
-  if (!s || !p)
+  if (!p || (!s && !(p.state==='actif' && !p.house && await launchMode(db)!=='legacy')))
     return (
       <Page title="Créer mon personnage">
         <Panel>
@@ -712,6 +717,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               ? 'Votre personnage rejoindra sa Maison dès qu’elle sera reconnue.'
               : 'La régie examine la version soumise.'}
           </p>
+          {p.state==='soumis'&&await launchMode(db)!=='legacy'&&<Form action="fiche-reprendre-v54" back="/personnage"><Btn>Valider automatiquement ma fiche</Btn></Form>}
           <a href="/accueil">Retrouver mon parcours</a>
         </Panel>
         <PrivateNobility person={p.id} home={p.house} edit />
@@ -881,7 +887,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               {step < 4 ? (
                 <Btn choice="suivant">Enregistrer et continuer</Btn>
               ) : (
-                <Btn choice="soumettre">Soumettre à la régie</Btn>
+                <Btn choice="soumettre">{await launchMode(db)==='legacy'?'Soumettre à la régie':'Valider mon personnage'}</Btn>
               )}
               <Btn quiet choice="enregistrer">
                 Enregistrer le brouillon

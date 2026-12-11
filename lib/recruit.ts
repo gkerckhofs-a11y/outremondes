@@ -1,3 +1,5 @@
+import { admissionHouse, houseLeader, launchEnabled, launchMode, localMandates } from './feudal-v54'
+import { catalogue } from './catalogue'
 import { activeChoice, releaseChoice, verifiedFounder } from './reservations'
 import { saveDesign } from './design'
 import { randomUUID } from 'node:crypto'
@@ -38,12 +40,24 @@ export async function seat(db: Db, id: string) {
   return one(db, 'SELECT * FROM seats WHERE account=$1', [id])
 }
 async function takeSeat(db: Db, account: string, h: string) {
+  await admissionHouse(db,h)
   requireThat(!await one(db,"SELECT 1 FROM casting_requests WHERE applicant=$1 AND state='attribué'",[account]), 'casting', 'Ce compte interprète déjà un personnage. Consultez votre casting.')
   requireThat(
     !(await seat(db, account)),
     'place_occupée',
     'Une place a déjà été confirmée. Consultez votre parcours.',
   )
+  const former=await one(db,'SELECT id,house,state,active_at FROM people WHERE account=$1',[account])
+  const modern=await launchEnabled(db)
+  if(modern && former?.active_at) {
+    requireThat(former.state==='actif' && !former.house && publicStates.includes((await house(db,h)).state),
+      'personnage','Un personnage déjà joué ne peut rejoindre qu’une Maison reconnue et ne reçoit pas de seconde dotation.')
+    await db.query("INSERT INTO seats(account,house,agreement,state) SELECT $1,id,terms_revision,'actif' FROM houses WHERE id=$2",[account,h])
+    await db.query('UPDATE people SET house=$2,revision=revision+1 WHERE id=$1',[former.id,h])
+    await db.query("UPDATE applications SET state='clôturée' WHERE account=$1 AND state IN ('envoyée','proposée','précision')",[account])
+    await audit(db,account,'v54.réadmission',h,former.id)
+    return
+  }
   await db.query(
     'INSERT INTO seats(account,house,agreement) SELECT $1,id,terms_revision FROM houses WHERE id=$2',
     [account, h],
@@ -59,6 +73,7 @@ async function takeSeat(db: Db, account: string, h: string) {
   await recalc(db, h)
 }
 export async function foundation(db: Db, a: Actor, f: Fields) {
+  requireThat(await launchMode(db)!=='fondateurs','campagne','La fondation de nouvelles Maisons ouvrira lors du lancement public.')
   const h = await house(db, field(f, 'suzerain', 90))
   requireThat(h.state === 'historique', 'suzerain', 'Choisissez une Maison ducale.')
   await verifiedFounder(db, a)
@@ -164,7 +179,7 @@ export async function agree(db: Db, a: Actor, f: Fields) {
 export async function directorySettings(db: Db, a: Actor, f: Fields) {
   const h = await house(db, f.maison)
   requireThat(
-    h.founder === a.id || (await allowed(db, a, 'régie')),
+    ((!await launchEnabled(db) || !publicStates.includes(h.state)) && h.founder === a.id) || !!(await houseLeader(db,a,h.id)) || (await allowed(db, a, 'régie')),
     'accès',
     'Cette Maison est administrée par sa régie ou son fondateur.',
   )
@@ -188,6 +203,7 @@ export async function directorySettings(db: Db, a: Actor, f: Fields) {
 }
 export async function apply(db: Db, a: Actor, f: Fields) {
   const h = await house(db, f.maison)
+  await admissionHouse(db,h.id)
   requireThat(
     (publicStates.includes(h.state) || ['projet', 'correction'].includes(h.state)) &&
       h.listed &&
@@ -303,6 +319,7 @@ export async function leave(db: Db, a: Actor) {
   await audit(db, a.id, 'place.libérer', h.id)
 }
 export async function invite(db: Db, a: Actor, f: Fields) {
+  await admissionHouse(db,f.maison)
   const h = await house(db, f.maison)
   const founder = h.founder === a.id && ['projet', 'correction', 'refusé'].includes(h.state)
   requireThat(
@@ -332,9 +349,15 @@ export async function invite(db: Db, a: Actor, f: Fields) {
   )
   requireThat(count!.n < 40, 'quota', 'Renouvelez ou révoquez les invitations en cours.')
   const raw = token()
+  const modern=await launchEnabled(db)
+  const job=modern?field(f,'metier',60,false):''
+  const mandate=modern?field(f,'mandat',40,false):''
+  requireThat(!job||catalogue.jobs.some(j=>j.id===job),'métier','Métier proposé inconnu.')
+  requireThat(!mandate||((localMandates as readonly string[]).includes(mandate)&&!!await houseLeader(db,a,h.id)),
+    'mandat','Seul le seigneur peut joindre un mandat interne à une invitation.')
   await db.query(
-    "INSERT INTO invitations(digest,house,issuer,email,expires) VALUES($1,$2,$3,$4,now()+interval '7 days')",
-    [digest(raw), h.id, a.id, email || null],
+    "INSERT INTO invitations(digest,house,issuer,email,expires,proposed_job,proposed_mandate) VALUES($1,$2,$3,$4,now()+interval '7 days',$5,$6)",
+    [digest(raw), h.id, a.id, email || null,job||null,mandate||null],
   )
   await audit(db, a.id, 'invitation.émettre', h.id)
   return raw
@@ -373,6 +396,18 @@ export async function redeem(db: Db, a: Actor, f: Fields) {
     'L’accueil ou le mandat de l’émetteur a changé.',
   )
   await takeSeat(db, a.id, h.id)
+  if(await launchEnabled(db)) {
+    const person=await one(db,'SELECT id,state,sheet,profession FROM people WHERE account=$1',[a.id])
+    if(i.proposed_job && person?.state==='brouillon' && !person.sheet.métier)
+      await db.query("UPDATE people SET sheet=sheet||jsonb_build_object('métier',$2::text),revision=revision+1 WHERE id=$1",[person.id,i.proposed_job])
+    if(i.proposed_mandate && (localMandates as readonly string[]).includes(i.proposed_mandate) &&
+       await houseLeader(db,{id:i.issuer,elevated:false},h.id)) {
+      if(person?.state==='actif') {
+        if(!i.proposed_job||person.profession===i.proposed_job)
+          await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[a.id,i.proposed_mandate,h.id])
+      } else await db.query('UPDATE seats SET proposed_mandate=$2,proposed_issuer=$3 WHERE account=$1',[a.id,i.proposed_mandate,i.issuer])
+    }
+  }
   await db.query('UPDATE invitations SET used_by=$1 WHERE id=$2', [a.id, i.id])
   await audit(db, a.id, 'invitation.accepter', h.id)
 }

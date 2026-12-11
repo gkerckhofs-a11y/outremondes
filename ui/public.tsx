@@ -1,3 +1,4 @@
+import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { CollectionCard, EditorialListing } from './editorial-art'
 import { collectionCover, extraArt, libraryArt, volumeArt } from '../lib/editorial-art'
 import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
@@ -278,7 +279,7 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
               detail: (p.historical
                 ? 'Figure historique'
                 : p.lord
-                  ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) + ' de la Maison'
+                  ? recognizedHouseTitle(p.title_house||p.house,p.title_act,p.title_rank,p.identity.formeAdresse) + ' de la Maison'
                   : catalogue.jobs.find((j) => j.id === p.profession)?.name || 'Membre') +
                 (radiances.has(p.id) ? ' · Rayonnement : ' + radiances.get(p.id) : ''),
             }))}
@@ -681,7 +682,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         ...people.map((p) => ({
           href: '/personnages/' + p.id,
           title: p.nom,
-          detail: p.lord ? rankLabel(p.house_state === 'historique' ? 'DUC' : 'LORD', p.identity.formeAdresse) : undefined,
+          detail: p.lord ? recognizedHouseTitle(p.title_house||p.house,p.title_act,p.title_rank,p.identity.formeAdresse) : undefined,
         })),
       ],
     ],

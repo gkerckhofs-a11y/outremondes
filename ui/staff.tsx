@@ -1,3 +1,5 @@
+import { LaunchPanel } from './house-admin-v54'
+import { launchEnabled } from '../lib/feudal-v54'
 import { oracleEnabled } from '../lib/oracle-recipe'
 import { oracleBudgetPath } from '../lib/oracle-budget'
 import { economyTest } from '../lib/economy-ledger'
@@ -148,6 +150,7 @@ export async function Staff({ a }: { a: Actor }) {
       </nav>
       {reg && (
         <>
+          <section id="campagne-v54"><LaunchPanel a={a}/></section>
           <section id="fiches">
             <Panel title="Fiches à examiner">
               {await economyTest(db) && await auraEnabled(db) &&
@@ -360,7 +363,7 @@ export async function Staff({ a }: { a: Actor }) {
                   <Btn choice="retirer-administration" quiet>Retirer le mandat Régie</Btn>
                 </Form> : <Empty>Aucun autre compte éligible.</Empty>}
               </details>
-              {invitationOnly() && <details className="record">
+              {invitationOnly() && !await launchEnabled(db) && <details className="record">
                 <summary>Autorisations d’inscription</summary>
                 <p>Autorisez une adresse. Son titulaire pourra créer un compte après l’autorisation et devra confirmer son e-mail.</p>
                 <Form action="régie" back={back + '#mandats'} values={{ choix: 'autoriser-inscription' }}>

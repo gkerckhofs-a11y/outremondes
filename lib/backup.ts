@@ -113,6 +113,7 @@ const individualMigrations = {
   '126-oracle-sanctuaire.sql': [],
   '127-journal-personnage.sql': ['character_journal'],
   '128-dossiers-des-confins.sql': ['frontier_groups'],
+  '129-accueil-feodal-v54.sql': ['launch_v54','house_honours_v54','house_rank_history_v54'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
@@ -336,6 +337,10 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (!atlas && atlasTables.some((x) => x === t)) continue
       if (atlas && ['welcome_settings', 'welcome_worlds', 'reception_policies'].includes(t))
         continue
+      if(t==='launch_v54') {
+        requireThat(!(await one(c,"SELECT 1 FROM launch_v54 WHERE mode<>'legacy'")),'cible_non_vide','La cible comporte déjà une campagne V5.4 ouverte.')
+        continue
+      }
       if (t === 'aura_settings') {
         requireThat(!(await one(c, 'SELECT 1 FROM aura_settings WHERE enabled')),
           'cible_non_vide', 'La cible comporte déjà une configuration Aura activée.')
@@ -383,6 +388,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       await c.query('DELETE FROM welcome_settings')
     }
     if (copy.migrations.includes(politicsMigration)) await c.query('DELETE FROM political_seats')
+    if (copy.migrations.includes('129-accueil-feodal-v54.sql')) await c.query('DELETE FROM launch_v54')
     if (copy.migrations.includes('052-aura-v51.sql')) await c.query('DELETE FROM aura_settings')
     if (schema.includes('056-aura-bareme-valide-v51.sql'))
       await c.query('DELETE FROM aura_meeting_rules')
@@ -451,6 +457,7 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
     )
     if(schema.includes('046-complaintes-et-rumeurs.sql'))
       await c.query("SELECT setval(pg_get_serial_sequence('premium_policies','seq'),coalesce(max(seq),1),max(seq) IS NOT NULL) FROM premium_policies")
+    if(schema.includes('129-accueil-feodal-v54.sql')) await c.query("SELECT setval(pg_get_serial_sequence('house_rank_history_v54','id'),coalesce(max(id),1),max(id) IS NOT NULL) FROM house_rank_history_v54")
     await c.query('COMMIT')
   } catch (e) {
     await c.query('ROLLBACK')
