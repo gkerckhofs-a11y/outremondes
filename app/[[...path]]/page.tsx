@@ -90,7 +90,7 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','page','origine','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','page','origine','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset','collection'].includes(k))
           suite.set(k,v.slice(0,220))
       }
       redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
@@ -307,7 +307,7 @@ export default async function Screen({ params, searchParams }: Props) {
   const returnTab = characterReturn(pathName, q.origine)
   return (
     <>
-      {a && personal && <PersonalToolContext a={a} tab={personal}/>}
+      {a && personal && <PersonalToolContext a={a} tab={personal} path={pathName} view={q.vue}/>}
       {a && returnTab && <nav aria-label="Retour au personnage" className="wrap">
         <a href={characterHref(returnTab)}>Retour à mon personnage</a>
       </nav>}

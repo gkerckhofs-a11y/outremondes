@@ -46,7 +46,7 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
   const visible = findWikiSections(term,titles)
   return <Page title="Encyclopédie des compétences" kicker="Archives de Solance"
     intro="Comment recevoir une délégation, lire un blason ou préparer un convoi ? Explorez les archives de Solance au gré de vos recherches.">
-    <LibraryShelf entries={collectionEntries('wiki')}>
+    <LibraryShelf catalogue entries={collectionEntries('wiki')}>
       <section className="panel wiki-panel"><h2>Les savoir-faire de l’Imperium</h2>
         <p>Chaque compétence renvoie à un livre et à ses notices. Vous pouvez apporter un témoignage ou confier des sources aux auteurs habilités. Toute révision doit citer ses sources et faire l’objet d’une relecture.</p>
         <form action="/bibliotheque/wiki" className="actions"><label>Rechercher une compétence, une rubrique ou un livre

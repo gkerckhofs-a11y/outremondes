@@ -18,7 +18,7 @@ test('Les anciens onglets et les dossiers personnels retrouvent le bon contexte'
   assert.equal(characterContext('/jeu/intendance','personnel'), 'patrimoine')
   assert.equal(characterContext('/jeu/intendance','budget','personnage'), undefined)
   assert.equal(characterContext('/jeu/professions',null,'personnage'), 'carriere')
-  assert.equal(characterContext('/jeu/professions'), undefined)
+  assert.equal(characterContext('/jeu/professions'), 'carriere')
   assert.equal(characterContext('/jeu/ma-maison/lignage',null,'personnage'), undefined)
   assert.equal(characterContext('/regie/possessions',null,'personnage'), undefined)
 })

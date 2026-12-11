@@ -5,8 +5,10 @@ import { useRef, type ReactNode } from 'react'
 import { PalaceHeader } from './palace-header'
 import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
 import { destinations, playerSection } from '../lib/player-routes'
+import { sectionNavigation } from '../lib/section-navigation'
+import { SectionHeader } from './section-tabs'
 
-export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean }
+export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean }
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -38,7 +40,7 @@ export function PlayerFrame({
   const more = useRef<HTMLDialogElement>(null)
   if (
     !player ||
-    path === '/' ||
+    path === '/' || path === '/lettre-intention' ||
     path.startsWith('/regie') ||
     [
       '/inscription',
@@ -57,8 +59,9 @@ export function PlayerFrame({
     )
   const palace=palaceContext(path,query,player.house)
   const current = palace?'house':playerSection(path, query.get('vue'), player.house, query.get('origine'))
-  const available = destinations.filter(d => d.id !== 'oracle' || player.oracle)
-  const mobileCount = player.oracle ? 5 : 4
+  const available = destinations
+  const mobileCount = 4
+  const navigation = !palace && sectionNavigation(current,path,query,player)
   const section = available.find((d) => d.id === current)
   const link = (d: (typeof destinations)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === current ? 'location' : undefined}>
@@ -108,7 +111,7 @@ export function PlayerFrame({
         {palace && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu/ma-maison">Ma Maison</a><span>›</span><a href={palaceHref(palace)}>{palaceTabs.find(([id])=>id===palace)?.[1]}</a>
           {palace==='conseil' && <><span>›</span><a href={councilHref(councilRoom(path,query))}>{councilRooms.find(([id])=>id===councilRoom(path,query))?.[1]}</a></>}
           {query.get('dossier') && <span>› Dossier</span>}</nav><PalaceHeader player={player} tab={palace} path={path} query={query}/></>}
-        {!palace && (path !== section?.href || query.size > 0) && path !== '/jeu' && (
+        {!palace && !navigation && (path !== section?.href || query.size > 0) && path !== '/jeu' && (
           <nav aria-label="Fil d’Ariane" className="player-crumb">
             <a href="/jeu">Aujourd’hui</a>
             <span aria-hidden="true">›</span>
@@ -133,9 +136,11 @@ export function PlayerFrame({
             </a>
           </nav>
         )}
+        {query.get('palais')==='domaines' && !palace && <nav className="player-crumb" aria-label="Retour à ma Maison"><a href="/jeu/ma-maison?onglet=domaines">← Revenir aux domaines de ma Maison</a></nav>}
+        {navigation && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu">Aujourd’hui</a><span aria-hidden="true">›</span><a href={section?.href||'/jeu'}>{navigation.title}</a>{navigation.current!=='accueil'&&<><span aria-hidden="true">›</span><span>{navigation.items.find(entry=>entry.id===navigation.current)?.label}</span></>}{navigation.subCurrent&&<><span aria-hidden="true">›</span><span>{navigation.subItems?.find(entry=>entry.id===navigation.subCurrent)?.label}</span></>}</nav><SectionHeader plan={navigation}/></>}
         {children}
       </div>
-      <nav className={player.oracle ? 'player-bottom player-bottom-with-oracle' : 'player-bottom'} aria-label="Navigation du joueur sur mobile">
+      <nav className="player-bottom" aria-label="Navigation du joueur sur mobile">
         {available.slice(0, mobileCount).map((d) => link(d, true))}
         <button
           type="button"

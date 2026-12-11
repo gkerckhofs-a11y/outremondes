@@ -30,13 +30,6 @@ export const destinations = [
     icon: 'M2 5h20v14H2z M2 6l10 8L22 6',
   },
   {
-    id: 'oracle',
-    label: 'L’Oracle',
-    short: 'Oracle',
-    href: '/jeu/oracle',
-    icon: 'M12 2v4m0 12v4M2 12h4m12 0h4M7 12l5-5 5 5-5 5z',
-  },
-  {
     id: 'court',
     label: 'Vie impériale',
     short: 'Imperium',
@@ -44,15 +37,8 @@ export const destinations = [
     icon: 'M2 8l10-6 10 6z M5 10v8m5-8v8m4-8v8m5-8v8 M2 21h20',
   },
   {
-    id: 'map',
-    label: 'Carte stratégique',
-    short: 'Carte',
-    href: '/carte',
-    icon: 'm2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2z M9 3v15m6-12v15',
-  },
-  {
     id: 'books',
-    label: 'Bibliothèque',
+    label: 'Bibliothèque impériale',
     short: 'Bibliothèque',
     href: '/bibliotheque',
     icon: 'M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1z M12 5v15',
@@ -65,7 +51,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
   if (root === 'jeu') {
     if (!sub) return 'today'
     if (sub === 'recherche') return 'search'
-    if (sub === 'oracle') return 'oracle'
+    if (sub === 'oracle') return 'books'
     if (sub === 'politique') {
       if (view === 'lettre') return 'mail'
       if (view === 'hrp') return 'off'
@@ -82,9 +68,12 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
         'vie-imperiale': 'court',
         notifications: 'updates',
         rencontres: 'court',
-      }[sub]
+      }[sub] ?? 'off'
     if (sub === 'illustrations-militaires') return 'house'
-    if (['professions', 'ateliers', 'sante', 'exploration'].includes(sub)) return 'off'
+    if (['professions', 'ateliers', 'sante', 'exploration', 'voyages', 'patrimoine'].includes(sub)) return 'person'
+    if (sub === 'casting') return 'court'
+    if (sub === 'lignages') return 'house'
+    if (sub === 'comptoirs') return 'house'
     if (
       ['table-de-guerre', 'armees', 'flottilles', 'alliances-militaires', 'chroniques-militaires'].includes(
         sub,
@@ -96,13 +85,13 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
     if (['rumeurs', 'encheres'].includes(sub)) return 'court'
     return 'person'
   }
-  if (root === 'maisons' && sub === ownHouse && (!child || child === 'lignage')) return 'house'
   if (['personnage', 'personnages'].includes(root)) return 'person'
-  if (['maisons', 'recrutement', 'fondation'].includes(root)) return 'house'
+  if (root === 'maisons' && child === 'lignage') return 'books'
+  if (root === 'maisons' || root === 'casting') return 'court'
+  if (['recrutement', 'fondation'].includes(root)) return 'house'
   if (['institutions', 'gazette', 'actualite'].includes(root)) return 'court'
-  if (root === 'carte') return 'map'
+  if (root === 'carte' || root === 'decouvrir' && sub === 'campagne-de-ronce') return 'court'
   if (root === 'rencontres') return 'court'
-  if (root === 'bibliotheque' && sub === 'revelations') return 'oracle'
   if (['atlas', 'regles', 'bibliotheque'].includes(root)) return 'books'
   return 'off'
 }

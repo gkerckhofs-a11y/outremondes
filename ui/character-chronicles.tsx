@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { characterActs, chronologyPage, chronologyPageSize, journalEntries, type CharacterAct } from '../lib/character-chronicles'
 import { characterHref } from '../lib/character-routes'
+import { SectionTabs } from './section-tabs'
 import { circleLabel } from '../lib/characters'
 import { memberSql } from '../lib/politics'
 import { pool, rows, type Actor } from '../lib/db'
@@ -27,10 +28,7 @@ export async function CharacterChronicles({ a, p, q, editable }: { a: Actor; p: 
   const db = pool()
   const page = chronologyPage(q.page)
   const writing = q.vue === 'journal'
-  const controls = <nav className="player-local" aria-label="Dans mes chroniques">
-    <a aria-current={!writing ? 'page' : undefined} href={history}>Parcours</a>
-    <a aria-current={writing ? 'page' : undefined} href={journal + journalAnchor}>Journal personnel</a>
-  </nav>
+  const controls = <SectionTabs level={3} label="Dans mes chroniques" current={writing?'journal':'parcours'} items={[{id:'parcours',label:'Parcours',href:history},{id:'journal',label:'Journal personnel',href:journal + journalAnchor}]}/>
   if (!writing) {
     const acts = await characterActs(db, a, p.id, page)
     const rumours = [1,2,3].filter(i => p.sheet['rumeur' + i])

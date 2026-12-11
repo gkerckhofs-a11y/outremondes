@@ -7,6 +7,7 @@ import { checkCampaign, one, pool, rows } from '../lib/db'
 import { session } from '../lib/auth'
 import { legalRecipe } from '../lib/legal-access'
 import { oracleReader } from '../lib/oracle-recipe'
+import { economyTest } from '../lib/economy-ledger'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/source-sans-3/latin-400.css'
@@ -21,6 +22,7 @@ import './guerres.css'
 import './rencontres.css'
 import './portal.css'
 import './souffle.css'
+import './navigation.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
@@ -34,11 +36,11 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const person = a && (await member(db, a.id))
   let player: PlayerContext | null = null
   if (a && person) {
-    const [notifications, roles, heraldry, oracle] = await Promise.all([
+    const [notifications, roles, heraldry, oracle, pilot] = await Promise.all([
       one(db, 'SELECT count(*)::int n FROM notifications WHERE account=$1 AND NOT seen', [a.id]),
       rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id]),
       one(db,'SELECT name,motto,image FROM houses WHERE id=$1',[person.house]),
-      oracleReader(db,a),
+      oracleReader(db,a), economyTest(db),
     ])
     const offices: [string, string][] = []
     if (
@@ -50,7 +52,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     )
       offices.push(['/regie', 'Régie'])
     if (roles.some((r) => r.role === 'héraut')) offices.push(['/regie/noblesse', 'Greffe de noblesse'])
-    player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle) }
+    player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot) }
   }
   const header = (
     <header className="mast">

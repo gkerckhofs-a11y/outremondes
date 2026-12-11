@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { SectionTabs } from './section-tabs'
 import { publicDynastyCourt, publicFamily, publicLineageTrail, publicPeople } from '../lib/community'
 import { pool, rows } from '../lib/db'
 import { Emblem, Empty, Page, type R, type Search } from './shared'
@@ -218,7 +219,7 @@ function Entourage({ person, links, mine=false }: { person: Member; links: R[]; 
   )
 }
 
-export async function Lineage({ id, q, mine = false }: { id: string; q: Search; mine?: boolean }) {
+export async function Lineage({ id, q, mine = false, inPalace = false }: { id: string; q: Search; mine?: boolean; inPalace?: boolean }) {
   const houses = await rows<House>(pool(), publicHouses),
     house = houses.find((h) => h.id === id)
   if (!house) notFound()
@@ -261,11 +262,8 @@ export async function Lineage({ id, q, mine = false }: { id: string; q: Search; 
           <a href={directory}>Les lignages</a>
           <a href={'/maisons/' + id}>Voir la Maison {house.name}</a>
         </nav>
-        <nav className="player-local" aria-label="Vues du lignage">
-          {([['contemporaine','Famille contemporaine'],['archives','Archives historiques'],['alliances','Alliances matrimoniales']] as const)
-            .map(([mode,label])=><a key={mode} href={treeUrl(id)+'?vue='+mode} aria-current={view===mode?'page':undefined}>{label}</a>)}
-        </nav>
-        <form className="search" action={mine?'/jeu/ma-maison/lignage':treeUrl(id)}>
+        <SectionTabs level={3} label="Vues du lignage" current={view} items={([['contemporaine','Famille contemporaine'],['archives','Archives historiques'],['alliances','Alliances matrimoniales']] as const).map(([mode,label])=>({id:mode,label,href:(inPalace?'/jeu/ma-maison/lignage':treeUrl(id))+'?vue='+mode}))}/>
+        <form className="search" action={inPalace?'/jeu/ma-maison/lignage':treeUrl(id)}>
           <input
             type="search"
             aria-label="Chercher dans cette Maison"

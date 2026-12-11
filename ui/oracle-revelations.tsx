@@ -6,7 +6,7 @@ import {
   editorialRevelations, privateRevelations, publishedRevelations, revelationAccess, revelationDetail,
   revelationReference, revelationsOffice, revelationsPath, revelationThemes,
 } from '../lib/oracle-revelations'
-import { oracleOwnedVerse, oraclePath } from '../lib/oracle-recipe'
+import { oracleOwnedVerse } from '../lib/oracle-recipe'
 import { souffleEnabled, souffleTraditions } from '../lib/souffle-offices'
 import { OracleVerse } from './oracle-verse'
 import { ScripturePrint } from './scripture-copy'
@@ -39,10 +39,8 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
     </Page></div>
   }
   return <Page title={staff ? 'Relecture des Révélations' : 'Livre des Révélations'} kicker="Grande Bibliothèque impériale">
-    <nav className="actions" aria-label="Accès au Livre des Révélations">
-      <a href={path}>{staff ? 'Dossiers à la Régie' : 'Révélations publiées'}</a>
-      {!staff && <><a href={path+'?vue=dossiers'}>Mes dossiers</a><a href={oraclePath+'?vue=versets'}>Mon recueil</a><a href="/bibliotheque/ecritures">Saintes Écritures</a><a href="/bibliotheque">Grande Bibliothèque</a></>}
-    </nav>
+    {staff && <p><a href={path}>Dossiers à la Régie</a></p>}
+    {!staff && (editing || q.verset) && <p><a href={path}>Revenir aux Révélations publiées</a></p>}
     {!staff && !editing && !q.verset && <SacredBookCover volume="revelations" />}
     {q.verset && <Panel title="Soumettre un verset">{ownVerse ? <>
       <OracleVerse {...ownVerse}/>

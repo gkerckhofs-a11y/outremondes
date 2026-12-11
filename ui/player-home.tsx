@@ -12,6 +12,7 @@ import { catalogue, skills } from '../lib/catalogue'
 import { entryUrl, jobNotes } from '../lib/profession-guide'
 import { JobPortrait } from './job-portrait'
 import { Empty, Page, Panel, Portrait } from './shared'
+import { courtCollections, courtTabs } from '../lib/section-navigation'
 const date = new Intl.DateTimeFormat('fr-BE', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -120,45 +121,20 @@ export async function Career({ a }: { a: Actor }) {
             </li>
           ))}
         </ul>
-        <nav className="player-local" aria-label="Outils du métier">
-          {(await economyTest(db)) && <>
-            <a href="/jeu/professions?origine=personnage">Ouvrir mes activités professionnelles</a>
-            <a href="/jeu/professions?vue=parcours&origine=personnage">Apprentissage et compétences</a>
-          </>}
-          {(await individualModule(db, 'ateliers')) && (
-            <a href="/jeu/ateliers?origine=personnage">Mon atelier et mon grimoire</a>
-          )}
-          {(await individualModule(db, 'santé')) && <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>}
-          {await individualModule(db, 'voyages') && <a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
-          {await individualModule(db, 'exploration') && <a href="/jeu/exploration?origine=personnage">Mon carnet d’exploration</a>}
-        </nav>
+        {(await economyTest(db)) && <p className="actions"><a href="/jeu/professions?vue=parcours&origine=personnage">Apprentissage et compétences</a></p>}
       </Panel>
   )
 }
 export function CourtHub() {
-  return (
-    <Page title="Vie impériale">
-      <Panel title="Institutions et décisions">
-        <nav className="player-local">
-          <a href="/institutions/couronne">La Couronne</a>
-          <a href="/institutions/gouvernement">Gouvernement impérial</a>
-          <a href="/jeu/casting">Les dynasties</a>
-          <a href="/institutions">Guildes et ordres de chevalerie</a>
-          <a href="/jeu/politique?vue=lois&chambre=lords">Chambre des Lords</a>
-          <a href="/jeu/politique?vue=lois&chambre=guildes">Chambre des Guildes</a>
-          <a href="/jeu/politique?vue=lois">Dossiers législatifs</a>
-        </nav>
-      </Panel>
-      <Panel title="Vie de cour">
-        <nav className="player-local">
-          <a href="/jeu/politique?vue=agora">Agora</a>
-          <a href="/jeu/politique?vue=saison">Saison mondaine</a>
-          <a href="/jeu/rumeurs">Livre des rumeurs</a>
-          <a href="/jeu/encheres">Ventes aux enchères</a>
-          <a href="/gazette">Gazette impériale</a>
-          <a href="/rencontres">Rencontres</a>
-        </nav>
-      </Panel>
-    </Page>
-  )
+  return <Page title="Vie impériale" intro="Institutions, décisions, rencontres et vie des mondes : choisissez une rubrique.">
+    <div className="section-collections">
+      {courtCollections.map(collection=>{
+        const tab=courtTabs.find(t=>t.id===collection.id)!
+        return <a className="section-collection-card" key={tab.id} href={tab.href}>
+          <span className="collection-symbol" aria-hidden="true">{tab.symbol}</span>
+          <strong>{tab.label}</strong><span>{collection.description}</span>
+        </a>
+      })}
+    </div>
+  </Page>
 }

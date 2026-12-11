@@ -10,6 +10,7 @@ import { Page, Panel, Form, Input, Area, Btn, type Search } from './shared'
 
 const shelf = '/bibliotheque/complaintes'
 const href = (id: string) => '/bibliotheque/articles/' + id
+const archiveHref = (id: string) => href(id) + '?collection=complaintes'
 export async function ImperialNews() {
   const news = await rows(
     pool(),
@@ -54,7 +55,7 @@ export async function NewsLinks() {
       <a href="/actualite">Lire Le crépuscule de la Concorde</a>
       {song && (
         <p>
-          Complainte à l’honneur · <a href={href(song.id)}>{song.title}</a>
+          Complainte à l’honneur · <a href={archiveHref(song.id)}>{song.title}</a>
         </p>
       )}
     </section>
@@ -139,7 +140,7 @@ export async function ChantShelf({ q }: { q: Search }) {
         {visible.slice((page - 1) * 24, page * 24).map((w) => (
           <article key={w.id}>
             <h3>
-              <a href={href(w.id)}>{w.title}</a>
+              <a href={archiveHref(w.id)}>{w.title}</a>
             </h3>
             <p>
               {[w.composed != null ? 'An ' + w.composed : 'Date inconnue', ...w.themes, w.origin]
@@ -156,11 +157,7 @@ export async function ChantShelf({ q }: { q: Search }) {
           </nav>
         )}
       </Panel>
-      <nav className="subnav">
-        <a href="/bibliotheque">Grande Bibliothèque</a>
-        <a href="/bibliotheque/contribuer">Proposer une œuvre</a>
-        <a href="/actualite">L’Imperium aujourd’hui</a>
-      </nav>
+      <p className="actions"><a href="/bibliotheque/contribuer?collection=complaintes">Proposer une œuvre</a><a href="/actualite">L’Imperium aujourd’hui</a></p>
     </Page>
   )
 }
@@ -208,7 +205,7 @@ export async function RelatedChants({ reference }: { reference: string }) {
       <h3>Complaintes associées</h3>
       {found.map((w) => (
         <p key={w.id}>
-          <a href={href(w.id)}>{w.title}</a>
+          <a href={archiveHref(w.id)}>{w.title}</a>
         </p>
       ))}
     </nav>

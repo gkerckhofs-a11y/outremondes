@@ -20,6 +20,8 @@ import { Career } from './player-home'
 import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
 import { Empty, Emblem, LinkBtn, Panel, Portrait, type R, type Search } from './shared'
 import { Terminal } from './workspace'
+import { SectionTabs } from './section-tabs'
+import { item, type NavItem } from '../lib/section-navigation'
 
 const dates = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium', timeZone: 'Europe/Brussels' })
 const tabSymbols = ['♙', '✧', '◇', '✦', '♜', '⌘', '≡']
@@ -36,8 +38,8 @@ function titleName(t: R, p: R) {
   return recognizedHouseTitle(t.house,t.kind,t.rank,p.sheet.formeAdresse)
 }
 
-export async function PersonalHeader({ a, p, tab, compact = false, archived = false }: {
-  a: Actor; p: R; tab: CharacterTab; compact?: boolean; archived?: boolean
+export async function PersonalHeader({ a, p, tab, compact = false, archived = false, navigationPath = '/personnage', navigationView }: {
+  a: Actor; p: R; tab: CharacterTab; compact?: boolean; archived?: boolean; navigationPath?: string; navigationView?: string
 }) {
   const db = pool()
   const [house, titles, member, pilot, published] = await Promise.all([
@@ -54,6 +56,29 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
   const credits = cycle ? await available(db, personalAccount(p.id), 'C') : null
   const title = titles.find(t => !t.ended_at && t.house === p.house)
   const job = catalogue.jobs.find(j => j.id === p.profession)
+  let children: NavItem[] = [], selected = ''
+  if(!archived && member) {
+    if(tab==='identite') {
+      children=[item('fiche','Fiche',characterHref('identite'))]
+      if(navigationPath==='/jeu/sante'||await individualModule(db,'santé'))children.push(item('sante','Santé','/jeu/sante?origine=personnage'))
+      selected=navigationPath==='/jeu/sante'?'sante':'fiche'
+    } else if(tab==='carriere') {
+      children=[item('metier','Métier et compétences',characterHref('carriere'))]
+      if(pilot)children.push(item('professions','Activités professionnelles','/jeu/professions?origine=personnage'))
+      for(const [id,label,mod] of [['ateliers','Atelier','ateliers'],['voyages','Voyages','voyages'],['exploration','Exploration','exploration']] as const){
+        if(navigationPath==='/jeu/'+id||await individualModule(db,mod))children.push(item(id,label,'/jeu/'+id+'?origine=personnage'))
+      }
+      selected=navigationPath==='/personnage'||navigationPath==='/jeu/personnage'?'metier':navigationPath.split('/').at(-1)||'metier'
+    } else if(tab==='patrimoine') {
+      children=[item('synthese','Synthèse',characterHref('patrimoine'))]
+      if(pilot) {
+        children.push(item('bourse','Bourse','/jeu/intendance?vue=personnel'))
+        if(navigationPath==='/jeu/possessions'||await individualModule(db,'possessions')||await one(db,'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1',[p.id]))children.push(item('possessions','Mes possessions','/jeu/possessions'))
+        if(cycle||navigationView==='echanges')children.push(item('echanges','Échanges et comptoir','/jeu/possessions?vue=echanges'))
+      }
+      selected=navigationPath==='/jeu/intendance'?'bourse':navigationPath==='/jeu/possessions'?navigationView==='echanges'?'echanges':'possessions':'synthese'
+    }
+  }
   return <header className={'personal-header' + (compact ? ' personal-header-compact' : '')}>
     <div className="personal-banner">
       <div className="personal-portrait">
@@ -75,26 +100,23 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
         {published && <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>}
       </div>}
     </div>
-    {!archived && <nav className="personal-tabs" aria-label="Dans mon personnage">
-      {characterTabs.map(([key,label], index) => <a key={key} href={characterHref(key)} aria-current={tab===key ? 'page' : undefined}>
-        <span aria-hidden="true">{tabSymbols[index]}</span>{label}
-      </a>)}
-    </nav>}
+    {!archived && <SectionTabs className="personal-tabs" label="Dans mon personnage" current={tab}
+      items={characterTabs.map(([id,label],index)=>({id,label,href:characterHref(id),symbol:tabSymbols[index]}))}/>}
+    {children.length>1 && <SectionTabs level={3} label="Dans cette rubrique du personnage" items={children} current={selected}/>}
   </header>
 }
 
-export async function PersonalToolContext({ a, tab }: { a: Actor; tab: CharacterTab }) {
+export async function PersonalToolContext({ a, tab, path, view }: { a: Actor; tab: CharacterTab; path?: string; view?: string }) {
   const person = await getPerson(pool(), a.id)
   if (person?.state !== 'actif') return null
-  return <div className="wrap personal-tool-header"><PersonalHeader a={a} p={person} tab={tab} compact/></div>
+  return <div className="wrap personal-tool-header"><PersonalHeader a={a} p={person} tab={tab} compact navigationPath={path} navigationView={view}/></div>
 }
 
 async function Identity({ a, p }: { a: Actor; p: R }) {
   const db = pool()
-  const [publicIdentity, published, health, aura, death] = await Promise.all([
+  const [publicIdentity, published, aura, death] = await Promise.all([
     privatePublicProfile(db,a.id),
     p.published ? one(db, publicPeople + ' AND p.id=$1', [p.id]) : null,
-    individualModule(db,'santé'),
     auraBalance(db,a,p.id),
     ownDeathRequest(db,a,p.id),
   ])
@@ -108,7 +130,6 @@ async function Identity({ a, p }: { a: Actor; p: R }) {
         {job && <div><dt>Métier</dt><dd>{job.name}</dd></div>}
         {p.sheet.croyance && <div><dt>Croyance</dt><dd>{p.sheet.croyance}</dd></div>}
       </dl>
-      {health && <a href="/jeu/sante?origine=personnage">Santé de mon personnage</a>}
     </Panel>
     <Panel title="Présentation publique">
       <p>{published ? 'La fiche est publiée.' : p.published ? 'La fiche reste invisible au public tant que votre Maison ne remplit pas les conditions de publication.' : 'La fiche est privée.'}</p>
