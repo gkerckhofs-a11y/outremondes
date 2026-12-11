@@ -69,6 +69,11 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
         account,
       ])
     }
+    // An invitation from a pre-V5.4 backup has no proposed job or mandate.
+    await legacy.query(
+      "INSERT INTO invitations(digest,house,issuer,email,expires) VALUES($1,'ancienne',$2,$3,now()+interval '7 days')",
+      ['a'.repeat(64), a, 'invite@example.test'],
+    )
     await legacy.query(
       "INSERT INTO acts(id,house,kind,actor,details) VALUES($1,'ancienne','reconnaissance',$2,'{}')",
       [act, reg],
@@ -150,14 +155,29 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
           assert.deepEqual(recovered.data[table], data.map(row => ({
             ...row as Record<string, unknown>, google_subject: null,
           })), table)
+        } else if (table === 'seats') {
+          // Migration 129 adds optional recruitment proposals. No rights or
+          // issuer may be fabricated when restoring an older membership.
+          assert.deepEqual(recovered.data[table], data.map(row => ({
+            ...row as Record<string, unknown>, proposed_mandate: null, proposed_issuer: null,
+          })), table)
+        } else if (table === 'invitations') {
+          assert.deepEqual(recovered.data[table], data.map(row => ({
+            ...row as Record<string, unknown>, proposed_job: null, proposed_mandate: null,
+          })), table)
         } else assert.deepEqual(recovered.data[table], data, table)
       assert.ok(recovered.data.political_seats.every((seat: any) => seat.holder === null))
+      // Restoring pre-V5.4 data must not start a founding or public campaign.
+      assert.deepEqual(
+        await rows(dest, 'SELECT singleton,mode,changed_by FROM launch_v54'),
+        [{ singleton: true, mode: 'legacy', changed_by: null }],
+      )
       for (const [table, data] of Object.entries(recovered.data))
         if (!(table in upgraded.data))
           assert.equal(
             data.length,
             (
-              { welcome_worlds: 120, reception_policies: 120, welcome_settings: 1, political_seats: 9 } as Record<
+              { welcome_worlds: 120, reception_policies: 120, welcome_settings: 1, political_seats: 9, launch_v54: 1 } as Record<
                 string,
                 number
               >
