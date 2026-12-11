@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { activeGuest, type EventView } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
-import { clock, eventUrl, formatChoices, formatLabel } from '../lib/encounter-formats'
+import { clock, eventUrl, formatChoices, formatLabel, encounterCategories, meetingsHome, meetingsProposal, fieldDesk, season } from '../lib/encounter-formats'
+import { collectiveEnabled } from '../lib/collective-expeditions'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { member, uuid } from '../lib/politics'
 import { economyTest } from '../lib/economy-ledger'
-import { adultForRp, organizerTerms, rpAgenda, rpDesk, rpEditions, rpProposal, rpQueue, rpRegie } from '../lib/rp-events'
+import { adultForRp, organizerTerms, publishedMeetingAgenda, rpAgenda, rpDesk, rpEditions, rpProposal, rpQueue, rpRegie } from '../lib/rp-events'
 import { Area, Btn, Empty, Form, Input, LinkBtn, Page, Panel, Select, type Search } from './shared'
 import { Tick } from './encounter-common'
 import { RpImagePicker } from './rp-image-picker'
@@ -19,8 +20,39 @@ const states: Record<string,string> = {
 function AdultForm({ back }: { back: string }) {
   return <Form action="rendez-vous-rp" back={back} values={{operation:'attester'}}>
     <LegalAgeDialog/>
-    <Btn>Consulter les rendez-vous</Btn>
+    <Btn>Consulter les rencontres à venir</Btn>
   </Form>
+}
+
+function EncounterFormats({collective}:{collective:boolean}) {
+  return <section className="meeting-format-guide" aria-labelledby="formats-rencontre">
+    <h2 id="formats-rencontre">Quelle rencontre souhaitez-vous organiser ?</h2>
+    <p>Les rencontres sont au cœur d’Outreciel. Pas besoin d’attendre un grand événement : quelques personnages réunis pour une soirée peuvent faire avancer leur histoire. Ces formats sont des idées de jeu, pas des obligations ni des droits de fonction.</p>
+    <div className="meeting-format-grid">
+      {encounterCategories.map(category=><article className="panel meeting-format-category" key={category.title}>
+        <h3>{category.title}</h3><p>{category.description}</p>
+        <ul>{category.types.map(([kind,description])=><li key={kind}>
+          <strong><a href={meetingsProposal+'&type='+encodeURIComponent(kind)+(kind==='Expédition'?'#organiser-expedition':'#formulaire-rencontre')}>{formatLabel(kind)}</a></strong>
+          <span>{description}</span>
+        </li>)}</ul>
+      </article>)}
+    </div>
+    <Panel title="Organiser une expédition" id="organiser-expedition">
+      <p>Une grande expédition est une aventure de groupe. Le chef, un Explorateur, constitue un équipage de deux à six personnages, obtient l'accord de chacun, organise le financement et fixe le rendez-vous. La Régie prépare ou autorise la mission.</p>
+      <p>Les participants peuvent se réunir autour d'une table ou jouer à distance. Les métiers et les compétences donnent à chacun sa place dans l'aventure : les phases de la mission demandent la Cartographie et la contribution d'un autre personnage en Navigation, Analyse ou Recherche.</p>
+      <p>Les préparatifs et les contributions sont consignés dans le Nexus. Le départ exige le budget réuni et la répartition des récompenses signée. Les découvertes sont reconnues séparément par la Régie ; leur publication est distincte de leur reconnaissance.</p>
+      <p>Les chevaliers ne sont pas les seuls personnages susceptibles de participer à une aventure comportant un affrontement. Le cadre de toute scène physique, ses rôles et ses consignes doivent être établis avec l'organisation avant le jeu.</p>
+      <p><strong>Trois parcours distincts :</strong> les petits sites relèvent du carnet d'exploration individuel ; les expéditions collectives relèvent de la préparation de l'équipage ; la revendication et la colonisation relèvent de la stratégie de la Maison. Une invitation à une rencontre ne lance pas une mission, ne révèle pas un monde et n'accorde aucun droit de conquête.</p>
+      <div className="actions">
+        {collective?<a href="/jeu/professions?vue=expeditions&origine=personnage">Préparer ou retrouver une expédition collective</a>:<span>La préparation des expéditions collectives dépend de l'ouverture de ce module de campagne.</span>}
+        <a href="/jeu/exploration?origine=personnage">Carnet d'exploration individuelle</a>
+        <a href="/jeu/ma-maison?onglet=guerre">Salle de guerre de ma Maison</a>
+        <a href={meetingsProposal+'&type='+encodeURIComponent('Expédition')+'#formulaire-rencontre'}>Proposer le rendez-vous de mon expédition</a>
+      </div>
+      <p>Le sceau de présence d'une rencontre physique, s'il est approuvé par la Régie, reste indépendant des récompenses d'une découverte.</p>
+    </Panel>
+    <p>Vous pouvez choisir une rencontre physique, en ligne ou hybride, ouverte aux membres ou réservée à vos invités.</p>
+  </section>
 }
 
 export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
@@ -36,17 +68,21 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
   const event = existing?.event || randomUUID()
   const target = existing ? rpProposal+'&rencontre='+event : rpProposal
   const adult=await adultForRp(db,a.id)
-  return <Page title="Proposer un événement" kicker="Rendez-vous">
-    <nav className="actions"><a href="/contact">Contact général</a><a href={rpDesk}>Rendez-vous</a>
-      {existing && <a href={rpProposal}>Nouvelle proposition</a>}</nav>
-    <Panel title="Mes propositions">
-      {mine.length ? <ul>{mine.map(row=><li key={row.event}>
-        <a href={rpProposal+'&rencontre='+row.event}>{row.content.fields.titre}</a> · {states[row.state] || row.state}
-      </li>)}</ul> : <Empty>Aucune proposition enregistrée.</Empty>}
-    </Panel>
-    <Panel title={existing ? 'Suivi de la proposition' : 'Votre projet de rencontre'}>
-      <p>Un bal à la cour, un Conseil de Maison ou une expédition en vue ? Adressez votre invitation à la Régie. Vous pouvez aussi demander un kit de rencontre.</p>
-      <p>La Régie valide l’annonce ou le matériel demandé. L’organisateur reste responsable de l’accueil sur place.</p>
+  const preselected = formatChoices.some(([id])=>id===q.type) ? q.type : undefined
+  return <Page title="Proposer une rencontre" kicker="Rencontres GN">
+    <p className="actions"><a href={meetingsHome}>← À venir</a><a href="#mes-propositions">Mes propositions</a>
+      {existing && <a href={meetingsProposal}>Nouvelle proposition</a>}</p>
+    {!existing && <EncounterFormats collective={await collectiveEnabled(db)}/>}
+    <section className="meeting-process" aria-labelledby="rencontre-demarche">
+      <h2 id="rencontre-demarche">Comment proposer votre rencontre ?</h2>
+      <ol>
+        <li><strong>Imaginez.</strong> Choisissez votre format, votre date, votre lieu et les personnages concernés.</li>
+        <li><strong>Proposez.</strong> Rédigez votre invitation et, si nécessaire, demandez un kit à la Régie. Vous pouvez enregistrer un brouillon.</li>
+        <li><strong>Validation.</strong> La Régie examine votre proposition. Les rencontres ouvertes aux membres ne sont inscrites dans l’agenda qu’après approbation ; les rencontres privées restent sur invitation.</li>
+      </ol>
+      <p>Pour les rencontres physiques ou hybrides, vous restez responsable de l’organisation réelle et des consignes du lieu. Un kit ou un sceau de présence ne vaut pas coorganisation. <a href="/securite">Consignes de sécurité et de consentement</a>.</p>
+    </section>
+    <Panel id="formulaire-rencontre" title={existing ? 'Suivi de la proposition' : 'Votre projet de rencontre'}>
       {existing && <p><strong>{states[existing.state]}</strong>{existing.reason && ' · '+existing.reason}</p>}
       {existing?.state==='published' && <p><a href={eventUrl(event)}>Ouvrir la rencontre approuvée</a></p>}
       {existing && ['draft','submitted'].includes(existing.state) && <Form action="rendez-vous-rp" back={target}
@@ -55,7 +91,7 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
         values={{rencontre:event,version:existing?.edition ?? 0}}>
         {!adult && <LegalAgeDialog/>}
         <Input name="titre" label="Titre de l’événement" max={140} value={fields.titre} required/>
-        <Select name="format" label="Type de rencontre" items={formatChoices} value={fields.format} required/>
+        <Select name="format" label="Type de rencontre" items={formatChoices} value={fields.format || preselected} required/>
         <Select name="modalite" label="Mode de rencontre" items={['physique','en ligne','hybride']} value={content.format} required/>
         <Area name="texte" label="Texte de l’invitation" value={fields.texte} max={2500} required/>
         <Input name="debut" type="datetime-local" label="Début (heure de Bruxelles)" value={fields.debut} required/>
@@ -91,6 +127,11 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
         </div>
       </Form>}
     </Panel>
+    <Panel title="Mes propositions" id="mes-propositions">
+      {mine.length ? <ul>{mine.map(row=><li key={row.event}>
+        <a href={meetingsProposal+'&rencontre='+row.event}>{row.content.fields.titre}</a> · {states[row.state] || row.state}
+      </li>)}</ul> : <Empty>Aucune proposition enregistrée.</Empty>}
+    </Panel>
   </Page>
 }
 
@@ -101,26 +142,36 @@ function UsefulLinks({links}: {links: {title:string;href:string}[]}) {
 export async function RpAgendaPage({a}: {a:Actor}) {
   const db=pool()
   if (!await economyTest(db) || !await member(db,a.id)) notFound()
-  const approved = await adultForRp(db,a.id) ? await rpAgenda(db,a.id) : null
-  const upcoming = approved?.filter(item=>item.state==='publié' && new Date(item.ends_at)>new Date())
-  const archive = approved?.filter(item=>!upcoming?.includes(item))
-  return <Page title="Rendez-vous" kicker="Saison mondaine">
-    <nav className="actions"><a href="/jeu/rencontres">Mes rencontres</a><LinkBtn href={rpProposal}>Proposer un événement</LinkBtn></nav>
-    {approved ? <>
-      <Panel title="À venir">
-        {upcoming?.length ? <div className="pro-grid">{upcoming.map(event=><article key={event.event} className="pro-card">
-          {event.image && <img className="possession-picture" src={'/media/'+event.image} alt="" loading="lazy"/>}
-          <h3><a href={eventUrl(event.event)}>{event.title}</a></h3>
-          <p>{formatLabel(event.kind)} · {event.organizer} · {clock(event.starts_at)} · {event.public_place || event.content.format}</p>
-          <p>{event.invitation.slice(0,200)}</p>
-          {event.has_qr && <p>Sceau de résonance prévu</p>}
-        </article>)}</div> : <Empty>Aucun rendez-vous annoncé.</Empty>}
-      </Panel>
-      {Boolean(archive?.length) && <Panel title="Archives des rendez-vous">
-        <ul>{archive!.map(event=><li key={event.event}><a href={eventUrl(event.event)}>{event.title}</a> · {clock(event.starts_at)}
+  const upcoming = await publishedMeetingAgenda(db,a)
+  const archive = upcoming===null ? [] : (await rpAgenda(db,a.id)).filter(event=>
+    event.state!=='publié' || new Date(event.ends_at)<=new Date())
+  return <Page title="Rencontres GN" kicker="Vie impériale" intro="Un conseil autour d’une table, un banquet, un bal ou une expédition : retrouvez les prochaines occasions de faire vivre votre personnage.">
+    <nav className="actions" aria-label="Mes rencontres personnelles">
+      <a href={fieldDesk}>Mes rencontres et carnet</a>
+      <a href={season}>Saison mondaine et invitations</a>
+    </nav>
+    {upcoming!==null ? <>
+      <section aria-labelledby="rencontres-a-venir" className="meeting-agenda">
+        <h2 id="rencontres-a-venir">À venir</h2>
+        <p>Les rencontres publiées et accessibles à votre personnage, classées par date. Les cartons privés figurent dans vos invitations.</p>
+        {upcoming.length ? <div className="meeting-agenda-grid">{upcoming.map(event=><article key={event.event} className="panel meeting-agenda-card">
+          {event.image && <img className="meeting-cover" src={'/media/'+event.image} alt="" loading="lazy"/>}
+          <div className="meeting-agenda-body">
+            <p className="meeting-date">{clock(event.starts_at)} – {clock(event.ends_at)}</p>
+            <h3><a href={eventUrl(event.event)}>{event.title}</a></h3>
+            <p className="meta">{formatLabel(event.kind)} · {event.organizer}{event.audience==='maison'?' · Réservé à ma Maison':''}</p>
+            {(event.public_place || event.modality) && <p>{[event.public_place,event.modality].filter(Boolean).join(' · ')}</p>}
+            <p>{event.invitation.slice(0,240)}{event.invitation.length>240?'…':''}</p>
+            {event.has_qr && <p className="meta">Sceau de résonance prévu</p>}
+            <LinkBtn href={eventUrl(event.event)} quiet>Voir la rencontre</LinkBtn>
+          </div>
+        </article>)}</div> : <Panel><Empty>Aucune rencontre publiée à venir pour le moment.</Empty><LinkBtn href={meetingsProposal}>Proposer une rencontre</LinkBtn></Panel>}
+      </section>
+      {archive.length>0 && <details className="panel"><summary>Archives des rendez-vous</summary>
+        <ul>{archive.map(event=><li key={event.event}><a href={eventUrl(event.event)}>{event.title}</a> · {clock(event.starts_at)}
           {event.state==='annulé'?' · Annulé':' · Terminé'}</li>)}</ul>
-      </Panel>}
-    </> : <Panel title="Accès aux rendez-vous"><AdultForm back={rpDesk}/></Panel>}
+      </details>}
+    </> : <Panel title="Accès aux rencontres"><AdultForm back={rpDesk}/></Panel>}
   </Page>
 }
 
