@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { destinations, playerSection } from '../lib/player-routes'
+import { palaceContext } from '../lib/palace-routes'
+import { libraryTabs, sectionNavigation } from '../lib/section-navigation'
+
+const flags={oracle:true,scriptures:true,pilot:true}
+function context(url:string, options=flags) {
+  const {pathname,searchParams}=new URL(url,'https://outreciel.invalid')
+  const palace=palaceContext(pathname,searchParams,'varkhan')
+  const primary=palace?'house':playerSection(pathname,searchParams.get('vue'),'varkhan',searchParams.get('origine'))
+  const plan=sectionNavigation(primary,pathname,searchParams,options)
+  return [primary,plan?.current,plan?.subCurrent,plan] as const
+}
+test('V5.2 : six entrées principales, carte impériale et commandement distincts',()=>{
+  assert.deepEqual(destinations.map(d=>d.id),['today','person','house','mail','court','books'])
+  assert.deepEqual(context('/carte?monde=ronce&palais=domaines').slice(0,3),['court','carte','situation'])
+  assert.deepEqual(context('/carte/manoeuvres').slice(0,3),['court','carte','manoeuvres'])
+  assert.deepEqual(context('/decouvrir/campagne-de-ronce').slice(0,3),['court','carte','exercice'])
+  for(const path of ['/jeu/table-de-guerre','/jeu/ma-maison?onglet=guerre','/jeu/armees','/jeu/flottilles'])
+    assert.equal(context(path)[0],'house',path)
+})
+test('V5.2 : les routes des Chambres, de la cour et des rencontres conservent leurs onglets',()=>{
+  for(const [path,tab,room] of [
+    ['/institutions/couronne','institutions','couronne'],
+    ['/institutions/gouvernement','institutions','gouvernement'],
+    ['/jeu/casting','institutions','dynasties'],
+    ['/jeu/politique?vue=lois&chambre=lords','politique','lords'],
+    ['/jeu/politique?vue=lois&chambre=guildes','politique','guildes'],
+    ['/jeu/politique?vue=agora','politique','agora'],
+    ['/jeu/politique?vue=saison','rencontres','saison'],
+    ['/jeu/rencontres?rencontre=abc&vue=programme','rencontres','calendrier'],
+    ['/jeu/encheres','cour','encheres'],
+    ['/gazette','actualites','gazette'],
+  ]) assert.deepEqual(context(path).slice(0,3),['court',tab,room],path)
+})
+test('V5.2 : la Bibliothèque garde le contexte du catalogue aux ouvrages et à l’Oracle',()=>{
+  for(const [path,tab,room] of [
+    ['/bibliotheque/monde-9/p13','monde','livres'],
+    ['/atlas/ronce?palais=domaines','monde','atlas'],
+    ['/atlas/reseau','monde','reseau'],
+    ['/regles/regles-i/p4','regles','guides'],
+    ['/regles/numeros/103','regles','index'],
+    ['/regles/lexique','regles','lexique'],
+    ['/regles/metiers/intendant?origine=personnage','encyclopedie','metiers'],
+    ['/bibliotheque/wiki/protocole','encyclopedie','wiki'],
+    ['/bibliotheque/lignages/varkhan','archives','lignages'],
+    ['/maisons/varkhan/lignage','archives','lignages'],
+    ['/bibliotheque/armorial/atelier','archives','armorial'],
+    ['/bibliotheque/articles/abc?collection=complaintes','archives','complaintes'],
+    ['/jeu/oracle?origine=personnage','oracle','interroger'],
+    ['/jeu/oracle?vue=versets','oracle','recueil'],
+    ['/bibliotheque/ecritures?chapitre=1','oracle','ecritures'],
+    ['/bibliotheque/revelations/REV-000001','oracle','revelations'],
+    ['/bibliotheque/revelations?vue=dossiers','oracle','dossiers'],
+  ]) assert.deepEqual(context(path).slice(0,3),['books',tab,room],path)
+  assert.equal(context('/jeu/ma-maison/lignage')[0],'house')
+  assert.equal(context('/jeu/registre')[0],'house')
+})
+test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',()=>{
+  const closed={oracle:false,scriptures:false,pilot:false}
+  assert.equal(libraryTabs(closed).some(t=>t.id==='oracle'),false)
+  const sacred=context('/bibliotheque/ecritures',{...closed,scriptures:true})[3]!
+  assert.equal(sacred.current,'oracle')
+  assert.deepEqual(sacred.subItems!.map(t=>t.id),['ecritures'])
+  assert.equal(context('/rencontres',closed)[3]!.subItems!.some(t=>t.id==='calendrier'),false)
+  assert.deepEqual(context('/jeu/politique?vue=lettre').slice(0,2),['mail','historique'])
+  assert.deepEqual(context('/jeu/correspondances?onglet=envoyees').slice(0,2),['mail','envoyees'])
+  for(const path of ['/jeu/professions','/jeu/ateliers','/jeu/voyages','/jeu/exploration','/jeu/sante'])
+    assert.equal(context(path)[0],'person')
+  for(const url of ['/jeu/vie-imperiale','/bibliotheque','/jeu/correspondances','/jeu/oracle','/carte']) {
+    const plan=context(url)[3]!
+    for(const entries of [plan.items,plan.subItems||[]]) {
+      assert.equal(new Set(entries.map(t=>t.id)).size,entries.length)
+      assert.equal(new Set(entries.map(t=>t.href)).size,entries.length)
+    }
+  }
+})
