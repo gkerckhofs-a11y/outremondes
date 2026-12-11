@@ -63,7 +63,7 @@ function EncounterFormats({collective}:{collective:boolean}) {
         </div>
       </article>
       <article className="meeting-experience">
-        <img src="/art/fresques/reveil-des-confins-lecture.webp" alt="Une exploratrice et son compagnon relèvent la position d’une Porte oubliée." width={800} height={533} loading="lazy" decoding="async"/>
+        <img src="/art/rencontres/aventure-premier-contact.webp" alt="Une expédition impériale dialogue avec les représentants d’une civilisation oubliée, tandis que des savants étudient les vestiges et des soldats en casque colonial assurent l’escorte." width={1280} height={853} loading="lazy" decoding="async"/>
         <div className="meeting-experience-body">
           <h2>Les rencontres d’aventure</h2>
           <p className="eyebrow">Partez à la découverte de l’inconnu.</p>
