@@ -73,7 +73,7 @@ export async function publishedMeetingAgenda(db:Db, actor:Actor) {
   const guest=await activeGuest(db,actor)
   if(!await adultForRp(db,actor.id))return null
   return rows(db,`SELECT e.event,r.title,r.kind,r.invitation,r.starts_at,e.ends_at,e.public_place,
-      p.name AS organizer,v.image,v.content->>'format' AS modality,
+      p.name AS organizer,v.image,v.content->>'format' AS modality,v.content->>'experience' AS experience,
       e.audience,
       EXISTS(SELECT FROM aura_meeting_seals s WHERE s.event=e.event AND s.issued_revision=e.revision AND s.approval IS NOT NULL AND NOT s.revoked) AS has_qr
     FROM gn_events e JOIN social_receptions r ON r.id=e.event
