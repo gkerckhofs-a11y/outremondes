@@ -1,0 +1,63 @@
+/* V5.2 : la navigation reprend la palette et les cibles de Mon personnage.
+   Cette feuille est chargée après les anciens styles de salon et de métier. */
+:root {
+  --nav-paper:#faf4e9; --nav-border:#c9b797; --nav-text:#344156;
+  --nav-selected:#263b51; --nav-hover:#eddcbb; --nav-focus:#8d632f;
+}
+.section-navigation { margin: .85rem auto 1rem; }
+.section-navigation-banner {
+  display:flex; flex-direction:column; gap:.2rem; padding:.75rem 1rem;
+  color:#fff3da; background:linear-gradient(117deg,#25394c,#111e2c 80%);
+  border:1px solid #9a794f; border-bottom:2px solid #bd9b64; border-radius:.6rem .6rem 0 0;
+}
+.section-navigation-banner span {font-size:.77rem;letter-spacing:.07em;color:#dfc395;text-transform:uppercase}
+.section-navigation-banner strong {font:600 clamp(1.7rem,3.8vw,2.4rem)/1.08 var(--serif)}
+.section-tabs, .section-tabs.personal-tabs, .section-tabs.palace-tabs, .section-tabs.palace-rooms,
+.section-tabs.player-local, .section-tabs.pro-nav, .section-tabs.gn-tabs {
+  box-sizing:border-box; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7.4rem),1fr));
+  align-items:stretch; gap:.22rem; padding:.3rem; margin:0;
+  color:var(--nav-text); background:var(--nav-paper); border:1px solid var(--nav-border);
+  border-radius:0 0 .6rem .6rem; box-shadow:none;
+}
+.section-tabs-2 {border-top:0}
+.section-tabs.section-tabs-3 {grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); margin:.45rem 0 0; border-radius:.35rem}
+.section-tabs a, .section-tabs.personal-tabs a, .section-tabs.palace-tabs a, .section-tabs.palace-rooms a,
+.section-tabs.player-local a, .section-tabs.pro-nav a, .section-tabs.gn-tabs a {
+  box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:.4rem;
+  min-height:44px; min-width:0; padding:.35rem .45rem; color:var(--nav-text); background:transparent;
+  font:inherit; line-height:1.2; text-align:center; text-decoration:none; overflow-wrap:anywhere;
+  border:1px solid transparent; border-radius:.35rem; box-shadow:none;
+}
+.section-tabs a:hover, .section-tabs.personal-tabs a:hover, .section-tabs.palace-tabs a:hover,
+.section-tabs.palace-rooms a:hover,.section-tabs.player-local a:hover,.section-tabs.pro-nav a:hover,.section-tabs.gn-tabs a:hover {background:var(--nav-hover);outline:none}
+.section-tabs a[aria-current],.section-tabs.personal-tabs a[aria-current],.section-tabs.palace-tabs a[aria-current],
+.section-tabs.palace-rooms a[aria-current],.section-tabs.player-local a[aria-current],.section-tabs.pro-nav a[aria-current],.section-tabs.gn-tabs a[aria-current] {
+  background:var(--nav-selected); color:#fff3dc; border-color:var(--nav-selected); font-weight:600; box-shadow:none;
+}
+.section-tabs.section-tabs-3 a[aria-current] {
+  color:var(--nav-selected); background:#e8dcc5; border-color:transparent; box-shadow:inset 0 -3px var(--nav-selected);
+}
+.section-tabs a:focus-visible {outline:2px solid var(--nav-focus)!important;outline-offset:2px!important}
+.palace-header {background:transparent; overflow:visible; box-sizing:border-box; width:min(100%,82rem); max-width:none; padding-inline:clamp(.85rem,2.5vw,2.25rem); margin:.85rem auto 1rem}
+.palace-identity {background:linear-gradient(117deg,#25394c,#111e2c 80%);border:1px solid #9a794f;border-bottom:2px solid #bd9b64;border-radius:.6rem .6rem 0 0}
+.personal-header .section-tabs-3 {margin-top:.45rem}
+.page > .section-tabs-3, .library-content > .section-tabs-3 {margin-block:.65rem 1rem}
+.player-frame .library-catalogue {display:block}
+.player-frame .library-catalogue > .library-index {display:none}
+.player-frame .library-catalogue > .library-content {width:100%; min-width:0}
+.section-collections {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.9rem;margin:1.2rem 0}
+.section-collection-card {display:flex;flex-direction:column;gap:.45rem;padding:1rem;background:var(--nav-paper);border:1px solid var(--nav-border);border-radius:.5rem;color:var(--nav-text);text-decoration:none;min-width:0}
+.section-collection-card:hover {background:#f1e4ce;text-decoration:none}
+.section-collection-card strong {font:600 1.65rem/1.1 var(--serif);color:var(--nav-selected)}
+.section-collection-card span {line-height:1.45}
+.section-collection-card .collection-symbol {font-size:1.45rem;color:var(--nav-focus)}
+.section-collection-card img {width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;border-radius:.25rem}
+.library-catalogue .library-hero img {width:100%;max-height:clamp(130px,24vw,280px);object-fit:cover}
+@media(max-width:600px){
+  .section-tabs,.section-tabs.personal-tabs,.section-tabs.palace-tabs,.section-tabs.palace-rooms,.section-tabs.player-local,.section-tabs.pro-nav,.section-tabs.gn-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .section-tabs.section-tabs-3 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-tabs a {font-size:.91rem}
+  .section-navigation {margin-block:.55rem .85rem}
+}
+@media(max-width:360px){.section-tabs,.section-tabs.personal-tabs,.section-tabs.palace-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print {.section-navigation,.section-tabs {display:none!important}}
