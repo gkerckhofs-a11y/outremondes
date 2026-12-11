@@ -8,10 +8,11 @@ import { courtArt, libraryArt, extraArt, volumeArt, skillArtwork, dedicatedSkill
 import assets from '../data/iconographie-v53-assets.json'
 import sharp from 'sharp'
 
-test('V5.3 : toutes les cartes autorisées des deux accueils ont une image et les droits restent inchangés', async ()=>{
+test('V5.3 : les cartes des deux accueils et l’entrée de diagnostic de l’Oracle ont une image', async ()=>{
   for(const c of courtCollections) assert.ok(courtArt[c.id]?.src,c.id)
   for(const c of libraryCollections) assert.ok(libraryArt[c.id]?.src,c.id)
-  assert.ok(!libraryTabs({oracle:false,scriptures:false}).some(t=>t.id==='oracle'))
+  assert.equal(libraryTabs({oracle:false,scriptures:false}).find(t=>t.id==='oracle')?.href,'/jeu/oracle')
+  assert.ok(libraryArt.oracle?.src)
   for(const slug of [...Array.from({length:10},(_,i)=>'monde-'+(i+1)),...['i','ii','iii','iv','v','vi','vii'].map(i=>'regles-'+i)]) assert.ok(volumeArt[slug]?.src,slug)
   const all=[...Object.values(courtArt),...Object.values(libraryArt),...Object.values(extraArt),...Object.values(volumeArt),...Object.values(uniformologyArt)]
   await Promise.all(all.flatMap(a=>[a.src,...(a.thumb?[a.thumb]:[])].map(src=>access('public'+src))))

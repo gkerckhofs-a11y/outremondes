@@ -10,7 +10,9 @@ import { one, pool, transaction, type Fields } from '../lib/db'
 import { acceptLegalTerms, legalFingerprint } from '../lib/legal-access'
 import { canonEdit } from '../lib/publication'
 import { oracleCorpus } from '../lib/oracle-corpus'
-import { oracleAction, oraclePreview, oracleQuestion, oracleReader, oracleRecueil } from '../lib/oracle-recipe'
+import { oracleAccess, oracleAction, oraclePreview, oracleQuestion, oracleReader, oracleRecueil } from '../lib/oracle-recipe'
+import { OracleRecipe } from '../ui/oracle-recipe'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { migrate } from '../lib/setup'
 import { landFixture, type FixtureActor } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
@@ -31,9 +33,14 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
       transaction(c => oracleAction(c,actor,{operation,id,...f}))
     const id = randomUUID(), query = {question:oracleQuestion}
     await assert.rejects(action(lord,'interroger',id,query),{code:'accès'})
+    assert.equal((await oracleAccess(db,lord)).status,'conditions')
+    await db.query('UPDATE accounts SET verified=false WHERE id=$1',[lord.id])
+    assert.equal((await oracleAccess(db,lord)).status,'adresse-a-confirmer')
+    await db.query('UPDATE accounts SET verified=true WHERE id=$1',[lord.id])
     await accept(lord)
     await accept(other)
     await accept(member)
+    assert.equal((await oracleAccess(db,member)).status,'ouvert')
     process.env.OUTRECIEL_V51_LEGAL='0'
     assert.equal(await oracleReader(db,lord),undefined)
     process.env.OUTRECIEL_V51_LEGAL='1'
@@ -42,9 +49,32 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     process.env.CAMPAIGN_KIND='test'
     process.env.OUTRECIEL_ORACLE_RECETTE='0'
     assert.equal(await oracleReader(db,lord),undefined)
+    assert.equal((await oracleAccess(db,lord)).status,'module-ferme')
+    const closedPage=renderToStaticMarkup(await OracleRecipe({a:lord,q:{}}))
+    assert.match(closedPage,/Oracle momentanément fermé/)
+    assert.doesNotMatch(closedPage,/name="question"/)
     process.env.OUTRECIEL_ORACLE_RECETTE='1'
     await db.query("UPDATE seats SET state='préparatoire' WHERE account=$1",[member.id])
     assert.equal(await oracleReader(db,member),undefined)
+    assert.equal((await oracleAccess(db,member)).status,'appartenance-inactive')
+    const blockedPage=renderToStaticMarkup(await OracleRecipe({a:member,q:{vue:'versets'}}))
+    assert.match(blockedPage,/Appartenance à une Maison non active/)
+    assert.doesNotMatch(blockedPage,/name="question"|Vous seul avez accès à ce recueil/)
+    await assert.rejects(action(member,'interroger',randomUUID(),query),{code:'accès'})
+    await db.query("UPDATE people SET state='brouillon' WHERE id=$1",[member.person])
+    assert.equal((await oracleAccess(db,member)).status,'personnage-inactif')
+    await db.query("UPDATE people SET state='actif' WHERE id=$1",[member.person])
+    await db.query("UPDATE seats SET state='actif' WHERE account=$1",[member.id])
+    assert.equal((await oracleAccess(db,member)).status,'ouvert')
+    await db.query('UPDATE accounts SET suspended=true WHERE id=$1',[member.id])
+    assert.equal((await oracleAccess(db,member)).status,'compte-indisponible')
+    await db.query('UPDATE accounts SET suspended=false WHERE id=$1',[member.id])
+    assert.equal((await oracleAccess(db,member)).status,'ouvert')
+    // Un joueur ordinaire actif peut lire l’Oracle sans aucun mandat.
+    const openPage=renderToStaticMarkup(await OracleRecipe({a:member,q:{}}))
+    assert.match(openPage,/Interroger l’Oracle/)
+    assert.match(openPage,/name="question"/)
+    await db.query("UPDATE seats SET state='préparatoire' WHERE account=$1",[member.id])
 
     assert.equal(await action(lord,'interroger',id,query),'/jeu/oracle?verset='+id+'#parole')
     const result = await oraclePreview(db,lord.person,id)

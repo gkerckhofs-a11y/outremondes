@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { allowed, pool, type Actor } from '../lib/db'
+import { oracleAccess, oracleAccessNotices } from '../lib/oracle-recipe'
 import { houseMandateLabels, listRegisteredAccounts, registeredAccountsPageSize, registeredAccountsPath } from '../lib/registered-accounts'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
 
@@ -18,6 +19,10 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
   const view = views.some(([id])=>id===q.vue) ? q.vue : 'inscrits'
   const page = Math.max(1,Math.min(10000,Number.parseInt(q.page,10)||1))
   const matches = await listRegisteredAccounts(db,term,view,(page-1)*registeredAccountsPageSize)
+  // Diagnostic en lecture seule, accessible uniquement à la Régie ou aux
+  // personnes déjà habilitées à gérer les comptes. Ne révèle aucun verset.
+  const diagnostics=term ? new Map(await Promise.all(matches.slice(0,registeredAccountsPageSize).map(async account=>
+    [account.id,(await oracleAccess(db,{id:account.id,elevated:false})).status] as const))) : undefined
   const pagePath = (n:number) => registeredAccountsPath+'?'+new URLSearchParams({q:term,vue:view,page:String(n)})
   const back = pagePath(page)
   return <Page title="Gestion des inscrits" kicker="Régie de l’Imperium">
@@ -28,14 +33,22 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
       <Btn>Rechercher</Btn>
     </form>
     <Panel title="Comptes joueurs">
+      {!term && <p>Recherchez un inscrit pour consulter également son diagnostic d’accès à l’Oracle.</p>}
       {!matches.length && <Empty>Aucun compte pour cette recherche.</Empty>}
       {matches.slice(0,registeredAccountsPageSize).map(account=>{
         const editable = reg && account.id!==a.id && !account.admin
+        const oracleStatus=diagnostics?.get(account.id)
         const available = Object.entries(houseMandateLabels).filter(([role])=>!account.house_roles.some(m=>m.house===account.house&&m.role===role))
         return <details className="record registered-account" key={account.id}>
           <summary>{account.alias} · {account.suspended?'Retiré':account.verified?'Adresse confirmée':'Adresse à confirmer'}</summary>
           <p>Adresse du compte <strong>{account.email}</strong> · Inscrit le {date.format(account.created_at)}</p>
           <p>{account.character_name || 'Personnage à compléter'} · {account.house_name || 'Sans Maison'}</p>
+          {oracleStatus && <section className="record" aria-label="Diagnostic d’accès à l’Oracle">
+            <h3>Accès à l’Oracle</h3>
+            <p><strong>{oracleAccessNotices[oracleStatus].title}</strong></p>
+            <p>{oracleAccessNotices[oracleStatus].text}</p>
+            <p>L’accès résulte des conditions du compte et du personnage, pas d’un mandat individuel.</p>
+          </section>}
           <h3>Mandats de Maison</h3>
           {!account.house_roles.length && <p>Aucun mandat de gestion.</p>}
           {account.house_roles.map(mandate=><details className="record" key={mandate.house+'/'+mandate.role}>
