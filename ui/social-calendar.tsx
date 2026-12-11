@@ -4,9 +4,8 @@ import { memberSql } from '../lib/politics'
 import { receptionKinds } from '../lib/social'
 import { Area, Btn, Empty, Form, Input, Panel, Select } from './shared'
 import {economyTest} from '../lib/economy-ledger'
-import {eventUrl,fieldDesk} from '../lib/encounter-formats'
+import {eventUrl,fieldDesk,meetingsHome,meetingsProposal} from '../lib/encounter-formats'
 import {Act} from './encounter-common'
-import {rpDesk, rpProposal} from '../lib/rp-events'
 const back='/jeu/politique?vue=saison'
 export async function SocialCalendar({a,house}:{a:Actor;house:string}) {
   const db=pool(), pilot=await economyTest(db)
@@ -23,7 +22,7 @@ export async function SocialCalendar({a,house}:{a:Actor;house:string}) {
     JOIN social_receptions r ON r.id=g.reception JOIN people p ON p.account=g.guest
     WHERE r.host=$1 ORDER BY name`,[a.id])
   const contacts=(await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id])).map(p=>[p.account,p.name] as [string,string])
-  return <>{pilot&&<div className="actions"><a className="button" href={rpDesk}>Rendez-vous</a><a href={rpProposal}>Proposer un événement</a><a href={fieldDesk+'?vue=nouvelle'}>Préparer une rencontre</a><a href={fieldDesk}>Ouvrir mon carnet de rencontre</a></div>}<details className="panel"><summary>Organiser une réception</summary>
+  return <>{pilot&&<div className="actions"><a className="button" href={meetingsHome}>Rencontres à venir</a><a href={meetingsProposal}>Proposer une rencontre</a><a href={fieldDesk+'?vue=nouvelle'}>Préparer un carnet de rencontre</a><a href={fieldDesk}>Ouvrir mon carnet de rencontre</a></div>}<details className="panel"><summary>Organiser une réception</summary>
     <Form action="social" back={back} values={{operation:'recevoir',id:randomUUID()}}>
       <Select label="Type de réception" name="format" items={receptionKinds} required/>
       <Input name="titre" label="Nom de la réception" required max={140}/><Input name="debut" type="datetime-local" label="Date et heure de Bruxelles" required/>

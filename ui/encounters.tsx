@@ -10,7 +10,7 @@ import { activityPointPrices } from '../lib/individual-pa'
 import { eventAccess, type EventView, type GuestActor } from '../lib/encounter-access'
 import { signatures } from '../lib/encounter-events'
 import { readProp } from '../lib/encounter-props'
-import { clock, eventUrl, fieldDesk, fieldOffice, formatLabel, season } from '../lib/encounter-formats'
+import { clock, eventUrl, fieldDesk, fieldOffice, formatLabel, season, meetingsHome, meetingsProposal } from '../lib/encounter-formats'
 import { rooms } from '../lib/court'
 import { Area, Empty, Input, Page, Panel, Select, type Search } from './shared'
 import { PrintReading } from './professional-print'
@@ -26,7 +26,7 @@ import { Programme } from './encounter-programme'
 import { Workshop } from './encounter-workshop'
 import { Missions } from './encounter-missions'
 import { RpAgendaPage, RpEventDetails } from './rp-events'
-import { rpDesk, rpProposal } from '../lib/rp-events'
+import { rpProposal } from '../lib/rp-events'
 function Invitation({ v }: { v: EventView }) {
   const { e, host, reply, admitted, live } = v,
     id = e.event
@@ -528,10 +528,10 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     return (
       <Page title="Mon carnet de rencontre" kicker="Saison mondaine" room={rooms.saison}>
         <nav className="actions">
-          <a href={rpDesk}>Rendez-vous</a>
-          <a href={rpProposal}>Proposer un événement</a>
-          <a href={season}>Calendrier de la Saison</a>
-          <a href={fieldDesk + '?vue=nouvelle'}>Préparer une rencontre</a>
+          <a href={meetingsHome}>Rencontres à venir</a>
+          <a href={meetingsProposal}>Proposer une rencontre</a>
+          <a href={season}>Saison mondaine et invitations</a>
+          <a href={fieldDesk + '?vue=nouvelle'}>Préparer un carnet de rencontre</a>
         </nav>
         <Panel title="Mes rencontres confirmées">
           {current.length ? (

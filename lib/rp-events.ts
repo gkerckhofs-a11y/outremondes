@@ -1,12 +1,12 @@
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeGuest } from './encounter-access'
 import { createEvent, eventFields, finishEncounter } from './encounter-events'
-import { eventUrl, fieldDesk, fieldOffice } from './encounter-formats'
+import { eventUrl, fieldOffice, meetingsHome, meetingsProposal, encounterMode, validEncounterMode } from './encounter-formats'
 import { uuid } from './professional'
 import { economyTest } from './economy-ledger'
 
-export const rpDesk = fieldDesk + '?vue=rendez-vous'
-export const rpProposal = '/contact?vue=proposer'
+export const rpDesk = meetingsHome
+export const rpProposal = meetingsProposal
 export const rpRegie = fieldOffice + '?vue=propositions'
 export const rpAttestationVersion = 'V5.1.01-18ans'
 export const organizerTerms = {
@@ -66,6 +66,26 @@ export async function rpAgenda(db: Db, account: string) {
     ORDER BY r.starts_at,e.event`, [account])
 }
 
+/** Agenda des rencontres réellement publiées, sans les brouillons, les projets en attente
+ * ni les informations pratiques réservées. Les cartons privés restent dans les invitations.
+ */
+export async function publishedMeetingAgenda(db:Db, actor:Actor) {
+  const guest=await activeGuest(db,actor)
+  if(!await adultForRp(db,actor.id))return null
+  return rows(db,`SELECT e.event,r.title,r.kind,r.invitation,r.starts_at,e.ends_at,e.public_place,
+      p.name AS organizer,v.image,v.content->>'format' AS modality,v.content->>'experience' AS experience,
+      e.audience,
+      EXISTS(SELECT FROM aura_meeting_seals s WHERE s.event=e.event AND s.issued_revision=e.revision AND s.approval IS NOT NULL AND NOT s.revoked) AS has_qr
+    FROM gn_events e JOIN social_receptions r ON r.id=e.event
+    JOIN LATERAL (SELECT sheet->>'nom' name FROM people WHERE account=r.host ORDER BY (state='actif') DESC,id LIMIT 1) p ON true
+    LEFT JOIN rp_event_editions_v51 v ON v.event=e.event AND v.state='published'
+    WHERE e.state='publié' AND e.ends_at>statement_timestamp() AND NOT r.cancelled
+      AND ((v.event IS NOT NULL AND e.audience='ouverte') OR
+        (NOT EXISTS(SELECT 1 FROM rp_event_editions_v51 x WHERE x.event=e.event)
+         AND (e.audience='ouverte' OR e.audience='maison' AND e.house_scope=$1)))
+    ORDER BY r.starts_at,e.event`,[guest.house])
+}
+
 export async function rpEventPictureVisible(db: Db, actor: Actor, image: string) {
   const guest = await one(db, 'SELECT id FROM people WHERE account=$1 AND state=\'actif\'', [actor.id])
   if (!guest || !await adultForRp(db, actor.id)) return null
@@ -97,7 +117,7 @@ async function notifyRpInterest(db: Db, event: string, body: string) {
 export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () => Promise<Buffer | null>) {
   const guest = await activeGuest(db, actor)
   await attest(db, actor, f)
-  if (f.operation === 'attester') return f.retour === rpProposal ? rpProposal : rpDesk
+  if (f.operation === 'attester') return f.retour === rpProposal || f.retour === '/contact?vue=proposer' ? rpProposal : rpDesk
   const event = uuid(f.rencontre)
   if (f.operation === 'participer' || f.operation === 'se-retirer') {
     await rpInterest(db, actor, event, f.operation)
@@ -118,6 +138,8 @@ export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () 
   requireThat(['brouillon','soumettre'].includes(f.operation), 'rendez-vous', 'Action inconnue.')
   requireThat(last?.state!=='submitted' && Number(f.version)===(last?.edition ?? 0),
     'rendez-vous', 'Cette proposition a changé ou attend déjà la décision de la Régie.')
+  const experience = encounterMode(f.experience || last?.content?.experience, f.format)
+  requireThat(!f.experience || validEncounterMode(f.experience,f.format),'rendez-vous','Choisissez un type compatible avec votre expérience de rencontre.')
   const format = field(f, 'modalite', 20)
   requireThat(['physique','en ligne','hybride'].includes(format), 'rendez-vous', 'Indiquez le mode de rencontre.')
   requireThat(['ouverte','cartons'].includes(f.portee), 'rendez-vous', 'Choisissez qui peut voir cette rencontre.')
@@ -140,7 +162,7 @@ export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () 
   const imageId = bytes ? (await one(db, 'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id', [actor.id, bytes]))!.id
     : f.retirer_image==='oui' ? null : last?.image ?? null
   if (!main) await createEvent(db, guest, fields, event)
-  const content = { fields, format, contact, kit, declarations, declarationVersion: rpAttestationVersion, links,
+  const content = { fields, experience, format, contact, kit, declarations, declarationVersion: rpAttestationVersion, links,
     start: values.start.toISOString(), end: values.end.toISOString() }
   const submitted = f.operation==='soumettre'
   if (last?.state==='draft') await db.query("UPDATE rp_event_editions_v51 SET state='superseded' WHERE event=$1 AND edition=$2", [event, last.edition])

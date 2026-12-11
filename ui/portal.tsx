@@ -221,8 +221,8 @@ export function Contact({ signedIn = false }: { signedIn?: boolean }) {
       <Panel title="Organiser une rencontre">
         <EditorialImage art={extraArt.contact}/>
         <p>Un conseil de Maison, un bal, un banquet… Soumettez votre invitation à la Régie pour la faire inscrire au calendrier.</p>
-        {signedIn ? <LinkBtn href="/contact?vue=proposer">Proposer un événement</LinkBtn> :
-          <LinkBtn href="/connexion?suite=%2Fcontact%3Fvue%3Dproposer">Se connecter pour proposer un événement</LinkBtn>}
+        {signedIn ? <LinkBtn href="/rencontres?vue=proposer">Proposer une rencontre</LinkBtn> :
+          <LinkBtn href="/connexion?suite=%2Frencontres%3Fvue%3Dproposer">Se connecter pour proposer une rencontre</LinkBtn>}
       </Panel>
     </div>
   </Page>

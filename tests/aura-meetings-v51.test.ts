@@ -53,7 +53,7 @@ async function approve(event: string, reward = 5) {
   return transaction(db => issueMeetingSeal(db, f.staff, event, request, reward))
 }
 
-test('L’organisateur sollicite la Régie, qui remet un seul QR au montant choisi', async () => {
+test('L’organisateur sollicite la Régie, qui remet un seul QR à 5 Aura', async () => {
   const event = await meeting()
   const demand = {requete:randomUUID(),operation:'sceau-demander',rencontre:event,projet:'Un salon et une lecture.'}
   await assert.rejects(transaction(db => encounterAction(db,f.member,demand)), {code:'aura_rencontre'})
@@ -65,14 +65,16 @@ test('L’organisateur sollicite la Régie, qui remet un seul QR au montant choi
   assert.ok(await one(pool(), "SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'Une demande de QR de présence%'", [f.staff.id]))
   await assert.rejects(transaction(db => issueMeetingSeal(db,f.lord,event,request.id,7)), {code:'mandat_absent'})
   await assert.rejects(transaction(db => issueMeetingSeal(db,f.staff,event,request.id,101)), {code:'aura_montant'})
-  const decision = {requete:randomUUID(),operation:'sceau-remettre',rencontre:event,demande:request.id,aura:'7'}
+  assert.equal(request.proposed_reward,5)
+  await assert.rejects(transaction(db => issueMeetingSeal(db,f.staff,event,request.id,7)), {code:'aura_montant'})
+  const decision = {requete:randomUUID(),operation:'sceau-remettre',rencontre:event,demande:request.id,aura:'5'}
   const destination = await transaction(db => encounterAction(db,f.staff,decision,true))
   assert.equal(await transaction(db => encounterAction(db,f.staff,decision,true)),destination)
   assert.equal((await meetingSealQueue(pool(),f.staff)).length,0)
   const first = (await hostSeal(pool(),f.lord,event))?.token
   assert.match(first,/^[A-Za-z0-9_-]{32}$/)
   assert.equal(await hostSeal(pool(),f.member,event),null)
-  assert.equal((await meetingSealPreview(pool(),f.member,first))?.reward,7)
+  assert.equal((await meetingSealPreview(pool(),f.member,first))?.reward,5)
   assert.equal((await meetingSealPreview(pool(),f.other,first)),null)
 })
 
@@ -88,7 +90,7 @@ test('Trois présences distinctes déclenchent un seul gain par personnage, y co
   assert.equal((await auraBalance(pool(),f.lord,f.lord.person))?.total,0)
   assert.equal(await claim(f.deputy,seal),'rewarded')
   for (const who of [f.lord,f.member,f.deputy]) {
-    assert.equal((await auraBalance(pool(),who,who.person))?.total,7)
+    assert.equal((await auraBalance(pool(),who,who.person))?.total,5)
     assert.equal(await claim(who,seal),'rewarded')
   }
   assert.equal((await rows(pool(),"SELECT id FROM eco_operations WHERE kind='aura-attribution' AND cycle=1")).length,3)
@@ -163,11 +165,15 @@ test('La réédition conserve le montant des scans et un ancien QR sans aval exi
     VALUES($1,$2,$3,5,3,1,'recette-antérieure',1)`, [event, legacyToken, f.lord.id])
   assert.equal((await hostSeal(pool(),f.lord,event))?.revoked,true)
   await assert.rejects(claim(f.lord,legacyToken), {code:'aura_sceau'})
-  const first = await approve(event,6)
+  const first = await approve(event)
+  // Simuler les conditions d’un sceau émis avant le barème fixe, sans modifier les présences.
+  await pool().query('UPDATE aura_meeting_seals SET reward=6 WHERE event=$1',[event])
   assert.equal(await claim(f.lord,first),'provisional')
   await transaction(db => revokeMeetingSeal(db,f.lord,event))
   const request = await submit(event)
   await assert.rejects(transaction(db => issueMeetingSeal(db,f.staff,event,request,7)), {code:'aura_montant'})
+  assert.equal((await meetingSealQueue(pool(),f.staff)).find(x=>x.event===event)?.proposed_reward,6)
+  await assert.rejects(transaction(db => issueMeetingSeal(db,f.staff,event,request,5)), {code:'aura_montant'})
   const next = await transaction(db => issueMeetingSeal(db,f.staff,event,request,6))
   assert.notEqual(first,next)
   assert.equal((await meetingSealPreview(pool(),f.lord,next))?.status,'provisional')

@@ -91,7 +91,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
   if (['recrutement', 'fondation'].includes(root)) return 'house'
   if (['institutions', 'gazette', 'actualite'].includes(root)) return 'court'
   if (root === 'carte' || root === 'decouvrir' && sub === 'campagne-de-ronce') return 'court'
-  if (root === 'rencontres') return 'court'
+  if (root === 'rencontres' || root === 'contact' && view === 'proposer') return 'court'
   if (['atlas', 'regles', 'bibliotheque'].includes(root)) return 'books'
   return 'off'
 }

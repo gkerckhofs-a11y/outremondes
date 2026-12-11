@@ -58,7 +58,7 @@ import { Canon } from '../../ui/canon'
 import { NobilityDesk } from '../../ui/nobility'
 import { Staff } from '../../ui/staff'
 import { DeathOffice } from '../../ui/aura-death'
-import { RpProposalPage, RpRegiePage } from '../../ui/rp-events'
+import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
   params: Promise<{ path?: string[] }>
@@ -91,7 +91,7 @@ export default async function Screen({ params, searchParams }: Props) {
     if (!a) {
       const suite = new URLSearchParams()
       for (const [k,v] of Object.entries(q)) {
-        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','page','origine','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset','collection'].includes(k))
+        if (['vue','salon','type','palais','chambre','dossier','onglet','etape','page','origine','q','rencontre','code','feuille','objet','offre','destinataire','expedition','formation','cycle','destination','systeme','monde','orbite','personne','ouvrage','edition','support','fiche','rayon','verset','collection','experience'].includes(k))
           suite.set(k,v.slice(0,220))
       }
       redirect((restricted ? legalDesk : '/connexion')+'?suite=' +
@@ -284,13 +284,20 @@ export default async function Screen({ params, searchParams }: Props) {
         return <AuthPage path={route} q={q} />
       case 'abonnements':
       case 'offres':return <OfferPage/>
+      case 'rencontres': {
+        if(id)notFound()
+        const who=privatePage()
+        if(q.vue==='proposer')return <RpProposalPage a={who} q={q}/>
+        if(q.vue && q.vue!=='avenir')notFound()
+        if(await economyTest(pool()) && await member(pool(),who.id))return <RpAgendaPage a={who}/>
+        return <Info path="rencontres"/>
+      }
       case 'gazette':
-      case 'rencontres':
       case 'confidentialite':
       case 'conditions':
       case 'securite':
         if (legalRecipe() && (route==='conditions' || route==='confidentialite')) return <LegalDocument slug={route}/>
-        return <Info path={route} encounterDesk={route==='rencontres' && !!a && !!await member(pool(),a.id) && await economyTest(pool())} />
+        return <Info path={route} />
       default:
         notFound()
     }
