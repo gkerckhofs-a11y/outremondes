@@ -114,11 +114,21 @@ try {
         await page.goto(base+'/')
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Les Complaintes d’Outreciel')
         await expect(page.locator('.portal-home h2')).toHaveText([
-          'Du banquet au Nexus', 'Le crépuscule de la Concorde',
+          'Note d’intention du GN', 'Du banquet au Nexus', 'Le crépuscule de la Concorde',
           'Quelle sera votre destinée ?', 'Sous quelle bannière marcherez-vous ?', 'Vos premiers pas dans l’Imperium',
         ])
         await expect(page.getByText('Un empire. Mille destinées. Une histoire à écrire.', { exact: true })).toBeVisible()
-        await expect(page.getByText(/Votre histoire ne s’arrête pas à la fin d’une rencontre|Lorsque la rencontre s’achève, l’aventure continue/)).toHaveCount(0)
+        await expect(page.getByText('Votre histoire ne s’arrête pas à la fin d’une rencontre', { exact: true })).toHaveCount(0)
+        const intent = page.locator('#note-intention')
+        await expect(intent.getByRole('heading', { level: 2 })).toHaveText('Note d’intention du GN')
+        await expect(intent.getByRole('heading', { level: 3 })).toHaveText([
+          'Une autre manière de vivre le jeu de rôle grandeur nature',
+          'Lorsque la rencontre s’achève, l’aventure continue',
+        ])
+        await expect(intent.getByRole('listitem')).toHaveCount(6)
+        await expect(intent).toContainText('Notre ambition est de privilégier une multitude de rencontres immersives, à taille humaine')
+        await expect(intent).toContainText('à la croisée de Fief et de Diplomacy')
+        await expect(intent).toContainText('Le jeu en ligne nourrit les rencontres. Les rencontres donnent vie au jeu en ligne.')
         const hero = page.locator('.portal-hero')
         await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toHaveAttribute('href', '/inscription')
         await expect(hero.getByRole('link', { name: 'Découvrir Outreciel' })).toHaveAttribute('href', '/decouvrir')
@@ -144,7 +154,9 @@ try {
         await loadImages(page)
         const art = await page.locator('.portal-home img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')))
         assert.equal(new Set(art).size, art.length, 'Une seule occurrence par illustration sur le portail')
-        await expect(page.locator('.portal-home')).not.toContainText(/\b(?:HRP|RP|GN)\b|hors[- ]jeu|personnage de démonstration/i)
+        for (const section of await page.locator('.portal-home > section:not(#note-intention)').all()) {
+          await expect(section).not.toContainText(/\b(?:HRP|RP|GN)\b|hors[- ]jeu|personnage de démonstration/i)
+        }
         await expect(page.locator('.portal-home img[src$="/terminal.webp"]')).toHaveCount(0)
         if (width === 375) {
           const zoom = await ctx.newCDPSession(page)
