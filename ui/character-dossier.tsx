@@ -29,8 +29,8 @@ const tabSymbols = ['♙', '✧', '◇', '✦', '♜', '⌘', '≡']
 
 async function recordedTitles(p: R) {
   return rows(pool(), `
-    SELECT t.house,t.act,t.ended_at,h.name,act.created_at,act.kind,act.details->>'rang' rank
-    FROM titles t JOIN acts act ON act.id=t.act AND act.house=t.house JOIN houses h ON h.id=t.house
+    SELECT t.house,t.act,t.ended_at,h.name,act.created_at,act.kind,CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy' AND t.ended_at IS NULL THEN coalesce(r.rank,act.details->>'rang') ELSE act.details->>'rang' END rank
+    FROM titles t JOIN acts act ON act.id=t.act AND act.house=t.house JOIN houses h ON h.id=t.house LEFT JOIN house_ranks_v54 r ON r.id=t.house
     WHERE t.person=$1 ORDER BY t.ended_at NULLS FIRST,act.created_at DESC,t.house
   `, [p.id])
 }
@@ -51,8 +51,8 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
     p.published ? one(db, publicPeople + ' AND p.id=$1', [p.id]) : null,
   ])
   const [aura, cycle] = await Promise.all([
-    member ? auraBalance(db, a, p.id) : null,
-    member && pilot ? latestCycle(db) : null,
+    !archived && p.state==='actif' ? auraBalance(db, a, p.id) : null,
+    !archived && p.state==='actif' && pilot ? latestCycle(db) : null,
   ])
   const credits = cycle ? await available(db, personalAccount(p.id), 'C') : null
   const title = titles.find(t => !t.ended_at && t.house === p.house)
