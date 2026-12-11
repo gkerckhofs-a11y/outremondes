@@ -29,7 +29,9 @@ export function libraryTabs(flags: NavFlags): NavItem[] {
     item('regles','Les Règles','/regles','⚖'),
     item('encyclopedie','Encyclopédie','/bibliotheque/wiki','✦'),
     item('archives','Archives','/bibliotheque/lignages','≡'),
-    ...(flags.oracle || flags.scriptures ? [item('oracle', flags.oracle ? 'L’Oracle' : 'Écrits sacrés', flags.oracle ? '/jeu/oracle' : '/bibliotheque/ecritures','✧')] : []),
+    // Le lien mène à la consultation ou à son diagnostic, jamais à une
+    // ouverture de droits. Il ne disparaît plus derrière les Écrits sacrés.
+    item('oracle','L’Oracle','/jeu/oracle','✧'),
   ]
 }
 export const libraryCollections = [
@@ -71,7 +73,8 @@ function libraryChildren(tab: string, flags: NavFlags): NavItem[] {
     case 'encyclopedie': return [item('wiki','Encyclopédie des compétences','/bibliotheque/wiki'),item('metiers','Métiers','/regles/metiers'),item('competences','Compétences','/regles/competences'),item('articles','Articles du Monde','/bibliotheque/articles')]
     case 'archives': return [item('lignages','Lignages','/bibliotheque/lignages'),item('armorial','Armorial','/bibliotheque/armorial'),item('complaintes','Complaintes','/bibliotheque/complaintes')]
     case 'oracle': return [
-      ...(flags.oracle ? [item('interroger','Interroger','/jeu/oracle'),item('recueil','Mon recueil','/jeu/oracle?vue=versets')] : []),
+      item('interroger','Interroger','/jeu/oracle'),
+      ...(flags.oracle ? [item('recueil','Mon recueil','/jeu/oracle?vue=versets')] : []),
       ...(flags.scriptures ? [item('ecritures','Saintes Écritures','/bibliotheque/ecritures')] : []),
       ...(flags.oracle ? [item('revelations','Livre des Révélations','/bibliotheque/revelations'),item('dossiers','Mes dossiers','/bibliotheque/revelations?vue=dossiers')] : []),
     ]
@@ -121,6 +124,8 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
     const items = libraryTabs(flags)
     // An inaccessible route must never gain access merely by being named in the navigation.
     if(!items.some(x=>x.id===current))current='accueil'
-    return {title:'Bibliothèque impériale',label:'Dans la Bibliothèque impériale',items,current,subLabel:current==='oracle'?'L’Oracle':'Dans cette collection',subItems:libraryChildren(current,flags),subCurrent}
+    const subItems=libraryChildren(current,flags)
+    if(current==='oracle' && !subItems.some(x=>x.id===subCurrent))subCurrent='interroger'
+    return {title:'Bibliothèque impériale',label:'Dans la Bibliothèque impériale',items,current,subLabel:current==='oracle'?'L’Oracle':'Dans cette collection',subItems,subCurrent}
   }
 }

@@ -58,6 +58,7 @@ import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
 import { NobilityDesk } from '../../ui/nobility'
 import { Staff } from '../../ui/staff'
+import { ImperialRegie } from '../../ui/imperial-regie'
 import { DeathOffice } from '../../ui/aura-death'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
@@ -221,6 +222,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='empereur'&&!third)return <ImperialRegie a={privatePage()} q={q}/>
         if (id === 'inscrits') {
           if (third) notFound()
           return <RegisteredAccounts a={privatePage()} q={q}/>
@@ -250,7 +252,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
-        return <Staff a={privatePage()} />
+        return <Staff a={privatePage()} q={q} />
       case 'aide':
         return <Help a={a} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
       case 'contact':

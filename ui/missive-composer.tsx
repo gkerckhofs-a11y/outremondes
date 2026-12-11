@@ -1,7 +1,8 @@
 'use client'
 
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { filterMissiveContacts, type MissiveContact } from '../lib/missive-directory'
+import { filterMissiveContacts, missiveProfileHref, type MissiveContact } from '../lib/missive-directory'
+import { MissiveAvatar } from './missive-avatar'
 
 const format=(n:number)=>n.toLocaleString('fr-BE')
 const maxCredits=2_147_483_647, maxAura=1_000_000
@@ -29,13 +30,29 @@ export function RecipientPicker({contacts,initial}:{contacts:MissiveContact[];in
         </select>
       </label>
     </div>
-    <label htmlFor={id+'-recipient'}>Choisir le destinataire
-      <select id={id+'-recipient'} name="destinataire" value={selected} onChange={e=>setSelected(e.target.value)}
-        required size={Math.min(6,Math.max(3,results.length+1))} aria-describedby={id+'-status'}>
-        <option value="" disabled>Sélectionnez un personnage…</option>
-        {results.map(c=><option key={c.account} value={c.account}>{c.name} · {c.houseName}{c.title?' · '+c.title:''}</option>)}
-      </select>
-    </label>
+    <p id={id+'-recipient'} className="missive-contact-label">Choisir le destinataire</p>
+    <div role="radiogroup" aria-labelledby={id+'-recipient'} aria-describedby={id+'-status'} aria-required="true">
+      <ul className="missive-contact-list">
+        {results.map(c=>{
+          const href=missiveProfileHref(c.profileId), inputId=id+'-'+c.account
+          const identity=<><MissiveAvatar portrait={href?c.portrait:null}/><span className="missive-contact-text">
+            <strong>{c.name}</strong><small>{[c.title,c.houseName].filter(Boolean).join(' · ')}</small>
+            {href && <small className="missive-profile-hint">Voir la fiche publique</small>}
+          </span></>
+          return <li key={c.account} className={'missive-contact'+(selected===c.account?' selected':'')}>
+            <label className="missive-contact-choice" htmlFor={inputId}>
+              <input id={inputId} type="radio" name="destinataire" value={c.account} checked={selected===c.account}
+                required onChange={()=>setSelected(c.account)} aria-label={'Choisir '+c.name+' · '+c.houseName}/>
+              <span>Choisir</span>
+            </label>
+            {href?<a className="missive-contact-identity" href={href} target="_blank" rel="noopener noreferrer"
+              aria-label={'Voir la fiche publique de '+c.name+' (nouvel onglet)'}>{identity}</a>
+              :<label className="missive-contact-identity" htmlFor={inputId}>{identity}</label>}
+          </li>
+        })}
+      </ul>
+    </div>
+    {selected && <p className="missive-selection" role="status">Destinataire sélectionné : <strong>{contacts.find(c=>c.account===selected)?.name}</strong></p>}
     <small>Les personnages joueurs actifs de toutes les Maisons sont joignables, même si leur fiche n’est pas publiée.</small>
     <p id={id+'-status'} className="missive-contact-status" role="status">{results.length
       ? results.length+' personnage'+(results.length===1?'':'s')+' disponible'+(results.length===1?'':'s')
@@ -57,9 +74,11 @@ export function MissiveComposer({document,contacts,initial,creditsAvailable,cred
     if(busy.current)return
     if(!amountsValid){setError('Vérifiez les montants et vos soldes disponibles.');return}
     const form=event.currentTarget
+    const values=new FormData(form)
+    if(!values.get('destinataire')){setError('Choisissez un destinataire dans l’annuaire.');return}
     busy.current=true;setSending(true);setError('')
     try {
-      const result=await fetch(form.action,{method:'POST',headers:{accept:'application/json'},body:new FormData(form)})
+      const result=await fetch(form.action,{method:'POST',headers:{accept:'application/json'},body:values})
       const data=await result.json()
       if(!result.ok || !data.ok) {setError(typeof data.message==='string'?data.message:'La missive n’a pas pu être envoyée.');return}
       const destination=typeof data.destination==='string' && data.destination.startsWith('/jeu/correspondances?onglet=envoyees')

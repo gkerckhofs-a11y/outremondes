@@ -2,15 +2,14 @@ import { currentSanctuaryNotice, oraclePreference, sanctuaryGeminiConfig } from 
 import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
 import { rooms } from '../lib/court'
 import { randomUUID } from 'node:crypto'
-import { notFound } from 'next/navigation'
 import { pool, type Actor } from '../lib/db'
-import { oraclePath, oraclePreview, oracleReader, oracleRecueil } from '../lib/oracle-recipe'
+import { oracleAccess, oracleAccessNotices, oraclePath, oraclePreview, oracleRecueil } from '../lib/oracle-recipe'
 import { oracleTransmissible } from '../lib/oracle-recipe'
 import { oracleSuggestions } from '../lib/oracle-voice'
 import { oracleComposedByAI } from '../lib/oracle-voice-style'
 import { OracleVerse } from './oracle-verse'
 import { revelationsPath } from '../lib/oracle-revelations'
-import { Btn, Form, Page, Panel, type Search } from './shared'
+import { Btn, Form, LinkBtn, Page, Panel, type Search } from './shared'
 
 const paths = [
   ['Couronne et institutions', ['couronne', 'imperium']],
@@ -30,8 +29,21 @@ const suggestions = {
 
 export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
-  const reader = await oracleReader(db,a)
-  if (!reader) notFound()
+  const access = await oracleAccess(db,a)
+  if (access.status!=='ouvert') {
+    const notice=oracleAccessNotices[access.status]
+    return <Page title="L’Oracle" kicker="Au cœur du Nexus" room={rooms.oracle}>
+      <Panel title={notice.title} id="oracle-acces">
+        <p role="status">{notice.text}</p>
+        <p>Aucun métier, titre de noblesse ou mandat religieux particulier n’est requis pour un personnage joueur admissible.</p>
+        <div className="actions">
+          <LinkBtn href={notice.href}>{notice.action}</LinkBtn>
+          {process.env.OUTRECIEL_V51_EDITORIAL==='1' && <LinkBtn quiet href="/bibliotheque/ecritures">Lire les Saintes Écritures</LinkBtn>}
+        </div>
+      </Panel>
+    </Page>
+  }
+  const reader=access.reader
   const suggestion = Object.hasOwn(suggestions,q.question)
     ? suggestions[q.question as keyof typeof suggestions] : ''
   const collection = q.vue==='versets'

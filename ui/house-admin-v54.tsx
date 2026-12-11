@@ -3,7 +3,7 @@ import { foundingHouses, foundingRefs, houseLeader, launchMode, localMandates } 
 import { catalogue } from '../lib/catalogue'
 import { rankLabel } from '../lib/identity'
 import { Btn, Empty, Form, Input, Panel, Select, type R } from './shared'
-const back='/jeu/ma-maison?onglet=gestion'
+const back='/jeu/ma-maison?onglet=compagnons'
 const labels:Record<string,string>={recruter:'Recruteur',hommage:'Mandataire des hommages',conseiller:'Conseiller',intendance:'Intendant',héraut:'Héraut'}
 export async function LaunchPanel({a}:{a:Actor}) {
   const db=pool(),mode=await launchMode(db)
@@ -28,8 +28,9 @@ export async function LaunchPanel({a}:{a:Actor}) {
 }
 export async function HouseAdministration({a,h}:{a:Actor;h:R}) {
   const db=pool(),leader=await houseLeader(db,a,h.id)
-  if(!leader || await launchMode(db)==='legacy') return null
-  const rank=await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id])
+  if(!leader) return null
+  const modern=await launchMode(db)!=='legacy'
+  const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
   const members=await rows(db,`SELECT p.id,p.account,p.state,p.sheet->>'nom' name,p.profession,a.alias,
     ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=$1 ORDER BY m.role) roles,
     ARRAY(SELECT n.label FROM house_honours_v54 n WHERE n.house=$1 AND n.person=p.id ORDER BY n.label) honours,
@@ -44,7 +45,8 @@ export async function HouseAdministration({a,h}:{a:Actor;h:R}) {
       <Select name="ouvert" label="Candidatures et invitations" items={[[ 'oui','Ouvertes'],['non','Fermées']]} value={h.open?'oui':'non'} required/><Btn>Enregistrer</Btn>
     </Form>
     <p><a href="/recrutement">Traiter les candidatures et gérer les hommages</a> · <a href="/jeu/ma-maison?onglet=guerre&salon=etat-major">Nommer les officiers</a> · <a href="/jeu/fiscalite">Mandats fiscaux</a> · <a href="/jeu/ma-maison?onglet=vassalite">Vassalité</a></p>
-    {h.open&&<Form action="inviter" back={back} values={{maison:h.id}}>
+    {!modern&&<p>Les mandats et distinctions internes sont disponibles. Les exclusions et les nouvelles règles féodales restent réservées à la campagne V5.4.</p>}
+    {modern&&h.open&&<Form action="inviter" back={back} values={{maison:h.id}}>
       <Input type="email" name="email" label="Adresse du joueur (facultative)"/>
       <Select name="metier" label="Métier proposé" items={catalogue.jobs.map(j=>[j.id,j.name])} empty="Libre"/>
       <Select name="mandat" label="Mandat interne proposé" items={localMandates.map(r=>[r,labels[r]])} empty="Aucun"/>
@@ -60,7 +62,7 @@ export async function HouseAdministration({a,h}:{a:Actor;h:R}) {
         <Btn choice="accorder">Accorder</Btn><Btn choice="retirer" quiet>Révoquer</Btn></Form>
         <Form action="maison-v54" back={back} values={{operation:'honneur',maison:h.id,compte:p.account}}>
           <Input name="label" label="Distinction honorifique" max={80} required/><Btn choice="accorder">Accorder</Btn><Btn choice="retirer" quiet>Retirer</Btn></Form></>}
-      {!p.leader&&<Form action="maison-v54" back={back} values={{operation:'exclure',maison:h.id,compte:p.account}}>
+      {modern&&!p.leader&&<Form action="maison-v54" back={back} values={{operation:'exclure',maison:h.id,compte:p.account}}>
         <Input name="motif" label="Motif communiqué au joueur" max={1000} required/>
         <label><input name="confirmer" type="checkbox" value="oui" required/> Exclure ce membre sans supprimer son personnage ni ses biens.</label>
         <Btn quiet>Exclure de la Maison</Btn></Form>}

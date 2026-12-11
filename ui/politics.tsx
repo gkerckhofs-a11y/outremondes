@@ -25,6 +25,9 @@ import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { MissiveComposer, RecipientPicker } from './missive-composer'
+import { MissiveAvatar } from './missive-avatar'
+import { missiveProfileHref } from '../lib/missive-directory'
+import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { auraPollOutcome, auraPollPolicy, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
 import { auraBalance } from '../lib/aura'
 
@@ -52,9 +55,34 @@ function TextForm({kind,houses=[],previous}:{kind:'alliance'|'loi';houses?:R[];p
     <Btn>{previous?'Soumettre la nouvelle version':kind==='alliance'?'Proposer le traité':'Soumettre le projet pour examen'}</Btn>
   </Command>
 }
+export function MissiveMessageHeader({message:x,account}:{message:R;account:string}) {
+  const sent=x.author===account, concealed=!sent && x.masked
+  const name=sent?x.to_name||'Destinataire':x.sender||'Correspondant'
+  // Defense in depth: no real identity or route from a masked incoming letter,
+  // even if its projection were accidentally widened in a future change.
+  const href=concealed?null:missiveProfileHref(x.correspondent_profile)
+  const title=!concealed && x.correspondent_title_house
+    ? recognizedHouseTitle(x.correspondent_title_house,x.correspondent_title_act,x.correspondent_title_rank):null
+  const identity=<><MissiveAvatar portrait={href?x.correspondent_portrait:null}/><span className="missive-contact-text">
+    <strong>{name}</strong>
+    {!concealed && (title||x.correspondent_house) && <small>{[title,x.correspondent_house].filter(Boolean).join(' · ')}</small>}
+    {href && <small className="missive-profile-hint">Consulter la fiche publique</small>}
+    {concealed && <small>Identité sous couverture</small>}
+  </span></>
+  return <header className="missive-identity">
+    <div>
+      <small className="missive-direction">{sent?'À':'De'} · {when(x.created_at)}</small>
+      {href?<a href={href} className="missive-contact-identity" aria-label={'Consulter la fiche publique de '+name}>{identity}</a>
+        :<div className="missive-contact-identity">{identity}</div>}
+    </div>
+    {!sent && !concealed && x.reply_account && <LinkBtn quiet href={'/jeu/correspondances?onglet=rediger&destinataire='+encodeURIComponent(x.reply_account)}>
+      <span aria-hidden="true">↩ </span> Répondre
+    </LinkBtn>}
+  </header>
+}
 function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>;creditCycle?:number}) {
   return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
-    <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
+    {view==='lettre'?<MissiveMessageHeader message={x} account={account}/>:<small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>}
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
     {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
     {view === 'lettre' && x.possession_trade && !x.credit_gift && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
@@ -283,10 +311,10 @@ export async function PoliticalOffice({a}:{a:Actor}) {
   const people=records(await rows(db,memberSql+' ORDER BY name'),'account','name')
   const seats=await rows(db,"SELECT s.*,p.sheet->>'nom' name FROM political_seats s LEFT JOIN people p ON p.account=s.holder ORDER BY s.chamber,s.seat")
   const back='/regie/politique'
-  return <Page title="Régie politique" kicker="Mandats et contrôle technique"><a href="/regie">← Régie de l’Imperium</a>
+  return <Page title="Régie politique" kicker="Mandats et contrôle technique"><p><a href="/regie">← Régie de l’Imperium</a> · <a href="/regie/empereur">Administration de l’Empereur</a></p>
     <GuardAuthorizationOffice a={a}/>
     <Panel title="Signalements à examiner">{(await rows(db,`SELECT r.id,r.reason,m.title,m.body FROM social_reports r JOIN political_messages m ON m.id=r.message WHERE r.decision IS NULL ORDER BY r.created_at`)).map(r=><article key={r.id}><h3>{r.title}</h3><p>{r.body}</p><p>Motif · {r.reason}</p><Form action="social" back={back} values={{operation:'modérer',id:r.id}}><Area name="motif" label="Motif de la décision" required/><div className="actions"><Btn choice="masquer">Masquer le message</Btn><Btn quiet choice="classer">Classer le signalement</Btn></div></Form></article>)}</Panel>
-    <Panel title="Textes soumis au contrôle">{(await rows(db,"SELECT * FROM political_texts WHERE state='contrôle' ORDER BY created_at")).map(d=><article key={d.id}>
+    <Panel title="Textes soumis au contrôle">{(await rows(db,"SELECT * FROM political_texts WHERE state='contrôle' AND kind<>'nomination' ORDER BY created_at")).map(d=><article key={d.id}>
       <h3>{d.title} · v{d.version}</h3><p className="political-prose">{d.body}</p><Command op="examiner" id={d.id} back={back}><Area name="motif" label="Motif de la décision technique" required/><div className="actions"><Btn choice="recevoir">Ouvrir les sept jours de débat</Btn><Btn choice="refuser" quiet>Renvoyer le texte</Btn></div></Command></article>)}</Panel>
     <Panel title="Représentation des chambres"><ul>{seats.map(s=><li key={s.seat}>{label(s.chamber)} · {label(s.seat)} · {s.name||'vacant'}</li>)}</ul>
       <Command op="siège" back={back}><Select name="siege" label="Siège" items={seats.map(s=>[s.seat,label(s.chamber)+' · '+label(s.seat)])} required/>

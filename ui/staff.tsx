@@ -11,9 +11,11 @@ import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
 import { allowed, audit, one, pool, rows, type Actor } from '../lib/db'
 import { illustrationMandate } from '../lib/wiki'
-import { Form, Input, Area, Select, Btn, Page, Panel, Empty } from './shared'
+import { Form, Input, Area, Select, Btn, Page, Panel, Empty, LinkBtn, type Search } from './shared'
 const back = '/regie'
-export async function Staff({ a }: { a: Actor }) {
+export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
+  const view=['joueurs','maisons','campagne','technique','archives','support'].includes(q.vue)?q.vue:''
+  const show=(section:string)=>!view||view===section
   const db = pool(),
     reg = await allowed(db, a, 'régie'),
     support = await allowed(db, a, 'support'),
@@ -122,37 +124,55 @@ export async function Staff({ a }: { a: Actor }) {
     : []
   return (
     <Page title="Régie de l’Imperium" kicker="Administration">
-      <nav className="subnav">
-        {(reg || accounts) && <a href="/regie/inscrits">Gestion des inscrits</a>}
-        {reg && (
-          <>
-            <a href="#fiches">Fiches ({sheets.length})</a>
-            <a href="#fondations">
-              Fondations ({houses.filter((h) => h.state === 'soumis').length})
-            </a>
-            <a href="#fiefs">Fiefs</a>
-            <a href="#mandats">Mandats</a>
-            <a href="#actes">Actes</a>
-            <a href="/regie/casting">Régie du casting</a>
-            <a href="/regie/politique">Régie politique</a>
-            {await auraEnabled(db) && <a href="/regie/nexus">Décès et Nexus</a>}
-            <a href="/regie/confins">Forces des confins</a>
-            {await economyTest(db) && <><a href="/regie/pilote">Suivi du pilote</a><a href="/regie/economie">Régie économique</a><a href="/regie/guerres">Régie des guerres</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/rencontres">Régie des rencontres</a></>}
-            <a href="/regie/noblesse">Registre de la noblesse</a>
-            <a href="#journal">Journal</a>
-          </>
-        )}
-        {(await allowed(db,a,'canon') || await allowed(db,a,'éditer','arts')) && <a href="/regie/actualite">Actualité et Complaintes</a>}
-        {await allowed(db,a,'modération') && <a href="/regie/rumeurs">Modération des rumeurs</a>}
-        {(await allowed(db, a, 'canon')) && <a href="/regie/editions">Ouvrages publics</a>}
-        {await allowed(db,a,'régie') && await oracleEnabled(db) && <a href={oracleBudgetPath}>Régie de l’Oracle</a>}
-        {edit && <a href="/bibliotheque/contribuer">Relecture éditoriale</a>}
-        {support && <a href="#aide">Aide ({tickets.filter((t) => !t.reply).length})</a>}
-      </nav>
+      <section className="regie-dashboard" aria-label="Tableau de bord de la Régie">
+        {reg && <div className="regie-priority">
+          <div><h2>Actions prioritaires</h2><p>Accès immédiat aux commandes de la campagne.</p></div>
+          <div className="actions">
+            <LinkBtn href="/regie/empereur">Administration de l’Empereur</LinkBtn>
+            <LinkBtn href="/regie/inscrits" quiet>Gestion des inscrits</LinkBtn>
+            <LinkBtn href="/regie?vue=joueurs#fiches" quiet>Fiches à examiner ({sheets.length})</LinkBtn>
+            <LinkBtn href="/regie?vue=maisons#fondations" quiet>Fondations ({houses.filter(h=>h.state==='soumis').length})</LinkBtn>
+          </div>
+        </div>}
+        <nav className="regie-dashboard-grid" aria-label="Domaines de gestion">
+          {(reg||accounts||mod)&&<section className="regie-domain"><h3>Joueurs et personnages</h3>
+            {(reg||accounts)&&<a href="/regie/inscrits">Gestion des inscrits</a>}
+            {reg&&<><a href="/regie?vue=joueurs#fiches">Fiches à examiner ({sheets.length})</a><a href="/regie/casting">Casting et rôles</a>{await auraEnabled(db)&&<a href="/regie/nexus">Décès, Nexus et Aura</a>}</>}
+            {(accounts||mod)&&<a href="/regie?vue=joueurs#comptes">Comptes et modération</a>}
+          </section>}
+          {reg&&<><section className="regie-domain"><h3>Maisons et lignages</h3>
+            <a href="/regie?vue=maisons#fondations">Fondations et reconnaissance</a><a href="/regie?vue=maisons#fiefs">Fiefs et blasons</a>
+            <a href="/regie/noblesse">Registre de la noblesse</a><a href="/regie/lignages">Recherche généalogique</a>
+            <a href="/regie?vue=maisons#familles">Liens familiaux</a><a href="/regie/inscrits">Mandats des membres</a>
+          </section><section className="regie-domain"><h3>Imperium et institutions</h3>
+            <a href="/regie/empereur">Administration de l’Empereur</a><a href="/regie/politique">Chambres et contrôle des lois</a>
+            <a href="/regie?vue=campagne#campagne-v54">Phase de lancement et six duchés</a><a href="/regie?vue=archives#actes">Registre des actes</a>
+          </section>
+          {await economyTest(db)&&<section className="regie-domain"><h3>Stratégie et économie</h3>
+            <a href="/regie/pilote">Suivi des cycles</a><a href="/regie/economie">Économie des Maisons</a><a href="/regie/economie-individuelle">Économie individuelle</a>
+            <a href="/regie/guerres">Guerres et commandements</a><a href="/regie/table-de-guerre">Carte stratégique</a><a href="/regie/fiscalite">Fiscalité</a><a href="/regie/exploration">Exploration</a><a href="/regie/confins">Forces des confins</a>
+          </section>}
+          {await economyTest(db)&&<section className="regie-domain"><h3>Animation et métiers</h3>
+            <a href="/regie/rencontres">Rencontres et missions</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/possessions">Possessions</a><a href="/regie/ateliers">Ateliers</a>
+          </section>}</>}
+          {(edit||mod||reg||await allowed(db,a,'canon')||await allowed(db,a,'éditer','arts'))&&<section className="regie-domain"><h3>Univers et publications</h3>
+            {(await allowed(db,a,'canon')||await allowed(db,a,'éditer','arts'))&&<a href="/regie/actualite">Actualité et Complaintes</a>}
+            {await allowed(db,a,'canon')&&<a href="/regie/editions">Ouvrages publics</a>}
+            {mod&&<a href="/regie/rumeurs">Modération des rumeurs</a>}
+            {edit&&<a href="/bibliotheque/contribuer">Relecture éditoriale</a>}
+            {reg&&await oracleEnabled(db)&&<><a href={oracleBudgetPath}>Oracle : budget et diagnostic</a><a href="/regie/revelations">Livre des Révélations</a></>}
+          </section>}
+          {(reg||support)&&<section className="regie-domain"><h3>Organisation et technique</h3>
+            {reg&&<><a href="/regie?vue=technique#mandats">Accès techniques et mandats</a><a href="/regie?vue=archives#journal">Journal de la campagne</a></>}
+            {support&&<a href="/regie?vue=support#aide">Aide ({tickets.filter(t=>!t.reply).length+publicTickets.filter(t=>!t.reply).length})</a>}
+          </section>}
+        </nav>
+        {view&&<p><a href="/regie">Afficher tous les dossiers de la Régie</a></p>}
+      </section>
       {reg && (
         <>
-          <section id="campagne-v54"><LaunchPanel a={a}/></section>
-          <section id="fiches">
+          {show('campagne')&&<section id="campagne-v54"><LaunchPanel a={a}/></section>}
+          {show('joueurs')&&<section id="fiches">
             <Panel title="Fiches à examiner">
               {await economyTest(db) && await auraEnabled(db) &&
                 <p><a href="/regie/nexus?vue=attribution#attribution">Fiches administratives actives et attributions d’Aura</a></p>}
@@ -187,8 +207,8 @@ export async function Staff({ a }: { a: Actor }) {
                 </details>
               ))}
             </Panel>
-          </section>
-          <section id="fondations">
+          </section>}
+          {show('maisons')&&<><section id="fondations">
             <Panel title="Fondations à reconnaître">
               {houses.filter((h) => h.state === 'soumis').length === 0 && (
                 <Empty>Aucun dossier soumis.</Empty>
@@ -319,7 +339,7 @@ export async function Staff({ a }: { a: Actor }) {
               </details>
             </Panel>
           </section>
-          <Panel title="Liens familiaux et personnages historiques">
+          <Panel id="familles" title="Liens familiaux et personnages historiques">
             <a href="/jeu/registre">Accords des Maisons, archives et recours</a>
             {links.map((l) => (
               <Form
@@ -350,8 +370,8 @@ export async function Staff({ a }: { a: Actor }) {
                 <Btn choice="historique">Inscrire au lignage</Btn>
               </Form>
             </details>
-          </Panel>
-          <section id="mandats">
+          </Panel></>}
+          {show('technique')&&<section id="mandats">
             <Panel title="Accueil et mandats">
               <details className="record">
                 <summary>Droits d’administration</summary>
@@ -475,11 +495,11 @@ export async function Staff({ a }: { a: Actor }) {
                 )}
               </details>
             </Panel>
-          </section>
+          </section>}
         </>
       )}
-      {(accounts || mod) && (
-        <Panel title="Comptes et parcours">
+      {(accounts || mod) && show('joueurs') && (
+        <Panel id="comptes" title="Comptes et parcours">
           {indicator && (
             <dl className="facts">
               {Object.entries({
@@ -565,7 +585,7 @@ export async function Staff({ a }: { a: Actor }) {
           )}
         </Panel>
       )}
-      {support && (
+      {support && show('support') && (
         <section id="aide">
           <Panel title="Accompagnement et signalements">
             {!tickets.length && !publicTickets.length && <Empty>Aucune demande.</Empty>}
@@ -599,7 +619,7 @@ export async function Staff({ a }: { a: Actor }) {
           </Panel>
         </section>
       )}
-      {reg && (
+      {reg && show('archives') && (
         <section id="actes">
           <Panel title="Registre des actes">
             {!acts.length && <Empty>Aucun acte enregistré.</Empty>}
@@ -648,7 +668,7 @@ export async function Staff({ a }: { a: Actor }) {
           </Panel>
         </section>
       )}
-      {reg && (
+      {reg && show('archives') && (
         <section id="journal">
           <Panel title="Journal de la campagne">
             <details>

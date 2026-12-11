@@ -150,12 +150,14 @@ async function Identity({ a, p }: { a: Actor; p: R }) {
 async function Dignities({ a, p }: { a: Actor; p: R }) {
   const db = pool()
   const [government, religious, economy] = await Promise.all([imperialRecipe(db), souffleEnabled(db), economyTest(db)])
-  const [titles, appointments, commissions, offices, knight] = await Promise.all([
+  const [titles, appointments, commissions, offices, knight, dignitaries, honours] = await Promise.all([
     recordedTitles(p),
     government ? rows(db, 'SELECT document,office,state,started_at,ended_at FROM imperial_appointments WHERE nominee=$1 AND nominee_account=$2 ORDER BY ended_at NULLS FIRST,started_at DESC', [p.id,a.id]) : [],
     government ? rows(db, 'SELECT * FROM ('+commissionSql+') c WHERE c.candidate=$1 AND c.candidate_account=$2 ORDER BY c.created_at DESC', [p.id,a.id]) : [],
     religious ? ownSouffleOffices(db,p.id) : [],
     economy ? one(db, 'SELECT k.chapter,k.act,a.signed_at FROM pro_knights k JOIN nobility_acts a ON a.id=k.act WHERE k.person=$1', [p.id]) : null,
+    rows(db,'SELECT id,label,kind,granted_at,ended_at FROM imperial_dignities_v541 WHERE person=$1 ORDER BY granted_at DESC',[p.id]),
+    rows(db,'SELECT n.house,n.label,n.awarded_at,h.name FROM house_honours_v54 n JOIN houses h ON h.id=n.house WHERE n.person=$1',[p.id]),
   ])
   type Dignity = { key: string; label: string; from?: Date; until?: Date; status: string; active: boolean }
   const register: Dignity[] = [
@@ -167,6 +169,9 @@ async function Dignities({ a, p }: { a: Actor; p: R }) {
       status:c.active?'En fonction':c.closure || (c.published_at?'Publié':c.accepted_at?'Accepté':'Proposé'), active:c.active })),
     ...offices.map(o=>({ key:o.id, label:o.role+' · '+o.tradition+' · '+o.place, from:o.accepted_at, until:o.ended_at,
       status:o.expired?'Échu':o.state, active:o.state==='active'&&!o.expired })),
+    ...dignitaries.map(d=>({key:d.id,label:d.label+(d.kind==='distinction'?' · Distinction impériale':d.kind==='mission'?' · Mission impériale':' · Cour des Sceaux'),
+      from:d.granted_at,until:d.ended_at,status:d.ended_at?'Terminée':'En vigueur',active:!d.ended_at})),
+    ...honours.map(d=>({key:d.house+'/'+d.label,label:d.label+' · Maison '+d.name,from:d.awarded_at,status:'Distinction interne',active:true})),
   ]
   if (knight) register.push({key:knight.act,label:rankLabel('CHEVALIER',p.sheet.formeAdresse)+' · '+knight.chapter,
     from:knight.signed_at,status:'Investiture reconnue',active:true})

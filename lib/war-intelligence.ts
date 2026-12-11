@@ -97,8 +97,32 @@ export const letterMessages = `SELECT msg.id,msg.recipient,msg.title,msg.body,ms
     OR (b.contact=msg.author AND b.owner=msg.recipient)) AS credit_gift_contact,
   CASE WHEN x.signature IS NULL OR msg.author=$1 THEN msg.author END AS author,
   coalesce(x.signature,p.sheet->>'nom') sender,t.sheet->>'nom' to_name,trade.id possession_trade,x.signature IS NOT NULL AS masked,
+  -- c is the other party only; incoming reports under cover have NO c row.
+  -- No portrait, house, title, profile ID or reply target may identify them.
+  CASE WHEN ch.state IN ('historique','reconnu') THEN ch.name END AS correspondent_house,
+  CASE WHEN ct.person IS NOT NULL AND ch.state IN ('historique','reconnu') THEN c.house END AS correspondent_title_house,
+  CASE WHEN ct.person IS NOT NULL AND ch.state IN ('historique','reconnu') THEN ca.kind END AS correspondent_title_act,
+  CASE WHEN ct.person IS NOT NULL AND ch.state IN ('historique','reconnu') THEN
+    CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy'
+      THEN coalesce(fr.rank,ca.details->>'rang') ELSE ca.details->>'rang' END
+  END AS correspondent_title_rank,
+  CASE WHEN c.published AND ch.listed AND ch.state IN ('historique','reconnu')
+    AND c.state IN ('actif','historique','distribution') THEN c.id END AS correspondent_profile,
+  CASE WHEN c.published AND ch.listed AND ch.state IN ('historique','reconnu')
+    AND c.state IN ('actif','historique','distribution') THEN c.sheet->>'portrait' END AS correspondent_portrait,
+  CASE WHEN msg.recipient=$1 AND c.account<>$1 AND c.state='actif' AND ch.state IN ('historique','reconnu')
+    AND EXISTS(SELECT 1 FROM accounts a JOIN seats s ON s.account=a.id AND s.house=c.house
+      WHERE a.id=c.account AND a.kind<>'npc' AND a.verified AND NOT a.suspended AND s.state='actif')
+    AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$1 AND b.contact=c.account)
+      OR (b.contact=$1 AND b.owner=c.account))
+    THEN c.account END AS reply_account,
   EXISTS(SELECT FROM war_dispatch_blocks b WHERE b.recipient=t.id AND b.agent=p.id) AS cover_blocked
   FROM political_messages msg JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient
   LEFT JOIN war_dispatches x ON x.message=msg.id LEFT JOIN possession_trades trade ON trade.message=msg.id
   LEFT JOIN aura_gifts gift ON gift.message=msg.id
+  LEFT JOIN people c ON c.id=CASE WHEN msg.author=$1 THEN t.id WHEN x.signature IS NULL THEN p.id END
+  LEFT JOIN houses ch ON ch.id=c.house
+  LEFT JOIN titles ct ON ct.person=c.id AND ct.house=c.house AND ct.ended_at IS NULL
+  LEFT JOIN acts ca ON ca.id=ct.act AND ca.house=ct.house
+  LEFT JOIN house_ranks_v54 fr ON fr.id=ct.house
   WHERE NOT msg.hidden AND msg.recipient IS NOT NULL AND (msg.author=$1 OR msg.recipient=$1) ORDER BY msg.created_at DESC`

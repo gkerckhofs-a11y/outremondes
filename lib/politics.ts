@@ -28,15 +28,19 @@ export async function missiveContacts(db: Db, actor: Actor, _house?: string): Pr
   if (!await member(db,actor.id)) return []
   const contacts=await rows<MissiveContact & {lord:boolean;titleAct:string|null;titleRank:string|null}>(db,
     `SELECT m.account,m.name,h.name AS "houseName",m.house,m.lord,ta.kind AS "titleAct",
+      CASE WHEN p.published AND h.listed THEN p.id END AS "profileId",
+      CASE WHEN p.published AND h.listed THEN p.sheet->>'portrait' END AS portrait,
       CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy'
         THEN coalesce(fr.rank,ta.details->>'rang') ELSE ta.details->>'rang' END AS "titleRank"
       FROM (${memberSql}${missiveEligibility}) m JOIN houses h ON h.id=m.house
+      JOIN people p ON p.id=m.person
       LEFT JOIN titles t ON t.person=m.person AND t.house=m.house AND t.ended_at IS NULL
       LEFT JOIN acts ta ON ta.id=t.act AND ta.house=t.house
       LEFT JOIN house_ranks_v54 fr ON fr.id=t.house
       ORDER BY m.name,h.name,m.account`,[actor.id])
   return contacts.map(c=>({account:c.account,name:c.name,house:c.house,houseName:c.houseName,
-    title:c.lord?recognizedHouseTitle(c.house,c.titleAct,c.titleRank):null}))
+    title:c.lord?recognizedHouseTitle(c.house,c.titleAct,c.titleRank):null,
+    profileId:c.profileId??null,portrait:c.profileId?c.portrait??null:null}))
 }
 export const totals = `SELECT count(*)::int registered,count(ballot)::int turnout,
   count(*) FILTER(WHERE ballot='pour')::int yes,count(*) FILTER(WHERE ballot='contre')::int no,
