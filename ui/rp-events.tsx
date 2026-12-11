@@ -223,7 +223,7 @@ export async function RpAgendaPage({a}: {a:Actor}) {
           <div className="meeting-agenda-body">
             <p className="meeting-date">{clock(event.starts_at)} – {clock(event.ends_at)}</p>
             <h3><a href={eventUrl(event.event)}>{event.title}</a></h3>
-            <p className="meta">{formatLabel(event.kind)} · {event.organizer}{event.audience==='maison'?' · Réservé à ma Maison':''}</p>
+            <p className="meta">{event.experience&&encounterModeLabels[encounterMode(event.experience,event.kind)]+' · '}{formatLabel(event.kind)} · {event.organizer}{event.audience==='maison'?' · Réservé à ma Maison':''}</p>
             {(event.public_place || event.modality) && <p>{[event.public_place,event.modality].filter(Boolean).join(' · ')}</p>}
             <p>{event.invitation.slice(0,240)}{event.invitation.length>240?'…':''}</p>
             {event.has_qr && <p className="meta">Sceau de résonance prévu</p>}
@@ -274,7 +274,7 @@ export async function RpRegiePage({a,q}: {a:Actor;q:Search}) {
     {!proposals.length && <Empty>Aucune proposition à afficher.</Empty>}
     {proposals.map(item=><Panel key={item.event+'/'+item.edition} title={item.content.fields.titre}>
       <p>{item.cancelled?'Annulé':states[item.state]} · {item.organizer} · {clock(item.content.start)} – {clock(item.content.end)}</p>
-      <p>{item.content.fields.portee==='ouverte'?'Agenda des membres':'Sur invitation'} · {item.content.format} · {item.content.fields.lieu}</p>
+      <p>{item.content.experience&&encounterModeLabels[encounterMode(item.content.experience,item.content.fields.format)]+' · '}{item.content.fields.portee==='ouverte'?'Agenda des membres':'Sur invitation'} · {item.content.format} · {item.content.fields.lieu}</p>
       {item.image && <img className="possession-picture" alt="" src={'/media/'+item.image}/>}
       <p className="political-prose">{item.content.fields.texte}</p>
       <UsefulLinks links={item.content.links}/>
