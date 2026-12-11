@@ -85,7 +85,6 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
     if (['rumeurs', 'encheres'].includes(sub)) return 'court'
     return 'person'
   }
-  if (root === 'maisons' && sub === ownHouse && (!child || child === 'lignage')) return 'house'
   if (['personnage', 'personnages'].includes(root)) return 'person'
   if (root === 'maisons' && child === 'lignage') return 'books'
   if (root === 'maisons' || root === 'casting') return 'court'
