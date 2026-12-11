@@ -53,10 +53,6 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
   const auraReady = recipe && await auraEnabled(db)
   return (
     <Page title="Gouvernement impérial" kicker="Vie impériale">
-      <nav className="actions" aria-label="Institutions impériales">
-        <a href="/jeu/vie-imperiale">Vie impériale</a>
-        <a href="/institutions/couronne">La Couronne</a>
-      </nav>
       <Panel title="Registre des grandes charges">
         <p>L’Empereur nomme les ministres. Ceux-ci désignent les Commissaires impériaux auprès des Maisons.</p>
         <div className="pro-grid">
