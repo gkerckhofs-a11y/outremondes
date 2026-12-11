@@ -125,7 +125,9 @@ try {
     const regie = await login(f.staff, 390),
       member = await login(f.member, 1080)
     await regie.goto('/regie')
-    await regie.getByRole('link', { name: 'Suivi du pilote' }).click()
+    const cycleTracking = regie.getByRole('link', { name: 'Suivi des cycles', exact: true })
+    await expect(cycleTracking).toHaveAttribute('href','/regie/pilote')
+    await cycleTracking.click()
     await expect(regie.getByRole('heading', { name: 'Suivi du pilote' })).toBeVisible()
     for (const house of ['Maison d’Ambre', 'Maison d’Opale', 'Maison de Jaspe'])
       await regie.getByRole('checkbox', { name: house }).check()
