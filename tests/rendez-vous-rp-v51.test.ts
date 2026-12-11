@@ -47,7 +47,7 @@ const intent = (event:string,operation:string) => transaction(db=>rpPlayerAction
 
 test('RDV-T01–02 · brouillon, liens et image privés avant la validation nominative',async()=>{
   shared=randomUUID()
-  const form=proposal(shared,{'lien-url-1':'https://example.test/inscription','lien-titre-1':'Inscription','droits':'oui'})
+  const form=proposal(shared,{experience:'salon','lien-url-1':'https://example.test/inscription','lien-titre-1':'Inscription','droits':'oui'})
   await assert.rejects(send({...form,'lien-url-1':'javascript:alert(1)'}),{code:'lien'})
   await assert.rejects(send({...form,droits:''},Buffer.from([1,2])),{code:'image'})
   await send({...form,operation:'brouillon'},Buffer.from([1,2]))
@@ -58,6 +58,7 @@ test('RDV-T01–02 · brouillon, liens et image privés avant la validation nomi
   assert.deepEqual(await publishedMeetingAgenda(pool(),f.other),[])
   const [submitted]=await rpQueue(pool(),f.staff,shared)
   assert.equal(submitted.content.links[0].href,'https://example.test/inscription')
+  assert.equal(submitted.content.experience,'salon')
   assert.equal(await rpEventPictureVisible(pool(),f.other,submitted.image),undefined)
   await assert.rejects(transaction(db=>rpReview(db,f.member,{rencontre:shared,version:'2',operation:'publier'})),{code:'mandat_absent'})
   await review(shared,2)
@@ -71,6 +72,7 @@ test('RDV-T01–02 · brouillon, liens et image privés avant la validation nomi
   assert.equal(agenda.length,1)
   assert.equal(agenda[0].event,shared)
   assert.equal(agenda[0].modality,'en ligne')
+  assert.equal(agenda[0].experience,'salon')
   assert.equal(agenda[0].title,'Les lanternes de recette')
   assert.ok(!JSON.stringify(agenda).includes('Adresse strictement réservée.'))
 })
@@ -154,4 +156,22 @@ test('La Régie retire une annonce en urgence et informe l’organisateur et les
   assert.equal((await rpAgenda(pool(),f.member.id)).find(row=>row.event===shared)?.state,'annulé')
   assert.ok(!(await publishedMeetingAgenda(pool(),f.member))!.some(row=>row.event===shared))
   assert.ok(await one(pool(),"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'La Régie a annulé votre rendez-vous%'",[f.lord.id]))
+})
+
+
+test('V5.2.2 · une aventure conserve son mode et sa demande de Kit Orga ; aucune publication avant accord',async()=>{
+  const event=randomUUID()
+  const form=proposal(event,{format:'Expédition',experience:'aventure',kit:'oui',titre:'Expédition de recette'})
+  await assert.rejects(send({...form,experience:'salon'}),{code:'rendez-vous'})
+  await assert.rejects(send({...form,format:'Bal'}),{code:'rendez-vous'})
+  await send({...form,operation:'brouillon'})
+  await send({...form,version:'1'})
+  const [submitted]=await rpQueue(pool(),f.staff,event)
+  assert.equal(submitted.content.experience,'aventure')
+  assert.equal(submitted.content.fields.format,'Expédition')
+  assert.equal(submitted.content.kit,true)
+  assert.ok(!(await publishedMeetingAgenda(pool(),f.other))!.some(row=>row.event===event))
+  await review(event,2)
+  const shown=(await publishedMeetingAgenda(pool(),f.other))!.find(row=>row.event===event)
+  assert.equal(shown?.experience,'aventure')
 })
