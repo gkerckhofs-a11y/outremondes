@@ -132,3 +132,23 @@
 .registered-account-search {max-width:38rem;margin-block:1rem}
 .registered-account-search select,.registered-account select {min-width:0}
 .registered-account {overflow-wrap:anywhere}
+
+/* Régie : domaines stables, commandes fréquentes et vues ciblées. */
+.regie-dashboard{margin:0 0 1.5rem}
+.regie-priority{padding:1rem 1.2rem;border:1px solid var(--nav-border);border-left:4px solid var(--nav-focus);background:var(--nav-paper);border-radius:.5rem;margin-bottom:1rem}
+.regie-priority h2{margin:.15rem 0 .4rem}
+.regie-priority p{margin:.2rem 0 .8rem}
+.regie-priority .actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.regie-priority .button{white-space:normal}
+.regie-dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.8rem;margin:1rem 0}
+.regie-domain{min-width:0;padding:1rem;background:var(--nav-paper);border:1px solid var(--nav-border);border-radius:.45rem}
+.regie-domain h3{margin:0 0 .55rem;color:var(--nav-selected)}
+.regie-domain>a{display:block;padding:.42rem 0;border-top:1px solid var(--nav-border);overflow-wrap:anywhere}
+.regie-domain>a:focus-visible{outline:2px solid var(--nav-focus);outline-offset:2px}
+.regie-appointment-actions{display:grid;gap:.6rem;min-width:0}
+.regie-appointment-actions summary{cursor:pointer}
+.regie-court-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem}
+.regie-court-office{border:1px solid var(--nav-border);border-radius:.4rem;padding:1rem;min-width:0;overflow-wrap:anywhere}
+.regie-court-office h3{margin-top:0}
+.regie-court-office form{min-width:0}
+@media(max-width:540px){.regie-priority .button{width:100%;text-align:center}}

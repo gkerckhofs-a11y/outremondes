@@ -1,5 +1,6 @@
 import { houseAdminAction, launchAction } from '../../../lib/house-admin-v54'
 import { registeredAccountAction } from '../../../lib/registered-accounts'
+import { imperialRegieAction, imperialRegiePath } from '../../../lib/imperial-regie'
 import { resumePendingSheet } from '../../../lib/characters'
 import { frontierAction } from '../../../lib/frontier-groups'
 import { characterContext, characterHref } from '../../../lib/character-routes'
@@ -266,6 +267,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'Votre session a expiré.',
           )
           switch (name) {
+            case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath; break
             case 'regie-v54': await launchAction(db,a,f); break
             case 'maison-v54': await houseAdminAction(db,a,f); break
             case 'fiche-reprendre-v54': await resumePendingSheet(db,a); dest='/personnage'; break

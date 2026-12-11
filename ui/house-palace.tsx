@@ -29,10 +29,10 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
     ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=p.house AND m.role IN ('hommage','conseiller','recruter','intendance') ORDER BY role) roles
     FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house AND s.state='actif'
     LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL LEFT JOIN house_ranks_v54 r ON r.id=p.house WHERE p.house=$1 AND p.state='actif' ORDER BY nom,p.id`,[h.id,modern])
-  return <Panel title={context==='conseil'?'Membres du Conseil':'Compagnons de la Maison'}><ul className="palace-members">{members.map(m=><li key={m.id}>
+  return <Panel title={context==='conseil'?'Membres du Conseil':'Membres de la Maison'}><ul className="palace-members">{members.map(m=><li key={m.id}>
     <Portrait id={m.portrait} name={m.nom}/><div><strong>{m.published && h.listed?<a href={'/personnages/'+m.id+'?palais='+context}>{m.nom}</a>:m.nom}</strong>
     <span>{[m.lord?rankLabel(m.rank||(h.state==='historique'?'DUC':'LORD'),m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,...m.roles].filter(Boolean).join(' · ')}</span>
-    {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun compagnon actif.</Empty>}</Panel>
+    {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun membre actif.</Empty>}</Panel>
 }
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool()
@@ -96,8 +96,8 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   if(!palaceTabs.some(([id])=>id===key))notFound()
   const manage=h.founder===a.id || await allowed(db,a,'recruter',h.id) || await allowed(db,a,'hommage',h.id)
   const modern=await launchEnabled(db)
-  if(tab==='gestion' && (modern?!m.lord:!manage))notFound()
-  if(tab==='gestion'&&modern&&m.lord) return <Page title="Administration seigneuriale" kicker={'Maison '+h.name}><HouseAdministration a={a} h={h}/></Page>
+  // Le lien de gestion historique reste valable, mais les outils sont maintenant visibles dans Administration.
+  if(tab==='gestion')redirect(palaceHref('compagnons'))
   if(key==='guerre')return <WarPalace a={a} q={q}/>
   if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
@@ -107,7 +107,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/><HouseCareerPanel a={a}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && <Domains a={a} h={h}/>}
-    {key==='compagnons' && <><HouseCareerPanel a={a}/><Companions a={a} h={h}/>{modern&&m.lord&&<Panel title="Administration seigneuriale"><a href={palaceHref('gestion')}>Administrer ma Maison</a></Panel>}{manage && <Panel title="Gestion des compagnons">{(modern?m.lord:h.founder===a.id) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}</>}
+    {key==='compagnons' && <>{m.lord&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord) && <Panel title="Recrutement et annuaire">{(m.lord||!modern&&h.founder===a.id) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
     {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }
