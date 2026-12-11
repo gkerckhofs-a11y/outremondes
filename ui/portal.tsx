@@ -21,7 +21,7 @@ function Paragraphs({ lines }: { lines: string[] }) {
 }
 
 export function PortalHome({ actor }: { actor: Actor | null }) {
-  const { hero, play, empire, destinies, houses, start } = copy
+  const { hero, play, empire, destinies, houses, start, intent } = copy
   const destination = actor ? '/accueil' : '/inscription'
   const invitation = actor ? 'Ouvrir mon espace' : 'Rejoindre l’aventure'
   return <main id="contenu" className="portal-home">
@@ -41,6 +41,25 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
           </div>
           <p className="portal-access">{hero.access}</p>
         </div>
+      </div>
+    </section>
+
+    <section id="note-intention" className="portal-light portal-chapter portal-intent" aria-labelledby="titre-intention">
+      <div className="portal-frame">
+        <h2 id="titre-intention">{intent.title}</h2>
+        <div className="portal-diptych">
+          <div>
+            <h3>{intent.meeting.title}</h3>
+            <Paragraphs lines={intent.meeting.intro}/>
+            <ul>{intent.meeting.examples.map(example => <li key={example}>{example}</li>)}</ul>
+            <p>{intent.meeting.conclusion}</p>
+          </div>
+          <div>
+            <h3>{intent.online.title}</h3>
+            <Paragraphs lines={intent.online.text}/>
+          </div>
+        </div>
+        <p className="portal-transition">{intent.online.conclusion}</p>
       </div>
     </section>
 
