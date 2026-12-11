@@ -92,11 +92,13 @@ export function LibraryShelf({
   bookNavigation,
   sectionTitle = 'Dans cet ouvrage',
   reading = false,
+  catalogue = false,
 }: {
   children: ReactNode
   entries: ShelfEntry[]
   title?: string
   reading?: boolean
+  catalogue?: boolean
   sectionTitle?: string
   bookNavigation?: ReactNode
 }) {
@@ -147,7 +149,7 @@ export function LibraryShelf({
     </>
   )
   return (
-    <div className={reading ? 'library-layout library-reader' : 'library-layout'}>
+    <div className={'library-layout' + (reading ? ' library-reader' : '') + (catalogue ? ' library-catalogue' : '')}>
       <aside className="library-index">
         <div className="index-desktop">
           <h2>{title}</h2>
