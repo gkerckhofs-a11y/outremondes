@@ -84,7 +84,7 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
   const view = q.get('vue')
   if (section === 'mail') {
     const current = q.get('onglet') || (root==='jeu' && sub==='politique' ? 'historique' : 'recues')
-    const items = [item('recues','Reçues','/jeu/correspondances?onglet=recues'),item('envoyees','Envoyées','/jeu/correspondances?onglet=envoyees'),item('rediger','Écrire une missive','/jeu/correspondances?onglet=rediger'),item('bloques','Contacts bloqués','/jeu/correspondances?onglet=bloques')]
+    const items = [item('rediger','Écrire une missive','/jeu/correspondances?onglet=rediger','✉'),item('recues','Reçues','/jeu/correspondances?onglet=recues'),item('envoyees','Envoyées','/jeu/correspondances?onglet=envoyees'),item('bloques','Contacts bloqués','/jeu/correspondances?onglet=bloques')]
     if(current==='historique')items.push(item('historique','Historique','/jeu/correspondances?onglet=historique'))
     return { title: 'Correspondances', label: 'Boîte de correspondance', items, current }
   }
