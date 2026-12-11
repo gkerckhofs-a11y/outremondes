@@ -22,7 +22,7 @@ export async function careerFacts(db:Db,a:Actor):Promise<CareerFacts|null> {
   if(!person)return null
   const pilot=Boolean(p&&await economyTest(db))
   const [rights,council,oath,house,recruitMandate,hommage,cycle,war,lineage,souffle]=await Promise.all([
-    authority(db,a,m.house),canConvene(db,a,m),oathAuthority(db,a,m.house,Boolean(m.lord)),
+    authority(db,a,m.house),canConvene(db,a,{house:m.house,lord:m.lord}),oathAuthority(db,a,m.house,Boolean(m.lord)),
     one(db,'SELECT founder FROM houses WHERE id=$1',[m.house]),allowed(db,a,'recruter',m.house),allowed(db,a,'hommage',m.house),
     pilot?latestCycle(db):null,pilot?warEnabled(db):false,lineageRecipe(db),pilot?souffleEnabled(db):false,
   ])
