@@ -88,6 +88,13 @@ export async function recordGlory(db:Db,n:number,battles:Battle[],ancestralRecap
 
 export const letterMessages = `SELECT msg.id,msg.recipient,msg.title,msg.body,msg.created_at,
   gift.amount aura_gift,gift.state aura_gift_state,
+  CASE WHEN trade.mode='cadeau-crédits' THEN trade.credits END credit_gift,
+  CASE WHEN trade.mode='cadeau-crédits' THEN trade.state END credit_gift_state,
+  trade.expires_at<=statement_timestamp() credit_gift_expired,
+  EXISTS(SELECT 1 FROM pro_players ps WHERE ps.id=trade.sender) AND
+  EXISTS(SELECT 1 FROM pro_players pr WHERE pr.id=trade.recipient) AND
+  NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=msg.author AND b.contact=msg.recipient)
+    OR (b.contact=msg.author AND b.owner=msg.recipient)) AS credit_gift_contact,
   CASE WHEN x.signature IS NULL OR msg.author=$1 THEN msg.author END AS author,
   coalesce(x.signature,p.sheet->>'nom') sender,t.sheet->>'nom' to_name,trade.id possession_trade,x.signature IS NOT NULL AS masked,
   EXISTS(SELECT FROM war_dispatch_blocks b WHERE b.recipient=t.id AND b.agent=p.id) AS cover_blocked

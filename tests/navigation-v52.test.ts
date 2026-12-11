@@ -72,6 +72,7 @@ test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',(
   assert.deepEqual(context('/rencontres')[3]!.subItems!.map(t=>t.id),['avenir','proposer'])
   assert.deepEqual(context('/jeu/politique?vue=lettre').slice(0,2),['mail','historique'])
   assert.deepEqual(context('/jeu/correspondances?onglet=envoyees').slice(0,2),['mail','envoyees'])
+  assert.deepEqual(context('/jeu/correspondances')[3]?.items.map(i=>i.id),['rediger','recues','envoyees','bloques'])
   for(const path of ['/jeu/professions','/jeu/ateliers','/jeu/voyages','/jeu/exploration','/jeu/sante'])
     assert.equal(context(path)[0],'person')
   for(const url of ['/jeu/vie-imperiale','/bibliotheque','/jeu/correspondances','/jeu/oracle','/carte']) {

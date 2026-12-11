@@ -2,6 +2,8 @@ import { recordOfficialDuty } from './official-duty'
 import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
 import { createHash } from 'node:crypto'
 import { auraEnabled, decideAuraGift, offerAuraGift } from './aura'
+import { attachCreditGift } from './possession-trade'
+import type { MissiveContact } from './missive-directory'
 import { auraPollOutcome, auraPollPolicy, commitAuraBallot } from './aura-votes'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
@@ -13,6 +15,16 @@ export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' n
   AND a.kind<>'npc' AND a.verified AND NOT a.suspended`
 
 export const member = (db: Db, account: string) => one(db, memberSql + ' AND p.account=$1', [account])
+
+// Same visibility policy as private correspondence; never include email addresses
+// or blocked, suspended, inactive, unpublished foreign characters.
+export async function missiveContacts(db: Db, actor: Actor, house: string) {
+  return rows<MissiveContact>(db,`SELECT m.account,m.name,h.name AS "houseName",m.house
+    FROM (${memberSql} AND (p.published OR p.house=$1) AND p.account<>$2
+      AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE
+        (b.owner=$2 AND b.contact=p.account) OR (b.contact=$2 AND b.owner=p.account))) m
+    JOIN houses h ON h.id=m.house ORDER BY m.name,h.name,m.account`,[house,actor.id])
+}
 export const totals = `SELECT count(*)::int registered,count(ballot)::int turnout,
   count(*) FILTER(WHERE ballot='pour')::int yes,count(*) FILTER(WHERE ballot='contre')::int no,
   count(*) FILTER(WHERE ballot='abstention')::int abstentions FROM political_voters WHERE poll=$1`
@@ -137,7 +149,8 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   if (op==='message') {
     const mode=field(f,'canal',20)
     const recipient=mode==='lettre'?idField(f,'destinataire'):null
-    if (recipient) need(!await one(db,'SELECT 1 FROM social_blocks WHERE (owner=$1 AND contact=$2) OR (owner=$2 AND contact=$1)',[a.id,recipient]) && await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2)',[recipient,m.house]),'Destinataire indisponible.')
+    const target = recipient ? await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2)',[recipient,m.house]) : null
+    if (recipient) need(recipient!==a.id && target && !await one(db,'SELECT 1 FROM social_blocks WHERE (owner=$1 AND contact=$2) OR (owner=$2 AND contact=$1)',[a.id,recipient]),'Destinataire indisponible.')
     const thread=mode==='débat'?idField(f,'sujet'):null
     if (thread) {
       const subject=await one(db,'SELECT * FROM political_texts WHERE id=$1',[thread])
@@ -150,18 +163,33 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
     need(!auraText || mode==='lettre' && recipient && await auraEnabled(db), 'Un don d’Aura accompagne uniquement une missive privée lorsque le Nexus est ouvert.')
     need(!auraText || /^\d+$/.test(auraText) && Number.isSafeInteger(auraUnits) && auraUnits>0,
       'Indiquez un montant entier positif pour le don.')
-    need(!auraUnits || f.confirmation_aura==='oui',
+    const creditText = (f.credits || '').trim(), creditUnits = creditText ? Number(creditText) : 0
+    need(!creditText || mode==='lettre' && recipient && /^\d+$/.test(creditText) &&
+      Number.isSafeInteger(creditUnits) && creditUnits>0 && creditUnits<=2_147_483_647,
+      'Indiquez un montant entier positif de crédits pour une missive privée.')
+    need(!auraUnits || f.confirmation_aura==='oui' || f.confirmation_dons==='oui',
       'Confirmez la réservation du montant d’Aura indiqué avant d’envoyer la missive.')
+    need(!creditUnits || f.confirmation_dons==='oui',
+      'Confirmez la réservation des crédits avant d’envoyer la missive.')
+    const title=field(f,'titre',140), body=field(f,'texte',5000)
     const added=await one(db,`INSERT INTO political_messages(id,author,recipient,document,forum,title,body)
       VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(id) DO NOTHING RETURNING id`,
-      [docId,a.id,recipient,thread,forum,field(f,'titre',140),field(f,'texte',5000)])
-    if (auraUnits && recipient) {
-      need(added || await one(db,'SELECT 1 FROM aura_gifts WHERE message=$1',[docId]),
-        'Un don ne peut être joint après l’envoi de la missive.')
-      const target = await member(db, recipient)
-      need(target, 'Destinataire du don indisponible.')
-      await offerAuraGift(db,a,m.person,target.person,docId,auraUnits)
+      [docId,a.id,recipient,thread,forum,title,body])
+    if (recipient && !added) {
+      // A repeated submit is harmless. It may not add or alter an attachment
+      // or reuse a reference belonging to another sender or another message.
+      const prior=await one(db,`SELECT msg.author,msg.recipient,msg.title,msg.body,msg.hidden,
+        coalesce(g.amount,0) aura,coalesce(t.credits,0) credits,t.mode
+        FROM political_messages msg LEFT JOIN aura_gifts g ON g.message=msg.id
+        LEFT JOIN possession_trades t ON t.message=msg.id WHERE msg.id=$1`,[docId])
+      need(prior && !prior.hidden && prior.author===a.id && prior.recipient===recipient &&
+        prior.title===title && prior.body===body && Number(prior.aura)===auraUnits &&
+        Number(prior.credits)===creditUnits && (!prior.mode || prior.mode==='cadeau-crédits'),
+        'Cette référence appartient à une autre missive. Aucun nouveau don ne peut y être joint.')
+      return '/jeu/correspondances?onglet=envoyees#missive-'+docId
     }
+    if (auraUnits && target) await offerAuraGift(db,a,m.person,target.person,docId,auraUnits)
+    if (creditUnits && target) await attachCreditGift(db,a,docId,target.person,creditUnits)
     if (recipient && added) await notify(db,recipient,'Une missive vous attend dans les Correspondances.')
     if (recipient) return '/jeu/correspondances?onglet=envoyees#missive-'+docId
     return thread?home+'?dossier='+thread:home+'?vue='+mode
