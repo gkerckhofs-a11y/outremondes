@@ -76,8 +76,8 @@ export async function activate(db: Db, account: string, houseId: string, source:
   if(await launchEnabled(db)) {
     if(s.proposed_mandate && (localMandates as readonly string[]).includes(s.proposed_mandate) &&
       s.proposed_issuer && await houseLeader(db,{id:s.proposed_issuer,elevated:false},houseId)) {
-      const accepted=await one(db,'SELECT proposed_job FROM invitations WHERE used_by=$1 AND house=$2 AND issuer=$3 ORDER BY expires DESC LIMIT 1',[account,houseId,s.proposed_issuer])
-      if(!accepted?.proposed_job||accepted.proposed_job===job.id)
+      const accepted=await one(db,'SELECT proposed_job FROM invitations WHERE used_by=$1 AND house=$2 AND issuer=$3 AND proposed_mandate=$4 ORDER BY expires DESC LIMIT 1',[account,houseId,s.proposed_issuer,s.proposed_mandate])
+      if(accepted&&(!accepted.proposed_job||accepted.proposed_job===job.id))
         await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[account,s.proposed_mandate,houseId])
     }
     await db.query('UPDATE seats SET proposed_mandate=NULL,proposed_issuer=NULL WHERE account=$1',[account])

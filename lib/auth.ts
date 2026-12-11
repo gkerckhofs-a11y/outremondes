@@ -126,7 +126,7 @@ export async function register(f: Fields) {
     )
     if (!a) return null
     if (legalRecipe()) await acceptLegalTerms(db,a.id,f,'inscription')
-    if (invitationOnly()) await db.query('DELETE FROM approved_registrations WHERE email=$1', [email])
+    if (invitationOnly() && !await launchEnabled(db)) await db.query('DELETE FROM approved_registrations WHERE email=$1', [email])
     return issue(db, a.id, 'verification')
   })
   if (raw)

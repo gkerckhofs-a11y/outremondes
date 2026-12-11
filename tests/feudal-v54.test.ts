@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { after,before,test } from 'node:test'
 import { pool,one,transaction } from '../lib/db'
 import { migrate } from '../lib/setup'
-import { launchMode,refreshFeudalRanks } from '../lib/feudal-v54'
+import { admissionHouse,launchMode,refreshFeudalRanks } from '../lib/feudal-v54'
+import { houseAdminAction } from '../lib/house-admin-v54'
+import { makeFixtureActor } from './campagne-terrestre'
 import { closeTestPool,startCluster } from './cluster'
 
 let cluster:Awaited<ReturnType<typeof startCluster>>
@@ -42,4 +44,29 @@ test('V5.4 : seuils, indépendance, rétrogradation et protection des duchés hi
   const before=(await one(db,'SELECT count(*)::int n FROM house_rank_history_v54'))?.n
   await transaction(db=>refreshFeudalRanks(db,null))
   assert.equal((await one(db,'SELECT count(*)::int n FROM house_rank_history_v54'))?.n,before)
+})
+
+test('V5.4 : administration circonscrite à la Maison et titres honorifiques sans rang',async()=>{
+  await assert.rejects(transaction(db=>admissionHouse(db,'test-comte-1')))
+  await transaction(db=>admissionHouse(db,'varkhan'))
+  const lord=await makeFixtureActor('test-comte-1','Seigneur test')
+  const member=await makeFixtureActor('test-comte-1','Membre test')
+  const foreign=await makeFixtureActor('test-comte-2','Membre étranger')
+  await transaction(async db=>{
+    const deed=await one(db,"INSERT INTO acts(house,kind,actor,details) VALUES($1,'reconnaissance',$2,'{}') RETURNING id",['test-comte-1',lord.id])
+    await db.query('INSERT INTO titles(house,person,act) VALUES($1,$2,$3)',['test-comte-1',lord.person,deed!.id])
+  })
+  const mandate={operation:'mandat',maison:'test-comte-1',compte:member.id,role:'recruter',choix:'accorder'}
+  await assert.rejects(transaction(db=>houseAdminAction(db,member,mandate)))
+  await assert.rejects(transaction(db=>houseAdminAction(db,lord,{...mandate,compte:foreign.id})))
+  await assert.rejects(transaction(db=>houseAdminAction(db,lord,{...mandate,role:'régie'})))
+  await transaction(db=>houseAdminAction(db,lord,mandate))
+  assert.ok(await one(pool(),"SELECT 1 FROM mandates WHERE account=$1 AND role='recruter' AND scope='test-comte-1'",[member.id]))
+  const honour={operation:'honneur',maison:'test-comte-1',compte:member.id,choix:'accorder',label:'Gardien des archives'}
+  await assert.rejects(transaction(db=>houseAdminAction(db,lord,{...honour,label:'Baron'})))
+  await transaction(db=>houseAdminAction(db,lord,honour))
+  assert.ok(await one(pool(),"SELECT 1 FROM house_honours_v54 WHERE person=$1 AND label='Gardien des archives'",[member.person]))
+  assert.ok(!await one(pool(),'SELECT 1 FROM titles WHERE person=$1',[member.person]))
+  await transaction(db=>houseAdminAction(db,lord,{...mandate,choix:'retirer'}))
+  assert.ok(!await one(pool(),"SELECT 1 FROM mandates WHERE account=$1 AND role='recruter' AND scope='test-comte-1'",[member.id]))
 })
