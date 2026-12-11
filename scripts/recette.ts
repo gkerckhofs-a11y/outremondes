@@ -185,7 +185,7 @@ try {
   await verifierFresque(p, base)
   await verifierFresque(m, base)
   await p.goto(base + '/regles')
-  expect(await p.locator('.listing a').count()).toBe(7)
+  await expect(p.locator('.world-volumes .volume-title[href^="/regles/regles-"]')).toHaveCount(7)
   await p.goto(base + '/regles/regles-i')
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
   for (const page of [p, m]) {
