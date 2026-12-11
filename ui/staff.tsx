@@ -123,6 +123,7 @@ export async function Staff({ a }: { a: Actor }) {
   return (
     <Page title="Régie de l’Imperium" kicker="Administration">
       <nav className="subnav">
+        {(reg || accounts) && <a href="/regie/inscrits">Gestion des inscrits</a>}
         {reg && (
           <>
             <a href="#fiches">Fiches ({sheets.length})</a>
