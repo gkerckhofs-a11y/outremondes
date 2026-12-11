@@ -7,9 +7,16 @@ export const courtArt: Record<string, EditorialArt> = data.court
 export const extraArt: Record<string, EditorialArt> = data.other
 export const volumeArt: Record<string, EditorialArt> = data.volumes
 // Le JSON est l'inventaire des images éditoriales et non un registre d'armoiries.
-export const uniformologyArt = data.uniformology as Record<'apparat'|'expedition'|'gardes', EditorialArt>
+export const uniformologyArt: Record<'apparat'|'expedition'|'gardes', EditorialArt> = {
+  apparat:{...data.uniformology.apparat,fit:'contain'},
+  expedition:{...data.uniformology.expedition,fit:'contain'},
+  gardes:{...data.uniformology.gardes,fit:'contain'},
+}
 const newSkills: Record<string, EditorialArt> = data.skillDedicated
-const fallback = data.skillFallback as Record<string, EditorialArt>
+const fallback: Record<string, EditorialArt> = {
+  COMBAT_CONVENTIONNEL:{...data.skillFallback.COMBAT_CONVENTIONNEL,fit:'contain'},
+  PROTECTION:{...data.skillFallback.PROTECTION,fit:'contain'},
+}
 const originalSkillIds = ['ARCHIVES','CARTOGRAPHIE','COMPTES','NEGOCE','ANALYSE','LOGISTIQUE','RECHERCHE','NAVIGATION'] as const
 const original = new Set<string>(originalSkillIds)
 export const dedicatedSkillIds = [...originalSkillIds,...Object.keys(newSkills)]

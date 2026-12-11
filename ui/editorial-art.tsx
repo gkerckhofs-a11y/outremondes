@@ -43,7 +43,7 @@ export function UniformologyGallery({ job }: {job:string}) {
   if(!sheets.length)return null
   return <section className="uniformology-gallery" id="uniformologie" aria-labelledby="titre-uniformologie">
     <h2 id="titre-uniformologie">Planches d’uniformologie</h2>
-    <p>Inspirations vestimentaires : les couleurs, galons et motifs proposés ne constituent pas un armorial officiel ni un règlement des uniformes. Chaque Maison conserve sa propre identité. Les planches ne définissent pas l’uniforme de la légion impériale.</p>
+    <p>Inspirations vestimentaires : les couleurs, galons et motifs proposés ne constituent pas un armorial officiel ni un règlement des uniformes. Chaque Maison conserve sa propre identité.</p>
     {sheets.map(sheet=><figure key={sheet.src} className="uniformology-sheet">
       <a href={sheet.src} aria-label={'Agrandir · '+sheet.caption}>
         <img src={sheet.src} width={sheet.width} height={sheet.height} alt={sheet.alt}

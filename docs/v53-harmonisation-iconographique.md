@@ -1,40 +1,19 @@
-# OUTRECIEL — V5.3 · Harmonisation iconographique
+# OUTRECIEL — V5.3 consolidée · Harmonisation iconographique
 
-Base V5.2 : 182875fac1437bf207669d1a8f72741fd55c3a12. Réintégration de la note d'intention (PR 65, 06008d3678d92d0d966fac4d92ca48754a6b76d5) sans altération de ses textes, liens ou signature. Patch de présentation seulement, sans migration, sans modification de droits, de navigation, des règles de jeu ou des données de campagne. Aucune création d'image à ce stade. Ne pas fusionner ni publier avant recette et validation.
+PR 69, branche patch/v53-iconographie, à partir de la V5.2 et de la PR 68 fusionnée (métiers militaires et forces des confins). Cette consolidation ne modifie ni les droits, ni les mécanismes militaires ni les règles de campagne. Ne pas publier avant recette et validation de Guillaume.
 
-## Charte
-- Couverture éditoriale : source horizontale 16:9 si possible ; bandeau de hauteur bornée (270 px sur grand écran, 180 px sur petit écran), texte H1 indépendant de l'image. Une couverture par page d'entrée de collection ou ouvrage, non par formulaire.
-- Carte de navigation et vignette de catalogue : 3:2 ; carte entière cliquable, titres et descriptions hors de l'image. Portrait de métier : conserver la présentation verticale et les originaux. Blason : toujours entier. Fresque de lecture : conserver format, légende et agrandissement.
-- La carte stratégique, les formulaires, la Régie, les votes, les missives, le sommaire de lecture et les résultats de recherche restent compacts. Le portail public conserve ses liens et sa structure.
-- La configuration data/iconographie-interface.json centralise les affectations. Le remplacement ultérieur d'une illustration ne demande pas de refaire le composant. Les fichiers d'origine restent intacts.
+## Visuels intégrés
+37 compositions uniques (74 WebP avec les miniatures), 9 066 062 octets d'images, empreintes et dimensions consignées dans data/iconographie-v53-assets.json. Les œuvres originales sont conservées dans la conversation. Aucune planche militaire n'a été recadrée : les trois images complètes ont été converties à leur définition 1122 × 1402, les miniatures reprennent leur cadrage intégral. La fiche Légionnaire affiche apparat et expédition ; la fiche Garde présente les gardes des Maisons. Liens vers l'image entière ; object-fit:contain pour les miniatures et les planches. Les images ne constituent pas un nouvel armorial, ni des grades supplémentaires ou un règlement vestimentaire. Les portraits individuels précédents restent disponibles dans le dépôt. Les illustrations pirates de la PR 68 restent intactes.
 
-## Couverture de la première phase
-5 collections de bibliothèque (selon droits), 6 cartes de vie impériale, 10 livres du monde (le 10e selon flag), 7 guides, annuaire des 18 métiers et 25 compétences/aptitudes existantes, encyclopédie, lignages, armorial, articles et complaintes dans leurs catalogues. Les illustrations d'articles publiés sont prioritaires ; sinon illustration générique de la collection. Les catalogues planétaires affichent les paysages déjà publiés ou un emplacement neutre. Les six cartes ducales reprennent les portraits de famille ; pour une nouvelle Maison, le vrai blason occupe la même zone. Le portail réutilise la fresque du Crépuscule, illustre les trois scènes de Découvrir et la rubrique d'accompagnement du Contact. Aucune image de planète cachée ni de contenu privé n'est rendue publique.
-
-## Lot visuel suivant — à créer avec Guillaume
-Les trois couvertures dédiées des Règles, de l'Encyclopédie et de l'Oracle sont provisoirement des œuvres existantes. Les six illustrations de navigation Vie impériale et les sept guides sont à arbitrer selon les réemplois retenus. Les 8 compétences dédiées utilisent leur image existante à taille de vignette (pas de requête -petit inexistante) ; à optimiser ensuite par dérivés WebP. Les 17 compétences sans illustration dédiée reçoivent une scène temporaire :
-- GESTION : /art/chroniques/assiette-du-tribut.webp
-- CONTRATS : /art/chroniques/serena-des-contrats.webp
-- PROTOCOLE : /art/fresques/reception-diplomatique-lecture.webp
-- HERALDIQUE : /art/fresques/hommage-sous-les-bannieres-lecture.webp
-- ARTS : /art/fresques/tapisserie-de-cour-lecture.webp
-- CHRONIQUE : /art/chroniques/la-complainte.webp
-- MECENAT : /art/chroniques/financement-du-convoi.webp
-- INGENIERIE : /art/chroniques/atelier-de-l-isolement.webp
-- ATELIER : /art/chroniques/atelier-du-compagnon.webp
-- RENSEIGNEMENTS : /art/fresques/conversations-a-couvert-lecture.webp
-- COMMANDEMENT : /art/fresques/conseil-de-guerre.webp
-- PREMIERS_SOINS : /art/chroniques/medecin-en-visite.webp
-- MEDECINE : /art/chroniques/medecin-en-visite.webp
-- THEOLOGIE : /art/chroniques/discussion-des-ecoles.webp
-- CEREMONIAL : /art/fresques/premier-hommage-lecture.webp
-- LAME_ENERGETIQUE : /art/fresques/duel-devant-temoins.webp
-- CHAMP_CHEVALERESQUE : /art/fresques/chevaliere-au-heaume.webp
-Prévoir ensuite les deux nouveaux métiers (Légionnaire, Garde), les deux compétences (Combat conventionnel, Protection), les scènes des forces des confins lorsque leur patch distinct sera intégré. Portraits distincts des insignes impériaux pour pirates et renégats, humains uniquement. Ne pas ajouter de profils métier par ce patch graphique.
-Compléter les illustrations de la page d'accueil (Maisons, appel à l'aventure, galerie des destinées) avec les fresques originales approuvées lorsqu'elles auront été importées et optimisées. Pas de génération arbitraire de visuels de Maisons ou de mondes futurs.
+- Bibliothèque : les trois couvertures spécifiques Règles, Encyclopédie, Oracle ; Le Monde et Archives conservent leurs couvertures.
+- Compétences : les 17 nouvelles compositions spécifiques et les huit scènes historiques, soit 25 images dédiées ; les nouvelles compétences Combat conventionnel et Protection réutilisent respectivement les planches d'expédition et des gardes. Les 27 entrées ont donc un visuel. Les huit anciennes images utilisent leur fichier réel à taille réduite quand aucun dérivé n'existe.
+- Vie impériale : les six rubriques illustrées ; réemploi d'une chronique pour les actualités, d'une scène de banquet pour les rencontres et d'une table stratégique pour la carte. Les bannières décoratives ne sont pas des références héraldiques officielles.
+- Guides : nouveaux visuels pour les livres I à V. Les livres VI (La Lame et le Souffle) et VII (Rencontres grandeur nature) conservent provisoirement leurs fresques de référence ; les essais avec titres erronés ou scènes de conseil répétées ont été exclus.
+- Portail : Crépuscule, galerie des destinées, Maisons, appel à l'aventure et fresque de la lettre d'intention. Les textes, liens, note d'intention et signature sont préservés.
+- Atlas, répertoires, articles, livres, blasons et portraits : conserver l'harmonisation du premier lot de la V5.3. Les recherches et outils opérationnels restent compacts.
 
 ## Recette
-1. npm run typecheck ; npm test ; npm run build (workflow pilote).
-2. Sur compte de recette : /bibliotheque, /bibliotheque/mondes, /regles, /regles/metiers, /regles/competences, /bibliotheque/wiki, /bibliotheque/lignages, /bibliotheque/armorial, /bibliotheque/articles, /bibliotheque/complaintes, /jeu/vie-imperiale. Oracle et Monde X : vérifier flags ouverts et fermés. Vérifier 5/6 cartes selon droits et 7 guides, absence d'images cassées, contraste, focus, aucun changement de destination.
-3. Vérifier public /, /decouvrir, /maisons, /contact, /atlas, deux systèmes et deux mondes, fiche ducale et nouvelle Maison. Test mobile 320/390 px, tablette 768, bureau 1440 ; pas de débordement horizontal. Une planète sans illustration n'emprunte pas celle d'un autre monde.
-4. Captures comparatives et contrôle visuel par l'organisation. Mesurer poids et LCP ; ajouter les dérivés adaptés avant publication si le budget visuel augmente trop. Ne pas fusionner tant que les régressions et anomalies ne sont pas corrigées.
+L'échec précédent (run 48754693298 : 387 réussites, 1 échec, 1 ignoré) portait sur COMBAT_CONVENTIONNEL, ajouté par la PR 68. Les 2 nouvelles compétences et leurs visuels sont pris en charge. La recette vérifie les chemins, les empreintes des 74 fichiers, les dimensions intégrales des planches, les catalogues et les droits. Le parcours navigateur scripts/recette.ts vérifie les 27 miniatures, les 3 planches, leur ratio et l'absence de débordement sur ordinateur et mobile. Contrôle visuel humain et performance des images à confirmer avant publication. Les guides VI et VII pourront recevoir les couvertures personnalisées manquantes lors du prochain lot.
+
+## Déploiement
+Aucune migration supplémentaire n'est requise pour le lot graphique. Ne pas fusionner automatiquement : attendre les résultats de la recette et une validation de publication explicite.

@@ -366,6 +366,30 @@ try {
   success(
     'Parcours de première lecture, lexique mobile avec alias, retour au passage exact et portraits de métier',
   )
+  // V5.3 : toutes les compétences et les planches intégrales, sur deux tailles d'écran.
+  await m.goto(base + '/regles/competences')
+  await expect(m.locator('.skill-directory img')).toHaveCount(27)
+  for(const image of await m.locator('.skill-directory img').all()){
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  }
+  for(const page of [m,p]) {
+    for(const [job,count] of [['legionnaire',2],['garde',1]] as const) {
+      await page.goto(base+'/regles/metiers/'+job)
+      const gallery=page.locator('#uniformologie')
+      await expect(gallery.locator('figure')).toHaveCount(count)
+      for(const img of await gallery.locator('img').all()){
+        await img.scrollIntoViewIfNeeded()
+        await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        expect(await img.evaluate(el=> {
+          const image=el as HTMLImageElement, box=image.getBoundingClientRect()
+          return getComputedStyle(image).objectFit==='contain' &&
+            Math.abs((box.width-2)/(box.height-2)-image.naturalWidth/image.naturalHeight)<0.035
+        })).toBe(true)
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+    }
+  }
   await m.goto(base + '/regles/metiers/banquier-courtier')
   await expect(m).toHaveURL(/\/regles\/metiers\/argentier$/)
   await expect(m.getByRole('heading', { name: 'Argentier', level: 1, exact: true })).toBeVisible()
