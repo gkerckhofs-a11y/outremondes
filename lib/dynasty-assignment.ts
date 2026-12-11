@@ -93,7 +93,7 @@ export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields) {
       [r.house,actor.id,{rang:'DUC',personne:r.person,ref:r.ref,motif:reason}])
     await db.query('INSERT INTO titles(house,person,act) VALUES($1,$2,$3)',[r.house,r.person,deed!.id])
   }
-  if(duke||title?.person===r.person&&!title.ended_at) await db.query("UPDATE houses SET open=true WHERE id=$1",[r.house])
+  if(duke||title&&title.person===r.person&&!title.ended_at) await db.query("UPDATE houses SET open=true WHERE id=$1",[r.house])
   if(!active) {
     await grantOpenActivityPoints(db,r.person)
     await awardInitialAura(db,r.person)
