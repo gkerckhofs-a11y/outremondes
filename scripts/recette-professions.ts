@@ -80,8 +80,12 @@ try {
     }
     const desk = '/jeu/professions', tab = (v: string) => desk + '?vue=' + v
     await p.goto('/jeu')
-    await p.getByRole('navigation',{name:'Mes raccourcis'}).getByRole('link',{name:'Mes activités professionnelles'}).click()
-    await expect(p.getByRole('heading', { name: 'Comptoirs professionnels' })).toBeVisible()
+    await p.getByRole('navigation',{name:'Mes raccourcis'}).getByRole('link',{name:'Mon bureau de métier'}).click()
+    await expect(p.getByRole('heading',{name:'Mes actions de métier'})).toBeVisible()
+    await expect(p.locator('#actions-metier').getByRole('link',{name:'Études cartographiques',exact:true})).toBeVisible()
+    await expect(p.locator('#actions-metier').getByRole('link',{name:'Œuvres et prestige',exact:true})).toHaveCount(0)
+    await p.getByRole('navigation',{name:'Dans cette rubrique du personnage'}).getByRole('link',{name:'Annuaire',exact:true}).click()
+    await expect(p.getByRole('heading', { level:1, name: 'Annuaire' })).toBeVisible()
     await p.getByRole('combobox', { name: 'Compétence', exact: true }).selectOption('ARTS')
     await p.getByRole('button', { name: 'Filtrer' }).click()
     await expect(p.getByRole('heading', { name: 'Ariane des Verrières' })).toBeVisible()
