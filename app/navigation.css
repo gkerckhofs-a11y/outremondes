@@ -78,3 +78,15 @@
 .player-frame :is(.subnav,.political-nav,.player-local,.terminal-nav):not(.section-tabs):has(>a[aria-current]) > a[aria-current] {
   background:#e8dcc5; color:var(--nav-selected); box-shadow:inset 0 -3px var(--nav-selected); font-weight:600;
 }
+
+/* V5.2.1 : cartes d’actions contextuelles, sans quatrième niveau de navigation. */
+.career-identity {display:flex;align-items:flex-start;gap:1rem}
+.career-identity > div {min-width:0}
+.career-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.75rem;margin:.75rem 0}
+.career-action {background:var(--nav-paper);border:1px solid var(--nav-border);border-radius:.45rem;padding:.85rem;min-width:0;overflow-wrap:anywhere}
+.career-action h3 {margin:.3rem 0;color:var(--nav-selected)}
+.career-action h3 a {display:inline-flex;align-items:center;min-height:44px;color:var(--nav-selected)}
+.career-action p {margin:.35rem 0}
+.career-action-reason,.career-action small {color:#624e35;font-size:.86rem}
+.career-action h3 a:focus-visible {outline:2px solid var(--nav-focus);outline-offset:2px}
+@media(max-width:540px){.career-identity{flex-wrap:wrap}.career-actions{grid-template-columns:1fr}}
