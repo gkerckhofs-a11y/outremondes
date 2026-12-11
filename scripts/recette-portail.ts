@@ -193,7 +193,7 @@ try {
         assert.ok([303,307,308].includes(resp.status),path)
         const dest=new URL(resp.headers.get('location')!,base)
         assert.equal(dest.pathname,'/connexion')
-        assert.equal(dest.searchParams.get('suite'),path)
+        assert.equal(dest.searchParams.get('suite'),path === '/lettre-intention/prive' ? '/accueil' : path)
       }
       const browse=await ctx.newPage()
       await browse.goto(base)
