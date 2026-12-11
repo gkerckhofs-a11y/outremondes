@@ -5,6 +5,7 @@ import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
 import { catalogue } from './catalogue'
 import { grantOpenActivityPoints } from './individual-pa'
 import { auraEnabled, awardInitialAura } from './aura'
+import { grantFoundingTestPlayer } from './founding-test-grants'
 import {
   audit,
   field,
@@ -73,6 +74,7 @@ export async function activate(db: Db, account: string, houseId: string, source:
   )
   await grantOpenActivityPoints(db, p.id)
   await awardInitialAura(db, p.id)
+  await grantFoundingTestPlayer(db,account)
   if(await launchEnabled(db)) {
     if(s.proposed_mandate && (localMandates as readonly string[]).includes(s.proposed_mandate) &&
       s.proposed_issuer && await houseLeader(db,{id:s.proposed_issuer,elevated:false},houseId)) {

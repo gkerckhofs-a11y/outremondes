@@ -1,4 +1,5 @@
 import { settleOfficialDuties } from './official-duty'
+import { foundingExerciseModes, openFoundingForces, openFoundingResources } from './founding-training'
 import { expireAuraSales } from './aura-sales'
 import { collectSoufflePledges } from './souffle-treasuries'
 import { finishAuctions } from './auctions'
@@ -39,9 +40,11 @@ async function openBooks(db: Db, n: number) {
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)
     ORDER BY g.issued_at,g.kind,g.beneficiary`)
+  const manoeuvres=await openFoundingResources(db,n)
   await collectSoufflePledges(db,n)
   if (!await projectModes(db,n)) await db.query(`INSERT INTO eco_modes SELECT $1,id,CASE WHEN mode='Expansion' THEN 'Expansion' ELSE 'Conservation' END
     FROM houses WHERE state IN ('reconnu','historique')`, [n])
+  await foundingExerciseModes(db,n)
   const effects = []
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='exécuté' ORDER BY id", [n - 1])) {
     if (p.task === 'établissement') await db.query("UPDATE pro_facilities SET state='actif',active_from=$2 WHERE id=$1 AND state='construit'",[p.id,n])
@@ -94,6 +97,7 @@ async function openBooks(db: Db, n: number) {
     aids.push(h.house)
   }
   const armées = await openWar(db,n)
+  const forcesFondatrices=await openFoundingForces(db,n)
   const individus = modules.length || expiredLetters || expiredTrades || civilArrivals
     ? {
       modules, lettresÉchues: expiredLetters, ...(tributes.length && {tributs:tributes}),
@@ -102,7 +106,7 @@ async function openBooks(db: Db, n: number) {
       ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
     }
     : undefined
-  return { ...(armées && { armées }), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
+  return { ...(armées && { armées }), ...(manoeuvres && {manoeuvres:{...manoeuvres,forces:forcesFondatrices}}), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
 }
 async function closeBooks(db: Db, n: number) {
   const civilArrivals = await resolveCivilJourneys(db, n)

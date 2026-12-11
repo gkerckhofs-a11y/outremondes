@@ -150,7 +150,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
           </section>
           {await economyTest(db)&&<section className="regie-domain"><h3>Stratégie et économie</h3>
             <a href="/regie/pilote">Suivi des cycles</a><a href="/regie/economie">Économie des Maisons</a><a href="/regie/economie-individuelle">Économie individuelle</a>
-            <a href="/regie/guerres">Guerres et commandements</a><a href="/regie/table-de-guerre">Carte stratégique</a><a href="/regie/fiscalite">Fiscalité</a><a href="/regie/exploration">Exploration</a><a href="/regie/confins">Forces des confins</a>
+            <a href="/regie/guerres#manoeuvres-fondatrices">Manœuvres des six duchés</a><a href="/regie/guerres">Guerres et commandements</a><a href="/regie/table-de-guerre">Carte stratégique</a><a href="/regie/fiscalite">Fiscalité</a><a href="/regie/exploration">Exploration</a><a href="/regie/confins">Forces des confins</a>
           </section>}
           {await economyTest(db)&&<section className="regie-domain"><h3>Animation et métiers</h3>
             <a href="/regie/rencontres">Rencontres et missions</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/possessions">Possessions</a><a href="/regie/ateliers">Ateliers</a>
