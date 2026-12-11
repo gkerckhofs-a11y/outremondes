@@ -37,3 +37,40 @@ export const clock = (date: Date | string) =>
     timeStyle: 'short',
     timeZone: 'Europe/Brussels',
   }).format(new Date(date))
+
+/** Les parcours historiques de carnet, QR et propositions restent compatibles. */
+export const meetingsHome = '/rencontres'
+export const meetingsProposal = meetingsHome + '?vue=proposer'
+
+export const encounterCategories = [
+  { title: 'Vie de Maison et diplomatie', description: 'Un salon, un jardin ou une table suffisent pour donner vie aux décisions de l’Imperium.', types: [
+    ['Conseil de Maison','Débattre, préparer les décisions et mandats de sa Maison.'],
+    ['Banquet diplomatique','Recevoir des délégations, négocier et créer des alliances.'],
+    ['Audience seigneuriale','Recevoir des requêtes ou présenter une délégation.'],
+    ['Visite de courtoisie','Entretenir les liens entre personnages, même lors d’une petite rencontre.'],
+  ] },
+  { title: 'Réceptions et cérémonies', description: 'Faire des moments importants de la vie des personnages de véritables histoires partagées.', types: [
+    ['Bal','Rencontrer les autres Maisons en costume, danser et échanger.'],
+    ['Mariage','Célébrer une union et réunir les proches.'],
+    ['Funérailles','Honorer un personnage disparu.'],
+    ['Investiture','Mettre en scène un acte ou une dignité déjà reconnus.'],
+    ['Réception des débutants','Accueillir les nouveaux personnages et leur présenter le jeu.'],
+  ] },
+  { title: 'Culture, métiers et savoirs', description: 'Les compétences des personnages prennent vie au cours de rencontres organisées par les joueurs.', types: [
+    ['Salon littéraire','Lire, débattre et échanger autour des récits.'],
+    ['Jardin des Arts','Exposer des œuvres et rencontrer leurs auteurs.'],
+    ['Marché des Guildes','Proposer des services, négocier et passer commande.'],
+    ['Colloque des Sciences','Comparer des observations et discuter des recherches.'],
+    ['École de maître','Organiser une formation ou un exercice accompagné.'],
+  ] },
+  { title: 'Intrigues, foi et aventures', description: 'Une scène locale ou une aventure plus importante, préparée selon les règles de jeu et les conditions du lieu.', types: [
+    ['Enquête de salon','Confronter des indices et résoudre une intrigue locale.'],
+    ['Cérémonie','Faire vivre un rite, un hommage ou une tradition.'],
+    ['Conclave','Réunir les membres habilités pour une délibération religieuse.'],
+    ['Expédition','Explorer un lieu ou jouer une étape d’une aventure.'],
+  ] },
+  { title: 'Autres formats', description: 'Outreciel encourage aussi les initiatives qui ne rentrent pas dans les formats précédents.', types: [
+    ['GN','Proposer une rencontre grandeur nature plus structurée.'],
+    ['Format libre','Imaginer votre propre rencontre, du rendez-vous informel à un projet original.'],
+  ] },
+] as const
