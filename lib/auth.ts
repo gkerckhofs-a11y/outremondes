@@ -1,3 +1,4 @@
+import { launchEnabled } from './feudal-v54'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -108,7 +109,7 @@ export async function register(f: Fields) {
   await limit('register:' + email, 5, 30)
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {
-    if (invitationOnly()) {
+    if (invitationOnly() && !await launchEnabled(db)) {
       requireThat(
         await one(db, 'SELECT 1 FROM approved_registrations WHERE email=$1', [email]),
         'inscription_sur_autorisation',

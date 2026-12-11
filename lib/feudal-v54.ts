@@ -35,6 +35,8 @@ export async function refreshFeudalRanks(db:Db,actor:string|null) {
     await audit(db,actor,'v54.rang',h.id,reason)
     if(h.account) await notify(db,h.account,'Rang de votre Maison : '+h.rank.replace('COMTE_ELECTEUR','Comte électeur')+(h.renegade?' · Renégat':'')+'.')
   }
+  // Every active titleholder has local recruitment and homage rights, without staff rights.
+  await db.query(`INSERT INTO mandates(account,role,scope) SELECT p.account,x.role,t.house FROM titles t JOIN people p ON p.id=t.person AND p.house=t.house JOIN seats s ON s.account=p.account AND s.house=p.house JOIN accounts a ON a.id=p.account CROSS JOIN (VALUES ('recruter'),('hommage')) x(role) WHERE t.ended_at IS NULL AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended AND a.kind<>'npc' ON CONFLICT DO NOTHING`)
   // Preserve the six original seats. Derived seats are removed if the rank is lost;
   // historical elector snapshots remain in political_voters, independently of seats.
   await db.query(`DELETE FROM political_seats s WHERE s.chamber='lords' AND NOT (s.seat=ANY($1::text[]))

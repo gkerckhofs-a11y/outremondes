@@ -1,3 +1,4 @@
+import { launchEnabled, refreshFeudalRanks } from './feudal-v54'
 import { createHash } from 'node:crypto'
 import { allowed, audit, field, one, requireThat, type Actor, type Db, type Fields } from './db'
 import { catalogue } from './catalogue'
@@ -50,6 +51,7 @@ export async function proposeOath(db:Db, a:Actor, house:string, lord:boolean, f:
   }
   requireThat(!previous || previous.state==='débat','serment','Cette version est déjà close.')
   const prior=await checkPair(db,vassal,liege,action==='rompre')
+  if(await launchEnabled(db) && action!=='rompre') requireThat(!prior,'serment','La Maison doit d’abord rompre son ancienne allégeance.')
   if(previous) {
     await db.query("UPDATE political_texts SET state='remplacé',decision_at=now() WHERE id=$1",[previous.id])
     await db.query("UPDATE political_polls SET result='caduc' WHERE document=$1 AND result IS NULL",[previous.id])
@@ -81,7 +83,7 @@ export async function signedOath(db:Db, doc:Record<string,any>, house:string) {
     const liege=doc.oath_action==='inféoder'?doc.first_house:doc.second_house
     const prior=await checkPair(db,vassal,liege,false)
     // Only the unencumbered, ordinary House joining a ducal liege has an unambiguous rank here.
-    if(!prior && !doc.prior_liege && isDucal(liege)) {
+    if(!prior && !doc.prior_liege && (isDucal(liege)||await launchEnabled(db))) {
       const changed=await one(db,'UPDATE houses SET overlord=$2 WHERE id=$1 AND overlord IS NULL RETURNING id',[vassal,liege])
       requireThat(changed,'serment','L’allégeance a changé depuis la proposition.')
       await db.query(`INSERT INTO homages(house,version,overlord,clauses,decision,signer)
@@ -89,6 +91,7 @@ export async function signedOath(db:Db, doc:Record<string,any>, house:string) {
         FROM homages WHERE house=$1`,[vassal,liege,doc.body,doc.id])
       await db.query('UPDATE political_texts SET effective_at=now() WHERE id=$1',[doc.id])
       await audit(db,null,'serment.effectif',doc.id)
+      await refreshFeudalRanks(db,null)
     }
   }
   await notifyCouncil(db,doc.first_house,doc.id)

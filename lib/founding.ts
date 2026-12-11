@@ -1,3 +1,4 @@
+import { launchEnabled, refreshFeudalRanks } from './feudal-v54'
 import { activeChoice, availableWorlds } from './reservations'
 import { rankLabel } from './identity'
 import {
@@ -294,7 +295,7 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
     await notify(
       db,
       h.founder,
-      `Votre titre est reconnu · ${rankLabel('LORD', founder?.address)} de la Maison ${h.name}.`,
+      `Votre titre est reconnu · ${rankLabel(await launchEnabled(db)?'BARON':'LORD', founder?.address)} de la Maison ${h.name}.`,
     )
     await registerFoundation(
       db,
@@ -332,6 +333,7 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       )
     }
   }
+  await refreshFeudalRanks(db,a.id)
   await audit(db, a.id, 'fondation.' + f.choix, h.id, reason)
 }
 export async function fiefAdmin(db: Db, a: Actor, f: Fields) {

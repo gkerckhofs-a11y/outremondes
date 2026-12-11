@@ -98,6 +98,8 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
   requireThat(target!==a.id&&!p.leader,'titre','Le titulaire ne peut pas être exclu par ce formulaire.')
   requireThat(f.confirmer==='oui','confirmation','Confirmez l’exclusion.')
   const reason=field(f,'motif',1000)
+  // Special military appointments are removed via their own command workflow before exclusion.
+  requireThat(!await one(db,`SELECT 1 FROM war_commands c JOIN war_groups g ON g.id=c.army JOIN eco_cycles e ON e.number=c.cycle WHERE g.house=$1 AND e.state<>'publié' AND $2 IN(c.officer,c.deputy)`,[home,target]),'commandement','Révoquez d’abord les commandements militaires en cours de ce personnage.')
   // Preserve identity, sheet, grants, wallets, possessions and completed acts. Only
   // the membership and the rights scoped to the old house are removed.
   await db.query('DELETE FROM mandates WHERE account=$1 AND scope=$2',[target,home])
