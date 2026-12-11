@@ -26,16 +26,13 @@ const title = (key: string) => names[key as Resource]
 const stockText = (values: Record<string, number>) => Object.entries(values).filter(([, n]) => n > 0).map(([k, n]) => n + ' ' + k).join(' · ') || '0'
 const countText = (n: unknown, one: string, many: string) => String(n) === '1' ? one : many
 function EconomicNav({ active, treasury = false }: { active: string; treasury?: boolean }) {
-  return <nav className="subnav" aria-label="Économie des mondes">
-    <a href={stewardship+'?vue=personnel'} aria-current={active === stewardship+'?vue=personnel' ? 'page' : undefined}>Mes avoirs personnels</a>
-    <a href={stewardship} aria-current={active === stewardship ? 'page' : undefined}>Intendance</a>
-    {treasury && <a href={argentierDesk} aria-current={active === argentierDesk ? 'page' : undefined}>Bureau de l’Argentier</a>}
-    <a href="/jeu/fiscalite">Conseil féodal</a>
-    <a href={market} aria-current={active === market ? 'page' : undefined}>Comptoirs</a>
-    <a href={freight} aria-current={active === freight ? 'page' : undefined}>Convois</a>
+  return <p className="actions">
+    {active!==stewardship+'?vue=personnel' && <a href={stewardship+'?vue=personnel'}>Mes avoirs personnels</a>}
+    {active===stewardship+'?vue=personnel' && <a href="/jeu/ma-maison?onglet=intendance">Intendance de ma Maison</a>}
+    {treasury && active!==argentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
     <a href="/jeu/professions">Comptoirs professionnels</a>
     <a href="/regles/regles-iv">Livre de l’économie</a>
-  </nav>
+  </p>
 }
 function CycleLine({ cycle }: { cycle?: R }) {
   return <p className="notice">{cycle ? <>Cycle {cycle.number} · {cycle.state}{cycle.trading && ' · Clôture le ' + date(cycle.ends) + ' (Bruxelles)'}{cycle.state === 'ouvert' && !cycle.trading && ' · Échéance atteinte'}</> :
