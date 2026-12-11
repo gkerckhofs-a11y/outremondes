@@ -1,6 +1,6 @@
 # OUTRECIEL — V5.3 · Harmonisation iconographique
 
-Base vérifiée : V5.2, 182875fac1437bf207669d1a8f72741fd55c3a12, branche publication-pilote-firebase. Patch de présentation seulement, sans migration, sans modification de droits, de navigation, des règles de jeu ou des données de campagne. Aucune création d'image à ce stade. Ne pas fusionner ni publier avant recette et validation.
+Base V5.2 : 182875fac1437bf207669d1a8f72741fd55c3a12. Réintégration de la note d'intention (PR 65, 06008d3678d92d0d966fac4d92ca48754a6b76d5) sans altération de ses textes, liens ou signature. Patch de présentation seulement, sans migration, sans modification de droits, de navigation, des règles de jeu ou des données de campagne. Aucune création d'image à ce stade. Ne pas fusionner ni publier avant recette et validation.
 
 ## Charte
 - Couverture éditoriale : source horizontale 16:9 si possible ; bandeau de hauteur bornée (270 px sur grand écran, 180 px sur petit écran), texte H1 indépendant de l'image. Une couverture par page d'entrée de collection ou ouvrage, non par formulaire.

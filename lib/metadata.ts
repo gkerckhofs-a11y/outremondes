@@ -13,6 +13,7 @@ import { one, pool } from './db'
 const sections: Record<string, string> = {
   '': 'Les Complaintes d’Outreciel',
   decouvrir: 'Découvrir Outreciel',
+  'lettre-intention': portal.letter.title,
   maisons: 'Les Maisons de l’Imperium',
   atlas: 'L’Atlas d’Outreciel',
   contact: 'Contacter l’organisation',
@@ -39,6 +40,7 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
     description = portal.description
     socialImage = portal.hero.image
   }
+  if (section === 'lettre-intention') description = portal.letter.subtitle
   if (section === 'carte' && !id) description = 'Carte officielle des systèmes, des possessions des Maisons et des territoires disputés d’Outreciel.'
   if(section==='carte' && id==='manoeuvres'){
     title='Manœuvres des trois Maisons'

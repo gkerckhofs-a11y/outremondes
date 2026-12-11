@@ -7,7 +7,7 @@ export const portalLinks = [
 ] as const
 
 const publicEntries = new Set([
-  '', 'decouvrir', 'maisons', 'atlas', 'contact', 'aide', 'connexion', 'inscription',
+  '', 'decouvrir', 'lettre-intention', 'maisons', 'atlas', 'contact', 'aide', 'connexion', 'inscription',
   'confirmer-compte', 'mot-de-passe-oublie', 'nouveau-mot-de-passe',
   'conditions', 'confidentialite', 'securite', 'offres', 'abonnements',
 ])

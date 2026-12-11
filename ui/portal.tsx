@@ -23,7 +23,7 @@ function Paragraphs({ lines }: { lines: string[] }) {
 }
 
 export function PortalHome({ actor }: { actor: Actor | null }) {
-  const { hero, play, empire, destinies, houses, start } = copy
+  const { hero, play, empire, destinies, houses, start, intent } = copy
   const destination = actor ? '/accueil' : '/inscription'
   const invitation = actor ? 'Ouvrir mon espace' : 'Rejoindre l’aventure'
   return <main id="contenu" className="portal-home">
@@ -43,6 +43,26 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
           </div>
           <p className="portal-access">{hero.access}</p>
         </div>
+      </div>
+    </section>
+
+    <section id="note-intention" className="portal-light portal-chapter portal-intent" aria-labelledby="titre-intention">
+      <div className="portal-frame">
+        <h2 id="titre-intention">{intent.title}</h2>
+        <div className="portal-diptych">
+          <div>
+            <h3>{intent.meeting.title}</h3>
+            <Paragraphs lines={intent.meeting.intro}/>
+            <ul>{intent.meeting.examples.map(example => <li key={example}>{example}</li>)}</ul>
+            <p>{intent.meeting.conclusion}</p>
+          </div>
+          <div>
+            <h3>{intent.online.title}</h3>
+            <Paragraphs lines={intent.online.text}/>
+          </div>
+        </div>
+        <p className="portal-transition">{intent.online.conclusion}</p>
+        <div className="actions portal-intent-more"><LinkBtn quiet href="/lettre-intention">En savoir plus</LinkBtn></div>
       </div>
     </section>
 
@@ -118,6 +138,31 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
         <p><a href="/contact">Écrire à l’organisation</a></p>
       </div>
     </section>
+  </main>
+}
+
+export function IntentLetter() {
+  const { letter } = copy
+  return <main id="contenu" className="portal-letter">
+    <article aria-labelledby="titre-lettre">
+      <header className="portal-letter-header">
+        <h1 id="titre-lettre">{letter.title}</h1>
+        <p>{letter.subtitle}</p>
+      </header>
+      <div className="portal-letter-body">
+        <Paragraphs lines={letter.opening}/>
+        {letter.sections.map(section => <section key={section.title}>
+          <h2>{section.title}</h2>
+          <Paragraphs lines={section.text}/>
+          {section.emphasis && <p className="portal-letter-emphasis"><strong>{section.emphasis}</strong></p>}
+        </section>)}
+        <footer className="portal-letter-signature">
+          <p><strong>{letter.signature.name}</strong></p>
+          <p><em>{letter.signature.role}</em></p>
+        </footer>
+        <div className="actions"><LinkBtn quiet href="/#note-intention">Retour à l’accueil</LinkBtn></div>
+      </div>
+    </article>
   </main>
 }
 

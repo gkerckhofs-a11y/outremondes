@@ -79,5 +79,106 @@
       }
     ],
     "access": "Inscription gratuite · 18 ans et plus"
+  },
+  "intent": {
+    "title": "Note d’intention du GN",
+    "meeting": {
+      "title": "Une autre manière de vivre le jeu de rôle grandeur nature",
+      "intro": [
+        "Les Complaintes d’Outreciel est un jeu de rôle grandeur nature (GN) persistant et hybride, à la croisée du space opera, des intrigues de cour et des grandes sagas féodales.",
+        "Notre ambition est de privilégier une multitude de rencontres immersives, à taille humaine, plutôt que de concentrer toute l’aventure autour de quelques grands rassemblements.",
+        "Imaginez…"
+      ],
+      "examples": [
+        "Un conseil de guerre dans votre salon.",
+        "Une négociation diplomatique dans votre jardin.",
+        "Un banquet dans une auberge.",
+        "Une réunion secrète à la lueur des bougies.",
+        "Un duel d’honneur entre deux chevaliers.",
+        "Un mariage dynastique ou un grand bal dans un château."
+      ],
+      "conclusion": "Chaque rencontre devient un chapitre de votre histoire. Chaque joueur peut prendre l’initiative d’organiser un événement et contribuer à faire vivre l’univers."
+    },
+    "online": {
+      "title": "Lorsque la rencontre s’achève, l’aventure continue",
+      "text": [
+        "Grâce à son application, Outreciel prolonge l’expérience de jeu entre les rencontres physiques.",
+        "Échangez des missives, exercez les compétences de votre personnage, participez aux conseils de votre Maison, développez vos activités économiques, financez des expéditions, négociez des traités ou tissez secrètement de nouvelles alliances.",
+        "Un véritable jeu de stratégie, à la croisée de Fief et de Diplomacy, vous permet également de développer la puissance de votre Maison, de lever des légions, de commander des flottilles et de conquérir de nouveaux mondes.",
+        "Mais derrière chaque décision stratégique se cachent des relations humaines, des ambitions et des histoires à raconter.",
+        "Une alliance à négocier, une dette à honorer, une guerre à préparer, un mariage à célébrer : autant de prétextes pour se retrouver et incarner à nouveau son personnage."
+      ],
+      "conclusion": "Le jeu en ligne nourrit les rencontres. Les rencontres donnent vie au jeu en ligne."
+    }
+  },
+  "letter": {
+    "title": "D’Outreterre à Outreciel",
+    "subtitle": "Lettre d’intention d’un organisateur de jeu de rôle grandeur nature",
+    "opening": [
+      "Après Outreterre, j’avais envie de raconter une nouvelle histoire. Mais surtout, j’avais envie de la raconter autrement.",
+      "Outreterre fut une formidable aventure humaine. Une aventure faite de grandes batailles, de costumes extraordinaires, de moments épiques, de passions, de rencontres et d’amitiés. Une aventure collective dont les joueurs ont écrit les plus belles pages.",
+      "Pourtant, avec le recul, lorsque je m’interroge sur ce qui faisait véritablement la richesse de ce jeu, je ne pense pas uniquement à ces grands rassemblements.",
+      "Je pense aussi à tout ce qui se passait entre eux.",
+      "Ces soirées entre amis durant lesquelles on incarnait à nouveau son personnage. Ces discussions interminables autour d’une table. Ces négociations improvisées, ces alliances improbables, ces rivalités, ces banquets, ces moments parfois anodins qui prenaient soudain une importance considérable dans l’histoire de nos personnages.",
+      "Tous ces instants que l’organisation n’avait pas nécessairement prévus, mais que les joueurs avaient eux-mêmes fait naître.",
+      "C’était aussi cela, le sel d’Outreterre.",
+      "Et c’est précisément cette dimension du jeu de rôle grandeur nature que j’ai envie de placer au cœur d’Outreciel."
+    ],
+    "sections": [
+      {
+        "title": "Retrouver le plaisir de jouer ensemble",
+        "text": [
+          "Et si, plutôt que de consacrer toute notre énergie à quelques grands rassemblements chaque année, nous imaginions un univers capable de vivre en permanence ?",
+          "Un univers dans lequel un salon pourrait devenir une salle du conseil, un jardin le théâtre d’une rencontre diplomatique, une auberge le lieu d’un banquet et un château le décor d’un mariage dynastique.",
+          "Un univers dans lequel quelques amis, réunis le temps d’une soirée, pourraient écrire une page de l’Histoire.",
+          "Je ne souhaite pas renoncer aux moments épiques, aux costumes magnifiques, aux grandes cérémonies ou aux bals somptueux. Au contraire. Mais j’aimerais que ces moments deviennent l’aboutissement des histoires vécues par les joueurs, plutôt que l’unique raison de se retrouver."
+        ],
+        "emphasis": "L’épopée ne se mesure pas nécessairement au nombre de participants, mais à l’importance que revêt un instant pour ceux qui le vivent."
+      },
+      {
+        "title": "Un univers qui ne s’endort jamais",
+        "text": [
+          "Avec Outreciel, j’ai également voulu explorer ce que les outils numériques pouvaient apporter au jeu de rôle grandeur nature.",
+          "Non pas pour remplacer les rencontres physiques, mais pour les susciter.",
+          "Entre deux rencontres, chacun pourra poursuivre les ambitions de son personnage, entretenir ses relations, exercer son métier, développer sa Maison, explorer de nouveaux mondes ou participer au destin de l’Imperium.",
+          "Inspirée notamment de jeux comme Fief et Diplomacy, la dimension stratégique d’Outreciel doit être une formidable fabrique d’histoires.",
+          "Une guerre à éviter, une succession à préparer, une alliance à négocier, une découverte à célébrer ou une dette à honorer sont autant de raisons de se retrouver, de revêtir son costume et de redevenir, le temps de quelques heures, quelqu’un d’autre.",
+          "L’application n’est donc pas une finalité. Elle est au service d’une ambition bien plus humaine."
+        ],
+        "emphasis": "Le jeu en ligne nourrit les rencontres. Les rencontres donnent vie au jeu en ligne."
+      },
+      {
+        "title": "Redonner aux joueurs les clés de l’aventure",
+        "text": [
+          "J’aimerais également faire évoluer la place de l’organisateur.",
+          "Pendant longtemps, nous avons imaginé des mondes, préparé des intrigues et organisé des événements pour permettre aux joueurs de vivre de belles aventures.",
+          "Avec Outreciel, j’aimerais leur donner davantage encore : les moyens de créer leurs propres aventures.",
+          "Que chaque joueur puisse devenir, à son échelle, un artisan de cet univers. Qu’il puisse organiser une réception, réunir un conseil, monter une expédition, créer une institution, transmettre un savoir ou faire naître une tradition.",
+          "Que l’on puisse marquer l’Histoire sans nécessairement être un grand seigneur, un général victorieux ou un personnage de premier plan.",
+          "Je rêve d’un univers où un artiste, un médecin, un marchand ou un érudit pourra laisser une empreinte aussi profonde que celle d’un empereur.",
+          "Car la richesse d’un monde ne réside pas uniquement dans ceux qui le gouvernent, mais dans tous ceux qui le font vivre."
+        ],
+        "emphasis": ""
+      },
+      {
+        "title": "Ce que j’aimerais transmettre",
+        "text": [
+          "Si Outreciel devait être mon testament d’organisateur de jeu de rôle grandeur nature, j’aimerais qu’il porte cette conviction : le plus beau cadeau qu’un organisateur puisse faire à ses joueurs n’est pas une histoire parfaitement écrite, mais un monde suffisamment riche pour qu’ils puissent y écrire la leur.",
+          "J’aimerais qu’Outreciel devienne un univers qui ne dépende pas uniquement de mon imagination, de mon énergie ou de ma capacité à organiser des événements.",
+          "Un univers que ses joueurs s’approprient, enrichissent, transforment et transmettent à leur tour.",
+          "Un univers capable, un jour, de vivre sans moi.",
+          "Parce qu’au-delà des costumes, des intrigues, des batailles et des mondes imaginaires, ce sont les rencontres humaines qui donnent tout son sens à notre passion.",
+          "Outreterre fut une aventure extraordinaire.",
+          "Outreciel est une invitation à en vivre une nouvelle, autrement.",
+          "Je vous en ouvre les portes.",
+          "À vous, désormais, d’en écrire l’Histoire."
+        ],
+        "emphasis": ""
+      }
+    ],
+    "signature": {
+      "name": "Guillaume Kerckhofs",
+      "role": "Orga de GN"
+    }
   }
 }
