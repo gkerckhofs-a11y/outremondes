@@ -20,6 +20,7 @@ import { Career } from './player-home'
 import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
 import { Empty, Emblem, LinkBtn, Panel, Portrait, type R, type Search } from './shared'
 import { Terminal } from './workspace'
+import { SectionTabs } from './section-tabs'
 
 const dates = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium', timeZone: 'Europe/Brussels' })
 const tabSymbols = ['♙', '✧', '◇', '✦', '♜', '⌘', '≡']
@@ -75,11 +76,8 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
         {published && <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>}
       </div>}
     </div>
-    {!archived && <nav className="personal-tabs" aria-label="Dans mon personnage">
-      {characterTabs.map(([key,label], index) => <a key={key} href={characterHref(key)} aria-current={tab===key ? 'page' : undefined}>
-        <span aria-hidden="true">{tabSymbols[index]}</span>{label}
-      </a>)}
-    </nav>}
+    {!archived && <SectionTabs className="personal-tabs" label="Dans mon personnage" current={tab}
+      items={characterTabs.map(([id,label],index)=>({id,label,href:characterHref(id),symbol:tabSymbols[index]}))}/>}
   </header>
 }
 
