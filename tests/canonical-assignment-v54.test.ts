@@ -1,0 +1,73 @@
+import { after,before,test } from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { pool,one,transaction,type Actor } from '../lib/db'
+import { migrate } from '../lib/setup'
+import { makeFixtureActor } from './campagne-terrestre'
+import { closeTestPool,startCluster } from './cluster'
+import { assignCanonicalPlayer,chooseCanonicalProfession,canonicalAssignmentDesk } from '../lib/dynasty-assignment'
+import { catalogue } from '../lib/catalogue'
+import { missiveContacts } from '../lib/politics'
+import { auraBalance } from '../lib/aura'
+import { saveSheet } from '../lib/characters'
+
+let cluster:Awaited<ReturnType<typeof startCluster>>,staff:Actor
+before(async()=>{
+  cluster=await startCluster()
+  Object.assign(process.env,{DATABASE_URL:cluster.url,CAMPAIGN_KIND:'test',OUTRECIEL_V51_LEGAL:'0'})
+  await migrate()
+  staff={...await makeFixtureActor('varkhan','Régie fictive'),elevated:true}
+  await transaction(async db=>{
+    await db.query("INSERT INTO mandates(account,role) VALUES($1,'régie')",[staff.id])
+    await db.query("UPDATE launch_v54 SET mode='fondateurs' WHERE singleton")
+    await db.query("UPDATE houses SET listed=true WHERE id IN ('aelys','ordan')")
+    await db.query("INSERT INTO dynasty_batches(version,digest,family_proposals,court_proposals,approved_at,approved_by) VALUES('essai-canon','recette','[]','[]',now(),$1)",[staff.id])
+    await db.query("INSERT INTO aura_settings(singleton,enabled) VALUES(true,true) ON CONFLICT(singleton) DO UPDATE SET enabled=true")
+  })
+})
+after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
+async function account(name:string) {
+  const id=randomUUID()
+  await pool().query("INSERT INTO accounts(id,email,alias,hash,terms,verified,kind) VALUES($1,$2,$3,'-','recette',true,'test')",[id,id+'@example.test',name])
+  return {id,elevated:false}
+}
+async function role(name:string,house='aelys',alive=true) {
+  const id=randomUUID(),ref='ESSAI-'+id
+  await transaction(async db=>{
+    const sheet={nom:name,vie:alive?'vivant':'décédé',naissance:'559'}
+    await db.query("INSERT INTO people(id,house,historical,state,published,sheet) VALUES($1,$2,$3,$4,true,$5)",[id,house,!alive,alive?'distribution':'historique',sheet])
+    await db.query("INSERT INTO dynasty_roles(candidate,ref,version,house,draft,person,status) VALUES($1,$2,'essai-canon',$3,$4,$1,$5)",[id,ref,house,sheet,alive?'réservé':'archive'])
+  })
+  return id
+}
+test('Attribution explicite à un inscrit sans candidature, titre vacant seulement, Aura unique et métier choisi par le joueur',async()=>{
+  const actor=await account('Interprète'),other=await account('Autre')
+  const canonical=await role('Prince de recette'),sibling=await role('Princesse de recette')
+  const dead=await role('Figure décédée','ordan',false)
+  const form={role:canonical,compte:actor.id,motif:'Attribution de recette',confirmer:'oui',duc:'oui'}
+  const run=(a:Actor,f:Record<string,string>)=>transaction(db=>assignCanonicalPlayer(db,a,f))
+  await assert.rejects(run(other,form))
+  await assert.rejects(run(staff,{...form,confirmer:''}))
+  await assert.rejects(run(staff,{...form,role:dead,duc:''}))
+  await run(staff,form);await run(staff,form)
+  assert.deepEqual(await one(pool(),'SELECT account,state,profession FROM people WHERE id=$1',[canonical]),{account:actor.id,state:'actif',profession:null})
+  assert.equal((await one(pool(),'SELECT state FROM seats WHERE account=$1',[actor.id]))?.state,'actif')
+  assert.equal((await one(pool(),"SELECT person FROM titles WHERE house='aelys'"))?.person,canonical)
+  assert.equal((await one(pool(),"SELECT holder FROM political_seats WHERE seat='aelys'"))?.holder,actor.id)
+  assert.equal((await auraBalance(pool(),actor,canonical))?.available,5)
+  assert.equal((await one(pool(),"SELECT count(*)::int n FROM grants WHERE beneficiary=$1",[canonical]))?.n,1)
+  assert.ok((await missiveContacts(pool(),staff)).some(c=>c.account===actor.id&&c.name==='Prince de recette'))
+  await assert.rejects(run(staff,{...form,role:sibling}))
+  await assert.rejects(run(staff,{...form,role:sibling,compte:other.id}))
+  await run(staff,{...form,role:sibling,compte:other.id,duc:''})
+  assert.equal((await one(pool(),"SELECT person FROM titles WHERE house='aelys'"))?.person,canonical)
+  const current=await one(pool(),'SELECT revision FROM people WHERE id=$1',[canonical])
+  await assert.rejects(transaction(db=>saveSheet(db,actor,{revision:String(current!.revision),nom:'Nom différent'})),{code:'canon'})
+  const job=catalogue.jobs[0]
+  const métier={revision:String(current!.revision),métier:job.id,complément:job.options[0],confirmer:'oui'}
+  await transaction(db=>chooseCanonicalProfession(db,actor,métier))
+  await assert.rejects(transaction(db=>chooseCanonicalProfession(db,actor,métier)))
+  assert.equal((await one(pool(),'SELECT profession FROM people WHERE id=$1',[canonical]))?.profession,job.id)
+  assert.equal((await auraBalance(pool(),actor,canonical))?.available,5)
+  assert.ok(!(await canonicalAssignmentDesk(pool())).roles.some(r=>r.person===dead))
+})

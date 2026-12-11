@@ -2,6 +2,8 @@ import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCo
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
+import { canonicalAssignmentDesk } from '../lib/dynasty-assignment'
+import { launchEnabled } from '../lib/feudal-v54'
 import { version, foldName } from '../lib/dynasty-import'
 import { catalogue } from '../lib/catalogue'
 import {
@@ -344,6 +346,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
       </Page>
     )
   const roles = await reviewRoles(db)
+  const direct=batch.approved_at && await launchEnabled(db) ? await canonicalAssignmentDesk(db):null
   const requests = await rows(
     db,
     `SELECT x.*,a.alias FROM casting_requests x JOIN accounts a ON a.id=x.applicant ORDER BY x.created_at DESC`,
@@ -357,6 +360,24 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
     <Page title="Régie des dynasties" kicker={'Dossier ' + version}>
+      {direct && <Panel title="Attribuer un personnage canonique" id="attribution-directe">
+        <p>Choisissez une fiche vivante et un compte joueur admis. L’attribution active le personnage, sa Maison et ses correspondances. Aucune candidature préalable n’est exigée. Le métier reste au choix du joueur.</p>
+        <p><strong>{direct.roles.filter(r=>!r.account&&!r.assigned&&r.state==='distribution').length}</strong> personnages disponibles · <strong>{direct.roles.filter(r=>r.account&&r.state==='actif').length}</strong> personnages actifs.</p>
+        <form method="get" action={office} className="form"><Select name="maison" label="Filtrer par Maison" value={q.maison} items={catalogue.houses.map(h=>[h.id,h.name])} empty="Toutes les Maisons"/>{q.compte&&<input type="hidden" name="compte" value={q.compte}/>}<Btn quiet>Filtrer les personnages</Btn></form>
+        <Command op="attribuer-direct" back={office+'?'+new URLSearchParams({maison:q.maison||'',compte:q.compte||''})+'#attribution-directe'}>
+          <Select name="role" label="Personnage canonique" required items={direct.roles.filter(r=>!q.maison||r.house===q.maison).map(r=>[r.candidate,r.name+' · '+r.house_name+(r.alias?' · '+r.alias+' ('+r.state+')':r.assigned?' · Attribution en cours':' · Disponible')])}/>
+          <Select name="compte" label="Compte joueur" required value={direct.accounts.some(a=>a?.id===q.compte)?q.compte:''}
+            items={direct.accounts.filter(a=>a!==null).map(a=>[a!.id,a!.alias+' · '+a!.email+(a!.character_name?' · '+a!.character_name:' · Sans personnage')])}/>
+          <label className="check"><input type="checkbox" name="duc" value="oui"/> Désigner aussi ce personnage duc ou duchesse de sa Maison fondatrice (titre vacant ou déjà porté par cette fiche uniquement).</label>
+          <Area name="motif" label="Motif de la décision" max={1000} required/>
+          {confirm('J’ai vérifié le compte et l’identité canonique ; je confirme leur rattachement et l’activation du personnage.')}
+          <Btn>Attribuer et activer le personnage</Btn>
+        </Command>
+        <p>Un compte déjà lié à une autre fiche, une identité décédée ou occupée, ou un titre ducal porté par une autre personne ne peut être écrasé par ce formulaire.</p>
+        <details className="record"><summary>Consulter les personnages vivants et leur interprète</summary>
+          {direct.roles.map(r=><p key={r.candidate}><strong>{r.name}</strong> · {r.house_name} · {r.alias?r.alias+' · '+r.state:r.assigned?'Casting attribué':'Disponible'}{r.title_person===r.person&&!r.title_ended_at?' · Titulaire ducal':''}</p>)}
+        </details>
+      </Panel>}
       <Panel title="Revue des notices et des liens">
         <p>
           {roles.length} notices ·{' '}
