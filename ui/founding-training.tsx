@@ -15,7 +15,7 @@ export async function FoundingTrainingPanel({a}:{a:Actor}) {
   const t=foundingTrialTerms
   const current=cycle?.trading&&await foundingTrialAt(db,cycle.number)
   const granted=Number((await one(db,"SELECT count(*)::int n FROM eco_operations WHERE kind='dotation-manoeuvres-joueur'"))?.n??0)
-  const homes=await rows(db,`SELECT f.id,f.name,f.ancestral,h.name house,r.profile,
+  const homes=await rows<{id:string;name:string;ancestral:string;house:string;profile:string|null;ready:boolean}>(db,`SELECT f.id,f.name,f.ancestral,h.name house,r.profile,
     (f.holder=f.ancestral AND f.controller=f.ancestral AND f.reserved_for IS NULL) ready
     FROM fiefs f JOIN houses h ON h.id=f.ancestral LEFT JOIN eco_world_records r ON r.fief=f.id
     WHERE f.ancestral=ANY($1::text[]) ORDER BY h.name`,[foundingHouses])
@@ -28,12 +28,12 @@ export async function FoundingTrainingPanel({a}:{a:Actor}) {
       alloys:await available(db,owner,'A',h.id),nacre:await available(db,owner,'N',h.id),
       passes:await available(db,porters,'N',h.id),land:units?.land??0,fleet:units?.fleet??0}
   })):[]
-  const fleets=current&&await orbitalCycle(db,cycle.number)?await rows(db,`SELECT g.id,g.orbit,g.house,g.depot,h.name house_name,
+  const fleets=current&&await orbitalCycle(db,cycle!.number)?await rows(db,`SELECT g.id,g.orbit,g.house,g.depot,h.name house_name,
     coalesce(nullif(g.display_name,''),g.id) label, p.destination,p.depot pass_depot,p.active
     FROM war_groups g JOIN houses h ON h.id=g.house
     LEFT JOIN war_passages p ON p.army=g.id AND p.cycle=$1
     WHERE g.orbit IS NOT NULL AND g.house=ANY($2::text[]) AND EXISTS(SELECT 1 FROM war_units u WHERE u.army=g.id AND u.retired IS NULL)
-    ORDER BY h.name,g.orbit`,[cycle.number,foundingHouses]):[]
+    ORDER BY h.name,g.orbit`,[cycle!.number,foundingHouses]):[]
   return <Panel id="manoeuvres-fondatrices" title="Manœuvres des six duchés">
     <p>Campagne d’exercice réelle sur les registres de l’Imperium. Les crédits et forces sont fictifs, les décisions modifient la campagne d’essai. Sauvegardez la base avant l’ouverture. Aucun retour automatique à l’état initial.</p>
     <p><strong>Dotation unique, par complément aux avoirs existants :</strong> {t.credits} C, {t.vivres} vivres, {t.alliages} alliages, {t.nacre} Nacre au fief ancestral, une légion, une flottille d’une escadre et un chantier naval si absents. Dépôt des Passeurs : {t.passeurs} Nacre par berceau. Enveloppe d’opérations : {t.budget} C par cycle (non cumulée à la trésorerie).</p>
