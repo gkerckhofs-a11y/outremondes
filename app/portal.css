@@ -308,3 +308,10 @@
     padding: .25rem .4rem;
   }
 }
+
+/* Note d’intention : texte hors personnage, lisible avant les scènes narratives. */
+.portal-home .portal-intent { border-bottom: 1px solid var(--portal-line); }
+.portal-home .portal-intent .portal-diptych { align-items: start; }
+.portal-home .portal-intent .portal-diptych > div { min-width: 0; }
+.portal-home .portal-intent ul { padding-inline-start: 1.5em; margin-block: .75em; }
+.portal-home .portal-intent li + li { margin-top: .35em; }
