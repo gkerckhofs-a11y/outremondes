@@ -1223,7 +1223,7 @@ try {
   // Continue with the Maison and the award actually created by the foundation journey above.
   await pool().query("INSERT INTO eco_buildings(fief,kind,active_from,damaged,source) VALUES('acc-aulneve','fortification',1,true,'Ouvrage endommagé de recette')")
   await sp.goto(base+'/regie')
-  await sp.getByRole('link',{name:'Régie économique'}).click()
+  await sp.getByRole('link',{name:'Économie des Maisons',exact:true}).click()
   await sp.getByRole('link',{name:'Simuler l’ouverture du cycle 1'}).click()
   await expect(sp.getByRole('heading',{name:'Bilan à blanc · cycle 1'})).toBeVisible()
   expect((await pool().query('SELECT * FROM eco_cycles')).rowCount).toBe(0)
