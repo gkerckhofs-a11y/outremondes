@@ -1,4 +1,5 @@
 import { FrontierOffice } from '../../ui/frontier-office'
+import { RegisteredAccounts } from '../../ui/registered-accounts'
 import { characterContext, characterHref, characterReturn } from '../../lib/character-routes'
 import { PersonalToolContext } from '../../ui/character-dossier'
 import { OracleBudgetOffice } from '../../ui/oracle-budget'
@@ -220,6 +221,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if (id === 'inscrits') {
+          if (third) notFound()
+          return <RegisteredAccounts a={privatePage()} q={q}/>
+        }
         if (id === 'confins' && !third) return <FrontierOffice a={privatePage()} />
         if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>

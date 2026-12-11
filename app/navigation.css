@@ -128,3 +128,7 @@
 .meeting-mode-option small {display:block;margin:.2rem 0 0}
 .meeting-mode-option:has(input:checked) {background:#e8dcc5;border-color:var(--nav-selected)}
 @media(max-width:760px){.meeting-experiences {grid-template-columns:minmax(0,1fr)}}
+
+.registered-account-search {max-width:38rem;margin-block:1rem}
+.registered-account-search select,.registered-account select {min-width:0}
+.registered-account {overflow-wrap:anywhere}

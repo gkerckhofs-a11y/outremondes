@@ -1,0 +1,69 @@
+import { notFound } from 'next/navigation'
+import { allowed, pool, type Actor } from '../lib/db'
+import { houseMandateLabels, listRegisteredAccounts, registeredAccountsPageSize, registeredAccountsPath } from '../lib/registered-accounts'
+import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
+
+const views = [
+  ['inscrits','Inscriptions en cours et comptes ouverts'],
+  ['attente','Adresse à confirmer'],
+  ['retires','Comptes retirés'],
+  ['tous','Tous les comptes'],
+] satisfies [string,string][]
+const date = new Intl.DateTimeFormat('fr-BE',{dateStyle:'medium',timeZone:'Europe/Brussels'})
+
+export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
+  const db = pool(), reg = await allowed(db,a,'régie')
+  if (!reg && !await allowed(db,a,'comptes')) notFound()
+  const term = (q.q || '').trim().slice(0,120)
+  const view = views.some(([id])=>id===q.vue) ? q.vue : 'inscrits'
+  const page = Math.max(1,Math.min(10000,Number.parseInt(q.page,10)||1))
+  const matches = await listRegisteredAccounts(db,term,view,(page-1)*registeredAccountsPageSize)
+  const pagePath = (n:number) => registeredAccountsPath+'?'+new URLSearchParams({q:term,vue:view,page:String(n)})
+  const back = pagePath(page)
+  return <Page title="Gestion des inscrits" kicker="Régie de l’Imperium">
+    <p><a href="/regie">Retour à la Régie</a></p>
+    <form className="form registered-account-search" role="search" action={registeredAccountsPath}>
+      <label>Rechercher un inscrit <input type="search" name="q" defaultValue={term} maxLength={120} placeholder="Pseudo, adresse ou personnage"/></label>
+      <Select label="État du compte" name="vue" items={views} value={view} empty={null}/>
+      <Btn>Rechercher</Btn>
+    </form>
+    <Panel title="Comptes joueurs">
+      {!matches.length && <Empty>Aucun compte pour cette recherche.</Empty>}
+      {matches.slice(0,registeredAccountsPageSize).map(account=>{
+        const editable = reg && account.id!==a.id && !account.admin
+        const available = Object.entries(houseMandateLabels).filter(([role])=>!account.house_roles.some(m=>m.house===account.house&&m.role===role))
+        return <details className="record registered-account" key={account.id}>
+          <summary>{account.alias} · {account.suspended?'Retiré':account.verified?'Adresse confirmée':'Adresse à confirmer'}</summary>
+          <p>Adresse du compte <strong>{account.email}</strong> · Inscrit le {date.format(account.created_at)}</p>
+          <p>{account.character_name || 'Personnage à compléter'} · {account.house_name || 'Sans Maison'}</p>
+          <h3>Mandats de Maison</h3>
+          {!account.house_roles.length && <p>Aucun mandat de gestion.</p>}
+          {account.house_roles.map(mandate=><details className="record" key={mandate.house+'/'+mandate.role}>
+            <summary>{houseMandateLabels[mandate.role]} · {mandate.house_name}</summary>
+            {editable && <Form action="régie-inscrits" back={back} values={{compte:account.id,operation:'revoquer-mandat',maison:mandate.house,role:mandate.role}}>
+              <Input name="motif" label="Motif de la révocation" max={1000} required/><Btn quiet>Révoquer ce mandat</Btn>
+            </Form>}
+          </details>)}
+          {editable && account.house && account.active_member && account.verified && !account.suspended && available.length>0 &&
+            <Form action="régie-inscrits" back={back} values={{compte:account.id,operation:'accorder-mandat',maison:account.house}}>
+              <Select name="role" label={'Mandat à accorder · '+account.house_name} items={available} required/>
+              <Input name="motif" label="Motif de l’attribution" max={1000} required/><Btn>Accorder le mandat</Btn>
+            </Form>}
+          {editable && !account.suspended && (!account.verified || !account.active_member) && <p>Les mandats exigent une adresse confirmée et un personnage actif dans sa Maison.</p>}
+          {editable && <details className="record">
+            <summary>{account.suspended?'Rétablir l’accès':'Retirer des inscrits'}</summary>
+            <Form action="régie-inscrits" back={back} values={{compte:account.id,operation:account.suspended?'restaurer':'retirer'}}>
+              <Input name="motif" label="Motif de la décision" max={1000} required/>
+              {!account.suspended && <label className="check"><input type="checkbox" name="confirmer" value="oui" required/> Couper l’accès et fermer les sessions. Le personnage et son historique sont conservés.</label>}
+              <Btn quiet>{account.suspended?'Rétablir le compte':'Retirer le compte'}</Btn>
+            </Form>
+          </details>}
+        </details>
+      })}
+      {(page>1 || matches.length>registeredAccountsPageSize) && <nav className="actions" aria-label="Pages des inscrits">
+        {page>1 && <a href={pagePath(page-1)}>Page précédente</a>}
+        {page<10000 && matches.length>registeredAccountsPageSize && <a href={pagePath(page+1)}>Page suivante</a>}
+      </nav>}
+    </Panel>
+  </Page>
+}

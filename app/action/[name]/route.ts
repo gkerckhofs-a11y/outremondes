@@ -1,4 +1,5 @@
 import { houseAdminAction, launchAction } from '../../../lib/house-admin-v54'
+import { registeredAccountAction } from '../../../lib/registered-accounts'
 import { resumePendingSheet } from '../../../lib/characters'
 import { frontierAction } from '../../../lib/frontier-groups'
 import { characterContext, characterHref } from '../../../lib/character-routes'
@@ -614,6 +615,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             }
             case 'régie':
               await staffAction(db, a, f)
+              break
+            case 'régie-inscrits':
+              await registeredAccountAction(db, a, f)
+              msg = 'La décision a été enregistrée.'
               break
             case 'aider':
               await db.query('INSERT INTO support(account,subject,message) VALUES($1,$2,$3)', [
