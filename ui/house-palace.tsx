@@ -93,7 +93,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const manage=h.founder===a.id || await allowed(db,a,'recruter',h.id) || await allowed(db,a,'hommage',h.id)
   if(tab==='gestion' && !manage)notFound()
   if(key==='guerre')return <WarPalace a={a} q={q}/>
-  if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine/>
+  if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
