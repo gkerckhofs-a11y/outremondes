@@ -64,3 +64,17 @@
 
 /* Liens de secours pour les comptes sans personnage actif. */
 .player-frame .navigation-fallback {display:none!important}
+
+/* Les contrôles locaux historiques restent accessibles, sans réintroduire une palette de salon. */
+.player-frame :is(.subnav,.political-nav,.player-local,.terminal-nav):not(.section-tabs):has(>a[aria-current]) {
+  display:flex; flex-wrap:wrap; gap:.3rem; padding:.3rem; background:var(--nav-paper);
+  border:1px solid var(--nav-border); border-radius:.35rem; color:var(--nav-text);
+}
+.player-frame :is(.subnav,.political-nav,.player-local,.terminal-nav):not(.section-tabs):has(>a[aria-current]) > a {
+  display:inline-flex; min-height:44px; align-items:center; padding:.35rem .65rem;
+  color:var(--nav-text); border:1px solid transparent; border-radius:.35rem; background:transparent; text-decoration:none;
+}
+.player-frame :is(.subnav,.political-nav,.player-local,.terminal-nav):not(.section-tabs):has(>a[aria-current]) > a:hover {background:var(--nav-hover)}
+.player-frame :is(.subnav,.political-nav,.player-local,.terminal-nav):not(.section-tabs):has(>a[aria-current]) > a[aria-current] {
+  background:#e8dcc5; color:var(--nav-selected); box-shadow:inset 0 -3px var(--nav-selected); font-weight:600;
+}
