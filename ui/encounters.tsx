@@ -1,3 +1,4 @@
+import { SectionTabs } from './section-tabs'
 import { notFound } from 'next/navigation'
 import { pool, rows, one, allowed, type Actor } from '../lib/db'
 import { member, memberSql, uuid } from '../lib/politics'
@@ -603,13 +604,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
         </p>
       )}
       {!paper && !plates && view !== 'papeterie' && (
-        <nav aria-label="Rubriques de la rencontre" className="gn-tabs">
-          {menu.map(([key, label]) => (
-            <a aria-current={key === view ? 'page' : undefined} href={eventUrl(id, key)} key={key}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        <SectionTabs className="gn-tabs" level={3} label="Rubriques de la rencontre" current={view} items={menu.map(([key,label])=>({id:key,label,href:eventUrl(id,key)}))}/>
       )}
       {view === 'accueil' && <Today a={p} v={v} />}
       {view === 'programme' && <Programme a={p} v={v} />}
