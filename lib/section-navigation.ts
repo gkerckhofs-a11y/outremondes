@@ -1,3 +1,4 @@
+import { meetingsHome, meetingsProposal } from './encounter-formats'
 // Arborescence N2/N3 commune du Nexus. Les URL historiques restent les URL opérationnelles.
 export type NavItem = { id: string; label: string; href: string; symbol?: string }
 export type NavFlags = { oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean }
@@ -9,7 +10,7 @@ export const courtTabs = [
   item('institutions','Institutions','/institutions','♜'),
   item('politique','Politique',p('lois'),'⚖'),
   item('cour','Vie de cour','/jeu/rumeurs','✦'),
-  item('rencontres','Rencontres GN','/rencontres','◇'),
+  item('rencontres','Rencontres GN',meetingsHome,'◇'),
   item('carte','Carte stratégique','/carte','⌖'),
   item('actualites','Actualités','/actualite','≡'),
 ]
@@ -17,7 +18,7 @@ export const courtCollections = [
   { id: 'institutions', description: 'Couronne, Gouvernement, Maisons, dynasties, guildes et ordres.' },
   { id: 'politique', description: 'Chambres impériales, dossiers législatifs et débats.' },
   { id: 'cour', description: 'Rumeurs de la cour et ventes aux enchères.' },
-  { id: 'rencontres', description: 'Saison mondaine, invitations, rencontres et inscriptions.' },
+  { id: 'rencontres', description: 'Rencontres à venir, propositions des joueurs et invitations.' },
   { id: 'carte', description: 'Situation générale des mondes, territoires et forces de l’Imperium.' },
   { id: 'actualites', description: 'Chronique de l’Empire et Gazette impériale.' },
 ] as const
@@ -55,9 +56,8 @@ const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {
     ]
     case 'cour': return [item('rumeurs','Rumeurs','/jeu/rumeurs'),item('encheres','Enchères','/jeu/encheres')]
     case 'rencontres': return [
-      item('annonces','Annonces','/rencontres'),
-      ...(flags.pilot ? [item('calendrier','Calendrier et inscriptions','/jeu/rencontres')] : []),
-      item('saison','Saison mondaine et invitations',p('saison')),
+      item('avenir','À venir',meetingsHome),
+      ...(flags.pilot ? [item('proposer','Proposer une rencontre',meetingsProposal)] : []),
     ]
     case 'carte': return [item('situation','Situation actuelle','/carte'),item('manoeuvres','Manœuvres','/carte/manoeuvres'),item('exercice','Exercice de Ronce','/decouvrir/campagne-de-ronce')]
     case 'actualites': return [item('chronique','Chronique impériale','/actualite'),item('gazette','Gazette','/gazette')]
@@ -94,10 +94,10 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
       current='institutions'
       subCurrent=root==='maisons'?'maisons':root==='casting'||sub==='casting'?'dynasties':sub==='couronne'?'couronne':sub==='gouvernement'?'gouvernement':'annuaire'
     } else if(root==='jeu' && sub==='politique') {
-      if(view==='saison'){current='rencontres';subCurrent='saison'}
+      if(view==='saison'){current='rencontres';subCurrent='avenir'}
       else {current='politique';subCurrent=view==='agora'?'agora':q.get('chambre')==='lords'?'lords':q.get('chambre')==='guildes'?'guildes':'lois'}
     } else if(root==='jeu' && ['rumeurs','encheres'].includes(sub)) {current='cour';subCurrent=sub}
-    else if(root==='rencontres'||root==='jeu'&&sub==='rencontres'){current='rencontres';subCurrent=root==='rencontres'?'annonces':'calendrier'}
+    else if(root==='rencontres'||root==='jeu'&&sub==='rencontres'||root==='contact'&&view==='proposer'){current='rencontres';subCurrent=view==='proposer'?'proposer':'avenir'}
     else if(root==='carte'||root==='decouvrir'&&sub==='campagne-de-ronce'){current='carte';subCurrent=root==='decouvrir'?'exercice':sub==='manoeuvres'?'manoeuvres':'situation'}
     else if(root==='actualite'||root==='gazette'){current='actualites';subCurrent=root==='gazette'?'gazette':'chronique'}
     return {title:'Vie impériale', label:'Dans la Vie impériale',items:courtTabs,current,subLabel:'Dans cette rubrique impériale',subItems:courtChildren(current,flags),subCurrent}
