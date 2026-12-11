@@ -1,4 +1,6 @@
 import { attestDuchess612, dynasticCorrectionAction } from './dynasty-rectifications'
+import { assignCanonicalPlayer } from './dynasty-assignment'
+import { launchEnabled } from './feudal-v54'
 import {
   audit,
   field,
@@ -208,6 +210,7 @@ async function eligible(db: Db, account: string, r: Record<string, any>) {
 export async function castingAction(db: Db, a: Actor, f: Fields) {
   const op = f.operation
   await player(db, a)
+  if (op==='attribuer-direct') return assignCanonicalPlayer(db,a,f)
   if (op==='attester-duchesse') return attestDuchess612(db,a,f)
   if (op==='appliquer-rectification' || op==='consentir-rectification') return dynasticCorrectionAction(db,a,f)
   if (op === 'publier') {
@@ -323,6 +326,10 @@ export async function castingAction(db: Db, a: Actor, f: Fields) {
       await permit(db, a, 'régie')
       const reason = field(f, 'motif', 600)
       if (op === 'attribuer') {
+        if(await launchEnabled(db)) {
+          need(req.state==='soumis','Candidature indisponible.')
+          return assignCanonicalPlayer(db,a,{...f,compte:req.applicant})
+        }
         const user = await one(
           db,
           "SELECT verified AND NOT suspended AND kind<>'npc' AS active FROM accounts WHERE id=$1",
@@ -352,6 +359,7 @@ export async function castingAction(db: Db, a: Actor, f: Fields) {
           [req.id, a.id, reason],
         )
       } else if (op === 'passation') {
+        need(!role.owner || role.owner!==req.applicant,'Ce personnage est lié au compte joueur. Une passation explicite doit préserver son historique et ses droits.')
         need(
           req.state === 'attribué' && f.confirmer === 'oui',
           'Confirmez la fin de cette attribution.',

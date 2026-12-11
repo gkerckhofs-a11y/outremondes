@@ -49,6 +49,7 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
             <p>{oracleAccessNotices[oracleStatus].text}</p>
             <p>L’accès résulte des conditions du compte et du personnage, pas d’un mandat individuel.</p>
           </section>}
+          {reg && account.verified && !account.suspended && <p><a className="button secondary" href={'/regie/casting?compte='+encodeURIComponent(account.id)+'#attribution-directe'}>Attribuer un personnage canonique</a></p>}
           <h3>Mandats de Maison</h3>
           {!account.house_roles.length && <p>Aucun mandat de gestion.</p>}
           {account.house_roles.map(mandate=><details className="record" key={mandate.house+'/'+mandate.role}>
