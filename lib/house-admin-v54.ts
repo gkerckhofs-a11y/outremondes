@@ -49,7 +49,8 @@ export async function launchAction(db:Db,a:Actor,f:Fields) {
   return assignFoundingDuke(db,a,f)
 }
 export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
-  requireThat(await launchEnabled(db),'campagne','L’administration seigneuriale V5.4 n’est pas ouverte.')
+  // Les mandats locaux, l’accueil et les distinctions n’activent pas le nouveau régime féodal.
+  if(['renier','exclure'].includes(f.operation))requireThat(await launchEnabled(db),'campagne','Cette opération exige l’ouverture du régime féodal V5.4.')
   const home=field(f,'maison',90)
   requireThat(await houseLeader(db,a,home),'mandat_absent','Seul le titulaire actif de cette Maison peut effectuer cette action.')
   if(f.operation==='renier') {

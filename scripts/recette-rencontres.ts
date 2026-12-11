@@ -261,7 +261,7 @@ try {
     await h.goto(event)
     expect(await h.content()).not.toContain('Signal privé du test de réception.')
     await r.goto('/regie')
-    await r.getByRole('link', { name: 'Régie des rencontres' }).click()
+    await r.getByRole('link', { name: 'Rencontres et missions', exact: true }).click()
     await r.getByRole('link', { name, exact: true }).click()
     await expect(r.getByText('Signal privé du test de réception.')).toBeVisible()
     await r.getByLabel('Motif de la reprise').fill('Les invités sont de nouveau disponibles.')
