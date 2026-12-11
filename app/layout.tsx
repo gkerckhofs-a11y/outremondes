@@ -87,7 +87,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </a>
         <span>Une création du Ludificateur</span>
         <nav aria-label="Pied de page">
-          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Imperium</a><a href="/aide">Aide</a></>:<a href="/contact">Contact</a>}
+          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Imperium</a><a href="/aide">Aide</a></>:<><a href="/bibliotheque/mondes">Le Monde</a><a href="/regles">Les Règles</a><a href="/contact">Contact</a></>}
           {a && legalRecipe() && <a href="/contact">Contact</a>}
           <a href="/offres">Gratuité</a>
           <a href="/conditions">Conditions d’utilisation</a>

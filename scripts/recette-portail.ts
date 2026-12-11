@@ -144,7 +144,9 @@ try {
         const mobile = await page.locator('.mobile-menu summary').isVisible()
         const nav = page.getByRole('navigation', { name: mobile ? 'Navigation mobile' : 'Navigation principale' })
         if (mobile) await page.locator('.mobile-menu summary').click()
-        await expect(nav.getByRole('link')).toHaveCount(5)
+        await expect(nav.getByRole('link')).toHaveCount(7)
+        await expect(nav.getByRole('link',{name:'Le Monde',exact:true})).toHaveAttribute('href','/bibliotheque/mondes')
+        await expect(nav.getByRole('link',{name:'Les Règles',exact:true})).toHaveAttribute('href','/regles')
         await expect(nav.getByRole('link', { name: 'Accueil', exact: true })).toHaveAttribute('aria-current', 'page')
         if (mobile) await page.locator('.mobile-menu[open] > summary').click()
         await expect(page.locator('.mast a[href="/connexion"]')).toBeVisible()
@@ -187,14 +189,47 @@ try {
         await expect(page).toHaveURL(base + '/#note-intention')
         await page.close()
       }
-      for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/regles','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce','/lettre-intention/prive']){
+      for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce','/lettre-intention/prive']){
         const resp=await fetch(base+path,{redirect:'manual'})
         assert.ok([303,307,308].includes(resp.status),path)
         const dest=new URL(resp.headers.get('location')!,base)
         assert.equal(dest.pathname,'/connexion')
         assert.equal(dest.searchParams.get('suite'),path === '/lettre-intention/prive' ? '/accueil' : path)
       }
+      // Anonymes : lecture publique, et refus des chemins privés, y compris les alias.
+      for(const path of ['/regles','/regles/regles-i/p4','/regles/metiers','/regles/metiers/intendant','/regles/competences','/regles/lexique','/regles/numeros','/bibliotheque/mondes','/bibliotheque/mondes?q=Imperium','/bibliotheque/monde-1','/bibliotheque/monde-9/p13']){
+        const resp=await fetch(base+path,{redirect:'manual'})
+        assert.equal(resp.status,200,path)
+      }
+      for(const path of ['/bibliotheque/articles','/bibliotheque/articles/x','/bibliotheque/complaintes','/bibliotheque/lignages','/bibliotheque/wiki','/bibliotheque/contribuer','/bibliotheque/revelations','/bibliotheque/ecritures','/bibliotheque/monde-10','/regles/articles/x','/regles/complaintes','/bibliotheque/mondes/x']){
+        const resp=await fetch(base+path,{redirect:'manual'})
+        assert.ok([303,307,308].includes(resp.status),path)
+        assert.equal(new URL(resp.headers.get('location')!,base).pathname,'/connexion',path)
+      }
       const browse=await ctx.newPage()
+      for(const width of [375,1440]){
+        await browse.setViewportSize({width,height:900})
+        await browse.goto(base+'/regles/metiers/intendant')
+        const jobInvite=browse.locator('.public-reading-invitation')
+        await expect(jobInvite.getByRole('heading')).toHaveText('Quel sera votre destin ?')
+        await expect(jobInvite.getByRole('link',{name:'Créer mon personnage'})).toHaveAttribute('href','/inscription')
+        await expect.poll(()=>jobInvite.locator('img').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        assert.ok(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'métier '+width)
+        await browse.goto(base+'/bibliotheque/monde-1')
+        const worldInvite=browse.locator('.public-reading-invitation')
+        await expect(worldInvite.getByRole('heading')).toHaveText('L’histoire reste à écrire.')
+        await expect(worldInvite.getByRole('link',{name:'Rejoindre l’aventure'})).toHaveAttribute('href','/inscription')
+        assert.ok(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'livre '+width)
+        await browse.goto(base+'/bibliotheque/monde-9/p13')
+        await expect(browse.locator('.public-reading-invitation')).toHaveCount(0)
+      }
+      await browse.goto(base+'/bibliotheque/mondes')
+      await expect(browse.locator('main a[href^="/bibliotheque/lignages"],main a[href^="/bibliotheque/complaintes"],main a[href^="/bibliotheque/articles"],main a[href^="/bibliotheque/monde-10"]')).toHaveCount(0)
+      await game.goto(base+'/regles/metiers/intendant')
+      await expect(game.locator('.public-reading-invitation')).toHaveCount(0)
+      await game.goto(base+'/bibliotheque/monde-1')
+      await expect(game.locator('.public-reading-invitation')).toHaveCount(0)
+
       await browse.goto(base)
       await browse.locator('.portal-hero').getByRole('link', { name: 'Rejoindre l’aventure' }).click()
       await expect(browse).toHaveURL(base + '/inscription')
@@ -220,7 +255,7 @@ try {
       await member.addCookies([{ name: 'om_session', value: raw, url: base }])
       await browse.goto(base+'/atlas/ronce')
       await expect(browse.getByRole('heading',{name:'Ronce',exact:true})).toBeVisible()
-      await expect(browse.locator('a[href^="/carte"],a[href^="/bibliotheque"]')).toHaveCount(0)
+      await expect(browse.locator('main a[href^="/carte"],main a[href^="/bibliotheque"]')).toHaveCount(0)
       await pool().query("INSERT INTO houses(id,name,state,mode,listed,description) VALUES('maison-demo','Les Compagnons de Recette','projet','Conservation',true,'Maison de recette'),('brouillon-demo','Brouillon de recette','projet','Conservation',false,'Privé')")
       await browse.goto(base+'/maisons')
       await expect(browse.getByText('Les Compagnons de Recette',{exact:true})).toBeVisible()
@@ -231,6 +266,19 @@ try {
       await expect(browse.locator('main .emblem')).toHaveCount(1)
       await expect(browse.locator('main .salon-art')).toHaveCount(0)
       await expect(browse.locator('main a[href="/atlas/systemes/veyr"]')).toContainText('système de Veyr')
+      const houseInvite=browse.locator('.public-reading-invitation')
+      await expect(houseInvite.getByRole('heading')).toHaveText('Vous avez trouvé votre Maison ?')
+      const oldOpen=(await pool().query("SELECT open FROM houses WHERE id='varkhan'")).rows[0].open
+      await pool().query("UPDATE houses SET open=true WHERE id='varkhan'")
+      await browse.reload()
+      await expect(houseInvite.getByRole('link',{name:'Rejoindre cette Maison'})).toHaveAttribute('href','/inscription?suite=%2Fmaisons%2Fvarkhan')
+      await pool().query("UPDATE houses SET open=false WHERE id='varkhan'")
+      await browse.reload()
+      await expect(houseInvite.getByRole('link',{name:'Rejoindre cette Maison'})).toHaveCount(0)
+      await expect(houseInvite.getByRole('link',{name:'Rejoindre l’aventure'})).toHaveAttribute('href','/inscription')
+      await pool().query("UPDATE houses SET open=$1 WHERE id='varkhan'",[oldOpen])
+      await game.goto(base+'/maisons/varkhan')
+      await expect(game.locator('.public-reading-invitation')).toHaveCount(0)
       await browse.goto(base+'/contact')
       await browse.getByLabel('Nom ou pseudonyme').fill('Visiteur de recette')
       await browse.getByLabel('Adresse de réponse').fill('visiteur@demo.invalid')

@@ -61,10 +61,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if(session)await page.context().addCookies([{name:'om_session',value:session,url:base}])
       await verifierAtlas(page, base, 'ronce', 'Ronce')
       await verifierAtlas(page, base, 'acc-aulneve', 'Aulnève')
-      if(session)await verifierFresque(page,base)
-      else expect((await page.request.get(base+'/bibliotheque/monde-9/p13',{maxRedirects:0})).headers().location).toContain('/connexion')
+      await verifierFresque(page,base)
+      if(!session) expect((await page.request.get(base+'/bibliotheque/ecritures',{maxRedirects:0})).headers().location).toContain('/connexion')
       await page.close()
-      console.log((session?'Paysages, ressources, aller-retour Carte–Atlas et fresque vérifiés à ':'Paysages publics et redirections des pages réservées vérifiés à ') + width + ' px.')
+      console.log((session?'Paysages, ressources, aller-retour Carte–Atlas et fresque vérifiés à ':'Paysages, fresque publique et accès réservé aux Écritures vérifiés à ') + width + ' px.')
     }
   } finally {
     await browser.close()

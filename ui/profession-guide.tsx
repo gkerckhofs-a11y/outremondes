@@ -13,6 +13,7 @@ import { entryUrl, jobLinks, jobNotes, legacyProfessionIds, skillExample, skillL
 import jobPlay from '../data/jeu-metiers.json'
 import { BookNavigation, LibraryShelf } from './library-navigation'
 import { Page } from './shared'
+import { PublicInvitation } from './public-invitation'
 
 const jobScenes: Record<string, {
   rencontre: string
@@ -27,7 +28,9 @@ export function ProfessionGuide({
   book,
   books,
   readings,
+  visitor = false,
 }: {
+  visitor?: boolean
   books: Book[]
   readings: ReadingIndex
   group: 'metiers' | 'competences'
@@ -139,6 +142,7 @@ export function ProfessionGuide({
             current={book}
             readingPath={readingUrl}
             showSheets={false}
+            publicReader={visitor}
           />
         }
         entries={links.map((e) => ({ ...e, current: e.href === '/regles/' + group + '/' + slug }))}
@@ -196,6 +200,7 @@ export function ProfessionGuide({
             )}
           </article>
         )}
+        {visitor && job && <PublicInvitation kind="job"/>}
         {skill && (
           <article className="panel profession-sheet">
             <div
@@ -205,8 +210,8 @@ export function ProfessionGuide({
               <div>
                 <h2>Ce que vous pouvez faire</h2>
                 <p>{linked(skill.description, 'role')}</p>
-                <a href={'/bibliotheque/wiki/' + slug}>Lire la rubrique « {skill.name} » de l’Encyclopédie des compétences</a>
-                {skill.id === 'HERALDIQUE' && (
+                {!visitor && <a href={'/bibliotheque/wiki/' + slug}>Lire la rubrique « {skill.name} » de l’Encyclopédie des compétences</a>}
+                {!visitor && skill.id === 'HERALDIQUE' && (
                   <a href={armsRegister}>Consulter l’armorial illustré</a>
                 )}
               </div>

@@ -1,0 +1,6 @@
+# V5.4 — Découverte publique et recrutement
+- Menu visiteur : Accueil, Découvrir, Le Monde, Les Règles, Maisons, Atlas, Contact. Accueil inchangé.
+- Lecture seule des éditions canoniques officielles, communes aux visiteurs et aux joueurs : neuf Livres du Monde et sept Livres des Règles, chapitres, fiches métiers/compétences, lexique, index par numéro. La recherche publique des Livres du Monde ne consulte pas les données des personnages ou les archives de jeu.
+- Le Livre du Nexus (monde-10) reste soumis à son accès antérieur et à son indicateur éditorial ; les Écritures, révélations, Oracle, archives, wiki contributif et autres espaces joueurs restent protégés. Les contributions de jeu ne sont pas incluses dans le rendu anonyme des ouvrages ; les révisions canoniques publiées le sont.
+- Invitations discrètes pour visiteurs, en fin de fiche Maison, de fiche métier et de Livre du Monde entier. Une Maison fermée n’affiche pas de lien de candidature spécifique. Illustrations existantes, aucun changement des conditions d’inscription ou des permissions de jeu.
+- Contrôles : liste blanche explicite des chemins, tests des refus y compris alias de routes, navigation responsive, absence des invitations côté membre. Recette automatique obligatoire avant publication.

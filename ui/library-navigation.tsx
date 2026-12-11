@@ -13,7 +13,9 @@ export function BookNavigation({
   current,
   showSheets = true,
   readingPath,
+  publicReader = false,
 }: {
+  publicReader?: boolean
   books: BookLink[]
   current?: BookLink
   readingPath?: string
@@ -24,8 +26,8 @@ export function BookNavigation({
   return (
     <nav className="book-switcher" aria-label="Changer de livre">
       <h3>Changer de livre</h3>
-      <a href="/bibliotheque/wiki">Encyclopédie des compétences</a>
-      {current?.category !== 'guide' && <a href={armsRegister}>Armorial illustré</a>}
+      {!publicReader && <a href="/bibliotheque/wiki">Encyclopédie des compétences</a>}
+      {!publicReader && current?.category !== 'guide' && <a href={armsRegister}>Armorial illustré</a>}
       <a href="/regles/numeros">Index des règles par numéro</a>
       <a
         href={'/regles/lexique' + (readingPath ? '?retour=' + encodeURIComponent(readingPath) : '')}
@@ -169,8 +171,16 @@ const collectionNames = [
   ['articles', 'Articles du Monde'],
   ['complaintes', 'Complaintes'],
 ] as const
-export function collectionEntries(current = '', search = '') {
+export function collectionEntries(current = '', search = '', publicReader = false) {
   const suffix = search ? '?q=' + encodeURIComponent(search) : ''
+  if(publicReader)return [
+    { href:'/bibliotheque/mondes'+suffix, label:'Livres du Monde', current:current==='mondes' },
+    { href:'/regles', label:'Règles du jeu', current:current==='regles' },
+    { href:'/regles/metiers', label:'Métiers de l’Imperium' },
+    { href:'/regles/competences', label:'Compétences' },
+    { href:'/regles/numeros', label:'Index des règles' },
+    { href:'/regles/lexique', label:'Lexique de l’Imperium' },
+  ]
   return [
     {
       href: '/bibliotheque' + suffix,

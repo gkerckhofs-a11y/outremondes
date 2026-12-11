@@ -47,10 +47,10 @@ test('Aura fermée par défaut, portefeuille privé et C indépendant', async ()
   assert.equal((await auraHistory(pool(), lord, lord.person)).length, 1)
 })
 
-test('Les deux recherches trouvent le verset exact seulement quand l’édition de recette est ouverte', async () => {
+test('Les deux recherches connectées trouvent le verset exact seulement quand l’édition de recette est ouverte', async () => {
   const previous = process.env.OUTRECIEL_V51_EDITORIAL
   const page = async (global: boolean) => renderToStaticMarkup(await Library({
-    path: ['bibliotheque'], q: { q: 'profaner' }, a: global ? fixture.lord : null, global,
+    path: ['bibliotheque'], q: { q: 'profaner' }, a: fixture.lord, global,
   }))
   try {
     delete process.env.OUTRECIEL_V51_EDITORIAL
@@ -58,6 +58,10 @@ test('Les deux recherches trouvent le verset exact seulement quand l’édition 
     process.env.OUTRECIEL_V51_EDITORIAL = '1'
     assert.match(await page(false), /ecritures#ilyr-2-1/)
     assert.match(await page(true), /ecritures\?recherche=profaner#ilyr-2-1/)
+    const publicPage = renderToStaticMarkup(await Library({
+      path: ['bibliotheque','mondes'], q: { q: 'profaner' }, a: null,
+    }))
+    assert.doesNotMatch(publicPage, /ecritures\?recherche=profaner|ilyr-2-1/)
   } finally {
     if (previous === undefined) delete process.env.OUTRECIEL_V51_EDITORIAL
     else process.env.OUTRECIEL_V51_EDITORIAL = previous
