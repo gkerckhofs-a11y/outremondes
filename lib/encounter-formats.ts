@@ -85,7 +85,7 @@ export const encounterModeChoices: Record<EncounterMode, [string,string][]> = {
   aventure: formatChoices.filter(([kind])=>['Expédition','GN','Format libre'].includes(kind)),
 }
 export function encounterMode(value:unknown, kind?:string):EncounterMode {
-  if(value==='salon'||value==='aventure')return value
+  if((value==='salon'||value==='aventure')&&(!kind||validEncounterMode(value,kind)))return value
   return kind==='Expédition'||kind==='GN'?'aventure':'salon'
 }
 export function validEncounterMode(value:unknown,kind:string):value is EncounterMode {
