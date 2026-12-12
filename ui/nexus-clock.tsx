@@ -10,6 +10,7 @@ function useServerClock(serverNow:number){
 export function NexusStasisClock({serverNow,nextAt,deadline}:{serverNow:number;nextAt:number;deadline:number}){
   const t=useServerClock(serverNow),router=useRouter(),refresh=useRef(0)
   useEffect(()=>{if(t>=nextAt&&refresh.current!==nextAt){refresh.current=nextAt;router.refresh()}},[t,nextAt,router])
+  useEffect(()=>{const id=setInterval(()=>router.refresh(),5000);return()=>clearInterval(id)},[router])
   return <div className="nexus-clock" role="status"><p>Prochaine échéance vitale : <strong>{format(nextAt-t)}</strong></p><p>Survie estimée sans nouveau don : <strong>{format(deadline-t)}</strong></p><small>La Régie et le serveur font foi, même si ce téléphone est éteint.</small></div>
 }
 export function ShieldControl({item,reference,serverNow,activeUntil,cooldownUntil,eligible}:{item:string;reference:string;serverNow:number;activeUntil:number;cooldownUntil:number;eligible:boolean}){
@@ -37,10 +38,10 @@ export function ShieldControl({item,reference,serverNow,activeUntil,cooldownUnti
   useEffect(()=>{if(!active)return;const id=setInterval(()=>router.refresh(),15000);return()=>clearInterval(id)},[active,router])
   async function change(e:FormEvent<HTMLFormElement>){
     e.preventDefault();if(pending)return
+    const data=new FormData(e.currentTarget)
     setPending(true);setMessage('')
     try{
       if(!active){try{audio.current??=new AudioContext();await audio.current.resume()}catch{setMessage('Son non disponible sur cet appareil. Le compte à rebours reste valide.')}}
-      const data=new FormData(e.currentTarget)
       const response=await fetch('/action/nexus-v1',{method:'POST',body:data,headers:{accept:'application/json'},credentials:'same-origin'})
       const body=await response.json()
       if(!response.ok||!body.ok)throw Error(body.message||'Action non confirmée.')

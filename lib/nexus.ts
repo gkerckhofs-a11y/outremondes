@@ -33,6 +33,9 @@ const stasis=async(db:Db,id:string)=>one(db,"SELECT * FROM nexus_stases WHERE pe
 export async function gearFor(db:Db,person:string) {
   return rows(db,"SELECT g.*,p.owner,m.name,m.rarity FROM nexus_gear g JOIN possessions p ON p.id=g.possession JOIN possession_model_versions m ON (p.model,p.model_version)=(m.model,m.version) WHERE p.owner=$1 AND p.status='active' AND p.identified AND NOT EXISTS(SELECT 1 FROM possession_reservations r WHERE r.item=p.id AND r.state='active') ORDER BY m.name,g.possession",[person])
 }
+async function ordinaryShieldAllowed(db:Db,person:string){
+  return await noble(db,person)&&!await one(db,"SELECT 1 FROM pro_communions WHERE knight=$1 AND state='active' LIMIT 1",[person])
+}
 async function noble(db:Db,person:string) {
   return !!await one(db,"SELECT 1 FROM nobility_recognitions WHERE person=$1 AND status='ACTIVE' LIMIT 1",[person])
 }
@@ -41,7 +44,7 @@ async function resolveService(db:Db,id:string,state:string) {
   await db.query("UPDATE nexus_services SET state=$2 WHERE id=$1 AND state IN ('proposed','accepted')",[id,state])
 }
 export async function settleNexus(db:Db,at?:number) {
-  if(!nexusEnabled())return 0
+  if(!nexusEnabled()||!await economyTest(db)||!await auraEnabled(db))return 0
   const t=at??await now(db)
   const incidents=await rows(db,"SELECT s.*,p.account,p.state AS person_state FROM nexus_stases s JOIN people p ON p.id=s.person WHERE s.state IN ('active','expired') ORDER BY s.id FOR UPDATE OF s")
   let count=0
@@ -73,12 +76,12 @@ export async function settleNexus(db:Db,at?:number) {
   for(const s of await rows(db,"SELECT s.id FROM nexus_services s JOIN people p ON p.id=s.provider JOIN people q ON q.id=s.patient WHERE s.state IN ('proposed','accepted') AND (s.expires_at<=$1 OR p.state<>'actif' OR q.state<>'actif' OR EXISTS(SELECT 1 FROM nexus_stases n WHERE n.person=s.patient AND n.state='expired'))",[asDate(t)])) await resolveService(db,s.id,'expired')
   await db.query("UPDATE nexus_payment_requests SET state='expired' WHERE state='pending' AND expires_at<=$1",[asDate(t)])
   // Preserve natural expiration timestamps for the visual/audio countdown; revoke early if eligibility is lost.
-  await db.query("UPDATE nexus_gear g SET active_until=NULL FROM possessions p JOIN people c ON c.id=p.owner WHERE g.possession=p.id AND g.active_until>$1 AND (p.status<>'active' OR NOT p.identified OR c.state<>'actif' OR NOT EXISTS(SELECT 1 FROM nobility_recognitions n WHERE n.person=p.owner AND n.status='ACTIVE') OR EXISTS(SELECT 1 FROM nexus_vitals v WHERE v.person=p.owner AND v.hp=0) OR EXISTS(SELECT 1 FROM possession_reservations r WHERE r.item=p.id AND r.state='active'))",[asDate(t)])
+  await db.query("UPDATE nexus_gear g SET active_until=NULL FROM possessions p JOIN people c ON c.id=p.owner WHERE g.possession=p.id AND g.active_until>$1 AND (p.status<>'active' OR NOT p.identified OR c.state<>'actif' OR NOT EXISTS(SELECT 1 FROM nobility_recognitions n WHERE n.person=p.owner AND n.status='ACTIVE') OR EXISTS(SELECT 1 FROM pro_communions co WHERE co.knight=p.owner AND co.state='active') OR EXISTS(SELECT 1 FROM nexus_vitals v WHERE v.person=p.owner AND v.hp=0) OR EXISTS(SELECT 1 FROM possession_reservations r WHERE r.item=p.id AND r.state='active'))",[asDate(t)])
   return count
 }
 // Run before any existing player action, so later transfers cannot retroactively extend an expired minute.
 export async function nexusBeforeAction(db:Db,a:Actor,action:string) {
-  if(!nexusEnabled())return
+  if(!nexusEnabled()||!await economyTest(db)||!await auraEnabled(db))return
   await settleNexus(db)
   if(['nexus-v1','aura-deces','lu'].includes(action)||await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope='' AND $2",[a.id,a.elevated]))return
   const p=await nexusPerson(db,a.id)
@@ -200,7 +203,7 @@ async function action(db:Db,a:Actor,f:Fields,t:number,id:string) {
     }
     requireThat(gear.kind==='bouclier','nexus-bouclier','Choisissez un bouclier nobiliaire.')
     if(op==='arreter-bouclier'){await db.query('UPDATE nexus_gear SET active_until=NULL WHERE possession=$1',[gear.possession]);return}
-    requireThat(await noble(db,p.id)&&millis(v.shield_lock_until)<=t&&millis(gear.cooldown_until)<=t,'nexus-bouclier','Bouclier indisponible ou en recharge.')
+    requireThat(await ordinaryShieldAllowed(db,p.id)&&millis(v.shield_lock_until)<=t&&millis(gear.cooldown_until)<=t,'nexus-bouclier','Bouclier indisponible ou en recharge.')
     // The sacred field remains governed by its independent ritual. No additional armour is granted.
     const window=shieldWindow(t)
     await db.query('UPDATE nexus_gear SET active_until=$2,cooldown_until=$3 WHERE possession=$1',[gear.possession,asDate(window.activeUntil),asDate(window.cooldownUntil)])
@@ -300,7 +303,7 @@ export async function nexusDesk(db:Db,a:Actor,person:string) {
   await settleNexus(db,t)
   const v=await vital(db,person)
   const [incident,gear,hasNobility,missions,services,payments]=await Promise.all([
-    stasis(db,person),gearFor(db,person),noble(db,person),
+    stasis(db,person),gearFor(db,person),ordinaryShieldAllowed(db,person),
     rows(db,missionSql+" WHERE m.guest=$1 AND m.state='ouverte' AND m.consent AND m.official IS NOT NULL AND e.state='publié' AND NOT e.paused AND e.ends_at>$2 AND (m.until_at IS NULL OR m.until_at>$2) AND n.mission IS NOT NULL",[a.id,asDate(t)]),
     rows(db,"SELECT s.*,p.sheet->>'nom' provider_name,q.sheet->>'nom' patient_name FROM nexus_services s JOIN people p ON p.id=s.provider JOIN people q ON q.id=s.patient WHERE s.provider=$1 OR s.patient=$1 ORDER BY s.created_at DESC LIMIT 50",[person]),
     rows(db,"SELECT r.*,p.sheet->>'nom' requester_name,q.sheet->>'nom' payer_name FROM nexus_payment_requests r JOIN people p ON p.id=r.requester JOIN people q ON q.id=r.payer WHERE r.requester=$1 OR r.payer=$1 ORDER BY r.created_at DESC LIMIT 50",[person])

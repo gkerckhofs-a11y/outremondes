@@ -14,7 +14,7 @@ import { closeTestPool, startCluster } from './cluster'
 
 test('Les anciens onglets et les dossiers personnels retrouvent le bon contexte', () => {
   assert.deepEqual(['fiche','modifier','competences','titres','famille','patrimoine'].map(characterTab),
-    ['identite','identite','carriere','dignites','lignage','patrimoine'])
+    ['nexus','nexus','carriere','dignites','lignage','patrimoine'])
   assert.equal(characterContext('/jeu/intendance','personnel'), 'patrimoine')
   assert.equal(characterContext('/jeu/intendance','budget','personnage'), undefined)
   assert.equal(characterContext('/jeu/professions',null,'personnage'), 'carriere')
