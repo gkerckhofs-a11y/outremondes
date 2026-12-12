@@ -1,5 +1,6 @@
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
-import { localMandates } from './feudal-v54'
+import { activeHouseMemberSql, foundingHouse, houseAdministrationMandate, localMandates } from './feudal-v54'
+import { houseCastingMandate } from './casting-reservations'
 import { member, uuid } from './politics'
 
 export const registeredAccountsPath = '/regie/inscrits'
@@ -9,9 +10,12 @@ export const houseMandateLabels = {
   conseiller: 'Conseil',
   intendance: 'Intendance',
   héraut: 'Lignage et noblesse',
-} satisfies Record<(typeof localMandates)[number], string>
+  [houseCastingMandate]: 'Casting de la Maison',
+  [houseAdministrationMandate]: 'Administration de la Maison',
+} satisfies Record<(typeof localMandates)[number] | typeof houseCastingMandate | typeof houseAdministrationMandate, string>
+const managedMandates = [...localMandates, houseCastingMandate, houseAdministrationMandate] as const
 export const registeredAccountsPageSize = 40
-type HouseMandate = (typeof localMandates)[number]
+type HouseMandate = (typeof managedMandates)[number]
 type Registration = {
   id: string; alias: string; email: string; verified: boolean; suspended: boolean; created_at: Date
   house: string | null; house_name: string | null; character_name: string | null
@@ -33,7 +37,7 @@ export async function listRegisteredAccounts(db: Db, term: string, view: string,
       ($2='attente' AND NOT a.suspended AND NOT a.verified) OR ($2='inscrits' AND NOT a.suspended)
     ) AND ($1='' OR strpos(lower(a.alias),lower($1))>0 OR strpos(lower(a.email),lower($1))>0
       OR strpos(lower(p.sheet->>'nom'),lower($1))>0)
-    ORDER BY a.created_at DESC,a.id LIMIT ${registeredAccountsPageSize+1} OFFSET $3`, [term,view,offset,localMandates])
+    ORDER BY a.created_at DESC,a.id LIMIT ${registeredAccountsPageSize+1} OFFSET $3`, [term,view,offset,managedMandates])
 }
 
 export async function registeredAccountAction(db: Db, actor: Actor, form: Fields) {
@@ -61,10 +65,17 @@ export async function registeredAccountAction(db: Db, actor: Actor, form: Fields
     'action_inconnue', 'Choisissez une décision.')
   const house = field(form, 'maison', 90)
   const role = field(form, 'role', 30)
-  requireThat(localMandates.some(mandate=>mandate === role), 'mandat', 'Choisissez un mandat de Maison.')
+  requireThat(managedMandates.some(mandate=>mandate === role) && (role!==houseCastingMandate || foundingHouse(house)), 'mandat', 'Choisissez un mandat de Maison valide.')
+  if(role===houseAdministrationMandate) {
+    await db.query('SELECT id FROM houses WHERE id=$1 FOR UPDATE',[house])
+    if(operation==='accorder-mandat') requireThat(!await one(db,'SELECT 1 FROM mandates WHERE role=$1 AND scope=$2 AND account<>$3',[role,house,account]),
+      'mandat','Révoquez la désignation actuelle avant de choisir un nouvel administrateur.')
+  }
   if (operation === 'accorder-mandat') {
-    const membership = await member(db, account)
-    requireThat(membership?.house === house, 'personnage',
+    const active = role===houseAdministrationMandate || role===houseCastingMandate
+      ? await one(db,activeHouseMemberSql,[account,house])
+      : (await member(db,account))?.house===house
+    requireThat(active, 'personnage',
       'Le compte doit être vérifié et son personnage actif dans la Maison sélectionnée.')
     const result = await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [account,role,house])
     if (!result.rowCount) return

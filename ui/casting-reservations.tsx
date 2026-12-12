@@ -1,0 +1,70 @@
+import { notFound } from 'next/navigation'
+import { canonicalRoles } from '../lib/dynasty-assignment'
+import { canManageHouseCasting, castingOfficeKind, pendingCanonicalInvitation } from '../lib/casting-reservations'
+import { one, pool, rows, type Actor } from '../lib/db'
+import { Area, Btn, Empty, Form, Input, Page, Panel, Select, type R } from './shared'
+
+export const houseCastingPath='/jeu/ma-maison?onglet=compagnons&salon=casting'
+export const crownCastingPath='/regie/casting?vue=couronne'
+
+export async function CanonicalInvitationPage({a}:{a:Actor}) {
+  const reservation=await pendingCanonicalInvitation(pool(),a.id)
+  if(!reservation) notFound()
+  const existing=await one(pool(),'SELECT 1 FROM people WHERE account=$1',[a.id])
+  return <Page title="Ton personnage est réservé" kicker="Casting d’Outreciel">
+    <Panel title={reservation.name}>
+      <p>Maison {reservation.house_name}</p>
+      {existing ? <p role="status">Ton compte a déjà une fiche. La Régie doit examiner le rattachement.</p> :
+       reservation.canonical_accepted_at ? <p role="status">Ton accord est enregistré. Ton personnage sera disponible dès la confirmation de l’attribution.</p> :
+        <Form action="casting-invitation" back="/accueil" values={{operation:'accepter',invitation:reservation.id}}>
+          <label><input type="checkbox" name="confirmer" value="oui" required/> J’accepte d’interpréter ce personnage.</label>
+          <Btn>Accepter le rôle</Btn>
+        </Form>}
+      <Form action="casting-invitation" back="/accueil" values={{operation:'refuser',invitation:reservation.id}}>
+        <Btn quiet>Refuser l’invitation</Btn>
+      </Form>
+    </Panel>
+  </Page>
+}
+
+export async function CastingReservations({roles,back,house,crown=false}:{roles:R[];back:string;house?:string;crown?:boolean}) {
+  const all=await rows(pool(),`SELECT i.id,i.email,i.expires,i.canonical_accepted_at,d.ref,p.sheet->>'nom' name,
+    h.name house_name,(t.person=p.id) titulaire
+    FROM invitations i JOIN dynasty_roles d ON d.candidate=i.canonical_role
+    JOIN people p ON p.id=d.person JOIN houses h ON h.id=i.house
+    LEFT JOIN titles t ON t.house=i.house AND t.ended_at IS NULL
+    WHERE ($1::text IS NULL OR i.house=$1) AND NOT i.revoked AND i.used_by IS NULL
+      AND i.expires>now() ORDER BY i.expires`,[house??null])
+  const matches=(ref:string,holder:boolean)=> (castingOfficeKind(ref,holder)!=='maison')===crown
+  const invitations=all.filter(i=>matches(i.ref,i.titulaire))
+  const candidates=roles.filter(r=>!r.account&&!r.assigned&&r.state==='distribution'&&matches(r.ref,r.title_person===r.person&&!r.title_ended_at)
+    && !invitations.some(i=>i.ref===r.ref))
+  return <Panel title="Réservations de casting">
+    <p>L’invitation nominative expire après sept jours. Le joueur accepte son rôle depuis son compte vérifié, puis tu confirmes l’attribution.</p>
+    {candidates.length>0&&<Form action="casting-invitation" back={back} values={{operation:'reserver'}}>
+      <Select label="Personnage à réserver" name="role" required items={candidates.map(r=>[r.candidate,r.name+' · '+r.house_name])}/>
+      <Input label="Adresse e-mail du joueur" name="email" type="email" max={254} required/>
+      <Btn>Réserver et créer le lien d’invitation</Btn>
+    </Form>}
+    {!candidates.length&&!invitations.length&&<Empty>Aucune fiche disponible ni réservation en cours.</Empty>}
+    {invitations.map(i=><details className="record" key={i.id}>
+      <summary>{i.name} · {i.house_name} · {i.canonical_accepted_at?'Rôle accepté':'En attente de l’accord'}</summary>
+      <p>{i.email} · expiration le {i.expires.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})}</p>
+      {i.canonical_accepted_at&&<Form action="casting-invitation" back={back} values={{operation:'attribuer',invitation:i.id}}>
+        {crown&&castingOfficeKind(i.ref,i.titulaire)==='ducal'&&<label className="check"><input type="checkbox" name="duc" value="oui"/> Désigner aussi le titulaire ducal.</label>}
+        <Area label="Motif de la décision" name="motif" max={1000} required/>
+        <label className="check"><input type="checkbox" name="confirmer" value="oui" required/> Je confirme l’attribution et l’activation du personnage.</label>
+        <Btn>Attribuer et activer le personnage</Btn>
+      </Form>}
+      <Form action="casting-invitation" back={back} values={{operation:'revoquer',invitation:i.id}}><Btn quiet>Révoquer la réservation</Btn></Form>
+    </details>)}
+  </Panel>
+}
+
+export async function HouseCasting({a,house}:{a:Actor;house:string}) {
+  if(!await canManageHouseCasting(pool(),a,house)) notFound()
+  return <Page title="Casting de la Maison" kicker="Administration">
+    <p><a href="/jeu/ma-maison?onglet=compagnons">Retour à l’administration</a></p>
+    <CastingReservations roles={await canonicalRoles(pool(),house)} house={house} back={houseCastingPath}/>
+  </Page>
+}

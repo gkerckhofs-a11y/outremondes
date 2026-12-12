@@ -118,11 +118,16 @@ export async function register(f: Fields) {
     }
     const next = safePath(f.suite),
       inv = next.match(/^\/invitation\/([\w-]{43})$/)
+    const invitationDigest=inv ? digest(inv[1]) : null
+    const canonical=invitationDigest && await one(db,`SELECT email,NOT revoked AND used_by IS NULL AND expires>now() AS available
+      FROM invitations WHERE digest=$1 AND canonical_role IS NOT NULL`,[invitationDigest])
+    requireThat(!canonical || canonical.available && canonical.email===email,'invitation',
+      'Ce lien de casting est expiré ou réservé à une autre adresse.')
     const a = await one(
       db,
       `INSERT INTO accounts(email,alias,hash,terms,resume,resume_digest) VALUES($1,$2,$3,$4,$5,$6)
       ON CONFLICT(email) DO NOTHING RETURNING id`,
-      [email, alias, hash, TERMS, inv ? '/invitation/reprise' : next, inv ? digest(inv[1]) : null],
+      [email, alias, hash, TERMS, inv ? '/invitation/reprise' : next, invitationDigest],
     )
     if (!a) return null
     if (legalRecipe()) await acceptLegalTerms(db,a.id,f,'inscription')

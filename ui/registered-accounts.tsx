@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation'
 import { allowed, pool, type Actor } from '../lib/db'
+import { foundingHouse } from '../lib/feudal-v54'
+import { houseCastingMandate } from '../lib/casting-reservations'
 import { oracleAccess, oracleAccessNotices } from '../lib/oracle-recipe'
 import { houseMandateLabels, listRegisteredAccounts, registeredAccountsPageSize, registeredAccountsPath } from '../lib/registered-accounts'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
@@ -33,12 +35,13 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
       <Btn>Rechercher</Btn>
     </form>
     <Panel title="Comptes joueurs">
+      {reg&&!term&&<p>Pour désigner l’administrateur d’une Maison, recherchez un membre actif et accordez-lui le mandat « Administration de la Maison ».</p>}
       {!term && <p>Recherchez un inscrit pour consulter également son diagnostic d’accès à l’Oracle.</p>}
       {!matches.length && <Empty>Aucun compte pour cette recherche.</Empty>}
       {matches.slice(0,registeredAccountsPageSize).map(account=>{
         const editable = reg && account.id!==a.id && !account.admin
         const oracleStatus=diagnostics?.get(account.id)
-        const available = Object.entries(houseMandateLabels).filter(([role])=>!account.house_roles.some(m=>m.house===account.house&&m.role===role))
+        const available = Object.entries(houseMandateLabels).filter(([role])=>(role!==houseCastingMandate||foundingHouse(account.house??'')) && !account.house_roles.some(m=>m.house===account.house&&m.role===role))
         return <details className="record registered-account" key={account.id}>
           <summary>{account.alias} · {account.suspended?'Retiré':account.verified?'Adresse confirmée':'Adresse à confirmer'}</summary>
           <p>Adresse du compte <strong>{account.email}</strong> · Inscrit le {date.format(account.created_at)}</p>
