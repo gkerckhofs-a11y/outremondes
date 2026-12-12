@@ -85,7 +85,7 @@ export const jobNotes: Record<string, [string, string]> = {
 }
 export const skillExample: Record<string, string> = {
   ESCRIME: 'S’entraîner auprès d’un maître et faire reconnaître sa progression dans une école.',
-  BOTTES_ESCRIME: 'Étudier les figures propres à une tradition. Les effets spéciaux avancés attendent leur référentiel validé.',
+  BOTTES_ESCRIME: 'Choisissez une botte reconnue de votre école, selon votre grade et votre compétence. Annoncez-la une seule fois dans un duel consenti et arbitré, sans coût d’Aura ni geste supplémentaire.',
   BALLET_DES_LAMES: 'Préparer une représentation chorégraphiée avec des partenaires consentants.',
   GESTION:
     'Préparez deux budgets pour le prochain Conseil et détaillez ce que chacun permet de financer.',

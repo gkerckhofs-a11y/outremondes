@@ -1,5 +1,9 @@
 # V5.5 — Ballet des Lames (brouillon de recette)
 
+État actuel : métiers, progression, armes et douze bottes validés le 12 décembre 2026 ; mises d’Aura, intégration des six illustrations et recette complète encore à finaliser.
+
+## Historique de la préparation
+
 Socle retrouvé : les six écoles, leurs Maisons, planètes et philosophies ; Duelliste de cour, Lame libre ; Apprenti, Compagnon, Maître, Fondateur ; figures dansées, douze bottes avancées et mises d’Aura envisagées.
 
 Les textes immersifs et les répartitions de compétences sont de nouvelles propositions à relire, non la transcription prétendue d'un document validé. Les armes exactes, le barème des bottes avancées et les mises d’Aura n'ont pas été retrouvés dans les échanges accessibles. Les douze emplacements sont réservés et inactifs. Aucun effet spécial, coût, gain ou débit n'est inventé. Conserver les règles de sécurité, d'équipement, de consentement et de chevalerie existantes.
