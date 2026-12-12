@@ -258,7 +258,7 @@
   "proposal": {
     "version": "V5.5-recette",
     "advancedBottesEnabled": true,
-    "auraStakesEnabled": false
+    "auraStakesEnabled": true
   },
   "progression": {
     "validatedOn": "2026-12-12",
@@ -303,5 +303,23 @@
     "counterChains": false,
     "arbitration": "indépendante",
     "safety": "Aucun geste supplémentaire, contact imposé ou dérogation à l’autorisation GN. Les annonces et le constat se font entre les échanges."
+  },
+  "auraStakesValidation": {
+    "validatedOn": "2026-12-12",
+    "min": 0,
+    "max": 3,
+    "equal": true,
+    "reserveOn": "acceptation",
+    "winner": "mise adverse et dotation",
+    "draw": "restitution",
+    "cancellation": "restitution",
+    "createsAura": false,
+    "patron": {
+      "optional": true,
+      "max": 3,
+      "scope": "duel (peut constituer la finale d’un tournoi)",
+      "consentRequired": true,
+      "independent": true
+    }
   }
 }

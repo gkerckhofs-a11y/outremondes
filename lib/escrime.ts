@@ -2,9 +2,10 @@ import { audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type 
 import { economyTest } from './economy-ledger'
 import { mayContact,uuid,type Professional } from './professional'
 import { fencingSchools,folding,advancedBottes,fencingPolicy } from './escrime-catalogue'
+import { assertFundingOpen,cancelDuelFunding,checkFencingStake,fencingAmount,reserveDuelPatron,reserveDuelStakes,settleDuelFunding,verifyDuelFunding,type DuelFunding } from './escrime-aura'
 export type FencingSchool={id:string;name:string;virtue:string;house?:string;planet?:string;heading?:string;lore?:string;weapon?:string;style?:string}
 export type Grade={id:string;person:string;school:string;grade:number;source_school:string|null;new_name:string|null;credo:string|null;proof:string;state:string;reviewer:string|null;reason:string|null}
-export type Duel={id:string;proposer:string;invited:string;title:string;terms:string;format:string;state:string;authorization_note:string|null;resolution:string|null;winner:string|null;proposer_botte:string|null;invited_botte:string|null;proposer_botte_used:boolean;invited_botte_used:boolean;proposer_name?:string;invited_name?:string}
+export type Duel=DuelFunding&{id:string;proposer:string;invited:string;title:string;terms:string;format:string;state:string;authorization_note:string|null;resolution:string|null;winner:string|null;proposer_botte:string|null;invited_botte:string|null;proposer_botte_used:boolean;invited_botte_used:boolean;proposer_name?:string;invited_name?:string;patron_name?:string; cancellation_note:string|null}
 export const fencingPlayer=(db:Db,account:string)=>one<Professional>(db,`SELECT p.* FROM pro_players p JOIN accounts a ON a.id=p.account
  WHERE p.account=$1 AND a.kind<>'npc' AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=p.id)`,[account])
 const livePerson=(db:Db,id:string)=>one<Professional>(db,`SELECT p.* FROM pro_players p JOIN accounts a ON a.id=p.account
@@ -38,7 +39,10 @@ function attestedBotteUse(selected:string|null,raw:string|undefined){
  return raw==='oui'
 }
 export const ownFencingGrades=(db:Db,person:string)=>rows<Grade>(db,'SELECT * FROM fencing_grades_v55 WHERE person=$1 ORDER BY created_at DESC',[person])
-export const ownFencingDuels=(db:Db,person:string)=>rows<Duel>(db,`SELECT d.*,p.name AS proposer_name,i.name AS invited_name FROM fencing_duels_v55 d LEFT JOIN pro_players p ON p.id=d.proposer LEFT JOIN pro_players i ON i.id=d.invited WHERE $1 IN(d.proposer,d.invited) ORDER BY d.created_at DESC`,[person])
+export const ownFencingDuels=(db:Db,person:string)=>rows<Duel>(db,`SELECT d.*,p.name AS proposer_name,i.name AS invited_name,m.name AS patron_name FROM fencing_duels_v55 d LEFT JOIN pro_players p ON p.id=d.proposer LEFT JOIN pro_players i ON i.id=d.invited LEFT JOIN pro_players m ON m.id=d.patron WHERE $1 IN(d.proposer,d.invited) ORDER BY d.created_at DESC`,[person])
+export const ownFencingPatronages=(db:Db,person:string)=>rows<Duel>(db,`SELECT d.*,p.name AS proposer_name,i.name AS invited_name
+ FROM fencing_duels_v55 d LEFT JOIN pro_players p ON p.id=d.proposer LEFT JOIN pro_players i ON i.id=d.invited
+ WHERE d.patron=$1 AND d.accepted_at IS NOT NULL ORDER BY d.created_at DESC`,[person])
 const gradeById=(db:Db,id:string)=>one<Grade>(db,'SELECT * FROM fencing_grades_v55 WHERE id=$1 FOR UPDATE',[id])
 const duelById=(db:Db,id:string)=>one<Duel>(db,'SELECT * FROM fencing_duels_v55 WHERE id=$1 FOR UPDATE',[id])
 async function availableSchool(db:Db,id:string){requireThat((await fencingSchoolList(db)).some(s=>s.id===id),'école','Cette école est indisponible.')}
@@ -241,14 +245,36 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   requireThat(q&&q.id!==p.id,'destinataire','Choisissez un autre personnage joueur actif.')
   requireThat(['symbolique','physique'].includes(format)&&f.accord==='oui','consentement','Choisissez le format et confirmez votre accord.')
   const botte=await validatedBotte(db,p,f.botte)
+  const stake=fencingAmount(f.mise),prize=fencingAmount(f.dotation)
+  await assertFundingOpen(db,{stake,prize})
+  const patronAccount=(f.mecene||'').trim()
+  requireThat(Boolean(prize)===Boolean(patronAccount),'mécène','Choisissez ensemble le mécène et sa dotation, ou laissez les deux vides.')
+  const patron=prize?await fencingPlayer(db,uuid(patronAccount)):undefined
+  if(prize)requireThat(patron&&patron.id!==p.id&&patron.id!==q.id&&await mayContact(db,p.id,patron.id)&&await mayContact(db,q.id,patron.id),'mécène','Le mécène doit être un personnage tiers actif et joignable.')
+  await checkFencingStake(db,a,p.id,stake)
   const existing=await duelById(db,id)
-  if(existing){requireThat(existing.proposer===p.id&&existing.invited===q.id&&existing.title===title&&existing.terms===terms&&existing.format===format&&existing.proposer_botte===botte,'référence','Ce dossier existe déjà.');return}
+  if(existing){requireThat(existing.proposer===p.id&&existing.invited===q.id&&existing.title===title&&existing.terms===terms&&existing.format===format&&existing.proposer_botte===botte&&existing.stake===stake&&existing.prize===prize&&existing.patron===(patron?.id??null),'référence','Ce dossier existe déjà.');return}
   await eligiblePair(db,p.id,q.id)
-  await db.query('INSERT INTO fencing_duels_v55(id,proposer,invited,title,terms,format,proposer_botte) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,p.id,q.id,title,terms,format,botte])
+  await db.query('INSERT INTO fencing_duels_v55(id,proposer,invited,title,terms,format,proposer_botte,stake,patron,prize) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[id,p.id,q.id,title,terms,format,botte,stake,patron?.id??null,prize])
   await notify(db,q.account,'Une invitation au Ballet des Lames vous attend dans votre parcours de formation.')
   await audit(db,a.id,op,id);return
  }
  const d=await duelById(db,id)
+ if(op==='escrime-repondre-dotation'||op==='escrime-retirer-dotation'){
+  requireThat(d?.patron===p.id,'dossier','Dotation indisponible.')
+  requireThat(d.state==='accepté'||(op==='escrime-retirer-dotation'&&d.state==='retiré'),'état','La dotation doit être réglée avant l’autorisation du duel.')
+  if(d.state==='retiré')return
+  if(op==='escrime-retirer-dotation'||f.choix==='refuser'){
+   await cancelDuelFunding(db,d,'Dotation refusée ou retirée par le mécène.')
+   await audit(db,a.id,op,id);return
+  }
+  requireThat(f.choix==='accepter'&&f.accord==='oui','consentement','Confirmez votre accord à la dotation.')
+  if(d.patron_accepted_at)return
+  await eligiblePair(db,d.proposer,d.invited)
+  await reserveDuelPatron(db,d,a)
+  await db.query('UPDATE fencing_duels_v55 SET patron_accepted_at=now() WHERE id=$1',[id])
+  await audit(db,a.id,op,id);return
+ }
  requireThat(d&&[d.proposer,d.invited].includes(p.id),'dossier','Défi indisponible.')
  if(op==='escrime-repondre'){
   requireThat(d.invited===p.id,'destinataire','Seul le personnage invité peut répondre.')
@@ -261,16 +287,21 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   requireThat(d.state==='proposé','état','Cette invitation n’est plus ouverte.')
   if(target==='accepté'){
    requireThat(f.accord==='oui','consentement','Confirmez votre accord explicite.')
-   await eligiblePair(db,d.proposer,d.invited)
+   const pair=await eligiblePair(db,d.proposer,d.invited)
    const botte=await validatedBotte(db,p,f.botte)
+   await assertFundingOpen(db,d)
+   const patron=d.patron?await livePerson(db,d.patron):undefined
+   if(d.patron)requireThat(patron&&await mayContact(db,pair.p.id,patron.id)&&await mayContact(db,pair.q.id,patron.id),'mécène','Le mécène n’est plus disponible.')
+   await reserveDuelStakes(db,d,a)
    await db.query("UPDATE fencing_duels_v55 SET state='accepté',accepted_at=now(),invited_botte=$2 WHERE id=$1",[id,botte])
+   if(patron)await notify(db,patron.account,'Une dotation d’Aura volontaire vous est proposée au Ballet des Lames. Consultez votre parcours de formation.')
   }else await db.query("UPDATE fencing_duels_v55 SET state='refusé',ended_at=now() WHERE id=$1",[id])
   await audit(db,a.id,op,id);return
  }
  requireThat(op==='escrime-retirer-duel','opération','Action indisponible.')
  if(d.state==='retiré')return
  requireThat(['proposé','accepté','autorisé'].includes(d.state),'état','Ce défi est terminé.')
- await db.query("UPDATE fencing_duels_v55 SET state='retiré',ended_at=now() WHERE id=$1",[id])
+ await cancelDuelFunding(db,d,'Consentement retiré par un duelliste.')
  await audit(db,a.id,op,id)
 }
 export async function fencingStaff(db:Db,a:Actor,f:Fields){
@@ -281,15 +312,22 @@ export async function fencingStaff(db:Db,a:Actor,f:Fields){
  if(op==='escrime-examiner-realisation')return reviewRealization(db,a,f,true)
  const d=await duelById(db,id)
  requireThat(d,'dossier','Défi indisponible.')
- requireThat(!await one(db,'SELECT 1 FROM people WHERE account=$1 AND id=ANY($2::uuid[])',[a.id,[d.proposer,d.invited]]),'indépendance','La décision doit être indépendante des participants.')
+ requireThat(!await one(db,'SELECT 1 FROM people WHERE account=$1 AND id=ANY($2::uuid[])',[a.id,[d.proposer,d.invited,...(d.patron?[d.patron]:[])]]),'indépendance','La décision doit être indépendante des participants.')
  const source=field(f,'source',1000)
  requireThat(f.verifie==='oui','attestation','Vérifiez et confirmez le justificatif.')
+ if(op==='escrime-annuler-duel'){
+  if(d.state==='retiré')return
+  requireThat(['proposé','accepté','autorisé'].includes(d.state),'état','Le dossier est clos.')
+  await cancelDuelFunding(db,d,source)
+  await audit(db,a.id,op,id,source);return
+ }
  if(op==='escrime-autoriser-duel'){
   if(d.state==='autorisé'){requireThat(d.authorization_note===source,'état','Attestation déjà enregistrée.');return}
   requireThat(d.state==='accepté','consentement','Les deux participants doivent avoir consenti.')
   const pair=await eligiblePair(db,d.proposer,d.invited)
   await validatedBotte(db,pair.p,d.proposer_botte)
   await validatedBotte(db,pair.q,d.invited_botte)
+  await verifyDuelFunding(db,d)
   // Consigne une autorisation préalable, sans se substituer à la validation GN.
   await db.query("UPDATE fencing_duels_v55 SET state='autorisé',authorized_by=$2,authorization_note=$3 WHERE id=$1",[id,a.id,source])
  }else{
@@ -299,8 +337,9 @@ export async function fencingStaff(db:Db,a:Actor,f:Fields){
   if(d.state==='constaté'){requireThat(d.resolution===source&&d.winner===winner&&d.proposer_botte_used===pUsed&&d.invited_botte_used===qUsed,'état','Résultat déjà enregistré.');return}
   requireThat(d.state==='autorisé','état','Le cadre doit avoir été préalablement autorisé.')
   await eligiblePair(db,d.proposer,d.invited)
+  await settleDuelFunding(db,d,a,winner)
   await db.query("UPDATE fencing_duels_v55 SET state='constaté',resolved_by=$2,resolution=$3,winner=$4,proposer_botte_used=$5,invited_botte_used=$6,ended_at=now() WHERE id=$1",[id,a.id,source,winner,pUsed,qUsed])
  }
  await audit(db,a.id,op,id,source)
- // Aucun transfert d’Aura, de crédits, de titres ou de biens dans ce registre.
+ // Aucun gain d’Aura créé, transfert de crédits, titres ou biens.
 }
