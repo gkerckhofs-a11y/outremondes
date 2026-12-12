@@ -96,20 +96,20 @@ async function assertReadableButton(page: Page, button: Locator, label: string) 
   const check=async(state:string)=>{
     const result=await button.evaluate(el=>{
       const css=getComputedStyle(el)
-      function luminance(value:string) {
-        const rgb=value.match(/[\d.]+/g)?.slice(0,3).map(Number)
-        if (!rgb || rgb.length!==3) throw Error('Couleur non RGB : '+value)
-        const linear=rgb.map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4})
-        return linear[0]*.2126+linear[1]*.7152+linear[2]*.0722
-      }
-      const fg=luminance(css.color)
-      const stops=css.backgroundImage.match(/rgba?\([^)]*\)/g)
-      const backgrounds=stops?.length?stops:[css.backgroundColor]
       return {color:css.color,background:css.backgroundColor,image:css.backgroundImage,
-        ratio:Math.min(...backgrounds.map(bg=>{const l=luminance(bg);return (Math.max(fg,l)+.05)/(Math.min(fg,l)+.05)})),
         focus:el.matches(':focus-visible'),outline:css.outlineStyle}
     })
-    assert.ok(result.ratio>=4.5,label+' '+state+' : '+JSON.stringify(result))
+    const luminance = (value:string) => {
+      const rgb=value.match(/[\d.]+/g)?.slice(0,3).map(Number)
+      if (!rgb || rgb.length!==3) throw Error('Couleur non RGB : '+value)
+      const linear=rgb.map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4})
+      return linear[0]*.2126+linear[1]*.7152+linear[2]*.0722
+    }
+    const fg=luminance(result.color)
+    const stops=result.image.match(/rgba?\([^)]*\)/g)
+    const backgrounds=stops?.length?stops:[result.background]
+    const ratio=Math.min(...backgrounds.map(bg=>{const l=luminance(bg);return (Math.max(fg,l)+.05)/(Math.min(fg,l)+.05)}))
+    assert.ok(ratio>=4.5,label+' '+state+' : '+JSON.stringify({...result,ratio}))
     if (state==='focus clavier') assert.ok(result.focus&&result.outline!=='none',label+' : focus clavier invisible')
   }
   await page.mouse.move(0,0)
