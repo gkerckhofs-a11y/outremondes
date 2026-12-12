@@ -619,7 +619,8 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
       >
         <LibraryShelf catalogue entries={collectionEntries('regles','',!a)}>
           <div className="rule-entry">
-            <LinkBtn href="/premiers-pas">Faire mes premiers pas</LinkBtn>
+            <LinkBtn href="/regles/regles-i/p4">Faire mes premiers pas</LinkBtn>
+            <a href="/premiers-pas">Découvrir Outreciel en huit étapes</a>
             <a href="/regles/lexique">Lexique de l’Imperium</a>
             <a href="/regles/numeros/1">Lire les règles dans l’ordre</a>
             <a href="/regles/numeros">Sommaire des 114 règles</a>
