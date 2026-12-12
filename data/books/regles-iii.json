@@ -17,7 +17,7 @@
     ],
     [
       "p",
-      "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
+      "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie. À l’ouverture de Mon Nexus V1, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie."
     ],
     [
       "h",
@@ -169,7 +169,7 @@
     ],
     [
       "p",
-      "À jouer : Présentez un devis de réparation d’infrastructure ou une maquette décorative d’un atelier. Vérifiez le mandat, le projet disponible et les ressources. La réparation mécanique ne peut être simulée sur un appareil réel dangereux ni déclarée achevée sans validation."
+      "À jouer : Présentez un devis de réparation d’infrastructure ou une maquette décorative d’un atelier. Vérifiez le mandat, le projet disponible et les ressources. La réparation mécanique ne peut être simulée sur un appareil réel dangereux ni déclarée achevée sans validation. Avec Mon Nexus V1, Atelier permet de réparer une armure conventionnelle qualifiée : deux minutes par point et un point d’Aura du réparateur, consommé à l’achèvement accepté de l’intervention. Le propriétaire peut rembourser le service par un transfert distinct. Le bouclier nobiliaire ne se répare pas en restaurant les points d’armure."
     ],
     [
       "h",
@@ -181,7 +181,7 @@
     ],
     [
       "p",
-      "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé."
+      "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé. Avec Mon Nexus V1, les Premiers soins demandent une minute et stabilisent gratuitement le blessé sans restaurer de PV ni interrompre la stase. Médecine demande deux minutes par PV restauré et consomme un point d’Aura du soignant par PV. À zéro PV, stabiliser puis restaurer au moins un PV avant l’expiration. Le bénéficiaire accepte le soin et en confirme l’achèvement ; le soignant peut négocier un remboursement distinct en crédits ou en Aura. Un médecin conscient peut se soigner lui-même. Aucun kit médical obligatoire dans ce barème initial. Les blessures scénarisées et soins spéciaux demeurent soumis à leurs propres procédures."
     ],
     [
       "h",
@@ -385,7 +385,7 @@
     ],
     [
       "p",
-      "Ingénierie : proposer un projet technique, restaurer une installation de jeu ou contribuer à une recherche. Atelier : réaliser une commande de production ou de réparation reconnue, à condition de disposer des ressources et des droits requis. Les simulations n’impliquent aucune manipulation réelle d’un équipement dangereux."
+      "Ingénierie : proposer un projet technique, restaurer une installation de jeu ou contribuer à une recherche. Atelier : réaliser une commande de production ou de réparation reconnue, à condition de disposer des ressources et des droits requis. Les simulations n’impliquent aucune manipulation réelle d’un équipement dangereux. Avec Mon Nexus V1, Atelier permet de réparer une armure conventionnelle qualifiée : deux minutes par point et un point d’Aura du réparateur, consommé à l’achèvement accepté de l’intervention. Le propriétaire peut rembourser le service par un transfert distinct. Le bouclier nobiliaire ne se répare pas en restaurant les points d’armure."
     ],
     [
       "p",
@@ -433,7 +433,7 @@
     ],
     [
       "p",
-      "Premiers soins : stabiliser une blessure fictive selon la procédure de jeu. Médecine : traiter les états médicaux fictifs autorisés et établir les rapports correspondants. En cas de blessure réelle, la simulation cesse immédiatement ; le joueur sollicite l’organisation et les secours appropriés."
+      "Premiers soins : stabiliser une blessure fictive selon la procédure de jeu. Médecine : traiter les états médicaux fictifs autorisés et établir les rapports correspondants. En cas de blessure réelle, la simulation cesse immédiatement ; le joueur sollicite l’organisation et les secours appropriés. Avec Mon Nexus V1, les Premiers soins demandent une minute et stabilisent gratuitement le blessé sans restaurer de PV ni interrompre la stase. Médecine demande deux minutes par PV restauré et consomme un point d’Aura du soignant par PV. À zéro PV, stabiliser puis restaurer au moins un PV avant l’expiration. Le bénéficiaire accepte le soin et en confirme l’achèvement ; le soignant peut négocier un remboursement distinct en crédits ou en Aura. Un médecin conscient peut se soigner lui-même. Aucun kit médical obligatoire dans ce barème initial. Les blessures scénarisées et soins spéciaux demeurent soumis à leurs propres procédures."
     ],
     [
       "p",
@@ -457,7 +457,7 @@
     ],
     [
       "p",
-      "Aptitudes sacrées réservées à la dignité de chevalier. Elles autorisent uniquement les interactions prévues pour la lame sacrée et le champ chevaleresque, dans les phases de jeu et avec les accessoires approuvés. Le port de la lame et du bouclier nobiliaires ordinaires découle du statut noble (règles 6 et 90), non de ces aptitudes. Il n’ajoute aucune compétence au catalogue. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
+      "Aptitudes sacrées réservées à la dignité de chevalier. Elles autorisent uniquement les interactions prévues pour la lame sacrée et le champ chevaleresque, dans les phases de jeu et avec les accessoires approuvés. Le port de la lame et du bouclier nobiliaires ordinaires découle du statut noble (règles 6 et 90), non de ces aptitudes. Il n’ajoute aucune compétence au catalogue. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut. Un champ sacré actif exclut l’activation du bouclier nobiliaire de Mon Nexus."
     ],
     [
       "p",

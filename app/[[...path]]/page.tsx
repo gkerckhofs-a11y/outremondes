@@ -64,6 +64,7 @@ import { Staff } from '../../ui/staff'
 import { SixSealsOffice } from '../../ui/six-seals'
 import { ImperialRegie } from '../../ui/imperial-regie'
 import { DeathOffice } from '../../ui/aura-death'
+import { NexusOffice } from '../../ui/mon-nexus'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
@@ -241,6 +242,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'confins' && !third) return <FrontierOffice a={privatePage()} />
         if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
+        if(id==='nexus-v1' && !third)return <NexusOffice a={privatePage()}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>

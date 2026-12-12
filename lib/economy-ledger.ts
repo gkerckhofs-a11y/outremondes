@@ -45,6 +45,7 @@ export async function recorded(db: Db, entry: JournalEntry) {
   return Boolean(prior)
 }
 export async function post(db: Db, entry: JournalEntry, moves: Move[]) {
+  if (process.env.OUTRECIEL_NEXUS_V1==='1' && entry.kind!=='nexus-stase') await (await import('./nexus')).settleNexus(db)
   if (await recorded(db, entry)) return
   await db.query('INSERT INTO eco_operations(id,cycle,kind,label,actor,detail) VALUES($1,$2,$3,$4,$5,$6)',
     [entry.id, entry.cycle, entry.kind, entry.label, entry.actor ?? null, entry.detail])

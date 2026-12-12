@@ -746,7 +746,7 @@
     {
       "id": "ATELIER",
       "name": "Atelier",
-      "description": "Dans un établissement autorisé, fabriquez ou réparez ce qui a été commandé, selon les conditions reconnues pour cet atelier."
+      "description": "Dans un établissement autorisé, fabriquez ou réparez ce qui a été commandé, selon les conditions reconnues pour cet atelier. Mon Nexus V1 : réparation d’une armure conventionnelle, 2 minutes et 1 Aura du réparateur par point restauré."
     },
     {
       "id": "NAVIGATION",
@@ -771,12 +771,12 @@
     {
       "id": "PREMIERS_SOINS",
       "name": "Premiers soins",
-      "description": "Pendant une scène qui le prévoit, jouez les gestes indiqués pour stabiliser la blessure fictive d’un personnage."
+      "description": "Pendant une scène qui le prévoit, jouez les gestes indiqués pour stabiliser la blessure fictive d’un personnage. Mon Nexus V1 : stabilisation gratuite en une minute, sans PV restauré ni pause de la stase."
     },
     {
       "id": "MEDECINE",
       "name": "Médecine",
-      "description": "Consultez la fiche du personnage pour identifier une maladie ou une blessure fictive et jouer le traitement prévu."
+      "description": "Consultez la fiche du personnage pour identifier une maladie ou une blessure fictive et jouer le traitement prévu. Mon Nexus V1 : 2 minutes et 1 Aura du médecin par PV restauré ; à zéro PV, stabilisation préalable."
     },
     {
       "id": "THEOLOGIE",

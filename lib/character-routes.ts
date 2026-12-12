@@ -1,6 +1,5 @@
 export const characterTabs = [
-  ['identite', 'Identité'],
-  ['nexus', 'Nexus'],
+  ['nexus', 'Mon Nexus'],
   ['patrimoine', 'Patrimoine'],
   ['carriere', 'Carrière'],
   ['dignites', 'Dignités'],
@@ -8,7 +7,7 @@ export const characterTabs = [
   ['chroniques', 'Chroniques'],
 ] as const
 
-export type CharacterTab = (typeof characterTabs)[number][0]
+export type CharacterTab = (typeof characterTabs)[number][0] | 'identite' // old bookmarks and form destinations
 
 export function characterTab(value?: string): CharacterTab {
   switch (value) {
@@ -16,13 +15,13 @@ export function characterTab(value?: string): CharacterTab {
     case 'competences': case 'carriere': return 'carriere'
     case 'titres': case 'dignites': return 'dignites'
     case 'famille': case 'lignage': return 'lignage'
-    default: return 'identite'
+    default: return 'nexus'
   }
 }
 
 export function characterHref(tab: CharacterTab, view?: string) {
-  const params = new URLSearchParams({ onglet: tab })
-  if (view) params.set('vue', view)
+  const params = new URLSearchParams({ onglet: tab==='identite'?'nexus':tab })
+  if (view || tab==='identite') params.set('vue', view || 'parametres')
   return '/personnage?' + params
 }
 
@@ -35,7 +34,7 @@ export function characterContext(path: string, view?: string | null, origin?: st
     case '/jeu/professions':
     case '/jeu/exploration':
     case '/jeu/voyages': return 'carriere'
-    case '/jeu/sante': return 'identite'
+    case '/jeu/sante': return 'nexus'
   }
 }
 
