@@ -49,6 +49,7 @@ export function FirstSteps({ signedIn = false }: { signedIn?: boolean }) {
         <p>Nous sommes en l’an 612 de la Concorde. L’humanité s’est dispersée parmi les étoiles grâce à de mystérieuses portes permettant de voyager entre les mondes.</p>
         <p>Six grandes Maisons ducales se partagent le pouvoir au sein de l’Imperium. Les équilibres se fragilisent, les ambitions s’éveillent et de nouvelles dynasties sont appelées à voir le jour.</p>
         <p>Outreciel mêle space opera, aristocratie, intrigues politiques, chevalerie et exploration. Vous y incarnez un personnage dont vous écrivez la destinée.</p>
+        <p><a href="/decouvrir">Vivre une première scène dans l’Imperium</a></p>
         <a href="/bibliotheque/mondes">Explorer les Livres du Monde</a> · <a href="/atlas">Découvrir l’Atlas</a>
       </Chapter>
 

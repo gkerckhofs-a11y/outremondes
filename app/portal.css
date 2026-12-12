@@ -68,10 +68,6 @@
 }
 .portal-home .portal-hero-copy > p:not(.portal-tagline) { max-width: 51ch; }
 .portal-home .portal-access { font-size: .95rem; margin-top: .9rem; }
-.portal-home .portal-hero .button:not(.secondary) { color: #211a12; background: var(--portal-gold); border-color: var(--portal-gold); }
-.portal-home .portal-hero .button:not(.secondary):hover { background: #f2d5a4; }
-.portal-home :is(.portal-dark, .portal-hero) .button.secondary { color: #fff3dc; background: #111d2d; border-color: var(--portal-gold); }
-.portal-home :is(.portal-dark, .portal-hero) .button.secondary:hover { background: #263645; }
 
 .portal-home .portal-chapter { padding-block: clamp(2.6rem, 7vw, 6rem); }
 .portal-home .portal-chapter h2, .portal-home .portal-intro { text-align: center; }
@@ -284,30 +280,6 @@
 }
 .library-content > .sacred-books { margin-block: 1rem 1.8rem; }
 .library-content > .library-hero { margin-bottom: 1.5rem; }
-@media (max-width: 590px) {
-  .mast-inner:has(.portal-signup) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: .4rem .8rem;
-    padding-block: .6rem .75rem;
-  }
-  .mast-inner:has(.portal-signup) .mobile-menu { grid-area: 1 / 2; }
-  .mast-inner:has(.portal-signup) .portal-account {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: .5rem;
-    align-items: stretch;
-  }
-  .mast-inner .portal-account :is(.portal-signup, .account-link) {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: .94rem;
-    min-height: 2.6rem;
-    padding: .25rem .4rem;
-  }
-}
 
 /* Note d’intention : texte hors personnage, lisible avant les scènes narratives. */
 .portal-home .portal-intent { border-bottom: 1px solid var(--portal-line); }
@@ -349,17 +321,8 @@
 .public-reading-invitation p {margin:.45rem 0}
 .public-reading-invitation .actions {display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.85rem}
 .public-reading-invitation .button {min-height:44px;white-space:normal;text-align:center;justify-content:center}
-.public-reading-invitation .button:not(.secondary) {background:#e4c187;color:#211a12;border-color:#e4c187}
-.public-reading-invitation .button.secondary {background:#152538;color:#fff3dc;border-color:#e4c187}
 .public-reading-invitation a:focus-visible {outline:2px solid #fff3dc;outline-offset:3px}
 @media(max-width:600px){.public-reading-invitation{grid-template-columns:minmax(0,1fr)}.public-reading-invitation .actions .button{flex:1 1 100%}}
-@media(min-width:881px) and (max-width:1220px){
-  .mast-inner:has(.portal-signup) .desktop-nav{display:none}
-  .mast-inner:has(.portal-signup) .mobile-menu{display:block;position:relative}
-  .mast-inner:has(.portal-signup) .mobile-menu nav{position:absolute;right:0;top:36px;z-index:5;padding:12px 20px;background:var(--ink);min-width:170px;border:1px solid var(--gold)}
-  .mast-inner:has(.portal-signup) .mobile-menu nav a{display:block;padding-block:7px}
-}
-@media(min-width:1221px){.mast-inner:has(.portal-signup){gap:clamp(12px,1.5vw,24px)}.mast-inner:has(.portal-signup) .desktop-nav{gap:clamp(10px,1.25vw,18px);flex-wrap:wrap}}
 @media print{.public-reading-invitation{display:none!important}}
 
 /* Premiers pas : un guide public court, dans la palette éditoriale d’Outreciel. */
@@ -373,8 +336,6 @@
 .first-steps-hero > p,.first-steps-invitation > p { max-width:65ch; margin-inline:auto; }
 .first-steps .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:1rem; }
 .first-steps .button { min-height:44px; white-space:normal; text-align:center; justify-content:center; max-width:100%; }
-.first-steps :is(.first-steps-hero,.first-steps-invitation) .button:not(.secondary) { background:#e4c187; color:#211a12; border-color:#e4c187; }
-.first-steps :is(.first-steps-hero,.first-steps-invitation) .button.secondary { background:#152538; color:#fff3dc; border-color:#e4c187; }
 .first-steps-access { font-size:.94rem; margin:.9rem 0 0; }
 .first-steps-chapter { padding:clamp(1.5rem,3.8vw,2.75rem) 0; border-bottom:1px solid #b7a481; scroll-margin-top:1rem; }
 .first-steps-illustrated { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:clamp(1rem,4vw,3rem); }
@@ -402,3 +363,86 @@
 .first-steps a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media(max-width:760px){.first-steps-illustrated,.first-steps-pair{grid-template-columns:minmax(0,1fr)}.first-steps-illustrated figure{max-width:36rem;width:100%}}
 @media(max-width:480px){.first-steps .actions .button{flex:1 1 100%}}
+
+/* Navigation anonyme : une seule ligne, six rubriques et deux accès au compte.
+   Le seuil est volontairement distinct du bandeau des joueurs connectés. */
+.mast--public .mast-inner {
+  width:min(1520px,calc(100% - clamp(24px,4vw,64px)));
+  display:flex; flex-wrap:nowrap; align-items:center;
+  min-height:64px; padding-block:.35rem; gap:clamp(.4rem,1.15vw,1.1rem);
+}
+.mast--public .brand { flex:none; gap:.4rem; margin-inline-end:auto; white-space:nowrap; }
+.mast--public .brand strong { font-size:clamp(1.4rem,2.1vw,1.85rem); line-height:1; }
+.mast--public .brand-arms { width:32px; height:40px; }
+.mast--public .desktop-nav { display:none; align-items:center; flex:1 1 auto; justify-content:center; flex-wrap:nowrap; gap:clamp(.1rem,.45vw,.5rem); white-space:nowrap; }
+.mast--public .desktop-nav > a { flex:none; padding-inline:clamp(.35rem,.55vw,.65rem); font-size:1rem; white-space:nowrap; }
+.mast--public .portal-account { display:flex; flex:none; flex-direction:row; align-items:center; gap:.45rem; }
+.mast--public .portal-account .account-link { display:none; min-height:44px; padding:.45rem .65rem; font-size:.96rem; white-space:nowrap; }
+.mast--public .portal-account .account-link .link-arrow { display:none; }
+.mast--public .portal-account .portal-signup {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:.42rem .8rem; font-size:.96rem; white-space:nowrap; background:#e4c187; color:#211a12; border-color:#e4c187;
+}
+.mast--public .portal-account .portal-signup:is(:hover,:focus-visible) { background:#f2d5a4; color:#211a12; border-color:#f2d5a4; }
+.mast--public .portal-account .portal-signup:active { background:#d0aa69; color:#211a12; }
+.mast--public .mobile-menu { display:block; flex:none; position:relative; }
+.mast--public .mobile-menu > summary {
+  display:flex; align-items:center; justify-content:center; gap:.4rem;
+  min-width:44px; min-height:44px; padding:.35rem .5rem; border:1px solid #a48d65; color:#fff3dc; white-space:nowrap;
+}
+.mast--public .mobile-menu > summary::after { content:none; }
+.mast--public .mobile-menu > summary svg { flex:none; }
+.mast--public .mobile-menu > nav {
+  position:absolute; inset-inline-end:0; top:calc(100% + .4rem); z-index:8;
+  width:min(17rem,calc(100vw - 24px)); min-width:0;
+  max-height:calc(100dvh - 76px); overflow-y:auto;
+  padding:.35rem; background:#152538; color:#fff3dc; border:1px solid #b89a62; box-shadow:0 8px 26px #141b2a38;
+}
+.mast--public .mobile-menu:not([open]) > nav { display:none; }
+.mast--public .mobile-menu > nav > a { display:flex; min-height:44px; padding:.6rem .8rem; }
+.mast--public .mobile-menu > nav > a[href="/connexion"] { border-top:1px solid #a48d65; border-radius:0; margin-top:.3rem; }
+.mast--public :is(a,summary):focus-visible { outline:2px solid #ffe493; outline-offset:3px; }
+@media(min-width:960px) {
+  .mast--public .brand { margin-inline-end:0; }
+  .mast--public .desktop-nav { display:flex; }
+  .mast--public .portal-account .account-link { display:inline-flex; }
+  .mast--public .mobile-menu { display:none; }
+}
+@media(max-width:480px) {
+  .mast--public .brand-arms { width:28px; height:36px; }
+  .mast--public .portal-account .portal-signup { padding-inline:.62rem; }
+  .mast--public .portal-menu-label { display:none; }
+}
+
+/* Contrastes du portail : ne jamais laisser le fond générique de court.css
+   remplacer le doré tout en gardant un texte sombre. Les sélecteurs ci-dessous
+   dépassent la spécificité du dégradé générique, y compris au survol. */
+.public-portal main .button.secondary:not(:where(.hero .button)) {
+  background:#fffaf0; color:#17232f; border-color:#826639;
+}
+.public-portal main .button.secondary:not(:where(.hero .button)):is(:hover,:focus-visible) {
+  background:#efe4d1; color:#17232f; border-color:#826639;
+}
+.public-portal main .button.secondary:not(:where(.hero .button)):active { background:#e4d3b5; color:#17232f; }
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button:not(.secondary) {
+  background:#e4c187; color:#211a12; border-color:#e4c187;
+}
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button:not(.secondary):is(:hover,:focus-visible) {
+  background:#f2d5a4; color:#211a12; border-color:#f2d5a4;
+}
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button:not(.secondary):active {
+  background:#d0aa69; color:#211a12; border-color:#d0aa69;
+}
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button.secondary {
+  background:#152538; color:#fff3dc; border-color:#e4c187;
+}
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button.secondary:is(:hover,:focus-visible) {
+  background:#263645; color:#fff3dc; border-color:#e4c187;
+}
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button.secondary:active {
+  background:#364e60; color:#fff3dc; border-color:#e4c187;
+}
+.public-portal main .button:focus-visible { outline:2px solid #72521d; outline-offset:3px; }
+body :is(.portal-home .portal-dark,.portal-home .portal-hero,.first-steps .first-steps-hero,.first-steps .first-steps-invitation,.public-reading-invitation) .button:focus-visible {
+  outline:2px solid #ffe493; outline-offset:3px;
+}

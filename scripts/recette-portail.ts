@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
-import { chromium, expect, type Browser, type Page } from '@playwright/test'
+import { chromium, expect, type Browser, type Locator, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { pool,transaction } from '../lib/db'
 import { available,personalAccount,post } from '../lib/economy-ledger'
@@ -36,6 +36,92 @@ async function stopPortal(app?: ReturnType<typeof spawn>) {
   const exited = new Promise(resolve => app.once('exit', resolve))
   app.kill()
   await exited
+}
+
+async function assertSinglePublicHeader(page: Page, width: number) {
+  const mast = page.locator('.mast--public')
+  await expect(mast.locator('.brand')).toHaveText('Outreciel')
+  await expect(mast.locator('.brand')).toHaveAttribute('href','/')
+  await expect(mast.getByRole('link',{name:'S’inscrire',exact:true})).toHaveAttribute('href','/inscription')
+  const mobile = width < 960
+  if (mobile) {
+    await expect(mast.locator('.desktop-nav')).toBeHidden()
+    await expect(mast.locator('.mobile-menu summary')).toBeVisible()
+  } else {
+    await expect(mast.locator('.desktop-nav')).toBeVisible()
+    await expect(mast.locator('.mobile-menu summary')).toBeHidden()
+  }
+  const nav = mast.getByRole('navigation',{name:mobile?'Navigation mobile':'Navigation principale'})
+  if (mobile) {
+    await expect(mast.locator('.portal-account .account-link')).toBeHidden()
+    await mast.locator('.mobile-menu summary').click()
+  } else {
+    await expect(mast.locator('.portal-account .account-link')).toBeVisible()
+  }
+  const names=['Premiers pas','Le Monde','Règles','Maisons','Atlas','Contact',...(mobile?['Se connecter']:[])]
+  await expect(nav.getByRole('link')).toHaveText(names)
+  await expect(nav.getByRole('link',{name:'Premiers pas',exact:true})).toHaveAttribute('href','/premiers-pas')
+  await expect(nav.getByRole('link',{name:'Le Monde',exact:true})).toHaveAttribute('href','/bibliotheque/mondes')
+  await expect(nav.getByRole('link',{name:'Règles',exact:true})).toHaveAttribute('href','/regles')
+  await expect(nav.getByRole('link',{name:'Maisons',exact:true})).toHaveAttribute('href','/maisons')
+  await expect(nav.getByRole('link',{name:'Atlas',exact:true})).toHaveAttribute('href','/atlas')
+  await expect(nav.getByRole('link',{name:'Contact',exact:true})).toHaveAttribute('href','/contact')
+  if (mobile) {
+    await expect(nav.getByRole('link',{name:'Se connecter',exact:true})).toHaveAttribute('href','/connexion')
+    const bounds=await nav.boundingBox()
+    assert.ok(bounds && bounds.x>=-1 && bounds.x+bounds.width<=width+1,'menu mobile hors écran '+width)
+    await mast.locator('.mobile-menu summary').click()
+    await expect(mast.locator('.mobile-menu nav')).toBeHidden()
+  }
+  const geometry=await mast.locator('.mast-inner').evaluate(el=>{
+    const rects=[...el.children].filter(e=>getComputedStyle(e).display!=='none' && e.getBoundingClientRect().width>0)
+      .map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,center:r.top+r.height/2}})
+    const nav=el.querySelector('.desktop-nav') as HTMLElement
+    const links=getComputedStyle(nav).display==='none'?[]:[...nav.querySelectorAll('a')].map(a=>a.getBoundingClientRect())
+    return {
+      centers:rects.map(r=>r.center),
+      overlapping:rects.some((r,i)=>i>0 && r.left<rects[i-1].right-1),
+      wrapped:links.some(r=>Math.abs(r.top+r.height/2-(links[0].top+links[0].height/2))>1),
+      overflow:document.documentElement.scrollWidth>innerWidth+1,
+      navWrap:getComputedStyle(nav).flexWrap,
+    }
+  })
+  assert.ok(Math.max(...geometry.centers)-Math.min(...geometry.centers)<=1.5,'bandeau sur plusieurs lignes '+width)
+  assert.ok(!geometry.overlapping&&!geometry.wrapped&&!geometry.overflow,'navigation débordante '+width)
+  assert.equal(geometry.navWrap,'nowrap')
+}
+
+async function assertReadableButton(page: Page, button: Locator, label: string) {
+  await expect(button).toBeVisible()
+  const check=async(state:string)=>{
+    const result=await button.evaluate(el=>{
+      const css=getComputedStyle(el)
+      return {color:css.color,background:css.backgroundColor,image:css.backgroundImage,
+        focus:el.matches(':focus-visible'),outline:css.outlineStyle}
+    })
+    const luminance = (value:string) => {
+      const rgb=value.match(/[\d.]+/g)?.slice(0,3).map(Number)
+      if (!rgb || rgb.length!==3) throw Error('Couleur non RGB : '+value)
+      const linear=rgb.map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4})
+      return linear[0]*.2126+linear[1]*.7152+linear[2]*.0722
+    }
+    const fg=luminance(result.color)
+    const stops=result.image.match(/rgba?\([^)]*\)/g)
+    const backgrounds=stops?.length?stops:[result.background]
+    const ratio=Math.min(...backgrounds.map(bg=>{const l=luminance(bg);return (Math.max(fg,l)+.05)/(Math.min(fg,l)+.05)}))
+    assert.ok(ratio>=4.5,label+' '+state+' : '+JSON.stringify({...result,ratio}))
+    if (state==='focus clavier') assert.ok(result.focus&&result.outline!=='none',label+' : focus clavier invisible')
+  }
+  await page.mouse.move(0,0)
+  await button.evaluate(el=>(el as HTMLElement).blur())
+  await check('normal')
+  await button.hover()
+  await check('survol')
+  await page.mouse.move(0,0)
+  await page.keyboard.press('Tab')
+  await button.focus()
+  await check('focus clavier')
+  await button.evaluate(el=>(el as HTMLElement).blur())
 }
 
 async function loadImages(page: Page) {
@@ -110,7 +196,7 @@ try {
       console.log('Illustrations créées sur un compte et une campagne de démonstration.')
     }else{
       const ctx=await browser.newContext()
-      for(const width of [320,375,768,1024,1440]){
+      for(const width of [320,375,768,1024,1440,1920]){
         const page=await ctx.newPage()
         await page.setViewportSize({width,height:900})
         await page.goto(base+'/')
@@ -146,18 +232,13 @@ try {
         await expect(page.locator('.portal-home a[href^="/carte"], .portal-home a[href^="/jeu"]')).toHaveCount(0)
         await page.keyboard.press('Tab')
         await expect(page.getByText('Aller au contenu')).toBeFocused()
-        const mobile = await page.locator('.mobile-menu summary').isVisible()
-        const nav = page.getByRole('navigation', { name: mobile ? 'Navigation mobile' : 'Navigation principale' })
-        if (mobile) await page.locator('.mobile-menu summary').click()
-        await expect(nav.getByRole('link')).toHaveCount(8)
-        await expect(nav.getByRole('link',{name:'Premiers pas',exact:true})).toHaveAttribute('href','/premiers-pas')
-        await expect(nav.getByRole('link',{name:'Découvrir',exact:true})).toHaveAttribute('href','/decouvrir')
-        await expect(nav.getByRole('link',{name:'Le Monde',exact:true})).toHaveAttribute('href','/bibliotheque/mondes')
-        await expect(nav.getByRole('link',{name:'Les Règles',exact:true})).toHaveAttribute('href','/regles')
-        await expect(nav.getByRole('link', { name: 'Accueil', exact: true })).toHaveAttribute('aria-current', 'page')
-        if (mobile) await page.locator('.mobile-menu[open] > summary').click()
-        await expect(page.locator('.mast a[href="/connexion"]')).toBeVisible()
-        await expect(page.locator('.mast a[href="/inscription"]')).toBeVisible()
+        await page.evaluate(()=>document.fonts.ready)
+        await assertSinglePublicHeader(page,width)
+        if (width===375 || width===1440) {
+          await assertReadableButton(page,page.locator('.mast--public .portal-signup'),'inscription '+width)
+          for (const button of await hero.locator('.button').all()) await assertReadableButton(page,button,'accueil '+width)
+          for (const button of await page.locator('.portal-home .portal-dark .button,.portal-home .portal-start .button,.portal-intent-more .button').all()) await assertReadableButton(page,button,'accueil secondaire '+width)
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), String(width))
         await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /galerie-imperiale-1600\.webp$/)
         for (const link of await page.locator('.house-row .house-cell').all()) {
@@ -204,6 +285,14 @@ try {
         await expect(page).toHaveURL(base+'/premiers-pas')
         const guide=page.locator('main.first-steps')
         await expect(guide.getByRole('heading',{level:1})).toHaveText('Premiers pas dans Outreciel')
+        await expect(guide.getByRole('link',{name:'Vivre une première scène dans l’Imperium'})).toHaveAttribute('href','/decouvrir')
+        if (width===375 || width===1440) {
+          for (const button of await guide.locator('.first-steps-hero .button,.first-steps-invitation .button').all()) await assertReadableButton(page,button,'premiers pas '+width)
+          const header=page.locator('.mast--public')
+          if (width<960) await header.locator('.mobile-menu summary').click()
+          await expect(header.getByRole('navigation',{name:width<960?'Navigation mobile':'Navigation principale'}).getByRole('link',{name:'Premiers pas',exact:true})).toHaveAttribute('aria-current','page')
+          if (width<960) await header.locator('.mobile-menu summary').click()
+        }
         await expect(guide.locator('.first-steps-chapter')).toHaveCount(8)
         await expect(guide).toContainText('Le Nexus (l’application de jeu)')
         await expect(guide).toContainText('Baron / Baronne')
@@ -223,6 +312,15 @@ try {
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'premiers pas '+width)
         await page.close()
       }
+      // Vérifier également les seuils de bascule sans recharger toutes les fresques.
+      const edge=await ctx.newPage()
+      for (const width of [480,590,959,960,1280]) {
+        await edge.setViewportSize({width,height:900})
+        await edge.goto(base+'/premiers-pas')
+        await edge.evaluate(()=>document.fonts.ready)
+        await assertSinglePublicHeader(edge,width)
+      }
+      await edge.close()
       for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce','/lettre-intention/prive']){
         const resp=await fetch(base+path,{redirect:'manual'})
         assert.ok([303,307,308].includes(resp.status),path)
@@ -247,12 +345,14 @@ try {
         const jobInvite=browse.locator('.public-reading-invitation')
         await expect(jobInvite.getByRole('heading')).toHaveText('Quel sera votre destin ?')
         await expect(jobInvite.getByRole('link',{name:'Créer mon personnage'})).toHaveAttribute('href','/inscription')
+        await assertReadableButton(browse,jobInvite.getByRole('link',{name:'Créer mon personnage'}),'invitation métier '+width)
         await expect.poll(()=>jobInvite.locator('img').evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
         assert.ok(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'métier '+width)
         await browse.goto(base+'/bibliotheque/monde-1')
         const worldInvite=browse.locator('.public-reading-invitation')
         await expect(worldInvite.getByRole('heading')).toHaveText('L’histoire reste à écrire.')
         await expect(worldInvite.getByRole('link',{name:'Rejoindre l’aventure'})).toHaveAttribute('href','/inscription')
+        await assertReadableButton(browse,worldInvite.getByRole('link',{name:'Rejoindre l’aventure'}),'invitation livre '+width)
         assert.ok(await browse.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'livre '+width)
         await browse.goto(base+'/bibliotheque/monde-9/p13')
         await expect(browse.locator('.public-reading-invitation')).toHaveCount(0)
@@ -279,6 +379,8 @@ try {
       for (const [rawSession, destination] of [[raw, '/jeu'], [newcomer, '/accueil']]) {
         await member.addCookies([{ name: 'om_session', value: rawSession, url: base }])
         await game.goto(base)
+        await expect(game.locator('.mast--public')).toHaveCount(0)
+        await expect(game.locator('.mast .brand')).toContainText('Les Complaintes')
         const link = game.locator('.portal-hero').getByRole('link', { name: 'Ouvrir mon espace' })
         await expect(link).toHaveAttribute('href', '/accueil')
         await link.click()
@@ -312,6 +414,7 @@ try {
       await game.goto(base+'/maisons/varkhan')
       await expect(game.locator('.public-reading-invitation')).toHaveCount(0)
       await browse.goto(base+'/contact')
+      for (const button of await browse.locator('main .button').all()) await assertReadableButton(browse,button,'contact')
       await browse.getByLabel('Nom ou pseudonyme').fill('Visiteur de recette')
       await browse.getByLabel('Adresse de réponse').fill('visiteur@demo.invalid')
       await browse.getByLabel('Objet').fill('Question de recette')

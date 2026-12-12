@@ -56,24 +56,27 @@ export default async function Layout({ children }: { children: ReactNode }) {
     player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot) }
   }
   const header = (
-    <header className="mast">
+    <header className={a ? 'mast' : 'mast mast--public'}>
       <div className="wrap mast-inner">
         <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
           <img className="brand-arms" src="/art/heraldique/ecu-imperial.webp" alt="" width="43" height="51" />
-          <span>
-            Les Complaintes<strong>d’Outreciel</strong>
-          </span>
+          {a ? <span>Les Complaintes<strong>d’Outreciel</strong></span> : <strong>Outreciel</strong>}
         </a>
         <nav className="desktop-nav" aria-label="Navigation principale">
           <CourtLinks signedIn={!!a} />
         </nav>
         <div className="portal-account"><a className="account-link" href={a ? '/accueil' : '/connexion'}>
           {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true" className="link-arrow" />
-        </a>{!a && <a className="portal-signup" href="/inscription">Rejoindre l’aventure</a>}</div>
+        </a>{!a && <a className="portal-signup" href="/inscription">S’inscrire</a>}</div>
         <details className="mobile-menu">
-          <summary>Menu</summary>
+          {a ? <summary>Menu</summary> : <summary aria-label="Menu">
+            <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+            <span className="portal-menu-label">Menu</span>
+          </summary>}
           <nav aria-label="Navigation mobile">
-            <CourtLinks signedIn={!!a} />
+            <CourtLinks signedIn={!!a} mobile />
           </nav>
         </details>
       </div>
@@ -87,7 +90,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </a>
         <span>Une création du Ludificateur</span>
         <nav aria-label="Pied de page">
-          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Imperium</a><a href="/aide">Aide</a></>:<><a href="/premiers-pas">Premiers pas</a><a href="/bibliotheque/mondes">Le Monde</a><a href="/regles">Les Règles</a><a href="/contact">Contact</a></>}
+          {a?<><a href="/regles">Règles</a><a href="/gazette">Gazette</a><a href="/institutions">Imperium</a><a href="/aide">Aide</a></>:<><a href="/premiers-pas">Premiers pas</a><a href="/bibliotheque/mondes">Le Monde</a><a href="/regles">Règles</a><a href="/contact">Contact</a></>}
           {a && legalRecipe() && <a href="/contact">Contact</a>}
           <a href="/offres">Gratuité</a>
           <a href="/conditions">Conditions d’utilisation</a>
@@ -100,7 +103,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   )
   return (
     <html lang="fr">
-      <body>
+      <body className={a ? undefined : 'public-portal'}>
         <a className="skip" href="#contenu">
           Aller au contenu
         </a>
