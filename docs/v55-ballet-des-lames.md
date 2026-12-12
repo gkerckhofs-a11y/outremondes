@@ -1,4 +1,4 @@
-# V5.5 — Ballet des Lames (brouillon de recette)
+# V5.5 — Ballet des Lames
 
 État actuel : métiers, progression, armes et douze bottes validés le 12 décembre 2026 ; mises d’Aura et mécénat validés. Les six illustrations ont été retrouvées et intégrées avec leurs miniatures. La recette complète des mises d’Aura est réussie (run 48984449927) ; la recette finale de l’intégration graphique doit être vérifiée.
 
@@ -6,16 +6,16 @@
 
 Socle retrouvé : les six écoles, leurs Maisons, planètes et philosophies ; Duelliste de cour, Lame libre ; Apprenti, Compagnon, Maître, Fondateur ; figures dansées, douze bottes avancées et mises d’Aura envisagées.
 
-Les textes immersifs et les répartitions de compétences sont de nouvelles propositions à relire, non la transcription prétendue d'un document validé. Les armes exactes, le barème des bottes avancées et les mises d’Aura n'ont pas été retrouvés dans les échanges accessibles. Les douze emplacements sont réservés et inactifs. Aucun effet spécial, coût, gain ou débit n'est inventé. Conserver les règles de sécurité, d'équipement, de consentement et de chevalerie existantes.
+Au stade initial du brouillon, les armes, les effets des bottes et les mises d’Aura restaient à déterminer. Les décisions ultérieures de Guillaume du 12 décembre 2026 figurent dans les sections de validation ci-dessous. Les règles de sécurité, d’équipement, de consentement et de chevalerie sont conservées.
 
-L'iconographie de référence est provisoire. Trois illustrations originales (Gué d’Alren, Six Mesures, Capitaines) sont préparées séparément en WebP. Les trois premières images restent à retrouver. Ne pas publier ce brouillon avant revue, intégration des illustrations, validation des règles manquantes et recette complète.
+Les six illustrations d’origine et les miniatures sont désormais intégrées.
 
 ## Implémentation de recette
 
 - Migration additive 133 : dossiers de progression et duels, sans réinitialisation. Tables incluses dans les sauvegardes.
 - Carrière → Formation : six écoles, prochain rang, demande de fondation après maîtrise, invitations, consentement et retrait.
 - Régie → Greffe des professions : décisions motivées et indépendantes, attestation du cadre GN, constat du résultat.
-- Aucun débit ni gain d’Aura, aucun changement de titre, d’équipement ou de droit de combat. Les douze emplacements avancés restent inactifs.
+- Douze bottes avancées, choix unique et usage attesté. Mises et mécénat facultatifs, sans création d’Aura ni changement automatique de titre, d’équipement ou de droit de combat.
 - Tests : catalogue, métiers et wiki, progression, refus, permissions, consentement, confidentialité et retrait.
 
 ## Illustrations
@@ -29,7 +29,7 @@ La branche intègre la publication du casting et des premiers pas. La migration 
 ## Validation du 12 décembre 2026 — métiers et progression
 La répartition des deux métiers est validée. Apprenti : Escrime et admission par un maître. Compagnon : deux réalisations distinctes attestées, un avis de maître. Maître : trois réalisations nouvelles attestées, dont une transmission de savoir, deux avis indépendants de maîtres distincts. Fondateur : maîtrise reconnue et projet examiné par la Régie.
 Le registre ne permet pas de réutiliser une réalisation déjà affectée à un grade reconnu. Les attestations comportent une référence, une nature, une preuve et une décision motivée. Les avis exigent une déclaration d'indépendance ; le candidat ne peut s'auto-évaluer. Une réalisation refusée reste au registre ; un dossier de grade refusé peut être représenté avec des preuves attestées non consommées. Ces modalités techniques sont des choix d'implémentation.
-Les maîtres/fondateurs admissibles sont actifs, distincts du candidat, possèdent Escrime et sont reconnus dans l'école concernée. La Régie atteste les réalisations si aucun maître n'est admissible. Pour les grades, elle intervient si le nombre de maîtres admissibles est insuffisant, après les avis favorables des maîtres disponibles ; avec aucun maître, elle amorce le parcours sans fabriquer de faux avis de pairs. La fondation est toujours examinée par la Régie. Un refus clôt le dossier sans sanction automatique. Aucun barème avancé ni mise d'Aura n'est activé.
+Les maîtres/fondateurs admissibles sont actifs, distincts du candidat, possèdent Escrime et sont reconnus dans l'école concernée. La Régie atteste les réalisations si aucun maître n'est admissible. Pour les grades, elle intervient si le nombre de maîtres admissibles est insuffisant, après les avis favorables des maîtres disponibles ; avec aucun maître, elle amorce le parcours sans fabriquer de faux avis de pairs. La fondation est toujours examinée par la Régie. Un refus clôt le dossier sans sanction automatique. Au stade de cette validation, les effets des bottes et les mises n’étaient pas encore activés ; ils ont été intégrés après les validations suivantes.
 
 ## Validation du 12 décembre 2026 — armes et déblocage des bottes
 
@@ -40,10 +40,10 @@ Les maîtres/fondateurs admissibles sont actifs, distincts du candidat, possède
 - Six Mesures : Deux lames fines ; Précision et coordination.
 - Capitaines : Sabre de bord ; Audace et improvisation.
 
-Une première botte accessible au Compagnon, une seconde au Maître : principe validé. Le rang ouvre l'accès futur à la botte, pas un effet encore inédit. Le choix technique retient les indices de grade 1 et 2 du registre. Les écoles fondées en jeu n'obtiennent pas de nouvelles bottes par création automatique ; leur référentiel devra être reconnu. Les illustrations ne constituent ni une règle d'équipement, ni une homologation GN. Les effets, limites et mises d'Aura restent à décider.
+Une première botte accessible au Compagnon, une seconde au Maître : principe validé. Le rang ouvre l'accès futur à la botte, pas un effet encore inédit. Le choix technique retient les indices de grade 1 et 2 du registre. Les écoles fondées en jeu n'obtiennent pas de nouvelles bottes par création automatique ; leur référentiel devra être reconnu. Les illustrations ne constituent ni une règle d'équipement, ni une homologation GN. Les effets, limites et mises d’Aura ont ensuite été validés dans les sections suivantes.
 
 ## Validation du 12 décembre 2026 — douze bottes avancées
-Les effets, le déblocage par rang et la compétence Bottes d’escrime, le choix d'une seule botte par participant et par duel, l'usage unique, l'absence de cumul, de chaîne de contre-bottes et de coût d'Aura sont validés. Les effets sont des règles de comptage fictionnel : aucun geste technique supplémentaire n'est requis. L'arbitre indépendant applique la règle pendant une rencontre autorisée ; le registre fixe le choix à la proposition/acceptation, puis conserve au constat l'usage annoncé (y compris s'il a été neutralisé). Ce choix est scellé et visible par les deux duellistes une fois l'acceptation donnée. Aucun score n'est calculé en direct par l'application. Les précisions d'arbitrage portent sur la validation d'un échange avant son résultat définitif, la limite d'intégrité et l'annonce sans contact. Les mises d'Aura ne sont pas activées. La migration de recette est corrigée : authorization_note remplace le mot réservé SQL authorization, sans modification de production. Le test du nombre de chapitres est adapté aux deux ajouts.
+Les effets, le déblocage par rang et la compétence Bottes d’escrime, le choix d'une seule botte par participant et par duel, l'usage unique, l'absence de cumul, de chaîne de contre-bottes et de coût d'Aura sont validés. Les effets sont des règles de comptage fictionnel : aucun geste technique supplémentaire n'est requis. L'arbitre indépendant applique la règle pendant une rencontre autorisée ; le registre fixe le choix à la proposition/acceptation, puis conserve au constat l'usage annoncé (y compris s'il a été neutralisé). Ce choix est scellé et visible par les deux duellistes une fois l'acceptation donnée. Aucun score n'est calculé en direct par l'application. Les précisions d'arbitrage portent sur la validation d'un échange avant son résultat définitif, la limite d'intégrité et l'annonce sans contact. Les mises d’Aura ont été intégrées dans le lot suivant. La migration de recette est corrigée : authorization_note remplace le mot réservé SQL authorization, sans modification de production. Le test du nombre de chapitres est adapté aux deux ajouts.
 
 ## Validation — mises et mécénat
 Mise égale facultative 0–3 Aura, réservée des deux côtés à l’acceptation, versement de la mise perdante au vainqueur, restitution en cas de nul ou d’annulation. La dotation de mécène validée est implémentée comme une contribution à un duel (y compris une finale de tournoi), sans moteur de compétition à plusieurs tours. Limite de recette choisie : 1–3 Aura par mécène, un seul mécène tiers, accord séparé, possibilité de cumul avec les mises. Le retrait de dotation avant autorisation annule les termes convenus et libère les réserves. Tous les transferts utilisent le journal immuable et les réservations existantes ; jamais de création d’Aura. Le règlement est atomique avec le résultat. Le décès reconnu annule les duels ouverts et libère les mises des autres. Une annulation indépendante en Régie permet de débloquer un dossier même si un compte est indisponible. Les plafonds, l’annulation du dossier doté et la limitation à un mécène sont des choix de première recette.

@@ -32,9 +32,9 @@ for(const [id,entry] of Object.entries(manifest)){
     if(bytes.length!==f.bytes||hash!==f.sha256||m.format!=='webp'||m.width!==f.width||m.height!==f.height)throw Error('Intégrité de l’image : '+f.name)
     planned.push(f.name)
     const path='public/art/escrime/'+f.name
-    const entry={school:id,role,path,width:m.width,height:m.height,size:bytes.length,sha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
+    const assetRecord={school:id,role,path,width:m.width,height:m.height,size:bytes.length,sha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
     const index=assetManifest.findIndex(x=>x.path===path)
-    if(index<0)assetManifest.push(entry);else assetManifest[index]=entry
+    if(index<0)assetManifest.push(assetRecord);else assetManifest[index]=assetRecord
   }
   existing[id]={src:'/art/escrime/'+entry.src.name,thumb:'/art/escrime/'+entry.thumb.name,
     alt:descriptions[id],caption:school.name+' — '+school.virtue,
