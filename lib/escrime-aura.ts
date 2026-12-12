@@ -71,6 +71,7 @@ export async function settleDuelFunding(db:Db,d:DuelFunding,a:Actor,winner:strin
  if(!winner){await releaseDuelFunding(db,d);return}
  await verifyDuelFunding(db,d)
  if(!d.stake&&!d.prize)return
+ await ownAura(db,await account(db,winner),winner)
  const moves:Move[]=[]
  if(d.stake)moves.push({asset:'I',units:d.stake,from:personalAccount(winner===d.proposer?d.invited:d.proposer),to:personalAccount(winner)})
  if(d.patron&&d.prize)moves.push({asset:'I',units:d.prize,from:personalAccount(d.patron),to:personalAccount(winner)})

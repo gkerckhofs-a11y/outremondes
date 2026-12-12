@@ -1,3 +1,7 @@
+import { auraBalance,awardAura,transferAura } from '../lib/aura'
+import { requestDeath,decideDeath } from '../lib/aura-death'
+import { checkBooks } from '../lib/economy-ledger'
+import { ownFencingPatronages } from '../lib/escrime'
 import assert from 'node:assert/strict'
 import { after,before,test } from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -24,7 +28,7 @@ test('Le canon, les métiers et les douze bottes validées restent distincts des
   const bottes=advancedBottes.filter(b=>b.school===school.id)
   assert.deepEqual(bottes.map(b=>[b.slot,b.minimumGrade,b.requiredRank]),[[1,1,'Compagnon'],[2,2,'Maître']])
  }
- assert.equal(fencingPolicy.auraStakesEnabled,false)
+ assert.equal(fencingPolicy.auraStakesEnabled,true)
  assert.ok(catalogue.jobs.some(j=>j.id==='DUELLISTE_COUR')&&catalogue.jobs.some(j=>j.id==='LAME_LIBRE'))
 })
 test('Grades successifs, décision indépendante, nouvelle école et duel volontaire',async()=>{
@@ -142,4 +146,74 @@ test('Grades successifs, décision indépendante, nouvelle école et duel volont
  assert.equal((await one(pool(),'SELECT state FROM fencing_duels_v55 WHERE id=$1',[refused.id]))?.state,'refusé')
  const withdrawn={...duel,id:randomUUID()};await play(withdrawn);await play({id:withdrawn.id,operation:'escrime-retirer-duel'})
  assert.equal((await one(pool(),'SELECT state FROM fencing_duels_v55 WHERE id=$1',[withdrawn.id]))?.state,'retiré')
+})
+
+test('Mises égales et mécénat volontaire : conservation de l’Aura, remboursement, confidentialité et clôture',async()=>{
+ const p=await makeFixtureActor(amber,'Premier duelliste financé',['ESCRIME'])
+ const q=await makeFixtureActor(opal,'Second duelliste financé',['ESCRIME'])
+ const patron=await makeFixtureActor(amber,'Mécène')
+ const staff=await makeFixtureActor(opal,'Arbitre indépendant');staff.elevated=true
+ const outsider=await makeFixtureActor(amber,'Autre joueur')
+ await pool().query("INSERT INTO mandates(account,role) VALUES($1,'régie'),($2,'régie')",[staff.id,patron.id])
+ const play=(a:typeof p,f:Fields)=>transaction(db=>fencingAction(db,a,f))
+ const decide=(f:Fields,a=staff)=>transaction(db=>fencingStaff(db,a,f))
+ const base={operation:'escrime-defi',destinataire:q.id,titre:'Finale de recette',conditions:'Épreuve symbolique consentie',format:'symbolique',accord:'oui'}
+ const balance=(a:typeof p)=>auraBalance(pool(),a,a.person)
+ const assertBalance=async(a:typeof p,total:number,reserved:number)=>{
+  assert.deepEqual(await balance(a),{total,reserved,available:total-reserved,closed:false})
+ }
+ const accept=(id:string)=>play(q,{id,operation:'escrime-repondre',choix:'accepter',accord:'oui'})
+ const sponsor=(id:string)=>play(patron,{id,operation:'escrime-repondre-dotation',choix:'accepter',accord:'oui'})
+ const authorize=(id:string)=>({id,operation:'escrime-autoriser-duel',source:'Rencontre validée',verifie:'oui'})
+ const result=(id:string,resultat='proposant')=>({id,operation:'escrime-constater-duel',source:'Constat arbitral',verifie:'oui',resultat})
+ await assert.rejects(play(p,{...base,id:randomUUID(),mise:'3'}),{code:'aura_inactive'})
+ await pool().query("INSERT INTO aura_settings(singleton,enabled) VALUES(true,true) ON CONFLICT(singleton) DO UPDATE SET enabled=true")
+ for(const a of [p,q,patron])await transaction(db=>awardAura(db,a.person,20,'escrime-test/'+a.person,'Dotation de recette'))
+ await assert.rejects(play(p,{...base,id:randomUUID(),mise:'4'}),{code:'mise'})
+ await assert.rejects(play(p,{...base,id:randomUUID(),mecene:q.id,dotation:'3'}),{code:'mécène'})
+ const d={...base,id:randomUUID(),mise:'3',mecene:patron.id,dotation:'2'}
+ await play(p,d);await assertBalance(p,20,0)
+ assert.equal((await ownFencingPatronages(pool(),patron.person)).length,0)
+ await accept(d.id);await accept(d.id)
+ await assertBalance(p,20,3);await assertBalance(q,20,3);await assertBalance(patron,20,0)
+ assert.equal((await ownFencingPatronages(pool(),patron.person)).length,1)
+ assert.equal((await ownFencingPatronages(pool(),outsider.person)).length,0)
+ await assert.rejects(decide(authorize(d.id)),{code:'mécène'})
+ await assert.rejects(play(outsider,{id:d.id,operation:'escrime-repondre-dotation',choix:'accepter',accord:'oui'}),{code:'dossier'})
+ await sponsor(d.id);await sponsor(d.id);await assertBalance(patron,20,2)
+ await assert.rejects(decide(authorize(d.id),{...patron,elevated:true}),{code:'indépendance'})
+ await decide(authorize(d.id));await decide(result(d.id));await decide(result(d.id))
+ await assertBalance(p,25,0);await assertBalance(q,17,0);await assertBalance(patron,18,0)
+ const journal=await one(pool(),"SELECT count(*)::int AS n FROM eco_operations WHERE id=$1",['aura/duel/'+d.id])
+ assert.equal(journal?.n,1)
+ await assert.rejects(decide(result(d.id,'invité')),/déjà enregistré/)
+ const draw={...d,id:randomUUID()}
+ await play(p,draw);await accept(draw.id);await sponsor(draw.id);await decide(authorize(draw.id));await decide(result(draw.id,'nul'))
+ await assertBalance(p,25,0);await assertBalance(q,17,0);await assertBalance(patron,18,0)
+ const withdrawn={...d,id:randomUUID()};await play(p,withdrawn);await accept(withdrawn.id);await sponsor(withdrawn.id)
+ await play(q,{id:withdrawn.id,operation:'escrime-retirer-duel'})
+ await assertBalance(p,25,0);await assertBalance(q,17,0);await assertBalance(patron,18,0)
+ const refusal={...d,id:randomUUID()};await play(p,refusal);await accept(refusal.id)
+ await play(patron,{id:refusal.id,operation:'escrime-repondre-dotation',choix:'refuser'})
+ await assertBalance(p,25,0);await assertBalance(q,17,0)
+ assert.equal((await one(pool(),'SELECT state FROM fencing_duels_v55 WHERE id=$1',[refusal.id]))?.state,'retiré')
+ // The prize can be offered without any stake from the fighters.
+ const prize={...d,id:randomUUID(),mise:'0',dotation:'3'};await play(p,prize);await accept(prize.id);await sponsor(prize.id)
+ await assertBalance(p,25,0);await assertBalance(q,17,0);await assertBalance(patron,18,3)
+ await decide(authorize(prize.id));await decide(result(prize.id,'invité'))
+ await assertBalance(q,20,0);await assertBalance(patron,15,0)
+ // A failed acceptance rolls back the proposer's reservation as well.
+ await transaction(db=>transferAura(db,q,q.person,p.person,19,randomUUID()))
+ const poor={...base,id:randomUUID(),mise:'3'};await play(p,poor)
+ await assert.rejects(accept(poor.id),{code:'aura_insuffisante'})
+ await assertBalance(p,44,0);await assertBalance(q,1,0)
+ assert.equal((await one(pool(),'SELECT state FROM fencing_duels_v55 WHERE id=$1',[poor.id]))?.state,'proposé')
+ const end={...d,id:randomUUID(),mise:'1'};await play(p,end);await accept(end.id);await sponsor(end.id)
+ await decide(authorize(end.id))
+ const death=await transaction(db=>requestDeath(db,patron,patron.person,'Fin du personnage','oui'))
+ await transaction(db=>decideDeath(db,staff,death,'recognized','Décès reconnu en recette'))
+ await assertBalance(p,44,0);await assertBalance(q,1,0)
+ assert.equal((await one(pool(),'SELECT state FROM fencing_duels_v55 WHERE id=$1',[end.id]))?.state,'retiré')
+ assert.equal((await one(pool(),"SELECT count(*)::int AS n FROM aura_reservations WHERE reference LIKE $1 AND state='reserved'",['escrime/%']))?.n,0)
+ await checkBooks(pool(),1)
 })

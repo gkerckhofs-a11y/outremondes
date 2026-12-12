@@ -52,7 +52,7 @@ async function nameAvailable(db:Db,name:string,except?:string){
 }
 async function eligiblePair(db:Db,proposer:string,invited:string){
  const p=await livePerson(db,proposer),q=await livePerson(db,invited)
- requireThat(p&&q&&p.id!==q.id&&await mayContact(db,p.id,q.id),'destinataire','Les deux personnages doivent être actifs et pouvoir communiquer.')
+ requireThat(p&&q&&p.id!==q.id&&p.account!==q.account&&await mayContact(db,p.id,q.id),'destinataire','Les deux personnages doivent être actifs et pouvoir communiquer.')
  return {p,q}
 }
 
@@ -250,7 +250,7 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   const patronAccount=(f.mecene||'').trim()
   requireThat(Boolean(prize)===Boolean(patronAccount),'mécène','Choisissez ensemble le mécène et sa dotation, ou laissez les deux vides.')
   const patron=prize?await fencingPlayer(db,uuid(patronAccount)):undefined
-  if(prize)requireThat(patron&&patron.id!==p.id&&patron.id!==q.id&&await mayContact(db,p.id,patron.id)&&await mayContact(db,q.id,patron.id),'mécène','Le mécène doit être un personnage tiers actif et joignable.')
+  if(prize)requireThat(patron&&patron.id!==p.id&&patron.id!==q.id&&patron.account!==p.account&&patron.account!==q.account&&await mayContact(db,p.id,patron.id)&&await mayContact(db,q.id,patron.id),'mécène','Le mécène doit être un personnage tiers actif et joignable.')
   const existing=await duelById(db,id)
   if(existing){requireThat(existing.proposer===p.id&&existing.invited===q.id&&existing.title===title&&existing.terms===terms&&existing.format===format&&existing.proposer_botte===botte&&existing.stake===stake&&existing.prize===prize&&existing.patron===(patron?.id??null),'référence','Ce dossier existe déjà.');return}
   await eligiblePair(db,p.id,q.id)
