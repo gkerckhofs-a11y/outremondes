@@ -133,7 +133,10 @@ async function reviewGrade(db:Db,a:Actor,f:Fields,staff:boolean){
 }
 export async function fencingReviewQueue(db:Db,actor:Actor,staff=false){
  if(staff)await permit(db,actor,'régie')
- else if(!await fencingPlayer(db,actor.id))return {grades:[],realizations:[]}
+ else {
+  const p=await fencingPlayer(db,actor.id)
+  if(!p?.skills.includes('ESCRIME')||!await one(db,"SELECT 1 FROM fencing_grades_v55 WHERE person=$1 AND grade>=2 AND state='reconnu'",[p.id]))return {grades:[],realizations:[]}
+ }
  const pending=await rows<Grade&{name:string}>(db,`SELECT g.*,p.sheet->>'nom' AS name FROM fencing_grades_v55 g JOIN people p ON p.id=g.person WHERE g.state='demandé' AND p.account IS DISTINCT FROM $1 ORDER BY g.created_at`,[actor.id])
  const proofs=await rows<Realization&{name:string}>(db,`SELECT r.*,p.sheet->>'nom' AS name FROM fencing_realizations_v55 r JOIN people p ON p.id=r.person WHERE r.state='demandée' AND p.account IS DISTINCT FROM $1 ORDER BY r.created_at`,[actor.id])
  const grades=[]

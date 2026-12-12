@@ -79,7 +79,7 @@ export async function ProfessionalOffice({ a }: { a: Actor }) {
       <Select name="type" label="Type de recherche" items={['relevé de vestige', 'étude de liaison']} required /><label>Intitulé<input name="titre" required maxLength={160} /></label>
       <Note name="objet" label="Question accessible aux chercheurs" max={700} /><Note name="resultat" label="Résultat réservé aux participants après deux cycles" max={1200} />
       <label>Référence du modèle<input name="source" required maxLength={300} /></label></Act></details></Panel>
-    <FencingOffice/>
+    <FencingOffice a={a}/>
     <HonorsOffice /><SalonOffice people={people.map(p => [p.id, p.name])} />
     <ChapterOffice people={people.map(p => [p.id, p.name])} cycle={cycle?.trading ? cycle.number : 0} />
     <LettersOffice people={people.map(p => [p.id, p.name])} />

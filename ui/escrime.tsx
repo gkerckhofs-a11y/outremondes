@@ -1,20 +1,35 @@
 import { pool,rows,type Actor } from '../lib/db'
 import { fencingArt,fencingRanks,advancedBottes } from '../lib/escrime-catalogue'
-import { fencingPlayer,fencingSchoolList,ownFencingGrades,ownFencingDuels,type Duel,type Grade } from '../lib/escrime'
+import { fencingPlayer,fencingSchoolList,ownFencingGrades,ownFencingDuels,ownFencingRealizations,gradeReviewStatus,fencingReviewQueue,type Duel } from '../lib/escrime'
 import { missiveContacts } from '../lib/politics'
 import { Empty,Panel,Select } from './shared'
 import { Act,Decision,Note } from './professional-common'
 
 const gradeLabel=(n:number)=>fencingRanks[n]||'Non inscrit'
+type ReviewQueue=Awaited<ReturnType<typeof fencingReviewQueue>>
+function SchoolReviews({queue,staff,name}:{queue:ReviewQueue;staff:boolean;name:(id:string)=>string}){
+ return <>
+ <h3>Réalisations à attester</h3>{queue.realizations.length===0&&<Empty>Aucune réalisation à examiner.</Empty>}
+ {queue.realizations.map(r=><details key={r.id} className="record"><summary>{r.name} · {name(r.school)} · {r.kind} · {r.reference}</summary><p>{r.proof}</p>
+ {r.canReview?<Act staff={staff} op="escrime-examiner-realisation" view="parcours" row={r} label="Consigner l’attestation"><Select name="choix" label="Décision" items={['attester','refuser']} required/><Note name="motif" label="Vérification de la réalisation"/><Decision label="J’ai vérifié la pièce et suis indépendant du candidat."/></Act>:<p>Un maître admissible doit examiner cette pièce.</p>}</details>)}
+ <h3>Demandes de grades et de fondations</h3>{queue.grades.length===0&&<Empty>Aucune demande à examiner.</Empty>}
+ {queue.grades.map(g=><details key={g.id} className="record"><summary>{g.name} · {g.new_name||name(g.school)} · {gradeLabel(g.grade)}</summary><p>{g.proof}</p>{g.credo&&<p>{g.credo}</p>}
+ {g.grade<3&&<p>{g.approvals}/{g.required} avis favorables de maîtres · {g.masters} maître(s) admissible(s)</p>}
+ {g.realizations.length>0&&<ul>{g.realizations.map(r=><li key={r.id}><strong>{r.reference} · {r.kind}</strong><p>{r.proof}</p><small>Attestation : {r.reason}</small></li>)}</ul>}
+ {g.canReview?<Act staff={staff} op="escrime-examiner-grade" view="parcours" row={g} label="Consigner la décision"><Select name="choix" label="Décision" items={['reconnaître','refuser']} required/><Note name="motif" label="Justification"/><Decision label="Je suis indépendant du candidat et ai vérifié les conditions du grade."/></Act>:<p>Les avis des maîtres disponibles sont attendus.</p>}</details>)}
+ </>
+}
 export async function FencingDesk({a}:{a:Actor}){
  const db=pool(),p=await fencingPlayer(db,a.id)
  if(!p)return null
- const [schools,grades,duels]=await Promise.all([fencingSchoolList(db),ownFencingGrades(db,p.id),ownFencingDuels(db,p.id)])
+ const [schools,grades,duels,realizations,queue]=await Promise.all([fencingSchoolList(db),ownFencingGrades(db,p.id),ownFencingDuels(db,p.id),ownFencingRealizations(db,p.id),fencingReviewQueue(db,a)])
  const rank=(id:string)=>Math.max(-1,...grades.filter(g=>g.school===id&&g.state==='reconnu').map(g=>g.grade))
  const pending=grades.some(g=>g.state==='demandé'),skill=p.skills.includes('ESCRIME')
  const candidates=schools.filter(s=>rank(s.id)<2),masters=schools.filter(s=>rank(s.id)>=2)
  const contacts=skill?await missiveContacts(db,a,p.house):[]
  const name=(id:string)=>schools.find(s=>s.id===id)?.name||id
+ const enrolled=schools.filter(s=>rank(s.id)>=0)
+ const status=new Map(await Promise.all(grades.filter(g=>g.state==='demandé').map(async g=>[g.id,await gradeReviewStatus(db,g)] as const)))
  return <section id="ballet-des-lames">
  <Panel title="Le Ballet des Lames">
  <p>Les six traditions de l’Imperium et les écoles fondées en jeu. Les grades ne confèrent ni noblesse ni chevalerie. Les douze bottes avancées et les mises d’Aura restent fermées jusqu’à validation de leur barème.</p>
@@ -28,12 +43,36 @@ export async function FencingDesk({a}:{a:Actor}){
  </Panel>
  <Panel title="Mon école et ma progression">
  {!skill?<p>Acquérez la compétence Escrime pour déposer un dossier d’école.</p>:pending?<p>Une demande est déjà en cours d’examen.</p>:<>
- {candidates.length>0&&<Act op="escrime-grade" view="parcours" label="Déposer ma demande"><Select name="ecole" label="École et prochain grade" items={candidates.map(s=>[s.id,s.name+' · '+gradeLabel(rank(s.id)+1)])} required/><Note name="preuve" label="Justificatif de formation et réalisation" max={1200}/></Act>}
+ {candidates.map(s=>{
+ const next=rank(s.id)+1,n=next===1?2:next===2?3:0
+ const pieces=realizations.filter(r=>r.school===s.id&&r.state==='attestée'&&!r.used)
+ const ready=pieces.length>=n&&(next!==2||pieces.some(r=>r.kind==='transmission'))
+ return <details key={s.id} className="record"><summary>{s.name} · Demander le grade {gradeLabel(next)}</summary>
+ {next===0?<p>Admission par un maître.</p>:<p>{n} réalisations distinctes attestées, non utilisées{next===2?' dont une transmission de savoir, et deux avis indépendants de maîtres':' et un avis de maître'}.</p>}
+ {ready?<Act op="escrime-grade" view="parcours" values={{ecole:s.id}} label="Déposer ma demande">
+ <Note name="preuve" label="Présentation de mon parcours" max={1200}/>
+ {Array.from({length:n},(_,i)=><Select key={i} name={'piece'+(i+1)} label={'Réalisation '+(i+1)} items={pieces.map(r=>[r.id,r.reference+' · '+r.kind])} required/>)}
+ </Act>:<p>Faites d’abord attester les réalisations nécessaires ci-dessous.</p>}
+ </details>})}
  {masters.length>0&&<details className="record"><summary>Fonder une nouvelle école</summary><Act op="escrime-fondation" view="parcours" label="Proposer la fondation"><Select name="ecole" label="École de maîtrise" items={masters.map(s=>[s.id,s.name])} required/><label>Nom de l’école<input name="nom" maxLength={80} required/></label><Note name="credo" label="Philosophie" max={500}/><Note name="preuve" label="Justificatif de la fondation" max={1200}/></Act></details>}
  </>}
  {grades.length===0&&<Empty>Aucun dossier d’école.</Empty>}
- {grades.map(g=><details className="record" key={g.id}><summary>{g.new_name||name(g.school)} · {gradeLabel(g.grade)} · {g.state}</summary><p>{g.proof}</p>{g.reason&&<p>Décision : {g.reason}</p>}{g.state==='demandé'&&<Act op="escrime-retirer-grade" view="parcours" row={g} label="Retirer ma demande"/>}</details>)}
+ {grades.map(g=><details className="record" key={g.id}><summary>{g.new_name||name(g.school)} · {gradeLabel(g.grade)} · {g.state}</summary><p>{g.proof}</p>{g.reason&&<p>Décision : {g.reason}</p>}
+ {g.state==='demandé'&&g.grade<3&&<p>{status.get(g.id)?.peerApprovals||0}/{status.get(g.id)?.required} avis de maîtres{status.get(g.id)?.staffAllowed?' · Suppléance de la Régie disponible.':''}</p>}
+ {g.state==='demandé'&&<Act op="escrime-retirer-grade" view="parcours" row={g} label="Retirer ma demande"/>}</details>)}
  </Panel>
+ <Panel title="Mes réalisations d’école">
+ <p>Consignez vos entraînements, représentations, services et transmissions de savoir. Un maître de l’école atteste chaque pièce ; si aucun n’est disponible, la Régie peut le faire. Une pièce ayant servi à un grade reconnu ne peut être réutilisée.</p>
+ {skill&&enrolled.length>0&&<details className="record"><summary>Déposer une réalisation</summary><Act op="escrime-realisation" view="parcours" label="Soumettre pour attestation">
+ <Select name="ecole" label="École" items={enrolled.map(s=>[s.id,s.name])} required/>
+ <Select name="type" label="Nature de la réalisation" items={[['pratique','Pratique / réalisation'],['transmission','Transmission de savoir']]} required/>
+ <label>Référence unique de la réalisation<input name="reference" maxLength={200} required/></label>
+ <Note name="preuve" label="Description, date, témoin et preuve vérifiable (pour une transmission : savoir transmis et destinataire)" max={1200}/>
+ </Act></details>}
+ {!realizations.length&&<Empty>Aucune réalisation déposée.</Empty>}
+ {realizations.map(r=><details key={r.id} className="record"><summary>{r.reference} · {name(r.school)} · {r.kind} · {r.state}{r.used?' · Utilisée':''}</summary><p>{r.proof}</p>{r.reason&&<p>{r.reason}</p>}{r.state==='demandée'&&<Act op="escrime-retirer-realisation" view="parcours" row={r} label="Retirer cette réalisation"/>}</details>)}
+ </Panel>
+ {masters.length>0&&<Panel title="Mes responsabilités de maître"><SchoolReviews queue={queue} staff={false} name={name}/></Panel>}
  <Panel title="Mes défis et duels">
  <p>Un duel repose sur le consentement révocable des deux participants, le cadre autorisé par l’organisation et un constat indépendant. Le registre ne remplace jamais la validation de la rencontre. Aucun transfert automatique d’Aura, de crédits, de titres ou de biens.</p>
  {skill&&contacts.length>0&&<details className="record"><summary>Proposer un défi</summary><Act op="escrime-defi" view="parcours" label="Inviter le personnage"><Select name="destinataire" label="Personnage invité" items={contacts.map(c=>[c.account,c.name+' · '+c.houseName])} required/><label>Objet<input name="titre" maxLength={140} required/></label><Select name="format" label="Format" items={['symbolique','physique']} required/><Note name="conditions" label="Conditions convenues, rencontre et témoins" max={1500}/><Decision name="accord" label="Je consens à proposer ce défi, sans imposer sa réalisation ni de sanction en cas de refus."/></Act></details>}
@@ -44,13 +83,13 @@ export async function FencingDesk({a}:{a:Actor}){
  </details>)}
  </Panel></section>
 }
-export async function FencingOffice(){
+export async function FencingOffice({a}:{a:Actor}){
  const db=pool(),schools=await fencingSchoolList(db)
- const grades=await rows<Grade&{name:string}>(db,"SELECT g.*,p.sheet->>'nom' AS name FROM fencing_grades_v55 g JOIN people p ON p.id=g.person WHERE g.state='demandé' ORDER BY g.created_at")
+ const queue=await fencingReviewQueue(db,a,true)
+ const name=(id:string)=>schools.find(s=>s.id===id)?.name||id
  const duels=await rows<Duel>(db,"SELECT d.*,p.sheet->>'nom' AS proposer_name,i.sheet->>'nom' AS invited_name FROM fencing_duels_v55 d JOIN people p ON p.id=d.proposer JOIN people i ON i.id=d.invited WHERE d.state IN ('accepté','autorisé') ORDER BY d.created_at")
  return <Panel title="Greffe du Ballet des Lames"><p>Vérifiez les pièces et l’indépendance avant toute reconnaissance. Aucun barème d’Aura ou de botte avancée actif.</p>
- <h3>Demandes de grades et de fondations</h3>{grades.length===0&&<Empty>Aucune demande en attente.</Empty>}
- {grades.map(g=><details className="record" key={g.id}><summary>{g.name} · {g.new_name||schools.find(s=>s.id===g.school)?.name||g.school} · {gradeLabel(g.grade)}</summary><p>{g.proof}</p>{g.credo&&<p>{g.credo}</p>}<Act staff op="escrime-examiner-grade" row={g} label="Consigner la décision"><Select name="choix" label="Décision" items={['reconnaître','refuser']} required/><Note name="motif" label="Justification"/></Act></details>)}
+ <SchoolReviews queue={queue} staff={true} name={name}/>
  <h3>Duels consentis</h3>{duels.length===0&&<Empty>Aucun duel à examiner.</Empty>}
  {duels.map(d=><details className="record" key={d.id}><summary>{d.title} · {d.state}</summary><p>{d.proposer_name} / {d.invited_name} · {d.format}</p><p>{d.terms}</p>{d.authorization&&<p>Cadre : {d.authorization}</p>}
  {d.state==='accepté'?<Act staff op="escrime-autoriser-duel" row={d} label="Attester le cadre déjà autorisé"><Note name="source" label="Référence de validation de la rencontre et arbitre"/><Decision name="verifie" label="J’ai vérifié le consentement et l’autorisation préalable de l’organisation."/></Act>:<Act staff op="escrime-constater-duel" row={d} label="Consigner le résultat attesté"><Select name="resultat" label="Résultat" items={['proposant','invité','nul']} required/><Note name="source" label="Référence du constat indépendant"/><Decision name="verifie" label="J’ai vérifié le constat sans conflit d’intérêts."/></Act>}</details>)}

@@ -151,5 +151,28 @@
     "version": "V5.5-recette",
     "advancedBottesEnabled": false,
     "auraStakesEnabled": false
+  },
+  "progression": {
+    "validatedOn": "2026-12-12",
+    "apprenti": {
+      "skill": "ESCRIME",
+      "realizations": 0,
+      "masters": 1
+    },
+    "compagnon": {
+      "newRealizations": 2,
+      "masters": 1
+    },
+    "maitre": {
+      "newRealizations": 3,
+      "transmission": 1,
+      "masters": 2,
+      "independent": true
+    },
+    "fondateur": {
+      "requires": "maitre",
+      "validation": "régie"
+    },
+    "staffFallback": "insufficient-eligible-masters"
   }
 }
