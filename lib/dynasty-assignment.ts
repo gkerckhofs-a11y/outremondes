@@ -4,6 +4,7 @@ import { foundingHouse,launchEnabled,refreshFeudalRanks } from './feudal-v54'
 import { catalogue } from './catalogue'
 import { awardInitialAura } from './aura'
 import { grantOpenActivityPoints } from './individual-pa'
+import { grantFoundingTestPlayer } from './founding-test-grants'
 
 const uuid=(value:string)=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)
 export const canonicalDeskPath='/regie/casting#attribution-directe'
@@ -97,6 +98,7 @@ export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields) {
   if(!active) {
     await grantOpenActivityPoints(db,r.person)
     await awardInitialAura(db,r.person)
+    await grantFoundingTestPlayer(db,account)
   }
   await refreshFeudalRanks(db,actor.id)
   await notify(db,account,'Votre personnage '+r.sheet.nom+' est attribué et actif. Retrouvez votre fiche, vos correspondances et votre Maison. Choisissez votre métier dans Carrière si nécessaire.')

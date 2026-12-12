@@ -13,6 +13,7 @@ import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 import { OrderForm } from './war-order'
 import { MilitaryRewardOffice, MobilisationPrices, WarAuraFunding, WarRewardPlan } from './war-aura'
 import { frontierDefences, simulateFrontierDefence } from '../lib/frontier-defence'
+import { FoundingTrainingPanel } from './founding-training'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
 const desk = '/jeu/armees', office = '/regie/guerres'
@@ -123,6 +124,7 @@ export async function WarOffice({ a }: { a: Actor }) {
   const warrants = cycle?.trading ? await rows(db, 'SELECT w.house,h.name FROM war_warrants w JOIN houses h ON h.id=w.house WHERE w.cycle=$1 AND w.active ORDER BY h.name', [cycle.number]) : []
   return <Page title="Régie des guerres" room={rooms.atlas} kicker="Campagne terrestre d’essai">
     <nav className="subnav"><a href="/regie/table-de-guerre">Table de guerre du greffe</a><a href="/regie/economie">Cycles, simulation et publication</a><a href="/regie">Régie impériale</a></nav>
+    <FoundingTrainingPanel a={a}/>
     <MilitaryRewardOffice a={a} back={office}/>
     {frontier.length>0 && <Panel title="Résistance des mondes d’expansion">
       <p>Simulez un assaut sans soutien ni bastion. Cet exercice n’engage ni troupes ni ressources.</p>

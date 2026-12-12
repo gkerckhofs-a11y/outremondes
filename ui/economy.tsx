@@ -227,6 +227,7 @@ report = await transaction(async tx => {
     WHERE p.state='actif' AND s.state='actif' ORDER BY h.name,name,p.id`)
   const prior = await rows(db, `SELECT number,state,starts,ends,result FROM eco_cycles ORDER BY number DESC LIMIT 10`)
   return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/economie-individuelle">Paramètres économiques</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
+    <p><a href="/regie/guerres#manoeuvres-fondatrices">Manœuvres fondatrices · dotations, Wargame et suivi des six duchés</a></p>
     <Panel title="Calendrier des cycles"><CycleLine cycle={cycle} />
       {canSimulate ? <a className="button" href={office + '?simuler=oui'}>Simuler {step === 'ouvrir' ? 'l’ouverture' : 'la clôture'} du cycle {n}</a> :
         <Form action="régie-économie" back={office} values={{ operation: 'geler', cycle: cycle!.number }}><p>Le gel met fin aux achats et aux offres du cycle. Vous pouvez le déclencher avant l’échéance.</p><Btn>Geler le cycle {cycle!.number}</Btn></Form>}

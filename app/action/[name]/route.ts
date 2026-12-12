@@ -39,6 +39,7 @@ import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { staffEconomy } from '../../../lib/economy-cycle'
+import { foundingTrainingAction } from '../../../lib/founding-training-action'
 import { creditLetterAction } from '../../../lib/individual-credit'
 import { distributionAction } from '../../../lib/individual-distribution'
 import { configureIndividualModule } from '../../../lib/individual-modules'
@@ -405,6 +406,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-prime-militaire':
               await qualifyMilitaryReward(db,a,f)
               msg = 'La prime a été qualifiée et les parts éligibles ont été versées.'
+              break
+            case 'regie-manoeuvres':
+              msg=await foundingTrainingAction(db,a,f)
               break
             case 'régie-guerres':
               await staffWar(db,a,f)
