@@ -29,18 +29,164 @@ async function eligiblePair(db:Db,proposer:string,invited:string){
  requireThat(p&&q&&p.id!==q.id&&await mayContact(db,p.id,q.id),'destinataire','Les deux personnages doivent être actifs et pouvoir communiquer.')
  return {p,q}
 }
+
+export type Realization={id:string;person:string;school:string;kind:'pratique'|'transmission';reference:string;reference_key:string;proof:string;state:string;reviewer:string|null;reason:string|null;used?:boolean}
+type GradeReview={reviewer:string;role:string;decision:string;reason:string}
+export const ownFencingRealizations=(db:Db,person:string)=>rows<Realization>(db,`SELECT r.*,
+ EXISTS(SELECT 1 FROM fencing_grade_realizations_v55 l JOIN fencing_grades_v55 g ON g.id=l.dossier
+ WHERE l.realization=r.id AND g.state='reconnu') AS used
+ FROM fencing_realizations_v55 r WHERE r.person=$1 ORDER BY r.created_at DESC,r.id`,[person])
+const realizationById=(db:Db,id:string)=>one<Realization>(db,'SELECT * FROM fencing_realizations_v55 WHERE id=$1 FOR UPDATE',[id])
+// Le grade de maître/fondateur doit être reconnu dans cette école ; un compte
+// actif ne peut juger son propre personnage, ni un contact bloqué.
+export async function availableFencingMasters(db:Db,person:string,school:string){
+ return rows<{account:string;name:string}>(db,`SELECT DISTINCT m.account,m.name
+ FROM pro_players m JOIN accounts a ON a.id=m.account
+ JOIN fencing_grades_v55 g ON g.person=m.id AND g.school=$2 AND g.grade>=2 AND g.state='reconnu'
+ JOIN people candidate ON candidate.id=$1
+ WHERE m.id<>candidate.id AND m.account<>candidate.account AND a.kind<>'npc'
+ AND 'ESCRIME'=ANY(m.skills)
+ AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=m.id)
+ AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=m.account AND b.contact=candidate.account)
+ OR (b.contact=m.account AND b.owner=candidate.account))
+ ORDER BY m.name,m.account`,[person,school])
+}
+export const gradeReviews=(db:Db,id:string)=>rows<GradeReview>(db,'SELECT reviewer,role,decision,reason FROM fencing_grade_reviews_v55 WHERE dossier=$1 ORDER BY created_at,reviewer',[id])
+export const gradeRealizations=(db:Db,id:string)=>rows<Realization>(db,`SELECT r.* FROM fencing_grade_realizations_v55 l JOIN fencing_realizations_v55 r ON r.id=l.realization WHERE l.dossier=$1 ORDER BY r.created_at,r.id`,[id])
+const requiredRealizations=(grade:number)=>grade===1?2:grade===2?3:0
+const requiredMasters=(grade:number)=>grade===2?2:grade<2?1:0
+export async function gradeReviewStatus(db:Db,g:Grade){
+ const masters=g.grade===3?[]:await availableFencingMasters(db,g.person,g.school)
+ const reviews=await gradeReviews(db,g.id),required=requiredMasters(g.grade)
+ const eligible=masters.map(m=>m.account)
+ const peerApprovals=reviews.filter(r=>r.role==='maître'&&r.decision==='reconnaître'&&eligible.includes(r.reviewer)).length
+ const staffAllowed=g.grade===3 || (eligible.length<required && peerApprovals>=eligible.length)
+ return {masters,reviews,required,peerApprovals,staffAllowed}
+}
+async function independent(db:Db,person:string,a:Actor,f:Fields){
+ requireThat(!await one(db,'SELECT 1 FROM people WHERE id=$1 AND account=$2',[person,a.id]),'indépendance','Vous ne pouvez pas juger votre propre dossier.')
+ requireThat(f.independant==='oui','indépendance','Confirmez votre indépendance et la vérification des pièces.')
+}
+async function validateRealizations(db:Db,person:string,school:string,grade:number,ids:string[],dossier?:string){
+ const n=requiredRealizations(grade)
+ requireThat(ids.length===n&&new Set(ids).size===n,'réalisation',n?'Joignez exactement '+n+' réalisations distinctes et attestées.':'Ce grade ne demande pas de réalisation.')
+ if(!n)return
+ const found=await rows<Realization>(db,`SELECT r.* FROM fencing_realizations_v55 r
+ WHERE r.id=ANY($1::uuid[]) AND r.person=$2 AND r.school=$3 AND r.state='attestée'
+ AND NOT EXISTS(SELECT 1 FROM fencing_grade_realizations_v55 l JOIN fencing_grades_v55 g ON g.id=l.dossier
+ WHERE l.realization=r.id AND g.state='reconnu' AND g.id IS DISTINCT FROM $4::uuid)`,[ids,person,school,dossier??null])
+ requireThat(found.length===n,'réalisation','Une pièce est indisponible, non attestée ou déjà utilisée pour un grade.')
+ requireThat(grade!==2||found.some(r=>r.kind==='transmission'),'transmission','La maîtrise exige au moins une réalisation de transmission de savoir attestée.')
+}
+async function reviewRealization(db:Db,a:Actor,f:Fields,staff:boolean){
+ const r=await realizationById(db,uuid(f.id))
+ requireThat(r,'dossier','Réalisation indisponible.')
+ await independent(db,r.person,a,f)
+ const reason=field(f,'motif',1000),choice=f.choix
+ requireThat(['attester','refuser'].includes(choice),'choix','Choisissez une décision.')
+ const target=choice==='attester'?'attestée':'refusée'
+ if(r.state===target){requireThat(r.reviewer===a.id&&r.reason===reason,'état','Décision déjà enregistrée.');return}
+ requireThat(r.state==='demandée','état','Cette réalisation a déjà été examinée.')
+ const masters=await availableFencingMasters(db,r.person,r.school)
+ requireThat(staff?masters.length===0:masters.some(m=>m.account===a.id),'mandat','Seul un maître de cette école peut attester cette réalisation ; la Régie intervient si aucun maître n’est disponible.')
+ if(target==='attestée'){
+  const p=await livePerson(db,r.person)
+  requireThat(p?.skills.includes('ESCRIME')&&await fencingRank(db,r.person,r.school)>=0,'compétence','Le candidat doit encore être actif et inscrit dans cette école.')
+ }
+ await db.query('UPDATE fencing_realizations_v55 SET state=$2,reviewer=$3,reason=$4,decided_at=now() WHERE id=$1',[r.id,target,a.id,reason])
+ const p=await livePerson(db,r.person)
+ if(p)await notify(db,p.account,'Une réalisation du Ballet des Lames a été examinée.')
+ await audit(db,a.id,'escrime-réalisation',r.id,reason)
+}
+async function reviewGrade(db:Db,a:Actor,f:Fields,staff:boolean){
+ const g=await gradeById(db,uuid(f.id))
+ requireThat(g,'dossier','Demande indisponible.')
+ await independent(db,g.person,a,f)
+ const reason=field(f,'motif',1000),choice=f.choix
+ requireThat(['reconnaître','refuser'].includes(choice),'choix','Choisissez une décision.')
+ const previous=(await gradeReviews(db,g.id)).find(r=>r.reviewer===a.id)
+ if(previous){requireThat(previous.decision===choice&&previous.reason===reason&&previous.role===(staff?'régie':'maître'),'état','Avis déjà enregistré.');return}
+ requireThat(g.state==='demandé','état','Demande terminée.')
+ const status=await gradeReviewStatus(db,g)
+ requireThat(staff?status.staffAllowed:status.masters.some(m=>m.account===a.id),'mandat','Avis réservé aux maîtres admissibles ; la Régie complète seulement les avis manquants si nécessaire, ou reconnaît une fondation.')
+ if(choice==='reconnaître'){
+  const p=await livePerson(db,g.person)
+  requireThat(p?.skills.includes('ESCRIME'),'compétence','Le candidat doit être actif et posséder Escrime.')
+  if(g.grade===3){
+   await availableSchool(db,g.source_school!)
+   requireThat(await fencingRank(db,g.person,g.source_school!)>=2,'grade','Maîtrise nécessaire.')
+   await nameAvailable(db,g.new_name!,g.id)
+  }else{
+   await availableSchool(db,g.school)
+   requireThat(await fencingRank(db,g.person,g.school)===g.grade-1,'grade','Le parcours doit respecter chaque étape.')
+   await validateRealizations(db,g.person,g.school,g.grade,(await gradeRealizations(db,g.id)).map(r=>r.id),g.id)
+  }
+ }
+ await db.query('INSERT INTO fencing_grade_reviews_v55(dossier,reviewer,role,decision,reason) VALUES($1,$2,$3,$4,$5)',[g.id,a.id,staff?'régie':'maître',choice,reason])
+ await audit(db,a.id,'escrime-avis-grade',g.id,reason)
+ const complete=choice==='refuser'||staff||status.peerApprovals+1>=status.required
+ if(!complete)return
+ const target=choice==='reconnaître'?'reconnu':'refusé'
+ await db.query('UPDATE fencing_grades_v55 SET state=$2,reviewer=$3,reason=$4,decided_at=now() WHERE id=$1',[g.id,target,a.id,reason])
+ const p=await livePerson(db,g.person);if(p)await notify(db,p.account,'Votre demande de grade au Ballet des Lames a été examinée.')
+ await audit(db,a.id,'escrime-décision-grade',g.id,reason)
+}
+export async function fencingReviewQueue(db:Db,actor:Actor,staff=false){
+ if(staff)await permit(db,actor,'régie')
+ else if(!await fencingPlayer(db,actor.id))return {grades:[],realizations:[]}
+ const pending=await rows<Grade&{name:string}>(db,`SELECT g.*,p.sheet->>'nom' AS name FROM fencing_grades_v55 g JOIN people p ON p.id=g.person WHERE g.state='demandé' AND p.account IS DISTINCT FROM $1 ORDER BY g.created_at`,[actor.id])
+ const proofs=await rows<Realization&{name:string}>(db,`SELECT r.*,p.sheet->>'nom' AS name FROM fencing_realizations_v55 r JOIN people p ON p.id=r.person WHERE r.state='demandée' AND p.account IS DISTINCT FROM $1 ORDER BY r.created_at`,[actor.id])
+ const grades=[]
+ for(const g of pending){
+  const status=await gradeReviewStatus(db,g)
+  const canReview=(staff?status.staffAllowed:status.masters.some(m=>m.account===actor.id))&&!status.reviews.some(r=>r.reviewer===actor.id)
+  if(staff||canReview)grades.push({...g,canReview,required:status.required,approvals:status.peerApprovals,masters:status.masters.length,realizations:await gradeRealizations(db,g.id)})
+ }
+ const realizations=[]
+ for(const r of proofs){
+  const masters=await availableFencingMasters(db,r.person,r.school),canReview=staff?masters.length===0:masters.some(m=>m.account===actor.id)
+  if(staff||canReview)realizations.push({...r,canReview})
+ }
+ return {grades,realizations}
+}
+
 export async function fencingAction(db:Db,a:Actor,f:Fields){
  requireThat(await economyTest(db),'campagne','Le registre des lames est fermé.')
  const p=await fencingPlayer(db,a.id)
  requireThat(p,'personnage','Un personnage joueur actif est nécessaire.')
  const id=uuid(f.id),op=f.operation
+ if(op==='escrime-examiner-grade')return reviewGrade(db,a,f,false)
+ if(op==='escrime-examiner-realisation')return reviewRealization(db,a,f,false)
+ if(op==='escrime-realisation'){
+  requireThat(p.skills.includes('ESCRIME'),'compétence','La compétence Escrime est nécessaire.')
+  const school=field(f,'ecole',100),kind=f.type,reference=field(f,'reference',200),key=folding(reference),proof=field(f,'preuve',1200)
+  requireThat(['pratique','transmission'].includes(kind)&&key,'réalisation','Précisez le type de réalisation et sa référence.')
+  const old=await realizationById(db,id)
+  if(old){requireThat(old.person===p.id&&old.school===school&&old.kind===kind&&old.reference_key===key&&old.proof===proof,'référence','Ce dossier existe déjà.');return}
+  await availableSchool(db,school)
+  requireThat(await fencingRank(db,p.id,school)>=0,'grade','Une admission reconnue est nécessaire.')
+  requireThat(!await one(db,'SELECT 1 FROM fencing_realizations_v55 WHERE person=$1 AND reference_key=$2',[p.id,key]),'référence','Cette réalisation a déjà été déposée.')
+  await db.query('INSERT INTO fencing_realizations_v55(id,person,school,kind,reference,reference_key,proof) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,p.id,school,kind,reference,key,proof])
+  await audit(db,a.id,op,id)
+  for(const m of await availableFencingMasters(db,p.id,school))await notify(db,m.account,'Une réalisation de votre école attend une attestation.')
+  return
+ }
+ if(op==='escrime-retirer-realisation'){
+  const r=await realizationById(db,id)
+  requireThat(r?.person===p.id,'dossier','Réalisation indisponible.')
+  if(r.state==='retirée')return
+  requireThat(r.state==='demandée','état','Seule une réalisation non examinée peut être retirée.')
+  await db.query("UPDATE fencing_realizations_v55 SET state='retirée',decided_at=now() WHERE id=$1",[id])
+  await audit(db,a.id,op,id);return
+ }
  if(op==='escrime-grade'||op==='escrime-fondation'){
   requireThat(p.skills.includes('ESCRIME'),'compétence','La compétence Escrime est nécessaire.')
   const source=field(f,'ecole',100),proof=field(f,'preuve',1200),found=op==='escrime-fondation'
   const name=found?field(f,'nom',80):null,credo=found?field(f,'credo',500):null
+  const pieces=[f.piece1,f.piece2,f.piece3].filter(Boolean).map(uuid)
   const existing=await gradeById(db,id)
   if(existing){
-   requireThat(existing.person===p.id&&existing.proof===proof&&(found?existing.grade===3&&existing.source_school===source&&existing.new_name===name&&existing.credo===credo:existing.grade<3&&existing.school===source),'référence','Ce dossier existe déjà.')
+   requireThat(existing.person===p.id&&existing.proof===proof&&(found?existing.grade===3&&existing.source_school===source&&existing.new_name===name&&existing.credo===credo:existing.grade<3&&existing.school===source)&&JSON.stringify((await gradeRealizations(db,id)).map(r=>r.id).sort())===JSON.stringify([...pieces].sort()),'référence','Ce dossier existe déjà.')
    return
   }
   await availableSchool(db,source)
@@ -48,7 +194,11 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   const rank=await fencingRank(db,p.id,source)
   if(found){requireThat(rank>=2,'grade','La maîtrise est nécessaire pour fonder une école.');await nameAvailable(db,name!)}
   else requireThat(rank<2,'grade','La maîtrise est déjà reconnue dans cette école.')
-  await db.query('INSERT INTO fencing_grades_v55(id,person,school,grade,source_school,new_name,credo,proof) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,p.id,found?'fondation-'+id:source,found?3:rank+1,found?source:null,name,credo,proof])
+  const grade=found?3:rank+1
+  await validateRealizations(db,p.id,source,grade,pieces)
+  await db.query('INSERT INTO fencing_grades_v55(id,person,school,grade,source_school,new_name,credo,proof) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,p.id,found?'fondation-'+id:source,grade,found?source:null,name,credo,proof])
+  for(const piece of pieces)await db.query('INSERT INTO fencing_grade_realizations_v55(dossier,realization) VALUES($1,$2)',[id,piece])
+  if(!found)for(const m of await availableFencingMasters(db,p.id,source))await notify(db,m.account,'Une demande de grade de votre école attend un avis.')
   await audit(db,a.id,op,id)
   return
  }
@@ -97,25 +247,8 @@ export async function fencingStaff(db:Db,a:Actor,f:Fields){
  await permit(db,a,'régie')
  requireThat(await economyTest(db),'campagne','Le registre des lames est fermé.')
  const id=uuid(f.id),op=f.operation
- if(op==='escrime-examiner-grade'){
-  const g=await gradeById(db,id)
-  requireThat(g,'dossier','Demande indisponible.')
-  requireThat(!await one(db,'SELECT 1 FROM people WHERE id=$1 AND account=$2',[g.person,a.id]),'indépendance','Vous ne pouvez pas juger votre propre dossier.')
-  const reason=field(f,'motif',1000)
-  requireThat(['reconnaître','refuser'].includes(f.choix),'choix','Choisissez une décision.')
-  const target=f.choix==='reconnaître'?'reconnu':'refusé'
-  if(g.state===target){requireThat(g.reviewer===a.id&&g.reason===reason,'état','Décision déjà enregistrée.');return}
-  requireThat(g.state==='demandé','état','Demande terminée.')
-  if(target==='reconnu'){
-   const p=await livePerson(db,g.person)
-   requireThat(p?.skills.includes('ESCRIME'),'compétence','Le candidat doit être actif et posséder Escrime.')
-   if(g.grade===3){await availableSchool(db,g.source_school!);requireThat(await fencingRank(db,g.person,g.source_school!)>=2,'grade','Maîtrise nécessaire.');await nameAvailable(db,g.new_name!,id)}
-   else {await availableSchool(db,g.school);requireThat(await fencingRank(db,g.person,g.school)===g.grade-1,'grade','Le parcours doit respecter chaque étape.')}
-  }
-  await db.query('UPDATE fencing_grades_v55 SET state=$2,reviewer=$3,reason=$4,decided_at=now() WHERE id=$1',[id,target,a.id,reason])
-  const p=await livePerson(db,g.person);if(p)await notify(db,p.account,'La Régie a examiné votre demande au Ballet des Lames.')
-  await audit(db,a.id,op,id,reason);return
- }
+ if(op==='escrime-examiner-grade')return reviewGrade(db,a,f,true)
+ if(op==='escrime-examiner-realisation')return reviewRealization(db,a,f,true)
  const d=await duelById(db,id)
  requireThat(d,'dossier','Défi indisponible.')
  requireThat(!await one(db,'SELECT 1 FROM people WHERE account=$1 AND id=ANY($2::uuid[])',[a.id,[d.proposer,d.invited]]),'indépendance','La décision doit être indépendante des participants.')

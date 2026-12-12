@@ -117,7 +117,7 @@ const individualMigrations = {
   '130-dignites-imperiales-v541.sql': ['imperial_dignities_v541'],
   // Les deux colonnes nouvelles d’invitations sont facultatives dans les sauvegardes antérieures.
   '131-reservations-casting.sql': [],
-  '133-ballet-des-lames-v55.sql': ['fencing_grades_v55','fencing_duels_v55'],
+  '133-ballet-des-lames-v55.sql': ['fencing_grades_v55','fencing_duels_v55','fencing_realizations_v55','fencing_grade_realizations_v55','fencing_grade_reviews_v55'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

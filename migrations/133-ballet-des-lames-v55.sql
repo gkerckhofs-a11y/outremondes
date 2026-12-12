@@ -32,3 +32,35 @@ CREATE TABLE fencing_duels_v55 (
 );
 CREATE INDEX fencing_duel_proposer_v55 ON fencing_duels_v55(proposer,created_at);
 CREATE INDEX fencing_duel_invited_v55 ON fencing_duels_v55(invited,created_at);
+
+-- Réalisations distinctes et attestations indépendantes des demandes de grade.
+CREATE TABLE fencing_realizations_v55 (
+ id uuid PRIMARY KEY, person uuid NOT NULL REFERENCES people(id), school text NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('pratique','transmission')),
+ reference text NOT NULL CHECK(btrim(reference)<>''),
+ reference_key text NOT NULL CHECK(btrim(reference_key)<>''),
+ proof text NOT NULL CHECK(btrim(proof)<>''),
+ state text NOT NULL DEFAULT 'demandée' CHECK(state IN ('demandée','attestée','refusée','retirée')),
+ reviewer uuid REFERENCES accounts(id),
+ reason text,
+ created_at timestamptz NOT NULL DEFAULT now(), decided_at timestamptz,
+ UNIQUE(person,reference_key),
+ CHECK((state IN ('demandée','retirée') AND reviewer IS NULL AND reason IS NULL) OR
+ (state IN ('attestée','refusée') AND reviewer IS NOT NULL AND reason IS NOT NULL AND btrim(reason)<>'' AND decided_at IS NOT NULL))
+);
+CREATE TABLE fencing_grade_realizations_v55 (
+ dossier uuid NOT NULL REFERENCES fencing_grades_v55(id),
+ realization uuid NOT NULL REFERENCES fencing_realizations_v55(id),
+ PRIMARY KEY(dossier,realization)
+);
+CREATE TABLE fencing_grade_reviews_v55 (
+ dossier uuid NOT NULL REFERENCES fencing_grades_v55(id),
+ reviewer uuid NOT NULL REFERENCES accounts(id),
+ role text NOT NULL CHECK(role IN ('maître','régie')),
+ decision text NOT NULL CHECK(decision IN ('reconnaître','refuser')),
+ reason text NOT NULL CHECK(btrim(reason)<>''),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(dossier,reviewer)
+);
+CREATE INDEX fencing_realization_person_v55 ON fencing_realizations_v55(person,school,state);
+CREATE INDEX fencing_realization_usage_v55 ON fencing_grade_realizations_v55(realization);
