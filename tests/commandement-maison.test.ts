@@ -7,7 +7,8 @@ import { closeTestPool, startCluster } from './cluster'
 import { amber, appoint, firstArmy, freeze, landFixture, order, publishStep, warrant } from './campagne-terrestre'
 
 test('Le palais conserve un onglet Salle de guerre et la continuité des routes militaires',()=>{
-  assert.equal(palaceTabs.length,7)
+  assert.equal(palaceTabs.length,8)
+  assert.equal(palaceContext('/jeu/ma-maison',new URLSearchParams('onglet=archives'),'aelys'),'archives')
   const target=new URL(warHref('rapports'),'http://example.test')
   assert.equal(palaceContext(target.pathname,target.searchParams,'aelys'),'guerre')
   assert.equal(palaceContext('/jeu/flottilles',new URLSearchParams(),'aelys'),'guerre')

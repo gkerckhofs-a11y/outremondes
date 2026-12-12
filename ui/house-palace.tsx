@@ -1,6 +1,8 @@
 import { HouseAdministration } from './house-admin-v54'
 import { HouseSeals } from './six-seals'
-import { launchEnabled } from '../lib/feudal-v54'
+import { HouseCasting, houseCastingPath } from './casting-reservations'
+import { canManageHouseCasting } from '../lib/casting-reservations'
+import { houseAdministrator, launchEnabled } from '../lib/feudal-v54'
 import { notFound, redirect } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { catalogue } from '../lib/catalogue'
@@ -97,8 +99,10 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   if(!palaceTabs.some(([id])=>id===key))notFound()
   const manage=h.founder===a.id || await allowed(db,a,'recruter',h.id) || await allowed(db,a,'hommage',h.id)
   const modern=await launchEnabled(db)
+  const administrator=key==='compagnons' && await houseAdministrator(db,a,h.id)
   // Le lien de gestion historique reste valable, mais les outils sont maintenant visibles dans Administration.
   if(tab==='gestion')redirect(palaceHref('compagnons'))
+  if(key==='compagnons' && q.salon==='casting')return <HouseCasting a={a} house={h.id}/>
   if(key==='guerre')return <WarPalace a={a} q={q}/>
   if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
@@ -109,7 +113,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && <Domains a={a} h={h}/>}
     {key==='archives' && <HouseSeals a={a}/>}
-    {key==='compagnons' && <>{m.lord&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord) && <Panel title="Recrutement et annuaire">{(modern?m.lord:h.founder===a.id) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
+    {key==='compagnons' && <>{await canManageHouseCasting(db,a,h.id)&&<nav className="actions" aria-label="Outils d’administration"><a className="button secondary" href={houseCastingPath}>Casting de la Maison</a></nav>}{(m.lord||administrator)&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord||administrator) && <Panel title="Recrutement et annuaire">{(administrator || (modern?m.lord:h.founder===a.id)) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
     {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }

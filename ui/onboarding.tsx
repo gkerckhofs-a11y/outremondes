@@ -1,4 +1,5 @@
 import { launchMode } from '../lib/feudal-v54'
+import { CanonicalInvitationPage, crownCastingPath, houseCastingPath } from './casting-reservations'
 import { FamilyLinkPreview } from './family-link-preview'
 import {performerBrief} from '../lib/dynasty-casting'
 import { ownDeathRequest } from '../lib/aura-death'
@@ -156,7 +157,8 @@ export async function Invitation({
       : digest(raw)
   const x = await one(
     pool(),
-    `SELECT h.name,h.id,i.used_by,i.revoked,i.expires,i.proposed_job,i.proposed_mandate FROM invitations i JOIN houses h ON h.id=i.house WHERE i.digest=$1`,
+    `SELECT h.name,h.id,i.used_by,i.revoked,i.expires,i.proposed_job,i.proposed_mandate,i.canonical_role,i.email,i.issuer
+     FROM invitations i JOIN houses h ON h.id=i.house WHERE i.digest=$1`,
     [key],
   )
   if (!x || x.used_by || x.revoked || new Date(x.expires) <= new Date())
@@ -167,6 +169,20 @@ export async function Invitation({
       </Page>
     )
   const path = '/invitation/' + raw
+  if(x.canonical_role) {
+    if(created && a && a.id===x.issuer) return <Page title="Votre lien de casting" kicker="Invitation nominative">
+      <Panel><label>Lien à partager<input style={{width:'100%'}} readOnly value={origin()+path}/></label>
+        <p>Transmets le lien uniquement à son destinataire. Il expire dans les sept jours suivant sa création.</p>
+        <a href={await allowed(pool(),a,'régie')?crownCastingPath:houseCastingPath}>Retour au casting</a>
+      </Panel></Page>
+    if(a && await one(pool(),'SELECT 1 FROM accounts WHERE id=$1 AND email=$2 AND verified',[a.id,x.email]))
+      return <CanonicalInvitationPage a={a}/>
+    return <Page title="Invitation de casting" kicker="Outreciel"><Panel>
+      <p>Utilise l’adresse à laquelle tu as reçu l’invitation pour retrouver ton rôle.</p>
+      <div className="actions"><LinkBtn href={'/inscription?suite='+encodeURIComponent(path)}>Créer mon compte</LinkBtn>
+        <LinkBtn href={'/connexion?suite='+encodeURIComponent(path)} quiet>Se connecter</LinkBtn></div>
+    </Panel></Page>
+  }
   return (
     <Page
       title={created ? 'Votre lien d’invitation' : 'Invitation de la Maison ' + x.name}

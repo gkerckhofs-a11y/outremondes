@@ -146,7 +146,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
             <a href="/regie/six-sceaux">Livre des Six Sceaux · archives privées</a>
             <a href="/regie?vue=maisons#familles">Liens familiaux</a><a href="/regie/inscrits">Mandats des membres</a>
           </section><section className="regie-domain"><h3>Imperium et institutions</h3>
-            <a href="/regie/empereur">Administration de l’Empereur</a><a href="/regie/politique">Chambres et contrôle des lois</a>
+            <a href="/regie/empereur">Administration de l’Empereur</a><a href="/regie/casting?vue=couronne">Casting des ducs et personnages impériaux</a><a href="/regie/politique">Chambres et contrôle des lois</a>
             <a href="/regie?vue=campagne#campagne-v54">Phase de lancement et six duchés</a><a href="/regie?vue=archives#actes">Registre des actes</a>
           </section>
           {await economyTest(db)&&<section className="regie-domain"><h3>Stratégie et économie</h3>

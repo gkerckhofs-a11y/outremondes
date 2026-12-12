@@ -4,7 +4,7 @@ Le dépôt est public. Aucun texte narratif confidentiel, JSON éditorial, secre
 
 ## Mise en service
 
-1. Vérifier la recette, appliquer la migration 131 et sauvegarder la campagne dans un espace privé.
+1. Vérifier la recette, appliquer la migration 132 et sauvegarder la campagne dans un espace privé.
 2. Ouvrir Régie → Maisons et lignages → Livre des Six Sceaux (/regie/six-sceaux).
 3. Importer le fichier JSON privé de format outreciel-six-sceaux-v1, remis séparément. 44 entrées obligatoires : six clés maison, 36 références de casting contemporaines et deux annexes. Le digest canonique assure la reprise sans duplication. Aucun rôle n’est créé.
 4. Relire les correspondances. Les personnages sont rapprochés par référence de casting approuvée, pas par homonymie. Un écart de nom, une fiche manquante, un décès ou une rectification non attestée bloque la diffusion concernée. Le contrôle familial spécifique à cette édition est vérifié sur les actes existants, sans les réécrire.
