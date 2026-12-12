@@ -61,6 +61,7 @@ import { AuthPage } from '../../ui/auth'
 import { Canon } from '../../ui/canon'
 import { NobilityDesk } from '../../ui/nobility'
 import { Staff } from '../../ui/staff'
+import { SixSealsOffice } from '../../ui/six-seals'
 import { ImperialRegie } from '../../ui/imperial-regie'
 import { DeathOffice } from '../../ui/aura-death'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
@@ -231,6 +232,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(id==='six-sceaux'&&path.length===2)return <SixSealsOffice a={privatePage()} q={q}/>
         if(id==='empereur'&&!third)return <ImperialRegie a={privatePage()} q={q}/>
         if (id === 'inscrits') {
           if (third) notFound()

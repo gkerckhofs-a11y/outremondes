@@ -1,4 +1,5 @@
 import { HouseAdministration } from './house-admin-v54'
+import { HouseSeals } from './six-seals'
 import { HouseCasting, houseCastingPath } from './casting-reservations'
 import { canManageHouseCasting } from '../lib/casting-reservations'
 import { houseAdministrator, launchEnabled } from '../lib/feudal-v54'
@@ -111,6 +112,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/><HouseCareerPanel a={a}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && <Domains a={a} h={h}/>}
+    {key==='archives' && <HouseSeals a={a}/>}
     {key==='compagnons' && <>{await canManageHouseCasting(db,a,h.id)&&<nav className="actions" aria-label="Outils d’administration"><a className="button secondary" href={houseCastingPath}>Casting de la Maison</a></nav>}{(m.lord||administrator)&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord||administrator) && <Panel title="Recrutement et annuaire">{(administrator || (modern?m.lord:h.founder===a.id)) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
     {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>

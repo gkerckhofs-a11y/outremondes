@@ -2,6 +2,7 @@ import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCo
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
+import { CharacterSeals } from './six-seals'
 import { canonicalAssignmentDesk } from '../lib/dynasty-assignment'
 import { castingOfficeKind } from '../lib/casting-reservations'
 import { CastingReservations, crownCastingPath } from './casting-reservations'
@@ -214,6 +215,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
           <p>{brief.temperament}</p>
           <h3>Mes ambitions</h3>
           <p>{brief.objective}</p>
+          {a&&<CharacterSeals a={a} person={brief.person} quiet/>}
         </Panel>
       )}
       {corrections.length>0 && <Panel title="Accords de lignage en attente">
@@ -373,6 +375,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
         <a href={crownCastingPath+(selectedAccount?'&'+selectedAccount:'')} aria-current={crown?'page':undefined}>Ducs et personnages impériaux</a>
       </nav>
       {direct&&<CastingReservations roles={directRoles} back={currentDesk} crown={crown}/>}
+      <p><a href="/regie/six-sceaux">Le Livre des Six Sceaux · confidences et chroniques privées</a></p>
       {direct && <Panel title="Attribuer un personnage canonique" id="attribution-directe">
         <p>Choisissez une fiche vivante et un compte joueur admis. L’attribution active le personnage, sa Maison et ses correspondances. Le métier reste au choix du joueur.</p>
         {crown&&<p>Ce volet réunit les rôles ducaux et impériaux. Les fiches historiques non jouables, dont celle du souverain tant que son statut est historique, relèvent de leur procédure propre.</p>}

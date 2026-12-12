@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { CharacterSeals } from './six-seals'
 import { characterActs, chronologyPage, chronologyPageSize, journalEntries, type CharacterAct } from '../lib/character-chronicles'
 import { characterHref } from '../lib/character-routes'
 import { SectionTabs } from './section-tabs'
@@ -9,6 +10,7 @@ import { Area, Btn, Empty, Form, Input, Panel, Select, type R, type Search } fro
 
 const history = characterHref('chroniques')
 const journal = characterHref('chroniques', 'journal')
+const confidences = characterHref('chroniques','confidences')
 const date = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium', timeZone: 'Europe/Brussels' })
 const actName = (act: CharacterAct) => act.key.startsWith('activation:')
   ? act.category
@@ -28,7 +30,9 @@ export async function CharacterChronicles({ a, p, q, editable }: { a: Actor; p: 
   const db = pool()
   const page = chronologyPage(q.page)
   const writing = q.vue === 'journal'
-  const controls = <SectionTabs level={3} label="Dans mes chroniques" current={writing?'journal':'parcours'} items={[{id:'parcours',label:'Parcours',href:history},{id:'journal',label:'Journal personnel',href:journal + journalAnchor}]}/>
+  const privateLore=editable&&q.vue==='confidences'
+  const controls = <SectionTabs level={3} label="Dans mes chroniques" current={privateLore?'confidences':writing?'journal':'parcours'} items={[{id:'parcours',label:'Parcours',href:history},{id:'journal',label:'Journal personnel',href:journal + journalAnchor},...(editable?[{id:'confidences',label:'Mes confidences',href:confidences}]:[])]}/>
+  if(privateLore)return <>{controls}<CharacterSeals a={a} person={p.id}/></>
   if (!writing) {
     const acts = await characterActs(db, a, p.id, page)
     const rumours = [1,2,3].filter(i => p.sheet['rumeur' + i])

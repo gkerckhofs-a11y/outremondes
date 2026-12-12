@@ -158,6 +158,7 @@ export async function checkBrowser(
           'Administration',
           'Domaines',
           'Vassalité',
+          'Archives privées',
         ])
           assert.ok(
             (await page
