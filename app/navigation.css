@@ -214,3 +214,15 @@
 /* Correspondances : un seul bandeau visible, titre H1 conservé pour l'accessibilité. */
 .page.page-without-banner{padding-block-start:0}
 .page-accessible-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:-1px;border:0}
+
+/* Private lore: reading typography without a separate client data source. */
+.six-seal-prose{max-width:76ch;margin:1.1rem auto;line-height:1.75;overflow-wrap:anywhere}
+.six-seal-prose h2{margin-top:0}
+.six-seal-prose h3{margin-top:1.6rem}
+.six-seal-prose h4{margin-top:1.25rem}
+.six-seal-prose p{margin:.65em 0;white-space:pre-wrap}
+.six-seal-prose blockquote{margin:1em 0;padding-left:1rem;border-left:3px solid currentColor;font-style:italic}
+.six-seal-index{list-style:none;padding:0}
+.six-seal-index li{padding:.75rem 0;border-bottom:1px solid var(--nav-border);overflow-wrap:anywhere}
+.six-seal-index small{display:block}
+.six-seal-index p{margin:.35rem 0}

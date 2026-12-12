@@ -2,6 +2,7 @@ import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCo
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { performerBrief, reviewRoles } from '../lib/dynasty-casting'
+import { CharacterSeals } from './six-seals'
 import { canonicalAssignmentDesk } from '../lib/dynasty-assignment'
 import { launchEnabled } from '../lib/feudal-v54'
 import { version, foldName } from '../lib/dynasty-import'
@@ -212,6 +213,7 @@ export async function Casting({ a, q }: { a: Actor | null; q: Search }) {
           <p>{brief.temperament}</p>
           <h3>Mes ambitions</h3>
           <p>{brief.objective}</p>
+          {a&&<CharacterSeals a={a} person={brief.person} quiet/>}
         </Panel>
       )}
       {corrections.length>0 && <Panel title="Accords de lignage en attente">
@@ -360,6 +362,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
     <Page title="Régie des dynasties" kicker={'Dossier ' + version}>
+      <p><a href="/regie/six-sceaux">Le Livre des Six Sceaux · confidences et chroniques privées</a></p>
       {direct && <Panel title="Attribuer un personnage canonique" id="attribution-directe">
         <p>Choisissez une fiche vivante et un compte joueur admis. L’attribution active le personnage, sa Maison et ses correspondances. Aucune candidature préalable n’est exigée. Le métier reste au choix du joueur.</p>
         <p><strong>{direct.roles.filter(r=>!r.account&&!r.assigned&&r.state==='distribution').length}</strong> personnages disponibles · <strong>{direct.roles.filter(r=>r.account&&r.state==='actif').length}</strong> personnages actifs.</p>

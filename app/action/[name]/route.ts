@@ -39,6 +39,7 @@ import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { staffEconomy } from '../../../lib/economy-cycle'
+import { importSixSeals, maxSixSealsBytes, sixSealsAction, sixSealsPath } from '../../../lib/six-seals'
 import { foundingTrainingAction } from '../../../lib/founding-training-action'
 import { creditLetterAction } from '../../../lib/individual-credit'
 import { distributionAction } from '../../../lib/individual-distribution'
@@ -270,6 +271,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           )
           switch (name) {
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
+            case 'regie-six-sceaux': {
+              await permit(db,a,'régie')
+              if(f.operation==='importer') {
+                const archive=form.get('archive')
+                requireThat(f.confirmer==='oui'&&archive&&typeof archive!=='string'&&archive.size>0&&archive.size<=maxSixSealsBytes,'six-sceaux','Sélectionnez le fichier JSON privé et confirmez son import.')
+                const edition=await importSixSeals(db,a,await archive.text())
+                dest=sixSealsPath+'?edition='+edition
+                msg='Édition privée importée. Aucun dossier n’a été diffusé.'
+              } else {
+                const result=await sixSealsAction(db,a,f)
+                msg=f.operation==='retirer'?'Diffusion retirée. Le dossier reste conservé en Régie.':result.released+' dossier(s) diffusé(s) · '+result.skipped+' à vérifier.'
+              }
+              break
+            }
             case 'regie-v54': await launchAction(db,a,f); break
             case 'maison-v54': await houseAdminAction(db,a,f); break
             case 'fiche-reprendre-v54': await resumePendingSheet(db,a); dest='/personnage'; break

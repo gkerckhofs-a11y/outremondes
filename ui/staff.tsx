@@ -143,6 +143,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
           {reg&&<><section className="regie-domain"><h3>Maisons et lignages</h3>
             <a href="/regie?vue=maisons#fondations">Fondations et reconnaissance</a><a href="/regie?vue=maisons#fiefs">Fiefs et blasons</a>
             <a href="/regie/noblesse">Registre de la noblesse</a><a href="/regie/lignages">Recherche généalogique</a>
+            <a href="/regie/six-sceaux">Livre des Six Sceaux · archives privées</a>
             <a href="/regie?vue=maisons#familles">Liens familiaux</a><a href="/regie/inscrits">Mandats des membres</a>
           </section><section className="regie-domain"><h3>Imperium et institutions</h3>
             <a href="/regie/empereur">Administration de l’Empereur</a><a href="/regie/politique">Chambres et contrôle des lois</a>
