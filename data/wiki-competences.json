@@ -130,7 +130,7 @@
     "book": "monde-7",
     "scope": "sciences",
     "section": "Carnets d’atelier",
-    "online": "Accepter une commande autorisée, suivre sa réalisation et en attester la livraison.",
+    "online": "Accepter une commande autorisée, suivre sa réalisation et en attester la livraison. Mon Nexus V1 : réparation d’une armure conventionnelle, 2 minutes et 1 Aura du réparateur par point restauré.",
     "gn": "Présenter une maquette ou remettre à son commanditaire un objet réparé.",
     "example": "Une page du carnet de fabrication et le récit de la remise de l’objet."
   },
@@ -175,7 +175,7 @@
     "book": "monde-7",
     "scope": "sciences",
     "section": "Récits de secours",
-    "online": "Faire confirmer la stabilisation par la personne secourue et, si nécessaire, par l’arbitre.",
+    "online": "Faire confirmer la stabilisation par la personne secourue et, si nécessaire, par l’arbitre. Mon Nexus V1 : stabilisation gratuite en une minute, sans PV restauré ni pause de la stase.",
     "gn": "Avec l’accord de la personne concernée, mimer les secours et convenir ensemble de leur issue.",
     "example": "Le récit anonymisé d’une intervention symbolique, publié avec l’accord de la personne concernée."
   },
@@ -184,7 +184,7 @@
     "book": "monde-7",
     "scope": "sciences",
     "section": "Observations de médecine impériale",
-    "online": "Lire les observations que le patient accepte de partager dans le Nexus et consigner les soins symboliques autorisés.",
+    "online": "Lire les observations que le patient accepte de partager dans le Nexus et consigner les soins symboliques autorisés. Mon Nexus V1 : 2 minutes et 1 Aura du médecin par PV restauré ; à zéro PV, stabilisation préalable.",
     "gn": "Recevoir le patient et évoquer avec lui l’évolution décrite dans son dossier impérial.",
     "example": "Une observation anonymisée, publiée avec l’accord de la personne concernée."
   },
