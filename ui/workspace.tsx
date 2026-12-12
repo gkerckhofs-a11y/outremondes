@@ -1,3 +1,4 @@
+import { canRecruitHouse } from '../lib/recruit'
 import { characterHref } from '../lib/character-routes'
 import { oracleReader } from '../lib/oracle-recipe'
 import { revelationAccess } from '../lib/oracle-revelations'
@@ -223,7 +224,7 @@ export async function Recruiting({ a }: { a: Actor }) {
   const db = pool(),
     role = await rows(
       db,
-      "SELECT m.role,h.id,h.name FROM mandates m JOIN houses h ON h.id=m.scope WHERE account=$1 AND role IN ('recruter','hommage') ORDER BY h.name",
+      "SELECT m.role,h.id,h.name FROM mandates m JOIN houses h ON h.id=m.scope WHERE account=$1 AND role IN ('recruter','hommage','administration-maison') ORDER BY h.name",
       [a.id],
     )
   const projects = await rows(
@@ -231,11 +232,14 @@ export async function Recruiting({ a }: { a: Actor }) {
     "SELECT id FROM houses WHERE founder=$1 AND state IN ('projet','correction','soumis')",
     [a.id],
   )
-  if (!role.length && !projects.length) notFound()
+  const recruiters = new Map<string, R>()
+  for (const entry of role)
+    if (entry.role!=='hommage' && !recruiters.has(entry.id) && await canRecruitHouse(db,a,entry.id)) recruiters.set(entry.id,entry)
+  if (!recruiters.size && !role.some(entry=>entry.role==='hommage') && !projects.length) notFound()
   const apps = await rows(
     db,
-    `SELECT x.*,ac.alias,h.name,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (EXISTS(SELECT 1 FROM mandates m WHERE m.scope=h.id AND m.role='recruter' AND m.account=$1) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
-    [a.id],
+    `SELECT x.*,ac.alias,h.name,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (h.id=ANY($2::text[]) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
+    [a.id,[...recruiters.keys()]],
   )
   const acts = await rows(
     db,
@@ -276,8 +280,7 @@ export async function Recruiting({ a }: { a: Actor }) {
               </Form>
             </div>
           ))}
-          {role
-            .filter((x) => x.role === 'recruter')
+          {[...recruiters.values()]
             .map((x) => (
               <details className="record" key={x.id}>
                 <summary>Inviter chez {x.name}</summary>

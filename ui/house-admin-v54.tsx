@@ -1,10 +1,10 @@
 import { pool, rows, one, type Actor } from '../lib/db'
-import { foundingHouses, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
+import { foundingHouses, houseAdministrator, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
 import { catalogue } from '../lib/catalogue'
 import { rankLabel } from '../lib/identity'
 import { Btn, Empty, Form, Input, Panel, Select, type R } from './shared'
 const back='/jeu/ma-maison?onglet=compagnons'
-const labels:Record<string,string>={recruter:'Recruteur',hommage:'Mandataire des hommages',conseiller:'Conseiller',intendance:'Intendant',héraut:'Héraut'}
+const labels:Record<string,string>={recruter:'Recruteur',hommage:'Mandataire des hommages',conseiller:'Conseiller',intendance:'Intendant',héraut:'Héraut','administration-maison':'Administration de la Maison','casting-maison':'Casting de la Maison'}
 export async function LaunchPanel({a}:{a:Actor}) {
   const db=pool(),mode=await launchMode(db)
   const houses=await rows(db,`SELECT h.id,h.name,p.sheet->>'nom' name_duke,a.alias FROM houses h LEFT JOIN titles t ON t.house=h.id AND t.ended_at IS NULL
@@ -17,13 +17,13 @@ export async function LaunchPanel({a}:{a:Actor}) {
     </Form>
     {mode!=='legacy'&&<><h3>Les six duchés</h3>{houses.map(h=><details key={h.id} className="record"><summary>{h.name} · {h.alias||'À attribuer'}</summary>
       {h.name_duke&&<p>Personnage : {h.name_duke}</p>}
-      <p><a className="button" href={'/regie/casting?maison='+encodeURIComponent(h.id)+'#attribution-directe'}>Choisir le personnage et son interprète</a></p>
+      <p><a className="button" href={'/regie/casting?vue=couronne&maison='+encodeURIComponent(h.id)+'#attribution-directe'}>Choisir le personnage et son interprète</a></p>
       </details>)}</>}
   </Panel>
 }
 export async function HouseAdministration({a,h}:{a:Actor;h:R}) {
   const db=pool(),leader=await houseLeader(db,a,h.id)
-  if(!leader) return null
+  if(!leader && !await houseAdministrator(db,a,h.id)) return null
   const modern=await launchMode(db)!=='legacy'
   const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
   const members=await rows(db,`SELECT p.id,p.account,p.state,p.sheet->>'nom' name,p.profession,a.alias,
@@ -35,7 +35,7 @@ export async function HouseAdministration({a,h}:{a:Actor;h:R}) {
   const journal=await rows(db,`SELECT action,reason,created_at FROM events WHERE target=$1 AND action LIKE 'v54.%' ORDER BY seq DESC LIMIT 60`,[h.id])
   return <><Panel title="Administration seigneuriale">
     {rank&&<p><strong>{rankLabel(rank.rank)}</strong> · {rank.direct} vassaux directs · {rank.direct_counts} Comtes électeurs directs{rank.renegade?' · Renégat':''}</p>}
-    <p>Ces droits sont réservés au titulaire actif de votre Maison. Les distinctions internes ne donnent pas de rang nobiliaire.</p>
+    <p>Le titulaire actif et l’administrateur désigné par la Régie gèrent l’accueil, les mandats internes et les distinctions.</p>
     <Form action="maison-v54" back={back} values={{operation:'accueil',maison:h.id}}>
       <Select name="ouvert" label="Candidatures et invitations" items={[[ 'oui','Ouvertes'],['non','Fermées']]} value={h.open?'oui':'non'} required/><Btn>Enregistrer</Btn>
     </Form>
@@ -44,20 +44,20 @@ export async function HouseAdministration({a,h}:{a:Actor;h:R}) {
     {modern&&h.open&&<Form action="inviter" back={back} values={{maison:h.id}}>
       <Input type="email" name="email" label="Adresse du joueur (facultative)"/>
       <Select name="metier" label="Métier proposé" items={catalogue.jobs.map(j=>[j.id,j.name])} empty="Libre"/>
-      <Select name="mandat" label="Mandat interne proposé" items={localMandates.map(r=>[r,labels[r]])} empty="Aucun"/>
+      {leader&&<Select name="mandat" label="Mandat interne proposé" items={localMandates.map(r=>[r,labels[r]])} empty="Aucun"/>}
       <Btn>Créer une invitation individuelle</Btn>
     </Form>}
   </Panel>
   <Panel title="Membres, mandats et distinctions">
     {!members.length&&<Empty>Aucun membre.</Empty>}
     {members.map(p=><details className="record" key={p.id}><summary>{p.name||p.alias} · {p.state}{p.leader?' · Seigneur':''}</summary>
-      <p>{p.roles.join(' · ')||'Aucun mandat'}{p.honours.length>0?' · '+p.honours.join(' · '):''}</p>
+      <p>{p.roles.map((r:string)=>labels[r]??r).join(' · ')||'Aucun mandat'}{p.honours.length>0?' · '+p.honours.join(' · '):''}</p>
       {p.state==='actif'&&<><Form action="maison-v54" back={back} values={{operation:'mandat',maison:h.id,compte:p.account}}>
-        <Select name="role" label="Mandat" items={localMandates.map(r=>[r,labels[r]])} required/>
+        <Select name="role" label="Mandat" items={localMandates.filter(r=>leader||r!=='hommage').map(r=>[r,labels[r]])} required/>
         <Btn choice="accorder">Accorder</Btn><Btn choice="retirer" quiet>Révoquer</Btn></Form>
         <Form action="maison-v54" back={back} values={{operation:'honneur',maison:h.id,compte:p.account}}>
           <Input name="label" label="Distinction honorifique" max={80} required/><Btn choice="accorder">Accorder</Btn><Btn choice="retirer" quiet>Retirer</Btn></Form></>}
-      {modern&&!p.leader&&<Form action="maison-v54" back={back} values={{operation:'exclure',maison:h.id,compte:p.account}}>
+      {modern&&leader&&!p.leader&&<Form action="maison-v54" back={back} values={{operation:'exclure',maison:h.id,compte:p.account}}>
         <Input name="motif" label="Motif communiqué au joueur" max={1000} required/>
         <label><input name="confirmer" type="checkbox" value="oui" required/> Exclure ce membre sans supprimer son personnage ni ses biens.</label>
         <Btn quiet>Exclure de la Maison</Btn></Form>}

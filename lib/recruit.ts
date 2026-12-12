@@ -1,4 +1,5 @@
-import { admissionHouse, houseLeader, launchEnabled, launchMode, localMandates } from './feudal-v54'
+import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, launchMode, localMandates } from './feudal-v54'
+import { requireNoCanonicalReservation } from './casting-reservations'
 import { catalogue } from './catalogue'
 import { activeChoice, releaseChoice, verifiedFounder } from './reservations'
 import { saveDesign } from './design'
@@ -10,7 +11,6 @@ import {
   field,
   notify,
   one,
-  permit,
   requireThat,
   rows,
   version,
@@ -20,6 +20,9 @@ import {
 } from './db'
 
 export const publicStates = ['historique', 'reconnu']
+export async function canRecruitHouse(db: Db, actor: Actor, house: string) {
+  return await allowed(db, actor, 'recruter', house) || await houseAdministrator(db, actor, house)
+}
 export async function house(db: Db, id: string) {
   const h = await one(db, 'SELECT * FROM houses WHERE id=$1', [id])
   requireThat(h, 'maison_inconnue', 'Maison introuvable.')
@@ -40,6 +43,7 @@ export async function seat(db: Db, id: string) {
   return one(db, 'SELECT * FROM seats WHERE account=$1', [id])
 }
 async function takeSeat(db: Db, account: string, h: string) {
+  await requireNoCanonicalReservation(db, account)
   await admissionHouse(db,h)
   requireThat(!await one(db,"SELECT 1 FROM casting_requests WHERE applicant=$1 AND state='attribué'",[account]), 'casting', 'Ce compte interprète déjà un personnage. Consultez votre casting.')
   requireThat(
@@ -179,9 +183,9 @@ export async function agree(db: Db, a: Actor, f: Fields) {
 export async function directorySettings(db: Db, a: Actor, f: Fields) {
   const h = await house(db, f.maison)
   requireThat(
-    ((!await launchEnabled(db) || !publicStates.includes(h.state)) && h.founder === a.id) || !!(await houseLeader(db,a,h.id)) || (await allowed(db, a, 'régie')),
+    ((!await launchEnabled(db) || !publicStates.includes(h.state)) && h.founder === a.id) || !!(await houseLeader(db,a,h.id)) || await houseAdministrator(db,a,h.id) || await allowed(db, a, 'régie'),
     'accès',
-    'Cette Maison est administrée par sa régie ou son fondateur.',
+    'Vous ne disposez pas des droits requis pour gérer l’annuaire de cette Maison.',
   )
   requireThat(
     h.name !== 'Projet ' + h.id || f.visible !== 'oui',
@@ -258,15 +262,16 @@ export async function application(db: Db, a: Actor, f: Fields) {
         await db.query('UPDATE applications SET reminded_at=now() WHERE id=$1', [app.id])
         for (const r of await rows(
           db,
-          "SELECT account FROM mandates WHERE role='recruter' AND scope=$1",
+          "SELECT DISTINCT account FROM mandates WHERE role IN ('recruter','administration-maison') AND scope=$1",
           [h.id],
         ))
-          await notify(db, r.account, `Une candidature attend une réponse chez ${h.name}.`)
+          if (await canRecruitHouse(db,{id:r.account,elevated:false},h.id))
+            await notify(db, r.account, `Une candidature attend une réponse chez ${h.name}.`)
       }
     }
   } else {
     if (!(h.founder === a.id && ['projet', 'correction'].includes(h.state)))
-      await permit(db, a, 'recruter', h.id)
+      requireThat(await canRecruitHouse(db,a,h.id),'mandat_absent','Ce mandat est nécessaire pour répondre à la candidature.')
     requireThat(
       ['envoyée', 'précision', 'proposée'].includes(app.state) &&
         ['proposée', 'refusée', 'précision', 'retirée'].includes(f.choix),
@@ -324,7 +329,7 @@ export async function invite(db: Db, a: Actor, f: Fields) {
   const founder = h.founder === a.id && ['projet', 'correction', 'refusé'].includes(h.state)
   requireThat(
     founder ||
-      (h.open && publicStates.includes(h.state) && (await allowed(db, a, 'recruter', h.id))),
+      (h.open && publicStates.includes(h.state) && (await canRecruitHouse(db,a,h.id))),
     'mandat_absent',
     'Vous ne pouvez pas inviter dans cette Maison.',
   )
@@ -336,7 +341,7 @@ export async function invite(db: Db, a: Actor, f: Fields) {
   )
   if (f.révoquer) {
     await db.query(
-      'UPDATE invitations SET revoked=true WHERE id=$1 AND house=$2 AND used_by IS NULL',
+      'UPDATE invitations SET revoked=true WHERE id=$1 AND house=$2 AND used_by IS NULL AND canonical_role IS NULL',
       [f.révoquer, h.id],
     )
     await audit(db, a.id, 'invitation.révoquer', h.id)
@@ -369,7 +374,7 @@ export async function redeem(db: Db, a: Actor, f: Fields) {
       : digest(f.jeton || '')
   const i = await one(
     db,
-    'SELECT i.* FROM invitations i JOIN accounts a ON a.id=i.issuer WHERE i.digest=$1 AND a.verified AND NOT a.suspended',
+    'SELECT i.* FROM invitations i JOIN accounts a ON a.id=i.issuer WHERE i.digest=$1 AND i.canonical_role IS NULL AND a.verified AND NOT a.suspended',
     [key],
   )
   requireThat(
@@ -389,7 +394,7 @@ export async function redeem(db: Db, a: Actor, f: Fields) {
   const currentRecruiter =
     h.open &&
     publicStates.includes(h.state) &&
-    (await allowed(db, { id: i.issuer, elevated: false }, 'recruter', h.id))
+    (await canRecruitHouse(db,{id:i.issuer,elevated:false},h.id))
   requireThat(
     currentIssuer || currentRecruiter,
     'invitation_expirée',

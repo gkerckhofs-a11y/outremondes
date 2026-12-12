@@ -10,7 +10,7 @@ import { fencingSchools,fencingRanks,advancedBottes,fencingPolicy } from '../lib
 import { catalogue } from '../lib/catalogue'
 let cluster:Awaited<ReturnType<typeof startCluster>>
 before(async()=>{cluster=await startCluster();Object.assign(process.env,{DATABASE_URL:cluster.url,CAMPAIGN_KIND:'test'});await migrate();await pool().query("INSERT INTO houses(id,name,state,mode) VALUES($1,'Maison d’Ambre','reconnu','Expansion'),($2,'Maison d’Opale','reconnu','Conservation')",[amber,opal])})
-after(async()=>{if(cluster){await closeTestPool();await cluster.stop()}})
+after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
 test('Le canon, les métiers et les douze emplacements restent distincts des effets non validés',()=>{
  assert.equal(fencingSchools.length,6)
  assert.equal(new Set(fencingSchools.map(s=>s.house)).size,6)

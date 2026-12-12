@@ -1,5 +1,5 @@
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
-import { configureLaunch, foundingHouse, houseLeader, launchEnabled, localMandates, refreshFeudalRanks, renounceVassalage } from './feudal-v54'
+import { configureLaunch, foundingHouse, houseAdministrator, houseLeader, launchEnabled, localMandates, refreshFeudalRanks, renounceVassalage } from './feudal-v54'
 import { assignCanonicalPlayer } from './dynasty-assignment'
 
 export async function assignFoundingDuke(db:Db,a:Actor,f:Fields) {
@@ -21,7 +21,9 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
   // Les mandats locaux, l’accueil et les distinctions n’activent pas le nouveau régime féodal.
   if(['renier','exclure'].includes(f.operation))requireThat(await launchEnabled(db),'campagne','Cette opération exige l’ouverture du régime féodal V5.4.')
   const home=field(f,'maison',90)
-  requireThat(await houseLeader(db,a,home),'mandat_absent','Seul le titulaire actif de cette Maison peut effectuer cette action.')
+  const leader=await houseLeader(db,a,home)
+  requireThat(leader || !['renier','exclure'].includes(f.operation) && await houseAdministrator(db,a,home),
+    'mandat_absent','Cette action demande le titre ou le mandat d’administration de la Maison.')
   if(f.operation==='renier') {
     requireThat(f.confirmer==='oui','confirmation','Confirmez la rupture de votre allégeance.')
     return renounceVassalage(db,a,home,field(f,'motif',1000))
@@ -43,6 +45,7 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
     requireThat(p.state==='actif'&&p.seat_state==='actif','personnage','Le mandat demande un membre actif.')
     const role=field(f,'role',40), mode=field(f,'choix',20)
     requireThat((localMandates as readonly string[]).includes(role)&&['accorder','retirer'].includes(mode),'mandat','Mandat interne inconnu.')
+    requireThat(leader || role!=='hommage','mandat','Le titulaire décide des mandats d’hommage.')
     if(mode==='accorder') await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[target,role,home])
     else {
       requireThat(!p.leader,'titre','Les droits du seigneur ne peuvent pas être retirés par ce formulaire.')

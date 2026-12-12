@@ -8,7 +8,7 @@ L'iconographie de référence est provisoire. Trois illustrations originales (Gu
 
 ## Implémentation de recette
 
-- Migration additive 131 : dossiers de progression et duels, sans réinitialisation. Tables incluses dans les sauvegardes.
+- Migration additive 133 : dossiers de progression et duels, sans réinitialisation. Tables incluses dans les sauvegardes.
 - Carrière → Formation : six écoles, prochain rang, demande de fondation après maîtrise, invitations, consentement et retrait.
 - Régie → Greffe des professions : décisions motivées et indépendantes, attestation du cadre GN, constat du résultat.
 - Aucun débit ni gain d’Aura, aucun changement de titre, d’équipement ou de droit de combat. Les douze emplacements avancés restent inactifs.
@@ -17,3 +17,7 @@ L'iconographie de référence est provisoire. Trois illustrations originales (Gu
 ## Illustrations
 
 Le ZIP de préparation contient Gué d’Alren, Six Mesures et Capitaines (WebP et miniatures, manifeste SHA-256). Les binaires ne sont pas inclus dans cette PR à ce stade. Décompresser le lot vérifié puis lancer `node scripts/import-escrime-art.mjs /chemin/outreciel-escrime-assets` depuis la racine du dépôt. Le script contrôle noms, format, dimensions, taille et empreinte avant d'importer. Ajouter les fichiers et le manifeste éditorial au commit, puis vérifier le rendu. Les trois premières images restent à récupérer. En attendant, illustrations existantes et paysages d’origine. La PR demeure un brouillon non publiable sans recette verte et confirmation des règles manquantes.
+
+## Ordre de publication et recette
+
+La branche intègre la publication du casting et des premiers pas. La migration 131 appartient au casting ; 132 est réservée au Livre des Six Sceaux (PR 83). Publier 83 avant 81, ou renuméroter le lot encore inédit pour préserver l'ordre de restauration des sauvegardes. Correction du type de l'appel closeTestPool dans le test dédié. La recette complète reste obligatoire. Aucune action sur la production.
