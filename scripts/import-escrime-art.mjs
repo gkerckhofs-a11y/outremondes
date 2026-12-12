@@ -10,6 +10,7 @@ const target=resolve('public/art/escrime')
 const data=JSON.parse(await readFile('data/ballet-des-lames.json','utf8'))
 const manifest=JSON.parse(await readFile(join(source,'manifest.json'),'utf8'))
 const existing=JSON.parse(await readFile('data/escrime-art.json','utf8'))
+const assetManifest=JSON.parse(await readFile('data/escrime-art-assets.json','utf8'))
 const descriptions={
   'varka':'Représentation de la tradition Varka.',
   'cercle-argent':'Représentation du Cercle d’Argent.',
@@ -30,13 +31,18 @@ for(const [id,entry] of Object.entries(manifest)){
     const m=await sharp(bytes).metadata()
     if(bytes.length!==f.bytes||hash!==f.sha256||m.format!=='webp'||m.width!==f.width||m.height!==f.height)throw Error('Intégrité de l’image : '+f.name)
     planned.push(f.name)
+    const path='public/art/escrime/'+f.name
+    const entry={school:id,role,path,width:m.width,height:m.height,size:bytes.length,sha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
+    const index=assetManifest.findIndex(x=>x.path===path)
+    if(index<0)assetManifest.push(entry);else assetManifest[index]=entry
   }
   existing[id]={src:'/art/escrime/'+entry.src.name,thumb:'/art/escrime/'+entry.thumb.name,
     alt:descriptions[id],caption:school.name+' — '+school.virtue,
-    width:entry.src.width,height:entry.src.height,thumbWidth:entry.thumb.width,thumbHeight:entry.thumb.height}
+    width:entry.src.width,height:entry.src.height,thumbWidth:entry.thumb.width,thumbHeight:entry.thumb.height,fit:'contain'}
 }
 if(planned.length===0)throw Error('Aucune illustration à importer.')
 await mkdir(target,{recursive:true})
 for(const name of planned)await copyFile(join(source,name),join(target,name))
 await writeFile('data/escrime-art.json',JSON.stringify(existing,null,2)+'\n')
+await writeFile('data/escrime-art-assets.json',JSON.stringify(assetManifest,null,2)+'\n')
 console.log('Images contrôlées et importées : '+planned.length+'. Vérifiez git diff, puis lancez npm run typecheck et npm test.')

@@ -1,6 +1,6 @@
 # V5.5 — Ballet des Lames (brouillon de recette)
 
-État actuel : métiers, progression, armes et douze bottes validés le 12 décembre 2026 ; mises d’Aura et mécénat validés ; intégration des six illustrations et nouvelle recette complète encore à finaliser.
+État actuel : métiers, progression, armes et douze bottes validés le 12 décembre 2026 ; mises d’Aura et mécénat validés. Les six illustrations ont été retrouvées et intégrées avec leurs miniatures. La recette complète des mises d’Aura est réussie (run 48984449927) ; la recette finale de l’intégration graphique doit être vérifiée.
 
 ## Historique de la préparation
 
@@ -20,11 +20,11 @@ L'iconographie de référence est provisoire. Trois illustrations originales (Gu
 
 ## Illustrations
 
-Le ZIP de préparation contient Gué d’Alren, Six Mesures et Capitaines (WebP et miniatures, manifeste SHA-256). Les binaires ne sont pas inclus dans cette PR à ce stade. Décompresser le lot vérifié puis lancer `node scripts/import-escrime-art.mjs /chemin/outreciel-escrime-assets` depuis la racine du dépôt. Le script contrôle noms, format, dimensions, taille et empreinte avant d'importer. Ajouter les fichiers et le manifeste éditorial au commit, puis vérifier le rendu. Les trois premières images restent à récupérer. En attendant, illustrations existantes et paysages d’origine. La PR demeure un brouillon non publiable sans recette verte et confirmation des règles manquantes.
+Les six scènes du Ballet des Lames ont été retrouvées dans les illustrations précédemment créées pour Outreciel. Varka et Deux Clefs proviennent du premier lot de six scènes ; le Cercle d’Argent utilise la dernière variante de l’académie céleste. Gué d’Alren, Six Mesures et Capitaines proviennent du ZIP préparé et vérifié précédemment. Aucun nouveau visuel n'a été généré. Les formats portrait et paysage sont conservés sans recadrage des originaux. Les douze WebP (six images et six miniatures) sont intégrés dans `public/art/escrime/`, référencés dans `data/escrime-art.json` et contrôlés par les empreintes Git et les dimensions de `data/escrime-art-assets.json`. Les fichiers sources récupérés et les copies optimisées sont archivés dans le dossier privé Drive Outreciel/Développement/PR81 - Illustrations. Les écoles historiques ont chacune leur propre scène dans les fiches et le Livre des Lames. Les scènes sont des interprétations artistiques et non des règles d'équipement. Le script d’import reste utilisable et tient à jour le manifeste. La recette vérifie les douze fichiers et les six chapitres publics sur mobile.
 
 ## Ordre de publication et recette
 
-La branche intègre la publication du casting et des premiers pas. La migration 131 appartient au casting ; 132 est réservée au Livre des Six Sceaux (PR 83). Publier 83 avant 81, ou renuméroter le lot encore inédit pour préserver l'ordre de restauration des sauvegardes. Correction du type de l'appel closeTestPool dans le test dédié. La recette complète reste obligatoire. Aucune action sur la production.
+La branche intègre la publication du casting et des premiers pas. La migration 131 appartient au casting ; 132 est réservée au Livre des Six Sceaux (PR 83). La PR 83 a été fusionnée avant 81 et son lot est intégré à cette branche ; la migration 133 suit les migrations 131 et 132. Correction du type de l'appel closeTestPool dans le test dédié. La recette complète reste obligatoire. Aucune action sur la production.
 
 ## Validation du 12 décembre 2026 — métiers et progression
 La répartition des deux métiers est validée. Apprenti : Escrime et admission par un maître. Compagnon : deux réalisations distinctes attestées, un avis de maître. Maître : trois réalisations nouvelles attestées, dont une transmission de savoir, deux avis indépendants de maîtres distincts. Fondateur : maîtrise reconnue et projet examiné par la Régie.

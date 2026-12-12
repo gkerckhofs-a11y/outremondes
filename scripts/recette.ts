@@ -11,7 +11,8 @@ import { TOTP } from 'otpauth'
 import { closeTestPool, freePort, startCluster } from '../tests/cluster'
 import { migrate, seed } from '../lib/setup'
 import { pool } from '../lib/db'
-import { catalogue } from '../lib/catalogue'
+import { catalogue,books } from '../lib/catalogue'
+import { fencingSchools,fencingArt } from '../lib/escrime-catalogue'
 import { welcomeRecords } from '../lib/welcome-catalogue'
 import { setTimeout as wait } from 'node:timers/promises'
 
@@ -390,6 +391,18 @@ try {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
     }
   }
+  const fencingBook=(await books()).find(book=>book.slug==='monde-4')!
+  for(const school of fencingSchools){
+    const ix=fencingBook.body.findIndex(([kind,title])=>kind==='h'&&title===school.heading)
+    expect(ix).toBeGreaterThan(0)
+    await m.goto(base+'/bibliotheque/monde-4/p'+ix)
+    const scene=m.locator('img[src="'+fencingArt[school.id].src+'"]')
+    await expect(scene).toHaveCount(1)
+    await scene.scrollIntoViewIfNeeded()
+    await expect.poll(()=>scene.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    expect(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  }
+  success('Ballet des Lames · six scènes d’école accessibles et lisibles sur mobile')
   await m.goto(base + '/regles/metiers/banquier-courtier')
   await expect(m).toHaveURL(/\/regles\/metiers\/argentier$/)
   await expect(m.getByRole('heading', { name: 'Argentier', level: 1, exact: true })).toBeVisible()
