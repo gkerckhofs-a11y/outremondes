@@ -251,10 +251,10 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   requireThat(Boolean(prize)===Boolean(patronAccount),'mécène','Choisissez ensemble le mécène et sa dotation, ou laissez les deux vides.')
   const patron=prize?await fencingPlayer(db,uuid(patronAccount)):undefined
   if(prize)requireThat(patron&&patron.id!==p.id&&patron.id!==q.id&&await mayContact(db,p.id,patron.id)&&await mayContact(db,q.id,patron.id),'mécène','Le mécène doit être un personnage tiers actif et joignable.')
-  await checkFencingStake(db,a,p.id,stake)
   const existing=await duelById(db,id)
   if(existing){requireThat(existing.proposer===p.id&&existing.invited===q.id&&existing.title===title&&existing.terms===terms&&existing.format===format&&existing.proposer_botte===botte&&existing.stake===stake&&existing.prize===prize&&existing.patron===(patron?.id??null),'référence','Ce dossier existe déjà.');return}
   await eligiblePair(db,p.id,q.id)
+  await checkFencingStake(db,a,p.id,stake)
   await db.query('INSERT INTO fencing_duels_v55(id,proposer,invited,title,terms,format,proposer_botte,stake,patron,prize) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[id,p.id,q.id,title,terms,format,botte,stake,patron?.id??null,prize])
   await notify(db,q.account,'Une invitation au Ballet des Lames vous attend dans votre parcours de formation.')
   await audit(db,a.id,op,id);return
@@ -270,7 +270,8 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   }
   requireThat(f.choix==='accepter'&&f.accord==='oui','consentement','Confirmez votre accord à la dotation.')
   if(d.patron_accepted_at)return
-  await eligiblePair(db,d.proposer,d.invited)
+  const pair=await eligiblePair(db,d.proposer,d.invited)
+  requireThat(await mayContact(db,pair.p.id,p.id)&&await mayContact(db,pair.q.id,p.id),'mécène','La dotation n’est plus disponible entre ces personnages.')
   await reserveDuelPatron(db,d,a)
   await db.query('UPDATE fencing_duels_v55 SET patron_accepted_at=now() WHERE id=$1',[id])
   await audit(db,a.id,op,id);return

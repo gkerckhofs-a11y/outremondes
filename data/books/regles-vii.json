@@ -729,7 +729,7 @@
     ],
     [
       "p",
-      "Les six traditions se distinguent par leurs armes de prédilection : Varka — sabre militaire droit ; Cercle d’Argent — rapière ; Deux Clefs — rapière et main-gauche ; Gué d’Alren — épée droite à garde enveloppante ; Six Mesures — deux lames fines ; Capitaines — sabre de bord. Il s’agit d’armes de fiction, représentées exclusivement par des répliques adaptées et homologuées par l’organisation pour le format prévu ; la tradition ne donne aucun droit à un équipement non autorisé. Le Compagnon débloque la première botte de son école, le Maître la seconde. La compétence Bottes d’escrime est nécessaire. Le choix de zéro ou une botte par participant est scellé avant la rencontre, révélé après acceptation du défi et contrôlé lors de l’autorisation. L’utilisation est unique par duel, sans coût d’Aura, cumul d’effets ou chaîne de contre-bottes. L’arbitre constate les échanges et les annonces entre les échanges ; aucun geste supplémentaire, contact imposé ou dérogation à la sécurité n’est autorisé. Une annonce neutralisée consomme l’usage unique ; l’arbitre tranche les conflits sans créer de chaîne de contre-bottes. Aucun effet ne rouvre une défaite définitivement constatée. Les mises d’Aura restent fermées dans cette version de recette."
+      "Les six traditions se distinguent par leurs armes de prédilection : Varka — sabre militaire droit ; Cercle d’Argent — rapière ; Deux Clefs — rapière et main-gauche ; Gué d’Alren — épée droite à garde enveloppante ; Six Mesures — deux lames fines ; Capitaines — sabre de bord. Il s’agit d’armes de fiction, représentées exclusivement par des répliques adaptées et homologuées par l’organisation pour le format prévu ; la tradition ne donne aucun droit à un équipement non autorisé. Le Compagnon débloque la première botte de son école, le Maître la seconde. La compétence Bottes d’escrime est nécessaire. Le choix de zéro ou une botte par participant est scellé avant la rencontre, révélé après acceptation du défi et contrôlé lors de l’autorisation. L’utilisation est unique par duel, sans coût d’Aura, cumul d’effets ou chaîne de contre-bottes. L’arbitre constate les échanges et les annonces entre les échanges ; aucun geste supplémentaire, contact imposé ou dérogation à la sécurité n’est autorisé. Une annonce neutralisée consomme l’usage unique ; l’arbitre tranche les conflits sans créer de chaîne de contre-bottes. Aucun effet ne rouvre une défaite définitivement constatée. Les mises d’Aura sont facultatives et distinctes du coût des bottes, qui reste nul."
     ],
     [
       "p",
@@ -782,6 +782,22 @@
     [
       "p",
       "Le registre conserve le choix de chaque participant et, lors du constat final indépendant, si la botte a été annoncée. Il ne simule pas les échanges physiques et ne remplace ni l’arbitre ni le briefing de sécurité."
+    ],
+    [
+      "h",
+      "Mises d’Aura et mécénat"
+    ],
+    [
+      "p",
+      "Un duel peut se jouer sans mise. À la proposition, chaque duelliste peut convenir d’une même mise de 1 à 3 points d’Aura ; le second duelliste accepte exactement les conditions proposées. Les deux montants sont réservés simultanément lors de l’acceptation, si les portefeuilles disposent des points nécessaires. Le vainqueur conserve sa mise et reçoit celle du vaincu. En cas de nul, de retrait de consentement ou d’annulation, chacun retrouve la disponibilité de sa mise. Aucune Aura n’est créée."
+    ],
+    [
+      "p",
+      "Un mécène tiers peut également accepter une dotation volontaire de 1 à 3 points de sa propre Aura pour un duel, notamment une finale de tournoi. Le consentement du mécène est distinct de celui des duellistes ; sa dotation est réservée lorsqu’il l’accepte. Aucun duel doté n’est autorisé avant cet accord. Un mécène ne peut ni être duelliste ni constater le résultat. Avant l’autorisation, il peut retirer sa dotation ; le dossier est annulé et peut être proposé à nouveau sans dotation. La dotation revient au vainqueur constaté ; en cas de nul ou d’annulation, elle est libérée."
+    ],
+    [
+      "p",
+      "La Régie vérifie le cadre et les réservations ; elle consigne le résultat sur le constat de l’arbitre indépendant. Le règlement est unique et indivisible, avec les écritures d’Aura existantes. Un décès reconnu annule les duels encore ouverts du personnage et libère les réserves de tous les participants ; l’Aura du défunt suit ensuite les règles ordinaires du retour au Souffle. Une mise ne change jamais les capacités, les bottes ou l’intégrité du combattant."
     ]
   ]
 }

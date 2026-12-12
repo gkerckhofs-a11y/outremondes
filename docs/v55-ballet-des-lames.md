@@ -1,6 +1,6 @@
 # V5.5 — Ballet des Lames (brouillon de recette)
 
-État actuel : métiers, progression, armes et douze bottes validés le 12 décembre 2026 ; mises d’Aura, intégration des six illustrations et recette complète encore à finaliser.
+État actuel : métiers, progression, armes et douze bottes validés le 12 décembre 2026 ; mises d’Aura et mécénat validés ; intégration des six illustrations et nouvelle recette complète encore à finaliser.
 
 ## Historique de la préparation
 
@@ -44,3 +44,6 @@ Une première botte accessible au Compagnon, une seconde au Maître : principe v
 
 ## Validation du 12 décembre 2026 — douze bottes avancées
 Les effets, le déblocage par rang et la compétence Bottes d’escrime, le choix d'une seule botte par participant et par duel, l'usage unique, l'absence de cumul, de chaîne de contre-bottes et de coût d'Aura sont validés. Les effets sont des règles de comptage fictionnel : aucun geste technique supplémentaire n'est requis. L'arbitre indépendant applique la règle pendant une rencontre autorisée ; le registre fixe le choix à la proposition/acceptation, puis conserve au constat l'usage annoncé (y compris s'il a été neutralisé). Ce choix est scellé et visible par les deux duellistes une fois l'acceptation donnée. Aucun score n'est calculé en direct par l'application. Les précisions d'arbitrage portent sur la validation d'un échange avant son résultat définitif, la limite d'intégrité et l'annonce sans contact. Les mises d'Aura ne sont pas activées. La migration de recette est corrigée : authorization_note remplace le mot réservé SQL authorization, sans modification de production. Le test du nombre de chapitres est adapté aux deux ajouts.
+
+## Validation — mises et mécénat
+Mise égale facultative 0–3 Aura, réservée des deux côtés à l’acceptation, versement de la mise perdante au vainqueur, restitution en cas de nul ou d’annulation. La dotation de mécène validée est implémentée comme une contribution à un duel (y compris une finale de tournoi), sans moteur de compétition à plusieurs tours. Limite de recette choisie : 1–3 Aura par mécène, un seul mécène tiers, accord séparé, possibilité de cumul avec les mises. Le retrait de dotation avant autorisation annule les termes convenus et libère les réserves. Tous les transferts utilisent le journal immuable et les réservations existantes ; jamais de création d’Aura. Le règlement est atomique avec le résultat. Le décès reconnu annule les duels ouverts et libère les mises des autres. Une annulation indépendante en Régie permet de débloquer un dossier même si un compte est indisponible. Les plafonds, l’annulation du dossier doté et la limitation à un mécène sont des choix de première recette.

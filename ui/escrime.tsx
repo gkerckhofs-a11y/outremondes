@@ -1,11 +1,16 @@
+import { fencingStakesOpen } from '../lib/escrime-aura'
 import { pool,rows,type Actor } from '../lib/db'
 import { fencingArt,fencingRanks,advancedBottes } from '../lib/escrime-catalogue'
-import { fencingPlayer,fencingSchoolList,ownFencingGrades,ownFencingDuels,ownFencingRealizations,gradeReviewStatus,fencingReviewQueue,availableFencingBottes,type Duel } from '../lib/escrime'
+import { fencingPlayer,fencingSchoolList,ownFencingGrades,ownFencingDuels,ownFencingPatronages,ownFencingRealizations,gradeReviewStatus,fencingReviewQueue,availableFencingBottes,type Duel } from '../lib/escrime'
 import { missiveContacts } from '../lib/politics'
 import { Empty,Panel,Select } from './shared'
 import { Act,Decision,Note } from './professional-common'
 
 const gradeLabel=(n:number)=>fencingRanks[n]||'Non inscrit'
+const amountItems:[string,string][]=[['0','Aucune'],['1','1 Aura'],['2','2 Aura'],['3','3 Aura']]
+function DuelAura({d}:{d:Duel}){
+ return <><p>Mise : {d.stake?d.stake+' Aura par duelliste':'sans mise'}{d.prize?' · Dotation : '+d.prize+' Aura par '+(d.patron_name||'le mécène')+(d.patron_accepted_at?' (acceptée)':' (en attente d’accord)'):''}.</p>{d.state==='constaté'&&<p>{d.winner?'Transfert net au vainqueur : '+(d.stake+d.prize)+' Aura.':'Égalité : réserves libérées.'}</p>}{d.cancellation_note&&<p>Annulation : {d.cancellation_note}. Les réserves ont été libérées.</p>}</>
+}
 const botteLabel=(id:string|null)=>advancedBottes.find(b=>b.id===id)?.name||'Sans botte'
 function DuelBottes({d,person,staff=false}:{d:Duel;person?:string;staff?:boolean}){
  if(d.state==='proposé'&&!staff)return <p>Votre choix : {person===d.proposer?botteLabel(d.proposer_botte):'À choisir lors de votre réponse'}. Les deux choix seront visibles après acceptation.</p>
@@ -27,7 +32,7 @@ function SchoolReviews({queue,staff,name}:{queue:ReviewQueue;staff:boolean;name:
 export async function FencingDesk({a}:{a:Actor}){
  const db=pool(),p=await fencingPlayer(db,a.id)
  if(!p)return null
- const [schools,grades,duels,realizations,queue]=await Promise.all([fencingSchoolList(db),ownFencingGrades(db,p.id),ownFencingDuels(db,p.id),ownFencingRealizations(db,p.id),fencingReviewQueue(db,a)])
+ const [schools,grades,duels,realizations,queue,patronages,stakesOpen]=await Promise.all([fencingSchoolList(db),ownFencingGrades(db,p.id),ownFencingDuels(db,p.id),ownFencingRealizations(db,p.id),fencingReviewQueue(db,a),ownFencingPatronages(db,p.id),fencingStakesOpen(db)])
  const rank=(id:string)=>Math.max(-1,...grades.filter(g=>g.school===id&&g.state==='reconnu').map(g=>g.grade))
  const pending=grades.some(g=>g.state==='demandé'),skill=p.skills.includes('ESCRIME')
  const candidates=schools.filter(s=>rank(s.id)<2),masters=schools.filter(s=>rank(s.id)>=2)
@@ -39,7 +44,7 @@ export async function FencingDesk({a}:{a:Actor}){
  const status=new Map(await Promise.all(grades.filter(g=>g.state==='demandé').map(async g=>[g.id,await gradeReviewStatus(db,g)] as const)))
  return <section id="ballet-des-lames">
  <Panel title="Le Ballet des Lames">
- <p>Les six traditions de l’Imperium et les écoles fondées en jeu. Les grades ne confèrent ni noblesse ni chevalerie. Les douze bottes sont définies pour les duels consentis et arbitrés. Les mises d’Aura restent fermées.</p>
+ <p>Les six traditions de l’Imperium et les écoles fondées en jeu. Les grades ne confèrent ni noblesse ni chevalerie. Les douze bottes sont définies pour les duels consentis et arbitrés. Les mises et dotations d’Aura sont facultatives et ne modifient jamais le combat.</p>
  <p><a href="/bibliotheque/monde-4">Livre des Lames</a> · <a href="/regles/regles-iii">Livre des Métiers</a> · <a href="/regles/regles-vii">Rencontres grandeur nature</a></p>
  <div className="fencing-schools">{schools.map(s=><article key={s.id} className="record fencing-school">
  {fencingArt[s.id]?<img src={fencingArt[s.id].thumb||fencingArt[s.id].src} alt={fencingArt[s.id].alt} loading="lazy"/>:s.planet&&<img src={'/planche/paysage/'+s.planet} alt="Paysage d’origine — illustration provisoire" loading="lazy"/>}
@@ -81,24 +86,32 @@ export async function FencingDesk({a}:{a:Actor}){
  </Panel>
  {masters.length>0&&<Panel title="Mes responsabilités de maître"><SchoolReviews queue={queue} staff={false} name={name}/></Panel>}
  <Panel title="Mes défis et duels">
- <p>Un duel repose sur le consentement révocable des deux participants, le cadre autorisé par l’organisation et un constat indépendant. Le registre ne remplace jamais la validation de la rencontre. Aucun transfert automatique d’Aura, de crédits, de titres ou de biens. Chaque participant choisit au maximum une botte admissible avant le duel ; une seule annonce, sans cumul ni chaîne de contre-bottes. L’arbitre applique les effets.</p>
- {skill&&contacts.length>0&&<details className="record"><summary>Proposer un défi</summary><Act op="escrime-defi" view="parcours" label="Inviter le personnage"><Select name="destinataire" label="Personnage invité" items={contacts.map(c=>[c.account,c.name+' · '+c.houseName])} required/><label>Objet<input name="titre" maxLength={140} required/></label><Select name="format" label="Format" items={['symbolique','physique']} required/><Select name="botte" label="Ma botte (choix scellé)" items={botteItems} empty="Sans botte"/><Note name="conditions" label="Conditions convenues, rencontre et témoins" max={1500}/><Decision name="accord" label="Je consens à proposer ce défi, sans imposer sa réalisation ni de sanction en cas de refus."/></Act></details>}
+ <p>Un duel repose sur le consentement révocable des deux participants, le cadre autorisé par l’organisation et un constat indépendant. Le registre ne remplace jamais la validation de la rencontre. Un résultat attesté règle uniquement les mises et dotations d’Aura consenties ; aucun crédit, titre ou bien n’est transféré. Chaque participant choisit au maximum une botte admissible avant le duel ; une seule annonce, sans cumul ni chaîne de contre-bottes. L’arbitre applique les effets.</p>
+ {skill&&contacts.length>0&&<details className="record"><summary>Proposer un défi</summary><Act op="escrime-defi" view="parcours" label="Inviter le personnage"><Select name="destinataire" label="Personnage invité" items={contacts.map(c=>[c.account,c.name+' · '+c.houseName])} required/><label>Objet<input name="titre" maxLength={140} required/></label><Select name="format" label="Format" items={['symbolique','physique']} required/><Select name="botte" label="Ma botte (choix scellé)" items={botteItems} empty="Sans botte"/>{stakesOpen&&<><Select name="mise" label="Mise égale de chaque duelliste" items={amountItems} value="0" empty={null}/><Select name="mecene" label="Mécène tiers invité (facultatif)" items={contacts.map(c=>[c.account,c.name+' · '+c.houseName])} empty="Sans mécène"/><Select name="dotation" label="Dotation sollicitée du mécène" items={amountItems} value="0" empty={null}/><p>Les deux mises sont réservées à l’acceptation du défi ; le mécène choisit librement d’accepter sa dotation. Sans son accord, aucun duel doté n’est autorisé. En cas de nul ou d’annulation, les réserves sont libérées.</p></>}<Note name="conditions" label="Conditions convenues, rencontre et témoins" max={1500}/><Decision name="accord" label="Je consens à proposer ce défi, sans imposer sa réalisation ni de sanction en cas de refus."/></Act></details>}
  {duels.length===0&&<Empty>Aucun défi enregistré.</Empty>}
- {duels.map(d=><details className="record" key={d.id}><summary>{d.title} · {d.state}</summary><p>{d.proposer_name||'Personnage indisponible'} / {d.invited_name||'Personnage indisponible'} · {d.format}</p><p>{d.terms}</p><DuelBottes d={d} person={p.id}/>{d.authorization_note&&<p>Cadre attesté : {d.authorization_note}</p>}{d.resolution&&<p>Constat : {d.resolution} · {d.winner===d.proposer?d.proposer_name||'Proposant':d.winner===d.invited?d.invited_name||'Invité':'Nul'}</p>}
- {d.invited===p.id&&d.state==='proposé'&&<><Act op="escrime-repondre" view="parcours" row={d} values={{choix:'accepter'}} label="Accepter le défi"><Select name="botte" label="Ma botte (choix scellé)" items={botteItems} empty="Sans botte"/><Decision name="accord" label="Je consens librement à ce défi et aux conditions présentées."/></Act><Act op="escrime-repondre" view="parcours" row={d} values={{choix:'refuser'}} label="Refuser sans sanction"/></>}
+ {duels.map(d=><details className="record" key={d.id}><summary>{d.title} · {d.state}</summary><p>{d.proposer_name||'Personnage indisponible'} / {d.invited_name||'Personnage indisponible'} · {d.format}</p><p>{d.terms}</p><DuelBottes d={d} person={p.id}/><DuelAura d={d}/>{d.authorization_note&&<p>Cadre attesté : {d.authorization_note}</p>}{d.resolution&&<p>Constat : {d.resolution} · {d.winner===d.proposer?d.proposer_name||'Proposant':d.winner===d.invited?d.invited_name||'Invité':'Nul'}</p>}
+ {d.invited===p.id&&d.state==='proposé'&&<><Act op="escrime-repondre" view="parcours" row={d} values={{choix:'accepter'}} label="Accepter le défi"><Select name="botte" label="Ma botte (choix scellé)" items={botteItems} empty="Sans botte"/><Decision name="accord" label="Je consens librement à ce défi, à la mise affichée et à la dotation éventuelle."/></Act><Act op="escrime-repondre" view="parcours" row={d} values={{choix:'refuser'}} label="Refuser sans sanction"/></>}
  {['proposé','accepté','autorisé'].includes(d.state)&&<Act op="escrime-retirer-duel" view="parcours" row={d} label="Retirer mon accord"/>}
  </details>)}
- </Panel></section>
+ </Panel>
+ <Panel title="Mes dotations de mécène"><p>Vous pouvez doter un duel, notamment une finale de tournoi, sans que les duellistes soient obligés de miser. La dotation vient de votre Aura existante. Elle revient au vainqueur ou est libérée en cas de nul ou d’annulation. Le refus ou le retrait avant l’autorisation annule le défi doté, qui peut être reproposé sans dotation.</p>
+ {patronages.length===0&&<Empty>Aucune dotation sollicitée.</Empty>}
+ {patronages.map(d=><details key={d.id} className="record"><summary>{d.title} · {d.state}</summary><p>{d.proposer_name||'Personnage indisponible'} / {d.invited_name||'Personnage indisponible'} · {d.format}</p><p>{d.prize} Aura sollicités de votre portefeuille.</p>{d.cancellation_note&&<p>{d.cancellation_note}</p>}
+ {d.state==='accepté'&&!d.patron_accepted_at&&<><Act op="escrime-repondre-dotation" view="parcours" row={d} values={{choix:'accepter'}} label="Accepter et réserver ma dotation"><Decision name="accord" label="J’accepte de réserver ma dotation au profit du vainqueur constaté, sans participer à l’arbitrage."/></Act><Act op="escrime-repondre-dotation" view="parcours" row={d} values={{choix:'refuser'}} label="Refuser la dotation"/></>}
+ {d.state==='accepté'&&d.patron_accepted_at&&<Act op="escrime-retirer-dotation" view="parcours" row={d} label="Retirer ma dotation et annuler le défi"/>}
+ </details>)}</Panel>
+ </section>
 }
 export async function FencingOffice({a}:{a:Actor}){
  const db=pool(),schools=await fencingSchoolList(db)
  const queue=await fencingReviewQueue(db,a,true)
  const name=(id:string)=>schools.find(s=>s.id===id)?.name||id
- const duels=await rows<Duel>(db,"SELECT d.*,p.sheet->>'nom' AS proposer_name,i.sheet->>'nom' AS invited_name FROM fencing_duels_v55 d JOIN people p ON p.id=d.proposer JOIN people i ON i.id=d.invited WHERE d.state IN ('accepté','autorisé') ORDER BY d.created_at")
- return <Panel title="Greffe du Ballet des Lames"><p>Vérifiez les pièces et l’indépendance avant toute reconnaissance. Les bottes sont définies ; leur utilisation est constatée par l’arbitre. Aucun barème de mise d’Aura actif.</p>
+ const duels=await rows<Duel>(db,"SELECT d.*,p.sheet->>'nom' AS proposer_name,i.sheet->>'nom' AS invited_name,m.sheet->>'nom' AS patron_name FROM fencing_duels_v55 d JOIN people p ON p.id=d.proposer JOIN people i ON i.id=d.invited LEFT JOIN people m ON m.id=d.patron WHERE d.state IN ('proposé','accepté','autorisé') ORDER BY d.created_at")
+ return <Panel title="Greffe du Ballet des Lames"><p>Vérifiez les pièces et l’indépendance avant toute reconnaissance. Les bottes sont définies ; leur utilisation est constatée par l’arbitre. Les mises et dotations sont réglées une seule fois après le constat indépendant ; l’annulation libère les réserves.</p>
  <SchoolReviews queue={queue} staff={true} name={name}/>
  <h3>Duels consentis</h3>{duels.length===0&&<Empty>Aucun duel à examiner.</Empty>}
- {duels.map(d=><details className="record" key={d.id}><summary>{d.title} · {d.state}</summary><p>{d.proposer_name} / {d.invited_name} · {d.format}</p><p>{d.terms}</p><DuelBottes d={d} staff/>{d.authorization_note&&<p>Cadre : {d.authorization_note}</p>}
- {d.state==='accepté'?<Act staff op="escrime-autoriser-duel" row={d} label="Attester le cadre déjà autorisé"><Note name="source" label="Référence de validation de la rencontre et arbitre"/><Decision name="verifie" label="J’ai vérifié le consentement et l’autorisation préalable de l’organisation."/></Act>:<Act staff op="escrime-constater-duel" row={d} label="Consigner le résultat attesté"><Select name="resultat" label="Résultat" items={['proposant','invité','nul']} required/><Note name="source" label="Référence du constat indépendant"/>{d.proposer_botte&&<Select name="botte_proposant" label={botteLabel(d.proposer_botte)+' · annoncée par le proposant ?'} items={[['oui','Oui'],['non','Non']]} required/>}{d.invited_botte&&<Select name="botte_invite" label={botteLabel(d.invited_botte)+' · annoncée par l’invité ?'} items={[['oui','Oui'],['non','Non']]} required/>}<Decision name="verifie" label="J’ai vérifié le constat et l’usage unique des bottes, sans cumul ni conflit d’intérêts."/></Act>}</details>)}
+ {duels.map(d=><details className="record" key={d.id}><summary>{d.title} · {d.state}</summary><p>{d.proposer_name} / {d.invited_name} · {d.format}</p><p>{d.terms}</p><DuelBottes d={d} staff/><DuelAura d={d}/>{d.authorization_note&&<p>Cadre : {d.authorization_note}</p>}
+ {d.state==='proposé'?<p>En attente du consentement du deuxième duelliste.</p>:d.state==='accepté'&&d.patron&&!d.patron_accepted_at?<p>En attente de l’acceptation du mécène.</p>:d.state==='accepté'?<Act staff op="escrime-autoriser-duel" row={d} label="Attester le cadre déjà autorisé"><Note name="source" label="Référence de validation de la rencontre et arbitre"/><Decision name="verifie" label="J’ai vérifié le consentement et l’autorisation préalable de l’organisation."/></Act>:<Act staff op="escrime-constater-duel" row={d} label="Consigner le résultat attesté"><Select name="resultat" label="Résultat" items={['proposant','invité','nul']} required/><Note name="source" label="Référence du constat indépendant"/>{d.proposer_botte&&<Select name="botte_proposant" label={botteLabel(d.proposer_botte)+' · annoncée par le proposant ?'} items={[['oui','Oui'],['non','Non']]} required/>}{d.invited_botte&&<Select name="botte_invite" label={botteLabel(d.invited_botte)+' · annoncée par l’invité ?'} items={[['oui','Oui'],['non','Non']]} required/>}<Decision name="verifie" label="J’ai vérifié le constat et l’usage unique des bottes, sans cumul ni conflit d’intérêts."/></Act>}
+ <Act staff op="escrime-annuler-duel" row={d} label="Annuler et libérer les réserves"><Note name="source" label="Motif de l’annulation"/><Decision name="verifie" label="J’ai vérifié l’annulation et suis indépendant des parties."/></Act></details>)}
  </Panel>
 }
