@@ -11,7 +11,8 @@ import { TOTP } from 'otpauth'
 import { closeTestPool, freePort, startCluster } from '../tests/cluster'
 import { migrate, seed } from '../lib/setup'
 import { pool } from '../lib/db'
-import { catalogue } from '../lib/catalogue'
+import { catalogue,books } from '../lib/catalogue'
+import { fencingSchools,fencingArt } from '../lib/escrime-catalogue'
 import { welcomeRecords } from '../lib/welcome-catalogue'
 import { setTimeout as wait } from 'node:timers/promises'
 
@@ -190,7 +191,7 @@ try {
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
   for (const page of [p, m]) {
     await page.goto(base + '/bibliotheque/wiki')
-    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(27)
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(30)
     await page.getByRole('searchbox').fill('heraldique')
     await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
     await expect(page.locator('.wiki-table tbody tr')).toHaveCount(1)
@@ -353,7 +354,7 @@ try {
   await m.getByRole('link', { name: 'Revenir aux résultats' }).click()
   await expect(m.getByRole('searchbox')).toHaveValue('erebium')
   await m.goto(base + '/regles/metiers')
-  await expect(m.locator('.job-directory img')).toHaveCount(20)
+  await expect(m.locator('.job-directory img')).toHaveCount(22)
   await m.locator('.job-directory').getByRole('link', { name: 'Intendant', exact: true }).click()
   const portrait = m.locator('article .job-portrait').first()
   await expect(portrait).toBeVisible()
@@ -368,7 +369,7 @@ try {
   )
   // V5.3 : toutes les compétences et les planches intégrales, sur deux tailles d'écran.
   await m.goto(base + '/regles/competences')
-  await expect(m.locator('.skill-directory img')).toHaveCount(27)
+  await expect(m.locator('.skill-directory img')).toHaveCount(30)
   for(const image of await m.locator('.skill-directory img').all()){
     await image.scrollIntoViewIfNeeded()
     await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -390,6 +391,18 @@ try {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
     }
   }
+  const fencingBook=(await books()).find(book=>book.slug==='monde-4')!
+  for(const school of fencingSchools){
+    const ix=fencingBook.body.findIndex(([kind,title])=>kind==='h'&&title===school.heading)
+    expect(ix).toBeGreaterThan(0)
+    await m.goto(base+'/bibliotheque/monde-4/p'+ix)
+    const scene=m.locator('img[src="'+fencingArt[school.id].src+'"]')
+    await expect(scene).toHaveCount(1)
+    await scene.scrollIntoViewIfNeeded()
+    await expect.poll(()=>scene.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    expect(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  }
+  success('Ballet des Lames · six scènes d’école accessibles et lisibles sur mobile')
   await m.goto(base + '/regles/metiers/banquier-courtier')
   await expect(m).toHaveURL(/\/regles\/metiers\/argentier$/)
   await expect(m.getByRole('heading', { name: 'Argentier', level: 1, exact: true })).toBeVisible()

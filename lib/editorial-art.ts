@@ -1,3 +1,4 @@
+import { fencingArt } from './escrime-catalogue'
 import data from '../data/iconographie-interface.json'
 import portraits from '../data/portraits-metiers.json'
 
@@ -13,7 +14,13 @@ export const uniformologyArt: Record<'apparat'|'expedition'|'gardes', EditorialA
   gardes:{...data.uniformology.gardes,fit:'contain'},
 }
 const newSkills: Record<string, EditorialArt> = data.skillDedicated
+const duelArt:EditorialArt={src:'/art/fresques/duel-devant-temoins.webp',thumb:'/art/fresques/duel-devant-temoins-vignette.webp',alt:'Deux adversaires croisent leurs lames devant témoins.',width:839,height:316,fit:'contain'}
+const balletArt:EditorialArt={src:'/art/fresques/bal-sous-les-etoiles.webp',thumb:'/art/fresques/bal-sous-les-etoiles-vignette.webp',alt:'Des couples dansent sous les lanternes des Maisons.',width:1448,height:1086,fit:'contain'}
+export const fencingJobArtwork:Record<string,EditorialArt>={DUELLISTE_COUR:fencingArt['cercle-argent']??duelArt,LAME_LIBRE:fencingArt['capitaines']??{src:'/art/fresques/champion-de-maison.webp',thumb:'/art/fresques/champion-de-maison-vignette.webp',alt:'Une figure en armure et cape pose la main sur une balustrade.',width:1122,height:1402,fit:'contain'}}
 const fallback: Record<string, EditorialArt> = {
+  ESCRIME:fencingArt.varka??duelArt,
+  BOTTES_ESCRIME:fencingArt['six-mesures']??duelArt,
+  BALLET_DES_LAMES:balletArt,
   COMBAT_CONVENTIONNEL:{...data.skillFallback.COMBAT_CONVENTIONNEL,fit:'contain'},
   PROTECTION:{...data.skillFallback.PROTECTION,fit:'contain'},
 }

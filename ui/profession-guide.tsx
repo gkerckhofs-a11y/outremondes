@@ -113,6 +113,7 @@ export function ProfessionGuide({
       ids: ['MENESTREL_ARTISTE', 'CHRONIQUEUR', 'DESSERVANT'],
     },
     { label: 'Les métiers de la guerre', ids: ['OFFICIER', 'LEGIONNAIRE', 'GARDE'] },
+    { label: 'Le Ballet des Lames', ids: ['DUELLISTE_COUR','LAME_LIBRE'] },
     { label: 'Servir un Ordre', ids: ['ECUYER'] },
   ].map((section) => ({
     label: section.label,

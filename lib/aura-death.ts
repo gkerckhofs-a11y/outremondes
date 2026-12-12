@@ -1,4 +1,5 @@
 import { cancelAuraSalesAtDeath } from './aura-sales'
+import { cancelFencingDuelsAtDeath } from './escrime-aura'
 import { audit, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { auraEnabled, ownAura } from './aura'
 import { personalAccount, post } from './economy-ledger'
@@ -84,6 +85,7 @@ export async function decideDeath(db:Db,actor:Actor,requestId:string,
     if(contact?.account)await notify(db,contact.account,'Une offre d’Aura en attente a été annulée après un décès reconnu.')
   }
   await cancelAuraSalesAtDeath(db,request.person)
+  await cancelFencingDuelsAtDeath(db,request.person)
   await releaseWarAuraAtDeath(db,request.person,request.account)
   const released=await db.query(`UPDATE aura_reservations SET state='released',resolved_at=now()
     WHERE person=$1 AND state='reserved'`,[request.person])

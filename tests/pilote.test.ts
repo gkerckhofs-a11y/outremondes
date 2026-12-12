@@ -201,7 +201,7 @@ test('T01, T63–65 · sept guides, neuf livres publics et aucun chapitre scell�
     JSON.stringify(library.find((b) => b.slug === 'monde-8')),
     /Seconde partie|archives scellées/i,
   )
-  assert.equal(catalogue.jobs.length, 20)
+  assert.equal(catalogue.jobs.length, 22)
   for (const job of catalogue.jobs) {
     assert.equal(new Set([...job.initial, ...job.options]).size, job.initial.length + job.options.length)
   }
@@ -924,9 +924,9 @@ test('N03 · un personnage historique nécessite un passage publié et une secon
   assert.equal((await rows(db(), 'SELECT 1 FROM titles WHERE person=$1', [p.id])).length, 0)
 })
 
-test('C01 et C02 · les 20 métiers, leurs 61 combinaisons et le Gardien des Cérémonials en jeu', async () => {
+test('C01 et C02 · les 22 métiers, leurs 67 combinaisons et le Gardien des Cérémonials en jeu', async () => {
   const sacred = ['LAME_ENERGETIQUE', 'CHAMP_CHEVALERESQUE']
-  assert.equal(catalogue.skills.filter((s) => !sacred.includes(s.id)).length, 25)
+  assert.equal(catalogue.skills.filter((s) => !sacred.includes(s.id)).length, 28)
   assert.equal(catalogue.skills.filter((s) => sacred.includes(s.id)).length, 2)
   const guard = catalogue.jobs.find((j) => j.id === 'GARDIEN_CEREMONIALS')!
   assert.deepEqual(guard.initial, ['PROTOCOLE', 'CEREMONIAL', 'HERALDIQUE'])

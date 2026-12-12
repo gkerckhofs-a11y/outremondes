@@ -1,843 +1,923 @@
 {
- "slug": "monde-4",
- "category": "monde",
- "title": "Le Livre des Lames",
- "body": [
-  [
-   "p",
-   "Des chevaliers, de leurs vœux et des reliques de l’Imperium"
-  ],
-  [
-   "p",
-   "Par Élias de Sève, maître chroniqueur de la Guilde des Arts"
-  ],
-  [
-   "p",
-   "Archives de Solance — An 612 de la Concorde"
-  ],
-  [
-   "p",
-   "« N’interroge pas la lumière d’une lame sur l’honneur de celui qui la porte. Elle brille aussi bien dans la main du traître que dans celle du juste. »"
-  ],
-  [
-   "h",
-   "Prologue — La main qui reçoit"
-  ],
-  [
-   "p",
-   "Lors d’une visite à Meros, j’assistai à la transmission d’une lame dont le dernier porteur venait de rendre le Souffle. Le seigneur des lieux avait fait dresser une longue table, sur laquelle reposaient les sceaux du défunt, son armure et les armes de sa famille. À côté de ces richesses se trouvait un objet que nul ne touchait : une poignée de métal sombre, marquée par l’usure de plusieurs générations. Aucun ornement ne révélait ce qui la distinguait de tant d’autres objets conservés dans les trésors des Maisons."
-  ],
-  [
-   "p",
-   "Lorsque vint l’heure de la cérémonie, le jeune homme qui devait la recevoir se présenta sans manteau ni insigne. Il ne descendait pas du chevalier défunt. Il avait servi sous ses ordres, l’avait accompagné sur des mondes éloignés et avait reçu de lui un enseignement que la famille ne pouvait transmettre par son seul nom. Le maître de son chapitre lui demanda de réciter les engagements du dernier porteur. Puis il lui demanda lesquels il était disposé à reprendre. Il ne lui demanda jamais s’il se croyait digne de son ancêtre."
-  ],
-  [
-   "p",
-   "Le jeune homme répondit que la lame ne serait pas la preuve de sa vertu, mais le rappel quotidien de ce qu’il lui restait à accomplir. Alors seulement on la lui confia. Lorsqu’elle s’éveilla, personne ne parla. Les hérauts inscrivirent un nom de plus dans leurs registres."
-  ],
-  [
-   "p",
-   "Ce jour-là, je compris pourquoi notre chevalerie a survécu aux siècles, aux querelles de foi et aux changements de souverains. Elle a donné à des hommes et à des femmes issus de toutes les conditions la possibilité de devenir les dépositaires d’une histoire plus ancienne qu’eux. Elle leur a aussi imposé une charge dont la grandeur n’a d’égale que la difficulté."
-  ],
-  [
-   "h",
-   "I. De la lumière et de la garde"
-  ],
-  [
-   "h",
-   "Les armes des Anciens"
-  ],
-  [
-   "p",
-   "Les plus anciennes lames connues remontent à une époque que les hérauts ne savent dater. Certaines furent retrouvées dans les chambres des portes ; d’autres étaient déjà conservées par des familles durant le Long Isolement. Leur métal, leurs inscriptions et les propriétés de leurs noyaux énergétiques diffèrent parfois considérablement. Il n’existe aucun témoignage incontestable de leur fabrication originelle."
-  ],
-  [
-   "p",
-   "Les savants étudient depuis longtemps la relation entre ces objets, la Nacre noire et les champs qui leur sont associés. Ils savent restaurer certaines pièces, entretenir des mécanismes et expliquer une partie des phénomènes qu’ils observent. Ils n’ont pas pour autant établi l’origine de toutes les lames anciennes ni démontré que leur éveil relève d’une intervention divine. Les ateliers les plus réputés se disputent encore la possibilité de reproduire intégralement certains modèles des Anciens. La communion de la Lame désigne l’imprégnation corporelle en Érébium nécessaire à la concordance du porteur et du champ de son armure. Elle demeure réservée aux chevaliers régulièrement investis, sous la responsabilité d’un chapitre habilité et pour cet usage. Elle se distingue de la consommation industrielle des portes. La marque noire des lèvres, dite Baiser de l’Abîme, caractérise l’imprégnation ; elle n’établit à elle seule ni une faute ni une dignité. Voir le Livre des Ordres secrets."
-  ],
-  [
-   "p",
-   "Pour les disciples de Naëra, la lame est une charge confiée à son porteur. Pour les héritiers d’Éren, elle est une épreuve de discernement. Pour ceux d’Ilyr, elle représente aussi un témoignage du savoir que l’humanité pourrait un jour retrouver. Les trois traditions s’accordent sur un point : une lame consacrée ne doit pas être réduite à sa valeur marchande."
-  ],
-  [
-   "h",
-   "Le champ chevaleresque"
-  ],
-  [
-   "p",
-   "Il convient de distinguer deux protections. Le bouclier nobiliaire, ouvrage des techniques ordinaires de l’Imperium, se porte à la ceinture ou au poignet des nobles de lignage, de titre ou de mérite. Il arrête les projectiles et les impacts trop rapides ; une lame adaptée peut franchir son champ. Il ne demande pas la communion. Les protections énergétiques consacrées que portent les chevaliers ont, quant à elles, bouleversé l’histoire des conflits entre les mondes. Le champ qui entoure leur armure arrête les projectiles conventionnels ; seule une lame énergétique peut traverser cette protection. Les armes conventionnelles n’ont donc pas, dans la fiction, la même portée contre un porteur de champ actif que contre un combattant dépourvu de protection énergétique. Le bouclier ordinaire ne confère toutefois aucun privilège sacré ou bonus de champion. Le champ doit néanmoins être entretenu et alimenté ; il ne rend pas son porteur immortel, omniscient ni exempt des périls du voyage."
-  ],
-  [
-   "p",
-   "Cette protection explique en partie la place singulière des chevaliers dans les guerres de l’Imperium. Un chevalier demeure incapable de gouverner à lui seul un monde, d’administrer tous ses passages, de nourrir sa population ou d’assurer la permanence d’une garnison. Les légions, les artisans, les passeurs et les intendants restent indispensables. Il n’est pas de victoire durable qui ne dépende que de l’éclat d’une lame."
-  ],
-  [
-   "p",
-   "La Grande Charte des Sceaux réserve le port de ces armures consacrées aux chevaliers reconnus. Une lame nobiliaire ordinaire, même énergétique, n’est pas une lame consacrée. Le privilège nobiliaire ne confère ni la garde d’une relique ni la communion de la Lame. La possession matérielle d’un équipement ne suffit donc pas à établir une dignité. Le porteur doit pouvoir faire reconnaître son investiture, ses engagements et le droit de garde qu’il exerce sur sa lame. Des controverses subsistent sur les autorités habilitées à procéder à certaines investitures ; elles font l’objet de débats entre chapitres, juristes et Maisons."
-  ],
-  [
-   "h",
-   "La consécration"
-  ],
-  [
-   "p",
-   "Il faut distinguer l’éveil d’une lame, qui relève de ses propriétés, de sa consécration, qui relève de la parole des hommes. Une lame peut éclairer la nuit sans que son détenteur ait reçu l’adoubement. Inversement, un chevalier dont la lame a été perdue ne cesse pas nécessairement d’être chevalier. Les hérauts distinguent le titre, la qualité de dépositaire et l’objet qui lui est confié."
-  ],
-  [
-   "p",
-   "La consécration inscrit une lame dans la mémoire commune. On lui donne un nom, on consigne ses signes distinctifs et l’on déclare les conditions de sa garde. Les traditions reconnaissent parfois un lien avec un sanctuaire, un Ordre ou une famille. Ce lien ne confère pas d’emblée au premier héritier venu le droit de la porter. Les accords de transmission, le jugement des autorités compétentes et les serments du nouveau porteur sont autant de choses que les dépositaires doivent examiner."
-  ],
-  [
-   "p",
-   "La découverte d’une lame inconnue constitue ainsi un événement considérable. Le voyageur qui l’a trouvée peut souhaiter la conserver ; le mécène qui a payé l’expédition peut invoquer ses accords ; le sanctuaire d’où elle provient peut demander sa restitution ; un chapitre peut proposer d’en assurer la garde ; un savant peut réclamer le droit de l’étudier. Les querelles les plus difficiles ne concernent pas toujours le prix d’une relique, mais la question de savoir qui peut engager son avenir."
-  ],
-  [
-   "h",
-   "II. Les chemins de la chevalerie"
-  ],
-  [
-   "h",
-   "De la naissance à l’investiture"
-  ],
-  [
-   "p",
-   "Ni l’or, ni le sang, ni le rang ne suffisent à faire un chevalier. Un héritier ducal peut grandir au milieu des lames et ne jamais être adoubé. Un artisan, une fille de cultivateurs ou un voyageur sans fortune peut recevoir l’enseignement d’un chapitre, accomplir les épreuves demandées et devenir chevalier. Ce chemin n’exige pas l’abandon de son nom ni de son appartenance à une Maison. L’adoubement ouvre une noblesse personnelle de mérite, cumulable avec la noblesse de lignage et de titre. Ses descendants ne reçoivent pas cette noblesse par sa seule investiture. Un anoblissement impérial peut également reconnaître le mérite personnel, sans adouber ni confier de lame consacrée."
-  ],
-  [
-   "p",
-   "Le premier devoir de celui qui aspire à la lame est de trouver un maître disposé à l’instruire. Le maître présente les usages de sa tradition et les charges qu’il accepte de transmettre. Les novices peuvent servir un chevalier reconnu, accompagner des voyageurs, apprendre l’histoire des Ordres, étudier les Écritures et rendre des services à leur communauté. Tous les chapitres n’emploient pas les mêmes titres. Le nom de novice désigne généralement le début de l’apprentissage ; celui d’écuyer désigne souvent celui qui assiste un chevalier et se prépare à l’investiture."
-  ],
-  [
-   "p",
-   "Le chevalier n’est pas seulement jugé sur son adresse. Il doit pouvoir rendre compte de sa conduite, distinguer une promesse d’une simple déclaration d’intention et comprendre les conséquences de ses engagements. Un maître peut choisir de différer l’investiture s’il estime que son disciple n’est pas encore prêt ; le disciple peut demander que son parcours soit examiné par un autre chapitre."
-  ],
-  [
-   "p",
-   "La dignité de chevalier ouvre le droit de porter l’armure énergétique consacrée et la lame sacrée reconnue selon les conditions de son investiture. Sans communion, le chevalier conserve sa dignité et son privilège nobiliaire ordinaire, mais non le champ sacré. Les charges de maître, de commandeur ou de grand maître appartiennent ensuite aux usages des différents Ordres. Elles n’équivalent pas aux titres féodaux. Un grand maître sans domaine ne devient pas duc, et un duc qui porte une lame n’obtient pas de ce seul fait le commandement d’un chapitre."
-  ],
-  [
-   "h",
-   "La condition de l’écuyer"
-  ],
-  [
-   "p",
-   "On aurait tort de croire que l’écuyer n’existe que dans l’attente de son adoubement. Il est souvent le messager du maître, son témoin, le gardien de ses archives ou celui qui veille aux conditions de ses voyages. Certains écuyers deviennent des spécialistes des reliques, des diplomates ou des intendants de chapitre sans jamais solliciter la dignité de chevalier. Leur valeur n’est pas mesurée au nombre de combats qu’ils ont traversés."
-  ],
-  [
-   "p",
-   "Le lien de maître à disciple repose sur un engagement réciproque. Le novice doit respecter les termes de son apprentissage ; son maître s’engage à lui transmettre le savoir convenu et à lui rendre compte de ses progrès. Les Veilleurs rappellent volontiers que nul ne reçoit la conscience de celui qu’il accueille. Un écuyer qui quitte son maître n’est pas nécessairement un parjure : il faut examiner ce qu’il avait réellement juré."
-  ],
-  [
-   "h",
-   "L’adoubement"
-  ],
-  [
-   "p",
-   "La cérémonie commune commence généralement par une veille au cours de laquelle l’aspirant relit ses engagements. Le lendemain, il se présente devant le maître, les témoins et, s’il en possède, les représentants de sa Maison. La lame demeure éteinte. Les sceaux personnels de l’aspirant ne sont pas confondus avec les insignes de l’Ordre."
-  ],
-  [
-   "p",
-   "Le maître : « Quel nom souhaites-tu porter devant ceux auxquels tu offriras ta protection ? »"
-  ],
-  [
-   "p",
-   "L’aspirant : « Je porte le nom de [nom]. Je ne demande pas à cette lame de le rendre plus grand que mes actes. »"
-  ],
-  [
-   "p",
-   "Le maître : « Sais-tu ce qui te sera confié, et ce que tu ne pourras appeler tien sans en répondre ? »"
-  ],
-  [
-   "p",
-   "L’aspirant : « Je reçois une charge. Je respecterai les vœux que je prononce et les engagements auxquels je consens devant ces témoins. »"
-  ],
-  [
-   "p",
-   "Les vœux propres à l’Ordre sont alors prononcés. Si une lame lui est confiée, le maître rappelle son nom, sa provenance connue et les termes de sa garde. L’aspirant accepte ces termes ; les témoins les reconnaissent. La lame peut alors être éveillée en signe de transmission. Le héraut inscrit l’investiture au registre."
-  ],
-  [
-   "p",
-   "Le maître : « Relève-toi, chevalier. La lame ne te dispense désormais d’aucun devoir. Elle te donne une raison de ne jamais oublier ceux que tu as choisis. »"
-  ],
-  [
-   "p",
-   "Les proches peuvent célébrer cette dignité par une réception, une œuvre ou un don au chapitre. Aucune distinction n’est due au seul faste de la cérémonie. Un adoubement prononcé dans un refuge des confins peut valoir autant qu’une investiture célébrée devant la cour de Solance."
-  ],
-  [
-   "h",
-   "III. L’Ordre du Reliquaire"
-  ],
-  [
-   "p",
-   "Insigne : cercle ouvert traversé d’une lame verticale. Couleurs : ivoire et or. Chapitre historique : Astréa."
-  ],
-  [
-   "p",
-   "« Garder sans posséder. Servir sans oublier. »"
-  ],
-  [
-   "h",
-   "La fondation et la mémoire"
-  ],
-  [
-   "p",
-   "Le Reliquaire se réclame de la Première Parole de Naëra. Ses premiers chevaliers auraient protégé les sanctuaires et les délégations au cours du siècle des serments, lorsque l’Imperium reconnut les premières traditions chevaleresques. L’Ordre conserve des inventaires de lames, des actes de garde et des témoignages relatifs aux vestiges des Anciens. Ses commanderies sont aussi des lieux d’accueil et de transmission."
-  ],
-  [
-   "p",
-   "Sous Maurel Ier Varkhan, puis Maurel II, les gardiens obtinrent la protection de plusieurs familles influentes. Le mariage d’Elric Varkhan et d’Aéliane Aelys en 109 contribua à rapprocher certaines branches de Veyr des sanctuaires d’Astréa. Ces liens historiques ne rendent pas le Reliquaire vassal de l’une ou l’autre Maison. Les commanderies peuvent conclure des accords de protection avec les seigneurs dont elles occupent les terres."
-  ],
-  [
-   "p",
-   "Durant les Guerres de la Révélation, plusieurs chapitres soutinrent la Croisade des Reliques. D’autres chevaliers refusèrent de rompre les serments qu’ils avaient prêtés à des communautés d’une autre confession. Les témoignages de ces divisions sont conservés à Astréa, parfois au grand déplaisir des familles qui souhaitent que leur tradition soit présentée comme unanimement fidèle."
-  ],
-  [
-   "h",
-   "Les quatre vœux de la garde"
-  ],
-  [
-   "p",
-   "Premier vœu — « Je préserverai ce qui m’est confié et ne le livrerai pas par convoitise, négligence ou crainte. »"
-  ],
-  [
-   "p",
-   "Deuxième vœu — « Je respecterai les engagements dont j’ai accepté la charge et demanderai à être relevé de ceux que je ne puis honnêtement tenir. »"
-  ],
-  [
-   "p",
-   "Troisième vœu — « Je protégerai ceux dont j’ai reçu la garde, sans faire de leur dépendance le moyen de ma propre grandeur. »"
-  ],
-  [
-   "p",
-   "Quatrième vœu — « Je rendrai compte de mes actes devant mes pairs et transmettrai à d’autres ce que je n’ai reçu que pour un temps. »"
-  ],
-  [
-   "h",
-   "Les commanderies"
-  ],
-  [
-   "p",
-   "Le novice du Reliquaire reçoit une instruction sur l’histoire des objets sacrés, la tenue des registres, les serments et les coutumes des sanctuaires. Il apprend à distinguer le respect dû à la relique de l’intérêt particulier de son détenteur. Les commanderies confient à leurs chevaliers des missions de garde, de médiation, de restitution ou de protection de pèlerins."
-  ],
-  [
-   "p",
-   "Le commandeur tient les inventaires et répond des engagements pris par son établissement. Les maîtres des commanderies délèguent certains des leurs au chapitre d’Astréa, où sont discutés les grands différends. La dignité du grand maître s’exerce sur les affaires de l’Ordre, dans le cadre des engagements reconnus par ses chapitres ; elle ne confère aucun pouvoir de légiférer sur l’ensemble de l’Imperium."
-  ],
-  [
-   "h",
-   "Les querelles du Reliquaire"
-  ],
-  [
-   "p",
-   "Les Gardiens de la Charge, proches de ceux qui défendirent les barons lors de la révolte contre Maurel III, considèrent qu’un titre ne dispense jamais son titulaire de répondre de ses manquements. Les Gardiens du Rang insistent sur la continuité des autorités reconnues et sur la nécessité d’éviter que chacun se fasse juge de son seigneur."
-  ],
-  [
-   "p",
-   "Le différend prend une forme particulièrement vive lorsque des savants demandent l’accès à une relique. Le Livre des Serments ordonne de ne pas livrer au premier venu ce que l’on a juré de préserver, mais condamne également la convoitise dissimulée sous le nom du sacré. Des chevaliers peuvent donc soutenir une étude commune au nom du même texte que leurs frères invoquent pour la refuser."
-  ],
-  [
-   "p",
-   "Les héritiers des croisades souhaitent faire réexaminer certains actes de garde conclus après 369. Les plus conciliants préfèrent des accords entre chapitres et sanctuaires. Le Reliquaire a besoin de juristes, de mécènes, de savants et de ménestrels autant que de chevaliers. Il dépend des communautés auxquelles il a offert sa parole."
-  ],
-  [
-   "h",
-   "IV. L’Ordre des Veilleurs"
-  ],
-  [
-   "p",
-   "Insigne : étoile au-dessus d’une porte ouverte. Couleurs : argent et bleu nuit. Chapitres : refuges et sanctuaires de plusieurs mondes."
-  ],
-  [
-   "p",
-   "« La lame obéit à la conscience. La conscience répond de ses actes. »"
-  ],
-  [
-   "h",
-   "Les compagnons de la route"
-  ],
-  [
-   "p",
-   "Les Veilleurs attribuent leur vocation à l’enseignement d’Éren. Ils rappellent l’épisode de la Porte close, lorsque le prophète refusa de confondre l’accès à un sanctuaire avec l’accès au Souffle. Les traditions de l’Ordre font remonter leurs premiers refuges aux années qui suivirent la fondation de l’Imperium. Des voyageurs y trouvèrent des lits, des témoins, des maîtres et parfois des protecteurs."
-  ],
-  [
-   "p",
-   "Les Veilleurs accueillirent des novices de toutes conditions. Cette ouverture suscita l’admiration de certains seigneurs et l’inquiétude d’autres. Plusieurs chapitres prirent part aux médiations lors de la Révolte des Bannières. Lorsque les guerres de la Révélation éclatèrent, ils se divisèrent sur la conduite à tenir. Certains choisirent la négociation, d’autres défendirent les refuges auxquels ils avaient juré protection. Ils conservent les noms de frères et de sœurs qui durent répondre de choix difficiles devant leurs propres maîtres."
-  ],
-  [
-   "h",
-   "Les quatre vœux de la veille"
-  ],
-  [
-   "p",
-   "Premier vœu — « Je ne confondrai pas l’obéissance avec le renoncement à mon jugement. »"
-  ],
-  [
-   "p",
-   "Deuxième vœu — « J’accueillerai celui qui cherche refuge selon les engagements que j’ai pris et ne lui demanderai pas d’abandonner sa conscience pour être entendu. »"
-  ],
-  [
-   "p",
-   "Troisième vœu — « Je rechercherai la concorde sans promettre une paix que je ne suis pas disposé à défendre. »"
-  ],
-  [
-   "p",
-   "Quatrième vœu — « Je répondrai de mes refus comme de mes consentements, et n’invoquerai pas ma foi pour me soustraire aux conséquences de mes actes. »"
-  ],
-  [
-   "h",
-   "Les refuges et les maîtres"
-  ],
-  [
-   "p",
-   "Le chemin de l’écuyer des Veilleurs est fait de voyages, d’écoute et de service. Il peut être invité à recueillir des témoignages, à accueillir des étrangers, à accompagner une délégation ou à rapprocher des familles dont les intérêts divergent. Ses maîtres recherchent moins la récitation parfaite des Veilles d’Éren que la capacité d’en discuter les contradictions apparentes."
-  ],
-  [
-   "p",
-   "L’Ordre est constitué de chapitres dont l’autorité repose sur la reconnaissance de leurs maîtres. Les représentants se réunissent lorsqu’une question touche plusieurs refuges. Aucun chevalier ne peut décider seul qu’un autre est relevé de tous ses engagements au seul motif qu’il invoque la liberté de conscience."
-  ],
-  [
-   "h",
-   "Les Hospitaliers et les Libre-Consciences"
-  ],
-  [
-   "p",
-   "Les Hospitaliers de la Veille mettent l’accent sur l’accueil, les médiations et la défense des communautés vulnérables. Ils cherchent des accords durables avec les Maisons et les corporations, y compris celles qui professent une autre foi. Les Libre-Consciences s’interrogent plus volontiers sur la légitimité des autorités et sur les conditions auxquelles un chevalier peut refuser un ordre."
-  ],
-  [
-   "p",
-   "Les deux traditions se reconnaissent dans l’Ordre, mais divergent parfois sur la réponse à apporter à une injonction injuste. Les Hospitaliers privilégient les voies de réparation et les engagements réciproques. Les Libre-Consciences soutiennent que certaines décisions ne peuvent attendre la conclusion d’un jugement. Les uns comme les autres doivent ensuite rendre compte de leurs actes."
-  ],
-  [
-   "p",
-   "Lorsqu’un seigneur accueille un Veilleur à sa cour, il peut trouver en lui un protecteur précieux et un médiateur respecté. Il doit aussi accepter la possibilité d’un désaccord. Le Veilleur ne peut toutefois prétendre à une indépendance absolue tout en exigeant sans contrepartie la protection, les ressources et les privilèges du seigneur."
-  ],
-  [
-   "h",
-   "V. L’Ordre de l’Aube"
-  ],
-  [
-   "p",
-   "Insigne : soleil levant derrière une lame inclinée. Couleurs : cuivre et blanc. Chapitres : écoles et comptoirs des mondes savants et des confins."
-  ],
-  [
-   "p",
-   "« Ce que nous découvrons, nous devrons en répondre. »"
-  ],
-  [
-   "h",
-   "Les chevaliers du devenir"
-  ],
-  [
-   "p",
-   "L’Aube est la plus récente des trois grandes traditions chevaleresques. Si les premières compagnies d’exploration comprenaient déjà des porteurs de lames, les disciples d’Ilyr donnèrent à leur vocation une forme nouvelle au cours des siècles qui précédèrent les guerres de la Révélation. Ils ne voulaient plus seulement protéger les lieux retrouvés ; ils entendaient en comprendre la signification et transmettre leurs découvertes."
-  ],
-  [
-   "p",
-   "Les cours de Kareth et d’Orvane furent particulièrement favorables à cette entreprise. La coopération entre savants et navigateurs, dont témoignent les lignages issus de l’union de Véra Kryos et d’Astan Ordan en 187, permit l’établissement de refuges et d’écoles au-delà des passages les mieux connus. Les héritiers d’Ilyr y trouvèrent des maîtres, des mécènes et des compagnons. Le règne de Liora II Kryos favorisa leurs recherches, tout en révélant l’ampleur de leurs désaccords avec certains gardiens d’Astréa."
-  ],
-  [
-   "p",
-   "Pendant les croisades, les chevaliers de l’Aube connurent leurs propres divisions. Plusieurs défendirent les chercheurs dont ils avaient accepté la protection. D’autres estimèrent que les conditions d’étude d’une relique devaient être renégociées avant toute entreprise. Les héritiers de ces querelles discutent encore du moment où la curiosité devient convoitise."
-  ],
-  [
-   "h",
-   "Les quatre vœux de l’Aube"
-  ],
-  [
-   "p",
-   "Premier vœu — « Je ne ferai pas de mon ignorance une raison de condamner ce que je ne comprends pas. »"
-  ],
-  [
-   "p",
-   "Deuxième vœu — « Je protégerai ceux dont j’aurai accepté la garde et respecterai les engagements qui rendent nos découvertes possibles. »"
-  ],
-  [
-   "p",
-   "Troisième vœu — « Je ne confondrai ni le droit d’étudier avec celui de posséder, ni le pouvoir de transformer avec celui de contraindre. »"
-  ],
-  [
-   "p",
-   "Quatrième vœu — « Je transmettrai le savoir que j’aurai reçu selon les engagements convenus et répondrai de l’usage que j’en aurai fait. »"
-  ],
-  [
-   "h",
-   "Les maisons du seuil"
-  ],
-  [
-   "p",
-   "Les écuyers de l’Aube étudient les archives, les récits de voyage, les traditions des Anciens et les termes des accords conclus entre chercheurs et mécènes. Ils accompagnent des missions lorsque leurs maîtres jugent leur préparation suffisante. Ils apprennent que la découverte d’un monde n’est pas un acte solitaire : les artisans, les passeurs, les cartographes, les interprètes et les gens qui les accueillent ont eux aussi une histoire."
-  ],
-  [
-   "p",
-   "Les maisons du seuil, comme les Ascendants nomment certains de leurs chapitres, réunissent chevaliers et compagnons de savoir. Les chercheurs qui les fréquentent ne reçoivent pas pour autant l’investiture. Les maîtres des chapitres peuvent confier à des chevaliers la conduite d’une mission ou la protection d’un établissement, sans se substituer à la Guilde des Sciences lorsqu’il s’agit de reconnaître la validité d’une découverte."
-  ],
-  [
-   "h",
-   "Les Héritiers de l’Ouvrage et les Transfigurés"
-  ],
-  [
-   "p",
-   "Les premiers enseignent que la connaissance doit servir les communautés auxquelles elle est transmise. Ils s’associent volontiers aux artisans et aux maîtres d’école. Les Transfigurés recherchent un dépassement plus radical de la condition humaine ; leurs frères leur demandent souvent quelles limites ils entendent respecter. Tous peuvent invoquer Ilyr, mais nul n’a reçu de lui un droit de décider à la place de ceux que ses recherches pourraient concerner."
-  ],
-  [
-   "p",
-   "Le réveil des confins, depuis l’an 479, a renouvelé la puissance de l’Ordre. Les mécènes se disputent le concours de ses chevaliers. Des seigneurs voudraient réserver les nouvelles découvertes à leurs domaines ; les chapitres réclament des accords qui préservent leurs obligations de transmission. Chaque expédition peut devenir l’occasion de rappeler ce qui sépare la garde d’une porte de la propriété de ce qui se trouve au-delà."
-  ],
-  [
-   "h",
-   "V bis. L’Ordre du Seuil"
-  ],
-  [
-   "p",
-   "Insigne : deux anneaux d’argent reliés par une lame verticale. Couleurs : bleu nuit, argent et nacre irisée. Devise : « Nulle bannière au-delà du serment. »"
-  ],
-  [
-   "h",
-   "La garde des chemins"
-  ],
-  [
-   "p",
-   "Les guerres des clefs enseignèrent aux mondes qu’un seigneur maître d’une arche pouvait tenir des peuples entiers à sa merci. Après la guerre des Trois Portes, les gardiens de plusieurs seuils conclurent un pacte de protection commun. En 271, la Grande Charte confirma la neutralité des passages et la garde exclusive confiée à la Guilde des Passeurs. Les chevaliers du Seuil furent chargés de défendre cette liberté contre toute prétention féodale."
-  ],
-  [
-   "p",
-   "Leur grand maître reçoit sa charge du chapitre, non d’un duc. L’Ordre protège la Guilde, ses arches, ses réserves et ses sanctuaires. Il ne dispose pas de souveraineté sur les planètes et ne prête pas ses lames aux campagnes des Maisons. Ses chevaliers ne sont pas invincibles ; leur protection tient à leurs moyens, à leurs serments et au droit commun qui interdit l’appropriation des seuils."
-  ],
-  [
-   "h",
-   "Les quatre vœux"
-  ],
-  [
-   "p",
-   "Premier vœu — Je garderai le seuil sans le revendiquer. Deuxième vœu — Je ne vendrai pas la neutralité de ma lame. Troisième vœu — Je protégerai les voyageurs et les réserves confiées selon les mêmes droits. Quatrième vœu — Je répondrai de mes actes devant mes pairs et les lois de la Concorde."
-  ],
-  [
-   "h",
-   "Les Larmes des Anciens"
-  ],
-  [
-   "p",
-   "Les écuyers apprennent le silence des arches et les obligations de leur garde. Au cours de la Veille du Seuil, une parcelle d’Érébium, dite Nacre noire, est présentée devant une arche inactive. Les Passeurs nomment cette matière les Larmes des Anciens. Nul ne sait si les phénomènes qui accompagnent l’éveil des portes relèvent du Souffle ou d’un ouvrage oublié. L’Ordre accueille les différentes traditions de foi ; il ne proclame aucune révélation exclusive."
-  ],
-  [
-   "h",
-   "L’indépendance et ses limites"
-  ],
-  [
-   "p",
-   "Un chevalier du Seuil peut venir d’une Maison et en conserver le nom, mais ne reçoit aucun ordre militaire de celle-ci dans sa charge de garde. Les conflits de loyauté doivent être déclarés. La protection des portes n’autorise ni la confiscation des mines de Nacre ni l’imposition de tributs aux planètes. Les refus techniques de passage sont motivés selon les règles communes. Un seigneur qui traverse un domaine avec ses forces doit toujours obtenir les droits territoriaux nécessaires, indépendamment de l’autorisation des Passeurs."
-  ],
-  [
-   "h",
-   "VI. Les chevaliers hors des grands chapitres"
-  ],
-  [
-   "h",
-   "Les lames errantes"
-  ],
-  [
-   "p",
-   "Tout porteur reconnu d’une lame n’appartient pas nécessairement à l’un des trois grands Ordres. Certains chevaliers ont été relevés de leurs vœux par leur chapitre, puis ont choisi de servir d’autres causes. D’autres furent investis par une autorité reconnue selon des traditions anciennes et n’ont jamais prononcé les quatre vœux d’un des grands chapitres. On les nomme lames errantes, sans que ce nom désigne un ordre unique."
-  ],
-  [
-   "p",
-   "Un chevalier errant peut proposer sa protection à une communauté, accepter un contrat auprès d’une Maison, s’attacher à un sanctuaire ou accompagner des voyageurs. Il peut aussi rechercher un maître ou rejoindre un chapitre. Sa liberté n’efface ni ses dettes, ni ses serments antérieurs, ni les conditions de garde de sa lame. Une rupture d’engagement doit être examinée selon ses termes : le départ d’un Ordre n’est pas nécessairement une faute, et la fidélité proclamée n’en est pas nécessairement une garantie."
-  ],
-  [
-   "p",
-   "Les seigneurs apprécient parfois ces chevaliers parce qu’ils ne relèvent pas d’un grand chapitre susceptible de contester une décision. Les hérauts rappellent néanmoins que les droits d’investiture et de transmission d’une lame doivent pouvoir être établis. L’absence d’insigne ne constitue ni une preuve de liberté légitime, ni une preuve d’infamie."
-  ],
-  [
-   "h",
-   "Les chapitres nouveaux"
-  ],
-  [
-   "p",
-   "L’histoire de l’Imperium contient de nombreuses compagnies de chevaliers dont le nom a disparu, qui ont rejoint des Ordres plus vastes ou dont les derniers membres ont abandonné leurs insignes. Des chevaliers peuvent proposer une tradition nouvelle, rédiger des vœux communs, solliciter des protecteurs et demander la reconnaissance de leur chapitre. Une telle entreprise exige une discipline, une mémoire commune et des engagements que ses membres acceptent réellement de porter."
-  ],
-  [
-   "p",
-   "La création d’un chapitre ne confère pas d’elle-même le droit d’investir des chevaliers ni de consacrer toutes les lames qu’il recueille. Les autorités compétentes doivent reconnaître les prérogatives revendiquées. Les grands Ordres ne s’accordent pas toujours sur cette reconnaissance ; les chambres impériales peuvent être saisies lorsqu’il s’agit de dispositions communes à l’Imperium. Des traditions nouvelles pourraient un jour modifier l’équilibre que nous connaissons."
-  ],
-  [
-   "h",
-   "Le service d’une Maison"
-  ],
-  [
-   "p",
-   "Qu’il appartienne à un Ordre ou non, un chevalier peut offrir ses services à une Maison. Il peut devenir champion, protecteur, ambassadeur, maître d’armes ou conseiller. Certains reçoivent un domaine en récompense de leur service, à condition que l’acte d’investiture et les engagements féodaux le permettent. La dignité de chevalier ne dispense pas de réunir les compagnons et les allégeances nécessaires à la fondation ou à l’élévation d’une Maison."
-  ],
-  [
-   "p",
-   "Lorsqu’un seigneur accueille un chevalier, il est prudent de préciser le service attendu, les moyens qu’il lui fournira, le droit de retrait et les limites imposées par les vœux de son Ordre. Un maître d’Ordre peut offrir son accord sur les conditions de cette mission. Un héraut peut en conserver la trace. Celui qui exige une fidélité sans limite et celui qui la promet sans mesurer ce qu’elle signifie préparent souvent une querelle dont leurs successeurs devront répondre."
-  ],
-  [
-   "h",
-   "VII. Les grandes querelles de la chevalerie"
-  ],
-  [
-   "h",
-   "Les trois fidélités"
-  ],
-  [
-   "p",
-   "La chevalerie connaît trois fidélités qui ne se confondent pas : celle envers les personnes auxquelles un service a été promis, celle envers les vœux du chapitre et celle envers les convictions que le chevalier reconnaît comme siennes. Il arrive que ces trois fidélités s’accordent. Il arrive aussi qu’une seule décision les oppose toutes."
-  ],
-  [
-   "p",
-   "Les registres recommandent de lire les engagements avant de juger ceux qui les ont prononcés. Un chevalier qui refuse un ordre peut avoir préservé un serment plus ancien ou plus précis ; il peut également avoir manqué à sa parole. Une conviction personnelle ne dispense pas de demander réparation lorsque d’autres personnes ont subi les conséquences d’un choix. À l’inverse, aucun seigneur ne possède la conscience de celui qui lui a juré service."
-  ],
-  [
-   "p",
-   "Les Ordres n’ont pas tous la même interprétation de ces conflits. Le Reliquaire interroge la nature de la charge reçue ; les Veilleurs examinent les conditions du consentement et du discernement ; l’Aube s’interroge aussi sur les conséquences du choix pour ceux auxquels une connaissance ou une protection a été promise. Les juristes de Solance rappellent que les dispositions reconnues des contrats et de la Charte doivent être prises en compte par-delà les convictions de chacun."
-  ],
-  [
-   "h",
-   "Le défi de la lame"
-  ],
-  [
-   "p",
-   "Il existe des tournois, des rencontres de chevalerie et des duels de champions. Les premiers permettent aux chevaliers de montrer leur discipline et de rencontrer d’autres traditions. Les seconds donnent parfois lieu à des engagements dont l’issue intéresse des seigneurs, des familles ou des institutions. Un défi ordinaire n’a pas les mêmes conséquences qu’un arbitrage accepté par les parties."
-  ],
-  [
-   "p",
-   "Lorsqu’un duel doit régler une querelle, les intéressés désignent les champions, les témoins, l’autorité chargée d’en constater l’issue et les conséquences exactes qu’ils acceptent. Un seigneur ne peut mettre en jeu ce qu’il n’a pas le droit de céder. Un vainqueur n’acquiert pas un fief par le seul fait d’avoir remporté un affrontement. Le transfert doit découler d’un engagement reconnu."
-  ],
-  [
-   "p",
-   "Un duel ne démontre pas à lui seul la vérité d’une accusation. Des traditions anciennes lui attribuent une valeur de jugement lorsque les parties consentent à s’en remettre à ses conséquences. D’autres s’y opposent, rappelant que le meilleur champion n’est pas nécessairement celui dont la parole est la plus juste. Les chambres et les juristes sont régulièrement invités à préciser la place de ces usages dans les affaires communes."
-  ],
-  [
-   "h",
-   "Les paroles du défi"
-  ],
-  [
-   "p",
-   "Le proposant : « Je demande que cette querelle soit soumise à nos champions selon les conditions que nous allons nommer. »"
-  ],
-  [
-   "p",
-   "L’autre partie : « J’entends cette demande. Je n’accepte que les conséquences auxquelles je consens devant les témoins. »"
-  ],
-  [
-   "p",
-   "Le témoin : « Que soient dits les noms, l’objet du différend et les engagements de chacun. Que nul ne prétende ensuite avoir gagné davantage que ce qui fut promis. »"
-  ],
-  [
-   "p",
-   "Les hérauts rappellent les conditions après la rencontre, constatent les engagements reconnus et recueillent les déclarations des parties. L’honneur du vaincu ne disparaît pas avec sa défaite. Il dépend notamment de la fidélité à la parole qu’il a donnée avant le défi."
-  ],
-  [
-   "h",
-   "Le chevalier déchu"
-  ],
-  [
-   "p",
-   "Un chapitre peut examiner les manquements d’un de ses membres. Les jugements qui concernent les droits d’une autre Maison, une dignité reconnue par l’Imperium ou des engagements étrangers à l’Ordre ne sauraient cependant être confondus avec une simple mesure de discipline interne. Le droit d’être entendu, consacré par la Grande Charte des Sceaux, demeure une protection contre les déchéances arbitraires."
-  ],
-  [
-   "p",
-   "Le retrait d’une charge de commandeur, la perte de sceaux d’honneur, la rupture d’un lien féodal et la restitution d’une lame sont des conséquences distinctes. Elles ne découlent pas nécessairement les unes des autres. Un chevalier peut perdre la garde d’une relique sans perdre sa dignité. Il peut être relevé de ses fonctions sans être reconnu parjure. Il peut aussi être déclaré indigne de porter l’armure et devoir remettre les objets dont il avait accepté la charge."
-  ],
-  [
-   "p",
-   "Les chemins de la réhabilitation ne sont pas fermés. Une réparation acceptée, un jugement révisé, une mission accomplie au service de ceux que le chevalier avait lésés ou une nouvelle investiture peuvent redonner un sens à sa vie. Les anciens sceaux ne lui sont pas rendus par la seule compassion de ses frères ; les autorités compétentes examinent ce que ses actes ont effectivement réparé."
-  ],
-  [
-   "h",
-   "VIII. Le registre des lames mémorables"
-  ],
-  [
-   "p",
-   "Les lames que je décris ici ne sont qu’une faible part de celles que l’Imperium a connues. Certaines appartiennent à des registres bien conservés ; d’autres ne subsistent que dans des copies anciennes. Les hérauts ne s’accordent pas toujours sur les inscriptions des poignées, ni même sur l’identité des derniers porteurs. J’ai donc distingué, autant que les archives le permettent, les transmissions attestées des traditions rapportées par les ménestrels. Aucun de ces récits ne constitue un acte de propriété."
-  ],
-  [
-   "h",
-   "L’Aube éternelle"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée de métal clair, anneau cuivré et fines inscriptions en spirale ; lumière blanche aux reflets ambrés."
-  ],
-  [
-   "p",
-   "Elle figure dans les registres d’un sanctuaire antérieur à la Concorde. Les premiers inventaires connus ne donnent pas de nom à son porteur. Sous Liora II, la chevalière Néria de l’Aube aurait obtenu le droit de l’emporter lors d’une mission d’étude en échange de l’engagement de publier ses relevés. Pendant les Guerres de la Révélation, les gardiens d’Astréa contestèrent ce droit et demandèrent sa restitution."
-  ],
-  [
-   "p",
-   "Les actes mentionnent ensuite Soran des Confins, qui participa aux médiations sous Ardan II. Plusieurs copies divergent sur le lieu où la lame fut confiée après sa mort. Les chapitres de l’Aube invoquent les engagements de Néria ; des gardiens du Reliquaire invoquent les inventaires plus anciens. La garde actuelle n’est pas établie dans les archives publiques de Solance."
-  ],
-  [
-   "h",
-   "La Veille de Meros"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée sombre et sobre, gravée d’un cerf à peine visible ; lumière bleu pâle."
-  ],
-  [
-   "p",
-   "Les chants de Meros associent la lame à la protection des villages durant la Guerre des Trois Portes. Le nom de la chevalière Dalia du Gué apparaît dans un acte de 209 qui reconnaît son engagement à accompagner des délégations de ravitaillement. Plus tard, Leor Valdrenn-du-Pont aurait reçu sa garde par un acte dont les clauses réservaient la transmission à un chevalier reconnu."
-  ],
-  [
-   "p",
-   "Les branches issues de Valdrenn et Varkhan conservent chacune des traditions relatives à cet objet. Il demeure un symbole de leurs parentés autant que de leurs anciennes divisions. Aucun inventaire public récent ne permet de désigner son porteur actuel. Les héritiers d’un même lignage pourraient donc rechercher ensemble ses traces ou soutenir des prétentions opposées."
-  ],
-  [
-   "h",
-   "La Dernière Parole"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée d’argent terni, une bague d’ivoire et une inscription dont la traduction demeure discutée ; lumière argentée."
-  ],
-  [
-   "p",
-   "Cette lame fut associée au nom de Maître Erval du Reliquaire, qui aurait assisté aux négociations précédant la Grande Charte des Sceaux. Les hérauts rapportent qu’il refusa de prendre parti sans avoir entendu les engagements des seigneurs et du souverain. Après la paix de 271, il aurait remis la lame à sa disciple Ania, accompagnée d’une copie des serments prononcés à Solance."
-  ],
-  [
-   "p",
-   "Une tradition tardive affirme qu’elle fut consacrée à la défense du droit de toute personne accusée à être entendue. Les actes retrouvés ne permettent pas de déterminer si cette charge faisait réellement partie de sa consécration. Les porteurs ultérieurs sont mal connus. Certaines branches d’Aelys et de Varkhan souhaiteraient obtenir l’honneur de sa garde, en raison de leur rôle dans l’histoire de la Charte."
-  ],
-  [
-   "h",
-   "La Lampe des Cendres"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée brunie, portant un petit cercle ouvert de cuivre ; lumière dorée."
-  ],
-  [
-   "p",
-   "La légende attribue sa garde à la chevalière Maëra des Veilleurs, qui protégea un refuge d’Orvane durant les Guerres de la Révélation. Les archives de 369 attestent qu’une lame ainsi nommée fut déposée auprès d’une communauté chargée d’accueillir les pèlerins de plusieurs traditions. Les gardiens de cette communauté devaient se concerter avant d’en autoriser le transfert."
-  ],
-  [
-   "p",
-   "Le nom de la lame demeure associé aux descendants de ceux qui trouvèrent refuge pendant la Croisade des Cendres. Les héritiers des anciens croisés et les gardiens des sanctuaires en donnent des lectures différentes. On ignore si les conditions originelles de sa garde sont toujours applicables, et quels actes subsistent dans les archives des familles concernées."
-  ],
-  [
-   "h",
-   "L’Étoile des Profondeurs"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée graphite marquée de six points irréguliers ; lumière verte aux nuances froides."
-  ],
-  [
-   "p",
-   "Des registres de Kareth mentionnent une lame étudiée au cours du règne de Liora III. Ses chercheurs auraient relevé sur son noyau des signes semblables à ceux d’une porte encore muette. Le chevalier Talan de l’Aube fut autorisé à accompagner des travaux sous certaines conditions de garde et de publication."
-  ],
-  [
-   "p",
-   "Une partie des relevés fut confiée à des archivistes de plusieurs mondes. Le récit le plus répandu veut que l’objet ait été emporté lors d’une expédition antérieure au réveil des confins de 479. Ce que devinrent la lame et ses archives reste discuté. Les chercheurs de Kareth continuent de rechercher les textes qui permettraient d’identifier la relique."
-  ],
-  [
-   "h",
-   "Le Serment du Guet"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée noire à garnitures d’acier clair, marquée d’une tour gravée ; lumière rouge orangé."
-  ],
-  [
-   "p",
-   "Les chroniques de Veyr associent cette lame à la branche du Pont, dont les loyautés se divisèrent sous Maurel III. Un acte de 267 mentionne un chevalier nommé Daros, qui avait accepté la protection d’un groupe de vassaux dont plusieurs soutenaient la Révolte des Bannières. Les récits divergent sur la manière dont il remplit sa charge et sur l’identité de son successeur."
-  ],
-  [
-   "p",
-   "Les descendants des deux camps célèbrent parfois Daros pour des raisons opposées. Certains affirment qu’il demeura loyal à la couronne ; d’autres qu’il refusa d’abandonner ses protégés. La lame est devenue le symbole de cette dispute. Un témoignage contemporain ou un acte d’engagement pourrait modifier le sens que les générations suivantes ont attribué à sa mémoire."
-  ],
-  [
-   "h",
-   "Les Sept Silences"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée de métal sombre, sept encoches peu profondes ; lumière violette."
-  ],
-  [
-   "p",
-   "Cette lame figure dans un inventaire de Noxar antérieur à la Nuit des Sceaux brisés. Les listes de témoins ne permettent pas de déterminer si son porteur participa aux engagements contestés de 412. Les documents dressés lors de la dispersion de la Maison donnent plusieurs versions de sa transmission : dépôt auprès d’un protecteur, restitution à un chapitre ou disparition des inventaires."
-  ],
-  [
-   "p",
-   "Ses héritiers pourraient voir dans sa redécouverte une occasion de faire réexaminer les anciens jugements. Ceux qui dénoncent cette ambition rappellent qu’une relique retrouvée ne suffit pas à établir l’innocence d’une personne. Les hérauts souhaitent avant tout retrouver les actes qui permettront de distinguer la mémoire d’une famille de la responsabilité de ses membres."
-  ],
-  [
-   "h",
-   "L’Orée des mondes"
-  ],
-  [
-   "p",
-   "Aspect décrit : poignée cuivrée à cercle ouvert ; lumière blanche légèrement bleutée."
-  ],
-  [
-   "p",
-   "Elle apparaît dans les archives d’une compagnie d’Orvane au temps d’Ardan III, lors du réveil des confins. Sa première porteuse connue, Sélia des Horizons, aurait juré de remettre ses découvertes aux personnes qui avaient contribué à ses voyages selon les accords qu’elle avait acceptés. Plusieurs contrats de mécénat font référence à cet engagement."
-  ],
-  [
-   "p",
-   "Ses successeurs ont parfois revendiqué une tradition de service indépendante des grands chapitres. Les familles qui financèrent les explorations se disputent encore l’interprétation des anciens accords. Les archives publiques ne contiennent pas de déclaration récente établissant de manière incontestable l’identité du dépositaire actuel."
-  ],
-  [
-   "h",
-   "Les lames dont le nom reste à écrire"
-  ],
-  [
-   "p",
-   "Il ne faudrait pas croire que les reliques les plus glorieuses sont nécessairement les plus anciennes. Un objet nouvellement reconnu peut acquérir son importance par la conduite de ceux qui le porteront. Une lame longtemps demeurée sans nom peut devenir le symbole d’une Maison ou d’un engagement, si sa consécration est reconnue et si les événements qui l’entourent entrent dans la mémoire commune."
-  ],
-  [
-   "p",
-   "Les registres des hérauts ne sont pas clos. Ils conservent encore des feuillets vierges destinés aux lames découvertes, restaurées ou nouvellement consacrées. Le droit d’en attester la provenance et d’en reconnaître les conditions de garde doit être distingué des récits, quelque séduisants qu’ils soient, que les détenteurs racontent à leur sujet."
-  ],
-  [
-   "h",
-   "IX. Des héritages et des cérémonies"
-  ],
-  [
-   "h",
-   "Le registre de transmission"
-  ],
-  [
-   "p",
-   "Un héraut consigne le nom de la lame, ses signes distinctifs, les inscriptions connues, le dernier acte de garde et les noms de ses porteurs attestés. Les témoins peuvent déposer leurs récits, pourvu que leur nature soit clairement indiquée. Un objet dont l’origine est incertaine peut être enregistré comme tel. Il n’est pas nécessaire de lui inventer une illustre ascendance."
-  ],
-  [
-   "p",
-   "Lorsqu’un dépositaire souhaite transmettre sa lame, il fait connaître les conditions auxquelles il l’avait reçue. Le chapitre, la Maison, le sanctuaire ou toute autre autorité ayant des droits reconnus peut être invité à examiner l’acte. Le nouveau porteur accepte les engagements qui lui sont effectivement transmis. La garde d’une relique ne doit pas servir à lui imposer, sans son consentement, les dettes étrangères à cet acte."
-  ],
-  [
-   "p",
-   "Le dépositaire : « Je ne te remets pas mes victoires. Je ne te remets pas mes sceaux. Je te confie cette lame, son nom et la charge que nous avons nommée. »"
-  ],
-  [
-   "p",
-   "Le nouveau porteur : « Je reçois ce qui m’est confié. Que mes actes soient ajoutés aux tiens sans que les tiens soient attribués à mon nom. »"
-  ],
-  [
-   "p",
-   "Le héraut : « Que la lame traverse les générations et que chacune réponde de sa propre parole. »"
-  ],
-  [
-   "h",
-   "La dernière veille"
-  ],
-  [
-   "p",
-   "Lorsqu’un chevalier meurt, ses compagnons organisent parfois une veille au cours de laquelle sa lame demeure éteinte. Les sceaux personnels sont présentés séparément des insignes du chapitre. Ses engagements connus sont lus afin de distinguer ceux qui ont pris fin de ceux que d’autres pourraient accepter de reprendre. Les successeurs ne reçoivent pas d’emblée l’honneur du défunt."
-  ],
-  [
-   "p",
-   "Le défunt peut avoir désigné un dépositaire, un disciple ou un héritier. Cette volonté doit être examinée à la lumière des conditions de garde de la lame et des droits reconnus. La famille peut conserver une relique en attendant qu’un porteur soit investi ; un chapitre peut solliciter sa restitution ; plusieurs prétendants peuvent proposer de se conformer aux engagements historiques attachés à l’objet."
-  ],
-  [
-   "p",
-   "« La lumière s’est retirée de cette main. Qu’elle demeure dans les actes dont nous gardons mémoire. »"
-  ],
-  [
-   "p",
-   "Les ménestrels de la Guilde des Arts recueillent ces récits. Une complainte peut immortaliser un sacrifice, rappeler une promesse oubliée ou faire renaître l’intérêt pour une lame que l’on croyait perdue. Leur œuvre n’est pas un jugement sur les droits de garde, mais elle peut conduire ceux qui les détiennent à rendre compte publiquement de leurs choix."
-  ],
-  [
-   "h",
-   "Feuillet du registre des lames"
-  ],
-  [
-   "p",
-   "Nom de la lame :"
-  ],
-  [
-   "p",
-   "Signes distinctifs et inscriptions :"
-  ],
-  [
-   "p",
-   "Provenance attestée ou supposée :"
-  ],
-  [
-   "p",
-   "Acte de consécration et conditions de garde :"
-  ],
-  [
-   "p",
-   "Liste des porteurs et dates de transmission :"
-  ],
-  [
-   "p",
-   "Dépositaire ou porteur reconnu :"
-  ],
-  [
-   "p",
-   "Serments associés :"
-  ],
-  [
-   "p",
-   "Témoins et actes conservés :"
-  ],
-  [
-   "p",
-   "Hauts faits, traditions et complaintes :"
-  ],
-  [
-   "p",
-   "Prétentions ou litiges non résolus :"
-  ],
-  [
-   "p",
-   "Ce feuillet accompagne les actes de transmission et peut être enrichi par les hérauts au fil des générations. Il distingue toujours les droits établis des témoignages et des légendes."
-  ],
-  [
-   "h",
-   "X. L’an 612 — Les lames et la couronne"
-  ],
-  [
-   "p",
-   "À Solance, les discussions sur les sanctuaires et les nouveaux passages ravivent des controverses anciennes. Les maîtres du Reliquaire souhaitent que les reliques retrouvées soient protégées de la convoitise. Les Veilleurs réclament le respect des communautés et des voyageurs. L’Aube veut faire reconnaître les conditions d’étude des découvertes. Les guildes négocient les ressources et les moyens nécessaires aux recherches ; les seigneurs proposent leurs protections, parfois en échange de droits considérables."
-  ],
-  [
-   "p",
-   "La question de l’investiture n’est pas moins vive. Certains princes voudraient faire reconnaître davantage de chevaliers au service de leurs Maisons. Des maîtres s’inquiètent de voir la dignité devenir une simple récompense accordée à un officier fidèle. D’autres estiment que les ordres établis devraient accueillir plus largement les aspirants venus des nouvelles familles. Les chambres pourraient un jour être amenées à examiner les privilèges de la chevalerie, sans pouvoir trancher par un vote la vérité des doctrines."
-  ],
-  [
-   "p",
-   "Des héritiers de Noxar cherchent des témoins des transmissions anciennes. Des familles de Veyr et Meros discutent de la mémoire des chevaliers qui choisirent des fidélités opposées lors de la Révolte des Bannières. À Astréa et Orvane, les descendants des croisés et des protecteurs de pèlerins réclament encore des actes relatifs aux reliques disparues. Les savants de Kareth voudraient comprendre les signes que certaines lames partagent avec les portes."
-  ],
-  [
-   "p",
-   "Il se peut que de nouvelles lames soient découvertes au-delà des passages connus. Il se peut aussi que les anciens registres soient enrichis de témoignages que personne n’attendait. Nos trois grands Ordres ne sont pas les derniers que connaîtront les mondes, pas plus que nos six grandes Maisons ne sont les dernières qui porteront leurs armes à Solance."
-  ],
-  [
-   "h",
-   "Épilogue — La lame et le nom"
-  ],
-  [
-   "p",
-   "Je songe souvent au jeune chevalier que je vis recevoir une lame à Meros. J’ignore où ses engagements le conduiront, quels noms il protégera, quels serments il devra défendre et quel héritier écoutera un jour l’histoire de ses actes. Sa lame avait déjà traversé de nombreuses mains. Mais aucune de ces mains n’avait écrit sa vie à sa place."
-  ],
-  [
-   "p",
-   "Il est des hommes qui cherchent la chevalerie parce qu’ils rêvent de sa puissance. Il en est d’autres qui la cherchent parce qu’ils souhaitent servir une cause plus grande qu’eux. Les uns et les autres découvriront que la lumière ne distingue pas leurs intentions. Les hommes, eux, s’en souviendront. Et les ménestrels raconteront ce qu’ils auront fait de la charge qui leur fut confiée."
-  ],
-  [
-   "p",
-   "« Que ta lame ne soit jamais la seule chose qui éclaire ton nom. »"
-  ],
-  [
-   "p",
-   "Élias de Sève — Solance, an 612 de la Concorde"
-  ],
-  [
-   "h",
-   "Titres et usages dans l’Imperium d’Outreciel"
-  ],
-  [
-   "p",
-   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
-  ],
-  [
-   "p",
-   "Chevalier et Chevalière désignent la même dignité de mérite : les vœux, l’apprentissage, la reconnaissance et les droits de garde sont identiques. Les titres et fonctions ne sont pas conditionnés par le genre."
+  "slug": "monde-4",
+  "category": "monde",
+  "title": "Le Livre des Lames",
+  "body": [
+    [
+      "p",
+      "Des chevaliers, de leurs vœux et des reliques de l’Imperium"
+    ],
+    [
+      "p",
+      "Par Élias de Sève, maître chroniqueur de la Guilde des Arts"
+    ],
+    [
+      "p",
+      "Archives de Solance — An 612 de la Concorde"
+    ],
+    [
+      "p",
+      "« N’interroge pas la lumière d’une lame sur l’honneur de celui qui la porte. Elle brille aussi bien dans la main du traître que dans celle du juste. »"
+    ],
+    [
+      "h",
+      "Prologue — La main qui reçoit"
+    ],
+    [
+      "p",
+      "Lors d’une visite à Meros, j’assistai à la transmission d’une lame dont le dernier porteur venait de rendre le Souffle. Le seigneur des lieux avait fait dresser une longue table, sur laquelle reposaient les sceaux du défunt, son armure et les armes de sa famille. À côté de ces richesses se trouvait un objet que nul ne touchait : une poignée de métal sombre, marquée par l’usure de plusieurs générations. Aucun ornement ne révélait ce qui la distinguait de tant d’autres objets conservés dans les trésors des Maisons."
+    ],
+    [
+      "p",
+      "Lorsque vint l’heure de la cérémonie, le jeune homme qui devait la recevoir se présenta sans manteau ni insigne. Il ne descendait pas du chevalier défunt. Il avait servi sous ses ordres, l’avait accompagné sur des mondes éloignés et avait reçu de lui un enseignement que la famille ne pouvait transmettre par son seul nom. Le maître de son chapitre lui demanda de réciter les engagements du dernier porteur. Puis il lui demanda lesquels il était disposé à reprendre. Il ne lui demanda jamais s’il se croyait digne de son ancêtre."
+    ],
+    [
+      "p",
+      "Le jeune homme répondit que la lame ne serait pas la preuve de sa vertu, mais le rappel quotidien de ce qu’il lui restait à accomplir. Alors seulement on la lui confia. Lorsqu’elle s’éveilla, personne ne parla. Les hérauts inscrivirent un nom de plus dans leurs registres."
+    ],
+    [
+      "p",
+      "Ce jour-là, je compris pourquoi notre chevalerie a survécu aux siècles, aux querelles de foi et aux changements de souverains. Elle a donné à des hommes et à des femmes issus de toutes les conditions la possibilité de devenir les dépositaires d’une histoire plus ancienne qu’eux. Elle leur a aussi imposé une charge dont la grandeur n’a d’égale que la difficulté."
+    ],
+    [
+      "h",
+      "I. De la lumière et de la garde"
+    ],
+    [
+      "h",
+      "Les armes des Anciens"
+    ],
+    [
+      "p",
+      "Les plus anciennes lames connues remontent à une époque que les hérauts ne savent dater. Certaines furent retrouvées dans les chambres des portes ; d’autres étaient déjà conservées par des familles durant le Long Isolement. Leur métal, leurs inscriptions et les propriétés de leurs noyaux énergétiques diffèrent parfois considérablement. Il n’existe aucun témoignage incontestable de leur fabrication originelle."
+    ],
+    [
+      "p",
+      "Les savants étudient depuis longtemps la relation entre ces objets, la Nacre noire et les champs qui leur sont associés. Ils savent restaurer certaines pièces, entretenir des mécanismes et expliquer une partie des phénomènes qu’ils observent. Ils n’ont pas pour autant établi l’origine de toutes les lames anciennes ni démontré que leur éveil relève d’une intervention divine. Les ateliers les plus réputés se disputent encore la possibilité de reproduire intégralement certains modèles des Anciens. La communion de la Lame désigne l’imprégnation corporelle en Érébium nécessaire à la concordance du porteur et du champ de son armure. Elle demeure réservée aux chevaliers régulièrement investis, sous la responsabilité d’un chapitre habilité et pour cet usage. Elle se distingue de la consommation industrielle des portes. La marque noire des lèvres, dite Baiser de l’Abîme, caractérise l’imprégnation ; elle n’établit à elle seule ni une faute ni une dignité. Voir le Livre des Ordres secrets."
+    ],
+    [
+      "p",
+      "Pour les disciples de Naëra, la lame est une charge confiée à son porteur. Pour les héritiers d’Éren, elle est une épreuve de discernement. Pour ceux d’Ilyr, elle représente aussi un témoignage du savoir que l’humanité pourrait un jour retrouver. Les trois traditions s’accordent sur un point : une lame consacrée ne doit pas être réduite à sa valeur marchande."
+    ],
+    [
+      "h",
+      "Le champ chevaleresque"
+    ],
+    [
+      "p",
+      "Il convient de distinguer deux protections. Le bouclier nobiliaire, ouvrage des techniques ordinaires de l’Imperium, se porte à la ceinture ou au poignet des nobles de lignage, de titre ou de mérite. Il arrête les projectiles et les impacts trop rapides ; une lame adaptée peut franchir son champ. Il ne demande pas la communion. Les protections énergétiques consacrées que portent les chevaliers ont, quant à elles, bouleversé l’histoire des conflits entre les mondes. Le champ qui entoure leur armure arrête les projectiles conventionnels ; seule une lame énergétique peut traverser cette protection. Les armes conventionnelles n’ont donc pas, dans la fiction, la même portée contre un porteur de champ actif que contre un combattant dépourvu de protection énergétique. Le bouclier ordinaire ne confère toutefois aucun privilège sacré ou bonus de champion. Le champ doit néanmoins être entretenu et alimenté ; il ne rend pas son porteur immortel, omniscient ni exempt des périls du voyage."
+    ],
+    [
+      "p",
+      "Cette protection explique en partie la place singulière des chevaliers dans les guerres de l’Imperium. Un chevalier demeure incapable de gouverner à lui seul un monde, d’administrer tous ses passages, de nourrir sa population ou d’assurer la permanence d’une garnison. Les légions, les artisans, les passeurs et les intendants restent indispensables. Il n’est pas de victoire durable qui ne dépende que de l’éclat d’une lame."
+    ],
+    [
+      "p",
+      "La Grande Charte des Sceaux réserve le port de ces armures consacrées aux chevaliers reconnus. Une lame nobiliaire ordinaire, même énergétique, n’est pas une lame consacrée. Le privilège nobiliaire ne confère ni la garde d’une relique ni la communion de la Lame. La possession matérielle d’un équipement ne suffit donc pas à établir une dignité. Le porteur doit pouvoir faire reconnaître son investiture, ses engagements et le droit de garde qu’il exerce sur sa lame. Des controverses subsistent sur les autorités habilitées à procéder à certaines investitures ; elles font l’objet de débats entre chapitres, juristes et Maisons."
+    ],
+    [
+      "h",
+      "La consécration"
+    ],
+    [
+      "p",
+      "Il faut distinguer l’éveil d’une lame, qui relève de ses propriétés, de sa consécration, qui relève de la parole des hommes. Une lame peut éclairer la nuit sans que son détenteur ait reçu l’adoubement. Inversement, un chevalier dont la lame a été perdue ne cesse pas nécessairement d’être chevalier. Les hérauts distinguent le titre, la qualité de dépositaire et l’objet qui lui est confié."
+    ],
+    [
+      "p",
+      "La consécration inscrit une lame dans la mémoire commune. On lui donne un nom, on consigne ses signes distinctifs et l’on déclare les conditions de sa garde. Les traditions reconnaissent parfois un lien avec un sanctuaire, un Ordre ou une famille. Ce lien ne confère pas d’emblée au premier héritier venu le droit de la porter. Les accords de transmission, le jugement des autorités compétentes et les serments du nouveau porteur sont autant de choses que les dépositaires doivent examiner."
+    ],
+    [
+      "p",
+      "La découverte d’une lame inconnue constitue ainsi un événement considérable. Le voyageur qui l’a trouvée peut souhaiter la conserver ; le mécène qui a payé l’expédition peut invoquer ses accords ; le sanctuaire d’où elle provient peut demander sa restitution ; un chapitre peut proposer d’en assurer la garde ; un savant peut réclamer le droit de l’étudier. Les querelles les plus difficiles ne concernent pas toujours le prix d’une relique, mais la question de savoir qui peut engager son avenir."
+    ],
+    [
+      "h",
+      "II. Les chemins de la chevalerie"
+    ],
+    [
+      "h",
+      "De la naissance à l’investiture"
+    ],
+    [
+      "p",
+      "Ni l’or, ni le sang, ni le rang ne suffisent à faire un chevalier. Un héritier ducal peut grandir au milieu des lames et ne jamais être adoubé. Un artisan, une fille de cultivateurs ou un voyageur sans fortune peut recevoir l’enseignement d’un chapitre, accomplir les épreuves demandées et devenir chevalier. Ce chemin n’exige pas l’abandon de son nom ni de son appartenance à une Maison. L’adoubement ouvre une noblesse personnelle de mérite, cumulable avec la noblesse de lignage et de titre. Ses descendants ne reçoivent pas cette noblesse par sa seule investiture. Un anoblissement impérial peut également reconnaître le mérite personnel, sans adouber ni confier de lame consacrée."
+    ],
+    [
+      "p",
+      "Le premier devoir de celui qui aspire à la lame est de trouver un maître disposé à l’instruire. Le maître présente les usages de sa tradition et les charges qu’il accepte de transmettre. Les novices peuvent servir un chevalier reconnu, accompagner des voyageurs, apprendre l’histoire des Ordres, étudier les Écritures et rendre des services à leur communauté. Tous les chapitres n’emploient pas les mêmes titres. Le nom de novice désigne généralement le début de l’apprentissage ; celui d’écuyer désigne souvent celui qui assiste un chevalier et se prépare à l’investiture."
+    ],
+    [
+      "p",
+      "Le chevalier n’est pas seulement jugé sur son adresse. Il doit pouvoir rendre compte de sa conduite, distinguer une promesse d’une simple déclaration d’intention et comprendre les conséquences de ses engagements. Un maître peut choisir de différer l’investiture s’il estime que son disciple n’est pas encore prêt ; le disciple peut demander que son parcours soit examiné par un autre chapitre."
+    ],
+    [
+      "p",
+      "La dignité de chevalier ouvre le droit de porter l’armure énergétique consacrée et la lame sacrée reconnue selon les conditions de son investiture. Sans communion, le chevalier conserve sa dignité et son privilège nobiliaire ordinaire, mais non le champ sacré. Les charges de maître, de commandeur ou de grand maître appartiennent ensuite aux usages des différents Ordres. Elles n’équivalent pas aux titres féodaux. Un grand maître sans domaine ne devient pas duc, et un duc qui porte une lame n’obtient pas de ce seul fait le commandement d’un chapitre."
+    ],
+    [
+      "h",
+      "La condition de l’écuyer"
+    ],
+    [
+      "p",
+      "On aurait tort de croire que l’écuyer n’existe que dans l’attente de son adoubement. Il est souvent le messager du maître, son témoin, le gardien de ses archives ou celui qui veille aux conditions de ses voyages. Certains écuyers deviennent des spécialistes des reliques, des diplomates ou des intendants de chapitre sans jamais solliciter la dignité de chevalier. Leur valeur n’est pas mesurée au nombre de combats qu’ils ont traversés."
+    ],
+    [
+      "p",
+      "Le lien de maître à disciple repose sur un engagement réciproque. Le novice doit respecter les termes de son apprentissage ; son maître s’engage à lui transmettre le savoir convenu et à lui rendre compte de ses progrès. Les Veilleurs rappellent volontiers que nul ne reçoit la conscience de celui qu’il accueille. Un écuyer qui quitte son maître n’est pas nécessairement un parjure : il faut examiner ce qu’il avait réellement juré."
+    ],
+    [
+      "h",
+      "L’adoubement"
+    ],
+    [
+      "p",
+      "La cérémonie commune commence généralement par une veille au cours de laquelle l’aspirant relit ses engagements. Le lendemain, il se présente devant le maître, les témoins et, s’il en possède, les représentants de sa Maison. La lame demeure éteinte. Les sceaux personnels de l’aspirant ne sont pas confondus avec les insignes de l’Ordre."
+    ],
+    [
+      "p",
+      "Le maître : « Quel nom souhaites-tu porter devant ceux auxquels tu offriras ta protection ? »"
+    ],
+    [
+      "p",
+      "L’aspirant : « Je porte le nom de [nom]. Je ne demande pas à cette lame de le rendre plus grand que mes actes. »"
+    ],
+    [
+      "p",
+      "Le maître : « Sais-tu ce qui te sera confié, et ce que tu ne pourras appeler tien sans en répondre ? »"
+    ],
+    [
+      "p",
+      "L’aspirant : « Je reçois une charge. Je respecterai les vœux que je prononce et les engagements auxquels je consens devant ces témoins. »"
+    ],
+    [
+      "p",
+      "Les vœux propres à l’Ordre sont alors prononcés. Si une lame lui est confiée, le maître rappelle son nom, sa provenance connue et les termes de sa garde. L’aspirant accepte ces termes ; les témoins les reconnaissent. La lame peut alors être éveillée en signe de transmission. Le héraut inscrit l’investiture au registre."
+    ],
+    [
+      "p",
+      "Le maître : « Relève-toi, chevalier. La lame ne te dispense désormais d’aucun devoir. Elle te donne une raison de ne jamais oublier ceux que tu as choisis. »"
+    ],
+    [
+      "p",
+      "Les proches peuvent célébrer cette dignité par une réception, une œuvre ou un don au chapitre. Aucune distinction n’est due au seul faste de la cérémonie. Un adoubement prononcé dans un refuge des confins peut valoir autant qu’une investiture célébrée devant la cour de Solance."
+    ],
+    [
+      "h",
+      "III. L’Ordre du Reliquaire"
+    ],
+    [
+      "p",
+      "Insigne : cercle ouvert traversé d’une lame verticale. Couleurs : ivoire et or. Chapitre historique : Astréa."
+    ],
+    [
+      "p",
+      "« Garder sans posséder. Servir sans oublier. »"
+    ],
+    [
+      "h",
+      "La fondation et la mémoire"
+    ],
+    [
+      "p",
+      "Le Reliquaire se réclame de la Première Parole de Naëra. Ses premiers chevaliers auraient protégé les sanctuaires et les délégations au cours du siècle des serments, lorsque l’Imperium reconnut les premières traditions chevaleresques. L’Ordre conserve des inventaires de lames, des actes de garde et des témoignages relatifs aux vestiges des Anciens. Ses commanderies sont aussi des lieux d’accueil et de transmission."
+    ],
+    [
+      "p",
+      "Sous Maurel Ier Varkhan, puis Maurel II, les gardiens obtinrent la protection de plusieurs familles influentes. Le mariage d’Elric Varkhan et d’Aéliane Aelys en 109 contribua à rapprocher certaines branches de Veyr des sanctuaires d’Astréa. Ces liens historiques ne rendent pas le Reliquaire vassal de l’une ou l’autre Maison. Les commanderies peuvent conclure des accords de protection avec les seigneurs dont elles occupent les terres."
+    ],
+    [
+      "p",
+      "Durant les Guerres de la Révélation, plusieurs chapitres soutinrent la Croisade des Reliques. D’autres chevaliers refusèrent de rompre les serments qu’ils avaient prêtés à des communautés d’une autre confession. Les témoignages de ces divisions sont conservés à Astréa, parfois au grand déplaisir des familles qui souhaitent que leur tradition soit présentée comme unanimement fidèle."
+    ],
+    [
+      "h",
+      "Les quatre vœux de la garde"
+    ],
+    [
+      "p",
+      "Premier vœu — « Je préserverai ce qui m’est confié et ne le livrerai pas par convoitise, négligence ou crainte. »"
+    ],
+    [
+      "p",
+      "Deuxième vœu — « Je respecterai les engagements dont j’ai accepté la charge et demanderai à être relevé de ceux que je ne puis honnêtement tenir. »"
+    ],
+    [
+      "p",
+      "Troisième vœu — « Je protégerai ceux dont j’ai reçu la garde, sans faire de leur dépendance le moyen de ma propre grandeur. »"
+    ],
+    [
+      "p",
+      "Quatrième vœu — « Je rendrai compte de mes actes devant mes pairs et transmettrai à d’autres ce que je n’ai reçu que pour un temps. »"
+    ],
+    [
+      "h",
+      "Les commanderies"
+    ],
+    [
+      "p",
+      "Le novice du Reliquaire reçoit une instruction sur l’histoire des objets sacrés, la tenue des registres, les serments et les coutumes des sanctuaires. Il apprend à distinguer le respect dû à la relique de l’intérêt particulier de son détenteur. Les commanderies confient à leurs chevaliers des missions de garde, de médiation, de restitution ou de protection de pèlerins."
+    ],
+    [
+      "p",
+      "Le commandeur tient les inventaires et répond des engagements pris par son établissement. Les maîtres des commanderies délèguent certains des leurs au chapitre d’Astréa, où sont discutés les grands différends. La dignité du grand maître s’exerce sur les affaires de l’Ordre, dans le cadre des engagements reconnus par ses chapitres ; elle ne confère aucun pouvoir de légiférer sur l’ensemble de l’Imperium."
+    ],
+    [
+      "h",
+      "Les querelles du Reliquaire"
+    ],
+    [
+      "p",
+      "Les Gardiens de la Charge, proches de ceux qui défendirent les barons lors de la révolte contre Maurel III, considèrent qu’un titre ne dispense jamais son titulaire de répondre de ses manquements. Les Gardiens du Rang insistent sur la continuité des autorités reconnues et sur la nécessité d’éviter que chacun se fasse juge de son seigneur."
+    ],
+    [
+      "p",
+      "Le différend prend une forme particulièrement vive lorsque des savants demandent l’accès à une relique. Le Livre des Serments ordonne de ne pas livrer au premier venu ce que l’on a juré de préserver, mais condamne également la convoitise dissimulée sous le nom du sacré. Des chevaliers peuvent donc soutenir une étude commune au nom du même texte que leurs frères invoquent pour la refuser."
+    ],
+    [
+      "p",
+      "Les héritiers des croisades souhaitent faire réexaminer certains actes de garde conclus après 369. Les plus conciliants préfèrent des accords entre chapitres et sanctuaires. Le Reliquaire a besoin de juristes, de mécènes, de savants et de ménestrels autant que de chevaliers. Il dépend des communautés auxquelles il a offert sa parole."
+    ],
+    [
+      "h",
+      "IV. L’Ordre des Veilleurs"
+    ],
+    [
+      "p",
+      "Insigne : étoile au-dessus d’une porte ouverte. Couleurs : argent et bleu nuit. Chapitres : refuges et sanctuaires de plusieurs mondes."
+    ],
+    [
+      "p",
+      "« La lame obéit à la conscience. La conscience répond de ses actes. »"
+    ],
+    [
+      "h",
+      "Les compagnons de la route"
+    ],
+    [
+      "p",
+      "Les Veilleurs attribuent leur vocation à l’enseignement d’Éren. Ils rappellent l’épisode de la Porte close, lorsque le prophète refusa de confondre l’accès à un sanctuaire avec l’accès au Souffle. Les traditions de l’Ordre font remonter leurs premiers refuges aux années qui suivirent la fondation de l’Imperium. Des voyageurs y trouvèrent des lits, des témoins, des maîtres et parfois des protecteurs."
+    ],
+    [
+      "p",
+      "Les Veilleurs accueillirent des novices de toutes conditions. Cette ouverture suscita l’admiration de certains seigneurs et l’inquiétude d’autres. Plusieurs chapitres prirent part aux médiations lors de la Révolte des Bannières. Lorsque les guerres de la Révélation éclatèrent, ils se divisèrent sur la conduite à tenir. Certains choisirent la négociation, d’autres défendirent les refuges auxquels ils avaient juré protection. Ils conservent les noms de frères et de sœurs qui durent répondre de choix difficiles devant leurs propres maîtres."
+    ],
+    [
+      "h",
+      "Les quatre vœux de la veille"
+    ],
+    [
+      "p",
+      "Premier vœu — « Je ne confondrai pas l’obéissance avec le renoncement à mon jugement. »"
+    ],
+    [
+      "p",
+      "Deuxième vœu — « J’accueillerai celui qui cherche refuge selon les engagements que j’ai pris et ne lui demanderai pas d’abandonner sa conscience pour être entendu. »"
+    ],
+    [
+      "p",
+      "Troisième vœu — « Je rechercherai la concorde sans promettre une paix que je ne suis pas disposé à défendre. »"
+    ],
+    [
+      "p",
+      "Quatrième vœu — « Je répondrai de mes refus comme de mes consentements, et n’invoquerai pas ma foi pour me soustraire aux conséquences de mes actes. »"
+    ],
+    [
+      "h",
+      "Les refuges et les maîtres"
+    ],
+    [
+      "p",
+      "Le chemin de l’écuyer des Veilleurs est fait de voyages, d’écoute et de service. Il peut être invité à recueillir des témoignages, à accueillir des étrangers, à accompagner une délégation ou à rapprocher des familles dont les intérêts divergent. Ses maîtres recherchent moins la récitation parfaite des Veilles d’Éren que la capacité d’en discuter les contradictions apparentes."
+    ],
+    [
+      "p",
+      "L’Ordre est constitué de chapitres dont l’autorité repose sur la reconnaissance de leurs maîtres. Les représentants se réunissent lorsqu’une question touche plusieurs refuges. Aucun chevalier ne peut décider seul qu’un autre est relevé de tous ses engagements au seul motif qu’il invoque la liberté de conscience."
+    ],
+    [
+      "h",
+      "Les Hospitaliers et les Libre-Consciences"
+    ],
+    [
+      "p",
+      "Les Hospitaliers de la Veille mettent l’accent sur l’accueil, les médiations et la défense des communautés vulnérables. Ils cherchent des accords durables avec les Maisons et les corporations, y compris celles qui professent une autre foi. Les Libre-Consciences s’interrogent plus volontiers sur la légitimité des autorités et sur les conditions auxquelles un chevalier peut refuser un ordre."
+    ],
+    [
+      "p",
+      "Les deux traditions se reconnaissent dans l’Ordre, mais divergent parfois sur la réponse à apporter à une injonction injuste. Les Hospitaliers privilégient les voies de réparation et les engagements réciproques. Les Libre-Consciences soutiennent que certaines décisions ne peuvent attendre la conclusion d’un jugement. Les uns comme les autres doivent ensuite rendre compte de leurs actes."
+    ],
+    [
+      "p",
+      "Lorsqu’un seigneur accueille un Veilleur à sa cour, il peut trouver en lui un protecteur précieux et un médiateur respecté. Il doit aussi accepter la possibilité d’un désaccord. Le Veilleur ne peut toutefois prétendre à une indépendance absolue tout en exigeant sans contrepartie la protection, les ressources et les privilèges du seigneur."
+    ],
+    [
+      "h",
+      "V. L’Ordre de l’Aube"
+    ],
+    [
+      "p",
+      "Insigne : soleil levant derrière une lame inclinée. Couleurs : cuivre et blanc. Chapitres : écoles et comptoirs des mondes savants et des confins."
+    ],
+    [
+      "p",
+      "« Ce que nous découvrons, nous devrons en répondre. »"
+    ],
+    [
+      "h",
+      "Les chevaliers du devenir"
+    ],
+    [
+      "p",
+      "L’Aube est la plus récente des trois grandes traditions chevaleresques. Si les premières compagnies d’exploration comprenaient déjà des porteurs de lames, les disciples d’Ilyr donnèrent à leur vocation une forme nouvelle au cours des siècles qui précédèrent les guerres de la Révélation. Ils ne voulaient plus seulement protéger les lieux retrouvés ; ils entendaient en comprendre la signification et transmettre leurs découvertes."
+    ],
+    [
+      "p",
+      "Les cours de Kareth et d’Orvane furent particulièrement favorables à cette entreprise. La coopération entre savants et navigateurs, dont témoignent les lignages issus de l’union de Véra Kryos et d’Astan Ordan en 187, permit l’établissement de refuges et d’écoles au-delà des passages les mieux connus. Les héritiers d’Ilyr y trouvèrent des maîtres, des mécènes et des compagnons. Le règne de Liora II Kryos favorisa leurs recherches, tout en révélant l’ampleur de leurs désaccords avec certains gardiens d’Astréa."
+    ],
+    [
+      "p",
+      "Pendant les croisades, les chevaliers de l’Aube connurent leurs propres divisions. Plusieurs défendirent les chercheurs dont ils avaient accepté la protection. D’autres estimèrent que les conditions d’étude d’une relique devaient être renégociées avant toute entreprise. Les héritiers de ces querelles discutent encore du moment où la curiosité devient convoitise."
+    ],
+    [
+      "h",
+      "Les quatre vœux de l’Aube"
+    ],
+    [
+      "p",
+      "Premier vœu — « Je ne ferai pas de mon ignorance une raison de condamner ce que je ne comprends pas. »"
+    ],
+    [
+      "p",
+      "Deuxième vœu — « Je protégerai ceux dont j’aurai accepté la garde et respecterai les engagements qui rendent nos découvertes possibles. »"
+    ],
+    [
+      "p",
+      "Troisième vœu — « Je ne confondrai ni le droit d’étudier avec celui de posséder, ni le pouvoir de transformer avec celui de contraindre. »"
+    ],
+    [
+      "p",
+      "Quatrième vœu — « Je transmettrai le savoir que j’aurai reçu selon les engagements convenus et répondrai de l’usage que j’en aurai fait. »"
+    ],
+    [
+      "h",
+      "Les maisons du seuil"
+    ],
+    [
+      "p",
+      "Les écuyers de l’Aube étudient les archives, les récits de voyage, les traditions des Anciens et les termes des accords conclus entre chercheurs et mécènes. Ils accompagnent des missions lorsque leurs maîtres jugent leur préparation suffisante. Ils apprennent que la découverte d’un monde n’est pas un acte solitaire : les artisans, les passeurs, les cartographes, les interprètes et les gens qui les accueillent ont eux aussi une histoire."
+    ],
+    [
+      "p",
+      "Les maisons du seuil, comme les Ascendants nomment certains de leurs chapitres, réunissent chevaliers et compagnons de savoir. Les chercheurs qui les fréquentent ne reçoivent pas pour autant l’investiture. Les maîtres des chapitres peuvent confier à des chevaliers la conduite d’une mission ou la protection d’un établissement, sans se substituer à la Guilde des Sciences lorsqu’il s’agit de reconnaître la validité d’une découverte."
+    ],
+    [
+      "h",
+      "Les Héritiers de l’Ouvrage et les Transfigurés"
+    ],
+    [
+      "p",
+      "Les premiers enseignent que la connaissance doit servir les communautés auxquelles elle est transmise. Ils s’associent volontiers aux artisans et aux maîtres d’école. Les Transfigurés recherchent un dépassement plus radical de la condition humaine ; leurs frères leur demandent souvent quelles limites ils entendent respecter. Tous peuvent invoquer Ilyr, mais nul n’a reçu de lui un droit de décider à la place de ceux que ses recherches pourraient concerner."
+    ],
+    [
+      "p",
+      "Le réveil des confins, depuis l’an 479, a renouvelé la puissance de l’Ordre. Les mécènes se disputent le concours de ses chevaliers. Des seigneurs voudraient réserver les nouvelles découvertes à leurs domaines ; les chapitres réclament des accords qui préservent leurs obligations de transmission. Chaque expédition peut devenir l’occasion de rappeler ce qui sépare la garde d’une porte de la propriété de ce qui se trouve au-delà."
+    ],
+    [
+      "h",
+      "V bis. L’Ordre du Seuil"
+    ],
+    [
+      "p",
+      "Insigne : deux anneaux d’argent reliés par une lame verticale. Couleurs : bleu nuit, argent et nacre irisée. Devise : « Nulle bannière au-delà du serment. »"
+    ],
+    [
+      "h",
+      "La garde des chemins"
+    ],
+    [
+      "p",
+      "Les guerres des clefs enseignèrent aux mondes qu’un seigneur maître d’une arche pouvait tenir des peuples entiers à sa merci. Après la guerre des Trois Portes, les gardiens de plusieurs seuils conclurent un pacte de protection commun. En 271, la Grande Charte confirma la neutralité des passages et la garde exclusive confiée à la Guilde des Passeurs. Les chevaliers du Seuil furent chargés de défendre cette liberté contre toute prétention féodale."
+    ],
+    [
+      "p",
+      "Leur grand maître reçoit sa charge du chapitre, non d’un duc. L’Ordre protège la Guilde, ses arches, ses réserves et ses sanctuaires. Il ne dispose pas de souveraineté sur les planètes et ne prête pas ses lames aux campagnes des Maisons. Ses chevaliers ne sont pas invincibles ; leur protection tient à leurs moyens, à leurs serments et au droit commun qui interdit l’appropriation des seuils."
+    ],
+    [
+      "h",
+      "Les quatre vœux"
+    ],
+    [
+      "p",
+      "Premier vœu — Je garderai le seuil sans le revendiquer. Deuxième vœu — Je ne vendrai pas la neutralité de ma lame. Troisième vœu — Je protégerai les voyageurs et les réserves confiées selon les mêmes droits. Quatrième vœu — Je répondrai de mes actes devant mes pairs et les lois de la Concorde."
+    ],
+    [
+      "h",
+      "Les Larmes des Anciens"
+    ],
+    [
+      "p",
+      "Les écuyers apprennent le silence des arches et les obligations de leur garde. Au cours de la Veille du Seuil, une parcelle d’Érébium, dite Nacre noire, est présentée devant une arche inactive. Les Passeurs nomment cette matière les Larmes des Anciens. Nul ne sait si les phénomènes qui accompagnent l’éveil des portes relèvent du Souffle ou d’un ouvrage oublié. L’Ordre accueille les différentes traditions de foi ; il ne proclame aucune révélation exclusive."
+    ],
+    [
+      "h",
+      "L’indépendance et ses limites"
+    ],
+    [
+      "p",
+      "Un chevalier du Seuil peut venir d’une Maison et en conserver le nom, mais ne reçoit aucun ordre militaire de celle-ci dans sa charge de garde. Les conflits de loyauté doivent être déclarés. La protection des portes n’autorise ni la confiscation des mines de Nacre ni l’imposition de tributs aux planètes. Les refus techniques de passage sont motivés selon les règles communes. Un seigneur qui traverse un domaine avec ses forces doit toujours obtenir les droits territoriaux nécessaires, indépendamment de l’autorisation des Passeurs."
+    ],
+    [
+      "h",
+      "VI. Les chevaliers hors des grands chapitres"
+    ],
+    [
+      "h",
+      "Les lames errantes"
+    ],
+    [
+      "p",
+      "Tout porteur reconnu d’une lame n’appartient pas nécessairement à l’un des trois grands Ordres. Certains chevaliers ont été relevés de leurs vœux par leur chapitre, puis ont choisi de servir d’autres causes. D’autres furent investis par une autorité reconnue selon des traditions anciennes et n’ont jamais prononcé les quatre vœux d’un des grands chapitres. On les nomme lames errantes, sans que ce nom désigne un ordre unique."
+    ],
+    [
+      "p",
+      "Un chevalier errant peut proposer sa protection à une communauté, accepter un contrat auprès d’une Maison, s’attacher à un sanctuaire ou accompagner des voyageurs. Il peut aussi rechercher un maître ou rejoindre un chapitre. Sa liberté n’efface ni ses dettes, ni ses serments antérieurs, ni les conditions de garde de sa lame. Une rupture d’engagement doit être examinée selon ses termes : le départ d’un Ordre n’est pas nécessairement une faute, et la fidélité proclamée n’en est pas nécessairement une garantie."
+    ],
+    [
+      "p",
+      "Les seigneurs apprécient parfois ces chevaliers parce qu’ils ne relèvent pas d’un grand chapitre susceptible de contester une décision. Les hérauts rappellent néanmoins que les droits d’investiture et de transmission d’une lame doivent pouvoir être établis. L’absence d’insigne ne constitue ni une preuve de liberté légitime, ni une preuve d’infamie."
+    ],
+    [
+      "h",
+      "Les chapitres nouveaux"
+    ],
+    [
+      "p",
+      "L’histoire de l’Imperium contient de nombreuses compagnies de chevaliers dont le nom a disparu, qui ont rejoint des Ordres plus vastes ou dont les derniers membres ont abandonné leurs insignes. Des chevaliers peuvent proposer une tradition nouvelle, rédiger des vœux communs, solliciter des protecteurs et demander la reconnaissance de leur chapitre. Une telle entreprise exige une discipline, une mémoire commune et des engagements que ses membres acceptent réellement de porter."
+    ],
+    [
+      "p",
+      "La création d’un chapitre ne confère pas d’elle-même le droit d’investir des chevaliers ni de consacrer toutes les lames qu’il recueille. Les autorités compétentes doivent reconnaître les prérogatives revendiquées. Les grands Ordres ne s’accordent pas toujours sur cette reconnaissance ; les chambres impériales peuvent être saisies lorsqu’il s’agit de dispositions communes à l’Imperium. Des traditions nouvelles pourraient un jour modifier l’équilibre que nous connaissons."
+    ],
+    [
+      "h",
+      "Le service d’une Maison"
+    ],
+    [
+      "p",
+      "Qu’il appartienne à un Ordre ou non, un chevalier peut offrir ses services à une Maison. Il peut devenir champion, protecteur, ambassadeur, maître d’armes ou conseiller. Certains reçoivent un domaine en récompense de leur service, à condition que l’acte d’investiture et les engagements féodaux le permettent. La dignité de chevalier ne dispense pas de réunir les compagnons et les allégeances nécessaires à la fondation ou à l’élévation d’une Maison."
+    ],
+    [
+      "p",
+      "Lorsqu’un seigneur accueille un chevalier, il est prudent de préciser le service attendu, les moyens qu’il lui fournira, le droit de retrait et les limites imposées par les vœux de son Ordre. Un maître d’Ordre peut offrir son accord sur les conditions de cette mission. Un héraut peut en conserver la trace. Celui qui exige une fidélité sans limite et celui qui la promet sans mesurer ce qu’elle signifie préparent souvent une querelle dont leurs successeurs devront répondre."
+    ],
+    [
+      "h",
+      "VII. Les grandes querelles de la chevalerie"
+    ],
+    [
+      "h",
+      "Les trois fidélités"
+    ],
+    [
+      "p",
+      "La chevalerie connaît trois fidélités qui ne se confondent pas : celle envers les personnes auxquelles un service a été promis, celle envers les vœux du chapitre et celle envers les convictions que le chevalier reconnaît comme siennes. Il arrive que ces trois fidélités s’accordent. Il arrive aussi qu’une seule décision les oppose toutes."
+    ],
+    [
+      "p",
+      "Les registres recommandent de lire les engagements avant de juger ceux qui les ont prononcés. Un chevalier qui refuse un ordre peut avoir préservé un serment plus ancien ou plus précis ; il peut également avoir manqué à sa parole. Une conviction personnelle ne dispense pas de demander réparation lorsque d’autres personnes ont subi les conséquences d’un choix. À l’inverse, aucun seigneur ne possède la conscience de celui qui lui a juré service."
+    ],
+    [
+      "p",
+      "Les Ordres n’ont pas tous la même interprétation de ces conflits. Le Reliquaire interroge la nature de la charge reçue ; les Veilleurs examinent les conditions du consentement et du discernement ; l’Aube s’interroge aussi sur les conséquences du choix pour ceux auxquels une connaissance ou une protection a été promise. Les juristes de Solance rappellent que les dispositions reconnues des contrats et de la Charte doivent être prises en compte par-delà les convictions de chacun."
+    ],
+    [
+      "h",
+      "Le défi de la lame"
+    ],
+    [
+      "p",
+      "Il existe des tournois, des rencontres de chevalerie et des duels de champions. Les premiers permettent aux chevaliers de montrer leur discipline et de rencontrer d’autres traditions. Les seconds donnent parfois lieu à des engagements dont l’issue intéresse des seigneurs, des familles ou des institutions. Un défi ordinaire n’a pas les mêmes conséquences qu’un arbitrage accepté par les parties."
+    ],
+    [
+      "p",
+      "Lorsqu’un duel doit régler une querelle, les intéressés désignent les champions, les témoins, l’autorité chargée d’en constater l’issue et les conséquences exactes qu’ils acceptent. Un seigneur ne peut mettre en jeu ce qu’il n’a pas le droit de céder. Un vainqueur n’acquiert pas un fief par le seul fait d’avoir remporté un affrontement. Le transfert doit découler d’un engagement reconnu."
+    ],
+    [
+      "p",
+      "Un duel ne démontre pas à lui seul la vérité d’une accusation. Des traditions anciennes lui attribuent une valeur de jugement lorsque les parties consentent à s’en remettre à ses conséquences. D’autres s’y opposent, rappelant que le meilleur champion n’est pas nécessairement celui dont la parole est la plus juste. Les chambres et les juristes sont régulièrement invités à préciser la place de ces usages dans les affaires communes."
+    ],
+    [
+      "h",
+      "Les paroles du défi"
+    ],
+    [
+      "p",
+      "Le proposant : « Je demande que cette querelle soit soumise à nos champions selon les conditions que nous allons nommer. »"
+    ],
+    [
+      "p",
+      "L’autre partie : « J’entends cette demande. Je n’accepte que les conséquences auxquelles je consens devant les témoins. »"
+    ],
+    [
+      "p",
+      "Le témoin : « Que soient dits les noms, l’objet du différend et les engagements de chacun. Que nul ne prétende ensuite avoir gagné davantage que ce qui fut promis. »"
+    ],
+    [
+      "p",
+      "Les hérauts rappellent les conditions après la rencontre, constatent les engagements reconnus et recueillent les déclarations des parties. L’honneur du vaincu ne disparaît pas avec sa défaite. Il dépend notamment de la fidélité à la parole qu’il a donnée avant le défi."
+    ],
+    [
+      "h",
+      "Le chevalier déchu"
+    ],
+    [
+      "p",
+      "Un chapitre peut examiner les manquements d’un de ses membres. Les jugements qui concernent les droits d’une autre Maison, une dignité reconnue par l’Imperium ou des engagements étrangers à l’Ordre ne sauraient cependant être confondus avec une simple mesure de discipline interne. Le droit d’être entendu, consacré par la Grande Charte des Sceaux, demeure une protection contre les déchéances arbitraires."
+    ],
+    [
+      "p",
+      "Le retrait d’une charge de commandeur, la perte de sceaux d’honneur, la rupture d’un lien féodal et la restitution d’une lame sont des conséquences distinctes. Elles ne découlent pas nécessairement les unes des autres. Un chevalier peut perdre la garde d’une relique sans perdre sa dignité. Il peut être relevé de ses fonctions sans être reconnu parjure. Il peut aussi être déclaré indigne de porter l’armure et devoir remettre les objets dont il avait accepté la charge."
+    ],
+    [
+      "p",
+      "Les chemins de la réhabilitation ne sont pas fermés. Une réparation acceptée, un jugement révisé, une mission accomplie au service de ceux que le chevalier avait lésés ou une nouvelle investiture peuvent redonner un sens à sa vie. Les anciens sceaux ne lui sont pas rendus par la seule compassion de ses frères ; les autorités compétentes examinent ce que ses actes ont effectivement réparé."
+    ],
+    [
+      "h",
+      "VIII. Le registre des lames mémorables"
+    ],
+    [
+      "p",
+      "Les lames que je décris ici ne sont qu’une faible part de celles que l’Imperium a connues. Certaines appartiennent à des registres bien conservés ; d’autres ne subsistent que dans des copies anciennes. Les hérauts ne s’accordent pas toujours sur les inscriptions des poignées, ni même sur l’identité des derniers porteurs. J’ai donc distingué, autant que les archives le permettent, les transmissions attestées des traditions rapportées par les ménestrels. Aucun de ces récits ne constitue un acte de propriété."
+    ],
+    [
+      "h",
+      "L’Aube éternelle"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée de métal clair, anneau cuivré et fines inscriptions en spirale ; lumière blanche aux reflets ambrés."
+    ],
+    [
+      "p",
+      "Elle figure dans les registres d’un sanctuaire antérieur à la Concorde. Les premiers inventaires connus ne donnent pas de nom à son porteur. Sous Liora II, la chevalière Néria de l’Aube aurait obtenu le droit de l’emporter lors d’une mission d’étude en échange de l’engagement de publier ses relevés. Pendant les Guerres de la Révélation, les gardiens d’Astréa contestèrent ce droit et demandèrent sa restitution."
+    ],
+    [
+      "p",
+      "Les actes mentionnent ensuite Soran des Confins, qui participa aux médiations sous Ardan II. Plusieurs copies divergent sur le lieu où la lame fut confiée après sa mort. Les chapitres de l’Aube invoquent les engagements de Néria ; des gardiens du Reliquaire invoquent les inventaires plus anciens. La garde actuelle n’est pas établie dans les archives publiques de Solance."
+    ],
+    [
+      "h",
+      "La Veille de Meros"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée sombre et sobre, gravée d’un cerf à peine visible ; lumière bleu pâle."
+    ],
+    [
+      "p",
+      "Les chants de Meros associent la lame à la protection des villages durant la Guerre des Trois Portes. Le nom de la chevalière Dalia du Gué apparaît dans un acte de 209 qui reconnaît son engagement à accompagner des délégations de ravitaillement. Plus tard, Leor Valdrenn-du-Pont aurait reçu sa garde par un acte dont les clauses réservaient la transmission à un chevalier reconnu."
+    ],
+    [
+      "p",
+      "Les branches issues de Valdrenn et Varkhan conservent chacune des traditions relatives à cet objet. Il demeure un symbole de leurs parentés autant que de leurs anciennes divisions. Aucun inventaire public récent ne permet de désigner son porteur actuel. Les héritiers d’un même lignage pourraient donc rechercher ensemble ses traces ou soutenir des prétentions opposées."
+    ],
+    [
+      "h",
+      "La Dernière Parole"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée d’argent terni, une bague d’ivoire et une inscription dont la traduction demeure discutée ; lumière argentée."
+    ],
+    [
+      "p",
+      "Cette lame fut associée au nom de Maître Erval du Reliquaire, qui aurait assisté aux négociations précédant la Grande Charte des Sceaux. Les hérauts rapportent qu’il refusa de prendre parti sans avoir entendu les engagements des seigneurs et du souverain. Après la paix de 271, il aurait remis la lame à sa disciple Ania, accompagnée d’une copie des serments prononcés à Solance."
+    ],
+    [
+      "p",
+      "Une tradition tardive affirme qu’elle fut consacrée à la défense du droit de toute personne accusée à être entendue. Les actes retrouvés ne permettent pas de déterminer si cette charge faisait réellement partie de sa consécration. Les porteurs ultérieurs sont mal connus. Certaines branches d’Aelys et de Varkhan souhaiteraient obtenir l’honneur de sa garde, en raison de leur rôle dans l’histoire de la Charte."
+    ],
+    [
+      "h",
+      "La Lampe des Cendres"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée brunie, portant un petit cercle ouvert de cuivre ; lumière dorée."
+    ],
+    [
+      "p",
+      "La légende attribue sa garde à la chevalière Maëra des Veilleurs, qui protégea un refuge d’Orvane durant les Guerres de la Révélation. Les archives de 369 attestent qu’une lame ainsi nommée fut déposée auprès d’une communauté chargée d’accueillir les pèlerins de plusieurs traditions. Les gardiens de cette communauté devaient se concerter avant d’en autoriser le transfert."
+    ],
+    [
+      "p",
+      "Le nom de la lame demeure associé aux descendants de ceux qui trouvèrent refuge pendant la Croisade des Cendres. Les héritiers des anciens croisés et les gardiens des sanctuaires en donnent des lectures différentes. On ignore si les conditions originelles de sa garde sont toujours applicables, et quels actes subsistent dans les archives des familles concernées."
+    ],
+    [
+      "h",
+      "L’Étoile des Profondeurs"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée graphite marquée de six points irréguliers ; lumière verte aux nuances froides."
+    ],
+    [
+      "p",
+      "Des registres de Kareth mentionnent une lame étudiée au cours du règne de Liora III. Ses chercheurs auraient relevé sur son noyau des signes semblables à ceux d’une porte encore muette. Le chevalier Talan de l’Aube fut autorisé à accompagner des travaux sous certaines conditions de garde et de publication."
+    ],
+    [
+      "p",
+      "Une partie des relevés fut confiée à des archivistes de plusieurs mondes. Le récit le plus répandu veut que l’objet ait été emporté lors d’une expédition antérieure au réveil des confins de 479. Ce que devinrent la lame et ses archives reste discuté. Les chercheurs de Kareth continuent de rechercher les textes qui permettraient d’identifier la relique."
+    ],
+    [
+      "h",
+      "Le Serment du Guet"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée noire à garnitures d’acier clair, marquée d’une tour gravée ; lumière rouge orangé."
+    ],
+    [
+      "p",
+      "Les chroniques de Veyr associent cette lame à la branche du Pont, dont les loyautés se divisèrent sous Maurel III. Un acte de 267 mentionne un chevalier nommé Daros, qui avait accepté la protection d’un groupe de vassaux dont plusieurs soutenaient la Révolte des Bannières. Les récits divergent sur la manière dont il remplit sa charge et sur l’identité de son successeur."
+    ],
+    [
+      "p",
+      "Les descendants des deux camps célèbrent parfois Daros pour des raisons opposées. Certains affirment qu’il demeura loyal à la couronne ; d’autres qu’il refusa d’abandonner ses protégés. La lame est devenue le symbole de cette dispute. Un témoignage contemporain ou un acte d’engagement pourrait modifier le sens que les générations suivantes ont attribué à sa mémoire."
+    ],
+    [
+      "h",
+      "Les Sept Silences"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée de métal sombre, sept encoches peu profondes ; lumière violette."
+    ],
+    [
+      "p",
+      "Cette lame figure dans un inventaire de Noxar antérieur à la Nuit des Sceaux brisés. Les listes de témoins ne permettent pas de déterminer si son porteur participa aux engagements contestés de 412. Les documents dressés lors de la dispersion de la Maison donnent plusieurs versions de sa transmission : dépôt auprès d’un protecteur, restitution à un chapitre ou disparition des inventaires."
+    ],
+    [
+      "p",
+      "Ses héritiers pourraient voir dans sa redécouverte une occasion de faire réexaminer les anciens jugements. Ceux qui dénoncent cette ambition rappellent qu’une relique retrouvée ne suffit pas à établir l’innocence d’une personne. Les hérauts souhaitent avant tout retrouver les actes qui permettront de distinguer la mémoire d’une famille de la responsabilité de ses membres."
+    ],
+    [
+      "h",
+      "L’Orée des mondes"
+    ],
+    [
+      "p",
+      "Aspect décrit : poignée cuivrée à cercle ouvert ; lumière blanche légèrement bleutée."
+    ],
+    [
+      "p",
+      "Elle apparaît dans les archives d’une compagnie d’Orvane au temps d’Ardan III, lors du réveil des confins. Sa première porteuse connue, Sélia des Horizons, aurait juré de remettre ses découvertes aux personnes qui avaient contribué à ses voyages selon les accords qu’elle avait acceptés. Plusieurs contrats de mécénat font référence à cet engagement."
+    ],
+    [
+      "p",
+      "Ses successeurs ont parfois revendiqué une tradition de service indépendante des grands chapitres. Les familles qui financèrent les explorations se disputent encore l’interprétation des anciens accords. Les archives publiques ne contiennent pas de déclaration récente établissant de manière incontestable l’identité du dépositaire actuel."
+    ],
+    [
+      "h",
+      "Les lames dont le nom reste à écrire"
+    ],
+    [
+      "p",
+      "Il ne faudrait pas croire que les reliques les plus glorieuses sont nécessairement les plus anciennes. Un objet nouvellement reconnu peut acquérir son importance par la conduite de ceux qui le porteront. Une lame longtemps demeurée sans nom peut devenir le symbole d’une Maison ou d’un engagement, si sa consécration est reconnue et si les événements qui l’entourent entrent dans la mémoire commune."
+    ],
+    [
+      "p",
+      "Les registres des hérauts ne sont pas clos. Ils conservent encore des feuillets vierges destinés aux lames découvertes, restaurées ou nouvellement consacrées. Le droit d’en attester la provenance et d’en reconnaître les conditions de garde doit être distingué des récits, quelque séduisants qu’ils soient, que les détenteurs racontent à leur sujet."
+    ],
+    [
+      "h",
+      "IX. Des héritages et des cérémonies"
+    ],
+    [
+      "h",
+      "Le registre de transmission"
+    ],
+    [
+      "p",
+      "Un héraut consigne le nom de la lame, ses signes distinctifs, les inscriptions connues, le dernier acte de garde et les noms de ses porteurs attestés. Les témoins peuvent déposer leurs récits, pourvu que leur nature soit clairement indiquée. Un objet dont l’origine est incertaine peut être enregistré comme tel. Il n’est pas nécessaire de lui inventer une illustre ascendance."
+    ],
+    [
+      "p",
+      "Lorsqu’un dépositaire souhaite transmettre sa lame, il fait connaître les conditions auxquelles il l’avait reçue. Le chapitre, la Maison, le sanctuaire ou toute autre autorité ayant des droits reconnus peut être invité à examiner l’acte. Le nouveau porteur accepte les engagements qui lui sont effectivement transmis. La garde d’une relique ne doit pas servir à lui imposer, sans son consentement, les dettes étrangères à cet acte."
+    ],
+    [
+      "p",
+      "Le dépositaire : « Je ne te remets pas mes victoires. Je ne te remets pas mes sceaux. Je te confie cette lame, son nom et la charge que nous avons nommée. »"
+    ],
+    [
+      "p",
+      "Le nouveau porteur : « Je reçois ce qui m’est confié. Que mes actes soient ajoutés aux tiens sans que les tiens soient attribués à mon nom. »"
+    ],
+    [
+      "p",
+      "Le héraut : « Que la lame traverse les générations et que chacune réponde de sa propre parole. »"
+    ],
+    [
+      "h",
+      "La dernière veille"
+    ],
+    [
+      "p",
+      "Lorsqu’un chevalier meurt, ses compagnons organisent parfois une veille au cours de laquelle sa lame demeure éteinte. Les sceaux personnels sont présentés séparément des insignes du chapitre. Ses engagements connus sont lus afin de distinguer ceux qui ont pris fin de ceux que d’autres pourraient accepter de reprendre. Les successeurs ne reçoivent pas d’emblée l’honneur du défunt."
+    ],
+    [
+      "p",
+      "Le défunt peut avoir désigné un dépositaire, un disciple ou un héritier. Cette volonté doit être examinée à la lumière des conditions de garde de la lame et des droits reconnus. La famille peut conserver une relique en attendant qu’un porteur soit investi ; un chapitre peut solliciter sa restitution ; plusieurs prétendants peuvent proposer de se conformer aux engagements historiques attachés à l’objet."
+    ],
+    [
+      "p",
+      "« La lumière s’est retirée de cette main. Qu’elle demeure dans les actes dont nous gardons mémoire. »"
+    ],
+    [
+      "p",
+      "Les ménestrels de la Guilde des Arts recueillent ces récits. Une complainte peut immortaliser un sacrifice, rappeler une promesse oubliée ou faire renaître l’intérêt pour une lame que l’on croyait perdue. Leur œuvre n’est pas un jugement sur les droits de garde, mais elle peut conduire ceux qui les détiennent à rendre compte publiquement de leurs choix."
+    ],
+    [
+      "h",
+      "Feuillet du registre des lames"
+    ],
+    [
+      "p",
+      "Nom de la lame :"
+    ],
+    [
+      "p",
+      "Signes distinctifs et inscriptions :"
+    ],
+    [
+      "p",
+      "Provenance attestée ou supposée :"
+    ],
+    [
+      "p",
+      "Acte de consécration et conditions de garde :"
+    ],
+    [
+      "p",
+      "Liste des porteurs et dates de transmission :"
+    ],
+    [
+      "p",
+      "Dépositaire ou porteur reconnu :"
+    ],
+    [
+      "p",
+      "Serments associés :"
+    ],
+    [
+      "p",
+      "Témoins et actes conservés :"
+    ],
+    [
+      "p",
+      "Hauts faits, traditions et complaintes :"
+    ],
+    [
+      "p",
+      "Prétentions ou litiges non résolus :"
+    ],
+    [
+      "p",
+      "Ce feuillet accompagne les actes de transmission et peut être enrichi par les hérauts au fil des générations. Il distingue toujours les droits établis des témoignages et des légendes."
+    ],
+    [
+      "h",
+      "X. L’an 612 — Les lames et la couronne"
+    ],
+    [
+      "p",
+      "À Solance, les discussions sur les sanctuaires et les nouveaux passages ravivent des controverses anciennes. Les maîtres du Reliquaire souhaitent que les reliques retrouvées soient protégées de la convoitise. Les Veilleurs réclament le respect des communautés et des voyageurs. L’Aube veut faire reconnaître les conditions d’étude des découvertes. Les guildes négocient les ressources et les moyens nécessaires aux recherches ; les seigneurs proposent leurs protections, parfois en échange de droits considérables."
+    ],
+    [
+      "p",
+      "La question de l’investiture n’est pas moins vive. Certains princes voudraient faire reconnaître davantage de chevaliers au service de leurs Maisons. Des maîtres s’inquiètent de voir la dignité devenir une simple récompense accordée à un officier fidèle. D’autres estiment que les ordres établis devraient accueillir plus largement les aspirants venus des nouvelles familles. Les chambres pourraient un jour être amenées à examiner les privilèges de la chevalerie, sans pouvoir trancher par un vote la vérité des doctrines."
+    ],
+    [
+      "p",
+      "Des héritiers de Noxar cherchent des témoins des transmissions anciennes. Des familles de Veyr et Meros discutent de la mémoire des chevaliers qui choisirent des fidélités opposées lors de la Révolte des Bannières. À Astréa et Orvane, les descendants des croisés et des protecteurs de pèlerins réclament encore des actes relatifs aux reliques disparues. Les savants de Kareth voudraient comprendre les signes que certaines lames partagent avec les portes."
+    ],
+    [
+      "p",
+      "Il se peut que de nouvelles lames soient découvertes au-delà des passages connus. Il se peut aussi que les anciens registres soient enrichis de témoignages que personne n’attendait. Nos trois grands Ordres ne sont pas les derniers que connaîtront les mondes, pas plus que nos six grandes Maisons ne sont les dernières qui porteront leurs armes à Solance."
+    ],
+    [
+      "h",
+      "Épilogue — La lame et le nom"
+    ],
+    [
+      "p",
+      "Je songe souvent au jeune chevalier que je vis recevoir une lame à Meros. J’ignore où ses engagements le conduiront, quels noms il protégera, quels serments il devra défendre et quel héritier écoutera un jour l’histoire de ses actes. Sa lame avait déjà traversé de nombreuses mains. Mais aucune de ces mains n’avait écrit sa vie à sa place."
+    ],
+    [
+      "p",
+      "Il est des hommes qui cherchent la chevalerie parce qu’ils rêvent de sa puissance. Il en est d’autres qui la cherchent parce qu’ils souhaitent servir une cause plus grande qu’eux. Les uns et les autres découvriront que la lumière ne distingue pas leurs intentions. Les hommes, eux, s’en souviendront. Et les ménestrels raconteront ce qu’ils auront fait de la charge qui leur fut confiée."
+    ],
+    [
+      "p",
+      "« Que ta lame ne soit jamais la seule chose qui éclaire ton nom. »"
+    ],
+    [
+      "p",
+      "Élias de Sève — Solance, an 612 de la Concorde"
+    ],
+    [
+      "h",
+      "Titres et usages dans l’Imperium d’Outreciel"
+    ],
+    [
+      "p",
+      "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+    ],
+    [
+      "p",
+      "Chevalier et Chevalière désignent la même dignité de mérite : les vœux, l’apprentissage, la reconnaissance et les droits de garde sont identiques. Les titres et fonctions ne sont pas conditionnés par le genre."
+    ],
+    [
+      "h",
+      "XI. Les écoles d’escrime de l’Imperium"
+    ],
+    [
+      "p",
+      "À côté de la chevalerie et des compagnies d’armes, les cours de l’Imperium cultivent des traditions de la lame. Elles réunissent les maîtres, les apprentis, les duellistes de cour et les lames libres. Six écoles sont associées aux berceaux des grandes Maisons ; leur origine ne fait pas de l’apprentissage un privilège réservé aux familles ducales."
+    ],
+    [
+      "h",
+      "Varka — la discipline de Veyr"
+    ],
+    [
+      "p",
+      "À Veyr, l’école Varka fait de la retenue une forme de courage. Savoir répondre à un ordre, respecter un engagement et interrompre un assaut quand le devoir le demande comptent autant que la victoire. Ses salles d’armes gardent la mémoire de Varka la Vigie, figure des forteresses du Long Isolement. Un élève ne se réclame pas de cette tradition par ses seuls vêtements : il lui faut apprendre à tenir sa parole devant ses pairs. Arme de prédilection : sabre militaire droit. Style : discipline et maîtrise. Le Compagnon apprend La Relève du seuil ; le Maître reçoit l’enseignement de La Vigie immuable."
+    ],
+    [
+      "h",
+      "Le Cercle d’Argent — l’harmonie d’Astréa"
+    ],
+    [
+      "p",
+      "À Astréa, l’enseignement du Cercle d’Argent rapproche l’élégance du geste de l’écoute d’un interlocuteur. La salle de réception et la salle d’armes ne sont pas ennemies : on peut y apprendre à mesurer la place laissée à l’autre. Le Ballet des Lames trouve ici une expression de la concorde, où la beauté d’une rencontre ne se confond pas avec le nombre des adversaires vaincus. Arme de prédilection : rapière. Style : élégance et harmonie. Le Compagnon apprend La Grâce d’Astréa ; le Maître reçoit l’enseignement de Le Cercle parfait."
+    ],
+    [
+      "h",
+      "Les Deux Clefs — la ruse d’Halys"
+    ],
+    [
+      "p",
+      "Les Deux Clefs enseignent que la première apparence d’une situation ne révèle pas toujours son véritable enjeu. À Halys, l’intelligence du défi, le sens de l’observation et l’art de la négociation donnent naissance à une tradition de duellistes curieux des intentions de leurs interlocuteurs. La ruse de la scène demeure soumise à la parole donnée ; elle n’autorise pas à tromper les participants sur les règles convenues. Arme de prédilection : rapière et main-gauche. Style : ruse et dualité. Le Compagnon apprend La Clef voilée ; le Maître reçoit l’enseignement de La Clef renversée."
+    ],
+    [
+      "h",
+      "Le Gué d’Alren — la loyauté de Meros"
+    ],
+    [
+      "p",
+      "Sur les terres irriguées de Meros, le souvenir d’Alren du Gué rappelle que la valeur d’un protecteur se mesure aussi à ceux qui peuvent compter sur lui. L’école cultive la fidélité aux compagnons et la responsabilité de celui qui prend part à un défi. Ses élèves reconnaissent que la défense d’un serment ne dispense jamais de respecter le consentement et la dignité de l’autre. Arme de prédilection : épée droite à garde enveloppante. Style : défense et loyauté. Le Compagnon apprend La Garde du Gué ; le Maître reçoit l’enseignement de Le Serment d’Alren."
+    ],
+    [
+      "h",
+      "Les Six Mesures — la précision de Kareth"
+    ],
+    [
+      "p",
+      "À Kareth, les Six Mesures rapprochent l’exercice de la lame de la patience de l’artisan. La justesse d’un geste, la qualité de l’observation et la capacité à reconnaître ses erreurs donnent à cette école son caractère. Ses élèves tiennent volontiers un registre de leurs exercices et confrontent leurs interprétations avant de réclamer la reconnaissance de leur maîtrise. Arme de prédilection : deux lames fines. Style : précision et coordination. Le Compagnon apprend La Mesure juste ; le Maître reçoit l’enseignement de La Sixième Mesure."
+    ],
+    [
+      "h",
+      "Les Capitaines — l’audace d’Orvane"
+    ],
+    [
+      "p",
+      "Aux horizons d’Orvane, les Capitaines honorent l’initiative et le courage de celui qui choisit de prendre une responsabilité. Leurs récits évoquent les équipages, les routes et les rencontres imprévues au-delà du monde familier. L’audace n’est pourtant pas l’imprudence : dans une école qui se veut digne de la confiance d’un équipage, savoir renoncer à un défi est aussi une forme de maîtrise. Arme de prédilection : sabre de bord. Style : audace et improvisation. Le Compagnon apprend Le Virement de bord ; le Maître reçoit l’enseignement de Le Dernier Horizon."
+    ],
+    [
+      "h",
+      "Les grades des écoles"
+    ],
+    [
+      "p",
+      "L’Apprenti reçoit l’admission d’un maître. Le Compagnon présente deux réalisations attestées. Le Maître doit présenter trois nouvelles réalisations, dont une transmission de savoir, et obtenir la reconnaissance de deux maîtres indépendants. Celui qui désire fonder une école nouvelle présente à la Régie un projet fondé sur sa maîtrise reconnue. Lorsque les traditions manquent encore de maîtres disponibles, la Régie en assure l’amorce. Ces distinctions décrivent un parcours de lame ; elles ne constituent ni un titre de noblesse, ni une investiture chevaleresque, ni une charge impériale."
+    ],
+    [
+      "h",
+      "Les métiers de la lame"
+    ],
+    [
+      "p",
+      "Le duelliste de cour connaît les usages des défis, des témoins et du Ballet des Lames. La lame libre peut offrir ses services et rechercher d’autres maîtres. Leurs chemins se croisent, sans que l’un de ces métiers puisse engager une Maison sans son mandat."
+    ],
+    [
+      "h",
+      "Les bottes et les figures"
+    ],
+    [
+      "p",
+      "Chaque école cultive ses figures et son langage. Une botte raconte une manière de concevoir la lame ; une figure du Ballet peut aussi devenir un récit dansé. Les maîtres comparent leurs traditions sans confondre l’art, le défi et les droits des chevaliers. Le registre des bottes reconnues distingue les figures artistiques des effets autorisés dans une rencontre. Une première botte est réservée au Compagnon, une seconde au Maître ; le Fondateur conserve les droits attachés à sa maîtrise reconnue. Le registre du Livre VII des Règles fixe les effets reconnus et les conditions d’usage en duel. Les bottes sont distinctes des figures artistiques et n’accordent aucun privilège chevaleresque."
+    ]
   ]
- ]
 }

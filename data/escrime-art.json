@@ -1,0 +1,68 @@
+{
+  "varka": {
+    "src": "/art/escrime/varka.webp",
+    "thumb": "/art/escrime/varka-vignette.webp",
+    "alt": "Deux duellistes en rouge et noir devant une forteresse enneigée de Veyr.",
+    "caption": "Varka — discipline",
+    "width": 960,
+    "height": 1280,
+    "thumbWidth": 315,
+    "thumbHeight": 420,
+    "fit": "contain"
+  },
+  "cercle-argent": {
+    "src": "/art/escrime/cercle-argent.webp",
+    "thumb": "/art/escrime/cercle-argent-vignette.webp",
+    "alt": "Deux duellistes en blanc et violet croisent leurs lames dans une galerie fleurie d’Astréa.",
+    "caption": "Cercle d’Argent — harmonie",
+    "width": 1024,
+    "height": 1280,
+    "thumbWidth": 336,
+    "thumbHeight": 420,
+    "fit": "contain"
+  },
+  "deux-clefs": {
+    "src": "/art/escrime/deux-clefs.webp",
+    "thumb": "/art/escrime/deux-clefs-vignette.webp",
+    "alt": "Deux duellistes en bleu nuit et or s’affrontent dans une galerie ornée de Halys.",
+    "caption": "Deux Clefs — ruse",
+    "width": 960,
+    "height": 1280,
+    "thumbWidth": 315,
+    "thumbHeight": 420,
+    "fit": "contain"
+  },
+  "gue-alren": {
+    "src": "/art/escrime/gue-alren.webp",
+    "thumb": "/art/escrime/gue-alren-vignette.webp",
+    "alt": "Deux duellistes en vert et or se font face dans un gué de Meros.",
+    "caption": "Gué d’Alren — loyauté",
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 420,
+    "thumbHeight": 236,
+    "fit": "contain"
+  },
+  "six-mesures": {
+    "src": "/art/escrime/six-mesures.webp",
+    "thumb": "/art/escrime/six-mesures-vignette.webp",
+    "alt": "Deux duellistes en graphite et argent croisent leurs lames dans une académie de Kareth.",
+    "caption": "Six Mesures — précision",
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 420,
+    "thumbHeight": 236,
+    "fit": "contain"
+  },
+  "capitaines": {
+    "src": "/art/escrime/capitaines.webp",
+    "thumb": "/art/escrime/capitaines-vignette.webp",
+    "alt": "Deux officiers en carmin et or croisent leurs sabres à bord d’un vaisseau devant les étoiles.",
+    "caption": "Capitaines — audace",
+    "width": 1280,
+    "height": 720,
+    "thumbWidth": 420,
+    "thumbHeight": 236,
+    "fit": "contain"
+  }
+}

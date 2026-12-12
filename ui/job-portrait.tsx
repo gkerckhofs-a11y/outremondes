@@ -1,4 +1,4 @@
-import { skillArtwork, uniformologyForJob } from '../lib/editorial-art'
+import { fencingJobArtwork, skillArtwork, uniformologyForJob } from '../lib/editorial-art'
 import portraits from '../data/portraits-metiers.json'
 export function JobPortrait({
   id,
@@ -12,7 +12,7 @@ export function JobPortrait({
   const record = portraits[id as keyof typeof portraits]
   const plate = uniformologyForJob(id)[0]
   const skill = skillArtwork(id)
-  const scene = plate ?? skill
+  const scene = plate ?? fencingJobArtwork[id] ?? skill
   if (scene) {
     const contained = scene.fit==='contain'
     const cls = (plate ? (small?'job-thumbnail':'job-portrait') : (small?'skill-thumbnail':'job-portrait skill-picture'))+(contained?' editorial-image-contain':'')
