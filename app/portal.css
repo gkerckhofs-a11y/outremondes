@@ -329,6 +329,9 @@
 .portal-letter-emphasis { border-inline-start: 2px solid #b7a481; padding-inline-start: 1rem; }
 .portal-letter-signature { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid #b7a481; }
 .portal-letter-signature p { margin: 0; }
+/* Le post-scriptum prolonge la lettre signée, sans modifier la note d’intention. */
+.portal-letter-postscript { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid #b7a481; scroll-margin-top: 1rem; }
+.portal-letter-postscript h2 { margin-top: 0; }
 .portal-letter .actions { margin-top: 2rem; }
 .portal-letter a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
