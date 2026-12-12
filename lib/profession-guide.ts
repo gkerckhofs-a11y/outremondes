@@ -1,5 +1,7 @@
 import catalogue from '../data/catalogue.json'
 export const jobNotes: Record<string, [string, string]> = {
+  DUELLISTE_COUR: ['Duelliste de cour','Défend son honneur, représente une école et cultive les usages du Ballet des Lames.'],
+  LAME_LIBRE: ['Lame libre','Met sa maîtrise de la lame au service de missions, sans être tenue à une cour particulière.'],
   INTENDANT: [
     'Intendant',
     'Vous préparez le budget de la Maison et aidez le Conseil à choisir ce qu’il peut financer.',
@@ -82,6 +84,9 @@ export const jobNotes: Record<string, [string, string]> = {
   ],
 }
 export const skillExample: Record<string, string> = {
+  ESCRIME: 'S’entraîner auprès d’un maître et faire reconnaître sa progression dans une école.',
+  BOTTES_ESCRIME: 'Étudier les figures propres à une tradition. Les effets spéciaux avancés attendent leur référentiel validé.',
+  BALLET_DES_LAMES: 'Préparer une représentation chorégraphiée avec des partenaires consentants.',
   GESTION:
     'Préparez deux budgets pour le prochain Conseil et détaillez ce que chacun permet de financer.',
   COMPTES: 'Comparez le solde de la Maison aux échéances d’un emprunt.',

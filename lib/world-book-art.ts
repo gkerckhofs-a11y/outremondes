@@ -1,3 +1,4 @@
+import { fencingArt,fencingSchools } from './escrime-catalogue'
 import frescoes from '../data/fresques-du-monde.json'
 import military from '../data/illustrations-combats.json'
 import ceremonies from '../data/illustrations-ceremonies.json'
@@ -43,6 +44,11 @@ for (const [book, assignments] of Object.entries(collection.passages)) {
     if (!scene) throw Error('Illustration inconnue dans ' + book + ' · ' + subject)
     illustrations.set(book + '/' + heading, scene)
   }
+}
+
+for(const school of fencingSchools){
+  const scene=fencingArt[school.id]
+  if(scene)illustrations.set('monde-4/'+school.heading,{file:'escrime-'+school.id,...scene})
 }
 
 export function illustrationFor(passage: string) {
