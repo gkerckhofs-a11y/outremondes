@@ -1,7 +1,7 @@
 export const palaceRoot='/jeu/ma-maison'
 export const palaceTabs=[
   ['intendance','Intendance'],['conseil','Conseil'],['guerre','Salle de guerre'],['lignage','Lignage'],
-  ['compagnons','Administration'],['domaines','Domaines'],['vassalite','Vassalité'],
+  ['compagnons','Administration'],['domaines','Domaines'],['vassalite','Vassalité'],['archives','Archives privées'],
 ] as const
 export const councilRooms=[
   ['salle','Salle du Conseil'],['ordre','Ordre du jour'],['scrutins','Scrutins'],
