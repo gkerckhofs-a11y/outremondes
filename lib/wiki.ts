@@ -3,6 +3,9 @@ import { catalogue, skills } from './catalogue'
 import { one, requireThat, type Db } from './db'
 
 const writersBySection: Record<string, readonly string[]> = {
+  ESCRIME:['DUELLISTE_COUR','LAME_LIBRE'],
+  BOTTES_ESCRIME:['DUELLISTE_COUR','LAME_LIBRE'],
+  BALLET_DES_LAMES:['DUELLISTE_COUR','LAME_LIBRE','MENESTREL_ARTISTE'],
   HERALDIQUE: ['HERAUT'],
   ARCHIVES: ['CHERCHEUR_ARCHIVISTE'],
   ARTS: ['MENESTREL_ARTISTE'],

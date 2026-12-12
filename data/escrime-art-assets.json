@@ -1,0 +1,110 @@
+[
+  {
+    "school": "varka",
+    "role": "src",
+    "path": "public/art/escrime/varka.webp",
+    "width": 960,
+    "height": 1280,
+    "size": 258946,
+    "sha": "e59c461b578cdf9a061c9d0cf45232639a94d3bf"
+  },
+  {
+    "school": "varka",
+    "role": "thumb",
+    "path": "public/art/escrime/varka-vignette.webp",
+    "width": 315,
+    "height": 420,
+    "size": 34530,
+    "sha": "33e00a9c432f790298a0e2d74ed14fc15ee1969e"
+  },
+  {
+    "school": "cercle-argent",
+    "role": "src",
+    "path": "public/art/escrime/cercle-argent.webp",
+    "width": 1024,
+    "height": 1280,
+    "size": 229088,
+    "sha": "5c7ecab3336bd6aed7f68db46ce631d3f2f831b1"
+  },
+  {
+    "school": "cercle-argent",
+    "role": "thumb",
+    "path": "public/art/escrime/cercle-argent-vignette.webp",
+    "width": 336,
+    "height": 420,
+    "size": 37376,
+    "sha": "02d9da9dccbf3e554ce2e9a0015c2ecad7a09f8b"
+  },
+  {
+    "school": "deux-clefs",
+    "role": "src",
+    "path": "public/art/escrime/deux-clefs.webp",
+    "width": 960,
+    "height": 1280,
+    "size": 304454,
+    "sha": "451a61e7d32a0d529a088f7e3914dd91c3a8bee4"
+  },
+  {
+    "school": "deux-clefs",
+    "role": "thumb",
+    "path": "public/art/escrime/deux-clefs-vignette.webp",
+    "width": 315,
+    "height": 420,
+    "size": 46744,
+    "sha": "8492bf23fefddfac9b58e19fd489bb0de003081a"
+  },
+  {
+    "school": "gue-alren",
+    "role": "src",
+    "path": "public/art/escrime/gue-alren.webp",
+    "width": 1280,
+    "height": 720,
+    "size": 252278,
+    "sha": "0420163eb19d6f1f9367e375a5c4e65ab8f66483"
+  },
+  {
+    "school": "gue-alren",
+    "role": "thumb",
+    "path": "public/art/escrime/gue-alren-vignette.webp",
+    "width": 420,
+    "height": 236,
+    "size": 31996,
+    "sha": "b72010133a70ea7ee173024660ed69979f0f1f90"
+  },
+  {
+    "school": "six-mesures",
+    "role": "src",
+    "path": "public/art/escrime/six-mesures.webp",
+    "width": 1280,
+    "height": 720,
+    "size": 202508,
+    "sha": "760b033466491a6dda7112a4b63ad94bf2d6ec44"
+  },
+  {
+    "school": "six-mesures",
+    "role": "thumb",
+    "path": "public/art/escrime/six-mesures-vignette.webp",
+    "width": 420,
+    "height": 236,
+    "size": 28244,
+    "sha": "419e33d05f067c8ce20d0f0ea27636eee2a065aa"
+  },
+  {
+    "school": "capitaines",
+    "role": "src",
+    "path": "public/art/escrime/capitaines.webp",
+    "width": 1280,
+    "height": 720,
+    "size": 176936,
+    "sha": "f2a040724c7dd27b0cef0150c308a9d948296de7"
+  },
+  {
+    "school": "capitaines",
+    "role": "thumb",
+    "path": "public/art/escrime/capitaines-vignette.webp",
+    "width": 420,
+    "height": 236,
+    "size": 26894,
+    "sha": "45a7be9eae5fb5dfdc6c74b81b1c1c683db77343"
+  }
+]

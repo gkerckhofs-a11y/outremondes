@@ -1,41 +1,294 @@
 [
-  ["monde-1/VIII. L’an 612 — Un empire aux portes de l’inconnu", "monde-1/IX. Les forces des confins", "monde-1/Les pirates, enfants de la route", "regles-iii/7. Les métiers de la guerre", "/regles/metiers/legionnaire", "/regles/metiers/garde", "/regles/metiers/officier", "/regles/competences/combat-conventionnel", "/regles/competences/protection", 88, 91],
-  ["monde-9/Le Conseil de Maison", 103, 48, "/regles/metiers/intendant", "/regles/competences/gestion"],
-  ["monde-7/La charte des comptes", 48, "/regles/metiers/intendant", "/regles/competences/comptes"],
-  ["monde-7/Le banquet des deux bannières", 45, "/regles/metiers/diplomate"],
-  ["monde-7/Le héraut et le généalogiste", 104, "/regles/metiers/heraut", "/regles/competences/heraldique"],
-  ["monde-9/Parler à quelqu’un, parler de quelqu’un", "regles-vii/L’audience seigneuriale — environ une heure", 8, "/regles/metiers/courtisan", "/regles/competences/protocole"],
-  ["monde-9/Le métier de recevoir", "regles-vii/La boîte à outils du maître de cérémonie", 8, "/regles/metiers/gardien-ceremonials", "/regles/competences/ceremonial"],
-  ["monde-6/Article 67 — De l’assistance féodale", 64, "/regles/metiers/officier", "/regles/competences/commandement"],
-  ["monde-7/Le négociant", 54, "/regles/metiers/negociant", "/regles/competences/negoce"],
-  ["monde-7/L’Argentier et le financement", 55, "/regles/metiers/argentier", "/regles/competences/comptes"],
-  ["monde-7/Le chercheur", 59, "/regles/metiers/chercheur-archiviste", "/regles/competences/recherche", "/regles/competences/analyse"],
-  ["monde-7/L’ingénieur", "monde-7/Un chantier à Nacrel", 53, "/regles/metiers/ingenieur-artisan", "/regles/competences/ingenierie", "/regles/competences/atelier"],
-  ["monde-7/Le médecin", 91, 92, "/regles/metiers/medecin", "/regles/competences/premiers-soins", "/regles/competences/medecine"],
-  ["monde-7/Les Passeurs", "monde-5/Le commerce et les droits de passage", 109, 110, "/regles/metiers/navigateur-passeur", "/regles/competences/navigation"],
-  ["monde-7/Les Explorateurs", 111, 112, "/regles/metiers/explorateur", "/regles/competences/cartographie"],
-  ["monde-7/Le ménestrel", "monde-1/La Guilde des Arts", 31, "/regles/metiers/menestrel-artiste", "/regles/competences/arts"],
-  ["monde-7/Le chroniqueur", 104, "/regles/metiers/chroniqueur", "/regles/competences/chronique", "/regles/competences/archives"],
-  ["monde-7/Les courtiers de l’information", 38, "/regles/metiers/espion-contre-espion", "/regles/competences/renseignements"],
-  ["monde-3/Les autorités de la foi", 27, "/regles/metiers/desservant", "/regles/competences/theologie"],
-  ["monde-4/La condition de l’écuyer", 26, "/regles/metiers/ecuyer"],
-  ["monde-5/Les routes des greniers et des forges", "monde-5/Les navires et les ports du ciel", 58, "/regles/competences/logistique"],
-  ["monde-7/Feuillet d’une œuvre des Arts", 55, "/regles/metiers/menestrel-artiste", "/regles/competences/mecenat"],
-  ["monde-4/Les armes des Anciens", 90, "/regles/competences/lame-energetique"],
-  ["monde-4/Le champ chevaleresque", 113, "/regles/competences/champ-chevaleresque"],
-  ["monde-1/Prologue — À celui qui franchit le seuil", "regles-i/1. Bienvenue dans l’Imperium", 1],
-  ["monde-1/Le Congrès de Solance — An 0", "monde-6/Des deux chambres", 40],
-  ["monde-2/IV. Le registre des unions et des dettes anciennes", "monde-2/Le droit de succéder", 22],
-  ["monde-2/De l’élection impériale", "monde-6/Article 24 — De la Chambre des Lords", 40],
-  ["monde-3/L’accueil sous une bannière", "monde-2/Le premier hommage", 19],
-  ["monde-4/De la naissance à l’investiture", "monde-4/L’adoubement", 26],
-  ["monde-5/Prologue — La carte qui ne ressemblait pas au ciel", 57, "/regles/competences/cartographie"],
-  ["monde-5/Solance — Le siège de l’Imperium", "monde-6/Article 3 — Solance", 40],
-  ["monde-5/La dignité d’un fief", 50],
-  ["monde-6/Article 30 — De la délibération", 41],
-  ["monde-8/I. Les serments que l’on ne voit pas", "monde-6/Article 52 — Des contrats confidentiels", 44],
-  ["monde-9/La saison mondaine de l’Imperium", 81],
-  ["monde-9/Avant de franchir le seuil", "regles-vii/Étape 5 — Accueillir en quelques minutes", "/regles/competences/protocole"],
-  ["monde-6/Article 70 — Des guerres de l’Imperium", 61],
-  ["monde-2/Les alliances de sang", 22]
+  [
+    "monde-1/VIII. L’an 612 — Un empire aux portes de l’inconnu",
+    "monde-1/IX. Les forces des confins",
+    "monde-1/Les pirates, enfants de la route",
+    "regles-iii/7. Les métiers de la guerre",
+    "/regles/metiers/legionnaire",
+    "/regles/metiers/garde",
+    "/regles/metiers/officier",
+    "/regles/competences/combat-conventionnel",
+    "/regles/competences/protection",
+    88,
+    91
+  ],
+  [
+    "monde-9/Le Conseil de Maison",
+    103,
+    48,
+    "/regles/metiers/intendant",
+    "/regles/competences/gestion"
+  ],
+  [
+    "monde-7/La charte des comptes",
+    48,
+    "/regles/metiers/intendant",
+    "/regles/competences/comptes"
+  ],
+  [
+    "monde-7/Le banquet des deux bannières",
+    45,
+    "/regles/metiers/diplomate"
+  ],
+  [
+    "monde-7/Le héraut et le généalogiste",
+    104,
+    "/regles/metiers/heraut",
+    "/regles/competences/heraldique"
+  ],
+  [
+    "monde-9/Parler à quelqu’un, parler de quelqu’un",
+    "regles-vii/L’audience seigneuriale — environ une heure",
+    8,
+    "/regles/metiers/courtisan",
+    "/regles/competences/protocole"
+  ],
+  [
+    "monde-9/Le métier de recevoir",
+    "regles-vii/La boîte à outils du maître de cérémonie",
+    8,
+    "/regles/metiers/gardien-ceremonials",
+    "/regles/competences/ceremonial"
+  ],
+  [
+    "monde-6/Article 67 — De l’assistance féodale",
+    64,
+    "/regles/metiers/officier",
+    "/regles/competences/commandement"
+  ],
+  [
+    "monde-7/Le négociant",
+    54,
+    "/regles/metiers/negociant",
+    "/regles/competences/negoce"
+  ],
+  [
+    "monde-7/L’Argentier et le financement",
+    55,
+    "/regles/metiers/argentier",
+    "/regles/competences/comptes"
+  ],
+  [
+    "monde-7/Le chercheur",
+    59,
+    "/regles/metiers/chercheur-archiviste",
+    "/regles/competences/recherche",
+    "/regles/competences/analyse"
+  ],
+  [
+    "monde-7/L’ingénieur",
+    "monde-7/Un chantier à Nacrel",
+    53,
+    "/regles/metiers/ingenieur-artisan",
+    "/regles/competences/ingenierie",
+    "/regles/competences/atelier"
+  ],
+  [
+    "monde-7/Le médecin",
+    91,
+    92,
+    "/regles/metiers/medecin",
+    "/regles/competences/premiers-soins",
+    "/regles/competences/medecine"
+  ],
+  [
+    "monde-7/Les Passeurs",
+    "monde-5/Le commerce et les droits de passage",
+    109,
+    110,
+    "/regles/metiers/navigateur-passeur",
+    "/regles/competences/navigation"
+  ],
+  [
+    "monde-7/Les Explorateurs",
+    111,
+    112,
+    "/regles/metiers/explorateur",
+    "/regles/competences/cartographie"
+  ],
+  [
+    "monde-7/Le ménestrel",
+    "monde-1/La Guilde des Arts",
+    31,
+    "/regles/metiers/menestrel-artiste",
+    "/regles/competences/arts"
+  ],
+  [
+    "monde-7/Le chroniqueur",
+    104,
+    "/regles/metiers/chroniqueur",
+    "/regles/competences/chronique",
+    "/regles/competences/archives"
+  ],
+  [
+    "monde-7/Les courtiers de l’information",
+    38,
+    "/regles/metiers/espion-contre-espion",
+    "/regles/competences/renseignements"
+  ],
+  [
+    "monde-3/Les autorités de la foi",
+    27,
+    "/regles/metiers/desservant",
+    "/regles/competences/theologie"
+  ],
+  [
+    "monde-4/La condition de l’écuyer",
+    26,
+    "/regles/metiers/ecuyer"
+  ],
+  [
+    "monde-5/Les routes des greniers et des forges",
+    "monde-5/Les navires et les ports du ciel",
+    58,
+    "/regles/competences/logistique"
+  ],
+  [
+    "monde-7/Feuillet d’une œuvre des Arts",
+    55,
+    "/regles/metiers/menestrel-artiste",
+    "/regles/competences/mecenat"
+  ],
+  [
+    "monde-4/Les armes des Anciens",
+    90,
+    "/regles/competences/lame-energetique"
+  ],
+  [
+    "monde-4/Le champ chevaleresque",
+    113,
+    "/regles/competences/champ-chevaleresque"
+  ],
+  [
+    "monde-1/Prologue — À celui qui franchit le seuil",
+    "regles-i/1. Bienvenue dans l’Imperium",
+    1
+  ],
+  [
+    "monde-1/Le Congrès de Solance — An 0",
+    "monde-6/Des deux chambres",
+    40
+  ],
+  [
+    "monde-2/IV. Le registre des unions et des dettes anciennes",
+    "monde-2/Le droit de succéder",
+    22
+  ],
+  [
+    "monde-2/De l’élection impériale",
+    "monde-6/Article 24 — De la Chambre des Lords",
+    40
+  ],
+  [
+    "monde-3/L’accueil sous une bannière",
+    "monde-2/Le premier hommage",
+    19
+  ],
+  [
+    "monde-4/De la naissance à l’investiture",
+    "monde-4/L’adoubement",
+    26
+  ],
+  [
+    "monde-5/Prologue — La carte qui ne ressemblait pas au ciel",
+    57,
+    "/regles/competences/cartographie"
+  ],
+  [
+    "monde-5/Solance — Le siège de l’Imperium",
+    "monde-6/Article 3 — Solance",
+    40
+  ],
+  [
+    "monde-5/La dignité d’un fief",
+    50
+  ],
+  [
+    "monde-6/Article 30 — De la délibération",
+    41
+  ],
+  [
+    "monde-8/I. Les serments que l’on ne voit pas",
+    "monde-6/Article 52 — Des contrats confidentiels",
+    44
+  ],
+  [
+    "monde-9/La saison mondaine de l’Imperium",
+    81
+  ],
+  [
+    "monde-9/Avant de franchir le seuil",
+    "regles-vii/Étape 5 — Accueillir en quelques minutes",
+    "/regles/competences/protocole"
+  ],
+  [
+    "monde-6/Article 70 — Des guerres de l’Imperium",
+    61
+  ],
+  [
+    "monde-2/Les alliances de sang",
+    22
+  ],
+  [
+    "monde-4/Les métiers de la lame",
+    "regles-iii/Duelliste de cour",
+    "/regles/metiers/duelliste-cour"
+  ],
+  [
+    "monde-4/Les métiers de la lame",
+    "regles-iii/Lame libre",
+    "/regles/metiers/lame-libre"
+  ],
+  [
+    "monde-4/Les grades des écoles",
+    "regles-iii/Le registre des écoles et des grades",
+    "/regles/competences/escrime",
+    14
+  ],
+  [
+    "monde-4/Les bottes et les figures",
+    "regles-vii/Les bottes du Ballet des Lames",
+    "/regles/competences/bottes-escrime"
+  ],
+  [
+    "monde-9/Le Ballet des Lames à la cour",
+    "regles-vii/Le Ballet des Lames : une représentation consentie",
+    "/regles/competences/ballet-des-lames"
+  ],
+  [
+    "monde-9/Les écoles, les témoins et l’honneur",
+    "regles-vii/Le défi et les témoins",
+    47,
+    87,
+    88,
+    90
+  ],
+  [
+    "monde-4/Varka — la discipline de Veyr",
+    "regles-iii/Le registre des écoles et des grades"
+  ],
+  [
+    "monde-4/Le Cercle d’Argent — l’harmonie d’Astréa",
+    "regles-iii/Le registre des écoles et des grades"
+  ],
+  [
+    "monde-4/Les Deux Clefs — la ruse d’Halys",
+    "regles-iii/Le registre des écoles et des grades"
+  ],
+  [
+    "monde-4/Le Gué d’Alren — la loyauté de Meros",
+    "regles-iii/Le registre des écoles et des grades"
+  ],
+  [
+    "monde-4/Les Six Mesures — la précision de Kareth",
+    "regles-iii/Le registre des écoles et des grades"
+  ],
+  [
+    "monde-4/Les Capitaines — l’audace d’Orvane",
+    "regles-iii/Le registre des écoles et des grades"
+  ],
+  [
+    "regles-vii/Mises d’Aura et mécénat",
+    "monde-9/Les écoles, les témoins et l’honneur"
+  ]
 ]

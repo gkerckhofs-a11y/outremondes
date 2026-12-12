@@ -108,5 +108,15 @@
     "rencontre": "Accueillez une délégation et veillez sur la personne ou le bien confié dans les limites de la scène annoncée.",
     "entreRencontres": "Proposez un service de garde, préparez une cérémonie et consignez les incidents à transmettre au mandant.",
     "bibliotheque": "Faites relire les témoignages et comptes rendus dont la diffusion est autorisée."
+  },
+  "DUELLISTE_COUR": {
+    "rencontre": "Préparez une audience, accueillez un défi et proposez une médiation, une représentation du Ballet des Lames ou une épreuve symbolique consentie.",
+    "entreRencontres": "Cherchez un maître, présentez une demande de grade et préparez avec les témoins les conditions d’un duel. Retrouvez vos dossiers dans Carrière → Formation.",
+    "bibliotheque": "Contribuez aux notices sur les écoles, les coutumes de défi et les figures artistiques, selon les droits de rédaction et de publication."
+  },
+  "LAME_LIBRE": {
+    "rencontre": "Offrez un service de témoin, de garde ou de champion dans les limites du mandat et du format de la rencontre. Une école et un contrat ne donnent aucun titre de noblesse.",
+    "entreRencontres": "Faites reconnaître un apprentissage, proposez une épreuve consentie ou convenez d’un contrat de service avec une Maison.",
+    "bibliotheque": "Déposez des récits de rencontres et des témoignages sur les traditions de la lame. Les preuves et le résultat d’un duel privé ne sont pas automatiquement publiés."
   }
 }

@@ -1,0 +1,325 @@
+{
+  "schools": [
+    {
+      "id": "varka",
+      "name": "Varka",
+      "house": "varkhan",
+      "planet": "veyr",
+      "virtue": "Discipline",
+      "heading": "Varka — la discipline de Veyr",
+      "lore": "À Veyr, l’école Varka fait de la retenue une forme de courage. Savoir répondre à un ordre, respecter un engagement et interrompre un assaut quand le devoir le demande comptent autant que la victoire. Ses salles d’armes gardent la mémoire de Varka la Vigie, figure des forteresses du Long Isolement. Un élève ne se réclame pas de cette tradition par ses seuls vêtements : il lui faut apprendre à tenir sa parole devant ses pairs.",
+      "weapon": "Sabre militaire droit",
+      "style": "Discipline et maîtrise"
+    },
+    {
+      "id": "cercle-argent",
+      "name": "Cercle d’Argent",
+      "house": "aelys",
+      "planet": "astrea",
+      "virtue": "Harmonie",
+      "heading": "Le Cercle d’Argent — l’harmonie d’Astréa",
+      "lore": "À Astréa, l’enseignement du Cercle d’Argent rapproche l’élégance du geste de l’écoute d’un interlocuteur. La salle de réception et la salle d’armes ne sont pas ennemies : on peut y apprendre à mesurer la place laissée à l’autre. Le Ballet des Lames trouve ici une expression de la concorde, où la beauté d’une rencontre ne se confond pas avec le nombre des adversaires vaincus.",
+      "weapon": "Rapière",
+      "style": "Élégance et harmonie"
+    },
+    {
+      "id": "deux-clefs",
+      "name": "Deux Clefs",
+      "house": "sereim",
+      "planet": "halys",
+      "virtue": "Ruse",
+      "heading": "Les Deux Clefs — la ruse d’Halys",
+      "lore": "Les Deux Clefs enseignent que la première apparence d’une situation ne révèle pas toujours son véritable enjeu. À Halys, l’intelligence du défi, le sens de l’observation et l’art de la négociation donnent naissance à une tradition de duellistes curieux des intentions de leurs interlocuteurs. La ruse de la scène demeure soumise à la parole donnée ; elle n’autorise pas à tromper les participants sur les règles convenues.",
+      "weapon": "Rapière et main-gauche",
+      "style": "Ruse et dualité"
+    },
+    {
+      "id": "gue-alren",
+      "name": "Gué d’Alren",
+      "house": "valdrenn",
+      "planet": "meros",
+      "virtue": "Loyauté",
+      "heading": "Le Gué d’Alren — la loyauté de Meros",
+      "lore": "Sur les terres irriguées de Meros, le souvenir d’Alren du Gué rappelle que la valeur d’un protecteur se mesure aussi à ceux qui peuvent compter sur lui. L’école cultive la fidélité aux compagnons et la responsabilité de celui qui prend part à un défi. Ses élèves reconnaissent que la défense d’un serment ne dispense jamais de respecter le consentement et la dignité de l’autre.",
+      "weapon": "Épée droite à garde enveloppante",
+      "style": "Défense et loyauté"
+    },
+    {
+      "id": "six-mesures",
+      "name": "Six Mesures",
+      "house": "kryos",
+      "planet": "kareth",
+      "virtue": "Précision",
+      "heading": "Les Six Mesures — la précision de Kareth",
+      "lore": "À Kareth, les Six Mesures rapprochent l’exercice de la lame de la patience de l’artisan. La justesse d’un geste, la qualité de l’observation et la capacité à reconnaître ses erreurs donnent à cette école son caractère. Ses élèves tiennent volontiers un registre de leurs exercices et confrontent leurs interprétations avant de réclamer la reconnaissance de leur maîtrise.",
+      "weapon": "Deux lames fines",
+      "style": "Précision et coordination"
+    },
+    {
+      "id": "capitaines",
+      "name": "Capitaines",
+      "house": "ordan",
+      "planet": "orvane",
+      "virtue": "Audace",
+      "heading": "Les Capitaines — l’audace d’Orvane",
+      "lore": "Aux horizons d’Orvane, les Capitaines honorent l’initiative et le courage de celui qui choisit de prendre une responsabilité. Leurs récits évoquent les équipages, les routes et les rencontres imprévues au-delà du monde familier. L’audace n’est pourtant pas l’imprudence : dans une école qui se veut digne de la confiance d’un équipage, savoir renoncer à un défi est aussi une forme de maîtrise.",
+      "weapon": "Sabre de bord",
+      "style": "Audace et improvisation"
+    }
+  ],
+  "ranks": [
+    "Apprenti",
+    "Compagnon",
+    "Maître",
+    "Fondateur"
+  ],
+  "advancedBottes": [
+    {
+      "id": "varka-1",
+      "school": "varka",
+      "slot": 1,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon",
+      "name": "La Relève du seuil",
+      "effect": "Annule la première touche reçue.",
+      "effectCode": "first-hit",
+      "timing": "À la première touche valide reçue, avant la validation du score.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "varka-2",
+      "school": "varka",
+      "slot": 2,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 2,
+      "requiredRank": "Maître",
+      "name": "La Vigie immuable",
+      "effect": "Annule une touche reçue au moment choisi.",
+      "effectCode": "cancel-hit",
+      "timing": "Après le constat de la touche choisie, avant la validation du score.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "cercle-argent-1",
+      "school": "cercle-argent",
+      "slot": 1,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon",
+      "name": "La Grâce d’Astréa",
+      "effect": "Annule les deux touches lors d’une double touche.",
+      "effectCode": "cancel-double",
+      "timing": "Lors d’une double touche reconnue, avant la validation du score.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "cercle-argent-2",
+      "school": "cercle-argent",
+      "slot": 2,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 2,
+      "requiredRank": "Maître",
+      "name": "Le Cercle parfait",
+      "effect": "Permet d’annuler le résultat d’un échange et de le rejouer.",
+      "effectCode": "replay-exchange",
+      "timing": "Après le constat de l’échange concerné, avant la validation de son résultat.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "deux-clefs-1",
+      "school": "deux-clefs",
+      "slot": 1,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon",
+      "name": "La Clef voilée",
+      "effect": "Neutralise l’utilisation d’une botte adverse durant le prochain échange.",
+      "effectCode": "block-next",
+      "timing": "Avant le prochain échange ; l’usage est dépensé même si aucune botte adverse n’est annoncée pendant cet échange.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "deux-clefs-2",
+      "school": "deux-clefs",
+      "slot": 2,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 2,
+      "requiredRank": "Maître",
+      "name": "La Clef renversée",
+      "effect": "Annule l’effet d’une botte adverse annoncée.",
+      "effectCode": "counter-botte",
+      "timing": "Lorsque l’adversaire annonce sa botte, avant la validation de son effet ; sans contre-botte en chaîne.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "gue-alren-1",
+      "school": "gue-alren",
+      "slot": 1,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon",
+      "name": "La Garde du Gué",
+      "effect": "Récupère un point d’intégrité avant le prochain échange, tant que le personnage n’est pas vaincu.",
+      "effectCode": "restore-integrity",
+      "timing": "Entre deux échanges, seulement s’il manque un point d’intégrité ; sans dépasser le maximum du format.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "gue-alren-2",
+      "school": "gue-alren",
+      "slot": 2,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 2,
+      "requiredRank": "Maître",
+      "name": "Le Serment d’Alren",
+      "effect": "Annule la touche qui aurait entraîné sa défaite.",
+      "effectCode": "cancel-defeat",
+      "timing": "Lors du constat de la touche décisive, avant la validation de la défaite.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "six-mesures-1",
+      "school": "six-mesures",
+      "slot": 1,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon",
+      "name": "La Mesure juste",
+      "effect": "Lors d’une double touche, seule la touche portée est comptabilisée.",
+      "effectCode": "win-double",
+      "timing": "Lors d’une double touche reconnue, avant la validation du score.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "six-mesures-2",
+      "school": "six-mesures",
+      "slot": 2,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 2,
+      "requiredRank": "Maître",
+      "name": "La Sixième Mesure",
+      "effect": "Permet d’annuler une touche adverse au choix, après constat de l’arbitre.",
+      "effectCode": "cancel-hit",
+      "timing": "Après constat de la touche reçue et avant validation de son résultat.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "capitaines-1",
+      "school": "capitaines",
+      "slot": 1,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon",
+      "name": "Le Virement de bord",
+      "effect": "Permet de faire rejouer un échange perdu.",
+      "effectCode": "replay-loss",
+      "timing": "Après le constat d’un échange perdu par le duelliste, avant validation du score.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    },
+    {
+      "id": "capitaines-2",
+      "school": "capitaines",
+      "slot": 2,
+      "enabled": true,
+      "status": "validée en recette",
+      "minimumGrade": 2,
+      "requiredRank": "Maître",
+      "name": "Le Dernier Horizon",
+      "effect": "Annule une touche qui aurait entraîné sa défaite.",
+      "effectCode": "cancel-defeat",
+      "timing": "Lors du constat de la touche décisive, avant la validation de la défaite.",
+      "auraCost": 0,
+      "maxUsesPerDuel": 1
+    }
+  ],
+  "proposal": {
+    "version": "V5.5-recette",
+    "advancedBottesEnabled": true,
+    "auraStakesEnabled": true
+  },
+  "progression": {
+    "validatedOn": "2026-12-12",
+    "apprenti": {
+      "skill": "ESCRIME",
+      "realizations": 0,
+      "masters": 1
+    },
+    "compagnon": {
+      "newRealizations": 2,
+      "masters": 1
+    },
+    "maitre": {
+      "newRealizations": 3,
+      "transmission": 1,
+      "masters": 2,
+      "independent": true
+    },
+    "fondateur": {
+      "requires": "maitre",
+      "validation": "régie"
+    },
+    "staffFallback": "insufficient-eligible-masters"
+  },
+  "weaponAndRankValidation": {
+    "validatedOn": "2026-12-12",
+    "weaponPreference": true,
+    "advancedBotteUnlock": {
+      "compagnon": 1,
+      "maitre": 2,
+      "fondateur": 2
+    },
+    "notes": "Armes de prédilection fictionnelles, représentées uniquement par des répliques homologuées pour le format GN. Les bottes ont été validées le 12 décembre 2026 ; les mises d’Aura facultatives ont également été validées."
+  },
+  "botteValidation": {
+    "validatedOn": "2026-12-12",
+    "requiresSkill": "BOTTES_ESCRIME",
+    "maxSelectedPerDuel": 1,
+    "maxUsesPerDuel": 1,
+    "auraCost": 0,
+    "stacking": false,
+    "counterChains": false,
+    "arbitration": "indépendante",
+    "safety": "Aucun geste supplémentaire, contact imposé ou dérogation à l’autorisation GN. Les annonces et le constat se font entre les échanges."
+  },
+  "auraStakesValidation": {
+    "validatedOn": "2026-12-12",
+    "min": 0,
+    "max": 3,
+    "equal": true,
+    "reserveOn": "acceptation",
+    "winner": "mise adverse et dotation",
+    "draw": "restitution",
+    "cancellation": "restitution",
+    "createsAura": false,
+    "patron": {
+      "optional": true,
+      "max": 3,
+      "scope": "duel (peut constituer la finale d’un tournoi)",
+      "consentRequired": true,
+      "independent": true
+    }
+  }
+}

@@ -1,9 +1,7 @@
 export const portalLinks = [
-  ['/', 'Accueil'],
-  ['/decouvrir', 'Découvrir'],
   ['/premiers-pas', 'Premiers pas'],
   ['/bibliotheque/mondes', 'Le Monde'],
-  ['/regles', 'Les Règles'],
+  ['/regles', 'Règles'],
   ['/maisons', 'Maisons'],
   ['/atlas', 'Atlas'],
   ['/contact', 'Contact'],

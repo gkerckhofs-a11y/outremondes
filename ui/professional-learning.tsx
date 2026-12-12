@@ -1,3 +1,4 @@
+import { FencingDesk } from './escrime'
 import { catalogue } from '../lib/catalogue'
 import { pool, rows } from '../lib/db'
 import { civilSkills, guilds, skillName } from '../lib/professional'
@@ -10,7 +11,7 @@ export function EvidenceReview({ e, staff = false }: { e: R; staff?: boolean }) 
     <Act view="parcours" op="examiner-preuve" row={e} staff={staff} label="Consigner ma décision">
       <Select name="choix" label="Décision" required items={['reconnaître', 'refuser']} /><Note name="motif" label="Motif de la décision" /></Act></details>
 }
-export async function ProfessionalLearning({ p, cycle }: Desk) {
+export async function ProfessionalLearning({ p, cycle, a }: Desk) {
   const db = pool(), lessons = await rows(db, `SELECT s.*,a.sheet->>'nom' mentor,b.sheet->>'nom' pupil FROM pro_lessons s JOIN people a ON a.id=s.teacher JOIN people b ON b.id=s.student
     WHERE s.teacher=$1 OR s.student=$1 ORDER BY s.id`, [p.id])
   const marks = await rows(db, 'SELECT * FROM pro_marks WHERE person=$1 ORDER BY cycle', [p.id]), proofs = await rows(db, 'SELECT * FROM pro_evidence WHERE person=$1 ORDER BY cycle DESC,id', [p.id])
@@ -34,6 +35,7 @@ export async function ProfessionalLearning({ p, cycle }: Desk) {
       <Act op="métier" view="parcours" label="Enregistrer mon métier"><Select name="metier" label="Métier exercé" items={catalogue.jobs.map(j => [j.id, j.name])} value={p.profession || ''} required /></Act></details>
     {marks.length > 0 && <details className="record"><summary>Registre de mes marques</summary><ul>{marks.map(m => <li key={m.cycle}>Cycle {m.cycle} · {m.spent ? 'consommée en formation' : 'disponible'}</li>)}</ul></details>}
   </Panel>
+    <FencingDesk a={a}/>
     <Panel title="Mes formations">{!lessons.length && <Empty><a href={at('annuaire') + '&type=formation'}>Trouver un maître volontaire</a></Empty>}
       {lessons.map(l => {
         const t = l.teacher === p.id; return <article className="article" key={l.id}><h3>{skillName(l.skill)}</h3>

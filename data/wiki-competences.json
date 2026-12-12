@@ -241,5 +241,32 @@
     "online": "Convenez de la personne ou du bien à protéger et préparez le compte rendu.",
     "gn": "Accompagnez une délégation selon les objectifs et les limites annoncés par l’organisateur.",
     "example": "Le compte rendu protocolaire d’une escorte."
+  },
+  {
+    "id": "ESCRIME",
+    "book": "monde-4",
+    "scope": "armes",
+    "section": "Écoles et traditions d’escrime",
+    "online": "Consulter les écoles, déposer une demande de reconnaissance de grade et convenir d’un duel dans Carrière → Formation.",
+    "gn": "Participer à un apprentissage attesté, une médiation ou une épreuve symbolique ; une phase physique exige les autorisations de la rencontre.",
+    "example": "Un récit de formation à la Varka, signé avec l’accord du témoin."
+  },
+  {
+    "id": "BOTTES_ESCRIME",
+    "book": "monde-4",
+    "scope": "armes",
+    "section": "Répertoire des bottes",
+    "online": "Consulter le répertoire des douze bottes, acquérir les grades de son école et sceller une botte admissible avant un duel.",
+    "gn": "Annoncer une seule fois la botte choisie dans une rencontre consentie et autorisée. L’arbitre applique l’effet du Livre VII, sans contact supplémentaire, cumul ou coût d’Aura.",
+    "example": "La Relève du seuil, première botte de Varka, annule la première touche reçue."
+  },
+  {
+    "id": "BALLET_DES_LAMES",
+    "book": "monde-9",
+    "scope": "armes",
+    "section": "Le Ballet des Lames",
+    "online": "Préparer une représentation, chercher un partenaire et faire connaître l’œuvre dans les Jardins des Arts selon leur procédure.",
+    "gn": "Présenter une figure dansée ou une représentation symbolique sans contact imposé ; le spectacle est distinct du duel.",
+    "example": "Le programme d’un Ballet des Lames donné au bal d’une Maison."
   }
 ]

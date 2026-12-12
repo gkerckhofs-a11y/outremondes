@@ -1,3 +1,4 @@
+import { fencingAction,fencingStaff } from './escrime'
 import { collectiveClaimAction, expansionOfferStaff } from './collective-claims'
 import { souffleTreasuryAction } from './souffle-treasuries'
 import { souffleOrdinationAction } from './souffle-ordinations'
@@ -20,6 +21,7 @@ import { arts, sealArts, settleArts } from './professional-arts'
 import { collectiveAction } from './collective-expeditions'
 import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
+  if(f.operation?.startsWith('escrime-'))return fencingAction(db,a,f)
   const p = await visitor(db, a)
   switch (f.operation) {
     case 'souffle-proposer-pacte':
@@ -146,6 +148,7 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
 }
 export async function professionalStaff(db: Db, a: Actor, f: Fields) {
   const op = field(f, 'operation', 40)
+  if(op.startsWith('escrime-'))return fencingStaff(db,a,f)
   if (['souffle-tour-suivant','souffle-installer-élu','souffle-clore-installation','souffle-promulguer-acte'].includes(op)) return souffleActStaff(db,a,f)
   if (['souffle-préparer-scrutin','souffle-ouvrir-scrutin','souffle-clore-scrutin'].includes(op)) return soufflePollStaff(db,a,f)
   if (['souffle-proposer-charge','souffle-clore-charge'].includes(op)) return souffleOfficeStaff(db,a,f)

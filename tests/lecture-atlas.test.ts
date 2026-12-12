@@ -145,8 +145,8 @@ test('Le registre public couvre les 114 règles dans leur ordre et rattache les 
 
 test('Les fiches publiques décrivent chaque métier et chaque compétence disponible à la création', async () => {
   const book = (await books()).find((b) => b.slug === 'regles-iii')!
-  assert.equal(jobLinks.length, 20)
-  assert.equal(skillLinks.length, 27)
+  assert.equal(jobLinks.length, 22)
+  assert.equal(skillLinks.length, 30)
   for (const job of catalogue.jobs) {
     assert.ok(jobLinks.some((l) => l.href === entryUrl('metiers', job.id) && l.label === job.name))
     const [heading, text] = jobNotes[job.id]
@@ -221,7 +221,7 @@ test('Chaque chapitre et chaque règle disposent d’une entrée pédagogique re
     for (const n of chapters) assert.ok(chapterOpenings[book.slug][n].length >= 60)
     count += chapters.length
   }
-  assert.equal(count, 53)
+  assert.equal(count, 55)
   assert.deepEqual(new Set(Object.keys(plainRule).map(Number)), numbers)
   assert.equal(new Set(glossary.map((t) => t.id)).size, glossary.length)
   for (const term of glossary)
@@ -272,7 +272,7 @@ test('Le lexique reconnaît les alias, respecte les mots entiers, développe les
     assert.equal(readingReturn(p), undefined)
 })
 
-test('Les vingt métiers ont un portrait distinct et une miniature lisible', async () => {
+test('Les vingt portraits historiques sont préservés et les deux nouveaux métiers sont illustrés', async () => {
   const { default: portraits } = await import('../data/portraits-metiers.json')
   const { readFile } = await import('node:fs/promises')
   const { default: sharp } = await import('sharp')
@@ -280,7 +280,15 @@ test('Les vingt métiers ont un portrait distinct et une miniature lisible', asy
     string,
     { file: string; width: number; height: number; alt: string }
   >
-  assert.equal(new Set(catalogue.jobs.map((j) => records[j.id].file)).size, 20)
+  const existingJobs=catalogue.jobs.filter(j=>!['DUELLISTE_COUR','LAME_LIBRE'].includes(j.id))
+  assert.equal(new Set(existingJobs.map(j=>records[j.id].file)).size,20)
+  const {fencingJobArtwork}=await import('../lib/editorial-art')
+  for(const id of ['DUELLISTE_COUR','LAME_LIBRE']){
+    const art=fencingJobArtwork[id]
+    assert.ok(art?.alt)
+    await readFile('public'+art.src)
+    if(art.thumb)await readFile('public'+art.thumb)
+  }
   for (const record of Object.values(records)) {
     assert.ok(record.alt.length > 25)
     const img = await sharp(
@@ -291,7 +299,7 @@ test('Les vingt métiers ont un portrait distinct et une miniature lisible', asy
     assert.equal(img.height, record.height)
     assert.ok(img.height > img.width)
   }
-  for (const job of catalogue.jobs) {
+  for (const job of existingJobs) {
     const thumb = await sharp(
       'public/art/metiers/' + records[job.id].file + '-petit.webp',
     ).metadata()

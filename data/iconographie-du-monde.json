@@ -763,7 +763,17 @@
       "Feuillet du registre des lames": "archives",
       "X. L’an 612 — Les lames et la couronne": "elian-pacificateur",
       "Épilogue — La lame et le nom": "lame-a-la-cour",
-      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut",
+      "XI. Les écoles d’escrime de l’Imperium": "duel-devant-temoins",
+      "Les grades des écoles": "apprentissage-au-chapitre",
+      "Les métiers de la lame": "lame-a-la-cour",
+      "Les bottes et les figures": "duel-devant-temoins",
+      "Varka — la discipline de Veyr": "@veyr",
+      "Le Cercle d’Argent — l’harmonie d’Astréa": "@astrea",
+      "Les Deux Clefs — la ruse d’Halys": "@halys",
+      "Le Gué d’Alren — la loyauté de Meros": "@meros",
+      "Les Six Mesures — la précision de Kareth": "@kareth",
+      "Les Capitaines — l’audace d’Orvane": "@orvane"
     },
     "monde-5": {
       "I. La géographie de l’inconnu": "bord-de-la-carte",
@@ -1039,7 +1049,9 @@
       "Ordan d’Orvane — Les routes et les horizons": "bal-des-horizons",
       "Le métier de recevoir": "gardien-ceremonials",
       "Repères de conception": "archives",
-      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut"
+      "Titres et usages dans l’Imperium d’Outreciel": "annonce-du-heraut",
+      "Le Ballet des Lames à la cour": "bal-sous-les-etoiles",
+      "Les écoles, les témoins et l’honneur": "duel-devant-temoins"
     },
     "monde-10": {
       "Prologue — Celui qui n’était rien": "medecin-en-visite",

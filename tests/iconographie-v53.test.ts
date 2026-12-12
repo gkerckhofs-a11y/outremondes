@@ -17,7 +17,7 @@ test('V5.3 : les cartes des deux accueils et l’entrée de diagnostic de l’Or
   const all=[...Object.values(courtArt),...Object.values(libraryArt),...Object.values(extraArt),...Object.values(volumeArt),...Object.values(uniformologyArt)]
   await Promise.all(all.flatMap(a=>[a.src,...(a.thumb?[a.thumb]:[])].map(src=>access('public'+src))))
 })
-test('V5.3 : les 27 compétences et aptitudes disposent d’une illustration, y compris les métiers de la guerre',async()=>{
+test('V5.3 : les 30 compétences et aptitudes disposent d’une illustration, y compris les métiers de la guerre',async()=>{
   for(const skill of catalogue.skills){
     const art=skillArtwork(skill.id)
     assert.ok(art,skill.id)
@@ -27,7 +27,7 @@ test('V5.3 : les 27 compétences et aptitudes disposent d’une illustration, y 
     if(art.thumb)await access('public'+art.thumb)
   }
   assert.equal(dedicatedSkillIds.length,25)
-  assert.deepEqual(missingDedicatedSkillIds.sort(),['COMBAT_CONVENTIONNEL','PROTECTION'])
+  assert.deepEqual(missingDedicatedSkillIds.sort(),['BALLET_DES_LAMES','BOTTES_ESCRIME','COMBAT_CONVENTIONNEL','ESCRIME','PROTECTION'])
   assert.deepEqual(new Set([...dedicatedSkillIds,...missingDedicatedSkillIds]),new Set(catalogue.skills.map(s=>s.id)))
   assert.equal(skillArtwork('INCONNUE'),undefined)
   assert.equal(skillArtwork('COMBAT_CONVENTIONNEL')?.fit,'contain')

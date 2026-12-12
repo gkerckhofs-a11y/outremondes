@@ -36,6 +36,7 @@ export function careerActions(f:CareerFacts):CareerAction[] {
   const has=(...keys:string[])=>keys.some(k=>f.skills.includes(k))
   const actions:CareerAction[]=[]
   if(f.pilot) {
+    if(has('ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES')||['DUELLISTE_COUR','LAME_LIBRE'].includes(f.profession||''))actions.push(card('ballet-lames','Ballet des Lames et écoles',professionHref('parcours')+'#ballet-des-lames','Métier ou compétence de la lame','Consulter les écoles, déposer un dossier de grade ou proposer un défi volontaire. Mises et dotations facultatives, consenties et constatées.','action'))
     if(has('ARTS','CHRONIQUE')||f.artHistory)actions.push(card('arts','Œuvres et prestige',professionHref('arts'),
       has('ARTS','CHRONIQUE')?'Arts ou Chronique':'Dossier antérieur',
       'Présenter une version de votre œuvre et retrouver les reconnaissances. Effet de cycle soumis au barème et à la procédure.',has('ARTS','CHRONIQUE')?'conditions':'consultation'))
