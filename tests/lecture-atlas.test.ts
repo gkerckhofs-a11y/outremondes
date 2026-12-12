@@ -221,7 +221,7 @@ test('Chaque chapitre et chaque règle disposent d’une entrée pédagogique re
     for (const n of chapters) assert.ok(chapterOpenings[book.slug][n].length >= 60)
     count += chapters.length
   }
-  assert.equal(count, 53)
+  assert.equal(count, 55)
   assert.deepEqual(new Set(Object.keys(plainRule).map(Number)), numbers)
   assert.equal(new Set(glossary.map((t) => t.id)).size, glossary.length)
   for (const term of glossary)

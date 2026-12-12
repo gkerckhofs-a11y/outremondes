@@ -1,10 +1,10 @@
 import { audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields } from './db'
 import { economyTest } from './economy-ledger'
 import { mayContact,uuid,type Professional } from './professional'
-import { fencingSchools,folding } from './escrime-catalogue'
+import { fencingSchools,folding,advancedBottes,fencingPolicy } from './escrime-catalogue'
 export type FencingSchool={id:string;name:string;virtue:string;house?:string;planet?:string;heading?:string;lore?:string;weapon?:string;style?:string}
 export type Grade={id:string;person:string;school:string;grade:number;source_school:string|null;new_name:string|null;credo:string|null;proof:string;state:string;reviewer:string|null;reason:string|null}
-export type Duel={id:string;proposer:string;invited:string;title:string;terms:string;format:string;state:string;authorization:string|null;resolution:string|null;winner:string|null;proposer_name?:string;invited_name?:string}
+export type Duel={id:string;proposer:string;invited:string;title:string;terms:string;format:string;state:string;authorization_note:string|null;resolution:string|null;winner:string|null;proposer_botte:string|null;invited_botte:string|null;proposer_botte_used:boolean;invited_botte_used:boolean;proposer_name?:string;invited_name?:string}
 export const fencingPlayer=(db:Db,account:string)=>one<Professional>(db,`SELECT p.* FROM pro_players p JOIN accounts a ON a.id=p.account
  WHERE p.account=$1 AND a.kind<>'npc' AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=p.id)`,[account])
 const livePerson=(db:Db,id:string)=>one<Professional>(db,`SELECT p.* FROM pro_players p JOIN accounts a ON a.id=p.account
@@ -14,6 +14,28 @@ export async function fencingSchoolList(db:Db):Promise<FencingSchool[]>{
 }
 export async function fencingRank(db:Db,person:string,school:string){
  return Number((await one(db,"SELECT COALESCE(max(grade),-1) AS rank FROM fencing_grades_v55 WHERE person=$1 AND school=$2 AND state='reconnu'",[person,school]))?.rank??-1)
+}
+export async function availableFencingBottes(db:Db,p:Professional){
+ if(!fencingPolicy.advancedBottesEnabled||!p.skills.includes('ESCRIME')||!p.skills.includes('BOTTES_ESCRIME'))return []
+ const ranks=await rows<{school:string;grade:number}>(db,"SELECT school,max(grade)::int AS grade FROM fencing_grades_v55 WHERE person=$1 AND state='reconnu' GROUP BY school",[p.id])
+ return advancedBottes.filter(b=>b.enabled&&(ranks.find(r=>r.school===b.school)?.grade??-1)>=b.minimumGrade)
+}
+async function validatedBotte(db:Db,p:Professional,raw:string|null|undefined){
+ const id=(raw||'').trim()
+ if(!id)return null
+ requireThat((await availableFencingBottes(db,p)).some(b=>b.id===id),'botte','Cette botte exige la compétence Bottes d’escrime et le grade reconnu dans son école.')
+ return id
+}
+// The actual exchange is counted by the independent arbiter in the
+// authorized encounter. This records the single selection and whether
+// it was announced; it never simulates or awards a real-world hit.
+function attestedBotteUse(selected:string|null,raw:string|undefined){
+ if(!selected){
+  requireThat(!raw||raw==='non','botte','Aucune botte n’a été choisie par ce participant.')
+  return false
+ }
+ requireThat(raw==='oui'||raw==='non','botte','Précisez si la botte choisie a été utilisée.')
+ return raw==='oui'
 }
 export const ownFencingGrades=(db:Db,person:string)=>rows<Grade>(db,'SELECT * FROM fencing_grades_v55 WHERE person=$1 ORDER BY created_at DESC',[person])
 export const ownFencingDuels=(db:Db,person:string)=>rows<Duel>(db,`SELECT d.*,p.name AS proposer_name,i.name AS invited_name FROM fencing_duels_v55 d LEFT JOIN pro_players p ON p.id=d.proposer LEFT JOIN pro_players i ON i.id=d.invited WHERE $1 IN(d.proposer,d.invited) ORDER BY d.created_at DESC`,[person])
@@ -218,10 +240,11 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   const q=await fencingPlayer(db,uuid(f.destinataire)),title=field(f,'titre',140),terms=field(f,'conditions',1500),format=f.format
   requireThat(q&&q.id!==p.id,'destinataire','Choisissez un autre personnage joueur actif.')
   requireThat(['symbolique','physique'].includes(format)&&f.accord==='oui','consentement','Choisissez le format et confirmez votre accord.')
+  const botte=await validatedBotte(db,p,f.botte)
   const existing=await duelById(db,id)
-  if(existing){requireThat(existing.proposer===p.id&&existing.invited===q.id&&existing.title===title&&existing.terms===terms&&existing.format===format,'référence','Ce dossier existe déjà.');return}
+  if(existing){requireThat(existing.proposer===p.id&&existing.invited===q.id&&existing.title===title&&existing.terms===terms&&existing.format===format&&existing.proposer_botte===botte,'référence','Ce dossier existe déjà.');return}
   await eligiblePair(db,p.id,q.id)
-  await db.query('INSERT INTO fencing_duels_v55(id,proposer,invited,title,terms,format) VALUES($1,$2,$3,$4,$5,$6)',[id,p.id,q.id,title,terms,format])
+  await db.query('INSERT INTO fencing_duels_v55(id,proposer,invited,title,terms,format,proposer_botte) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,p.id,q.id,title,terms,format,botte])
   await notify(db,q.account,'Une invitation au Ballet des Lames vous attend dans votre parcours de formation.')
   await audit(db,a.id,op,id);return
  }
@@ -231,12 +254,16 @@ export async function fencingAction(db:Db,a:Actor,f:Fields){
   requireThat(d.invited===p.id,'destinataire','Seul le personnage invité peut répondre.')
   requireThat(['accepter','refuser'].includes(f.choix),'choix','Choisissez une réponse.')
   const target=f.choix==='accepter'?'accepté':'refusé'
-  if(d.state===target)return
+  if(d.state===target){
+   requireThat(target!=='accepté'||d.invited_botte===(f.botte?.trim()||null),'référence','Le choix de botte est déjà scellé.')
+   return
+  }
   requireThat(d.state==='proposé','état','Cette invitation n’est plus ouverte.')
   if(target==='accepté'){
    requireThat(f.accord==='oui','consentement','Confirmez votre accord explicite.')
    await eligiblePair(db,d.proposer,d.invited)
-   await db.query("UPDATE fencing_duels_v55 SET state='accepté',accepted_at=now() WHERE id=$1",[id])
+   const botte=await validatedBotte(db,p,f.botte)
+   await db.query("UPDATE fencing_duels_v55 SET state='accepté',accepted_at=now(),invited_botte=$2 WHERE id=$1",[id,botte])
   }else await db.query("UPDATE fencing_duels_v55 SET state='refusé',ended_at=now() WHERE id=$1",[id])
   await audit(db,a.id,op,id);return
  }
@@ -258,18 +285,21 @@ export async function fencingStaff(db:Db,a:Actor,f:Fields){
  const source=field(f,'source',1000)
  requireThat(f.verifie==='oui','attestation','Vérifiez et confirmez le justificatif.')
  if(op==='escrime-autoriser-duel'){
-  if(d.state==='autorisé'){requireThat(d.authorization===source,'état','Attestation déjà enregistrée.');return}
+  if(d.state==='autorisé'){requireThat(d.authorization_note===source,'état','Attestation déjà enregistrée.');return}
   requireThat(d.state==='accepté','consentement','Les deux participants doivent avoir consenti.')
-  await eligiblePair(db,d.proposer,d.invited)
+  const pair=await eligiblePair(db,d.proposer,d.invited)
+  await validatedBotte(db,pair.p,d.proposer_botte)
+  await validatedBotte(db,pair.q,d.invited_botte)
   // Consigne une autorisation préalable, sans se substituer à la validation GN.
-  await db.query("UPDATE fencing_duels_v55 SET state='autorisé',authorized_by=$2,authorization=$3 WHERE id=$1",[id,a.id,source])
+  await db.query("UPDATE fencing_duels_v55 SET state='autorisé',authorized_by=$2,authorization_note=$3 WHERE id=$1",[id,a.id,source])
  }else{
   requireThat(op==='escrime-constater-duel'&&['proposant','invité','nul'].includes(f.resultat),'choix','Choisissez le résultat attesté.')
   const winner=f.resultat==='proposant'?d.proposer:f.resultat==='invité'?d.invited:null
-  if(d.state==='constaté'){requireThat(d.resolution===source&&d.winner===winner,'état','Résultat déjà enregistré.');return}
+  const pUsed=attestedBotteUse(d.proposer_botte,f.botte_proposant),qUsed=attestedBotteUse(d.invited_botte,f.botte_invite)
+  if(d.state==='constaté'){requireThat(d.resolution===source&&d.winner===winner&&d.proposer_botte_used===pUsed&&d.invited_botte_used===qUsed,'état','Résultat déjà enregistré.');return}
   requireThat(d.state==='autorisé','état','Le cadre doit avoir été préalablement autorisé.')
   await eligiblePair(db,d.proposer,d.invited)
-  await db.query("UPDATE fencing_duels_v55 SET state='constaté',resolved_by=$2,resolution=$3,winner=$4,ended_at=now() WHERE id=$1",[id,a.id,source,winner])
+  await db.query("UPDATE fencing_duels_v55 SET state='constaté',resolved_by=$2,resolution=$3,winner=$4,proposer_botte_used=$5,invited_botte_used=$6,ended_at=now() WHERE id=$1",[id,a.id,source,winner,pUsed,qUsed])
  }
  await audit(db,a.id,op,id,source)
  // Aucun transfert d’Aura, de crédits, de titres ou de biens dans ce registre.
