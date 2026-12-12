@@ -113,3 +113,41 @@ test('La sauvegarde restaure les lots issus de divisions, les QR, les offres, le
     await target.close()
   }
 })
+
+test('Le casting préserve une invitation historique et une réservation canonique acceptée à la restauration', async () => {
+  for (const last of [130, 131]) {
+    const source = await migratedDatabase(last)
+    try {
+      const target = await migratedDatabase()
+      try {
+        const {id: issuer} = (await one<{id:string}>(source.db,`
+          INSERT INTO accounts(email,alias,hash,terms,verified)
+          VALUES('casting-archive@example.test','Régie de recette','essai','pilote',true) RETURNING id`))!
+        await source.db.query(`INSERT INTO invitations(digest,house,issuer,email,expires)
+          VALUES('ancienne-invitation','aelys',$1,'ancienne@example.test','2099-01-01T00:00:00Z')`,[issuer])
+        if (last === 131) {
+          const {id: person} = (await one<{id:string}>(source.db,`
+            INSERT INTO people(house,historical,state,sheet)
+            VALUES('aelys',false,'distribution','{"nom":"Personnage de recette","vie":"vivant"}') RETURNING id`))!
+          await source.db.query(`INSERT INTO dynasty_batches(version,digest,family_proposals,court_proposals,approved_at,approved_by)
+            VALUES('casting-archive','recette','[]','[]',now(),$1)`,[issuer])
+          await source.db.query(`INSERT INTO dynasty_roles(candidate,ref,version,house,draft,person,status)
+            VALUES($1,'AE-ARCHIVE','casting-archive','aelys','{"vie":"vivant"}',$1,'réservé')`,[person])
+          await source.db.query(`INSERT INTO invitations(digest,house,issuer,email,expires,canonical_role,canonical_accepted_at)
+            VALUES('reservation-canonique','aelys',$1,'candidat@example.test','2099-01-01T00:00:00Z',$2,'2026-01-01T00:00:00Z')`,[issuer,person])
+        }
+        const original = await snapshot(source.db)
+        await restore(target.db, original)
+        const restored = await snapshot(target.db)
+        assert.deepEqual(restored.data.invitations, original.data.invitations.map(row => ({
+          canonical_role: null, canonical_accepted_at: null, ...(row as object),
+        })))
+        assert.deepEqual(restored.data.dynasty_roles, original.data.dynasty_roles)
+      } finally {
+        await target.close()
+      }
+    } finally {
+      await source.close()
+    }
+  }
+})

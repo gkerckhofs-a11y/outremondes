@@ -1,6 +1,7 @@
 export const portalLinks = [
   ['/', 'Accueil'],
   ['/decouvrir', 'Découvrir'],
+  ['/premiers-pas', 'Premiers pas'],
   ['/bibliotheque/mondes', 'Le Monde'],
   ['/regles', 'Les Règles'],
   ['/maisons', 'Maisons'],
@@ -9,7 +10,7 @@ export const portalLinks = [
 ] as const
 
 const publicEntries = new Set([
-  '', 'decouvrir', 'lettre-intention', 'maisons', 'atlas', 'contact', 'aide', 'connexion', 'inscription',
+  '', 'decouvrir', 'premiers-pas', 'lettre-intention', 'maisons', 'atlas', 'contact', 'aide', 'connexion', 'inscription',
   'confirmer-compte', 'mot-de-passe-oublie', 'nouveau-mot-de-passe',
   'conditions', 'confidentialite', 'securite', 'offres', 'abonnements',
 ])

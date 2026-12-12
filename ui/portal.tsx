@@ -38,8 +38,8 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
           <p className="portal-tagline">{hero.tagline}</p>
           <Paragraphs lines={hero.text}/>
           <div className="actions">
-            <LinkBtn href={destination}>{invitation}</LinkBtn>
-            <LinkBtn quiet href="/decouvrir">Découvrir Outreciel</LinkBtn>
+            <LinkBtn quiet={!!actor} href="/premiers-pas">Découvrir Outreciel</LinkBtn>
+            <LinkBtn quiet={!actor} href={destination}>{invitation}</LinkBtn>
           </div>
           <p className="portal-access">{hero.access}</p>
         </div>
@@ -136,7 +136,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
             <span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p>
           </li>)}
         </ol>
-        <div className="actions"><LinkBtn href={destination}>{invitation}</LinkBtn></div>
+        <div className="actions"><LinkBtn href="/premiers-pas">Lire le guide des premiers pas</LinkBtn><LinkBtn quiet href={destination}>{invitation}</LinkBtn></div>
         <p className="portal-access">{start.access}</p>
         <p><a href="/contact">Écrire à l’organisation</a></p>
       </div>
@@ -164,6 +164,11 @@ export function IntentLetter() {
           <p><strong>{letter.signature.name}</strong></p>
           <p><em>{letter.signature.role}</em></p>
         </footer>
+        <section className="portal-letter-postscript" id="postscriptum-ia" aria-labelledby="titre-postscriptum-ia">
+          <h2 id="titre-postscriptum-ia">{letter.postscript.title}</h2>
+          <Paragraphs lines={letter.postscript.text}/>
+          <p className="portal-letter-emphasis"><strong>{letter.postscript.emphasis}</strong></p>
+        </section>
         <div className="actions"><LinkBtn quiet href="/#note-intention">Retour à l’accueil</LinkBtn></div>
       </div>
     </article>
@@ -196,6 +201,7 @@ export function Discover({ signedIn = false }: { signedIn?: boolean }) {
       <h2>Et vous, qui serez-vous ?</h2>
       <p>Porterez-vous la lettre, tracerez-vous les cartes ou prendrez-vous le commandement du vaisseau ? Choisissez une Maison et un métier. Le reste se décidera au fil des rencontres.</p>
       <div className="actions">
+        <LinkBtn href="/premiers-pas">Premiers pas</LinkBtn>
         <LinkBtn quiet href="/maisons">Explorer les Maisons</LinkBtn>
         <LinkBtn quiet href="/atlas">Parcourir l’Atlas</LinkBtn>
         {signedIn ? <LinkBtn href="/accueil">Ouvrir mon espace</LinkBtn> : <LinkBtn href="/inscription">Rejoindre l’aventure</LinkBtn>}

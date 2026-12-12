@@ -40,7 +40,7 @@ export function PlayerFrame({
   const more = useRef<HTMLDialogElement>(null)
   if (
     !player ||
-    path === '/' || path === '/lettre-intention' ||
+    path === '/' || path === '/lettre-intention' || path === '/premiers-pas' ||
     path.startsWith('/regie') ||
     [
       '/inscription',

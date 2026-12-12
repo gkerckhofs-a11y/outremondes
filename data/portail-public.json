@@ -179,6 +179,22 @@
     "signature": {
       "name": "Guillaume Kerckhofs",
       "role": "Orga de GN"
+    },
+    "postscript": {
+      "title": "P.-S. — Quelques mots sur l’intelligence artificielle",
+      "text": [
+        "Je souhaite également être transparent sur la manière dont Outreciel a été conçu.",
+        "Pour donner vie à cet univers, j’ai choisi de me faire accompagner par l’intelligence artificielle, tant dans le développement de l’application que dans la création des illustrations, la rédaction et la structuration de certains contenus.",
+        "Outreciel est avant tout un projet de passionné. Une aventure qui repose sur le bénévolat, sans budget permettant de réunir une équipe de développeurs, d’illustrateurs, de graphistes ou de rédacteurs.",
+        "Il y a encore quelques années, imaginer un projet d’une telle ampleur avec si peu de moyens aurait été difficilement envisageable.",
+        "L’intelligence artificielle ouvre aujourd’hui de nouvelles perspectives. Elle permet à des passionnés de concrétiser des projets ambitieux qui, faute de moyens, seraient peut-être restés à l’état de rêve.",
+        "Elle m’accompagne dans mes réflexions, me permet d’expérimenter, de développer mes idées et de leur donner forme. Je reste à la barre du projet, de ses orientations, de ses mécaniques de jeu et de son identité artistique.",
+        "Cette démarche ne remet nullement en question la valeur du travail des artistes, des auteurs ou des développeurs. Elle permet simplement à une initiative bénévole comme Outreciel d’exister à une échelle qu’elle n’aurait probablement jamais pu atteindre autrement.",
+        "Tout ne sera pas parfait. L’univers et son application continueront d’évoluer grâce à vos remarques, à vos suggestions et, je l’espère, à vos propres contributions.",
+        "Et si l’intelligence artificielle m’a aidé à construire ce monde, ce n’est pas elle qui le fera vivre.",
+        "Ce sont vos rencontres, vos costumes, vos émotions, vos intrigues, vos amitiés et votre imagination qui lui donneront véritablement une âme."
+      ],
+      "emphasis": "L’intelligence artificielle m’a aidé à bâtir le décor. À nous, humains, d’en écrire l’Histoire."
     }
   }
 }

@@ -13,6 +13,7 @@ import { one, pool } from './db'
 const sections: Record<string, string> = {
   '': 'Les Complaintes d’Outreciel',
   decouvrir: 'Découvrir Outreciel',
+  'premiers-pas': 'Premiers pas dans Outreciel',
   'lettre-intention': portal.letter.title,
   maisons: 'Les Maisons de l’Imperium',
   atlas: 'L’Atlas d’Outreciel',
@@ -39,6 +40,11 @@ export async function shareMetadata(path: string[]): Promise<Metadata> {
   if (!section) {
     description = portal.description
     socialImage = portal.hero.image
+  }
+  if (section === 'premiers-pas') {
+    if (id) return privateView
+    description = 'Comprendre Outreciel en quelques minutes : univers, Aura, rencontres, Nexus, création de Maison et jeu de stratégie. Inscription gratuite, dès 18 ans.'
+    socialImage = '/art/v53/portail/appel-aventure.webp'
   }
   if (section === 'lettre-intention') description = portal.letter.subtitle
   if (section === 'carte' && !id) description = 'Carte officielle des systèmes, des possessions des Maisons et des territoires disputés d’Outreciel.'

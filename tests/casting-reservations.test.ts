@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { digest, register } from '../lib/auth'
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { consume, digest, register } from '../lib/auth'
 import { pendingCanonicalInvitation, houseCastingMandate } from '../lib/casting-reservations'
 import { assignCanonicalPlayer, canonicalInvitationAction } from '../lib/dynasty-assignment'
 import { one, pool, transaction, type Actor, type Fields } from '../lib/db'
@@ -103,5 +106,28 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
     assert.equal(await canRecruitHouse(db,manager,'aelys'),false)
     await designate(player.id)
     assert.equal(await houseAdministrator(db,player,'aelys'),true)
+
+    const mailbox=await mkdtemp(join(tmpdir(),'outreciel-casting-courrier-'))
+    try {
+      Object.assign(process.env,{OUTRECIEL_INSCRIPTIONS_AUTORISEES:'1',MAIL_MODE:'file',OUTREMONDES_LOCAL_DIR:mailbox})
+      const newEmail='nouveau-casting@example.test', newRole=await role('AE-NEW')
+      assert.equal(await one(db,'SELECT 1 FROM approved_registrations WHERE email=$1',[newEmail]),undefined)
+      const invitation=await reserve(player,newRole,newEmail)
+      assert.ok(invitation)
+      await register({email:newEmail,pseudonyme:'Nouvelle recrue',password:'Mot de passe fictif long',conditions:'oui',suite:'/invitation/'+invitation})
+      const account=await one<{id:string;verified:boolean}>(db,'SELECT id,verified FROM accounts WHERE email=$1',[newEmail])
+      assert.ok(account)
+      assert.equal(account.verified,false)
+      const mailDir=join(mailbox,'courrier')
+      const files=await readdir(mailDir)
+      assert.equal(files.length,1)
+      const mail=JSON.parse(await readFile(join(mailDir,files[0]),'utf8'))
+      assert.equal(mail.to,newEmail)
+      const verification=new URL(mail.body).searchParams.get('jeton')
+      assert.ok(verification)
+      await consume({jeton:verification},'verification')
+      assert.equal((await one(db,'SELECT verified FROM accounts WHERE id=$1',[account.id]))?.verified,true)
+      assert.equal((await pendingCanonicalInvitation(db,account.id))?.name,'AE-NEW')
+    } finally {await rm(mailbox,{recursive:true,force:true})}
   } finally {await closeTestPool(db);await cluster.stop()}
 })
