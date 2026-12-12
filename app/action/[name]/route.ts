@@ -11,6 +11,7 @@ import { lineageResearch, registerLineageTrail } from '../../../lib/lineage-rese
 import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
 import { auraSaleAction } from '../../../lib/aura-sales'
+import { nexusAction,nexusBeforeAction,nexusPath,nexusOffice } from '../../../lib/nexus'
 import { warAuraAction } from '../../../lib/war-aura'
 import { frontierDefenceAction } from '../../../lib/frontier-defence'
 import { registerFrontierCharter } from '../../../lib/frontier-colony'
@@ -269,7 +270,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'session',
             'Votre session a expiré.',
           )
+          await nexusBeforeAction(db,a,name)
           switch (name) {
+            case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-six-sceaux': {
               await permit(db,a,'régie')

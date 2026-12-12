@@ -20,12 +20,13 @@ import { Career } from './player-home'
 import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-facts'
 import { Empty, Emblem, LinkBtn, Panel, Portrait, type R, type Search } from './shared'
 import { Terminal } from './workspace'
+import { MonNexus } from './mon-nexus'
 import { SectionTabs } from './section-tabs'
 import { item, type NavItem } from '../lib/section-navigation'
 import { careerCurrent, careerServices } from '../lib/career-actions'
 
 const dates = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium', timeZone: 'Europe/Brussels' })
-const tabSymbols = ['♙', '✧', '◇', '✦', '♜', '⌘', '≡']
+const tabSymbols = ['✧', '◇', '✦', '♜', '⌘', '≡']
 
 async function recordedTitles(p: R) {
   return rows(pool(), `
@@ -59,10 +60,9 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
   const job = catalogue.jobs.find(j => j.id === p.profession)
   let children: NavItem[] = [], selected = ''
   if(!archived && member) {
-    if(tab==='identite') {
-      children=[item('fiche','Fiche',characterHref('identite'))]
-      if(navigationPath==='/jeu/sante'||await individualModule(db,'santé'))children.push(item('sante','Santé','/jeu/sante?origine=personnage'))
-      selected=navigationPath==='/jeu/sante'?'sante':'fiche'
+    if(tab==='nexus' && compact && navigationPath==='/jeu/sante') {
+      children=[item('nexus','Mon Nexus',characterHref('nexus')),item('sante','Santé','/jeu/sante?origine=personnage')]
+      selected='sante'
     } else if(tab==='carriere') {
       children=pilot?[...careerServices]:[careerServices[0]]
       selected=careerCurrent(navigationPath,navigationView)
@@ -93,7 +93,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
         <a href={characterHref('carriere')}><strong>{p.skills.length}</strong> {p.skills.length===1 ? 'compétence' : 'compétences'}</a>
       </div>}
       {!compact && !archived && <div className="personal-shortcuts">
-        <a href={characterHref('identite','modifier')}>Modifier mon identité</a>
+        <a href={characterHref('nexus','parametres')}>⚙ Paramètres du personnage</a>
         {published && <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>}
       </div>}
     </div>
@@ -194,12 +194,12 @@ export async function ActiveCharacter({ a, p, q, edit, nobility, family }: {
   a: Actor; p: R; q: Search; edit: ReactNode; nobility: ReactNode; family: ReactNode
 }) {
   const tab = characterTab(q.onglet)
-  const editing = tab==='identite' && (q.onglet==='modifier' || q.vue==='modifier')
-  const closing = tab==='identite' && q.vue==='cloture'
+  const editing = tab==='nexus' && (q.onglet==='modifier' || q.vue==='modifier')
+  const closing = tab==='nexus' && q.vue==='cloture'
+  const parameters = tab==='nexus' && (q.vue==='parametres' || q.onglet==='identite')
   return <main className="wrap page personal-dossier" id="contenu">
     <PersonalHeader a={a} p={p} tab={tab}/>
-    {tab==='identite' && (editing ? edit : closing ? <Terminal a={a} personal="cloture"/> : <Identity a={a} p={p}/>)}
-    {tab==='nexus' && <Terminal a={a} personal="nexus"/>}
+    {tab==='nexus' && (editing ? edit : closing ? <Terminal a={a} personal="cloture"/> : parameters ? <><div className="actions"><a href={characterHref('nexus')}>Retour à Mon Nexus</a><LinkBtn href={characterHref('identite','modifier')}>Modifier mon identité</LinkBtn></div><Identity a={a} p={p}/></> : <><MonNexus a={a} p={p} q={q}/><div id="nexus-aura"><Terminal a={a} personal="nexus"/></div></>)}
     {tab==='patrimoine' && <Terminal a={a} personal="patrimoine"/>}
     {tab==='carriere' && <Career a={a}/>}
     {tab==='dignites' && <><Dignities a={a} p={p}/>{nobility}</>}

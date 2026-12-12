@@ -1,0 +1,15 @@
+.nexus-dashboard{display:grid;gap:1rem}
+.nexus-stat-grid,.nexus-grid,.nexus-skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.nexus-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nexus-stat{min-width:0;margin:0;padding:1rem}.nexus-stat h2{font-size:1.05rem;margin:.1rem 0}.nexus-stat p{margin:.35rem 0}
+.nexus-number{display:block;font-variant-numeric:tabular-nums;font-size:clamp(1.7rem,3vw,2.4rem)}
+.nexus-stat meter{width:100%;height:1.1rem;accent-color:#a53a38}
+.nexus-qr{text-align:center;margin:0}.nexus-qr svg{display:block;margin:auto;max-width:100%;height:auto}.nexus-qr code{font-size:.77rem;overflow-wrap:anywhere}
+.nexus-top-actions,.nexus-grid .actions{flex-wrap:wrap}
+.nexus-scanner video{max-width:100%;max-height:300px;width:100%;background:#172333;border:1px solid #9c8053}
+.nexus-target{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}.nexus-target img{width:64px;height:80px;object-fit:cover}
+.nexus-clock,.nexus-shield-status{font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:600}
+.nexus-field-mode .nexus-stat{padding:.75rem}.nexus-field-mode .button,.nexus-dashboard .button{min-height:44px}
+.nexus-skill-grid details{min-width:0}.nexus-dashboard form{max-width:100%}.nexus-dashboard .panel{min-width:0}
+@media(max-width:850px){.nexus-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nexus-grid,.nexus-skill-grid{grid-template-columns:minmax(0,1fr)}.nexus-stat{padding:.7rem}.nexus-stat h2{font-size:.95rem}}

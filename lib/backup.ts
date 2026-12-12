@@ -118,6 +118,7 @@ const individualMigrations = {
   // Les deux colonnes nouvelles d’invitations sont facultatives dans les sauvegardes antérieures.
   '131-reservations-casting.sql': [],
   '132-six-sceaux.sql': ['six_seal_editions','six_seal_documents'],
+  '140-mon-nexus-v1.sql': ['nexus_gear','nexus_vitals','nexus_mission_policies','nexus_mission_consents','nexus_stases','nexus_services','nexus_payment_requests','nexus_receipts'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

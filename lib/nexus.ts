@@ -80,7 +80,7 @@ export async function settleNexus(db:Db,at?:number) {
 export async function nexusBeforeAction(db:Db,a:Actor,action:string) {
   if(!nexusEnabled())return
   await settleNexus(db)
-  if(action==='nexus-v1'||await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope='' AND $2",[a.id,a.elevated]))return
+  if(['nexus-v1','aura-deces','lu'].includes(action)||await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope='' AND $2",[a.id,a.elevated]))return
   const p=await nexusPerson(db,a.id)
   if(!p)return
   const v=await one(db,'SELECT hp FROM nexus_vitals WHERE person=$1',[p.id])
@@ -120,7 +120,7 @@ async function transfer(db:Db,a:Actor,from:string,to:string,asset:string,amount:
   await notify(db,a.id,'Transfert Nexus effectué : '+label+(memo?' · '+memo:''))
   await notify(db,target.account,'Transfert Nexus reçu : '+label+(memo?' · '+memo:''))
 }
-const missionSql="SELECT m.id,m.guest,m.referee,m.state,m.consent,m.until_at,m.official,e.state AS event_state,e.ends_at,e.paused,n.lethal,n.explanation FROM gn_missions m JOIN gn_events e ON e.event=m.event LEFT JOIN nexus_mission_policies n ON n.mission=m.id"
+const missionSql="SELECT m.id,m.proposal,m.guest,m.referee,m.state,m.consent,m.until_at,m.official,e.state AS event_state,e.ends_at,e.paused,n.lethal,n.explanation FROM gn_missions m JOIN gn_events e ON e.event=m.event LEFT JOIN nexus_mission_policies n ON n.mission=m.id"
 async function mission(db:Db,id:string,account:string,t:number) {
   const m=await one(db,missionSql+' WHERE m.id=$1',[id])
   requireThat(m&&m.guest===account&&m.state==='ouverte'&&m.consent&&m.official&&m.event_state==='publié'&&!m.paused&&millis(m.ends_at)>t&&(!m.until_at||millis(m.until_at)>t)&&m.lethal!==null,'nexus-mission','Aucune mission d’aventure habilitée et ouverte ne correspond.')
@@ -240,7 +240,7 @@ async function action(db:Db,a:Actor,f:Fields,t:number,id:string) {
     else if(kind==='soigner')requireThat(tv.hp+n<=NEXUS.hp&&(tv.hp>0||tv.stabilized&&n===1)&&!(p.id===target.id&&tv.hp===0),'nexus-soin','Ce nombre de PV ne peut pas être restauré.')
     else {
       requireThat(tv.hp>0,'nexus-reparation','Le personnage est hors combat.')
-      const item=(await gearFor(db,target.id)).find(g=>g.possession===uuid(f.objet)&&g.kind==='armure'&&g.integrity===0)
+      const item=(await gearFor(db,target.id)).find(g=>g.possession===(f.objet?uuid(f.objet):tv.armour)&&g.kind==='armure'&&g.integrity===0)
       requireThat(item,'nexus-reparation','Armure endommagée indisponible.');gear=item.possession
     }
     const cost=kind==='stabiliser'?0:n

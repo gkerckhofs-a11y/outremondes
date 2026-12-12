@@ -1,5 +1,6 @@
 import { installComplaintes } from '../lib/complaintes'
 import { expireChoices } from '../lib/reservations'
+import { settleNexus } from '../lib/nexus'
 import { migrate, seed, staff } from '../lib/setup'
 import { historicalReferences } from '../lib/history'
 import { checkCampaign, pool, transaction } from '../lib/db'
@@ -12,6 +13,7 @@ try {
     case 'expire':
       await checkCampaign()
       await transaction(async (db) => {
+        console.log(await settleNexus(db), 'minutes de stase réconciliées.')
         console.log(await expireChoices(db), 'réservations échues libérées.')
         if (await economyTest(db)) {
           const cycle = await latestCycle(db)
