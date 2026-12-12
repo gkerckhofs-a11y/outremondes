@@ -1,4 +1,5 @@
 'use client'
+import {samePortalOrigin} from '../lib/portal-origin'
 import {useEffect,useRef,useState,type ChangeEvent,type FormEvent} from 'react'
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 function destination(raw:string){
@@ -6,9 +7,9 @@ function destination(raw:string){
   if(uuid.test(value))return '/personnage?onglet=nexus&cible='+encodeURIComponent(value)
   try {
     const u=new URL(value,location.origin)
-    if(u.origin!==location.origin)return null
     const token=u.searchParams.get('cible')||''
-    if(u.pathname==='/personnage'&&uuid.test(token))return '/personnage?onglet=nexus&cible='+encodeURIComponent(token)
+    if(u.pathname==='/personnage'&&uuid.test(token)&&samePortalOrigin(location.origin,u.origin))return '/personnage?onglet=nexus&cible='+encodeURIComponent(token)
+    if(u.origin!==location.origin)return null
     if(/^\/possessions\/q\/[A-Za-z0-9_-]{43}$/.test(u.pathname))return u.pathname
     if(u.pathname==='/jeu/rencontres'){
       const c=u.searchParams.get('code')||'',s=u.searchParams.get('sceau')||''

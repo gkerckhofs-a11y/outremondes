@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import nodemailer from 'nodemailer'
 import { TOTP } from 'otpauth'
+import { samePortalOrigin } from './portal-origin'
 import { acceptLegalTerms, accountLegalStatus, legalDesk, legalRecipe, requireLegalForm } from './legal-access'
 import {
   audit,
@@ -24,10 +25,7 @@ export const digest = (raw: string) => createHash('sha256').update(raw).digest('
 export const token = () => randomBytes(32).toString('base64url')
 export const origin = () => new URL(process.env.APP_URL || 'http://localhost:3000').origin
 export function portalOrigin(requestOrigin:string|null) {
-  const canonical=origin()
-  if(requestOrigin===canonical)return true
-  const domains=['https://outreciel.be','https://www.outreciel.be','https://outreciel-lot1--outreciel-4dd0d.europe-west4.hosted.app']
-  return domains.includes(canonical) && domains.includes(requestOrigin??'')
+  return samePortalOrigin(origin(),requestOrigin)
 }
 export const TERMS = 'pilote-2026-11'
 export async function passwordHash(password: string) {

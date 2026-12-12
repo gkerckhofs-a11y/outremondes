@@ -16,6 +16,8 @@ const millis=(d:Date|string|null)=>d?new Date(d).getTime():0
 const now=async(db:Db)=>new Date((await one(db,'SELECT clock_timestamp() AS instant'))!.instant).getTime()
 const reservation=(id:string)=>'nexus/service/'+id
 const enabled=async(db:Db)=>requireThat(nexusEnabled()&&await economyTest(db)&&await auraEnabled(db),'nexus-ferme','Le nouveau Nexus est en préparation.')
+export const nexusQrEnabled=()=>process.env.OUTRECIEL_NEXUS_QR==='1'
+
 export async function nexusPerson(db:Db,account:string) {
   return one(db,"SELECT p.id,p.account,p.sheet->>'nom' name,p.house,p.profession,p.skills,p.published FROM people p JOIN accounts a ON a.id=p.account WHERE p.account=$1 AND p.state='actif' AND a.verified AND NOT a.suspended",[account])
 }
@@ -286,7 +288,10 @@ async function action(db:Db,a:Actor,f:Fields,t:number,id:string) {
   requireThat(false,'nexus-action','Action inconnue.')
 }
 export async function nexusAction(db:Db,a:Actor,f:Fields) {
-  await enabled(db)
+  const qrOperation=f.operation==='virement'||f.operation==='renouveler-qr'
+  if(qrOperation&&nexusQrEnabled()){
+    requireThat(await economyTest(db),'nexus-ferme','Les virements par QR code sont en préparation.')
+  }else await enabled(db)
   const id=uuid(f.reference),fingerprint=createHash('sha256').update(JSON.stringify(Object.entries(f).filter(([k])=>k!=='retour').sort(([x],[y])=>x.localeCompare(y)))).digest('hex')
   const prior=await one(db,'SELECT actor,fingerprint FROM nexus_receipts WHERE id=$1',[id])
   requireThat(!prior||prior.actor===a.id&&prior.fingerprint===fingerprint,'nexus-reference','Référence déjà utilisée.')
@@ -296,6 +301,12 @@ export async function nexusAction(db:Db,a:Actor,f:Fields) {
   await action(db,a,f,t,id)
   await db.query('INSERT INTO nexus_receipts(id,actor,fingerprint) VALUES($1,$2,$3)',[id,a.id,fingerprint])
 }
+export async function nexusQrDesk(db:Db,a:Actor,person:string) {
+  requireThat(nexusQrEnabled()&&await economyTest(db),'nexus-ferme','Les virements par QR code sont en préparation.')
+  await ownAura(db,a,person)
+  return vital(db,person)
+}
+
 export async function nexusDesk(db:Db,a:Actor,person:string) {
   await enabled(db)
   await ownAura(db,a,person)
