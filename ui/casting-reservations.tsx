@@ -52,7 +52,7 @@ export async function CastingReservations({roles,back,house,crown=false}:{roles:
       <p>{i.email} · expiration le {i.expires.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})}</p>
       {i.canonical_accepted_at&&<Form action="casting-invitation" back={back} values={{operation:'attribuer',invitation:i.id}}>
         {crown&&castingOfficeKind(i.ref,i.titulaire)==='ducal'&&<label className="check"><input type="checkbox" name="duc" value="oui"/> Désigner aussi le titulaire ducal.</label>}
-        <Area label="Motif de la décision" name="motif" max={1000} required/>
+        <Area label="Motif de la décision (facultatif)" name="motif" max={1000}/>
         <label className="check"><input type="checkbox" name="confirmer" value="oui" required/> Je confirme l’attribution et l’activation du personnage.</label>
         <Btn>Attribuer et activer le personnage</Btn>
       </Form>}

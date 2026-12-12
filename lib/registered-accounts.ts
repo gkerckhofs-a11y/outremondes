@@ -44,7 +44,7 @@ export async function registeredAccountAction(db: Db, actor: Actor, form: Fields
   await permit(db, actor, 'régie')
   const account = field(form, 'compte', 36)
   const operation = field(form, 'operation', 24)
-  const reason = field(form, 'motif', 1000)
+  const reason = field(form, 'motif', 1000, operation === 'retirer' || operation === 'restaurer')
   requireThat(uuid(account) && account !== actor.id, 'compte', 'Choisissez un autre compte joueur.')
   const target = await one(db, `SELECT a.suspended, EXISTS(
     SELECT 1 FROM mandates m WHERE m.account=a.id AND m.role='régie' AND m.scope=''
@@ -83,5 +83,5 @@ export async function registeredAccountAction(db: Db, actor: Actor, form: Fields
     const result = await db.query('DELETE FROM mandates WHERE account=$1 AND role=$2 AND scope=$3', [account,role,house])
     if (!result.rowCount) return
   }
-  await audit(db, actor.id, 'régie.inscrits.'+operation, account, house+' · '+role+' · '+reason)
+  await audit(db, actor.id, 'régie.inscrits.'+operation, account, [house, role, reason].filter(Boolean).join(' · '))
 }
