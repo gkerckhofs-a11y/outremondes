@@ -80,7 +80,7 @@ export async function SixSealsOffice({a,q}:{a:Actor;q:Search}) {
           <h3>{audience==='maison'?'Chroniques des Maisons':audience==='interprète'?'Confidences individuelles':'Régie seule'}</h3>
           <ul className="six-seal-index">{reading.reviews.filter(r=>r.doc.audience===audience).map(({doc,issue,binding})=><li key={doc.doc_key}>
             <a href={url(edition.digest,doc.doc_key)}>{doc.expected_name||doc.title}</a>
-            <small>{audience==='régie'?'Réservé à la Régie':doc.released?'Diffusé':issue?'À vérifier':'Prêt à diffuser'}{binding&&' · '+binding.name}</small>
+            <small>{audience==='régie'?'Réservé à la Régie':issue?'À vérifier'+(doc.released?' · accès à contrôler':''):doc.released?'Diffusé':'Prêt à diffuser'}{binding&&' · '+binding.name}</small>
             {issue&&<p>{issue}</p>}
           </li>)}</ul>
         </section>)}

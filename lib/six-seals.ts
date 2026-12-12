@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { allowed, audit, field, one, permit, player, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { audit, field, one, permit, player, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { accountLegalStatus } from './legal-access'
 import { foundingHouses } from './feudal-v54'
 
@@ -51,7 +51,7 @@ export function parseSixSeals(raw:string):Package {
     const house=key.startsWith('maison:')?key.slice(7):null
     const ref=key.startsWith('personnage:')?key.slice(11):null
     const name=ref?item.expectedName:null
-    requireThat(name===null||typeof name==='string'&&name.length>0&&name.length<=120&&
+    requireThat(!ref?name===null:typeof name==='string'&&name.trim().length>0&&name.length<=120&&
       (title===name||title.startsWith(name+' — ')),'six-sceaux','Le nom de référence doit correspondre au titre du dossier.')
     const audience:Audience=house?'maison':ref&&!reserved.has(ref)?'interprète':'régie'
     return {key,body,title,expectedName:name as string|null,audience,house,ref}
@@ -126,7 +126,7 @@ export async function staffSealText(db:Db,a:Actor,edition:string,key:string) {
 export async function importSixSeals(db:Db,a:Actor,raw:string) {
   await regie(db,a)
   let dossier:Package
-  try {dossier=parseSixSeals(raw)} catch(e) {
+  try {dossier=parseSixSeals(raw)} catch {
     // Never log parser errors: malformed JSON can contain a fragment of a secret.
     requireThat(false,'six-sceaux','Le fichier ne correspond pas au format privé des Six Sceaux (44 dossiers).')
   }
@@ -198,8 +198,9 @@ export async function personalSeal(db:Db,a:Actor|null,person:string) {
       AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions x WHERE x.person=p.id)
       AND NOT EXISTS(SELECT 1 FROM casting_requests other WHERE other.candidate=r.candidate AND other.state='attribué' AND other.applicant<>$1)
       AND ((p.account=$1 AND p.state='actif' AND EXISTS(SELECT 1 FROM seats s WHERE s.account=$1 AND s.house=p.house AND s.state='actif'))
-        OR (p.account IS NULL AND p.state='distribution' AND EXISTS(SELECT 1 FROM casting_requests c
-          WHERE c.candidate=r.candidate AND c.applicant=$1 AND c.state='attribué')))`,[a.id,person])
+        OR (p.account IS NULL AND p.state='distribution'
+          AND NOT EXISTS(SELECT 1 FROM people owned WHERE owned.account=$1 AND owned.id<>p.id)
+          AND EXISTS(SELECT 1 FROM casting_requests c WHERE c.candidate=r.candidate AND c.applicant=$1 AND c.state='attribué')))`,[a.id,person])
   if(!doc||!doc.name||exactName(doc.name)!==exactName(doc.expected_name))return
   if(doc.canonical_ref.startsWith('AE')&&await familyReview(db))return
   if(doc.canonical_ref==='AE4'&&!await one(db,"SELECT 1 FROM titles WHERE house='aelys' AND person=$1 AND ended_at IS NULL",[person]))return
