@@ -5,7 +5,7 @@ import { pool,transaction,one,type Fields } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { startCluster,closeTestPool } from './cluster'
 import { makeFixtureActor,amber,opal } from './campagne-terrestre'
-import { fencingAction,fencingStaff,fencingRank,fencingSchoolList,ownFencingDuels } from '../lib/escrime'
+import { fencingAction,fencingStaff,fencingRank,fencingSchoolList,ownFencingDuels,ownFencingRealizations,fencingReviewQueue,gradeReviews } from '../lib/escrime'
 import { fencingSchools,fencingRanks,advancedBottes,fencingPolicy } from '../lib/escrime-catalogue'
 import { catalogue } from '../lib/catalogue'
 let cluster:Awaited<ReturnType<typeof startCluster>>
@@ -31,11 +31,70 @@ test('Grades successifs, décision indépendante, nouvelle école et duel volont
  await assert.rejects(play({...first,id:randomUUID(),operation:'escrime-fondation',nom:'École de recette',credo:'Discipline'}),/maîtrise/i)
  await play(first);await play(first)
  await assert.rejects(play({...first,id:randomUUID()}),/déjà en cours/)
- const review=(id:string)=>({id,operation:'escrime-examiner-grade',choix:'reconnaître',motif:'Pièces vérifiées'})
+ const review=(id:string)=>({id,operation:'escrime-examiner-grade',choix:'reconnaître',motif:'Pièces vérifiées',independant:'oui'})
  await assert.rejects(transaction(db=>fencingStaff(db,{...p,elevated:true},review(first.id))),/propre dossier/)
  await decide(review(first.id));await decide(review(first.id))
  assert.equal(await fencingRank(pool(),p.person,'varka'),0)
- for(const rank of [1,2]){const next={...first,id:randomUUID()};await play(next);await decide(review(next.id));assert.equal(await fencingRank(pool(),p.person,'varka'),rank)}
+ // Amorçage sans maître : les pièces doivent être attestées, distinctes et non réutilisées.
+ const makeProof=(reference:string,type='pratique')=>({id:randomUUID(),operation:'escrime-realisation',ecole:'varka',type,reference,preuve:'Témoin et compte rendu vérifiables'})
+ const attest=(id:string)=>({id,operation:'escrime-examiner-realisation',choix:'attester',motif:'Réalisation vérifiée',independant:'oui'})
+ const proof1=makeProof('Exercice I'),proof2=makeProof('Exercice II')
+ await play(proof1);await play(proof1);await play(proof2)
+ await assert.rejects(play({...proof1,id:randomUUID(),reference:'Éxercice I'}),/déjà été déposée/)
+ await assert.rejects(play({...first,id:randomUUID(),piece1:proof1.id,piece2:proof2.id}),/non attestée/)
+ await decide(attest(proof1.id));await decide(attest(proof2.id))
+ await assert.rejects(play({...first,id:randomUUID()}),/exactement 2/)
+ await assert.rejects(play({...first,id:randomUUID(),piece1:proof1.id,piece2:proof1.id}),/distinctes/)
+ const companion={...first,id:randomUUID(),piece1:proof1.id,piece2:proof2.id}
+ await play(companion);await decide(review(companion.id))
+ assert.equal(await fencingRank(pool(),p.person,'varka'),1)
+ const third=makeProof('Exercice III'),fourth=makeProof('Exercice IV'),fifth=makeProof('Exercice V'),transmission=makeProof('Transmission de savoir','transmission')
+ for(const r of [third,fourth,fifth,transmission]){await play(r);await decide(attest(r.id))}
+ await assert.rejects(play({...first,id:randomUUID(),piece1:proof1.id,piece2:third.id,piece3:transmission.id}),/déjà utilisée/)
+ await assert.rejects(play({...first,id:randomUUID(),piece1:third.id,piece2:fourth.id,piece3:fifth.id}),/transmission/)
+ const master={...first,id:randomUUID(),piece1:third.id,piece2:fourth.id,piece3:transmission.id}
+ await play(master);await decide(review(master.id))
+ assert.equal(await fencingRank(pool(),p.person,'varka'),2)
+ assert.equal((await ownFencingRealizations(pool(),p.person)).filter(r=>r.used).length,5)
+ // Un premier maître existe. La Régie ne peut pas évincer son avis.
+ const qAdmission={...first,id:randomUUID()};await reply(qAdmission)
+ assert.ok((await fencingReviewQueue(pool(),p)).grades.some(g=>g.id===qAdmission.id&&g.canReview))
+ assert.equal((await fencingReviewQueue(pool(),outsider)).grades.length,0)
+ await assert.rejects(decide(review(qAdmission.id)),/Avis réservé/)
+ await assert.rejects(play({...review(qAdmission.id),independant:''}),/indépendance/)
+ await play(review(qAdmission.id))
+ assert.equal(await fencingRank(pool(),q.person,'varka'),0)
+ async function advanceWithPeers(candidate:typeof p,peers:(typeof p)[],staffSupplement:boolean){
+  const run=(f:Fields)=>transaction(db=>fencingAction(db,candidate,f))
+  const examine=(peer:typeof p,f:Fields)=>transaction(db=>fencingAction(db,peer,f))
+  const rankNow=await fencingRank(pool(),candidate.person,'varka')
+  if(rankNow<0){const admission={...first,id:randomUUID()};await run(admission);await examine(peers[0],review(admission.id))}
+  const pieces=[]
+  for(let n=0;n<5;n++){
+   const r=makeProof('Réalisation '+n,n===4?'transmission':'pratique');pieces.push(r.id);await run(r)
+   await assert.rejects(decide(attest(r.id)),/Seul un maître/)
+   await examine(peers[0],attest(r.id))
+  }
+  const c={...first,id:randomUUID(),piece1:pieces[0],piece2:pieces[1]}
+  await run(c);await examine(peers[0],review(c.id));assert.equal(await fencingRank(pool(),candidate.person,'varka'),1)
+  const m={...first,id:randomUUID(),piece1:pieces[2],piece2:pieces[3],piece3:pieces[4]}
+  await run(m)
+  await assert.rejects(decide(review(m.id)),/Avis réservé/)
+  await examine(peers[0],review(m.id));await examine(peers[0],review(m.id))
+  assert.equal(await fencingRank(pool(),candidate.person,'varka'),1)
+  assert.equal((await gradeReviews(pool(),m.id)).length,1)
+  if(staffSupplement)await decide(review(m.id))
+  else{
+   await assert.rejects(decide(review(m.id)),/Avis réservé/)
+   await examine(peers[1],review(m.id))
+  }
+  assert.equal(await fencingRank(pool(),candidate.person,'varka'),2)
+  assert.equal((await gradeReviews(pool(),m.id)).length,2)
+ }
+ await advanceWithPeers(q,[p],true)
+ const thirdCandidate=await makeFixtureActor(amber,'Troisième candidat',['ESCRIME'])
+ await advanceWithPeers(thirdCandidate,[p,q],false)
+
  await assert.rejects(play({...first,id:randomUUID(),operation:'escrime-fondation',nom:'Várka',credo:'Discipline'}),/existe déjà/)
  const foundation={...first,id:randomUUID(),operation:'escrime-fondation',nom:'École de recette',credo:'Discipline et consentement'}
  await play(foundation);await decide(review(foundation.id))
