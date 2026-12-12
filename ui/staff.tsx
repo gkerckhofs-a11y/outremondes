@@ -137,7 +137,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
         <nav className="regie-dashboard-grid" aria-label="Domaines de gestion">
           {(reg||accounts||mod)&&<section className="regie-domain"><h3>Joueurs et personnages</h3>
             {(reg||accounts)&&<a href="/regie/inscrits">Gestion des inscrits</a>}
-            {reg&&<><a href="/regie?vue=joueurs#fiches">Fiches à examiner ({sheets.length})</a><a href="/regie/casting">Casting et rôles</a>{await auraEnabled(db)&&<a href="/regie/nexus">Décès, Nexus et Aura</a>}</>}
+            {reg&&<><a href="/regie?vue=joueurs#fiches">Fiches à examiner ({sheets.length})</a><a href="/regie/casting#attribution-directe">Casting et attribution des personnages canoniques</a>{await auraEnabled(db)&&<a href="/regie/nexus">Décès, Nexus et Aura</a>}</>}
             {(accounts||mod)&&<a href="/regie?vue=joueurs#comptes">Comptes et modération</a>}
           </section>}
           {reg&&<><section className="regie-domain"><h3>Maisons et lignages</h3>

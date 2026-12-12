@@ -18,6 +18,7 @@ import { sendPortalContact } from '../../../lib/portal-contact'
 import { portalOrigin } from '../../../lib/auth'
 import { googleStaffLogin } from '../../../lib/google-staff'
 import {castingAction} from '../../../lib/dynasty-casting'
+import { chooseCanonicalProfession } from '../../../lib/dynasty-assignment'
 import { editorialSettings } from '../../../lib/complaintes'
 import { auctionAction } from '../../../lib/auctions'
 import { configurePremium } from '../../../lib/premium'
@@ -372,6 +373,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'édition-612': await editorialSettings(db,a,f); break
             case 'enchères': await auctionAction(db,a,f); break
             case 'casting': await castingAction(db,a,f); break
+            case 'canon-premier-metier':
+              await chooseCanonicalProfession(db,a,f)
+              dest=characterHref('carriere')
+              msg='Votre premier métier a été enregistré.'
+              break
             case 'rumeurs': await rumorAction(db,a,f); break
             case 'ateliers':
               await workshopAction(db,a,f); break

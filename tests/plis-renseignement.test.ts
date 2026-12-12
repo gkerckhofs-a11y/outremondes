@@ -11,6 +11,9 @@ import { migrate } from '../lib/setup'
 import { closeTestPool,startCluster } from './cluster'
 import { landFixture,opal,publishStep } from './campagne-terrestre'
 import { auraBalance,awardAura } from '../lib/aura'
+import { MissiveMessageHeader } from '../ui/politics'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 
 let cluster:Awaited<ReturnType<typeof startCluster>>,f:Awaited<ReturnType<typeof landFixture>>
 before(async()=>{
@@ -31,6 +34,10 @@ before(async()=>{
 after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
 test('Le rapport daté sous couverture demeure privé, réessayable et blocable sans révéler le titulaire',async()=>{
   const mission=randomUUID(),act=(operation:string,more:Fields)=>transaction(db=>intelligenceAction(db,f.member,{operation,cycle:'1',...more}))
+  // Même un espion dont la fiche et le portrait sont publics ne doit pas
+  // être identifiable par la miniature ou par un bouton de réponse.
+  await pool().query("UPDATE houses SET listed=true WHERE id='essai-ambre'")
+  await pool().query("UPDATE people SET published=true,sheet=sheet||'{\"portrait\":\"duc\"}'::jsonb WHERE id=$1",[f.member.person])
   await act('couverture',{signature:'La Plume d’Argent'})
   await act('observer',{id:mission,groupe:'garde-vigie-ilyne'})
   const values={id:mission,destinataire:f.lord.person,signature:'couverture'}
@@ -39,6 +46,15 @@ test('Le rapport daté sous couverture demeure privé, réessayable et blocable 
   assert.equal(sent?.signature,'La Plume d’Argent')
   const mail=await one(pool(),letterMessages,[f.lord.id])
   assert.equal(mail?.sender,'La Plume d’Argent');assert.equal(mail?.author,null)
+  for(const key of ['correspondent_profile','correspondent_portrait','correspondent_house','correspondent_title_house','correspondent_title_act','correspondent_title_rank','reply_account'])
+    assert.equal(mail?.[key],null,key)
+  assert.ok(mail)
+  const html=renderToStaticMarkup(createElement(MissiveMessageHeader,{message:mail,account:f.lord.id}))
+  assert.ok(html.includes('Identité sous couverture'))
+  assert.ok(!html.includes('/personnages/'))
+  assert.ok(!html.includes('/art/duc.webp'))
+  assert.ok(!html.includes('destinataire='))
+  assert.ok(!html.includes(f.member.id))
   assert.equal(await one(pool(),letterMessages,[f.other.id]),undefined)
   await transaction(db=>socialAction(db,f.lord,{operation:'bloquer-correspondant',id:sent!.message}))
   await assert.rejects(act('transmettre',values),{code:'destinataire'})

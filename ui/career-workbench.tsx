@@ -1,11 +1,14 @@
-import { pool, type Actor } from '../lib/db'
+import { one, pool, type Actor } from '../lib/db'
+import { launchEnabled } from '../lib/feudal-v54'
+import { JobPicker } from './jobs'
+import { characterHref } from '../lib/character-routes'
 import { catalogue } from '../lib/catalogue'
 import { wikiRights, wikiSections } from '../lib/wiki'
 import { entryUrl } from '../lib/profession-guide'
 import { careerActions, careerHome, houseCareerActions, professionHref, type CareerAction, type CareerFacts } from '../lib/career-actions'
 import { careerFacts } from '../lib/career-context'
 import { JobPortrait } from './job-portrait'
-import { Empty, Panel } from './shared'
+import { Btn, Empty, Form, Panel } from './shared'
 import jobExamples from '../data/jeu-metiers.json'
 
 const modeLabels={action:'Accès à votre dossier',conditions:'Conditions à vérifier',consultation:'Consultation'} as const
@@ -33,6 +36,8 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   const db=pool(), facts=await careerFacts(db,a)
   if(!facts)return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif dans une Maison.</Empty></Panel>
   const job=catalogue.jobs.find(j=>j.id===facts.profession)
+  const unchosen=!facts.profession&&await launchEnabled(db)?await one(db,`SELECT p.revision,p.sheet FROM people p JOIN dynasty_roles d ON d.person=p.id
+    JOIN dynasty_batches b ON b.version=d.version AND b.approved_at IS NOT NULL WHERE p.account=$1 AND p.state='actif' AND p.profession IS NULL`,[a.id]):null
   const actions=careerActions(facts)
   const rights=await wikiRights(db,a.id)
   const sections=wikiSections.filter(s=>facts.skills.includes(s.id))
@@ -40,6 +45,12 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   const example=job?jobExamples[job.id as keyof typeof jobExamples]:undefined
   return <>
     <Panel title={job?.name || 'Mon métier'}>
+      {unchosen && <Form action="canon-premier-metier" back={characterHref('carriere')} values={{revision:unchosen.revision}}>
+        <p>Votre personnage canonique est déjà actif. Choisissez maintenant votre premier métier et sa compétence complémentaire.</p>
+        <JobPicker jobs={catalogue.jobs} skills={catalogue.skills} job={unchosen.sheet.métier||''} extra={unchosen.sheet.complément||''}/>
+        <label className="check"><input name="confirmer" type="checkbox" value="oui" required/> Je confirme mon premier métier.</label>
+        <Btn>Enregistrer mon métier</Btn>
+      </Form>}
       {job&&<div className="career-identity"><JobPortrait id={job.id} small/><div>
         <p>Votre bureau s’adapte à vos compétences acquises, à votre métier exercé, à vos dossiers et à vos responsabilités reconnues.</p>
         <a href={entryUrl('metiers',job.id)+'?origine=personnage'}>Lire la fiche métier</a>

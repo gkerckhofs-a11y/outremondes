@@ -66,7 +66,17 @@ test('Publication explicite, journal privé, actes du titulaire, copie volontair
 
     const share = {operation:'partager',souvenir:note,revision:'2',document:randomUUID(),destinataire:friend.id,confirmation:'oui'}
     await assert.rejects(transaction(c=>journalAction(c,owner,{...share,confirmation:''})), /Confirmez/u)
-    await assert.rejects(transaction(c=>journalAction(c,owner,{...share,destinataire:outsider.id})), /Destinataire indisponible/u)
+    // Une copie volontaire peut désormais être adressée à un personnage actif
+    // d'une autre Maison, même lorsque sa fiche n'est pas publiée.
+    const foreignShare={...share,document:randomUUID(),destinataire:outsider.id}
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2)',[outsider.id,owner.id])
+    await assert.rejects(transaction(c=>journalAction(c,owner,foreignShare)), /Destinataire indisponible/u)
+    assert.equal(await one(db,'SELECT 1 FROM political_messages WHERE id=$1',[foreignShare.document]),undefined)
+    await db.query('DELETE FROM social_blocks WHERE owner=$1 AND contact=$2',[outsider.id,owner.id])
+    assert.equal((await getPerson(db,outsider.id))?.published,false)
+    await transaction(c=>journalAction(c,owner,foreignShare))
+    assert.equal((await one(db,'SELECT recipient FROM political_messages WHERE id=$1',[foreignShare.document]))?.recipient,outsider.id)
+    assert.deepEqual(await journalEntries(db,outsider,owner.person,1),[])
     await transaction(c=>journalAction(c,owner,share))
     await transaction(c=>journalAction(c,owner,share))
     const sent = await one(db,'SELECT title,body,recipient,forum FROM political_messages WHERE id=$1',[share.document])

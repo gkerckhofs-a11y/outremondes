@@ -1,4 +1,4 @@
-import { foundingRefs, houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from './feudal-v54'
+import { houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from './feudal-v54'
 import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
@@ -125,10 +125,10 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   )
   rejectDirectGrant(f)
   const modern=await launchEnabled(db)
-  const canonical=modern && await one(db,'SELECT 1 FROM dynasty_roles WHERE person=$1 AND ref=ANY($2::text[])',[p.id,foundingRefs])
+  const canonical=modern && await one(db,'SELECT 1 FROM dynasty_roles d JOIN dynasty_batches b ON b.version=d.version AND b.approved_at IS NOT NULL WHERE d.person=$1',[p.id])
   function protectCanonical(sheet:Record<string,string>) {
     if(canonical) for(const key of ['nom','naissance','décès','vie'])
-      requireThat(String(sheet[key]??'')===String(p!.sheet[key]??''),'canon','L’identité et la chronologie du personnage ducal sont canoniques.')
+      requireThat(String(sheet[key]??'')===String(p!.sheet[key]??''),'canon','L’identité et la chronologie du personnage sont canoniques.')
   }
   const identity = identityChanges(p.sheet, f)
   const publish = f.choix === 'soumettre'

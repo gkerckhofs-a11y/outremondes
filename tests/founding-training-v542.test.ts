@@ -12,6 +12,7 @@ import { warAuraAction } from '../lib/war-aura'
 import { commandRight, warMap } from '../lib/war-command'
 import { navalAction, porters } from '../lib/war-orbit'
 import { launchMode } from '../lib/feudal-v54'
+import { assignCanonicalPlayer } from '../lib/dynasty-assignment'
 import { migrate } from '../lib/setup'
 import { makeFixtureActor, freeze, publishStep } from './campagne-terrestre'
 import { closeTestPool,startCluster } from './cluster'
@@ -93,6 +94,19 @@ test('Manœuvres fondatrices : six duchés, ouverture atomique, dotations unique
     assert.equal(await transaction(c=>grantFoundingTestPlayer(c,late.id)),false)
     assert.equal(await available(db,personalAccount(late.person),'C'),20)
     assert.equal((await auraBalance(db,late,late.person))?.available,20)
+    await db.query("UPDATE launch_v54 SET mode='fondateurs' WHERE singleton")
+    const canonical=randomUUID(), player=randomUUID()
+    const sheet={nom:'Personnage canonique de recette',vie:'vivant'}
+    await db.query("INSERT INTO accounts(id,email,alias,hash,terms,verified,kind) VALUES($1,$2,'Interprète de recette','-','recette',true,'test')",[player,player+'@example.test'])
+    await db.query("INSERT INTO dynasty_batches(version,digest,family_proposals,court_proposals,approved_at,approved_by) VALUES('essai-manoeuvres','recette','[]','[]',now(),$1)",[staff.id])
+    await db.query("UPDATE houses SET listed=true WHERE id='varkhan'")
+    await db.query("INSERT INTO people(id,house,historical,state,sheet) VALUES($1,'varkhan',false,'distribution',$2)",[canonical,sheet])
+    await db.query("INSERT INTO dynasty_roles(candidate,ref,version,house,draft,person,status) VALUES($1,'ESSAI-MANOEUVRES','essai-manoeuvres','varkhan',$2,$1,'réservé')",[canonical,sheet])
+    const attribution={role:canonical,compte:player,motif:'Attribution de recette',confirmer:'oui'}
+    await transaction(c=>assignCanonicalPlayer(c,staff,attribution))
+    await transaction(c=>assignCanonicalPlayer(c,staff,attribution))
+    assert.ok(await available(db,personalAccount(canonical),'C')>=20)
+    assert.equal((await auraBalance(db,{id:player,elevated:false},canonical))?.available,20)
     // Exercise a real hostile orbital order using the official engine, not a mock.
     const fleet=(await one(db,"SELECT id FROM war_groups WHERE house='varkhan' AND orbital"))!.id
     const defender=(await one(db,"SELECT id FROM war_groups WHERE house='kryos' AND orbital"))!.id
@@ -112,7 +126,7 @@ test('Manœuvres fondatrices : six duchés, ouverture atomique, dotations unique
     // New openings do not replenish spent stocks or create replacements.
     await publishStep(staff,2,'ouvrir')
     assert.equal((await one(db,"SELECT count(*)::int n FROM eco_operations WHERE kind='dotation-manoeuvres-maison'"))?.n,6)
-    assert.equal((await one(db,"SELECT count(*)::int n FROM eco_operations WHERE kind='dotation-manoeuvres-joueur'"))?.n,7)
+    assert.equal((await one(db,"SELECT count(*)::int n FROM eco_operations WHERE kind='dotation-manoeuvres-joueur'"))?.n,8)
     assert.equal((await one(db,"SELECT count(*)::int n FROM war_units"))?.n,12)
     assert.equal((await one(db,"SELECT count(*)::int n FROM war_warrants WHERE cycle=2 AND active"))?.n,6)
     await db.query("UPDATE launch_v54 SET mode='public' WHERE singleton")

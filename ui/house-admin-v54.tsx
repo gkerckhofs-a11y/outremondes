@@ -1,5 +1,5 @@
 import { pool, rows, one, type Actor } from '../lib/db'
-import { foundingHouses, foundingRefs, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
+import { foundingHouses, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
 import { catalogue } from '../lib/catalogue'
 import { rankLabel } from '../lib/identity'
 import { Btn, Empty, Form, Input, Panel, Select, type R } from './shared'
@@ -7,9 +7,6 @@ const back='/jeu/ma-maison?onglet=compagnons'
 const labels:Record<string,string>={recruter:'Recruteur',hommage:'Mandataire des hommages',conseiller:'Conseiller',intendance:'Intendant',héraut:'Héraut'}
 export async function LaunchPanel({a}:{a:Actor}) {
   const db=pool(),mode=await launchMode(db)
-  const people=await rows(db,`SELECT a.id,a.alias,a.email FROM accounts a WHERE a.verified AND NOT a.suspended AND a.kind<>'npc'
-    AND NOT EXISTS(SELECT 1 FROM people p WHERE p.account=a.id AND NOT EXISTS(SELECT FROM dynasty_roles d WHERE d.person=p.id AND d.ref=ANY($1::text[])))
-    ORDER BY a.alias`,[foundingRefs])
   const houses=await rows(db,`SELECT h.id,h.name,p.sheet->>'nom' name_duke,a.alias FROM houses h LEFT JOIN titles t ON t.house=h.id AND t.ended_at IS NULL
     LEFT JOIN people p ON p.id=t.person LEFT JOIN accounts a ON a.id=p.account WHERE h.id=ANY($1::text[]) ORDER BY h.name`,[foundingHouses])
   return <Panel title="Campagne fondatrice · V5.4">
@@ -20,10 +17,8 @@ export async function LaunchPanel({a}:{a:Actor}) {
     </Form>
     {mode!=='legacy'&&<><h3>Les six duchés</h3>{houses.map(h=><details key={h.id} className="record"><summary>{h.name} · {h.alias||'À attribuer'}</summary>
       {h.name_duke&&<p>Personnage : {h.name_duke}</p>}
-      <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'duc',maison:h.id}}>
-        <Select name="compte" label="Compte joueur vérifié" items={people.map(p=>[p.id,p.alias+' · '+p.email])} required/>
-        <Btn>Attribuer le personnage ducal</Btn>
-      </Form></details>)}</>}
+      <p><a className="button" href={'/regie/casting?maison='+encodeURIComponent(h.id)+'#attribution-directe'}>Choisir le personnage et son interprète</a></p>
+      </details>)}</>}
   </Panel>
 }
 export async function HouseAdministration({a,h}:{a:Actor;h:R}) {

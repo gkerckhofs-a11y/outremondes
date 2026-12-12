@@ -25,6 +25,9 @@ import { individualModule } from '../lib/individual-modules'
 import { exchangeHref, exchangesPath } from './possession-trades'
 import { available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { MissiveComposer, RecipientPicker } from './missive-composer'
+import { MissiveAvatar } from './missive-avatar'
+import { missiveProfileHref } from '../lib/missive-directory'
+import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { auraPollOutcome, auraPollPolicy, ownAuraBallot, ownAuraMises } from '../lib/aura-votes'
 import { auraBalance } from '../lib/aura'
 
@@ -52,9 +55,34 @@ function TextForm({kind,houses=[],previous}:{kind:'alliance'|'loi';houses?:R[];p
     <Btn>{previous?'Soumettre la nouvelle version':kind==='alliance'?'Proposer le traité':'Soumettre le projet pour examen'}</Btn>
   </Command>
 }
+export function MissiveMessageHeader({message:x,account}:{message:R;account:string}) {
+  const sent=x.author===account, concealed=!sent && x.masked
+  const name=sent?x.to_name||'Destinataire':x.sender||'Correspondant'
+  // Defense in depth: no real identity or route from a masked incoming letter,
+  // even if its projection were accidentally widened in a future change.
+  const href=concealed?null:missiveProfileHref(x.correspondent_profile)
+  const title=!concealed && x.correspondent_title_house
+    ? recognizedHouseTitle(x.correspondent_title_house,x.correspondent_title_act,x.correspondent_title_rank):null
+  const identity=<><MissiveAvatar portrait={href?x.correspondent_portrait:null}/><span className="missive-contact-text">
+    <strong>{name}</strong>
+    {!concealed && (title||x.correspondent_house) && <small>{[title,x.correspondent_house].filter(Boolean).join(' · ')}</small>}
+    {href && <small className="missive-profile-hint">Consulter la fiche publique</small>}
+    {concealed && <small>Identité sous couverture</small>}
+  </span></>
+  return <header className="missive-identity">
+    <div>
+      <small className="missive-direction">{sent?'À':'De'} · {when(x.created_at)}</small>
+      {href?<a href={href} className="missive-contact-identity" aria-label={'Consulter la fiche publique de '+name}>{identity}</a>
+        :<div className="missive-contact-identity">{identity}</div>}
+    </div>
+    {!sent && !concealed && x.reply_account && <LinkBtn quiet href={'/jeu/correspondances?onglet=rediger&destinataire='+encodeURIComponent(x.reply_account)}>
+      <span aria-hidden="true">↩ </span> Répondre
+    </LinkBtn>}
+  </header>
+}
 function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>;creditCycle?:number}) {
   return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
-    <small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>
+    {view==='lettre'?<MissiveMessageHeader message={x} account={account}/>:<small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>}
     <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
     {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
     {view === 'lettre' && x.possession_trade && !x.credit_gift && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
@@ -114,7 +142,7 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
   const verse = tab==='rediger' && q.verset ? await oracleOwnedVerse(db,a,q.verset) : undefined
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
-  return <Page title="Correspondances" kicker="Missives de l’Imperium" room={rooms.lettre}>
+  return <Page title="Correspondances" room={rooms.lettre} hideBanner>
     {tab!=='rediger' && <div className="missive-new"><LinkBtn href={path+'?onglet=rediger'}><span aria-hidden="true">✉ </span> Écrire une missive</LinkBtn></div>}
     {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
       <OracleVerse {...verse}/>
