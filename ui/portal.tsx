@@ -164,6 +164,11 @@ export function IntentLetter() {
           <p><strong>{letter.signature.name}</strong></p>
           <p><em>{letter.signature.role}</em></p>
         </footer>
+        <section className="portal-letter-postscript" id="postscriptum-ia" aria-labelledby="titre-postscriptum-ia">
+          <h2 id="titre-postscriptum-ia">{letter.postscript.title}</h2>
+          <Paragraphs lines={letter.postscript.text}/>
+          <p className="portal-letter-emphasis"><strong>{letter.postscript.emphasis}</strong></p>
+        </section>
         <div className="actions"><LinkBtn quiet href="/#note-intention">Retour à l’accueil</LinkBtn></div>
       </div>
     </article>
