@@ -12,13 +12,13 @@
   },
   "regles-ii": {
     "1": "Deux convives portent les mêmes couleurs. L’une appartient à la famille, l’autre sert la Maison comme médecin. Découvrez qui compose une Maison et comment proposer un lien familial aux personnes concernées.",
-    "1 bis": "À la cour, on vous demande de présenter une nouvelle venue. Pour lui donner le bon titre, il faut savoir si sa noblesse vient de sa famille, de sa charge ou d’une distinction reconnue. Vous trouverez ici ce que chacune de ces origines lui permet.",
     "2": "La Maison doit choisir entre deux projets. Même sans présider le Conseil, vous pouvez porter une proposition. Suivez son parcours depuis la première discussion jusqu’au vote, puis à la désignation de la personne chargée d’agir.",
     "3": "Une Maison voisine demande votre protection. Si les deux Maisons s’accordent, un hommage fixe ce que chacune promet à l’autre. Ce chapitre suit le serment, les services convenus et les titres auxquels ces alliances peuvent conduire.",
     "4": "À la table des négociations, on vous demande une garantie. Vous pouvez engager un sceau d’honneur sur une promesse précise. Avant de le faire, convenez de l’échéance et de ce qui prouvera que vous avez tenu parole.",
     "5": "Une Maison amie promet de laisser passer votre convoi. Qui peut signer pour elle et que se passe-t-il si le passage ferme ? Préparez l’accord en identifiant les mandataires, les conditions et le registre où le déposer.",
     "6": "Plusieurs Maisons souhaitent modifier une contribution impériale. Leur demande doit arriver devant les deux Chambres. Découvrez qui peut porter le texte et comment il devient une loi applicable à tous.",
-    "7": "Deux Maisons revendiquent la même livraison. Réunissez le contrat et les témoignages, puis cherchez quelle autorité peut entendre le différend. Ce chapitre explique comment demander une décision et reprendre le jeu après le jugement."
+    "7": "Deux Maisons revendiquent la même livraison. Réunissez le contrat et les témoignages, puis cherchez quelle autorité peut entendre le différend. Ce chapitre explique comment demander une décision et reprendre le jeu après le jugement.",
+    "1 bis": "À la cour, on vous demande de présenter une nouvelle venue. Pour lui donner le bon titre, il faut savoir si sa noblesse vient de sa famille, de sa charge ou d’une distinction reconnue. Vous trouverez ici ce que chacune de ces origines lui permet."
   },
   "regles-iii": {
     "1": "Imaginez votre première réception. Allez-vous présenter une délégation, négocier des vivres ou chanter l’histoire d’une famille ? Partez de ce que vous aimeriez faire autour de la table. Chaque fiche métier vous montre comment commencer.",
@@ -27,7 +27,8 @@
     "4": "Quelqu’un chante les hauts faits d’une Maison dans un Jardin des Arts. L’œuvre peut rester un souvenir ou être présentée pour faire évoluer le prestige de son sujet. Suivez-la de la commande à sa reconnaissance.",
     "5": "Une carte incomplète circule à la cour. Qui peut vérifier le relevé, financer une expédition et négocier l’accès à la découverte ? Suivez le travail des explorateurs et des chercheurs, puis les droits que leur travail permet de transmettre.",
     "6": "Vous allez rencontrer un client ou un maître pour la première fois. Apportez un exemple de votre travail et préparez une question à lui poser. Ces premières conversations peuvent déboucher sur une commande ou un apprentissage.",
-    "7": "Choisissez entre le service d’une légion, la protection d’une délégation et la préparation des opérations. Le mandat de votre Maison précise vos responsabilités."
+    "7": "Choisissez entre le service d’une légion, la protection d’une délégation et la préparation des opérations. Le mandat de votre Maison précise vos responsabilités.",
+    "8": "Choisissez une tradition de la lame, cherchez un maître ou préparez une rencontre. Les métiers et le registre permettent de construire un parcours sans confondre grade d’école, titre et chevalerie."
   },
   "regles-iv": {
     "1": "Au début du cycle, un intendant ouvre les livres de comptes. Où se trouvent les vivres ? À qui appartiennent les crédits ? Commencez par distinguer l’argent d’une personne, les biens de sa Maison et la production de chaque planète.",
@@ -64,6 +65,7 @@
     "7": "Certaines rencontres comportent un affrontement fictif annoncé à l’avance. Avant d’y prendre un rôle, repérez les limites de la scène, le signal d’arrêt et la personne chargée de l’arbitrage. Vous pouvez aussi participer comme témoin ou messager.",
     "8": "Une mission promet de changer le destin d’un fief. Avant son ouverture, ses participants doivent connaître les objectifs et les effets reconnus. Suivez une mission depuis son annonce jusqu’à l’inscription du résultat dans la campagne.",
     "9": "La réception va commencer. Retrouvez ici les derniers repères à vérifier et les passages à consulter si une question surgit pendant la rencontre.",
-    "10": "Avant la rencontre, fixez les rôles, les objectifs et le format avec l’organisateur. La résolution symbolique permet aussi de jouer une escorte ou une garde."
+    "10": "Avant la rencontre, fixez les rôles, les objectifs et le format avec l’organisateur. La résolution symbolique permet aussi de jouer une escorte ou une garde.",
+    "11": "Avant un défi, accordez-vous sur le format et les témoins. Le Ballet des Lames permet également de jouer une rencontre artistique ou symbolique sans combat physique."
   }
 }

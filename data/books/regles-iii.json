@@ -1,871 +1,915 @@
 {
- "slug": "regles-iii",
- "category": "guide",
- "title": "Livre III — Les Métiers et les Guildes",
- "body": [
-  [
-   "p",
-   "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026. Précisions sur les métiers du 3 décembre 2026."
-  ],
-  [
-   "p",
-   "À la cour, un artiste cherche quelqu’un pour financer sa prochaine œuvre. Sur un quai, une négociante attend un navigateur pour sa cargaison. Votre métier vous donnera lui aussi des raisons de rencontrer d’autres personnages."
-  ],
-  [
-   "p",
-   "Un métier donne trois compétences de départ. Vous choisissez la quatrième parmi trois compléments. Chaque fiche décrit ces six compétences et propose une première scène. Les liens numérotés conduisent au texte intégral de chaque règle."
-  ],
-  [
-   "p",
-   "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
-  ],
-  [
-   "h",
-   "1. Choisir un métier pour créer du jeu"
-  ],
-  [
-   "p",
-   "Demandez-vous avec qui vous voulez jouer et ce que vous aimeriez leur apporter. Sur chaque fiche, lisez d’abord la première scène proposée. Regardez ensuite les trois compétences reçues et choisissez un complément qui vous donne une autre manière d’agir."
-  ],
-  [
-   "h",
-   "Règle 7. Métiers, titres et fonctions"
-  ],
-  [
-   "p",
-   "Le métier civil décrit ce que le personnage a appris et exerce au quotidien. La fonction de ban décrit son rôle éventuel lors d’une mobilisation ou d’une rencontre militaire. Le titre décrit son statut social ; la charge décrit une responsabilité confiée par une organisation. Un seul personnage peut donc être ingénieur, membre d’une Maison, officier de réserve et représentant des Sciences sans que ces quatre identités se confondent."
-  ],
-  [
-   "p",
-   "Tous les métiers sont accessibles indépendamment du genre. Les métiers ne sont pas des classes rigides. Un personnage peut évoluer, apprendre une nouvelle profession ou abandonner une charge sans perdre automatiquement ses compétences acquises. Il ne gagne pas les privilèges d’un titre ou d’un Ordre par la seule modification de sa fiche."
-  ],
-  [
-   "h",
-   "Règle 8. Les métiers civils de suite et de gouvernement"
-  ],
-  [
-   "h",
-   "Intendant"
-  ],
-  [
-   "p",
-   "« Une armée qui a faim n’obéit plus longtemps à son seigneur. » L’intendant administre les stocks, les recettes et les engagements d’une Maison. Compétences initiales : Gestion, Comptes, Contrats. Compétence complémentaire au choix : Négoce, Logistique ou Héraldique. Tout intendant, y compris roturier, peut être désigné second de sa Maison pour les affaires courantes en l’absence du Lord ou de la Lady, dans les limites du mandat."
-  ],
-  [
-   "p",
-   "À jouer : Avant le Conseil, préparez un état des besoins du prochain cycle ; proposez deux solutions budgétaires. Lors d’un banquet, recevez les fournisseurs, négociez une commande de vivres et faites enregistrer les clauses par les mandataires. Vous ne décidez pas seul du budget de la Maison."
-  ],
-  [
-   "h",
-   "Diplomate"
-  ],
-  [
-   "p",
-   "« Ce que votre armée ne peut prendre, votre parole peut peut-être l’obtenir. » Le diplomate négocie, représente ses mandants et entretient les relations entre factions. Compétences initiales : Contrats, Protocole, Renseignements. Complément : Héraldique, Chronique ou Négoce. Sa lettre de créance publique indique ses mandants. Les objectifs de négociation peuvent rester confidentiels."
-  ],
-  [
-   "p",
-   "À jouer : Organisez une audience entre deux Maisons. Demandez à chacune ce qu’elle recherche, formulez une proposition de passage ou de non-agression, puis transmettez-la au Conseil et faites signer l’acte par les personnes habilitées. Une poignée de main ne suffit pas à engager une armée."
-  ],
-  [
-   "h",
-   "Héraut et généalogiste"
-  ],
-  [
-   "p",
-   "Gardien des lignages, il présente les délégations, compare les actes et signe les notices de filiation et d’armoiries publiques. Il distingue les filiations établies de celles qui restent contestées. Compétences : Héraldique, Archives, Protocole. Complément : Chronique, Contrats ou Renseignements. La compétence ne donne pas à elle seule un mandat de Grand Héraut ou de juge."
-  ],
-  [
-   "p",
-   "À jouer : Préparez un arbre familial à partir des liens consentis, comparez deux versions d’un blason et présentez les délégations à une réception. Déposez une proposition sourcée dans l’Atelier des lignages. Un rapport peut conclure à une hypothèse, à une contradiction ou à une preuve insuffisante. Le registre traite séparément le consentement, la reconnaissance du lien et toute prétention de noblesse."
-  ],
-  [
-   "h",
-   "Courtisan et conseiller"
-  ],
-  [
-   "p",
-   "Il fait vivre les conseils, les réceptions, les alliances et les traditions de sa Maison. Compétences : Protocole, Renseignements, Mécénat. Complément : Contrats, Héraldique ou Arts. Son influence repose sur ses relations et ses actes. Le Livre des rumeurs est ouvert à la lecture de tous les personnages. Seuls les courtisans rédigent ses feuillets, sous un pseudonyme récurrent distinct de leur identité, qui reste secrète."
-  ],
-  [
-   "p",
-   "À jouer : Invitez des personnages aux ambitions différentes à un salon, proposez un sujet de débat ou réunissez les contributions d’un mécène pour une œuvre. Utilisez le protocole pour valoriser les personnes, sans imposer de hiérarchie réelle ni de relation personnelle."
-  ],
-  [
-   "h",
-   "Gardien des Cérémonials"
-  ],
-  [
-   "p",
-   "Il préserve et transmet les usages des cours, prépare les préséances, les réceptions, les Conseils, les bals, les mariages, les funérailles, les investitures et les défis d’honneur. Compétences : Protocole, Cérémonial, Héraldique. Complément : Arts, Contrats ou Chronique. Il conseille l’hôte et peut exercer une prestation rémunérée en crédits fictifs selon un contrat reconnu. Il n’a ni monopole des rencontres, ni pouvoir de sanction, de validation de titre, d’adoubement, de jugement ou d’arbitrage par son seul métier. Les mandats, consentements et procédures ordinaires restent nécessaires. Le Cérémonial des six Maisons est son livre de référence. Tout personnage peut proposer une coutume. Seul un Gardien des Cérémonials peut modifier les règles d’étiquette, selon la procédure de relecture et de publication."
-  ],
-  [
-   "p",
-   "À jouer : un Lord vous commande un bal. Vous préparez ses cartons, vérifiez les prédicats et la qualité des délégations, proposez un plan de table et présentez les usages des six cours. Pendant la réception, vous accueillez les invités, annoncez les moments du programme et aidez à résoudre un impair par la parole. Vous pouvez également préparer une union, un hommage funèbre ou une audience. Les actes sont confirmés par leurs parties et mandataires. La présence, le nombre de cérémonies et la réputation ne donnent pas de récompense automatique."
-  ],
-  [
-   "p",
-   "Carrière : l’apprenti assiste un maître ou une école ; le compagnon peut se présenter comme Gardien des Cérémonials de Maison ; le maître, après le parcours réglementaire de maîtrise, peut porter la fonction de maître des cérémonies dans son domaine. La charge éventuelle de Grand Gardien des Cérémonials de la Cour impériale exige une nomination reconnue distincte du grade. Une académie ou une école peut enseigner les usages, sans créer automatiquement une nouvelle guilde ou un siège impérial."
-  ],
-  [
-   "h",
-   "Officier de Maison"
-  ],
-  [
-   "p",
-   "Il prépare les mobilisations, transmet les instructions et veille à la cohérence des engagements militaires. Compétences : Commandement, Logistique, Renseignements. Complément : Navigation, Gestion, Premiers soins ou Combat conventionnel. Il peut proposer des missions aux volontaires dans les limites de son mandat. Le commandement d’une armée exige le mandat correspondant."
-  ],
-  [
-   "p",
-   "À jouer : Préparez un briefing de campagne, repérez les besoins logistiques et présentez un plan au Conseil. Si votre mandat vous autorise à commander, saisissez les ordres dans le terminal. En rencontre sociale, une carte et des pions peuvent représenter les forces sans affrontement physique."
-  ],
-  [
-   "h",
-   "Règle 9. Les métiers des guildes et des compagnies"
-  ],
-  [
-   "h",
-   "Négociant"
-  ],
-  [
-   "p",
-   "Compétences : Négoce, Comptes, Logistique. Complément : Contrats, Navigation ou Renseignements. Il achète et vend des biens, organise des approvisionnements et recherche des débouchés. Il peut organiser une vente aux enchères pour un vendeur qui convient avec lui du prix minimum et de la commission."
-  ],
-  [
-   "p",
-   "À jouer : Publiez une offre d’alliages ou recherchez plusieurs acheteurs pour regrouper un convoi. Lors d’une foire, discutez des prix, des délais et des dépôts. Confirmez les opérations dans le registre ; l’accessoire n’est pas à lui seul une ressource."
-  ],
-  [
-   "h",
-   "Argentier"
-  ],
-  [
-   "p",
-   "Compétences : Comptes, Contrats, Négoce. Complément : Renseignements, Gestion ou Mécénat. L’Argentier examine les garanties, propose des financements et rapproche les parties. Un mandat distinct permet de distribuer les crédits de sa Maison dans une limite fixée par son titulaire. Seul l’Argentier émet une lettre de crédit, avec l’accord des financeurs. Le vérificateur désigné peut contrôler au QR la couverture de l’opération sans consulter le plafond."
-  ],
-  [
-   "p",
-   "À jouer : Comparez deux projets financés par des crédits de jeu, proposez des échéances et garanties, puis vérifiez que le prêteur possède réellement les fonds. Faites apparaître le risque de défaut et les conditions de rééchelonnement. Aucun prêt ne porte sur de l’argent réel."
-  ],
-  [
-   "h",
-   "Chercheur et archiviste des Anciens"
-  ],
-  [
-   "p",
-   "Compétences : Recherche, Analyse, Archives. Complément : Cartographie, Médecine ou Ingénierie. Il étudie les vestiges, formule des hypothèses et organise des entreprises savantes. Il peut publier un appel à témoins ouvert à tous. Chacun peut répondre par missive, transmettre une pièce autorisée ou proposer un rendez-vous en rencontre."
-  ],
-  [
-   "p",
-   "À jouer : Réunissez un savant, un mécène et un cartographe autour d’une inscription reconnue. Consignez vos hypothèses et déposez un projet ou une analyse dans le terminal. Lors d’un colloque, débattez des résultats sans inventer une découverte officielle."
-  ],
-  [
-   "h",
-   "Ingénieur et artisan"
-  ],
-  [
-   "p",
-   "Compétences : Ingénierie, Atelier, Analyse. Complément : Recherche, Logistique ou Navigation. Il conçoit et entretient des ouvrages fictifs, restaure des installations et réalise des projets de développement. Son carnet d’atelier illustré et signé peut se consulter et se transmettre par QR."
-  ],
-  [
-   "p",
-   "À jouer : Présentez un devis de réparation d’infrastructure ou une maquette décorative d’un atelier. Vérifiez le mandat, le projet disponible et les ressources. La réparation mécanique ne peut être simulée sur un appareil réel dangereux ni déclarée achevée sans validation."
-  ],
-  [
-   "h",
-   "Médecin"
-  ],
-  [
-   "p",
-   "Compétences : Premiers soins, Médecine, Analyse. Complément : Recherche, Archives ou Protocole. Il traite les blessures et maladies fictives selon les règles de simulation. L’Alchimie est une spécialisation réservée aux Médecins. Le catalogue des préparations et leurs effets restent à définir. Il ne fournit pas de soins réels au titre de son personnage."
-  ],
-  [
-   "p",
-   "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé."
-  ],
-  [
-   "h",
-   "Navigateur et passeur"
-  ],
-  [
-   "p",
-   "Compétences : Navigation, Cartographie, Logistique. Complément : Ingénierie, Négoce ou Renseignements. Il organise le transport entre mondes et accompagne des expéditions. Il prépare un avis de départ public ou un départ sur invitation selon les conditions de la traversée."
-  ],
-  [
-   "p",
-   "À jouer : Préparez une carte des liaisons connues, examinez les droits et chiffrez le coût d’un transport. Pour le mode Expansioneurs habilité, négociez un approvisionnement en Nacre ou une convention de volume. Le droit technique de la Guilde est distinct du droit territorial militaire."
-  ],
-  [
-   "h",
-   "Explorateur"
-  ],
-  [
-   "p",
-   "Compétences : Cartographie, Analyse, Navigation. Complément : Recherche, Premiers soins ou Renseignements. Il monte des expéditions à la recherche de mondes et de traces des Anciens. Il signe ses notices de l’Atlas et les soumet à la relecture des Sciences. Un autre explorateur peut proposer une contestation signée."
-  ],
-  [
-   "p",
-   "À jouer : Recherchez des partenaires pour étudier une piste, identifiez les actions personnelles et moyens nécessaires, puis proposez des dossiers à vos clients. Une rencontre d’explorateurs peut être une lecture de cartes, une présentation d’indices et une vente de renseignements, sans découverte improvisée."
-  ],
-  [
-   "h",
-   "Ménestrel et artiste"
-  ],
-  [
-   "p",
-   "« Les grands seigneurs ont des armées. Nous avons leur mémoire. » Compétences : Arts, Chronique, Mécénat. Complément : Héraldique, Protocole ou Renseignements. Il peut composer, écrire, interpréter ou créer dans le médium de son choix. Seuls les illustrateurs de la Guilde des Arts déposent et signent des fresques dans la Grande Bibliothèque. Une même chronique peut accueillir plusieurs fresques titrées et signées. Aucune capacité musicale réelle n’est exigée : la contribution peut prendre une forme adaptée au joueur."
-  ],
-  [
-   "p",
-   "À jouer : Présentez un poème, une image, une chanson, une courte scène ou un récit. Demandez l’accord de vos collaborateurs et choisissez si votre création est destinée au récit ou soumise à un effet de prestige. Organisez un Jardin des Arts et cherchez deux reconnaissances indépendantes si nécessaire."
-  ],
-  [
-   "h",
-   "Chroniqueur"
-  ],
-  [
-   "p",
-   "Compétences : Chronique, Archives, Renseignements. Complément : Arts, Héraldique ou Contrats. Il prépare les articles de la Gazette, recueille des témoignages et documente les événements. Chaque chronique est signée. Ses coauteurs approuvent la version qu’ils signent et une autre personne mandatée la relit avant publication. Il distingue la fiction publiée, la rumeur et les actes attestés."
-  ],
-  [
-   "p",
-   "À jouer : Interrogez plusieurs témoins d’un Conseil, distinguez les faits reconnus des interprétations, puis rédigez un article attribué. Vous pouvez faire circuler une rumeur sans la présenter comme un acte authentique."
-  ],
-  [
-   "h",
-   "Espion / Contre-espion"
-  ],
-  [
-   "p",
-   "Compétences initiales : Renseignements, Cartographie, Archives. Complément : Navigation, Contrats ou Chronique. L’espion ou contre-espion agit sous une identité de couverture. Il interroge des témoins, consulte les documents de jeu auxquels il a accès et peut proposer une prime négociée à des contacts choisis pour répondre à une question précise. Il peut rémunérer une source et garder son nom confidentiel auprès du client. Les correspondances privées restent réservées à leurs destinataires."
-  ],
-  [
-   "p",
-   "À jouer : Comparez les informations reçues de deux interlocuteurs ; proposez un rapport daté à un commanditaire. Utilisez Renseignements pour une action autorisée si vous en disposez. Ne consultez pas les conversations, comptes ou données privées d’un autre joueur."
-  ],
-  [
-   "h",
-   "Règle 10. Les métiers de foi et de chevalerie"
-  ],
-  [
-   "h",
-   "Desservant et maître spirituel"
-  ],
-  [
-   "p",
-   "Compétences : Théologie, Cérémonial, Protocole. Complément : Médecine, Archives ou Chronique. Le Novice apprend auprès d’un Desservant jusqu’à sa reconnaissance par la communauté. Dès son premier GN, il peut conduire seul une veillée funèbre. Pour un mariage, il prépare les vœux et appelle les témoins. Le Desservant reçoit les vœux et consacre l’union. La Théologie n’établit pas à elle seule la vérité d’une révélation ni la validité juridique d’une sanction."
-  ],
-  [
-   "p",
-   "À jouer : Invitez les croyants à discuter d’un texte de Naëra, d’Éren ou d’Ilyr, proposez une cérémonie librement consentie et sollicitez une interprétation documentée si un indice le permet. La foi de votre personnage n’autorise ni sanction réelle ni pouvoir surnaturel improvisé."
-  ],
-  [
-   "h",
-   "Écuyer"
-  ],
-  [
-   "p",
-   "Compétences : Cérémonial, Logistique, Premiers soins. Complément : Commandement, Théologie ou Navigation. Il recherche un maître reconnu et suit le parcours qui mène à l’adoubement. L’écuyer n’a pas encore le droit de porter une armure énergétique ni d’utiliser une lame sacrée en combat."
-  ],
-  [
-   "p",
-   "À jouer : Cherchez un maître reconnu, convenez d’un service et d’un parcours d’apprentissage. Proposez votre aide à un banquet, un pèlerinage ou une mission de protection. Documentez les épreuves réellement accomplies ; vous ne portez pas de champ ni de lame sacrée avant reconnaissance."
-  ],
-  [
-   "h",
-   "Chevalier"
-  ],
-  [
-   "p",
-   "L’investiture n’est pas un simple métier de départ. Le candidat doit être reconnu selon les règles du chapitre V. Ses aptitudes propres sont Lame énergétique et Champ chevaleresque, liées à sa dignité et à son équipement reconnu. Il conserve son métier civil, son appartenance féodale et les compétences apprises précédemment."
-  ],
-  [
-   "p",
-   "À jouer : Conservez votre métier civil et choisissez une cause conforme à vos vœux. Votre dignité et vos droits de garde sont reconnus séparément ; le Livre VI précise les conditions d’usage du champ et de la lame. Aucun costume ne suffit à conférer ces droits."
-  ],
-  [
-   "h",
-   "2. Le répertoire des compétences"
-  ],
-  [
-   "p",
-   "Une compétence répond à une question concrète : quelle action reconnue puis-je proposer, à quelles conditions, et quel résultat le registre peut-il constater ? Les compétences ne sont pas des sorts. Vous pouvez discuter, lire un texte, créer un récit ou organiser une rencontre sans détenir une compétence particulière ; seuls les effets reconnus sont soumis aux conditions de la fiche."
-  ],
-  [
-   "h",
-   "Règle 12. Le principe des compétences"
-  ],
-  [
-   "p",
-   "À la création, le joueur reçoit les trois compétences de son métier et choisit une compétence complémentaire parmi les trois proposées. Il ne peut choisir deux fois la même compétence. Les compétences sont inscrites dans le terminal. Elles ne confèrent pas un bonus sur une discussion réelle ni un pouvoir sur la volonté d’un autre joueur."
-  ],
-  [
-   "p",
-   "Une compétence professionnelle donne accès aux actions correspondantes du terminal ou permet de faire reconnaître une simulation lors d’une rencontre. Elle n’est pas consommée à chaque utilisation. Les activités qui produisent un résultat stratégique ou une récompense significative sont limitées par les actions de cycle, les ressources, les mandats et les délais indiqués dans leurs règles propres."
-  ],
-  [
-   "h",
-   "Règle 13. Le répertoire des compétences"
-  ],
-  [
-   "h",
-   "Gestion et Comptes"
-  ],
-  [
-   "p",
-   "Gestion : préparer un projet de fief, une délégation de dépenses ou un état de ressources pour une organisation qui a donné mandat. Comptes : consulter les registres financiers auxquels le personnage est autorisé, établir un échéancier de dette, vérifier la cohérence d’un relevé. Ces compétences n’ouvrent aucun accès aux comptes privés sans permission."
-  ],
-  [
-   "p",
-   "Exemple pratique : Gestion : préparez le dossier d’un entrepôt ou une proposition de budget. Comptes : comparez les crédits disponibles et les obligations d’un emprunt. Dans les deux cas, vous travaillez sur un registre autorisé, non sur les comptes cachés d’un rival."
-  ],
-  [
-   "h",
-   "Contrats et Protocole"
-  ],
-  [
-   "p",
-   "Contrats : rédiger et proposer les modèles officiels de traité, de prêt ou de contrat au nom d’une partie habilitée. Tous les personnages peuvent signer leurs propres engagements ; la compétence permet de préparer des actes pour autrui avec mandat. Protocole : préparer des cérémonies, audiences et délégations, et reconnaître les usages décrits dans les livres du Monde."
-  ],
-  [
-   "p",
-   "Exemple pratique : Contrats : transformez une promesse de fourniture en modèle d’acte à signer. Protocole : préparez un ordre de prise de parole lors d’une audience et présentez les représentants. Un vote collectif ou une signature personnelle reste nécessaire selon le cas."
-  ],
-  [
-   "h",
-   "Négoce et Logistique"
-  ],
-  [
-   "p",
-   "Négoce : publier des offres commerciales, organiser des ventes et présenter des financements. Tout personnage peut acheter, vendre ou transférer ses biens personnels ; les opérations de comptoir nécessitent un mandat. Logistique : planifier une expédition de marchandises, un ravitaillement ou une prestation de transport. Les frais et les capacités restent ceux du jeu stratégique."
-  ],
-  [
-   "p",
-   "Exemple pratique : Négoce : affichez une offre de 4 A à un prix négocié. Logistique : regroupez plusieurs commandes dans un convoi de huit unités au maximum, vérifiez l’itinéraire et indiquez le coût à chaque partie."
-  ],
-  [
-   "h",
-   "Héraldique et Archives"
-  ],
-  [
-   "p",
-   "Héraldique : consulter et préparer les fiches de lignage, de titre et de blason, et signaler une incohérence au héraut compétent. Archives : rechercher les documents dont la visibilité est autorisée et présenter un travail documentaire. Aucun registre secret n’est ouvert automatiquement par la compétence."
-  ],
-  [
-   "p",
-   "Exemple pratique : Héraldique : documentez un lien de filiation accepté et soumettez-le au registre. Archives : retrouvez une disposition publique de la Grande Charte ou une version datée d’une chronique. Le document conservé ne doit pas être altéré pour gagner une querelle."
-  ],
-  [
-   "h",
-   "Arts, Chronique et Mécénat"
-  ],
-  [
-   "p",
-   "Arts : proposer une œuvre reconnue au cycle culturel. Chronique : recueillir, écrire et publier des récits, ou soumettre une œuvre de chronique aux mêmes règles de reconnaissance. Mécénat : publier des commandes, réunir des contributions et négocier les droits sur une œuvre ou une entreprise. Toute personne peut créer des récits ; seuls les effets mécaniques suivent les procédures décrites."
-  ],
-  [
-   "p",
-   "Exemple pratique : Arts : préparez une œuvre pour un Jardin des Arts. Chronique : recueillez plusieurs récits d’un événement et distinguez faits et commentaires. Mécénat : proposez une commande avec prix, destinataires et conditions de diffusion."
-  ],
-  [
-   "h",
-   "Recherche et Analyse"
-  ],
-  [
-   "p",
-   "Recherche : ouvrir ou contribuer à une entreprise savante reconnue. Analyse : examiner une ressource, un artefact, une inscription ou un indice identifié par l’organisation. Le joueur sélectionne l’objet concerné et reçoit une information prévue par sa fiche ou un résultat validé. Une analyse non prévue n’autorise pas à inventer le résultat."
-  ],
-  [
-   "p",
-   "Exemple pratique : Recherche : ouvrez un projet savant avec laboratoire, responsable, financement et échéance. Analyse : sélectionnez l’indice reconnu que vous étudiez, puis recevez le résultat autorisé par sa fiche. En rencontre, les résultats scellés sont communiqués uniquement si la procédure est prévue."
-  ],
-  [
-   "h",
-   "Ingénierie et Atelier"
-  ],
-  [
-   "p",
-   "Ingénierie : proposer un projet technique, restaurer une installation de jeu ou contribuer à une recherche. Atelier : réaliser une commande de production ou de réparation reconnue, à condition de disposer des ressources et des droits requis. Les simulations n’impliquent aucune manipulation réelle d’un équipement dangereux."
-  ],
-  [
-   "p",
-   "Exemple pratique : Ingénierie : préparez un projet de développement ou de restauration. Atelier : réalisez une commande reconnue de réparation si les matériaux et droits sont disponibles. Un dessin ou une maquette sont de bons supports de jeu, pas un moyen de créer des ressources sans opération."
-  ],
-  [
-   "h",
-   "Navigation et Cartographie"
-  ],
-  [
-   "p",
-   "Navigation : programmer une liaison ou un service de transport avec mandat, participer aux missions de passage et examiner les conditions connues de transit. Cartographie : préparer les relevés d’une expédition, étudier les informations de route accessibles et déposer un nouveau relevé pour examen. Les routes inconnues ne deviennent pas disponibles sur la seule déclaration d’un personnage."
-  ],
-  [
-   "p",
-   "Exemple pratique : Navigation : calculez le service de passage et vérifiez les liaisons accessibles. Cartographie : établissez un relevé de piste et faites-le examiner. Un itinéraire dessiné librement ne permet pas de franchir une porte inconnue."
-  ],
-  [
-   "h",
-   "Renseignements"
-  ],
-  [
-   "p",
-   "Vous pouvez demander un rapport de renseignement par cycle, selon les cibles et les coûts prévus au chapitre VII. Vous pouvez aussi questionner vos interlocuteurs et recouper leurs récits. Le rapport porte sur la cible autorisée et respecte le secret des correspondances."
-  ],
-  [
-   "p",
-   "Exemple pratique : Un diplomate souhaite connaître les forces approximatives d’un fief ; demandez un rapport pour 1 C selon le régime des activités personnelles de la campagne. Le résultat daté peut être vendu, mais ne révèle pas les ordres secrets du cycle en cours."
-  ],
-  [
-   "h",
-   "Commandement"
-  ],
-  [
-   "p",
-   "Permet de préparer et transmettre les ordres d’une armée ou d’une flottille lorsque le personnage dispose de son mandat. Le titulaire d’un fief peut aussi commander ses propres forces sans cette compétence ou déléguer le commandement. La compétence n’augmente pas la force d’une unité et ne donne aucun ordre supplémentaire."
-  ],
-  [
-   "p",
-   "Exemple pratique : Un Lord vous mandate pour une armée. Préparez un ordre Défendre, un soutien ou un assaut autorisé, ses coûts et ses replis ; la compétence ne crée ni force supplémentaire ni droit d’expansion."
-  ],
-  [
-   "h",
-   "Premiers soins et Médecine"
-  ],
-  [
-   "p",
-   "Premiers soins : stabiliser une blessure fictive selon la procédure de jeu. Médecine : traiter les états médicaux fictifs autorisés et établir les rapports correspondants. En cas de blessure réelle, la simulation cesse immédiatement ; le joueur sollicite l’organisation et les secours appropriés."
-  ],
-  [
-   "p",
-   "Exemple pratique : Sur un état de jeu reconnu, proposez une simulation verbale d’une minute pour stabiliser, ou de deux minutes pour traiter avec Médecine, en zone sûre et avec accord. Ne réalisez aucun acte médical réel ; la fin de phase et l’arbitre déterminent le retour au combat."
-  ],
-  [
-   "h",
-   "Théologie et Cérémonial"
-  ],
-  [
-   "p",
-   "Théologie : consulter les livres des rites et les Écritures, proposer un rite, demander une interprétation documentée ou préparer un débat de foi. Cérémonial : organiser les rites reconnus et attester leur déroulement dans les limites du mandat reçu. Aucune des deux compétences ne crée de pouvoir surnaturel automatique."
-  ],
-  [
-   "p",
-   "Exemple pratique : Théologie : confrontez une interprétation des Écritures à un indice fourni. Cérémonial : organisez un hommage ou une célébration reconnue avec les personnes habilitées. Le rite ne modifie pas un état mécanique par sa seule mise en scène."
-  ],
-  [
-   "h",
-   "Lame énergétique et Champ chevaleresque"
-  ],
-  [
-   "p",
-   "Aptitudes sacrées réservées à la dignité de chevalier. Elles autorisent uniquement les interactions prévues pour la lame sacrée et le champ chevaleresque, dans les phases de jeu et avec les accessoires approuvés. Le port de la lame et du bouclier nobiliaires ordinaires découle du statut noble (règles 6 et 90), non de ces aptitudes. Il n’ajoute aucune compétence au catalogue. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
-  ],
-  [
-   "p",
-   "Exemple pratique : Ces aptitudes ne sont pas accessibles comme choix civil. Elles exigent la dignité, l’équipement, la communion et la validation requise. L’usage en rencontre suit le Livre VI et le Livre VII."
-  ],
-  [
-   "h",
-   "Règle 37. Les actions personnelles de cycle"
-  ],
-  [
-   "p",
-   "Dans une campagne sans budget de points d’activité professionnelle, chaque personnage dispose d’une action personnelle significative par cycle. Dans une campagne d’essai activant ce budget, le terminal indique la dotation et les points disponibles, réservés ou dépensés. Une activité prise en charge précise son coût avant confirmation. Les dialogues, publications ordinaires, transactions, signatures, réunions, votes et activités sans effet automatique restent libres."
-  ],
-  [
-   "p",
-   "Les actions propres aux fiefs, armées et flottilles sont distinctes des actions personnelles. Elles sont rattachées à ces entités, non au nombre de personnes habilitées à les gérer. Un intendant qui administre trois fiefs ne crée pas de quatrième projet en changeant de compte. Les projets qui nécessitent un professionnel désigné peuvent également mobiliser sa capacité d’activité professionnelle si leur fiche l’indique."
-  ],
-  [
-   "h",
-   "Règle 38. Les renseignements"
-  ],
-  [
-   "p",
-   "Un personnage possédant Renseignements peut demander un rapport pour 1 crédit, payé par lui-même ou son commanditaire, selon les conditions de la fiche du rapport. Il choisit un fief, une porte, une organisation ou un registre accessible aux actions de renseignement. Les options proposées sont : état approximatif des forces d’un lieu ; situation économique publique ou tendance de production ; état d’une liaison et restrictions connues ; indice scénaristique prévu par la régie. Le rapport est établi sur l’état du monde à la clôture avant les mouvements militaires."
-  ],
-  [
-   "p",
-   "Le rapport militaire indique le nombre d’unités stationnées sous forme de fourchettes : aucune, 1, 2 ou 3, ou inconnu si le renseignement est indisponible. Il ne révèle jamais les ordres secrets du cycle en cours, les mots de passe, les correspondances privées ou les données réelles. Le rapport économique indique une catégorie de production et une tendance ou une information de marché autorisée ; il ne donne pas systématiquement accès aux stocks confidentiels."
-  ],
-  [
-   "p",
-   "Les renseignements sont datés et peuvent devenir obsolètes. Les personnages peuvent les transmettre, les monnayer ou les déformer. Le registre distingue un rapport authentifié d’une copie ou d’un récit. Seuls les rédacteurs habilités peuvent rectifier une écriture officielle."
-  ],
-  [
-   "h",
-   "3. Apprendre, transmettre et devenir maître"
-  ],
-  [
-   "p",
-   "Il est possible de progresser hors des grandes rencontres. Cherchez une personne qui maîtrise une compétence, proposez un apprentissage concret, puis faites reconnaître le parcours. La reconnaissance professionnelle et les marques d’accomplissement sont distinctes : une réalisation significative peut servir aux deux lorsque leurs conditions respectives sont remplies."
-  ],
-  [
-   "h",
-   "Règle 14. Apprendre et progresser"
-  ],
-  [
-   "p",
-   "Il n’existe pas de niveau général donnant davantage de points de vie ou de force stratégique. La progression passe par des réalisations reconnues, des compétences, des titres, des maîtrises, des charges et les relations nouées avec les autres personnages."
-  ],
-  [
-   "p",
-   "Le joueur peut demander une marque d’accomplissement par cycle pour une contribution significative : ouvrage reconnu, recherche achevée, contrat de métier mené à bien, service collectif ou mission accomplie. L’action doit être attestée par un résultat inscrit au registre ou un témoin habilité distinct du bénéficiaire ; la répétition de tâches fictives sans enjeu, la présence à une rencontre et le scan d’un indice ne suffisent pas. Une seule marque peut être attribuée pour le cycle du fait, même si sa reconnaissance intervient ultérieurement. Les marques sont personnelles, non transférables et non achetables."
-  ],
-  [
-   "p",
-   "Trois marques disponibles et une formation reconnue auprès d’un maître habilité disposé à transmettre son savoir permettent d’apprendre une nouvelle compétence civile. Le formateur possède la compétence ; il atteste la formation et l’élève confirme. La formation peut se tenir en ligne ou en rencontre. Les trois marques sont consommées une seule fois à la reconnaissance de l’acquisition, jamais par la seule demande. Une rémunération volontaire en crédits fictifs ne remplace ni les marques ni la formation. Une compétence déjà détenue ne peut être attribuée une seconde fois. Le joueur peut conserver ses marques pour plus tard ; aucune obligation de progresser ne lui est imposée. Les titres professionnels et chevaleresques exigent leurs propres conditions."
-  ],
-  [
-   "p",
-   "Le changement de métier se fait par apprentissage ou reconnaissance d’un parcours cohérent. Il ne donne pas automatiquement toutes les compétences d’un nouveau profil. Les compétences acquises restent sur la fiche, mais les droits associés à une fonction peuvent cesser lorsque cette fonction prend fin."
-  ],
-  [
-   "h",
-   "Règle 15. L’équité de progression"
-  ],
-  [
-   "p",
-   "Un joueur très présent peut enrichir l’histoire, multiplier les relations et produire des œuvres, mais ne reçoit pas pour autant des ordres militaires, actions de recherche ou reconnaissances supplémentaires au-delà des plafonds prévus. La participation aux rencontres physiques offre des histoires et des récompenses annoncées à l’avance, sans constituer la seule voie d’accès aux dignités ordinaires."
-  ],
-  [
-   "h",
-   "Règle 23. Appartenir à une guilde"
-  ],
-  [
-   "p",
-   "La Guilde du Commerce, dite aussi Guilde des Marchands, la Guilde des Sciences et la Guilde des Arts disposent chacune d’une charte reconnue et d’un siège historique à la Chambre des Guildes. La Guilde des Passeurs exerce le monopole neutre des portes prévu à la Charte. La Guilde des Explorateurs organise les découvertes et la vente de renseignements géographiques. Leurs sièges impériaux éventuels sont soumis à une reconnaissance distincte ; la campagne conserve les trois sièges historiques tant qu’aucune nouvelle représentation n’est reconnue. Artisans, Compagnies de service et Archivistes peuvent constituer des confréries ou corporations. Les mandats éditoriaux des Archivistes ne créent pas un siège automatique."
-  ],
-  [
-   "p",
-   "Un personnage peut exercer un métier auprès d’une guilde tout en appartenant à une Maison. Il choisit une affiliation professionnelle principale pour les votes et les grades de maîtrise. Il peut collaborer à d’autres institutions sans recevoir une seconde voix pour un même scrutin. Les guildes possèdent leurs biens et mandats indépendamment des Maisons de leurs membres."
-  ],
-  [
-   "h",
-   "Règle 24. Les grades professionnels"
-  ],
-  [
-   "p",
-   "Apprenti : rejoint un maître ou une école et reçoit l’accès aux activités élémentaires de son métier. Compagnon : après deux réalisations professionnelles attestées et validation de son maître ou collège, peut conduire ses propres commandes et projets dans les limites de ses compétences. Maître : après trois réalisations supplémentaires, présentation d’un ouvrage de maîtrise et examen par deux pairs non directement bénéficiaires de l’ouvrage, peut former des apprentis et solliciter la direction d’un établissement."
-  ],
-  [
-   "p",
-   "Ces réalisations peuvent aussi donner une marque d’accomplissement personnelle, mais ne sont pas créées par de simples transactions entre comptes liés. Un grade ne se perd pas parce qu’un membre a changé de Maison. Une exclusion professionnelle doit respecter les dispositions de la charte et les recours prévus."
-  ],
-  [
-   "p",
-   "Les charges de maître de comptoir, doyen, grand maître et représentant impérial sont attribuées selon les usages de chaque guilde. Le mandat de représentation est enregistré avant le scrutin. Un grand maître ne dispose pas automatiquement de tous les fonds de sa corporation ni de la voix de chaque membre."
-  ],
-  [
-   "h",
-   "Règle 25. Les établissements"
-  ],
-  [
-   "p",
-   "Une guilde ou un maître habilité peut ouvrir un comptoir, une école, un atelier ou un salon par accord avec le détenteur des droits locaux. Pour la première campagne, un établissement est créé par un projet coûtant 3 C et 2 A. Les Maisons en expansion peuvent financer leurs propres établissements ; une guilde peut financer un établissement professionnel autonome même chez une Maison en conservation, sans lui créer une infrastructure de production, une unité ou un droit de conquête. Le projet utilise le créneau du fief avec l’accord de son Conseil ou de son mandataire. Il devient actif au cycle suivant. L’établissement n’est pas un fief supplémentaire et ses revenus proviennent des prestations et accords conclus."
-  ],
-  [
-   "p",
-   "Une organisation peut demander une nouvelle charte en déposant son nom, ses métiers, ses membres, ses établissements, ses privilèges sollicités et ses obligations. La reconnaissance législative peut lui attribuer un siège. La demande ne donne pas droit à une reconnaissance automatique par le nombre de membres."
-  ],
-  [
-   "h",
-   "Modèle de commande professionnelle"
-  ],
-  [
-   "p",
-   "Commanditaire ; professionnel responsable ; service attendu ; compétence et mandat nécessaires ; échéance ; prix et ressources fictives ; éléments de preuve ou résultat reconnu ; modalités de livraison ; droit éventuel de publication ; conditions de retard ou d’annulation. Rédigez le texte au nom de votre personnage, puis utilisez le contrat adéquat. Un prix réel payé pour un accessoire ne crée pas une commande fictionnelle."
-  ],
-  [
-   "h",
-   "Exemple de parcours d’apprenti"
-  ],
-  [
-   "p",
-   "Un apprenti cartographe prépare un premier relevé et le présente à son maître. Il contribue ensuite à une étude de liaison. Si ces deux réalisations sont attestées et le maître ou collège valide le parcours, il peut devenir Compagnon. Trois réalisations supplémentaires et un ouvrage de maîtrise examiné par deux pairs indépendants permettent ensuite de solliciter la maîtrise. Les seuils de la règle 24 ne sont pas des récompenses automatiques pour une simple présence."
-  ],
-  [
-   "h",
-   "4. Les Arts et la mémoire des Maisons"
-  ],
-  [
-   "p",
-   "Une Maison peut perdre une bataille et gagner une réputation de fidélité ; un marchand peut devenir connu pour avoir soutenu une expédition. Les artistes apportent cette dimension. Les œuvres ordinaires sont libres ; la publication éditoriale, la reconnaissance mécanique et les distinctions restent trois actes séparés."
-  ],
-  [
-   "h",
-   "Règle 31. Les Jardins des Arts et les complaintes"
-  ],
-  [
-   "p",
-   "La Guilde des Arts organise des Jardins des Arts : rassemblements physiques ou salons ouverts sur le réseau impérial, où les œuvres sont présentées et les distinctions proclamées. Une œuvre peut être un texte, une chanson, une interprétation, une chronique, une image, un récit ou une représentation. Son auteur doit en avoir conçu ou dirigé la création, respecter les droits d’autrui et identifier ses collaborateurs. Aucune aptitude artistique réelle particulière n’est exigée ; l’appréciation porte sur sa contribution au jeu."
-  ],
-  [
-   "p",
-   "Tout personnage peut créer et proposer une œuvre. Sa publication dans la collection des Complaintes de la Grande Bibliothèque requiert une validation éditoriale de la Guilde des Arts. Les personnages possédant Arts ou Chronique peuvent soumettre une œuvre à effet mécanique par cycle. Ils identifient un sujet, la nature de l’effet demandé et les faits ou traditions auxquels l’œuvre se rapporte. Une œuvre ne peut attribuer que +1 ou −1 prestige à un seul personnage ou à une seule organisation. La validation éditoriale ne remplace pas les reconnaissances indépendantes ; une création de mémoire, sans demande d’effet, reste libre et n’utilise pas ce droit."
-  ],
-  [
-   "p",
-   "Pour produire son effet, l’œuvre doit recevoir avant la clôture la reconnaissance de deux organisations indépendantes, distinctes de celles de l’auteur et du sujet. Deux Maisons dépendant de la même bannière ducale ne constituent pas deux reconnaissances indépendantes ; une guilde et une Maison peuvent reconnaître séparément une œuvre si leurs représentants et leurs directions sont distincts et ne sont pas directement intéressés. Une organisation ne peut reconnaître qu’une œuvre à effet par cycle. Les représentants attestent cette reconnaissance dans le terminal."
-  ],
-  [
-   "p",
-   "Un même sujet ne reçoit pas plus de deux effets culturels par cycle. Si davantage d’œuvres satisfont les conditions, sont retenues les deux ayant le plus de reconnaissances valides, puis, en cas d’égalité, celles ayant atteint le seuil en premier. Les effets retenus sont additionnés avant application du plafond de 0 à 6. Une reconnaissance retirée avant la clôture ne compte pas. Une œuvre reconnue reste consultable même si aucun effet n’est appliqué à cause du plafond."
-  ],
-  [
-   "p",
-   "Les œuvres peuvent célébrer ou critiquer les personnages, jamais attaquer les personnes réelles. Une satire ne constitue pas un jugement de parjure. Les reconnaissances de complaisance, les échanges systématiques de votes et l’usage de comptes secondaires sont examinés par la régie. Chaque décision est consignée et peut faire l’objet d’un recours."
-  ],
-  [
-   "h",
-   "Règle 32. Les cinq distinctions de renommée"
-  ],
-  [
-   "p",
-   "La Guilde des Arts conserve cinq emblèmes que les hérauts peuvent inscrire à la chronique des personnages, Maisons et organisations. Ces distinctions dorées sont distinctes des sceaux rouges d’honneur."
-  ],
-  [
-   "h",
-   "Le Laurier"
-  ],
-  [
-   "p",
-   "Distinction de la vaillance et du service. Elle peut saluer une action courageuse, la protection d’une communauté ou une contribution remarquable à une campagne, victorieuse ou non."
-  ],
-  [
-   "h",
-   "Le Lys"
-  ],
-  [
-   "p",
-   "Distinction de la parole tenue. Elle célèbre un acte de fidélité, une réparation ou un sacrifice reconnu. Elle ne crée pas automatiquement un sceau rouge."
-  ],
-  [
-   "h",
-   "Le Soleil"
-  ],
-  [
-   "p",
-   "Distinction de la sagacité et de la découverte. Elle salue une réussite intellectuelle, une exploration, une médiation ou une entreprise particulièrement ingénieuse."
-  ],
-  [
-   "h",
-   "La Plume"
-  ],
-  [
-   "p",
-   "Distinction du talent et de la mémoire. Elle récompense une œuvre, une chronique, un spectacle ou un service durable rendu aux arts."
-  ],
-  [
-   "h",
-   "La Rose"
-  ],
-  [
-   "p",
-   "Distinction de la concorde et de l’hospitalité. Elle peut saluer l’accueil, une réconciliation, un rassemblement ou un lien forgé entre communautés. Elle ne récompense pas la séduction réelle ni une relation imposée."
-  ],
-  [
-   "p",
-   "Une distinction peut être proposée par un artiste à l’occasion d’une œuvre reconnue portant sur le fait célébré, avec son emblème et sa motivation. Elle est accordée après vérification de l’événement par la régie et proclamée lors d’un Jardin des Arts ou dans la Gazette. Une organisation ne peut obtenir deux distinctions pour le même fait. Ces distinctions sont des traces historiques ; elles n’augmentent pas directement la puissance d’une armée. Une erreur de provenance peut être rectifiée sans effacer arbitrairement l’histoire."
-  ],
-  [
-   "h",
-   "Règle 33. L’utilité du prestige"
-  ],
-  [
-   "p",
-   "À partir de 4 points de prestige, un personnage ou une organisation peut demander l’inscription d’une question à l’ordre du jour d’une institution compétente, une fois par cycle. Cela ne lui donne ni voix supplémentaire ni assurance que sa proposition sera adoptée. À 5 ou 6, il peut parrainer une candidature à une charge pour laquelle un parrainage est demandé. À 0 ou 1, un parrain est nécessaire pour ces candidatures prestigieuses ; les droits électoraux, les droits de plainte et les titres déjà reconnus ne sont pas automatiquement supprimés."
-  ],
-  [
-   "p",
-   "Les institutions peuvent tenir compte du prestige dans leurs cérémonies, le patronage, les commandes et les invitations. Les artistes gagnent leur rémunération par les commandes, les dons et les contrats de mécénat ; les reconnaissances culturelles ne distribuent pas automatiquement de crédits."
-  ],
-  [
-   "h",
-   "Organiser un Jardin des Arts sans régie"
-  ],
-  [
-   "p",
-   "Invitez les artistes et le public, annoncez le thème et le format des contributions, prévoyez un présentateur, puis donnez un temps de parole à chacun. Les œuvres peuvent être lues, jouées, exposées ou envoyées à distance. Les représentants habilités des organisations enregistrent leurs reconnaissances dans le terminal avant la clôture. Un vote de popularité peut être organisé pendant la rencontre, mais ne remplace ni les deux reconnaissances indépendantes ni la validation de la Guilde des Arts. Aucun insigne doré n’est distribué comme distinction mécanique sans procédure reconnue."
-  ],
-  [
-   "h",
-   "5. Sciences, exploration et commerce des découvertes"
-  ],
-  [
-   "p",
-   "L’exploration n’est pas une conquête. Les scientifiques contribuent à des connaissances reconnues ; les Explorateurs constituent des dossiers ; les Passeurs valident la disponibilité des routes. Les Maisons négocient l’accès à ce savoir et les moyens de leurs projets."
-  ],
-  [
-   "h",
-   "Règle 59. Les recherches"
-  ],
-  [
-   "p",
-   "Un chercheur propose un projet parmi les modèles reconnus et indique un établissement, un responsable, les contributeurs, les ressources, les droits sur les résultats et le financement. Un projet standard coûte 3 C + 2 A + 1 N, consommés lors de son lancement, et dure deux cycles de travail. Le responsable vérifie les conditions affichées au lancement et à la poursuite de l’étude. En essai avec les points d’activité, la poursuite d’une étude déjà engagée ne débite pas une seconde fois son coût de lancement. Une absence peut suspendre le projet ou permettre un remplacement accepté par les parties."
-  ],
-  [
-   "p",
-   "Un seul projet est conduit simultanément par un chercheur responsable. Un laboratoire actif peut recevoir un seul projet de recherche à la fois, distinct du projet d’infrastructure du fief. Le laboratoire, les fonds et les ressources ne peuvent être affectés simultanément à plusieurs projets. Les travaux achevés produisent le résultat du modèle reconnu ; aucune découverte n’est inventée automatiquement par le seul fait d’avoir payé."
-  ],
-  [
-   "p",
-   "Modèles initiaux : amélioration agricole (+1 V pour un fief agricole), industrielle (+1 A pour un fief industriel), procédé de Nacre (+1 N pour un fief rare), relevé de vestige ou étude de liaison. Une amélioration de production est plafonnée à une seule par fief, indépendamment des deux niveaux de développement ; sa mise en œuvre exige le mode Expansion de la Maison bénéficiaire et un projet validé. Les guildes et personnages peuvent mener des recherches autonomes même en mode Conservation, y compris pour documenter des connaissances ou proposer une découverte. Les droits d’exploitation sont négociés. Aucun bonus militaire cumulatif de recherche n’est prévu."
-  ],
-  [
-   "p",
-   "Les chercheurs peuvent négocier le financement et l’exclusivité temporaire des usages, sans pouvoir retirer des droits déjà reconnus à d’autres personnes. Les projets extraordinaires, notamment les lames sacrées et les manifestations du Souffle, nécessitent une fiche scénaristique et une décision de l’organisation. Le registre distingue l’hypothèse, l’indice et le résultat reconnu."
-  ],
-  [
-   "h",
-   "Règle 60. Ouvrir de nouveaux mondes"
-  ],
-  [
-   "p",
-   "L’exploration est une activité de la Guilde des Explorateurs, en coopération avec les Sciences et les Passeurs. Elle peut être déclenchée par un indice, un appel à projets ou une mission physique. Un explorateur ou cartographe prépare un relevé ; un navigateur valide les conditions de passage ; un chercheur peut contribuer à l’étude ; un mécène fournit les ressources. Les guildes peuvent financer une exploration autonome et vendre ses renseignements. Une Maison doit être en mode Expansion si elle commande une expédition à des fins d’expansion ou revendique un nouveau fief ; les autres peuvent acheter des renseignements, faire de la recherche non expansive et participer professionnellement. Voir règle 111."
-  ],
-  [
-   "p",
-   "Une étude d’exploration standard mobilise deux actions personnelles, celles d’un cartographe et d’un chercheur ou navigateur, pendant le même cycle ; coût de préparation 2 C + 1 A, plus les passages effectivement nécessaires selon le tarif des Passeurs. Elle donne un indice préparé par la régie ou fait progresser une piste connue d’un degré. Trois degrés attestés permettent de soumettre la piste à validation ; ils ne garantissent pas qu’une porte existe. Les dépenses de recherche distinctes suivent la règle 59 ; il n’y a pas de double débit de Nacre pour un passage."
-  ],
-  [
-   "p",
-   "La régie reconnaît les correspondances, systèmes et mondes révélés conformément aux données de découverte préparées. Une découverte ouvre un droit d’information, non un titre automatique. Les Explorateurs négocient leurs relevés, exclusifs ou non, selon la règle 111 ; les mondes réservés à l’accueil ne sont pas des cibles. Les mondes neutres ouverts à l’expansion suivent la règle 108. Les droits des communautés et investisseurs sont examinés conformément à la Charte."
-  ],
-  [
-   "h",
-   "Règle 111. La Guilde des Explorateurs"
-  ],
-  [
-   "p",
-   "La Guilde des Explorateurs organise les expéditions, rassemble les cartographes et commercialise les relevés. Ses membres peuvent appartenir à n’importe quelle Maison, même en conservation. La Guilde peut financer ses propres missions avec son trésor, des contrats de mécénat et les recettes de ses découvertes. Les scientifiques analysent les inscriptions et ressources ; les Passeurs valident la disponibilité et les conditions techniques des routes. Aucun explorateur ne reçoit un nouveau fief par le seul fait de le découvrir."
-  ],
-  [
-   "p",
-   "Le registre des pistes distingue indice, hypothèse, relevé provisoire, correspondance reconnue et monde ouvert. Les pistes sont préparées par la régie ou débloquées à la suite d’une mission reconnue ; elles sont accessibles selon les connaissances effectivement détenues. Une étude standard suit la règle 60 : deux actions personnelles, 2 C + 1 A de préparation, plus les passages nécessaires. Trois degrés attestés peuvent ouvrir l’examen d’une nouvelle découverte. Aucun paiement ne garantit le résultat. Des expéditions physiques peuvent révéler un indice dans le même registre, sans le dupliquer. En essai, un Explorateur présent sur un site planétaire autorisé peut dépenser le budget de PA annoncé pour entreprendre une expédition individuelle. Ses choix et résultats restent dans son carnet, avec partage aux seuls personnages auxquels il donne accès. Les collectes ordinaires rejoignent son inventaire. La reconnaissance officielle d’un nouveau monde ou d’une Porte suit la procédure de l’Atlas."
-  ],
-  [
-   "p",
-   "Une découverte reconnue crée un dossier de renseignements : identifiant du monde, système, route connue ou piste validée, production matérielle et résistance connue avec son degré de certitude, statut d’ouverture à l’expansion et droits particuliers. Les relevés peuvent être incomplets : une information non établie est marquée comme inconnue. Les informations précises de défense sont datées, susceptibles de devenir obsolètes et distinctes des ordres secrets. Les Passeurs n’autorisent que des routes matériellement reconnues ; leurs agents ne révèlent pas les dossiers confidentiels de leurs clients."
-  ],
-  [
-   "p",
-   "Une Maison en expansion peut acheter ou faire financer une mission afin de préparer sa conquête. Une Maison en conservation peut acheter un relevé pour la diplomatie, commercer, contribuer à une mission à titre professionnel ou revendre une information dont elle dispose, mais elle ne peut commander une colonisation ou acquérir le nouveau fief avant réactivation du mode Expansion. Les Explorateurs peuvent rechercher des clients concurrents, des mécènes et des alliances : leur revenu repose sur le savoir, pas sur la possession de toutes les terres."
-  ],
-  [
-   "h",
-   "Règle 112. Vendre une découverte et faire grandir la carte"
-  ],
-  [
-   "p",
-   "Le contrat de cession d’un renseignement identifie le dossier exact, le prix en crédits, les droits de consultation et de transmission, l’éventuelle exclusivité et sa durée. Le prix indicatif de test d’un dossier géographique exploitable et non exclusif est de 4 C ; les Explorateurs restent libres de négocier le prix, les prestations supplémentaires et l’exclusivité. Les conditions sont acceptées avant livraison. Le moteur transfère les crédits et ouvre l’accès au dossier reconnu de manière atomique ; il n’invente pas une découverte sur simple promesse. Les connaissances déjà détenues ne sont pas retirées rétroactivement. Les bénéficiaires d’une exclusivité peuvent faire examiner une revente contraire à l’accord ; la protection porte sur l’engagement contractuel, non sur l’impossibilité pour un autre explorateur de découvrir indépendamment le même monde."
-  ],
-  [
-   "p",
-   "Pour la première campagne, une exclusivité ne dépasse pas deux cycles sauf accord de régie motivé. Elle ne s’étend pas aux informations devenues publiques par un autre acte légitime. Les découvertes exploitables peuvent rester confidentielles auprès des organisations qui les ont acquises, mais la carte publique révèle au plus tard un monde lorsqu’une investiture, une ouverture publique ou une occupation y est officiellement reconnue. Une publication encyclopédique ne dévoile pas les routes et dossiers encore confidentiels. Le registre de connaissances indique quelles routes et planètes chaque Maison est autorisée à sélectionner ; une URL devinée ne suffit pas à lancer un ordre."
-  ],
-  [
-   "p",
-   "La régie prépare des mondes et liaisons à révéler progressivement, en cohérence avec les profils économiques et les deux réserves de la règle 107. Lorsque le seuil de frontière est atteint, elle propose des pistes et commandes d’exploration, recherche des mécènes, peut soumettre une subvention au vote des deux chambres, et prévoit des missions financées par un budget annoncé et disponible. Un financement initial de la Guilde est inscrit à son registre ; il ne constitue pas un crédit illimité. Les découvertes et relevés passent toujours par des actions reconnues d’Explorateurs, de chercheurs et de Passeurs. La régie peut programmer des lots de découvertes et affecter un mandat PNJ si aucune équipe ne peut conduire une mission, sans attribuer gratuitement les mondes à un conquérant. Les découvertes peuvent créer des routes alternatives et révéler des mondes stériles importants pour la circulation militaire. Les décisions des joueurs déterminent qui obtient les informations, finance les passages et conquiert. Les seuils de préparation n’autorisent ni l’ajout incontrôlé d’une planète, ni la création gratuite de ressources."
-  ],
-  [
-   "h",
-   "Mettre en scène un colloque ou un marché des découvertes"
-  ],
-  [
-   "p",
-   "Préparez une invitation, quelques dossiers déjà reconnus ou des questions ouvertes, et un temps de présentation. Les spécialistes exposent leurs hypothèses ; les clients discutent des conditions et signent leurs contrats. Un dossier exploitable non exclusif est proposé à 4 C à titre indicatif, librement négociable. Le format est social et autonome : les indices nouveaux et effets mécaniques restent ceux des fiches de mission ou du registre."
-  ],
-  [
-   "h",
-   "6. Repères pour la première rencontre professionnelle"
-  ],
-  [
-   "p",
-   "Un joueur peut accueillir un petit atelier sans validation préalable d’une mission extraordinaire. Choisissez un thème, invitez les personnes, prévoyez les documents de jeu et annoncez que les résultats seront enregistrés par les personnes habilitées. Privilégiez la discussion et la présentation d’ouvrages, plutôt qu’une suite de formulaires sur téléphone."
-  ],
-  [
-   "p",
-   "Si une compétence doit déclencher un rapport, une découverte, une nouvelle relique, une blessure ou un effet non disponible dans le terminal, demandez une fiche ou une validation de régie avant de promettre ce résultat. Consultez le Livre VII pour les formats et les limites des rencontres."
-  ],
-  [
-   "p",
-   "Références : Livre I — Débuter ; Livre II — Le Jeu des Maisons ; Livre IV — L’Économie des Mondes ; Livre VI — La Lame et le Souffle ; Livre VII — Les Rencontres grandeur nature."
-  ],
-  [
-   "p",
-   "Pour choisir une compétence, comparez son action de départ, ses conditions et les actes qu’elle permet de faire reconnaître."
-  ],
-  [
-   "h",
-   "Titres et usages dans l’Imperium d’Outreciel"
-  ],
-  [
-   "p",
-   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
-  ],
-  [
-   "p",
-   "Le catalogue des métiers est unique et non genré : toutes les personnes peuvent accéder aux mêmes métiers et compétences dans les mêmes conditions."
-  ],
-  [
-   "h",
-   "7. Les métiers de la guerre"
-  ],
-  [
-   "p",
-   "Légionnaire, garde et officier de Maison exercent des métiers distincts. Un mandat est nécessaire pour commander une légion ou une flottille."
-  ],
-  [
-   "h",
-   "Légionnaire"
-  ],
-  [
-   "p",
-   "Compétences initiales · Combat conventionnel, Logistique, Premiers soins. Complément au choix · Commandement, Renseignements ou Navigation. Le légionnaire peut préparer le ravitaillement, proposer ses services ou rejoindre une escorte dans les limites du mandat reçu."
-  ],
-  [
-   "h",
-   "Garde"
-  ],
-  [
-   "p",
-   "Compétences initiales · Combat conventionnel, Protection, Protocole. Complément au choix · Premiers soins, Renseignements ou Commandement. Le garde veille sur les personnes, les délégations, les cérémonies ou les biens qui lui sont confiés."
-  ],
-  [
-   "h",
-   "Le parcours de l’officier de Maison"
-  ],
-  [
-   "p",
-   "Compétences initiales · Commandement, Logistique, Renseignements. Complément au choix · Navigation, Gestion, Premiers soins ou Combat conventionnel. L’officier coordonne les volontaires et prépare les opérations dans les limites de son mandat."
-  ],
-  [
-   "h",
-   "Combat conventionnel et Protection"
-  ],
-  [
-   "p",
-   "Ces compétences civiles suivent les parcours de formation, d’attestation et de prestation en vigueur. Les objectifs d’une mission figurent sur sa fiche. Les compétences ne donnent aucun bonus universel ni pouvoir de contrainte."
-  ],
-  [
-   "h",
-   "Service, affectation et compagnie"
-  ],
-  [
-   "p",
-   "Une affiliation ou une affectation dépend des engagements reconnus. Une compagnie réunit des volontaires autour de missions ou de contrats. Les capacités des unités et la rémunération dépendent des opérations reconnues dans le jeu."
-  ],
-  [
-   "h",
-   "Grades et Garde impériale"
-  ],
-  [
-   "p",
-   "Une carrière peut mener de la recrue aux responsabilités d’un général. Les services attestés, le dossier et les mandats établissent les responsabilités de chacun. Pour un grade d’officier, le dossier doit établir la compétence Commandement."
-  ],
-  [
-   "p",
-   "La Garde impériale veille sur le souverain, les institutions, les délégations et les missions officielles. Servir la Garde et garder sa Maison d’origine sont compatibles. Chaque mandat relève de l’autorité qui le confie."
+  "slug": "regles-iii",
+  "category": "guide",
+  "title": "Livre III — Les Métiers et les Guildes",
+  "body": [
+    [
+      "p",
+      "Édition joueurs V0.5 — Le Ludificateur — 30 novembre 2026. Précisions sur les métiers du 3 décembre 2026."
+    ],
+    [
+      "p",
+      "À la cour, un artiste cherche quelqu’un pour financer sa prochaine œuvre. Sur un quai, une négociante attend un navigateur pour sa cargaison. Votre métier vous donnera lui aussi des raisons de rencontrer d’autres personnages."
+    ],
+    [
+      "p",
+      "Un métier donne trois compétences de départ. Vous choisissez la quatrième parmi trois compléments. Chaque fiche décrit ces six compétences et propose une première scène. Les liens numérotés conduisent au texte intégral de chaque règle."
+    ],
+    [
+      "p",
+      "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie."
+    ],
+    [
+      "h",
+      "1. Choisir un métier pour créer du jeu"
+    ],
+    [
+      "p",
+      "Demandez-vous avec qui vous voulez jouer et ce que vous aimeriez leur apporter. Sur chaque fiche, lisez d’abord la première scène proposée. Regardez ensuite les trois compétences reçues et choisissez un complément qui vous donne une autre manière d’agir."
+    ],
+    [
+      "h",
+      "Règle 7. Métiers, titres et fonctions"
+    ],
+    [
+      "p",
+      "Le métier civil décrit ce que le personnage a appris et exerce au quotidien. La fonction de ban décrit son rôle éventuel lors d’une mobilisation ou d’une rencontre militaire. Le titre décrit son statut social ; la charge décrit une responsabilité confiée par une organisation. Un seul personnage peut donc être ingénieur, membre d’une Maison, officier de réserve et représentant des Sciences sans que ces quatre identités se confondent."
+    ],
+    [
+      "p",
+      "Tous les métiers sont accessibles indépendamment du genre. Les métiers ne sont pas des classes rigides. Un personnage peut évoluer, apprendre une nouvelle profession ou abandonner une charge sans perdre automatiquement ses compétences acquises. Il ne gagne pas les privilèges d’un titre ou d’un Ordre par la seule modification de sa fiche."
+    ],
+    [
+      "h",
+      "Règle 8. Les métiers civils de suite et de gouvernement"
+    ],
+    [
+      "h",
+      "Intendant"
+    ],
+    [
+      "p",
+      "« Une armée qui a faim n’obéit plus longtemps à son seigneur. » L’intendant administre les stocks, les recettes et les engagements d’une Maison. Compétences initiales : Gestion, Comptes, Contrats. Compétence complémentaire au choix : Négoce, Logistique ou Héraldique. Tout intendant, y compris roturier, peut être désigné second de sa Maison pour les affaires courantes en l’absence du Lord ou de la Lady, dans les limites du mandat."
+    ],
+    [
+      "p",
+      "À jouer : Avant le Conseil, préparez un état des besoins du prochain cycle ; proposez deux solutions budgétaires. Lors d’un banquet, recevez les fournisseurs, négociez une commande de vivres et faites enregistrer les clauses par les mandataires. Vous ne décidez pas seul du budget de la Maison."
+    ],
+    [
+      "h",
+      "Diplomate"
+    ],
+    [
+      "p",
+      "« Ce que votre armée ne peut prendre, votre parole peut peut-être l’obtenir. » Le diplomate négocie, représente ses mandants et entretient les relations entre factions. Compétences initiales : Contrats, Protocole, Renseignements. Complément : Héraldique, Chronique ou Négoce. Sa lettre de créance publique indique ses mandants. Les objectifs de négociation peuvent rester confidentiels."
+    ],
+    [
+      "p",
+      "À jouer : Organisez une audience entre deux Maisons. Demandez à chacune ce qu’elle recherche, formulez une proposition de passage ou de non-agression, puis transmettez-la au Conseil et faites signer l’acte par les personnes habilitées. Une poignée de main ne suffit pas à engager une armée."
+    ],
+    [
+      "h",
+      "Héraut et généalogiste"
+    ],
+    [
+      "p",
+      "Gardien des lignages, il présente les délégations, compare les actes et signe les notices de filiation et d’armoiries publiques. Il distingue les filiations établies de celles qui restent contestées. Compétences : Héraldique, Archives, Protocole. Complément : Chronique, Contrats ou Renseignements. La compétence ne donne pas à elle seule un mandat de Grand Héraut ou de juge."
+    ],
+    [
+      "p",
+      "À jouer : Préparez un arbre familial à partir des liens consentis, comparez deux versions d’un blason et présentez les délégations à une réception. Déposez une proposition sourcée dans l’Atelier des lignages. Un rapport peut conclure à une hypothèse, à une contradiction ou à une preuve insuffisante. Le registre traite séparément le consentement, la reconnaissance du lien et toute prétention de noblesse."
+    ],
+    [
+      "h",
+      "Courtisan et conseiller"
+    ],
+    [
+      "p",
+      "Il fait vivre les conseils, les réceptions, les alliances et les traditions de sa Maison. Compétences : Protocole, Renseignements, Mécénat. Complément : Contrats, Héraldique ou Arts. Son influence repose sur ses relations et ses actes. Le Livre des rumeurs est ouvert à la lecture de tous les personnages. Seuls les courtisans rédigent ses feuillets, sous un pseudonyme récurrent distinct de leur identité, qui reste secrète."
+    ],
+    [
+      "p",
+      "À jouer : Invitez des personnages aux ambitions différentes à un salon, proposez un sujet de débat ou réunissez les contributions d’un mécène pour une œuvre. Utilisez le protocole pour valoriser les personnes, sans imposer de hiérarchie réelle ni de relation personnelle."
+    ],
+    [
+      "h",
+      "Gardien des Cérémonials"
+    ],
+    [
+      "p",
+      "Il préserve et transmet les usages des cours, prépare les préséances, les réceptions, les Conseils, les bals, les mariages, les funérailles, les investitures et les défis d’honneur. Compétences : Protocole, Cérémonial, Héraldique. Complément : Arts, Contrats ou Chronique. Il conseille l’hôte et peut exercer une prestation rémunérée en crédits fictifs selon un contrat reconnu. Il n’a ni monopole des rencontres, ni pouvoir de sanction, de validation de titre, d’adoubement, de jugement ou d’arbitrage par son seul métier. Les mandats, consentements et procédures ordinaires restent nécessaires. Le Cérémonial des six Maisons est son livre de référence. Tout personnage peut proposer une coutume. Seul un Gardien des Cérémonials peut modifier les règles d’étiquette, selon la procédure de relecture et de publication."
+    ],
+    [
+      "p",
+      "À jouer : un Lord vous commande un bal. Vous préparez ses cartons, vérifiez les prédicats et la qualité des délégations, proposez un plan de table et présentez les usages des six cours. Pendant la réception, vous accueillez les invités, annoncez les moments du programme et aidez à résoudre un impair par la parole. Vous pouvez également préparer une union, un hommage funèbre ou une audience. Les actes sont confirmés par leurs parties et mandataires. La présence, le nombre de cérémonies et la réputation ne donnent pas de récompense automatique."
+    ],
+    [
+      "p",
+      "Carrière : l’apprenti assiste un maître ou une école ; le compagnon peut se présenter comme Gardien des Cérémonials de Maison ; le maître, après le parcours réglementaire de maîtrise, peut porter la fonction de maître des cérémonies dans son domaine. La charge éventuelle de Grand Gardien des Cérémonials de la Cour impériale exige une nomination reconnue distincte du grade. Une académie ou une école peut enseigner les usages, sans créer automatiquement une nouvelle guilde ou un siège impérial."
+    ],
+    [
+      "h",
+      "Officier de Maison"
+    ],
+    [
+      "p",
+      "Il prépare les mobilisations, transmet les instructions et veille à la cohérence des engagements militaires. Compétences : Commandement, Logistique, Renseignements. Complément : Navigation, Gestion, Premiers soins ou Combat conventionnel. Il peut proposer des missions aux volontaires dans les limites de son mandat. Le commandement d’une armée exige le mandat correspondant."
+    ],
+    [
+      "p",
+      "À jouer : Préparez un briefing de campagne, repérez les besoins logistiques et présentez un plan au Conseil. Si votre mandat vous autorise à commander, saisissez les ordres dans le terminal. En rencontre sociale, une carte et des pions peuvent représenter les forces sans affrontement physique."
+    ],
+    [
+      "h",
+      "Règle 9. Les métiers des guildes et des compagnies"
+    ],
+    [
+      "h",
+      "Négociant"
+    ],
+    [
+      "p",
+      "Compétences : Négoce, Comptes, Logistique. Complément : Contrats, Navigation ou Renseignements. Il achète et vend des biens, organise des approvisionnements et recherche des débouchés. Il peut organiser une vente aux enchères pour un vendeur qui convient avec lui du prix minimum et de la commission."
+    ],
+    [
+      "p",
+      "À jouer : Publiez une offre d’alliages ou recherchez plusieurs acheteurs pour regrouper un convoi. Lors d’une foire, discutez des prix, des délais et des dépôts. Confirmez les opérations dans le registre ; l’accessoire n’est pas à lui seul une ressource."
+    ],
+    [
+      "h",
+      "Argentier"
+    ],
+    [
+      "p",
+      "Compétences : Comptes, Contrats, Négoce. Complément : Renseignements, Gestion ou Mécénat. L’Argentier examine les garanties, propose des financements et rapproche les parties. Un mandat distinct permet de distribuer les crédits de sa Maison dans une limite fixée par son titulaire. Seul l’Argentier émet une lettre de crédit, avec l’accord des financeurs. Le vérificateur désigné peut contrôler au QR la couverture de l’opération sans consulter le plafond."
+    ],
+    [
+      "p",
+      "À jouer : Comparez deux projets financés par des crédits de jeu, proposez des échéances et garanties, puis vérifiez que le prêteur possède réellement les fonds. Faites apparaître le risque de défaut et les conditions de rééchelonnement. Aucun prêt ne porte sur de l’argent réel."
+    ],
+    [
+      "h",
+      "Chercheur et archiviste des Anciens"
+    ],
+    [
+      "p",
+      "Compétences : Recherche, Analyse, Archives. Complément : Cartographie, Médecine ou Ingénierie. Il étudie les vestiges, formule des hypothèses et organise des entreprises savantes. Il peut publier un appel à témoins ouvert à tous. Chacun peut répondre par missive, transmettre une pièce autorisée ou proposer un rendez-vous en rencontre."
+    ],
+    [
+      "p",
+      "À jouer : Réunissez un savant, un mécène et un cartographe autour d’une inscription reconnue. Consignez vos hypothèses et déposez un projet ou une analyse dans le terminal. Lors d’un colloque, débattez des résultats sans inventer une découverte officielle."
+    ],
+    [
+      "h",
+      "Ingénieur et artisan"
+    ],
+    [
+      "p",
+      "Compétences : Ingénierie, Atelier, Analyse. Complément : Recherche, Logistique ou Navigation. Il conçoit et entretient des ouvrages fictifs, restaure des installations et réalise des projets de développement. Son carnet d’atelier illustré et signé peut se consulter et se transmettre par QR."
+    ],
+    [
+      "p",
+      "À jouer : Présentez un devis de réparation d’infrastructure ou une maquette décorative d’un atelier. Vérifiez le mandat, le projet disponible et les ressources. La réparation mécanique ne peut être simulée sur un appareil réel dangereux ni déclarée achevée sans validation."
+    ],
+    [
+      "h",
+      "Médecin"
+    ],
+    [
+      "p",
+      "Compétences : Premiers soins, Médecine, Analyse. Complément : Recherche, Archives ou Protocole. Il traite les blessures et maladies fictives selon les règles de simulation. L’Alchimie est une spécialisation réservée aux Médecins. Le catalogue des préparations et leurs effets restent à définir. Il ne fournit pas de soins réels au titre de son personnage."
+    ],
+    [
+      "p",
+      "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé."
+    ],
+    [
+      "h",
+      "Navigateur et passeur"
+    ],
+    [
+      "p",
+      "Compétences : Navigation, Cartographie, Logistique. Complément : Ingénierie, Négoce ou Renseignements. Il organise le transport entre mondes et accompagne des expéditions. Il prépare un avis de départ public ou un départ sur invitation selon les conditions de la traversée."
+    ],
+    [
+      "p",
+      "À jouer : Préparez une carte des liaisons connues, examinez les droits et chiffrez le coût d’un transport. Pour le mode Expansioneurs habilité, négociez un approvisionnement en Nacre ou une convention de volume. Le droit technique de la Guilde est distinct du droit territorial militaire."
+    ],
+    [
+      "h",
+      "Explorateur"
+    ],
+    [
+      "p",
+      "Compétences : Cartographie, Analyse, Navigation. Complément : Recherche, Premiers soins ou Renseignements. Il monte des expéditions à la recherche de mondes et de traces des Anciens. Il signe ses notices de l’Atlas et les soumet à la relecture des Sciences. Un autre explorateur peut proposer une contestation signée."
+    ],
+    [
+      "p",
+      "À jouer : Recherchez des partenaires pour étudier une piste, identifiez les actions personnelles et moyens nécessaires, puis proposez des dossiers à vos clients. Une rencontre d’explorateurs peut être une lecture de cartes, une présentation d’indices et une vente de renseignements, sans découverte improvisée."
+    ],
+    [
+      "h",
+      "Ménestrel et artiste"
+    ],
+    [
+      "p",
+      "« Les grands seigneurs ont des armées. Nous avons leur mémoire. » Compétences : Arts, Chronique, Mécénat. Complément : Héraldique, Protocole ou Renseignements. Il peut composer, écrire, interpréter ou créer dans le médium de son choix. Seuls les illustrateurs de la Guilde des Arts déposent et signent des fresques dans la Grande Bibliothèque. Une même chronique peut accueillir plusieurs fresques titrées et signées. Aucune capacité musicale réelle n’est exigée : la contribution peut prendre une forme adaptée au joueur."
+    ],
+    [
+      "p",
+      "À jouer : Présentez un poème, une image, une chanson, une courte scène ou un récit. Demandez l’accord de vos collaborateurs et choisissez si votre création est destinée au récit ou soumise à un effet de prestige. Organisez un Jardin des Arts et cherchez deux reconnaissances indépendantes si nécessaire."
+    ],
+    [
+      "h",
+      "Chroniqueur"
+    ],
+    [
+      "p",
+      "Compétences : Chronique, Archives, Renseignements. Complément : Arts, Héraldique ou Contrats. Il prépare les articles de la Gazette, recueille des témoignages et documente les événements. Chaque chronique est signée. Ses coauteurs approuvent la version qu’ils signent et une autre personne mandatée la relit avant publication. Il distingue la fiction publiée, la rumeur et les actes attestés."
+    ],
+    [
+      "p",
+      "À jouer : Interrogez plusieurs témoins d’un Conseil, distinguez les faits reconnus des interprétations, puis rédigez un article attribué. Vous pouvez faire circuler une rumeur sans la présenter comme un acte authentique."
+    ],
+    [
+      "h",
+      "Espion / Contre-espion"
+    ],
+    [
+      "p",
+      "Compétences initiales : Renseignements, Cartographie, Archives. Complément : Navigation, Contrats ou Chronique. L’espion ou contre-espion agit sous une identité de couverture. Il interroge des témoins, consulte les documents de jeu auxquels il a accès et peut proposer une prime négociée à des contacts choisis pour répondre à une question précise. Il peut rémunérer une source et garder son nom confidentiel auprès du client. Les correspondances privées restent réservées à leurs destinataires."
+    ],
+    [
+      "p",
+      "À jouer : Comparez les informations reçues de deux interlocuteurs ; proposez un rapport daté à un commanditaire. Utilisez Renseignements pour une action autorisée si vous en disposez. Ne consultez pas les conversations, comptes ou données privées d’un autre joueur."
+    ],
+    [
+      "h",
+      "Règle 10. Les métiers de foi et de chevalerie"
+    ],
+    [
+      "h",
+      "Desservant et maître spirituel"
+    ],
+    [
+      "p",
+      "Compétences : Théologie, Cérémonial, Protocole. Complément : Médecine, Archives ou Chronique. Le Novice apprend auprès d’un Desservant jusqu’à sa reconnaissance par la communauté. Dès son premier GN, il peut conduire seul une veillée funèbre. Pour un mariage, il prépare les vœux et appelle les témoins. Le Desservant reçoit les vœux et consacre l’union. La Théologie n’établit pas à elle seule la vérité d’une révélation ni la validité juridique d’une sanction."
+    ],
+    [
+      "p",
+      "À jouer : Invitez les croyants à discuter d’un texte de Naëra, d’Éren ou d’Ilyr, proposez une cérémonie librement consentie et sollicitez une interprétation documentée si un indice le permet. La foi de votre personnage n’autorise ni sanction réelle ni pouvoir surnaturel improvisé."
+    ],
+    [
+      "h",
+      "Écuyer"
+    ],
+    [
+      "p",
+      "Compétences : Cérémonial, Logistique, Premiers soins. Complément : Commandement, Théologie ou Navigation. Il recherche un maître reconnu et suit le parcours qui mène à l’adoubement. L’écuyer n’a pas encore le droit de porter une armure énergétique ni d’utiliser une lame sacrée en combat."
+    ],
+    [
+      "p",
+      "À jouer : Cherchez un maître reconnu, convenez d’un service et d’un parcours d’apprentissage. Proposez votre aide à un banquet, un pèlerinage ou une mission de protection. Documentez les épreuves réellement accomplies ; vous ne portez pas de champ ni de lame sacrée avant reconnaissance."
+    ],
+    [
+      "h",
+      "Chevalier"
+    ],
+    [
+      "p",
+      "L’investiture n’est pas un simple métier de départ. Le candidat doit être reconnu selon les règles du chapitre V. Ses aptitudes propres sont Lame énergétique et Champ chevaleresque, liées à sa dignité et à son équipement reconnu. Il conserve son métier civil, son appartenance féodale et les compétences apprises précédemment."
+    ],
+    [
+      "p",
+      "À jouer : Conservez votre métier civil et choisissez une cause conforme à vos vœux. Votre dignité et vos droits de garde sont reconnus séparément ; le Livre VI précise les conditions d’usage du champ et de la lame. Aucun costume ne suffit à conférer ces droits."
+    ],
+    [
+      "h",
+      "2. Le répertoire des compétences"
+    ],
+    [
+      "p",
+      "Une compétence répond à une question concrète : quelle action reconnue puis-je proposer, à quelles conditions, et quel résultat le registre peut-il constater ? Les compétences ne sont pas des sorts. Vous pouvez discuter, lire un texte, créer un récit ou organiser une rencontre sans détenir une compétence particulière ; seuls les effets reconnus sont soumis aux conditions de la fiche."
+    ],
+    [
+      "h",
+      "Règle 12. Le principe des compétences"
+    ],
+    [
+      "p",
+      "À la création, le joueur reçoit les trois compétences de son métier et choisit une compétence complémentaire parmi les trois proposées. Il ne peut choisir deux fois la même compétence. Les compétences sont inscrites dans le terminal. Elles ne confèrent pas un bonus sur une discussion réelle ni un pouvoir sur la volonté d’un autre joueur."
+    ],
+    [
+      "p",
+      "Une compétence professionnelle donne accès aux actions correspondantes du terminal ou permet de faire reconnaître une simulation lors d’une rencontre. Elle n’est pas consommée à chaque utilisation. Les activités qui produisent un résultat stratégique ou une récompense significative sont limitées par les actions de cycle, les ressources, les mandats et les délais indiqués dans leurs règles propres."
+    ],
+    [
+      "h",
+      "Règle 13. Le répertoire des compétences"
+    ],
+    [
+      "h",
+      "Gestion et Comptes"
+    ],
+    [
+      "p",
+      "Gestion : préparer un projet de fief, une délégation de dépenses ou un état de ressources pour une organisation qui a donné mandat. Comptes : consulter les registres financiers auxquels le personnage est autorisé, établir un échéancier de dette, vérifier la cohérence d’un relevé. Ces compétences n’ouvrent aucun accès aux comptes privés sans permission."
+    ],
+    [
+      "p",
+      "Exemple pratique : Gestion : préparez le dossier d’un entrepôt ou une proposition de budget. Comptes : comparez les crédits disponibles et les obligations d’un emprunt. Dans les deux cas, vous travaillez sur un registre autorisé, non sur les comptes cachés d’un rival."
+    ],
+    [
+      "h",
+      "Contrats et Protocole"
+    ],
+    [
+      "p",
+      "Contrats : rédiger et proposer les modèles officiels de traité, de prêt ou de contrat au nom d’une partie habilitée. Tous les personnages peuvent signer leurs propres engagements ; la compétence permet de préparer des actes pour autrui avec mandat. Protocole : préparer des cérémonies, audiences et délégations, et reconnaître les usages décrits dans les livres du Monde."
+    ],
+    [
+      "p",
+      "Exemple pratique : Contrats : transformez une promesse de fourniture en modèle d’acte à signer. Protocole : préparez un ordre de prise de parole lors d’une audience et présentez les représentants. Un vote collectif ou une signature personnelle reste nécessaire selon le cas."
+    ],
+    [
+      "h",
+      "Négoce et Logistique"
+    ],
+    [
+      "p",
+      "Négoce : publier des offres commerciales, organiser des ventes et présenter des financements. Tout personnage peut acheter, vendre ou transférer ses biens personnels ; les opérations de comptoir nécessitent un mandat. Logistique : planifier une expédition de marchandises, un ravitaillement ou une prestation de transport. Les frais et les capacités restent ceux du jeu stratégique."
+    ],
+    [
+      "p",
+      "Exemple pratique : Négoce : affichez une offre de 4 A à un prix négocié. Logistique : regroupez plusieurs commandes dans un convoi de huit unités au maximum, vérifiez l’itinéraire et indiquez le coût à chaque partie."
+    ],
+    [
+      "h",
+      "Héraldique et Archives"
+    ],
+    [
+      "p",
+      "Héraldique : consulter et préparer les fiches de lignage, de titre et de blason, et signaler une incohérence au héraut compétent. Archives : rechercher les documents dont la visibilité est autorisée et présenter un travail documentaire. Aucun registre secret n’est ouvert automatiquement par la compétence."
+    ],
+    [
+      "p",
+      "Exemple pratique : Héraldique : documentez un lien de filiation accepté et soumettez-le au registre. Archives : retrouvez une disposition publique de la Grande Charte ou une version datée d’une chronique. Le document conservé ne doit pas être altéré pour gagner une querelle."
+    ],
+    [
+      "h",
+      "Arts, Chronique et Mécénat"
+    ],
+    [
+      "p",
+      "Arts : proposer une œuvre reconnue au cycle culturel. Chronique : recueillir, écrire et publier des récits, ou soumettre une œuvre de chronique aux mêmes règles de reconnaissance. Mécénat : publier des commandes, réunir des contributions et négocier les droits sur une œuvre ou une entreprise. Toute personne peut créer des récits ; seuls les effets mécaniques suivent les procédures décrites."
+    ],
+    [
+      "p",
+      "Exemple pratique : Arts : préparez une œuvre pour un Jardin des Arts. Chronique : recueillez plusieurs récits d’un événement et distinguez faits et commentaires. Mécénat : proposez une commande avec prix, destinataires et conditions de diffusion."
+    ],
+    [
+      "h",
+      "Recherche et Analyse"
+    ],
+    [
+      "p",
+      "Recherche : ouvrir ou contribuer à une entreprise savante reconnue. Analyse : examiner une ressource, un artefact, une inscription ou un indice identifié par l’organisation. Le joueur sélectionne l’objet concerné et reçoit une information prévue par sa fiche ou un résultat validé. Une analyse non prévue n’autorise pas à inventer le résultat."
+    ],
+    [
+      "p",
+      "Exemple pratique : Recherche : ouvrez un projet savant avec laboratoire, responsable, financement et échéance. Analyse : sélectionnez l’indice reconnu que vous étudiez, puis recevez le résultat autorisé par sa fiche. En rencontre, les résultats scellés sont communiqués uniquement si la procédure est prévue."
+    ],
+    [
+      "h",
+      "Ingénierie et Atelier"
+    ],
+    [
+      "p",
+      "Ingénierie : proposer un projet technique, restaurer une installation de jeu ou contribuer à une recherche. Atelier : réaliser une commande de production ou de réparation reconnue, à condition de disposer des ressources et des droits requis. Les simulations n’impliquent aucune manipulation réelle d’un équipement dangereux."
+    ],
+    [
+      "p",
+      "Exemple pratique : Ingénierie : préparez un projet de développement ou de restauration. Atelier : réalisez une commande reconnue de réparation si les matériaux et droits sont disponibles. Un dessin ou une maquette sont de bons supports de jeu, pas un moyen de créer des ressources sans opération."
+    ],
+    [
+      "h",
+      "Navigation et Cartographie"
+    ],
+    [
+      "p",
+      "Navigation : programmer une liaison ou un service de transport avec mandat, participer aux missions de passage et examiner les conditions connues de transit. Cartographie : préparer les relevés d’une expédition, étudier les informations de route accessibles et déposer un nouveau relevé pour examen. Les routes inconnues ne deviennent pas disponibles sur la seule déclaration d’un personnage."
+    ],
+    [
+      "p",
+      "Exemple pratique : Navigation : calculez le service de passage et vérifiez les liaisons accessibles. Cartographie : établissez un relevé de piste et faites-le examiner. Un itinéraire dessiné librement ne permet pas de franchir une porte inconnue."
+    ],
+    [
+      "h",
+      "Renseignements"
+    ],
+    [
+      "p",
+      "Vous pouvez demander un rapport de renseignement par cycle, selon les cibles et les coûts prévus au chapitre VII. Vous pouvez aussi questionner vos interlocuteurs et recouper leurs récits. Le rapport porte sur la cible autorisée et respecte le secret des correspondances."
+    ],
+    [
+      "p",
+      "Exemple pratique : Un diplomate souhaite connaître les forces approximatives d’un fief ; demandez un rapport pour 1 C selon le régime des activités personnelles de la campagne. Le résultat daté peut être vendu, mais ne révèle pas les ordres secrets du cycle en cours."
+    ],
+    [
+      "h",
+      "Commandement"
+    ],
+    [
+      "p",
+      "Permet de préparer et transmettre les ordres d’une armée ou d’une flottille lorsque le personnage dispose de son mandat. Le titulaire d’un fief peut aussi commander ses propres forces sans cette compétence ou déléguer le commandement. La compétence n’augmente pas la force d’une unité et ne donne aucun ordre supplémentaire."
+    ],
+    [
+      "p",
+      "Exemple pratique : Un Lord vous mandate pour une armée. Préparez un ordre Défendre, un soutien ou un assaut autorisé, ses coûts et ses replis ; la compétence ne crée ni force supplémentaire ni droit d’expansion."
+    ],
+    [
+      "h",
+      "Premiers soins et Médecine"
+    ],
+    [
+      "p",
+      "Premiers soins : stabiliser une blessure fictive selon la procédure de jeu. Médecine : traiter les états médicaux fictifs autorisés et établir les rapports correspondants. En cas de blessure réelle, la simulation cesse immédiatement ; le joueur sollicite l’organisation et les secours appropriés."
+    ],
+    [
+      "p",
+      "Exemple pratique : Sur un état de jeu reconnu, proposez une simulation verbale d’une minute pour stabiliser, ou de deux minutes pour traiter avec Médecine, en zone sûre et avec accord. Ne réalisez aucun acte médical réel ; la fin de phase et l’arbitre déterminent le retour au combat."
+    ],
+    [
+      "h",
+      "Théologie et Cérémonial"
+    ],
+    [
+      "p",
+      "Théologie : consulter les livres des rites et les Écritures, proposer un rite, demander une interprétation documentée ou préparer un débat de foi. Cérémonial : organiser les rites reconnus et attester leur déroulement dans les limites du mandat reçu. Aucune des deux compétences ne crée de pouvoir surnaturel automatique."
+    ],
+    [
+      "p",
+      "Exemple pratique : Théologie : confrontez une interprétation des Écritures à un indice fourni. Cérémonial : organisez un hommage ou une célébration reconnue avec les personnes habilitées. Le rite ne modifie pas un état mécanique par sa seule mise en scène."
+    ],
+    [
+      "h",
+      "Lame énergétique et Champ chevaleresque"
+    ],
+    [
+      "p",
+      "Aptitudes sacrées réservées à la dignité de chevalier. Elles autorisent uniquement les interactions prévues pour la lame sacrée et le champ chevaleresque, dans les phases de jeu et avec les accessoires approuvés. Le port de la lame et du bouclier nobiliaires ordinaires découle du statut noble (règles 6 et 90), non de ces aptitudes. Il n’ajoute aucune compétence au catalogue. Elles ne peuvent être obtenues par un simple achat de compétence. Leur usage peut être suspendu si la reconnaissance ou l’équipement fait défaut."
+    ],
+    [
+      "p",
+      "Exemple pratique : Ces aptitudes ne sont pas accessibles comme choix civil. Elles exigent la dignité, l’équipement, la communion et la validation requise. L’usage en rencontre suit le Livre VI et le Livre VII."
+    ],
+    [
+      "h",
+      "Règle 37. Les actions personnelles de cycle"
+    ],
+    [
+      "p",
+      "Dans une campagne sans budget de points d’activité professionnelle, chaque personnage dispose d’une action personnelle significative par cycle. Dans une campagne d’essai activant ce budget, le terminal indique la dotation et les points disponibles, réservés ou dépensés. Une activité prise en charge précise son coût avant confirmation. Les dialogues, publications ordinaires, transactions, signatures, réunions, votes et activités sans effet automatique restent libres."
+    ],
+    [
+      "p",
+      "Les actions propres aux fiefs, armées et flottilles sont distinctes des actions personnelles. Elles sont rattachées à ces entités, non au nombre de personnes habilitées à les gérer. Un intendant qui administre trois fiefs ne crée pas de quatrième projet en changeant de compte. Les projets qui nécessitent un professionnel désigné peuvent également mobiliser sa capacité d’activité professionnelle si leur fiche l’indique."
+    ],
+    [
+      "h",
+      "Règle 38. Les renseignements"
+    ],
+    [
+      "p",
+      "Un personnage possédant Renseignements peut demander un rapport pour 1 crédit, payé par lui-même ou son commanditaire, selon les conditions de la fiche du rapport. Il choisit un fief, une porte, une organisation ou un registre accessible aux actions de renseignement. Les options proposées sont : état approximatif des forces d’un lieu ; situation économique publique ou tendance de production ; état d’une liaison et restrictions connues ; indice scénaristique prévu par la régie. Le rapport est établi sur l’état du monde à la clôture avant les mouvements militaires."
+    ],
+    [
+      "p",
+      "Le rapport militaire indique le nombre d’unités stationnées sous forme de fourchettes : aucune, 1, 2 ou 3, ou inconnu si le renseignement est indisponible. Il ne révèle jamais les ordres secrets du cycle en cours, les mots de passe, les correspondances privées ou les données réelles. Le rapport économique indique une catégorie de production et une tendance ou une information de marché autorisée ; il ne donne pas systématiquement accès aux stocks confidentiels."
+    ],
+    [
+      "p",
+      "Les renseignements sont datés et peuvent devenir obsolètes. Les personnages peuvent les transmettre, les monnayer ou les déformer. Le registre distingue un rapport authentifié d’une copie ou d’un récit. Seuls les rédacteurs habilités peuvent rectifier une écriture officielle."
+    ],
+    [
+      "h",
+      "3. Apprendre, transmettre et devenir maître"
+    ],
+    [
+      "p",
+      "Il est possible de progresser hors des grandes rencontres. Cherchez une personne qui maîtrise une compétence, proposez un apprentissage concret, puis faites reconnaître le parcours. La reconnaissance professionnelle et les marques d’accomplissement sont distinctes : une réalisation significative peut servir aux deux lorsque leurs conditions respectives sont remplies."
+    ],
+    [
+      "h",
+      "Règle 14. Apprendre et progresser"
+    ],
+    [
+      "p",
+      "Il n’existe pas de niveau général donnant davantage de points de vie ou de force stratégique. La progression passe par des réalisations reconnues, des compétences, des titres, des maîtrises, des charges et les relations nouées avec les autres personnages."
+    ],
+    [
+      "p",
+      "Le joueur peut demander une marque d’accomplissement par cycle pour une contribution significative : ouvrage reconnu, recherche achevée, contrat de métier mené à bien, service collectif ou mission accomplie. L’action doit être attestée par un résultat inscrit au registre ou un témoin habilité distinct du bénéficiaire ; la répétition de tâches fictives sans enjeu, la présence à une rencontre et le scan d’un indice ne suffisent pas. Une seule marque peut être attribuée pour le cycle du fait, même si sa reconnaissance intervient ultérieurement. Les marques sont personnelles, non transférables et non achetables."
+    ],
+    [
+      "p",
+      "Trois marques disponibles et une formation reconnue auprès d’un maître habilité disposé à transmettre son savoir permettent d’apprendre une nouvelle compétence civile. Le formateur possède la compétence ; il atteste la formation et l’élève confirme. La formation peut se tenir en ligne ou en rencontre. Les trois marques sont consommées une seule fois à la reconnaissance de l’acquisition, jamais par la seule demande. Une rémunération volontaire en crédits fictifs ne remplace ni les marques ni la formation. Une compétence déjà détenue ne peut être attribuée une seconde fois. Le joueur peut conserver ses marques pour plus tard ; aucune obligation de progresser ne lui est imposée. Les titres professionnels et chevaleresques exigent leurs propres conditions."
+    ],
+    [
+      "p",
+      "Le changement de métier se fait par apprentissage ou reconnaissance d’un parcours cohérent. Il ne donne pas automatiquement toutes les compétences d’un nouveau profil. Les compétences acquises restent sur la fiche, mais les droits associés à une fonction peuvent cesser lorsque cette fonction prend fin."
+    ],
+    [
+      "h",
+      "Règle 15. L’équité de progression"
+    ],
+    [
+      "p",
+      "Un joueur très présent peut enrichir l’histoire, multiplier les relations et produire des œuvres, mais ne reçoit pas pour autant des ordres militaires, actions de recherche ou reconnaissances supplémentaires au-delà des plafonds prévus. La participation aux rencontres physiques offre des histoires et des récompenses annoncées à l’avance, sans constituer la seule voie d’accès aux dignités ordinaires."
+    ],
+    [
+      "h",
+      "Règle 23. Appartenir à une guilde"
+    ],
+    [
+      "p",
+      "La Guilde du Commerce, dite aussi Guilde des Marchands, la Guilde des Sciences et la Guilde des Arts disposent chacune d’une charte reconnue et d’un siège historique à la Chambre des Guildes. La Guilde des Passeurs exerce le monopole neutre des portes prévu à la Charte. La Guilde des Explorateurs organise les découvertes et la vente de renseignements géographiques. Leurs sièges impériaux éventuels sont soumis à une reconnaissance distincte ; la campagne conserve les trois sièges historiques tant qu’aucune nouvelle représentation n’est reconnue. Artisans, Compagnies de service et Archivistes peuvent constituer des confréries ou corporations. Les mandats éditoriaux des Archivistes ne créent pas un siège automatique."
+    ],
+    [
+      "p",
+      "Un personnage peut exercer un métier auprès d’une guilde tout en appartenant à une Maison. Il choisit une affiliation professionnelle principale pour les votes et les grades de maîtrise. Il peut collaborer à d’autres institutions sans recevoir une seconde voix pour un même scrutin. Les guildes possèdent leurs biens et mandats indépendamment des Maisons de leurs membres."
+    ],
+    [
+      "h",
+      "Règle 24. Les grades professionnels"
+    ],
+    [
+      "p",
+      "Apprenti : rejoint un maître ou une école et reçoit l’accès aux activités élémentaires de son métier. Compagnon : après deux réalisations professionnelles attestées et validation de son maître ou collège, peut conduire ses propres commandes et projets dans les limites de ses compétences. Maître : après trois réalisations supplémentaires, présentation d’un ouvrage de maîtrise et examen par deux pairs non directement bénéficiaires de l’ouvrage, peut former des apprentis et solliciter la direction d’un établissement."
+    ],
+    [
+      "p",
+      "Ces réalisations peuvent aussi donner une marque d’accomplissement personnelle, mais ne sont pas créées par de simples transactions entre comptes liés. Un grade ne se perd pas parce qu’un membre a changé de Maison. Une exclusion professionnelle doit respecter les dispositions de la charte et les recours prévus."
+    ],
+    [
+      "p",
+      "Les charges de maître de comptoir, doyen, grand maître et représentant impérial sont attribuées selon les usages de chaque guilde. Le mandat de représentation est enregistré avant le scrutin. Un grand maître ne dispose pas automatiquement de tous les fonds de sa corporation ni de la voix de chaque membre."
+    ],
+    [
+      "h",
+      "Règle 25. Les établissements"
+    ],
+    [
+      "p",
+      "Une guilde ou un maître habilité peut ouvrir un comptoir, une école, un atelier ou un salon par accord avec le détenteur des droits locaux. Pour la première campagne, un établissement est créé par un projet coûtant 3 C et 2 A. Les Maisons en expansion peuvent financer leurs propres établissements ; une guilde peut financer un établissement professionnel autonome même chez une Maison en conservation, sans lui créer une infrastructure de production, une unité ou un droit de conquête. Le projet utilise le créneau du fief avec l’accord de son Conseil ou de son mandataire. Il devient actif au cycle suivant. L’établissement n’est pas un fief supplémentaire et ses revenus proviennent des prestations et accords conclus."
+    ],
+    [
+      "p",
+      "Une organisation peut demander une nouvelle charte en déposant son nom, ses métiers, ses membres, ses établissements, ses privilèges sollicités et ses obligations. La reconnaissance législative peut lui attribuer un siège. La demande ne donne pas droit à une reconnaissance automatique par le nombre de membres."
+    ],
+    [
+      "h",
+      "Modèle de commande professionnelle"
+    ],
+    [
+      "p",
+      "Commanditaire ; professionnel responsable ; service attendu ; compétence et mandat nécessaires ; échéance ; prix et ressources fictives ; éléments de preuve ou résultat reconnu ; modalités de livraison ; droit éventuel de publication ; conditions de retard ou d’annulation. Rédigez le texte au nom de votre personnage, puis utilisez le contrat adéquat. Un prix réel payé pour un accessoire ne crée pas une commande fictionnelle."
+    ],
+    [
+      "h",
+      "Exemple de parcours d’apprenti"
+    ],
+    [
+      "p",
+      "Un apprenti cartographe prépare un premier relevé et le présente à son maître. Il contribue ensuite à une étude de liaison. Si ces deux réalisations sont attestées et le maître ou collège valide le parcours, il peut devenir Compagnon. Trois réalisations supplémentaires et un ouvrage de maîtrise examiné par deux pairs indépendants permettent ensuite de solliciter la maîtrise. Les seuils de la règle 24 ne sont pas des récompenses automatiques pour une simple présence."
+    ],
+    [
+      "h",
+      "4. Les Arts et la mémoire des Maisons"
+    ],
+    [
+      "p",
+      "Une Maison peut perdre une bataille et gagner une réputation de fidélité ; un marchand peut devenir connu pour avoir soutenu une expédition. Les artistes apportent cette dimension. Les œuvres ordinaires sont libres ; la publication éditoriale, la reconnaissance mécanique et les distinctions restent trois actes séparés."
+    ],
+    [
+      "h",
+      "Règle 31. Les Jardins des Arts et les complaintes"
+    ],
+    [
+      "p",
+      "La Guilde des Arts organise des Jardins des Arts : rassemblements physiques ou salons ouverts sur le réseau impérial, où les œuvres sont présentées et les distinctions proclamées. Une œuvre peut être un texte, une chanson, une interprétation, une chronique, une image, un récit ou une représentation. Son auteur doit en avoir conçu ou dirigé la création, respecter les droits d’autrui et identifier ses collaborateurs. Aucune aptitude artistique réelle particulière n’est exigée ; l’appréciation porte sur sa contribution au jeu."
+    ],
+    [
+      "p",
+      "Tout personnage peut créer et proposer une œuvre. Sa publication dans la collection des Complaintes de la Grande Bibliothèque requiert une validation éditoriale de la Guilde des Arts. Les personnages possédant Arts ou Chronique peuvent soumettre une œuvre à effet mécanique par cycle. Ils identifient un sujet, la nature de l’effet demandé et les faits ou traditions auxquels l’œuvre se rapporte. Une œuvre ne peut attribuer que +1 ou −1 prestige à un seul personnage ou à une seule organisation. La validation éditoriale ne remplace pas les reconnaissances indépendantes ; une création de mémoire, sans demande d’effet, reste libre et n’utilise pas ce droit."
+    ],
+    [
+      "p",
+      "Pour produire son effet, l’œuvre doit recevoir avant la clôture la reconnaissance de deux organisations indépendantes, distinctes de celles de l’auteur et du sujet. Deux Maisons dépendant de la même bannière ducale ne constituent pas deux reconnaissances indépendantes ; une guilde et une Maison peuvent reconnaître séparément une œuvre si leurs représentants et leurs directions sont distincts et ne sont pas directement intéressés. Une organisation ne peut reconnaître qu’une œuvre à effet par cycle. Les représentants attestent cette reconnaissance dans le terminal."
+    ],
+    [
+      "p",
+      "Un même sujet ne reçoit pas plus de deux effets culturels par cycle. Si davantage d’œuvres satisfont les conditions, sont retenues les deux ayant le plus de reconnaissances valides, puis, en cas d’égalité, celles ayant atteint le seuil en premier. Les effets retenus sont additionnés avant application du plafond de 0 à 6. Une reconnaissance retirée avant la clôture ne compte pas. Une œuvre reconnue reste consultable même si aucun effet n’est appliqué à cause du plafond."
+    ],
+    [
+      "p",
+      "Les œuvres peuvent célébrer ou critiquer les personnages, jamais attaquer les personnes réelles. Une satire ne constitue pas un jugement de parjure. Les reconnaissances de complaisance, les échanges systématiques de votes et l’usage de comptes secondaires sont examinés par la régie. Chaque décision est consignée et peut faire l’objet d’un recours."
+    ],
+    [
+      "h",
+      "Règle 32. Les cinq distinctions de renommée"
+    ],
+    [
+      "p",
+      "La Guilde des Arts conserve cinq emblèmes que les hérauts peuvent inscrire à la chronique des personnages, Maisons et organisations. Ces distinctions dorées sont distinctes des sceaux rouges d’honneur."
+    ],
+    [
+      "h",
+      "Le Laurier"
+    ],
+    [
+      "p",
+      "Distinction de la vaillance et du service. Elle peut saluer une action courageuse, la protection d’une communauté ou une contribution remarquable à une campagne, victorieuse ou non."
+    ],
+    [
+      "h",
+      "Le Lys"
+    ],
+    [
+      "p",
+      "Distinction de la parole tenue. Elle célèbre un acte de fidélité, une réparation ou un sacrifice reconnu. Elle ne crée pas automatiquement un sceau rouge."
+    ],
+    [
+      "h",
+      "Le Soleil"
+    ],
+    [
+      "p",
+      "Distinction de la sagacité et de la découverte. Elle salue une réussite intellectuelle, une exploration, une médiation ou une entreprise particulièrement ingénieuse."
+    ],
+    [
+      "h",
+      "La Plume"
+    ],
+    [
+      "p",
+      "Distinction du talent et de la mémoire. Elle récompense une œuvre, une chronique, un spectacle ou un service durable rendu aux arts."
+    ],
+    [
+      "h",
+      "La Rose"
+    ],
+    [
+      "p",
+      "Distinction de la concorde et de l’hospitalité. Elle peut saluer l’accueil, une réconciliation, un rassemblement ou un lien forgé entre communautés. Elle ne récompense pas la séduction réelle ni une relation imposée."
+    ],
+    [
+      "p",
+      "Une distinction peut être proposée par un artiste à l’occasion d’une œuvre reconnue portant sur le fait célébré, avec son emblème et sa motivation. Elle est accordée après vérification de l’événement par la régie et proclamée lors d’un Jardin des Arts ou dans la Gazette. Une organisation ne peut obtenir deux distinctions pour le même fait. Ces distinctions sont des traces historiques ; elles n’augmentent pas directement la puissance d’une armée. Une erreur de provenance peut être rectifiée sans effacer arbitrairement l’histoire."
+    ],
+    [
+      "h",
+      "Règle 33. L’utilité du prestige"
+    ],
+    [
+      "p",
+      "À partir de 4 points de prestige, un personnage ou une organisation peut demander l’inscription d’une question à l’ordre du jour d’une institution compétente, une fois par cycle. Cela ne lui donne ni voix supplémentaire ni assurance que sa proposition sera adoptée. À 5 ou 6, il peut parrainer une candidature à une charge pour laquelle un parrainage est demandé. À 0 ou 1, un parrain est nécessaire pour ces candidatures prestigieuses ; les droits électoraux, les droits de plainte et les titres déjà reconnus ne sont pas automatiquement supprimés."
+    ],
+    [
+      "p",
+      "Les institutions peuvent tenir compte du prestige dans leurs cérémonies, le patronage, les commandes et les invitations. Les artistes gagnent leur rémunération par les commandes, les dons et les contrats de mécénat ; les reconnaissances culturelles ne distribuent pas automatiquement de crédits."
+    ],
+    [
+      "h",
+      "Organiser un Jardin des Arts sans régie"
+    ],
+    [
+      "p",
+      "Invitez les artistes et le public, annoncez le thème et le format des contributions, prévoyez un présentateur, puis donnez un temps de parole à chacun. Les œuvres peuvent être lues, jouées, exposées ou envoyées à distance. Les représentants habilités des organisations enregistrent leurs reconnaissances dans le terminal avant la clôture. Un vote de popularité peut être organisé pendant la rencontre, mais ne remplace ni les deux reconnaissances indépendantes ni la validation de la Guilde des Arts. Aucun insigne doré n’est distribué comme distinction mécanique sans procédure reconnue."
+    ],
+    [
+      "h",
+      "5. Sciences, exploration et commerce des découvertes"
+    ],
+    [
+      "p",
+      "L’exploration n’est pas une conquête. Les scientifiques contribuent à des connaissances reconnues ; les Explorateurs constituent des dossiers ; les Passeurs valident la disponibilité des routes. Les Maisons négocient l’accès à ce savoir et les moyens de leurs projets."
+    ],
+    [
+      "h",
+      "Règle 59. Les recherches"
+    ],
+    [
+      "p",
+      "Un chercheur propose un projet parmi les modèles reconnus et indique un établissement, un responsable, les contributeurs, les ressources, les droits sur les résultats et le financement. Un projet standard coûte 3 C + 2 A + 1 N, consommés lors de son lancement, et dure deux cycles de travail. Le responsable vérifie les conditions affichées au lancement et à la poursuite de l’étude. En essai avec les points d’activité, la poursuite d’une étude déjà engagée ne débite pas une seconde fois son coût de lancement. Une absence peut suspendre le projet ou permettre un remplacement accepté par les parties."
+    ],
+    [
+      "p",
+      "Un seul projet est conduit simultanément par un chercheur responsable. Un laboratoire actif peut recevoir un seul projet de recherche à la fois, distinct du projet d’infrastructure du fief. Le laboratoire, les fonds et les ressources ne peuvent être affectés simultanément à plusieurs projets. Les travaux achevés produisent le résultat du modèle reconnu ; aucune découverte n’est inventée automatiquement par le seul fait d’avoir payé."
+    ],
+    [
+      "p",
+      "Modèles initiaux : amélioration agricole (+1 V pour un fief agricole), industrielle (+1 A pour un fief industriel), procédé de Nacre (+1 N pour un fief rare), relevé de vestige ou étude de liaison. Une amélioration de production est plafonnée à une seule par fief, indépendamment des deux niveaux de développement ; sa mise en œuvre exige le mode Expansion de la Maison bénéficiaire et un projet validé. Les guildes et personnages peuvent mener des recherches autonomes même en mode Conservation, y compris pour documenter des connaissances ou proposer une découverte. Les droits d’exploitation sont négociés. Aucun bonus militaire cumulatif de recherche n’est prévu."
+    ],
+    [
+      "p",
+      "Les chercheurs peuvent négocier le financement et l’exclusivité temporaire des usages, sans pouvoir retirer des droits déjà reconnus à d’autres personnes. Les projets extraordinaires, notamment les lames sacrées et les manifestations du Souffle, nécessitent une fiche scénaristique et une décision de l’organisation. Le registre distingue l’hypothèse, l’indice et le résultat reconnu."
+    ],
+    [
+      "h",
+      "Règle 60. Ouvrir de nouveaux mondes"
+    ],
+    [
+      "p",
+      "L’exploration est une activité de la Guilde des Explorateurs, en coopération avec les Sciences et les Passeurs. Elle peut être déclenchée par un indice, un appel à projets ou une mission physique. Un explorateur ou cartographe prépare un relevé ; un navigateur valide les conditions de passage ; un chercheur peut contribuer à l’étude ; un mécène fournit les ressources. Les guildes peuvent financer une exploration autonome et vendre ses renseignements. Une Maison doit être en mode Expansion si elle commande une expédition à des fins d’expansion ou revendique un nouveau fief ; les autres peuvent acheter des renseignements, faire de la recherche non expansive et participer professionnellement. Voir règle 111."
+    ],
+    [
+      "p",
+      "Une étude d’exploration standard mobilise deux actions personnelles, celles d’un cartographe et d’un chercheur ou navigateur, pendant le même cycle ; coût de préparation 2 C + 1 A, plus les passages effectivement nécessaires selon le tarif des Passeurs. Elle donne un indice préparé par la régie ou fait progresser une piste connue d’un degré. Trois degrés attestés permettent de soumettre la piste à validation ; ils ne garantissent pas qu’une porte existe. Les dépenses de recherche distinctes suivent la règle 59 ; il n’y a pas de double débit de Nacre pour un passage."
+    ],
+    [
+      "p",
+      "La régie reconnaît les correspondances, systèmes et mondes révélés conformément aux données de découverte préparées. Une découverte ouvre un droit d’information, non un titre automatique. Les Explorateurs négocient leurs relevés, exclusifs ou non, selon la règle 111 ; les mondes réservés à l’accueil ne sont pas des cibles. Les mondes neutres ouverts à l’expansion suivent la règle 108. Les droits des communautés et investisseurs sont examinés conformément à la Charte."
+    ],
+    [
+      "h",
+      "Règle 111. La Guilde des Explorateurs"
+    ],
+    [
+      "p",
+      "La Guilde des Explorateurs organise les expéditions, rassemble les cartographes et commercialise les relevés. Ses membres peuvent appartenir à n’importe quelle Maison, même en conservation. La Guilde peut financer ses propres missions avec son trésor, des contrats de mécénat et les recettes de ses découvertes. Les scientifiques analysent les inscriptions et ressources ; les Passeurs valident la disponibilité et les conditions techniques des routes. Aucun explorateur ne reçoit un nouveau fief par le seul fait de le découvrir."
+    ],
+    [
+      "p",
+      "Le registre des pistes distingue indice, hypothèse, relevé provisoire, correspondance reconnue et monde ouvert. Les pistes sont préparées par la régie ou débloquées à la suite d’une mission reconnue ; elles sont accessibles selon les connaissances effectivement détenues. Une étude standard suit la règle 60 : deux actions personnelles, 2 C + 1 A de préparation, plus les passages nécessaires. Trois degrés attestés peuvent ouvrir l’examen d’une nouvelle découverte. Aucun paiement ne garantit le résultat. Des expéditions physiques peuvent révéler un indice dans le même registre, sans le dupliquer. En essai, un Explorateur présent sur un site planétaire autorisé peut dépenser le budget de PA annoncé pour entreprendre une expédition individuelle. Ses choix et résultats restent dans son carnet, avec partage aux seuls personnages auxquels il donne accès. Les collectes ordinaires rejoignent son inventaire. La reconnaissance officielle d’un nouveau monde ou d’une Porte suit la procédure de l’Atlas."
+    ],
+    [
+      "p",
+      "Une découverte reconnue crée un dossier de renseignements : identifiant du monde, système, route connue ou piste validée, production matérielle et résistance connue avec son degré de certitude, statut d’ouverture à l’expansion et droits particuliers. Les relevés peuvent être incomplets : une information non établie est marquée comme inconnue. Les informations précises de défense sont datées, susceptibles de devenir obsolètes et distinctes des ordres secrets. Les Passeurs n’autorisent que des routes matériellement reconnues ; leurs agents ne révèlent pas les dossiers confidentiels de leurs clients."
+    ],
+    [
+      "p",
+      "Une Maison en expansion peut acheter ou faire financer une mission afin de préparer sa conquête. Une Maison en conservation peut acheter un relevé pour la diplomatie, commercer, contribuer à une mission à titre professionnel ou revendre une information dont elle dispose, mais elle ne peut commander une colonisation ou acquérir le nouveau fief avant réactivation du mode Expansion. Les Explorateurs peuvent rechercher des clients concurrents, des mécènes et des alliances : leur revenu repose sur le savoir, pas sur la possession de toutes les terres."
+    ],
+    [
+      "h",
+      "Règle 112. Vendre une découverte et faire grandir la carte"
+    ],
+    [
+      "p",
+      "Le contrat de cession d’un renseignement identifie le dossier exact, le prix en crédits, les droits de consultation et de transmission, l’éventuelle exclusivité et sa durée. Le prix indicatif de test d’un dossier géographique exploitable et non exclusif est de 4 C ; les Explorateurs restent libres de négocier le prix, les prestations supplémentaires et l’exclusivité. Les conditions sont acceptées avant livraison. Le moteur transfère les crédits et ouvre l’accès au dossier reconnu de manière atomique ; il n’invente pas une découverte sur simple promesse. Les connaissances déjà détenues ne sont pas retirées rétroactivement. Les bénéficiaires d’une exclusivité peuvent faire examiner une revente contraire à l’accord ; la protection porte sur l’engagement contractuel, non sur l’impossibilité pour un autre explorateur de découvrir indépendamment le même monde."
+    ],
+    [
+      "p",
+      "Pour la première campagne, une exclusivité ne dépasse pas deux cycles sauf accord de régie motivé. Elle ne s’étend pas aux informations devenues publiques par un autre acte légitime. Les découvertes exploitables peuvent rester confidentielles auprès des organisations qui les ont acquises, mais la carte publique révèle au plus tard un monde lorsqu’une investiture, une ouverture publique ou une occupation y est officiellement reconnue. Une publication encyclopédique ne dévoile pas les routes et dossiers encore confidentiels. Le registre de connaissances indique quelles routes et planètes chaque Maison est autorisée à sélectionner ; une URL devinée ne suffit pas à lancer un ordre."
+    ],
+    [
+      "p",
+      "La régie prépare des mondes et liaisons à révéler progressivement, en cohérence avec les profils économiques et les deux réserves de la règle 107. Lorsque le seuil de frontière est atteint, elle propose des pistes et commandes d’exploration, recherche des mécènes, peut soumettre une subvention au vote des deux chambres, et prévoit des missions financées par un budget annoncé et disponible. Un financement initial de la Guilde est inscrit à son registre ; il ne constitue pas un crédit illimité. Les découvertes et relevés passent toujours par des actions reconnues d’Explorateurs, de chercheurs et de Passeurs. La régie peut programmer des lots de découvertes et affecter un mandat PNJ si aucune équipe ne peut conduire une mission, sans attribuer gratuitement les mondes à un conquérant. Les découvertes peuvent créer des routes alternatives et révéler des mondes stériles importants pour la circulation militaire. Les décisions des joueurs déterminent qui obtient les informations, finance les passages et conquiert. Les seuils de préparation n’autorisent ni l’ajout incontrôlé d’une planète, ni la création gratuite de ressources."
+    ],
+    [
+      "h",
+      "Mettre en scène un colloque ou un marché des découvertes"
+    ],
+    [
+      "p",
+      "Préparez une invitation, quelques dossiers déjà reconnus ou des questions ouvertes, et un temps de présentation. Les spécialistes exposent leurs hypothèses ; les clients discutent des conditions et signent leurs contrats. Un dossier exploitable non exclusif est proposé à 4 C à titre indicatif, librement négociable. Le format est social et autonome : les indices nouveaux et effets mécaniques restent ceux des fiches de mission ou du registre."
+    ],
+    [
+      "h",
+      "6. Repères pour la première rencontre professionnelle"
+    ],
+    [
+      "p",
+      "Un joueur peut accueillir un petit atelier sans validation préalable d’une mission extraordinaire. Choisissez un thème, invitez les personnes, prévoyez les documents de jeu et annoncez que les résultats seront enregistrés par les personnes habilitées. Privilégiez la discussion et la présentation d’ouvrages, plutôt qu’une suite de formulaires sur téléphone."
+    ],
+    [
+      "p",
+      "Si une compétence doit déclencher un rapport, une découverte, une nouvelle relique, une blessure ou un effet non disponible dans le terminal, demandez une fiche ou une validation de régie avant de promettre ce résultat. Consultez le Livre VII pour les formats et les limites des rencontres."
+    ],
+    [
+      "p",
+      "Références : Livre I — Débuter ; Livre II — Le Jeu des Maisons ; Livre IV — L’Économie des Mondes ; Livre VI — La Lame et le Souffle ; Livre VII — Les Rencontres grandeur nature."
+    ],
+    [
+      "p",
+      "Pour choisir une compétence, comparez son action de départ, ses conditions et les actes qu’elle permet de faire reconnaître."
+    ],
+    [
+      "h",
+      "Titres et usages dans l’Imperium d’Outreciel"
+    ],
+    [
+      "p",
+      "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+    ],
+    [
+      "p",
+      "Le catalogue des métiers est unique et non genré : toutes les personnes peuvent accéder aux mêmes métiers et compétences dans les mêmes conditions."
+    ],
+    [
+      "h",
+      "7. Les métiers de la guerre"
+    ],
+    [
+      "p",
+      "Légionnaire, garde et officier de Maison exercent des métiers distincts. Un mandat est nécessaire pour commander une légion ou une flottille."
+    ],
+    [
+      "h",
+      "Légionnaire"
+    ],
+    [
+      "p",
+      "Compétences initiales · Combat conventionnel, Logistique, Premiers soins. Complément au choix · Commandement, Renseignements ou Navigation. Le légionnaire peut préparer le ravitaillement, proposer ses services ou rejoindre une escorte dans les limites du mandat reçu."
+    ],
+    [
+      "h",
+      "Garde"
+    ],
+    [
+      "p",
+      "Compétences initiales · Combat conventionnel, Protection, Protocole. Complément au choix · Premiers soins, Renseignements ou Commandement. Le garde veille sur les personnes, les délégations, les cérémonies ou les biens qui lui sont confiés."
+    ],
+    [
+      "h",
+      "Le parcours de l’officier de Maison"
+    ],
+    [
+      "p",
+      "Compétences initiales · Commandement, Logistique, Renseignements. Complément au choix · Navigation, Gestion, Premiers soins ou Combat conventionnel. L’officier coordonne les volontaires et prépare les opérations dans les limites de son mandat."
+    ],
+    [
+      "h",
+      "Combat conventionnel et Protection"
+    ],
+    [
+      "p",
+      "Ces compétences civiles suivent les parcours de formation, d’attestation et de prestation en vigueur. Les objectifs d’une mission figurent sur sa fiche. Les compétences ne donnent aucun bonus universel ni pouvoir de contrainte."
+    ],
+    [
+      "h",
+      "Service, affectation et compagnie"
+    ],
+    [
+      "p",
+      "Une affiliation ou une affectation dépend des engagements reconnus. Une compagnie réunit des volontaires autour de missions ou de contrats. Les capacités des unités et la rémunération dépendent des opérations reconnues dans le jeu."
+    ],
+    [
+      "h",
+      "Grades et Garde impériale"
+    ],
+    [
+      "p",
+      "Une carrière peut mener de la recrue aux responsabilités d’un général. Les services attestés, le dossier et les mandats établissent les responsabilités de chacun. Pour un grade d’officier, le dossier doit établir la compétence Commandement."
+    ],
+    [
+      "p",
+      "La Garde impériale veille sur le souverain, les institutions, les délégations et les missions officielles. Servir la Garde et garder sa Maison d’origine sont compatibles. Chaque mandat relève de l’autorité qui le confie."
+    ],
+    [
+      "h",
+      "8. Les écoles d’escrime et le Ballet des Lames"
+    ],
+    [
+      "p",
+      "Deux métiers complètent les parcours de la lame. Ils peuvent être choisis à la création du personnage, selon les trois compétences initiales et le complément au choix. Changer de métier ne confère pas automatiquement de nouvelles compétences ; les formations suivent la règle 14."
+    ],
+    [
+      "h",
+      "Duelliste de cour"
+    ],
+    [
+      "p",
+      "Le Duelliste de cour reçoit Escrime, Protocole et Ballet des Lames. Il choisit Bottes d’escrime, Cérémonial ou Protection en complément. Il peut préparer un défi, organiser sa médiation, représenter sa tradition et rechercher une formation."
+    ],
+    [
+      "h",
+      "Lame libre"
+    ],
+    [
+      "p",
+      "La Lame libre reçoit Escrime, Bottes d’escrime et Combat conventionnel. Elle choisit Protection, Premiers soins ou Ballet des Lames en complément. Elle peut proposer des services, rechercher un maître et faire reconnaître sa pratique. Un service armé ou un arbitrage reste soumis aux droits et au mandat applicables."
+    ],
+    [
+      "h",
+      "Les compétences du Ballet des Lames"
+    ],
+    [
+      "p",
+      "Escrime donne accès au parcours de l’école. Bottes d’escrime permet d’étudier et de transmettre le répertoire reconnu ; elle ne confère aucun effet spécial non validé. Ballet des Lames permet de préparer une représentation artistique et consentie. Les règles générales de preuve, de formation et d’acquisition de compétences restent en vigueur."
+    ],
+    [
+      "h",
+      "Le registre des écoles et des grades"
+    ],
+    [
+      "p",
+      "Les écoles Varka, Cercle d’Argent, Deux Clefs, Gué d’Alren, Six Mesures et Capitaines sont consultables dans Carrière → Formation → Ballet des Lames. Le parcours de recette propose une demande volontaire d’admission, puis de reconnaissance comme Compagnon et Maître, sur dossier motivé. La régie examine chaque étape et peut la refuser. Un Maître peut proposer la fondation d’une école distincte, sous réserve d’une reconnaissance. Aucun titre de Fondateur ne s’obtient par simple inscription dans une école existante."
+    ],
+    [
+      "p",
+      "Les grades de lame sont distincts des grades des guildes. Ils ne donnent ni compétence gratuite, ni noblesse, ni champ chevaleresque, ni bonus de force stratégique. Les modalités précises des épreuves, des douze bottes avancées et de leurs coûts restent à confirmer avant activation."
+    ]
   ]
- ]
 }
