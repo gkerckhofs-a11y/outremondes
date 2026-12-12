@@ -138,6 +138,8 @@ try {
         const hero = page.locator('.portal-hero')
         await expect(hero.getByRole('link', { name: 'Rejoindre l’aventure' })).toHaveAttribute('href', '/inscription')
         await expect(hero.getByRole('link', { name: 'Découvrir Outreciel' })).toHaveAttribute('href', '/decouvrir')
+        await expect(hero.getByRole('link', { name: 'Premiers pas — comprendre le jeu' })).toBeVisible()
+        await expect(hero.getByRole('link', { name: 'Premiers pas — comprendre le jeu' })).toHaveAttribute('href', '/premiers-pas')
         await expect(hero.getByText(/Inscription gratuite.*18 ans et plus/)).toBeVisible()
         await expect(page.getByText(/^La dimension stratégique se prépare/)).toHaveCount(0)
         await expect(page.locator('.portal-home a[href^="/carte"], .portal-home a[href^="/jeu"]')).toHaveCount(0)
@@ -146,7 +148,8 @@ try {
         const mobile = await page.locator('.mobile-menu summary').isVisible()
         const nav = page.getByRole('navigation', { name: mobile ? 'Navigation mobile' : 'Navigation principale' })
         if (mobile) await page.locator('.mobile-menu summary').click()
-        await expect(nav.getByRole('link')).toHaveCount(7)
+        await expect(nav.getByRole('link')).toHaveCount(8)
+        await expect(nav.getByRole('link',{name:'Premiers pas',exact:true})).toHaveAttribute('href','/premiers-pas')
         await expect(nav.getByRole('link',{name:'Le Monde',exact:true})).toHaveAttribute('href','/bibliotheque/mondes')
         await expect(nav.getByRole('link',{name:'Les Règles',exact:true})).toHaveAttribute('href','/regles')
         await expect(nav.getByRole('link', { name: 'Accueil', exact: true })).toHaveAttribute('aria-current', 'page')
@@ -189,6 +192,27 @@ try {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'lettre ' + width)
         await letter.getByRole('link', { name: 'Retour à l’accueil' }).click()
         await expect(page).toHaveURL(base + '/#note-intention')
+        await page.locator('.portal-hero').getByRole('link',{name:'Premiers pas — comprendre le jeu'}).click()
+        await expect(page).toHaveURL(base+'/premiers-pas')
+        const guide=page.locator('main.first-steps')
+        await expect(guide.getByRole('heading',{level:1})).toHaveText('Premiers pas dans Outreciel')
+        await expect(guide.locator('.first-steps-chapter')).toHaveCount(8)
+        await expect(guide).toContainText('Le Nexus (l’application de jeu)')
+        await expect(guide).toContainText('Baron / Baronne')
+        await expect(guide).toContainText('Comte électeur / Comtesse électrice')
+        await expect(guide).toContainText('Duc / Duchesse')
+        await expect(guide).not.toContainText(/\b(?:Lord|Lady)\b/)
+        await expect(guide.locator('.first-steps-aura')).toContainText('+5')
+        await expect(guide).toContainText('Kit Orga')
+        await expect(guide).toContainText('Le Wargame')
+        await expect(guide.locator('a[href^="/carte"],a[href^="/jeu"],a[href^="/rencontres"]')).toHaveCount(0)
+        await expect(guide.locator('.first-steps-invitation').getByRole('link',{name:'Rejoindre l’aventure'})).toHaveAttribute('href','/inscription')
+        await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content','Premiers pas dans Outreciel')
+        for (const asset of await guide.locator('img').all()) {
+          await asset.scrollIntoViewIfNeeded()
+          await expect.poll(()=>asset.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'premiers pas '+width)
         await page.close()
       }
       for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce','/lettre-intention/prive']){
@@ -199,7 +223,7 @@ try {
         assert.equal(dest.searchParams.get('suite'),path === '/lettre-intention/prive' ? '/accueil' : path)
       }
       // Anonymes : lecture publique, et refus des chemins privés, y compris les alias.
-      for(const path of ['/regles','/regles/regles-i/p4','/regles/metiers','/regles/metiers/intendant','/regles/competences','/regles/lexique','/regles/numeros','/bibliotheque/mondes','/bibliotheque/mondes?q=Imperium','/bibliotheque/monde-1','/bibliotheque/monde-9/p13']){
+      for(const path of ['/premiers-pas','/regles','/regles/regles-i/p4','/regles/metiers','/regles/metiers/intendant','/regles/competences','/regles/lexique','/regles/numeros','/bibliotheque/mondes','/bibliotheque/mondes?q=Imperium','/bibliotheque/monde-1','/bibliotheque/monde-9/p13']){
         const resp=await fetch(base+path,{redirect:'manual'})
         assert.equal(resp.status,200,path)
       }

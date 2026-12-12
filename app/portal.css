@@ -358,3 +358,44 @@
 }
 @media(min-width:1221px){.mast-inner:has(.portal-signup){gap:clamp(12px,1.5vw,24px)}.mast-inner:has(.portal-signup) .desktop-nav{gap:clamp(10px,1.25vw,18px);flex-wrap:wrap}}
 @media print{.public-reading-invitation{display:none!important}}
+
+/* Premiers pas : un guide public court, dans la palette éditoriale d’Outreciel. */
+.first-steps { background:#f5efdf; color:#33291f; padding:clamp(1rem,4vw,3rem) 0; }
+.first-steps-frame { width:min(92%,68rem); margin-inline:auto; }
+.first-steps-hero,.first-steps-invitation { background:#152538; color:#fff3dc; padding:clamp(1.3rem,4vw,3rem); text-align:center; border:1px solid #b89a62; }
+.first-steps-hero h1,.first-steps-invitation h2 { color:inherit; margin:.45rem 0 .7rem; text-wrap:balance; }
+.first-steps-hero h1 { font-size:clamp(2.4rem,5vw,4.2rem); line-height:1.04; }
+.first-steps-hero .eyebrow,.first-steps-tagline { color:#e4c187; }
+.first-steps-tagline { font:600 clamp(1.4rem,2.7vw,2rem)/1.2 var(--serif); text-wrap:balance; }
+.first-steps-hero > p,.first-steps-invitation > p { max-width:65ch; margin-inline:auto; }
+.first-steps .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:1rem; }
+.first-steps .button { min-height:44px; white-space:normal; text-align:center; justify-content:center; max-width:100%; }
+.first-steps :is(.first-steps-hero,.first-steps-invitation) .button:not(.secondary) { background:#e4c187; color:#211a12; border-color:#e4c187; }
+.first-steps :is(.first-steps-hero,.first-steps-invitation) .button.secondary { background:#152538; color:#fff3dc; border-color:#e4c187; }
+.first-steps-access { font-size:.94rem; margin:.9rem 0 0; }
+.first-steps-chapter { padding:clamp(1.5rem,3.8vw,2.75rem) 0; border-bottom:1px solid #b7a481; scroll-margin-top:1rem; }
+.first-steps-illustrated { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:clamp(1rem,4vw,3rem); }
+.first-steps-copy { min-width:0; }
+.first-steps-copy > p:not(.first-steps-number) { max-width:72ch; }
+.first-steps-chapter h2 { color:#33291f; font-size:clamp(1.8rem,3.6vw,2.65rem); line-height:1.1; margin:.15rem 0 .75rem; text-wrap:balance; }
+.first-steps-chapter h3 { color:#33291f; font-size:1.4rem; margin:.6rem 0 .35rem; }
+.first-steps-number { color:#72521d; font:600 1.1rem var(--serif); margin:0; }
+.first-steps figure { margin:0; min-width:0; }
+.first-steps img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.first-steps-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.8rem,3vw,2rem); margin:1.1rem 0; }
+.first-steps-pair > div { min-width:0; padding:1rem; background:#fffaf0; border:1px solid #c9b896; }
+.first-steps-pair p:last-child { margin-bottom:0; }
+.first-steps-maxim { color:#72521d; font:600 1.25rem/1.35 var(--serif); }
+.first-steps-aura { display:flex; align-items:center; gap:clamp(.8rem,3vw,1.6rem); background:#152538; color:#fff3dc; padding:1rem; max-width:44rem; }
+.first-steps-aura > strong { color:#e4c187; font:600 clamp(2.8rem,6vw,4rem)/1 var(--serif); }
+.first-steps-aura h3 { color:#e4c187; margin:0; }
+.first-steps-aura p { margin:.25rem 0 0; }
+.first-steps-ranks { list-style:none; padding:0; margin:1rem 0; display:grid; gap:.45rem; }
+.first-steps-ranks li { display:flex; flex-direction:column; padding:.7rem 1rem; background:#fffaf0; border-inline-start:3px solid #b89a62; }
+.first-steps-ranks span { font-size:.94rem; }
+.first-steps-start { padding-inline-start:1.4rem; }
+.first-steps-start li + li { margin-top:.4rem; }
+.first-steps-invitation { margin-top:1.5rem; }
+.first-steps a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media(max-width:760px){.first-steps-illustrated,.first-steps-pair{grid-template-columns:minmax(0,1fr)}.first-steps-illustrated figure{max-width:36rem;width:100%}}
+@media(max-width:480px){.first-steps .actions .button{flex:1 1 100%}}
