@@ -38,7 +38,9 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
           <p className="portal-tagline">{hero.tagline}</p>
           <Paragraphs lines={hero.text}/>
           <div className="actions">
-            <LinkBtn href={destination}>{invitation}</LinkBtn>
+            {!actor && <LinkBtn href="/premiers-pas">Premiers pas — comprendre le jeu</LinkBtn>}
+            <LinkBtn quiet={!actor} href={destination}>{invitation}</LinkBtn>
+            {actor && <LinkBtn quiet href="/premiers-pas">Premiers pas — comprendre le jeu</LinkBtn>}
             <LinkBtn quiet href="/decouvrir">Découvrir Outreciel</LinkBtn>
           </div>
           <p className="portal-access">{hero.access}</p>
@@ -136,7 +138,7 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
             <span aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p>
           </li>)}
         </ol>
-        <div className="actions"><LinkBtn href={destination}>{invitation}</LinkBtn></div>
+        <div className="actions"><LinkBtn href="/premiers-pas">Lire le guide des premiers pas</LinkBtn><LinkBtn quiet href={destination}>{invitation}</LinkBtn></div>
         <p className="portal-access">{start.access}</p>
         <p><a href="/contact">Écrire à l’organisation</a></p>
       </div>
@@ -196,6 +198,7 @@ export function Discover({ signedIn = false }: { signedIn?: boolean }) {
       <h2>Et vous, qui serez-vous ?</h2>
       <p>Porterez-vous la lettre, tracerez-vous les cartes ou prendrez-vous le commandement du vaisseau ? Choisissez une Maison et un métier. Le reste se décidera au fil des rencontres.</p>
       <div className="actions">
+        <LinkBtn href="/premiers-pas">Premiers pas</LinkBtn>
         <LinkBtn quiet href="/maisons">Explorer les Maisons</LinkBtn>
         <LinkBtn quiet href="/atlas">Parcourir l’Atlas</LinkBtn>
         {signedIn ? <LinkBtn href="/accueil">Ouvrir mon espace</LinkBtn> : <LinkBtn href="/inscription">Rejoindre l’aventure</LinkBtn>}
