@@ -729,7 +729,59 @@
     ],
     [
       "p",
-      "Les six traditions se distinguent par leurs armes de prédilection : Varka — sabre militaire droit ; Cercle d’Argent — rapière ; Deux Clefs — rapière et main-gauche ; Gué d’Alren — épée droite à garde enveloppante ; Six Mesures — deux lames fines ; Capitaines — sabre de bord. Il s’agit d’armes de fiction, représentées exclusivement par des répliques adaptées et homologuées par l’organisation pour le format prévu ; la tradition ne donne aucun droit à un équipement non autorisé. Le Compagnon débloque la première botte de son école, le Maître la seconde. Tant que les textes précis, les annonces, les limites, le mode de vérification et les coûts n’ont pas été confirmés et éprouvés, ces bottes ne confèrent aucun effet mécanique. Les règles d’intégrité et d’équipement actuelles demeurent la référence. Les mises d’Aura restent fermées dans cette version de recette : un défi ou un résultat ne réserve, ne débite et ne distribue aucun point automatiquement."
+      "Les six traditions se distinguent par leurs armes de prédilection : Varka — sabre militaire droit ; Cercle d’Argent — rapière ; Deux Clefs — rapière et main-gauche ; Gué d’Alren — épée droite à garde enveloppante ; Six Mesures — deux lames fines ; Capitaines — sabre de bord. Il s’agit d’armes de fiction, représentées exclusivement par des répliques adaptées et homologuées par l’organisation pour le format prévu ; la tradition ne donne aucun droit à un équipement non autorisé. Le Compagnon débloque la première botte de son école, le Maître la seconde. La compétence Bottes d’escrime est nécessaire. Le choix de zéro ou une botte par participant est scellé avant la rencontre, révélé après acceptation du défi et contrôlé lors de l’autorisation. L’utilisation est unique par duel, sans coût d’Aura, cumul d’effets ou chaîne de contre-bottes. L’arbitre constate les échanges et les annonces entre les échanges ; aucun geste supplémentaire, contact imposé ou dérogation à la sécurité n’est autorisé. Une annonce neutralisée consomme l’usage unique ; l’arbitre tranche les conflits sans créer de chaîne de contre-bottes. Aucun effet ne rouvre une défaite définitivement constatée. Les mises d’Aura restent fermées dans cette version de recette."
+    ],
+    [
+      "p",
+      "Varka · Compagnon — La Relève du seuil. Annule la première touche reçue. À la première touche valide reçue, avant la validation du score."
+    ],
+    [
+      "p",
+      "Varka · Maître — La Vigie immuable. Annule une touche reçue au moment choisi. Après le constat de la touche choisie, avant la validation du score."
+    ],
+    [
+      "p",
+      "Cercle d’Argent · Compagnon — La Grâce d’Astréa. Annule les deux touches lors d’une double touche. Lors d’une double touche reconnue, avant la validation du score."
+    ],
+    [
+      "p",
+      "Cercle d’Argent · Maître — Le Cercle parfait. Permet d’annuler le résultat d’un échange et de le rejouer. Après le constat de l’échange concerné, avant la validation de son résultat."
+    ],
+    [
+      "p",
+      "Deux Clefs · Compagnon — La Clef voilée. Neutralise l’utilisation d’une botte adverse durant le prochain échange. Avant le prochain échange ; l’usage est dépensé même si aucune botte adverse n’est annoncée pendant cet échange."
+    ],
+    [
+      "p",
+      "Deux Clefs · Maître — La Clef renversée. Annule l’effet d’une botte adverse annoncée. Lorsque l’adversaire annonce sa botte, avant la validation de son effet ; sans contre-botte en chaîne."
+    ],
+    [
+      "p",
+      "Gué d’Alren · Compagnon — La Garde du Gué. Récupère un point d’intégrité avant le prochain échange, tant que le personnage n’est pas vaincu. Entre deux échanges, seulement s’il manque un point d’intégrité ; sans dépasser le maximum du format."
+    ],
+    [
+      "p",
+      "Gué d’Alren · Maître — Le Serment d’Alren. Annule la touche qui aurait entraîné sa défaite. Lors du constat de la touche décisive, avant la validation de la défaite."
+    ],
+    [
+      "p",
+      "Six Mesures · Compagnon — La Mesure juste. Lors d’une double touche, seule la touche portée est comptabilisée. Lors d’une double touche reconnue, avant la validation du score."
+    ],
+    [
+      "p",
+      "Six Mesures · Maître — La Sixième Mesure. Permet d’annuler une touche adverse au choix, après constat de l’arbitre. Après constat de la touche reçue et avant validation de son résultat."
+    ],
+    [
+      "p",
+      "Capitaines · Compagnon — Le Virement de bord. Permet de faire rejouer un échange perdu. Après le constat d’un échange perdu par le duelliste, avant validation du score."
+    ],
+    [
+      "p",
+      "Capitaines · Maître — Le Dernier Horizon. Annule une touche qui aurait entraîné sa défaite. Lors du constat de la touche décisive, avant la validation de la défaite."
+    ],
+    [
+      "p",
+      "Le registre conserve le choix de chaque participant et, lors du constat final indépendant, si la botte a été annoncée. Il ne simule pas les échanges physiques et ne remplace ni l’arbitre ni le briefing de sécurité."
     ]
   ]
 }

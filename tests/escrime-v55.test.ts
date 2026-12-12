@@ -17,7 +17,8 @@ test('Le canon, les métiers et les douze emplacements restent distincts des eff
  assert.equal(fencingRanks.length,4)
  assert.equal(advancedBottes.length,12)
  assert.ok(fencingSchools.every(s=>advancedBottes.filter(b=>b.school===s.id).length===2))
- assert.ok(advancedBottes.every(b=>!b.enabled))
+ assert.ok(advancedBottes.every(b=>b.enabled&&b.name&&b.effect&&b.timing&&b.auraCost===0&&b.maxUsesPerDuel===1))
+ assert.equal(fencingPolicy.advancedBottesEnabled,true)
  assert.deepEqual(fencingSchools.map(s=>[s.id,s.weapon]),[["varka","Sabre militaire droit"],["cercle-argent","Rapière"],["deux-clefs","Rapière et main-gauche"],["gue-alren","Épée droite à garde enveloppante"],["six-mesures","Deux lames fines"],["capitaines","Sabre de bord"]])
  for(const school of fencingSchools){
   const bottes=advancedBottes.filter(b=>b.school===school.id)
@@ -106,6 +107,23 @@ test('Grades successifs, décision indépendante, nouvelle école et duel volont
  assert.equal(await fencingRank(pool(),p.person,'fondation-'+foundation.id),3)
  assert.ok((await fencingSchoolList(pool())).some(s=>s.name===foundation.nom))
  const duel={id:randomUUID(),operation:'escrime-defi',destinataire:q.id,titre:'Un défi symbolique',conditions:'Consentement et témoin',format:'symbolique',accord:'oui'}
+ // Le rang seul ne suffit pas ; la compétence et l'école doivent correspondre.
+ await assert.rejects(play({...duel,id:randomUUID(),botte:'varka-1'}),/Bottes d’escrime/)
+ await pool().query("UPDATE people SET skills=array_append(skills,'BOTTES_ESCRIME') WHERE id=ANY($1::uuid[])",[[p.person,q.person]])
+ await assert.rejects(play({...duel,id:randomUUID(),botte:'capitaines-1'}),/grade reconnu/)
+ const choice={...duel,id:randomUUID(),botte:'varka-1'}
+ await play(choice);await play(choice)
+ await assert.rejects(play({...choice,botte:'varka-2'}),/existe déjà/)
+ await reply({id:choice.id,operation:'escrime-repondre',choix:'accepter',accord:'oui',botte:'varka-2'})
+ await assert.rejects(reply({id:choice.id,operation:'escrime-repondre',choix:'accepter',accord:'oui',botte:'varka-1'}),/déjà scellé/)
+ await decide({id:choice.id,operation:'escrime-autoriser-duel',source:'Rencontre validée',verifie:'oui'})
+ const choiceResult={id:choice.id,operation:'escrime-constater-duel',source:'Constat arbitral',verifie:'oui',resultat:'nul'}
+ await assert.rejects(decide(choiceResult),/Précisez si la botte/)
+ const usage={...choiceResult,botte_proposant:'oui',botte_invite:'non'}
+ await decide(usage);await decide(usage)
+ await assert.rejects(decide({...usage,botte_invite:'oui'}),/déjà enregistré/)
+ const saved=await one(pool(),'SELECT proposer_botte,invited_botte,proposer_botte_used,invited_botte_used FROM fencing_duels_v55 WHERE id=$1',[choice.id])
+ assert.deepEqual(saved,{proposer_botte:'varka-1',invited_botte:'varka-2',proposer_botte_used:true,invited_botte_used:false})
  const auth={id:duel.id,operation:'escrime-autoriser-duel',source:'Rencontre validée',verifie:'oui'}
  const result={id:duel.id,operation:'escrime-constater-duel',source:'Constat arbitral',verifie:'oui',resultat:'nul'}
  await pool().query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2)',[q.id,p.id])

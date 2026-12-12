@@ -256,9 +256,9 @@
     "book": "monde-4",
     "scope": "armes",
     "section": "Répertoire des bottes",
-    "online": "Consulter les traditions, proposer une figure à la régie et faire attester un apprentissage. Les douze emplacements avancés restent inactifs tant que leur barème n’est pas confirmé.",
-    "gn": "Présenter une figure symbolique dans le cadre annoncé ; aucun effet spécial n’est activé sans texte validé et briefing.",
-    "example": "Une description d’une figure artistique et de ses usages selon une école."
+    "online": "Consulter le répertoire des douze bottes, acquérir les grades de son école et sceller une botte admissible avant un duel.",
+    "gn": "Annoncer une seule fois la botte choisie dans une rencontre consentie et autorisée. L’arbitre applique l’effet du Livre VII, sans contact supplémentaire, cumul ou coût d’Aura.",
+    "example": "La Relève du seuil, première botte de Varka, annule la première touche reçue."
   },
   {
     "id": "BALLET_DES_LAMES",
