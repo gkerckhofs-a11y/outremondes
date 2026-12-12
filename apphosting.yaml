@@ -26,6 +26,9 @@ env:
   - variable: OUTRECIEL_INSCRIPTIONS_AUTORISEES
     value: "1"
     availability: [RUNTIME]
+  - variable: OUTRECIEL_NEXUS_QR
+    value: "1"
+    availability: [RUNTIME]
   - variable: OUTRECIEL_V51_EDITORIAL
     value: "1"
     availability: [RUNTIME]
