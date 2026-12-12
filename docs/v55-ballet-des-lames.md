@@ -5,3 +5,15 @@ Socle retrouvé : les six écoles, leurs Maisons, planètes et philosophies ; Du
 Les textes immersifs et les répartitions de compétences sont de nouvelles propositions à relire, non la transcription prétendue d'un document validé. Les armes exactes, le barème des bottes avancées et les mises d’Aura n'ont pas été retrouvés dans les échanges accessibles. Les douze emplacements sont réservés et inactifs. Aucun effet spécial, coût, gain ou débit n'est inventé. Conserver les règles de sécurité, d'équipement, de consentement et de chevalerie existantes.
 
 L'iconographie de référence est provisoire. Trois illustrations originales (Gué d’Alren, Six Mesures, Capitaines) sont préparées séparément en WebP. Les trois premières images restent à retrouver. Ne pas publier ce brouillon avant revue, intégration des illustrations, validation des règles manquantes et recette complète.
+
+## Implémentation de recette
+
+- Migration additive 131 : dossiers de progression et duels, sans réinitialisation. Tables incluses dans les sauvegardes.
+- Carrière → Formation : six écoles, prochain rang, demande de fondation après maîtrise, invitations, consentement et retrait.
+- Régie → Greffe des professions : décisions motivées et indépendantes, attestation du cadre GN, constat du résultat.
+- Aucun débit ni gain d’Aura, aucun changement de titre, d’équipement ou de droit de combat. Les douze emplacements avancés restent inactifs.
+- Tests : catalogue, métiers et wiki, progression, refus, permissions, consentement, confidentialité et retrait.
+
+## Illustrations
+
+Le ZIP de préparation contient Gué d’Alren, Six Mesures et Capitaines (WebP et miniatures, manifeste SHA-256). Les binaires ne sont pas inclus dans cette PR à ce stade. Décompresser le lot vérifié puis lancer `node scripts/import-escrime-art.mjs /chemin/outreciel-escrime-assets` depuis la racine du dépôt. Le script contrôle noms, format, dimensions, taille et empreinte avant d'importer. Ajouter les fichiers et le manifeste éditorial au commit, puis vérifier le rendu. Les trois premières images restent à récupérer. En attendant, illustrations existantes et paysages d’origine. La PR demeure un brouillon non publiable sans recette verte et confirmation des règles manquantes.
