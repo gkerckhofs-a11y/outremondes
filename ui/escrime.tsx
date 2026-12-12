@@ -18,7 +18,7 @@ export async function FencingDesk({a}:{a:Actor}){
  return <section id="ballet-des-lames">
  <Panel title="Le Ballet des Lames">
  <p>Les six traditions de l’Imperium et les écoles fondées en jeu. Les grades ne confèrent ni noblesse ni chevalerie. Les douze bottes avancées et les mises d’Aura restent fermées jusqu’à validation de leur barème.</p>
- <p><a href="/bibliotheque/monde-4">Livre des Lames</a> · <a href="/bibliotheque/regles-iii">Livre des Métiers</a> · <a href="/bibliotheque/regles-vii">Rencontres grandeur nature</a></p>
+ <p><a href="/bibliotheque/monde-4">Livre des Lames</a> · <a href="/regles/regles-iii">Livre des Métiers</a> · <a href="/regles/regles-vii">Rencontres grandeur nature</a></p>
  <div className="fencing-schools">{schools.map(s=><article key={s.id} className="record fencing-school">
  {fencingArt[s.id]?<img src={fencingArt[s.id].thumb||fencingArt[s.id].src} alt={fencingArt[s.id].alt} loading="lazy"/>:s.planet&&<img src={'/planche/paysage/'+s.planet} alt="Paysage d’origine — illustration provisoire" loading="lazy"/>}
  <h3>{s.name}</h3><p><strong>{s.virtue}</strong>{s.house?' · '+s.house:''}</p>{s.lore&&<p>{s.lore}</p>}

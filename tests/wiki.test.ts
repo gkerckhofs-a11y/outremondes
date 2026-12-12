@@ -73,7 +73,7 @@ test('Chaque compétence du catalogue possède une rubrique distincte et un livr
     wikiSections.map((section) => section.id).sort(),
     catalogue.skills.map((skill) => skill.id).sort(),
   )
-  assert.equal(new Set(wikiSections.map((section) => section.category)).size, 27)
+  assert.equal(new Set(wikiSections.map((section) => section.category)).size, 30)
   for (const section of wikiSections) {
     assert.ok(bookSlugs.has(section.book))
     assert.ok(section.online && section.gn && section.example)
@@ -84,7 +84,9 @@ test('Le métier actif ouvre des rubriques précises, même lorsque des compéte
   const byProfession = [
     ['HERAUT', ['HERALDIQUE']],
     ['CHERCHEUR_ARCHIVISTE', ['ARCHIVES', 'RECHERCHE']],
-    ['MENESTREL_ARTISTE', ['ARTS']],
+    ['MENESTREL_ARTISTE', ['ARTS','BALLET_DES_LAMES']],
+    ['DUELLISTE_COUR',['ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES']],
+    ['LAME_LIBRE',['ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES']],
     ['CHRONIQUEUR', ['CHRONIQUE']],
     ['EXPLORATEUR', ['CARTOGRAPHIE']],
     ['GARDIEN_CEREMONIALS', ['PROTOCOLE']],

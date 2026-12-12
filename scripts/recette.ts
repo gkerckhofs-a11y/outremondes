@@ -190,7 +190,7 @@ try {
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
   for (const page of [p, m]) {
     await page.goto(base + '/bibliotheque/wiki')
-    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(27)
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(30)
     await page.getByRole('searchbox').fill('heraldique')
     await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
     await expect(page.locator('.wiki-table tbody tr')).toHaveCount(1)
@@ -353,7 +353,7 @@ try {
   await m.getByRole('link', { name: 'Revenir aux résultats' }).click()
   await expect(m.getByRole('searchbox')).toHaveValue('erebium')
   await m.goto(base + '/regles/metiers')
-  await expect(m.locator('.job-directory img')).toHaveCount(20)
+  await expect(m.locator('.job-directory img')).toHaveCount(22)
   await m.locator('.job-directory').getByRole('link', { name: 'Intendant', exact: true }).click()
   const portrait = m.locator('article .job-portrait').first()
   await expect(portrait).toBeVisible()
@@ -368,7 +368,7 @@ try {
   )
   // V5.3 : toutes les compétences et les planches intégrales, sur deux tailles d'écran.
   await m.goto(base + '/regles/competences')
-  await expect(m.locator('.skill-directory img')).toHaveCount(27)
+  await expect(m.locator('.skill-directory img')).toHaveCount(30)
   for(const image of await m.locator('.skill-directory img').all()){
     await image.scrollIntoViewIfNeeded()
     await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
