@@ -324,7 +324,7 @@ export async function castingAction(db: Db, a: Actor, f: Fields) {
       )
     } else {
       await permit(db, a, 'régie')
-      const reason = field(f, 'motif', 600)
+      const reason = field(f, 'motif', 600, false)
       if (op === 'attribuer') {
         if(await launchEnabled(db)) {
           need(req.state==='soumis','Candidature indisponible.')

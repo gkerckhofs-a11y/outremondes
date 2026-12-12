@@ -30,7 +30,7 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
     await db.query("UPDATE launch_v54 SET mode='fondateurs' WHERE singleton")
     await db.query("UPDATE houses SET listed=true,open=true WHERE id IN ('aelys','ordan')")
     await db.query("INSERT INTO dynasty_batches(version,digest,family_proposals,court_proposals,approved_at,approved_by) VALUES('casting-recette','recette','[]','[]',now(),$1)",[staff.id])
-    const mandate=(operation:string)=>transaction(c=>registeredAccountAction(c,staff,{operation,compte:manager.id,maison:'aelys',role:houseCastingMandate,motif:'Recette'}))
+    const mandate=(operation:string)=>transaction(c=>registeredAccountAction(c,staff,{operation,compte:manager.id,maison:'aelys',role:houseCastingMandate}))
     await mandate('accorder-mandat')
     await transaction(c=>registeredAccountAction(c,staff,{operation:'accorder-mandat',compte:foreign.id,maison:'ordan',role:houseCastingMandate,motif:'Recette'}))
     await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'recruter','ordan')",[foreign.id])
@@ -65,7 +65,7 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
     const regular=await transaction(c=>invite(c,foreign,{maison:'ordan',email:player.email}))
     await assert.rejects(transaction(c=>redeem(c,player,{jeton:regular})),{code:'casting'})
     await assert.rejects(transaction(c=>redeem(c,player,{jeton:raw})),{code:'invitation_expirée'})
-    const confirm={operation:'attribuer',invitation:reservation,confirmer:'oui',motif:'Attribution de recette'}
+    const confirm={operation:'attribuer',invitation:reservation,confirmer:'oui'}
     await assert.rejects(run(manager,confirm),{code:'casting'})
     await assert.rejects(transaction(c=>assignCanonicalPlayer(c,staff,{role:ordinary,compte:player.id,confirmer:'oui',motif:'Vérification'})),{code:'casting'})
     await run(player,{operation:'accepter',invitation:reservation,confirmer:'oui'})
@@ -93,6 +93,7 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
     await run(manager,confirm)
     assert.equal((await one(db,'SELECT account FROM people WHERE id=$1 AND state=$2',[ordinary,'actif']))?.account,player.id)
     assert.equal(await pendingCanonicalInvitation(db,player.id),undefined)
+    assert.equal((await one(db, 'SELECT reason FROM casting_requests WHERE candidate=$1 AND applicant=$2', [ordinary,player.id]))?.reason,'')
     await assert.rejects(run(manager,confirm),{code:'casting'})
     const crownRaw=await reserve(staff,imperial,stranger.email)
     const crown=(await one(db,'SELECT id FROM invitations WHERE digest=$1',[digest(crownRaw!)]))!.id
