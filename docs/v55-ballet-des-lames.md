@@ -26,3 +26,14 @@ La branche intègre la publication du casting et des premiers pas. La migration 
 La répartition des deux métiers est validée. Apprenti : Escrime et admission par un maître. Compagnon : deux réalisations distinctes attestées, un avis de maître. Maître : trois réalisations nouvelles attestées, dont une transmission de savoir, deux avis indépendants de maîtres distincts. Fondateur : maîtrise reconnue et projet examiné par la Régie.
 Le registre ne permet pas de réutiliser une réalisation déjà affectée à un grade reconnu. Les attestations comportent une référence, une nature, une preuve et une décision motivée. Les avis exigent une déclaration d'indépendance ; le candidat ne peut s'auto-évaluer. Une réalisation refusée reste au registre ; un dossier de grade refusé peut être représenté avec des preuves attestées non consommées. Ces modalités techniques sont des choix d'implémentation.
 Les maîtres/fondateurs admissibles sont actifs, distincts du candidat, possèdent Escrime et sont reconnus dans l'école concernée. La Régie atteste les réalisations si aucun maître n'est admissible. Pour les grades, elle intervient si le nombre de maîtres admissibles est insuffisant, après les avis favorables des maîtres disponibles ; avec aucun maître, elle amorce le parcours sans fabriquer de faux avis de pairs. La fondation est toujours examinée par la Régie. Un refus clôt le dossier sans sanction automatique. Aucun barème avancé ni mise d'Aura n'est activé.
+
+## Validation du 12 décembre 2026 — armes et déblocage des bottes
+
+- Varka : Sabre militaire droit ; Discipline et maîtrise.
+- Cercle d’Argent : Rapière ; Élégance et harmonie.
+- Deux Clefs : Rapière et main-gauche ; Ruse et dualité.
+- Gué d’Alren : Épée droite à garde enveloppante ; Défense et loyauté.
+- Six Mesures : Deux lames fines ; Précision et coordination.
+- Capitaines : Sabre de bord ; Audace et improvisation.
+
+Une première botte accessible au Compagnon, une seconde au Maître : principe validé. Le rang ouvre l'accès futur à la botte, pas un effet encore inédit. Le choix technique retient les indices de grade 1 et 2 du registre. Les écoles fondées en jeu n'obtiennent pas de nouvelles bottes par création automatique ; leur référentiel devra être reconnu. Les illustrations ne constituent ni une règle d'équipement, ni une homologation GN. Les effets, limites et mises d'Aura restent à décider.

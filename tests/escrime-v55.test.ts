@@ -18,6 +18,11 @@ test('Le canon, les métiers et les douze emplacements restent distincts des eff
  assert.equal(advancedBottes.length,12)
  assert.ok(fencingSchools.every(s=>advancedBottes.filter(b=>b.school===s.id).length===2))
  assert.ok(advancedBottes.every(b=>!b.enabled))
+ assert.deepEqual(fencingSchools.map(s=>[s.id,s.weapon]),[["varka","Sabre militaire droit"],["cercle-argent","Rapière"],["deux-clefs","Rapière et main-gauche"],["gue-alren","Épée droite à garde enveloppante"],["six-mesures","Deux lames fines"],["capitaines","Sabre de bord"]])
+ for(const school of fencingSchools){
+  const bottes=advancedBottes.filter(b=>b.school===school.id)
+  assert.deepEqual(bottes.map(b=>[b.slot,b.minimumGrade,b.requiredRank]),[[1,1,'Compagnon'],[2,2,'Maître']])
+ }
  assert.equal(fencingPolicy.auraStakesEnabled,false)
  assert.ok(catalogue.jobs.some(j=>j.id==='DUELLISTE_COUR')&&catalogue.jobs.some(j=>j.id==='LAME_LIBRE'))
 })

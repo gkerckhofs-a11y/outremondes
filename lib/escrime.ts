@@ -2,7 +2,7 @@ import { audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type 
 import { economyTest } from './economy-ledger'
 import { mayContact,uuid,type Professional } from './professional'
 import { fencingSchools,folding } from './escrime-catalogue'
-export type FencingSchool={id:string;name:string;virtue:string;house?:string;planet?:string;heading?:string;lore?:string}
+export type FencingSchool={id:string;name:string;virtue:string;house?:string;planet?:string;heading?:string;lore?:string;weapon?:string;style?:string}
 export type Grade={id:string;person:string;school:string;grade:number;source_school:string|null;new_name:string|null;credo:string|null;proof:string;state:string;reviewer:string|null;reason:string|null}
 export type Duel={id:string;proposer:string;invited:string;title:string;terms:string;format:string;state:string;authorization:string|null;resolution:string|null;winner:string|null;proposer_name?:string;invited_name?:string}
 export const fencingPlayer=(db:Db,account:string)=>one<Professional>(db,`SELECT p.* FROM pro_players p JOIN accounts a ON a.id=p.account

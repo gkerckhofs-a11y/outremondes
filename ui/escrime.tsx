@@ -36,9 +36,9 @@ export async function FencingDesk({a}:{a:Actor}){
  <p><a href="/bibliotheque/monde-4">Livre des Lames</a> · <a href="/regles/regles-iii">Livre des Métiers</a> · <a href="/regles/regles-vii">Rencontres grandeur nature</a></p>
  <div className="fencing-schools">{schools.map(s=><article key={s.id} className="record fencing-school">
  {fencingArt[s.id]?<img src={fencingArt[s.id].thumb||fencingArt[s.id].src} alt={fencingArt[s.id].alt} loading="lazy"/>:s.planet&&<img src={'/planche/paysage/'+s.planet} alt="Paysage d’origine — illustration provisoire" loading="lazy"/>}
- <h3>{s.name}</h3><p><strong>{s.virtue}</strong>{s.house?' · '+s.house:''}</p>{s.lore&&<p>{s.lore}</p>}
+ <h3>{s.name}</h3><p><strong>{s.virtue}</strong>{s.house?' · '+s.house:''}</p>{s.weapon&&<p><strong>Arme de prédilection :</strong> {s.weapon}<br/>{s.style}</p>}{s.lore&&<p>{s.lore}</p>}
  <p>Votre rang : {gradeLabel(rank(s.id))}</p>
- <small>{advancedBottes.filter(b=>b.school===s.id).length? 'Deux bottes avancées réservées au référentiel à valider.':''}</small>
+ {advancedBottes.filter(b=>b.school===s.id).map(b=><p key={b.id}><small>Botte {b.slot} · {b.requiredRank} · {rank(s.id)>=b.minimumGrade?'Grade requis atteint':'Grade requis non atteint'} · effet en préparation, non actif.</small></p>)}
  </article>)}</div>
  </Panel>
  <Panel title="Mon école et ma progression">

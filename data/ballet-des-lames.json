@@ -7,7 +7,9 @@
       "planet": "veyr",
       "virtue": "Discipline",
       "heading": "Varka — la discipline de Veyr",
-      "lore": "À Veyr, l’école Varka fait de la retenue une forme de courage. Savoir répondre à un ordre, respecter un engagement et interrompre un assaut quand le devoir le demande comptent autant que la victoire. Ses salles d’armes gardent la mémoire de Varka la Vigie, figure des forteresses du Long Isolement. Un élève ne se réclame pas de cette tradition par ses seuls vêtements : il lui faut apprendre à tenir sa parole devant ses pairs."
+      "lore": "À Veyr, l’école Varka fait de la retenue une forme de courage. Savoir répondre à un ordre, respecter un engagement et interrompre un assaut quand le devoir le demande comptent autant que la victoire. Ses salles d’armes gardent la mémoire de Varka la Vigie, figure des forteresses du Long Isolement. Un élève ne se réclame pas de cette tradition par ses seuls vêtements : il lui faut apprendre à tenir sa parole devant ses pairs.",
+      "weapon": "Sabre militaire droit",
+      "style": "Discipline et maîtrise"
     },
     {
       "id": "cercle-argent",
@@ -16,7 +18,9 @@
       "planet": "astrea",
       "virtue": "Harmonie",
       "heading": "Le Cercle d’Argent — l’harmonie d’Astréa",
-      "lore": "À Astréa, l’enseignement du Cercle d’Argent rapproche l’élégance du geste de l’écoute d’un interlocuteur. La salle de réception et la salle d’armes ne sont pas ennemies : on peut y apprendre à mesurer la place laissée à l’autre. Le Ballet des Lames trouve ici une expression de la concorde, où la beauté d’une rencontre ne se confond pas avec le nombre des adversaires vaincus."
+      "lore": "À Astréa, l’enseignement du Cercle d’Argent rapproche l’élégance du geste de l’écoute d’un interlocuteur. La salle de réception et la salle d’armes ne sont pas ennemies : on peut y apprendre à mesurer la place laissée à l’autre. Le Ballet des Lames trouve ici une expression de la concorde, où la beauté d’une rencontre ne se confond pas avec le nombre des adversaires vaincus.",
+      "weapon": "Rapière",
+      "style": "Élégance et harmonie"
     },
     {
       "id": "deux-clefs",
@@ -25,7 +29,9 @@
       "planet": "halys",
       "virtue": "Ruse",
       "heading": "Les Deux Clefs — la ruse d’Halys",
-      "lore": "Les Deux Clefs enseignent que la première apparence d’une situation ne révèle pas toujours son véritable enjeu. À Halys, l’intelligence du défi, le sens de l’observation et l’art de la négociation donnent naissance à une tradition de duellistes curieux des intentions de leurs interlocuteurs. La ruse de la scène demeure soumise à la parole donnée ; elle n’autorise pas à tromper les participants sur les règles convenues."
+      "lore": "Les Deux Clefs enseignent que la première apparence d’une situation ne révèle pas toujours son véritable enjeu. À Halys, l’intelligence du défi, le sens de l’observation et l’art de la négociation donnent naissance à une tradition de duellistes curieux des intentions de leurs interlocuteurs. La ruse de la scène demeure soumise à la parole donnée ; elle n’autorise pas à tromper les participants sur les règles convenues.",
+      "weapon": "Rapière et main-gauche",
+      "style": "Ruse et dualité"
     },
     {
       "id": "gue-alren",
@@ -34,7 +40,9 @@
       "planet": "meros",
       "virtue": "Loyauté",
       "heading": "Le Gué d’Alren — la loyauté de Meros",
-      "lore": "Sur les terres irriguées de Meros, le souvenir d’Alren du Gué rappelle que la valeur d’un protecteur se mesure aussi à ceux qui peuvent compter sur lui. L’école cultive la fidélité aux compagnons et la responsabilité de celui qui prend part à un défi. Ses élèves reconnaissent que la défense d’un serment ne dispense jamais de respecter le consentement et la dignité de l’autre."
+      "lore": "Sur les terres irriguées de Meros, le souvenir d’Alren du Gué rappelle que la valeur d’un protecteur se mesure aussi à ceux qui peuvent compter sur lui. L’école cultive la fidélité aux compagnons et la responsabilité de celui qui prend part à un défi. Ses élèves reconnaissent que la défense d’un serment ne dispense jamais de respecter le consentement et la dignité de l’autre.",
+      "weapon": "Épée droite à garde enveloppante",
+      "style": "Défense et loyauté"
     },
     {
       "id": "six-mesures",
@@ -43,7 +51,9 @@
       "planet": "kareth",
       "virtue": "Précision",
       "heading": "Les Six Mesures — la précision de Kareth",
-      "lore": "À Kareth, les Six Mesures rapprochent l’exercice de la lame de la patience de l’artisan. La justesse d’un geste, la qualité de l’observation et la capacité à reconnaître ses erreurs donnent à cette école son caractère. Ses élèves tiennent volontiers un registre de leurs exercices et confrontent leurs interprétations avant de réclamer la reconnaissance de leur maîtrise."
+      "lore": "À Kareth, les Six Mesures rapprochent l’exercice de la lame de la patience de l’artisan. La justesse d’un geste, la qualité de l’observation et la capacité à reconnaître ses erreurs donnent à cette école son caractère. Ses élèves tiennent volontiers un registre de leurs exercices et confrontent leurs interprétations avant de réclamer la reconnaissance de leur maîtrise.",
+      "weapon": "Deux lames fines",
+      "style": "Précision et coordination"
     },
     {
       "id": "capitaines",
@@ -52,7 +62,9 @@
       "planet": "orvane",
       "virtue": "Audace",
       "heading": "Les Capitaines — l’audace d’Orvane",
-      "lore": "Aux horizons d’Orvane, les Capitaines honorent l’initiative et le courage de celui qui choisit de prendre une responsabilité. Leurs récits évoquent les équipages, les routes et les rencontres imprévues au-delà du monde familier. L’audace n’est pourtant pas l’imprudence : dans une école qui se veut digne de la confiance d’un équipage, savoir renoncer à un défi est aussi une forme de maîtrise."
+      "lore": "Aux horizons d’Orvane, les Capitaines honorent l’initiative et le courage de celui qui choisit de prendre une responsabilité. Leurs récits évoquent les équipages, les routes et les rencontres imprévues au-delà du monde familier. L’audace n’est pourtant pas l’imprudence : dans une école qui se veut digne de la confiance d’un équipage, savoir renoncer à un défi est aussi une forme de maîtrise.",
+      "weapon": "Sabre de bord",
+      "style": "Audace et improvisation"
     }
   ],
   "ranks": [
@@ -67,84 +79,108 @@
       "school": "varka",
       "slot": 1,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon"
     },
     {
       "id": "varka-2",
       "school": "varka",
       "slot": 2,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 2,
+      "requiredRank": "Maître"
     },
     {
       "id": "cercle-argent-1",
       "school": "cercle-argent",
       "slot": 1,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon"
     },
     {
       "id": "cercle-argent-2",
       "school": "cercle-argent",
       "slot": 2,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 2,
+      "requiredRank": "Maître"
     },
     {
       "id": "deux-clefs-1",
       "school": "deux-clefs",
       "slot": 1,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon"
     },
     {
       "id": "deux-clefs-2",
       "school": "deux-clefs",
       "slot": 2,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 2,
+      "requiredRank": "Maître"
     },
     {
       "id": "gue-alren-1",
       "school": "gue-alren",
       "slot": 1,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon"
     },
     {
       "id": "gue-alren-2",
       "school": "gue-alren",
       "slot": 2,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 2,
+      "requiredRank": "Maître"
     },
     {
       "id": "six-mesures-1",
       "school": "six-mesures",
       "slot": 1,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon"
     },
     {
       "id": "six-mesures-2",
       "school": "six-mesures",
       "slot": 2,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 2,
+      "requiredRank": "Maître"
     },
     {
       "id": "capitaines-1",
       "school": "capitaines",
       "slot": 1,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 1,
+      "requiredRank": "Compagnon"
     },
     {
       "id": "capitaines-2",
       "school": "capitaines",
       "slot": 2,
       "enabled": false,
-      "status": "à confirmer"
+      "status": "effet à valider",
+      "minimumGrade": 2,
+      "requiredRank": "Maître"
     }
   ],
   "proposal": {
@@ -174,5 +210,15 @@
       "validation": "régie"
     },
     "staffFallback": "insufficient-eligible-masters"
+  },
+  "weaponAndRankValidation": {
+    "validatedOn": "2026-12-12",
+    "weaponPreference": true,
+    "advancedBotteUnlock": {
+      "compagnon": 1,
+      "maitre": 2,
+      "fondateur": 2
+    },
+    "notes": "Armes de prédilection fictionnelles, représentées uniquement par des répliques homologuées pour le format GN. Les effets et les coûts des bottes restent inactifs jusqu'à leur validation."
   }
 }
