@@ -10,6 +10,8 @@ import { LineageWorkshop } from '../../ui/lineage-workshop'
 import { publicPortalPath } from '../../lib/portal-access'
 import { Discover, Contact, IntentLetter } from '../../ui/portal'
 import { Casting, CastingOffice, Crown } from '../../ui/casting'
+import { CanonicalInvitationPage } from '../../ui/casting-reservations'
+import { pendingCanonicalInvitation } from '../../lib/casting-reservations'
 import { HousePalace } from '../../ui/house-palace'
 import { Today, CourtHub } from '../../ui/player-home'
 import { member } from '../../lib/politics'
@@ -26,7 +28,7 @@ import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
 import {CommercialOffice} from '../../ui/commerce-office'
-import {allowed,pool} from '../../lib/db'
+import {allowed,one,pool} from '../../lib/db'
 import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
 import { Corsairs } from '../../ui/corsairs'
@@ -102,6 +104,9 @@ export default async function Screen({ params, searchParams }: Props) {
     return a
   }
   if(!a && !publicPortalPath(path))privatePage()
+  if (a && (['accueil','personnage','fondation'].includes(route) || route==='jeu' && !id) &&
+      await pendingCanonicalInvitation(pool(),a.id) && !await one(pool(),'SELECT 1 FROM people WHERE account=$1',[a.id]))
+    return <CanonicalInvitationPage a={a}/>
   async function content() {
     switch (route) {
       case '':
