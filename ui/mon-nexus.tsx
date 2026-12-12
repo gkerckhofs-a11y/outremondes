@@ -72,7 +72,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const enabled=nexusEnabled()&&pilot&&await auraEnabled(db)
  const possessions=pilot?await listPossessions(db,p.id):[]
  if(!enabled)return <>
-   <Panel title="Mon Nexus"><p>Votre tableau de bord personnel. Le module de santé, de bouclier et d’interactions de terrain sera ouvert après sa recette.</p><div className="actions"><a href="/personnage?onglet=patrimoine">Ma bourse et mes possessions</a><a href="/personnage?onglet=dignites">Mes dignités</a><a href="/jeu/rencontres">Mes rencontres</a></div></Panel>
+   <Panel title="Mon Nexus"><p>Votre tableau de bord personnel. Le module de santé, de bouclier et d’interactions de terrain sera ouvert après sa recette.</p><div className="actions"><a href="/personnage?onglet=patrimoine">Ma bourse et mes possessions</a><a href="/personnage?onglet=dignites">Mes dignités</a><a href="/jeu/rencontres">Mes rencontres</a><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a></div></Panel>
    <SkillSummary p={p}/>
    {possessions.length>0&&<Panel title="Mes possessions"><ul>{possessions.slice(0,6).map(item=><li key={item.id}><a href={'/jeu/possessions?objet='+item.id}>{item.name}</a> · {item.available} disponible(s)</li>)}</ul><a href="/jeu/possessions">Voir toutes mes possessions</a></Panel>}
  </>
