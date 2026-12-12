@@ -38,10 +38,8 @@ export function PortalHome({ actor }: { actor: Actor | null }) {
           <p className="portal-tagline">{hero.tagline}</p>
           <Paragraphs lines={hero.text}/>
           <div className="actions">
-            {!actor && <LinkBtn href="/premiers-pas">Premiers pas — comprendre le jeu</LinkBtn>}
+            <LinkBtn quiet={!!actor} href="/premiers-pas">Découvrir Outreciel</LinkBtn>
             <LinkBtn quiet={!actor} href={destination}>{invitation}</LinkBtn>
-            {actor && <LinkBtn quiet href="/premiers-pas">Premiers pas — comprendre le jeu</LinkBtn>}
-            <LinkBtn quiet href="/decouvrir">Découvrir Outreciel</LinkBtn>
           </div>
           <p className="portal-access">{hero.access}</p>
         </div>
