@@ -180,7 +180,7 @@ async function action(db:Db,a:Actor,f:Fields,t:number,id:string) {
   if(op==='declarer-blessure'){
     await requireConscious(db,p.id)
     requireThat(f.confirmation==='oui','nexus-consentement','Confirmez les PV restants de votre personnage.')
-    requireThat(/^[0-3]$/.test(f.pv||'')&&/^[1-9]\\d*$/.test(f.revision||'')&&Number(f.revision)===Number(v.revision),'nexus-revision','Votre état a changé. Rechargez votre fiche.')
+    requireThat(/^[0-3]$/.test(f.pv||'')&&/^[1-9][0-9]*$/.test(f.revision||'')&&Number(f.revision)===Number(v.revision),'nexus-revision','Votre état a changé. Rechargez votre fiche.')
     const hp=Number(f.pv)
     requireThat(hp<Number(v.hp),'nexus-pv','Cette commande permet uniquement de retirer des PV. Un soin est nécessaire pour en récupérer.')
     // A consented adventure uses the existing damage/armour/arbitration procedure.
