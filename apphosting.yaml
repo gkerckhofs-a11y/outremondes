@@ -32,6 +32,10 @@ env:
   - variable: OUTRECIEL_NEXUS_QR
     value: "1"
     availability: [RUNTIME]
+  # Santé ordinaire ; la stase mortelle et les fonctions avancées gardent leur verrou.
+  - variable: OUTRECIEL_NEXUS_HEALTH
+    value: "1"
+    availability: [RUNTIME]
   - variable: OUTRECIEL_V51_EDITORIAL
     value: "1"
     availability: [RUNTIME]

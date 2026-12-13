@@ -4,7 +4,7 @@ import { auraEnabled, ownAura, reserveAura, resolveAura, transferAura } from './
 import { available, economyTest, personalAccount, post } from './economy-ledger'
 import { accountLegalStatus } from './legal-access'
 import { decideDeath } from './aura-death'
-import { damage, nexusEnabled, NEXUS, shieldWindow, stasisMinute } from './nexus-rules'
+import { damage, nexusEnabled, nexusHealthEnabled, NEXUS, shieldWindow, stasisMinute } from './nexus-rules'
 import {businessEnabled} from './comptoirs-business-rules'
 
 export const nexusPath='/personnage?onglet=nexus'
@@ -18,6 +18,7 @@ const now=async(db:Db)=>new Date((await one(db,'SELECT clock_timestamp() AS inst
 const reservation=(id:string)=>'nexus/service/'+id
 const enabled=async(db:Db)=>requireThat(nexusEnabled()&&await economyTest(db)&&await auraEnabled(db),'nexus-ferme','Le nouveau Nexus est en préparation.')
 export const nexusQrEnabled=()=>process.env.OUTRECIEL_NEXUS_QR==='1'
+const healthEnabled=async(db:Db)=>requireThat(nexusHealthEnabled()&&await economyTest(db)&&await auraEnabled(db),'nexus-ferme','La santé ordinaire n’est pas encore ouverte.')
 
 export async function nexusPerson(db:Db,account:string) {
   return one(db,"SELECT p.id,p.account,p.sheet->>'nom' name,p.house,p.profession,p.skills,p.published FROM people p JOIN accounts a ON a.id=p.account WHERE p.account=$1 AND p.state='actif' AND a.verified AND NOT a.suspended",[account])
@@ -47,7 +48,7 @@ async function resolveService(db:Db,id:string,state:string) {
   await db.query("UPDATE nexus_services SET state=$2 WHERE id=$1 AND state IN ('proposed','accepted')",[id,state])
 }
 export async function settleNexus(db:Db,at?:number) {
-  if(!nexusEnabled()||!await economyTest(db)||!await auraEnabled(db))return 0
+  if(!nexusHealthEnabled()||!await economyTest(db)||!await auraEnabled(db))return 0
   const t=at??await now(db)
   const incidents=await rows(db,"SELECT s.*,p.account,p.state AS person_state FROM nexus_stases s JOIN people p ON p.id=s.person WHERE s.state IN ('active','expired') ORDER BY s.id FOR UPDATE OF s")
   let count=0
@@ -84,7 +85,7 @@ export async function settleNexus(db:Db,at?:number) {
 }
 // Run before any existing player action, so later transfers cannot retroactively extend an expired minute.
 export async function nexusBeforeAction(db:Db,a:Actor,action:string) {
-  if(!nexusEnabled()||!await economyTest(db)||!await auraEnabled(db))return
+  if(!nexusHealthEnabled()||!await economyTest(db)||!await auraEnabled(db))return
   await settleNexus(db)
   if(['nexus-v1','aura-deces','lu'].includes(action)||await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope='' AND $2",[a.id,a.elevated]))return
   const p=await nexusPerson(db,a.id)
@@ -176,6 +177,21 @@ async function action(db:Db,a:Actor,f:Fields,t:number,id:string) {
   await ownAura(db,a,p.id)
   const v=await vital(db,p.id)
   if(op==='renouveler-qr'){await requireConscious(db,p.id);await db.query('UPDATE nexus_vitals SET qr_token=gen_random_uuid() WHERE person=$1',[p.id]);return}
+  if(op==='declarer-blessure'){
+    await requireConscious(db,p.id)
+    requireThat(f.confirmation==='oui','nexus-consentement','Confirmez les PV restants de votre personnage.')
+    requireThat(/^[0-3]$/.test(f.pv||'')&&/^[1-9][0-9]*$/.test(f.revision||'')&&Number(f.revision)===Number(v.revision),'nexus-revision','Votre état a changé. Rechargez votre fiche.')
+    const hp=Number(f.pv)
+    requireThat(hp<Number(v.hp),'nexus-pv','Cette commande permet uniquement de retirer des PV. Un soin est nécessaire pour en récupérer.')
+    // A consented adventure uses the existing damage/armour/arbitration procedure.
+    // In particular a player cannot escape a lethal mission by using this nonlethal control.
+    const active=await one(db,missionSql+" JOIN nexus_mission_consents c ON c.mission=m.id AND c.person=$3 WHERE m.guest=$1 AND m.state='ouverte' AND m.consent AND m.official IS NOT NULL AND e.state='publié' AND NOT e.paused AND e.ends_at>$2 AND (m.until_at IS NULL OR m.until_at>$2) AND n.mission IS NOT NULL LIMIT 1",[a.id,asDate(t),p.id])
+    requireThat(!active,'nexus-mission','Utilisez la déclaration des dégâts de votre mission d’aventure habilitée.')
+    await db.query('UPDATE nexus_vitals SET hp=$2,stabilized=false,revision=revision+1 WHERE person=$1',[p.id,hp])
+    if(hp===0)await db.query("UPDATE nexus_gear g SET active_until=NULL FROM possessions i WHERE g.possession=i.id AND i.owner=$1",[p.id])
+    await audit(db,a.id,'nexus-blessure-declaree',p.id,v.hp+' -> '+hp+' PV · blessure ordinaire non mortelle')
+    return
+  }
   if(op==='consentir-mission'){
     await requireConscious(db,p.id)
     const m=await mission(db,uuid(f.mission),p.account,t)
@@ -293,6 +309,12 @@ export async function nexusAction(db:Db,a:Actor,f:Fields) {
   const qrOperation=f.operation==='virement'||f.operation==='renouveler-qr'
   if(qrOperation&&nexusQrEnabled()){
     requireThat(await economyTest(db),'nexus-ferme','Les virements par QR code sont en préparation.')
+  }else if(['declarer-blessure','corriger'].includes(f.operation)||(f.operation==='proposer-service'&&['stabiliser','soigner'].includes(f.type))){
+    await healthEnabled(db)
+  }else if(['accepter-service','achever-service','refuser-service','annuler-service'].includes(f.operation)){
+    const service=await one(db,'SELECT kind FROM nexus_services WHERE id=$1',[uuid(f.demande)])
+    if(service&&['stabiliser','soigner'].includes(service.kind))await healthEnabled(db)
+    else await enabled(db)
   }else await enabled(db)
   const id=uuid(f.reference),fingerprint=createHash('sha256').update(JSON.stringify(Object.entries(f).filter(([k])=>k!=='retour').sort(([x],[y])=>x.localeCompare(y)))).digest('hex')
   const prior=await one(db,'SELECT actor,fingerprint FROM nexus_receipts WHERE id=$1',[id])
@@ -311,6 +333,12 @@ export async function nexusQrDesk(db:Db,a:Actor,person:string) {
 
 export async function nexusDesk(db:Db,a:Actor,person:string) {
   await enabled(db)
+  return nexusOverview(db,a,person)
+}
+// The character sheet is independent of the action switches. Never open a
+// lethal mission, payment or shield action merely because its data is visible.
+export async function nexusOverview(db:Db,a:Actor,person:string) {
+  requireThat(await economyTest(db),'nexus-ferme','Le registre du personnage n’est pas ouvert dans cette campagne.')
   await ownAura(db,a,person)
   const t=await now(db)
   await settleNexus(db,t)
@@ -325,7 +353,7 @@ export async function nexusDesk(db:Db,a:Actor,person:string) {
   return {v,incident,gear,hasNobility,missions,services,payments,consents,now:t}
 }
 export async function nexusOfficeDesk(db:Db,a:Actor) {
-  await permit(db,a,'régie');await enabled(db);await settleNexus(db)
+  await permit(db,a,'régie');await healthEnabled(db);await settleNexus(db)
   return {
     vitals:await rows(db,"SELECT v.*,p.sheet->>'nom' name,s.state AS stasis,s.burned,s.next_at FROM nexus_vitals v JOIN people p ON p.id=v.person LEFT JOIN nexus_stases s ON s.person=v.person AND s.state IN ('active','expired') WHERE p.state='actif' ORDER BY name"),
     gear:await rows(db,"SELECT p.id,m.name,c.sheet->>'nom' owner,g.kind FROM possessions p JOIN possession_model_versions m ON (p.model,p.model_version)=(m.model,m.version) JOIN people c ON c.id=p.owner LEFT JOIN nexus_gear g ON g.possession=p.id WHERE p.status='active' AND p.identified AND NOT p.stackable AND m.category='equipement' ORDER BY m.name"),
