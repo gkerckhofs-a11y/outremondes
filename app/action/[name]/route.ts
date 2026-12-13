@@ -13,6 +13,9 @@ import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rew
 import { auraSaleAction } from '../../../lib/aura-sales'
 import { nexusAction,nexusBeforeAction,nexusPath,nexusOffice } from '../../../lib/nexus'
 import { comptoirAction } from '../../../lib/comptoirs'
+import { businessAction } from '../../../lib/comptoirs-business'
+import { contractsAction } from '../../../lib/comptoirs-contracts'
+import { businessPath } from '../../../lib/comptoirs-business-rules'
 import { comptoirPath,comptoirOfficePath } from '../../../lib/comptoirs-rules'
 import { warAuraAction } from '../../../lib/war-aura'
 import { frontierDefenceAction } from '../../../lib/frontier-defence'
@@ -274,6 +277,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           )
           await nexusBeforeAction(db,a,name)
           switch (name) {
+            case 'comptoirs-affaires': await businessAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath; break
+            case 'comptoirs-contrats': await contractsAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath; break
             case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break
             case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break

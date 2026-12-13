@@ -25,7 +25,7 @@ async function closeConsignment(db:Db,c:{id:string;item:string;owner:string;unit
 // A missed tranche ends the remaining contract; previously delivered goods/payments remain.
 export async function expireCommerce(db:Db){
  if(!await economyTest(db))return 0
- if(!await one(db,"SELECT to_regclass('comptoir_supply_contracts') AS relation")?.then(r=>r?.relation))return 0
+ if(!(await one(db,"SELECT to_regclass('comptoir_supply_contracts') AS relation"))?.relation)return 0
  const cycle=await latestCycle(db)
  const current=Number(cycle?.number??0),ended=cycle&&!cycle.trading&&(cycle.state==='publié'||new Date(cycle.ends).getTime()<=Date.now())
  let count=0
@@ -75,7 +75,7 @@ async function supply(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>
   if(c.buyer===p.id?c.supplier_cancel:c.buyer_cancel)await closeContract(db,c,'cancelled',a)
   return
  }
- requireThat(op==='contrat-livrer'&&c.state==='active'&&c.supplier===p.id&&!c.buyer_cancel&&!c.supplier_cancel,'contrat-livraison','Livraison indisponible.')
+ requireThat(op==='contrat-livrer'&&c.state==='active'&&c.supplier===p.id,'contrat-livraison','Livraison indisponible.')
  await activeCounterparty(db,p.id,c.buyer)
  const {cycle}=await requireIndividualModule(db,'possessions')
  const index=cycle-c.start_cycle
@@ -134,7 +134,9 @@ async function eligibleKnowledge(db:Db,person:string,recipe:string,edition:numbe
 async function knowledge(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>,f:Fields,id:string){
  requireThat(comptoirProductionEnabled()&&await auraEnabled(db),'savoir-ferme','La production et les transmissions sont fermées.')
  if(f.operation==='savoir-proposer'){
-  const student=await activeCounterparty(db,p.id,uuid(f.destinataire)),recipe=uuid(f.recette),edition=number(f.edition,1,2147483647),price=number(f.prix,0)
+  const [rawRecipe,rawEdition,...extra]=(f.recetteEdition||'').split('/')
+  requireThat(!extra.length,'savoir-reference','Édition invalide.')
+  const student=await activeCounterparty(db,p.id,uuid(f.destinataire)),recipe=uuid(rawRecipe),edition=number(rawEdition,1,2147483647),price=number(f.prix,0)
   requireThat(await eligibleKnowledge(db,p.id,recipe,edition)&&await eligibleKnowledge(db,student.id,recipe,edition)&&await one(db,'SELECT 1 FROM craft_knowledge WHERE person=$1 AND recipe=$2 AND edition=$3',[p.id,recipe,edition])&&!await one(db,'SELECT 1 FROM craft_knowledge WHERE person=$1 AND recipe=$2 AND edition=$3',[student.id,recipe,edition]),'savoir-droit','Savoir ou destinataire non admissible.')
   await db.query("INSERT INTO comptoir_knowledge_offers(id,teacher,student,recipe,edition,price,expires_at) VALUES($1,$2,$3,$4,$5,$6,clock_timestamp()+interval '7 days')",[id,p.id,student.id,recipe,edition,price])
   await notify(db,student.account,'Une transmission de savoir vous est proposée.');return
