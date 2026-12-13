@@ -19,8 +19,8 @@ const flows=`WITH source(channel,model,units,credits,happened,cycle) AS (
  JOIN eco_operations o ON o.kind='comptoir-affaires' AND o.detail->>'deposit'=d.id::text
  WHERE d.state='sold' AND o.label='Règlement du dépôt-vente'
  UNION ALL
- SELECT 'Achats collectifs',i.model,a.units,a.acquisition_price::bigint,a.acquired_at,NULL::integer
- FROM comptoir_company_assets a JOIN possessions i ON i.id=a.item WHERE a.acquisition_price>0
+ SELECT CASE WHEN d.id IS NOT NULL THEN 'Contrats collectifs livrés' ELSE 'Achats collectifs' END,i.model,a.units,a.acquisition_price::bigint,a.acquired_at,d.cycle
+ FROM comptoir_company_assets a JOIN possessions i ON i.id=a.item LEFT JOIN comptoir_company_deliveries d ON d.id=a.id WHERE a.acquisition_price>0
  UNION ALL
  SELECT 'Ventes collectives',i.model,a.units,a.price::bigint,a.sold_at,NULL::integer
  FROM comptoir_company_assets a JOIN possessions i ON i.id=a.item WHERE a.state='sold'
@@ -49,17 +49,18 @@ export async function observatoryDesk(db:Db,a:Actor,cycle:number|null){
     WHERE o.state='achevé' AND ($1::integer IS NULL OR o.cycle=$1)
     GROUP BY o.cycle,r.name ORDER BY o.cycle DESC,r.name LIMIT 240`,[cycle]),
   one(db,`SELECT
-    (SELECT count(*) FROM comptoir_supply_contracts WHERE state IN ('offered','active')) contracts,
-    (SELECT coalesce(sum((units::bigint*cycles-delivered)*unit_price),0) FROM comptoir_supply_contracts WHERE state IN ('offered','active')) committed,
+    ((SELECT count(*) FROM comptoir_supply_contracts WHERE state IN ('offered','active'))+(SELECT count(*) FROM comptoir_company_supply WHERE state IN ('offered','active'))) contracts,
+    ((SELECT coalesce(sum((units::bigint*cycles-delivered)*unit_price),0) FROM comptoir_supply_contracts WHERE state IN ('offered','active'))+(SELECT coalesce(sum((units::bigint*cycles-delivered)*unit_price),0) FROM comptoir_company_supply WHERE state IN ('offered','active'))) committed,
     (SELECT count(*) FROM comptoir_consignment WHERE state IN ('offered','active') AND expires_at>statement_timestamp()) deposits,
     (SELECT count(*) FROM comptoir_company_assets WHERE state IN ('held','listed')) collective_lots,
-    (SELECT count(*) FROM comptoir_loans WHERE state IN ('active','defaulted')) loans,
-    (SELECT coalesce(sum(repayment::bigint-paid),0) FROM comptoir_loans WHERE state IN ('active','defaulted')) outstanding,
-    (SELECT count(*) FROM comptoir_loans WHERE state='defaulted') defaults,
+    ((SELECT count(*) FROM comptoir_loans WHERE state IN ('active','defaulted'))+(SELECT count(*) FROM comptoir_company_loans WHERE state IN ('active','defaulted'))) loans,
+    ((SELECT coalesce(sum(repayment::bigint-paid),0) FROM comptoir_loans WHERE state IN ('active','defaulted'))+(SELECT coalesce(sum(repayment::bigint-paid-waived),0) FROM comptoir_company_loans WHERE state IN ('active','defaulted'))) outstanding,
+    ((SELECT count(*) FROM comptoir_loans WHERE state='defaulted')+(SELECT count(*) FROM comptoir_company_loans WHERE state='defaulted')) defaults,
     (SELECT count(*) FROM comptoir_knowledge_offers WHERE state='accepted') transmissions`),
   rows(db,`WITH pending AS (
     SELECT wanted_model model,wanted_units units FROM possession_trades WHERE state='ouverte' AND mode='demande' AND expires_at>statement_timestamp()
     UNION ALL SELECT model,units*cycles-delivered FROM comptoir_supply_contracts WHERE state IN ('offered','active')
+    UNION ALL SELECT model,units*cycles-delivered FROM comptoir_company_supply WHERE state IN ('offered','active')
    ) SELECT r.number,v.name,sum(p.units)::bigint requested,r.stock,r.selling FROM pending p
     JOIN comptoir_v60_refs r ON r.model=p.model JOIN possession_model_versions v ON (v.model,v.version)=(r.model,r.version)
     GROUP BY r.number,v.name,r.stock,r.selling ORDER BY sum(p.units) DESC,r.number`),
