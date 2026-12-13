@@ -300,6 +300,7 @@ async function modelFields(db: Db, f: Fields) {
 
 async function editModel(db: Db, actor: Actor, f: Fields) {
   const model = uuid(f.modele)
+  requireThat(!await one(db,'SELECT 1 FROM secrets_objects WHERE model=$1',[model]),'secrets-modele','Cette référence est gérée dans le registre des Secrets.')
   if (f.operation === 'créer-modèle') {
     const fields = await modelFields(db, f)
     const inserted = await one(db, 'INSERT INTO possession_models(id,created_by) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING id',
@@ -358,7 +359,8 @@ async function minted(db: Db, { ref, item, model, version, owner, quantity }: Mi
   return Boolean(prior)
 }
 
-async function insertMint(db: Db, input: Mint, stackable: boolean, fingerprint: string) {
+async function insertMint(db: Db, input: Mint, stackable: boolean, fingerprint: string, secret=false) {
+  requireThat(secret||!await one(db,'SELECT 1 FROM secrets_objects WHERE model=$1',[input.model]),'secrets-emission','Cette curiosité relève du registre contrôlé des Secrets.')
   const { item, model, version, owner, quantity, identified, condition, provenance, creator, estimate, estimateSource } = input
   requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [owner]),
     'possession-propriétaire', 'Choisissez un personnage actif.')
@@ -550,4 +552,15 @@ export async function transferCompanyPossession(db:Db,input:{asset:string;recipi
  await db.query("UPDATE possession_reservations SET state='transferred',received_item=$2,recipient=$3,settled_price=$4,settled_at=statement_timestamp() WHERE ref=$1 AND item=$2",[a.id,item.id,input.recipient,input.price])
  await recordMovement(db,'transfer',{ref:a.id,item:item.id,owner:item.owner,quantity:item.quantity,received:item.id,from:item.owner,target:input.recipient,price:input.price,note:'Vente par la compagnie '+a.company})
  return item.id
+}
+
+// Trusted only by the Secrets service inside the serialised campaign transaction.
+// A controlled issuance receipt is written in that same transaction.
+export async function mintSecretItem(db:Db,input:{id:string;model:string;version:number;person:string;reference:string;provenance:string}){
+ const o=await one(db,`SELECT 1 FROM secrets_objects o JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
+ WHERE o.model=$1 AND o.version=$2 AND o.state='validated' AND v.published_at IS NOT NULL AND NOT v.stackable AND v.legal_status='licite' AND v.transferable AND v.work IS NULL`,[input.model,input.version])
+ requireThat(o,'secrets-emission','Référence de curiosité indisponible.')
+ const record:Mint={ref:input.reference,item:input.id,model:input.model,version:input.version,owner:input.person,quantity:1,identified:true,condition:'Ancien',provenance:input.provenance,creator:null,estimate:null,estimateSource:null}
+ const fingerprint=JSON.stringify({secretPurchase:input.reference})
+ if(!await minted(db,record,fingerprint))await insertMint(db,record,false,fingerprint,true)
 }
