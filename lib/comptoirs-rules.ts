@@ -1,7 +1,16 @@
 import data from '../data/comptoirs-v60.json'
 import illustrations from '../data/comptoirs-illustrations.json'
+import shopData from '../data/comptoirs-boutiques.json'
 export const comptoirCatalogue=data.objects
 export const comptoirRecipes=data.recipes
+export type ImperialShop={id:string;name:string;description:string;art:string|null;numbers:number[];brief:string}
+export const imperialShops:readonly ImperialShop[]=shopData
+export const imperialShop=(id:string)=>imperialShops.find(s=>s.id===id)
+export const imperialShopFor=(n:number)=>imperialShops.find(s=>s.numbers.includes(n))
+export const foundingStock=comptoirCatalogue.filter(c=>!c.deferred&&!c.exceptional&&c.suggestedStock>0)
+export function eligibleFoundingStock(row:{revision:number;stock:number;selling:boolean;price:number},price:number){
+ return row.revision===1&&row.stock===0&&!row.selling&&row.price===price
+}
 export const comptoirEnabled=()=>process.env.OUTRECIEL_COMPTOIRS_V60==='1'
 export const comptoirProductionEnabled=()=>comptoirEnabled()&&process.env.OUTRECIEL_COMPTOIRS_PRODUCTION==='1'
 export const comptoirPath='/jeu/comptoirs-imperium'

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "lame-et-laurier",
+    "name": "La Lame et le Laurier",
+    "description": "Armurerie de tradition, lames d’honneur, armes de service et cuirasses de l’Imperium.",
+    "art": null,
+    "numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "brief": "Armurerie aristocratique, râteliers de sabres, cuirasses de parade, bois sombre, laiton et velours bleu impérial."
+  },
+  {
+    "id": "atelier-des-mondes",
+    "name": "L’Atelier des Mondes",
+    "description": "Instruments des savants, médecins, artisans, cartographes et explorateurs.",
+    "art": null,
+    "numbers": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      15
+    ],
+    "brief": "Atelier raffiné, astrolabes, nécessaires de précision, mallettes de prélèvement, cartes stellaires et instruments lumineux."
+  },
+  {
+    "id": "grand-grimoire",
+    "name": "Le Grand Grimoire",
+    "description": "Préparations des alchimistes et remèdes des apothicaires de la Concorde.",
+    "art": null,
+    "numbers": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27
+    ],
+    "brief": "Apothicairerie ancienne, fioles de verre précieux, armoires à remèdes, comptoir de noyer et lumière ambrée."
+  },
+  {
+    "id": "ecrin-de-la-concorde",
+    "name": "L’Écrin de la Concorde",
+    "description": "Orfèvrerie, sceaux personnels, parures et parfums des cours.",
+    "art": null,
+    "numbers": [
+      13,
+      14,
+      25
+    ],
+    "brief": "Salon d’orfèvre luxueux, écrins de velours, bijoux, cachets gravés et flacons de parfum, marbre et dorures."
+  },
+  {
+    "id": "herbier-des-mondes",
+    "name": "L’Herbier des Mondes",
+    "description": "Plantes, fibres et organismes collectés sur les mondes connus.",
+    "art": null,
+    "numbers": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "brief": "Boutique de botaniste interstellaire, plantes insolites sous cloches de verre, graines et herbiers, vert profond et cuivre."
+  },
+  {
+    "id": "pierres-et-etoiles",
+    "name": "Pierres et Étoiles",
+    "description": "Minerais, cristaux, alliages et matières transformées des manufactures.",
+    "art": null,
+    "numbers": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50
+    ],
+    "brief": "Comptoir de minéralogiste et marchand de métaux, cristaux extraterrestres, lingots, échantillons, vitrines de verre, bleu et argent."
+  }
+]

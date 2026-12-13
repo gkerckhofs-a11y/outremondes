@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {comptoirArt,comptoirIllustration,comptoirModelIllustration} from '../lib/comptoirs-rules'
+import {comptoirArt,comptoirIllustration,comptoirModelIllustration,imperialShops,imperialShopFor,foundingStock,eligibleFoundingStock} from '../lib/comptoirs-rules'
 import {comptoirCatalogue,comptoirRecipes,modelId,recipeId,forbiddenOrdinaryModel,totalPrice,restoredHealth,recipeCost} from '../lib/comptoirs-rules'
 test('Catalogue V6 : 50 identifiants stables, 23 composants, 27 fabrications',()=>{
  assert.equal(comptoirCatalogue.length,50)
@@ -51,4 +51,20 @@ test('Les illustrations fondatrices sont des WebP réels, uniques, rattachés au
  }
  for(const o of comptoirCatalogue)assert.equal(comptoirIllustration(o.number),comptoirModelIllustration(modelId(o.number)))
  assert.equal(comptoirModelIllustration('00000000-0000-4000-8000-000000000000'),null)
+})
+
+test('Six boutiques impériales : partition intégrale sans doublon et approvisionnement initial limité',()=>{
+ assert.equal(imperialShops.length,6)
+ assert.equal(new Set(imperialShops.map(s=>s.id)).size,6)
+ assert.deepEqual(imperialShops.flatMap(s=>s.numbers).sort((a,b)=>a-b),comptoirCatalogue.map(c=>c.number))
+ for(const c of comptoirCatalogue)assert.ok(imperialShopFor(c.number))
+ assert.equal(foundingStock.length,40)
+ assert.equal(foundingStock.reduce((sum,c)=>sum+c.suggestedStock,0),202)
+ assert.ok(foundingStock.every(c=>!c.exceptional&&!c.deferred&&c.suggestedStock>0))
+ assert.ok(!foundingStock.some(c=>[6,26,27,37,38,39,47,48,49,50].includes(c.number)))
+})
+test('Approvisionnement initial uniquement pour les lignes jamais gérées, sans réassort après achat',()=>{
+ const pristine={revision:1,stock:0,selling:false,price:5}
+ assert.equal(eligibleFoundingStock(pristine,5),true)
+ for(const row of [{...pristine,revision:2},{...pristine,stock:1},{...pristine,selling:true},{...pristine,price:6}])assert.equal(eligibleFoundingStock(row,5),false)
 })

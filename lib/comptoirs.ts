@@ -7,7 +7,7 @@ import {requireIndividualModule,individualModule} from './individual-modules'
 import {consumeComptoirPreparation,listPossessions,mintComptoirPurchase} from './possessions'
 import {settleNexus,vital} from './nexus'
 import {nexusEnabled} from './nexus-rules'
-import {comptoirCatalogue,comptoirRecipes,comptoirEnabled,comptoirProductionEnabled,itemByNumber,itemByModel,modelId,recipeId,totalPrice,restoredHealth,comptoirIllustration} from './comptoirs-rules'
+import {comptoirCatalogue,comptoirRecipes,comptoirEnabled,comptoirProductionEnabled,itemByNumber,itemByModel,modelId,recipeId,totalPrice,restoredHealth,comptoirIllustration,foundingStock,eligibleFoundingStock} from './comptoirs-rules'
 import {visitor} from './professional'
 const uuidPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const uuid=(x:string)=>{requireThat(uuidPattern.test(x||''),'comptoir-ref','Référence invalide.');return x.toLowerCase()}
@@ -61,6 +61,21 @@ async function setStock(db:Db,a:Actor,f:Fields){
  await db.query('UPDATE comptoir_v60_refs SET stock=$2,price=$3,selling=$4,revision=revision+1 WHERE number=$1',[number,stock,price,selling])
  await db.query('INSERT INTO comptoir_v60_stock_events(id,reference,actor,previous_stock,new_stock,price,selling,revision,reason) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[id,number,a.id,row.stock,stock,price,selling,rev,reason])
  await audit(db,a.id,'comptoir-stock',String(number),reason)
+}
+// Explicit, auditable first supply only. Never refill a previously managed or purchased line.
+async function stockFoundingShops(db:Db,a:Actor,f:Fields){
+ await permit(db,a,'régie')
+ requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’approvisionnement fondateur.')
+ const stock=await rows(db,'SELECT number,stock,price,selling,revision FROM comptoir_v60_refs ORDER BY number FOR UPDATE')
+ requireThat(stock.length===comptoirCatalogue.length,'comptoir-stock','Importez d’abord les références fondatrices.')
+ let supplied=0,units=0
+ for(const c of foundingStock){
+  const row=stock.find(r=>r.number===c.number)
+  if(!row||!eligibleFoundingStock({revision:row.revision,stock:row.stock,selling:row.selling,price:row.price},c.price))continue
+  await setStock(db,a,{numero:String(c.number),reference:randomUUID(),revision:String(row.revision),stock:String(c.suggestedStock),prix:String(c.price),vente:'oui',motif:'Approvisionnement fondateur des boutiques impériales – campagne de test V6.0'})
+  supplied++;units+=c.suggestedStock
+ }
+ await audit(db,a.id,'comptoir-stock-fondateur','v60',supplied+' référence(s) · '+units+' unité(s) ; lignes déjà gérées préservées.')
 }
 async function purchase(db:Db,a:Actor,f:Fields){
  const p=await participant(db,a),id=uuid(f.reference),number=whole(f.numero,1,50),revision=whole(f.revision,1,2147483647),version=whole(f.version,1,2147483647),quantity=whole(f.quantite,1,1000),price=whole(f.prix,1,1000000)
@@ -125,6 +140,7 @@ export async function comptoirAction(db:Db,a:Actor,f:Fields){
  switch(f.operation){
  case 'importer':requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’import des modèles et plans.');return install(db,a)
  case 'stock':return setStock(db,a,f)
+ case 'stock-fondateur':return stockFoundingShops(db,a,f)
  case 'acheter':return purchase(db,a,f)
  case 'utiliser':return heal(db,a,f)
  case 'initiation':return starter(db,a,f)
