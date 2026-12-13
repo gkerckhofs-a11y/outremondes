@@ -8,7 +8,7 @@ export const comptoirOfficePath='/regie/comptoirs-imperium'
 export const modelId=(n:number)=>'6c060000-0000-4000-8000-'+n.toString(16).padStart(12,'0')
 export const recipeId=(n:number)=>'6c060001-0000-4000-8000-'+n.toString(16).padStart(12,'0')
 export const itemByNumber=(n:number)=>comptoirCatalogue.find(x=>x.number===n)
-export const itemByModel=(id:string)=>comptoirCatalogue.find(x=>modelId(x.number)===id)
+export const itemByModel=(id:string)=>comptoirCatalogue.find(x=>modelId(x.number)===id.toLowerCase())
 export const forbiddenOrdinaryModel=(id:string)=>[6,26,27].includes(itemByModel(id)?.number??0)
 export function totalPrice(price:number,quantity:number){
   if(!Number.isSafeInteger(price)||!Number.isSafeInteger(quantity)||price<1||quantity<1||quantity>1000||price*quantity>1000000)throw Error('Montant ou quantité invalide.')

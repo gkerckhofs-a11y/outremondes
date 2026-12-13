@@ -430,6 +430,22 @@
     [
       "p",
       "Mon Nexus V1 permet de présenter ou scanner un QR de personnage, d’identifier le destinataire et de virer volontairement une somme entière positive de crédits ou d’Aura sur les registres existants, sans frais de transfert. Une demande de paiement distincte peut être acceptée ou refusée ; elle expire après vingt-quatre heures et ne prélève rien sans confirmation du payeur. Les soldes et réservations restent contrôlés par le serveur. Le QR n’est ni un mandat, ni un moyen d’accéder aux informations privées du personnage."
+    ],
+    [
+      "h",
+      "Les Comptoirs de l’Imperium · projet V6.0"
+    ],
+    [
+      "p",
+      "Le commerce des possessions personnelles est distinct de la bourse des matières stratégiques. Le Comptoir impérial ne dispose que de stocks limités autorisés et paramétrés par la Régie ; il n’injecte pas automatiquement de nouvelles marchandises. Les prix de référence sont indicatifs. Les prix entre personnages sont libres. Les transactions sont exclusivement en crédits de jeu ; aucun taux officiel ne convertit les crédits en Aura."
+    ],
+    [
+      "p",
+      "Lorsqu’une offre est ouverte, l’acheteur confirme le bien, la quantité et le total. La vente enregistre le débit et l’attribution de la possession dans une seule transaction. Une offre modifiée ou épuisée exige une nouvelle confirmation. Les codes QR ouvrent une fiche ou une offre ; ils n’autorisent aucun prélèvement automatique. Les enchères et échanges personnels suivent les registres existants."
+    ],
+    [
+      "p",
+      "Les compagnies, enseignes à cinq crédits, commandes avec réserve, contrats pluricycles, dépôt-vente, concessions, prêts commerciaux et testaments sont les orientations validées de la V6.0. Leur mise en service autonome reste conditionnée à la réalisation et à la recette des registres correspondants. Pas de taxe commerciale au lancement ; aucune transmission d’Aura au décès."
     ]
   ]
 }

@@ -66,3 +66,7 @@ CREATE TABLE comptoir_v60_rings (
  item uuid UNIQUE REFERENCES possessions(id)
 );
 -- Empty until the explicit Régie import; restoration of a fresh database stays possible.
+
+CREATE TRIGGER comptoir_receipt_history BEFORE UPDATE OR DELETE ON comptoir_v60_receipts FOR EACH ROW EXECUTE FUNCTION eco_immutable();
+CREATE TRIGGER comptoir_stock_history BEFORE UPDATE OR DELETE ON comptoir_v60_stock_events FOR EACH ROW EXECUTE FUNCTION eco_immutable();
+CREATE TRIGGER comptoir_consumption_history BEFORE UPDATE OR DELETE ON comptoir_v60_consumptions FOR EACH ROW EXECUTE FUNCTION eco_immutable();
