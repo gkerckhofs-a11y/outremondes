@@ -2,7 +2,7 @@
 
 Sélection effectuée le 13 décembre 2026 à partir des illustrations originales retrouvées dans la bibliothèque Outreciel. Visuels contrôlés individuellement, puis redimensionnés à 1000 × 1000 pixels et encodés en WebP, sans génération, recadrage ou modification graphique. Les originaux restent conservés séparément. La planche collective, les variantes redondantes et les objets hors catalogue ne sont pas utilisés.
 
-## Intégrées : 21/50
+## Intégrées : 22/50
 
 | Nº | Référence | Original retenu | Fichier du dépôt |
 |---:|---|---|---|
@@ -25,10 +25,11 @@ Sélection effectuée le 13 décembre 2026 à partir des illustrations originale
 | 31 | Écorce de lune | Écorces extraterrestres sur velours bleu.png | `/art/comptoirs/31-ecorce-lune.webp` |
 | 32 | Fibre de soie stellaire | Fibres irisées sur velours bleu.png | `/art/comptoirs/32-fibre-soie-stellaire.webp` |
 | 33 | Lichen opalin | Lichen bioluminescent aux reflets opalescents.png | `/art/comptoirs/33-lichen-opalin.webp` |
+| 34 | Spores de brume | Capsules de spores lumineuses sur velours bleu.png | `/art/comptoirs/34-spores-brume.webp` |
 | 44 | Alliage de Kareth | Lingots iridescents sur velours bleu.png | `/art/comptoirs/44-alliage-kareth.webp` |
 | 47 | Cristal d’azur | Cristal bleu royal sur velours nocturne.png | `/art/comptoirs/47-cristal-azur.webp` |
 
-## Manquantes à la date du relevé : 29
+## Manquantes à la date du relevé : 28
 
 - Nº 8 — Nécessaire d’artisan
 - Nº 11 — Coffret d’héraldiste
@@ -44,7 +45,6 @@ Sélection effectuée le 13 décembre 2026 à partir des illustrations originale
 - Nº 25 — Parfum des cours
 - Nº 26 — Élixir de stase
 - Nº 27 — Poison du Voile
-- Nº 34 — Spores de brume
 - Nº 35 — Graine de verre
 - Nº 36 — Sève d’ambre
 - Nº 37 — Mycélium pourpre
