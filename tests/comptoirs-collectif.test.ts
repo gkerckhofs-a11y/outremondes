@@ -46,7 +46,7 @@ test('Comptoirs V6 : propriété collective, signature, trésorerie, cession et 
   await transaction(async c=>{
    await c.query('INSERT INTO possession_models(id,created_by) VALUES($1,$2)',[model,staff.id])
    await c.query("INSERT INTO possession_model_versions(model,version,name,category,description,rarity,stackable,legal_status,transferable,published_at) VALUES($1,1,'Coffret de recette','prestige','Objet fictif','courante',false,'licite',true,statement_timestamp())",[model])
-   await c.query("INSERT INTO possessions(id,model,model_version,stackable,owner,quantity,identified,condition,provenance,creator) VALUES($1,$2,1,false,$3,1,true,'Neuf','Atelier de recette',$3)",[item,founder.person])
+   await c.query("INSERT INTO possessions(id,model,model_version,stackable,owner,quantity,identified,condition,provenance,creator) VALUES($1,$2,1,false,$3,1,true,'Neuf','Atelier de recette',$3)",[item,model,founder.person])
   })
   const mark=randomUUID()
   await run(founder,creationsAction,{operation:'signature-proposer',objet:item,revision:'1',nom:'Le Serment',dedicace:'Pour la Concorde',commanditaire:customer.person},mark)
