@@ -5,6 +5,7 @@ import { explorationSiteForActor, listExplorationSites } from './exploration-sit
 import { individualModule } from './individual-modules'
 import { activityPointPrices, activityPoints, reserveActivitySlots, settleActivitySlots } from './individual-pa'
 import { grantExplorationFind } from './possessions'
+import {settleConcessionHarvest} from './comptoirs-harvest'
 import { mayContact } from './professional'
 import { auraEnabled } from './aura'
 
@@ -192,15 +193,18 @@ async function choose(db: Db, a: Actor, person: GamePerson, e: Expedition, f: Fi
   const isFinal = e.step === 1
   const model = isFinal ? found.model : undefined
   const quantity = model ? found.quantity : undefined
+  let net=quantity,outcome=found.outcome
   let item: string | null = null
   if (model) {
     requireThat(quantity && Number.isInteger(quantity) && quantity > 0 && quantity <= 10,
       'expédition-collecte', 'La quantité prévue par ce site est indisponible.')
     item = await grantExplorationFind(db, { ref: e.id, owner: person.id, model: model.id, version: model.version,
       quantity, provenance: 'Collecte lors d’une expédition' })
+    net=await settleConcessionHarvest(db,e,item,quantity)
+    if(net<quantity)outcome+=' Quote-part convenue : '+(quantity-net)+' unité(s) remise(s) au mandataire. Récolte nette : '+net+'.'
   }
   await db.query(`INSERT INTO individual_expedition_choices(expedition,step,revision,choice,label,outcome,item,quantity)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [e.id, e.step, revision, choice, found.label, found.outcome, item, quantity ?? null])
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, [e.id, e.step, revision, choice, found.label, outcome, item, net ?? null])
   await db.query(`UPDATE individual_expeditions SET step=step+1,revision=revision+1,
     state=CASE WHEN $2 THEN 'terminée' ELSE state END,
     ended_at=CASE WHEN $2 THEN statement_timestamp() ELSE ended_at END WHERE id=$1`, [e.id, isFinal])

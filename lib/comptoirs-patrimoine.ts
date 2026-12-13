@@ -19,13 +19,15 @@ async function grantable(db:Db,a:Actor,p:{house:string},site:string){
 }
 async function concession(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>,f:Fields,id:string){
  if(f.operation==='concession-proposer'){
-  const site=uuid(f.site),explorer=await activeCounterparty(db,p.id,uuid(f.explorateur)),fee=number(f.prix,0),days=number(f.jours,1,90)
+  const site=uuid(f.site),explorer=await activeCounterparty(db,p.id,uuid(f.explorateur)),fee=number(f.prix,0),days=number(f.jours,1,90),percent=number(f.part||'0',0,99)
+  requireThat(['oui','non'].includes(f.exclusif||'non'),'concession-conditions','Choisissez le régime d’exclusivité.')
+  const exclusive=f.exclusif==='oui'
   requireThat(explorer.profession==='EXPLORATEUR','concession-metier','Choisissez un explorateur actif.')
   await grantable(db,a,p,site)
   // End the old expired grant before creating a new offer. Existing independent permits remain untouched.
   await db.query("UPDATE comptoir_concessions SET state='cancelled' WHERE site=$1 AND explorer=$2 AND ((state='offered' AND expires_at<=clock_timestamp()) OR (state='active' AND valid_until<=clock_timestamp()))",[site,explorer.id])
   requireThat(!await one(db,"SELECT 1 FROM comptoir_concessions WHERE site=$1 AND explorer=$2 AND state IN ('offered','active')",[site,explorer.id]),'concession-existe','Un droit est déjà proposé ou actif.')
-  await db.query("INSERT INTO comptoir_concessions(id,site,house,grantor,explorer,fee,days,terms,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp()+interval '7 days')",[id,site,p.house,p.id,explorer.id,fee,days,field(f,'conditions',1000,false)])
+  await db.query("INSERT INTO comptoir_concessions(id,site,house,grantor,explorer,fee,days,terms,exclusive,harvest_percent,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,clock_timestamp()+interval '7 days')",[id,site,p.house,p.id,explorer.id,fee,days,field(f,'conditions',1000,false),exclusive,percent])
   await notify(db,explorer.account,'Une concession de prospection vous est proposée.');return
  }
  const ref=uuid(f.concession),c=await one(db,"SELECT * FROM comptoir_concessions WHERE id=$1 AND state='offered' AND expires_at>clock_timestamp() FOR UPDATE",[ref])
@@ -38,6 +40,9 @@ async function concession(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPers
  const grantor=await activeCounterparty(db,p.id,c.grantor)
  requireThat(grantor.house===c.house,'concession-mandat','Le concédant n’exerce plus ce mandat.')
  await grantable(db,{id:grantor.account,elevated:false},grantor,c.site)
+ requireThat(!await one(db,"SELECT 1 FROM individual_expeditions WHERE site=$1 AND state='active' AND (person=$2 OR $3)",[c.site,p.id,c.exclusive]),'concession-expedition','Terminez les expéditions déjà en cours avant de changer les droits de récolte.')
+ requireThat(!await one(db,"SELECT 1 FROM comptoir_concessions WHERE site=$1 AND house=$2 AND explorer<>$3 AND state='active' AND valid_until>statement_timestamp() AND (exclusive OR $4)",[c.site,c.house,p.id,c.exclusive]),'concession-exclusivite','Un autre droit actif est incompatible avec cette exclusivité.')
+ if(c.exclusive)requireThat(!await one(db,"SELECT 1 FROM exploration_site_access WHERE site=$1 AND issuer_house=$2 AND person<>$3 AND kind='permit' AND revoked_at IS NULL",[c.site,c.house,p.id]),'concession-permis','Les autorisations existantes doivent être résolues avant une concession exclusive.')
  if(c.fee)await businessMove(db,a,id,'Droit de prospection temporaire',[{asset:'C',units:c.fee,from:personalAccount(p.id),to:houseAccount(c.house)}],{concession:ref})
  await db.query("UPDATE comptoir_concessions SET state='active',accepted_at=clock_timestamp(),valid_until=clock_timestamp()+days*interval '1 day' WHERE id=$1",[ref])
 }
