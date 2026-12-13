@@ -20,6 +20,7 @@ import { exceptionalAction } from '../../../lib/comptoirs-exceptionnels'
 import { collectiveAction } from '../../../lib/comptoirs-collective'
 import { creationsAction } from '../../../lib/comptoirs-creations'
 import { companyFinanceAction } from '../../../lib/comptoirs-financement'
+import { disputeAction } from '../../../lib/comptoirs-arbitrages'
 import { businessPath } from '../../../lib/comptoirs-business-rules'
 import { comptoirPath,comptoirOfficePath } from '../../../lib/comptoirs-rules'
 import { warAuraAction } from '../../../lib/war-aura'
@@ -283,6 +284,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           await nexusBeforeAction(db,a,name)
           switch (name) {
             case 'comptoirs-creations': await creationsAction(db,a,f); dest=back.startsWith('/regie/comptoirs-creations')?back:back.startsWith(businessPath)?back:businessPath+'?vue=creations'; break
+            case 'comptoirs-litiges': await disputeAction(db,a,f); dest=back.startsWith('/regie/comptoirs-litiges')?'/regie/comptoirs-litiges':businessPath+'?vue=litiges'; break
             case 'comptoirs-financement': await companyFinanceAction(db,a,f); dest=businessPath+'?vue=financement-collectif'; break
             case 'comptoirs-collectif': await collectiveAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath+'?vue=collectif'; break
             case 'comptoirs-affaires': await businessAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath; break

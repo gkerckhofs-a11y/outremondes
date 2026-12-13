@@ -8,11 +8,12 @@ import {PatrimoinePanels} from './comptoirs-patrimoine'
 import {CollectivePanels} from './comptoirs-collective'
 import {CreationPanels} from './comptoirs-creations'
 import {CompanyFinancePanels} from './comptoirs-financement'
+import {DisputePanels} from './comptoirs-arbitrages'
 import {businessPath,splitCommission} from '../lib/comptoirs-business-rules'
 import {comptoirPath} from '../lib/comptoirs-rules'
 import {Area,Btn,Empty,Form,Input,Page,Panel,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
-const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions'],['collectif','Biens et parts des compagnies'],['creations','Créations et inventions'],['financement-collectif','Contrats et prêts des compagnies']] as const
+const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions'],['collectif','Biens et parts des compagnies'],['creations','Créations et inventions'],['financement-collectif','Contrats et prêts des compagnies'],['litiges','Litiges commerciaux']] as const
 const href=(view:string)=>businessPath+'?vue='+view
 const confirmation=(label='Je confirme cette opération.')=><label className="check"><input name="confirmation" value="oui" type="checkbox" required/>{label}</label>
 const values=(operation:string,extra:Record<string,string|number>={})=>({operation,reference:randomUUID(),...extra})
@@ -120,6 +121,7 @@ export async function BusinessPage({a,q}:{a:Actor;q:Search}){
  {view==='collectif'&&<CollectivePanels a={a}/>}
  {view==='creations'&&<CreationPanels a={a}/>}
  {view==='financement-collectif'&&<CompanyFinancePanels a={a}/>}
+ {view==='litiges'&&<DisputePanels a={a} q={q}/>}
  {['patrimoine','financement','concessions'].includes(view)&&<PatrimoinePanels a={a} view={view}/>}
  </Page>
 }

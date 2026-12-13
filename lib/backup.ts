@@ -129,6 +129,7 @@ const individualMigrations = {
   '156-comptoirs-creations.sql': ['comptoir_mark_offers','comptoir_item_marks','comptoir_inventions'],
   '157-comptoirs-concessions.sql': ['comptoir_concession_harvests'],
   '158-comptoirs-financement-collectif.sql': ['comptoir_company_supply','comptoir_company_deliveries','comptoir_company_loans','comptoir_company_loan_payments'],
+  '159-comptoirs-arbitrages.sql': ['comptoir_disputes','comptoir_dispute_decisions'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
@@ -437,7 +438,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t==='comptoir_concessions' && pending.includes('157-comptoirs-concessions.sql')
+      const compatible = t==='comptoir_loans' && pending.includes('159-comptoirs-arbitrages.sql')
+        ? copy.data[t].map(record=>({...(record as object),waived:0}))
+        : t==='comptoir_concessions' && pending.includes('157-comptoirs-concessions.sql')
         ? copy.data[t].map(record=>({...(record as object),exclusive:false,harvest_percent:0}))
         : t==='comptoir_v60_terms' && pending.includes('156-comptoirs-creations.sql')
         ? copy.data[t].map(record=>({...(record as object),transmissible:true}))

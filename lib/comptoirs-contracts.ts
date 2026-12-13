@@ -9,8 +9,8 @@ import {comptoirProductionEnabled,forbiddenOrdinaryModel,itemByModel,recipeId} f
 import {auraEnabled} from './aura'
 const escrow=(id:string)=>'séquestre:comptoirs/contrat/'+id
 const remaining=(c:{units:number;cycles:number;delivered:number;unit_price:number})=>(c.units*c.cycles-c.delivered)*c.unit_price
-type Contract={id:string;buyer:string;invited:string|null;supplier:string|null;model:string;units:number;unit_price:number;cycles:number;start_cycle:number;partial:boolean;delivered:number;state:string;buyer_cancel:boolean;supplier_cancel:boolean}
-async function closeContract(db:Db,c:Contract,state:'expired'|'cancelled',actor?:Actor){
+export type Contract={id:string;buyer:string;invited:string|null;supplier:string|null;model:string;units:number;unit_price:number;cycles:number;start_cycle:number;partial:boolean;delivered:number;state:string;buyer_cancel:boolean;supplier_cancel:boolean}
+export async function closeContract(db:Db,c:Contract,state:'expired'|'cancelled',actor?:Actor){
  const left=remaining(c)
  requireThat(await available(db,escrow(c.id),'C')===left,'contrat-provision','Séquestre incohérent : saisissez la Régie.')
  if(left)await post(db,{id:'comptoir-contrat/retour/'+c.id,cycle:null,kind:'comptoir-contrat-retour',label:'Restitution du solde non livré',actor:actor?.id,detail:{contract:c.id,state}},[{asset:'C',units:left,from:escrow(c.id),to:personalAccount(c.buyer)}])

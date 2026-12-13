@@ -69,6 +69,7 @@ import { Comptoirs,ComptoirOffice } from '../../ui/comptoirs'
 import { BusinessPage } from '../../ui/comptoirs-business'
 import { EstateOffice } from '../../ui/comptoirs-patrimoine'
 import { InventionOffice } from '../../ui/comptoirs-creations'
+import { DisputeOffice } from '../../ui/comptoirs-arbitrages'
 import {businessEnabled} from '../../lib/comptoirs-business-rules'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
@@ -253,6 +254,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='comptoirs-imperium' && !third)return <ComptoirOffice a={privatePage()} q={q}/>
         if(id==='comptoirs-affaires' && !third)return <EstateOffice a={privatePage()}/>
         if(id==='comptoirs-creations' && !third)return <InventionOffice a={privatePage()}/>
+        if(id==='comptoirs-litiges' && !third)return <DisputeOffice a={privatePage()}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
