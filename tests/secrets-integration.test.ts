@@ -17,10 +17,11 @@ test('Secrets : import privé, achats, copie, cercle, localisation et préflight
  const db=pool()
  try{
   await migrate();await prepareAtlasVisibility()
-  const a=await makeFixtureActor('varkhan','Collectionneur de recette'),b=await makeFixtureActor('varkhan','Acheteur de recette'),c=await makeFixtureActor('varkhan','Tiers de recette'),staff=await makeFixtureActor('varkhan','Régie des secrets')
+  const a=await makeFixtureActor('varkhan','Collectionneur de recette'),b=await makeFixtureActor('varkhan','Acheteur de recette',['CARTOGRAPHIE']),c=await makeFixtureActor('varkhan','Tiers de recette'),staff=await makeFixtureActor('varkhan','Régie des secrets')
   staff.elevated=true
   await transaction(async t=>{
    await t.query("INSERT INTO mandates(account,role) VALUES($1,'régie')",[staff.id])
+   await t.query("UPDATE people SET profession='EXPLORATEUR' WHERE id=$1",[b.person])
    await t.query("INSERT INTO eco_cycles(number,state,starts,ends) VALUES(1,'ouvert',now()-interval '1 hour',now()+interval '14 days')")
    await configureIndividualModule(t,staff,{module:'possessions',actif:'oui'});await snapshotIndividualModules(t,1)
    for(const p of [a,b,c])await post(t,{id:'secrets-recette/'+p.person,cycle:1,kind:'dotation',label:'Dotation de recette',detail:{}},[{asset:'C',units:20,from:'source:recette',to:personalAccount(p.person)}])
@@ -84,6 +85,15 @@ test('Secrets : import privé, achats, copie, cercle, localisation et préflight
   assert.match(await run(b,search),/confirmée/)
   assert.equal((await secretsDesk(db,a)).locations.length,1);assert.equal((await secretsDesk(db,b)).locations.length,1)
   assert.equal((await secretsDesk(db,c)).locations.length,0)
+  const loc=(await secretsDesk(db,a)).locations[0],request=randomUUID()
+  await assert.rejects(run(c,{operation:'expedition-inviter',localisation:loc.id,explorateur:b.person,confirmation:'oui'}),/Localisation/)
+  await run(a,{operation:'expedition-inviter',localisation:loc.id,explorateur:b.person,confirmation:'oui'},request)
+  assert.equal((await researchDesk(db,c)).requests.length,0)
+  await run(b,{operation:'expedition-accepter',demande:request})
+  await run(staff,{operation:'expedition-preparer',demande:request,titre:'Piste de recette',indice:'Brief privé de recette',degre1:'Premier relevé',degre2:'Deuxième relevé',degre3:'Troisième relevé',preuves:'oui'})
+  const prepared=await one(db,'SELECT lead,state FROM secrets_expedition_requests WHERE id=$1',[request])
+  assert.equal(prepared?.state,'prepared')
+  assert.ok(await one(db,'SELECT 1 FROM pro_lead_readers WHERE lead=$1 AND person=$2',[prepared?.lead,b.person]))
   for(let n=0;n<10;n++)await run(a,{...search,orbite:'08'})
   assert.match(await run(a,search),/recalibrer/)
   assert.equal(await available(db,personalAccount(a.person),'C'),19)

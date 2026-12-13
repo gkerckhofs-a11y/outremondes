@@ -64,6 +64,9 @@ async function capacity(db:Db,model:string){
 async function ensureModelPublished(db:Db,model:string){
  const o=await one(db,'SELECT version,state FROM secrets_objects WHERE model=$1 FOR UPDATE',[model])
  requireThat(o?.state==='validated','secrets-objet','Validez la référence avant sa circulation.')
+ requireThat(!await one(db,`SELECT 1 FROM secrets_object_indices oi JOIN secrets_mystery_indices mi ON (mi.clue,mi.version)=(oi.clue,oi.version)
+ JOIN secrets_mysteries m ON m.id=mi.mystery JOIN secrets_destinations d ON d.id=m.destination
+ WHERE oi.model=$1 AND (m.state<>'validated' OR d.state<>'active' OR NOT (${eligibleWorld}))`,[model]),'secrets-objet','Le mystère associé et sa destination doivent être actifs avant une nouvelle émission.')
  await db.query('UPDATE possession_model_versions SET published_at=statement_timestamp() WHERE model=$1 AND version=$2 AND published_at IS NULL',[model,o.version])
  return o.version as number
 }
@@ -75,9 +78,7 @@ export async function releaseArrival(db:Db,a:Actor,id:string,scheduled=false){
  for(const l of lots){
   await capacity(db,l.model)
   await ensureModelPublished(db,l.model)
-  // All linked mysteries must have been validated; ordinary curiosities need not have any mystery.
-  requireThat(!await one(db,`SELECT 1 FROM secrets_object_indices oi JOIN secrets_mystery_indices mi ON (mi.clue,mi.version)=(oi.clue,oi.version)
-   JOIN secrets_mysteries m ON m.id=mi.mystery JOIN secrets_destinations d ON d.id=m.destination WHERE oi.model=$1 AND (m.state<>'validated' OR d.state<>'active' OR NOT (${eligibleWorld}))`,[l.model]),'secrets-arrivage','Un mystère associé reste à valider.')
+
  }
  await db.query("UPDATE secrets_arrivals SET state='released',released_at=statement_timestamp() WHERE id=$1",[id])
  await audit(db,a.id,'secrets-arrivage',id,'Libération explicite des marchandises')

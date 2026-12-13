@@ -285,7 +285,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           )
           await nexusBeforeAction(db,a,name)
           switch (name) {
-            case 'secrets-v61': msg=await secretsAction(db,a,f); dest=back.startsWith(secretsOfficePath)?back:back.startsWith(secretsPath)?back:secretsPath; break
+            case 'secrets-v61': {
+              if(f.operation==='importer'){
+                await permit(db,a,'régie')
+                const archive=form.get('archive')
+                if(archive && typeof archive!=='string' && archive.size>0){
+                  requireThat(archive.size<=500000&&!f.dossier?.trim(),'secrets-import','Choisissez un seul dossier, de 500 Ko maximum.')
+                  f.dossier=await archive.text()
+                }
+              }
+              msg=await secretsAction(db,a,f); dest=back.startsWith(secretsOfficePath)?back:back.startsWith(secretsPath)?back:secretsPath; break
+            }
             case 'comptoirs-creations': await creationsAction(db,a,f); dest=back.startsWith('/regie/comptoirs-creations')?back:back.startsWith(businessPath)?back:businessPath+'?vue=creations'; break
             case 'comptoirs-litiges': await disputeAction(db,a,f); dest=back.startsWith('/regie/comptoirs-litiges')?'/regie/comptoirs-litiges':businessPath+'?vue=litiges'; break
             case 'comptoirs-financement': await companyFinanceAction(db,a,f); dest=businessPath+'?vue=financement-collectif'; break
