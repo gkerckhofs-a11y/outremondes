@@ -13,7 +13,11 @@
 .comptoir-qr{text-align:center}.comptoir-qr svg{display:block;margin:auto;max-width:100%;height:auto}.comptoir-qr figcaption{font-size:.9rem}
 @media(max-width:600px){.comptoir-detail{grid-template-columns:minmax(0,1fr)}.comptoir-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));gap:.5rem}.comptoir-product{padding:.5rem}.comptoir-product h3{font-size:1.1rem}}
 
-.comptoir-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}
+.comptoir-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.comptoir-shop-grid .comptoir-product{display:flex;flex-direction:column}
+.comptoir-shop-grid .comptoir-product>a:last-child{margin-top:auto}
+@media(max-width:850px){.comptoir-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.comptoir-shop-grid{grid-template-columns:minmax(0,1fr)}}
 .comptoir-shop-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:linear-gradient(145deg,#102337,#294965);border:1px solid #b7a481}
 .comptoir-shop-art.comptoir-placeholder{display:flex}
 
