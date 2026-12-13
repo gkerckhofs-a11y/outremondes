@@ -51,7 +51,8 @@ async function content(db:Db,a:Actor,f:Fields) {
   requireThat(edition===(previous?.n??0)+1,'version','Cette édition doit suivre la dernière publication.')
   const [model,version]=field(f,'resultat',100).split('/'),v=number(version)
   const output=await one(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[uuid(model),v])
-  const ritual=f.rite==='calice'
+  requireThat(!await one(db,'SELECT 1 FROM craft_recipes r JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE r.result=$1',[model]),'comptoir-modele','Les nouveaux plans des Comptoirs suivent leur procédure de validation et leur coût d’Aura.')
+   const ritual=f.rite==='calice'
   requireThat(!ritual || discipline==='alchimie' && output?.category==='preparation' && !output.stackable,'calice','Un calice est une préparation alchimique individuelle.')
   requireThat(output?.legal_status==='licite' && !output.work && (categories[discipline] as readonly string[]).includes(output.category) &&
     !itemByModel(model) && !forbiddenOrdinaryModel(model) && !/nacre|érébium|larmes des anciens|lame sacrée|armure chevaleresque/i.test(output.name) && (ritual||!/calice de l[’']abîme/i.test(output.name)),'résultat','Choisissez un résultat ordinaire autorisé. Les rites relèvent du chapitre.')

@@ -20,6 +20,9 @@ import { awardCycleAura } from './aura'
 import { expireCreditLetters } from './individual-credit'
 import { administrationDue } from './individual-distribution'
 import { expirePossessionTrades } from './possession-trade'
+import { expireCommerce } from './comptoirs-contracts'
+import { expireCollective } from './comptoirs-collective'
+import { markOverdueLoans } from './comptoirs-patrimoine'
 import { resolveCivilJourneys } from './civil-travel'
 
 import { expireWork } from './workshops'
@@ -36,6 +39,9 @@ async function openBooks(db: Db, n: number) {
   await awardCycleAura(db, n)
   const expiredLetters = await expireCreditLetters(db, n)
   const expiredTrades = await expirePossessionTrades(db, n)
+  await expireCommerce(db)
+  await expireCollective(db)
+  await markOverdueLoans(db)
   const civilArrivals = await resolveCivilJourneys(db, n)
   await db.query(`SELECT eco_register_grant(g) FROM grants g
     WHERE NOT EXISTS(SELECT FROM eco_operations o WHERE o.id='dotation/'||g.kind||'/'||g.beneficiary)

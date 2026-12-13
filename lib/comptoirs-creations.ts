@@ -94,6 +94,7 @@ async function review(db:Db,a:Actor,f:Fields,id:string){
    (r.discipline==='alchimie'?output.category==='preparation':['equipement','prestige'].includes(output.category))&&
    !/nacre|érébium|larmes des anciens|bouclier|anneau de champ|lame sacrée|armure chevaleresque|stase|poison|calice de l[’']abîme|régénération|vigueur/i.test(output.name),
    'invention-modele','Choisissez un modèle ordinaire distinct du catalogue fondateur, sans effet réservé.')
+  requireThat(!await one(db,'SELECT 1 FROM craft_recipes WHERE result=$1',[model]),'invention-modele','Un plan existe déjà pour ce modèle ; préparez un modèle distinct.')
   requireThat(f.narratif==='oui'&&['oui','non'].includes(f.transmissible)&&['publique','privée'].includes(f.portee),'invention-effet','Confirmez l’absence de nouvel effet mécanique et les droits de transmission.')
   const aura=number(f.aura,1,100),quantity=number(f.quantite,1,100),facility=f.installation||null
   requireThat((output.stackable||quantity===1)&&(!facility||['atelier','laboratoire'].includes(facility)),'invention-fabrication','Quantité ou installation non admissible.')

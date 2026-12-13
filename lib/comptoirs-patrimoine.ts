@@ -6,6 +6,7 @@ import {listExplorationSites} from './exploration-sites'
 import {listPossessions,transferEstatePossession} from './possessions'
 import {businessPerson,businessOnce,businessMove,businessUuid as uuid,businessNumber as number,activeCounterparty,businessOpen} from './comptoirs-business'
 import {expireCommerce} from './comptoirs-contracts'
+import {expireCollective} from './comptoirs-collective'
 export type Legacy={id:string;kind:'credits'|'objet'|'parts';beneficiary:string;target:string|null;units:number}
 const latestWill=(db:Db,person:string)=>one<{person:string;revision:number;legacies:Legacy[];note:string;signed_at:Date}>(db,'SELECT * FROM comptoir_testaments WHERE person=$1 ORDER BY revision DESC LIMIT 1',[person])
 async function grantable(db:Db,a:Actor,p:{house:string},site:string){
@@ -135,6 +136,7 @@ async function estate(db:Db,a:Actor,f:Fields,id:string){
  requireThat(reason.length>=10&&await one(db,'SELECT 1 FROM comptoir_estate_acceptances WHERE person=$1 AND line=$2 AND beneficiary=$3 AND choice',[person,line,legacy.beneficiary]),'succession-accord','Accord du bénéficiaire et motif requis.')
  requireThat(!await one(db,'SELECT 1 FROM comptoir_estate_settlements WHERE person=$1 AND line=$2',[person,line])&&await profile(db,legacy.beneficiary),'succession-etat','Legs déjà réglé ou bénéficiaire indisponible.')
  await expireCommerce(db)
+ await expireCollective(db)
  requireThat(!await one(db,"SELECT 1 FROM comptoir_loans WHERE (lender=$1 OR borrower=$1) AND state IN ('active','defaulted')",[person])&&!await one(db,"SELECT 1 FROM possession_trades WHERE (sender=$1 OR recipient=$1) AND state='ouverte'",[person]),'succession-engagement','Des engagements financiers ou offres restent à régler. La Régie doit les résoudre avant le partage.')
  requireThat(!await one(db,"SELECT 1 FROM possession_reservations r JOIN possessions i ON i.id=r.item WHERE i.owner=$1 AND r.state='active' AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=i.id AND a.id=r.ref AND a.state IN ('held','listed'))",[person]),'succession-reserve','Des possessions sont encore réservées.')
  let result:Record<string,unknown>={kind:legacy.kind,units:legacy.units,target:legacy.target}
