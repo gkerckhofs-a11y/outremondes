@@ -12,6 +12,8 @@ import { qualifyMajorAchievement } from '../../../lib/major-achievements'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../../../lib/war-rewards'
 import { auraSaleAction } from '../../../lib/aura-sales'
 import { nexusAction,nexusBeforeAction,nexusPath,nexusOffice } from '../../../lib/nexus'
+import { comptoirAction } from '../../../lib/comptoirs'
+import { comptoirPath,comptoirOfficePath } from '../../../lib/comptoirs-rules'
 import { warAuraAction } from '../../../lib/war-aura'
 import { frontierDefenceAction } from '../../../lib/frontier-defence'
 import { registerFrontierCharter } from '../../../lib/frontier-colony'
@@ -272,6 +274,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           )
           await nexusBeforeAction(db,a,name)
           switch (name) {
+            case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break
             case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-six-sceaux': {

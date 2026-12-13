@@ -16,6 +16,7 @@ import { JobPortrait } from './job-portrait'
 import { Empty, Page, Panel, Portrait } from './shared'
 import { courtCollections, courtTabs } from '../lib/section-navigation'
 import { CareerWorkbench } from './career-workbench'
+import {comptoirEnabled,comptoirPath} from '../lib/comptoirs-rules'
 const date = new Intl.DateTimeFormat('fr-BE', {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -106,6 +107,7 @@ export async function Career({ a }: { a: Actor }) {
 }
 export function CourtHub() {
   return <Page title="Vie impériale" intro="Institutions, décisions, rencontres et vie des mondes : choisissez une rubrique." cover={courtArt.accueil}>
+    {comptoirEnabled()&&<Panel title="Les Comptoirs de l’Imperium"><p>Marchandises, savoirs, commandes et échanges entre personnages.</p><a className="button" href={comptoirPath}>Entrer aux Comptoirs</a></Panel>}
     <div className="section-collections">
       {courtCollections.map(collection=>{
         const tab=courtTabs.find(t=>t.id===collection.id)!

@@ -65,6 +65,7 @@ import { SixSealsOffice } from '../../ui/six-seals'
 import { ImperialRegie } from '../../ui/imperial-regie'
 import { DeathOffice } from '../../ui/aura-death'
 import { NexusOffice } from '../../ui/mon-nexus'
+import { Comptoirs,ComptoirOffice } from '../../ui/comptoirs'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
@@ -224,6 +225,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'exploration') return <ExplorationPage a={privatePage()} q={q} />
         if (id === 'lettre-credit' && third && path.length === 3)
           return <CreditVerification a={privatePage()} token={third} />
+        if (id === 'comptoirs-imperium' && !third) return <Comptoirs a={privatePage()} q={q}/>
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q.vue==='lettre' && !q.onglet ? {...q,onglet:'historique'} : q} />
@@ -243,6 +245,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
         if(id==='nexus-v1' && !third)return <NexusOffice a={privatePage()}/>
+        if(id==='comptoirs-imperium' && !third)return <ComptoirOffice a={privatePage()} q={q}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
