@@ -4,7 +4,10 @@ import { individualModule, requireIndividualModule } from './individual-modules'
 import { consumeWorkshopInput, explorationComponent, makeWorkshopItem, releasePossession, reservePossession } from './possessions'
 import { finishSlots, profile, reserveSlot, uuid, type Professional } from './professional'
 import { latestCycle, economyTest } from './economy-ledger'
-import { auraEnabled } from './aura'
+import { auraEnabled,reserveAura,resolveAura } from './aura'
+import { comptoirProductionEnabled,comptoirPath,itemByModel,forbiddenOrdinaryModel } from './comptoirs-rules'
+const productionReservation=(job:string)=>'comptoir/atelier/'+job
+const productionTerms=(db:Db,r:{id:string;edition:number})=>one(db,'SELECT * FROM comptoir_v60_terms WHERE recipe=$1 AND edition=$2',[r.id,r.edition])
 
 type Recipe={id:string;edition:number;name:string;discipline:'alchimie'|'artisanat'|'arts';facility:string|null;public:boolean;result:string;result_version:number}
 const professions={alchimie:'MEDECIN',artisanat:'INGENIEUR_ARTISAN',arts:'MENESTREL_ARTISTE'} as const
@@ -48,10 +51,11 @@ async function content(db:Db,a:Actor,f:Fields) {
   requireThat(edition===(previous?.n??0)+1,'version','Cette édition doit suivre la dernière publication.')
   const [model,version]=field(f,'resultat',100).split('/'),v=number(version)
   const output=await one(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[uuid(model),v])
-  const ritual=f.rite==='calice'
+  requireThat(!await one(db,'SELECT 1 FROM craft_recipes r JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE r.result=$1',[model]),'comptoir-modele','Les nouveaux plans des Comptoirs suivent leur procédure de validation et leur coût d’Aura.')
+   const ritual=f.rite==='calice'
   requireThat(!ritual || discipline==='alchimie' && output?.category==='preparation' && !output.stackable,'calice','Un calice est une préparation alchimique individuelle.')
   requireThat(output?.legal_status==='licite' && !output.work && (categories[discipline] as readonly string[]).includes(output.category) &&
-    !/nacre|érébium|larmes des anciens|lame sacrée|armure chevaleresque/i.test(output.name) && (ritual||!/calice de l[’']abîme/i.test(output.name)),'résultat','Choisissez un résultat ordinaire autorisé. Les rites relèvent du chapitre.')
+    !itemByModel(model) && !forbiddenOrdinaryModel(model) && !/nacre|érébium|larmes des anciens|lame sacrée|armure chevaleresque/i.test(output.name) && (ritual||!/calice de l[’']abîme/i.test(output.name)),'résultat','Choisissez un résultat ordinaire autorisé. Les rites relèvent du chapitre.')
   const facility=f.installation||null
   requireThat(!facility||['atelier','laboratoire','salon'].includes(facility),'atelier','Type d’établissement inconnu.')
   const materials:{id:string;v:number;units:number}[]=[]
@@ -85,7 +89,10 @@ export async function workshopAction(db:Db,a:Actor,f:Fields) {
   }
   if(job && (f.operation==='préparer'||f.operation==='achever'&&job.state==='achevé')) return
   const {cycle}=await requireIndividualModule(db,'ateliers',Number(f.cycle))
+  const terms=await productionTerms(db,recipe)
+  if(terms)requireThat(comptoirProductionEnabled()&&await auraEnabled(db),'comptoir-production','La production V6.0 est fermée.')
   if(f.operation==='apprendre') {
+    requireThat(!terms,'comptoir-savoir','Choisissez votre initiation dans les Comptoirs ou obtenez une transmission du savoir.')
     requireThat(recipe.public,'recette','Une transmission nominative est requise.')
     await db.query("INSERT INTO craft_knowledge VALUES($1,$2,$3,'Traité publié',NULL) ON CONFLICT DO NOTHING",[p.id,id,edition]);return
   }
@@ -101,7 +108,8 @@ export async function workshopAction(db:Db,a:Actor,f:Fields) {
     await finishWork(db,job.id,p.id,cycle,recipe,true);return
   }
   requireThat(f.operation==='préparer','commande','Action de fabrication inconnue.')
-  await reserveSlot(db,cycle,[p.id],activity(recipe),jobId,'atelier-ordinaire')
+  if(terms)await reserveAura(db,a,p.id,terms.aura_cost,'comptoir-fabrication',productionReservation(jobId))
+  else await reserveSlot(db,cycle,[p.id],activity(recipe),jobId,'atelier-ordinaire')
   await db.query("INSERT INTO craft_orders(id,cycle,person,recipe,edition,facility,state) VALUES($1,$2,$3,$4,$5,$6,'préparé')",[jobId,cycle,p.id,id,edition,building])
   for(const m of await rows(db,'SELECT * FROM craft_ingredients WHERE recipe=$1 AND edition=$2 ORDER BY model,model_version',[id,edition])){
     let needed=m.units
@@ -119,13 +127,23 @@ export async function workshopAction(db:Db,a:Actor,f:Fields) {
   }
 }
 async function finishWork(db:Db,id:string,person:string,cycle:number,r:Recipe,complete:boolean){
+  const terms=await productionTerms(db,r)
+  if(terms&&complete){
+    requireThat(comptoirProductionEnabled()&&await auraEnabled(db),'comptoir-production','La production V6.0 est fermée.')
+    const owner=await one(db,"SELECT account FROM people WHERE id=$1 AND state='actif'",[person])
+    requireThat(owner?.account,'comptoir-metier','Le fabricant doit être actif.')
+    const hold=await one(db,"SELECT amount,state,person FROM aura_reservations WHERE reference=$1",[productionReservation(id)])
+    requireThat(hold?.state==='reserved'&&hold.person===person&&hold.amount===terms.aura_cost,'comptoir-aura','Réservation d’Aura indisponible.')
+    await resolveAura(db,{id:owner.account,elevated:false},person,productionReservation(id),'committed')
+  }
+  if(terms&&!complete)await db.query("UPDATE aura_reservations SET state='released',resolved_at=statement_timestamp() WHERE reference=$1 AND person=$2 AND state='reserved'",[productionReservation(id),person])
   for(const m of await rows(db,'SELECT * FROM craft_inputs WHERE job=$1 ORDER BY item',[id])) {
     const hold={ref:id,item:m.item,owner:person,quantity:m.units}
     if(complete) await consumeWorkshopInput(db,hold)
     else await releasePossession(db,hold)
   }
-  if(complete) await makeWorkshopItem(db,{id,model:r.result,version:r.result_version,person,title:r.name})
-  await finishSlots(db,cycle,activity(r),id,complete)
+  if(complete) await makeWorkshopItem(db,{id,model:r.result,version:r.result_version,person,title:r.name,quantity:terms?.output_units??1})
+  if(!terms)await finishSlots(db,cycle,activity(r),id,complete)
   await db.query('UPDATE craft_orders SET state=$2,result=$3 WHERE id=$1',[id,complete?'achevé':'annulé',complete?id:null])
 }
 export async function expireWork(db:Db,cycle:number){
@@ -145,6 +163,6 @@ export async function workshopDesk(db:Db,a:Actor,staff:boolean){
     LEFT JOIN craft_knowledge k ON k.person=$1 AND k.recipe=r.id AND k.edition=r.edition
     WHERE $2 OR k.person IS NOT NULL OR r.public GROUP BY r.id,r.edition,k.person ORDER BY r.name,r.edition DESC`,[p?.id??null,staff]):[]
   const jobs=p?await rows(db,'SELECT j.*,r.name FROM craft_orders j JOIN craft_recipes r ON r.id=j.recipe AND r.edition=j.edition WHERE person=$1 ORDER BY cycle DESC,j.id',[p.id]):[]
-  const eligibleRecipes=await Promise.all(recipes.map(async recipe=>({...recipe,eligible:Boolean(p&&await workshopEligible(db,p,recipe))})))
+  const eligibleRecipes=await Promise.all(recipes.map(async recipe=>({...recipe,terms:await productionTerms(db,recipe),eligible:Boolean(p&&await workshopEligible(db,p,recipe))})))
   return {p,n,active,recipes:eligibleRecipes,jobs,places:p?await facilities(db,p):[],registrar:await allowed(db,a,'régie')}
 }

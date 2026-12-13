@@ -1,3 +1,4 @@
+import { businessEnabled,businessPath } from '../lib/comptoirs-business-rules'
 import { canRecruitHouse } from '../lib/recruit'
 import { characterHref } from '../lib/character-routes'
 import { oracleReader } from '../lib/oracle-recipe'
@@ -211,7 +212,8 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
         {canBrowseTravel && <a href="/jeu/voyages?origine=personnage">Mes voyages</a>}
         {canBrowseExploration && <a href="/jeu/exploration?origine=personnage">Mon carnet d’exploration</a>}
         {economicPilot && <a href="/personnage?onglet=carriere">Mon bureau de métier</a>}
-        {economicPilot && <a href="/jeu/comptoirs">Les Comptoirs</a>}
+        {economicPilot && <a href="/jeu/comptoirs">Bourse stratégique</a>}
+        {economicPilot&&businessEnabled()&&<><a href={businessPath}>Mes affaires</a><a href={businessPath+'?vue=patrimoine'}>Mon testament et mes legs</a></>}
         {accessToArgentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
         {siteOffice?.sites.some(s=>s.mayAuthorize) && <a href="/regie/exploration">Autorisations de prospection</a>}
         {landPilot && <a href="/jeu/armees">Mes armées</a>}

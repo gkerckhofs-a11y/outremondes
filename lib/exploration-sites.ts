@@ -1,4 +1,5 @@
 import { publicWorlds } from './atlas'
+import {businessEnabled} from './comptoirs-business-rules'
 import { allowed, audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { authority, economyTest } from './economy-ledger'
 import { explorationComponent, listExplorationComponents } from './possessions'
@@ -42,8 +43,8 @@ const latestPublication = `JOIN LATERAL (
 const permission = {
   know: `EXISTS(SELECT 1 FROM exploration_site_access a WHERE a.site=s.id AND a.person=p.id
     AND a.kind='knowledge' AND a.revoked_at IS NULL)`,
-  enter: `EXISTS(SELECT 1 FROM exploration_site_access a WHERE a.site=s.id AND a.person=p.id
-    AND a.kind='permit' AND a.revoked_at IS NULL AND a.issuer_house=w.controller)`,
+  enter: ()=>`((EXISTS(SELECT 1 FROM exploration_site_access a WHERE a.site=s.id AND a.person=p.id
+    AND a.kind='permit' AND a.revoked_at IS NULL AND a.issuer_house=w.controller)${businessEnabled()?` OR EXISTS(SELECT 1 FROM comptoir_concessions c WHERE c.site=s.id AND c.explorer=p.id AND c.state='active' AND c.valid_until>statement_timestamp() AND c.house=w.controller AND c.house=w.holder)`:''})${businessEnabled()?` AND NOT EXISTS(SELECT 1 FROM comptoir_concessions c WHERE c.site=s.id AND c.explorer<>p.id AND c.exclusive AND c.state='active' AND c.valid_until>statement_timestamp() AND c.house=w.controller AND c.house=w.holder)`:''})`,
 }
 
 export async function listExplorationSites(db: Db, actor: Actor, world?: string) {
@@ -51,7 +52,7 @@ export async function listExplorationSites(db: Db, actor: Actor, world?: string)
   const visibleWorlds = (await publicWorlds(db, world)).map(({ id }) => id)
   if (!visibleWorlds.length) return []
   return rows<SiteSummary>(db, `SELECT s.id,s.fief AS world,current.version,current.title,current.description,
-    current.capacity,current.protected,(NOT current.protected OR ${permission.enter}) AS "mayEnter"
+    current.capacity,current.protected,(NOT current.protected OR ${permission.enter()}) AS "mayEnter"
     FROM exploration_sites s JOIN fiefs w ON w.id=s.fief JOIN pro_players p ON p.account=$1
     ${latestPublication}
     WHERE s.retired_at IS NULL AND s.fief=ANY($2::text[])
@@ -70,7 +71,7 @@ export async function explorationSiteForActor(db: Db, actor: Actor, siteId: stri
       AND v.published_at IS NOT NULL
     WHERE s.id=$2 AND (s.retired_at IS NULL OR $3::int IS NOT NULL)
       AND ((current.visibility='public' AND v.visibility='public') OR ${permission.know})
-      AND ((NOT current.protected AND NOT v.protected) OR ${permission.enter})`,
+      AND ((NOT current.protected AND NOT v.protected) OR ${permission.enter()})`,
   [actor.id, uuid(siteId), version ?? null])
   if (!site || (version === undefined && !(await publicWorlds(db, site.world)).length)) return null
   return site
@@ -181,6 +182,7 @@ async function siteGrant(db: Db, actor: Actor, f: Fields, site: string, controll
     [site, person, kind, controller])
     if (!changed.rowCount) return
   } else {
+    if(kind==='permit'&&businessEnabled())requireThat(!await one(db,"SELECT 1 FROM comptoir_concessions WHERE site=$1 AND house=$2 AND explorer<>$3 AND exclusive AND state='active' AND valid_until>statement_timestamp()",[site,controller,person]),'concession-exclusivite','Ce site est réservé par une concession exclusive active.')
     requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1 AND ($2::text IS NULL OR published OR house=$2)',
       [person, controller]), 'exploration-personnage', 'Choisissez un personnage disponible.')
     const changed = await db.query(`INSERT INTO exploration_site_access(site,person,kind,granted_by,issuer_house)

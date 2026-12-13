@@ -120,6 +120,16 @@ const individualMigrations = {
   '132-six-sceaux.sql': ['six_seal_editions','six_seal_documents'],
   '133-ballet-des-lames-v55.sql': ['fencing_grades_v55','fencing_duels_v55','fencing_realizations_v55','fencing_grade_realizations_v55','fencing_grade_reviews_v55'],
   '140-mon-nexus-v1.sql': ['nexus_gear','nexus_vitals','nexus_mission_policies','nexus_mission_consents','nexus_stases','nexus_services','nexus_payment_requests','nexus_receipts'],
+  '150-comptoirs-v60.sql': ['comptoir_v60_refs','comptoir_v60_terms','comptoir_v60_starters','comptoir_v60_receipts','comptoir_v60_stock_events','comptoir_v60_consumptions','comptoir_v60_rings'],
+  '151-comptoirs-affaires.sql': ['comptoir_shops','comptoir_shop_offers','comptoir_companies','comptoir_company_members','comptoir_company_votes','comptoir_company_ballots','comptoir_business_receipts'],
+  '152-comptoirs-contrats.sql': ['comptoir_supply_contracts','comptoir_supply_deliveries','comptoir_consignment','comptoir_knowledge_offers','comptoir_gazette'],
+  '153-comptoirs-patrimoine.sql': ['comptoir_concessions','comptoir_loans','comptoir_loan_payments','comptoir_testaments','comptoir_estates','comptoir_estate_acceptances','comptoir_estate_settlements'],
+  '154-comptoirs-exceptionnels.sql': ['comptoir_ring_offers','comptoir_ring_events','comptoir_site_drafts'],
+  '155-comptoirs-compagnies.sql': ['comptoir_company_acquisitions','comptoir_company_assets','comptoir_company_asset_events','comptoir_share_offers'],
+  '156-comptoirs-creations.sql': ['comptoir_mark_offers','comptoir_item_marks','comptoir_inventions'],
+  '157-comptoirs-concessions.sql': ['comptoir_concession_harvests'],
+  '158-comptoirs-financement-collectif.sql': ['comptoir_company_supply','comptoir_company_deliveries','comptoir_company_loans','comptoir_company_loan_payments'],
+  '159-comptoirs-arbitrages.sql': ['comptoir_disputes','comptoir_dispute_decisions'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
@@ -428,7 +438,13 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t === 'editions' && pending.includes(wikiMigration)
+      const compatible = t==='comptoir_loans' && pending.includes('159-comptoirs-arbitrages.sql')
+        ? copy.data[t].map(record=>({...(record as object),waived:0}))
+        : t==='comptoir_concessions' && pending.includes('157-comptoirs-concessions.sql')
+        ? copy.data[t].map(record=>({...(record as object),exclusive:false,harvest_percent:0}))
+        : t==='comptoir_v60_terms' && pending.includes('156-comptoirs-creations.sql')
+        ? copy.data[t].map(record=>({...(record as object),transmissible:true}))
+        : t === 'editions' && pending.includes(wikiMigration)
         ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
         : t === 'war_groups' && pending.includes('034-operations-orbitales.sql')
           ? copy.data[t].map(record => ({ ...(record as object), orbital: false }))

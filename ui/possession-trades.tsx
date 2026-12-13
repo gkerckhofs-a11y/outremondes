@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { origin } from '../lib/auth'
+import { qrDrawing } from '../lib/encounter-qr'
+import { comptoirEnabled } from '../lib/comptoirs-rules'
 import { searchForm } from '../lib/lecture'
 import type { possessionTradeDesk } from '../lib/possession-trade'
 import { Btn, Empty, Form, Input, Panel, Select, type Search } from './shared'
@@ -74,6 +77,10 @@ function TradeComposer({ desk, q }: { desk: Desk; q: Search }) {
   )
 }
 
+function OfferQr({id}:{id:string}){
+ const qr=qrDrawing(origin()+exchangeHref(id))
+ return <details className="record"><summary>Carte commerciale pour le GN</summary><figure className="comptoir-qr"><svg role="img" aria-label="QR de l’offre actuelle" viewBox={'0 0 '+qr.size+' '+qr.size} width="160" height="160"><rect fill="white" width={qr.size} height={qr.size}/><path fill="black" d={qr.path}/></svg><figcaption>Scanner pour ouvrir l’offre ; vérifier le prix et la disponibilité avant achat.</figcaption></figure><a href={exchangeHref(id)}>Ouvrir l’offre</a></details>
+}
 function OfferCard({ offer, desk }: { offer: Offer; desk: Desk }) {
   const actions = { id: offer.id, cycle: desk.cycle }
   const requiresHolding = offer.mode === 'troc' || offer.mode === 'demande'
@@ -96,6 +103,7 @@ function OfferCard({ offer, desk }: { offer: Offer; desk: Desk }) {
       </ul>
       {offer.notes && <p className="prose">{offer.notes}</p>}
       {offer.state === 'ouverte' && <p>Échéance le {deadline.format(new Date(offer.expiresAt))}.</p>}
+      {comptoirEnabled()&&offer.role==='envoyée'&&offer.visibility==='publique'&&offer.mode==='vente'&&offer.state==='ouverte'&&<OfferQr id={offer.id}/>}
       {offer.canAccept && needCounterpart && <p>Pour accepter, vous devez disposer de la quantité demandée.</p>}
       {offer.canAccept && !needCounterpart && (
         <Form action="echange-possessions" back={exchangesPath} values={{ ...actions, operation: 'accepter' }}>

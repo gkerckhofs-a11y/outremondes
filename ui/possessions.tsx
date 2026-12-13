@@ -140,6 +140,7 @@ function PossessionDetail({ item, history, label, active, canExchange }: {
             {item.condition && <li><span>État de conservation</span><b>{item.condition}</b></li>}
             {item.provenance && <li><span>Provenance</span><b>{item.provenance}</b></li>}
             {item.creator && <li><span>Création</span><b>{item.creator}</b></li>}
+            {item.signature&&<><li><span>Nom donné par le fabricant</span><b>{item.signature.title}</b></li><li><span>Signature</span><b>{item.signature.maker}</b></li>{item.signature.commissioner&&<li><span>Commanditaire confirmé</span><b>{item.signature.commissioner}</b></li>}{item.signature.dedication&&<li><span>Dédicace</span><b>{item.signature.dedication}</b></li>}</>}
             {item.estimate && <li><span>Valeur estimée<small>{item.estimate.source} · {dates.format(new Date(item.estimate.asOf))}</small></span><b>{item.estimate.amount} C</b></li>}
             {item.lastPrice && <li><span>Dernière vente<small>Pour {item.lastPrice.quantity} · {dates.format(new Date(item.lastPrice.at))}</small></span><b>{item.lastPrice.amount} C</b></li>}
           </>}

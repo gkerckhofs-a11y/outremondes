@@ -65,6 +65,12 @@ import { SixSealsOffice } from '../../ui/six-seals'
 import { ImperialRegie } from '../../ui/imperial-regie'
 import { DeathOffice } from '../../ui/aura-death'
 import { NexusOffice } from '../../ui/mon-nexus'
+import { Comptoirs,ComptoirOffice } from '../../ui/comptoirs'
+import { BusinessPage } from '../../ui/comptoirs-business'
+import { EstateOffice } from '../../ui/comptoirs-patrimoine'
+import { InventionOffice } from '../../ui/comptoirs-creations'
+import { DisputeOffice } from '../../ui/comptoirs-arbitrages'
+import {businessEnabled} from '../../lib/comptoirs-business-rules'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
@@ -224,6 +230,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'exploration') return <ExplorationPage a={privatePage()} q={q} />
         if (id === 'lettre-credit' && third && path.length === 3)
           return <CreditVerification a={privatePage()} token={third} />
+        if (id === 'comptoirs-imperium' && !third) return <Comptoirs a={privatePage()} q={q}/>
+        if (id === 'comptoirs-affaires' && !third) return <BusinessPage a={privatePage()} q={q}/>
         if (id === 'comptoirs') return <Market a={privatePage()} />
         if (id === 'convois') return <Freight a={privatePage()} />
         if (id === 'politique') return <Politics a={privatePage()} q={q.vue==='lettre' && !q.onglet ? {...q,onglet:'historique'} : q} />
@@ -243,6 +251,10 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
         if(id==='nexus-v1' && !third)return <NexusOffice a={privatePage()}/>
+        if(id==='comptoirs-imperium' && !third)return <ComptoirOffice a={privatePage()} q={q}/>
+        if(id==='comptoirs-affaires' && !third)return <EstateOffice a={privatePage()}/>
+        if(id==='comptoirs-creations' && !third)return <InventionOffice a={privatePage()}/>
+        if(id==='comptoirs-litiges' && !third)return <DisputeOffice a={privatePage()}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>
@@ -317,7 +329,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'conditions':
       case 'securite':
         if (legalRecipe() && (route==='conditions' || route==='confidentialite')) return <LegalDocument slug={route}/>
-        return <Info path={route} />
+        return <Info path={route} commercialDesk={Boolean(route==='gazette'&&a&&businessEnabled()&&await economyTest(pool())&&await member(pool(),a.id))} />
       default:
         notFound()
     }

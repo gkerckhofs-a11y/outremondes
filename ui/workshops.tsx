@@ -6,6 +6,7 @@ import { fictionalSymptoms, healthDesk } from '../lib/fictional-health'
 import { workshopDesk } from '../lib/workshops'
 import { individualModule } from '../lib/individual-modules'
 import { auraEnabled } from '../lib/aura'
+import { comptoirProductionEnabled,comptoirPath } from '../lib/comptoirs-rules'
 import { Area, Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
 const shop='/jeu/ateliers',registry='/regie/ateliers',health='/jeu/sante'
 export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
@@ -38,11 +39,12 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
     </Panel>}
     <Panel title={staff?'Éditions inscrites':'Plans accessibles'}>{!desk.recipes.length && <Empty>Votre grimoire ne contient encore ni plan ni recette.</Empty>}
       {desk.recipes.map(r=><article key={r.id+r.edition} className="article"><h3>{r.name}</h3><p>{r.discipline} · Édition {r.edition} · {r.public?'Traité public':'Transmission personnelle'}</p>
-        <p>{r.materials}{r.facility && ' · '+r.facility+' requis'}</p>{staff && <code>{r.id}</code>}
+        <p>{r.materials}{r.facility && ' · '+r.facility+' requis'}{r.terms&&' · '+r.terms.aura_cost+' Aura · '+r.terms.output_units+' unité(s) produite(s)'}</p>{staff && <code>{r.id}</code>}
         {!staff && !r.eligible && <p className="muted">Consultation uniquement : le métier ou la spécialisation requis ne sont pas acquis.</p>}
-        {!staff && r.eligible && desk.active && <Form action="ateliers" back={back} values={{id:randomUUID(),recette:r.id,edition:r.edition,cycle:desk.n,operation:r.known?'préparer':'apprendre'}}>
+        {!staff&&r.terms&&!r.known&&<p><a href={comptoirPath+'?vue=savoirs'}>Obtenir ce savoir dans les Comptoirs</a></p>}
+        {!staff && r.eligible && desk.active && (!r.terms||comptoirProductionEnabled()&&aura&&r.known) && <Form action="ateliers" back={back} values={{id:randomUUID(),recette:r.id,edition:r.edition,cycle:desk.n,operation:r.known?'préparer':'apprendre'}}>
           {r.facility && r.known && <Select name="installation" label="Établissement accessible sur place" required items={desk.places.filter(p=>p.kind===r.facility).map(p=>[p.id,p.name])}/>}
-          <Btn>{r.known?(aura?'Réserver les composants et mon action du cycle':'Réserver les composants et les PA'):'Apprendre cette édition'}</Btn></Form>}</article>)}</Panel>
+          <Btn>{r.known?(r.terms?'Réserver les composants et '+r.terms.aura_cost+' Aura':aura?'Réserver les composants et mon action du cycle':'Réserver les composants et les PA'):'Apprendre cette édition'}</Btn></Form>}</article>)}</Panel>
     {!staff && <Panel title="Travaux et créations">{!desk.jobs.length&&<Empty>Aucune fabrication en cours.</Empty>}{desk.jobs.map(j=><article key={j.id}><h3>{j.name}</h3><p>Cycle {j.cycle} · {j.state}</p>
       {j.state==='préparé' && ['achever','annuler'].map(op=><Form key={op} action="ateliers" back={back} values={{operation:op,id:j.id,cycle:j.cycle,recette:j.recipe,edition:j.edition}}>
         <Btn>{op==='achever'?'Achever la fabrication':'Annuler et libérer les réserves'}</Btn></Form>)}</article>)}</Panel>}

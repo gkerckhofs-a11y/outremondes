@@ -10,6 +10,9 @@ function destination(raw:string){
     const token=u.searchParams.get('cible')||''
     if(u.pathname==='/personnage'&&uuid.test(token)&&samePortalOrigin(location.origin,u.origin))return '/personnage?onglet=nexus&cible='+encodeURIComponent(token)
     if(u.origin!==location.origin)return null
+    if(u.pathname==='/jeu/comptoirs-affaires'&&u.searchParams.get('vue')==='depots'&&uuid.test(u.searchParams.get('depot')||''))return '/jeu/comptoirs-affaires?vue=depots&depot='+u.searchParams.get('depot')
+    if(u.pathname==='/jeu/comptoirs-imperium'&&/^(?:[1-9]|[1-4][0-9]|50)$/.test(u.searchParams.get('numero')||''))return '/jeu/comptoirs-imperium?numero='+u.searchParams.get('numero')
+    if(u.pathname==='/jeu/possessions'&&u.searchParams.get('vue')==='echanges'&&uuid.test(u.searchParams.get('offre')||''))return '/jeu/possessions?vue=echanges&offre='+u.searchParams.get('offre')
     if(/^\/possessions\/q\/[A-Za-z0-9_-]{43}$/.test(u.pathname))return u.pathname
     if(u.pathname==='/jeu/rencontres'){
       const c=u.searchParams.get('code')||'',s=u.searchParams.get('sceau')||''

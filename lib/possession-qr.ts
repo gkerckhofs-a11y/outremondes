@@ -63,7 +63,7 @@ export async function possessionQrAction(db: Db, a: Actor, f: Fields) {
   requireThat(actor, 'personnage', 'Un personnage actif est nécessaire.')
   const id = uuid(f.possession).toLowerCase()
   const item = await one<Identity>(db, `SELECT id,owner,ownership_revision,identified,status
-    FROM possessions WHERE id=$1 AND owner=$2 FOR UPDATE`, [id, actor.id])
+    FROM possessions p WHERE id=$1 AND owner=$2 AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed')) FOR UPDATE`, [id, actor.id])
   requireThat(item, 'possession', 'Cette possession est indisponible.')
   const label = await one<Label>(db, `SELECT * FROM possession_qr_labels
     WHERE possession=$1 AND revoked_at IS NULL FOR UPDATE`, [id])

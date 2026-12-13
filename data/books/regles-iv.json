@@ -430,6 +430,30 @@
     [
       "p",
       "Mon Nexus V1 permet de présenter ou scanner un QR de personnage, d’identifier le destinataire et de virer volontairement une somme entière positive de crédits ou d’Aura sur les registres existants, sans frais de transfert. Une demande de paiement distincte peut être acceptée ou refusée ; elle expire après vingt-quatre heures et ne prélève rien sans confirmation du payeur. Les soldes et réservations restent contrôlés par le serveur. Le QR n’est ni un mandat, ni un moyen d’accéder aux informations privées du personnage."
+    ],
+    [
+      "h",
+      "Les Comptoirs de l’Imperium · projet V6.0"
+    ],
+    [
+      "p",
+      "Le commerce des possessions personnelles est distinct de la bourse des matières stratégiques. Le Comptoir impérial ne dispose que de stocks limités autorisés et paramétrés par la Régie ; il n’injecte pas automatiquement de nouvelles marchandises. Les prix de référence sont indicatifs. Les prix entre personnages sont libres. Les transactions sont exclusivement en crédits de jeu ; aucun taux officiel ne convertit les crédits en Aura."
+    ],
+    [
+      "p",
+      "Lorsqu’une offre est ouverte, l’acheteur confirme le bien, la quantité et le total. La vente enregistre le débit et l’attribution de la possession dans une seule transaction. Une offre modifiée ou épuisée exige une nouvelle confirmation. Les codes QR ouvrent une fiche ou une offre ; ils n’autorisent aucun prélèvement automatique. Les enchères et échanges personnels suivent les registres existants."
+    ],
+    [
+      "p",
+      "Lorsque les modules V6.0 ont été ouverts après recette, le négociant peut créer une enseigne pour cinq crédits, sans entretien obligatoire. Une compagnie réunit au moins deux associés qui acceptent les statuts, les parts et les apports ; la trésorerie est séparée. Les votes sont pondérés par les parts, à la majorité stricte du capital, sans Aura. Les commandes personnelles réservent les crédits avant livraison, les dépôts-ventes appliquent la commission convenue, les concessions temporaires peuvent fixer un droit de prospection. Les prêts personnels sont consentis, versés et remboursés selon l’accord, sans solde négatif. Les dernières volontés sont privées et révisables de son vivant ; après décès reconnu, la Régie vérifie les droits et les engagements et le bénéficiaire consent au legs. Pas de taxe commerciale au lancement ; aucune transmission d’Aura, de titre ou de mandat au décès. Les fonctionnalités non encore ouvertes restent soumises à recette."
+    ],
+    [
+      "p",
+      "Le patrimoine matériel d’une compagnie est distinct de celui de ses associés : un lot entier apporté ou acquis est réservé et inscrit au registre collectif, sans créer une seconde possession. La vente verse son prix à la trésorerie collective. La cession de parts est consentie et n’emporte pas transmission de mandat ; aucune cession pendant un scrutin ouvert. Une dissolution votée à la majorité stricte ne peut être exécutée tant que biens, offres et scrutins restent ouverts ; la trésorerie restante est distribuée selon les parts."
+    ],
+    [
+      "p",
+      "Une concession temporaire peut prévoir une exclusivité et une quote-part de récolte. Dans le barème d’essai, celle-ci est comprise entre zéro et quatre-vingt-dix-neuf pour cent, arrondie à l’unité inférieure sur chaque lot et inscrite au nom du mandataire concédant pour le compte de la Maison. Les droits existants et les expéditions en cours doivent être préservés avant une exclusivité. Aucun prélèvement ne crée de matière nouvelle. Une compagnie peut également commander des lots sur plusieurs cycles en réservant leur prix dans sa propre trésorerie. La direction ou le mandat d’achats signe la commande ; le fournisseur extérieur accepte puis livre. Les prêts et emprunts collectifs avec un personnage extérieur sont proposés par la direction ou le trésorier et n’engagent pas les comptes personnels des associés. Aucun partage de bénéfices tant qu’un emprunt collectif est dû ; aucune dissolution tant que les engagements restent ouverts. Les parties peuvent saisir la Régie dans le registre confidentiel des litiges. Une saisine ne suspend pas les engagements ; une décision motivée peut clore un contrat et restituer ses réserves, constater une remise de dette sans la confondre avec un paiement, ou réviser une concession. Toute écriture respecte les soldes et les actes reconnus."
     ]
   ]
 }
