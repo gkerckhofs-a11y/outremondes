@@ -1,4 +1,5 @@
 import { publicWorlds } from './atlas'
+import {businessEnabled} from './comptoirs-business-rules'
 import { allowed, audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { authority, economyTest } from './economy-ledger'
 import { explorationComponent, listExplorationComponents } from './possessions'
@@ -42,8 +43,8 @@ const latestPublication = `JOIN LATERAL (
 const permission = {
   know: `EXISTS(SELECT 1 FROM exploration_site_access a WHERE a.site=s.id AND a.person=p.id
     AND a.kind='knowledge' AND a.revoked_at IS NULL)`,
-  enter: `EXISTS(SELECT 1 FROM exploration_site_access a WHERE a.site=s.id AND a.person=p.id
-    AND a.kind='permit' AND a.revoked_at IS NULL AND a.issuer_house=w.controller)`,
+  enter: `(EXISTS(SELECT 1 FROM exploration_site_access a WHERE a.site=s.id AND a.person=p.id
+    AND a.kind='permit' AND a.revoked_at IS NULL AND a.issuer_house=w.controller)${businessEnabled()?` OR EXISTS(SELECT 1 FROM comptoir_concessions c WHERE c.site=s.id AND c.explorer=p.id AND c.state='active' AND c.valid_until>statement_timestamp() AND c.house=w.controller AND c.house=w.holder)`:''})`,
 }
 
 export async function listExplorationSites(db: Db, actor: Actor, world?: string) {

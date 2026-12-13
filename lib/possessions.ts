@@ -504,3 +504,15 @@ export async function consumeComptoirPreparation(db:Db,ref:string,itemId:string,
  await recordMovement(db,'consume',{ref,item:item.id,owner,quantity:1,from:owner,note:'Préparation utilisée depuis Mon Nexus'})
  return c.number
 }
+
+// A legacy may move only an existing, whole, free lot after recognized death.
+// All ordinary transfers still require two active characters.
+export async function transferEstatePossession(db:Db,a:Actor,input:{ref:string;item:string;owner:string;recipient:string;reason:string}){
+ await permit(db,a,'régie')
+ const item=await lockItem(db,input.item)
+ requireThat(await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[input.owner])&&await one(db,'SELECT 1 FROM pro_players WHERE id=$1',[input.recipient]),'succession-personnage','Décès reconnu et héritier actif requis.')
+ requireThat(item.owner===input.owner&&eligible(item)&&item.reserved===0&&input.recipient!==input.owner,'succession-bien','Ce lot est indisponible, réservé ou incessible.')
+ await db.query('UPDATE possessions SET owner=$2,ownership_revision=ownership_revision+1 WHERE id=$1',[item.id,input.recipient])
+ await recordMovement(db,'transfer',{ref:input.ref,item:item.id,owner:item.owner,quantity:item.quantity,received:item.id,from:item.owner,target:input.recipient,note:'Legs reconnu · '+input.reason})
+ return item.id
+}

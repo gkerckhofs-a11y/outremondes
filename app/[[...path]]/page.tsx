@@ -67,6 +67,7 @@ import { DeathOffice } from '../../ui/aura-death'
 import { NexusOffice } from '../../ui/mon-nexus'
 import { Comptoirs,ComptoirOffice } from '../../ui/comptoirs'
 import { BusinessPage } from '../../ui/comptoirs-business'
+import { EstateOffice } from '../../ui/comptoirs-patrimoine'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
@@ -248,6 +249,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
         if(id==='nexus-v1' && !third)return <NexusOffice a={privatePage()}/>
         if(id==='comptoirs-imperium' && !third)return <ComptoirOffice a={privatePage()} q={q}/>
+        if(id==='comptoirs-affaires' && !third)return <EstateOffice a={privatePage()}/>
         if(id==='casting' && !third)return <CastingOffice a={privatePage()} q={q}/>
         if(id==='actualite') return <EditorialOffice a={privatePage()}/>
         if(id==='abonnements') return <PremiumOffice a={privatePage()} q={q}/>

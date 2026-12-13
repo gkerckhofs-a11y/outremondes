@@ -2,6 +2,7 @@ import { installComplaintes } from '../lib/complaintes'
 import { expireChoices } from '../lib/reservations'
 import { settleNexus } from '../lib/nexus'
 import { expireCommerce } from '../lib/comptoirs-contracts'
+import { markOverdueLoans } from '../lib/comptoirs-patrimoine'
 import { migrate, seed, staff } from '../lib/setup'
 import { historicalReferences } from '../lib/history'
 import { checkCampaign, pool, transaction } from '../lib/db'
@@ -15,6 +16,7 @@ try {
       await checkCampaign()
       await transaction(async (db) => {
         console.log(await expireCommerce(db), 'contrats ou dépôts-ventes échus réconciliés.')
+        console.log(await markOverdueLoans(db), 'prêts en défaut enregistrés.')
         console.log(await settleNexus(db), 'minutes de stase réconciliées.')
         console.log(await expireChoices(db), 'réservations échues libérées.')
         if (await economyTest(db)) {

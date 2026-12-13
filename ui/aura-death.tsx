@@ -1,4 +1,5 @@
 import { MajorAchievementOffice } from './major-achievements'
+import {businessEnabled,businessOfficePath} from '../lib/comptoirs-business-rules'
 import { auraEnabled } from '../lib/aura'
 import { pendingDeathRequests } from '../lib/aura-death'
 import { auraOffice } from '../lib/aura-office'
@@ -14,7 +15,7 @@ export async function DeathOffice({a,q={}}:{a:Actor;q?:Search}) {
   const [requests,overview]=await Promise.all([pendingDeathRequests(db,a),auraOffice(db,a)])
   const grants = await economyTest(db)
   return <Page title="Décès et Nexus" kicker="Régie de l’Imperium">
-    <p><a href="/regie">Retour à la Régie</a></p>
+    <p><a href="/regie">Retour à la Régie</a>{businessEnabled()&&<> · <a href={businessOfficePath}>Successions et testaments</a></>}</p>
     {grants && <p><a href="/regie/nexus?vue=attribution#attribution">Attribuer de l’Aura</a></p>}
     {grants && q.vue==='attribution' && <RpAuraGrants a={a} q={q}/>}
     <Panel title="Circulation de l’Aura · registre privé">

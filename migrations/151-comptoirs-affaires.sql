@@ -21,6 +21,7 @@ CREATE TABLE comptoir_companies (
  founder uuid NOT NULL REFERENCES people(id),
  name text NOT NULL CHECK(length(btrim(name)) BETWEEN 1 AND 100),
  statutes text NOT NULL CHECK(length(btrim(statutes))>=10),
+ revision integer NOT NULL DEFAULT 1 CHECK(revision>0),
  state text NOT NULL DEFAULT 'draft' CHECK(state IN ('draft','active','cancelled')),
  created_at timestamptz NOT NULL DEFAULT statement_timestamp()
 );

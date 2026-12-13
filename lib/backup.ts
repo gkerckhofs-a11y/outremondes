@@ -123,6 +123,7 @@ const individualMigrations = {
   '150-comptoirs-v60.sql': ['comptoir_v60_refs','comptoir_v60_terms','comptoir_v60_starters','comptoir_v60_receipts','comptoir_v60_stock_events','comptoir_v60_consumptions','comptoir_v60_rings'],
   '151-comptoirs-affaires.sql': ['comptoir_shops','comptoir_shop_offers','comptoir_companies','comptoir_company_members','comptoir_company_votes','comptoir_company_ballots','comptoir_business_receipts'],
   '152-comptoirs-contrats.sql': ['comptoir_supply_contracts','comptoir_supply_deliveries','comptoir_consignment','comptoir_knowledge_offers','comptoir_gazette'],
+  '153-comptoirs-patrimoine.sql': ['comptoir_concessions','comptoir_loans','comptoir_loan_payments','comptoir_testaments','comptoir_estates','comptoir_estate_acceptances','comptoir_estate_settlements'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

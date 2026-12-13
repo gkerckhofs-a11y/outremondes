@@ -3,6 +3,7 @@ import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type F
 import {available,economyTest,personalAccount,post,latestCycle,type Move} from './economy-ledger'
 import {visitor,profile,mayContact} from './professional'
 import {accountLegalStatus} from './legal-access'
+import {publicWorlds} from './atlas'
 import {requireIndividualModule} from './individual-modules'
 import {businessEnabled,companyWallet,distribute,strictMajority,shareTotal} from './comptoirs-business-rules'
 
@@ -44,7 +45,7 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
   if(op==='enseigne-creer'||op==='enseigne-modifier'){
    requireThat(p.profession==='NEGOCIANT','affaires-metier','Seul un négociant peut gérer une enseigne.')
    const name=field(f,'nom',100),description=field(f,'description',1800,false),motto=field(f,'devise',150,false),world=f.monde?.trim()||null
-   requireThat(!world||await one(db,'SELECT 1 FROM fiefs WHERE id=$1',[world]),'affaires-monde','Monde inconnu.')
+   requireThat(!world||(await publicWorlds(db,world)).length,'affaires-monde','Monde inconnu.')
    const old=await one(db,'SELECT * FROM comptoir_shops WHERE owner=$1 FOR UPDATE',[p.id])
    if(op==='enseigne-creer'){
     requireThat(!old,'affaires-enseigne','Vous disposez déjà d’une enseigne.')
@@ -83,10 +84,11 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
    requireThat(!await member(db,company,other.id),'affaires-associe','Ce personnage est déjà invité.')
    await db.query('UPDATE comptoir_company_members SET shares=shares-$3 WHERE company=$1 AND person=$2',[company,p.id,shares])
    await db.query('INSERT INTO comptoir_company_members(company,person,shares,capital) VALUES($1,$2,$3,$4)',[company,other.id,shares,capital])
+   await db.query('UPDATE comptoir_companies SET revision=revision+1 WHERE id=$1',[company])
    await notify(db,other.account,'Une proposition de compagnie commerciale vous attend.');return
   }
   if(op==='compagnie-consentir'){
-   requireThat(c.state==='draft'&&f.choix==='oui','affaires-compagnie','Cette proposition n’est plus ouverte.')
+   requireThat(c.state==='draft'&&c.revision===businessNumber(f.revision,1,2147483647)&&f.choix==='oui','affaires-compagnie','Cette proposition n’est plus ouverte.')
    await db.query('UPDATE comptoir_company_members SET consent=true WHERE company=$1 AND person=$2',[company,p.id]);return
   }
   if(op==='compagnie-annuler'){
@@ -149,7 +151,7 @@ export async function businessDesk(db:Db,a:Actor){
   rows(db,"SELECT t.id,t.item_name,t.units,t.credits,l.shop FROM possession_trades t LEFT JOIN comptoir_shop_offers l ON l.offer=t.id WHERE t.sender=$1 AND t.visibility='publique' AND t.state='ouverte' AND t.mode='vente' AND t.expires_at>statement_timestamp()",[p.id]),
   rows(db,'SELECT c.*,m.shares,m.role,m.consent,m.capital FROM comptoir_companies c JOIN comptoir_company_members m ON m.company=c.id WHERE m.person=$1 ORDER BY c.created_at DESC',[p.id]),
   rows<{id:string;name:string}>(db,"SELECT id,name FROM pro_players pr WHERE id<>$1 AND (published OR house=$2) AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$3 AND b.contact=pr.account) OR (b.contact=$3 AND b.owner=pr.account)) ORDER BY name",[p.id,p.house,a.id]),
-  rows<{id:string;name:string}>(db,'SELECT id,name FROM fiefs ORDER BY name'),
+  publicWorlds(db),
   available(db,personalAccount(p.id),'C')
  ])
  const collective=await Promise.all(companies.map(async c=>({...c,roster:await members(db,c.id),balance:await available(db,companyWallet(c.id),'C'),votes:await rows(db,"SELECT v.*,coalesce(sum(b.shares) FILTER(WHERE b.choice),0) yes,coalesce(sum(b.shares) FILTER(WHERE NOT b.choice),0) no,bool_or(b.voter=$2) voted,v.expires_at>clock_timestamp() live FROM comptoir_company_votes v LEFT JOIN comptoir_company_ballots b ON b.proposal=v.id WHERE v.company=$1 GROUP BY v.id ORDER BY v.created_at DESC LIMIT 50",[c.id,p.id])})))

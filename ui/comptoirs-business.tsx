@@ -4,11 +4,12 @@ import {qrDrawing} from '../lib/encounter-qr'
 import {pool,type Actor} from '../lib/db'
 import {businessDesk,businessOpen} from '../lib/comptoirs-business'
 import {contractsDesk} from '../lib/comptoirs-contracts'
+import {PatrimoinePanels} from './comptoirs-patrimoine'
 import {businessPath,splitCommission} from '../lib/comptoirs-business-rules'
 import {comptoirPath} from '../lib/comptoirs-rules'
 import {Area,Btn,Empty,Form,Input,Page,Panel,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
-const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale']] as const
+const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions']] as const
 const href=(view:string)=>businessPath+'?vue='+view
 const confirmation=(label='Je confirme cette opération.')=><label className="check"><input name="confirmation" value="oui" type="checkbox" required/>{label}</label>
 const values=(operation:string,extra:Record<string,string|number>={})=>({operation,reference:randomUUID(),...extra})
@@ -32,7 +33,7 @@ function Companies({d}:{d:Desk}){
   <Panel title="Mes compagnies">{!d.companies.length&&<Empty>Aucune compagnie inscrite.</Empty>}{d.companies.map(c=><article className="article" key={c.id}><h3>{c.name}</h3><p>{c.state==='draft'?'En constitution':c.state==='active'?'Active':'Annulée'} · {percent(c.shares)} des parts · {c.role}</p><p className="prose">{c.statutes}</p><p>Trésorerie collective : <strong>{c.balance} C</strong> · apports prévus et votes en parts, sans Aura.</p>
    <ul>{c.roster.map(m=><li key={m.person}>{m.name} · {percent(m.shares)} · apport initial {m.capital} C · {m.role} · {m.consent?'Consentement donné':'En attente'}</li>)}</ul>
    {c.state==='draft'&&<>
-    {!c.consent&&<Action op="compagnie-consentir" view="affaires" extra={{compagnie:c.id,choix:'oui'}} label="Accepter les statuts, mes parts et mon apport"><p>Votre apport sera débité uniquement à l’ouverture si le solde de tous le permet.</p></Action>}
+    {!c.consent&&<Action op="compagnie-consentir" view="affaires" extra={{compagnie:c.id,choix:'oui',revision:c.revision}} label="Accepter les statuts, mes parts et mon apport"><p>Votre apport sera débité uniquement à l’ouverture si le solde de tous le permet.</p></Action>}
     {c.founder===d.p.id&&<>
      {d.contacts.filter(x=>!c.roster.some(m=>m.person===x.id)).length>0&&!c.roster.some(m=>m.person!==d.p.id&&m.consent)&&c.shares>1&&<Action op="compagnie-inviter" view="affaires" extra={{compagnie:c.id}} label="Inviter un associé supplémentaire"><Select name="associe" label="Associé" items={choices(d.contacts.filter(x=>!c.roster.some(m=>m.person===x.id)))} required/><Input name="parts" label="Parts prélevées sur mes parts" type="number" required/><Input name="apport" label="Apport proposé (C)" type="number" value="0" required/></Action>}
      {c.roster.every(m=>m.consent)&&<Action op="compagnie-activer" view="affaires" extra={{compagnie:c.id}} label="Ouvrir et constituer le capital"/>}
@@ -111,5 +112,6 @@ export async function BusinessPage({a,q}:{a:Actor;q:Search}){
  {view==='depots'&&c&&<Deposits d={d} c={c} q={q}/>}
  {view==='savoirs'&&c&&<Knowledge d={d} c={c}/>}
  {view==='gazette'&&c&&<Gazette d={d} c={c}/>}
+ {['patrimoine','financement','concessions'].includes(view)&&<PatrimoinePanels a={a} view={view}/>}
  </Page>
 }
