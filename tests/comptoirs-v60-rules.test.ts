@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {comptoirArt,comptoirIllustration,comptoirModelIllustration} from '../lib/comptoirs-rules'
 import {comptoirCatalogue,comptoirRecipes,modelId,recipeId,forbiddenOrdinaryModel,totalPrice,restoredHealth,recipeCost} from '../lib/comptoirs-rules'
 test('Catalogue V6 : 50 identifiants stables, 23 composants, 27 fabrications',()=>{
  assert.equal(comptoirCatalogue.length,50)
@@ -30,4 +33,22 @@ test('Paiement borné et soin strictement hors stase',()=>{
  assert.equal(restoredHealth(0,17),null)
  assert.equal(restoredHealth(3,16),null)
  assert.equal(restoredHealth(1,26),null)
+})
+
+test('Les illustrations fondatrices sont des WebP réels, uniques, rattachés aux références existantes',()=>{
+ const paths=Object.entries(comptoirArt)
+ assert.ok(paths.length>0&&paths.length<=comptoirCatalogue.length)
+ assert.equal(new Set(paths.map(([,src])=>src)).size,paths.length)
+ for(const [key,src] of paths){
+  const n=Number(key)
+  assert.ok(comptoirCatalogue.some(x=>x.number===n))
+  assert.match(src,new RegExp('^/art/comptoirs/'+String(n).padStart(2,'0')+'-[a-z0-9-]+[.]webp$'))
+  const bytes=readFileSync(join(process.cwd(),'public',src))
+  assert.equal(bytes.toString('ascii',0,4),'RIFF')
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
+  assert.ok(bytes.length<400000)
+  assert.equal(comptoirModelIllustration(modelId(n)),src)
+ }
+ for(const o of comptoirCatalogue)assert.equal(comptoirIllustration(o.number),comptoirModelIllustration(modelId(o.number)))
+ assert.equal(comptoirModelIllustration('00000000-0000-4000-8000-000000000000'),null)
 })

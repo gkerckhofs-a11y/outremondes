@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { economyTest } from './economy-ledger'
 import { requireIndividualModule } from './individual-modules'
-import { forbiddenOrdinaryModel, itemByModel, modelId } from './comptoirs-rules'
+import { forbiddenOrdinaryModel, itemByModel, modelId, comptoirModelIllustration } from './comptoirs-rules'
 
 export const possessionCategories = {
   'composant-biologique': 'Composants biologiques',
@@ -109,7 +109,7 @@ function view(item: PossessionRow): PossessionView {
     provenance: known ? item.provenance : null,
     creator: known ? item.creator_name : null,
     signature:known&&item.mark_title&&item.mark_maker&&item.mark_signed?{title:item.mark_title,dedication:item.mark_dedication||'',maker:item.mark_maker,commissioner:item.mark_commissioner,signedAt:item.mark_signed.toISOString()}:null,
-    illustration: known ? item.illustration : null,
+    illustration: known ? (item.illustration || comptoirModelIllustration(item.model)) : null,
     estimate: known && item.estimate !== null
       ? { amount: item.estimate, source: item.estimate_source, asOf: item.estimate_date.toISOString() } : null,
     lastPrice: known && item.last_price !== null

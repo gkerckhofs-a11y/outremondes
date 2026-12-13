@@ -8,7 +8,7 @@ import {businessEnabled,businessPath} from '../lib/comptoirs-business-rules'
 import {businessOverview} from '../lib/comptoirs-business'
 import {ExceptionalPanels} from './comptoirs-exceptionnels'
 import {Observatory} from './comptoirs-observatoire'
-import {comptoirCatalogue,comptoirRecipes,comptoirPath,comptoirOfficePath,itemByNumber,itemByModel,recipeId,restoredHealth} from '../lib/comptoirs-rules'
+import {comptoirCatalogue,comptoirRecipes,comptoirPath,comptoirOfficePath,itemByNumber,itemByModel,recipeId,restoredHealth,comptoirIllustration} from '../lib/comptoirs-rules'
 import {Btn,Empty,Form,Input,Area,Page,Panel,Select,type Search,type R} from './shared'
 const categories=[['equipement','Armurerie et instruments'],['prestige','Prestige'],['preparation','Grand Grimoire'],['composant-biologique','Herbier des Mondes'],['composant-mineral','Matières de l’Imperium']]
 const categoryName=(c:string)=>categories.find(([key])=>key===c)?.[1]??c
@@ -21,7 +21,8 @@ function Qr({number}:{number:number}){
  return <details className="record"><summary>QR de la référence · GN</summary><figure className="comptoir-qr"><svg role="img" aria-label="QR vers la fiche commerciale" viewBox={'0 0 '+qr.size+' '+qr.size} width="150" height="150"><rect fill="white" width={qr.size} height={qr.size}/><path fill="black" d={qr.path}/></svg><figcaption>Consultez le stock et le prix en vigueur avant toute confirmation.</figcaption></figure></details>
 }
 function ItemArt({item,stock}:{item:typeof comptoirCatalogue[number];stock?:R}){
- return stock?.illustration?<img className="comptoir-art" alt={item.name} src={stock.illustration} loading="lazy"/>:<div className="comptoir-art comptoir-placeholder"><span aria-hidden="true">✧</span><small>Illustration à intégrer</small></div>
+ const src=stock?.illustration||comptoirIllustration(item.number)
+ return src?<img className="comptoir-art" alt={item.name} src={src} width={1000} height={1000} loading="lazy" decoding="async"/>:<div className="comptoir-art comptoir-placeholder"><span aria-hidden="true">✧</span><small>Illustration à intégrer</small></div>
 }
 export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  const db=pool()
@@ -72,7 +73,7 @@ export async function ComptoirOffice({a,q}:{a:Actor;q:Search}){
  const business=businessEnabled()?await businessOverview(db,a):null
  return <Page title="Régie des Comptoirs" kicker="Observatoire économique V6.0">
    <nav className="subnav"><a href="/regie">Régie</a><a href={comptoirPath}>Boutique</a><a href="/regie/possessions">Modèles et illustrations</a><a href="/regie/ateliers">Recettes et transmissions</a><a href="/regie/exploration">Sites de récolte</a>{businessEnabled()&&<a href={comptoirOfficePath+'?vue=observatoire'}>Observatoire par cycle</a>}</nav>
-   <Panel title="Référentiels fondateurs"><p>{d.stock.length}/50 références importées. Import explicite, sans création d’objet, de crédit ni de stock. Les homonymes existants exigent un rapprochement avant import.</p><Form action="comptoirs-v60" back={comptoirOfficePath} values={values('importer')}>{confirm('Je confirme l’import du catalogue et des plans fondateurs dans les registres existants.')}<Btn>Importer les références</Btn></Form></Panel>
+   <Panel title="Référentiels fondateurs"><p>{comptoirCatalogue.filter(x=>d.stock.find(r=>r.number===x.number)?.illustration||comptoirIllustration(x.number)).length}/{comptoirCatalogue.length} références illustrées.</p><p>{d.stock.length}/50 références importées. Import explicite, sans création d’objet, de crédit ni de stock. Les homonymes existants exigent un rapprochement avant import.</p><Form action="comptoirs-v60" back={comptoirOfficePath} values={values('importer')}>{confirm('Je confirme l’import du catalogue et des plans fondateurs dans les registres existants.')}<Btn>Importer les références</Btn></Form></Panel>
    <Panel title="Observatoire · Comptoir impérial"><div className="nexus-stat-grid"><article><h3>Transactions</h3><strong>{d.summary?.transactions??0}</strong></article><article><h3>Crédits encaissés</h3><strong>{d.summary?.credits??0} C</strong></article><article><h3>Unités vendues</h3><strong>{d.summary?.units??0}</strong></article><article><h3>Fabrications achevées</h3><strong>{d.produced}</strong></article></div><p>Les ventes privées, compagnies et contrats ne sont pas inclus dans cet agrégat.</p></Panel>
    {business&&q.vue==='observatoire'&&<Observatory a={a} cycle={q.cycle}/>}
    {business&&<Panel title="Observatoire · Commerce des joueurs"><p>{business.shops} enseigne(s) · {business.companies} compagnie(s) active(s) · {business.trades} échanges personnels conclus · {business.volume} C échangés dans le registre existant.</p><a href={businessPath+'?vue=gazette'}>Gazette commerciale</a> · <a href="/regie/comptoirs-creations">Inventions et recettes nouvelles</a> · <a href="/regie/comptoirs-litiges">Litiges et arbitrages</a></Panel>}
@@ -80,7 +81,7 @@ export async function ComptoirOffice({a,q}:{a:Actor;q:Search}){
     <p>Suggestion de départ : {c.suggestedStock} unités, {c.price} C. Validez le barème réel ; aucun réassort automatique.</p>
     <Form action="comptoirs-v60" back={comptoirOfficePath} values={values('stock',{numero:n,revision:selected.revision})}><Input name="stock" type="number" label="Stock total disponible" value={String(selected.stock)} required/><Input name="prix" type="number" label="Prix par unité (C)" value={String(selected.price)} required/><Select name="vente" label="Autoriser la vente" items={ [['non','Fermée'],['oui','Ouverte']] } value={selected.selling?'oui':'non'} required/><Area name="motif" label="Motif de la modification" required/><Btn>Enregistrer avec trace</Btn></Form>
    </Panel>}
-   <Panel title="Stocks et tarifs"><ul className="comptoir-register">{d.stock.map(r=>{const o=itemByNumber(r.number)!,sale=d.sales.find(x=>x.reference===r.number);return <li key={r.number}><span>Nº {r.number} · <strong>{o.name}</strong> · {r.price} C · {r.stock} en stock · {sale?.units??0} vendue(s)</span>{o.deferred||o.exceptional?<small>Hors vente ordinaire</small>:<a href={comptoirOfficePath+'?numero='+r.number}>Modifier</a>}</li>})}</ul></Panel>
+   <Panel title="Stocks et tarifs"><ul className="comptoir-register">{d.stock.map(r=>{const o=itemByNumber(r.number)!,sale=d.sales.find(x=>x.reference===r.number);return <li key={r.number}><span>Nº {r.number} · <strong>{o.name}</strong> · {r.price} C · {r.stock} en stock · {sale?.units??0} vendue(s) · {r.illustration||comptoirIllustration(r.number)?'Illustrée':'Illustration manquante'}</span>{o.deferred||o.exceptional?<small>Hors vente ordinaire</small>:<a href={comptoirOfficePath+'?numero='+r.number}>Modifier</a>}</li>})}</ul></Panel>
    {businessEnabled()?<ExceptionalPanels a={a} staff/>:<Panel title="Les trois anneaux fondateurs"><p>Registre exceptionnel fermé.</p><ul>{d.rings.map(r=><li key={r.slot}>Nº {r.slot} · {r.channel} · {r.item?'Exemplaire enregistré':'Non attribué'}</li>)}</ul></Panel>}
  </Page>
 }

@@ -7,7 +7,7 @@ import {requireIndividualModule,individualModule} from './individual-modules'
 import {consumeComptoirPreparation,listPossessions,mintComptoirPurchase} from './possessions'
 import {settleNexus,vital} from './nexus'
 import {nexusEnabled} from './nexus-rules'
-import {comptoirCatalogue,comptoirRecipes,comptoirEnabled,comptoirProductionEnabled,itemByNumber,itemByModel,modelId,recipeId,totalPrice,restoredHealth} from './comptoirs-rules'
+import {comptoirCatalogue,comptoirRecipes,comptoirEnabled,comptoirProductionEnabled,itemByNumber,itemByModel,modelId,recipeId,totalPrice,restoredHealth,comptoirIllustration} from './comptoirs-rules'
 import {visitor} from './professional'
 const uuidPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const uuid=(x:string)=>{requireThat(uuidPattern.test(x||''),'comptoir-ref','Référence invalide.');return x.toLowerCase()}
@@ -31,9 +31,9 @@ async function install(db:Db,a:Actor){
   requireThat(!await one(db,"SELECT 1 FROM possession_model_versions WHERE lower(name)=lower($1) AND model<>$2 LIMIT 1",[c.name,id]),'comptoir-import','Modèle homonyme à rapprocher dans le registre : '+c.name)
   requireThat(!await one(db,'SELECT 1 FROM possession_models WHERE id=$1',[id]),'comptoir-import','Identifiant de modèle déjà utilisé : '+c.name)
   await db.query('INSERT INTO possession_models(id,created_by) VALUES($1,$2)',[id,a.id])
-  await db.query(`INSERT INTO possession_model_versions(model,version,name,category,description,rarity,stackable,legal_status,transferable,effects,published_at)
-    VALUES($1,1,$2,$3,$4,$5,$6,$7,$8,$9,statement_timestamp())`,
-    [id,c.name,c.category,c.effect+(c.provenance?' Provenance proposée : '+c.provenance+'.':''),c.rarity,c.stackable,c.deferred?'restreint':'licite',!c.deferred,c.effect])
+  await db.query(`INSERT INTO possession_model_versions(model,version,name,category,description,rarity,stackable,legal_status,transferable,effects,illustration,published_at)
+    VALUES($1,1,$2,$3,$4,$5,$6,$7,$8,$9,$10,statement_timestamp())`,
+    [id,c.name,c.category,c.effect+(c.provenance?' Provenance proposée : '+c.provenance+'.':''),c.rarity,c.stackable,c.deferred?'restreint':'licite',!c.deferred,c.effect,comptoirIllustration(c.number)])
   await db.query('INSERT INTO comptoir_v60_refs(number,model,version,price) VALUES($1,$2,1,$3)',[c.number,id,c.price])
  }
  for(const r of comptoirRecipes){
