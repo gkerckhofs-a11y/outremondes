@@ -69,6 +69,7 @@ import { Comptoirs,ComptoirOffice } from '../../ui/comptoirs'
 import { BusinessPage } from '../../ui/comptoirs-business'
 import { EstateOffice } from '../../ui/comptoirs-patrimoine'
 import { InventionOffice } from '../../ui/comptoirs-creations'
+import {businessEnabled} from '../../lib/comptoirs-business-rules'
 import { RpAgendaPage, RpProposalPage, RpRegiePage } from '../../ui/rp-events'
 import { Form, Btn, Page, Panel, type Search } from '../../ui/shared'
 type Props = {
@@ -326,7 +327,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'conditions':
       case 'securite':
         if (legalRecipe() && (route==='conditions' || route==='confidentialite')) return <LegalDocument slug={route}/>
-        return <Info path={route} />
+        return <Info path={route} commercialDesk={Boolean(route==='gazette'&&a&&businessEnabled()&&await economyTest(pool())&&await member(pool(),a.id))} />
       default:
         notFound()
     }

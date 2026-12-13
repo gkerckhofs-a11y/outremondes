@@ -812,7 +812,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     </Page>
   )
 }
-export async function Info({ path, encounterDesk = false }: { path: string; encounterDesk?: boolean }) {
+export async function Info({ path, encounterDesk = false, commercialDesk=false }: { path: string; encounterDesk?: boolean; commercialDesk?: boolean }) {
   const titles: Record<string, string> = {
     gazette: 'La Gazette impériale',
     rencontres: 'Les rencontres',
@@ -838,6 +838,7 @@ export async function Info({ path, encounterDesk = false }: { path: string; enco
   )
   return (
     <Page title={title}>
+      {commercialDesk&&path==='gazette'&&<Panel title="Gazette commerciale"><p>Les annonces et recherches de fournisseurs des personnages sont accessibles dans les Comptoirs.</p><a href="/jeu/comptoirs-affaires?vue=gazette">Lire la Gazette commerciale</a></Panel>}
       {encounterDesk && <nav className="player-local" aria-label="Rencontres en jeu"><a href="/jeu/rencontres">Calendrier et inscriptions</a><a href="/jeu/politique?vue=saison">Mes invitations</a></nav>}
       <Panel>
         {text[path] && <p>{text[path]}</p>}
