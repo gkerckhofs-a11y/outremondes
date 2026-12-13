@@ -4,6 +4,7 @@ import {available,economyTest,personalAccount,post,latestCycle,type Move} from '
 import {visitor,profile,mayContact} from './professional'
 import {accountLegalStatus} from './legal-access'
 import {publicWorlds} from './atlas'
+import {assertLiquidatable,expireCollective} from './comptoirs-collective'
 import {requireIndividualModule} from './individual-modules'
 import {businessEnabled,companyWallet,distribute,strictMajority,shareTotal} from './comptoirs-business-rules'
 
@@ -40,6 +41,7 @@ const member=(db:Db,company:string,p:string)=>one(db,'SELECT * FROM comptoir_com
 const members=(db:Db,company:string)=>rows<{person:string;shares:number;capital:number;role:string;consent:boolean;name:string}>(db,"SELECT m.*,coalesce(p.sheet->>'nom','Personnage') name FROM comptoir_company_members m JOIN people p ON p.id=m.person WHERE company=$1 ORDER BY m.person",[company])
 export async function businessAction(db:Db,a:Actor,f:Fields){
  const p=await businessPerson(db,a),op=f.operation
+ await expireCollective(db)
  await businessOnce(db,a,f,async id=>{
   requireThat(f.confirmation==='oui','affaires-confirmation','Confirmez cette opération commerciale.')
   if(op==='enseigne-creer'||op==='enseigne-modifier'){
@@ -110,9 +112,10 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
   }
   if(op==='compagnie-proposition'){
    const kind=f.type
-   requireThat(['distribution','mandat'].includes(kind),'affaires-vote','Type de décision inconnu.')
+   requireThat(['distribution','mandat','dissolution'].includes(kind),'affaires-vote','Type de décision inconnu.')
    const amount=kind==='distribution'?businessNumber(f.montant):0,nominee=kind==='mandat'?businessUuid(f.associe):null,role=kind==='mandat'?f.role:null
-   requireThat(kind==='distribution'||nominee&&await member(db,company,nominee)&&['directeur','trésorier','achats','ventes','associé'].includes(role||''),'affaires-mandat','Mandat ou associé invalide.')
+   requireThat(kind==='distribution'||kind==='dissolution'||nominee&&await member(db,company,nominee)&&['directeur','trésorier','achats','ventes','associé'].includes(role||''),'affaires-mandat','Mandat ou associé invalide.')
+   if(kind==='dissolution')await assertLiquidatable(db,company)
    if(kind==='distribution')requireThat(await available(db,companyWallet(company),'C')>=amount,'affaires-solde','Trésorerie insuffisante.')
    await db.query("INSERT INTO comptoir_company_votes(id,company,proposer,kind,amount,nominee,role,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp()+interval '7 days')",[id,company,p.id,kind,amount,nominee,role]);return
   }
@@ -130,8 +133,17 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
      const allocation=distribute(proposal.amount,roster)
      // Insufficient treasury rolls back this vote and distribution, never creates negative credits.
      await businessMove(db,a,id,'Distribution votée par les associés',allocation.filter(x=>x.units>0).map(x=>({asset:'C',units:x.units,from:companyWallet(company),to:personalAccount(x.person)})),{company,vote})
+    }else if(proposal.kind==='dissolution'){
+     await assertLiquidatable(db,company,vote)
+     const roster=await members(db,company)
+     for(const x of roster)requireThat(await profile(db,x.person),'affaires-succession','Traitez la succession avant liquidation.')
+     const balance=await available(db,companyWallet(company),'C')
+     requireThat(balance>=0&&balance<=1000000,'collectif-liquidation','Distribuez les fonds par tranches avant dissolution.')
+     if(balance){const allocation=distribute(balance,roster);await businessMove(db,a,id,'Liquidation votée de la compagnie',allocation.filter(x=>x.units>0).map(x=>({asset:'C',units:x.units,from:companyWallet(company),to:personalAccount(x.person)})),{company,vote})}
+     await db.query("UPDATE comptoir_companies SET state='dissolved',revision=revision+1 WHERE id=$1",[company])
     }else{
      if(proposal.role==='directeur')await db.query("UPDATE comptoir_company_members SET role='associé' WHERE company=$1 AND role='directeur'",[company])
+     requireThat(proposal.role==='directeur'||!await one(db,"SELECT 1 FROM comptoir_company_members WHERE company=$1 AND person=$2 AND role='directeur'",[company,proposal.nominee]),'affaires-mandat','Nommez un nouveau directeur avant de retirer ce mandat.')
      await db.query('UPDATE comptoir_company_members SET role=$3 WHERE company=$1 AND person=$2',[company,proposal.nominee,proposal.role])
     }
     await db.query("UPDATE comptoir_company_votes SET state='adopted' WHERE id=$1",[vote])

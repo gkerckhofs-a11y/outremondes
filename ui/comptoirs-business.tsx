@@ -5,11 +5,12 @@ import {pool,type Actor} from '../lib/db'
 import {businessDesk,businessOpen} from '../lib/comptoirs-business'
 import {contractsDesk} from '../lib/comptoirs-contracts'
 import {PatrimoinePanels} from './comptoirs-patrimoine'
+import {CollectivePanels} from './comptoirs-collective'
 import {businessPath,splitCommission} from '../lib/comptoirs-business-rules'
 import {comptoirPath} from '../lib/comptoirs-rules'
 import {Area,Btn,Empty,Form,Input,Page,Panel,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
-const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions']] as const
+const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions'],['collectif','Biens et parts des compagnies']] as const
 const href=(view:string)=>businessPath+'?vue='+view
 const confirmation=(label='Je confirme cette opération.')=><label className="check"><input name="confirmation" value="oui" type="checkbox" required/>{label}</label>
 const values=(operation:string,extra:Record<string,string|number>={})=>({operation,reference:randomUUID(),...extra})
@@ -30,7 +31,7 @@ function Companies({d}:{d:Desk}){
   {d.p.profession==='NEGOCIANT'&&d.contacts.length>0&&<Panel title="Fonder une compagnie commerciale"><p>Deux associés au minimum. Les parts sont exprimées en centièmes de pourcentage (10 000 parts = 100 %). Aucun apport n’est débité avant l’accord de tous et l’ouverture de la compagnie.</p><Action op="compagnie-creer" view="affaires" label="Proposer la compagnie">
    <Input name="nom" label="Nom" required max={100}/><Area name="statuts" label="Statuts et engagements" required/><Select name="associe" label="Premier associé" items={choices(d.contacts)} required/><Input name="parts" label="Parts de l’associé (1–9 999)" type="number" value="5000" required/><Input name="apport" label="Mon apport initial en crédits" type="number" value="0" required/><Input name="apportAssocie" label="Apport proposé de l’associé" type="number" value="0" required/>
   </Action></Panel>}
-  <Panel title="Mes compagnies">{!d.companies.length&&<Empty>Aucune compagnie inscrite.</Empty>}{d.companies.map(c=><article className="article" key={c.id}><h3>{c.name}</h3><p>{c.state==='draft'?'En constitution':c.state==='active'?'Active':'Annulée'} · {percent(c.shares)} des parts · {c.role}</p><p className="prose">{c.statutes}</p><p>Trésorerie collective : <strong>{c.balance} C</strong> · apports prévus et votes en parts, sans Aura.</p>
+  <Panel title="Mes compagnies">{!d.companies.length&&<Empty>Aucune compagnie inscrite.</Empty>}{d.companies.map(c=><article className="article" key={c.id}><h3>{c.name}</h3><p>{c.state==='draft'?'En constitution':c.state==='active'?'Active':c.state==='dissolved'?'Dissoute':'Annulée'} · {percent(c.shares)} des parts · {c.role}</p><p className="prose">{c.statutes}</p><p>Trésorerie collective : <strong>{c.balance} C</strong> · apports prévus et votes en parts, sans Aura.</p>
    <ul>{c.roster.map(m=><li key={m.person}>{m.name} · {percent(m.shares)} · apport initial {m.capital} C · {m.role} · {m.consent?'Consentement donné':'En attente'}</li>)}</ul>
    {c.state==='draft'&&<>
     {!c.consent&&<Action op="compagnie-consentir" view="affaires" extra={{compagnie:c.id,choix:'oui',revision:c.revision}} label="Accepter les statuts, mes parts et mon apport"><p>Votre apport sera débité uniquement à l’ouverture si le solde de tous le permet.</p></Action>}
@@ -43,8 +44,10 @@ function Companies({d}:{d:Desk}){
    {c.state==='active'&&<>
     <Action op="compagnie-verser" view="affaires" extra={{compagnie:c.id}} label="Verser des crédits"><Input name="montant" label="Apport volontaire sans nouvelle part (C)" type="number" required/></Action>
     <Action op="compagnie-proposition" view="affaires" extra={{compagnie:c.id,type:'distribution'}} label="Proposer une distribution"><Input name="montant" label="Montant total à répartir (C)" type="number" required/></Action>
+    <p><a href={href('collectif')}>Patrimoine collectif, ventes et cessions de parts</a></p>
+    <Action op="compagnie-proposition" view="affaires" extra={{compagnie:c.id,type:'dissolution'}} label="Proposer la dissolution"><p>Les biens doivent être vendus et les engagements clos avant de répartir la trésorerie restante.</p></Action>
     <Action op="compagnie-proposition" view="affaires" extra={{compagnie:c.id,type:'mandat'}} label="Proposer un mandat"><Select name="associe" label="Associé" items={c.roster.map(m=>[m.person,m.name])} required/><Select name="role" label="Mandat" items={roles} required/></Action>
-    {c.votes.map(v=><div key={v.id} className="record"><strong>{v.kind==='distribution'?'Distribution de '+v.amount+' C':'Mandat '+v.role+' · '+(c.roster.find(m=>m.person===v.nominee)?.name||'Associé')}</strong><p>Pour : {percent(Number(v.yes))} · Contre : {percent(Number(v.no))} · {v.state==='open'?(v.live?'Ouvert':'Échu'):v.state}</p>{v.state==='open'&&v.live&&!v.voted&&<Action op="compagnie-vote" view="affaires" extra={{compagnie:c.id,vote:v.id}} label="Enregistrer mon vote"><Select name="choix" label="Vote" items={ [['oui','Pour'],['non','Contre']] } required/></Action>}</div>)}
+    {c.votes.map(v=><div key={v.id} className="record"><strong>{v.kind==='distribution'?'Distribution de '+v.amount+' C':v.kind==='dissolution'?'Dissolution et partage de la trésorerie':'Mandat '+v.role+' · '+(c.roster.find(m=>m.person===v.nominee)?.name||'Associé')}</strong><p>Pour : {percent(Number(v.yes))} · Contre : {percent(Number(v.no))} · {v.state==='open'?(v.live?'Ouvert':'Échu'):v.state}</p>{v.state==='open'&&v.live&&!v.voted&&<Action op="compagnie-vote" view="affaires" extra={{compagnie:c.id,vote:v.id}} label="Enregistrer mon vote"><Select name="choix" label="Vote" items={ [['oui','Pour'],['non','Contre']] } required/></Action>}</div>)}
    </>}
   </article>)}</Panel>
  </>
@@ -112,6 +115,7 @@ export async function BusinessPage({a,q}:{a:Actor;q:Search}){
  {view==='depots'&&c&&<Deposits d={d} c={c} q={q}/>}
  {view==='savoirs'&&c&&<Knowledge d={d} c={c}/>}
  {view==='gazette'&&c&&<Gazette d={d} c={c}/>}
+ {view==='collectif'&&<CollectivePanels a={a}/>}
  {['patrimoine','financement','concessions'].includes(view)&&<PatrimoinePanels a={a} view={view}/>}
  </Page>
 }

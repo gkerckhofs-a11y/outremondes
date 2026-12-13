@@ -92,7 +92,7 @@ async function will(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>,f
   const beneficiary=await activeCounterparty(db,p.id,uuid(f.beneficiaire))
   const kind=f.type as Legacy['kind'],target=kind==='credits'?null:uuid(f.bien),units=kind==='objet'?1:number(f.quantite,1,kind==='parts'?10000:1000000)
   if(kind==='objet'){
-   requireThat(await one(db,"SELECT 1 FROM possessions WHERE id=$1 AND owner=$2 AND status='active'",[target,p.id])&&!legacies.some(x=>x.kind==='objet'&&x.target===target),'testament-bien','Choisissez un bien détenu et non déjà légué.')
+   requireThat(await one(db,"SELECT 1 FROM possessions p WHERE id=$1 AND owner=$2 AND status='active' AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed'))",[target,p.id])&&!legacies.some(x=>x.kind==='objet'&&x.target===target),'testament-bien','Choisissez un bien détenu et non déjà légué.')
   }else if(kind==='parts'){
    const share=await one(db,"SELECT m.shares FROM comptoir_company_members m JOIN comptoir_companies c ON c.id=m.company WHERE m.person=$1 AND m.company=$2 AND c.state='active'",[p.id,target])
    requireThat(share&&legacies.filter(x=>x.kind==='parts'&&x.target===target).reduce((s,x)=>s+x.units,0)+units<=share.shares,'testament-parts','Parts insuffisantes.')
@@ -136,7 +136,7 @@ async function estate(db:Db,a:Actor,f:Fields,id:string){
  requireThat(!await one(db,'SELECT 1 FROM comptoir_estate_settlements WHERE person=$1 AND line=$2',[person,line])&&await profile(db,legacy.beneficiary),'succession-etat','Legs déjà réglé ou bénéficiaire indisponible.')
  await expireCommerce(db)
  requireThat(!await one(db,"SELECT 1 FROM comptoir_loans WHERE (lender=$1 OR borrower=$1) AND state IN ('active','defaulted')",[person])&&!await one(db,"SELECT 1 FROM possession_trades WHERE (sender=$1 OR recipient=$1) AND state='ouverte'",[person]),'succession-engagement','Des engagements financiers ou offres restent à régler. La Régie doit les résoudre avant le partage.')
- requireThat(!await one(db,"SELECT 1 FROM possession_reservations r JOIN possessions i ON i.id=r.item WHERE i.owner=$1 AND r.state='active'",[person]),'succession-reserve','Des possessions sont encore réservées.')
+ requireThat(!await one(db,"SELECT 1 FROM possession_reservations r JOIN possessions i ON i.id=r.item WHERE i.owner=$1 AND r.state='active' AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=i.id AND a.id=r.ref AND a.state IN ('held','listed'))",[person]),'succession-reserve','Des possessions sont encore réservées.')
  let result:Record<string,unknown>={kind:legacy.kind,units:legacy.units,target:legacy.target}
  if(legacy.kind==='credits'){
   await businessMove(db,a,id,'Exécution d’un legs en crédits',[{asset:'C',units:legacy.units,from:personalAccount(person),to:personalAccount(legacy.beneficiary)}],{estate:person,line})
@@ -152,6 +152,8 @@ async function estate(db:Db,a:Actor,f:Fields,id:string){
   if(m.shares===legacy.units)await db.query('DELETE FROM comptoir_company_members WHERE company=$1 AND person=$2',[legacy.target,person])
   else await db.query('UPDATE comptoir_company_members SET shares=shares-$3 WHERE company=$1 AND person=$2',[legacy.target,person,legacy.units])
   await db.query("INSERT INTO comptoir_company_members(company,person,shares,capital,role,consent) VALUES($1,$2,$3,0,'associé',true) ON CONFLICT(company,person) DO UPDATE SET shares=comptoir_company_members.shares+excluded.shares",[legacy.target,legacy.beneficiary,legacy.units])
+  await db.query('UPDATE comptoir_companies SET revision=revision+1 WHERE id=$1',[legacy.target])
+  await db.query("UPDATE comptoir_share_offers SET state='cancelled' WHERE company=$1 AND state='offered'",[legacy.target])
  }
  await db.query('INSERT INTO comptoir_estate_settlements(person,line,beneficiary,actor,reference,result,reason) VALUES($1,$2,$3,$4,$5,$6,$7)',[person,line,legacy.beneficiary,a.id,id,result,reason])
  await audit(db,a.id,'succession-legs-execute',person,line)

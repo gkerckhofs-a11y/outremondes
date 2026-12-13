@@ -117,14 +117,14 @@ function view(item: PossessionRow): PossessionView {
 
 export async function listPossessions(db: Db, owner: string) {
   if (!await economyTest(db) || !uuidPattern.test(owner)) return []
-  const items = await rows<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND EXISTS(SELECT 1 FROM pro_players WHERE id=$1)
+  const items = await rows<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed')) AND EXISTS(SELECT 1 FROM pro_players WHERE id=$1)
     ORDER BY CASE WHEN p.identified THEN lower(meta.name) ELSE 'objet non identifié' END,p.id`, [owner])
   return items.map(view)
 }
 
 export async function possessionForOwner(db: Db, owner: string, item: string) {
   if (!await economyTest(db) || !uuidPattern.test(owner) || !uuidPattern.test(item)) return null
-  const found = await one<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND p.id=$2
+  const found = await one<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND p.id=$2 AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed'))
     AND EXISTS(SELECT 1 FROM pro_players WHERE id=$1)`, [owner, item])
   return found ? view(found) : null
 }
@@ -531,4 +531,18 @@ export async function mintComptoirRing(db:Db,input:{id:string;person:string;titl
  await insertMint(db,record,false,JSON.stringify({ring:input.slot}))
  await db.query("INSERT INTO nexus_gear(possession,kind) VALUES($1,'bouclier')",[input.id])
  return input.id
+}
+
+// Trusted collective sale, within the campaign transaction. The canonical lot and
+// reservation persist through the custodian's death; only a settled collective
+// sale can release it. Ordinary transferPossession remains unchanged.
+export async function transferCompanyPossession(db:Db,input:{asset:string;recipient:string;price:number}){
+ const a=await one(db,"SELECT * FROM comptoir_company_assets WHERE id=$1 AND state='sold' AND buyer=$2 AND price=$3",[input.asset,input.recipient,input.price])
+ requireThat(a,'collectif-transfert','Vente collective non reconnue.')
+ const item=await lockItem(db,a.item),hold=await lockHold(db,{ref:a.id,item:a.item,owner:a.custodian,quantity:a.units})
+ requireThat(hold?.state==='active'&&item.owner===a.custodian&&eligible(item)&&item.quantity===a.units&&item.reserved===a.units&&await one(db,'SELECT 1 FROM pro_players WHERE id=$1',[input.recipient]),'collectif-transfert','Le lot collectif n’est plus disponible.')
+ await db.query('UPDATE possessions SET owner=$2,ownership_revision=ownership_revision+1 WHERE id=$1',[item.id,input.recipient])
+ await db.query("UPDATE possession_reservations SET state='transferred',received_item=$2,recipient=$3,settled_price=$4,settled_at=statement_timestamp() WHERE ref=$1 AND item=$2",[a.id,item.id,input.recipient,input.price])
+ await recordMovement(db,'transfer',{ref:a.id,item:item.id,owner:item.owner,quantity:item.quantity,received:item.id,from:item.owner,target:input.recipient,price:input.price,note:'Vente par la compagnie '+a.company})
+ return item.id
 }
