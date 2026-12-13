@@ -1,3 +1,5 @@
+import {secretsOpen} from '../lib/secrets'
+import {secretsPath,secretsOfficePath} from '../lib/secrets-rules'
 import {randomUUID} from 'node:crypto'
 import {notFound} from 'next/navigation'
 import {origin} from '../lib/auth'
@@ -37,7 +39,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  const visible=comptoirCatalogue.filter(x=>(!query||x.name.toLocaleLowerCase('fr').includes(query))&&(!filter||x.category===filter)&&(!shop||shop.numbers.includes(x.number)))
  const view=['savoirs','achats','soins'].includes(q.vue)?q.vue:'boutique'
  return <Page title="Les Comptoirs de l’Imperium" kicker="Les richesses de la Concorde" intro="Commerce civil · Crédits RP uniquement">
-  <nav className="subnav" aria-label="Les Comptoirs"><a href={comptoirPath} aria-current={view==='boutique'?'page':undefined}>Comptoir impérial</a><a href="/jeu/possessions?vue=echanges">Marché et commandes</a><a href="/jeu/encheres">Enchères</a>{businessEnabled()&&<><a href={businessPath+'?vue=enseignes'}>Enseignes</a><a href={businessPath}>Mes affaires</a><a href={businessPath+'?vue=contrats'}>Contrats</a><a href={businessPath+'?vue=gazette'}>Gazette commerciale</a></>}<a href={comptoirPath+'?vue=savoirs'}>Savoirs</a><a href={comptoirPath+'?vue=achats'}>Mes achats</a><a href={comptoirPath+'?vue=soins'}>Préparations</a><a href="/jeu/comptoirs">Bourse stratégique</a><a href="/personnage?onglet=nexus">Mon Nexus</a></nav>
+  <nav className="subnav" aria-label="Les Comptoirs"><a href={comptoirPath} aria-current={view==='boutique'?'page':undefined}>Comptoir impérial</a><a href="/jeu/possessions?vue=echanges">Marché et commandes</a><a href="/jeu/encheres">Enchères</a>{businessEnabled()&&<><a href={businessPath+'?vue=enseignes'}>Enseignes</a><a href={businessPath}>Mes affaires</a><a href={businessPath+'?vue=contrats'}>Contrats</a><a href={businessPath+'?vue=gazette'}>Gazette commerciale</a></>}<a href={comptoirPath+'?vue=savoirs'}>Savoirs</a><a href={comptoirPath+'?vue=achats'}>Mes achats</a><a href={comptoirPath+'?vue=soins'}>Préparations</a>{await secretsOpen(db)&&<a href={secretsPath+'?vue=echoppes'}>Les Échoppes des Secrets</a>}<a href="/jeu/comptoirs">Bourse stratégique</a><a href="/personnage?onglet=nexus">Mon Nexus</a></nav>
   <Panel title="Ma bourse"><strong className="eco-figure">{fmt(d.credits)} C</strong><p>Crédits personnels disponibles. Les prix de référence n’imposent aucun tarif aux commerçants.</p>{!d.active&&<p>Le registre des possessions est fermé pour ce cycle : consultation uniquement.</p>}</Panel>
   {view==='boutique'&&businessEnabled()&&<ExceptionalPanels a={a}/>}
   {view==='boutique'&&selected&&<Panel title={selected.name}>
@@ -82,7 +84,7 @@ export async function ComptoirOffice({a,q}:{a:Actor;q:Search}){
  const business=businessEnabled()?await businessOverview(db,a):null
  const pending=foundingStock.filter(c=>{const r=d.stock.find(x=>x.number===c.number);return r&&eligibleFoundingStock({revision:r.revision,stock:r.stock,selling:r.selling,price:r.price},c.price)})
  return <Page title="Régie des Comptoirs" kicker="Observatoire économique V6.0">
-   <nav className="subnav"><a href="/regie">Régie</a><a href={comptoirPath}>Boutique</a><a href="/regie/possessions">Modèles et illustrations</a><a href="/regie/ateliers">Recettes et transmissions</a><a href="/regie/exploration">Sites de récolte</a>{businessEnabled()&&<a href={comptoirOfficePath+'?vue=observatoire'}>Observatoire par cycle</a>}</nav>
+   <nav className="subnav"><a href="/regie">Régie</a><a href={comptoirPath}>Boutique</a><a href="/regie/possessions">Modèles et illustrations</a><a href="/regie/ateliers">Recettes et transmissions</a><a href="/regie/exploration">Sites de récolte</a>{await secretsOpen(db)&&<a href={secretsOfficePath}>Registre des Secrets</a>}{businessEnabled()&&<a href={comptoirOfficePath+'?vue=observatoire'}>Observatoire par cycle</a>}</nav>
    <Panel title="Référentiels fondateurs"><p>{comptoirCatalogue.filter(x=>d.stock.find(r=>r.number===x.number)?.illustration||comptoirIllustration(x.number)).length}/{comptoirCatalogue.length} références illustrées.</p><p>{d.stock.length}/50 références importées. Import explicite, sans création d’objet, de crédit ni de stock. Les homonymes existants exigent un rapprochement avant import.</p><Form action="comptoirs-v60" back={comptoirOfficePath} values={values('importer')}>{confirm('Je confirme l’import du catalogue et des plans fondateurs dans les registres existants.')}<Btn>Importer les références</Btn></Form></Panel>
    <Panel title="Approvisionnement des boutiques fondatrices">
     <p>Les six boutiques partagent le registre impérial. Aucun réassort automatique. Les tarifs et quantités de départ proviennent du catalogue V6.0.</p>

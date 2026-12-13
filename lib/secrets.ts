@@ -198,7 +198,7 @@ export async function secretsOfficeDesk(db:Db,a:Actor){
   rows(db,`SELECT o.*,v.name,coalesce((SELECT sum(l.quantity) FROM secrets_lots l JOIN secrets_arrivals a ON a.id=l.arrival WHERE l.model=o.model AND a.state<>'cancelled'),0)::int allocated,
   (SELECT count(*)::int FROM secrets_issuances WHERE model=o.model AND lot IS NULL) granted FROM secrets_objects o JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version) ORDER BY o.ref`),
   rows(db,`SELECT a.*,coalesce((SELECT sum(l.quantity) FROM secrets_lots l WHERE l.arrival=a.id),0)::int quantity,
-   coalesce((SELECT sum(l.sold) FROM secrets_lots l WHERE l.arrival=a.id),0)::int sold FROM secrets_arrivals a ORDER BY a.created_at NULLS FIRST,a.ref`.replace('a.created_at NULLS FIRST,','')),
+   coalesce((SELECT sum(l.sold) FROM secrets_lots l WHERE l.arrival=a.id),0)::int sold FROM secrets_arrivals a ORDER BY a.ref`),
   rows(db,`SELECT o.ref,v.name,i.item,p.status,coalesce(h.sheet->>'nom','Personnage') holder,c.name company FROM secrets_issuances i JOIN secrets_objects o ON o.model=i.model JOIN possessions p ON p.id=i.item JOIN people h ON h.id=p.owner JOIN possession_model_versions v ON (v.model,v.version)=(p.model,p.model_version) LEFT JOIN comptoir_company_assets asset ON asset.item=p.id AND asset.state IN ('held','listed') LEFT JOIN comptoir_companies c ON c.id=asset.company ORDER BY o.ref,i.created_at`),
   rows(db,'SELECT d.ref,p.sheet->>\'nom\' person,l.created_at FROM secrets_localizations l JOIN secrets_destinations d ON d.id=l.destination JOIN people p ON p.id=l.person ORDER BY l.created_at DESC'),
   rows<{id:string;name:string}>(db,'SELECT id,name FROM pro_players ORDER BY name'),

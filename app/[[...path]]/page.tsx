@@ -64,6 +64,7 @@ import { Staff } from '../../ui/staff'
 import { SixSealsOffice } from '../../ui/six-seals'
 import { ImperialRegie } from '../../ui/imperial-regie'
 import { DeathOffice } from '../../ui/aura-death'
+import {SecretsPage,SecretsOffice} from '../../ui/secrets'
 import { NexusOffice } from '../../ui/mon-nexus'
 import { Comptoirs,ComptoirOffice } from '../../ui/comptoirs'
 import { BusinessPage } from '../../ui/comptoirs-business'
@@ -230,6 +231,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'exploration') return <ExplorationPage a={privatePage()} q={q} />
         if (id === 'lettre-credit' && third && path.length === 3)
           return <CreditVerification a={privatePage()} token={third} />
+        if(id==='secrets'&&!third)return <SecretsPage a={privatePage()} q={q}/>
         if (id === 'comptoirs-imperium' && !third) return <Comptoirs a={privatePage()} q={q}/>
         if (id === 'comptoirs-affaires' && !third) return <BusinessPage a={privatePage()} q={q}/>
         if (id === 'comptoirs') return <Market a={privatePage()} />
@@ -251,6 +253,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id==='oracle' && !third) return <OracleBudgetOffice a={privatePage()}/>
         if(id==='nexus' && !third)return <DeathOffice a={privatePage()} q={q}/>
         if(id==='nexus-v1' && !third)return <NexusOffice a={privatePage()}/>
+        if(id==='secrets'&&!third)return <SecretsOffice a={privatePage()} q={q}/>
         if(id==='comptoirs-imperium' && !third)return <ComptoirOffice a={privatePage()} q={q}/>
         if(id==='comptoirs-affaires' && !third)return <EstateOffice a={privatePage()}/>
         if(id==='comptoirs-creations' && !third)return <InventionOffice a={privatePage()}/>

@@ -8,6 +8,8 @@ import {available,economyTest,personalAccount} from '../lib/economy-ledger'
 import {nexusDesk,nexusOffice,nexusOfficeDesk,nexusPath,nexusQrDesk,nexusQrEnabled,nexusTarget} from '../lib/nexus'
 import {nexusEnabled,NEXUS} from '../lib/nexus-rules'
 import {listPossessions} from '../lib/possessions'
+import {secretsOpen} from '../lib/secrets'
+import {secretsPath} from '../lib/secrets-rules'
 import {comptoirEnabled,comptoirPath} from '../lib/comptoirs-rules'
 import {qrDrawing} from '../lib/encounter-qr'
 import {Area,Btn,Empty,Form,Input,LinkBtn,Page,Panel,Portrait,Select,type R,type Search} from './shared'
@@ -85,7 +87,7 @@ function QrTransfers({p,v,q,target,full,aura}:{p:R;v:R;q:Search;target:R|null;fu
 }
 
 export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
- const db=pool(),pilot=await economyTest(db)
+ const db=pool(),pilot=await economyTest(db),secrets=await secretsOpen(db)
  const qrEnabled=pilot&&nexusQrEnabled()
  const aura=pilot&&(qrEnabled||nexusEnabled())&&await auraEnabled(db)
  const enabled=nexusEnabled()&&aura
@@ -94,7 +96,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
   const v=qrEnabled?await transaction(client=>nexusQrDesk(client,a,p.id)):null
   const target=v&&q.cible?await nexusTarget(db,a,q.cible):null
   return <>
-   <Panel title="Mon Nexus"><p>Votre tableau de bord personnel. Le module de santé, de bouclier et d’interactions de terrain sera ouvert après sa recette.</p><div className="actions"><a href="/personnage?onglet=patrimoine">Ma bourse et mes possessions</a><a href="/personnage?onglet=dignites">Mes dignités</a><a href="/jeu/rencontres">Mes rencontres</a>{pilot&&comptoirEnabled()&&<a href={comptoirPath}>Les Comptoirs de l’Imperium</a>}<a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a></div></Panel>
+   <Panel title="Mon Nexus"><p>Votre tableau de bord personnel. Le module de santé, de bouclier et d’interactions de terrain sera ouvert après sa recette.</p><div className="actions"><a href="/personnage?onglet=patrimoine">Ma bourse et mes possessions</a><a href="/personnage?onglet=dignites">Mes dignités</a><a href="/jeu/rencontres">Mes rencontres</a>{pilot&&comptoirEnabled()&&<a href={comptoirPath}>Les Comptoirs de l’Imperium</a>}{secrets&&<a href={secretsPath+'?origine=personnage'}>L’Astrolabe · Les Secrets</a>}<a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a></div></Panel>
    {v&&<QrTransfers p={p} v={v} q={q} target={target} full={false} aura={aura}/>}
    <SkillSummary p={p}/>
    {possessions.length>0&&<Panel title="Mes possessions"><ul>{possessions.slice(0,6).map(item=><li key={item.id}><a href={'/jeu/possessions?objet='+item.id}>{item.name}</a> · {item.available} disponible(s)</li>)}</ul><a href="/jeu/possessions">Voir toutes mes possessions</a></Panel>}
@@ -107,7 +109,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const mode=q.vue==='rencontre'
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
-   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{comptoirEnabled()&&<a href={comptoirPath}>Les Comptoirs de l’Imperium</a>}</div>
+   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{comptoirEnabled()&&<a href={comptoirPath}>Les Comptoirs de l’Imperium</a>}{secrets&&<a href={secretsPath+'?origine=personnage'}>L’Astrolabe · Les Secrets</a>}</div>
    <section aria-label="État du personnage" className="nexus-stat-grid">
     <article className="panel nexus-stat"><h2>Points de vie</h2><strong className="nexus-number">{hp} / {NEXUS.hp}</strong><meter min={0} max={NEXUS.hp} value={hp} aria-label="Points de vie"/><p>{state}</p></article>
     <article className="panel nexus-stat"><h2>Points d’armure</h2><strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong><p>{arm?arm.name+(arm.integrity?' · intacte':' · à réparer'):'Aucune armure équipée'}</p></article>

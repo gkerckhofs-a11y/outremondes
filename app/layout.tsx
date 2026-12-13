@@ -1,3 +1,4 @@
+import './secrets.css'
 import { catalogue } from '../lib/catalogue'
 import { CourtLinks } from '../ui/court-navigation'
 import type { Metadata } from 'next'

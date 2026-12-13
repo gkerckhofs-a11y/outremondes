@@ -34,7 +34,7 @@ export function characterContext(path: string, view?: string | null, origin?: st
     case '/jeu/professions':
     case '/jeu/exploration':
     case '/jeu/voyages': return 'carriere'
-    case '/jeu/sante': return 'nexus'
+    case '/jeu/sante': case '/jeu/secrets': return 'nexus'
   }
 }
 
