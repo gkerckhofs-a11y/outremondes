@@ -128,6 +128,7 @@ const individualMigrations = {
   '155-comptoirs-compagnies.sql': ['comptoir_company_acquisitions','comptoir_company_assets','comptoir_company_asset_events','comptoir_share_offers'],
   '156-comptoirs-creations.sql': ['comptoir_mark_offers','comptoir_item_marks','comptoir_inventions'],
   '157-comptoirs-concessions.sql': ['comptoir_concession_harvests'],
+  '158-comptoirs-financement-collectif.sql': ['comptoir_company_supply','comptoir_company_deliveries','comptoir_company_loans','comptoir_company_loan_payments'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

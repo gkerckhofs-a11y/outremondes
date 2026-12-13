@@ -18,7 +18,7 @@ async function mayManage(db:Db,company:string,p:string,side:'achats'|'ventes'){
  requireThat(m&&manager(m.role,side),'collectif-mandat','Un mandat de direction ou de '+side+' est requis.')
  return m
 }
-async function wholeLot(db:Db,p:string,item:string){
+export async function wholeLot(db:Db,p:string,item:string){
  const h=await transferablePossession(db,p,item)
  requireThat(h.available===h.quantity&&h.identified&&h.legalStatus==='licite'&&h.model&&!forbiddenOrdinaryModel(h.model)&&itemByModel(h.model)?.number!==50,'collectif-lot','Choisissez un lot entier, libre et licite ; les biens exceptionnels ne sont pas admis.')
  requireThat(!await one(db,"SELECT 1 FROM nexus_gear WHERE possession=$1 AND kind='bouclier'",[item]),'collectif-lot','Un champ nobiliaire est exclu du patrimoine commercial.')
@@ -27,7 +27,7 @@ async function wholeLot(db:Db,p:string,item:string){
 async function assetEvent(db:Db,a:Actor,id:string,asset:string,kind:string,price:number|null){
  await db.query('INSERT INTO comptoir_company_asset_events(id,asset,actor,kind,price) VALUES($1,$2,$3,$4,$5)',[id,asset,a.id,kind,price])
 }
-async function establishAsset(db:Db,a:Actor,asset:string,company:string,item:string,custodian:string,units:number,price:number,event:string){
+export async function establishAsset(db:Db,a:Actor,asset:string,company:string,item:string,custodian:string,units:number,price:number,event:string){
  // Revoke personal QR consent and unequip before the guard begins protecting the collective lot.
  await db.query('UPDATE possessions SET ownership_revision=ownership_revision+1 WHERE id=$1',[item])
  await db.query('UPDATE nexus_vitals SET armour=NULL,revision=revision+1 WHERE armour=$1',[item])
@@ -49,6 +49,7 @@ export async function expireCollective(db:Db){
  return count
 }
 export async function assertLiquidatable(db:Db,company:string,vote?:string){
+ await (await import('./comptoirs-financement')).assertNoCompanyEngagements(db,company)
  requireThat(!await one(db,"SELECT 1 FROM comptoir_company_assets WHERE company=$1 AND state IN ('held','listed')",[company])&&!await one(db,"SELECT 1 FROM comptoir_company_acquisitions WHERE company=$1 AND state='offered'",[company])&&!await one(db,"SELECT 1 FROM comptoir_share_offers WHERE company=$1 AND state='offered' AND expires_at>clock_timestamp()",[company])&&!await one(db,"SELECT 1 FROM comptoir_company_votes WHERE company=$1 AND state='open' AND expires_at>clock_timestamp() AND ($2::uuid IS NULL OR id<>$2)",[company,vote??null]),'collectif-liquidation','Vendez les biens, clôturez les offres et les autres scrutins avant la dissolution.')
 }
 async function shares(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>,f:Fields,id:string){

@@ -142,6 +142,8 @@ async function estate(db:Db,a:Actor,f:Fields,id:string){
  requireThat(!await one(db,'SELECT 1 FROM comptoir_estate_settlements WHERE person=$1 AND line=$2',[person,line])&&await profile(db,legacy.beneficiary),'succession-etat','Legs déjà réglé ou bénéficiaire indisponible.')
  await expireCommerce(db)
  await expireCollective(db)
+ await (await import('./comptoirs-financement')).expireCompanyFinance(db)
+ requireThat(!await one(db,"SELECT 1 FROM comptoir_company_loans WHERE counterparty=$1 AND state IN ('active','defaulted')",[person]),'succession-engagement','Un prêt collectif doit être réglé avant le partage.')
  requireThat(!await one(db,"SELECT 1 FROM comptoir_loans WHERE (lender=$1 OR borrower=$1) AND state IN ('active','defaulted')",[person])&&!await one(db,"SELECT 1 FROM possession_trades WHERE (sender=$1 OR recipient=$1) AND state='ouverte'",[person]),'succession-engagement','Des engagements financiers ou offres restent à régler. La Régie doit les résoudre avant le partage.')
  requireThat(!await one(db,"SELECT 1 FROM possession_reservations r JOIN possessions i ON i.id=r.item WHERE i.owner=$1 AND r.state='active' AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=i.id AND a.id=r.ref AND a.state IN ('held','listed'))",[person]),'succession-reserve','Des possessions sont encore réservées.')
  let result:Record<string,unknown>={kind:legacy.kind,units:legacy.units,target:legacy.target}

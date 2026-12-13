@@ -116,7 +116,8 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
    const amount=kind==='distribution'?businessNumber(f.montant):0,nominee=kind==='mandat'?businessUuid(f.associe):null,role=kind==='mandat'?f.role:null
    requireThat(kind==='distribution'||kind==='dissolution'||nominee&&await member(db,company,nominee)&&['directeur','trésorier','achats','ventes','associé'].includes(role||''),'affaires-mandat','Mandat ou associé invalide.')
    if(kind==='dissolution')await assertLiquidatable(db,company)
-   if(kind==='distribution')requireThat(await available(db,companyWallet(company),'C')>=amount,'affaires-solde','Trésorerie insuffisante.')
+   if(kind==='distribution')await (await import('./comptoirs-financement')).assertNoCompanyDebt(db,company)
+    if(kind==='distribution')requireThat(await available(db,companyWallet(company),'C')>=amount,'affaires-solde','Trésorerie insuffisante.')
    await db.query("INSERT INTO comptoir_company_votes(id,company,proposer,kind,amount,nominee,role,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp()+interval '7 days')",[id,company,p.id,kind,amount,nominee,role]);return
   }
   if(op==='compagnie-vote'){
@@ -128,6 +129,7 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
    const tally=await one(db,'SELECT coalesce(sum(shares) FILTER(WHERE choice),0) yes,coalesce(sum(shares) FILTER(WHERE NOT choice),0) no FROM comptoir_company_ballots WHERE proposal=$1',[vote])
    if(strictMajority(Number(tally?.yes))){
     if(proposal.kind==='distribution'){
+      await (await import('./comptoirs-financement')).assertNoCompanyDebt(db,company)
      const roster=await members(db,company)
      for(const x of roster)requireThat(await profile(db,x.person),'affaires-succession','Un associé n’est plus actif : la succession doit être traitée avant distribution.')
      const allocation=distribute(proposal.amount,roster)
