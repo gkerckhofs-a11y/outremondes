@@ -1,11 +1,14 @@
 import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
 import {randomUUID} from 'node:crypto'
+import {secretObjectArt,secretShopArt} from '../lib/secrets-art'
 import {notFound} from 'next/navigation'
 import {allowed,pool,one,type Actor} from '../lib/db'
 import {secretsDesk,secretsOfficeDesk,secretsOpen} from '../lib/secrets'
 import {coordinateString,secretsOfficePath,secretsPath} from '../lib/secrets-rules'
 import {Area,Btn,Empty,Form,Input,Panel,Page,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
+function ShopView({name}:{name:string}){const art=secretShopArt(name);return art?<img className="secrets-shop-art" src={art} alt={'Intérieur de '+name} width={1280} height={720} loading="lazy" decoding="async"/>:null}
+function CuriosityView({name,art}:{name:string;art?:string|null}){const src=art||secretObjectArt(name);return src?<img className="secrets-object-art" src={src} alt={name} width={1000} height={1000} loading="lazy" decoding="async"/>:<div className="secrets-art-placeholder" aria-label="Illustration à intégrer">✧</div>}
 const address=(r:R)=>coordinateString({sector:r.sector,bearing:r.bearing,resonance:r.resonance,orbit:r.orbit})
 const date=(v:Date|string)=>new Date(v).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
 export function SecretAction({op,staff=false,back,extra={},children,label,confirm=false}:{op:string;staff?:boolean;back?:string;extra?:Record<string,string|number>;children?:ReactNode;label:string;confirm?:boolean}){
@@ -32,15 +35,15 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
   </Panel>}
   {view==='echoppes'&&<>
     <Panel title="Les Échoppes de l’Imperium"><p>Des marchandises dont la valeur réelle demeure parfois inconnue. Les arrivages sont administrés par la Régie.</p><p><strong>{d.credits} C</strong> disponibles · Un exemplaire par référence et par arrivage, dans toutes les échoppes.</p>{!d.trading&&<p>Les achats ne sont pas ouverts pendant le cycle actuel.</p>}</Panel>
-    <div className="secrets-shops">{d.shops.map(s=><article key={s.id} className="panel"><h2>{s.name}</h2><p>{s.proprietor} · {s.location}</p><p><em>« {s.motto} »</em></p><p>{s.biography}</p><p>{s.specialty}</p><hr/>
+    <div className="secrets-shops">{d.shops.map(s=><article key={s.id} className="panel"><ShopView name={s.name}/><h2>{s.name}</h2><p>{s.proprietor} · {s.location}</p><p><em>« {s.motto} »</em></p><p>{s.biography}</p><p>{s.specialty}</p><hr/>
       {!d.offers.some(o=>o.shop===s.id)&&<Empty>Aucune marchandise disponible actuellement.</Empty>}
       {d.offers.filter(o=>o.shop===s.id).map(o=><div key={o.id} className="article">
-       {o.illustration&&<img src={o.illustration} alt={o.name} width="160" height="160" loading="lazy"/>}
+       <CuriosityView name={o.name} art={o.illustration}/>
        <h3>{o.name} · {o.price} C</h3><p>{o.description}</p>{o.acquired?<p>Vous avez déjà acquis cette référence lors de cet arrivage.</p>:d.trading&&<SecretAction op="acheter" back={href('echoppes')} extra={{lot:o.id,prix:o.price}} confirm label={'Acheter pour '+o.price+' C'}/>}
       </div>)}
     </article>)}</div>
   </>}
-  {view==='curiosites'&&<Panel title="Mes curiosités"><p>Ces inscriptions sont privées. Vous pouvez les conserver dans votre carnet avant de céder votre objet.</p>{!d.items.length&&<Empty>Aucune curiosité accessible dans vos possessions.</Empty>}{d.items.map(i=><article key={i.item+'-'+i.clue+'-'+i.version} className="article"><h3>{i.name}</h3><p><strong>{i.title}</strong></p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{i.body}</p><SecretAction op="transcrire" back={href('curiosites')} extra={{objet:i.item,indice:i.clue,version:i.version}} label="Conserver cette inscription"/></article>)}</Panel>}
+  {view==='curiosites'&&<Panel title="Mes curiosités"><p>Ces inscriptions sont privées. Vous pouvez les conserver dans votre carnet avant de céder votre objet.</p>{!d.items.length&&<Empty>Aucune curiosité accessible dans vos possessions.</Empty>}{d.items.map(i=><article key={i.item+'-'+i.clue+'-'+i.version} className="article"><h3>{i.name}</h3><CuriosityView name={i.name} art={i.illustration}/><p><strong>{i.title}</strong></p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{i.body}</p><SecretAction op="transcrire" back={href('curiosites')} extra={{objet:i.item,indice:i.clue,version:i.version}} label="Conserver cette inscription"/></article>)}</Panel>}
   {view==='carnet'&&<>
     <Panel title="Mon carnet des secrets"><SecretAction op="noter" back={href('carnet')} label="Conserver la note"><Input name="titre" label="Titre" max={140} required/><Area name="texte" label="Note personnelle" rows={6} max={12000} required/></SecretAction></Panel>
     <Panel title="Documents conservés">{!d.notes.length&&<Empty>Votre carnet est vide.</Empty>}{d.notes.map(n=><article key={n.id} className="article"><h3>{n.title}</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{n.body}</p><small>{date(n.created_at)}</small></article>)}</Panel>

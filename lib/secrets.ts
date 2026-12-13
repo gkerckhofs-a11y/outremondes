@@ -187,7 +187,7 @@ export async function secretsDesk(db:Db,a:Actor){
    EXISTS(SELECT 1 FROM secrets_issuances i WHERE i.arrival=l.arrival AND i.buyer=$1 AND i.model=l.model) acquired
    FROM secrets_lots l JOIN secrets_arrivals r ON r.id=l.arrival JOIN secrets_objects o ON o.model=l.model JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
    WHERE r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL ORDER BY v.name,l.id`,[p.id]),
-  rows(db,`SELECT p.id item,v.name,o.clue,o.version,c.title,c.body FROM possessions p JOIN secrets_issuances i ON i.item=p.id
+  rows(db,`SELECT p.id item,v.name,v.illustration,o.clue,o.version,c.title,c.body FROM possessions p JOIN secrets_issuances i ON i.item=p.id
    JOIN possession_model_versions v ON (v.model,v.version)=(p.model,p.model_version)
    JOIN secrets_object_indices o ON o.model=p.model JOIN secrets_index_versions c ON (c.clue,c.version)=(o.clue,o.version)
    WHERE ${ownership} ORDER BY v.name,p.id,c.title`,[p.id]),

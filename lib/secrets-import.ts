@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {secretObjectArt} from './secrets-art'
 import {audit,one,permit,requireThat,rows,type Actor,type Db} from './db'
 import {families,difficulties,normalizeCoordinates} from './secrets-rules'
 type RecordValue=Record<string,unknown>
@@ -67,7 +68,7 @@ export async function importSecrets(db:Db,a:Actor,raw:string){
   const o=object(value),key=ref(o.ref),id=randomUUID(),name=str(o.name,140),description=str(o.description,2500)
   requireThat(!await one(db,'SELECT 1 FROM possession_model_versions WHERE lower(name)=lower($1)',[name]),'secrets-import','Modèle homonyme à rapprocher : '+key)
   await db.query('INSERT INTO possession_models(id,created_by) VALUES($1,$2)',[id,a.id])
-  await db.query("INSERT INTO possession_model_versions(model,version,name,category,description,rarity,stackable,legal_status,transferable,effects) VALUES($1,1,$2,'inconnu',$3,'Curiosité',false,'licite',true,'')",[id,name,description])
+  await db.query("INSERT INTO possession_model_versions(model,version,name,category,description,rarity,stackable,legal_status,transferable,effects,illustration) VALUES($1,1,$2,'inconnu',$3,'Curiosité',false,'licite',true,'',$4)",[id,name,description,secretObjectArt(name)])
   await db.query('INSERT INTO secrets_objects(model,ref,version,cap) VALUES($1,$2,1,$3)',[id,key,n(o.cap,1,1000)])
   await linkClues(o.indices,async(clue,version)=>{await db.query('INSERT INTO secrets_object_indices VALUES($1,$2,$3)',[id,clue,version])})
  }
