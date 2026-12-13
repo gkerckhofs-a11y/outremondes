@@ -28,5 +28,5 @@ export async function books(): Promise<Book[]> {
           : Number(a.slug.slice(6)) - Number(b.slug.slice(6))),
     )
   })())
-  return catalogueBooks.filter(book=> (book.slug!=='monde-10'||process.env.OUTRECIEL_V51_EDITORIAL==='1') && (book.slug!=='monde-11'||process.env.OUTRECIEL_COMPTOIRS_V60==='1'))
+  return catalogueBooks.filter(book=> (book.slug!=='monde-10'||process.env.OUTRECIEL_V51_EDITORIAL==='1') && (book.slug!=='monde-11'||process.env.OUTRECIEL_COMPTOIRS_V60==='1'&&process.env.OUTRECIEL_COMPTOIRS_EDITORIAL==='1'))
 }

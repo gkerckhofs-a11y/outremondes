@@ -198,5 +198,5 @@ export async function estateDesk(db:Db,a:Actor){
  const estates=await rows(db,`SELECT d.person,p.sheet->>'nom' name,w.revision,w.legacies,w.note,e.opened_at,e.review FROM aura_death_recognitions d JOIN people p ON p.id=d.person
  JOIN LATERAL(SELECT * FROM comptoir_testaments WHERE person=d.person ORDER BY revision DESC LIMIT 1)w ON true
  LEFT JOIN comptoir_estates e ON e.person=d.person ORDER BY d.recognized_at DESC`)
- return Promise.all(estates.map(async e=>({...e,acceptances:await rows(db,'SELECT * FROM comptoir_estate_acceptances WHERE person=$1',[e.person]),settlements:await rows(db,'SELECT * FROM comptoir_estate_settlements WHERE person=$1',[e.person])})))
+ return Promise.all(estates.map(async e=>({...e,person:String(e.person),name:String(e.name),revision:Number(e.revision),legacies:e.legacies as Legacy[],note:String(e.note),opened_at:e.opened_at as Date|null,acceptances:await rows(db,'SELECT * FROM comptoir_estate_acceptances WHERE person=$1',[e.person]),settlements:await rows(db,'SELECT * FROM comptoir_estate_settlements WHERE person=$1',[e.person])})))
 }
