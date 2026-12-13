@@ -1,18 +1,24 @@
-.comptoir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.comptoir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:1rem}
 .comptoir-product{border:1px solid #b7a481;padding:.8rem;background:#fffaf0;color:#17283d;min-width:0}
 .comptoir-product h3{margin:.5rem 0 .25rem;font-size:1.28rem}
 .comptoir-product a{color:#19385a}
-.comptoir-art{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#14283f}
+.comptoir-art{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#14283f}
 .comptoir-placeholder{color:#f1e8d5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem}
 .comptoir-placeholder span{font-size:2.4rem;color:#c5a269}
 .comptoir-meta{font-size:.9rem;color:#5a4730}
-.comptoir-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.4rem}
+.comptoir-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.4rem;align-items:start}
 .comptoir-filter{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;margin-bottom:1rem}
 .comptoir-register{padding:0;list-style:none}
 .comptoir-register li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem 0;border-bottom:1px solid #b7a481}
 .comptoir-qr{text-align:center}.comptoir-qr svg{display:block;margin:auto;max-width:100%;height:auto}.comptoir-qr figcaption{font-size:.9rem}
-@media(max-width:600px){.comptoir-detail{grid-template-columns:minmax(0,1fr)}.comptoir-grid{grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:.5rem}.comptoir-product{padding:.5rem}.comptoir-product h3{font-size:1.1rem}}
+@media(max-width:600px){.comptoir-detail{grid-template-columns:minmax(0,1fr)}.comptoir-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));gap:.5rem}.comptoir-product{padding:.5rem}.comptoir-product h3{font-size:1.1rem}}
 
-.comptoir-shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
-.comptoir-shop-art{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:linear-gradient(145deg,#102337,#294965);border:1px solid #b7a481}
+.comptoir-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.comptoir-shop-grid .comptoir-product{display:flex;flex-direction:column}
+.comptoir-shop-grid .comptoir-product>a:last-child{margin-top:auto}
+@media(max-width:850px){.comptoir-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.comptoir-shop-grid{grid-template-columns:minmax(0,1fr)}}
+.comptoir-shop-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:linear-gradient(145deg,#102337,#294965);border:1px solid #b7a481}
 .comptoir-shop-art.comptoir-placeholder{display:flex}
+
+.comptoir-shop-banner{max-width:42rem;margin:0 auto 1rem}
