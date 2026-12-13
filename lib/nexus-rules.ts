@@ -15,3 +15,6 @@ export function shieldWindow(start:number) {
   return {activeUntil:start+NEXUS.shieldActive,cooldownUntil:start+NEXUS.shieldCycle}
 }
 export const nexusEnabled=()=>process.env.OUTRECIEL_NEXUS_V1==='1'
+
+// Ordinary injury and medical care can be opened without authorizing lethal missions or shields.
+export const nexusHealthEnabled=()=>nexusEnabled()||process.env.OUTRECIEL_NEXUS_HEALTH==='1'
