@@ -109,7 +109,7 @@ async function deposit(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>
  }
  const dep=uuid(f.depot),c=await one(db,"SELECT c.*,s.owner merchant,s.active shop_active FROM comptoir_consignment c JOIN comptoir_shops s ON s.id=c.shop WHERE c.id=$1 AND c.state IN ('offered','active') AND c.expires_at>clock_timestamp() FOR UPDATE OF c",[dep])
  requireThat(c,'depot-etat','Dépôt-vente indisponible.')
- if(op==='depot-annuler'){requireThat([c.owner,c.merchant].includes(p.id),'depot-acces','Dépôt privé.');await closeConsignment(db,c,'cancelled');return}
+ if(op==='depot-annuler'){requireThat([c.owner,c.merchant].includes(p.id),'depot-acces','Dépôt privé.');await closeConsignment(db,{id:c.id,item:c.item,owner:c.owner,units:c.units},'cancelled');return}
  if(op==='depot-accepter'){
   requireThat(c.merchant===p.id&&c.state==='offered'&&c.shop_active,'depot-acces','Seul le négociant peut accepter.')
   await activeCounterparty(db,p.id,c.owner)
