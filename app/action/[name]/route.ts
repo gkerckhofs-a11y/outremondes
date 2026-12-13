@@ -16,6 +16,7 @@ import { comptoirAction } from '../../../lib/comptoirs'
 import { businessAction } from '../../../lib/comptoirs-business'
 import { contractsAction } from '../../../lib/comptoirs-contracts'
 import { patrimoineAction } from '../../../lib/comptoirs-patrimoine'
+import { exceptionalAction } from '../../../lib/comptoirs-exceptionnels'
 import { businessPath } from '../../../lib/comptoirs-business-rules'
 import { comptoirPath,comptoirOfficePath } from '../../../lib/comptoirs-rules'
 import { warAuraAction } from '../../../lib/war-aura'
@@ -279,6 +280,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
           await nexusBeforeAction(db,a,name)
           switch (name) {
             case 'comptoirs-affaires': await businessAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath; break
+            case 'comptoirs-exceptionnels': await exceptionalAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:comptoirPath; break
             case 'comptoirs-patrimoine': await patrimoineAction(db,a,f); dest=back.startsWith('/regie/comptoirs-affaires')?back:back.startsWith(businessPath)?back:businessPath+'?vue=patrimoine'; break
             case 'comptoirs-contrats': await contractsAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath; break
             case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break

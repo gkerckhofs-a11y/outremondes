@@ -13,7 +13,9 @@ Source : cahier des charges V6.0 du 13 décembre 2026 ; branche publication-pilo
 - Testaments versionnés et confidentiels, legs en crédits, lots de possessions et parts, ouverture après décès reconnu, accord du bénéficiaire et exécution motivée par la Régie. Aucune succession automatique, aucun héritier par défaut. Les dettes, réservations et statuts doivent être résolus au préalable. Pas d’héritage d’Aura ni de mandat.
 - QR des offres, références et dépôts-ventes, lien depuis Nexus/Patrimoine, observatoire des achats impériaux, fabrications et échanges historiques. Pas de débit par scan.
 - Livre des Comptoirs rédigé, ajouts aux chapitres existants sans modifier leurs titres illustrés ; publication de ce nouveau livre distinctement verrouillée tant que les illustrations ne sont pas prêtes.
-- Migrations additives 150–153, sauvegarde/restauration.
+- Migrations additives 150–154, sauvegarde/restauration.
+- Registre exceptionnel des anneaux : vente nominative acceptée et réglée, constat motivé Régie pour succession/découverte, rapprochement des boucliers préexistants, plafond de trois champs au moment de l’émission ; aucun anneau créé automatiquement.
+- Préparation de 19 brouillons de sites de récolte naturels sur les mondes publics, à relire et publier individuellement par la Régie.
 
 ## Activation de recette, jamais automatique
 CAMPAIGN_KIND=test ; OUTRECIEL_COMPTOIRS_V60=1 ; OUTRECIEL_COMPTOIRS_PRODUCTION=1 pour la fabrication ; OUTRECIEL_COMPTOIRS_AFFAIRES=1 pour les tranches civiles. Modules possessions/ateliers et Aura ouverts, puis import explicite de la Régie. Les soins dépendent du Nexus V1. OUTRECIEL_COMPTOIRS_EDITORIAL reste désactivé jusqu'à l'illustration du Livre des Comptoirs. Ne pas couper les modules avec des engagements actifs ; exécuter périodiquement db:expire. Les stocks du JSON sont des propositions, non des dotations.
@@ -21,9 +23,9 @@ CAMPAIGN_KIND=test ; OUTRECIEL_COMPTOIRS_V60=1 ; OUTRECIEL_COMPTOIRS_PRODUCTION=
 ## Reste à réaliser / arbitrer
 - Intégrer les 50 images et les planches GN imprimables ; ce lot est exclu du chantier actuel.
 - Patrimoine matériel réellement détenu par les compagnies (actuellement trésorerie propre, apports en crédits et vitrine personnelle), achats et contrats au nom collectif, cession de parts hors succession, dissolution et liquidation, règlement des litiges et des dettes successorales.
-- Exclusivité ou quote-part sur les concessions, sites de collecte et kits GN après validation des provenances.
+- Exclusivité ou quote-part sur les concessions, relecture des brouillons de collecte et kits GN après validation des provenances.
 - Personnalisation des objets, inventions et recherche, transmission avancée de savoirs privés et droits d’enseignement.
-- Procédures de vente exceptionnelle, intrigue successorale et découverte des trois anneaux ; trois emplacements non attribués. Pas de fabrication ni vente libre.
+- Les scénarios détaillés d’intrigue successorale et de découverte ainsi que l’adjudication publique restent à écrire. Le registre d’attribution et la vente nominative sont codés, aucun objet créé ; pas de fabrication ni vente libre.
 - Observatoire complet par cycle, dépôts, prêts et contrats, statistiques de prix et suivi des pénuries. Gazette commerciale à intégrer à la Gazette impériale existante.
 - Effets de l'élixir de stase et du Poison du Voile, marché noir autonome et assurance restent différés.
 - Barèmes non arbitrés : délais, plafonds techniques, prix, stocks, modalités des dettes et successions sans testament. Les choix de mise en œuvre sont soumis à la recette.

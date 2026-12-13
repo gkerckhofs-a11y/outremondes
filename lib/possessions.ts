@@ -516,3 +516,19 @@ export async function transferEstatePossession(db:Db,a:Actor,input:{ref:string;i
  await recordMovement(db,'transfer',{ref:input.ref,item:item.id,owner:item.owner,quantity:item.quantity,received:item.id,from:item.owner,target:input.recipient,note:'Legs reconnu · '+input.reason})
  return item.id
 }
+
+// Trusted exceptional-issue workflow. The calling action checks the slot, evidence,
+// authority or accepted offer, and any payment in the same campaign transaction.
+export async function mintComptoirRing(db:Db,input:{id:string;person:string;title:string;evidence:string;slot:number}){
+ const ref=await one(db,'SELECT model,version FROM comptoir_v60_refs WHERE number=6')
+ requireThat(ref&&ref.model===modelId(6)&&[1,2,3].includes(input.slot),'anneau-modele','Référence fondatrice indisponible.')
+ const template=await one<ModelRow>(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[ref.model,ref.version])
+ requireThat(template&&template.category==='equipement'&&!template.stackable&&template.legal_status==='licite','anneau-modele','Modèle d’anneau invalide.')
+ requireThat(!await one(db,'SELECT 1 FROM comptoir_v60_rings WHERE slot=$1 AND item IS NOT NULL',[input.slot]),'anneau-slot','Cet exemplaire a déjà été émis.')
+ const n=Number((await one(db,"SELECT count(*) n FROM nexus_gear WHERE kind='bouclier'"))?.n??0)
+ requireThat(n<3,'anneau-plafond','Le registre compte déjà trois champs : rapprochez les objets existants, sans nouvelle création.')
+ const record:Mint={ref:input.id,item:input.id,model:ref.model,version:ref.version,owner:input.person,quantity:1,identified:true,condition:'Reconnu',provenance:'Anneau fondateur · '+input.title+' · '+input.evidence.slice(0,200),creator:null,estimate:null,estimateSource:null}
+ await insertMint(db,record,false,JSON.stringify({ring:input.slot}))
+ await db.query("INSERT INTO nexus_gear(possession,kind) VALUES($1,'bouclier')",[input.id])
+ return input.id
+}

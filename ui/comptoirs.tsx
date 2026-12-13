@@ -6,6 +6,7 @@ import {qrDrawing} from '../lib/encounter-qr'
 import {comptoirAvailable,comptoirDesk,comptoirOfficeDesk} from '../lib/comptoirs'
 import {businessEnabled,businessPath} from '../lib/comptoirs-business-rules'
 import {businessOverview} from '../lib/comptoirs-business'
+import {ExceptionalPanels} from './comptoirs-exceptionnels'
 import {comptoirCatalogue,comptoirRecipes,comptoirPath,comptoirOfficePath,itemByNumber,itemByModel,recipeId,restoredHealth} from '../lib/comptoirs-rules'
 import {Btn,Empty,Form,Input,Area,Page,Panel,Select,type Search,type R} from './shared'
 const categories=[['equipement','Armurerie et instruments'],['prestige','Prestige'],['preparation','Grand Grimoire'],['composant-biologique','Herbier des Mondes'],['composant-mineral','Matières de l’Imperium']]
@@ -32,6 +33,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  return <Page title="Les Comptoirs de l’Imperium" kicker="Les richesses de la Concorde" intro="Commerce civil · Crédits RP uniquement">
   <nav className="subnav" aria-label="Les Comptoirs"><a href={comptoirPath} aria-current={view==='boutique'?'page':undefined}>Comptoir impérial</a><a href="/jeu/possessions?vue=echanges">Marché et commandes</a><a href="/jeu/encheres">Enchères</a>{businessEnabled()&&<><a href={businessPath+'?vue=enseignes'}>Enseignes</a><a href={businessPath}>Mes affaires</a><a href={businessPath+'?vue=contrats'}>Contrats</a><a href={businessPath+'?vue=gazette'}>Gazette commerciale</a></>}<a href={comptoirPath+'?vue=savoirs'}>Savoirs</a><a href={comptoirPath+'?vue=achats'}>Mes achats</a><a href={comptoirPath+'?vue=soins'}>Préparations</a><a href="/jeu/comptoirs">Bourse stratégique</a><a href="/personnage?onglet=nexus">Mon Nexus</a></nav>
   <Panel title="Ma bourse"><strong className="eco-figure">{fmt(d.credits)} C</strong><p>Crédits personnels disponibles. Les prix de référence n’imposent aucun tarif aux commerçants.</p>{!d.active&&<p>Le registre des possessions est fermé pour ce cycle : consultation uniquement.</p>}</Panel>
+  {view==='boutique'&&businessEnabled()&&<ExceptionalPanels a={a}/>}
   {view==='boutique'&&selected&&<Panel title={selected.name}>
     <div className="comptoir-detail"><ItemArt item={selected} stock={stock}/><div>
      <p>{categoryName(selected.category)} · {selected.rarity}</p><p>{selected.effect}</p>{selected.provenance&&<p>Provenance proposée : {selected.provenance}</p>}
@@ -77,6 +79,6 @@ export async function ComptoirOffice({a,q}:{a:Actor;q:Search}){
     <Form action="comptoirs-v60" back={comptoirOfficePath} values={values('stock',{numero:n,revision:selected.revision})}><Input name="stock" type="number" label="Stock total disponible" value={String(selected.stock)} required/><Input name="prix" type="number" label="Prix par unité (C)" value={String(selected.price)} required/><Select name="vente" label="Autoriser la vente" items={ [['non','Fermée'],['oui','Ouverte']] } value={selected.selling?'oui':'non'} required/><Area name="motif" label="Motif de la modification" required/><Btn>Enregistrer avec trace</Btn></Form>
    </Panel>}
    <Panel title="Stocks et tarifs"><ul className="comptoir-register">{d.stock.map(r=>{const o=itemByNumber(r.number)!,sale=d.sales.find(x=>x.reference===r.number);return <li key={r.number}><span>Nº {r.number} · <strong>{o.name}</strong> · {r.price} C · {r.stock} en stock · {sale?.units??0} vendue(s)</span>{o.deferred||o.exceptional?<small>Hors vente ordinaire</small>:<a href={comptoirOfficePath+'?numero='+r.number}>Modifier</a>}</li>})}</ul></Panel>
-   <Panel title="Les trois anneaux fondateurs"><p>Aucune attribution automatique. La vente exceptionnelle, la succession et la découverte nécessiteront une procédure dédiée et une vérification des anneaux déjà présents.</p><ul>{d.rings.map(r=><li key={r.slot}>Nº {r.slot} · {r.channel} · {r.item?'Exemplaire enregistré':'Non attribué'}</li>)}</ul></Panel>
+   {businessEnabled()?<ExceptionalPanels a={a} staff/>:<Panel title="Les trois anneaux fondateurs"><p>Registre exceptionnel fermé.</p><ul>{d.rings.map(r=><li key={r.slot}>Nº {r.slot} · {r.channel} · {r.item?'Exemplaire enregistré':'Non attribué'}</li>)}</ul></Panel>}
  </Page>
 }

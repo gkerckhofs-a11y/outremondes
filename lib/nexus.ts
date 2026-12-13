@@ -5,6 +5,7 @@ import { available, economyTest, personalAccount, post } from './economy-ledger'
 import { accountLegalStatus } from './legal-access'
 import { decideDeath } from './aura-death'
 import { damage, nexusEnabled, NEXUS, shieldWindow, stasisMinute } from './nexus-rules'
+import {businessEnabled} from './comptoirs-business-rules'
 
 export const nexusPath='/personnage?onglet=nexus'
 export const nexusOffice='/regie/nexus-v1'
@@ -150,6 +151,7 @@ async function action(db:Db,a:Actor,f:Fields,t:number,id:string) {
       requireThat(item&&['armure','bouclier'].includes(f.type),'nexus-objet','Sélectionnez un équipement individuel reconnu.')
       const reason=field(f,'motif',1000);requireThat(reason.length>=10,'nexus-motif','Motif de 10 caractères au minimum.')
       const existing=await one(db,'SELECT kind FROM nexus_gear WHERE possession=$1',[item.id])
+      requireThat(!businessEnabled()||f.type!=='bouclier'||existing?.kind==='bouclier','nexus-anneau','Utilisez le registre exceptionnel des anneaux V6.0 pour tout nouveau champ.')
       requireThat(!existing||existing.kind===f.type,'nexus-objet','Cet équipement possède déjà une autre qualification.')
       await db.query('INSERT INTO nexus_gear(possession,kind) VALUES($1,$2) ON CONFLICT DO NOTHING',[item.id,f.type])
       await audit(db,a.id,'nexus-qualifier-objet',item.id,reason);return
