@@ -128,7 +128,7 @@ async function deposit(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>
  await db.query("UPDATE comptoir_consignment SET state='sold',buyer=$2,received=$3 WHERE id=$1",[dep,p.id,received])
 }
 async function eligibleKnowledge(db:Db,person:string,recipe:string,edition:number){
- const p=await profile(db,person),r=await one(db,'SELECT r.discipline FROM craft_recipes r JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE r.id=$1 AND r.edition=$2',[recipe,edition])
+ const p=await profile(db,person),r=await one(db,'SELECT r.discipline FROM craft_recipes r JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE r.id=$1 AND r.edition=$2 AND t.transmissible',[recipe,edition])
  return Boolean(p&&r&&(r.discipline==='artisanat'?p.profession==='INGENIEUR_ARTISAN':r.discipline==='alchimie'&&p.profession==='MEDECIN'&&await one(db,'SELECT 1 FROM craft_apothecaries WHERE person=$1',[person])))
 }
 async function knowledge(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>,f:Fields,id:string){
@@ -191,7 +191,7 @@ export async function contractsDesk(db:Db,a:Actor){
   rows(db,"SELECT g.*,p.name author_name FROM comptoir_gazette g JOIN pro_players p ON p.id=g.author WHERE NOT g.withdrawn AND p.published AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$1 AND b.contact=p.account) OR (b.contact=$1 AND b.owner=p.account)) ORDER BY g.created_at DESC LIMIT 100",[a.id]),
   listTradeablePossessionModels(db),listPossessions(db,p.id),latestCycle(db),
   rows<{id:string;name:string}>(db,"SELECT s.id,s.name FROM comptoir_shops s JOIN pro_players p ON p.id=s.owner WHERE s.active AND p.published AND s.owner<>$1 AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$2 AND b.contact=p.account) OR (b.contact=$2 AND b.owner=p.account)) ORDER BY s.name",[p.id,a.id]),
-  rows<{id:string;edition:number;name:string}>(db,'SELECT r.id,r.edition,r.name FROM craft_knowledge k JOIN craft_recipes r ON r.id=k.recipe AND r.edition=k.edition JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE k.person=$1 ORDER BY r.name',[p.id])
+  rows<{id:string;edition:number;name:string}>(db,'SELECT r.id,r.edition,r.name FROM craft_knowledge k JOIN craft_recipes r ON r.id=k.recipe AND r.edition=k.edition JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE k.person=$1 AND t.transmissible ORDER BY r.name',[p.id])
  ])
  return {p,contracts,deposits,knowledge,news,models,items,cycle,shops,known,production:comptoirProductionEnabled()&&await auraEnabled(db)}
 }

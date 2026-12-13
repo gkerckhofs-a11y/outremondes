@@ -6,11 +6,12 @@ import {businessDesk,businessOpen} from '../lib/comptoirs-business'
 import {contractsDesk} from '../lib/comptoirs-contracts'
 import {PatrimoinePanels} from './comptoirs-patrimoine'
 import {CollectivePanels} from './comptoirs-collective'
+import {CreationPanels} from './comptoirs-creations'
 import {businessPath,splitCommission} from '../lib/comptoirs-business-rules'
 import {comptoirPath} from '../lib/comptoirs-rules'
 import {Area,Btn,Empty,Form,Input,Page,Panel,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
-const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions'],['collectif','Biens et parts des compagnies']] as const
+const views=[['enseignes','Enseignes'],['affaires','Mes affaires'],['contrats','Commandes et contrats'],['depots','Dépôt-vente'],['savoirs','Transmissions'],['gazette','Gazette commerciale'],['patrimoine','Testament et legs'],['financement','Prêts'],['concessions','Concessions'],['collectif','Biens et parts des compagnies'],['creations','Créations et inventions']] as const
 const href=(view:string)=>businessPath+'?vue='+view
 const confirmation=(label='Je confirme cette opération.')=><label className="check"><input name="confirmation" value="oui" type="checkbox" required/>{label}</label>
 const values=(operation:string,extra:Record<string,string|number>={})=>({operation,reference:randomUUID(),...extra})
@@ -116,6 +117,7 @@ export async function BusinessPage({a,q}:{a:Actor;q:Search}){
  {view==='savoirs'&&c&&<Knowledge d={d} c={c}/>}
  {view==='gazette'&&c&&<Gazette d={d} c={c}/>}
  {view==='collectif'&&<CollectivePanels a={a}/>}
+ {view==='creations'&&<CreationPanels a={a}/>}
  {['patrimoine','financement','concessions'].includes(view)&&<PatrimoinePanels a={a} view={view}/>}
  </Page>
 }

@@ -126,6 +126,7 @@ const individualMigrations = {
   '153-comptoirs-patrimoine.sql': ['comptoir_concessions','comptoir_loans','comptoir_loan_payments','comptoir_testaments','comptoir_estates','comptoir_estate_acceptances','comptoir_estate_settlements'],
   '154-comptoirs-exceptionnels.sql': ['comptoir_ring_offers','comptoir_ring_events','comptoir_site_drafts'],
   '155-comptoirs-compagnies.sql': ['comptoir_company_acquisitions','comptoir_company_assets','comptoir_company_asset_events','comptoir_share_offers'],
+  '156-comptoirs-creations.sql': ['comptoir_mark_offers','comptoir_item_marks','comptoir_inventions'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
@@ -434,7 +435,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t === 'editions' && pending.includes(wikiMigration)
+      const compatible = t==='comptoir_v60_terms' && pending.includes('156-comptoirs-creations.sql')
+        ? copy.data[t].map(record=>({...(record as object),transmissible:true}))
+        : t === 'editions' && pending.includes(wikiMigration)
         ? copy.data[t].map(record => ({ ...(record as object), wiki_revision: 0 }))
         : t === 'war_groups' && pending.includes('034-operations-orbitales.sql')
           ? copy.data[t].map(record => ({ ...(record as object), orbital: false }))

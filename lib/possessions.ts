@@ -36,6 +36,7 @@ export type PossessionView = {
   condition: string | null; provenance: string | null; creator: string | null; illustration: string | null;
   estimate: Estimate | null; lastPrice: Sale | null; canTransfer: boolean; ownershipRevision: number;
   edition: Edition | null;
+  signature?: { title:string; dedication:string; maker:string; commissioner:string|null; signedAt:string } | null;
 }
 
 type PossessionRow = {
@@ -46,6 +47,7 @@ type PossessionRow = {
   estimate: number | null; estimate_source: string; estimate_date: Date;
   last_price: number | null; last_quantity: number; last_at: Date;
   ownership_revision: number; work: string | null; edition_version: number;
+  mark_title:string|null;mark_dedication:string|null;mark_maker:string|null;mark_commissioner:string|null;mark_signed:Date|null;
 }
 
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
@@ -69,10 +71,12 @@ const itemSql = `SELECT p.id,p.model,p.model_version,p.owner,p.quantity,p.status
   meta.name,meta.category,meta.description,meta.rarity,meta.stackable,meta.legal_status,meta.transferable,meta.illustration,meta.effects,
   w.id AS work,CASE WHEN w.id IS NOT NULL THEN meta.edition_version END AS edition_version,
   maker.sheet->>'nom' AS creator_name,
+  mark.title AS mark_title,mark.dedication AS mark_dedication,mark.maker_name AS mark_maker,mark.commissioner_name AS mark_commissioner,mark.signed_at AS mark_signed,
   COALESCE((SELECT sum(r.quantity) FROM possession_reservations r WHERE r.item=p.id AND r.state='active'),0)::int AS reserved,
   sale.price AS last_price,sale.quantity AS last_quantity,sale.created_at AS last_at
   FROM possessions p JOIN possession_model_versions meta ON (meta.model,meta.version)=(p.model,p.model_version)
   LEFT JOIN people maker ON maker.id=p.creator AND maker.published
+  LEFT JOIN comptoir_item_marks mark ON mark.item=p.id
   LEFT JOIN works w ON w.id=meta.work AND NOT w.hidden AND w.public_version IS NOT NULL
   LEFT JOIN LATERAL (SELECT m.price,m.quantity,m.created_at FROM possession_movements m
     WHERE (m.item=p.id OR m.received_item=p.id) AND m.kind='transfer' AND m.price IS NOT NULL
@@ -104,6 +108,7 @@ function view(item: PossessionRow): PossessionView {
     condition: known ? item.condition : null,
     provenance: known ? item.provenance : null,
     creator: known ? item.creator_name : null,
+    signature:known&&item.mark_title&&item.mark_maker&&item.mark_signed?{title:item.mark_title,dedication:item.mark_dedication||'',maker:item.mark_maker,commissioner:item.mark_commissioner,signedAt:item.mark_signed.toISOString()}:null,
     illustration: known ? item.illustration : null,
     estimate: known && item.estimate !== null
       ? { amount: item.estimate, source: item.estimate_source, asOf: item.estimate_date.toISOString() } : null,
