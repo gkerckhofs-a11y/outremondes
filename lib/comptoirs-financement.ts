@@ -128,6 +128,7 @@ async function loan(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>>,f
   requireThat(r.state==='offered'&&r.counterparty===p.id&&cycle?.trading&&cycle.number<r.due_cycle,'collectif-pret','Offre indisponible.')
   // Recheck the proposing mandate before a commitment of collective funds.
   requireThat(await manager(db,company,r.proposer,finance)&&await profile(db,r.proposer),'collectif-mandat','Le mandataire proposant n’est plus habilité.')
+  await activeCounterparty(db,p.id,r.proposer)
   await businessMove(db,a,id,'Versement du prêt collectif',[{asset:'C',units:r.principal,from:w.lender,to:w.borrower}],{company,loan:ref})
   await db.query("UPDATE comptoir_company_loans SET state='active' WHERE id=$1",[ref]);return
  }

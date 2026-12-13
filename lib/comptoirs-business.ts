@@ -42,6 +42,7 @@ const members=(db:Db,company:string)=>rows<{person:string;shares:number;capital:
 export async function businessAction(db:Db,a:Actor,f:Fields){
  const p=await businessPerson(db,a),op=f.operation
  await expireCollective(db)
+ await (await import('./comptoirs-financement')).expireCompanyFinance(db)
  await businessOnce(db,a,f,async id=>{
   requireThat(f.confirmation==='oui','affaires-confirmation','Confirmez cette opération commerciale.')
   if(op==='enseigne-creer'||op==='enseigne-modifier'){
