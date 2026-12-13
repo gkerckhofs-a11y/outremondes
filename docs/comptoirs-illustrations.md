@@ -1,8 +1,8 @@
-# Inventaire des illustrations fondatrices — PR 91
+# Inventaire des illustrations fondatrices
 
 Sélection effectuée le 13 décembre 2026 à partir des illustrations originales retrouvées dans la bibliothèque Outreciel. Visuels contrôlés individuellement, puis redimensionnés à 1000 × 1000 pixels et encodés en WebP, sans génération, recadrage ou modification graphique. Les originaux restent conservés séparément. La planche collective, les variantes redondantes et les objets hors catalogue ne sont pas utilisés.
 
-## Intégrées : 22/50
+## Premier lot : 22 objets
 
 | Nº | Référence | Original retenu | Fichier du dépôt |
 |---:|---|---|---|
@@ -29,7 +29,9 @@ Sélection effectuée le 13 décembre 2026 à partir des illustrations originale
 | 44 | Alliage de Kareth | Lingots iridescents sur velours bleu.png | `/art/comptoirs/44-alliage-kareth.webp` |
 | 47 | Cristal d’azur | Cristal bleu royal sur velours nocturne.png | `/art/comptoirs/47-cristal-azur.webp` |
 
-## Manquantes à la date du relevé : 28
+## Deuxième lot : 28 objets
+
+Les WebP de 1000 × 1000 pixels proviennent de l’archive validée Outreciel_PR91_Visuels.zip. Les numéros ci-dessous correspondent aux entrées ajoutées à data/comptoirs-illustrations.json.
 
 - Nº 8 — Nécessaire d’artisan
 - Nº 11 — Coffret d’héraldiste
@@ -60,4 +62,8 @@ Sélection effectuée le 13 décembre 2026 à partir des illustrations originale
 - Nº 49 — Sang-de-pierre
 - Nº 50 — Noyau de résonance
 
-Les images produites après le relevé ne sont pas comptabilisées. Le registre d'illustrations utilise les numéros fondateurs stables ; une image explicite d'une version de modèle prévaut sur le visuel fondateur. Le visuel de secours est absent pour les objets non identifiés et les références sans illustration. L'import futur enregistre le visuel dans le modèle ; aucune version publiée existante n'est modifiée. Les illustrations du Livre des Comptoirs et les planches/cartes GN restent distinctes de cet inventaire.
+Le registre d'illustrations utilise les numéros fondateurs stables ; une image explicite d'une version de modèle prévaut sur le visuel fondateur. Le visuel de secours est absent pour les objets non identifiés et les références sans illustration. L'import futur enregistre le visuel dans le modèle ; aucune version publiée existante n'est modifiée. Les illustrations du Livre des Comptoirs et les planches/cartes GN restent distinctes de cet inventaire.
+
+## Six intérieurs de boutique
+
+Les six WebP de 1280 × 720 pixels du même lot sont associés aux enseignes dans data/comptoirs-boutiques.json. Le catalogue est couvert à 50/50 et les vitrines à 6/6.
