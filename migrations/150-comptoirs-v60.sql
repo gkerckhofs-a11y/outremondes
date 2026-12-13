@@ -65,4 +65,4 @@ CREATE TABLE comptoir_v60_rings (
  channel text NOT NULL UNIQUE CHECK(channel IN ('vente exceptionnelle','succession','découverte')),
  item uuid UNIQUE REFERENCES possessions(id)
 );
-INSERT INTO comptoir_v60_rings(slot,channel) VALUES (1,'vente exceptionnelle'),(2,'succession'),(3,'découverte');
+-- Empty until the explicit Régie import; restoration of a fresh database stays possible.

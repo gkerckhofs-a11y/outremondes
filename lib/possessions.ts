@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { economyTest } from './economy-ledger'
 import { requireIndividualModule } from './individual-modules'
+import { forbiddenOrdinaryModel, itemByModel, modelId } from './comptoirs-rules'
 
 export const possessionCategories = {
   'composant-biologique': 'Composants biologiques',
@@ -365,13 +366,18 @@ async function insertMint(db: Db, input: Mint, stackable: boolean, fingerprint: 
   await recordMovement(db, 'mint', { ref: input.ref, item, owner, quantity, target: owner, note: fingerprint })
 }
 
-export async function makeWorkshopItem(db:Db, input:{id:string;model:string;version:number;person:string;title:string}) {
+export async function makeWorkshopItem(db:Db, input:{id:string;model:string;version:number;person:string;title:string;quantity?:number}) {
   const template=await one<ModelRow>(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[input.model,input.version])
-  requireThat(template && template.legal_status==='licite' && ['equipement','prestige','oeuvre','preparation'].includes(template.category) && !template.work,'atelier','Le résultat doit être un objet ordinaire publié.')
-  const record={ref:input.id,item:input.id,model:input.model,version:input.version,owner:input.person,quantity:1,identified:true,
+  const quantity=input.quantity??1
+  const transformed=[43,44,46].includes(itemByModel(input.model)?.number??0)
+  requireThat(template && template.legal_status==='licite' && !forbiddenOrdinaryModel(input.model) && (['equipement','prestige','oeuvre','preparation'].includes(template.category)||transformed&&template.category==='composant-mineral') && !template.work && Number.isInteger(quantity)&&quantity>=1&&quantity<=100&&(quantity===1||template.stackable),'atelier','Le résultat doit être un objet ordinaire publié.')
+  const record={ref:input.id,item:input.id,model:input.model,version:input.version,owner:input.person,quantity,identified:true,
     condition:'Neuf',provenance:'Fabrication · '+input.title,creator:input.person,estimate:null,estimateSource:null}
   const fingerprint=JSON.stringify({atelier:input.id})
-  if(!await minted(db,record,fingerprint)) await insertMint(db,record,template.stackable,fingerprint)
+  if(!await minted(db,record,fingerprint)) {
+    await insertMint(db,record,template.stackable,fingerprint)
+    if(input.model===modelId(5))await db.query("INSERT INTO nexus_gear(possession,kind) VALUES($1,'armure')",[input.id])
+  }
 }
 export async function consumeWorkshopInput(db:Db,input:Hold) {
   const item=await lockItem(db,input.item),hold=await lockHold(db,input)
@@ -433,6 +439,7 @@ export async function grantExplorationFind(db: Db, find: {
 
 async function mintPossession(db: Db, actor: Actor, f: Fields) {
   const item = uuid(f.objet), model = uuid(f.modele), owner = uuid(f.personnage)
+  requireThat(!forbiddenOrdinaryModel(model),'possession-modele','Cette référence des Comptoirs est réservée à une procédure exceptionnelle ou différée.')
   const version = whole(f.version, 1, 2147483647), quantity = whole(f.quantite, 1, 1000000)
   const identified = yesNo(f.identifie), condition = field(f, 'condition', 180), provenance = field(f, 'provenance', 400)
   const creator = f.createur?.trim() ? uuid(f.createur.trim()) : null
@@ -472,4 +479,28 @@ export async function possessionAction(db: Db, actor: Actor, f: Fields) {
   await recordMovement(db, f.operation === 'identifier' ? 'identified' : 'discard', { ref: randomUUID(), item: item.id,
     owner: item.owner, quantity: item.quantity, from: item.owner, note: reason })
   await audit(db, actor.id, 'possession.' + f.operation, item.id, reason)
+}
+
+// Trusted callers only, inside the existing serialised campaign transaction.
+// A purchase receipt and ledger debit are made atomically by comptoirAction.
+export async function mintComptoirPurchase(db:Db,input:{id:string;model:string;version:number;person:string;quantity:number;purchase:string}){
+ const c=itemByModel(input.model)
+ requireThat(c&&!c.deferred&&!c.exceptional,'comptoir-objet','Cet objet n’est pas en vente ordinaire.')
+ const template=await one<ModelRow>(db,'SELECT * FROM possession_model_versions WHERE model=$1 AND version=$2 AND published_at IS NOT NULL',[input.model,input.version])
+ requireThat(template&&template.legal_status==='licite'&&!template.work&&Number.isInteger(input.quantity)&&input.quantity>=1&&input.quantity<=1000&&(template.stackable||input.quantity===1),'comptoir-objet','Modèle ou quantité indisponible.')
+ const record:Mint={ref:input.purchase,item:input.id,model:input.model,version:input.version,owner:input.person,quantity:input.quantity,identified:true,condition:'Neuf',provenance:'Comptoir impérial · achat '+input.purchase,creator:null,estimate:null,estimateSource:null}
+ const fingerprint=JSON.stringify({comptoir:input.purchase})
+ if(!await minted(db,record,fingerprint)){
+   await insertMint(db,record,template.stackable,fingerprint)
+   if(c.number===5)await db.query("INSERT INTO nexus_gear(possession,kind) VALUES($1,'armure')",[input.id])
+ }
+}
+export async function consumeComptoirPreparation(db:Db,ref:string,itemId:string,owner:string){
+ const item=await lockItem(db,itemId)
+ const c=itemByModel(item.model)
+ requireThat(c&&[16,17].includes(c.number)&&item.owner===owner&&item.identified&&item.status==='active'&&item.quantity-item.reserved>=1,'comptoir-potion','Cette préparation n’est pas disponible.')
+ if(item.quantity===1)await db.query("UPDATE possessions SET status='consumed',ownership_revision=ownership_revision+1 WHERE id=$1",[item.id])
+ else await db.query('UPDATE possessions SET quantity=quantity-1,ownership_revision=ownership_revision+1 WHERE id=$1',[item.id])
+ await recordMovement(db,'consume',{ref,item:item.id,owner,quantity:1,from:owner,note:'Préparation utilisée depuis Mon Nexus'})
+ return c.number
 }
