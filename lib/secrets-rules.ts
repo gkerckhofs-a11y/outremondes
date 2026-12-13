@@ -7,7 +7,9 @@ export const ATTEMPT_LIMIT=12
 export const ATTEMPT_WINDOW=10*60*1000
 export type Coordinates={sector:string;bearing:string;resonance:string;orbit:string}
 export function normalizeCoordinates(value:Coordinates):Coordinates|null{
- const sector=value.sector?.trim().toUpperCase(),bearing=value.bearing?.trim().toUpperCase(),resonance=value.resonance?.trim().toUpperCase(),orbit=value.orbit?.trim()
+ const raw=[value.sector,value.bearing,value.resonance]
+ if(!raw.every(x=>typeof x==='string'&&/^[A-Za-z0-9]{4}$/.test(x.trim())))return null
+ const sector=value.sector.trim().toUpperCase(),bearing=value.bearing.trim().toUpperCase(),resonance=value.resonance.trim().toUpperCase(),orbit=value.orbit?.trim()
  if(![sector,bearing,resonance].every(x=>typeof x==='string'&&/^[A-Z0-9]{4}$/.test(x))||typeof orbit!=='string'||!/^\d{2}$/.test(orbit)||orbit==='00')return null
  return {sector,bearing,resonance,orbit}
 }

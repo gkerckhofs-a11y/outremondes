@@ -33,7 +33,7 @@ export async function secretOnce(db:Db,a:Actor,f:Fields,run:(id:string)=>Promise
  await db.query('INSERT INTO secrets_receipts(id,actor,fingerprint,message) VALUES($1,$2,$3,$4)',[id,a.id,fp,message])
  return message
 }
-const eligibleWorld=`NOT atlas_visible_v51(d.world) AND NOT EXISTS(SELECT 1 FROM collective_discoveries_v51 x WHERE x.world=d.world AND (x.recognized_at IS NOT NULL OR x.published_at IS NOT NULL))`
+const eligibleWorld=`NOT atlas_visible_v51(d.world) AND NOT EXISTS(SELECT 1 FROM collective_discoveries_v51 x WHERE x.world=d.world AND x.published_at IS NOT NULL)`
 export async function destinationPreflight(db:Db,id:string,strict=true){
  return !!await one(db,`SELECT 1 FROM secrets_destinations d JOIN fiefs f ON f.id=d.world
    WHERE d.id=$1 AND NOT d.reserve AND ${eligibleWorld}
@@ -77,7 +77,7 @@ export async function releaseArrival(db:Db,a:Actor,id:string,scheduled=false){
   await ensureModelPublished(db,l.model)
   // All linked mysteries must have been validated; ordinary curiosities need not have any mystery.
   requireThat(!await one(db,`SELECT 1 FROM secrets_object_indices oi JOIN secrets_mystery_indices mi ON (mi.clue,mi.version)=(oi.clue,oi.version)
-   JOIN secrets_mysteries m ON m.id=mi.mystery WHERE oi.model=$1 AND m.state<>'validated'`,[l.model]),'secrets-arrivage','Un mystère associé reste à valider.')
+   JOIN secrets_mysteries m ON m.id=mi.mystery JOIN secrets_destinations d ON d.id=m.destination WHERE oi.model=$1 AND (m.state<>'validated' OR d.state<>'active' OR NOT (${eligibleWorld}))`,[l.model]),'secrets-arrivage','Un mystère associé reste à valider.')
  }
  await db.query("UPDATE secrets_arrivals SET state='released',released_at=statement_timestamp() WHERE id=$1",[id])
  await audit(db,a.id,'secrets-arrivage',id,'Libération explicite des marchandises')
@@ -136,6 +136,13 @@ async function regie(db:Db,a:Actor,f:Fields,id:string){
   requireThat(await one(db,'SELECT 1 FROM secrets_object_indices WHERE model=$1',[model]),'secrets-objet','Inspection manquante.')
   await db.query("UPDATE secrets_objects SET state='validated' WHERE model=$1 AND state='draft'",[model]);await audit(db,a.id,'secrets-valider-objet',model);return
  }
+ case 'programmer-arrivage':{
+  const date=field(f,'date',40),when=new Date(date)
+  requireThat(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/.test(date)&&Number.isFinite(when.getTime())&&when.getTime()>Date.now(),'secrets-date','Indiquez une date future ISO avec décalage horaire (ex. 2027-01-15T18:00+01:00).')
+  const ref=secretId(f.arrivage)
+  requireThat(await one(db,"UPDATE secrets_arrivals SET scheduled_at=$2,scheduled_by=$3 WHERE id=$1 AND state='draft' RETURNING id",[ref,when,a.id]),'secrets-arrivage','Arrivage indisponible.')
+  await audit(db,a.id,'secrets-programmer',ref);return
+ }
  case 'liberer-arrivage': await releaseArrival(db,a,secretId(f.arrivage));return
  case 'fermer-arrivage':{
   const ref=secretId(f.arrivage);await db.query("UPDATE secrets_arrivals SET state=CASE WHEN state='draft' THEN 'cancelled' ELSE 'closed' END WHERE id=$1 AND state IN ('draft','released')",[ref]);await audit(db,a.id,'secrets-fermer-arrivage',ref);return
@@ -159,14 +166,15 @@ async function regie(db:Db,a:Actor,f:Fields,id:string){
 export async function secretsAction(db:Db,a:Actor,f:Fields){
  await requireOpen(db)
  return secretOnce(db,a,f,async id=>{
-  if(['importer','valider-mystere','activer-destination','suspendre-destination','valider-objet','liberer-arrivage','fermer-arrivage','ajuster-plafond','attribuer-reserve'].includes(f.operation))return regie(db,a,f,id)
+  if(['importer','valider-mystere','activer-destination','suspendre-destination','valider-objet','liberer-arrivage','programmer-arrivage','fermer-arrivage','ajuster-plafond','attribuer-reserve'].includes(f.operation))return regie(db,a,f,id)
+  if(['expedition-preparer','indice-attribuer','gazette-moderer'].includes(f.operation))return (await import('./secrets-social')).researchAction(db,a,f,id)
   const p=await secretPerson(db,a)
   switch(f.operation){
   case 'localiser':return localize(db,a,f,id,p.id)
   case 'acheter':return purchase(db,a,p.id,f,id)
   case 'transcrire':return capture(db,p.id,f,id)
   case 'noter':await db.query('INSERT INTO secrets_notes(id,owner,title,body) VALUES($1,$2,$3,$4)',[id,p.id,field(f,'titre',140),field(f,'texte',12000)]);return
-  default:requireThat(false,'secrets-action','Action inconnue.')
+  default:return (await import('./secrets-social')).researchAction(db,a,f,id)
   }
  })
 }
@@ -202,8 +210,24 @@ export async function secretsOfficeDesk(db:Db,a:Actor){
   rows(db,`SELECT o.ref,v.name,i.item,p.status,coalesce(h.sheet->>'nom','Personnage') holder,c.name company FROM secrets_issuances i JOIN secrets_objects o ON o.model=i.model JOIN possessions p ON p.id=i.item JOIN people h ON h.id=p.owner JOIN possession_model_versions v ON (v.model,v.version)=(p.model,p.model_version) LEFT JOIN comptoir_company_assets asset ON asset.item=p.id AND asset.state IN ('held','listed') LEFT JOIN comptoir_companies c ON c.id=asset.company ORDER BY o.ref,i.created_at`),
   rows(db,'SELECT d.ref,p.sheet->>\'nom\' person,l.created_at FROM secrets_localizations l JOIN secrets_destinations d ON d.id=l.destination JOIN people p ON p.id=l.person ORDER BY l.created_at DESC'),
   rows<{id:string;name:string}>(db,'SELECT id,name FROM pro_players ORDER BY name'),
-  rows(db,'SELECT i.ref,v.version,v.title,v.body,v.analysis,v.fallback FROM secrets_indices i JOIN secrets_index_versions v ON v.clue=i.id ORDER BY i.ref,v.version'),
+  rows(db,'SELECT i.id,i.ref,v.version,v.title,v.body,v.analysis,v.fallback FROM secrets_indices i JOIN secrets_index_versions v ON v.clue=i.id ORDER BY i.ref,v.version'),
   rows(db,'SELECT * FROM secrets_shops ORDER BY name')
  ])
  return {destinations,mysteries,objects,arrivals,dispersion,locations,people,clues,shops}
+}
+
+// Called only by the existing maintenance command in a serialised transaction.
+// Scheduling requires explicit Régie authorization. A blocked arrival stays a draft.
+export async function releaseScheduledSecrets(db:Db){
+ if(!await secretsOpen(db))return 0
+ const due=await rows<{id:string;scheduled_by:string}>(db,`SELECT r.id,r.scheduled_by FROM secrets_arrivals r JOIN accounts a ON a.id=r.scheduled_by
+ WHERE r.state='draft' AND r.scheduled_at<=statement_timestamp() AND a.verified AND NOT a.suspended
+ AND EXISTS(SELECT 1 FROM mandates m WHERE m.account=a.id AND m.role='régie' AND m.scope='') ORDER BY r.scheduled_at,r.id`)
+ let count=0
+ for(const r of due){
+  await db.query('SAVEPOINT secrets_arrival')
+  try{await releaseArrival(db,{id:r.scheduled_by,elevated:true},r.id,true);await db.query('RELEASE SAVEPOINT secrets_arrival');count++}
+  catch{await db.query('ROLLBACK TO SAVEPOINT secrets_arrival');await db.query('RELEASE SAVEPOINT secrets_arrival')}
+ }
+ return count
 }
