@@ -8,7 +8,7 @@ import {PatrimoinePanels} from './comptoirs-patrimoine'
 import {CollectivePanels} from './comptoirs-collective'
 import {CreationPanels} from './comptoirs-creations'
 import {CompanyFinancePanels} from './comptoirs-financement'
-import {DisputePanels} from './comptoirs-arbitrages'
+import {DisputeLink,DisputePanels} from './comptoirs-arbitrages'
 import {businessPath,splitCommission} from '../lib/comptoirs-business-rules'
 import {comptoirPath} from '../lib/comptoirs-rules'
 import {Area,Btn,Empty,Form,Input,Page,Panel,Select,type Search,type R} from './shared'
@@ -74,7 +74,8 @@ function Contracts({d,c}:{d:Desk;c:CDesk}){
    return <article className="article" key={x.id}><h3>{x.model_name} · {x.units} par cycle</h3><p>{x.buyer_name}{x.supplier_name?' ← '+x.supplier_name:''} · {x.unit_price} C/unité · cycles {x.start_cycle}–{x.start_cycle+x.cycles-1} · {x.delivered}/{x.units*x.cycles} livré(s)</p><p>{x.state} · {x.partial?'Partiel autorisé':'Lot complet'} · {x.description}</p>{live&&<p>Réserve restante théorique : {(x.units*x.cycles-x.delivered)*x.unit_price} C</p>}
     {x.state==='offered'&&x.buyer!==d.p.id&&(!x.invited||x.invited===d.p.id)&&<Action op="contrat-accepter" view="contrats" extra={{contrat:x.id}} contract label="Accepter le contrat"/>}
     {canSupply&&holdings.length>0&&x.current_units<x.units&&<Action op="contrat-livrer" view="contrats" extra={{contrat:x.id}} contract label="Livrer et percevoir le prix"><Select name="objet" label="Lot à livrer" items={holdings.map(i=>[i.id,i.name+' · '+i.available+' disponible(s)'])} required/><Input name="quantite" label={'Unités (reste '+(x.units-x.current_units)+')'} value={String(x.units-x.current_units)} type="number" required/></Action>}
-    {live&&[x.buyer,x.supplier,x.invited].includes(d.p.id)&&<Action op="contrat-annuler" view="contrats" extra={{contrat:x.id}} contract label={x.state==='active'?'Demander / accepter la rupture amiable':'Retirer / refuser la commande'}/>}
+    {[x.buyer,x.supplier,x.invited].includes(d.p.id)&&<DisputeLink type="contrat" id={x.id}/>}
+     {live&&[x.buyer,x.supplier,x.invited].includes(d.p.id)&&<Action op="contrat-annuler" view="contrats" extra={{contrat:x.id}} contract label={x.state==='active'?'Demander / accepter la rupture amiable':'Retirer / refuser la commande'}/>}
    </article>
   })}</Panel>
  </>

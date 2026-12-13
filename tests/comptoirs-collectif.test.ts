@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
+import {companyFinanceAction} from '../lib/comptoirs-financement'
+import {disputeAction,disputeDesk} from '../lib/comptoirs-arbitrages'
 import {test} from 'node:test'
 import {readFile} from 'node:fs/promises'
 import pg from 'pg'
@@ -93,6 +95,43 @@ test('Comptoirs V6 : propriété collective, signature, trésorerie, cession et 
   await run(customer,collectiveAction,{operation:'collectif-acheter',compagnie:company,bien:offer,revision:'2',prix:'20'})
   assert.equal(await treasury(),76);assert.equal(await money(customer),62)
   assert.equal((await possessionForOwner(db,customer.person,purchased))?.id,purchased)
+  const contract=randomUUID()
+  const lot=randomUUID()
+  await db.query("INSERT INTO possessions(id,model,model_version,stackable,owner,quantity,identified,condition,provenance) VALUES($1,$2,1,false,$3,1,true,'Neuf','Lot de livraison')",[lot,model,customer.person])
+  const terms={operation:'approvisionnement-proposer',compagnie:company,fournisseur:customer.person,modele:model,quantite:'1',prix:'5',cycles:'2',debut:'1',partiel:'non',conditions:'Deux livraisons convenues.'}
+  await assert.rejects(run(associate,companyFinanceAction,terms),/Direction ou achats/)
+  await run(founder,companyFinanceAction,terms,contract)
+  assert.equal(await treasury(),66)
+  await run(customer,companyFinanceAction,{operation:'approvisionnement-accepter',compagnie:company,contrat:contract})
+  const delivery=randomUUID()
+  await run(customer,companyFinanceAction,{operation:'approvisionnement-livrer',compagnie:company,contrat:contract,objet:lot},delivery)
+  assert.equal(await money(customer),67)
+  assert.equal(await possessionForOwner(db,customer.person,lot),null)
+  await assert.rejects(run(newMember,disputeAction,{operation:'litige-ouvrir',type:'contrat-collectif',dossier:contract,motif:'Une demande sans qualité.'}),/partie/)
+  const dispute=randomUUID()
+  await run(customer,disputeAction,{operation:'litige-ouvrir',type:'contrat-collectif',dossier:contract,motif:'Accord sur une clôture anticipée.'},dispute)
+  assert.equal((await disputeDesk(db,newMember,false)).cases.length,0)
+  assert.equal((await disputeDesk(db,customer,false)).cases.length,1)
+  await run(staff,disputeAction,{operation:'litige-statuer',litige:dispute,decision:'cloture',preuves:'oui',motif:'Les parties ont signé la clôture du contrat.'})
+  assert.equal(await treasury(),71)
+  assert.equal((await one(db,'SELECT state FROM comptoir_company_supply WHERE id=$1',[contract]))?.state,'cancelled')
+  await run(founder,collectiveAction,{operation:'collectif-vendre',compagnie:company,bien:delivery,revision:'1',prix:'5'})
+  await run(newMember,collectiveAction,{operation:'collectif-acheter',compagnie:company,bien:delivery,revision:'2',prix:'5'})
+  assert.equal(await treasury(),76)
+  const loan=randomUUID()
+  await run(founder,companyFinanceAction,{operation:'financement-proposer',compagnie:company,personnage:customer.person,emprunt:'oui',capital:'8',remboursement:'8',echeance:'2'},loan)
+  await run(customer,companyFinanceAction,{operation:'financement-accepter',compagnie:company,pret:loan})
+  assert.equal(await treasury(),84)
+  await assert.rejects(run(founder,businessAction,{operation:'compagnie-proposition',compagnie:company,type:'distribution',montant:'1'}),/emprunts/)
+  await assert.rejects(run(founder,businessAction,{operation:'compagnie-proposition',compagnie:company,type:'dissolution'}),/contrats et prêts/)
+  await run(founder,companyFinanceAction,{operation:'financement-rembourser',compagnie:company,pret:loan,montant:'3'})
+  await run(founder,companyFinanceAction,{operation:'financement-rembourser',compagnie:company,pret:loan,montant:'5'})
+  assert.equal(await treasury(),76)
+  assert.equal((await one(db,'SELECT state FROM comptoir_company_loans WHERE id=$1',[loan]))?.state,'paid')
+  // Rebalance the two personal wallets through an ordinary voluntary transfer, for the remaining original assertions.
+  await transaction(c=>post(c,{id:'recette-equilibre/'+company,cycle:1,kind:'recette',label:'Transfert volontaire de recette',detail:{}},[{asset:'C',units:5,from:personalAccount(customer.person),to:personalAccount(newMember.person)}]))
+  assert.equal(await money(customer),62)
+  assert.equal(await money(newMember),100)
   const cession=randomUUID()
   await run(founder,collectiveAction,{operation:'parts-proposer',compagnie:company,destinataire:newMember.person,parts:'1000',prix:'10'},cession)
   await assert.rejects(run(newMember,collectiveAction,{operation:'parts-accepter',compagnie:company,offre:cession,statuts:'non'}),/statuts/)

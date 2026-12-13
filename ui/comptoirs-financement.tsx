@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {DisputeLink} from './comptoirs-arbitrages'
 import {pool,type Actor} from '../lib/db'
 import {companyFinanceDesk} from '../lib/comptoirs-financement'
 import {businessPath} from '../lib/comptoirs-business-rules'
@@ -16,7 +17,7 @@ export async function CompanyFinancePanels({a}:{a:Actor}){
  {!d.supplies.length&&<Empty>Aucun contrat collectif.</Empty>}{d.supplies.map(c=>{
  const manager=buy.some(x=>x.id===c.company),supplier=c.supplier===d.p.id,live=['offered','active'].includes(c.state),extra={compagnie:c.company,contrat:c.id}
  const goods=d.items.filter(i=>i.model===c.model&&i.canTransfer&&i.quantity===i.available&&i.quantity<=c.units-c.current_units&&(c.partial||i.quantity===c.units))
- return <article key={c.id} className="article"><h3>{c.company_name} · {c.model_name}</h3><p>{c.supplier_name} · {c.units} unités/cycle à {c.unit_price} C · cycles {c.start_cycle}–{c.start_cycle+c.cycles-1} · {c.delivered}/{c.units*c.cycles} livré(s) · {c.state}</p><p>{c.terms}</p>{live&&<p>Réserve non livrée : {(c.units*c.cycles-c.delivered)*c.unit_price} C.</p>}{supplier&&c.state==='offered'&&<Action op="approvisionnement-accepter" extra={extra} label="Accepter le contrat"/>}
+ return <article key={c.id} className="article"><h3>{c.company_name} · {c.model_name}</h3><p>{c.supplier_name} · {c.units} unités/cycle à {c.unit_price} C · cycles {c.start_cycle}–{c.start_cycle+c.cycles-1} · {c.delivered}/{c.units*c.cycles} livré(s) · {c.state}</p><p>{c.terms}</p><DisputeLink type="contrat-collectif" id={c.id}/>{live&&<p>Réserve non livrée : {(c.units*c.cycles-c.delivered)*c.unit_price} C.</p>}{supplier&&c.state==='offered'&&<Action op="approvisionnement-accepter" extra={extra} label="Accepter le contrat"/>}
  {supplier&&c.state==='active'&&d.cycle?.trading&&d.cycle.number>=c.start_cycle&&d.cycle.number<c.start_cycle+c.cycles&&goods.length>0&&<Action op="approvisionnement-livrer" extra={extra} label="Livrer et percevoir le paiement"><Select name="objet" label="Lot entier" items={goods.map(i=>[i.id,i.name+' × '+i.quantity+' · '+i.quantity*c.unit_price+' C'])} required/></Action>}
  {live&&(manager||supplier)&&<Action op="approvisionnement-annuler" extra={extra} label={c.state==='offered'?'Retirer ou refuser':'Demander / accepter la rupture amiable'}/>}</article>
  })}
@@ -25,7 +26,7 @@ export async function CompanyFinancePanels({a}:{a:Actor}){
  {finance.length>0&&d.contacts.length>0&&d.cycle?.trading&&<Action op="financement-proposer" label="Proposer le financement"><Select name="compagnie" label="Compagnie" items={finance.map(c=>[c.id,c.name])} required/><Select name="emprunt" label="Sens du prêt" items={ [['oui','La compagnie emprunte'],['non','La compagnie prête']] } required/><Select name="personnage" label="Personnage extérieur" items={choices(d.contacts)} required/><Input name="capital" label="Capital versé (C)" type="number" required/><Input name="remboursement" label="Total à rembourser (C)" type="number" required/><Input name="echeance" label="Cycle d’échéance" type="number" value={String(d.cycle.number+1)} required/><Area name="conditions" label="Conditions du prêt"/></Action>}
  {!d.loans.length&&<Empty>Aucun prêt collectif.</Empty>}{d.loans.map(l=>{
  const agent=finance.some(c=>c.id===l.company),other=l.counterparty===d.p.id,extra={compagnie:l.company,pret:l.id}
- return <article key={l.id} className="article"><h3>{l.company_name} · {l.company_borrows?'Emprunteur':'Prêteur'} · {l.principal} C</h3><p>Contrepartie : {l.counterparty_name} · payé {l.paid}/{l.repayment} C · échéance cycle {l.due_cycle} · {l.state}</p><p>{l.terms}</p>{l.waived>0&&<p>Solde remis par arbitrage : {l.waived} C.</p>}
+ return <article key={l.id} className="article"><h3>{l.company_name} · {l.company_borrows?'Emprunteur':'Prêteur'} · {l.principal} C</h3><p>Contrepartie : {l.counterparty_name} · payé {l.paid}/{l.repayment} C · échéance cycle {l.due_cycle} · {l.state}</p><p>{l.terms}</p><DisputeLink type="pret-collectif" id={l.id}/>{l.waived>0&&<p>Solde remis par arbitrage : {l.waived} C.</p>}
  {l.state==='offered'&&other&&<><Action op="financement-accepter" extra={extra} label="Accepter les conditions et le versement"/><Action op="financement-refuser" extra={extra} label="Refuser"/></>}{l.state==='offered'&&agent&&<Action op="financement-annuler" extra={extra} label="Retirer la proposition"/>}
  {['active','defaulted'].includes(l.state)&&(l.company_borrows?agent:other)&&<Action op="financement-rembourser" extra={extra} label="Rembourser"><Input name="montant" label="Montant à verser (C)" type="number" value={String(l.repayment-l.paid-l.waived)} required/></Action>}</article>
  })}
