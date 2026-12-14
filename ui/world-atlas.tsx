@@ -5,12 +5,12 @@ import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { chartedWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
-import { warWorldHref } from '../lib/world-sheet'
+import { atlasWarHref } from '../lib/atlas-routes'
 import { pool } from '../lib/db'
 import { gates, neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
 import landscapes from '../data/paysages/index.json'
-import { AtlasTravel, AtlasBack, AtlasMap, WorldBrowser, type MapItem } from './atlas-map'
+import { AtlasTravel, AtlasBack, AtlasMap, AtlasStellarExplorer, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
 import { WorldRecord } from './reception'
 export function Plate({
@@ -116,16 +116,18 @@ export async function Atlas({
   departure,
   arrival,
   account,
+  view,
 }: {
   id?: string
   systemId?: string
   departure?: string
   arrival?: string
   account?: string
+  view?: string
 }) {
   const db = pool(),
     [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
-  const browserItems=(items:typeof worlds)=>items.map(w=>lean(account?w:{...w,profile:'',status:''}))
+  const browserItems=(items:typeof worlds)=>items.map(w=>account?{...lean(w),houseName:w.houseName??undefined,resources:w.sheet.resources}:lean({...w,profile:'',status:''}))
   const s = catalogue.systems.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
   if (id === 'reseau')
@@ -136,6 +138,7 @@ export async function Atlas({
         intro={`Les Passeurs relient ${systems.length} systèmes par ${gates.length} voies. Chacune se parcourt dans les deux sens.`}
       >
         <AtlasTravel />
+        {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div>}
         <a className="network-back" href="/atlas">
           ← Revenir à l’Atlas
         </a>
@@ -208,7 +211,7 @@ export async function Atlas({
             {account && <h2>{p.status}</h2>}
             <h3>Ressources répertoriées</h3><p>{p.sheet.resources}</p>
             {account && <><h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
-            <a className="button secondary" href={warWorldHref(sys?.id??'',p.id)}>Situer {p.name} sur la carte de guerre</a></>}
+            <a className="button secondary" href={atlasWarHref(sys?.id,p.id)}>Situer {p.name} dans la Salle de guerre</a></>}
             {p.banner && <Banner id={p.banner} role={p.liege === p.banner ? 'Bannière d’accueil et suzeraineté' : 'Bannière d’accueil'} />}
             <p>
               Titre légitime ·{' '}
@@ -225,12 +228,11 @@ export async function Atlas({
             {account && <p>Contrôle du monde · {p.controller || 'Non consigné'}</p>}
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
             {account && p.status === 'Disponible' && <a href="/fondation">Fonder une Maison</a>}
-            {canPlanJourney && <p><a href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
+            {canPlanJourney && <p><a className="button" href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
-        {account && <><p><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></p><RelatedChants reference={p.id}/></>}
-        <WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly} />
+        {account?<><Panel title="Découvrir ce monde"><WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/></Panel><Panel title="Explorations et chroniques"><p>Les sites accessibles et les autorisations sont déterminés par votre position et votre personnage.</p><div className="actions"><a href="/jeu/exploration">Mon carnet d’exploration</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></div><RelatedChants reference={p.id}/></Panel></>:<WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/>}
         {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
         <WorldRecord id={p.id} account={account} landscapeImage={p.publishedImage} />
         <Panel title="Poursuivre l’exploration">
@@ -266,7 +268,7 @@ export async function Atlas({
             {h && <Banner id={h.id} role="Maison ducale d’origine" />}
           </aside>
         </div>
-        <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />{account && <a href={'/carte?systeme='+s.id}>Carte stratégique du système</a>}</nav>
+        <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />{account && <a href={atlasWarHref(s.id)}>Situer ce système dans la Salle de guerre</a>}</nav>
         <Neighbours system={s} />
         <Panel title="Planètes">
           <WorldBrowser local narrative={!account} items={browserItems(worlds.filter(w=>w.system===s.name))} />
@@ -274,7 +276,32 @@ export async function Atlas({
       </Page>
     )
   }
-  const [discoveries, claims] = await Promise.all([publicDiscoveryNotices(db),activeCollectiveClaims(db)])
+  const [publishedDiscoveries, publishedClaims] = await Promise.all([publicDiscoveryNotices(db),activeCollectiveClaims(db)])
+  const knownIds=new Set(worlds.map(w=>w.id))
+  const discoveries=publishedDiscoveries.filter(d=>knownIds.has(d.world))
+  const claims=publishedClaims.filter(c=>knownIds.has(c.world_id))
+  if(account && view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro={worlds.length+' mondes répertoriés dans les registres accessibles.'}><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser items={browserItems(worlds)}/></Panel><p><a href="/atlas">Revenir à la carte stellaire</a></p></Page>
+  const discoveryPanels=<>
+    <Panel title="Découvertes publiées">
+      {!discoveries.length&&<p>Aucune nouvelle découverte officiellement publiée.</p>}
+      {discoveries.map(discovery=><article key={discovery.expedition} className="article"><h3><a href={'/atlas/'+encodeURIComponent(discovery.world)}>{discovery.name}</a> · {discovery.system_name}</h3><p>{discovery.public_notice}</p>{claims.filter(claim=>claim.expedition===discovery.expedition).map(claim=><details className="record" key={claim.id}><summary>Revendication de {claim.house_name} · jusqu’au cycle {claim.until_cycle-1}</summary><p>{claim.declaration}</p></details>)}</article>)}
+    </Panel>
+    {claims.some(claim=>!claim.expedition)&&<Panel title="Revendications sur les mondes d’expansion">{claims.filter(claim=>!claim.expedition).map(claim=><article className="article" key={claim.id}><h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3><p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p></article>)}</Panel>}
+  </>
+  if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="Les mondes révélés et les revendications officiellement publiées."><AtlasTravel/>{discoveryPanels}<p>Les recherches, localisations et rapports confidentiels restent dans votre Astrolabe ou votre carnet d’expédition.</p><div className="actions"><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
+  if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro={systems.length+' systèmes tracés, '+worlds.length+' mondes répertoriés et '+gates.length+' liaisons entre les Portes du Ciel.'}>
+    <AtlasTravel/>
+    <p className="atlas-lead">Sélectionnez un système sur la carte pour découvrir ses mondes. Le blason indique le berceau d’une Maison ducale, et non son contrôle territorial actuel.</p>
+    <AtlasStellarExplorer art={art} items={browserItems(worlds)}/>
+    <div className="atlas-destination-grid">
+      <a href="/atlas?vue=mondes"><strong>Les Mondes</strong><span>Catalogue, ressources, cultures et territoires</span></a>
+      <a href="/atlas/reseau"><strong>Voyages</strong><span>Portes du Ciel et réservations</span></a>
+      <a href="/jeu/secrets"><strong>Astrolabe</strong><span>Interroger les coordonnées et poursuivre mes recherches</span></a>
+      <a href="/jeu/exploration"><strong>Expéditions</strong><span>Sites connus, carnets et missions</span></a>
+      <a href="/atlas?vue=decouvertes"><strong>Découvertes</strong><span>{discoveries.length} notice(s) publiée(s) · registre officiel</span></a>
+      <a href={atlasWarHref()}><strong>Salle de guerre de Ma Maison</strong><span>Consulter la situation militaire et les ordres selon mes droits ↗</span></a>
+    </div>
+  </Page>
   return (
     <Page
       room={rooms.atlas}
@@ -283,7 +310,6 @@ export async function Atlas({
       intro={`${systems.length} systèmes, ${worlds.length} mondes répertoriés et ${gates.length} liaisons entre les Portes du Ciel.`}
     >
       <AtlasTravel />
-      {account && <nav className="subnav"><a href="/carte">Carte stratégique de l’Imperium</a></nav>}
       <AtlasMap art={art} />
       <div className="atlas-systems">
         {catalogue.systems.map((s) => (
@@ -296,22 +322,7 @@ export async function Atlas({
         Près d’une étoile, le blason désigne la Maison ducale qui y a son berceau.
         Pour savoir à qui revient le titre d’un monde, consultez son registre.
       </p>
-      {discoveries.length>0 && <Panel title="Découvertes publiées">
-        {discoveries.map(discovery=><article key={discovery.expedition}>
-          <h3><a href={'/atlas/'+encodeURIComponent(discovery.world)}>{discovery.name}</a> · {discovery.system_name}</h3>
-          <p>{discovery.public_notice}</p>
-          {claims.filter(claim=>claim.expedition===discovery.expedition).map(claim=><details className="record" key={claim.id}>
-            <summary>Revendication de {claim.house_name} · jusqu’au cycle {claim.until_cycle-1}</summary>
-            <p>{claim.declaration}</p>
-          </details>)}
-        </article>)}
-      </Panel>}
-      {claims.some(claim=>!claim.expedition) && <Panel title="Revendications sur les mondes d’expansion">
-        {claims.filter(claim=>!claim.expedition).map(claim=><article key={claim.id}>
-          <h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3>
-          <p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p>
-        </article>)}
-      </Panel>}
+      {(discoveries.length>0||claims.some(claim=>!claim.expedition))&&discoveryPanels}
       <Panel title="Catalogue des mondes">
         <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>
