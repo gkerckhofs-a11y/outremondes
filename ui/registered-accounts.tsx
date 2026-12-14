@@ -58,13 +58,13 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
           {account.house_roles.map(mandate=><details className="record" key={mandate.house+'/'+mandate.role}>
             <summary>{houseMandateLabels[mandate.role]} · {mandate.house_name}</summary>
             {editable && <Form action="régie-inscrits" back={back} values={{compte:account.id,operation:'revoquer-mandat',maison:mandate.house,role:mandate.role}}>
-              <Input name="motif" label="Motif de la révocation" max={1000} required/><Btn quiet>Révoquer ce mandat</Btn>
+              <Input name="motif" label="Motif de la révocation (facultatif)" max={1000}/><Btn quiet>Révoquer ce mandat</Btn>
             </Form>}
           </details>)}
           {editable && account.house && account.active_member && account.verified && !account.suspended && available.length>0 &&
             <Form action="régie-inscrits" back={back} values={{compte:account.id,operation:'accorder-mandat',maison:account.house}}>
               <Select name="role" label={'Mandat à accorder · '+account.house_name} items={available} required/>
-              <Input name="motif" label="Motif de l’attribution" max={1000} required/><Btn>Accorder le mandat</Btn>
+              <Input name="motif" label="Motif de l’attribution (facultatif)" max={1000}/><Btn>Accorder le mandat</Btn>
             </Form>}
           {editable && !account.suspended && (!account.verified || !account.active_member) && <p>Les mandats exigent une adresse confirmée et un personnage actif dans sa Maison.</p>}
           {editable && <details className="record">

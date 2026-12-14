@@ -13,3 +13,7 @@
 .nexus-skill-grid details{min-width:0}.nexus-dashboard form{max-width:100%}.nexus-dashboard .panel{min-width:0}
 @media(max-width:850px){.nexus-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.nexus-grid,.nexus-skill-grid{grid-template-columns:minmax(0,1fr)}.nexus-stat{padding:.7rem}.nexus-stat h2{font-size:.95rem}}
+
+/* The personal sheet is primary; QR tools open only on demand. */
+.nexus-qr-drawer>summary{cursor:pointer;font-weight:600;min-height:44px;display:list-item;padding:.45rem 0}.nexus-qr-drawer[open]>summary{margin-bottom:1rem}
+.nexus-hp-form{margin:.65rem 0 0}.nexus-hp-control{display:grid;gap:.45rem;min-width:0}.nexus-hp-control label{font-size:.85rem;line-height:1.35}.nexus-hp-control input[type=range]{width:100%;min-width:0;accent-color:#a53a38;padding:0;min-height:36px}.nexus-hp-caption{display:flex;justify-content:space-between;font-size:.75rem;gap:.25rem}.nexus-hp-control .button{width:100%;white-space:normal;line-height:1.25;font-size:.9rem}.nexus-hp-control .button:disabled{opacity:.6;cursor:not-allowed}.nexus-hp-control small{line-height:1.3}

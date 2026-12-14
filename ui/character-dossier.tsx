@@ -4,6 +4,7 @@ import { ownDeathRequest } from '../lib/aura-death'
 import { catalogue } from '../lib/catalogue'
 import { getPerson } from '../lib/characters'
 import { privatePublicProfile, publicPeople } from '../lib/community'
+import { comptoirEnabled, comptoirPath } from '../lib/comptoirs-rules'
 import { characterHref, characterTab, characterTabs, type CharacterTab } from '../lib/character-routes'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { lifeStatus } from '../lib/dynasty-tree'
@@ -93,6 +94,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
         <a href={characterHref('carriere')}><strong>{p.skills.length}</strong> {p.skills.length===1 ? 'compétence' : 'compétences'}</a>
       </div>}
       {!compact && !archived && <div className="personal-shortcuts">
+        {p.state === 'actif' && pilot && comptoirEnabled() && <a href={comptoirPath}>Boutiques de l’Imperium</a>}
         <a href={characterHref('nexus','parametres')}>⚙ Paramètres du personnage</a>
         {published && <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>}
       </div>}

@@ -3,7 +3,7 @@
     "id": "lame-et-laurier",
     "name": "La Lame et le Laurier",
     "description": "Armurerie de tradition, lames d’honneur, armes de service et cuirasses de l’Imperium.",
-    "art": null,
+    "art": "/art/comptoirs/boutiques/lame-et-laurier.webp",
     "numbers": [
       1,
       2,
@@ -18,7 +18,7 @@
     "id": "atelier-des-mondes",
     "name": "L’Atelier des Mondes",
     "description": "Instruments des savants, médecins, artisans, cartographes et explorateurs.",
-    "art": null,
+    "art": "/art/comptoirs/boutiques/atelier-des-mondes.webp",
     "numbers": [
       7,
       8,
@@ -34,7 +34,7 @@
     "id": "grand-grimoire",
     "name": "Le Grand Grimoire",
     "description": "Préparations des alchimistes et remèdes des apothicaires de la Concorde.",
-    "art": null,
+    "art": "/art/comptoirs/boutiques/grand-grimoire.webp",
     "numbers": [
       16,
       17,
@@ -54,7 +54,7 @@
     "id": "ecrin-de-la-concorde",
     "name": "L’Écrin de la Concorde",
     "description": "Orfèvrerie, sceaux personnels, parures et parfums des cours.",
-    "art": null,
+    "art": "/art/comptoirs/boutiques/ecrin-de-la-concorde.webp",
     "numbers": [
       13,
       14,
@@ -66,7 +66,7 @@
     "id": "herbier-des-mondes",
     "name": "L’Herbier des Mondes",
     "description": "Plantes, fibres et organismes collectés sur les mondes connus.",
-    "art": null,
+    "art": "/art/comptoirs/boutiques/herbier-des-mondes.webp",
     "numbers": [
       28,
       29,
@@ -87,7 +87,7 @@
     "id": "pierres-et-etoiles",
     "name": "Pierres et Étoiles",
     "description": "Minerais, cristaux, alliages et matières transformées des manufactures.",
-    "art": null,
+    "art": "/art/comptoirs/boutiques/pierres-et-etoiles.webp",
     "numbers": [
       40,
       41,

@@ -37,7 +37,7 @@ test('Paiement borné et soin strictement hors stase',()=>{
 
 test('Les illustrations fondatrices sont des WebP réels, uniques, rattachés aux références existantes',()=>{
  const paths=Object.entries(comptoirArt)
- assert.ok(paths.length>0&&paths.length<=comptoirCatalogue.length)
+ assert.equal(paths.length,comptoirCatalogue.length)
  assert.equal(new Set(paths.map(([,src])=>src)).size,paths.length)
  for(const [key,src] of paths){
   const n=Number(key)
@@ -56,6 +56,12 @@ test('Les illustrations fondatrices sont des WebP réels, uniques, rattachés au
 test('Six boutiques impériales : partition intégrale sans doublon et approvisionnement initial limité',()=>{
  assert.equal(imperialShops.length,6)
  assert.equal(new Set(imperialShops.map(s=>s.id)).size,6)
+ for(const shop of imperialShops){
+  assert.equal(shop.art,'/art/comptoirs/boutiques/'+shop.id+'.webp')
+  const bytes=readFileSync(join(process.cwd(),'public',shop.art!))
+  assert.equal(bytes.toString('ascii',0,4),'RIFF')
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
+ }
  assert.deepEqual(imperialShops.flatMap(s=>s.numbers).sort((a,b)=>a-b),comptoirCatalogue.map(c=>c.number))
  for(const c of comptoirCatalogue)assert.ok(imperialShopFor(c.number))
  assert.equal(foundingStock.length,40)
