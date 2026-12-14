@@ -1,15 +1,17 @@
 import { randomUUID } from 'node:crypto'
+import { redirect } from 'next/navigation'
 import { activeMember, authority, available, houseAccount, latestCycle, titledWorlds } from '../lib/economy-ledger'
 import { pool, rows, type Actor } from '../lib/db'
 import { projectCosts } from '../lib/economy-rules'
-import { warHref } from '../lib/palace-routes'
+import { warHref, warRooms } from '../lib/palace-routes'
 import { cohortsEnabled, warEnabled } from '../lib/war-command'
 import { projectBlock } from '../lib/economy-orders'
 import { orbitalCycle } from '../lib/war-orbit'
+import { WarOfficePage } from './war-deck'
 import { WarAtlas } from './war-atlas'
 import { WarRoom } from './war'
 import { OrbitalDesk } from './orbital'
-import { Btn, Empty, Form, Page, Panel, type Search } from './shared'
+import { Btn, Empty, Form, Panel, type Search } from './shared'
 
 async function Recruitment({ a }: { a: Actor }) {
   const db = pool(), member = await activeMember(db,a.id), cycle = await latestCycle(db)
@@ -51,11 +53,23 @@ async function Recruitment({ a }: { a: Actor }) {
 }
 
 export async function WarPalace({a,q}:{a:Actor;q:Search}) {
-  const db=pool(), enabled=await warEnabled(db), cycle=await latestCycle(db)
-  const room=q.salon||'table'
-  if(room!=='table'&&!enabled)return <Page title="Salle de guerre"><Panel><Empty>Les opérations militaires ne sont pas ouvertes pour cette campagne.</Empty><a href={warHref()}>Consulter la Table de guerre</a></Panel></Page>
-  if(room==='table')return <WarAtlas a={a} palace archive={q.cycle} formation={q.formation} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
-  if(room==='recrutement')return <Page title="Recrutement militaire"><Recruitment a={a}/></Page>
-  if(['ordres','logistique','etat-major'].includes(room)&&cycle&&await orbitalCycle(db,cycle.number))return <Page title={room==='ordres'?'Ordres du cycle':room==='logistique'?'Logistique et entretien':'État-major'}><p className="notice">Cycle {cycle.number} · {cycle.state} · {room==='ordres'?'Ordres terrestres, orbitaux et embarquements.':room==='logistique'?'Entretien, dépôts et passages des Passeurs.':'Identités des formations et nominations.'}</p>{room==='logistique'&&<p><a href="/jeu/alliances-militaires">Traités d’assistance militaire</a> · <a href="/jeu/intendance">Dépôts et ravitaillement</a></p>}<WarRoom a={a} section={room} back={warHref(room)} embedded/><OrbitalDesk a={a} withinPalace focus={q.formation} section={room} embedded/></Page>
-  return <WarRoom a={a} section={room} back={warHref(room)}/>
+  const room = warRooms.find(([id]) => id === q.salon)?.[0] ?? 'table'
+  if (room === 'renseignement') redirect(warHref(room))
+  if (room === 'table') return <WarAtlas a={a} palace archive={q.cycle} formation={q.formation} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
+  const db = pool()
+  const [enabled, cycle] = await Promise.all([warEnabled(db), latestCycle(db)])
+  const orbital = enabled && cycle && ['ordres','logistique','etat-major'].includes(room)
+    && await orbitalCycle(db,cycle.number)
+  return <WarOfficePage current={room} cycle={cycle} operations={enabled}>
+    {!enabled ? <Panel><Empty>Les opérations militaires ne sont pas ouvertes pour cette campagne.</Empty>
+      <a href={warHref()}>Consulter la Table de guerre</a></Panel>
+    : room === 'recrutement' ? <Recruitment a={a}/> : <>
+      {room === 'logistique' && <nav className="war-switchboard" aria-label="Ravitaillement">
+        <a href="/jeu/alliances-militaires">Traités d’assistance militaire</a>
+        <a href="/jeu/intendance">Dépôts et ravitaillement</a>
+      </nav>}
+      <WarRoom a={a} section={room} back={warHref(room)} embedded/>
+      {orbital && <OrbitalDesk a={a} withinPalace focus={q.formation} section={room} embedded/>}
+    </>}
+  </WarOfficePage>
 }

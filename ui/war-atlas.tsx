@@ -12,7 +12,7 @@ import { warTable } from '../lib/war-table'
 import { CampaignReplay } from './campaign-replay'
 import { Page } from './shared'
 import { WarTable } from './war-table'
-import { WarNavigation } from './palace-header'
+import { WarDeckHeader } from './war-deck'
 import { WarReplay3D } from './war-replay-3d'
 
 const exercisePath='/decouvrir/campagne-de-ronce'
@@ -58,15 +58,7 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
   const world = data.worlds.find(w=>w.id===worldId)
   const region = world?.system ?? data.systems.find(s=>s.id===systemId)?.name ?? ''
   if(palace){
-    const header=<>
-      <section className="war-cycle-briefing">
-        <div><small>SALLE DE GUERRE · {cycle?'CYCLE '+cycle.number:'INTERCYCLE'}</small><h1>Table de guerre</h1></div>
-        <div><strong>{operations&&cycle?.trading?'Ordres ouverts':'Consultation'}</strong>
-          <p>{cycle?cycle.state+' · Clôture '+new Intl.DateTimeFormat('fr-BE',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Brussels'}).format(cycle.ends):'Aucun cycle ouvert'}{!operations&&' · Opérations indisponibles.'}</p>
-        </div>
-      </section>
-      <WarNavigation current="table"/>
-    </>
+    const header=<WarDeckHeader current="table" cycle={cycle} operations={operations}/>
     const annexes=<div className="war-registers">
       <Archives cycles={data.cycles} base={base} palace projection={false}/>
       <nav aria-label="Autour de la carte">

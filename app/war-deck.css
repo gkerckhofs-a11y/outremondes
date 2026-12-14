@@ -566,3 +566,58 @@
     grid-column: span 2;
   }
 }
+
+/* The six offices share the Table's header and navigation. Keep light order forms intact. */
+.war-office {
+  padding: clamp(.55rem,1.8vw,1.35rem);
+  background: linear-gradient(130deg,#081524ed,#081324fc),url(/art/atlas-ciel.webp) center/cover;
+  color:#e3eaf1;
+  overflow-wrap:anywhere;
+}
+.war-office :is(.panel,.article,.record):not(.order-dossier *) {
+  margin:0;
+  padding:clamp(.75rem,1.6vw,1.3rem);
+  border:1px solid #40526a;
+  border-radius:7px;
+  background:linear-gradient(115deg,#162b42,#0e1e32);
+  color:#e3eaf1;
+  min-width:0;
+  box-shadow:none;
+}
+.war-office .panel:not(.order-dossier *) { border-top:2px solid #b39461 }
+.war-office .panel :is(.article,.record):not(.order-dossier *) {
+  margin-top:.8rem;
+  background:#0a192b;
+}
+.war-office :is(.panel,.article) > :is(h2,h3) {
+  color:#ffedc8;
+  font:600 clamp(1.45rem,2.1vw,1.95rem)/1.13 var(--serif);
+  margin:0 0 .7rem;
+}
+.war-office .panel>h2{border-bottom:1px solid var(--chart-line);padding-bottom:.65rem}
+.war-office .record:not(.order-dossier *) {padding:.1rem .85rem}
+.war-office details:not(.order-dossier *)>summary {
+  color:#f4d294;cursor:pointer;font-weight:600;line-height:1.35;
+  padding:.7rem 0;min-height:44px;
+}
+.war-office details[open]:not(.order-dossier *)>summary{border-bottom:1px solid var(--chart-line);margin-bottom:.65rem}
+.war-office .record[open]:not(.order-dossier *){padding-bottom:.8rem}
+.war-office :is(.empty,small,figcaption):not(.order-dossier *){color:#c3d3e2}
+.war-office :is(.empty,.notice):not(.order-dossier *){background:#102438;border-color:#967950;padding:.8rem}
+.war-office a:not(.button,.order-dossier *){color:#f3d099;text-underline-offset:.2em}
+.war-office a:not(.button,.order-dossier *):hover{color:white}
+.war-office .war-switchboard{padding:0 0 .85rem}
+.war-office :is(section,.panel)+:is(.panel,section){margin-top:1rem}
+.war-office .form:not(.order-dossier) {
+  color:#22374d;background:#f6efe0;padding:clamp(.65rem,1.4vw,1rem);
+  border-radius:5px;border:1px solid #c6ab7b;margin-block:.6rem;
+}
+.war-office .form:not(.order-dossier) :is(label,small,h3,h4,legend){color:#29394d}
+.war-office .form:not(.order-dossier) :is(select,textarea,input:not([type=checkbox],[type=radio])){
+  background:#fffbf3;color:#132739;border:1px solid #9a8b73;max-width:100%;min-width:0;
+}
+.war-office .form:not(.order-dossier) a:not(.button){color:#22476a}
+.war-office .form :focus-visible{outline:2px solid #845a25;outline-offset:2px}
+.war-office :is(.form,.article,fieldset,.form label){min-width:0}
+.war-office :is(.article,.record)[id]{scroll-margin-top:5rem}
+.war-office img{max-width:100%}

@@ -49,28 +49,29 @@ async function assertCompactHeading(page: Page, title: string, illustrated = fal
   await page.evaluate(()=>document.fonts.ready)
   const metrics=await head.evaluate(el=>{
     const css=getComputedStyle(el),r=el.getBoundingClientRect()
-    const luminance=(value:string)=>{
-      const rgb=value.match(/[\d.]+/g)?.slice(0,3).map(Number)
-      if(!rgb||rgb.length!==3)throw Error('Couleur RGB attendue : '+value)
-      const lin=rgb.map(v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4})
-      return .2126*lin[0]+.7152*lin[1]+.0722*lin[2]
-    }
-    const bg=luminance(css.backgroundColor)
     const text=[...el.querySelectorAll('.page-heading h1,.page-heading .eyebrow,.page-heading .intro')]
-    const ratio=Math.min(...text.map(n=>{const fg=luminance(getComputedStyle(n).color);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)}))
     const art=el.querySelector('.salon-art'),a=art?.getBoundingClientRect()
     const heading=el.querySelector('.page-heading')!.getBoundingClientRect()
-    return {height:r.height,ratio,viewport:innerWidth,minHeight:css.minHeight,
+    return {height:r.height,background:css.backgroundColor,colors:text.map(n=>getComputedStyle(n).color),viewport:innerWidth,minHeight:css.minHeight,
       artVisible:!!a&&a.width>0&&a.height>0,
       separated:!a||!a.width||heading.right<=a.left+1,
       contained:r.left>=-1&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1}
   })
+  const luminance=(value:string)=>{
+    const rgb=value.match(/[\d.]+/g)?.slice(0,3).map(Number)
+    if(!rgb||rgb.length!==3)throw Error('Couleur RGB attendue : '+value)
+    const lin=rgb.map(v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4})
+    return .2126*lin[0]+.7152*lin[1]+.0722*lin[2]
+  }
+  const bg=luminance(metrics.background)
+  const ratio=Math.min(...metrics.colors.map(color=>{const fg=luminance(color);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)}))
   expect(metrics.minHeight).toBe('0px')
   expect(metrics.height).toBeLessThanOrEqual(metrics.viewport<=700?200:150)
-  expect(metrics.ratio).toBeGreaterThanOrEqual(4.5)
+  expect(ratio).toBeGreaterThanOrEqual(4.5)
   expect(metrics.contained).toBe(true)
   expect(metrics.separated).toBe(true)
   expect(metrics.artVisible).toBe(illustrated&&metrics.viewport>700)
+  if (process.env.OUTRECIEL_CAPTURES) await head.screenshot({path:process.env.OUTRECIEL_CAPTURES+'/bandeau-'+title+'-'+metrics.viewport+'.png'})
 }
 
 async function capture(page: Page, slug: string) {
