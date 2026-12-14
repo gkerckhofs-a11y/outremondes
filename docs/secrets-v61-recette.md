@@ -2,7 +2,7 @@
 Référence : cahier des charges et registre confidentiel du 13 décembre 2026.
 
 ## Dépendance
-PR 92 empilée sur feature/comptoirs-imperium-v60 (PR 91). Ne pas fusionner dans la production avant stabilisation de la V6.0 et de la V6.1. Après fusion de 91, rebaser ou retargeter 92 sur publication-pilote-firebase et vérifier sa recette. Migrations 160–161 additives, sans solutions, imports, dotations ou stock automatique. Les drapeaux OUTRECIEL_COMPTOIRS_V60=1 et OUTRECIEL_SECRETS_V61=1, ainsi que CAMPAIGN_KIND=test et une base réellement test, sont requis. Le serveur ne donne pas accès à la V6.1 dans une campagne production.
+La PR 92 a été réalignée sur la branche publication-pilote-firebase après l’intégration des Comptoirs. Vérifier la recette V6.1 sur une base de test avant la mise en service. Migrations 160–161 additives, sans solutions, imports, dotations ou stock automatique. Les drapeaux OUTRECIEL_COMPTOIRS_V60=1 et OUTRECIEL_SECRETS_V61=1, ainsi que CAMPAIGN_KIND=test et une base réellement test, sont requis. Le serveur ne donne pas accès à la V6.1 dans une campagne production.
 
 ## Fonctions implémentées
 - Registre confidentiel : import JSON de nouveaux dossiers, identités opaques pour l'application, destinations reliées aux fiefs canoniques, coordonnées normalisées, orbites uniques par système, préflight à l'activation ; aucune modification de l'Atlas. Mystères liés aux indices versionnés et modèles indépendants, validations manuelles séparées.
