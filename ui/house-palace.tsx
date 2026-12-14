@@ -49,7 +49,7 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const [dossier,distribution,letters,fiscal]=await Promise.all([houseBudgetForecast(db,a,h.id,q.brouillons==='oui'),pilotOpen?distributionOffice(db,a):null,pilotOpen?creditLetterDesk(db,a):null,pilotOpen?fiscalScope(db,a):null])
   const mayOpenDesk=Boolean(distribution||letters&&(letters.isArgentier||letters.letters.length>0)||fiscal)
   const desk=mayOpenDesk&&<p><a className="button" href="/jeu/intendance?vue=argentier">Bureau de l’Argentier</a></p>
-  if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes collectifs. Vos avoirs personnels ne sont pas ceux de la Maison.</p>{desk}<a href="/jeu/intendance?vue=personnel">Ma bourse personnelle</a></Panel>
+  if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes collectifs. Vos avoirs personnels ne sont pas ceux de la Maison.</p>{desk}{pilotOpen&&<a href="/jeu/intendance?vue=personnel">Ma bourse personnelle</a>}</Panel>
   const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier
   const grants=await rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id])
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
@@ -73,7 +73,7 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
     </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture ne correspond à ces critères.</Empty>}{filtered.length>100&&<p>100 écritures affichées sur {filtered.length} ; affinez les filtres pour retrouver un mouvement.</p>}</Panel></section>}</>
 }
 async function Domains({a,h,q}:{a:Actor;h:R;q:Search}) {
-  const db=pool(), rights=await authority(db,a,h.id)
+  const db=pool(), rights=await authority(db,a,h.id),pilot=await economyTest(db)
   const [worlds,chart,atlas,buildings,history]=await Promise.all([rows(db,`SELECT f.*,
     CASE WHEN v.listed OR v.id=$1 OR v.overlord=$1 THEN v.name END holder_name,
     CASE WHEN v.listed OR v.id=$1 OR v.overlord=$1 THEN v.image END holder_image,
@@ -102,9 +102,9 @@ async function Domains({a,h,q}:{a:Actor;h:R;q:Search}) {
         <div><small>{w.ancestral===h.id?'Fief ancestral':w.holder===h.id?'Fief direct':w.overlord===h.id?'Fief d’une Maison vassale':w.reserved?'Réservation de la Maison':'Territoire contrôlé'}</small><h2>{mapped?.name??w.name}</h2><p>{w.system_name}</p>
         <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôle déclaré')}</p>
         {mapped && <p>Ressources locales · {mapped.sheet.resources}<br/>{mapped.sheet.production}</p>}
-        {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Projets de construction</a> · {mapped&&<a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Commandement et garnison</a>}</details>}
+        {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}{pilot&&<><a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Projets de construction</a> · </>}{mapped&&<a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Commandement et garnison</a>}</details>}
         {history.some(n=>n.fief===w.id) && <details><summary>Historique des noms officiels</summary>{history.filter(n=>n.fief===w.id).map(n=><p key={n.recorded_at.toISOString()}>{n.recorded_at.toLocaleDateString('fr-BE')} · {n.previous_name} → {n.new_name}</p>)}</details>}
-        <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{rights.read&&w.controller===h.id&&<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Gérer le domaine</a>}{mapped && <a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Salle de guerre</a>}</nav></div>
+        <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{pilot&&rights.read&&w.controller===h.id&&<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Gérer le domaine</a>}{mapped && <a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Salle de guerre</a>}</nav></div>
         {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id} landscapeImage={mapped?.publishedImage}/>}</section>})}</div></>
 }
 export async function HousePalace({a,q}:{a:Actor;q:Search}) {
