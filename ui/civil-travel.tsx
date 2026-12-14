@@ -147,7 +147,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
       <details className="panel">
         <summary>À quoi sert le transport de mon personnage ?</summary>
         <p>À l’arrivée, le monde choisi devient la nouvelle position de votre personnage. Un Explorateur doit être sur le monde d’un site pour y engager une exploration. Certaines fabrications demandent aussi de rejoindre un atelier, un laboratoire ou un salon auquel vous avez accès.</p>
-        <p>Seule la confirmation du départ réserve les crédits et place votre personnage en transit pour la durée annoncée.</p>
+        <p>Seule la confirmation du départ réserve les crédits et lance le voyage. L’heure d’arrivée prévue s’affiche ensuite dans le suivi.</p>
         <p>Pour les <a href="/rencontres">rencontres GN</a>, consultez les modalités de la fiche : sur place, en ligne ou en hybride. L’inscription et la validation de présence ne demandent actuellement aucun voyage civil préalable.</p>
       </details>
 
