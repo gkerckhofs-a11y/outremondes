@@ -82,15 +82,22 @@ const historicNotices = new Map(catalogue.planets.map(w=>[w.id,w]))
 // The war map also charts open hospitality worlds before their editorial or recruitment dossier is published.
 // Use only the catalogue notice for those entries. Reserve signals have no public world ID.
 export async function chartedWorlds(db:Db,id?:string) {
-  const [published,known]=await Promise.all([publicWorlds(db,id),rows<{id:string;name:string;system:string;accueil:boolean}>(db,
-    `SELECT f.id,f.name,f.system_name AS system,atlas_accueil_v51(f.id) AS accueil FROM fiefs f JOIN welcome_worlds w ON w.fief=f.id
+  const [published,known]=await Promise.all([publicWorlds(db,id),rows<{id:string;name:string;system:string;accueil:boolean;titled:boolean;holder:string|null;houseName:string|null;houseImage:string|null;liege:string|null;controller:string|null;recruiting:boolean}>(db,
+    `SELECT f.id,f.name,f.system_name AS system,atlas_accueil_v51(f.id) AS accueil,
+      f.holder IS NOT NULL AS titled,h.id holder,h.name "houseName",h.image "houseImage",h.overlord liege,
+      c.name controller,coalesce(h.open,false) recruiting
+      FROM fiefs f JOIN welcome_worlds w ON w.fief=f.id
+      LEFT JOIN houses h ON h.id=f.holder AND h.listed AND h.state IN ('historique','reconnu')
+      LEFT JOIN houses c ON c.id=f.controller AND c.listed AND c.state IN ('historique','reconnu')
       WHERE w.opening<>'réserve' AND atlas_visible_v51(f.id) AND ($1::text IS NULL OR f.id=$1)`,[id??null])])
   const entries=new Map(published.map(w=>[w.id,w]))
   for(const item of known) {
     const source=referenceWorlds.get(item.id)
     if(!source || entries.has(item.id)) continue
-    entries.set(item.id,{...item,profile:source.profile,biome:source.biome,banner:source.banner,status:item.accueil?'Monde répertorié':'Zone d’expansion',art:false,
-      record:source,holder:null,houseName:null,houseImage:null,liege:null,controller:null,recruiting:false})
+    // A charted world without a published editorial dossier still uses the living
+    // register for its public territorial facts, as does the military map.
+    entries.set(item.id,{...item,profile:source.profile,biome:source.biome,banner:source.banner,status:item.titled?'Attribué':item.accueil?'Monde répertorié':'Zone d’expansion',art:false,
+      record:source,holder:item.holder,houseName:item.houseName,houseImage:item.houseImage,liege:item.liege,controller:item.controller,recruiting:item.recruiting})
   }
   return [...entries.values()].map(w=>{
     const historical=historicNotices.get(w.id),note=referenceWorlds.get(w.id)

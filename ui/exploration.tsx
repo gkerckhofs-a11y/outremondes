@@ -4,7 +4,6 @@ import { rooms } from '../lib/court'
 import { pool, type Actor } from '../lib/db'
 import { explorationDesk, explorationDetail } from '../lib/exploration'
 import { explorationSiteOffice } from '../lib/exploration-sites'
-import { auraEnabled } from '../lib/aura'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
 
 const explorerPath = '/jeu/exploration'
@@ -131,26 +130,26 @@ function ExpeditionView({ expedition }: { expedition: Expedition }) {
 
 export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
-  const aura = await auraEnabled(db)
   if (q.expedition && !uuid.test(q.expedition)) notFound()
   const [desk, expedition] = await Promise.all([
     explorationDesk(db, a), q.expedition ? explorationDetail(db, a, q.expedition) : null,
   ])
-  if (!desk || (q.expedition && !expedition) || (!desk.enabled && !desk.expeditions.length && !expedition)) notFound()
+  if (q.expedition && !expedition) notFound()
+  if (!desk) return <Page title="Expéditions" kicker="Atlas impérial"><Panel><p>Le registre d’exploration n’est pas accessible à votre personnage actuellement.</p><a href="/atlas">Retour à la carte stellaire</a></Panel></Page>
   return (
-    <Page title={expedition?.title || 'Exploration planétaire'} kicker={aura ? 'Mon Nexus' : 'Carnet de voyage'} room={rooms.atlas}>
+    <Page title={expedition?.title || 'Exploration planétaire'} kicker="Atlas impérial · Carnet de voyage" room={rooms.atlas}>
 
       <nav className="subnav" aria-label="Exploration et déplacements">
         <a href={explorerPath} aria-current={expedition ? undefined : 'page'}>Exploration</a>
-        <a href="/jeu/voyages">Voyages</a>
-        <a href="/atlas">Atlas de l’Imperium</a>
-        <a href="/jeu/possessions">Mes possessions</a>
+        <a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a>
+        <a href="/jeu/secrets?vue=expeditions">Demandes de missions</a>
       </nav>
       {expedition ? <ExpeditionView expedition={expedition} /> : <>
         <Panel title={desk.auraFree ? 'Position et exploration' : 'Position et points d’activité'}>
           {desk.enRoute ? <p>En transit · <a href="/jeu/voyages">Suivre mon voyage</a></p>
             : desk.world && desk.worldName ? <p>Votre position · <a href={'/atlas/' + encodeURIComponent(desk.world)}>{desk.worldName}</a></p>
               : <p>Aucune position accessible pour une expédition.</p>}
+          {!desk.enabled && <p>Les départs d’expédition ne sont pas ouverts pour ce cycle.</p>}
           {desk.enabled && !desk.canExplore && <p>Les départs d’expédition sont réservés aux Explorateurs.</p>}
           {desk.auraFree && <p>Les Explorateurs peuvent tenir un carnet personnel et visiter les sites dans la limite des places et des autorisations disponibles.</p>}
           {!desk.auraFree && desk.cost !== null && desk.available !== null && <ul className="eco-list">

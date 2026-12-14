@@ -1,0 +1,36 @@
+/* Atlas V6.2: an exploratory projection, separate from the military chart. */
+.player-frame .wrap.page:has(.stellar-explorer){width:min(100%,94rem)}
+.stellar-explorer{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(15rem,1fr);gap:clamp(.75rem,2vw,1.4rem);align-items:start;margin-block:1rem}
+.stellar-chart,.stellar-chart .network-overview,.stellar-directory{min-width:0}
+.stellar-chart .atlas-map{margin:0}
+.stellar-directory{border:1px solid var(--nav-border,#c9b797);background:var(--nav-paper,#faf4e9);color:var(--nav-text,#344156);border-radius:.5rem;padding:clamp(.75rem,1.5vw,1.1rem);display:grid;gap:.65rem}
+.stellar-directory h2,.stellar-directory p,.stellar-directory ul{margin:0}
+.stellar-directory h2{color:var(--nav-selected,#263b51);font-size:1.55rem}
+.stellar-directory select{width:100%;max-width:100%}
+.stellar-system-list,.stellar-world-list{list-style:none;padding:0;display:grid;gap:.3rem}
+.stellar-system-list button{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;min-height:44px;background:transparent;border:1px solid var(--nav-border,#c9b797);border-radius:.3rem;padding:.45rem .65rem;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.stellar-system-list button:hover{background:#ecdcc0}
+.stellar-system-list button:focus-visible,.stellar-directory a:focus-visible{outline:2px solid #8d632f;outline-offset:2px}
+.stellar-system-list small,.stellar-world-list small{font-size:.86rem;color:#62513b}
+.stellar-world-list li{display:grid;gap:.1rem;padding:.4rem 0;border-bottom:1px solid var(--nav-border,#c9b797)}
+.stellar-world-list a{min-height:44px;display:flex;align-items:center;font-weight:600;overflow-wrap:anywhere}
+.stellar-directory .button{text-align:center}
+.atlas-lead{max-width:72ch;line-height:1.5}
+.atlas-destination-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;margin-block:1.2rem}
+.atlas-destination-grid a{display:flex;flex-direction:column;gap:.35rem;min-height:92px;background:var(--nav-paper,#faf4e9);border:1px solid var(--nav-border,#c9b797);border-radius:.45rem;padding:.8rem;color:var(--nav-text,#344156);text-decoration:none}
+.atlas-destination-grid a:hover{background:#f1e4ce}
+.atlas-destination-grid a:focus-visible{outline:2px solid #8d632f;outline-offset:2px}
+.atlas-destination-grid strong{font:600 1.4rem/1.1 var(--serif);color:var(--nav-selected,#263b51)}
+.atlas-destination-grid span{line-height:1.4}
+.atlas-route-intro{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-bottom:.75rem}
+.atlas-route-intro p{flex:1 1 22rem;margin:0}
+.atlas-catalogue-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr))}
+.atlas-catalogue-grid li{border:1px solid var(--nav-border,#c9b797);border-radius:.4rem;padding:.7rem;align-content:start;gap:.35rem;background:var(--nav-paper,#faf4e9);min-width:0;overflow-wrap:anywhere}
+.atlas-catalogue-grid .world-catalogue-link{display:flex;flex-direction:column;align-items:stretch;gap:.4rem}
+.atlas-catalogue-grid .world-catalogue-thumb{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.atlas-catalogue-grid .world-catalogue-empty{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2}
+.atlas-catalogue-grid .world-catalogue-link span:not(.world-catalogue-empty){font:600 1.3rem/1.2 var(--serif);color:var(--nav-selected,#263b51)}
+.atlas-filters>.button{align-self:end}
+@media(max-width:950px){.stellar-explorer{grid-template-columns:minmax(0,1.5fr) minmax(13rem,1fr)}}
+@media(max-width:980px){.stellar-explorer{grid-template-columns:minmax(0,1fr)}.stellar-system-list{grid-template-columns:repeat(2,minmax(0,1fr))}.stellar-system-list button{flex-wrap:wrap;gap:.15rem}.stellar-chart .atlas-map{width:100%}.atlas-route-intro>.button{width:100%}}
+@media(max-width:380px){.stellar-system-list{grid-template-columns:minmax(0,1fr)}}

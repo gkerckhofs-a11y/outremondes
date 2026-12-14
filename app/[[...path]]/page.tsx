@@ -160,6 +160,7 @@ export default async function Screen({ params, searchParams }: Props) {
             departure={q.depart}
             arrival={q.arrivee}
             account={a?.id}
+            view={q.vue}
           />
         )
       case 'regles':

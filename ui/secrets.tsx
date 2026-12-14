@@ -2,7 +2,7 @@ import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
 import {randomUUID} from 'node:crypto'
 import {secretBannerArt,secretObjectArt} from '../lib/secrets-art'
 import {notFound,redirect} from 'next/navigation'
-import {comptoirPath,secretShopsPath} from '../lib/comptoirs-rules'
+import {secretShopsPath} from '../lib/comptoirs-rules'
 import {allowed,pool,one,type Actor} from '../lib/db'
 import {secretsDesk,secretsOfficeDesk,secretsOpen} from '../lib/secrets'
 import {coordinateString,secretsOfficePath,secretsPath} from '../lib/secrets-rules'
@@ -14,8 +14,8 @@ const date=(v:Date|string)=>new Date(v).toLocaleString('fr-BE',{timeZone:'Europe
 export function SecretAction({op,staff=false,back,extra={},children,label,confirm=false}:{op:string;staff?:boolean;back?:string;extra?:Record<string,string|number>;children?:ReactNode;label:string;confirm?:boolean}){
  return <Form action="secrets-v61" back={back||(staff?secretsOfficePath:secretsPath)} values={{operation:op,reference:randomUUID(),...extra}}>{children}{confirm&&<label className="check"><input name="confirmation" value="oui" type="checkbox" required/>Je confirme cette opération.</label>}<Btn>{label}</Btn></Form>
 }
-const tabs=[['astrolabe','Astrolabe'],['echoppes','Échoppes'],['curiosites','Mes curiosités'],['carnet','Mon carnet'],['localisations','Mes localisations'],['transmissions','Commerce des informations'],['cercles','Cercles de recherche'],['expeditions','Expéditions'],['gazette','Gazette des curiosités']] as const
-const href=(view:string)=>view==='echoppes'?secretShopsPath:secretsPath+'?vue='+view
+const tabs=[['astrolabe','Interroger'],['curiosites','Mes curiosités'],['carnet','Mon carnet'],['localisations','Mes localisations'],['transmissions','Transmissions'],['cercles','Cercles de recherche'],['expeditions','Demandes de missions'],['gazette','Gazette des curiosités']] as const
+const href=(view:string)=>secretsPath+'?vue='+view
 const proof=(label:string)=><label className="check"><input name="preuves" value="oui" type="checkbox" required/>{label}</label>
 export async function SecretsPage({a,q}:{a:Actor;q:Search}){
  const db=pool()
@@ -23,8 +23,8 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
  if(!await one(db,'SELECT 1 FROM pro_players WHERE account=$1',[a.id]))return <Page title="Les Secrets d’Outreciel"><Panel>Un personnage actif est nécessaire pour accéder à son Astrolabe.</Panel></Page>
  if(q.vue==='echoppes')redirect(secretShopsPath)
  const d=await secretsDesk(db,a),view=tabs.some(x=>x[0]===q.vue)?q.vue:'astrolabe'
- return <Page title="Les Secrets d’Outreciel" kicker="Les fragments du ciel oublié" intro="Nul ciel n’est éternellement silencieux.">
-  <nav className="subnav" aria-label="Les Secrets"><a href="/personnage?onglet=nexus">Mon Nexus</a>{tabs.map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}<a href={comptoirPath}>Toutes les boutiques</a></nav>
+ return <Page title={view==='expeditions'?'Demandes de missions':'L’Astrolabe et les Secrets d’Outreciel'} kicker="Atlas impérial · Les fragments du ciel oublié" intro="Nul ciel n’est éternellement silencieux.">
+  <nav className="subnav" aria-label="Les Secrets">{(view==='expeditions'?tabs.filter(([v])=>v==='expeditions'):tabs.filter(([v])=>v!=='expeditions')).map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}{view==='expeditions'?<><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a></>:<a href={secretShopsPath}>Échoppes de curiosités ↗</a>}</nav>
   {view==='astrolabe'&&<Panel title="L’Astrolabe · Identification stellaire">
     <p>Reconstituez les coordonnées. L’Astrolabe vérifie uniquement leur concordance complète. Gratuit, sans dépense d’Aura, sans obligation de posséder les objets.</p>
     <div className="secrets-terminal">
@@ -33,14 +33,14 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
       <div className="secrets-coordinates"><Input name="secteur" label="Secteur" max={4} auto="off" placeholder="XXXX" required/><Input name="relevement" label="Relèvement" max={4} auto="off" placeholder="XXXX" required/><Input name="resonance" label="Résonance" max={4} auto="off" placeholder="XXXX" required/><Input name="orbite" label="Orbite" max={2} auto="off" placeholder="00" required/></div>
     </SecretAction></div>
     <p>Une concordance est inscrite dans votre registre privé. Elle ne donne aucun droit sur le monde, aucune récompense et aucune route ouverte.</p>
-    <a href={href('localisations')}>Consulter mes localisations</a>
+    <a href={href('localisations')}>Consulter mes localisations</a> · <a href={href('expeditions')}>Préparer une expédition</a>
   </Panel>}
   {view==='curiosites'&&<Panel title="Mes curiosités"><p>Ces inscriptions sont privées. Vous pouvez les conserver dans votre carnet avant de céder votre objet.</p>{!d.items.length&&<Empty>Aucune curiosité accessible dans vos possessions.</Empty>}{d.items.map(i=><article key={i.item+'-'+i.clue+'-'+i.version} className="article"><h3>{i.name}</h3><CuriosityView name={i.name} art={i.illustration}/><p><strong>{i.title}</strong></p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{i.body}</p><SecretAction op="transcrire" back={href('curiosites')} extra={{objet:i.item,indice:i.clue,version:i.version}} label="Conserver cette inscription"/></article>)}</Panel>}
   {view==='carnet'&&<>
     <Panel title="Mon carnet des secrets"><SecretAction op="noter" back={href('carnet')} label="Conserver la note"><Input name="titre" label="Titre" max={140} required/><Area name="texte" label="Note personnelle" rows={6} max={12000} required/></SecretAction></Panel>
     <Panel title="Documents conservés">{!d.notes.length&&<Empty>Votre carnet est vide.</Empty>}{d.notes.map(n=><article key={n.id} className="article"><h3>{n.title}</h3><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{n.body}</p><small>{date(n.created_at)}</small></article>)}</Panel>
   </>}
-  {view==='localisations'&&<Panel title="Mes localisations confidentielles"><p>Les autres personnes ayant localisé une destination ne vous sont pas révélées. La reconnaissance officielle relève du processus d’expédition.</p>{!d.locations.length&&<Empty>Aucune concordance conservée.</Empty>}{d.locations.map(l=><article key={l.id} className="article"><h3>{address(l)}</h3><p>{l.status==='localisé'?'Signal localisé · corps planétaire non répertorié':'Signal archivé ou momentanément indisponible'} · {date(l.created_at)}</p><a href="/jeu/professions?vue=expeditions">Consulter le bureau des Explorateurs</a></article>)}</Panel>}
+  {view==='localisations'&&<Panel title="Mes localisations confidentielles"><p>Les autres personnes ayant localisé une destination ne vous sont pas révélées. La reconnaissance officielle relève du processus d’expédition.</p>{!d.locations.length&&<Empty>Aucune concordance conservée.</Empty>}{d.locations.map(l=><article key={l.id} className="article"><h3>{address(l)}</h3><p>{l.status==='localisé'?'Signal localisé · corps planétaire non répertorié':'Signal archivé ou momentanément indisponible'} · {date(l.created_at)}</p><a href={href('expeditions')}>Préparer une demande d’expédition</a> · <a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a></article>)}</Panel>}
   {['transmissions','cercles','expeditions','gazette'].includes(view)&&<SecretResearchPanels a={a} view={view} notes={d.notes} locations={d.locations}/>}
  </Page>
 }

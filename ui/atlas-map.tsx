@@ -233,11 +233,15 @@ export function AtlasMap({
   extended = false,
   departure = '',
   arrival = '',
+  selectedSystem = '',
+  onSystem,
 }: {
   art: string[]
   extended?: boolean
   departure?: string
   arrival?: string
+  selectedSystem?: string
+  onSystem?: (id:string)=>void
 }) {
   const [gate, selectGate] = useAtlasView('porte', '')
   const [routeIndex, setRouteIndex] = useState(-1)
@@ -305,12 +309,14 @@ export function AtlasMap({
               const [x, y] = coords[s.id],
                 house = catalogue.houses.find((h) => h.home === s.name)
               const radius = narrow ? 15 : 21
-              const endpoint = s.id === departure || s.id === arrival
+              const endpoint = s.id === departure || s.id === arrival || s.id === selectedSystem
               return (
                 <a
                   key={s.id}
-                  aria-label={'Explorer le système ' + ofPlace(s.name)}
+                  aria-label={(onSystem?'Sélectionner le système ':'Explorer le système ') + ofPlace(s.name)}
+                  aria-current={s.id===selectedSystem?'true':undefined}
                   href={systemHref(s.id)}
+                  onClick={onSystem?e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();onSystem(s.id)}:undefined}
                   className="chart-system"
                 >
                   <title>{s.name + ' · ' + neighbours.get(s.id)!.length + (neighbours.get(s.id)!.length > 1 ? ' liaisons' : ' liaison')}</title>
@@ -514,36 +520,63 @@ export type MapItem = {
   status: string
   system: string
   banner: string
+  houseName?: string
+  resources?: string
+}
+// Connected Atlas: the map and its adjacent directory share the selected system.
+// All entries come from the already-filtered Atlas register, never from reserve data.
+export function AtlasStellarExplorer({art,items}:{art:string[];items:MapItem[]}){
+ const [selected,select]=useAtlasView('selection','')
+ const active=systemById.get(selected),local=active?items.filter(w=>w.system===active.name):[]
+ const uncharted=items.filter(w=>!systems.some(s=>s.name===w.system))
+ return <div className="stellar-explorer">
+  <div className="stellar-chart"><AtlasMap art={art} selectedSystem={active?.id} onSystem={select}/></div>
+  <aside className="stellar-directory" aria-label="Systèmes et mondes connus">
+   <h2>{active?active.name:'Explorer les systèmes'}</h2>
+   <label>Choisir un système<select value={active?.id??''} onChange={e=>select(e.target.value)}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+   {active?<><p role="status">{local.length} monde(s) répertorié(s) · {neighbours.get(active.id)?.length??0} liaison(s)</p><a className="button" href={systemHref(active.id)}>Ouvrir le système</a><ul className="stellar-world-list">{local.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a><small>{[w.biome,w.status].filter(Boolean).join(' · ')}</small></li>)}</ul>{!local.length&&<p>Aucun monde publié dans ce système.</p>}<a href={networkUrl(active.id)}>Portes du Ciel de ce système</a><button type="button" className="button secondary" onClick={()=>select('')}>Vue générale</button></>:<><p>Sélectionnez une étoile ou un système pour en découvrir les mondes.</p><ul className="stellar-system-list">{systems.map(s=><li key={s.id}><button type="button" onClick={()=>select(s.id)}>{s.name} <small>{items.filter(w=>w.system===s.name).length} monde(s)</small></button></li>)}</ul></>}
+   {uncharted.length>0&&<details><summary>Mondes répertoriés sans tracé stellaire</summary><ul>{uncharted.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a> · {w.system}</li>)}</ul></details>}
+   <a href="/atlas?vue=mondes">Consulter le catalogue complet</a>
+  </aside>
+ </div>
 }
 export function WorldBrowser({
   items,
   local = false,
   context = '',
   narrative = false,
+  exploration = false,
 }: {
   items: MapItem[]
   local?: boolean
   context?: string
   narrative?: boolean
+  exploration?: boolean
 }) {
   const [term, set] = useAtlasView('recherche', ''),
     [profile, pick] = useAtlasView('profil', ''),
     [biome, select] = useAtlasView('biome', ''),
     [sys, system] = useAtlasView('systeme', ''),
-    [banner, setBanner] = useAtlasView('banniere', '')
+    [banner, setBanner] = useAtlasView('banniere', ''),
+    [status, setStatus] = useAtlasView('statut', ''),
+    [holder, setHolder] = useAtlasView('titulaire', '')
   const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
   const shown = items.filter(
     (w) =>
       (narrative || !profile || w.profile === profile) &&
       (!biome || w.biome === biome) &&
-      (!sys || w.system === sys) &&
+      (local || !sys || w.system === sys) &&
       (!banner || w.banner === banner) &&
+      (!exploration || narrative || !status || w.status === status) &&
+      (!exploration || narrative || !holder || w.houseName === holder) &&
       norm(
         [
           w.name,
           w.formerName,
           w.system,
           w.profile,
+          w.biome,
+          ...(!exploration||narrative?[]:[w.houseName,w.resources,w.status]),
           catalogue.houses.find((h) => h.id === w.banner)?.name,
         ].join(' '),
       ).includes(norm(term.trim())),
@@ -554,7 +587,7 @@ export function WorldBrowser({
       <div className="atlas-filters">
         <label>
           Rechercher un monde
-          <input type="search" value={term} onChange={(e) => set(e.target.value)} />
+          <input type="search" value={term} placeholder={exploration&&!narrative?'Nom, système, ressource…':'Nom ou système'} onChange={(e) => set(e.target.value)} />
         </label>
         <label>
           Bannière d’accueil
@@ -588,6 +621,8 @@ export function WorldBrowser({
               </select>
             </label>
           ))}
+        {exploration&&!narrative&&<><label>Statut territorial<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tous les statuts</option>{[...new Set(items.map(w=>w.status).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label><label>Maison titulaire<select value={holder} onChange={e=>setHolder(e.target.value)}><option value="">Toutes les Maisons</option>{[...new Set(items.flatMap(w=>w.houseName?[w.houseName]:[]))].sort().map(v=><option key={v}>{v}</option>)}</select></label></>}
+        <button type="button" className="button secondary" onClick={()=>{set('');pick('');select('');system('');setBanner('');setStatus('');setHolder('')}}>Réinitialiser les filtres</button>
       </div>
       <p role="status">
         {shown.length
@@ -612,7 +647,7 @@ export function WorldBrowser({
           </div>
         </MapWindow>
       )}
-      {!local && shown.length > 0 && <ul className="world-directory">
+      {!local && shown.length > 0 && <ul className={exploration&&!narrative?"world-directory atlas-catalogue-grid":"world-directory"}>
         {shown.map((w) => (
           <li key={w.id}>
             <a href={link(w.id)} className="world-catalogue-link">
@@ -620,7 +655,8 @@ export function WorldBrowser({
                 <span className="world-catalogue-thumb world-catalogue-empty" aria-label="Paysage non publié">Non illustré</span>}
               <span>{w.name}</span>
             </a>
-            <span>{[w.profile || w.system, w.status].filter(Boolean).join(' · ')}</span>
+            <span>{(exploration&&!narrative?[w.system,w.biome,w.profile,w.status]:[w.profile||w.system,w.status]).filter(Boolean).join(' · ')}</span>
+            {exploration&&!narrative&&w.houseName&&<small>Maison titulaire : {w.houseName}</small>}
           </li>
         ))}
       </ul>}

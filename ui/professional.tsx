@@ -29,7 +29,10 @@ import { careerHome, careerCurrent } from '../lib/career-actions'
 const professionalAreas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
 export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
-  if (!await economyTest(db)) notFound()
+  if (!await economyTest(db)) {
+    if(q.vue==='expeditions')return <Page title="Bureau des Explorateurs" kicker="Atlas impérial"><Panel><p>Le registre des expéditions collectives n’est pas ouvert pour cette campagne.</p><a href="/jeu/exploration">Exploration planétaire</a></Panel></Page>
+    notFound()
+  }
   const p = await one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [a.id])
   if (!p) return <Page title="Comptoirs professionnels" room={rooms.guildes}><Panel>Rejoignez une Maison avec votre personnage actif pour accéder aux Comptoirs.</Panel></Page>
   const cycle = await latestCycle(db), view = q.vue || 'annuaire'
@@ -46,8 +49,8 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const inCharacter = q.origine === 'personnage'
   const showPoints = !inCharacter || !await auraEnabled(db)
   const personalView=careerCurrent('/jeu/professions',view)
-  return <Page title={title} kicker={p.name+' · Carrière'} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
-    <p className="actions">{personalView==='bureau'&&<a href={careerHome}>← Retour à mon bureau de métier</a>}<a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>
+  return <Page title={title} kicker={p.name+(view==='expeditions'?' · Atlas impérial':' · Carrière')} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
+    {view==='expeditions'?<nav className="subnav" aria-label="Expéditions"><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions" aria-current="page">Bureau des Explorateurs</a><a href="/jeu/secrets?vue=expeditions">Demandes de missions</a></nav>:<p className="actions">{personalView==='bureau'&&<a href={careerHome}>← Retour à mon bureau de métier</a>}<a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>}
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points && showPoints ? <ActivityBalance points={points} /> : showPoints ? <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span> : <span>Le registre de l’Aura est ouvert.</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>
