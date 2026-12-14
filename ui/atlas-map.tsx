@@ -1,5 +1,6 @@
 'use client'
 import { useRef, useState, useEffect, type ReactNode } from 'react'
+import { rememberAtlasView } from './atlas-resume'
 import { houseLabel } from '../lib/atlas-heraldry'
 import catalogue from '../data/catalogue.json'
 import {
@@ -55,12 +56,13 @@ function useAtlasView<T>(key: string, initial: T) {
 }
 const atlasPath = (path: string) =>
   path === '/atlas' || path.startsWith('/atlas/') || path.startsWith('/fondation/')
-export function AtlasTravel() {
+export function AtlasTravel({ immersive = false }: { immersive?: boolean }) {
   useEffect(() => {
     const remember = (e: MouseEvent) => {
       const anchor = e.composedPath().find(node => node instanceof HTMLAnchorElement) ?? (e.target as Element)?.closest?.('a')
       if (!anchor || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
       const next = new URL(anchor.getAttribute('href') || '', location.href)
+      if (immersive && next.origin === location.origin) rememberAtlasView()
       if (
         next.origin === location.origin &&
         atlasPath(next.pathname) &&
@@ -76,7 +78,7 @@ export function AtlasTravel() {
     }
     document.addEventListener('click', remember, true)
     return () => document.removeEventListener('click', remember, true)
-  }, [])
+  }, [immersive])
   return null
 }
 export function AtlasBack({ fallback, label }: { fallback: string; label: string }) {
@@ -665,6 +667,8 @@ export function WorldBrowser({
             </a>
             <span className="atlas-world-facts">{(exploration&&!narrative?[w.system,w.biome,w.profile,w.status]:[w.profile||w.system,w.status]).filter(Boolean).join(' · ')}</span>
             <HouseMark world={w} />
+            <a className="atlas-catalogue-orbit" href={'/atlas?vue=observatoire&monde=' + encodeURIComponent(w.id)}
+              aria-label={'Observer ' + w.name + ' en 3D'}>Observer en 3D</a>
           </li>
         ))}
       </ul>}

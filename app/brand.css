@@ -1,0 +1,51 @@
+/* Le fond bleu du favicon reste réservé à l’icône du navigateur. */
+.outreciel-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  color: #efd098;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font: 600 .6875rem/1 var(--sans);
+  letter-spacing: .24em;
+}
+.outreciel-signature svg {
+  flex: none;
+  width: 2.875rem;
+  height: 2.875rem;
+}
+.outreciel-signature b {
+  display: block;
+  margin-top: .125rem;
+  color: #fff5da;
+  font: 500 1.5rem/1 var(--serif);
+  letter-spacing: .1em;
+}
+.foot .foot-title { display: inline-flex; }
+.mast:not(.mast--public) .desktop-nav { white-space: nowrap; }
+@media (min-width: 991px) and (max-width: 1180px) {
+  .mast:not(.mast--public) .mast-inner { width: calc(100% - 32px); gap: .75rem; }
+  .mast:not(.mast--public) .desktop-nav a { padding-inline: .3rem; }
+}
+@media (max-width: 620px) {
+  .outreciel-signature { font-size: .625rem; letter-spacing: .18em; gap: .45rem; }
+  .outreciel-signature svg { width: 2.25rem; height: 2.25rem; }
+  .outreciel-signature b { font-size: 1.1875rem; }
+}
+.mast:not(.mast--public) .mobile-menu > summary svg { display: none; }
+@media (max-width: 420px) {
+  .mast:not(.mast--public) .mast-inner { width: calc(100% - 24px); }
+  .mast:not(.mast--public) .mobile-menu > summary { min-width: 44px; justify-content: center; }
+  .mast:not(.mast--public) .mobile-menu > summary svg { display: block; }
+  .mast:not(.mast--public) .mobile-menu > summary::after,
+  .mast:not(.mast--public) .portal-menu-label { display: none; }
+}
+@media (max-width: 370px) {
+  .mast .portal-account .account-link,
+  .mast .portal-account .portal-signup { padding-inline: .3rem; }
+  .mast .outreciel-signature { font-size: .6125rem; letter-spacing: .14em; gap: .3rem; }
+  .mast .outreciel-signature svg { width: 2rem; height: 2rem; }
+  .mast .outreciel-signature b { font-size: 1.0625rem; letter-spacing: .075em; }
+}

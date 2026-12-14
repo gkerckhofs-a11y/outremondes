@@ -1,5 +1,6 @@
 import './secrets.css'
 import { catalogue } from '../lib/catalogue'
+import { OutrecielSignature } from '../ui/outreciel-signature'
 import { CourtLinks } from '../ui/court-navigation'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
@@ -34,6 +35,7 @@ import './astrolabe.css'
 import './war-headquarters.css'
 import './iconographie.css'
 import './palace-v63.css'
+import './brand.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
@@ -69,8 +71,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <header className={a ? 'mast' : 'mast mast--public'}>
       <div className="wrap mast-inner">
         <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
-          <img className="brand-arms" src="/art/heraldique/ecu-imperial.webp" alt="" width="43" height="51" />
-          {a ? <span>Les Complaintes<strong>d’Outreciel</strong></span> : <strong>Outreciel</strong>}
+          <OutrecielSignature />
         </a>
         <nav className="desktop-nav" aria-label="Navigation principale">
           <CourtLinks signedIn={!!a} />
@@ -79,12 +80,12 @@ export default async function Layout({ children }: { children: ReactNode }) {
           {a ? 'Mon espace' : 'Se connecter'} <span aria-hidden="true" className="link-arrow" />
         </a>{!a && <a className="portal-signup" href="/inscription">S’inscrire</a>}</div>
         <details className="mobile-menu">
-          {a ? <summary>Menu</summary> : <summary aria-label="Menu">
+          <summary aria-label="Menu">
             <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <path d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
             <span className="portal-menu-label">Menu</span>
-          </summary>}
+          </summary>
           <nav aria-label="Navigation mobile">
             <CourtLinks signedIn={!!a} mobile />
           </nav>
@@ -96,7 +97,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <footer className="foot">
       <div className="wrap">
         <a className="foot-title" href="/">
-          Les Complaintes d’Outreciel
+          <OutrecielSignature />
         </a>
         <span>Une création du Ludificateur</span>
         <nav aria-label="Pied de page">

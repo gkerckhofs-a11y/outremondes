@@ -2,11 +2,15 @@ import { armsPath, houseLabel } from '../lib/atlas-heraldry'
 import { drawGlobe as globe } from './observatoire-globes'
 import { style, decor } from './observatoire-decor'
 import { chartSeed } from '../lib/territory-geometry'
-import { atlasWarHref } from '../lib/atlas-routes'
+import { atlasTabs, atlasWarHref } from '../lib/atlas-routes'
 
 // Isoler les styles et les identifiants du cadran des autres salons du portail.
 // Aucun contenu dynamique n’est interpolé dans le gabarit HTML.
-export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
+export function mountObservatory(root, source, { signedIn, voyages, duchies, travel: preview }) {
+  // Seul le bureau authentifié fournit les trajets et les tarifs de ce personnage.
+  const travel = signedIn ? preview : undefined
+  const routes = new Map(travel?.worlds.map((w) => [w.id, w.routes]))
+  const origin = travel?.origin
   const data = { ...source, atlas: source.atlas.filter((s) => s.bodies.length) }
   const template = document.createElement('template')
   template.innerHTML = decor
@@ -25,11 +29,15 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
   let sys =
     worldSystem ||
     byId(routeSystem) ||
+    data.atlas.find((s) => s.name === origin?.system) ||
     data.atlas.find((s) => s.bodies.some((b) => b.id === 'ronce')) ||
     data.atlas[0]
   let body =
     sys.bodies.find((b) => b.id === routeWorld) || sys.bodies.find((b) => b.id === 'ronce') || sys.bodies[0]
-  let mode = locationQuery.has('galaxie') ? 'galaxy' : !worldSystem && byId(routeSystem) ? 'system' : 'world'
+  const galaxy =
+    locationQuery.has('galaxie') ||
+    (locationQuery.get('vue') !== 'observatoire' && !worldSystem && !byId(routeSystem))
+  let mode = galaxy ? 'galaxy' : !worldSystem && byId(routeSystem) ? 'system' : 'world'
   let angle = 0,
     drag = null,
     flight = null,
@@ -39,11 +47,11 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
   const glyph = window.matchMedia('(prefers-reduced-motion: reduce)')
   const lite = () => light || glyph.matches
   const updateURL = () => {
-    const q = new URLSearchParams({ vue: 'observatoire' })
+    const q = new URLSearchParams({ vue: travel ? 'atlas' : 'observatoire' })
     if (mode === 'world') q.set('monde', body.id)
     if (mode === 'system') q.set('systeme', sys.id)
     if (mode === 'galaxy') q.set('galaxie', '1')
-    const url = '/atlas?' + q.toString()
+    const url = (travel ? '/jeu/voyages?' : '/atlas?') + q.toString()
     if (location.pathname + location.search !== url) history.replaceState(null, '', url)
   }
   function jump(s, b) {
@@ -91,8 +99,47 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
   function goTop() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
-  $('home').onclick = () => location.assign('/atlas')
-  $('atlas').onclick = map
+  $('home').href = $('portal').href = signedIn ? '/jeu' : '/'
+  if (signedIn) {
+    root.querySelector('header').classList.add('signed-in')
+    const nexus = make('a', '', 'Mon Nexus')
+    nexus.href = '/personnage?onglet=nexus'
+    $('portal').after(nexus)
+  }
+  for (const [tab, label, href] of atlasTabs) {
+    if (!signedIn && !['carte', 'mondes', 'voyages'].includes(tab)) continue
+    const a = make('a')
+    a.id = tab === 'carte' ? 'atlas' : tab
+    a.href = href
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const icon = document.createElementNS(svg.namespaceURI, 'use')
+    svg.setAttribute('aria-hidden', 'true')
+    icon.setAttribute('href', '#i-' + tab)
+    svg.append(icon)
+    a.append(svg, !signedIn && tab === 'voyages' ? 'Portes du Ciel' : label)
+    $('atlas-nav').append(a)
+  }
+  $(travel ? 'voyages' : 'atlas').setAttribute('aria-current', 'page')
+  if (travel) {
+    const panel = $('travel-panel')
+    panel.hidden = false
+    const caption = make('div')
+    caption.append(make('strong', '', origin ? 'Préparer un voyage' : 'Choisir mon premier monde'))
+    caption.append(
+      origin
+        ? make('p', 'departure', '✦ Départ · ' + origin.name + ' · ' + origin.system)
+        : make('p', '', 'Où votre histoire commence-t-elle ?'),
+    )
+    panel.append(caption, make('span', 'legend', 'Monde non desservi'))
+    const office = jump('/jeu/voyages', 'Bureau des voyages')
+    office.id = 'route-office'
+    panel.append(office)
+  } else
+    $('atlas').onclick = (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+      event.preventDefault()
+      map()
+    }
   $('up').onclick = system
   $('systemName').onclick = system
   $('light').onclick = () => {
@@ -151,9 +198,11 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
         $('finder').close()
         choose(s, w)
       })
+      const status = w && travel ? passage(w) : null
+      const kind = status === 'departure' ? 'Départ' : status === 'unserved' ? 'Non desservi' : 'Monde'
       b.append(
         make('span', '', w ? w.name : s.name),
-        make('small', '', w ? 'Monde · ' + s.name : 'Système · ' + s.bodies.length + ' mondes'),
+        make('small', '', w ? kind + ' · ' + s.name : 'Système · ' + s.bodies.length + ' mondes'),
       )
       results.append(b)
     }
@@ -221,6 +270,71 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
       (world.liegeName ? ' · Maison suzeraine · ' + houseLabel(world.liegeName) : '')
     button.setAttribute('aria-description', button.title)
   }
+  function passage(world) {
+    if (origin?.id === world.id) return 'departure'
+    const options = routes.get(world.id)
+    return !options || (origin && !options.length) ? 'unserved' : 'served'
+  }
+  function markPassage(button, item, sector = false) {
+    if (!travel) return
+    const status = sector ? (item.name === origin?.system ? 'departure' : 'served') : passage(item)
+    if (status === 'served') return
+    button.classList.add(status)
+    button.setAttribute('aria-label', item.name)
+    const info =
+      status === 'departure' ? (sector ? 'Système de départ' : 'Monde de départ') : 'Monde non desservi'
+    button.title = [button.title, info].filter(Boolean).join(' · ')
+    button.setAttribute('aria-description', button.title)
+  }
+  function showPassage(world) {
+    const panel = $('route-preview')
+    panel.replaceChildren()
+    panel.hidden = !world
+    if (!world) return
+    const status = passage(world)
+    if (status === 'departure') {
+      panel.append(
+        make('strong', '', 'Vous êtes ici'),
+        make('p', '', 'Choisissez un autre monde pour préparer votre voyage.'),
+      )
+      return
+    }
+    if (status === 'unserved') {
+      panel.append(
+        make('strong', '', 'Monde non desservi'),
+        make('p', '', 'Les Passeurs ne proposent aucun passage vers ce monde.'),
+      )
+      return
+    }
+    if (origin) {
+      const options = routes.get(world.id)
+      panel.append(make('strong', '', origin.name + ' → ' + world.name))
+      const list = make('ul')
+      for (const route of options) {
+        const itinerary =
+          route.kind === 'local'
+            ? 'Trajet local · ' + origin.system
+            : 'Portes du Ciel · ' + route.systems.map((s) => s.name).join(' → ')
+        const row = make('li')
+        row.append(make('span', '', itinerary), make('b', '', route.minutes + ' min · ' + route.fare + ' C'))
+        list.append(row)
+      }
+      panel.append(list)
+    } else {
+      panel.append(
+        make('strong', '', 'Premier monde · ' + world.name),
+        make('p', '', 'Confirmez votre position initiale au bureau des voyages.'),
+      )
+    }
+    // La sélection prépare le formulaire du bureau. Seul celui-ci peut enregistrer le choix.
+    const id = encodeURIComponent(world.id)
+    const offer = origin
+      ? jump('/jeu/voyages?destination=' + id + '#itineraires', 'Préparer le devis')
+      : jump('/jeu/voyages?depart=' + id + '#position', 'Choisir ce monde de départ')
+    offer.id = 'route-offer'
+    offer.classList.add('filled')
+    panel.append(offer)
+  }
   function chips() {
     ribbon.replaceChildren()
     for (const b of ordering(sys)) {
@@ -230,6 +344,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
       globe(thumb.getContext('2d'), b, 52, 52, 37, 0, false)
       el.append(thumb, make('span', '', b.name))
       markFief(el, b)
+      markPassage(el, b)
       if (b === body) el.setAttribute('aria-current', 'true')
       ribbon.append(el)
     }
@@ -245,19 +360,26 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     $('rail').hidden = !w
     $('mapTitle').hidden = w
     $('mapBar').hidden = w
-    const cr = $('crumbs')
-    cr.replaceChildren(btn(gal ? 'here' : '', 'Imperium', map))
-    if (!gal) cr.append(make('i', '', '›'), btn(w ? '' : 'here', sys.name, system))
+    const cr = $('trail')
+    cr.replaceChildren()
+    if (gal) cr.append(make('span', 'thin', 'Observatoire impérial'))
+    else
+      cr.append(
+        btn('', 'Imperium', map),
+        make('i', '', '›'),
+        w ? btn('', sys.name, system) : make('span', 'here', sys.name),
+      )
     if (w) cr.append(make('i', '', '›'), make('span', 'here', body.name))
-    cr.append(make('span', 'thin', 'Observatoire impérial'))
-    const exit = jump('/atlas', 'Atlas classique')
-    exit.classList.add('return')
-    cr.append(exit)
     $('untraced').hidden = true
     $('untraced').replaceChildren()
     scene.tabIndex = -1
     $('markers').replaceChildren()
     scene.style.cursor = w ? 'grab' : 'auto'
+    if (travel) {
+      $('travel-panel').querySelector('.legend').hidden =
+        gal || w || !sys.bodies.some((planet) => passage(planet) === 'unserved')
+      showPassage(w ? body : null)
+    }
     if (w) {
       $('title').textContent = body.name
       $('bio').textContent = body.biome
@@ -265,8 +387,8 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
       $('description').textContent = body.text
       const encoded = encodeURIComponent(body.id)
       $('sheet').href = '/atlas/' + encoded
-      $('journey').hidden = !voyages
-      if (voyages) $('journey').href = '/jeu/voyages?destination=' + encoded
+      $('journey').hidden = !signedIn || !voyages || !!travel
+      if (!$('journey').hidden) $('journey').href = '/jeu/voyages?vue=atlas&monde=' + encoded
       $('palace').hidden = !signedIn
       if (signedIn) $('palace').href = atlasWarHref(sys.id, body.id)
       const crest = $('crest')
@@ -293,7 +415,9 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
       $('mapName').textContent = gal ? 'Les Portes du Ciel' : systName(sys)
       $('subtitle').textContent = gal
         ? 'Suivez les voies des Passeurs et choisissez un système.'
-        : 'Approchez d’un monde pour en découvrir les paysages.'
+        : travel
+          ? 'Touchez un monde pour consulter les passages des Passeurs.'
+          : 'Approchez d’un monde pour en découvrir les paysages.'
       const unplaced = data.atlas.filter((s) => !s.traced)
       if (gal && unplaced.length) {
         const registry = $('untraced')
@@ -303,16 +427,17 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
       }
       const bar = $('mapBar')
       bar.replaceChildren(
-        btn('btn', gal ? 'Revenir à ' + sys.name : 'Carte impériale', gal ? system : map),
+        btn('btn', gal ? 'Explorer ' + sys.name : 'Carte impériale', gal ? system : map),
         btn('btn filled', 'Observer ' + body.name, () => choose(sys, body)),
       )
       if (!gal) bar.append(jump('/atlas/systemes/' + encodeURIComponent(sys.id), 'Archives du système'))
       for (const el of elements()) {
         let b = btn('node' + (el === (gal ? sys : body) ? ' chosen' : ''), '', () =>
-          gal ? choose(el, el === sys ? body : null) : choose(sys, el),
+          gal ? (el === sys ? system() : choose(el)) : choose(sys, el),
         )
         b.append(make('span', '', el.name))
         if (!gal) markFief(b, el)
+        markPassage(b, el, gal)
         $('markers').append(b)
       }
     }
@@ -422,7 +547,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     }
     c.restore()
   }
-  const origin = () => ({ x: W * 0.5, y: H * 0.5 })
+  const canvasCenter = () => ({ x: W * 0.5, y: H * 0.5 })
   const targetSize = () => Math.min(W * 0.375, (H - 36) * 0.383)
   function anchors(b, gal) {
     if (gal) {
@@ -503,7 +628,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     const c = ctx,
       gal = mode === 'galaxy',
       close = mode === 'world',
-      mid = origin()
+      mid = canvasCenter()
     let cam = camera(body, close),
       alpha = close ? 1 : 0,
       sweep = 0
@@ -679,7 +804,6 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     scene.style.cursor = mode === 'world' ? 'grab' : 'auto'
   }
 
-  if (!signedIn) $('astrolabe').remove()
   settings()
   layout()
   const resize = () => {

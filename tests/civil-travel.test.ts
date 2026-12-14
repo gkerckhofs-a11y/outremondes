@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { civilPresence, civilTravelAction, civilTravelDesk, resolveCivilJourneys } from '../lib/civil-travel'
+import { civilPresence, civilTravelAction, civilTravelDesk, civilTravelPreview, type TravelPreview, resolveCivilJourneys } from '../lib/civil-travel'
 import { one, pool, transaction, type Actor, type Db, type Fields } from '../lib/db'
 import { available, checkBooks, houseAccount, personalAccount, post } from '../lib/economy-ledger'
 import { configureIndividualModule, snapshotIndividualModules } from '../lib/individual-modules'
@@ -58,6 +58,27 @@ after(async () => {
   await cluster.stop()
 })
 
+test('La carte privée reprend les tarifs du bureau sans devis, paiement ni historique', async () => {
+  const p = await player('Voyageuse de l’Observatoire')
+  const before = await civilTravelPreview(pool(), p)
+  assert.ok(before?.worlds.some(w => w.id === 'ilyne'))
+  assert.equal(before?.origin, null)
+  assert.ok(before?.worlds.every(w => !w.routes.length))
+  await localize(p)
+  const preview = await civilTravelPreview(pool(), p)
+  assert.equal(preview?.origin?.id, 'ilyne')
+  assert.deepEqual(Object.keys(preview!).sort(), ['origin', 'worlds'])
+  assert.deepEqual(preview?.worlds.find(w => w.id === 'ilyne')?.routes, [])
+  for (const id of ['ronce', 'asterne']) {
+    const target: TravelPreview['worlds'][number] | undefined = preview?.worlds.find(w => w.id === id)
+    const office = await desk(p, id)
+    assert.ok(target && target.routes.length > 0)
+    assert.deepEqual(target.routes, office?.routes.map(({ systems, kind, fare, minutes }) => ({ systems, kind, fare, minutes })))
+    assert.equal(office?.journeys.length, 0)
+  }
+  assert.equal(await money(personalAccount(p.person)), 10)
+})
+
 test('La première localisation est unique et les devis suivent les itinéraires connus de l’Atlas', async () => {
   const p = await player('Voyageuse des Portes')
   assert.equal((await desk(p))?.canBook, true)
@@ -102,6 +123,7 @@ test('Une seule confirmation réserve des crédits, et une annulation avant éch
   const progress = await civilPresence(pool(), p.person)
   assert.equal(progress.world, null)
   assert.equal(progress.enRoute, true)
+  assert.equal(await civilTravelPreview(pool(), p), null)
   assert.equal(progress.tripId, won.id)
   assert.ok(progress.arrivalAt)
   assert.equal(await cancel(p, won.id), 'annulé')
@@ -145,6 +167,7 @@ test('Les trésoreries mandatées sont contrôlées au départ et une expéditio
       VALUES($1,$2,$3,1,'ilyne','Vestige',1,2)`, [expedition, p.person, site])
   })
   assert.equal((await desk(p))?.expeditionActive, true)
+  assert.equal(await civilTravelPreview(pool(), p), null)
   await assert.rejects(play(p, quote()), { code: 'présence' })
   await assert.rejects(confirm(p, subsidized.id), { code: 'présence' })
   await pool().query("UPDATE individual_expeditions SET state='abandonnée',ended_at=statement_timestamp() WHERE id=$1", [expedition])

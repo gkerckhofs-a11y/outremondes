@@ -1,3 +1,4 @@
+import { AtlasResume } from './atlas-resume'
 import type { NavItem, NavPlan } from '../lib/section-navigation'
 
 /** Liens de navigation, pas de faux onglets ARIA: chaque entrée possède une URL. */
@@ -7,7 +8,9 @@ export function SectionTabs({items,current,label,level=2,className='',activeKind
 }) {
   if(!items.length)return null
   return <nav className={['section-tabs','section-tabs-'+level,className].filter(Boolean).join(' ')} aria-label={label}>
-    {items.map(entry=><a key={entry.id} href={entry.href} aria-current={current===entry.id?activeKind:undefined}>
+    {items.map(entry=>entry.id==='carte' && entry.href==='/atlas'
+      ? <AtlasResume key={entry.id} current={current===entry.id?activeKind:undefined}>{entry.label}</AtlasResume>
+      : <a key={entry.id} href={entry.href} aria-current={current===entry.id?activeKind:undefined}>
       {entry.symbol && <span aria-hidden="true">{entry.symbol}</span>}{entry.label}
     </a>)}
   </nav>

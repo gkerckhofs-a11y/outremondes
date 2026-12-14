@@ -14,6 +14,7 @@ import { neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gat
 import { individualModule } from '../lib/individual-modules'
 import orbits from '../data/atlas/index.json'
 import { hasLandscape, observatoryData } from '../lib/observatoire'
+import { AtlasResume } from './atlas-resume'
 import { Observatory } from './observatoire'
 import { AtlasTravel, AtlasBack, AtlasMap, AtlasStellarExplorer, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
@@ -101,7 +102,7 @@ function Neighbours({ system }: { system: RegisteredSystem }) {
   )
 }
 function ObservatoryEntry() {
-  return <a className="observatory-entry" href="/atlas?vue=observatoire">
+  return <a className="observatory-entry" href="/atlas">
     <svg className="orbital-mark" viewBox="0 0 72 72" fill="none" stroke="currentColor" aria-hidden="true">
       <circle cx="36" cy="36" r="26"/><circle cx="36" cy="36" r="30" strokeDasharray="1 3"/>
       <ellipse cx="36" cy="36" rx="35" ry="12" transform="rotate(-32 36 36)"/>
@@ -167,10 +168,10 @@ export async function Atlas({
         intro="Sous la garde des Passeurs, les Portes du Ciel ouvrent des chemins entre les étoiles. Leurs voies se parcourent dans les deux sens, reliant les peuples, les voyageurs et les destins de l’Imperium."
       >
         <AtlasTravel />
-        {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div>}
-        <a className="network-back" href="/atlas">
-          ← Revenir à l’Atlas
-        </a>
+        {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><div className="actions">
+          {await individualModule(db, 'voyages') && <a className="button" href="/jeu/voyages?vue=atlas">Préparer un voyage en 3D</a>}
+          <a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div></div>}
+        <AtlasResume className="network-back">← Revenir à l’Atlas</AtlasResume>
         <AtlasMap art={art} extended departure={departure} arrival={arrival} />
         <section className="system-branches" aria-labelledby="ramifications">
           <h2 id="ramifications">Ramifications par système</h2>
@@ -257,7 +258,7 @@ export async function Atlas({
             {account && <p>Contrôle du monde · {p.controller || 'Non consigné'}</p>}
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
             {account && p.status === 'Disponible' && <a href="/fondation">Fonder une Maison</a>}
-            {canPlanJourney && <p><a className="button" href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
+            {canPlanJourney && <p><a className="button" href={'/jeu/voyages?vue=atlas&monde=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
         {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}
@@ -311,7 +312,7 @@ export async function Atlas({
   const knownIds=new Set(worlds.map(w=>w.id))
   const discoveries=publishedDiscoveries.filter(d=>knownIds.has(d.world))
   const claims=publishedClaims.filter(c=>knownIds.has(c.world_id))
-  if(account && view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser exploration items={browserItems(worlds)}/></Panel><p><a href="/atlas">Revenir à la carte stellaire</a></p></Page>
+  if(view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser narrative={!account} exploration={!!account} items={browserItems(worlds)}/></Panel><p><AtlasResume>Revenir à la carte stellaire</AtlasResume></p></Page>
   const discoveryPanels=<>
     <Panel title="Découvertes publiées">
       {!discoveries.length&&<p>Aucune nouvelle découverte officiellement publiée.</p>}
@@ -319,7 +320,7 @@ export async function Atlas({
     </Panel>
     {claims.some(claim=>!claim.expedition)&&<Panel title="Revendications sur les mondes d’expansion">{claims.filter(claim=>!claim.expedition).map(claim=><article className="article" key={claim.id}><h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3><p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p></article>)}</Panel>}
   </>
-  if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="À mesure que les explorateurs repoussent les frontières du savoir, leurs découvertes et les prétentions des Maisons viennent enrichir les annales de l’Imperium."><AtlasTravel/>{discoveryPanels}<p>Les recherches, localisations et rapports confidentiels restent dans votre Astrolabe ou votre carnet d’expédition.</p><div className="actions"><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
+  if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="À mesure que les explorateurs repoussent les frontières du savoir, leurs découvertes et les prétentions des Maisons viennent enrichir les annales de l’Imperium."><AtlasTravel/>{discoveryPanels}<p>Vos localisations demeurent à l’abri dans votre Nexus. Les rapports confidentiels restent dans votre carnet d’expédition.</p><div className="actions"><AtlasResume>Revenir à la carte stellaire</AtlasResume><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
   if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro="Parcourez les mondes de l’Imperium, suivez les voies ancestrales des Portes du Ciel et laissez votre regard se perdre au-delà des frontières connues. Bien des étoiles attendent encore que leur histoire soit révélée.">
     <AtlasTravel/>
     <ObservatoryEntry/>

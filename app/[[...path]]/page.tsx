@@ -24,6 +24,7 @@ import { FormationStudio } from '../../ui/formation-studio'
 import { PilotGuide } from '../../ui/pilot-guide'
 import { Assistance } from '../../ui/assistance'
 import { WarChronicle } from '../../ui/war-chronicle'
+import { atlasView } from '../../lib/atlas-routes'
 import { WarAtlas, CampaignExercisePage, FormationExercisePage } from '../../ui/war-atlas'
 import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
@@ -160,7 +161,7 @@ export default async function Screen({ params, searchParams }: Props) {
             departure={q.depart}
             arrival={q.arrivee}
             account={a?.id}
-            view={q.vue}
+            view={atlasView(key => q[key])}
           />
         )
       case 'regles':

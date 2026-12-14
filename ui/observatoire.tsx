@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import type { TravelPreview } from '../lib/civil-travel'
 import type { ObservatoryData } from '../lib/observatoire'
 import { AtlasTravel } from './atlas-map'
 
@@ -9,9 +10,10 @@ type Props = {
   signedIn: boolean
   voyages: boolean
   duchies: string[]
+  travel?: TravelPreview
 }
 
-export function Observatory({ data, signedIn, voyages, duchies }: Props) {
+export function Observatory({ data, signedIn, voyages, duchies, travel }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const available = data.atlas.some((s) => s.bodies.length > 0)
@@ -26,7 +28,12 @@ export function Observatory({ data, signedIn, voyages, duchies }: Props) {
       const { mountObservatory } = await import('./observatoire-scene')
       if (disposed) return
       const root = element.shadowRoot ?? element.attachShadow({ mode: 'open' })
-      detach = mountObservatory(root, data, { signedIn, voyages, duchies })
+      detach = mountObservatory(root, data, {
+        signedIn,
+        voyages,
+        duchies,
+        travel: signedIn ? travel : undefined,
+      })
     }
     load().catch(() => {
       if (!disposed) setFailed(true)
@@ -35,7 +42,7 @@ export function Observatory({ data, signedIn, voyages, duchies }: Props) {
       disposed = true
       detach?.()
     }
-  }, [data, signedIn, voyages, duchies, available])
+  }, [data, signedIn, voyages, duchies, travel, available])
 
   const fallback = (
     <div className="observatory-loading">
@@ -47,12 +54,17 @@ export function Observatory({ data, signedIn, voyages, duchies }: Props) {
             ? 'La projection ne peut pas s’ouvrir sur cet appareil.'
             : 'La voûte étoilée se déploie…'}
       </p>
-      <a href="/atlas">Ouvrir l’Atlas classique</a>
+      {signedIn && travel ? (
+        <a href="/jeu/voyages">Retour au bureau des voyages</a>
+      ) : (
+        <a href="/atlas?vue=classique">Ouvrir l’Atlas classique</a>
+      )}{' '}
+      · <a href={signedIn ? '/jeu' : '/'}>Accueil</a>
     </div>
   )
   return (
     <main id="contenu" className="observatory-shell">
-      <AtlasTravel />
+      {!travel && <AtlasTravel immersive />}
       {failed ? fallback : <div ref={host}>{fallback}</div>}
     </main>
   )

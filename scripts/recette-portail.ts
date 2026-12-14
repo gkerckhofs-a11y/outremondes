@@ -14,6 +14,7 @@ import { digest, token } from '../lib/auth'
 import { migrate } from '../lib/setup'
 import { closeTestPool, freePort, startCluster } from '../tests/cluster'
 import { makeFixtureActor } from '../tests/campagne-terrestre'
+import { verifierCarteStellaire } from './recette-observatoire'
 
 const reference = process.env.PORTAIL_REFERENCE && resolve(process.env.PORTAIL_REFERENCE)
 const captures = process.env.PORTAIL_CAPTURES && resolve(process.env.PORTAIL_CAPTURES)
@@ -38,10 +39,16 @@ async function stopPortal(app?: ReturnType<typeof spawn>) {
   await exited
 }
 
+async function assertSignature(link: Locator, href: string) {
+  await expect(link).toHaveAttribute('href', href)
+  await expect(link).toHaveText('Les Complaintes d’Outreciel')
+  const rose = link.locator('svg use[href="/icon.svg#rose"]')
+  await expect.poll(() => rose.evaluate(el => (el as SVGUseElement).getBBox().width)).toBeGreaterThan(0)
+}
+
 async function assertSinglePublicHeader(page: Page, width: number) {
   const mast = page.locator('.mast--public')
-  await expect(mast.locator('.brand')).toHaveText('Outreciel')
-  await expect(mast.locator('.brand')).toHaveAttribute('href','/')
+  await assertSignature(mast.locator('.brand'), '/')
   await expect(mast.getByRole('link',{name:'S’inscrire',exact:true})).toHaveAttribute('href','/inscription')
   const mobile = width < 960
   if (mobile) {
@@ -234,6 +241,7 @@ try {
         await expect(page.getByText('Aller au contenu')).toBeFocused()
         await page.evaluate(()=>document.fonts.ready)
         await assertSinglePublicHeader(page,width)
+        await assertSignature(page.locator('.foot .foot-title'), '/')
         if (width===375 || width===1440) {
           await assertReadableButton(page,page.locator('.mast--public .portal-signup'),'inscription '+width)
           for (const button of await hero.locator('.button').all()) await assertReadableButton(page,button,'accueil '+width)
@@ -310,6 +318,16 @@ try {
           await expect.poll(()=>asset.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
         }
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'premiers pas '+width)
+        if (width === 320 || width === 1440) {
+          const header = page.locator('.mast--public')
+          if (width === 320) await header.locator('.mobile-menu summary').click()
+          await header.getByRole('link',{name:'Atlas',exact:true}).click()
+          await verifierCarteStellaire(page, false)
+          await assertSignature(page.locator('main.observatory-shell #home'), '/')
+          await page.locator('main.observatory-shell #classique').click()
+          await expect(page).toHaveURL(base + '/atlas?vue=classique')
+          await expect(page.locator('.atlas-map')).toBeVisible()
+        }
         await page.close()
       }
       // Vérifier également les seuils de bascule sans recharger toutes les fresques.
@@ -321,6 +339,15 @@ try {
         await assertSinglePublicHeader(edge,width)
       }
       await edge.close()
+      const sansScript = await browser.newPage({ javaScriptEnabled: false })
+      try {
+        await sansScript.goto(base + '/atlas')
+        await sansScript.locator('main.observatory-shell a[href="/atlas?vue=classique"]').click()
+        await expect(sansScript).toHaveURL(base + '/atlas?vue=classique')
+        await expect(sansScript.locator('.atlas-map')).toBeVisible()
+      } finally {
+        await sansScript.close()
+      }
       for(const path of ['/regie','/jeu/oracle','/institutions','/carte?monde=ronce','/jeu/table-de-guerre','/rencontres','/gazette','/actualite','/bibliotheque?q=charte','/personnages/x','/maisons/varkhan/lignage','/decouvrir/campagne-de-ronce','/lettre-intention/prive']){
         const resp=await fetch(base+path,{redirect:'manual'})
         assert.ok([303,307,308].includes(resp.status),path)
@@ -380,7 +407,7 @@ try {
         await member.addCookies([{ name: 'om_session', value: rawSession, url: base }])
         await game.goto(base)
         await expect(game.locator('.mast--public')).toHaveCount(0)
-        await expect(game.locator('.mast .brand')).toContainText('Les Complaintes')
+        await assertSignature(game.locator('.mast .brand'), '/')
         const link = game.locator('.portal-hero').getByRole('link', { name: 'Ouvrir mon espace' })
         await expect(link).toHaveAttribute('href', '/accueil')
         await link.click()
@@ -429,6 +456,7 @@ try {
       assert.equal((await rejected.json()).ok,false)
       assert.equal((await readdir(inbox)).length,1)
       await game.goto(base+'/jeu/ma-maison')
+      await assertSignature(game.locator('.player-head .player-brand'), '/jeu')
       const palaceNav = game.getByRole('navigation',{name:'Dans ma Maison'})
       await expect(palaceNav.getByRole('link')).toHaveCount(8)
       await expect(palaceNav.getByRole('link',{name:'Archives privées'})).toHaveAttribute('href','/jeu/ma-maison?onglet=archives')

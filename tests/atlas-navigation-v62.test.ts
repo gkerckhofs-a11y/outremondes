@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {atlasSection,atlasTabs,atlasWarHref,atlasWorldHref} from '../lib/atlas-routes'
+import {atlasResumeHref,atlasSection,atlasTabs,atlasView,atlasWarHref,atlasWorldHref} from '../lib/atlas-routes'
 import {playerSection} from '../lib/player-routes'
 import {characterContext} from '../lib/character-routes'
 import {sectionNavigation,courtTabs,libraryCollections} from '../lib/section-navigation'
@@ -11,7 +11,8 @@ import {atlasSecretTabs,isResearchView,researchHome,researchTabs,secretHref} fro
 
 test('Atlas impérial : six entrées et classement cohérent des URL existantes',()=>{
  const expected=[
-  ['/atlas',null,'carte'],['/atlas/systemes/meros',null,'carte'],['/atlas/ronce',null,'mondes'],
+  ['/atlas',null,'carte'],['/atlas','classique','carte'],['/atlas','observatoire','carte'],
+  ['/atlas/systemes/meros',null,'carte'],['/atlas/ronce',null,'mondes'],
   ['/atlas','mondes','mondes'],['/atlas','decouvertes','decouvertes'],
   ['/atlas/reseau',null,'voyages'],['/jeu/voyages',null,'voyages'],
   ['/jeu/secrets',null,'astrolabe'],['/jeu/secrets','astrolabe','astrolabe'],
@@ -37,6 +38,30 @@ test('Atlas impérial : six entrées et classement cohérent des URL existantes'
  assert.equal(playerSection('/bibliotheque/mondes',null,'varkhan'),'books')
  assert.equal(playerSection('/jeu/comptoirs-imperium',null,'varkhan'),'person')
  assert.ok(libraryCollections.some(c=>c.id==='monde'))
+})
+
+test('L’Atlas ouvre le réseau en 3D et respecte les favoris de la carte classique', () => {
+  const view = (search: string) => {
+    const query = new URLSearchParams(search)
+    return atlasView(key => query.get(key))
+  }
+  for (const search of ['', '?vue=carte', '?systeme=meros', '?monde=ronce', '?vue=observatoire']) {
+    assert.equal(view(search), 'observatoire')
+  }
+  for (const search of ['?vue=classique', '?selection=%22meros%22', '?systeme=%22meros%22', '?zoom=1.5', '?recherche=%22Ronce%22']) {
+    assert.equal(view(search), 'classique')
+  }
+  assert.equal(view('?vue=mondes&recherche=%22Ronce%22'), 'mondes')
+  assert.equal(view('?vue=decouvertes'), 'decouvertes')
+})
+
+test('Un lien de reprise garde la position sans recopier les autres paramètres', () => {
+  assert.equal(atlasResumeHref(''), '/atlas')
+  assert.equal(atlasResumeHref('?galaxie=1&monde=ronce'), '/atlas')
+  assert.equal(atlasResumeHref('?systeme=meros'), '/atlas?vue=observatoire&systeme=meros')
+  assert.equal(atlasResumeHref('?systeme=meros&monde=ronce&retour=/jeu'), '/atlas?vue=observatoire&monde=ronce')
+  assert.equal(atlasResumeHref('?vue=observatoire'), '/atlas?vue=observatoire')
+  assert.equal(atlasResumeHref('?retour=/jeu'), '/atlas')
 })
 
 test('Atlas et commandement : même identifiant de monde, routes militaires préservées',()=>{
