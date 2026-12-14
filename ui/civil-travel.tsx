@@ -111,9 +111,10 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
   return (
     <Page title="Voyages civils" kicker="Portes du Ciel">
       <nav className="actions" aria-label="Navigation des voyages">
-        <LinkBtn href="/atlas" quiet>Consulter l’Atlas</LinkBtn>
+        <LinkBtn href="/atlas/reseau" quiet>Réseau des Portes du Ciel</LinkBtn>
         {desk.presence.world && !desk.presence.enRoute && <LinkBtn href="/jeu/exploration" quiet>Explorer ce monde</LinkBtn>}
       </nav>
+      <p>Les itinéraires et tarifs proposés ici tiennent compte de votre position et des liaisons accessibles.</p>
 
       {(desk.corsairs||desk.corsairHistory) && <p><a href="/jeu/corsaires">Incidents et négociations de voyage</a></p>}
       <Panel title={desk.presence.enRoute ? 'Voyage en cours' : 'Votre position'}>
