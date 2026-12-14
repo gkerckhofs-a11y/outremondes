@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { activeMember, latestCycle } from '../lib/economy-ledger'
 import { commandRight, isLord, warMap } from '../lib/war-command'
-import { chartedWorlds } from '../lib/atlas'
+import { publicWorlds } from '../lib/atlas'
 import { mayReadStrength } from '../lib/war-visibility'
 import { adjacent, orbitId, orbitalCycle } from '../lib/war-orbit'
 import { systems, systemById } from '../lib/gate-network'
@@ -22,9 +22,9 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,sectio
   const back=focus&&tableSystem?'/jeu/ma-maison?onglet=guerre&orbite=1&systeme='+encodeURIComponent(tableSystem)+'&formation='+encodeURIComponent(focus)+'#commandement-orbital':withinPalace?warHref(section??'logistique')+(focus?'&formation='+encodeURIComponent(focus):''):'/jeu/flottilles'
   const db=pool(),cycle=await latestCycle(db),person=await activeMember(db,a.id)
   if(!cycle || !person || !await orbitalCycle(db,cycle.number)){if(embedded)return <Panel title="Flottilles"><Empty>Le commandement orbital n’est pas accessible pour ce cycle.</Empty></Panel>;notFound()}
-  const n=cycle.number,canSign=await isLord(db,person),visible=new Set((await chartedWorlds(db)).map(w=>w.id))
+  const n=cycle.number,canSign=await isLord(db,person),visible=new Set((await publicWorlds(db)).map(w=>w.id))
   const commands=!section||section==='ordres',identity=!section||section==='etat-major',maintenance=!section||section==='logistique'
-  const sites=(await warMap(db,n)).filter(s=>!s.protected&&(visible.has(s.id)||s.holder===person.house||s.controller===person.house))
+  const sites=(await warMap(db,n)).filter(s=>!s.protected&&(s.frontier||visible.has(s.id)||s.holder===person.house))
   const fleet=await rows(db,`SELECT g.id,g.house,h.name AS banner,g.orbit,g.description,coalesce(g.display_name,'Flottille de '||h.name) AS name,
     count(u.id)::int size FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL
     JOIN houses h ON h.id=g.house WHERE g.orbit IS NOT NULL AND (h.listed OR g.house=$1) GROUP BY g.id,h.name ORDER BY g.orbit`,[person.house])
