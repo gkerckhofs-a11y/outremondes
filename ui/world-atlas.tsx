@@ -168,7 +168,7 @@ export async function Atlas({
         intro="Sous la garde des Passeurs, les Portes du Ciel ouvrent des chemins entre les étoiles. Leurs voies se parcourent dans les deux sens, reliant les peuples, les voyageurs et les destins de l’Imperium."
       >
         <AtlasTravel />
-        {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><div className="actions">
+        {account && <div className="atlas-route-intro"><p><strong>Le transport de votre personnage.</strong> Voyagez vers un autre monde pour y explorer un site ou utiliser un établissement, selon votre métier et vos accès. Le bureau des voyages indique le prix en crédits et la durée avant de confirmer le départ.</p><p>La carte ci-dessous permet de comparer les passages entre les systèmes. Tracer un itinéraire ne réserve aucun voyage et ne déplace pas votre personnage.</p><div className="actions">
           {await individualModule(db, 'voyages') && <a className="button" href="/jeu/voyages?vue=atlas">Préparer un voyage en 3D</a>}
           <a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div></div>}
         <AtlasResume className="network-back">← Revenir à l’Atlas</AtlasResume>
@@ -328,7 +328,7 @@ export async function Atlas({
     <AtlasStellarExplorer art={art} items={browserItems(worlds)}/>
     <div className="atlas-destination-grid">
       <a href="/atlas?vue=mondes"><strong>Les Mondes</strong><span>Catalogue, ressources, cultures et territoires</span></a>
-      <a href="/atlas/reseau"><strong>Voyages</strong><span>Portes du Ciel et réservations</span></a>
+      <a href="/atlas/reseau"><strong>Voyages</strong><span>Transport du personnage, itinéraires et réservations</span></a>
       <a href="/jeu/secrets"><strong>Astrolabe</strong><span>Interroger les coordonnées et poursuivre mes recherches</span></a>
       <a href="/jeu/exploration"><strong>Expéditions</strong><span>Sites connus, carnets et missions</span></a>
       <a href="/atlas?vue=decouvertes"><strong>Découvertes</strong><span>Les horizons révélés par les explorateurs</span></a>
