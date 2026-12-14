@@ -39,6 +39,7 @@ import './war-replay-3d.css'
 import './iconographie.css'
 import './palace-v63.css'
 import './brand.css'
+import './page-headings.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:

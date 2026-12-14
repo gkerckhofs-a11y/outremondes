@@ -199,7 +199,10 @@ try {
     const paper = await h.pdf({ format: 'A4' })
     expect(paper.subarray(0, 4).toString()).toBe('%PDF')
     await h.emulateMedia({ media: 'screen' })
-    const qr = await h.locator('.gn-qr svg').screenshot(),
+    // Sur mobile, la barre fixe peut masquer le bas du carton après l’aperçu papier.
+    const printedCode = h.locator('.gn-qr svg')
+    await printedCode.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const qr = await printedCode.screenshot(),
       dest = await h.locator('.gn-qr a').getAttribute('href')
     expect(dest).toBeTruthy()
     await capture(h, 'fiche-a-imprimer')

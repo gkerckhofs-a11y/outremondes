@@ -1,0 +1,211 @@
+/* V6.3 — Un même en-tête pour les pages de registre et les salons illustrés.
+   Les classes historiques folio-head/salon-head restent des points d'accroche.
+   Les couvertures éditoriales et les interfaces immersives ne sont pas concernées. */
+:root {
+  --heading-bg:#192c40;
+  --heading-ink:#fff4dd;
+  --heading-label:#e2c594;
+  --heading-copy:#e6dfd1;
+  --heading-rule:#bd9b64;
+}
+@media screen {
+  main.wrap.page:has(> .page-head-compact) {
+    padding-block-start:clamp(.65rem,1.3vw,1.15rem);
+  }
+  .player-content main.wrap.page:has(> .page-head-compact) {
+    padding-block-start:.45rem;
+  }
+  main.wrap.page > .page-head.page-head-compact {
+    --heading-pad:clamp(.75rem,1.6vw,1.15rem);
+    --heading-art-width:clamp(7rem,27%,16rem);
+    position:relative;
+    isolation:isolate;
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    max-width:none;
+    min-height:0;
+    height:auto;
+    padding:.6rem var(--heading-pad);
+    margin:0 0 .85rem;
+    overflow:hidden;
+    background:var(--heading-bg);
+    color:var(--heading-ink);
+    border:1px solid #8e7655;
+    border-inline-start:3px solid var(--trim,var(--heading-rule));
+    border-radius:.4rem;
+  }
+  main.wrap.page > .page-head-compact::before,
+  main.wrap.page > .page-head-compact::after {
+    content:none;
+    display:none;
+  }
+  main.wrap.page > .page-head-compact > .page-heading {
+    position:relative;
+    flex:1 1 auto;
+    min-width:0;
+    max-width:none;
+    z-index:1;
+    display:grid;
+    gap:.2rem;
+  }
+  main.wrap.page > .page-head-compact .page-heading h1 {
+    font:600 clamp(1.8rem,2.65vw,2.3rem)/1.08 var(--serif,Georgia,serif);
+    letter-spacing:-.012em;
+    color:var(--heading-ink);
+    margin:0;
+    overflow-wrap:anywhere;
+  }
+  main.wrap.page > .page-head-compact .page-heading .eyebrow {
+    margin:0;
+    color:var(--heading-label);
+    font:600 .72rem/1.3 var(--sans,Arial,sans-serif);
+    letter-spacing:.09em;
+  }
+  main.wrap.page > .page-head-compact .page-heading .eyebrow::before {
+    content:none;
+  }
+  main.wrap.page > .page-head-compact .page-heading .intro {
+    margin:0;
+    color:var(--heading-copy);
+    font:400 1rem/1.35 var(--sans,Arial,sans-serif);
+    max-width:76ch;
+    text-wrap:pretty;
+    overflow-wrap:anywhere;
+  }
+  /* La fresque est une fenêtre latérale, pas un fond derrière le texte.
+     Sa hauteur suit le contenu : elle n'impose jamais celle du bandeau. */
+  main.wrap.page > .page-head-compact:has(> .salon-art) {
+    padding-inline-end:calc(var(--heading-art-width) + var(--heading-pad));
+  }
+  main.wrap.page > .page-head-compact > .salon-art {
+    position:absolute;
+    inset:0 0 0 auto;
+    display:block;
+    width:var(--heading-art-width);
+    height:100%;
+    max-height:none;
+    object-fit:cover;
+    object-position:66% 38%;
+    z-index:0;
+    border-inline-start:1px solid #8e7655;
+  }
+  main.wrap.page > .page-head-compact > .salon-arms {
+    flex:0 0 auto;
+    position:relative;
+    z-index:1;
+  }
+  main.wrap.page > .page-head-compact .salon-arms .emblem {
+    width:2.55rem;
+    height:3.1rem;
+    object-fit:contain;
+    margin:0;
+    filter:none;
+  }
+  main.wrap.page > .page-head-compact .salon-arms .seal {
+    color:var(--heading-ink);
+    border-color:var(--heading-rule);
+  }
+  /* Le palais présente déjà l'identité et le blason de la Maison.
+     Ne pas réserver une colonne à un décor qui serait redondant. */
+  .palace-content main.wrap.page > .page-head.page-head-compact,
+  .palace-header ~ main.wrap.page > .page-head.page-head-compact {
+    padding-inline-end:var(--heading-pad);
+  }
+  .palace-content main.wrap.page > .page-head-compact > :is(.salon-art,.salon-arms),
+  .palace-header ~ main.wrap.page > .page-head-compact > :is(.salon-art,.salon-arms) {
+    display:none;
+  }
+  /* Les bandeaux de navigation et d'identité utilisent la même livrée et
+     restent compacts. Les portraits de la fiche complète restent intacts. */
+  .player-content .section-navigation {
+    margin-block:.55rem .5rem;
+  }
+  .section-navigation-banner {
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:.15rem .8rem;
+    padding:.5rem .85rem;
+    background:var(--heading-bg);
+    color:var(--heading-ink);
+  }
+  .section-navigation-banner span {
+    color:var(--heading-label);
+    font-size:.72rem;
+    letter-spacing:.09em;
+  }
+  .section-navigation-banner strong {
+    color:var(--heading-ink);
+    font:600 1.65rem/1.08 var(--serif,Georgia,serif);
+    overflow-wrap:anywhere;
+  }
+  .personal-tool-header {
+    padding-top:.55rem;
+  }
+  .personal-header-compact {
+    margin-bottom:.55rem;
+  }
+  .personal-header-compact .personal-banner {
+    padding:.55rem .85rem;
+    gap:.45rem .8rem;
+    background:var(--heading-bg);
+    color:var(--heading-ink);
+  }
+  .personal-header-compact .personal-display-name {
+    font-size:clamp(1.55rem,2.7vw,2rem);
+    line-height:1.08;
+    margin:.1rem 0 .15rem;
+    color:var(--heading-ink);
+  }
+  .personal-header-compact .personal-name .eyebrow {
+    color:var(--heading-label);
+  }
+  .personal-header-compact .personal-portrait {width:2.5rem}
+  .personal-header-compact .personal-arms .emblem {max-width:2.4rem}
+  .player-content .palace-header {margin-block:.55rem .5rem}
+  .player-content .palace-v63 .palace-identity {
+    padding:.5rem .85rem;
+    gap:.55rem;
+  }
+  .player-content .palace-v63 .palace-identity img {max-height:3rem}
+  .lineage-instruction {
+    margin:.45rem 0 .65rem;
+    font-size:.95rem;
+    color:#544b3f;
+  }
+}
+@media screen and (max-width:700px) {
+  main.wrap.page > .page-head.page-head-compact {
+    padding:.6rem .75rem;
+    gap:.55rem;
+    margin-bottom:.7rem;
+  }
+  main.wrap.page > .page-head-compact:has(> .salon-art) {
+    padding-inline-end:.75rem;
+  }
+  main.wrap.page > .page-head-compact > .salon-art {display:none}
+  main.wrap.page > .page-head-compact .page-heading h1 {
+    font-size:clamp(1.65rem,5.5vw,2rem);
+  }
+  main.wrap.page > .page-head-compact .page-heading .intro {
+    font-size:.95rem;
+  }
+  .section-navigation-banner {gap:.15rem .6rem}
+  .section-navigation-banner strong {font-size:1.5rem}
+}
+@media print {
+  main.wrap.page > .page-head.page-head-compact {
+    color:#171717;
+    background:#fff;
+    min-height:0;
+    height:auto;
+    border:0;
+    padding:0;
+    margin:0 0 .6rem;
+  }
+  main.wrap.page > .page-head-compact :is(h1,.eyebrow,.intro) {color:#171717}
+  main.wrap.page > .page-head-compact > :is(.salon-art,.salon-arms),
+  main.wrap.page > .page-head-compact::before,
+  main.wrap.page > .page-head-compact::after {display:none}
+}

@@ -176,8 +176,8 @@ export function Page({
   const theme = room ? { '--cloth': room.field, '--trim': room.trim } as CSSProperties : undefined
   return (
     <main id="contenu" className={'wrap page' + (room ? ' room-page' : '') + (hideBanner ? ' page-without-banner' : '')} style={theme}>
-      {hideBanner ? <h1 className="page-accessible-heading">{title}</h1> : <header className={'page-head' + (room ? ' salon-head' : ' folio-head')}>
-        {room?.art && <img className="salon-art" src={room.art} alt="" fetchPriority="high" />}
+      {hideBanner ? <h1 className="page-accessible-heading">{title}</h1> : <header className={'page-head page-head-compact' + (room ? ' salon-head' : ' folio-head')}>
+        {room?.art && <img className="salon-art" src={room.art} alt="" decoding="async" />}
         {room?.arms && <div className="salon-arms"><Emblem {...room.arms} large /></div>}
         <div className="page-heading">
           {kicker && <p className="eyebrow">{kicker}</p>}
