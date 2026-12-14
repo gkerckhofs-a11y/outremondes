@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { administrationHref, administrationRoom, administrationRooms, councilRoom, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
+import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
 
 const url=(href:string)=>new URL(href,'https://outreciel.be')
 const context=(href:string)=>{const u=url(href);return palaceContext(u.pathname,u.searchParams,'aelys')}
@@ -21,4 +21,12 @@ test('V6.3 : les dossiers conservent leur niveau de navigation',()=>{
   assert.equal(stewardshipRoom('/jeu/intendance',new URLSearchParams('vue=argentier')),'tresorerie')
   assert.equal(stewardshipRoom('/jeu/ma-maison',new URLSearchParams('onglet=intendance&cycle=2')),'journal')
   assert.equal(councilRoom('/jeu/politique',new URLSearchParams('vue=conseil&salon=scrutins&dossier=abc')),'scrutins')
+})
+
+test('V6.3 : les revendications rejoignent les domaines sans changer les routes des expéditions',()=>{
+  assert.equal(claimsPath,'/jeu/ma-maison?onglet=domaines&salon=revendications')
+  assert.equal(domainRooms.length,2)
+  for(const [id,,href] of domainRooms){const u=url(href);assert.equal(context(href),'domaines');assert.equal(domainRoom(u.searchParams),id)}
+  assert.equal(context('/jeu/professions?vue=expeditions'),null)
+  assert.equal(context('/atlas?vue=decouvertes'),null)
 })
