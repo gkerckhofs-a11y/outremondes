@@ -40,7 +40,7 @@ export function stewardshipRoom(path:string,q:{get:(key:string)=>string|null}){
  if(path==='/jeu/fiscalite')return 'fiscalite'
  if(path==='/jeu/comptoirs')return 'comptoirs'
  if(path==='/jeu/convois')return 'convois'
- return ['tresorerie','journal'].includes(q.get('salon')??'')?q.get('salon')!:'synthese'
+ return q.get('cycle')||q.get('nature')||q.get('monde')?'journal':['tresorerie','journal'].includes(q.get('salon')??'')?q.get('salon')!:'synthese'
 }
 export const palaceDescriptions:Record<string,string>={intendance:'Budget, ressources et commerce collectif',conseil:'Délibérations, scrutins et diplomatie',guerre:'Formations, opérations et renseignement',lignage:'Dynastie, générations et unions',compagnons:'Membres, mandats et recrutement',domaines:'Fiefs, ressources et infrastructures',vassalite:'Suzeraineté, rang et serments',archives:'Chroniques confidentielles de la Maison'}
 export function palaceContext(path:string, q:{get:(key:string)=>string|null}, house:string) {
