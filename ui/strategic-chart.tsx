@@ -112,7 +112,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
           const r=compact?(geo.cells.length>5?38:29):(geo.cells.length>5?64:43)
           const px=point.x+r*.83,py=point.y-r*.57, token=compact?33:45
           return <g key={s.name}>
-            {orbital && <g className={'fleet-counter ' + (orbitTargets.includes(zoneIds.get(s.name)??'')?'order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+s.name+(fleet?' · '+fleet.name:'')} onClick={()=>onOrbit(s.name)} onKeyDown={e=>onKey(e,()=>onOrbit(s.name))}>
+            {orbital && zoneIds.has(s.name) && <g className={'fleet-counter ' + (orbitTargets.includes(zoneIds.get(s.name)??'')?'order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+s.name+(fleet?' · '+fleet.name:'')} onClick={()=>onOrbit(s.name)} onKeyDown={e=>onKey(e,()=>onOrbit(s.name))}>
               <title>{[fleet?.name,fleet?.house,s.name].filter(Boolean).join(' · ')}</title>
               <circle cx={px} cy={py} r={compact?20:25} className="counter-hit"/>
               {fleet?<><ellipse cx={px} cy={py} rx={token*.46} ry={token*.33} className="fleet-base" stroke={houseTint(fleet.houseId)}/>
@@ -153,7 +153,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
         })}
         {tracks}
         {showStudy && study?.local.filter(l=>l.system===region).map(l=>{const a=localPoints.get(l.a),b=localPoints.get(l.b);return a&&b&&<path key={l.a+l.b} className="proposed-lane" d={`M${a.x},${a.y} L${b.x},${b.y}`}/>})}
-        {orbital && area.s.traced!==false && <g className={'orbit-button'+(orbitalSelection===region?' selected-orbit':'')+(orbitTargets.includes(zoneIds.get(region)??'')?' order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+region} onClick={()=>onOrbit(region)} onKeyDown={e=>onKey(e,()=>onOrbit(region))}>
+        {orbital && zoneIds.has(region) && area.s.traced!==false && <g className={'orbit-button'+(orbitalSelection===region?' selected-orbit':'')+(orbitTargets.includes(zoneIds.get(region)??'')?' order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+region} onClick={()=>onOrbit(region)} onKeyDown={e=>onKey(e,()=>onOrbit(region))}>
           {localFleet?<><rect x="7" y={height-40} width={compact?213:250} height="35" rx="8" className="fleet-plaque" stroke={houseTint(localFleet.houseId)}/>
             <FormationPiece kind="flotte" houseId={localFleet.houseId} shield={localFleet.shield} size={localFleet.strength} x={11} y={height-39} width={40} height={33}/>
             <text x="54" y={height-17}>{localFleet.name}</text></>:<><circle cx={26} cy={height-24} r="12"/><text x="46" y={height-19}>{'◇ Orbite · '+region}</text></>}
