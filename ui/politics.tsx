@@ -244,7 +244,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
               {(wallet?.available??0)>0&&<label>Mise additionnelle en points d’Aura {own&&own.units>0?'':'(vide pour s’abstenir)'}<input name="mise" type="number" min="1" step="1" max={wallet?.available} required={Boolean(own&&own.units>0)}/></label>}
               {own&&own.units>0&&<p className="notice">Votre camp est scellé. Seule une mise supplémentaire dans ce camp est possible.</p>}
               <div className="actions palace-ballot">{(own&&own.units>0?[own.choice]:['pour','contre','abstention']).filter(v=>v==='abstention'||(wallet?.available??0)>0).map(v=><Btn key={v} choice={v}>{own&&own.units>0?'Renforcer mon vote '+v:v}</Btn>)}</div>
-              {own&&own.units>0&&!(wallet?.available>0)&&<p>Aucune Aura disponible pour renforcer cette mise.</p>}
+              {own&&own.units>0&&!((wallet?.available??0)>0)&&<p>Aucune Aura disponible pour renforcer cette mise.</p>}
             </Command> : <Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
               <p>{p.my_vote?'Votre bulletin actuel · '+p.my_vote:'Vous pouvez voter.'} Vous pouvez encore changer d’avis jusqu’à la clôture.</p>
               <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>)}
