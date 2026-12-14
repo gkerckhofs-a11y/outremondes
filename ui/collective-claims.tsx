@@ -25,7 +25,7 @@ export async function CollectiveClaimsDesk({a}:{a:Actor}) {
   return <>
     <Panel title="Les prétentions de la Maison">
       <div className="palace-dossier-next"><p>Au-delà des fiefs reconnus s’étendent des mondes dont aucune bannière ne peut encore se dire maîtresse. Par une déclaration solennelle, une Maison peut faire connaître à l’Imperium son ambition d’y établir son avenir.</p>
-      <p>Cette parole engage son prestige et ouvre la voie aux négociations. Elle ne confère toutefois ni titre de propriété, ni réservation, ni contrôle militaire. D’autres Maisons peuvent revendiquer le même monde.</p></div>
+      <p>Cette déclaration engage la parole de la Maison et ouvre la voie aux négociations. Elle ne confère toutefois ni titre de propriété, ni réservation, ni contrôle militaire. D’autres Maisons peuvent revendiquer le même monde.</p></div>
       <p>Le titulaire du titre signe au nom de la Maison. Une nouvelle revendication exige le mode Expansion, un cycle ouvert et un monde admissible. La déclaration reste valable pour le cycle en cours et le suivant ; elle peut être renouvelée au dernier cycle ou retirée.</p>
       <p>La revendication d’une découverte encore confidentielle rend sa notice publique. Elle ne dispense jamais des conditions d’expansion, de colonisation et d’investiture.</p>
       <a href="/atlas?vue=decouvertes">Consulter les déclarations publiées dans l’Atlas →</a>
