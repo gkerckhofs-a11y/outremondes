@@ -12,10 +12,15 @@ export const secretId=(v:string|undefined)=>{requireThat(v&&/^[0-9a-f]{8}(?:-[0-
 export const secretNumber=(v:string|undefined,min=1,max=1000000)=>{const x=Number(v);requireThat(v&&/^\d+$/.test(v)&&Number.isSafeInteger(x)&&x>=min&&x<=max,'secrets-montant','Montant ou quantité invalide.');return x}
 export async function secretsOpen(db:Db){return secretsFlag()&&comptoirEnabled()&&await economyTest(db)}
 async function requireOpen(db:Db){requireThat(await secretsOpen(db),'secrets-ferme','Les Secrets d’Outreciel sont en préparation.')}
+async function eligibleSecretPerson(db:Db,a:Actor){
+ const p=await visitor(db,a)
+ const eligible=await accountLegalStatus(db,a.id)==='admis'&&!await one(db,'SELECT 1 FROM aura_wallets WHERE person=$1 AND closed_at IS NOT NULL',[p.id])&&!await one(db,'SELECT 1 FROM nexus_vitals WHERE person=$1 AND hp=0',[p.id])
+ return eligible?p:null
+}
 export async function secretPerson(db:Db,a:Actor){
  await requireOpen(db)
- const p=await visitor(db,a)
- requireThat(await accountLegalStatus(db,a.id)==='admis'&&!await one(db,'SELECT 1 FROM aura_wallets WHERE person=$1 AND closed_at IS NOT NULL',[p.id])&&!await one(db,'SELECT 1 FROM nexus_vitals WHERE person=$1 AND hp=0',[p.id]),'secrets-acces','Un personnage actif est nécessaire.')
+ const p=await eligibleSecretPerson(db,a)
+ requireThat(p,'secrets-acces','Un personnage actif est nécessaire.')
  return p
 }
 export async function secretContact(db:Db,person:string,other:string){
@@ -179,14 +184,26 @@ export async function secretsAction(db:Db,a:Actor,f:Fields){
   }
  })
 }
-export async function secretsDesk(db:Db,a:Actor){
- const p=await secretPerson(db,a)
- const [shops,offers,items,notes,locations,credits,trading]=await Promise.all([
-  rows(db,'SELECT id,name,proprietor,location,specialty,biography,motto FROM secrets_shops ORDER BY name'),
-  rows(db,`SELECT l.id,l.shop,l.model,l.price,v.name,v.description,v.illustration,
+// Seules les données commerciales sont utilisées dans les boutiques.
+async function shopListings(db:Db,person:string){
+ const [shops,offers]=await Promise.all([
+  rows<{id:string;name:string;proprietor:string;location:string;specialty:string;biography:string;motto:string}>(db,'SELECT id,name,proprietor,location,specialty,biography,motto FROM secrets_shops ORDER BY name'),
+  rows<{id:string;shop:string;model:string;price:number;name:string;description:string;illustration:string|null;acquired:boolean}>(db,`SELECT l.id,l.shop,l.model,l.price,v.name,v.description,v.illustration,
    EXISTS(SELECT 1 FROM secrets_issuances i WHERE i.arrival=l.arrival AND i.buyer=$1 AND i.model=l.model) acquired
    FROM secrets_lots l JOIN secrets_arrivals r ON r.id=l.arrival JOIN secrets_objects o ON o.model=l.model JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
-   WHERE r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL ORDER BY v.name,l.id`,[p.id]),
+   WHERE r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL ORDER BY v.name,l.id`,[person]),
+ ])
+ return {shops,offers}
+}
+export async function secretStorefront(db:Db,a:Actor){
+ if(!await secretsOpen(db))return null
+ const p=await eligibleSecretPerson(db,a)
+ return p?shopListings(db,p.id):null
+}
+export async function secretsDesk(db:Db,a:Actor){
+ const p=await secretPerson(db,a)
+ const [{shops,offers},items,notes,locations,credits,trading]=await Promise.all([
+  shopListings(db,p.id),
   rows(db,`SELECT p.id item,v.name,v.illustration,o.clue,o.version,c.title,c.body FROM possessions p JOIN secrets_issuances i ON i.item=p.id
    JOIN possession_model_versions v ON (v.model,v.version)=(p.model,p.model_version)
    JOIN secrets_object_indices o ON o.model=p.model JOIN secrets_index_versions c ON (c.clue,c.version)=(o.clue,o.version)

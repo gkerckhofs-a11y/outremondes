@@ -14,10 +14,22 @@ export function eligibleFoundingStock(row:{revision:number;stock:number;selling:
 export const comptoirEnabled=()=>process.env.OUTRECIEL_COMPTOIRS_V60==='1'
 export const comptoirProductionEnabled=()=>comptoirEnabled()&&process.env.OUTRECIEL_COMPTOIRS_PRODUCTION==='1'
 export const comptoirPath='/jeu/comptoirs-imperium'
+export const secretShopsPath=comptoirPath+'#echoppes'
 export const comptoirOfficePath='/regie/comptoirs-imperium'
 export const modelId=(n:number)=>'6c060000-0000-4000-8000-'+n.toString(16).padStart(12,'0')
 export const recipeId=(n:number)=>'6c060001-0000-4000-8000-'+n.toString(16).padStart(12,'0')
 export const itemByNumber=(n:number)=>comptoirCatalogue.find(x=>x.number===n)
+export type ShopStock={
+ number:number; model:string; published:boolean; price:number; stock:number; selling:boolean
+ version:number; revision:number; illustration:string|null
+}
+export function storefrontOffers(stock:readonly ShopStock[]){
+ return stock.flatMap(row=>{
+  const item=itemByNumber(row.number),shop=imperialShopFor(row.number)
+  if(!shop||!item||row.model!==modelId(row.number)||!row.published||!row.selling||row.stock<=0||item.deferred||item.exceptional)return []
+  return [{item,shop,stock:row}]
+ })
+}
 export const itemByModel=(id:string)=>comptoirCatalogue.find(x=>modelId(x.number)===id.toLowerCase())
 export const comptoirArt=illustrations as Readonly<Record<string,string>>
 export const comptoirIllustration=(number:number)=>comptoirArt[String(number)]??null
