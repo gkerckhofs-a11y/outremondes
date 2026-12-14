@@ -80,7 +80,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       if(mayReadStrength({projection,registry,command:!!right,ownLord:ownLord&&member?.house===f.army_house_id})) {
         counter.strength=(await one(db,'SELECT count(*)::int AS n FROM war_units WHERE army=$1 AND retired IS NULL',[f.army]))!.n
         counter.command=Boolean(right && cycle?.trading)
-        if(right && cycle?.trading){
+        if(a && right && cycle?.trading){
           const own=await one(db,'SELECT instructions,revision,priority FROM war_orders WHERE cycle=$1 AND army=$2',[n,f.army])
           const draft=await one(db,'SELECT instructions,priority FROM war_order_drafts WHERE cycle=$1 AND army=$2 AND author=$3',[n,f.army,a.id])
           const localDraft=draft?.instructions.carrier?undefined:draft
