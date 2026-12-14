@@ -54,7 +54,7 @@ export async function WarPalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), enabled=await warEnabled(db), cycle=await latestCycle(db)
   const room=q.salon||'table'
   if(room!=='table'&&!enabled)return <Page title="Salle de guerre"><Panel><Empty>Les opérations militaires ne sont pas ouvertes pour cette campagne.</Empty><a href={warHref()}>Consulter la Table de guerre</a></Panel></Page>
-  if(room==='table')return <WarAtlas a={a} palace archive={q.cycle} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
+  if(room==='table')return <WarAtlas a={a} palace archive={q.cycle} formation={q.formation} systemId={q.systeme} worldId={q.monde} orbit={q.orbite}/>
   if(room==='recrutement')return <Page title="Recrutement militaire"><Recruitment a={a}/></Page>
   if(['ordres','logistique','etat-major'].includes(room)&&cycle&&await orbitalCycle(db,cycle.number))return <Page title={room==='ordres'?'Ordres du cycle':room==='logistique'?'Logistique et entretien':'État-major'}><p className="notice">Cycle {cycle.number} · {cycle.state} · {room==='ordres'?'Ordres terrestres, orbitaux et embarquements.':room==='logistique'?'Entretien, dépôts et passages des Passeurs.':'Identités des formations et nominations.'}</p>{room==='logistique'&&<p><a href="/jeu/alliances-militaires">Traités d’assistance militaire</a> · <a href="/jeu/intendance">Dépôts et ravitaillement</a></p>}<WarRoom a={a} section={room} back={warHref(room)} embedded/><OrbitalDesk a={a} withinPalace focus={q.formation} section={room} embedded/></Page>
   return <WarRoom a={a} section={room} back={warHref(room)}/>

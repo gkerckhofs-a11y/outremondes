@@ -1,0 +1,568 @@
+/* The command deck shares the same controls and dossier across both charts. */
+.palace-content .wrap.page.war-desk {
+  padding-block: 0 2rem;
+  width: min(100%, 82rem);
+  max-width: 100%;
+  margin-inline: auto;
+}
+.war-desk .war-deck {
+  --chart-line: #a995663d;
+  --gold: #efd09a;
+  background: #081324;
+  border: 1px solid #ae9563;
+  border-radius: 10px;
+  color: #e3e8eb;
+  overflow: hidden;
+}
+.war-desk .war-deck.war-expanded {
+  overflow: auto;
+}
+.war-deck .war-cycle-briefing {
+  margin: 0;
+  padding: 0.85rem 1.35rem;
+  gap: 0.45rem;
+  background:
+    linear-gradient(108deg, #06172cf5, #142338da 54%, #08172ae6),
+    url(/art/atlas-ciel.webp) center 40% / cover;
+  border: none;
+  border-radius: 0;
+}
+.war-deck .war-cycle-briefing > div:last-child {
+  text-align: right;
+}
+.war-deck .war-cycle-briefing h1 {
+  font: 600 clamp(2rem, 3.3vw, 2.85rem)/1 var(--serif);
+  margin: 0.1em 0;
+  color: #ffefce;
+  letter-spacing: -0.02em;
+}
+.war-deck .war-cycle-briefing p {
+  margin: 0.12rem 0;
+  font-size: 0.92rem;
+  color: #c5d3dc;
+}
+.war-deck .war-cycle-briefing strong {
+  font-weight: 600;
+  color: #f6da9c;
+}
+.war-navigation .palace-navigation-3 .section-tabs.palace-rooms {
+  margin: 0;
+  background: #11243a;
+  border: 1px solid #ac8d5866;
+  border-radius: 0;
+  padding: 4px;
+  gap: 3px;
+}
+.war-navigation .palace-navigation-3 .section-tabs.palace-rooms a {
+  color: #e2ebf5;
+  background: transparent;
+  font-size: 0.96rem;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 4px;
+  padding: 0.3rem;
+}
+.war-navigation .palace-navigation-3 .section-tabs.palace-rooms a[aria-current] {
+  background: #e8c794;
+  color: #152239;
+  box-shadow: none;
+}
+.war-navigation .palace-navigation-3 .section-tabs.palace-rooms a:hover,
+.war-navigation .palace-navigation-3 .section-tabs.palace-rooms a:focus-visible {
+  color: #fff1cf;
+  background: #2c4360;
+}
+.war-deck .palace-navigation-3 details.palace-mobile-nav {
+  margin: 0;
+  background: #1f344b;
+  color: #f6e1ba;
+  border-radius: 0;
+  border-color: var(--chart-line);
+}
+.war-deck .palace-navigation-3 details.palace-mobile-nav summary small {
+  color: #d9c298;
+}
+.war-deck .war-workspace[hidden],
+.war-deck .territory-filters[hidden],
+.war-deck .wg-marker[hidden] {
+  display: none;
+}
+.war-deck .war-switchboard,
+.war-deck .war-registers nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+}
+.war-deck .war-switchboard {
+  border-bottom: 1px solid var(--chart-line);
+  background: #091728;
+}
+.war-deck .war-switchboard :is(button, a),
+.war-deck .war-registers nav a,
+.war-deck .war-tools button,
+.war-deck .war-stage details button,
+.war-deck .world-facts > button,
+.war-deck .war-workspace > p[role='status'] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 42px;
+  padding: 0.42rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #647c91;
+  background: #12243a;
+  color: #ecf0f3;
+  text-decoration: none;
+  font: 600 0.94rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.war-deck .war-switchboard :is(button, a):is(:hover, :focus-visible, [aria-pressed='true']),
+.war-deck .war-registers nav a:hover,
+.war-deck .war-tools button:hover,
+.war-deck .war-tools button[aria-expanded='true'] {
+  border-color: #e4bf7e;
+  background: linear-gradient(120deg, #384055, #172339);
+  color: #ffdc94;
+}
+.war-deck .war-switchboard button:first-child::before {
+  content: '✧';
+  font-size: 1.35rem;
+  margin-right: 0.35rem;
+  color: #f3d89a;
+}
+.war-deck .war-switchboard button:last-child {
+  margin-left: auto;
+}
+.war-deck .war-workspace .war-tools {
+  background: #0b192c;
+  padding: 0.55rem 1rem;
+  gap: 0.5rem;
+}
+.war-deck .war-workspace .war-tools label {
+  color: #d2dbe3;
+}
+.war-deck .war-tools :is(select, input[type='search']) {
+  background: #102039;
+  color: #fff4db;
+}
+.war-deck .chart-caption {
+  background: #101f34;
+  border-block: 1px solid var(--chart-line);
+}
+.war-deck .war-registers {
+  background: #0d1d32;
+}
+.war-deck .war-registers nav a {
+  font-size: 0.91rem;
+  min-height: 36px;
+  border-color: #516279;
+  background: #0d1d32;
+}
+.war-deck .war-registers .campaign-choose {
+  margin: 0;
+  border-radius: 0;
+  padding: 1rem;
+}
+.war-deck .war-command-roster {
+  border-block: 1px solid var(--chart-line);
+  background: #0d1d32;
+}
+.war-deck .war-workspace > p[role='status'] {
+  padding: 0.4rem 1rem;
+  color: #ffe1ab;
+}
+.war-deck .war-detail,
+.war-deck .war-stage,
+.war-deck .war-command-roster,
+.war-registers {
+  scroll-margin-block: 5rem 1rem;
+}
+.war-deck .war-detail {
+  background: linear-gradient(154deg, #15283f, #0a1427);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.war-deck .war-detail .territory-index button {
+  border-color: var(--chart-line);
+  gap: 0.6rem;
+  min-height: 42px;
+}
+.war-deck .war-detail a:not(.button),
+.war-deck .war-stage details summary {
+  color: #ebd1a0;
+}
+.war-deck .war-detail .order-dossier a {
+  color: #20405b;
+}
+.war-deck .war-detail .world-facts > button,
+.war-deck .war-stage details button {
+  margin: 0.25rem;
+}
+.war-deck .war-globe {
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  container-type: inline-size;
+  width: 100%;
+  height: clamp(470px, 57svh, 720px);
+  background:
+    linear-gradient(180deg, #050b1694, #10213b38 47%, #040c1df0),
+    url(/art/atlas-ciel.webp) center/cover;
+  border-bottom: 1px solid var(--chart-line);
+}
+.war-deck.war-expanded .war-globe {
+  height: clamp(470px, 65svh, 1050px);
+}
+.war-globe canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.war-globe canvas:active {
+  cursor: grabbing;
+}
+.war-globe .wg-wait {
+  position: absolute;
+  inset: 40% 1rem auto;
+  text-align: center;
+  font: 600 1.65rem var(--serif);
+  color: var(--gold);
+}
+.war-globe .wg-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.war-globe:not(.wg-ready) .wg-marker {
+  visibility: hidden;
+}
+.war-globe .wg-marker.wg-current,
+.war-globe .wg-marker:focus-within,
+.war-globe .wg-marker:hover {
+  z-index: 4;
+}
+.war-globe .wg-marker.wg-orbit {
+  z-index: 2;
+}
+.war-deck .war-globe .wg-marker button {
+  position: absolute;
+  pointer-events: auto;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: max(41px, calc(2 * var(--pin-r, 18px)));
+  height: max(41px, calc(2 * var(--pin-r, 18px)));
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: white;
+  padding: 0;
+  margin: 0;
+}
+.war-deck .war-globe .wg-marker.wg-orbit button {
+  width: 37px;
+  height: 37px;
+}
+.war-globe .wg-marker button img {
+  position: absolute;
+  top: -3px;
+  left: -9px;
+  width: 22px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px #000);
+}
+.war-globe .wg-marker .wg-name {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--pin-r, 18px) + 1px);
+  transform: translateX(-50%);
+  background: #040d1eea;
+  box-shadow: 0 0 8px #030816ad;
+  display: block;
+  padding: 3px 7px;
+  border-radius: 4px;
+  line-height: 1.14;
+  font-size: clamp(14px, 1.95cqw, 18px);
+  font-weight: 600;
+  min-width: 3rem;
+  width: max-content;
+  max-width: min(140px, 22cqw);
+  text-align: center;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.015em;
+}
+.war-globe .wg-name small {
+  display: block;
+  color: var(--gold);
+  font-size: 0.76em;
+  line-height: 1.3;
+}
+.war-globe .wg-marker .wg-vacant {
+  color: #ffdfa8;
+  font-size: 1rem;
+}
+.war-deck .war-globe .wg-marker button:is(:hover, :focus-visible),
+.war-deck .war-globe .wg-marker:is(.wg-current, .wg-target) button {
+  border-color: #f5d490;
+  box-shadow: 0 0 9px 3px #f4c77870;
+  color: #f6d79e;
+}
+.war-deck .war-globe .wg-marker.wg-target button {
+  outline: 2px solid #ffc659;
+  outline-offset: 3px;
+}
+.war-deck .war-globe .wg-marker.wg-target .wg-name {
+  background: #ebc77f;
+  color: #142239;
+}
+.war-deck .war-globe .wg-marker.wg-target .wg-name small {
+  color: #142239;
+}
+.war-globe .wg-dim {
+  opacity: 0.55;
+}
+.war-globe .wg-hud {
+  position: absolute;
+  bottom: 0.4rem;
+  right: 0.55rem;
+  left: 0.7rem;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.war-globe .wg-hud > span {
+  font-size: 0.83rem;
+  color: #c4d2de;
+  margin-right: auto;
+  text-shadow: 0 1px 3px #030a16;
+}
+.war-globe .wg-hud b {
+  color: #ffdd97;
+}
+.war-globe .wg-hud button {
+  pointer-events: auto;
+  background: #08162ad9;
+  border: 1px solid #c5aa7280;
+  border-radius: 6px;
+  color: #ffe0a6;
+  height: 40px;
+  min-width: 40px;
+  line-height: 1;
+  font-size: 1.25rem;
+}
+.war-globe .wg-hud button:first-of-type:not(:nth-last-child(3)) {
+  font-size: 0.93rem;
+}
+@media (min-width: 1051px) {
+  .war-navigation .palace-navigation-3 .section-tabs.palace-rooms {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .war-deck .war-detail {
+    max-height: calc(clamp(470px, 57svh, 720px) + 9rem);
+    overflow: auto;
+    scrollbar-color: #a88f63 #142334;
+  }
+  .war-deck.war-expanded .war-detail {
+    max-height: calc(clamp(470px, 65svh, 1050px) + 9rem);
+  }
+}
+@media (max-width: 750px) {
+  .war-deck .war-cycle-briefing {
+    padding: 0.75rem;
+  }
+  .war-deck .war-cycle-briefing > div:last-child {
+    text-align: left;
+  }
+  .war-deck .war-cycle-briefing p {
+    font-size: 0.82rem;
+    margin: 0;
+  }
+  .war-deck .war-switchboard,
+  .war-deck .war-registers nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr));
+    gap: 0.35rem;
+    padding: 0.5rem;
+  }
+  .war-deck .war-switchboard :is(button, a) {
+    padding: 0.35rem;
+    font-size: 0.87rem;
+    min-height: 42px;
+  }
+  .war-deck .war-switchboard button:last-child {
+    margin-left: 0;
+  }
+  .war-deck .war-workspace .war-tools {
+    padding: 0.5rem;
+  }
+  .war-deck .war-workspace .war-tools label {
+    flex: 1 1 43%;
+    width: 43%;
+    min-width: 0;
+  }
+  .war-deck .war-workspace .war-tools button {
+    font-size: 0.85rem;
+    padding: 0.35rem;
+  }
+  .war-deck .war-globe {
+    height: clamp(466px, 63svh, 610px);
+  }
+  .war-deck .chart-caption {
+    padding: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .war-deck .war-globe .wg-marker button img {
+    width: 16px;
+    height: 20px;
+    left: -3px;
+    top: 0;
+  }
+}
+@container (max-width:400px) {
+  .war-globe .wg-marker .wg-name {
+    padding: 3px 4px;
+    min-width: auto;
+    font-size: 13px;
+    max-width: 26cqw;
+  }
+  .war-globe .wg-hud > span {
+    font-size: 0.74rem;
+    line-height: 1.1;
+  }
+  .war-globe .wg-hud > span:not(:has(b)) {
+    font-size: 0;
+  }
+  .war-globe .wg-hud button {
+    min-width: 38px;
+  }
+}
+.war-globe .wg-marker .wg-name,
+.war-globe .wg-marker button img {
+  pointer-events: none;
+}
+.war-deck .wg-dense .wg-marker button {
+  width: max(32px, calc(2 * var(--pin-r, 16px)));
+  height: max(32px, calc(2 * var(--pin-r, 16px)));
+}
+.war-globe.wg-dense .wg-name {
+  padding: 2px 4px;
+  font-size: clamp(12px, 1.8cqw, 15px);
+}
+.war-globe.wg-dense .wg-marker button img {
+  top: -3px;
+  left: -4px;
+  width: 16px;
+  height: 20px;
+}
+.war-globe .wg-compact:not(:is(:focus-within, :hover, .wg-current, .wg-target)) .wg-name {
+  visibility: hidden;
+}
+.war-globe .wg-compact.wg-current button .wg-name,
+.war-globe .wg-marker button:is(:hover, :focus-visible) .wg-name {
+  background: #ffdfaa;
+  color: #0a1a2c;
+  box-shadow: 0 2px 7px #000b;
+}
+.war-globe .wg-compact.wg-current button .wg-name small,
+.war-globe button:is(:hover, :focus-visible) .wg-name small {
+  color: #24374b;
+}
+
+/* On a phone the full-screen map takes precedence over the expanded toolbars. */
+.war-deck .war-fullbar {
+  display: none;
+}
+@media (min-width: 1051px) {
+  .war-desk .war-deck.war-expanded .war-globe {
+    height: clamp(420px, calc(100dvh - 23rem), 1050px);
+  }
+}
+@media (max-width: 1050px), (max-height: 640px) {
+  .war-desk .war-deck.war-expanded .war-fullbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #091728;
+    padding: 4px;
+    border-bottom: 1px solid #aa925f;
+  }
+  .war-deck .war-fullbar button {
+    background: #192e46;
+    color: #ffdfaa;
+    border: 1px solid #aa925f80;
+    padding: 0.3rem 0.6rem;
+    min-height: 44px;
+    font: 600 0.92rem/1.1 var(--sans);
+    border-radius: 4px;
+  }
+  .war-deck.war-expanded .war-switchboard > button:last-child,
+  .war-deck.war-expanded:not(.war-drawer-open) > :is(.war-cycle-briefing, .war-navigation, .war-switchboard),
+  .war-deck.war-expanded:not(.war-drawer-open) .war-workspace > :is(.war-tools, .territory-filters) {
+    display: none;
+  }
+  .war-deck.war-expanded .war-workspace .war-tools {
+    position: static;
+  }
+  .war-desk .war-deck.war-expanded .war-globe {
+    height: clamp(370px, calc(100dvh - 7.5rem), 810px);
+  }
+  .war-deck.war-expanded .war-stage .chart-caption {
+    padding: 0.35rem 0.7rem;
+  }
+}
+@media (max-width: 580px) {
+  .war-desk .war-deck .war-cycle-briefing {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0.65rem;
+  }
+  .war-deck .war-cycle-briefing h1 {
+    font-size: clamp(1.4rem, 6.6vw, 2rem);
+  }
+  .war-deck .war-cycle-briefing small {
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+  }
+  .war-deck .war-cycle-briefing > div:last-child {
+    max-width: 37vw;
+    text-align: right;
+  }
+  .war-deck .war-cycle-briefing strong {
+    font-size: 0.9rem;
+  }
+  .war-deck .war-cycle-briefing p {
+    font-size: 0.78rem;
+  }
+  .war-deck .war-switchboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.38rem;
+  }
+  .war-deck .war-switchboard :is(button, a) {
+    font-size: 0.85rem;
+    padding: 0.25rem;
+  }
+  .war-deck .war-switchboard > button:first-child::before {
+    display: none;
+  }
+  .war-deck .war-switchboard > button:last-child:nth-child(5) {
+    grid-column: span 2;
+  }
+}

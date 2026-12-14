@@ -17,7 +17,7 @@ export async function WarChronicle({a}:{a:Actor}) {
     FROM war_glory v JOIN war_command_roll r USING(cycle,army) JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
     JOIN houses h ON h.id=r.house AND h.listed JOIN war_groups g ON g.id=r.army LEFT JOIN people p ON p.id=r.person
     ORDER BY r.cycle DESC,h.name,r.army`)
-  return <Page title="Chroniques militaires"><nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a></nav>
+  return <Page title="Chroniques militaires"><nav className="subnav"><a href="/jeu/ma-maison?onglet=guerre">Table de guerre</a></nav>
     <Panel title="Livre des Gloires">{!glory.length && <p>Aucun fait d’armes n’a encore été publié.</p>}{glory.map((g,i)=><p key={i}>Cycle {g.cycle} · {g.name} · {g.display_name||'Légion'} · {g.general||'Charge vacante'} · {g.result} · {g.points} prestige militaire</p>)}</Panel>
     {active && agent?.profession==='ECLAIREUR_COURTIER' && <Panel title="Signature de couverture">{cover?<p>{cover.signature}</p>:
       <Form action="renseignement" back={back} values={{operation:'couverture',cycle:active.cycle}}><Input name="signature" label="Nom de couverture pour vos rapports" required/><Btn>Déposer la signature</Btn></Form>}</Panel>}

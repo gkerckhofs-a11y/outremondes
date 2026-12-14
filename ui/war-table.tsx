@@ -1,5 +1,7 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
+import { WarGlobe } from './war-globe'
 import type { Territory, TerritoryState, warTable } from '../lib/war-table'
 import { systems as catalogueSystems } from '../lib/gate-network'
 import { registeredSystemHref, registeredSystemId } from '../lib/stellar-register'
@@ -9,6 +11,10 @@ import { FormationPortrait, FormationPiece, forceSize } from './formation-piece'
 import { OrbitalOrder, type OrbitalPick, type OrbitalSelection } from './orbital-order'
 import { OrderForm } from './war-order'
 import { StrategicChart, SystemsMiniMap, stateLabels } from './strategic-chart'
+
+const WarRonce = dynamic(()=>import('./war-ronce').then(m=>m.WarRonce),{
+  loading:()=><p role="status">Les légions gagnent le plateau de Ronce…</p>
+})
 
 type Board = Awaited<ReturnType<typeof warTable>>
 type Filter = 'tous' | TerritoryState
@@ -53,7 +59,14 @@ function WorldDetail({w,publicView,exercise,back,mapTarget,onTargets}:{w:Territo
   </>
 }
 
-export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings,orbital,study,initialRegion='',initialWorld='',initialOrbit=false,publicView=false,drill,initialHouse='valdrenn',commandBase,commandHouse}:Board & {initialRegion?:string;initialWorld?:string;initialOrbit?:boolean;publicView?:boolean;drill?:FormationDrill;initialHouse?:string;commandBase?:string;commandHouse?:string}) {
+export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,landings,orbital,study,initialRegion='',initialWorld='',initialOrbit=false,publicView=false,drill,initialHouse='valdrenn',commandBase,commandHouse,commandHeader,annexes}:Board & {initialRegion?:string;initialWorld?:string;initialOrbit?:boolean;publicView?:boolean;drill?:FormationDrill;initialHouse?:string;commandBase?:string;commandHouse?:string;commandHeader?:ReactNode;annexes?:ReactNode}) {
+  const [relief,setRelief]=useState(!!commandBase)
+  const [unavailable,fail]=useState(false)
+  const [training,setTraining]=useState(false)
+  const [toolsOpen,showTools]=useState(false)
+  const [filtering,setFiltering]=useState(false)
+  const roster=useRef<HTMLElement>(null), register=useRef<HTMLDivElement>(null)
+  const fallback=useCallback(()=>{fail(true);setRelief(false)},[])
   const [mapTarget,setMapTarget]=useState(''),[targets,setTargets]=useState<string[]>([])
   const [selected,select]=useState(initialWorld),[region,setRegion]=useState(initialRegion)
   const [term,search]=useState(''),[forces,setForces]=useState(false),[list,showList]=useState(false),[filter,setFilter]=useState<Filter>('tous'),[ownOnly,setOwnOnly]=useState(false),[full,setFull]=useState(false)
@@ -102,13 +115,13 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
   },[])
   async function toggleFull(){
     if(full){if(document.fullscreenElement===frame.current)await document.exitFullscreen().catch(()=>{});setFull(false);return}
-    setFull(true);try{await frame.current?.requestFullscreen?.()}catch{/* fallback to the expanded view */}
+    showTools(false);setFull(true);try{await frame.current?.requestFullscreen?.()}catch{/* fallback to the expanded view */}
   }
   const world=worlds.find(x=>x.id===selected),fleet=orbitalZones.find(z=>z.system===orbitalSelection)?.fleet
   const scope=worlds.filter(p=>!region||p.system===region)
   const visible=scope.filter(p=>(filter==='tous'||p.state===filter)&&(!forces||p.counter)&&(!ownOnly||p.counter?.houseId===commandHouse||p.counter?.command)&&normalise(p.name+' '+p.system).includes(normalise(term.trim())))
   const picking=targets.length>0||!!navyPick
-  const visibleOrbits=ownOnly&&!picking?orbitalZones.filter(z=>z.fleet&&(z.fleet.houseId===commandHouse||z.fleet.command)):orbitalZones
+  const visibleOrbits=useMemo(()=>ownOnly&&!picking?orbitalZones.filter(z=>z.fleet&&(z.fleet.houseId===commandHouse||z.fleet.command)):orbitalZones,[ownOnly,picking,orbitalZones,commandHouse])
   const matches=worlds.filter(p=>(filter==='tous'||p.state===filter)&&(!forces||p.counter)&&(!ownOnly||p.counter?.houseId===commandHouse||p.counter?.command)&&normalise(p.name+' '+p.system).includes(normalise(term.trim())))
   const matching=new Set(picking?(navyPick?.kind==='planète'?navyPick.choices.map(x=>x.id):navyPick?.kind==='orbite'?worlds.map(w=>w.id):targets):matches.map(w=>w.id))
   function openSystem(name:string) {
@@ -119,6 +132,7 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
   function beginTargetPick(ids:string[]){setTargets(ids);setMapTarget('');if(ids.length){if(world)setRegion(world.system);revealMap()}}
   function beginNavalPick(pick:OrbitalPick){setNavyPick(pick);setNavalNotice('Choisissez une destination sur la carte ou dans la liste.');if(pick.kind==='orbite'||pick.choices.some(c=>worlds.find(w=>w.id===c.id)?.system!==region))setRegion('');revealMap()}
   function revealDetails() {
+    if (commandBase && !window.matchMedia('(max-width: 1050px)').matches)revealMap()
     if (window.matchMedia(commandBase?'(max-width: 1050px)':'(max-width: 750px)').matches) requestAnimationFrame(()=>detail.current?.scrollIntoView({
       block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',
     }))
@@ -172,16 +186,36 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
   }
   const listMode=!picking&&(list||!!term.trim())
   const counts={tous:scope.length,libre:0,possession:0,disputée:0,inexplorée:0}; for(const w of scope) counts[w.state]++
-  return <div className={'war-table official-chart'+(commandBase?' war-headquarters':'')+(full?' war-expanded':'')} ref={frame}>
+  const chart={worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalSelection,orbitalZones:visibleOrbits,
+    targets:navyPick?.kind==='planète'?navyPick.choices.map(x=>x.id):targets,
+    orbitTargets:navyPick?.kind==='orbite'?navyPick.choices.map(x=>x.id):[],
+    navalTrace:navalSheet&&navalDraft.cible?{origin:navalSheet.origin,target:orbitalZones.some(z=>z.id===navalDraft.cible)?navalDraft.cible:orbitalZones.find(z=>z.system===worlds.find(w=>w.id===navalDraft.cible)?.system)?.id??navalSheet.origin}:undefined,
+    drill,onSystem:openSystem,onWorld:pick,onOrbit:showOrbit}
+  function switchChart(to3d:boolean){
+    setRelief(to3d);setTraining(false);showTools(false);fail(false);showList(false);search('')
+  }
+  return <div className={'war-table official-chart'+(commandBase?' war-headquarters war-deck':'')+(full?' war-expanded':'')+(toolsOpen?' war-drawer-open':'')} ref={frame}>
+    {commandBase&&full&&<div className="war-fullbar">
+      <button type="button" aria-expanded={toolsOpen} onClick={()=>{
+        showTools(!toolsOpen)
+        if(frame.current)frame.current.scrollTop=0
+      }}>{toolsOpen?'Masquer les commandes':'Commandes de la Salle'}</button>
+      <button type="button" onClick={()=>void toggleFull()}>Quitter le plein écran</button>
+    </div>}
+    {commandHeader}
+    {commandBase&&<div className="war-switchboard" role="group" aria-label="Affichage de la Table">
+      <button type="button" aria-label="Carte 3D" aria-pressed={!training&&relief&&!listMode} onClick={()=>switchChart(true)}>Carte 3D</button>
+      <button type="button" aria-pressed={!training&&!relief&&!listMode} onClick={()=>switchChart(false)}>Carte classique</button>
+      <button type="button" aria-pressed={training} onClick={()=>{setTraining(!training);showTools(false)}}>Exercice de Ronce</button>
+      {!training&&commandHouse&&!publicView&&<button type="button" onClick={()=>roster.current?.scrollIntoView({block:'center'})}>Mes forces</button>}
+      {cycles.length>0&&<a href={commandBase+'&cycle='+cycles[0]}>Revivre le cycle {cycles[0]}</a>}
+      {!training&&<button type="button" onClick={()=>register.current?.scrollIntoView({block:'center'})}>Registres</button>}
+      <button type="button" aria-pressed={full} onClick={()=>void toggleFull()}>{full?'Quitter le plein écran':'Plein écran'}</button>
+    </div>}
+    {training&&<><WarRonce/><button type="button" className="chart-back" onClick={()=>setTraining(false)}>Retour à la campagne</button></>}
+    <div className="war-workspace" hidden={training}>
+    {commandBase&&unavailable&&<p role="status">La projection 3D est indisponible sur cet appareil. La carte classique reste accessible.</p>}
     {drill && <FormationGallery drill={drill} house={house} selected={activeFormation?.id} onHouse={chooseHouse} onPick={locateUnit} phaseLink={phaseLink}/>}
-    {commandHouse && !publicView && <section className="war-command-roster" aria-label="Forces de ma Maison">
-      <div className="war-roster-heading"><div><small>ÉTAT-MAJOR · REGISTRE DES FORCES</small><h2>Mes forces</h2></div><a href="/jeu/ma-maison?onglet=guerre&salon=ordres">Ordres du cycle →</a></div>
-      <div className="war-roster-grid">
-        {worlds.filter(w=>w.counter&&(w.counter.houseId===commandHouse||w.counter.command)).map(w=>{const c=w.counter!;return <button type="button" className="war-roster-card" key={w.id} disabled={picking} onClick={()=>{setFilter('tous');setForces(false);setOwnOnly(false);pick(w,true);revealDetails()}}><FormationPiece kind="legion" houseId={c.houseId} shield={c.shield}/><span><strong>{c.name}</strong><small>{w.name} · {w.system}</small><small>{c.sheet?.draft?'Brouillon personnel':c.sheet?.revision?'Ordre scellé':c.command?'À commander':'Consultation'}</small></span></button>})}
-        {orbitalZones.filter(z=>z.fleet&&(z.fleet.houseId===commandHouse||z.fleet.command)).map(z=>{const c=z.fleet!;const sheet=navalOrders[c.id];return <button type="button" className="war-roster-card" key={z.system} disabled={picking} onClick={()=>{setFilter('tous');setForces(false);setOwnOnly(false);showOrbit(z.system,true);revealDetails()}}><FormationPiece kind="flotte" houseId={c.houseId} shield={c.shield}/><span><strong>{c.name}</strong><small>Orbite de {z.system}</small><small>{sheet?.draft?'Brouillon personnel':sheet?.revision?'Ordre scellé':c.command?'À commander':'Consultation'}</small></span></button>})}
-      </div>
-      {!worlds.some(w=>w.counter&&(w.counter.houseId===commandHouse||w.counter.command))&&!orbitalZones.some(z=>z.fleet&&(z.fleet.houseId===commandHouse||z.fleet.command))&&<p>Aucune force à votre disposition.</p>}
-    </section>}
     {targets.length>0&&<p role="status">Choisissez une cible sur la carte ou dans la liste. <button type="button" onClick={()=>setTargets([])}>Annuler le choix sur carte</button></p>}
     {navyPick && <div className="player-local" aria-label="Destinations autorisées">
       {navyPick.choices.map(x=><button type="button" className="btn quiet" key={x.id} onClick={()=>chooseNaval(navyPick.kind,x.id)}>{x.label}</button>)}
@@ -191,10 +225,12 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
     <div className="war-tools">
       <label>Système<select aria-label="Système" value={region} onChange={e=>openSystem(e.target.value)}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.name}>{s.name}</option>)}</select></label>
       <label>Rechercher un monde<input type="search" value={term} placeholder="Nom de la planète" disabled={picking} onChange={e=>{search(e.target.value);if(selected||orbitalSelection)deselect()}}/></label>
-      <button className="view-switch" onClick={()=>{if(listMode){search('');showList(false)}else showList(true)}}>{listMode?'Voir la carte':'Vue liste'}</button>
-      <button type="button" onClick={reset}>Vue générale</button><button type="button" aria-pressed={full} onClick={()=>void toggleFull()}>{full?'Quitter le plein écran':'Plein écran'}</button>
+      <button className="view-switch" disabled={picking} onClick={()=>{if(listMode){search('');showList(false)}else showList(true)}}>{listMode?'Voir la carte':'Vue liste'}</button>
+      <button type="button" onClick={reset}>Vue générale</button>
+      {commandBase?<button type="button" aria-expanded={filtering} onClick={()=>setFiltering(!filtering)}>Filtres{(forces||ownOnly||filter!=='tous')?' · actifs':''}</button>
+      :<button type="button" aria-pressed={full} onClick={()=>void toggleFull()}>{full?'Quitter le plein écran':'Plein écran'}</button>}
     </div>
-    <div className="territory-filters" role="group" aria-label="Statut des territoires">{filters.map(f=><button key={f.id} type="button" aria-pressed={filter===f.id} disabled={picking} onClick={()=>{setFilter(f.id);if(world && f.id!=='tous' && f.id!==world.state)deselect()}}>
+    <div hidden={!!commandBase&&!filtering} className="territory-filters" role="group" aria-label="Statut des territoires">{filters.map(f=><button key={f.id} type="button" aria-pressed={filter===f.id} disabled={picking} onClick={()=>{setFilter(f.id);if(world && f.id!=='tous' && f.id!==world.state)deselect()}}>
       {f.id!=='tous' && <i className={'legend-symbol '+f.id} aria-hidden="true"/>}{f.label} <span>{counts[f.id]}</span></button>)}
       <label><input type="checkbox" checked={forces} disabled={picking} onChange={e=>{setForces(e.target.checked);if(e.target.checked&&!world?.counter)deselect()}}/> Légions présentes</label>
       {commandHouse&&!publicView&&<label><input type="checkbox" checked={ownOnly} disabled={picking} onChange={e=>{setOwnOnly(e.target.checked);if(e.target.checked&&((world&&world.counter?.houseId!==commandHouse&&!world.counter?.command)||(fleet&&fleet.houseId!==commandHouse&&!fleet.command)))deselect()}}/> Mes formations</label>}
@@ -204,10 +240,8 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
       {targets.length>0&&<div className="player-local">{worlds.filter(w=>targets.includes(w.id)).map(w=><button key={w.id} type="button" onClick={()=>pick(w)}>{w.name}</button>)}</div>}
       <div className="chart-caption"><span>{region?<><button onClick={()=>openSystem('')}>Imperium</button> <b aria-hidden="true">/</b> {region}</>:'Vue de l’Imperium'}</span><small>{region?scope.length+' planètes':systems.length+' systèmes répertoriés · '+links.length+' liaisons'}</small></div>
       {region&&systems.find(s=>s.name===region)?.traced===false&&<p className="war-untraced">Système répertorié · tracé et liaisons non homologués. <a href={registeredSystemHref(region)}>Consulter l’Atlas</a></p>}
-      {listMode ? <ul className="war-list" aria-label="Planètes de la carte">{visible.map(p=><li key={p.id}><button onClick={()=>pick(p)}><i className={'legend-symbol '+p.state} aria-hidden="true"/><span>{p.name} <small>{p.system}</small></span><span>{stateLabels[p.state]}</span></button></li>)}</ul> :
-        <StrategicChart {...{worlds,systems,links,region,selected,matching,showStudy,study,orbital,orbitalSelection}} orbitalZones={visibleOrbits} targets={navyPick?.kind==='planète'?navyPick.choices.map(x=>x.id):targets}
-          orbitTargets={navyPick?.kind==='orbite'?navyPick.choices.map(x=>x.id):[]}
-          navalTrace={navalSheet&&navalDraft.cible?{origin:navalSheet.origin,target:orbitalZones.some(z=>z.id===navalDraft.cible)?navalDraft.cible:orbitalZones.find(z=>z.system===worlds.find(w=>w.id===navalDraft.cible)?.system)?.id??navalSheet.origin}:undefined} drill={drill} onSystem={openSystem} onWorld={pick} onOrbit={showOrbit}/>}
+      {training?null:listMode ? <ul className="war-list" aria-label="Planètes de la carte">{visible.map(p=><li key={p.id}><button onClick={()=>pick(p)}><i className={'legend-symbol '+p.state} aria-hidden="true"/><span>{p.name} <small>{p.system}</small></span><span>{stateLabels[p.state]}</span></button></li>)}</ul> :
+        relief ? <WarGlobe {...chart} onFallback={fallback} landTarget={mapTarget}/> : <StrategicChart {...chart}/>}
       {!visible.length && <p className="map-empty">Aucune planète ne correspond à cette sélection.</p>}
       {!listMode && <p className="map-key">{region?'Sélectionnez une planète pour consulter sa fiche.':'Sélectionnez un système pour explorer ses planètes.'} <span>◇ Porte du Ciel</span> <span><FormationPiece kind="legion" houseId="valdrenn" width={23} height={19}/> Légion</span> {orbital && <span><FormationPiece kind="flotte" houseId="sereim" size={2} width={24} height={19}/> Flottille</span>}{!drill&&<span> ? Effectif inconnu</span>}</p>}
       {region && !listMode && <nav className="war-minimap" aria-label="Minicarte des systèmes"><SystemsMiniMap {...{systems,links,region}} onSystem={openSystem}/><button onClick={()=>openSystem('')}>← Toute la carte</button></nav>}
@@ -224,5 +258,15 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
         {region?visible.map(w=><button key={w.id} onClick={()=>pick(w)}><i className={'legend-symbol '+w.state} aria-hidden="true"/><span>{w.name}</span><small>{stateLabels[w.state]}</small></button>)
           :systems.map(s=>{const hits=visible.filter(w=>w.system===s.name).length;return <button key={s.name} onClick={()=>openSystem(s.name)}><i className="system-swatch" style={{background:s.color}}/><span>{s.name}</span><small>{hits} planètes{s.traced===false?' · sans tracé':''}</small></button>})}
       </div>}</aside></div>
+    {commandHouse && !publicView && <section ref={roster} className="war-command-roster" aria-label="Forces de ma Maison">
+      <div className="war-roster-heading"><div><small>ÉTAT-MAJOR · REGISTRE DES FORCES</small><h2>Mes forces</h2></div><a href="/jeu/ma-maison?onglet=guerre&salon=ordres">Ordres du cycle →</a></div>
+      <div className="war-roster-grid">
+        {worlds.filter(w=>w.counter&&(w.counter.houseId===commandHouse||w.counter.command)).map(w=>{const c=w.counter!;return <button type="button" className="war-roster-card" key={w.id} disabled={picking} onClick={()=>{search('');showList(false);setFilter('tous');setForces(false);setOwnOnly(false);pick(w,true);revealDetails()}}><FormationPiece kind="legion" houseId={c.houseId} shield={c.shield}/><span><strong>{c.name}</strong><small>{w.name} · {w.system}</small><small>{c.sheet?.draft?'Brouillon personnel':c.sheet?.revision?'Ordre scellé':c.command?'À commander':'Consultation'}</small></span></button>})}
+        {orbitalZones.filter(z=>z.fleet&&(z.fleet.houseId===commandHouse||z.fleet.command)).map(z=>{const c=z.fleet!;const sheet=navalOrders[c.id];return <button type="button" className="war-roster-card" key={z.system} disabled={picking} onClick={()=>{search('');showList(false);setFilter('tous');setForces(false);setOwnOnly(false);showOrbit(z.system,true);revealDetails()}}><FormationPiece kind="flotte" houseId={c.houseId} shield={c.shield}/><span><strong>{c.name}</strong><small>Orbite de {z.system}</small><small>{sheet?.draft?'Brouillon personnel':sheet?.revision?'Ordre scellé':c.command?'À commander':'Consultation'}</small></span></button>})}
+      </div>
+      {!worlds.some(w=>w.counter&&(w.counter.houseId===commandHouse||w.counter.command))&&!orbitalZones.some(z=>z.fleet&&(z.fleet.houseId===commandHouse||z.fleet.command))&&<p>Aucune force à votre disposition.</p>}
+    </section>}
+    {annexes&&<div ref={register}>{annexes}</div>}
+    </div>
   </div>
 }

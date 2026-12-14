@@ -12,6 +12,8 @@ import { warTable } from '../lib/war-table'
 import { CampaignReplay } from './campaign-replay'
 import { Page } from './shared'
 import { WarTable } from './war-table'
+import { WarNavigation } from './palace-header'
+import { WarReplay3D } from './war-replay-3d'
 
 const exercisePath='/decouvrir/campagne-de-ronce'
 const manoeuvresPath='/carte/manoeuvres'
@@ -35,8 +37,8 @@ export async function CampaignExercisePage() {
   </Page>
 }
 
-export async function WarAtlas({a,staff=false,presentation=false,official=false,palace=false,archive,systemId,worldId,orbit}: {
-  a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;palace?:boolean;archive?:string;systemId?:string;worldId?:string;orbit?:string
+export async function WarAtlas({a,staff=false,presentation=false,official=false,palace=false,archive,formation,systemId,worldId,orbit}: {
+  a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;palace?:boolean;archive?:string;formation?:string;systemId?:string;worldId?:string;orbit?:string
 }) {
   const db=pool(), base=palace ? '/jeu/ma-maison' : official ? '/carte' : staff ? '/regie/table-de-guerre' : '/jeu/table-de-guerre'
   if (staff && (!a || !await allowed(db,a,'régie'))) notFound()
@@ -48,17 +50,43 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
     return <Page title={'Campagne du cycle '+cycle} kicker="Archives de la Table de guerre">
       <nav className="subnav"><a href={back}>Situation actuelle</a><a href={exercisePath}>Campagne d’exercice</a></nav>
       <Archives cycles={await publishedCampaigns(db)} base={base} palace={palace} projection={presentation} cycle={cycle}/>
-      <CampaignReplay chapters={[chapter]}/>
+      {palace?<WarReplay3D chapter={chapter} preferred={chapter.dispatches.find(d=>d.army===formation)?.army}/>:<CampaignReplay chapters={[chapter]}/>}
     </Page>
   }
   const operations=!!a && await warEnabled(db)
   const [data,cycle,member]=await Promise.all([warTable(db,a,staff,official || presentation || palace&&!operations),palace?latestCycle(db):null,palace&&a?activeMember(db,a.id):null])
   const world = data.worlds.find(w=>w.id===worldId)
   const region = world?.system ?? data.systems.find(s=>s.id===systemId)?.name ?? ''
+  if(palace){
+    const header=<>
+      <section className="war-cycle-briefing">
+        <div><small>SALLE DE GUERRE · {cycle?'CYCLE '+cycle.number:'INTERCYCLE'}</small><h1>Table de guerre</h1></div>
+        <div><strong>{operations&&cycle?.trading?'Ordres ouverts':'Consultation'}</strong>
+          <p>{cycle?cycle.state+' · Clôture '+new Intl.DateTimeFormat('fr-BE',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Brussels'}).format(cycle.ends):'Aucun cycle ouvert'}{!operations&&' · Opérations indisponibles.'}</p>
+        </div>
+      </section>
+      <WarNavigation current="table"/>
+    </>
+    const annexes=<div className="war-registers">
+      <Archives cycles={data.cycles} base={base} palace projection={false}/>
+      <nav aria-label="Autour de la carte">
+        <a href="/atlas">Atlas de l’Imperium</a><a href="/atlas/reseau">Portes du Ciel</a>
+        <a href="/carte">Carte officielle</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a>
+        <a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/chroniques-militaires">Livre des Gloires</a>
+        {operations&&<a href="/jeu/armees">Conseil de guerre</a>}
+        <a href="/jeu/illustrations-militaires">Illustrations militaires</a>
+        <a href={exercisePath}>Campagne d’exercice</a><a href={manoeuvresPath}>Manœuvres des trois Maisons</a>
+      </nav>
+    </div>
+    return <main className="wrap page war-desk" id="contenu">
+      <WarTable {...data} commandBase={back} commandHouse={member?.house} commandHeader={header} annexes={annexes}
+        initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world}
+        initialRegion={region} initialWorld={world?.id} publicView={!operations}/>
+    </main>
+  }
   return <Page title={official?'Carte stratégique de l’Imperium':'Table de guerre'} kicker={staff?'Atlas du greffe':official?'Atlas impérial · Carte officielle':presentation?'Projection publique':'Salle de guerre · État-major impérial'}>
     {official && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
-    {palace && <section className="war-cycle-briefing"><div><small>QUARTIER GÉNÉRAL</small><h2>{cycle?'Cycle de campagne '+cycle.number:'Aucun cycle ouvert'}</h2><p>{cycle&&'État : '+cycle.state+' · Clôture '+new Intl.DateTimeFormat('fr-BE',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Brussels'}).format(cycle.ends)}{!operations&&' · Opérations indisponibles.'}</p></div><div><strong>{operations&&cycle?.trading?'Ordres ouverts':'Consultation'}</strong><p><a href="/carte">Projection publique</a> · <a href="/atlas">Atlas de l’Imperium</a></p></div></section>}
-    <WarTable {...data} commandBase={palace?back:undefined} commandHouse={member?.house} initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation || palace&&!operations}/>
+    <WarTable {...data} initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation}/>
     <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?warHref():"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Salle de guerre de ma Maison":"Se connecter à la Table de guerre"}</a> : <a href="/carte">Carte officielle</a>}
       {!official && <><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
       <a className={official?'navigation-fallback':undefined} href={exercisePath}>Exercice de Ronce</a><a href="/atlas">Atlas de l’Imperium</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
