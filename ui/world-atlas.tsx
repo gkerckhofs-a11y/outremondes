@@ -12,6 +12,7 @@ import { pool } from '../lib/db'
 import { gates, neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
 import landscapes from '../data/paysages/index.json'
+import orbits from '../data/atlas/index.json'
 import { AtlasTravel, AtlasBack, AtlasMap, AtlasStellarExplorer, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
 import { WorldRecord } from './reception'
@@ -102,11 +103,15 @@ function Neighbours({ system }: { system: RegisteredSystem }) {
 function hasLandscape(world: AtlasWorld) {
   return Boolean(world.publishedImage || (!world.noticeOnly && Object.hasOwn(landscapes, world.id)))
 }
+function hasOrbitalPlate(world: AtlasWorld) {
+  return Boolean(world.art && !world.noticeOnly && Object.hasOwn(orbits,'p/'+world.id))
+}
 const lean = (world: AtlasWorld): MapItem => ({
   id: world.id,
   name: world.name,
   formerName: world.record.formerName,
   art: hasLandscape(world),
+  orbitalArt:hasOrbitalPlate(world),
   biome: world.biome,
   profile: world.profile,
   status: world.status,
@@ -240,14 +245,14 @@ export async function Atlas({
         {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
         {account?<><Panel title="Découvrir ce monde"><WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/></Panel><Panel title="Explorations et chroniques"><p>Les sites accessibles et les autorisations sont déterminés par votre position et votre personnage.</p><div className="actions"><a href="/jeu/exploration">Mon carnet d’exploration</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></div><RelatedChants reference={p.id}/></Panel></>:<WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/>}
-        {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
+        {hasOrbitalPlate(p) && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
         <WorldRecord id={p.id} account={account} landscapeImage={p.publishedImage} />
         <Panel title="Poursuivre l’exploration">
           {siblings.length > 0 && <h3>Autres mondes de ce système</h3>}
           <div className="other-worlds">
             {siblings.map((w) => (
               <a key={w.id} href={'/atlas/' + w.id}>
-                {hasLandscape(w) && <img src={w.sheet.landscape + '?largeur=250'} width={54} height={32} loading="lazy" alt="" />}
+                {hasOrbitalPlate(w)?<img className="atlas-related-orbit" src={'/planche/p/'+encodeURIComponent(w.id)+'?largeur=250'} width={72} height={48} loading="lazy" alt=""/>:hasLandscape(w)&&<img src={w.sheet.landscape+'?largeur=250'} width={54} height={32} loading="lazy" alt=""/>}
                 {w.name}
               </a>
             ))}
