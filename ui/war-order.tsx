@@ -26,7 +26,7 @@ export function OrderForm({ cycle, army, house, mode, origin, sites, initial, de
     <OrderSection number="I" title="Mission et objectif">
     <label>Ordre du groupe<select name="ordre" value={action} onChange={e => { setAction(e.target.value as Action); setTarget(''); onTargets?.([]) }}>
       {Object.entries(labels).filter(([a])=>(v2||!['assiéger','réorganiser'].includes(a))&&(!loan||['tenir','défendre','soutenir'].includes(a))).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-    {needsTarget && onTargets && targets.length>0 && <button type="button" className="order-map-pick" onClick={()=>onTargets(targets.map(s=>s.id))}>⌖ Choisir sur la carte</button>}
+    {needsTarget && onTargets && targets.length>0 && <button type="button" className="order-map-pick" onClick={()=>onTargets(targets.map(s=>s.id))}><span aria-hidden="true">⌖ </span>Choisir sur la carte</button>}
     {needsTarget&&!targets.length&&<p className="order-warning">Aucun objectif admissible pour cette mission.</p>}
     {needsTarget && <label>Fief visé<select name="cible" required value={target} onChange={e => {setTarget(e.target.value);onTargets?.([])}}>
       <option value="">Choisir un fief</option>{options(targets)}</select></label>}
