@@ -22,3 +22,13 @@
 .comptoir-shop-art.comptoir-placeholder{display:flex}
 
 .comptoir-shop-banner{max-width:42rem;margin:0 auto 1rem}
+
+.comptoir-cart-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+.comptoir-cart-actions .button{max-width:100%;white-space:normal}
+.comptoir-cart input[type=number],.comptoir-buy input[type=number]{width:7rem;max-width:100%}
+.comptoir-cart .comptoir-register li p{margin:.25rem 0}
+.comptoir-cart-notice:empty{display:none}
+.comptoir-cart-notice{margin:.75rem 0}
+.comptoir-product>.button{margin-top:.65rem;width:100%}
+.comptoir-buy .button:disabled,.comptoir-cart .button:disabled,.comptoir-product .button:disabled,.comptoir-cart-notice .button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){.comptoir-cart .comptoir-register li{align-items:flex-start;flex-direction:column}.comptoir-cart-actions{max-width:100%}.comptoir-product>.button{padding:.45rem;overflow-wrap:anywhere}}
