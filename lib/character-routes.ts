@@ -1,3 +1,4 @@
+import { atlasSection } from './atlas-routes'
 export const characterTabs = [
   ['nexus', 'Mon Nexus'],
   ['patrimoine', 'Patrimoine'],
@@ -26,6 +27,7 @@ export function characterHref(tab: CharacterTab, view?: string) {
 }
 
 export function characterContext(path: string, view?: string | null, origin?: string | null): CharacterTab | undefined {
+  if (atlasSection(path, view)) return undefined
   switch (path) {
     case '/jeu/possessions': return 'patrimoine'
     case '/jeu/intendance': return view === 'personnel' ? 'patrimoine' : undefined
