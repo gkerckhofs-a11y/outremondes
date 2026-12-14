@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import { canonicalRoles } from '../lib/dynasty-assignment'
 import { canManageHouseCasting, castingOfficeKind, pendingCanonicalInvitation } from '../lib/casting-reservations'
 import { one, pool, rows, type Actor } from '../lib/db'
-import { Area, Btn, Empty, Form, Input, Page, Panel, Select, type R } from './shared'
+import { Area, Btn, Empty, Form, Input, Page, Panel, Portrait, Select, type R } from './shared'
 
 export const houseCastingPath='/jeu/ma-maison?onglet=compagnons&salon=casting'
 export const crownCastingPath='/regie/casting?vue=couronne'
@@ -39,15 +39,18 @@ export async function CastingReservations({roles,back,house,crown=false}:{roles:
   const invitations=all.filter(i=>matches(i.ref,i.titulaire))
   const candidates=roles.filter(r=>!r.account&&!r.assigned&&r.state==='distribution'&&matches(r.ref,r.title_person===r.person&&!r.title_ended_at)
     && !invitations.some(i=>i.ref===r.ref))
+  const assigned=roles.filter(r=>(r.account||r.assigned)&&matches(r.ref,r.title_person===r.person&&!r.title_ended_at))
   return <Panel title="Réservations de casting">
     <p>L’invitation nominative expire après sept jours. Le joueur accepte son rôle depuis son compte vérifié, puis tu confirmes l’attribution.</p>
+    <div className="palace-casting-counts"><div><small>Disponibles</small><strong>{candidates.length}</strong></div><div><small>En attente d’accord</small><strong>{invitations.filter(i=>!i.canonical_accepted_at).length}</strong></div><div><small>Acceptés</small><strong>{invitations.filter(i=>i.canonical_accepted_at).length}</strong></div><div><small>Déjà rattachés</small><strong>{assigned.length}</strong></div></div>
+    {!crown&&candidates.length>0&&<section><h3>Personnages disponibles</h3><div className="palace-casting-grid">{candidates.map(r=><article key={r.candidate}><Portrait id={r.portrait} name={r.name}/><div><strong>{r.name}</strong>{r.role&&<p>{r.role}</p>}<small>Disponible</small></div></article>)}</div></section>}
     {candidates.length>0&&<Form action="casting-invitation" back={back} values={{operation:'reserver'}}>
       <Select label="Personnage à réserver" name="role" required items={candidates.map(r=>[r.candidate,r.name+' · '+r.house_name])}/>
       <Input label="Adresse e-mail du joueur" name="email" type="email" max={254} required/>
       <Btn>Réserver et créer le lien d’invitation</Btn>
     </Form>}
     {!candidates.length&&!invitations.length&&<Empty>Aucune fiche disponible ni réservation en cours.</Empty>}
-    {invitations.map(i=><details className="record" key={i.id}>
+    {invitations.map(i=><details className="record palace-casting-reservation" key={i.id}>
       <summary>{i.name} · {i.house_name} · {i.canonical_accepted_at?'Rôle accepté':'En attente de l’accord'}</summary>
       <p>{i.email} · expiration le {i.expires.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})}</p>
       {i.canonical_accepted_at&&<Form action="casting-invitation" back={back} values={{operation:'attribuer',invitation:i.id}}>
@@ -56,8 +59,9 @@ export async function CastingReservations({roles,back,house,crown=false}:{roles:
         <label className="check"><input type="checkbox" name="confirmer" value="oui" required/> Je confirme l’attribution et l’activation du personnage.</label>
         <Btn>Attribuer et activer le personnage</Btn>
       </Form>}
-      <Form action="casting-invitation" back={back} values={{operation:'revoquer',invitation:i.id}}><Btn quiet>Révoquer la réservation</Btn></Form>
+      <details className="palace-danger"><summary>Révoquer la réservation</summary><Form action="casting-invitation" back={back} values={{operation:'revoquer',invitation:i.id}}><Btn quiet>Révoquer la réservation</Btn></Form></details>
     </details>)}
+    {!crown&&assigned.length>0&&<details className="record"><summary>Personnages déjà rattachés ({assigned.length})</summary><div className="palace-casting-grid">{assigned.map(r=><article key={r.candidate}><Portrait id={r.portrait} name={r.name}/><div><strong>{r.name}</strong><small>{r.state==='actif'?'Actif':'Rattaché'}</small></div></article>)}</div></details>}
   </Panel>
 }
 

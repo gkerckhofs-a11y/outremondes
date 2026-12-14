@@ -1,6 +1,6 @@
 import { DiscoveryAlternatives } from './discovery-allocation'
 import { discoveryRewardTotals } from '../lib/collective-discoveries'
-import { CollectiveClaimsDesk } from './collective-claims'
+import { claimsPath } from '../lib/palace-routes'
 import { CollectiveMission } from './collective-missions'
 import { CrewReplacement, ReplacementRecords } from './collective-replacements'
 import { pool, rows } from '../lib/db'
@@ -20,7 +20,7 @@ export async function CollectiveDesk({a,p,cycle}: Desk) {
     AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$3 AND b.contact=q.account) OR (b.contact=$3 AND b.owner=q.account)) ORDER BY name,id`,[p.id,p.house,p.account])
   return <Panel title="Mes expéditions collectives"><p>Réunissez un équipage de deux à six personnes. Chacun doit accepter son rôle avant le départ. La préparation ne coûte aucun point d’Aura.</p>
     {cycle?.trading && p.profession==='EXPLORATEUR' && leads.length>0 && <details className="record"><summary>Préparer un voyage</summary><Act view="expeditions" op="collectif-créer" values={{cycle:cycle.number}} label="Créer le projet"><label>Nom du voyage<input name="titre" required minLength={3} maxLength={160}/></label><Select name="piste" label="Piste confiée" items={leads.map(l=>[l.id,l.title])} required/></Act></details>}
-    <CollectiveClaimsDesk p={p} cycle={cycle}/>
+    <p>Les ambitions territoriales des Maisons relèvent du registre seigneurial. <a href={claimsPath}>Consulter les revendications de ma Maison</a>.</p>
     <ReplacementRecords p={p}/>
     {await Promise.all(projects.map(async e=>{
       const crew=e.consent==='accepté'?await rows(db,`SELECT c.person,c.role,c.consent,p.name,p.profession FROM collective_crew_v51 c JOIN pro_players p ON p.id=c.person WHERE c.expedition=$1 AND c.consent IN ('invité','accepté') ORDER BY p.name`,[e.id]):[]

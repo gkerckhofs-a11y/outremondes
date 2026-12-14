@@ -8,7 +8,7 @@ import { destinations, playerSection } from '../lib/player-routes'
 import { sectionNavigation } from '../lib/section-navigation'
 import { SectionHeader } from './section-tabs'
 
-export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean }
+export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string; palaceCasting?:boolean }
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -108,8 +108,8 @@ export function PlayerFrame({
       <aside className="player-rail">
         <nav aria-label="Espace joueur">{available.map((d) => link(d))}</nav>
       </aside>
-      <div className="player-content">
-        {palace && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu/ma-maison">Ma Maison</a><span>›</span><a href={palaceHref(palace)}>{palaceTabs.find(([id])=>id===palace)?.[1]}</a>
+      <div className={'player-content'+(palace?' palace-content':'')}>
+        {palace && <><nav aria-label="Fil d’Ariane" className="player-crumb"><a href="/jeu/ma-maison">Ma Maison</a>{palace!=='accueil'&&<><span>›</span><a href={palaceHref(palace)}>{palaceTabs.find(([id])=>id===palace)?.[1]}</a></>}
           {palace==='conseil' && <><span>›</span><a href={councilHref(councilRoom(path,query))}>{councilRooms.find(([id])=>id===councilRoom(path,query))?.[1]}</a></>}
           {query.get('dossier') && <span>› Dossier</span>}</nav><PalaceHeader player={player} tab={palace} path={path} query={query}/></>}
         {!palace && !navigation && (path !== section?.href || query.size > 0) && path !== '/jeu' && (

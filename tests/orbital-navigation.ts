@@ -7,7 +7,7 @@ import { chromium, expect } from '@playwright/test'
 import { pool } from '../lib/db'
 import { freePort } from './cluster'
 
-export async function verifyOrbitalMap(account: string, fleetLabel: string) {
+export async function verifyOrbitalMap(account: string, scenario: { fleetLabel: string } | { embarked: string }) {
   const port = await freePort(),
     base = 'http://127.0.0.1:' + port
   const app = spawn(
@@ -49,6 +49,21 @@ export async function verifyOrbitalMap(account: string, fleetLabel: string) {
       await ctx.addCookies([{ name: 'om_session', value: raw, url: base }])
       const page = await ctx.newPage()
       const map = base + '/jeu/ma-maison?onglet=guerre'
+      if ('embarked' in scenario) {
+        await page.goto(map + '&salon=ordres')
+        const legion = page.locator('article[id="' + scenario.embarked + '"]')
+        const link = legion.getByRole('link', {name: 'Consulter les embarquements'})
+        await expect(link).toHaveAttribute('href', '/jeu/ma-maison?onglet=guerre&salon=ordres#embarquement-' + scenario.embarked)
+        await expect(page.locator('[id="embarquement-' + scenario.embarked + '"]')).toBeVisible()
+        const change = legion.locator('.order-dossier-land')
+        await expect(change).toBeHidden()
+        await legion.getByText('Remplacer l’embarquement par un ordre terrestre', { exact: true }).click()
+        await expect(change.getByLabel('Ordre du groupe')).toHaveValue('tenir')
+        await expect(change.locator('input[name="version"]')).toHaveValue('1')
+        await expect(change.getByRole('button', {name: 'Remplacer l’ordre scellé'})).toBeVisible()
+        return
+      }
+      const { fleetLabel } = scenario
       await page.goto(map)
       const roster = page.getByRole('region', { name: 'Forces de ma Maison' })
       await expect(roster.getByRole('heading', { name: 'Mes forces' })).toBeVisible()
@@ -112,6 +127,7 @@ export async function verifyOrbitalMap(account: string, fleetLabel: string) {
       await expect(page.locator('.order-orbit-trace')).toHaveCount(0)
       await page.setViewportSize({ width: 1250, height: 940 })
       await page.goto(base + '/jeu/ma-maison?onglet=intendance')
+      await page.getByText('Comparer les flux des deux cycles', {exact: true}).click()
       const table = page.getByRole('table', {
         name: 'Flux en crédits par cycle',
       })

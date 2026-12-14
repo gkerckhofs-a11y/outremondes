@@ -13,7 +13,7 @@ export const canonicalDeskPath='/regie/casting#attribution-directe'
 
 export function canonicalRoles(db:Db,house?:string) {
   return rows(db,`SELECT d.candidate,d.ref,d.house,d.status,p.id person,p.account,p.state,
-    p.sheet->>'nom' name,d.draft->>'role_public_propose' role,h.name house_name,a.alias,
+    p.sheet->>'nom' name,CASE WHEN p.published THEN p.sheet->>'portrait' END portrait,d.draft->>'role_public_propose' role,h.name house_name,a.alias,
     t.person title_person,t.ended_at title_ended_at,
     EXISTS(SELECT 1 FROM casting_requests r WHERE r.candidate=d.candidate AND r.state='attribué') assigned
     FROM dynasty_roles d JOIN dynasty_batches b ON b.version=d.version AND b.approved_at IS NOT NULL

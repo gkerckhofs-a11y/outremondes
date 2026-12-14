@@ -24,14 +24,39 @@ export function warRoom(path:string,q:{get:(key:string)=>string|null}) {
   if(path==='/jeu/illustrations-militaires'||path==='/jeu/armees')return 'etat-major'
   return warRooms.find(([id])=>id===q.get('salon'))?.[0] ?? 'table'
 }
-export const palaceHref=(tab:string)=>tab==='conseil'?councilHref('salle'):palaceRoot+'?onglet='+tab
+export const palaceHref=(tab:string)=>tab==='accueil'?palaceRoot:tab==='conseil'?councilHref('salle'):palaceRoot+'?onglet='+tab
+export const administrationRooms=[
+ ['membres','Membres'],['mandats','Mandats'],['recrutement','Recrutement'],['casting','Casting'],['preferences','Préférences'],['journal','Journal des décisions']
+] as const
+export const administrationHref=(room:string)=>palaceHref('compagnons')+'&salon='+room
+export const administrationRoom=(path:string,q:{get:(key:string)=>string|null})=>path==='/recrutement'?'recrutement':administrationRooms.find(([id])=>id===q.get('salon'))?.[0]??'membres'
+export const stewardshipRooms=[
+ ['synthese','Tableau de bord',palaceHref('intendance')],['tresorerie','Trésorerie',palaceHref('intendance')+'&salon=tresorerie'],
+ ['depots','Dépôts et constructions','/jeu/intendance'],['fiscalite','Fiscalité','/jeu/fiscalite'],
+ ['comptoirs','Bourse des matières','/jeu/comptoirs'],['convois','Convois','/jeu/convois'],['journal','Journal',palaceHref('intendance')+'&salon=journal']
+] as const
+export function stewardshipRoom(path:string,q:{get:(key:string)=>string|null}){
+ if(path==='/jeu/intendance')return q.get('vue')==='argentier'?'tresorerie':'depots'
+ if(path==='/jeu/fiscalite')return 'fiscalite'
+ if(path==='/jeu/comptoirs')return 'comptoirs'
+ if(path==='/jeu/convois')return 'convois'
+ return q.get('cycle')||q.get('nature')||q.get('monde')?'journal':['tresorerie','journal'].includes(q.get('salon')??'')?q.get('salon')!:'synthese'
+}
+export const domainRooms=[
+ ['registre','Registre des domaines',palaceHref('domaines')],
+ ['revendications','Revendications territoriales',palaceHref('domaines')+'&salon=revendications']
+] as const
+export const claimsPath=domainRooms[1][2]
+export const domainRoom=(q:{get:(key:string)=>string|null})=>q.get('salon')==='revendications'?'revendications':'registre'
+export const palaceDescriptions:Record<string,string>={intendance:'Budget, ressources et commerce collectif',conseil:'Délibérations, scrutins et diplomatie',guerre:'Formations, opérations et renseignement',lignage:'Dynastie, générations et unions',compagnons:'Membres, mandats et recrutement',domaines:'Fiefs, ressources et ambitions territoriales',vassalite:'Suzeraineté, rang et serments',archives:'Chroniques confidentielles de la Maison'}
 export function palaceContext(path:string, q:{get:(key:string)=>string|null}, house:string) {
   const view=q.get('vue'), label=q.get('onglet')
   if(path===palaceRoot || path===palaceRoot+'/lignage') {
     if(path.endsWith('/lignage')) return 'lignage'
     if(label==='conseil'||label==='diplomatie') return 'conseil'
     if(label==='gestion'||label==='membres') return 'compagnons'
-    return palaceTabs.find(([key])=>key===label)?.[0] || 'intendance'
+    if(label==='synthese')return 'intendance'
+    return palaceTabs.find(([key])=>key===label)?.[0] || 'accueil'
   }
   if(path==='/jeu/politique' && (view==='conseil'||!view)) return q.get('salon')==='guerre'?'guerre':'conseil'
   if(['/jeu/armees','/jeu/table-de-guerre','/jeu/flottilles','/jeu/alliances-militaires','/jeu/chroniques-militaires','/jeu/illustrations-militaires'].includes(path))return 'guerre'

@@ -15,8 +15,8 @@ const publicHouses =
 const memberList = 'SELECT id,house,maison,nom,présentation,naissance,décès,vie,portrait,historical,lord,dyn_ref,aliases FROM (' + publicPeople + ') members'
 const directory = '/bibliotheque/lignages'
 const treeUrl = (house: string) => '/maisons/' + encodeURIComponent(house) + '/lignage'
-export const relativesUrl = (house: string, person: string) =>
-  treeUrl(house) + '?personne=' + encodeURIComponent(person) + '#entourage'
+export const relativesUrl = (house: string, person: string, palace=false) =>
+  (palace?'/jeu/ma-maison/lignage':treeUrl(house)) + '?personne=' + encodeURIComponent(person) + '#entourage'
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr')
 const nameMatches=(person:Member,needle:string)=>[person.nom,...(person.aliases||[])].some(name=>fold(name).includes(needle))
 const houseEntries = (houses: House[], current?: string) =>
@@ -30,7 +30,7 @@ function MemberLinks({ members, mine=false }: { members: Member[]; mine?:boolean
           <a href={'/personnages/' + m.id+(mine?'?palais=lignage':'')}>{m.nom}</a>
           <a
             className="relative-link"
-            href={relativesUrl(m.house, m.id)}
+            href={relativesUrl(m.house, m.id, mine)}
             aria-label={'Voir l’entourage de ' + m.nom}
           >
             Entourage ↗
@@ -208,7 +208,7 @@ function Entourage({ person, links, mine=false }: { person: Member; links: R[]; 
               {groups.get(group)!.map((r) => (
                 <li key={r.id + r.detail}>
                   <div>
-                    <a href={relativesUrl(r.house, r.id)}>{r.name}</a>
+                    <a href={relativesUrl(r.house, r.id, mine&&r.house===person.house)}>{r.name}</a>
                     {r.detail && <small>{r.detail}</small>}
                   </div>
                 </li>
@@ -251,21 +251,21 @@ export async function Lineage({ id, q, mine = false, inPalace = false }: { id: s
   const term = (q.q || '').trim().slice(0, 120)
   const matches = term && members.filter(p=>nameMatches(p,fold(term)))
   const entries = [
-    { href: directory, label: 'Toutes les Maisons' },
+    ...(inPalace?[]:[{ href: directory, label: 'Toutes les Maisons' }]),
     ...visibleBranches.map((b) => ({ href: '#' + b.id, label: b.title })),
     ...(isolated.length ? [{ href: '#sans-lien', label: 'Personnes sans branche connue' }] : []),
-    ...houseEntries(houses, id),
+    ...(inPalace?[]:houseEntries(houses, id)),
   ]
   return (
     <Page title={'Lignage de la Maison ' + house.name} kicker="Registre impérial" intro="Suivez les unions et les filiations de la Maison. Chaque portrait ouvre une notice avec les dates connues.">
       <LibraryShelf title="Naviguer dans les lignages" entries={entries}>
         <nav className="reader-crumb">
-          {mine && <><a href="/jeu/ma-maison">Retour à ma Maison</a><a href="/jeu/registre">Mes actes de lignage</a><a href="/jeu/lignages">Atelier des lignages</a></>}
+          {mine && <><a href="/jeu/ma-maison?onglet=lignage">Retour au lignage de ma Maison</a><a href="/jeu/registre">Mes actes de lignage</a><a href="/jeu/lignages">Atelier des lignages</a></>}
           <a href={directory}>Les lignages</a>
           <a href={'/maisons/' + id}>Voir la Maison {house.name}</a>
         </nav>
         <SectionTabs level={3} label="Vues du lignage" current={view} items={([['contemporaine','Famille contemporaine'],['archives','Archives historiques'],['alliances','Alliances matrimoniales']] as const).map(([mode,label])=>({id:mode,label,href:(inPalace?'/jeu/ma-maison/lignage':treeUrl(id))+'?vue='+mode}))}/>
-        <form className="search" action={inPalace?'/jeu/ma-maison/lignage':treeUrl(id)}>
+        <form className="search" action={inPalace?'/jeu/ma-maison/lignage':treeUrl(id)}><input type="hidden" name="vue" value={view}/>
           <input
             type="search"
             aria-label="Chercher dans cette Maison"
@@ -281,14 +281,14 @@ export async function Lineage({ id, q, mine = false, inPalace = false }: { id: s
             <h2>Remonter les branches de {selected.nom}</h2>
             <nav className="player-local" aria-label="Explorer les générations">
               {([['ascendance','Ascendance'],['descendance','Descendance']] as const).map(([key,label])=>
-                <a key={key} href={treeUrl(id)+'?personne='+encodeURIComponent(selected.id)+'&axe='+key+'#generations'}
+                <a key={key} href={(inPalace?'/jeu/ma-maison/lignage':treeUrl(id))+'?personne='+encodeURIComponent(selected.id)+'&axe='+key+'#generations'}
                   aria-current={axis===key?'page':undefined}>{label}</a>)}
             </nav>
             {axis && (trail.length ? [1,2,3,4].map(depth=>{
               const level=trail.filter(person=>person.depth===depth)
               return level.length>0 && <section key={depth}>
                 <h3>{depth===1?'Génération directe':depth+' générations'}</h3>
-                <ul>{level.map(person=><li key={person.id}><a href={relativesUrl(person.house,person.id)}>
+                <ul>{level.map(person=><li key={person.id}><a href={relativesUrl(person.house,person.id,inPalace&&person.house===id)}>
                   {person.nom}</a> · {person.maison}</li>)}</ul>
               </section>
             }) : <Empty>Aucun lien reconnu dans cette direction.</Empty>)}
@@ -306,7 +306,7 @@ export async function Lineage({ id, q, mine = false, inPalace = false }: { id: s
         )}
         {view==='alliances' && <section className="panel">
           <h2>Mariages entre Maisons</h2>
-          <form className="search" action={treeUrl(id)}>
+          <form className="search" action={inPalace?'/jeu/ma-maison/lignage':treeUrl(id)}>
             <input type="hidden" name="vue" value="alliances"/>
             <label>Époque <select name="epoque" defaultValue={q.epoque || ''}>
               <option value="">Toutes</option><option value="612">Dynasties de 612</option><option value="archives">Autres unions reconnues</option>
@@ -316,7 +316,7 @@ export async function Lineage({ id, q, mine = false, inPalace = false }: { id: s
             <ul>{alliances.map(({tie,children})=>{
               const a=people.get(tie.a)!,b=people.get(tie.b)!,date=unionYear(tie)
               return <li key={tie.a+':'+tie.b}>
-                <a href={relativesUrl(a.house,a.id)}>{a.name}</a> · <a href={relativesUrl(b.house,b.id)}>{b.name}</a>
+                <a href={relativesUrl(a.house,a.id,inPalace&&a.house===id)}>{a.name}</a> · <a href={relativesUrl(b.house,b.id,inPalace&&b.house===id)}>{b.name}</a>
                 <p>{date ? 'Mariage en '+date : 'Date non renseignée'} · {tie.transmittedName || 'Transmission non documentée'}</p>
                 {children.length>0 && <p>Enfants communs · {children.map(child=>people.get(child.child)?.name).join(', ')}</p>}
                 {tie.source && <small>Source · {tie.source}</small>}
@@ -326,7 +326,7 @@ export async function Lineage({ id, q, mine = false, inPalace = false }: { id: s
         {(court.length>0 || partnerships.length>0) && <section className="panel">
           <h2>Autres liens reconnus</h2>
           <ul>{partnerships.map(link=><li key={link.a+':'+link.b+':concubinage'}>
-            <a href={relativesUrl(link.house_a,link.a)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b)}>{link.nom_b}</a>
+            <a href={relativesUrl(link.house_a,link.a,inPalace&&link.house_a===id)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b,inPalace&&link.house_b===id)}>{link.nom_b}</a>
             {' · Concubinage'}{link.source && <small> · {link.source}</small>}
           </li>)}{court.map(link=><li key={link.a+':'+link.b+':'+link.label}>
             <a href={relativesUrl(link.house_a,link.a)}>{link.nom_a}</a> · <a href={relativesUrl(link.house_b,link.b)}>{link.nom_b}</a>

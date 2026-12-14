@@ -59,7 +59,7 @@ test('Le chantier, l’escadre puis la projection utilisent les ouvertures et le
   if(process.env.OUTRECIEL_V121_BROWSER){
     await pool().query("UPDATE houses SET listed=true WHERE id=$1",[amber])
     const {verifyOrbitalMap}=await import('./orbital-navigation')
-    await verifyOrbitalMap(f.lord.id,'Flottille de Maison d’Ambre')
+    await verifyOrbitalMap(f.lord.id,{fleetLabel:'Flottille de Maison d’Ambre'})
   }
   const landing=await landingOrderSheet(pool(),f.lord.id,firstArmy(amber),3)
   assert.ok(landing?.options.find(o=>o.action==='attaquer')?.targets.some(t=>t.id===b1))
@@ -81,6 +81,10 @@ test('Le chantier, l’escadre puis la projection utilisent les ouvertures et le
   await assert.rejects(transaction(db=>navalAction(db,f.lord,fleetOrder)),{code:'version'})
   await transaction(db=>navalAction(db,f.staff,{operation:'passage',cycle:'3',groupe:fleet,destination:'solance',depot:a0,actif:'oui'}))
   await transaction(db=>navalAction(db,f.lord,{operation:'embarquer',cycle:'3',groupe:firstArmy(amber),ordre:'attaquer',cible:b1,flottille:fleet,version:'0'}))
+  if(process.env.OUTRECIEL_V121_BROWSER){
+    const {verifyOrbitalMap}=await import('./orbital-navigation')
+    await verifyOrbitalMap(f.lord.id,{embarked:firstArmy(amber)})
+  }
   await freeze(f.staff,3)
   await Promise.all([publishStep(f.staff,3,'publier'),publishStep(f.staff,3,'publier')])
   assert.equal((await one(pool(),'SELECT place FROM war_groups WHERE id=$1',[firstArmy(amber)]))?.place,b1)

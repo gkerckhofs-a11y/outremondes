@@ -115,15 +115,15 @@ function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:s
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
-function MessageForm({mode,thread}:{mode:string;thread?:string}) {
-  return <Command op="message" values={{canal:mode,...(thread?{sujet:thread}:{})}}>
+function MessageForm({mode,thread,back=home}:{mode:string;thread?:string;back?:string}) {
+  return <Command op="message" back={back} values={{canal:mode,...(thread?{sujet:thread}:{})}}>
     <Input name="titre" max={140} label="Objet" required/><Area name="texte" label={mode==='hrp'?'Votre message aux membres':'Votre intervention'} required/>
     <Btn>{mode==='hrp'?'Publier le message':'Ajouter au débat'}</Btn>
   </Command>
 }
-function Dossiers({items}:{items:R[]}) {
+function Dossiers({items,room}:{items:R[];room?:string}) {
   return items.length?<ul className="political-ledger">{items.map(x=><li key={x.id}>
-    <a href={home+'?dossier='+x.id}>{x.title}</a><small> Version {x.version} · {x.state}{x.decision_at && ' · '+when(x.decision_at)}</small>
+    <a href={room?councilHref(room)+'&dossier='+x.id:home+'?dossier='+x.id}>{x.title}</a><small> Version {x.version} · {x.state}{x.decision_at && ' · '+when(x.decision_at)}</small>
   </li>)}</ul>:<Empty>Aucun dossier pour le moment.</Empty>
 }
 async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:string;q:Search}) {
@@ -196,7 +196,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     {children}
   </Page>
   if(current) {
-    const d=current, href=home+'?dossier='+d.id
+    const d=current, href=view==='conseil'?councilHref(q.salon||'ordre')+'&dossier='+d.id:home+'?dossier='+d.id
     const polls=await rows(db,`SELECT p.*,m.sheet->>'nom' diplomat,s.sheet->>'nom' signed_name,
       v.seat my_seat,v.ballot my_vote FROM political_polls p LEFT JOIN people m ON m.account=p.delegate
       LEFT JOIN people s ON s.account=p.signer LEFT JOIN political_voters v ON v.poll=p.id AND v.account=$2
@@ -205,13 +205,14 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     const authority=await canConvene(db,a,{house:m.house,lord:m.lord})
     const debate=await rows(db,messages+' WHERE msg.document=$1 ORDER BY msg.created_at',[d.id])
     return layout(<>
-      <a href={home+'?vue='+view}>← Revenir aux dossiers</a>
-      <article className="panel book"><p className="eyebrow">{d.kind==='loi'?'Loi impériale':d.first_name+' et '+(d.second_name||'l’Imperium')} · Version {d.version} · {d.state}</p>
+      <a href={view==='conseil'?councilHref(q.salon||'ordre'):home+'?vue='+view}>← Revenir aux dossiers</a>
+      <article className="panel book palace-political-dossier"><p className="eyebrow">{d.kind==='loi'?'Loi impériale':d.first_name+' et '+(d.second_name||'l’Imperium')} · Version {d.version} · {d.state}</p>
         <p className="political-prose">{d.body}</p>
         <details><summary>Empreinte du texte</summary><p className="political-prose">{d.fingerprint}</p></details>
         {d.previous&&<a href={home+'?dossier='+d.previous}>Lire la version précédente</a>}
         {d.kind==='serment' && <p>{oathNames[d.oath_action as keyof typeof oathNames]} · {d.effective_at?'Serment en vigueur depuis le '+when(d.effective_at):d.state==='signé'?'Le mandat est signé. Selon le cas, il reste à faire reconnaître la libération du serment, le rang ou le régime impérial applicable.':d.dispatched_at?'Transmis au second Conseil.':'Délibération du Conseil initiateur.'}</p>}
       {d.reason&&<p>Motif enregistré · {d.reason}</p>}
+        {view==='conseil'&&<p className="palace-dossier-next">{d.effective_at?'Acte effectif':d.state==='débat'?'Délibération · consulter le texte et les interventions.':d.state==='vote'?'Scrutin · vérifier votre droit de vote et l’échéance.':d.state==='signé'?'Signature enregistrée · consulter les conditions de prise d’effet.':'Consulter la décision et les actes associés.'}</p>}
         {d.debate_until&&d.state==='débat'&&<p>Ouverture possible du vote à partir du {when(d.debate_until)} (Bruxelles).</p>}
         {d.state==='ratifié'&&<p>Promulgation à l’issue du délai de réexamen du {when(d.review_until)} (Bruxelles).</p>}
       </article>
@@ -240,8 +241,10 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
             myPoll&&p.my_seat&&(weighted ? <Command op="voter" id={d.id} values={{scrutin:p.id,mise_ref:randomUUID()}} back={href}>
               <p>{own ? `Votre choix · ${own.choice} · ${own.units} ${own.units === 1 ? 'point d’Aura engagé' : 'points d’Aura engagés'}.` : 'Vous pouvez voter.'} Solde disponible · {wallet?.available ?? 0} {wallet?.available === 1 ? 'point' : 'points'} d’Aura. Une fois votre mise engagée, vous ne pouvez plus la retirer ni changer de camp. Vous pouvez l’augmenter jusqu’à la clôture.</p>
               {mises.length>0&&<details><summary>Mes mises précédentes</summary><ul>{mises.map((x,i)=><li key={i}>{x.choice} · {x.amount} points d’Aura · {when(x.created_at)}</li>)}</ul></details>}
-              <label>Mise additionnelle en points d’Aura (vide pour s’abstenir)<input name="mise" type="number" min="1" step="1" max={wallet?.available || undefined}/></label>
-              <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div>
+              {(wallet?.available??0)>0&&<label>Mise additionnelle en points d’Aura {own&&own.units>0?'':'(vide pour s’abstenir)'}<input name="mise" type="number" min="1" step="1" max={wallet?.available} required={Boolean(own&&own.units>0)}/></label>}
+              {own&&own.units>0&&<p className="notice">Votre camp est scellé. Seule une mise supplémentaire dans ce camp est possible.</p>}
+              <div className="actions palace-ballot">{(own&&own.units>0?[own.choice]:['pour','contre','abstention']).filter(v=>v==='abstention'||(wallet?.available??0)>0).map(v=><Btn key={v} choice={v}>{own&&own.units>0?'Renforcer mon vote '+v:v}</Btn>)}</div>
+              {own&&own.units>0&&!((wallet?.available??0)>0)&&<p>Aucune Aura disponible pour renforcer cette mise.</p>}
             </Command> : <Command op="voter" id={d.id} values={{scrutin:p.id}} back={href}>
               <p>{p.my_vote?'Votre bulletin actuel · '+p.my_vote:'Vous pouvez voter.'} Vous pouvez encore changer d’avis jusqu’à la clôture.</p>
               <div className="actions">{['pour','contre','abstention'].map(v=><Btn key={v} choice={v}>{v}</Btn>)}</div></Command>)}
@@ -252,7 +255,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       }))}
       {d.state==='ratifié'&&sovereign&&<Panel title="Décision de la Couronne"><Command op="promulguer" id={d.id} back={href}><Btn>Promulguer la loi</Btn></Command>
         {!d.reexamined&&<Command op="réexaminer" id={d.id} back={href}><Area name="motif" label="Motif du réexamen" required/><Btn>Demander le réexamen</Btn></Command>}</Panel>}
-      <Panel title="Délibérations"><Messages items={debate} view={view} account={a.id}/>{d.state==='débat'&&<MessageForm mode="débat" thread={d.id}/>}</Panel>
+      <Panel title="Délibérations"><Messages items={debate} view={view} account={a.id}/>{d.state==='débat'&&<MessageForm mode="débat" thread={d.id} back={href}/>}</Panel>
       {d.kind==='serment' && d.state==='débat' && await oathAuthority(db,a,m.house,m.lord) && <>
         <details className="panel"><summary>Proposer une autre version</summary><OathForm action={d.oath_action} previous={d}/></details>
         <details className="panel"><summary>{d.sponsor_house===m.house?'Retirer la proposition':'Refuser les conditions'}</summary><Command op="clore-serment" id={d.id} back={href}>
@@ -288,18 +291,18 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   }
   const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
   const h=(await one(db,'SELECT id,listed,state FROM houses WHERE id=$1',[m.house]))!
-  if(salon==='actes') return layout(<Panel title="Décisions et versions closes"><Dossiers items={cases.filter(d=>d.state!=='débat')}/><a href="/jeu/registre">Consulter mes actes de lignage</a></Panel>)
+  if(salon==='actes') return layout(<Panel title="Décisions et versions closes"><Dossiers room="actes" items={cases.filter(d=>!['débat','vote'].includes(d.state))}/><a href="/jeu/registre">Consulter mes actes de lignage</a></Panel>)
   if(salon==='scrutins') {
-    const polls=await rows(db,`SELECT p.document,p.result,p.closes_at,t.title,t.version,v.account IS NOT NULL eligible FROM political_polls p JOIN political_texts t ON t.id=p.document
+    const polls=await rows(db,`SELECT p.id,p.document,p.result,p.closes_at,t.title,t.version,v.account IS NOT NULL eligible,v.ballot,EXISTS(SELECT 1 FROM aura_ballots b WHERE b.poll=p.id AND b.person=$3) aura_voted FROM political_polls p JOIN political_texts t ON t.id=p.document
       LEFT JOIN political_voters v ON v.poll=p.id AND v.account=$1 WHERE p.constituency=$2 AND $2 IN(t.first_house,t.second_house)
-      AND (t.kind<>'serment' OR t.sponsor_house=$2 OR t.dispatched_at IS NOT NULL) ORDER BY p.closes_at DESC`,[a.id,m.house])
-    return layout(<Panel title="Scrutins de la Maison">{polls.length?polls.map(p=><p key={p.document}><a href={home+'?vue=conseil&dossier='+p.document}>{p.title}</a> · v{p.version} · {p.result||'Ouvert'} · {when(p.closes_at)}{!p.result&&p.eligible?' · Vous disposez d’une voix':''}</p>):<Empty>Aucun scrutin enregistré.</Empty>}</Panel>)
+      AND (t.kind<>'serment' OR t.sponsor_house=$2 OR t.dispatched_at IS NOT NULL) ORDER BY (p.result IS NULL AND p.closes_at>now()) DESC,p.closes_at DESC`,[a.id,m.house,m.person])
+    return layout(<Panel title="Scrutins de la Maison"><p>Les scrutins ouverts figurent en premier. Votre bulletin et vos mises restent privés.</p>{polls.length?<ul className="palace-task-list">{polls.map(p=><li key={p.id}><a href={councilHref('scrutins')+'&dossier='+p.document}>{p.title}</a><small>v{p.version} · {p.result||(new Date(p.closes_at)>new Date()?'Ouvert':'Échéance atteinte')} · {when(p.closes_at)}{!p.result&&p.eligible?(p.ballot||p.aura_voted?' · Participation enregistrée':' · Vous disposez d’une voix'):''}</small></li>)}</ul>:<Empty>Aucun scrutin enregistré.</Empty>}</Panel>)
   }
-  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><form action={home} method="get" className="actions"><input type="hidden" name="vue" value="conseil"/><input type="hidden" name="salon" value="ordre"/><label>Type de proposition <select name="type" defaultValue={q.type||''}><option value="">Tous les dossiers</option><option value="alliance">Alliances</option><option value="serment">Serments</option></select></label><button>Filtrer les dossiers</button></form><Dossiers items={['alliance','serment'].includes(q.type)?open.filter(d=>d.kind===q.type):open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil"/></Panel></>)
-  const diplomacy=<Panel title="Traités entre Maisons"><Dossiers items={cases.filter(d=>d.kind==='alliance' && (salon==='diplomatie'||d.state!=='débat'))}/>
+  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><form action={home} method="get" className="actions"><input type="hidden" name="vue" value="conseil"/><input type="hidden" name="salon" value="ordre"/><label>Type de proposition <select name="type" defaultValue={q.type||''}><option value="">Tous les dossiers</option><option value="alliance">Alliances</option><option value="serment">Serments</option></select></label><button>Filtrer les dossiers</button></form><Dossiers room="ordre" items={['alliance','serment'].includes(q.type)?open.filter(d=>d.kind===q.type):open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil" back={councilHref('ordre')}/></Panel></>)
+  const diplomacy=<Panel title="Traités entre Maisons"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='alliance' && (salon==='diplomatie'||d.state!=='débat'))}/>
     <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details></Panel>
-  if(salon==='diplomatie')return layout(<>{diplomacy}<Panel title="Affaires féodales"><Dossiers items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
-  return layout(<><Panel title="Ordre du jour"><Dossiers items={open}/><a href={councilHref('ordre')}>Ouvrir les délibérations</a></Panel>
+  if(salon==='diplomatie')return layout(<>{diplomacy}<Panel title="Affaires féodales"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
+  return layout(<><Panel title="Ordre du jour"><Dossiers room="ordre" items={open}/><div className="actions"><a href={councilHref('ordre')}>Ouvrir les délibérations</a><a href={councilHref('scrutins')}>Consulter les scrutins</a><a href={councilHref('diplomatie')}>Négocier un traité</a></div></Panel>
     <HouseCommissioner a={a} house={m.house}/>
     <Companions a={a} h={h} context="conseil"/>{diplomacy}</>)
 

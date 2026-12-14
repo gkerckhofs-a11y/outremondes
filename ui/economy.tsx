@@ -28,7 +28,7 @@ const countText = (n: unknown, one: string, many: string) => String(n) === '1' ?
 function EconomicNav({ active, treasury = false }: { active: string; treasury?: boolean }) {
   return <p className="actions">
     {active!==stewardship+'?vue=personnel' && <a href={stewardship+'?vue=personnel'}>Mes avoirs personnels</a>}
-    {active===stewardship+'?vue=personnel' && <><a href="/jeu/ma-maison?onglet=intendance">Intendance de ma Maison</a><a href={market}>Comptoirs</a></>}
+    {active===stewardship+'?vue=personnel' && <><a href="/jeu/ma-maison?onglet=intendance">Intendance de ma Maison</a><a href={market}>Bourse des matières</a></>}
     {treasury && active!==argentierDesk && <a href={argentierDesk}>Bureau de l’Argentier</a>}
     <a href="/jeu/professions">Comptoirs professionnels</a>
     <a href="/regles/regles-iv">Livre de l’économie</a>
@@ -67,7 +67,7 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
   }
   const orbitalBuild=orbit && controlled && manage && cycle.trading
   if(orbitalBuild && !await dockProjectBlock(db,home,w.id,cycle.number,'chantier naval')) candidates.push(['chantier naval/chantier naval','Construire un chantier naval (5 C et 4 A)'])
-  return <article key={w.id} className="article eco-depot"><h3>{w.name}</h3>
+  return <article key={w.id} id={'depot-'+w.id} className="article eco-depot"><h3>{w.name}</h3>
     <p>{w.profile || 'Profil à confirmer'} · {controlled ? 'Titre et contrôle réunis' : w.holder === home ? 'Titre conservé · contrôle extérieur' : 'Sous contrôle de la Maison'}
       {w.ancestral === home ? ' · Fief ancestral' : ''}{w.holder === home && w.dated && w.reference ? ' · Référence fiscale' : ''}</p>
     {receipt ? <p>Production reçue · <b>{receipt.gross - receipt.admin} C</b> et {stockText(receipt.received)} de matières. Charge administrative · {receipt.admin} C.
@@ -186,7 +186,7 @@ export async function Market({ a }: { a: Actor }) {
   if (rights.manage && member.skills.includes('NEGOCE')) sellers.push({ key: 'maison', name: 'Stocks de la Maison', wallet: house })
   const offers = cycle?.trading ? await localOffers(db, cycle.number) : []
   const balance = await available(db, personal, 'C')
-  return <Page title="Les Comptoirs" room={rooms.guildes} kicker="Bourse des matières"><EconomicNav active={market} /><CycleLine cycle={cycle} />
+  return <Page title="Bourse des matières" room={rooms.guildes} kicker="Commerce collectif et lots au dépôt"><EconomicNav active={market} /><CycleLine cycle={cycle} />
     <Panel title="Offres au dépôt"><p>Chaque prix vaut pour le lot entier, remis au dépôt dès la signature. Votre bourse · {balance} C.</p>
       {offers.length ? offers.map(o => {
         const mine = o.seller === personal || rights.manage && o.seller === house

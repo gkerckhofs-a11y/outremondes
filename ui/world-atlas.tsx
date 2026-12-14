@@ -6,11 +6,13 @@ import { rooms } from '../lib/court'
 import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { chartedWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
+import { claimsPath } from '../lib/palace-routes'
 import { atlasWarHref } from '../lib/atlas-routes'
 import { registeredSystems, type RegisteredSystem } from '../lib/stellar-register'
 import { pool } from '../lib/db'
-import { gates, neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
+import { neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
+import orbits from '../data/atlas/index.json'
 import { hasLandscape, observatoryData } from '../lib/observatoire'
 import { Observatory } from './observatoire'
 import { AtlasTravel, AtlasBack, AtlasMap, AtlasStellarExplorer, WorldBrowser, type MapItem } from './atlas-map'
@@ -109,12 +111,16 @@ function ObservatoryEntry() {
     <span className="enter">Atlas 3D</span>
   </a>
 }
+function hasOrbitalPlate(world: AtlasWorld) {
+  return Boolean(world.art && !world.noticeOnly && Object.hasOwn(orbits,'p/'+world.id))
+}
 
 const lean = (world: AtlasWorld): MapItem => ({
   id: world.id,
   name: world.name,
   formerName: world.record.formerName,
   art: hasLandscape(world),
+  orbitalArt:hasOrbitalPlate(world),
   biome: world.biome,
   profile: world.profile,
   status: world.status,
@@ -158,7 +164,7 @@ export async function Atlas({
       <Page
         title="Le réseau des Portes du Ciel"
         kicker="Atlas impérial"
-        intro={`Les Passeurs relient ${systems.length} systèmes par ${gates.length} voies. Chacune se parcourt dans les deux sens.`}
+        intro="Sous la garde des Passeurs, les Portes du Ciel ouvrent des chemins entre les étoiles. Leurs voies se parcourent dans les deux sens, reliant les peuples, les voyageurs et les destins de l’Imperium."
       >
         <AtlasTravel />
         {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div>}
@@ -212,6 +218,7 @@ export async function Atlas({
     const sys = register.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
     const canPlanJourney = account && await individualModule(db, 'voyages')
+    const worldClaims=(await activeCollectiveClaims(db)).filter(c=>c.world_id===p.id)
     return (
       <Page
         title={p.name}
@@ -253,16 +260,17 @@ export async function Atlas({
             {canPlanJourney && <p><a className="button" href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
+        {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
         {account?<><Panel title="Découvrir ce monde"><WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/></Panel><Panel title="Explorations et chroniques"><p>Les sites accessibles et les autorisations sont déterminés par votre position et votre personnage.</p><div className="actions"><a href="/jeu/exploration">Mon carnet d’exploration</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></div><RelatedChants reference={p.id}/></Panel></>:<WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/>}
-        {p.art && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
+        {hasOrbitalPlate(p) && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
         <WorldRecord id={p.id} account={account} landscapeImage={p.publishedImage} />
         <Panel title="Poursuivre l’exploration">
           {siblings.length > 0 && <h3>Autres mondes de ce système</h3>}
           <div className="other-worlds">
             {siblings.map((w) => (
               <a key={w.id} href={'/atlas/' + w.id}>
-                {hasLandscape(w) && <img src={w.sheet.landscape + '?largeur=250'} width={54} height={32} loading="lazy" alt="" />}
+                {hasOrbitalPlate(w)?<img className="atlas-related-orbit" src={'/planche/p/'+encodeURIComponent(w.id)+'?largeur=250'} width={72} height={48} loading="lazy" alt=""/>:hasLandscape(w)&&<img src={w.sheet.landscape+'?largeur=250'} width={54} height={32} loading="lazy" alt=""/>}
                 {w.name}
               </a>
             ))}
@@ -303,7 +311,7 @@ export async function Atlas({
   const knownIds=new Set(worlds.map(w=>w.id))
   const discoveries=publishedDiscoveries.filter(d=>knownIds.has(d.world))
   const claims=publishedClaims.filter(c=>knownIds.has(c.world_id))
-  if(account && view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro={worlds.length+' mondes répertoriés dans les registres accessibles.'}><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser exploration items={browserItems(worlds)}/></Panel><p><a href="/atlas">Revenir à la carte stellaire</a></p></Page>
+  if(account && view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser exploration items={browserItems(worlds)}/></Panel><p><a href="/atlas">Revenir à la carte stellaire</a></p></Page>
   const discoveryPanels=<>
     <Panel title="Découvertes publiées">
       {!discoveries.length&&<p>Aucune nouvelle découverte officiellement publiée.</p>}
@@ -311,18 +319,18 @@ export async function Atlas({
     </Panel>
     {claims.some(claim=>!claim.expedition)&&<Panel title="Revendications sur les mondes d’expansion">{claims.filter(claim=>!claim.expedition).map(claim=><article className="article" key={claim.id}><h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3><p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p></article>)}</Panel>}
   </>
-  if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="Les mondes révélés et les revendications officiellement publiées."><AtlasTravel/>{discoveryPanels}<p>Les recherches, localisations et rapports confidentiels restent dans votre Astrolabe ou votre carnet d’expédition.</p><div className="actions"><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
-  if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro={register.length+' systèmes répertoriés ('+systems.length+' tracés), '+worlds.length+' mondes et '+gates.length+' liaisons entre les Portes du Ciel.'}>
+  if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="À mesure que les explorateurs repoussent les frontières du savoir, leurs découvertes et les prétentions des Maisons viennent enrichir les annales de l’Imperium."><AtlasTravel/>{discoveryPanels}<p>Les recherches, localisations et rapports confidentiels restent dans votre Astrolabe ou votre carnet d’expédition.</p><div className="actions"><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
+  if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro="Parcourez les mondes de l’Imperium, suivez les voies ancestrales des Portes du Ciel et laissez votre regard se perdre au-delà des frontières connues. Bien des étoiles attendent encore que leur histoire soit révélée.">
     <AtlasTravel/>
     <ObservatoryEntry/>
-    <p className="atlas-lead">Sélectionnez un système sur la carte pour découvrir ses mondes. Le blason indique le berceau d’une Maison ducale, et non son contrôle territorial actuel.</p>
+    <p className="atlas-lead">Sur la carte stellaire, chaque blason rappelle le berceau d’une Maison ducale. Ouvrez un système pour découvrir les mondes qui le composent et les Maisons qui les gouvernent.</p>
     <AtlasStellarExplorer art={art} items={browserItems(worlds)}/>
     <div className="atlas-destination-grid">
       <a href="/atlas?vue=mondes"><strong>Les Mondes</strong><span>Catalogue, ressources, cultures et territoires</span></a>
       <a href="/atlas/reseau"><strong>Voyages</strong><span>Portes du Ciel et réservations</span></a>
       <a href="/jeu/secrets"><strong>Astrolabe</strong><span>Interroger les coordonnées et poursuivre mes recherches</span></a>
       <a href="/jeu/exploration"><strong>Expéditions</strong><span>Sites connus, carnets et missions</span></a>
-      <a href="/atlas?vue=decouvertes"><strong>Découvertes</strong><span>{discoveries.length} notice(s) publiée(s) · registre officiel</span></a>
+      <a href="/atlas?vue=decouvertes"><strong>Découvertes</strong><span>Les horizons révélés par les explorateurs</span></a>
       <a href={atlasWarHref()}><strong>Salle de guerre de Ma Maison</strong><span>Consulter la situation militaire et les ordres selon mes droits ↗</span></a>
     </div>
   </Page>
@@ -331,7 +339,7 @@ export async function Atlas({
       room={rooms.atlas}
       title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
-      intro={`${register.length} systèmes, ${worlds.length} mondes répertoriés et ${gates.length} liaisons entre les Portes du Ciel.`}
+      intro="Parcourez les mondes de l’Imperium, suivez les voies ancestrales des Portes du Ciel et laissez votre regard se perdre au-delà des frontières connues. Bien des étoiles attendent encore que leur histoire soit révélée."
     >
       <AtlasTravel />
       <ObservatoryEntry/>
