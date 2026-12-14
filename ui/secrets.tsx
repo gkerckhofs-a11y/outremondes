@@ -1,4 +1,5 @@
 import {Astrolabe} from './astrolabe'
+import {atlasSecretTabs,isResearchView,researchHome,researchIntro,researchTabs,researchTitle,secretHref as href} from '../lib/secrets-navigation'
 import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
 import {randomUUID} from 'node:crypto'
 import {secretBannerArt,secretObjectArt} from '../lib/secrets-art'
@@ -15,8 +16,7 @@ const date=(v:Date|string)=>new Date(v).toLocaleString('fr-BE',{timeZone:'Europe
 export function SecretAction({op,staff=false,back,extra={},children,label,confirm=false}:{op:string;staff?:boolean;back?:string;extra?:Record<string,string|number>;children?:ReactNode;label:string;confirm?:boolean}){
  return <Form action="secrets-v61" back={back||(staff?secretsOfficePath:secretsPath)} values={{operation:op,reference:randomUUID(),...extra}}>{children}{confirm&&<label className="check"><input name="confirmation" value="oui" type="checkbox" required/>Je confirme cette opération.</label>}<Btn>{label}</Btn></Form>
 }
-const tabs=[['astrolabe','Interroger'],['curiosites','Mes curiosités'],['carnet','Mon carnet'],['localisations','Mes localisations'],['transmissions','Transmissions'],['cercles','Cercles de recherche'],['expeditions','Demandes de missions'],['gazette','Gazette des curiosités']] as const
-const href=(view:string)=>secretsPath+'?vue='+view
+const tabs=[...atlasSecretTabs,...researchTabs,['expeditions','Demandes de missions'] as const]
 const coordinates=[
  ['I','Secteur','secteur'],['II','Relèvement','relevement'],
  ['III','Résonance','resonance'],['IV','Orbite','orbite'],
@@ -30,10 +30,13 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
  const d=await secretsDesk(db,a),view=tabs.some(x=>x[0]===q.vue)?q.vue:'astrolabe'
  // Only animate a returned success when this character has a live private localization.
  const confirmed=q.info==='Concordance stellaire confirmée. Consultez vos localisations privées.'&&d.locations.some(l=>l.status==='localisé')
- return <Page hideBanner={view==='astrolabe'} title={view==='expeditions'?'Demandes de missions':'L’Astrolabe et les Secrets d’Outreciel'} kicker="Atlas impérial · Les fragments du ciel oublié" intro="Nul ciel n’est éternellement silencieux.">
-  <nav className={view==='astrolabe'?'astrolabe-tabs':'subnav'} aria-label="Les Secrets">{(view==='expeditions'?tabs.filter(([v])=>v==='expeditions'):tabs.filter(([v])=>v!=='expeditions')).map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}{view==='expeditions'?<><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a></>:<a href={secretShopsPath}>Échoppes de curiosités ↗</a>}</nav>
+ const personal=isResearchView(view)
+ const title=isResearchView(view)?researchTitle(view):view==='expeditions'?'Demandes de missions':view==='gazette'?'Gazette des curiosités':'L’Astrolabe et les Secrets d’Outreciel'
+ return <Page hideBanner={view==='astrolabe'} title={title} kicker={personal?'Mon Nexus · Cabinet de recherches':'Atlas impérial · Les fragments du ciel oublié'} intro={personal?view==='recherches'?researchIntro:researchTabs.find(([id])=>id===view)?.[2]:'Nul ciel n’est éternellement silencieux.'}>
+  {personal?<><nav className="subnav research-subnav" aria-label="Mes recherches">{researchTabs.map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}</nav><p className="actions"><a href={href('astrolabe')}>Interroger l’Astrolabe de l’Atlas →</a></p></>:view==='expeditions'?<nav className="subnav" aria-label="Expéditions"><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href={href('expeditions')} aria-current="page">Demandes de missions</a></nav>:<nav className={view==='astrolabe'?'astrolabe-tabs':'subnav'} aria-label="Astrolabe">{atlasSecretTabs.map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}<a href={secretShopsPath}>Échoppes de curiosités ↗</a><a href={researchHome}>Mes recherches · Nexus ↗</a></nav>}
+  {view==='recherches'&&<Panel title="Mon cabinet de recherches"><p>Vos recherches ne rejoignent les registres d’un tiers que selon les règles de transmission, de partage ou de publication explicite.</p><div className="research-cabinet-grid">{researchTabs.filter(([v])=>v!=='recherches').map(([v,label,description])=><a key={v} href={href(v)}><strong>{label}</strong><span>{description}</span></a>)}</div></Panel>}
   {view==='astrolabe'&&<Astrolabe image={secretBannerArt.astrolabe} confirmed={confirmed}>
-    <p className="astrolabe-kicker">Observatoire impérial · Nexus</p>
+    <p className="astrolabe-kicker">Observatoire impérial · Les fragments du ciel oublié</p>
     <h2 id="astrolabe-title">L’Astrolabe</h2>
     <p className="astrolabe-quote">« Le ciel n’oublie rien. Ce sont les hommes qui perdent le chemin des étoiles. »</p>
     <p className="astrolabe-story">Un nom effacé sur une carte. Une suite de signes gravée sur une relique. Rassemblez les quatre fragments d’une coordonnée, puis interrogez les registres stellaires.</p>
@@ -55,7 +58,7 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
       </SecretAction>
     </div>
     <div className="astrolabe-links">
-      <a href={href('localisations')}>Consulter mes localisations</a>
+      <a href={href('localisations')}>Consulter mes localisations dans Mon Nexus</a>
       <span>Consultation gratuite · Sans Aura</span>
     </div>
     <details className="astrolabe-introduction">
