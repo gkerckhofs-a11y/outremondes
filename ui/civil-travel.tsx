@@ -54,7 +54,7 @@ function Ticket({ voyage, desk }: { voyage: Journey; desk: Desk }) {
       )}
       {voyage.canConfirm && (
         <Form action={crossingAction} back={travelPath} values={{ ...terms, operation: 'confirmer' }}>
-          <p>Votre confirmation fait démarrer le voyage et réserve {voyage.fare} C. Si vous annulez avant l’heure d’arrivée, vous récupérez cette somme.</p>
+          <p>Votre confirmation fait partir votre personnage et réserve {voyage.fare} C. La durée prévue est de {duration(voyage.minutes)}. À l’arrivée, sa position sera enregistrée sur {voyage.destinationName}. Si vous annulez avant l’heure d’arrivée, vous récupérez cette somme.</p>
           {desk.corsairs && voyage.route.length>1 && <fieldset><legend>Scène corsaire facultative</legend>
             <label><input type="checkbox" name="corsaires" value="oui"/> J’accepte une éventuelle rencontre corsaire sur ce voyage.</label>
             <p>Le prix du voyage reste le même. La scène dure au maximum 48 h. Vous pouvez la quitter à tout moment et toute contribution reste facultative. <a href="/jeu/corsaires">Consulter les compagnies et les conditions</a></p></fieldset>}
@@ -137,12 +137,19 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
     ])
 
   return (
-    <Page title="Voyages civils" kicker="Portes du Ciel">
+    <Page title="Voyages civils" kicker="Transport de mon personnage"
+      intro="Déplacez votre personnage d’un monde à l’autre. Consultez le prix en crédits et la durée du trajet, puis confirmez votre départ auprès des Passeurs.">
       <nav className="actions" aria-label="Navigation des voyages">
         <LinkBtn href="/atlas/reseau" quiet>Réseau des Portes du Ciel</LinkBtn>
         {desk.presence.world && !desk.presence.enRoute && <LinkBtn href="/jeu/exploration" quiet>Explorer ce monde</LinkBtn>}
       </nav>
-      <p>Les itinéraires et tarifs proposés ici tiennent compte de votre position et des liaisons accessibles.</p>
+      <p>Les itinéraires et tarifs proposés ici tiennent compte de la position de votre personnage et des liaisons accessibles. Consulter les trajets et préparer un devis est gratuit.</p>
+      <details className="panel">
+        <summary>À quoi sert le transport de mon personnage ?</summary>
+        <p>À l’arrivée, le monde choisi devient la nouvelle position de votre personnage. Un Explorateur doit être sur le monde d’un site pour y engager une exploration. Certaines fabrications demandent aussi de rejoindre un atelier, un laboratoire ou un salon auquel vous avez accès.</p>
+        <p>Seule la confirmation du départ réserve les crédits et lance le voyage. L’heure d’arrivée prévue s’affiche ensuite dans le suivi.</p>
+        <p>Pour les <a href="/rencontres">rencontres GN</a>, consultez les modalités de la fiche : sur place, en ligne ou en hybride. L’inscription et la validation de présence ne demandent actuellement aucun voyage civil préalable.</p>
+      </details>
 
       {(desk.corsairs||desk.corsairHistory) && <p><a href="/jeu/corsaires">Incidents et négociations de voyage</a></p>}
       <Panel id="position" title={desk.presence.enRoute ? 'Voyage en cours' : 'Votre position'}>

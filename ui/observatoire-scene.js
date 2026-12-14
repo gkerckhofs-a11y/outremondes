@@ -319,7 +319,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
         row.append(make('span', '', itinerary), make('b', '', route.minutes + ' min · ' + route.fare + ' C'))
         list.append(row)
       }
-      panel.append(list)
+      panel.append(list, make('p', '', 'Ce trajet transportera votre personnage vers ' + world.name + '. Le devis est gratuit ; les crédits seront réservés à la confirmation du départ au bureau des voyages.'))
     } else {
       panel.append(
         make('strong', '', 'Premier monde · ' + world.name),
