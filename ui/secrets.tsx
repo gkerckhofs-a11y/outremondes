@@ -1,6 +1,6 @@
 import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
 import {randomUUID} from 'node:crypto'
-import {secretObjectArt,secretShopArt} from '../lib/secrets-art'
+import {secretBannerArt,secretMerchantArt,secretObjectArt,secretShopArt} from '../lib/secrets-art'
 import {notFound} from 'next/navigation'
 import {allowed,pool,one,type Actor} from '../lib/db'
 import {secretsDesk,secretsOfficeDesk,secretsOpen} from '../lib/secrets'
@@ -8,6 +8,13 @@ import {coordinateString,secretsOfficePath,secretsPath} from '../lib/secrets-rul
 import {Area,Btn,Empty,Form,Input,Panel,Page,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
 function ShopView({name}:{name:string}){const art=secretShopArt(name);return art?<img className="secrets-shop-art" src={art} alt={'Intérieur de '+name} width={1280} height={720} loading="lazy" decoding="async"/>:null}
+function MerchantView({name,location}:{name:string;location:string}){
+ const art=secretMerchantArt(name)
+ return <div className="secrets-merchant">
+  {art&&<img src={art} alt="" width={640} height={800} loading="lazy" decoding="async"/>}
+  <p>{name} · {location}</p>
+ </div>
+}
 function CuriosityView({name,art}:{name:string;art?:string|null}){const src=art||secretObjectArt(name);return src?<img className="secrets-object-art" src={src} alt={name} width={1000} height={1000} loading="lazy" decoding="async"/>:<div className="secrets-art-placeholder" aria-label="Illustration à intégrer">✧</div>}
 const address=(r:R)=>coordinateString({sector:r.sector,bearing:r.bearing,resonance:r.resonance,orbit:r.orbit})
 const date=(v:Date|string)=>new Date(v).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
@@ -26,7 +33,8 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
   <nav className="subnav" aria-label="Les Secrets"><a href="/personnage?onglet=nexus">Mon Nexus</a>{tabs.map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}<a href="/jeu/comptoirs-imperium">Les Comptoirs</a></nav>
   {view==='astrolabe'&&<Panel title="L’Astrolabe · Identification stellaire">
     <p>Reconstituez les coordonnées. L’Astrolabe vérifie uniquement leur concordance complète. Gratuit, sans dépense d’Aura, sans obligation de posséder les objets.</p>
-    <div className="secrets-terminal"><div className="secrets-compass" aria-hidden="true">✧</div>
+    <div className="secrets-terminal">
+    <img className="secrets-shop-art" src={secretBannerArt.astrolabe} alt="" width={1280} height={720} decoding="async"/>
     <SecretAction op="localiser" back={href('astrolabe')} label="Interroger les registres stellaires">
       <div className="secrets-coordinates"><Input name="secteur" label="Secteur" max={4} auto="off" placeholder="XXXX" required/><Input name="relevement" label="Relèvement" max={4} auto="off" placeholder="XXXX" required/><Input name="resonance" label="Résonance" max={4} auto="off" placeholder="XXXX" required/><Input name="orbite" label="Orbite" max={2} auto="off" placeholder="00" required/></div>
     </SecretAction></div>
@@ -34,8 +42,10 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
     <a href={href('localisations')}>Consulter mes localisations</a>
   </Panel>}
   {view==='echoppes'&&<>
-    <Panel title="Les Échoppes de l’Imperium"><p>Des marchandises dont la valeur réelle demeure parfois inconnue. Les arrivages sont administrés par la Régie.</p><p><strong>{d.credits} C</strong> disponibles · Un exemplaire par référence et par arrivage, dans toutes les échoppes.</p>{!d.trading&&<p>Les achats ne sont pas ouverts pendant le cycle actuel.</p>}</Panel>
-    <div className="secrets-shops">{d.shops.map(s=><article key={s.id} className="panel"><ShopView name={s.name}/><h2>{s.name}</h2><p>{s.proprietor} · {s.location}</p><p><em>« {s.motto} »</em></p><p>{s.biography}</p><p>{s.specialty}</p><hr/>
+    <Panel title="Les Échoppes de l’Imperium">
+     <img className="secrets-shop-art secrets-collection-art" src={secretBannerArt.secrets} alt="" width={1280} height={720} decoding="async"/>
+     <p>Des marchandises dont la valeur réelle demeure parfois inconnue. Les arrivages sont administrés par la Régie.</p><p><strong>{d.credits} C</strong> disponibles · Un exemplaire par référence et par arrivage, dans toutes les échoppes.</p>{!d.trading&&<p>Les achats ne sont pas ouverts pendant le cycle actuel.</p>}</Panel>
+    <div className="secrets-shops">{d.shops.map(s=><article key={s.id} className="panel"><ShopView name={s.name}/><h2>{s.name}</h2><MerchantView name={s.proprietor} location={s.location}/><p><em>« {s.motto} »</em></p><p>{s.biography}</p><p>{s.specialty}</p><hr/>
       {!d.offers.some(o=>o.shop===s.id)&&<Empty>Aucune marchandise disponible actuellement.</Empty>}
       {d.offers.filter(o=>o.shop===s.id).map(o=><div key={o.id} className="article">
        <CuriosityView name={o.name} art={o.illustration}/>

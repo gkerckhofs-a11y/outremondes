@@ -21,4 +21,6 @@ Lot du 13 décembre 2026 : 16 originaux retrouvés dans la bibliothèque Outreci
 | Comptoir des Naufragés | /art/secrets/echoppes/comptoir-des-naufrages.webp | 267968 |
 | Atelier des Énigmes | /art/secrets/echoppes/atelier-des-enigmes.webp | 268218 |
 
-À récupérer : 19 premières illustrations des objets, 10 portraits des marchands, 2 bannières. Les planches d'inspection privées ne font pas partie de ce lot. Pas de substitution d'illustrations de la PR 91.
+Le lot du 14 décembre 2026 complète les 19 premières illustrations des objets et ajoute 7 portraits et 2 bannières. Sur les 40 images de l’archive, 12 correspondent à des visuels déjà intégrés. Les 25 objets et les 10 intérieurs sont désormais illustrés.
+
+Trois portraits restent à fournir : Octave de Mérancourt, Éléonore Veylis et Basile de Fontenay. Les documents d’inspection privés ne font pas partie des visuels commerciaux.
