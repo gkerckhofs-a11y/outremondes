@@ -66,7 +66,7 @@ test('Le cycle gelé ou simulé est privé, la publication conserve positions, t
   const json=JSON.stringify(chapter)
   for(const key of ['instructions','dépôt','strength','forcesAdverses','pertes','impayées','acc-prevaine',f.officer.id])
     assert.ok(!json.includes(key),key)
-  assert.ok(!chapter.start.some(w=>!w.orbital && w.force?.squadrons!==undefined))
+  assert.ok(![...chapter.start,...chapter.end].some(w=>w.force?.squadrons!==undefined))
   await pool().query('UPDATE fiefs SET controller=holder WHERE id=$1',[b1])
   await pool().query("UPDATE war_groups SET display_name='Nom ultérieur' WHERE id=$1",[firstArmy(amber)])
   await pool().query("UPDATE houses SET name='Maison renommée' WHERE id=$1",[amber])
