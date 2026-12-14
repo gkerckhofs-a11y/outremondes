@@ -1,5 +1,6 @@
 'use client'
 import { useRef, useState, useEffect, type ReactNode } from 'react'
+import { houseLabel } from '../lib/atlas-heraldry'
 import catalogue from '../data/catalogue.json'
 import {
   gateId,
@@ -57,7 +58,7 @@ const atlasPath = (path: string) =>
 export function AtlasTravel() {
   useEffect(() => {
     const remember = (e: MouseEvent) => {
-      const anchor = (e.target as Element)?.closest?.('a')
+      const anchor = e.composedPath().find(node => node instanceof HTMLAnchorElement) ?? (e.target as Element)?.closest?.('a')
       if (!anchor || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
       const next = new URL(anchor.getAttribute('href') || '', location.href)
       if (
@@ -506,7 +507,23 @@ export type MapItem = {
   system: string
   banner: string
   houseName?: string
+  liegeName?: string
+  crest?: string
   resources?: string
+}
+function HouseMark({ world }: { world: MapItem }) {
+  if (!world.houseName) return null
+  return (
+    <span className="atlas-allegiance">
+      {world.crest
+        ? <img src={world.crest} alt={'Blason de la ' + houseLabel(world.houseName)} width={32} height={38} loading="lazy" />
+        : <i aria-hidden="true">{world.houseName.replace(/^maison\s+/i, '').slice(0, 1)}</i>}
+      <span>
+        <b>{houseLabel(world.houseName)}</b>
+        {world.liegeName && <small>Maison suzeraine · {houseLabel(world.liegeName)}</small>}
+      </span>
+    </span>
+  )
 }
 // Connected Atlas: the map and its adjacent directory share the selected system.
 // All entries come from the already-filtered Atlas register, never from reserve data.
@@ -518,7 +535,7 @@ export function AtlasStellarExplorer({art,items}:{art:string[];items:MapItem[]})
   <aside className="stellar-directory" aria-label="Systèmes et mondes connus">
    <h2>{active?active.name:'Explorer les systèmes'}</h2>
    <label>Choisir un système<select value={active?.id??''} onChange={e=>select(e.target.value)}><option value="">Tous les systèmes</option>{register.map(s=><option key={s.id} value={s.id}>{s.name}{!s.traced?' · sans tracé':''}</option>)}</select></label>
-   {active?<><p role="status">{local.length} monde(s) répertorié(s) · {active.traced?(neighbours.get(active.id)?.length??0)+' liaison(s)':'aucune liaison homologuée'}</p><a className="button" href={systemHref(active.id)}>Ouvrir le système</a><ul className="stellar-world-list">{local.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a><small>{[w.biome,w.status].filter(Boolean).join(' · ')}</small></li>)}</ul>{!local.length&&<p>Aucun monde publié dans ce système.</p>}{active.traced?<a href={networkUrl(active.id)}>Portes du Ciel de ce système</a>:<p>Le système est connu mais sa position sur le réseau n’est pas encore tracée.</p>}<button type="button" className="button secondary" onClick={()=>select('')}>Vue générale</button></>:<><p>Sélectionnez une étoile ou un système pour en découvrir les mondes.</p><ul className="stellar-system-list">{register.map(s=><li key={s.id}><button type="button" onClick={()=>select(s.id)}>{s.name} <small>{items.filter(w=>w.system===s.name).length} monde(s){!s.traced?' · sans tracé':''}</small></button></li>)}</ul></>}
+   {active?<><p role="status">{local.length} monde(s) répertorié(s) · {active.traced?(neighbours.get(active.id)?.length??0)+' liaison(s)':'aucune liaison homologuée'}</p><a className="button" href={systemHref(active.id)}>Ouvrir le système</a><ul className="stellar-world-list">{local.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a><small>{[w.biome,w.status].filter(Boolean).join(' · ')}</small><HouseMark world={w}/></li>)}</ul>{!local.length&&<p>Aucun monde publié dans ce système.</p>}{active.traced?<a href={networkUrl(active.id)}>Portes du Ciel de ce système</a>:<p>Le système est connu mais sa position sur le réseau n’est pas encore tracée.</p>}<button type="button" className="button secondary" onClick={()=>select('')}>Vue générale</button></>:<><p>Sélectionnez une étoile ou un système pour en découvrir les mondes.</p><ul className="stellar-system-list">{register.map(s=><li key={s.id}><button type="button" onClick={()=>select(s.id)}>{s.name} <small>{items.filter(w=>w.system===s.name).length} monde(s){!s.traced?' · sans tracé':''}</small></button></li>)}</ul></>}
    <a href="/atlas?vue=mondes">Consulter le catalogue complet</a>
   </aside>
  </div>
@@ -559,7 +576,8 @@ export function WorldBrowser({
           w.system,
           w.profile,
           w.biome,
-          ...(!exploration||narrative?[]:[w.houseName,w.resources,w.status]),
+          w.houseName, w.liegeName,
+          ...(!exploration||narrative?[]:[w.resources,w.status]),
           catalogue.houses.find((h) => h.id === w.banner)?.name,
         ].join(' '),
       ).includes(norm(term.trim())),
@@ -624,6 +642,7 @@ export function WorldBrowser({
                   <img src={'/planche/paysage/' + encodeURIComponent(w.id) + '?largeur=250'} alt="" width="68" height="50" loading="lazy" />
                 )}
                 <span>{w.name}</span>
+                <HouseMark world={w} />
                 {!narrative && <small id={'world-' + w.id}>{[w.profile, w.status].filter(Boolean).join(' · ')}</small>}
               </a>
             ))}
@@ -639,7 +658,7 @@ export function WorldBrowser({
               <span>{w.name}</span>
             </a>
             <span>{(exploration&&!narrative?[w.system,w.biome,w.profile,w.status]:[w.profile||w.system,w.status]).filter(Boolean).join(' · ')}</span>
-            {exploration&&!narrative&&w.houseName&&<small>Maison titulaire : {w.houseName}</small>}
+            <HouseMark world={w} />
           </li>
         ))}
       </ul>}
