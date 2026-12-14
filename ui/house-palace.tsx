@@ -6,7 +6,10 @@ import { houseAdministrator, launchEnabled } from '../lib/feudal-v54'
 import { notFound, redirect } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { catalogue } from '../lib/catalogue'
-import { authority } from '../lib/economy-ledger'
+import { authority, economyTest } from '../lib/economy-ledger'
+import { distributionOffice } from '../lib/individual-distribution'
+import { creditLetterDesk } from '../lib/individual-credit'
+import { fiscalScope } from '../lib/feudal-tax'
 import { names, type Resource } from '../lib/economy-rules'
 import { chartedWorlds, publicWorlds } from '../lib/atlas'
 import { courtSeat, member } from '../lib/politics'
@@ -41,29 +44,33 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
 }
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool()
-  const dossier=await houseBudgetForecast(db,a,h.id,q.brouillons==='oui')
-  if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes de la Maison.</p></Panel>
+  const section=q.salon==='journal'||q.cycle||q.nature||q.monde?'journal':q.salon==='tresorerie'?'tresorerie':'synthese'
+  const pilotOpen=await economyTest(db)
+  const [dossier,distribution,letters,fiscal]=await Promise.all([houseBudgetForecast(db,a,h.id,q.brouillons==='oui'),pilotOpen?distributionOffice(db,a):null,pilotOpen?creditLetterDesk(db,a):null,pilotOpen?fiscalScope(db,a):null])
+  const mayOpenDesk=Boolean(distribution||letters&&(letters.isArgentier||letters.letters.length>0)||fiscal)
+  const desk=mayOpenDesk&&<p><a className="button" href="/jeu/intendance?vue=argentier">Bureau de l’Argentier</a></p>
+  if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes collectifs. Vos avoirs personnels ne sont pas ceux de la Maison.</p>{desk}<a href="/jeu/intendance?vue=personnel">Ma bourse personnelle</a></Panel>
   const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier
   const grants=await rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id])
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
   const filtered=book.filter(row=>(!q.cycle||String(row.cycle)===q.cycle)&&(!q.nature||row.kind===q.nature)&&(!q.monde||row.fief===q.monde))
   const formatDate=(d:Date)=>d.toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
-  return <><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/>
-    <Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
+  return <>{section==='synthese'&&<><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/><div className="palace-finance-links"><a href={palaceHref('intendance')+'&salon=tresorerie'}>Trésorerie et stocks →</a>{pilot&&<a href="/jeu/intendance">Intendance et dépôts →</a>}<a href={palaceHref('intendance')+'&salon=journal'}>Journal comptable →</a></div></>}
+    {section==='tresorerie'&&<><Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
     {stock.length?<ul className="eco-list">{stock.map(s=><li key={s.resource+String(s.fief)}><span>{names[s.resource as Resource]}{s.name && ' · '+s.name}</span><b>{s.available} disponibles · {s.reserved} réservés</b></li>)}</ul>:
       <Empty>{cycle?'Aucun avoir inscrit au registre.':'Aucun mouvement comptabilisé. Les dotations reconnues figurent ci-dessous.'}</Empty>}
     {grants.map(g=><p key={g.kind}>Dotation reconnue · {Object.entries(g.goods).map(([k,v])=>v+' '+k).join(' · ')}</p>)}
-    {pilot && <p><a href="/jeu/intendance">Intendance et dépôts</a></p>}</Panel>
-    <Panel title="Fiefs et revenus">
+    {pilot && <p><a href="/jeu/intendance">Intendance et dépôts</a></p>}{desk}</Panel></>}
+    {section==='synthese'&&<><Panel title="Fiefs et revenus">
     {yields.map(({w,income})=>{return <p key={w.id}><a href={palaceHref('domaines')+'#domaine-'+w.id}>{w.name}</a> · {pilot&&income?income.gross+' C bruts et '+income.admin+' C d’administration par cycle':'Revenu prévisionnel indisponible'}</p>})}
     {pilot && <a href="/jeu/fiscalite">Actes fiscaux et tributs</a>}</Panel>
-    {pilot && <FiscalForecast a={a}/>}
-    <section id="historique"><Panel title="Historique comptable">
-    {!!book.length && <form method="get" action="/jeu/ma-maison" className="form"><input name="onglet" type="hidden" value="intendance"/>
+    {pilot && <FiscalForecast a={a}/>}</>}
+    {section==='journal'&&<section id="historique"><Panel title="Historique comptable">
+    {!!book.length && <form method="get" action="/jeu/ma-maison" className="form"><input name="onglet" type="hidden" value="intendance"/><input name="salon" type="hidden" value="journal"/>
       <label>Cycle<select name="cycle" defaultValue={q.cycle??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.cycle?[Number(r.cycle)]:[]))].map(n=><option key={n}>{n}</option>)}</select></label>
       <label>Nature<select name="nature" defaultValue={q.nature??''}><option value="">Toutes</option>{[...new Set(book.map(r=>String(r.kind)))].sort().map(k=><option key={k}>{k}</option>)}</select></label>
       <label>Dépôt ou fief<select name="monde" defaultValue={q.monde??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.fief?[String(r.fief)]:[]))].map(id=><option key={id} value={id}>{worlds.find(w=>w.id===id)?.name??id}</option>)}</select></label><button className="btn quiet">Filtrer les écritures</button>
-    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture ne correspond à ces critères.</Empty>}</Panel></section></>
+    </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture ne correspond à ces critères.</Empty>}{filtered.length>100&&<p>100 écritures affichées sur {filtered.length} ; affinez les filtres pour retrouver un mouvement.</p>}</Panel></section>}</>
 }
 async function Domains({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool(), rights=await authority(db,a,h.id)
