@@ -111,7 +111,7 @@ export function CourtHub() {
     <div className="section-collections">
       {courtCollections.map(collection=>{
         const tab=courtTabs.find(t=>t.id===collection.id)!
-        return <CollectionCard key={tab.id} href={tab.href} label={tab.label} description={collection.description} art={courtArt[collection.id==='atlas'?'carte':collection.id]}/>
+        return <CollectionCard key={tab.id} href={tab.href} label={tab.label} description={collection.description} art={courtArt[collection.id]}/>
       })}
     </div>
   </Page>
