@@ -4,7 +4,7 @@ import portraits from '../data/portraits-metiers.json'
 
 export type EditorialArt = { src: string; thumb?: string; alt: string; caption?: string; width?: number; height?: number; thumbWidth?: number; thumbHeight?: number; fit?: 'cover'|'contain' }
 export const libraryArt: Record<string, EditorialArt> = data.library
-export const courtArt: Record<string, EditorialArt> = data.court
+export const courtArt: Record<string, EditorialArt> = {...data.court, atlas: data.court.carte}
 export const extraArt: Record<string, EditorialArt> = data.other
 export const volumeArt: Record<string, EditorialArt> = data.volumes
 // Le JSON est l'inventaire des images éditoriales et non un registre d'armoiries.
