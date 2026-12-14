@@ -63,6 +63,7 @@ export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,l
   const [relief,setRelief]=useState(!!commandBase)
   const [unavailable,fail]=useState(false)
   const [training,setTraining]=useState(false)
+  const [toolsOpen,showTools]=useState(false)
   const [filtering,setFiltering]=useState(false)
   const roster=useRef<HTMLElement>(null), register=useRef<HTMLDivElement>(null)
   const fallback=useCallback(()=>{fail(true);setRelief(false)},[])
@@ -114,7 +115,7 @@ export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,l
   },[])
   async function toggleFull(){
     if(full){if(document.fullscreenElement===frame.current)await document.exitFullscreen().catch(()=>{});setFull(false);return}
-    setFull(true);try{await frame.current?.requestFullscreen?.()}catch{/* fallback to the expanded view */}
+    showTools(false);setFull(true);try{await frame.current?.requestFullscreen?.()}catch{/* fallback to the expanded view */}
   }
   const world=worlds.find(x=>x.id===selected),fleet=orbitalZones.find(z=>z.system===orbitalSelection)?.fleet
   const scope=worlds.filter(p=>!region||p.system===region)
@@ -191,14 +192,21 @@ export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,l
     navalTrace:navalSheet&&navalDraft.cible?{origin:navalSheet.origin,target:orbitalZones.some(z=>z.id===navalDraft.cible)?navalDraft.cible:orbitalZones.find(z=>z.system===worlds.find(w=>w.id===navalDraft.cible)?.system)?.id??navalSheet.origin}:undefined,
     drill,onSystem:openSystem,onWorld:pick,onOrbit:showOrbit}
   function switchChart(to3d:boolean){
-    setRelief(to3d);setTraining(false);fail(false);showList(false);search('')
+    setRelief(to3d);setTraining(false);showTools(false);fail(false);showList(false);search('')
   }
-  return <div className={'war-table official-chart'+(commandBase?' war-headquarters war-deck':'')+(full?' war-expanded':'')} ref={frame}>
+  return <div className={'war-table official-chart'+(commandBase?' war-headquarters war-deck':'')+(full?' war-expanded':'')+(toolsOpen?' war-drawer-open':'')} ref={frame}>
+    {commandBase&&full&&<div className="war-fullbar">
+      <button type="button" aria-expanded={toolsOpen} onClick={()=>{
+        showTools(!toolsOpen)
+        if(frame.current)frame.current.scrollTop=0
+      }}>{toolsOpen?'Masquer les commandes':'Commandes de la Salle'}</button>
+      <button type="button" onClick={()=>void toggleFull()}>Quitter le plein écran</button>
+    </div>}
     {commandHeader}
     {commandBase&&<div className="war-switchboard" role="group" aria-label="Affichage de la Table">
       <button type="button" aria-label="Carte 3D" aria-pressed={!training&&relief&&!listMode} onClick={()=>switchChart(true)}>Carte 3D</button>
       <button type="button" aria-pressed={!training&&!relief&&!listMode} onClick={()=>switchChart(false)}>Carte classique</button>
-      <button type="button" aria-pressed={training} onClick={()=>setTraining(!training)}>Exercice de Ronce</button>
+      <button type="button" aria-pressed={training} onClick={()=>{setTraining(!training);showTools(false)}}>Exercice de Ronce</button>
       {!training&&commandHouse&&!publicView&&<button type="button" onClick={()=>roster.current?.scrollIntoView({block:'center'})}>Mes forces</button>}
       {cycles.length>0&&<a href={commandBase+'&cycle='+cycles[0]}>Revivre le cycle {cycles[0]}</a>}
       {!training&&<button type="button" onClick={()=>register.current?.scrollIntoView({block:'center'})}>Registres</button>}

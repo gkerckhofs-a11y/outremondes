@@ -480,3 +480,89 @@
 .war-globe button:is(:hover, :focus-visible) .wg-name small {
   color: #24374b;
 }
+
+/* On a phone the full-screen map takes precedence over the expanded toolbars. */
+.war-deck .war-fullbar {
+  display: none;
+}
+@media (min-width: 1051px) {
+  .war-desk .war-deck.war-expanded .war-globe {
+    height: clamp(420px, calc(100dvh - 23rem), 1050px);
+  }
+}
+@media (max-width: 1050px), (max-height: 640px) {
+  .war-desk .war-deck.war-expanded .war-fullbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #091728;
+    padding: 4px;
+    border-bottom: 1px solid #aa925f;
+  }
+  .war-deck .war-fullbar button {
+    background: #192e46;
+    color: #ffdfaa;
+    border: 1px solid #aa925f80;
+    padding: 0.3rem 0.6rem;
+    min-height: 44px;
+    font: 600 0.92rem/1.1 var(--sans);
+    border-radius: 4px;
+  }
+  .war-deck.war-expanded .war-switchboard > button:last-child,
+  .war-deck.war-expanded:not(.war-drawer-open) > :is(.war-cycle-briefing, .war-navigation, .war-switchboard),
+  .war-deck.war-expanded:not(.war-drawer-open) .war-workspace > :is(.war-tools, .territory-filters) {
+    display: none;
+  }
+  .war-deck.war-expanded .war-workspace .war-tools {
+    position: static;
+  }
+  .war-desk .war-deck.war-expanded .war-globe {
+    height: clamp(370px, calc(100dvh - 7.5rem), 810px);
+  }
+  .war-deck.war-expanded .war-stage .chart-caption {
+    padding: 0.35rem 0.7rem;
+  }
+}
+@media (max-width: 580px) {
+  .war-desk .war-deck .war-cycle-briefing {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0.65rem;
+  }
+  .war-deck .war-cycle-briefing h1 {
+    font-size: clamp(1.4rem, 6.6vw, 2rem);
+  }
+  .war-deck .war-cycle-briefing small {
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+  }
+  .war-deck .war-cycle-briefing > div:last-child {
+    max-width: 37vw;
+    text-align: right;
+  }
+  .war-deck .war-cycle-briefing strong {
+    font-size: 0.9rem;
+  }
+  .war-deck .war-cycle-briefing p {
+    font-size: 0.78rem;
+  }
+  .war-deck .war-switchboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.38rem;
+  }
+  .war-deck .war-switchboard :is(button, a) {
+    font-size: 0.85rem;
+    padding: 0.25rem;
+  }
+  .war-deck .war-switchboard > button:first-child::before {
+    display: none;
+  }
+  .war-deck .war-switchboard > button:last-child:nth-child(5) {
+    grid-column: span 2;
+  }
+}

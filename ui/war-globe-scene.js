@@ -269,6 +269,12 @@ export function prepareGlobe(canvas, fail) {
         [0, -r - h],
         [-r - w / 2, -h / 2],
         [r + w / 2, -h / 2],
+        [-w * 0.32, r],
+        [w * 0.32, r],
+        [-w * 0.32, -r - h],
+        [w * 0.32, -r - h],
+        [-r - w / 2, 0],
+        [r + w / 2, 0],
       ]
       let fit = false
       for (const [x, y] of candidates) {
@@ -288,7 +294,7 @@ export function prepareGlobe(canvas, fail) {
         m.label.style.left = '50%'
         m.label.style.top = 'calc(50% + ' + r + 'px)'
       }
-      m.anchor.classList.toggle('wg-compact', !fit)
+      m.anchor.classList.toggle('wg-compact', !fit && !m.item.unit)
     }
   }
   function draw(now) {
