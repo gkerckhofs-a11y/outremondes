@@ -1,3 +1,4 @@
+import { atlasSection, atlasTabs } from './atlas-routes'
 import { meetingsHome, meetingsProposal } from './encounter-formats'
 // Arborescence N2/N3 commune du Nexus. Les URL historiques restent les URL opérationnelles.
 export type NavItem = { id: string; label: string; href: string; symbol?: string }
@@ -11,7 +12,7 @@ export const courtTabs = [
   item('politique','Politique',p('lois'),'⚖'),
   item('cour','Vie de cour','/jeu/rumeurs','✦'),
   item('rencontres','Rencontres GN',meetingsHome,'◇'),
-  item('carte','Carte stratégique','/carte','⌖'),
+  item('atlas','Atlas','/atlas','⌖'),
   item('actualites','Actualités','/actualite','≡'),
 ]
 export const courtCollections = [
@@ -19,7 +20,7 @@ export const courtCollections = [
   { id: 'politique', description: 'Chambres impériales, dossiers législatifs et débats.' },
   { id: 'cour', description: 'Rumeurs de la cour et ventes aux enchères.' },
   { id: 'rencontres', description: 'Rencontres à venir, propositions des joueurs et invitations.' },
-  { id: 'carte', description: 'Situation générale des mondes, territoires et forces de l’Imperium.' },
+  { id: 'atlas', description: 'Carte stellaire, mondes connus, Portes du Ciel, Astrolabe et expéditions.' },
   { id: 'actualites', description: 'Chronique de l’Empire et Gazette impériale.' },
 ] as const
 export function libraryTabs(flags: NavFlags): NavItem[] {
@@ -61,14 +62,14 @@ const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {
       item('avenir','À venir',meetingsHome),
       ...(flags.pilot ? [item('proposer','Proposer une rencontre',meetingsProposal)] : []),
     ]
-    case 'carte': return [item('situation','Situation actuelle','/carte'),item('manoeuvres','Manœuvres','/carte/manoeuvres'),item('exercice','Exercice de Ronce','/decouvrir/campagne-de-ronce')]
+    case 'atlas': return atlasTabs.map(([id,label,href])=>item(id,label,href))
     case 'actualites': return [item('chronique','Chronique impériale','/actualite'),item('gazette','Gazette','/gazette')]
     default: return []
   }
 }
 function libraryChildren(tab: string, flags: NavFlags): NavItem[] {
   switch(tab) {
-    case 'monde': return [item('livres','Livres du Monde','/bibliotheque/mondes'),item('atlas','Atlas','/atlas'),item('reseau','Portes du Ciel','/atlas/reseau')]
+    case 'monde': return [item('livres','Livres du Monde','/bibliotheque/mondes'),item('atlas','Explorer l’Atlas','/atlas')]
     case 'regles': return [item('guides','Guides des règles','/regles'),item('index','Index des règles','/regles/numeros'),item('lexique','Lexique','/regles/lexique')]
     case 'encyclopedie': return [item('wiki','Encyclopédie des compétences','/bibliotheque/wiki'),item('metiers','Métiers','/regles/metiers'),item('competences','Compétences','/regles/competences'),item('articles','Articles du Monde','/bibliotheque/articles')]
     case 'archives': return [item('lignages','Lignages','/bibliotheque/lignages'),item('armorial','Armorial','/bibliotheque/armorial'),item('complaintes','Complaintes','/bibliotheque/complaintes')]
@@ -93,7 +94,9 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
   }
   if (section === 'court') {
     let current = 'accueil', subCurrent = ''
-    if(root==='institutions' || root==='maisons' || root==='casting' || root==='jeu' && sub==='casting') {
+    const atlasTab=atlasSection(path,view)
+    if(atlasTab){current='atlas';subCurrent=atlasTab}
+    else if(root==='institutions' || root==='maisons' || root==='casting' || root==='jeu' && sub==='casting') {
       current='institutions'
       subCurrent=root==='maisons'?'maisons':root==='casting'||sub==='casting'?'dynasties':sub==='couronne'?'couronne':sub==='gouvernement'?'gouvernement':'annuaire'
     } else if(root==='jeu' && sub==='politique') {
@@ -101,7 +104,6 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
       else {current='politique';subCurrent=view==='agora'?'agora':q.get('chambre')==='lords'?'lords':q.get('chambre')==='guildes'?'guildes':'lois'}
     } else if(root==='jeu' && ['rumeurs','encheres'].includes(sub)) {current='cour';subCurrent=sub}
     else if(root==='rencontres'||root==='jeu'&&sub==='rencontres'||root==='contact'&&view==='proposer'){current='rencontres';subCurrent=view==='proposer'?'proposer':'avenir'}
-    else if(root==='carte'||root==='decouvrir'&&sub==='campagne-de-ronce'){current='carte';subCurrent=root==='decouvrir'?'exercice':sub==='manoeuvres'?'manoeuvres':'situation'}
     else if(root==='actualite'||root==='gazette'){current='actualites';subCurrent=root==='gazette'?'gazette':'chronique'}
     return {title:'Vie impériale', label:'Dans la Vie impériale',items:courtTabs,current,subLabel:'Dans cette rubrique impériale',subItems:courtChildren(current,flags),subCurrent}
   }
