@@ -500,6 +500,7 @@ export type MapItem = {
   id: string
   name: string
   art: boolean
+  orbitalArt?:boolean
   biome: string
   profile: string
   status: string
@@ -522,6 +523,13 @@ export function AtlasStellarExplorer({art,items}:{art:string[];items:MapItem[]})
    <a href="/atlas?vue=mondes">Consulter le catalogue complet</a>
   </aside>
  </div>
+}
+function WorldVisual({world}:{world:MapItem}){
+  const orbital=world.orbitalArt,src=orbital?'/planche/p/'+encodeURIComponent(world.id)+'?largeur=320':world.art?'/planche/paysage/'+encodeURIComponent(world.id)+'?largeur=320':null
+  return <span className={'atlas-world-visual'+(orbital?' is-orbital':world.art?' is-surface':' is-unillustrated')}>
+    {src?<img src={src} alt="" width={320} height={220} loading="lazy" decoding="async"/>:<span className="atlas-world-empty-mark" aria-hidden="true">✧</span>}
+    <span className="atlas-world-visual-label">{orbital?'Vue orbitale':world.art?'Vue de la surface':'Planche à venir'}</span>
+  </span>
 }
 export function WorldBrowser({
   items,
@@ -565,6 +573,7 @@ export function WorldBrowser({
       ).includes(norm(term.trim())),
   )
   const link = (id: string) => '/atlas/' + id + context
+  const filtered=Boolean(term.trim()||(!narrative&&profile)||biome||(!local&&sys)||banner||(exploration&&!narrative&&(status||holder)))
   return (
     <>
       <div className="atlas-filters">
@@ -609,36 +618,33 @@ export function WorldBrowser({
       </div>
       <p role="status">
         {shown.length
-          ? `${shown.length} monde${shown.length > 1 ? 's' : ''} dans l’Atlas.`
+          ? filtered?`${shown.length} monde${shown.length > 1 ? 's' : ''} correspondant à vos recherches.`:local?'Les mondes de ce système s’offrent à votre regard.':'Parcourez les mondes consignés dans les annales impériales.'
           : 'Aucun monde ne correspond à votre recherche. Essayez un autre nom ou élargissez vos critères.'}
       </p>
       {local && shown.length > 0 && (
         <MapWindow label="Carte locale des mondes">
-          <div className="local-chart">
+          <div className="local-chart atlas-orbital-gallery">
             <div className="local-star">
               <span aria-hidden="true">✷</span> Étoile {ofPlace(shown[0].system)}
             </div>
             {shown.map((w) => (
               <a key={w.id} href={link(w.id)} aria-label={w.name} aria-describedby={!narrative ? "world-" + w.id : undefined}>
-                {w.art && (
-                  <img src={'/planche/paysage/' + encodeURIComponent(w.id) + '?largeur=250'} alt="" width="68" height="50" loading="lazy" />
-                )}
-                <span>{w.name}</span>
+                <WorldVisual world={w}/>
+                <span className="atlas-world-name">{w.name}</span>
                 {!narrative && <small id={'world-' + w.id}>{[w.profile, w.status].filter(Boolean).join(' · ')}</small>}
               </a>
             ))}
           </div>
         </MapWindow>
       )}
-      {!local && shown.length > 0 && <ul className={exploration&&!narrative?"world-directory atlas-catalogue-grid":"world-directory"}>
+      {!local && shown.length > 0 && <ul className="world-directory atlas-catalogue-grid">
         {shown.map((w) => (
           <li key={w.id}>
             <a href={link(w.id)} className="world-catalogue-link">
-              {w.art ? <img className="world-catalogue-thumb" src={'/planche/paysage/' + encodeURIComponent(w.id) + '?largeur=250'} alt="" width="90" height="60" loading="lazy" decoding="async"/> :
-                <span className="world-catalogue-thumb world-catalogue-empty" aria-label="Paysage non publié">Non illustré</span>}
-              <span>{w.name}</span>
+              <WorldVisual world={w}/>
+              <span className="atlas-world-name">{w.name}</span>
             </a>
-            <span>{(exploration&&!narrative?[w.system,w.biome,w.profile,w.status]:[w.profile||w.system,w.status]).filter(Boolean).join(' · ')}</span>
+            <span className="atlas-world-facts">{(exploration&&!narrative?[w.system,w.biome,w.profile,w.status]:[w.profile||w.system,w.status]).filter(Boolean).join(' · ')}</span>
             {exploration&&!narrative&&w.houseName&&<small>Maison titulaire : {w.houseName}</small>}
           </li>
         ))}
