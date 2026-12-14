@@ -50,10 +50,11 @@ export async function verifyOrbitalMap(account: string, fleetLabel: string) {
       const page = await ctx.newPage()
       const map = base + '/jeu/ma-maison?onglet=guerre'
       await page.goto(map)
-      await page.getByText('Mes forces', { exact: true }).click()
-      await page
-        .getByRole('button', { name: fleetLabel + ' · Meros', exact: true })
-        .click()
+      const roster = page.getByRole('region', { name: 'Forces de ma Maison' })
+      await expect(roster.getByRole('heading', { name: 'Mes forces' })).toBeVisible()
+      const fleet = roster.getByRole('button').filter({ hasText: fleetLabel })
+      await expect(fleet).toContainText('Orbite de Meros')
+      await fleet.click()
       const order = page.getByRole('region', { name: 'Ordre orbital' })
       await order.getByLabel('Ordre de la flottille').selectOption('attaquer')
       await order
@@ -97,7 +98,7 @@ export async function verifyOrbitalMap(account: string, fleetLabel: string) {
         .getByRole('button', { name: 'Enregistrer le brouillon' })
         .click()
       await expect(
-        page.getByText('Brouillon personnel enregistré.'),
+        order.getByText('Brouillon personnel', { exact: true }),
       ).toBeVisible()
       await expect(
         page

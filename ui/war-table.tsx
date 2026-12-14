@@ -83,7 +83,12 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
     const choice=navyPick.kind===kind && navyPick.choices.find(x=>x.id===id)
     if(!choice){setNavalNotice('Cible indisponible pour cet ordre.');return true}
     setNavalDraft({...navalDraft,[navyPick.field]:id,...(navyPick.field==='repli1'?{repli2:''}:{})})
-    setNavyPick(undefined);setNavalNotice('Sélection : '+choice.label);setRegion(orbitalZones.find(z=>z.id===navalSheet?.origin)?.system??boarding?.system??region);revealDetails()
+    const origin=orbitalZones.find(z=>z.id===navalSheet?.origin)?.system??boarding?.system
+    const target=navyPick.field==='cible'?id:navalDraft.cible
+    const destination=orbitalZones.find(z=>z.id===target)?.system??worlds.find(w=>w.id===target)?.system
+    // Le tracé reliant deux systèmes est visible sur la vue générale.
+    setRegion(origin&&destination&&origin!==destination?'':origin??region)
+    setNavyPick(undefined);setNavalNotice('Sélection : '+choice.label);revealDetails()
     return true
   }
   const [house,setHouse]=useState(initialHouse)
