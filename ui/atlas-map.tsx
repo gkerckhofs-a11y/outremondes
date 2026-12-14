@@ -640,7 +640,7 @@ export function WorldBrowser({
       {!local && shown.length > 0 && <ul className="world-directory atlas-catalogue-grid">
         {shown.map((w) => (
           <li key={w.id}>
-            <a href={link(w.id)} className="world-catalogue-link">
+            <a href={link(w.id)} className="world-catalogue-link" aria-label={w.name}>
               <WorldVisual world={w}/>
               <span className="atlas-world-name">{w.name}</span>
             </a>
