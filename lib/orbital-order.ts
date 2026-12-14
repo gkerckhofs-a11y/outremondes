@@ -1,4 +1,4 @@
-import { chartedWorlds } from './atlas'
+import { visibleWarSites } from './war-display'
 import { one, rows, type Db } from './db'
 import { systems } from './gate-network'
 import { alliedSupport } from './house-assistance'
@@ -85,8 +85,7 @@ export async function orbitalOrderSheet(
     .map((s) => ({ id: s.id, label: s.name }))
   const ownership = new Map(control.map((x) => [x.system, x.holder]))
   const friendly = neighbours.filter((s) => ownership.get(s.id) === house)
-  const visible=new Set((await chartedWorlds(db)).map(w=>w.id))
-  const open = sites.filter((s) => !s.protected&&(visible.has(s.id)||s.holder===house||s.controller===house))
+  const open = (await visibleWarSites(db,sites,house)).filter(s=>!s.protected)
   const local = open.filter((s) => orbitId(s.system) === origin)
   const transports = groups.filter(
     (g) =>
@@ -226,9 +225,8 @@ export async function landingOrderSheet(
     [origin, right.house, count?.size ?? 1],
   )
   if (!carriers.length) return
-  const visible=new Set((await chartedWorlds(db)).map(w=>w.id))
-  const targets = sites.filter(
-    (s) => !s.protected && (visible.has(s.id)||s.holder===right.house||s.controller===right.house) && adjacent(origin, orbitId(s.system) ?? ''),
+  const targets = (await visibleWarSites(db,sites,right.house)).filter(
+    (s) => !s.protected && adjacent(origin, orbitId(s.system) ?? ''),
   )
   const places = (list: typeof sites) =>
     list.map((s) => ({ id: s.id, label: s.name }))
