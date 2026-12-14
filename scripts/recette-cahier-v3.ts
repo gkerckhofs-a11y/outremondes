@@ -110,6 +110,28 @@ try {
     await page.getByRole('button',{name:'Remplacer l’ordre scellé'}).click()
     await expect(page).toHaveURL(/\/jeu\/table-de-guerre/)
     expect((await one(pool(),"SELECT revision,instructions->>'action' op FROM war_orders WHERE cycle=2 AND army='garde-ronce-valdrenn-1'"))).toEqual({revision:2,op:'tenir'})
+    // The real palace is the command workspace. Read the dossier without
+    // issuing another order; exercise the map-selection round trip.
+    await page.goto('/jeu/ma-maison?onglet=guerre')
+    await expect(page.getByRole('heading',{name:'Mes forces'})).toBeVisible()
+    await page.locator('.war-roster-card').filter({hasText:'Légion des Verrières'}).click()
+    await expect(page.getByRole('heading',{name:'Légion des Verrières'})).toBeVisible()
+    await page.getByText('Préparer et sceller un ordre').click()
+    await expect(page.locator('.order-dossier-section')).toHaveCount(4)
+    await expect(page.locator('.order-dossier-header')).toContainText('Légion des Verrières')
+    await page.getByLabel('Ordre du groupe').selectOption('défendre')
+    await expect(page.locator('.order-dossier-summary')).toContainText('Défendre')
+    await page.getByLabel('Ordre du groupe').selectOption('marcher')
+    if(await page.getByRole('button',{name:'Choisir sur la carte',exact:true}).isVisible()){
+      await page.getByRole('button',{name:'Choisir sur la carte',exact:true}).click()
+      await expect(page.getByText('Choisissez une cible sur la carte ou dans la liste.')).toBeVisible()
+      await page.getByRole('button',{name:'Annuler le choix sur carte'}).click()
+      await expect(page.getByLabel('Ordre du groupe')).toHaveValue('marcher')
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+    if(dest)await page.locator('.order-dossier').screenshot({path:join(dest,'ordre-martial-mobile.png')})
+    await page.setViewportSize({width:1440,height:920})
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
     await mobile.goto('/jeu/table-de-guerre?vue=projection')
     await mobile.getByLabel('Archives de campagne').selectOption('1')
     await mobile.getByRole('button',{name:'Relire le cycle'}).click()
