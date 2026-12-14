@@ -3,6 +3,7 @@ import { commissionLink } from '../lib/formation-art'
 import { StudioPrint } from './formation-studio'
 import { warHref } from '../lib/palace-routes'
 import { chartedWorlds } from '../lib/atlas'
+import { visibleWarSites } from '../lib/war-display'
 import { battleArt } from '../lib/battle-art'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -26,8 +27,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
   const room = await houseRoom(db, m.house), cycle = await latestCycle(db), n = cycle?.number || 0
   const orbital=await orbitalCycle(db,n)
   const v2=await cohortsEnabled(db,n)
-  const visible=new Set((await chartedWorlds(db)).map(w=>w.id))
-  const sites = (await warMap(db,n)).filter(s=>visible.has(s.id)||s.holder===m.house||s.controller===m.house), lord = await isLord(db, m), label = (id: string) => sites.find(s => s.id === id)?.name || id
+  const sites = await visibleWarSites(db,await warMap(db,n),m.house), lord = await isLord(db, m), label = (id: string) => sites.find(s => s.id === id)?.name || id
   if (!section && !sites.some(s => s.holder === m.house || s.controller === m.house) && !await one(db, 'SELECT 1 FROM war_groups WHERE house=$1 UNION ALL SELECT 1 FROM war_warrants WHERE house=$1 AND cycle=$2 LIMIT 1', [m.house, n])) notFound()
   const groups = await rows(db, `SELECT g.id,g.display_name,g.description,g.place,g.depot,count(u.id)::int size,count(u.id) FILTER(WHERE u.arrears>0)::int arrears
     FROM war_groups g JOIN war_units u ON u.army=g.id AND u.retired IS NULL WHERE g.house=$1 AND g.place IS NOT NULL GROUP BY g.id ORDER BY g.place,g.id`, [m.house])
