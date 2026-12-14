@@ -13,7 +13,7 @@ import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
 import { societies } from '../lib/court'
 import { publicFamily } from '../lib/community'
-import { councilHref, palaceHref, palaceTabs } from '../lib/palace-routes'
+import { administrationHref, administrationRooms, councilHref, palaceHref, palaceTabs } from '../lib/palace-routes'
 import { FeudalRegister } from './feudal-register'
 import { Lineage } from './lineage-explorer'
 import { DirectoryForm } from './onboarding'
@@ -23,7 +23,9 @@ import { HouseBudget } from './house-budget'
 import { WarPalace } from './war-palace'
 import { houseBudgetForecast } from '../lib/house-budget-forecast'
 import { FiscalForecast } from './fiscal-forecast'
-import { HouseCareerPanel } from './career-workbench'
+import { PalaceHome } from './palace-home'
+import { atlasWarHref } from '../lib/atlas-routes'
+import { registeredSystemId } from '../lib/stellar-register'
 
 export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context?:string}) {
   const modern=await launchEnabled(pool())
@@ -63,7 +65,7 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
       <label>Dépôt ou fief<select name="monde" defaultValue={q.monde??''}><option value="">Tous</option>{[...new Set(book.flatMap(r=>r.fief?[String(r.fief)]:[]))].map(id=><option key={id} value={id}>{worlds.find(w=>w.id===id)?.name??id}</option>)}</select></label><button className="btn quiet">Filtrer les écritures</button>
     </form>}{filtered.length?<ol>{filtered.slice(0,100).map((e,i)=><li key={e.id+i} id={'ecriture-'+e.id+'-'+i}>{e.created_at.toLocaleDateString('fr-BE')} · {e.label} · {e.income?'+':'−'}{e.quantity} {e.resource}{e.fief && <> · <a href={palaceHref('domaines')+'#domaine-'+e.fief}>Fief concerné</a></>}</li>)}</ol>:<Empty>Aucune écriture ne correspond à ces critères.</Empty>}</Panel></section></>
 }
-async function Domains({a,h}:{a:Actor;h:R}) {
+async function Domains({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool(), rights=await authority(db,a,h.id)
   const [worlds,chart,atlas,buildings,history]=await Promise.all([rows(db,`SELECT f.*,
     CASE WHEN v.listed OR v.id=$1 OR v.overlord=$1 THEN v.name END holder_name,
@@ -76,24 +78,34 @@ async function Domains({a,h}:{a:Actor;h:R}) {
     ORDER BY f.name`,[h.id]),chartedWorlds(db),publicWorlds(db),
     rights.read?rows(db,`SELECT b.* FROM eco_buildings b JOIN fiefs f ON f.id=b.fief WHERE f.controller=$1 ORDER BY b.kind`,[h.id]):[],
     rows(db,`SELECT n.fief,n.previous_name,n.new_name,n.recorded_at FROM official_name_history n JOIN fiefs f ON f.id=n.fief WHERE $1 IN(f.holder,f.controller,f.ancestral) ORDER BY n.recorded_at DESC`,[h.id])])
-  return <>{!worlds.length && <Empty>Aucun fief ni droit territorial enregistré.</Empty>}
-    {worlds.map(w=>{const mapped=chart.find(p=>p.id===w.id), published=atlas.some(p=>p.id===w.id)
+  const category=(w:R)=>w.ancestral===h.id?'ancestral':w.holder===h.id?'direct':w.overlord===h.id?'vassal':w.reserved?'reserve':'controle'
+  const categories=[['ancestral','Fief ancestral'],['direct','Fief direct'],['vassal','Fief vassal'],['reserve','Réservation'],['controle','Territoire contrôlé']]
+  const term=(q.q||'').trim().slice(0,120),fold=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+  const shown=worlds.filter(w=>(!q.systeme||w.system_name===q.systeme)&&(!q.statut||category(w)===q.statut)&&(!term||fold((chart.find(p=>p.id===w.id)?.name??w.name)+' '+w.system_name).includes(fold(term))))
+  return <><Panel title="Registre des domaines"><p>Les titres reconnus, le contrôle effectif et les réservations sont des informations distinctes. Les ressources et dossiers sont accessibles selon vos droits.</p>
+    <form className="palace-filter" action="/jeu/ma-maison" method="get"><input type="hidden" name="onglet" value="domaines"/><label>Rechercher un domaine<input type="search" name="q" defaultValue={term}/></label>
+    <label>Système<select name="systeme" defaultValue={q.systeme??''}><option value="">Tous</option>{[...new Set(worlds.map(w=>String(w.system_name)))].sort().map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>Statut<select name="statut" defaultValue={q.statut??''}><option value="">Tous</option>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button className="button">Filtrer</button><a href={palaceHref('domaines')}>Réinitialiser</a></form>
+    <p role="status">{shown.length} domaine(s) sur {worlds.length}</p></Panel>
+    {!shown.length && <Empty>Aucun fief ni droit territorial ne correspond à cette sélection.</Empty>}
+    <div className="palace-domain-grid">{shown.map(w=>{const mapped=chart.find(p=>p.id===w.id), published=atlas.some(p=>p.id===w.id)
       return <section className="panel palace-domain" id={'domaine-'+w.id} key={w.id}>
-        {mapped && <img loading="lazy" decoding="async" width={250} height={141}
-          src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=250 1x, '+mapped.sheet.landscape+'?largeur=500 2x'} alt={mapped.sheet.alt}/>}
+        {mapped && <img loading="lazy" decoding="async" width={640} height={360}
+          src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=640 1x, '+mapped.sheet.landscape+'?largeur=1280 2x'} alt={mapped.sheet.alt}/>}
         <div><small>{w.ancestral===h.id?'Fief ancestral':w.holder===h.id?'Fief direct':w.overlord===h.id?'Fief d’une Maison vassale':w.reserved?'Réservation de la Maison':'Territoire contrôlé'}</small><h2>{mapped?.name??w.name}</h2><p>{w.system_name}</p>
         <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôle déclaré')}</p>
         {mapped && <p>Ressources locales · {mapped.sheet.resources}<br/>{mapped.sheet.production}</p>}
-        {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}<a href="/jeu/intendance">Projets de construction</a> · <a href={palaceHref('guerre')}>Commandement et garnison</a></details>}
+        {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Projets de construction</a> · {mapped&&<a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Commandement et garnison</a>}</details>}
         {history.some(n=>n.fief===w.id) && <details><summary>Historique des noms officiels</summary>{history.filter(n=>n.fief===w.id).map(n=><p key={n.recorded_at.toISOString()}>{n.recorded_at.toLocaleDateString('fr-BE')} · {n.previous_name} → {n.new_name}</p>)}</details>}
-        <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{mapped && <a href={'/carte?monde='+w.id+'&palais=domaines'}>Situer sur la carte</a>}</nav></div>
-        {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id} landscapeImage={mapped?.publishedImage}/>}</section>})}</>
+        <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{rights.read&&w.controller===h.id&&<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Gérer le domaine</a>}{mapped && <a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Salle de guerre</a>}</nav></div>
+        {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id} landscapeImage={mapped?.publishedImage}/>}</section>})}</div></>
 }
 export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), m=await member(db,a.id)
   if(!m)redirect('/accueil')
   const h=(await one(db,'SELECT * FROM houses WHERE id=$1',[m.house]))!
-  const tab=q.onglet??'intendance'
+  const tab=q.onglet??'accueil'
+  if(tab==='accueil')return <PalaceHome a={a} h={h} m={m}/>
   if(tab==='conseil'||tab==='diplomatie')redirect(councilHref(tab==='diplomatie'?'diplomatie':'salle'))
   const key=tab==='synthese'?'intendance':['membres','gestion'].includes(tab)?'compagnons':tab
   if(!palaceTabs.some(([id])=>id===key))notFound()
@@ -102,18 +114,25 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const administrator=key==='compagnons' && await houseAdministrator(db,a,h.id)
   // Le lien de gestion historique reste valable, mais les outils sont maintenant visibles dans Administration.
   if(tab==='gestion')redirect(palaceHref('compagnons'))
-  if(key==='compagnons' && q.salon==='casting')return <HouseCasting a={a} house={h.id}/>
+  if(key==='compagnons' && q.salon==='casting')return await canManageHouseCasting(db,a,h.id)?<HouseCasting a={a} house={h.id}/>:<Page title="Casting de la Maison"><Panel><p>Le casting canonique requiert un mandat spécifique. L’annuaire des membres reste accessible.</p><a href={palaceHref('compagnons')}>Consulter les membres</a></Panel></Page>
   if(key==='guerre')return <WarPalace a={a} q={q}/>
   if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
+  const adminRoom=administrationRooms.find(([id])=>id===q.salon)?.[0]??'membres'
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
   return <Page title={palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
-    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/><HouseCareerPanel a={a}/></>}
+    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
-    {key==='domaines' && <Domains a={a} h={h}/>}
+    {key==='domaines' && <Domains a={a} h={h} q={q}/>}
     {key==='archives' && <HouseSeals a={a}/>}
-    {key==='compagnons' && <>{await canManageHouseCasting(db,a,h.id)&&<nav className="actions" aria-label="Outils d’administration"><a className="button secondary" href={houseCastingPath}>Casting de la Maison</a></nav>}{(m.lord||administrator)&&<HouseAdministration a={a} h={h}/>}<Companions a={a} h={h}/>{(manage||m.lord||administrator) && <Panel title="Recrutement et annuaire">{(administrator || (modern?m.lord:h.founder===a.id)) && <DirectoryForm h={h} back={palaceHref('compagnons')}/>}<a href="/recrutement">Candidatures et recrutements</a></Panel>}<HouseCareerPanel a={a}/></>}
+    {key==='compagnons' && <>
+      {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p><Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
+        {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
+        {adminRoom==='recrutement'&&(manage||m.lord||administrator)&&<Panel title="Candidatures et recrutements"><a className="button" href="/recrutement">Ouvrir les candidatures</a></Panel>}
+        {adminRoom==='preferences'&&(administrator || (modern?m.lord:h.founder===a.id))&&<Panel title="Annuaire public"><DirectoryForm h={h} back={administrationHref('preferences')}/></Panel>}
+      </>}
+    </>}
     {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }
