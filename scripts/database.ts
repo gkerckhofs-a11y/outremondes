@@ -3,6 +3,7 @@ import { expireChoices } from '../lib/reservations'
 import { settleNexus } from '../lib/nexus'
 import { expireCommerce } from '../lib/comptoirs-contracts'
 import { markOverdueLoans } from '../lib/comptoirs-patrimoine'
+import { releaseScheduledSecrets } from '../lib/secrets'
 import { expireCollective } from '../lib/comptoirs-collective'
 import { expireCompanyFinance } from '../lib/comptoirs-financement'
 import { migrate, seed, staff } from '../lib/setup'
@@ -17,6 +18,7 @@ try {
     case 'expire':
       await checkCampaign()
       await transaction(async (db) => {
+        console.log(await releaseScheduledSecrets(db), 'arrivages des Secrets libérés.')
         console.log(await expireCommerce(db), 'contrats ou dépôts-ventes échus réconciliés.')
         console.log(await expireCompanyFinance(db), 'contrats collectifs échus réconciliés.')
         console.log(await expireCollective(db), 'offres collectives échues réconciliées.')

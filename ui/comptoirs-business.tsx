@@ -1,3 +1,5 @@
+import {secretsOpen} from '../lib/secrets'
+import {secretsPath} from '../lib/secrets-rules'
 import {randomUUID} from 'node:crypto'
 import {origin} from '../lib/auth'
 import {qrDrawing} from '../lib/encounter-qr'
@@ -118,7 +120,7 @@ export async function BusinessPage({a,q}:{a:Actor;q:Search}){
  {view==='contrats'&&c&&<Contracts d={d} c={c}/>}
  {view==='depots'&&c&&<Deposits d={d} c={c} q={q}/>}
  {view==='savoirs'&&c&&<Knowledge d={d} c={c}/>}
- {view==='gazette'&&c&&<Gazette d={d} c={c}/>}
+ {view==='gazette'&&c&&<>{await secretsOpen(db)&&<Panel title="Gazette des curiosités"><a href={secretsPath+'?vue=gazette'}>Annonces des collectionneurs et des échoppes</a></Panel>}<Gazette d={d} c={c}/></>}
  {view==='collectif'&&<CollectivePanels a={a}/>}
  {view==='creations'&&<CreationPanels a={a}/>}
  {view==='financement-collectif'&&<CompanyFinancePanels a={a}/>}
