@@ -271,7 +271,7 @@ export async function Atlas({
         <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />{account && <a href={atlasWarHref(s.id)}>Situer ce système dans la Salle de guerre</a>}</nav>
         <Neighbours system={s} />
         <Panel title="Planètes">
-          <WorldBrowser local narrative={!account} items={browserItems(worlds.filter(w=>w.system===s.name))} />
+          <WorldBrowser local narrative={!account} exploration={Boolean(account)} items={browserItems(worlds.filter(w=>w.system===s.name))} />
         </Panel>
       </Page>
     )
@@ -280,7 +280,7 @@ export async function Atlas({
   const knownIds=new Set(worlds.map(w=>w.id))
   const discoveries=publishedDiscoveries.filter(d=>knownIds.has(d.world))
   const claims=publishedClaims.filter(c=>knownIds.has(c.world_id))
-  if(account && view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro={worlds.length+' mondes répertoriés dans les registres accessibles.'}><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser items={browserItems(worlds)}/></Panel><p><a href="/atlas">Revenir à la carte stellaire</a></p></Page>
+  if(account && view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro={worlds.length+' mondes répertoriés dans les registres accessibles.'}><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser exploration items={browserItems(worlds)}/></Panel><p><a href="/atlas">Revenir à la carte stellaire</a></p></Page>
   const discoveryPanels=<>
     <Panel title="Découvertes publiées">
       {!discoveries.length&&<p>Aucune nouvelle découverte officiellement publiée.</p>}
