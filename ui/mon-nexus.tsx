@@ -11,6 +11,7 @@ import {NexusHpControl} from './nexus-hp-control'
 import {listPossessions} from '../lib/possessions'
 import {secretsOpen} from '../lib/secrets'
 import {secretsPath} from '../lib/secrets-rules'
+import {researchHome} from '../lib/secrets-navigation'
 import {qrDrawing} from '../lib/encounter-qr'
 import {Area,Btn,Empty,Form,Input,LinkBtn,Page,Panel,Portrait,Select,type R,type Search} from './shared'
 import {NexusScanner} from './nexus-scanner'
@@ -100,7 +101,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const mode=q.vue==='rencontre'
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
-   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={secretsPath+'?origine=personnage'}>L’Astrolabe · Les Secrets</a>}</div>
+   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
    <section aria-label="État du personnage" className="nexus-stat-grid">
     <article className="panel nexus-stat"><h2>Points de vie</h2><strong className="nexus-number">{hp} / {NEXUS.hp}</strong><meter min={0} max={NEXUS.hp} value={hp} aria-label="Points de vie"/><p>{state}</p>{health&&hp>0&&!d.incident&&!missionConsent&&<Form action="nexus-v1" back={mode?nexusPath+'&vue=rencontre':nexusPath} className="nexus-hp-form" values={values('declarer-blessure',{revision:d.v.revision})}><NexusHpControl key={d.v.revision} hp={hp}/></Form>}{!health&&<small>Soins et déclaration de blessures non ouverts.</small>}{health&&missionConsent&&hp>0&&<small>Déclarez les dégâts dans la mission d’aventure ci-dessous.</small>}{health&&hp===0&&!d.incident&&<p role="status">Demandez les premiers soins, puis un soin médical. Aucun décès automatique.</p>}</article>
     <article className="panel nexus-stat"><h2>Points d’armure</h2><strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong><p>{arm?arm.name+(arm.integrity?' · intacte':' · à réparer'):'Aucune armure équipée'}</p></article>
@@ -146,6 +147,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
      <a href="/jeu/rencontres">Carnet des rencontres</a>
    </Panel>}
    <Panel title="Mes possessions">{!possessions.length?<Empty>Aucune possession inscrite.</Empty>:<ul className="personal-register">{possessions.slice(0,8).map(item=><li key={item.id}><strong><a href={'/jeu/possessions?objet='+item.id}>{item.name}</a></strong> · {item.available} disponible(s){item.condition?' · '+item.condition:''}</li>)}</ul>}<div className="actions"><a href="/jeu/possessions">Toutes mes possessions</a><a href="/jeu/possessions?vue=echanges">Échanges et comptoir</a></div></Panel>
+   {secrets&&!mode&&<Panel title="Mes recherches"><p>Les inscriptions recueillies, les documents de votre carnet et les signaux stellaires que vous avez localisés sont consignés dans votre Nexus.</p><div className="actions"><LinkBtn href={researchHome}>Ouvrir mon cabinet de recherches</LinkBtn><a href={secretsPath}>Interroger l’Astrolabe de l’Atlas</a></div></Panel>}
    <SkillSummary p={p}/>
    {!mode&&<Panel title="Mes activités"><div className="actions"><a href="/personnage?onglet=dignites">Dignités</a><a href="/personnage?onglet=chroniques">Chroniques</a><a href="/jeu/rencontres">Rencontres et missions</a><a href="/jeu/correspondances">Correspondances</a><a href="/jeu/exploration?origine=personnage">Expéditions</a></div></Panel>}
  </div>
