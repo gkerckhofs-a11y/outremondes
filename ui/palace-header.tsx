@@ -19,7 +19,8 @@ export function WarNavigation({current}:{current:string}){
 }
 
 export function PalaceHeader({player,tab,path,query}:{player:PlayerContext;tab:string;path:string;query:{get:(key:string)=>string|null}}) {
-  const onTable=path==='/jeu/ma-maison'&&query.get('onglet')==='guerre'&&(!query.get('salon')||query.get('salon')==='table')&&query.get('cycle')===null
+  const inWarDeck = path === '/jeu/chroniques-militaires' || (path === '/jeu/ma-maison' &&
+    query.get('onglet') === 'guerre' && (warRoom(path,query) !== 'table' || !query.get('cycle')))
   const room=councilRoom(path,query),theme={'--palace-field':player.palaceField??'#25394c','--palace-trim':player.palaceTrim??'#bd9b64'} as CSSProperties
   return <section className="palace-header palace-v63" aria-label="Palais de la Maison" style={theme}>
     <div className="palace-identity">{player.arms && <img src={player.arms} alt={'Blason de la Maison '+player.houseName} width="46" height="55"/>}
@@ -27,7 +28,7 @@ export function PalaceHeader({player,tab,path,query}:{player:PlayerContext;tab:s
       <a className="palace-home-link" href={palaceHref('accueil')} aria-current={tab==='accueil'?'page':undefined}>Accueil du palais</a>
     </div>
     <PalaceNavigation label="Dans ma Maison" current={tab} items={palaceTabs.map(([id,label])=>({id,label,href:palaceHref(id)}))}/>
-    {tab==='guerre' && !onTable && <WarNavigation current={warRoom(path,query)}/>}
+    {tab==='guerre' && !inWarDeck && <WarNavigation current={warRoom(path,query)}/>}
     {tab==='conseil' && <PalaceNavigation level={3} label="Salles du Conseil" current={room} items={councilRooms.map(([id,label])=>({id,label,href:councilHref(id)}))}/>}
     {tab==='intendance' && <PalaceNavigation level={3} label="Dans l’intendance" current={stewardshipRoom(path,query)} items={stewardshipRooms.filter(([id])=>player.pilot||['synthese','tresorerie','journal'].includes(id)).map(([id,label,href])=>({id,label,href}))}/>}
     {tab==='domaines' && <PalaceNavigation level={3} label="Domaines de la Maison" current={domainRoom(query)} items={domainRooms.map(([id,label,href])=>({id,label,href}))}/>}

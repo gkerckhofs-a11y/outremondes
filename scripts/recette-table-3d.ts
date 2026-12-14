@@ -104,6 +104,27 @@ async function headquarters(page: Page) {
   console.log('Retour depuis l’état-major vers la légion d’Ilyne et la flottille en orbite de Meros vérifié.')
 }
 
+async function checkRooms(page: Page) {
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:width===390?844:940})
+    for (const [id,label,href] of warRooms) {
+      await page.goto(href)
+      const deck = page.locator('.war-deck')
+      await check(deck.locator('.war-cycle-briefing h1')).toHaveText(label)
+      await check(page.locator('.war-navigation')).toHaveCount(1)
+      if (width===390) await deck.locator('.palace-mobile-nav summary').click()
+      const menu = page.getByRole('navigation',{name:'Salle de guerre',exact:true})
+      await check(menu.getByRole('link')).toHaveCount(warRooms.length)
+      await check(menu.locator('[aria-current="location"]')).toHaveAttribute('href',href)
+      if (width===390) await deck.locator('.palace-mobile-nav summary').click()
+      await deck.scrollIntoViewIfNeeded()
+      await snapshot(page,'onglet-'+width+'-'+id)
+    }
+  }
+  await page.setViewportSize({width:1440,height:940})
+  console.log('Sept onglets vérifiés sur ordinateur et mobile.')
+}
+
 async function command(page: Page) {
   await page.goto(table)
   const navigation = page.locator('.war-deck').getByRole('navigation', { name:'Salle de guerre', exact:true })
@@ -290,6 +311,7 @@ try {
   await expect.poll(async () => { try { return (await fetch(base+'/connexion')).ok } catch { return false } }, {timeout:30000}).toBe(true)
   browser = await chromium.launch({executablePath,args:['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
   const page = await open(actors.lord.id)
+  await checkRooms(page)
   await headquarters(page)
   await command(page)
   await training(page)

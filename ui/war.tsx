@@ -52,7 +52,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
   const commands=!section||section==='ordres',identity=!section||section==='etat-major',maintenance=!section||section==='logistique'
   const content=<>
     {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href={warHref()}>Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
-    <p className="notice">{cycle ? <>Campagne terrestre · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'Le premier cycle n’est pas encore ouvert.'}</p>
+    {!embedded && <p className="notice">{cycle ? <>Campagne terrestre · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'Le premier cycle n’est pas encore ouvert.'}</p>}
     {section!=='rapports' && <section id="armees"><Panel title={commands?'Ordres des légions':maintenance?'Entretien des légions':'Formations terrestres'}>
       {commands&&cycle?.trading && warrant && <MobilisationPrices/>}
       {warrant && <p>{warrant.decision} · Enveloppe des opérations de ce cycle <b>{warrant.credits} crédits</b>.</p>}
