@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {comptoirArt,comptoirIllustration,comptoirModelIllustration,imperialShops,imperialShopFor,foundingStock,eligibleFoundingStock} from '../lib/comptoirs-rules'
+import {storefrontOffers,comptoirArt,comptoirIllustration,comptoirModelIllustration,imperialShops,imperialShopFor,foundingStock,eligibleFoundingStock} from '../lib/comptoirs-rules'
 import {comptoirCatalogue,comptoirRecipes,modelId,recipeId,forbiddenOrdinaryModel,totalPrice,restoredHealth,recipeCost} from '../lib/comptoirs-rules'
 test('Catalogue V6 : 50 identifiants stables, 23 composants, 27 fabrications',()=>{
  assert.equal(comptoirCatalogue.length,50)
@@ -73,4 +73,17 @@ test('Approvisionnement initial uniquement pour les lignes jamais gérées, sans
  const pristine={revision:1,stock:0,selling:false,price:5}
  assert.equal(eligibleFoundingStock(pristine,5),true)
  for(const row of [{...pristine,revision:2},{...pristine,stock:1},{...pristine,selling:true},{...pristine,price:6}])assert.equal(eligibleFoundingStock(row,5),false)
+})
+
+test('Les vitrines et les liens directs se limitent aux offres publiées, ouvertes et en stock',()=>{
+ const line=(number:number)=>({number,model:modelId(number),stock:1,selling:true,price:8,published:true,version:1,revision:2,illustration:null})
+ const available=storefrontOffers([
+  line(1),{...line(2),stock:0},{...line(3),selling:false},{...line(4),published:false},
+  {...line(5),model:modelId(4)},line(6),line(26),line(27),line(50),line(99),
+ ])
+ assert.deepEqual(available.map(o=>o.item.number),[1])
+ assert.equal(available[0].shop,imperialShopFor(1))
+ assert.equal(available[0].stock.price,8)
+ assert.equal(storefrontOffers(foundingStock.map(c=>line(c.number))).length,40)
+ assert.deepEqual(storefrontOffers([]),[])
 })

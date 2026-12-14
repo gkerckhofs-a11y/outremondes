@@ -107,7 +107,7 @@ export async function Career({ a }: { a: Actor }) {
 }
 export function CourtHub() {
   return <Page title="Vie impériale" intro="Institutions, décisions, rencontres et vie des mondes : choisissez une rubrique." cover={courtArt.accueil}>
-    {comptoirEnabled()&&<Panel title="Les Comptoirs de l’Imperium"><p>Marchandises, savoirs, commandes et échanges entre personnages.</p><a className="button" href={comptoirPath}>Entrer aux Comptoirs</a></Panel>}
+    {comptoirEnabled()&&<Panel title="Boutiques de l’Imperium"><p>Choisissez une enseigne pour découvrir les marchandises en stock et les acheter avec vos crédits.</p><a className="button" href={comptoirPath}>Toutes les boutiques</a></Panel>}
     <div className="section-collections">
       {courtCollections.map(collection=>{
         const tab=courtTabs.find(t=>t.id===collection.id)!

@@ -8,7 +8,7 @@ import {requireIndividualModule,individualModule} from './individual-modules'
 import {consumeComptoirPreparation,listPossessions,mintComptoirPurchase} from './possessions'
 import {settleNexus,vital} from './nexus'
 import {nexusEnabled} from './nexus-rules'
-import {comptoirCatalogue,comptoirRecipes,comptoirEnabled,comptoirProductionEnabled,itemByNumber,itemByModel,modelId,recipeId,totalPrice,restoredHealth,comptoirIllustration,foundingStock,eligibleFoundingStock} from './comptoirs-rules'
+import {comptoirCatalogue,comptoirRecipes,comptoirEnabled,comptoirProductionEnabled,itemByNumber,itemByModel,modelId,recipeId,totalPrice,restoredHealth,comptoirIllustration,foundingStock,eligibleFoundingStock,storefrontOffers,type ShopStock} from './comptoirs-rules'
 import {visitor} from './professional'
 const uuidPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const uuid=(x:string)=>{requireThat(uuidPattern.test(x||''),'comptoir-ref','Référence invalide.');return x.toLowerCase()}
@@ -195,7 +195,7 @@ export async function comptoirDesk(db:Db,a:Actor){
  const p=await visitor(db,a)
  requireThat(await accountLegalStatus(db,a.id)==='admis','comptoir-personnage','Compte non admissible.')
  const [stock,credits,receipts,items,known,used,apothecary,active,hp]=await Promise.all([
-  rows(db,'SELECT r.*,v.name,v.description,v.illustration,v.rarity FROM comptoir_v60_refs r JOIN possession_model_versions v ON (r.model,r.version)=(v.model,v.version) ORDER BY r.number'),
+  rows<ShopStock>(db,'SELECT r.*,v.illustration,v.published_at IS NOT NULL AS published FROM comptoir_v60_refs r JOIN possession_model_versions v ON (r.model,r.version)=(v.model,v.version) ORDER BY r.number'),
   available(db,personalAccount(p.id),'C'),
   rows(db,'SELECT * FROM comptoir_v60_receipts WHERE buyer=$1 ORDER BY created_at DESC LIMIT 50',[p.id]),
   listPossessions(db,p.id),
@@ -206,7 +206,7 @@ export async function comptoirDesk(db:Db,a:Actor){
   one(db,'SELECT hp FROM nexus_vitals WHERE person=$1',[p.id])
  ])
  const production=comptoirProductionEnabled()&&await auraEnabled(db)
- return {p,stock,credits,receipts,items,known:known.map(x=>String(x.recipe)),used:Number(used?.n??0),apothecary:!!apothecary,active:!!active,production,hp:Number(hp?.hp??3),health:nexusEnabled()&&await auraEnabled(db)}
+ return {p,offers:storefrontOffers(stock),catalogueReady:stock.length===comptoirCatalogue.length,credits,receipts,items,known:known.map(x=>String(x.recipe)),used:Number(used?.n??0),apothecary:!!apothecary,active:!!active,production,hp:Number(hp?.hp??3),health:nexusEnabled()&&await auraEnabled(db)}
 }
 export async function comptoirOfficeDesk(db:Db,a:Actor){
  await requireOpen(db);await permit(db,a,'régie')

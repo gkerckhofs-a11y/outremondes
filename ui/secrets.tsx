@@ -1,36 +1,30 @@
 import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
 import {randomUUID} from 'node:crypto'
-import {secretBannerArt,secretMerchantArt,secretObjectArt,secretShopArt} from '../lib/secrets-art'
-import {notFound} from 'next/navigation'
+import {secretBannerArt,secretObjectArt} from '../lib/secrets-art'
+import {notFound,redirect} from 'next/navigation'
+import {comptoirPath,secretShopsPath} from '../lib/comptoirs-rules'
 import {allowed,pool,one,type Actor} from '../lib/db'
 import {secretsDesk,secretsOfficeDesk,secretsOpen} from '../lib/secrets'
 import {coordinateString,secretsOfficePath,secretsPath} from '../lib/secrets-rules'
 import {Area,Btn,Empty,Form,Input,Panel,Page,Select,type Search,type R} from './shared'
 import type {ReactNode} from 'react'
-function ShopView({name}:{name:string}){const art=secretShopArt(name);return art?<img className="secrets-shop-art" src={art} alt={'Intérieur de '+name} width={1280} height={720} loading="lazy" decoding="async"/>:null}
-function MerchantView({name,location}:{name:string;location:string}){
- const art=secretMerchantArt(name)
- return <div className="secrets-merchant">
-  {art&&<img src={art} alt="" width={640} height={800} loading="lazy" decoding="async"/>}
-  <p>{name} · {location}</p>
- </div>
-}
-function CuriosityView({name,art}:{name:string;art?:string|null}){const src=art||secretObjectArt(name);return src?<img className="secrets-object-art" src={src} alt={name} width={1000} height={1000} loading="lazy" decoding="async"/>:<div className="secrets-art-placeholder" aria-label="Illustration à intégrer">✧</div>}
+export function CuriosityView({name,art}:{name:string;art?:string|null}){const src=art||secretObjectArt(name);return src?<img className="secrets-object-art" src={src} alt={name} width={1000} height={1000} loading="lazy" decoding="async"/>:<div className="secrets-art-placeholder" aria-label="Illustration à intégrer">✧</div>}
 const address=(r:R)=>coordinateString({sector:r.sector,bearing:r.bearing,resonance:r.resonance,orbit:r.orbit})
 const date=(v:Date|string)=>new Date(v).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
 export function SecretAction({op,staff=false,back,extra={},children,label,confirm=false}:{op:string;staff?:boolean;back?:string;extra?:Record<string,string|number>;children?:ReactNode;label:string;confirm?:boolean}){
  return <Form action="secrets-v61" back={back||(staff?secretsOfficePath:secretsPath)} values={{operation:op,reference:randomUUID(),...extra}}>{children}{confirm&&<label className="check"><input name="confirmation" value="oui" type="checkbox" required/>Je confirme cette opération.</label>}<Btn>{label}</Btn></Form>
 }
 const tabs=[['astrolabe','Astrolabe'],['echoppes','Échoppes'],['curiosites','Mes curiosités'],['carnet','Mon carnet'],['localisations','Mes localisations'],['transmissions','Commerce des informations'],['cercles','Cercles de recherche'],['expeditions','Expéditions'],['gazette','Gazette des curiosités']] as const
-const href=(view:string)=>secretsPath+'?vue='+view
+const href=(view:string)=>view==='echoppes'?secretShopsPath:secretsPath+'?vue='+view
 const proof=(label:string)=><label className="check"><input name="preuves" value="oui" type="checkbox" required/>{label}</label>
 export async function SecretsPage({a,q}:{a:Actor;q:Search}){
  const db=pool()
  if(!await secretsOpen(db))return <Page title="Les Secrets d’Outreciel"><Panel>Le registre est en préparation. Aucun secret n’est encore ouvert.</Panel></Page>
  if(!await one(db,'SELECT 1 FROM pro_players WHERE account=$1',[a.id]))return <Page title="Les Secrets d’Outreciel"><Panel>Un personnage actif est nécessaire pour accéder à son Astrolabe.</Panel></Page>
+ if(q.vue==='echoppes')redirect(secretShopsPath)
  const d=await secretsDesk(db,a),view=tabs.some(x=>x[0]===q.vue)?q.vue:'astrolabe'
  return <Page title="Les Secrets d’Outreciel" kicker="Les fragments du ciel oublié" intro="Nul ciel n’est éternellement silencieux.">
-  <nav className="subnav" aria-label="Les Secrets"><a href="/personnage?onglet=nexus">Mon Nexus</a>{tabs.map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}<a href="/jeu/comptoirs-imperium">Les Comptoirs</a></nav>
+  <nav className="subnav" aria-label="Les Secrets"><a href="/personnage?onglet=nexus">Mon Nexus</a>{tabs.map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}<a href={comptoirPath}>Toutes les boutiques</a></nav>
   {view==='astrolabe'&&<Panel title="L’Astrolabe · Identification stellaire">
     <p>Reconstituez les coordonnées. L’Astrolabe vérifie uniquement leur concordance complète. Gratuit, sans dépense d’Aura, sans obligation de posséder les objets.</p>
     <div className="secrets-terminal">
@@ -41,18 +35,6 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
     <p>Une concordance est inscrite dans votre registre privé. Elle ne donne aucun droit sur le monde, aucune récompense et aucune route ouverte.</p>
     <a href={href('localisations')}>Consulter mes localisations</a>
   </Panel>}
-  {view==='echoppes'&&<>
-    <Panel title="Les Échoppes de l’Imperium">
-     <img className="secrets-shop-art secrets-collection-art" src={secretBannerArt.secrets} alt="" width={1280} height={720} decoding="async"/>
-     <p>Des marchandises dont la valeur réelle demeure parfois inconnue. Les arrivages sont administrés par la Régie.</p><p><strong>{d.credits} C</strong> disponibles · Un exemplaire par référence et par arrivage, dans toutes les échoppes.</p>{!d.trading&&<p>Les achats ne sont pas ouverts pendant le cycle actuel.</p>}</Panel>
-    <div className="secrets-shops">{d.shops.map(s=><article key={s.id} className="panel"><ShopView name={s.name}/><h2>{s.name}</h2><MerchantView name={s.proprietor} location={s.location}/><p><em>« {s.motto} »</em></p><p>{s.biography}</p><p>{s.specialty}</p><hr/>
-      {!d.offers.some(o=>o.shop===s.id)&&<Empty>Aucune marchandise disponible actuellement.</Empty>}
-      {d.offers.filter(o=>o.shop===s.id).map(o=><div key={o.id} className="article">
-       <CuriosityView name={o.name} art={o.illustration}/>
-       <h3>{o.name} · {o.price} C</h3><p>{o.description}</p>{o.acquired?<p>Vous avez déjà acquis cette référence lors de cet arrivage.</p>:d.trading&&<SecretAction op="acheter" back={href('echoppes')} extra={{lot:o.id,prix:o.price}} confirm label={'Acheter pour '+o.price+' C'}/>}
-      </div>)}
-    </article>)}</div>
-  </>}
   {view==='curiosites'&&<Panel title="Mes curiosités"><p>Ces inscriptions sont privées. Vous pouvez les conserver dans votre carnet avant de céder votre objet.</p>{!d.items.length&&<Empty>Aucune curiosité accessible dans vos possessions.</Empty>}{d.items.map(i=><article key={i.item+'-'+i.clue+'-'+i.version} className="article"><h3>{i.name}</h3><CuriosityView name={i.name} art={i.illustration}/><p><strong>{i.title}</strong></p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{i.body}</p><SecretAction op="transcrire" back={href('curiosites')} extra={{objet:i.item,indice:i.clue,version:i.version}} label="Conserver cette inscription"/></article>)}</Panel>}
   {view==='carnet'&&<>
     <Panel title="Mon carnet des secrets"><SecretAction op="noter" back={href('carnet')} label="Conserver la note"><Input name="titre" label="Titre" max={140} required/><Area name="texte" label="Note personnelle" rows={6} max={12000} required/></SecretAction></Panel>

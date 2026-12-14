@@ -15,13 +15,33 @@
 
 .comptoir-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .comptoir-shop-grid .comptoir-product{display:flex;flex-direction:column}
-.comptoir-shop-grid .comptoir-product>a:last-child{margin-top:auto}
+.comptoir-product .comptoir-entry{display:flex;flex-direction:column;flex:1;gap:.45rem;color:#17283d;text-decoration:none}
+.comptoir-entry :is(h3,p){margin:0}
+.comptoir-entry h3{margin-top:.25rem}
+.comptoir-entry .comptoir-meta{margin-top:auto;padding-top:.45rem}
+.comptoir-entry strong,.comptoir-product .comptoir-buy{color:#19385a;text-decoration:underline;text-underline-offset:.2em}
+.comptoir-shop-grid .comptoir-product:has(.comptoir-entry:is(:hover,:focus-visible)){background:#f6ecd7;border-color:#96733d}
+.comptoir-nav>strong{display:flex;align-items:center;margin-left:auto;padding:.45rem .8rem;color:#fff4d8;background:#24394b}
+.comptoir-services summary,.comptoir-shop-intro summary{cursor:pointer;color:#19385a;text-decoration:underline;text-underline-offset:.2em;padding:.35rem 0}
+.comptoir-shop-intro,.comptoir-collection{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.2rem;align-items:center;margin:0 0 1.2rem}
+.comptoir-collection{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+.comptoir-collection img{display:block;width:100%;height:auto;border-radius:4px}
+.comptoir-collection p,.comptoir-shop-intro p:first-child{margin-top:0}
+.comptoir-grid .comptoir-product{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.comptoir-grid .comptoir-product :is(.comptoir-buy,form){margin-top:auto}
+.comptoir-curiosities.comptoir-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.comptoir-curiosities .secrets-object-art{width:100%;margin:0}
+#echoppes,#imperiales{scroll-margin-top:5rem}
+@media(max-width:650px){
+ .comptoir-shop-intro,.comptoir-collection{grid-template-columns:minmax(0,1fr);gap:.8rem}
+ .comptoir-nav.subnav>a{flex:1 1 43%;text-align:center;padding:.4rem}
+ .comptoir-nav>strong{flex:1 1 100%;justify-content:center}
+ .comptoir-filter.form>*{width:100%;min-width:0}
+}
 @media(max-width:850px){.comptoir-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.comptoir-shop-grid{grid-template-columns:minmax(0,1fr)}}
 .comptoir-shop-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:linear-gradient(145deg,#102337,#294965);border:1px solid #b7a481}
 .comptoir-shop-art.comptoir-placeholder{display:flex}
-
-.comptoir-shop-banner{max-width:42rem;margin:0 auto 1rem}
 
 .comptoir-cart-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
 .comptoir-cart-actions .button{max-width:100%;white-space:normal}

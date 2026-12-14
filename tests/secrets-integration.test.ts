@@ -5,7 +5,7 @@ import {pool,one,transaction,type Fields} from '../lib/db'
 import {migrate} from '../lib/setup'
 import {configureIndividualModule,snapshotIndividualModules} from '../lib/individual-modules'
 import {available,personalAccount,post} from '../lib/economy-ledger'
-import {secretsAction,secretsDesk,secretsOfficeDesk} from '../lib/secrets'
+import {secretStorefront,secretsAction,secretsDesk,secretsOfficeDesk} from '../lib/secrets'
 import {researchDesk} from '../lib/secrets-social'
 import {possessionForOwner,reservePossession,transferPossession} from '../lib/possessions'
 import {prepareAtlasVisibility} from '../scripts/audit-atlas-v51'
@@ -47,6 +47,10 @@ test('Secrets : import privé, achats, copie, cercle, localisation et préflight
   await run(staff,{operation:'liberer-arrivage',arrivage:arrival.id})
   const desk=await secretsDesk(db,a)
   assert.equal(desk.offers.length,2)
+  assert.deepEqual(await secretStorefront(db,a),{shops:desk.shops,offers:desk.offers})
+  process.env.OUTRECIEL_SECRETS_V61='0'
+  assert.equal(await secretStorefront(db,a),null)
+  process.env.OUTRECIEL_SECRETS_V61='1'
   assert.ok(!JSON.stringify(desk).includes('TEXTE-PRIVE-RECETTE')&&!JSON.stringify(desk).includes('ZZ33')&&!JSON.stringify(desk).includes('test-object'))
   await assert.rejects(run(a,{operation:'acheter',lot:desk.offers[0].id,prix:'5',confirmation:'oui'}),/prix/)
   const buy={operation:'acheter',lot:desk.offers[0].id,prix:'4',confirmation:'oui'},receipt=randomUUID()
@@ -55,6 +59,10 @@ test('Secrets : import privé, achats, copie, cercle, localisation et préflight
   await assert.rejects(run(a,{...buy,lot:desk.offers[1].id}),/déjà acquis/)
   const after=await secretsDesk(db,a),i=after.items[0]
   assert.equal(i.body,'TEXTE-PRIVE-RECETTE')
+  const front=await secretStorefront(db,a)
+  assert.equal(front?.offers.length,1)
+  assert.ok(front?.offers[0].acquired)
+  assert.ok(!JSON.stringify(front).includes('TEXTE-PRIVE-RECETTE'))
   await assert.rejects(run(c,{operation:'transcrire',objet:i.item,indice:i.clue,version:String(i.version)}),/accessible/)
   await run(a,{operation:'transcrire',objet:i.item,indice:i.clue,version:String(i.version)})
   const note=(await secretsDesk(db,a)).notes[0]

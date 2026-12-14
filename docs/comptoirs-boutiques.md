@@ -1,4 +1,12 @@
-# Les six boutiques impériales — campagne de test V6.0
+# Boutiques de l’Imperium
+
+Depuis « Mon personnage », ouvrir « Boutiques de l’Imperium » (`/jeu/comptoirs-imperium`). La page regroupe les six boutiques impériales et, quand les Secrets sont ouverts au personnage, les dix échoppes de la collection. Le lien « Échoppes » de l’Astrolabe et l’ancienne adresse `/jeu/secrets?vue=echoppes` conduisent à la section `#echoppes`.
+
+Chaque enseigne présente ses propres offres. Le catalogue complet reste en Régie. Un article fermé, épuisé ou différé ne possède aucune fiche de vente accessible, même par QR. Une curiosité achetée se retrouve dans « Mes curiosités ». Les inscriptions privées ne sont jamais chargées par les boutiques.
+
+## Les six boutiques impériales
+
+Le premier approvisionnement représente 202 exemplaires répartis sur 40 références, soit 5,05 exemplaires par personnage pour un groupe de 40. C’est un stock commun, sans attribution individuelle. Les arrivages des Secrets ont leur propre limite par acheteur et leur propre suivi.
 
 Les boutiques sont des vitrines thématiques du Comptoir impérial, non des commerces de personnages. Les noms et leur répartition sont des créations proposées pour cette campagne, sans localisation canonique ajoutée. Pas de doublon de stock, de personnage fictif créé ni de trésorerie nouvelle. Les offres des négociants restent indépendantes.
 
