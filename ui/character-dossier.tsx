@@ -22,6 +22,8 @@ import { PublicProfileFacts, PublicProfileProvenance } from './public-profile-fa
 import { Empty, Emblem, LinkBtn, Panel, Portrait, type R, type Search } from './shared'
 import { Terminal } from './workspace'
 import { MonNexus } from './mon-nexus'
+import { secretsOpen } from '../lib/secrets'
+import { isResearchView, researchHome } from '../lib/secrets-navigation'
 import { SectionTabs } from './section-tabs'
 import { item, type NavItem } from '../lib/section-navigation'
 import { careerCurrent, careerServices } from '../lib/career-actions'
@@ -61,9 +63,12 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
   const job = catalogue.jobs.find(j => j.id === p.profession)
   let children: NavItem[] = [], selected = ''
   if(!archived && member) {
-    if(tab==='nexus' && compact && navigationPath==='/jeu/sante') {
-      children=[item('nexus','Mon Nexus',characterHref('nexus')),item('sante','Santé','/jeu/sante?origine=personnage')]
-      selected='sante'
+    if(tab==='nexus') {
+      children=[item('nexus','Tableau de bord',characterHref('nexus'))]
+      const privateResearch=navigationPath==='/jeu/secrets'&&isResearchView(navigationView)
+      if(privateResearch||await secretsOpen(db))children.push(item('recherches','Mes recherches',researchHome))
+      if(compact&&navigationPath==='/jeu/sante')children.push(item('sante','Santé','/jeu/sante?origine=personnage'))
+      selected=privateResearch?'recherches':navigationPath==='/jeu/sante'?'sante':'nexus'
     } else if(tab==='carriere') {
       children=pilot?[...careerServices]:[careerServices[0]]
       selected=careerCurrent(navigationPath,navigationView)
