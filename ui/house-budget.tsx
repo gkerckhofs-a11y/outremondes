@@ -70,6 +70,8 @@ export function HouseBudget({
           <dt>Trésorerie mobilisable</dt>
           <dd>{money(available)}</dd>
         </div>
+        <div><dt>Clôture estimée hors conditions</dt><dd>{money(closing)}</dd></div>
+        <div><dt>Cycle suivant estimé hors conditions</dt><dd>{money(following)}</dd></div>
       </dl>
       {(closing < 0 || following < 0) && (
         <p role="status">Les prévisions indiquent un risque de déficit.</p>
@@ -104,7 +106,7 @@ export function HouseBudget({
         Légende · Réalisé en aplat · Engagé ou prévu en hachures · Conditionnel
         en pointillés.
       </p>
-      <table className="house-budget-table">
+      <details className="record house-budget-details"><summary>Comparer les flux des deux cycles</summary><div className="palace-table-scroll" tabIndex={0} role="region" aria-label="Flux budgétaires par cycle"><table className="house-budget-table">
         <caption>Flux en crédits par cycle</caption>
         <thead>
           <tr>
@@ -150,7 +152,7 @@ export function HouseBudget({
             <td>{money(following + current.risk + next.risk)}</td>
           </tr>
         </tbody>
-      </table>
+      </table></div></details>
       <form method="get" action="/jeu/ma-maison" className="player-local">
         <input type="hidden" name="onglet" value="intendance" />
         <label>
@@ -206,7 +208,7 @@ export function HouseBudget({
           })}
         </details>
       ))}
-      <details className="record" open>
+      <details className="record">
         <summary>Hypothèses et postes à vérifier</summary>
         <ul>
           {uncovered.map((u) => (
