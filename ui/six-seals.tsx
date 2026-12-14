@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { ArchiveReadingResume } from './archive-reading-resume'
 import { notFound } from 'next/navigation'
 import { allowed, pool, type Actor } from '../lib/db'
 import { accountLegalStatus } from '../lib/legal-access'
@@ -6,7 +8,7 @@ import { Btn, Empty, Form, LinkBtn, Page, Panel, type Search } from './shared'
 
 // Restricted Markdown subset. React escapes text; no HTML, URLs, scripts, images,
 // includes, client-side search, or automatic publication of links.
-function SealProse({document,staff=false}:{document:SealText;staff?:boolean}) {
+function SealProse({document,staff=false,indexed=false}:{document:SealText;staff?:boolean;indexed?:boolean}) {
   const blocks=document.body.replace(/\r\n/g,'\n').split(/\n\s*\n/u)
   return <article className="six-seal-prose">
     {blocks.flatMap((block,index)=>{
@@ -14,11 +16,11 @@ function SealProse({document,staff=false}:{document:SealText;staff?:boolean}) {
       if(!lines.length)return []
       if(lines.every(l=>l.startsWith('- ')))return [<ul key={index}>{lines.map((l,i)=><li key={i}>{l.slice(2)}</li>)}</ul>]
       return lines.map((line,i)=>{
-        const key=index+'-'+i
+        const key=index+'-'+i,anchor=indexed?'sceau-'+key:undefined
         if(!staff&&/^\*{0,2}CONFIDENTIEL\s*[—·-]/u.test(line))return null
-        if(line.startsWith('### '))return <h4 key={key}>{line.slice(4)}</h4>
-        if(line.startsWith('## '))return <h3 key={key}>{line.slice(3)}</h3>
-        if(line.startsWith('# '))return <h2 key={key}>{line.slice(2)}</h2>
+        if(line.startsWith('### '))return <h4 key={key} id={anchor}>{line.slice(4)}</h4>
+        if(line.startsWith('## '))return <h3 key={key} id={anchor}>{line.slice(3)}</h3>
+        if(line.startsWith('# '))return <h2 key={key} id={anchor}>{line.slice(2)}</h2>
         if(line.startsWith('> '))return <blockquote key={key}>{line.slice(2)}</blockquote>
         if(/^\*\*[^*]+\*\*$/u.test(line))return <p key={key}><strong>{line.slice(2,-2)}</strong></p>
         if(/^\*[^*]+\*$/u.test(line))return <p key={key}><em>{line.slice(1,-1)}</em></p>
@@ -29,8 +31,16 @@ function SealProse({document,staff=false}:{document:SealText;staff?:boolean}) {
 }
 export async function HouseSeals({a}:{a:Actor}) {
   const document=await houseSeal(pool(),a)
+  const chapters=document?.body.replace(/\r\n/g,'\n').split(/\n\s*\n/u).flatMap((block,index)=>block.split('\n').filter(Boolean).flatMap((line,i)=>{
+    const heading=/^(#{1,3}) (.+)$/u.exec(line)
+    return heading?[{id:'sceau-'+index+'-'+i,title:heading[2],level:heading[1].length}]:[]
+  }))??[]
+  const storageId=document?createHash('sha256').update(a.id+':'+document.edition).digest('hex'):null
   return <Panel title="Sous le sceau de ma Maison">
-    {document?<><p className="notice">Archives réservées aux membres actifs de votre Maison.</p><SealProse document={document}/></>:
+    {document?<><div className="palace-archive-cover"><span aria-hidden="true">✦</span><small>LE LIVRE DES SIX SCEAUX</small><h3>{document.title}</h3><p>Archives réservées aux membres actifs de votre Maison.</p></div>
+      {storageId&&<ArchiveReadingResume storageId={storageId} anchors={chapters.map(c=>c.id)}/>}
+      {chapters.length>0&&<nav className="palace-archive-index" aria-label="Sommaire des archives"><h3>Table des matières</h3><ol>{chapters.map(c=><li key={c.id} data-level={c.level}><a href={'#'+c.id}>{c.title}</a></li>)}</ol></nav>}
+      <SealProse document={document} indexed/></>:
       <Empty>Aucune chronique de Maison n’a encore été confiée à votre bannière.</Empty>}
   </Panel>
 }
