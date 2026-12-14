@@ -545,11 +545,13 @@ export function WorldBrowser({
   local = false,
   context = '',
   narrative = false,
+  exploration = false,
 }: {
   items: MapItem[]
   local?: boolean
   context?: string
   narrative?: boolean
+  exploration?: boolean
 }) {
   const [term, set] = useAtlasView('recherche', ''),
     [profile, pick] = useAtlasView('profil', ''),
@@ -565,8 +567,8 @@ export function WorldBrowser({
       (!biome || w.biome === biome) &&
       (local || !sys || w.system === sys) &&
       (!banner || w.banner === banner) &&
-      (narrative || !status || w.status === status) &&
-      (narrative || !holder || w.houseName === holder) &&
+      (!exploration || narrative || !status || w.status === status) &&
+      (!exploration || narrative || !holder || w.houseName === holder) &&
       norm(
         [
           w.name,
@@ -574,7 +576,7 @@ export function WorldBrowser({
           w.system,
           w.profile,
           w.biome,
-          ...(narrative?[]:[w.houseName,w.resources,w.status]),
+          ...(!exploration||narrative?[]:[w.houseName,w.resources,w.status]),
           catalogue.houses.find((h) => h.id === w.banner)?.name,
         ].join(' '),
       ).includes(norm(term.trim())),
@@ -585,7 +587,7 @@ export function WorldBrowser({
       <div className="atlas-filters">
         <label>
           Rechercher un monde
-          <input type="search" value={term} placeholder={narrative?'Nom ou système':'Nom, système, ressource…'} onChange={(e) => set(e.target.value)} />
+          <input type="search" value={term} placeholder={exploration&&!narrative?'Nom, système, ressource…':'Nom ou système'} onChange={(e) => set(e.target.value)} />
         </label>
         <label>
           Bannière d’accueil
@@ -619,7 +621,7 @@ export function WorldBrowser({
               </select>
             </label>
           ))}
-        {!narrative&&<><label>Statut territorial<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tous les statuts</option>{[...new Set(items.map(w=>w.status).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label><label>Maison titulaire<select value={holder} onChange={e=>setHolder(e.target.value)}><option value="">Toutes les Maisons</option>{[...new Set(items.flatMap(w=>w.houseName?[w.houseName]:[]))].sort().map(v=><option key={v}>{v}</option>)}</select></label></>}
+        {exploration&&!narrative&&<><label>Statut territorial<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tous les statuts</option>{[...new Set(items.map(w=>w.status).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label><label>Maison titulaire<select value={holder} onChange={e=>setHolder(e.target.value)}><option value="">Toutes les Maisons</option>{[...new Set(items.flatMap(w=>w.houseName?[w.houseName]:[]))].sort().map(v=><option key={v}>{v}</option>)}</select></label></>}
         <button type="button" className="button secondary" onClick={()=>{set('');pick('');select('');system('');setBanner('');setStatus('');setHolder('')}}>Réinitialiser les filtres</button>
       </div>
       <p role="status">
@@ -645,7 +647,7 @@ export function WorldBrowser({
           </div>
         </MapWindow>
       )}
-      {!local && shown.length > 0 && <ul className={narrative?"world-directory":"world-directory atlas-catalogue-grid"}>
+      {!local && shown.length > 0 && <ul className={exploration&&!narrative?"world-directory atlas-catalogue-grid":"world-directory"}>
         {shown.map((w) => (
           <li key={w.id}>
             <a href={link(w.id)} className="world-catalogue-link">
@@ -653,8 +655,8 @@ export function WorldBrowser({
                 <span className="world-catalogue-thumb world-catalogue-empty" aria-label="Paysage non publié">Non illustré</span>}
               <span>{w.name}</span>
             </a>
-            <span>{[w.system,w.biome,w.profile,w.status].filter(Boolean).join(' · ')}</span>
-            {!narrative&&w.houseName&&<small>Maison titulaire : {w.houseName}</small>}
+            <span>{(exploration&&!narrative?[w.system,w.biome,w.profile,w.status]:[w.profile||w.system,w.status]).filter(Boolean).join(' · ')}</span>
+            {exploration&&!narrative&&w.houseName&&<small>Maison titulaire : {w.houseName}</small>}
           </li>
         ))}
       </ul>}
