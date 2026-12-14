@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { civilTravelDesk } from '../lib/civil-travel'
+import { redirect } from 'next/navigation'
+import { catalogue } from '../lib/catalogue'
+import { observatoryData } from '../lib/observatoire'
+import { Observatory } from './observatoire'
+import { civilTravelDesk, civilTravelPreview } from '../lib/civil-travel'
 import { pool, type Actor } from '../lib/db'
 import { systemById } from '../lib/gate-network'
 import { Btn, Empty, Form, LinkBtn, Page, Panel, Select, type Search } from './shared'
@@ -90,7 +94,30 @@ function FoundRoute({ route, destination, desk }: { route: Route; destination: s
   )
 }
 
+function TravelMapLink({ initial = false, selected }: { initial?: boolean; selected?: string }) {
+  const href = travelPath + '?vue=atlas' + (selected ? '&monde=' + encodeURIComponent(selected) : '')
+  return (
+    <a className="observatory-entry travel-map-entry" id="choose-in-atlas" href={href}>
+      <svg className="orbital-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="/icon.svg#rose" /></svg>
+      <span>
+        <strong>{initial ? 'Choisir mon monde de départ en 3D' : 'Choisir ma destination en 3D'}</strong>
+        {initial
+          ? 'Repérez votre monde dans l’Atlas. Vous confirmerez votre position au bureau des voyages.'
+          : 'Survolez les mondes et consultez les étapes, la durée et le prix du voyage avant de demander un devis.'}
+      </span>
+      <span className="enter">Ouvrir l’Atlas</span>
+    </a>
+  )
+}
+
 export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
+  if (q.vue === 'atlas') {
+    const db = pool()
+    const preview = await civilTravelPreview(db, a)
+    if (!preview) redirect(travelPath)
+    const data = await observatoryData(db)
+    return <Observatory signedIn voyages data={data} travel={preview} duchies={catalogue.houses.map(h => h.id)} />
+  }
   const desk = await civilTravelDesk(pool(), a, q.destination || undefined)
   if (!desk) return (
     <Page title="Voyages civils" kicker="Portes du Ciel">
@@ -100,6 +127,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
 
   const onWorld = desk.worlds.find((world) => world.id === desk.presence.world)
   const destination = desk.worlds.find((world) => world.id === q.destination && world.id !== desk.presence.world)
+  const departure = desk.presence.world ? undefined : desk.worlds.find(world => world.id === q.depart)
   const current = desk.journeys.find((voyage) => voyage.id === desk.presence.tripId && voyage.state === 'en cours')
   const history = desk.journeys.filter((voyage) => voyage.id !== current?.id)
   const worldOptions = desk.worlds
@@ -117,7 +145,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
       <p>Les itinéraires et tarifs proposés ici tiennent compte de votre position et des liaisons accessibles.</p>
 
       {(desk.corsairs||desk.corsairHistory) && <p><a href="/jeu/corsaires">Incidents et négociations de voyage</a></p>}
-      <Panel title={desk.presence.enRoute ? 'Voyage en cours' : 'Votre position'}>
+      <Panel id="position" title={desk.presence.enRoute ? 'Voyage en cours' : 'Votre position'}>
         {current ? <Ticket voyage={current} desk={desk} /> : desk.presence.enRoute ? (
           <p>Vous êtes en route.{desk.presence.arrivalAt && ' Arrivée prévue le ' + brusselsTime.format(new Date(desk.presence.arrivalAt)) + '.'}</p>
         ) : desk.presence.world ? (
@@ -134,10 +162,14 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
           </Form>
         )}
         {desk.canBook && !desk.presence.world && worldOptions.length > 0 && (
-          <Form action={crossingAction} back={travelPath} values={{ operation: 'se-localiser', cycle: desk.cycle }}>
-            <Select name="monde" label="Monde de départ" items={worldOptions} required />
-            <Btn>Indiquer mon monde de départ</Btn>
-          </Form>
+          <>
+            <TravelMapLink initial selected={departure?.id} />
+            <Form action={crossingAction} back={travelPath} values={{ operation: 'se-localiser', cycle: desk.cycle }}>
+              <Select name="monde" label="Monde de départ" value={departure?.id} items={worldOptions} required />
+              <p>Vous ne pouvez fixer votre première position qu’une seule fois.</p>
+              <Btn>Indiquer mon monde de départ</Btn>
+            </Form>
+          </>
         )}
         {desk.expeditionActive && <p>Terminez votre exploration avant de préparer un voyage.</p>}
         {!desk.enabled && <p>Les réservations de voyages civils sont fermées pour ce cycle.</p>}
@@ -145,6 +177,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
 
       {desk.canBook && desk.presence.world && !desk.presence.enRoute && (
         <Panel title="Préparer un voyage">
+          {worldOptions.length > 0 && onWorld && <TravelMapLink selected={destination?.id} />}
           {worldOptions.length ? (
             <form className="form" method="get" action={travelPath}>
               <Select name="destination" label="Destination" value={destination?.id} items={worldOptions} required />
@@ -152,7 +185,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
             </form>
           ) : <Empty>Aucune autre destination n’est accessible.</Empty>}
           {destination && (
-            <section>
+            <section id="itineraires">
               <h3>Itinéraires vers {destination.name}</h3>
               <p>Les tarifs ci-dessous couvrent le trajet complet, escales comprises.</p>
               {desk.routes.length ? (

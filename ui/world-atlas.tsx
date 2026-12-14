@@ -168,7 +168,9 @@ export async function Atlas({
         intro="Sous la garde des Passeurs, les Portes du Ciel ouvrent des chemins entre les étoiles. Leurs voies se parcourent dans les deux sens, reliant les peuples, les voyageurs et les destins de l’Imperium."
       >
         <AtlasTravel />
-        {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div>}
+        {account && <div className="atlas-route-intro"><p>Les liaisons ci-dessous décrivent le réseau répertorié. Leur accessibilité réelle et le prix du voyage sont vérifiés dans le bureau des voyages.</p><div className="actions">
+          {await individualModule(db, 'voyages') && <a className="button" href="/jeu/voyages?vue=atlas">Préparer un voyage en 3D</a>}
+          <a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div></div>}
         <AtlasResume className="network-back">← Revenir à l’Atlas</AtlasResume>
         <AtlasMap art={art} extended departure={departure} arrival={arrival} />
         <section className="system-branches" aria-labelledby="ramifications">
@@ -256,7 +258,7 @@ export async function Atlas({
             {account && <p>Contrôle du monde · {p.controller || 'Non consigné'}</p>}
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
             {account && p.status === 'Disponible' && <a href="/fondation">Fonder une Maison</a>}
-            {canPlanJourney && <p><a className="button" href={'/jeu/voyages?destination=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
+            {canPlanJourney && <p><a className="button" href={'/jeu/voyages?vue=atlas&monde=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
         {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}

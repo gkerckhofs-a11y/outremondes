@@ -40,6 +40,7 @@ export function PlayerFrame({
   const path = usePathname() || '/'
   const query = useSearchParams()
   const more = useRef<HTMLDialogElement>(null)
+  if (path === '/jeu/voyages' && query.getAll('vue').length === 1 && query.get('vue') === 'atlas') return <>{children}</>
   if (path === '/atlas' && atlasView(key => query.getAll(key).length === 1 ? query.get(key) : null) === 'observatoire') return <>{children}</>
   if (
     !player ||

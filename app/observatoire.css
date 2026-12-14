@@ -114,3 +114,5 @@ main.observatory-shell {
   color: white;
   background: #294257;
 }
+.travel-map-entry .enter { white-space: nowrap; }
+#position, #itineraires { scroll-margin-block-start: 6rem; }

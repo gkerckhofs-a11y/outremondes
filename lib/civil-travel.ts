@@ -234,7 +234,7 @@ export async function resolveCivilJourneys(db: Db, cycle: number | null) {
   return settled
 }
 
-export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
+async function travelContext(db: Db, a: Actor) {
   if (!await economyTest(db)) return null
   const p = await traveller(db, a.id), current = await latestCycle(db)
   if (!p || !current) return null
@@ -245,6 +245,35 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
   const canBook = Boolean(active && !presence.enRoute && !busy)
   const worlds = await knownWorlds(db)
   const origin = worlds.find(({ id }) => id === presence.world)
+  return { p, cycle, active, presence, busy, canBook, worlds, origin }
+}
+
+export type TravelPreview = {
+  origin: World | null
+  worlds: { id: string; routes: Omit<Route, 'key'>[] }[]
+}
+
+// Only the private planner gets a departure world and the currently offered
+// routes. Quotes, balances, payer IDs and booking history never enter the map.
+export async function civilTravelPreview(db: Db, a: Actor): Promise<TravelPreview | null> {
+  const ctx = await travelContext(db, a)
+  if (!ctx?.canBook || !ctx.active || (ctx.presence.world && !ctx.origin)) return null
+  const { origin, worlds } = ctx
+  const terms = civilTerms(ctx.active.parameters)
+  return {
+    origin: origin ?? null,
+    worlds: worlds.map(world => ({
+      id: world.id,
+      routes: origin ? routesBetween(origin, world, terms).map(({ systems, kind, minutes, fare }) =>
+        ({ systems, kind, minutes, fare })) : [],
+    })),
+  }
+}
+
+export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
+  const ctx = await travelContext(db, a)
+  if (!ctx) return null
+  const { p, cycle, active, presence, busy, canBook, worlds, origin } = ctx
   const target = worlds.find(({ id }) => id === destination)
   const liveRoutes = canBook && origin && target && active ? routesBetween(origin, target, civilTerms(active.parameters)) : []
   const finance = canBook && presence.world ? await payerChoices(db, a, p) : []

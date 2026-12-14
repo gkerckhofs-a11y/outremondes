@@ -151,6 +151,34 @@ a:hover {color:white}
 #stage:has(#scene:focus-visible) {outline:1px solid var(--gold);outline-offset:-4px}
 #light {margin-top:20px}
 @media(max-width:760px){#main.map #markers .node{font-size:14px}#story h1{padding-right:98px}#story{padding-top:25px}#mobileMoves{top:46px}}
+#travel-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px var(--pad);background:linear-gradient(115deg,#18364f,#0c2137);border-block:1px solid #d3b06b4d;color:#eef6ff}
+#travel-panel strong{font:600 clamp(21px,1.8vw,28px)/1.1 var(--serif);color:var(--gold)}
+#travel-panel p{margin-top:4px;line-height:1.3}
+#travel-panel .legend{color:#c6d6df;white-space:nowrap;font-size:15px}
+#route-office{flex-shrink:0}
+#route-preview{display:grid;gap:9px;padding:14px 16px;margin-bottom:16px;background:linear-gradient(115deg,#193449f5,#0b2031ed);border:1px solid #e8ca825e;border-left:3px solid #e8ca82;border-radius:4px;overflow-wrap:anywhere;line-height:1.3}
+#route-preview strong{font-weight:600;color:var(--gold)}
+#route-preview p{font-size:16px;color:#e5f0f7}
+#route-preview ul{display:grid;gap:7px;list-style:none;padding:0;margin:0}
+#route-preview li{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;color:#e5f0f7}
+#route-preview li+li{border-top:1px solid var(--fine);padding-top:7px}
+#route-preview b{font-weight:600;color:#fff4d8;white-space:nowrap}
+#route-offer{justify-self:start}
+.node.departure span,.chip.departure{background:#123a49;color:#c5f6ff;outline:1px solid #79ddf0;outline-offset:1px}
+.chip.departure{outline-offset:-2px;border-radius:6px}
+.node.departure span::before,.chip.departure span::before{content:"✦ ";color:#aff7ff}
+.node.unserved span::before,.chip.unserved span::before{content:"– ";color:#f4c38f}
+#travel-panel .departure{color:#c5f6ff}
+#travel-panel .legend:before{content:"– ";color:#f4c38f}
+@media(max-width:760px){
+  #travel-panel{display:grid;grid-template-columns:1fr auto;gap:5px 8px;padding-block:9px;font-size:14px}
+  #travel-panel strong{font-size:19px}
+  #travel-panel .legend{font-size:14px;grid-column:1}
+  #route-office{grid-column:2;grid-row:1 / span 2;padding-inline:8px;max-width:118px;text-align:center;font-size:14px}
+  #route-preview{padding:10px 12px}
+  #route-offer{justify-self:stretch}
+}
+
 `
 export const decor = /* html */ `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-mondes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4.6 9C-6 19 9 16 15 13S28 3 19 6"/></symbol>
@@ -178,6 +206,7 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 <span id="trail"></span>
 <a id="classique" class="btn" href="/atlas?vue=classique">Atlas classique</a>
 </nav>
+<aside id="travel-panel" aria-label="Préparer un voyage" hidden></aside>
 <div id="main">
 <div id="mapTitle" hidden><h1 id="mapName" tabindex="-1"></h1><p id="subtitle"></p></div>
 <div id="stage"><canvas id="scene" aria-label="Vue en trois dimensions"></canvas><div id="markers"></div>
@@ -185,6 +214,7 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 </div>
 <article id="story"><div class="kicker cap" id="kicker"></div>
 <h1 id="title" tabindex="-1" aria-live="polite"></h1><p id="bio"></p>
+<section id="route-preview" aria-label="Itinéraire du voyage" aria-live="polite" hidden></section>
 <div id="mobileMoves" style="display:none"><button class="circle prev" aria-label="Monde précédent"><svg><use href="#i-back"/></svg></button><button class="circle next" aria-label="Monde suivant"><svg><use href="#i-next"/></svg></button></div>
 <a id="crest" hidden></a><button id="picture" aria-label="Agrandir le paysage"><img alt="" id="surface"><span class="circle"><svg><use href="#i-open"/></svg></span></button>
 <p id="description"></p><div id="res" hidden><span class="cap">Ressources répertoriées</span><p></p></div>
