@@ -108,15 +108,17 @@ async function purchase(db:Db,a:Actor,f:Fields){
 // A basket is one ledger movement and one database transaction (the action route
 // serializes campaign writes). The immutable journal also serves as its replay key.
 async function purchaseCart(db:Db,a:Actor,f:Fields){
- const p=await participant(db,a),id=uuid(f.reference)
- requireThat(f.personnage===p.id,'comptoir-personnage','Le personnage actif a changé. Rechargez la boutique.')
+ const id=uuid(f.reference),person=uuid(f.personnage)
  requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’achat et son prix total.')
  const cart=parseComptoirCart(f.panier)
  requireThat(cart,'comptoir-panier','Panier invalide ou trop important (1 000 unités et 1 000 000 C au maximum).')
  const {lines,total}=cart,operation='comptoir-v60/panier/'+id,kind='comptoir-v60-achat'
- const detail={buyer:p.id,lines,total}
+ const detail={buyer:person,lines,total}
  const prior=await one(db,'SELECT kind=$2 AND actor=$3 AND detail=$4::jsonb AS same FROM eco_operations WHERE id=$1',[operation,kind,a.id,JSON.stringify(detail)])
  if(prior){requireThat(prior.same,'comptoir-ref','Cette référence appartient à un autre achat.');return}
+ await requireOpen(db)
+ const p=await participant(db,a)
+ requireThat(person===p.id,'comptoir-personnage','Le personnage actif a changé. Rechargez la boutique.')
  const {cycle}=await requireIndividualModule(db,'possessions')
  const offers=[]
  for(const line of lines){
@@ -176,13 +178,13 @@ async function starter(db:Db,a:Actor,f:Fields){
  await audit(db,a.id,'comptoir-initiation',id)
 }
 export async function comptoirAction(db:Db,a:Actor,f:Fields){
+ if(f.operation==='acheter-panier')return purchaseCart(db,a,f)
  await requireOpen(db)
  switch(f.operation){
  case 'importer':requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’import des modèles et plans.');return install(db,a)
  case 'stock':return setStock(db,a,f)
  case 'stock-fondateur':return stockFoundingShops(db,a,f)
  case 'acheter':return purchase(db,a,f)
- case 'acheter-panier':return purchaseCart(db,a,f)
  case 'utiliser':return heal(db,a,f)
  case 'initiation':return starter(db,a,f)
  default:requireThat(false,'comptoir-action','Action commerciale inconnue.')
