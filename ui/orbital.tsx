@@ -8,6 +8,7 @@ import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { activeMember, latestCycle } from '../lib/economy-ledger'
 import { commandRight, isLord, warMap } from '../lib/war-command'
 import { publicWorlds } from '../lib/atlas'
+import { mayReadStrength } from '../lib/war-visibility'
 import { adjacent, orbitId, orbitalCycle } from '../lib/war-orbit'
 import { systems, systemById } from '../lib/gate-network'
 import { Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
@@ -43,7 +44,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem}:{a:Ac
       const neighbours=next.map(s=>[s.id,s.name] as Choice)
       const units=right || (canSign && g.house===person.house) ? await rows(db,`SELECT u.id,c.version,c.release,c.priority FROM war_units u
         LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2 WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
-      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {g.size} {g.size===1?'escadre':'escadres'}</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
+      return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {mayReadStrength({projection:false,command:!!right,ownLord:canSign&&g.house===person.house})?g.size+' '+(g.size===1?'escadre':'escadres'):'Effectif non communiqué'}</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
         {sheet && <details className="record" open={sheet.draft}><summary>Préparer un ordre orbital</summary><OrbitalOrder sheet={sheet} back={back}/></details>}
         {right && cycle.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
         {cycle.trading && units.length>0 && canSign && g.house===person.house && <details><summary>Nom, commandement et entretien</summary>
