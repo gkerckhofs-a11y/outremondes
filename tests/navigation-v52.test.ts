@@ -13,11 +13,14 @@ function context(url:string, options=flags) {
   const plan=sectionNavigation(primary,pathname,searchParams,options)
   return [primary,plan?.current,plan?.subCurrent,plan] as const
 }
-test('V5.2 : six entrées principales, carte impériale et commandement distincts',()=>{
+test('V6.2 : six entrées principales, Atlas impérial et commandement distincts',()=>{
   assert.deepEqual(destinations.map(d=>d.id),['today','person','house','mail','court','books'])
-  assert.deepEqual(context('/carte?monde=ronce&palais=domaines').slice(0,3),['court','carte','situation'])
-  assert.deepEqual(context('/carte/manoeuvres').slice(0,3),['court','carte','manoeuvres'])
-  assert.deepEqual(context('/decouvrir/campagne-de-ronce').slice(0,3),['court','carte','exercice'])
+  assert.deepEqual(context('/atlas').slice(0,3),['court','atlas','carte'])
+  assert.deepEqual(context('/atlas/ronce?palais=domaines').slice(0,3),['court','atlas','mondes'])
+  assert.deepEqual(context('/atlas/reseau').slice(0,3),['court','atlas','voyages'])
+  assert.equal(context('/carte?monde=ronce&palais=domaines')[0],'house')
+  assert.equal(context('/carte/manoeuvres')[0],'house')
+  assert.equal(context('/decouvrir/campagne-de-ronce')[0],'house')
   for(const path of ['/jeu/table-de-guerre','/jeu/ma-maison?onglet=guerre','/jeu/armees','/jeu/flottilles'])
     assert.equal(context(path)[0],'house',path)
 })
@@ -42,8 +45,6 @@ test('V5.2 : les routes des Chambres, de la cour et des rencontres conservent le
 test('V5.2 : la Bibliothèque garde le contexte du catalogue aux ouvrages et à l’Oracle',()=>{
   for(const [path,tab,room] of [
     ['/bibliotheque/monde-9/p13','monde','livres'],
-    ['/atlas/ronce?palais=domaines','monde','atlas'],
-    ['/atlas/reseau','monde','reseau'],
     ['/regles/regles-i/p4','regles','guides'],
     ['/regles/numeros/103','regles','index'],
     ['/regles/lexique','regles','lexique'],
@@ -75,9 +76,10 @@ test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',(
   assert.deepEqual(context('/jeu/politique?vue=lettre').slice(0,2),['mail','historique'])
   assert.deepEqual(context('/jeu/correspondances?onglet=envoyees').slice(0,2),['mail','envoyees'])
   assert.deepEqual(context('/jeu/correspondances')[3]?.items.map(i=>i.id),['rediger','recues','envoyees','bloques'])
-  for(const path of ['/jeu/professions','/jeu/ateliers','/jeu/voyages','/jeu/exploration','/jeu/sante'])
+  for(const path of ['/jeu/professions','/jeu/ateliers','/jeu/sante'])
     assert.equal(context(path)[0],'person')
-  for(const url of ['/jeu/vie-imperiale','/bibliotheque','/jeu/correspondances','/jeu/oracle','/carte']) {
+  for(const [path,tab] of [['/jeu/voyages','voyages'],['/jeu/exploration','expeditions'],['/jeu/secrets','astrolabe']])assert.deepEqual(context(path).slice(0,3),['court','atlas',tab])
+  for(const url of ['/jeu/vie-imperiale','/bibliotheque','/jeu/correspondances','/jeu/oracle','/atlas']) {
     const plan=context(url)[3]!
     for(const entries of [plan.items,plan.subItems||[]]) {
       assert.equal(new Set(entries.map(t=>t.id)).size,entries.length)
