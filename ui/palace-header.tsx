@@ -1,17 +1,30 @@
-import { councilHref, councilRoom, councilRooms, palaceHref, palaceTabs, warRoom, warRooms } from '../lib/palace-routes'
+import { administrationHref, administrationRoom, administrationRooms, councilHref, councilRoom, councilRooms, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
 import type { PlayerContext } from './player-frame'
 import { SectionTabs } from './section-tabs'
-import { item } from '../lib/section-navigation'
+import type { NavItem } from '../lib/section-navigation'
+import type { CSSProperties } from 'react'
+
+function PalaceNavigation({items,current,label,level=2}:{items:readonly NavItem[];current:string;label:string;level?:2|3}){
+  const selected=items.find(i=>i.id===current)?.label
+  return <div className={'palace-navigation palace-navigation-'+level}>
+    <div className="palace-desktop-nav"><SectionTabs className={level===2?'palace-tabs':'palace-rooms'} items={items} current={current} label={label} level={level} activeKind="location"/></div>
+    <details className="palace-mobile-nav" key={label+current}>
+      <summary><span><small>{level===2?'ESPACES DU PALAIS':'DANS CET ESPACE'}</small><strong>{selected??'Choisir une rubrique'}</strong></span><span aria-hidden="true">⌄</span></summary>
+      <SectionTabs className={level===2?'palace-tabs':'palace-rooms'} items={items} current={current} label={label} level={level} activeKind="location"/>
+    </details>
+  </div>
+}
 export function PalaceHeader({player,tab,path,query}:{player:PlayerContext;tab:string;path:string;query:{get:(key:string)=>string|null}}) {
-  const room=councilRoom(path,query)
-  return <section className="palace-header" aria-label="Palais de la Maison">
+  const room=councilRoom(path,query),theme={'--palace-field':player.palaceField??'#25394c','--palace-trim':player.palaceTrim??'#bd9b64'} as CSSProperties
+  return <section className="palace-header palace-v63" aria-label="Palais de la Maison" style={theme}>
     <div className="palace-identity">{player.arms && <img src={player.arms} alt={'Blason de la Maison '+player.houseName} width="46" height="55"/>}
-      <div><small>Ma Maison</small><strong>{player.houseName}</strong>{player.motto && <span>{player.motto}</span>}</div>
+      <div><small>PALAIS SEIGNEURIAL</small><strong>{player.houseName}</strong>{player.motto && <span>{player.motto}</span>}</div>
+      <a className="palace-home-link" href={palaceHref('accueil')} aria-current={tab==='accueil'?'page':undefined}>Accueil du palais</a>
     </div>
-    <SectionTabs className="palace-tabs" label="Dans ma Maison" current={tab} activeKind="location"
-      items={palaceTabs.map(([id,label])=>({id,label,href:palaceHref(id)}))}/>
-    {tab==='guerre' && <SectionTabs className="palace-rooms" level={3} label="Salle de guerre" current={warRoom(path,query)} activeKind="location" items={warRooms.map(([id,label,href])=>({id,label,href}))}/>}
-    {tab==='conseil' && <SectionTabs className="palace-rooms" level={3} label="Salles du Conseil" current={room} activeKind="location" items={councilRooms.map(([id,label])=>({id,label,href:councilHref(id)}))}/>}
-    {tab==='intendance' && player.pilot && <SectionTabs level={3} label="Dans l’intendance" current={path==='/jeu/intendance'?'budget':path==='/jeu/fiscalite'?'fiscalite':path==='/jeu/comptoirs'?'comptoirs':path==='/jeu/convois'?'convois':'synthese'} items={[item('synthese','Synthèse',palaceHref('intendance')),item('budget','Comptes','/jeu/intendance'),item('fiscalite','Fiscalité','/jeu/fiscalite'),item('comptoirs','Comptoirs','/jeu/comptoirs'),item('convois','Convois','/jeu/convois')]}/>}
+    <PalaceNavigation label="Dans ma Maison" current={tab} items={palaceTabs.map(([id,label])=>({id,label,href:palaceHref(id)}))}/>
+    {tab==='guerre' && <PalaceNavigation level={3} label="Salle de guerre" current={warRoom(path,query)} items={warRooms.map(([id,label,href])=>({id,label,href}))}/>}
+    {tab==='conseil' && <PalaceNavigation level={3} label="Salles du Conseil" current={room} items={councilRooms.map(([id,label])=>({id,label,href:councilHref(id)}))}/>}
+    {tab==='intendance' && <PalaceNavigation level={3} label="Dans l’intendance" current={stewardshipRoom(path,query)} items={stewardshipRooms.filter(([id])=>player.pilot||['synthese','tresorerie','journal'].includes(id)).map(([id,label,href])=>({id,label,href}))}/>}
+    {tab==='compagnons' && <PalaceNavigation level={3} label="Administration de la Maison" current={administrationRoom(path,query)} items={administrationRooms.filter(([id])=>id!=='casting'||player.palaceCasting||query.get('salon')==='casting').map(([id,label])=>({id,label,href:administrationHref(id)}))}/>}
   </section>
 }
