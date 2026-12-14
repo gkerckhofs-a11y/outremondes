@@ -22,7 +22,7 @@
 .comptoir-entry strong,.comptoir-product .comptoir-buy{color:#19385a;text-decoration:underline;text-underline-offset:.2em}
 .comptoir-shop-grid .comptoir-product:has(.comptoir-entry:is(:hover,:focus-visible)){background:#f6ecd7;border-color:#96733d}
 .comptoir-nav>strong{display:flex;align-items:center;margin-left:auto;padding:.45rem .8rem;color:#fff4d8;background:#24394b}
-.comptoir-services summary,.comptoir-shop-intro summary,.comptoir-quantity summary{cursor:pointer;color:#19385a;text-decoration:underline;text-underline-offset:.2em;padding:.35rem 0}
+.comptoir-services summary,.comptoir-shop-intro summary{cursor:pointer;color:#19385a;text-decoration:underline;text-underline-offset:.2em;padding:.35rem 0}
 .comptoir-shop-intro,.comptoir-collection{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1.2rem;align-items:center;margin:0 0 1.2rem}
 .comptoir-collection{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
 .comptoir-collection img{display:block;width:100%;height:auto;border-radius:4px}
@@ -42,3 +42,13 @@
 @media(max-width:520px){.comptoir-shop-grid{grid-template-columns:minmax(0,1fr)}}
 .comptoir-shop-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:linear-gradient(145deg,#102337,#294965);border:1px solid #b7a481}
 .comptoir-shop-art.comptoir-placeholder{display:flex}
+
+.comptoir-cart-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}
+.comptoir-cart-actions .button{max-width:100%;white-space:normal}
+.comptoir-cart input[type=number],.comptoir-buy input[type=number]{width:7rem;max-width:100%}
+.comptoir-cart .comptoir-register li p{margin:.25rem 0}
+.comptoir-cart-notice:empty{display:none}
+.comptoir-cart-notice{margin:.75rem 0}
+.comptoir-product>.button{margin-top:.65rem;width:100%}
+.comptoir-buy .button:disabled,.comptoir-cart .button:disabled,.comptoir-product .button:disabled,.comptoir-cart-notice .button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:600px){.comptoir-cart .comptoir-register li{align-items:flex-start;flex-direction:column}.comptoir-cart-actions{max-width:100%}.comptoir-product>.button{padding:.45rem;overflow-wrap:anywhere}}

@@ -1,3 +1,4 @@
+import {ComptoirCartProvider,ComptoirCartLink,ComptoirCartNotice,ComptoirPurchase,ComptoirQuickAdd,ComptoirCartCheckout,type CartOffer} from './comptoirs-cart'
 import {secretsOpen,secretStorefront} from '../lib/secrets'
 import {secretsPath,secretsOfficePath} from '../lib/secrets-rules'
 import {secretBannerArt,secretMerchantArt,secretShopArt} from '../lib/secrets-art'
@@ -74,25 +75,33 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  const db=pool()
  if(!await comptoirAvailable(db))return <Page title="Les Comptoirs de l’Imperium"><Panel>Le nouveau comptoir est en préparation. La bourse stratégique et les échanges existants restent distincts.</Panel><p><a href="/jeu/possessions?vue=echanges">Marché des possessions</a> · <a href="/jeu/comptoirs">Bourse des matières</a></p></Page>
  const [d,secrets]=await Promise.all([comptoirDesk(db,a),secretStorefront(db,a)])
- const view=['savoirs','achats','soins'].includes(q.vue)?q.vue:'boutique'
+ const view=['savoirs','achats','soins','panier'].includes(q.vue)?q.vue:'boutique'
  const directory=view==='boutique'&&q.numero===undefined&&q.boutique===undefined&&q.echoppe===undefined
  const shop=imperialShop(q.boutique||''),echoppe=secrets?.shops.find(s=>s.id===q.echoppe)
  const offer=d.offers.find(o=>o.item.number===amount(q.numero)&&(!q.boutique||o.shop.id===q.boutique))
  const selected=offer?.item,stock=offer?.stock,selectedShop=offer?.shop
- const qty=amount(q.quantite)||1,query=(q.q||'').trim().toLocaleLowerCase('fr'),filter=q.categorie
+ const query=(q.q||'').trim().toLocaleLowerCase('fr'),filter=q.categorie
  const inShop=shop?d.offers.filter(o=>o.shop.id===shop.id):[]
  const visible=inShop.filter(({item})=>(!query||item.name.toLocaleLowerCase('fr').includes(query))&&(!filter||item.category===filter))
  const unavailable=view==='boutique'&&!directory&&(q.echoppe!==undefined
   ?!echoppe||q.boutique!==undefined||q.numero!==undefined
   :q.numero!==undefined?!offer:!shop)
- return <Page title="Boutiques de l’Imperium" kicker="Les richesses de la Concorde" intro="Commerce civil · Crédits RP uniquement">
+ const offers:CartOffer[]=d.offers.map(({item,shop,stock})=>({
+  number:item.number,name:item.name,shop:shop.name,price:stock.price,stock:stock.stock,
+  revision:stock.revision,version:stock.version,selling:stock.selling
+ }))
+ return <ComptoirCartProvider character={d.p.id} credits={d.credits} active={d.active&&d.hp>0} offers={offers}>
+ <Page title="Boutiques de l’Imperium" kicker="Les richesses de la Concorde" intro="Commerce civil · Crédits RP uniquement">
   <nav className="subnav comptoir-nav" aria-label="Boutiques">
    <a href={comptoirPath} aria-current={directory?'page':undefined}>Toutes les boutiques</a>
    {secrets&&<a href={secretShopsPath} aria-current={echoppe?'page':undefined}>Échoppes des Secrets</a>}
    <a href={comptoirPath+'?vue=achats'} aria-current={view==='achats'?'page':undefined}>Mes achats</a>
    {secrets&&<a href={secretsPath+'?vue=curiosites'}>Mes curiosités</a>}
+   <ComptoirCartLink current={view==='panier'}/>
    <strong>Ma bourse · {fmt(d.credits)} C</strong>
   </nav>
+  <ComptoirCartNotice/>
+  {view==='panier'&&<Panel title="Mon panier"><ComptoirCartCheckout/></Panel>}
   <details className="comptoir-services" open={view==='savoirs'||view==='soins'}>
    <summary>Marchés, savoirs et autres services</summary>
    <nav className="subnav" aria-label="Autres services">
@@ -109,13 +118,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
     <div className="comptoir-detail"><ItemArt item={selected} stock={stock}/><div>
      <p><a href={comptoirPath+'?boutique='+selectedShop.id}>{selectedShop.name}</a></p><p>{categoryName(selected.category)} · {selected.rarity}</p><p>{selected.effect}</p>{selected.provenance&&<p>Provenance proposée : {selected.provenance}</p>}
      <p><strong>{fmt(stock.price)} C</strong> · {stock.stock} en stock</p>
-     {d.active&&d.hp>0&&<>
-      {stock.stock>1&&<details className="comptoir-quantity"><summary>Changer la quantité</summary><form className="form" action={comptoirPath} method="get"><input type="hidden" name="numero" value={selected.number}/><label>Quantité<input name="quantite" type="number" min={1} max={Math.min(1000,stock.stock)} step={1} defaultValue={qty||1} required/></label><Btn>Actualiser le total</Btn></form></details>}
-      {qty>Math.min(1000,stock.stock)||stock.price*qty>1000000?<p>Quantité indisponible. <a href={comptoirPath+'?numero='+selected.number}>Revenir à un exemplaire</a></p>:<Form action="comptoirs-v60" back={comptoirPath+'?vue=achats'} values={values('acheter',{numero:selected.number,quantite:qty,prix:stock.price,revision:stock.revision,version:stock.version})}>
-       <h3>Confirmer l’achat</h3><p>{d.p.name} · {qty} × {selected.name} · <strong>{fmt(qty*stock.price)} C au total</strong></p>
-       {qty*stock.price<=d.credits?<>{confirm('Je confirme l’achat de '+qty+' exemplaire'+(qty>1?'s':'')+' pour '+fmt(qty*stock.price)+' C.')}<Btn>Acheter</Btn></>:<p>Crédits insuffisants.</p>}
-      </Form>}
-     </>}
+     <ComptoirPurchase key={selected.number} number={selected.number}/>
      <Qr number={selected.number}/><a href={comptoirPath+'?boutique='+selectedShop.id}>Retour à la boutique</a>
     </div></div>
   </Panel>}
@@ -152,6 +155,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
       <a href={comptoirPath+'?numero='+c.number}><ItemArt item={c} stock={s}/><h3>{c.name}</h3></a>
       <p className="comptoir-meta">{c.rarity}</p><p>{c.effect}</p><p><strong>{fmt(s.price)} C</strong> · {s.stock} en stock</p>
       <a className="comptoir-buy" href={comptoirPath+'?numero='+c.number}>{d.active&&d.hp>0?'Voir et acheter':'Consulter la fiche'}</a>
+      <ComptoirQuickAdd number={c.number}/>
      </article>)}</div>
     </>}
   </Panel>}
@@ -162,7 +166,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
     {!d.production&&<p>Production V6.0 fermée.</p>}<a href="/jeu/ateliers">Ouvrir mon atelier</a>
     {comptoirRecipes.map(r=>{const c=itemByNumber(r.output)!,known=d.known.includes(recipeId(r.output)),eligible=r.discipline==='artisanat'?d.p.profession==='INGENIEUR_ARTISAN':d.p.profession==='MEDECIN'&&d.apothecary;return <article key={r.output} className="article"><h3>{c.name}</h3><p>{r.ingredients.map(i=>i.units+' × '+itemByNumber(i.number)?.name).join(' · ')}</p><p>{r.aura} Aura · {r.quantity} unité(s) · {known?'Savoir acquis':r.starter?'Initiation proposée':'Transmission nécessaire'}</p>{d.production&&d.catalogueReady&&eligible&&r.starter&&!known&&d.used<2&&<Form action="comptoirs-v60" back={comptoirPath+'?vue=savoirs'} values={values('initiation',{numero:r.output})}><Btn>Choisir ce savoir gratuit</Btn></Form>}</article>})}
   </Panel>}
- </Page>
+ </Page></ComptoirCartProvider>
 }
 export async function ComptoirOffice({a,q}:{a:Actor;q:Search}){
  const db=pool()

@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {parseComptoirCart} from './comptoirs-cart-rules'
 import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {available,economyTest,personalAccount,post} from './economy-ledger'
 import {auraEnabled,ownAura} from './aura'
@@ -104,6 +105,47 @@ async function purchase(db:Db,a:Actor,f:Fields){
  await notify(db,a.id,'Achat enregistré : '+quantity+' × '+c.name+' pour '+total+' C. Retrouvez votre acquisition dans vos possessions.')
  await audit(db,a.id,'comptoir-achat',id,String(total)+' C')
 }
+// A basket is one ledger movement and one database transaction (the action route
+// serializes campaign writes). The immutable journal also serves as its replay key.
+async function purchaseCart(db:Db,a:Actor,f:Fields){
+ const id=uuid(f.reference),person=uuid(f.personnage)
+ requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’achat et son prix total.')
+ const cart=parseComptoirCart(f.panier)
+ requireThat(cart,'comptoir-panier','Panier invalide ou trop important (1 000 unités et 1 000 000 C au maximum).')
+ const {lines,total}=cart,operation='comptoir-v60/panier/'+id,kind='comptoir-v60-achat'
+ const detail={buyer:person,lines,total}
+ const prior=await one(db,'SELECT kind=$2 AND actor=$3 AND detail=$4::jsonb AS same FROM eco_operations WHERE id=$1',[operation,kind,a.id,JSON.stringify(detail)])
+ if(prior){requireThat(prior.same,'comptoir-ref','Cette référence appartient à un autre achat.');return}
+ await requireOpen(db)
+ const p=await participant(db,a)
+ requireThat(person===p.id,'comptoir-personnage','Le personnage actif a changé. Rechargez la boutique.')
+ const {cycle}=await requireIndividualModule(db,'possessions')
+ const offers=[]
+ for(const line of lines){
+  const c=itemByNumber(line.number)
+  requireThat(c&&!c.deferred&&!c.exceptional,'comptoir-objet','Un article du panier ne peut pas être acheté librement.')
+  const stock=await one(db,'SELECT * FROM comptoir_v60_refs WHERE number=$1 FOR UPDATE',[line.number])
+  requireThat(stock&&stock.selling&&stock.revision===line.revision&&stock.version===line.version&&stock.price===line.price&&stock.stock>=line.quantity,'comptoir-version','Offre modifiée, fermée ou épuisée : '+c.name+'. Aucun achat effectué. Rechargez et vérifiez le panier.')
+  offers.push({line,c,stock})
+ }
+ const wallet=personalAccount(p.id)
+ requireThat(await available(db,wallet,'C')>=total,'comptoir-solde','Crédits disponibles insuffisants pour l’ensemble du panier.')
+ await post(db,{id:operation,cycle,kind,actor:a.id,label:'Achat au Comptoir impérial (panier)',detail},[{asset:'C',units:total,from:wallet,to:'imperium:comptoirs'}])
+ for(const {line,c,stock} of offers){
+  const receipt=randomUUID(),items:string[]=[]
+  for(let n=0;n<(c.stackable?1:line.quantity);n++){
+   const item=randomUUID()
+   await mintComptoirPurchase(db,{id:item,model:stock.model,version:stock.version,person:p.id,quantity:c.stackable?line.quantity:1,purchase:receipt})
+   items.push(item)
+  }
+  await db.query('UPDATE comptoir_v60_refs SET stock=stock-$2,revision=revision+1 WHERE number=$1',[line.number,line.quantity])
+  await db.query('INSERT INTO comptoir_v60_receipts(id,buyer,account,reference,version,unit_price,quantity,revision,items) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[receipt,p.id,a.id,line.number,line.version,line.price,line.quantity,line.revision,items])
+  await audit(db,a.id,'comptoir-achat',receipt,String(line.price*line.quantity)+' C · panier '+id)
+ }
+ await notify(db,a.id,'Achat enregistré : '+cart.units+' unité(s), '+total+' C. Retrouvez vos acquisitions dans vos possessions.')
+ await audit(db,a.id,'comptoir-panier',id,String(total)+' C · '+lines.length+' référence(s)')
+}
+
 async function heal(db:Db,a:Actor,f:Fields){
  requireThat(nexusEnabled()&&await auraEnabled(db),'comptoir-sante','Le module de santé n’est pas actif.')
  const p=await participant(db,a),id=uuid(f.reference),item=uuid(f.objet)
@@ -136,6 +178,7 @@ async function starter(db:Db,a:Actor,f:Fields){
  await audit(db,a.id,'comptoir-initiation',id)
 }
 export async function comptoirAction(db:Db,a:Actor,f:Fields){
+ if(f.operation==='acheter-panier')return purchaseCart(db,a,f)
  await requireOpen(db)
  switch(f.operation){
  case 'importer':requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’import des modèles et plans.');return install(db,a)
