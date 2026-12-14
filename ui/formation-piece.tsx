@@ -25,15 +25,15 @@ function Hull({x,y,scale,tint}:{x:number;y:number;scale:number;tint:string}) {
     <path d="M-6 -1H5" stroke="#f8d699" strokeWidth="1.2"/>
   </g>
 }
-export function FormationPiece({kind,houseId,shield,size=1,x,y,width=42,height=36}:{
+export function FormationPiece({kind,houseId,shield,size,x,y,width=42,height=36}:{
   kind:'legion'|'flotte';houseId:string;shield?:string|null;size?:number;x?:number;y?:number;width?:number;height?:number
 }) {
   const tint=houseTint(houseId)
   return <svg className={'formation-piece '+kind} aria-hidden="true" focusable="false" x={x} y={y} width={width} height={height} viewBox="0 0 48 38">
     {kind==='flotte'?<>
-      {size>=2 && <Hull x={32} y={27} scale={.65} tint={tint}/>}
-      {size>=3 && <Hull x={13} y={12} scale={.55} tint={tint}/>}
-      <Hull x={26} y={16} scale={1.04} tint={tint}/>
+      {(size??1)>=2 && <Hull x={32} y={27} scale={.65} tint={tint}/>}
+      {(size??1)>=3 && <Hull x={13} y={12} scale={.55} tint={tint}/>}
+      <Hull x={26} y={16} scale={1.04} tint={tint}/>{size===undefined&&<text x="40" y="12" textAnchor="middle" fill="#f3d09d" fontSize="12" fontWeight="bold">?</text>}
       {shield && <image href={shield} x="2" y="23" width="12" height="14"/>}
     </>:<>
       <path d="M7 34L34 34L32 36H6Z" fill="#111e2a" opacity=".8"/>
