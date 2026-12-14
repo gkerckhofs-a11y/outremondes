@@ -34,3 +34,32 @@
 @media(max-width:950px){.stellar-explorer{grid-template-columns:minmax(0,1.5fr) minmax(13rem,1fr)}}
 @media(max-width:980px){.stellar-explorer{grid-template-columns:minmax(0,1fr)}.stellar-system-list{grid-template-columns:repeat(2,minmax(0,1fr))}.stellar-system-list button{flex-wrap:wrap;gap:.15rem}.stellar-chart .atlas-map{width:100%}.atlas-route-intro>.button{width:100%}}
 @media(max-width:380px){.stellar-system-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Planche orbitale : image entière, sans masque elliptique ni déformation.
+   Les légendes ont leur propre surface opaque, jamais le ciel comme fond. */
+.local-chart.atlas-orbital-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.75rem;align-items:stretch;background:#122231;padding:clamp(.65rem,2vw,1.1rem)}
+.atlas-orbital-gallery .local-star{grid-column:1/-1;color:#ffedc7;background:#1f3548;border:1px solid #8e7854;border-radius:.3rem;padding:.65rem;overflow-wrap:anywhere}
+.local-chart.atlas-orbital-gallery>a{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:.45rem;min-width:0;padding:.6rem;background:#1c3041;border:1px solid #917951;border-radius:.4rem;color:#fff4db;text-decoration:none;line-height:1.35}
+.local-chart.atlas-orbital-gallery>a:hover{background:#294257;border-color:#e4c28a}
+.local-chart.atlas-orbital-gallery>a:focus-visible{outline:3px solid #ffe6ad;outline-offset:2px}
+.local-chart.atlas-orbital-gallery .atlas-world-name{font:600 clamp(1.05rem,2vw,1.4rem)/1.2 var(--serif,Georgia);color:#fff3db;overflow-wrap:anywhere}
+.local-chart.atlas-orbital-gallery small{color:#e1e9ed;font-size:.86rem;line-height:1.35;overflow-wrap:anywhere}
+.atlas-world-visual{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;width:100%;min-width:0;aspect-ratio:4/3;background:#101e2b;border:1px solid #9a8561;border-radius:.25rem;box-sizing:border-box}
+.atlas-world-visual>img,.local-chart.atlas-orbital-gallery .atlas-world-visual>img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center;border-radius:0;background:#101e2b}
+.atlas-world-visual.is-surface>img,.local-chart.atlas-orbital-gallery .atlas-world-visual.is-surface>img{object-fit:cover}
+.atlas-world-visual .atlas-world-visual-label,.world-directory .world-catalogue-link .atlas-world-visual .atlas-world-visual-label{display:block;padding:.3rem .4rem;color:#f6e8cd;background:#263a4b;font:600 .75rem/1.3 var(--sans,Arial);text-align:center;overflow-wrap:anywhere}
+.atlas-world-visual .atlas-world-empty-mark,.world-directory .atlas-world-visual .atlas-world-empty-mark{display:grid;place-items:center;color:#e5c996;font:400 2.4rem/1 Georgia}
+.world-directory.atlas-catalogue-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr))}
+.world-directory.atlas-catalogue-grid li{background:#faf4e9;color:#344156}
+.world-directory.atlas-catalogue-grid .world-catalogue-link{display:flex;flex-direction:column;align-items:stretch;gap:.4rem}
+.world-directory.atlas-catalogue-grid .atlas-world-name{color:#263b51;font:600 1.3rem/1.2 var(--serif,Georgia)}
+.world-directory.atlas-catalogue-grid .atlas-world-facts,.world-directory.atlas-catalogue-grid li>small{color:#544b3f;font-size:.88rem;line-height:1.4}
+.atlas-related-orbit{object-fit:contain;background:#101e2b;border-radius:.25rem}
+.stellar-directory :is(a,button):focus-visible{outline:2px solid #70481d;outline-offset:3px}
+.stellar-directory .stellar-system-list button{color:#263b51}
+@media(max-width:520px){
+ .local-chart.atlas-orbital-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+ .local-chart.atlas-orbital-gallery>a{padding:.35rem}
+ .atlas-world-visual .atlas-world-visual-label,.world-directory .world-catalogue-link .atlas-world-visual .atlas-world-visual-label{font-size:.72rem}
+}
+@media(max-width:320px){.local-chart.atlas-orbital-gallery{grid-template-columns:minmax(0,1fr)}}
