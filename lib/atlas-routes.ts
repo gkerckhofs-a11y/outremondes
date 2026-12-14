@@ -1,3 +1,4 @@
+import { isResearchView } from './secrets-navigation'
 // Navigation only: all existing operation routes keep their server-side guards.
 export const atlasHome='/atlas'
 export const atlasTabs=[
@@ -14,7 +15,7 @@ export function atlasSection(path:string,view?:string|null):AtlasTab|undefined{
  if(path==='/atlas/reseau'||path==='/jeu/voyages')return 'voyages'
  if(path==='/atlas/systemes'||path.startsWith('/atlas/systemes/'))return 'carte'
  if(path.startsWith('/atlas/'))return 'mondes'
- if(path==='/jeu/secrets'&&view!=='echoppes')return view==='expeditions'?'expeditions':'astrolabe'
+ if(path==='/jeu/secrets'&&view!=='echoppes'&&!isResearchView(view))return view==='expeditions'?'expeditions':'astrolabe'
  if(path==='/jeu/exploration'||path==='/jeu/professions'&&view==='expeditions')return 'expeditions'
 }
 export function atlasWarHref(system?:string,world?:string){
