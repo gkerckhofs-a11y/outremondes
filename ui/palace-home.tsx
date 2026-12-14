@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { one, rows, pool, type Actor } from '../lib/db'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { member } from '../lib/politics'
@@ -31,7 +32,7 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
  ])
  const rankName=rank?.rank&&['LORD','BARON','COMTE','COMTE_ELECTEUR','DUC'].includes(rank.rank)?rankLabel(rank.rank):undefined
  return <Page title="Accueil du palais" kicker={'Maison '+h.name} intro="Sous une même bannière, chacun contribue à la destinée de sa Maison.">
-  <section className="palace-hero"><div className="palace-hero-art">{room?.art&&<img src={room.art} alt="" decoding="async"/>}</div>
+  <section className="palace-hero" style={{'--palace-field':room?.field??'#25394c','--palace-trim':room?.trim??'#bd9b64'} as CSSProperties}><div className="palace-hero-art">{room?.art&&<img src={room.art} alt="" decoding="async"/>}</div>
     <div className="palace-hero-identity"><Emblem id={h.id} name={h.name} image={h.image} large/><div><small>VOTRE MAISON</small><h2>{h.name}</h2>{h.motto&&<p>« {h.motto} »</p>}</div></div>
     <dl className="palace-hero-facts"><div><dt>Rang reconnu</dt><dd>{rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné')}</dd></div><div><dt>Titulaire</dt><dd>{leader?.name??'Non renseigné'}</dd></div><div><dt>Fief ancestral</dt><dd>{home?.name??'En attente d’investiture'}</dd></div><div><dt>Membres actifs</dt><dd>{members?.n??0}</dd></div></dl>
   </section>
