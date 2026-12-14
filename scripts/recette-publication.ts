@@ -38,7 +38,7 @@ async function verifierAtlas(page: Page, base: string, id: string, nom: string) 
     expect(r.headers().location).toContain('/connexion')
     return
   }
-  await page.getByRole('link', { name: 'Situer ' + nom + ' sur la carte de guerre' }).click()
+  await page.getByRole('link', { name: 'Situer ' + nom + ' dans la Salle de guerre' }).click()
   expect(new URL(page.url()).searchParams.get('monde')).toBe(id)
   await expect(page.getByRole('heading', { name: nom, level: 2 })).toBeVisible()
   await expect(page.getByText(description, { exact: true })).toBeVisible()
