@@ -24,3 +24,9 @@ Cette refonte prolonge l’Atlas et la Salle de guerre (PR 105 et 106). Les huit
 
 ## Limites de cette tranche
 Les illustrations et livrées existantes sont réutilisées. Le tableau de bord n’introduit pas de nouveau moteur de tâches. Le casting conserve le formulaire d’attribution existant. Les filtres de domaines portent sur le nom, le système et le statut ; les filtres détaillés par production et infrastructure sont à compléter. Le repère des archives reste dans la session du navigateur, sans stockage du texte privé. Aucune validation visuelle en session de production n’est revendiquée. Les tests ajoutés doivent être exécutés par la CI.
+
+## Complément — Atlas et revendications territoriales
+- Ma Maison > Domaines > Revendications territoriales : consultation des déclarations publiées, actes du titulaire selon les droits existants, retours de formulaires vers le palais. Les cibles confidentielles restent filtrées par les conditions existantes. Le bureau des Explorateurs ne conserve qu'un raccourci.
+- Atlas : déclarations publiques sur les fiches des mondes et dans le registre des découvertes. Les introductions RP des cartes, du catalogue, des voyages et des découvertes ne contiennent plus de décompte de mondes. Les chiffres des résultats filtrés restent dynamiques.
+- Les galeries présentent en priorité les planches orbitales homologuées, avec leurs proportions originales. En l’absence de planche publiée, une vue de surface explicitement légendée ou un emplacement neutre. Les vignettes réduites utilisent les mêmes contrôles de publication. Les textes sont sur des fonds opaques contrastés.
+- Recette ajoutée pour la navigation, la présence de l’introduction RP, le rendu des planches et la confidentialité des vignettes. Le nombre de planches orbitales effectivement publiées et le rendu visuel en production restent à vérifier.
