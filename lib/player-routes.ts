@@ -1,3 +1,4 @@
+import { atlasSection } from './atlas-routes'
 import { characterContext } from './character-routes'
 
 export const destinations = [
@@ -46,6 +47,7 @@ export const destinations = [
 ] as const
 
 export function playerSection(path: string, view: string | null, ownHouse: string, origin?: string | null) {
+  if (atlasSection(path, view)) return 'court'
   if (characterContext(path, view, origin)) return 'person'
   const [, root, sub, child] = path.split('/')
   if (root === 'jeu') {
@@ -90,7 +92,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
   if (root === 'maisons' || root === 'casting') return 'court'
   if (['recrutement', 'fondation'].includes(root)) return 'house'
   if (['institutions', 'gazette', 'actualite'].includes(root)) return 'court'
-  if (root === 'carte' || root === 'decouvrir' && sub === 'campagne-de-ronce') return 'court'
+  if (root === 'carte' || root === 'decouvrir' && sub === 'campagne-de-ronce') return 'house'
   if (root === 'rencontres' || root === 'contact' && view === 'proposer') return 'court'
   if (['atlas', 'regles', 'bibliotheque'].includes(root)) return 'books'
   return 'off'
