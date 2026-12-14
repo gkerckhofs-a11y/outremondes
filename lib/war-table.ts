@@ -16,7 +16,8 @@ import candidateRoutes from '../data/etude-adjacences-v3.json'
 import { houseShield, publishedCampaigns } from './campaign-replay'
 
 export type CommandSheet = {cycle:number;army:string;house:string;mode:string;origin:string;sites:{id:string;name:string;holder:string;controller:string;fort:boolean}[];initial:Order;depot:string;revision:number;priority:number;draft?:boolean;v2:boolean;units:string[];loan:boolean}
-export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;description?:string;picture?:FormationImage;canCommission?:boolean;strength?:number;command?:boolean;sheet?:CommandSheet}
+export type DatedIntelligence={cycle:number;strength:number;world:string}
+export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;description?:string;picture?:FormationImage;canCommission?:boolean;strength?:number;command?:boolean;sheet?:CommandSheet;intelligence?:DatedIntelligence}
 export type TerritoryState = 'libre' | 'possession' | 'disputée' | 'inexplorée'
 export type Territory = {id:string;name:string;system:string;x:number;y:number;width:number;height:number;art:boolean;
   holder:string|null;holderName:string|null;shield:string|null;controller:string|null;occupierShield:string|null;occupied:boolean;
@@ -56,6 +57,13 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     LEFT JOIN war_commands cmd ON cmd.army=g.id AND cmd.cycle=$2 LEFT JOIN accounts officer ON officer.id=cmd.officer
     LEFT JOIN people p ON p.account=officer.id
     WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve' AND atlas_visible_v51(f.id))) ORDER BY f.system_name,f.id`,[ids,n,registry,projection,member?.house??null])
+  // Reports remain personal: the agent or an explicitly addressed recipient.
+  // Never publish the observed count as the current strength.
+  const reports=member&&!projection&&!staff?await rows<{army:string;cycle:number;strength:number;location:string}>(db,`SELECT DISTINCT ON (i.army) i.army,i.cycle,i.strength,i.location
+    FROM war_intelligence i WHERE i.task='observer' AND i.strength IS NOT NULL AND i.location=ANY($2::text[])
+    AND (i.agent=$1 OR EXISTS(SELECT 1 FROM war_dispatches d WHERE d.mission=i.id AND d.recipient=$1))
+    ORDER BY i.army,i.cycle DESC,i.id DESC`,[member.id,ids]):[]
+  const intelligence=new Map(reports.map(i=>[i.army,{cycle:i.cycle,strength:i.strength,world:byId.get(i.location)!.name}]))
   const legionArt=await publishedFormationImages(db,facts.filter(f=>f.army && f.army_house).map(f=>f.army))
   const chartedNames=new Map<string,string>(facts.map(r=>[r.id,byId.get(r.id)?.name||r.name]))
   const worlds:Territory[]=[]
@@ -66,6 +74,8 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     if(f.army && f.army_house) {
       counter={id:f.army,name:f.display_name||'Légion de '+(w?.name||f.name),house:f.army_house,houseId:f.army_house_id,shield:houseShield(f.army_house_id,f.army_shield),general:f.general,description:f.description,picture:legionArt.get(f.army)}
       if(member?.house===f.army_house_id) counter.canCommission=true
+      const report=intelligence.get(f.army)
+      if(report)counter.intelligence=report
       const right=!a || projection || staff ? undefined : await commandRight(db,a.id,f.army,n)
       if(mayReadStrength({projection,registry,command:!!right,ownLord:ownLord&&member?.house===f.army_house_id})) {
         counter.strength=(await one(db,'SELECT count(*)::int AS n FROM war_units WHERE army=$1 AND retired IS NULL',[f.army]))!.n
@@ -121,7 +131,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
   const fleetArt=await publishedFormationImages(db,flotillas.map(f=>f.id))
   const fleetRights=new Map<string,boolean>()
   if(a&&!projection&&!staff)for(const f of flotillas)fleetRights.set(f.id,!!await commandRight(db,a.id,f.id,n))
-  const publicFleets=new Map<string,FleetCounter>(flotillas.map(f=>{
+  const publicFleets=new Map<string,FleetCounter>(flotillas.map((f):[string,FleetCounter]=>{
     const {strength,...publicFields}=f,command=!!fleetRights.get(f.id)
     const known=visibleStrength(strength,{projection,registry,command,ownLord:ownLord&&member?.house===f.houseId})
     return [f.system,{...publicFields,...(known!==undefined?{strength:known}:{}),...(member?.house===f.houseId?{canCommission:true}:{}),...(command&&cycle?.trading?{command:true}:{}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]
