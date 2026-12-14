@@ -7,7 +7,9 @@ import { allowed, one, requireThat, rows, type Actor, type Db } from './db'
 import { activeMember, latestCycle } from './economy-ledger'
 import type { Order } from './war-resolver'
 import { orbitalCycle, orbitId } from './war-orbit'
-import { commandRight, warMap } from './war-command'
+import { commandRight, isLord, warMap } from './war-command'
+import { mayReadStrength, visibleStrength } from './war-visibility'
+import { registeredSystems } from './stellar-register'
 import { gates, gateId, systemById } from './gate-network'
 import layout from '../data/table-de-guerre.json'
 import candidateRoutes from '../data/etude-adjacences-v3.json'
@@ -20,6 +22,8 @@ export type Territory = {id:string;name:string;system:string;x:number;y:number;w
   holder:string|null;holderName:string|null;shield:string|null;controller:string|null;occupierShield:string|null;occupied:boolean;
   titled:boolean;controllerId:string|null;state:TerritoryState;stalemate:number|null;
   liege:string|null;profile:string;status:string;fort:boolean;blockaded:boolean;sheet?:WorldSheet;counter?:Counter}
+export type WarSystem=(typeof layout.systems)[number]&{id?:string;traced?:boolean}
+export type FleetCounter={id:string;name:string;house:string;houseId:string;system:string;strength?:number;admiral:string|null;shield:string|null;picture?:FormationImage;canCommission?:boolean;command?:boolean}
 const positions:Record<string,number[]>=layout.cells
 const tracks:Record<string,number[][]>=layout.tracks
 
@@ -29,6 +33,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
   const registry = staff && !projection
   const [visible,cycle,member]=await Promise.all([chartedWorlds(db),latestCycle(db),a && !projection && !staff?activeMember(db,a.id):null])
   const byId=new Map(visible.map(w=>[w.id,w])), ids=visible.map(w=>w.id), n=cycle?.number??0
+  const ownLord=!!member&&await isLord(db,member)
   const militarySites=projection || staff || !cycle?.trading ? [] : await warMap(db,n)
   const orbital=await orbitalCycle(db,n)
   const blockCycle=cycle?.state==='publié'?n:n-1
@@ -62,7 +67,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       counter={id:f.army,name:f.display_name||'Légion de '+(w?.name||f.name),house:f.army_house,houseId:f.army_house_id,shield:houseShield(f.army_house_id,f.army_shield),general:f.general,description:f.description,picture:legionArt.get(f.army)}
       if(member?.house===f.army_house_id) counter.canCommission=true
       const right=!a || projection || staff ? undefined : await commandRight(db,a.id,f.army,n)
-      if(!projection && (staff || right)) {
+      if(mayReadStrength({projection,registry,command:!!right,ownLord:ownLord&&member?.house===f.army_house_id})) {
         counter.strength=(await one(db,'SELECT count(*)::int AS n FROM war_units WHERE army=$1 AND retired IS NULL',[f.army]))!.n
         counter.command=Boolean(right && cycle?.trading)
         if(right && cycle?.trading){
@@ -100,7 +105,13 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       })
     }
   }
-  const systems=layout.systems.map(s=>({...s,h:Math.max(s.h,...worlds.filter(w=>w.system===s.name).map(w=>w.y+w.height-s.y+12))}))
+  const register=registeredSystems(visible)
+  const systems:WarSystem[]=register.map(entry=>{
+    const s=layout.systems.find(x=>x.name===entry.name)
+    // Untraced systems have no chart position or orbital permissions. They are
+    // selectable in the directory and have a schematic local chart only.
+    return s?{...s,id:entry.id,traced:true,h:Math.max(s.h,...worlds.filter(w=>w.system===s.name).map(w=>w.y+w.height-s.y+12))}:{id:entry.id,name:entry.name,traced:false,x:0,y:0,w:0,h:0,big:false,hub:[0,0],color:'#8196a6'}
+  })
   const links=gates.map(g=>{const a=systemById.get(g.a)!.name,b=systemById.get(g.b)!.name;return {a,b,points:tracks[gateId(a,b)]||[systems.find(s=>s.name===a)!.hub,systems.find(s=>s.name===b)!.hub]}})
   const flotillas=orbital?await rows<{id:string;name:string;house:string;houseId:string;system:string;strength:number;admiral:string|null;shield:string|null}>(db,`
     SELECT g.id,coalesce(g.display_name,'Flottille de '||h.name) name,h.name AS house,h.id AS "houseId",g.orbit AS system,count(u.id)::int strength,
@@ -108,8 +119,14 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       JOIN houses h ON h.id=g.house AND ((h.listed AND h.state IN ('historique','reconnu')) OR $2) LEFT JOIN war_commands c ON c.cycle=$1 AND c.army=g.id
       LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house LEFT JOIN people public_person ON public_person.account=c.officer WHERE g.orbit IS NOT NULL GROUP BY g.id,h.id,h.name ORDER BY g.orbit`,[n,registry,projection,member?.house??null]):[]
   const fleetArt=await publishedFormationImages(db,flotillas.map(f=>f.id))
-  const publicFleets=new Map(flotillas.map(f=>[f.system,{...f,...(member?.house===f.houseId && {canCommission:true}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]))
-  const orbitalZones=systems.map(s=>({id:orbitId(s.name)??'',system:s.name,fleet:publicFleets.get(orbitId(s.name)??'')}))
+  const fleetRights=new Map<string,boolean>()
+  if(a&&!projection&&!staff)for(const f of flotillas)fleetRights.set(f.id,!!await commandRight(db,a.id,f.id,n))
+  const publicFleets=new Map<string,FleetCounter>(flotillas.map(f=>{
+    const {strength,...publicFields}=f,command=!!fleetRights.get(f.id)
+    const known=visibleStrength(strength,{projection,registry,command,ownLord:ownLord&&member?.house===f.houseId})
+    return [f.system,{...publicFields,...(known!==undefined?{strength:known}:{}),...(member?.house===f.houseId?{canCommission:true}:{}),...(command&&cycle?.trading?{command:true}:{}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]
+  }))
+  const orbitalZones=systems.filter(s=>s.traced!==false&&orbitId(s.name)).map(s=>({id:orbitId(s.name)!,system:s.name,fleet:publicFleets.get(orbitId(s.name)!)}))
   const navalOrders:Record<string,OrbitalOrderSheet>={},landings:Record<string,OrbitalOrderSheet>={}
   if(a && member && cycle?.trading && !projection && !staff){
     for(const f of flotillas){
