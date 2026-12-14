@@ -53,7 +53,14 @@ export async function authorizeCollectiveMission(db:Db,a:Actor,f:Fields) {
     for (const choice of choices) await db.query(`INSERT INTO collective_scene_choices_v51(expedition,phase,option,label,result)
       VALUES($1,$2,$3,$4,$5)`,[id,phase,choice.option,choice.label,choice.result])
   }
-  await prepareCollectiveDiscovery(db,f,id,f.monde)
+  const secret=await one<{world:string}>(db,`SELECT d.world FROM secrets_expedition_requests r
+    JOIN secrets_localizations l ON l.id=r.localization JOIN secrets_destinations d ON d.id=l.destination
+    WHERE r.lead=$1 AND r.state='prepared'`,[e.scenario])
+  if(secret){
+    requireThat(!f.cible||f.cible===secret.world,'secrets-cible','La destination doit correspondre à la localisation reconnue.')
+    requireThat(!f.type_decouverte||!f.cible||f.type_decouverte==='monde','secrets-cible','Cette localisation concerne un monde d’un système connu.')
+  }
+  await prepareCollectiveDiscovery(db,secret?{...f,cible:secret.world,type_decouverte:'monde'}:f,id,f.monde)
   await audit(db,a.id,'collectif-mission-autorisée',id)
 }
 async function localCrew(db:Db,e:Record<string,any>,world:string) {

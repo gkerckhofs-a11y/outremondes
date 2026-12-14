@@ -9,6 +9,8 @@ import {nexusOverview,nexusOffice,nexusOfficeDesk,nexusPath,nexusQrEnabled,nexus
 import {nexusEnabled,nexusHealthEnabled,NEXUS} from '../lib/nexus-rules'
 import {NexusHpControl} from './nexus-hp-control'
 import {listPossessions} from '../lib/possessions'
+import {secretsOpen} from '../lib/secrets'
+import {secretsPath} from '../lib/secrets-rules'
 import {qrDrawing} from '../lib/encounter-qr'
 import {Area,Btn,Empty,Form,Input,LinkBtn,Page,Panel,Portrait,Select,type R,type Search} from './shared'
 import {NexusScanner} from './nexus-scanner'
@@ -90,7 +92,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const qrEnabled=pilot&&(nexusQrEnabled()||full)
  const possessions=pilot?await listPossessions(db,p.id):[]
  if(!pilot)return <div className="nexus-dashboard"><section aria-label="État du personnage" className="nexus-stat-grid">{['Points de vie','Points d’armure','Aura disponible','Crédits'].map(label=><article className="panel nexus-stat" key={label}><h2>{label}</h2><strong className="nexus-number">—</strong><p>Registre non ouvert dans cette campagne.</p></article>)}</section><SkillSummary p={p}/><Panel title="Mes possessions"><p>Inventaire non ouvert dans cette campagne.</p><a href="/personnage?onglet=patrimoine">Patrimoine</a></Panel></div>
- const d=await transaction(client=>nexusOverview(client,a,p.id))
+ const [d,secrets]=await Promise.all([transaction(client=>nexusOverview(client,a,p.id)),secretsOpen(db)])
  const [wallet,credits,target]=await Promise.all([aura?auraBalance(db,a,p.id):null,available(db,personalAccount(p.id),'C'),qrEnabled&&q.cible?nexusTarget(db,a,q.cible):null])
  const missionConsent=d.missions.some(m=>d.consents.some(c=>c.mission===m.id))
  const arm=d.gear.find(g=>g.possession===d.v.armour&&g.kind==='armure')
@@ -98,7 +100,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const mode=q.vue==='rencontre'
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
-   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a></div>
+   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={secretsPath+'?origine=personnage'}>L’Astrolabe · Les Secrets</a>}</div>
    <section aria-label="État du personnage" className="nexus-stat-grid">
     <article className="panel nexus-stat"><h2>Points de vie</h2><strong className="nexus-number">{hp} / {NEXUS.hp}</strong><meter min={0} max={NEXUS.hp} value={hp} aria-label="Points de vie"/><p>{state}</p>{health&&hp>0&&!d.incident&&!missionConsent&&<Form action="nexus-v1" back={mode?nexusPath+'&vue=rencontre':nexusPath} className="nexus-hp-form" values={values('declarer-blessure',{revision:d.v.revision})}><NexusHpControl key={d.v.revision} hp={hp}/></Form>}{!health&&<small>Soins et déclaration de blessures non ouverts.</small>}{health&&missionConsent&&hp>0&&<small>Déclarez les dégâts dans la mission d’aventure ci-dessous.</small>}{health&&hp===0&&!d.incident&&<p role="status">Demandez les premiers soins, puis un soin médical. Aucun décès automatique.</p>}</article>
     <article className="panel nexus-stat"><h2>Points d’armure</h2><strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong><p>{arm?arm.name+(arm.integrity?' · intacte':' · à réparer'):'Aucune armure équipée'}</p></article>
