@@ -91,7 +91,7 @@ export function ComptoirCartNotice(){
  const c=useCart()
  return <div className="comptoir-cart-notice">
   {c.message&&<p role="status">{c.message}</p>}
-  {c.state.pending&&<div className="record"><p>Une commande de {fmt(c.state.pending.lines.reduce((a,l)=>a+l.quantity*l.price,0))} attend sa confirmation. Ne passez pas une nouvelle commande.</p><button className="btn" type="button" disabled={c.busy} onClick={()=>void c.retry()}>Vérifier / réessayer la commande</button></div>}
+  {c.state.pending&&<div className="record"><p>Une commande de {fmt(c.state.pending.lines.reduce((a,l)=>a+l.quantity*l.price,0))} attend sa confirmation. Ne passez pas une nouvelle commande.</p><button className="button" type="button" disabled={c.busy} onClick={()=>void c.retry()}>Vérifier / réessayer la commande</button></div>}
  </div>
 }
 export function ComptoirPurchase({number}:{number:number}){
@@ -104,13 +104,13 @@ export function ComptoirPurchase({number}:{number:number}){
   <label>Quantité<input type="number" min={1} max={Math.min(1000,o.stock)} step={1} value={raw} onChange={e=>setRaw(e.target.value)} disabled={locked}/></label>
   {valid?<p aria-live="polite">Total : <strong>{fmt(total)}</strong>{total<=c.credits&&<> · Solde après achat : {fmt(c.credits-total)}</>}</p>:<p>Vérifiez la quantité.</p>}
   {valid&&total>c.credits&&<p>Crédits insuffisants pour cet achat.</p>}
-  <div className="comptoir-cart-actions"><button className="btn" type="button" disabled={locked||!valid||total>c.credits} onClick={()=>void c.buy([lineFor(o,quantity)],'direct')}>Acheter avec mes crédits</button><button className="btn" type="button" disabled={locked||!valid} onClick={()=>c.add(number,quantity)}>Ajouter au panier</button></div>
+  <div className="comptoir-cart-actions"><button className="button" type="button" disabled={locked||!valid||total>c.credits} onClick={()=>void c.buy([lineFor(o,quantity)],'direct')}>Acheter avec mes crédits</button><button className="button secondary" type="button" disabled={locked||!valid} onClick={()=>c.add(number,quantity)}>Ajouter au panier</button></div>
  </div>
 }
 export function ComptoirQuickAdd({number}:{number:number}){
  const c=useCart(),o=c.offers.find(x=>x.number===number)
  if(!o?.selling||o.stock<1||!c.active)return null
- return <button className="btn" type="button" disabled={!c.ready||c.busy||!!c.state.pending||(c.state.basket[number]||0)>=Math.min(1000,o.stock)} onClick={()=>c.add(number,1)}>Ajouter au panier</button>
+ return <button className="button" type="button" disabled={!c.ready||c.busy||!!c.state.pending||(c.state.basket[number]||0)>=Math.min(1000,o.stock)} onClick={()=>c.add(number,1)}>Ajouter au panier</button>
 }
 export function ComptoirCartCheckout(){
  const c=useCart(),entries=Object.entries(c.state.basket).map(([number,quantity])=>({number:Number(number),quantity,offer:c.offers.find(o=>o.number===Number(number))}))
@@ -121,14 +121,14 @@ export function ComptoirCartCheckout(){
  if(!c.ready)return <p>Chargement de votre panier…</p>
  if(!entries.length)return <p>Votre panier est vide. <a href={path}>Découvrir les boutiques</a>.</p>
  return <div className="comptoir-cart">
-  <ul className="comptoir-register">{entries.map(({number,quantity,offer})=><li key={number}><div><a href={path+'?numero='+number}><strong>{offer?.name??'Référence '+number}</strong></a>{offer&&<><p>{offer.shop} · {fmt(offer.price)} / unité</p><p>{offer.selling?offer.stock+' en stock':'Hors vente'}</p></>}</div><div className="comptoir-cart-actions"><label>Quantité<input aria-label={'Quantité '+(offer?.name??number)} type="number" min={1} max={Math.min(1000,offer?.stock||1000)} step={1} value={quantity} disabled={locked} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=1000)c.setQuantity(number,n)}}/></label><strong>{offer?fmt(offer.price*quantity):'Indisponible'}</strong><button className="btn" type="button" disabled={locked} onClick={()=>c.setQuantity(number,0)}>Retirer</button></div></li>)}</ul>
+  <ul className="comptoir-register">{entries.map(({number,quantity,offer})=><li key={number}><div><a href={path+'?numero='+number}><strong>{offer?.name??'Référence '+number}</strong></a>{offer&&<><p>{offer.shop} · {fmt(offer.price)} / unité</p><p>{offer.selling?offer.stock+' en stock':'Hors vente'}</p></>}</div><div className="comptoir-cart-actions"><label>Quantité<input aria-label={'Quantité '+(offer?.name??number)} type="number" min={1} max={Math.min(1000,offer?.stock||1000)} step={1} value={quantity} disabled={locked} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=1000)c.setQuantity(number,n)}}/></label><strong>{offer?fmt(offer.price*quantity):'Indisponible'}</strong><button className="button secondary" type="button" disabled={locked} onClick={()=>c.setQuantity(number,0)}>Retirer</button></div></li>)}</ul>
   <p aria-live="polite">Total : <strong>{fmt(total)}</strong> · Ma bourse : {fmt(c.credits)}</p>
   {total<=c.credits&&<p>Solde après achat : {fmt(c.credits-total)}</p>}
   {!available&&<p>Un article est indisponible ou en quantité insuffisante. Modifiez le panier.</p>}
   {!parsed&&<p>Maximum : 1 000 unités et 1 000 000 C par commande.</p>}
   {total>c.credits&&<p>Crédits insuffisants.</p>}
   {!c.active&&<p>Les achats sont fermés pour votre personnage.</p>}
-  <button className="btn" type="button" disabled={locked||!c.active||!available||!parsed||total>c.credits} onClick={()=>void c.buy(lines,'cart')}>Acheter le panier avec mes crédits</button>
+  <button className="button" type="button" disabled={locked||!c.active||!available||!parsed||total>c.credits} onClick={()=>void c.buy(lines,'cart')}>Acheter le panier avec mes crédits</button>
   <p><a href={path}>Continuer mes achats</a></p>
   <small>Les prix et stocks sont vérifiés à la confirmation. Le panier ne réserve pas les marchandises.</small>
  </div>
