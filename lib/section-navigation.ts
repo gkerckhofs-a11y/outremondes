@@ -109,8 +109,7 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
   }
   if(section==='books') {
     let current='accueil', subCurrent=''
-    if(root==='atlas'){current='monde';subCurrent=sub==='reseau'?'reseau':'atlas'}
-    else if(root==='regles'){
+    if(root==='regles'){
       current=['metiers','competences'].includes(sub)?'encyclopedie':'regles'
       subCurrent=current==='encyclopedie'?sub:sub==='numeros'?'index':sub==='lexique'?'lexique':'guides'
     } else if(root==='maisons'&&child==='lignage'){current='archives';subCurrent='lignages'}
