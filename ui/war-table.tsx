@@ -45,7 +45,7 @@ function WorldDetail({w,publicView,exercise,back,mapTarget,onTargets}:{w:Territo
       {w.counter && <section className="world-garrison"><FormationPortrait kind="legion" unit={w.counter} manage={!publicView}/><small>Légion en station</small><h3>{w.counter.name}</h3><p>{w.counter.house}{w.counter.general && ' · '+w.counter.general}</p>
         {w.counter.description&&<p>{w.counter.description}</p>}
         {w.counter.strength!==undefined?<p>{exercise?'Effectif simulé':'Effectif'} · {forceSize(w.counter.strength,'legion')}</p>:<p className="war-intel-label">Effectif non communiqué</p>}
-        {w.counter.intelligence&&<div className="war-intel-report"><strong>Renseignement confidentiel · cycle {w.counter.intelligence.cycle}</strong><p>{forceSize(w.counter.intelligence.strength,'legion')} observées à {w.counter.intelligence.world} au moment du relevé. L’effectif actuel peut différer.</p><a href="/jeu/chroniques-militaires">Consulter le registre du renseignement</a></div>}
+        {w.counter.intelligence&&<div className="war-intel-report"><strong>Renseignement confidentiel · cycle {w.counter.intelligence.cycle}</strong><p>{forceSize(w.counter.intelligence.strength,'legion')} relevée(s) à {w.counter.intelligence.world} au moment du relevé. L’effectif actuel peut différer.</p><a href="/jeu/chroniques-militaires">Consulter le registre du renseignement</a></div>}
         {!publicView && w.counter.sheet && <details className="war-order-disclosure" open={w.counter.sheet.draft||undefined}><summary>Préparer et sceller un ordre</summary><OrderForm key={w.counter.id} {...w.counter.sheet} formationName={w.counter.name} back={back??"/jeu/table-de-guerre"} mapTarget={mapTarget} onTargets={onTargets}/></details>}
         {!publicView && w.counter.command && !w.counter.sheet && <a href={'/jeu/armees#'+encodeURIComponent(w.counter.id)}>Préparer un ordre</a>}
       </section>}
@@ -114,7 +114,7 @@ export function WarTable({worlds,systems,links,orbitalZones,navalOrders,landings
   function beginTargetPick(ids:string[]){setTargets(ids);setMapTarget('');if(ids.length){if(world)setRegion(world.system);revealMap()}}
   function beginNavalPick(pick:OrbitalPick){setNavyPick(pick);setNavalNotice('Choisissez une destination sur la carte ou dans la liste.');if(pick.kind==='orbite'||pick.choices.some(c=>worlds.find(w=>w.id===c.id)?.system!==region))setRegion('');revealMap()}
   function revealDetails() {
-    if (window.matchMedia('(max-width: 900px)').matches) requestAnimationFrame(()=>detail.current?.scrollIntoView({
+    if (window.matchMedia(commandBase?'(max-width: 1050px)':'(max-width: 750px)').matches) requestAnimationFrame(()=>detail.current?.scrollIntoView({
       block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',
     }))
   }
