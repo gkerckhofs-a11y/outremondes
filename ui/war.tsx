@@ -38,7 +38,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
   const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
     JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
     AND 'COMMANDEMENT'=ANY(p.skills) ORDER BY name,p.account`, [m.house]) : []
-  const reports = await rows(db, `SELECT r.*,commander.sheet->>'nom' commander,glory.points
+  const reports = await rows(db, `SELECT r.*,EXISTS(SELECT 1 FROM war_freezes f WHERE f.cycle=r.cycle) AS archived,commander.sheet->>'nom' commander,glory.points
     FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
     LEFT JOIN war_command_roll frozen ON frozen.cycle=r.cycle AND frozen.army=r.army
     LEFT JOIN people commander ON commander.id=frozen.person AND (commander.published OR commander.house=r.house)
@@ -51,7 +51,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
   const title=section==='rapports'?'Rapports militaires':section==='ordres'?'Ordres du cycle':section==='logistique'?'Logistique et entretien':'État-major'
   const commands=!section||section==='ordres',identity=!section||section==='etat-major',maintenance=!section||section==='logistique'
   const content=<>
-    {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
+    {!section && <nav className="subnav" aria-label="Conseil de guerre"><a href={warHref()}>Table de guerre</a><a href="/jeu/alliances-militaires">Traités d’assistance</a>{orbital && <a href="/jeu/flottilles">Flottilles et transports</a>}<a href="/jeu/ma-maison">Ma Maison</a><a href="#armees">Mes armées</a><a href="#rapports">Rapports</a><a href="/jeu/intendance">Intendance</a><a href="/regles/regles-v">Livre des Guerres</a></nav>}
     <p className="notice">{cycle ? <>Campagne terrestre · Cycle {n} · {cycle.state}{cycle.trading && ' · Gel prévu le ' + new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends) + ' (Bruxelles)'}</> : 'Le premier cycle n’est pas encore ouvert.'}</p>
     {section!=='rapports' && <section id="armees"><Panel title={commands?'Ordres des légions':maintenance?'Entretien des légions':'Formations terrestres'}>
       {commands&&cycle?.trading && warrant && <MobilisationPrices/>}
@@ -65,6 +65,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
         const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
+          {section && g.place && <p><a href={warHref()+'&monde='+encodeURIComponent(g.place)}>Voir cette légion sur la Table de guerre</a></p>}
           {g.description && <p>{g.description}</p>}<StudioPrint kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
           {v2 && lord && cycle?.trading && (identity||maintenance) && <details><summary>{identity&&maintenance?'Nom et entretien des cohortes':identity?'Identité de la légion':'Entretien des cohortes'}</summary>{identity&&<Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}>
             <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><label>Histoire de la légion<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>}
@@ -99,12 +100,13 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
     {(!section||section==='rapports') && <section id="rapports"><Panel title="Rapports de la Maison">{!reports.length && <Empty>Le premier rapport paraîtra à l’issue du cycle.</Empty>}
       {reports.map(r => {
         const b = r.result
+        const replay=r.archived&&<p><a href={warHref()+'&cycle='+r.cycle+'&formation='+encodeURIComponent(r.army)}>Revivre le cycle {r.cycle} sur la Table de guerre</a></p>
         const recognition=r.commander && <p>Commandement au gel · {r.commander}{r.points!=null && ' · Mérite '+(r.points>0?'+':'')+r.points}</p>
         const field=landscape.get(b.bataille?.lieu??b.origine)
         if(b.orbital) return <details className="record" key={r.cycle+r.army}><summary>Cycle {r.cycle} · Opération orbitale</summary>
-          {recognition}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.motif && <p>{b.motif}</p>}{b.bataille && <p>{b.bataille.verdict}</p>}</details>
+          {recognition}{replay}<p>{b.ordre} · {b.origine} → {b.position??'Flottille dissoute'}</p>{b.motif && <p>{b.motif}</p>}{b.bataille && <p>{b.bataille.verdict}</p>}</details>
         return <details className="record" key={r.cycle + r.army}><summary>Cycle {r.cycle} · {label(b.origine)} · {b.ordre}</summary>
-          {recognition}
+          {recognition}{replay}
           {field && <a href={field.sheet.href}><img width={320} height={180} loading="lazy" src={field.sheet.landscape+'?largeur=640'} alt={field.sheet.alt}/></a>}
           <p>{b.motif || (b.retenu ? 'La garnison a été retenue par un assaut.' : 'Ordre résolu.')} {b.soutien === true ? 'Soutien pris en compte.' : b.soutien === false ? 'Soutien sans contribution.' : ''}</p>
           {b.bataille?.verdict && <figure><img className="war-result" src={battleArt(b.bataille.verdict)} alt=""/><figcaption>{b.bataille.verdict} · {label(b.bataille.lieu||b.origine)}</figcaption></figure>}

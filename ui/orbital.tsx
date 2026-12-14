@@ -36,7 +36,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,sectio
   const localArmies=await rows(db,`SELECT g.id,g.house,f.system_name AS system,coalesce(g.display_name,'Légion de '||f.name) AS name
     FROM war_groups g JOIN fiefs f ON f.id=g.place JOIN houses h ON h.id=g.house WHERE f.id=ANY($1) AND (h.listed OR g.house=$2) ORDER BY g.id`,[sites.map(s=>s.id),person.house])
   const officers=canSign?await rows(db,"SELECT account,name FROM pro_players WHERE house=$1 AND 'COMMANDEMENT'=ANY(skills) ORDER BY name,id",[person.house]):[]
-  const content=<>{!withinPalace && <nav className="subnav"><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
+  const content=<>{!withinPalace && <nav className="subnav"><a href={warHref()}>Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
     <Panel title={commands?'Ordres des flottilles':maintenance?'Logistique des flottilles':'Flottilles en station'}>{!fleet.length && <Empty>Pour lancer votre première flottille, il faut un chantier naval en activité et une escadre financée par l’Intendance.</Empty>}
     {commands&&cycle.trading && <MobilisationPrices/>}
     {await Promise.all(fleet.filter(g=>!focus||g.id===focus).map(async g=>{
@@ -48,6 +48,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,sectio
       const units=right || (canSign && g.house===person.house) ? await rows(db,`SELECT u.id,c.version,c.release,c.priority FROM war_units u
         LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2 WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
       return <article className="article" id={g.id} key={g.id}><h3>{g.name}</h3><p>{g.banner} · {name(g.orbit)} · {mayReadStrength({projection:false,command:!!right,ownLord:canSign&&g.house===person.house})?g.size+' '+(g.size===1?'escadre':'escadres'):'Effectif non communiqué'}</p>{g.description && <p>{g.description}</p>}<StudioPrint kind="flotte" picture={pictures.get(g.id)}/>{g.house===person.house && <a href={commissionLink(g.id)}>Illustration de la flotte</a>}
+        {withinPalace && <p><a href={warHref()+'&orbite=1&systeme='+encodeURIComponent(g.orbit)}>Voir cette flottille sur la Table de guerre</a></p>}
         {sheet && <details className="record" open={sheet.draft}><summary>Préparer un ordre orbital</summary><OrbitalOrder sheet={sheet} back={back} formationName={g.name}/></details>}
         {commands&&right && cycle.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
         {cycle.trading && units.length>0 && canSign && g.house===person.house && (identity||maintenance) && <details><summary>{identity&&maintenance?'Nom, commandement et entretien':identity?'Identité et commandement':'Entretien des escadres'}</summary>
