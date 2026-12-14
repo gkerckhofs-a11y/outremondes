@@ -76,10 +76,11 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
           {c && <p>{o ? 'Ordre scellé · ' + o.instructions.action + ' · version ' + o.revision : 'Ordre par défaut · Tenir'}{o?.instructions.target && ' · ' + label(o.instructions.target)}</p>}
           {commands&&c && cycle?.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
           {commands&&c&&cycle?.trading&&o?.instructions.carrier&&<p className="notice">Un ordre d’embarquement est scellé pour cette légion. <a href={warHref('ordres')+'#embarquement-'+encodeURIComponent(g.id)}>Consulter les embarquements</a>.</p>}
-          {commands&&c && cycle?.trading && !o?.instructions.carrier&&<details className="record" open={groups.length === 1}><summary>Donner un ordre</summary>
+          {commands&&c && cycle?.trading && <details className="record" open={!o?.instructions.carrier && groups.length === 1}>
+            <summary>{o?.instructions.carrier ? 'Remplacer l’embarquement par un ordre terrestre' : 'Donner un ordre'}</summary>
             {local.some(s=>s.frontier) && <p>Un assaut sur la frontière réserve 4 crédits, 2 unités de vivres et 2 alliages pour le chantier, plus 1 crédit pour le fret local. Les coûts militaires et l’Aura s’y ajoutent.</p>}
             <OrderForm formationName={g.display_name||'Garnison de '+label(g.place)} v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
-              draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={(draft??o)?.instructions || { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
+              draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={draft?.instructions ?? (o?.instructions.carrier ? undefined : o?.instructions) ?? { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
           {identity&&lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
             <Form action="guerre" back={back} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
               <Select name="officier" label="Général" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />

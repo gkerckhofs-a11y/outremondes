@@ -13,6 +13,8 @@ import { creditLetterDesk } from '../lib/individual-credit'
 import { fiscalScope } from '../lib/feudal-tax'
 import { names, type Resource } from '../lib/economy-rules'
 import { chartedWorlds, publicWorlds } from '../lib/atlas'
+import { houseLabel } from '../lib/atlas-heraldry'
+import { hasLandscape } from '../lib/observatoire'
 import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
 import { societies } from '../lib/court'
@@ -98,14 +100,16 @@ async function Domains({a,h,q}:{a:Actor;h:R;q:Search}) {
     {!shown.length && <Empty>Aucun fief ni droit territorial ne correspond à cette sélection.</Empty>}
     <div className="palace-domain-grid">{shown.map(w=>{const mapped=chart.find(p=>p.id===w.id), published=atlas.some(p=>p.id===w.id)
       return <section className="panel palace-domain" id={'domaine-'+w.id} key={w.id}>
-        {mapped && <img loading="lazy" decoding="async" width={640} height={360}
+        {mapped && hasLandscape(mapped) && <img loading="lazy" decoding="async" width={640} height={360}
           src={mapped.sheet.landscape} srcSet={mapped.publishedImage?undefined:mapped.sheet.landscape+'?largeur=640 1x, '+mapped.sheet.landscape+'?largeur=1280 2x'} alt={mapped.sheet.alt}/>}
         <div><small>{w.ancestral===h.id?'Fief ancestral':w.holder===h.id?'Fief direct':w.overlord===h.id?'Fief d’une Maison vassale':w.reserved?'Réservation de la Maison':'Territoire contrôlé'}</small><h2>{mapped?.name??w.name}</h2><p>{w.system_name}</p>
-        <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôle déclaré')}</p>
+        <p>{w.holder_name && <Emblem id={w.holder} name={w.holder_name} image={w.holder_image}/>} Titulaire · {w.holder_name??(w.holder?'Maison non publiée':'Sans titre enregistré')}{mapped?.liegeName && <><br/>Maison suzeraine · {houseLabel(mapped.liegeName)}</>}<br/>Contrôle effectif · {w.control_name??(w.controller?'Maison non publiée':'Aucun contrôle déclaré')}</p>
         {mapped && <p>Ressources locales · {mapped.sheet.resources}<br/>{mapped.sheet.production}</p>}
         {rights.read && w.controller===h.id && <details><summary>Infrastructures et fortifications</summary>{buildings.filter(b=>b.fief===w.id).map(b=><p key={b.kind}>{b.kind} · cycle {b.active_from} · {b.damaged?'endommagé':'en état'}</p>)}{!buildings.some(b=>b.fief===w.id)&&<p>Aucun ouvrage enregistré.</p>}{pilot&&<><a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Projets de construction</a> · </>}{mapped&&<a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Commandement et garnison</a>}</details>}
         {history.some(n=>n.fief===w.id) && <details><summary>Historique des noms officiels</summary>{history.filter(n=>n.fief===w.id).map(n=><p key={n.recorded_at.toISOString()}>{n.recorded_at.toLocaleDateString('fr-BE')} · {n.previous_name} → {n.new_name}</p>)}</details>}
-        <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}{pilot&&rights.read&&w.controller===h.id&&<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Gérer le domaine</a>}{mapped && <a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Salle de guerre</a>}</nav></div>
+        <nav className="player-local">{published && <a href={'/atlas/'+w.id+'?palais=domaines'}>Consulter l’Atlas</a>}
+          {mapped && <a href={'/atlas?vue=observatoire&monde='+encodeURIComponent(mapped.id)}>Observer en 3D</a>}
+          {pilot&&rights.read&&w.controller===h.id&&<a href={'/jeu/intendance#depot-'+encodeURIComponent(w.id)}>Gérer le domaine</a>}{mapped && <a href={atlasWarHref(registeredSystemId(w.system_name),w.id)}>Salle de guerre</a>}</nav></div>
         {w.ancestral===h.id && <WorldRecord id={w.id} member account={a.id} landscapeImage={mapped?.publishedImage}/>}</section>})}</div></>
 }
 export async function HousePalace({a,q}:{a:Actor;q:Search}) {

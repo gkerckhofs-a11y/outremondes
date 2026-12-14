@@ -1,0 +1,231 @@
+/* L’Astrolabe du Nexus. Les autres registres des Secrets conservent leurs styles. */
+.astrolabe-tabs,
+.astrolabe-room {
+  --astrolabe-gold: #efd098;
+  --astrolabe-cream: #fff5da;
+  --astrolabe-soft: #c3d1e1;
+  --astrolabe-line: #dbbd815c;
+  background: #071321;
+  color: var(--astrolabe-cream);
+  border: 1px solid #aa8d59;
+}
+.astrolabe-tabs {
+  display:flex;
+  align-items:stretch;
+  overflow-x:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#b99761 #071321;
+  border-radius:.6rem .6rem 0 0;
+  border-bottom:0;
+  padding-inline:.5rem;
+}
+.astrolabe-tabs a {
+  flex:1 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:.55rem .75rem;
+  color:var(--astrolabe-soft);
+  font-size:1rem;
+  text-decoration:none;
+}
+.astrolabe-tabs a[aria-current] {
+  color:var(--astrolabe-gold);
+  box-shadow:inset 0 -2px var(--astrolabe-gold);
+}
+.astrolabe-tabs a:is(:hover,:focus-visible) {background:#16283e;color:white}
+.astrolabe-tabs a:focus-visible {outline-color:var(--astrolabe-gold);outline-offset:-4px}
+.astrolabe-room {
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  align-items:center;
+  background:
+    linear-gradient(110deg,#06142522,#00102166 60%,#051020c4),
+    #071321 url('/art/atlas-ciel.webp') center / cover;
+  border-top:1px solid var(--astrolabe-line);
+  border-radius:0 0 .6rem .6rem;
+  box-shadow:0 10px 24px #17232f1c;
+  overflow-wrap:anywhere;
+}
+.astrolabe-room :focus-visible {outline-color:#99def3}
+.astrolabe-face {
+  position:relative;
+  aspect-ratio:1;
+  width:100%;
+  max-width:42rem;
+  justify-self:center;
+  pointer-events:none;
+}
+.astrolabe-face img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:71% center;
+  mask-image:radial-gradient(ellipse 66% 64% at 50% 49%,black 47%,transparent 86%);
+}
+.astrolabe-dial {
+  position:absolute;
+  inset:1%;
+  width:98%;
+  height:98%;
+  color:#efd098a8;
+}
+.astrolabe-index {
+  color:#ffe4a8;
+  filter:drop-shadow(0 0 3px #ffd27b);
+  transition:transform .65s cubic-bezier(.27,.75,.23,1);
+}
+.astrolabe-light {
+  position:absolute;
+  top:42%;
+  left:49%;
+  width:27%;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,#fffbd6a3,#4388fe45 25%,transparent 70%);
+  mix-blend-mode:screen;
+  transform:translate(-50%,-50%);
+  transition:opacity .45s;
+  opacity:.45;
+}
+.astrolabe-room:focus-within .astrolabe-light {opacity:1}
+.astrolabe-confirmed .astrolabe-light {animation:astrolabe-signal 1.65s ease-out}
+.astrolabe-confirmed .astrolabe-dial {animation:astrolabe-crown 1.4s ease-out}
+@keyframes astrolabe-crown {
+  from {transform:rotate(-40deg) scale(.92);opacity:.2}
+  to {transform:none;opacity:1}
+}
+@keyframes astrolabe-signal {
+  40% {opacity:1;transform:translate(-50%,-50%) scale(2.5)}
+}
+.astrolabe-desk {
+  min-width:0;
+  padding:clamp(1.6rem,3.8vw,3.6rem) clamp(1.5rem,3.5vw,3.5rem) 1.6rem 1rem;
+}
+.astrolabe-desk p {margin:0;color:#e3eaf0}
+.astrolabe-desk .astrolabe-kicker {
+  color:var(--astrolabe-gold);
+  font-size:.8rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.astrolabe-desk h2 {
+  margin:.45rem 0 .75rem;
+  color:var(--astrolabe-cream);
+  font:600 clamp(3rem,5.6vw,5.7rem)/1 var(--serif);
+  letter-spacing:-.03em;
+}
+.astrolabe-desk .astrolabe-quote {
+  font:600 clamp(1.35rem,1.8vw,1.78rem)/1.22 var(--serif);
+  color:var(--astrolabe-gold);
+  text-wrap:balance;
+}
+.astrolabe-desk .astrolabe-story {margin:1rem 0 1.25rem;font-size:1.04rem;line-height:1.45}
+.astrolabe-desk .secrets-terminal {
+  max-width:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+}
+.astrolabe-desk .secrets-coordinates {gap:1rem}
+.astrolabe-desk .form label {
+  min-width:0;
+  color:var(--astrolabe-gold);
+  font-size:.83rem;
+  letter-spacing:.12em;
+  line-height:1.35;
+  text-transform:uppercase;
+  gap:.35rem;
+}
+.astrolabe-desk .secrets-coordinates input[type="text"] {
+  min-width:0;
+  min-height:52px;
+  width:100%;
+  color:var(--astrolabe-cream);
+  background:#0b1c2edb;
+  border:1px solid #ae9264;
+  border-radius:4px;
+  font:1.35rem/1.2 ui-monospace,monospace;
+  letter-spacing:.19em;
+  caret-color:var(--astrolabe-gold);
+  padding:.5rem .85rem;
+}
+.astrolabe-desk .secrets-coordinates input[type="text"]:focus {
+  background:#152a42;
+  border-color:#ffdc95;
+}
+.astrolabe-desk .secrets-coordinates input::placeholder {color:#b4c6df;opacity:1}
+.astrolabe-desk #astrolabe-format {color:var(--astrolabe-soft);font-size:.92rem;line-height:1.35}
+.astrolabe-desk .form button.button[type="submit"] {
+  justify-self:stretch;
+  text-align:center;
+  color:#142034;
+  background:linear-gradient(115deg,#ecc889,#ffebbe 55%,#dab16c);
+  border:1px solid #ffeec9;
+  border-radius:4px;
+  box-shadow:inset 0 0 0 3px #1a1b2620;
+  min-height:52px;
+  padding:.68rem .9rem;
+  gap:.6rem;
+  font-weight:600;
+}
+.astrolabe-desk .form button.button[type="submit"]:hover {color:#101929;background:#ffe8b6}
+.astrolabe-desk a, .astrolabe-desk summary {
+  color:var(--astrolabe-gold);
+  text-decoration:underline;
+  text-underline-offset:.18em;
+  text-decoration-color:#cda3668c;
+}
+.astrolabe-desk a:hover, .astrolabe-desk summary:hover {color:white}
+.astrolabe-links {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  column-gap:1rem;
+  row-gap:0;
+  color:var(--astrolabe-soft);
+  font-size:.92rem;
+  padding:.4rem 0 .65rem;
+}
+.astrolabe-links a, .astrolabe-desk .astrolabe-return {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:1rem;
+  gap:.45rem;
+}
+.astrolabe-desk .astrolabe-introduction {
+  border:0;
+  border-block:1px solid var(--astrolabe-line);
+  border-radius:0;
+  margin:0 0 .2rem;
+  padding:0;
+  background:none;
+  color:#e3eaf0;
+  font-size:1rem;
+}
+.astrolabe-introduction summary {padding:.72rem 0;min-height:44px}
+.astrolabe-introduction ol {padding-left:1.2rem;margin:.5rem 0 1rem}
+.astrolabe-introduction li::marker,.astrolabe-introduction strong {color:var(--astrolabe-gold)}
+@media (max-width:760px), (min-width:901px) and (max-width:1020px) {
+  .astrolabe-room {grid-template-columns:minmax(0,1fr)}
+  .astrolabe-face {width:min(90%,23rem)}
+  .astrolabe-desk {width:100%;max-width:35rem;margin:auto;padding:.45rem clamp(1rem,4vw,2rem) 1.25rem}
+  .astrolabe-desk .secrets-coordinates {gap:.85rem}
+}
+@media (max-width:420px) {
+  .astrolabe-tabs a {padding-inline:.6rem}
+  .astrolabe-face {width:82%}
+  .astrolabe-desk .astrolabe-kicker {font-size:.7rem;letter-spacing:.13em}
+  .astrolabe-desk .astrolabe-quote {font-size:1.3rem}
+  .astrolabe-desk .astrolabe-story {font-size:1rem;margin:.8rem 0}
+  .astrolabe-desk .form label {font-size:.76rem;letter-spacing:.07em}
+  .astrolabe-desk .secrets-coordinates input[type="text"] {min-height:48px;font-size:1.15rem;padding:.45rem .65rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .astrolabe-room .astrolabe-dial,.astrolabe-room .astrolabe-light,.astrolabe-room .astrolabe-index {animation:none;transition:none}
+}

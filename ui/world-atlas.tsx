@@ -1,3 +1,4 @@
+import { armsPath, houseLabel } from '../lib/atlas-heraldry'
 import { activeCollectiveClaims } from '../lib/collective-claims'
 import { publicDiscoveryNotices } from '../lib/collective-discoveries'
 import { RelatedChants } from './imperial-news'
@@ -11,8 +12,9 @@ import { registeredSystems, type RegisteredSystem } from '../lib/stellar-registe
 import { pool } from '../lib/db'
 import { neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
-import landscapes from '../data/paysages/index.json'
 import orbits from '../data/atlas/index.json'
+import { hasLandscape, observatoryData } from '../lib/observatoire'
+import { Observatory } from './observatoire'
 import { AtlasTravel, AtlasBack, AtlasMap, AtlasStellarExplorer, WorldBrowser, type MapItem } from './atlas-map'
 import { Emblem, Page, Panel } from './shared'
 import { WorldRecord } from './reception'
@@ -98,14 +100,21 @@ function Neighbours({ system }: { system: RegisteredSystem }) {
     </nav>
   )
 }
-// A new discovery may have a dispatch but no illustration yet. Never present the
-// shared placeholder as a view of that world, or repeat it on every thumbnail.
-function hasLandscape(world: AtlasWorld) {
-  return Boolean(world.publishedImage || (!world.noticeOnly && Object.hasOwn(landscapes, world.id)))
+function ObservatoryEntry() {
+  return <a className="observatory-entry" href="/atlas?vue=observatoire">
+    <svg className="orbital-mark" viewBox="0 0 72 72" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="36" cy="36" r="26"/><circle cx="36" cy="36" r="30" strokeDasharray="1 3"/>
+      <ellipse cx="36" cy="36" rx="35" ry="12" transform="rotate(-32 36 36)"/>
+      <path d="M36 16L39 33 51 36 39 39 36 56 33 39 21 36 33 33Z" fill="currentColor"/>
+    </svg>
+    <span><strong>Entrer dans l’Observatoire</strong>Survolez les mondes de l’Imperium et contemplez leurs paysages depuis l’orbite.</span>
+    <span className="enter">Atlas 3D</span>
+  </a>
 }
 function hasOrbitalPlate(world: AtlasWorld) {
   return Boolean(world.art && !world.noticeOnly && Object.hasOwn(orbits,'p/'+world.id))
 }
+
 const lean = (world: AtlasWorld): MapItem => ({
   id: world.id,
   name: world.name,
@@ -117,6 +126,11 @@ const lean = (world: AtlasWorld): MapItem => ({
   status: world.status,
   system: world.system,
   banner: world.banner,
+  houseName: world.houseName ?? undefined,
+  liegeName: world.liegeName ?? undefined,
+  crest: world.holder
+    ? armsPath(world.holder, world.houseImage, catalogue.houses.some(h => h.id === world.holder))
+    : undefined,
 })
 export async function Atlas({
   id,
@@ -133,9 +147,15 @@ export async function Atlas({
   account?: string
   view?: string
 }) {
-  const db = pool(),
-    [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
-  const browserItems=(items:typeof worlds)=>items.map(w=>account?{...lean(w),houseName:w.houseName??undefined,resources:w.sheet.resources}:lean({...w,profile:'',status:''}))
+  const db = pool()
+  if (!id && view === 'observatoire') {
+    const [data, voyages] = await Promise.all([
+      observatoryData(db), account ? individualModule(db, 'voyages') : null
+    ])
+    return <Observatory data={data} signedIn={!!account} voyages={!!voyages} duchies={catalogue.houses.map(h=>h.id)}/>
+  }
+  const [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
+  const browserItems=(items:typeof worlds)=>items.map(w=>account?{...lean(w),resources:w.sheet.resources}:lean({...w,profile:'',status:''}))
   const register=registeredSystems(worlds)
   const s = register.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
@@ -207,6 +227,7 @@ export async function Atlas({
       >
         <AtlasTravel />
         <nav className="atlas-crumb">
+          <a href={'/atlas?vue=observatoire&monde='+encodeURIComponent(p.id)}>Observer en 3D</a> ·{' '}
           <a href="/atlas">Atlas impérial</a> › {sys?<a href={'/atlas/systemes/' + sys.id}>{sys.name}</a>:p.system}{' '}
           › {p.name}
         </nav>
@@ -223,19 +244,16 @@ export async function Atlas({
             <h3>Ressources répertoriées</h3><p>{p.sheet.resources}</p>
             {account && <><h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
             <a className="button secondary" href={atlasWarHref(sys?.id,p.id)}>Situer {p.name} dans la Salle de guerre</a></>}
-            {p.banner && <Banner id={p.banner} role={p.liege === p.banner ? 'Bannière d’accueil et suzeraineté' : 'Bannière d’accueil'} />}
-            <p>
-              Titre légitime ·{' '}
-              {p.holder ? (
-                <a href={'/maisons/' + p.holder}>{p.houseName}</a>
-              ) : (
-                'Les registres ne nomment aucun titulaire.'
-              )}
-            </p>
-            {p.holder && p.holder !== p.banner && (p.holder !== p.liege || !catalogue.houses.some((h) => h.id === p.liege)) && (
-              <Emblem id={p.holder} name={p.houseName!} image={p.houseImage ?? undefined} />
+            {p.holder && p.houseName ? (
+              <a className="atlas-banner" href={'/maisons/' + encodeURIComponent(p.holder)}>
+                <Emblem id={p.holder} name={p.houseName} image={p.houseImage ?? undefined} />
+                <span>Maison titulaire<b>{houseLabel(p.houseName)}</b></span>
+              </a>
+            ) : <p>Les registres ne nomment aucun titulaire.</p>}
+            {p.liege && p.liegeName && (
+              <p>Maison suzeraine · <a href={'/maisons/' + encodeURIComponent(p.liege)}>{houseLabel(p.liegeName)}</a></p>
             )}
-            {p.liege && p.liege !== p.banner && <Banner id={p.liege} role="Suzeraineté" />}
+            {p.banner && p.banner !== p.holder && p.banner !== p.liege && <Banner id={p.banner} role="Bannière d’accueil" />}
             {account && <p>Contrôle du monde · {p.controller || 'Non consigné'}</p>}
             {p.holder && <p>Recrutement · {p.recruiting ? 'ouvert' : 'fermé'}</p>}
             {account && p.status === 'Disponible' && <a href="/fondation">Fonder une Maison</a>}
@@ -268,6 +286,7 @@ export async function Atlas({
       <Page title={'Système ' + ofPlace(s.name)} kicker="Atlas impérial">
         <AtlasTravel />
         <nav className="atlas-crumb">
+          <a href={'/atlas?vue=observatoire&systeme='+encodeURIComponent(s.id)}>Explorer en 3D</a> ·{' '}
           <a href="/atlas">Atlas impérial</a> › {s.name}
         </nav>
         <div className={art.includes(s.id) ? 'atlas-spread' : undefined}>
@@ -303,7 +322,8 @@ export async function Atlas({
   if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="À mesure que les explorateurs repoussent les frontières du savoir, leurs découvertes et les prétentions des Maisons viennent enrichir les annales de l’Imperium."><AtlasTravel/>{discoveryPanels}<p>Les recherches, localisations et rapports confidentiels restent dans votre Astrolabe ou votre carnet d’expédition.</p><div className="actions"><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
   if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro="Parcourez les mondes de l’Imperium, suivez les voies ancestrales des Portes du Ciel et laissez votre regard se perdre au-delà des frontières connues. Bien des étoiles attendent encore que leur histoire soit révélée.">
     <AtlasTravel/>
-    <p className="atlas-lead">Ouvrez la carte d’un système pour parcourir ses mondes. Chaque blason rappelle le berceau d’une Maison ducale ; les registres de chaque planète en précisent le titre et le contrôle actuels.</p>
+    <ObservatoryEntry/>
+    <p className="atlas-lead">Sur la carte stellaire, chaque blason rappelle le berceau d’une Maison ducale. Ouvrez un système pour découvrir les mondes qui le composent et les Maisons qui les gouvernent.</p>
     <AtlasStellarExplorer art={art} items={browserItems(worlds)}/>
     <div className="atlas-destination-grid">
       <a href="/atlas?vue=mondes"><strong>Les Mondes</strong><span>Catalogue, ressources, cultures et territoires</span></a>
@@ -322,6 +342,7 @@ export async function Atlas({
       intro="Parcourez les mondes de l’Imperium, suivez les voies ancestrales des Portes du Ciel et laissez votre regard se perdre au-delà des frontières connues. Bien des étoiles attendent encore que leur histoire soit révélée."
     >
       <AtlasTravel />
+      <ObservatoryEntry/>
       <AtlasMap art={art} />
       <div className="atlas-systems">
         {register.map((s) => (

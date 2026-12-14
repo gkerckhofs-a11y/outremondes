@@ -4,6 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from '@playwright/test'
 import { pool, type Actor } from '../lib/db'
 import { digest, token } from '../lib/auth'
+import { palaceHref } from '../lib/palace-routes'
 import type { PublicDossier, PrivateDossier } from '../lib/dynasty-import'
 import { freePort } from './cluster'
 import { makeFixtureActor } from './campagne-terrestre'
@@ -110,6 +111,14 @@ export async function checkBrowser(
         },
       ])
       const page = await ctx.newPage()
+      const palace = page.getByRole('navigation', { name: 'Dans ma Maison', exact: true })
+      async function openPalace(current: string) {
+        const summary = page.locator('.palace-navigation-2 details:not([open]) > summary')
+        if (await summary.isVisible()) await summary.click()
+        await palace.waitFor()
+        assert.equal(await palace.getByRole('link').count(), 8)
+        assert.equal(await palace.locator('[aria-current="location"]').innerText(), current)
+      }
       for (const width of [320, 390, 1440]) {
         await page.setViewportSize({ width, height: 850 })
         await page.goto(origin + '/jeu/ma-maison/lignage')
@@ -150,42 +159,54 @@ export async function checkBrowser(
           ),
           'Débordement à ' + width + ' px',
         )
-        for (const label of [
-          'Intendance',
-          'Conseil',
-          'Salle de guerre',
-          'Lignage',
-          'Administration',
-          'Domaines',
-          'Vassalité',
-          'Archives privées',
-        ])
-          assert.ok(
-            (await page
-              .getByRole('link', { name: label, exact: true })
-              .count()) > 0,
-            'Onglet ' + label,
-          )
-        await page.goto(origin+'/jeu/ma-maison?onglet=guerre')
-        const palace=page.getByRole('navigation',{name:'Dans ma Maison'})
-        assert.equal(await palace.getByRole('link',{name:'Salle de guerre'}).getAttribute('aria-current'),'location')
+        await openPalace('Lignage')
+        for (const [tab, label] of [
+          ['intendance', 'Intendance'],
+          ['conseil', 'Conseil'],
+          ['guerre', 'Salle de guerre'],
+          ['lignage', 'Lignage'],
+          ['compagnons', 'Administration'],
+          ['domaines', 'Domaines'],
+          ['vassalite', 'Vassalité'],
+          ['archives', 'Archives privées'],
+        ]) {
+          const link = palace.getByRole('link', { name: label, exact: true })
+          assert.ok(await link.isVisible(), 'Onglet ' + label)
+          assert.equal(await link.getAttribute('href'), palaceHref(tab))
+        }
+        await palace.getByRole('link', { name: 'Salle de guerre', exact: true }).click()
+        await openPalace('Salle de guerre')
         const briefing=page.locator('.war-cycle-briefing')
         await briefing.getByText('Consultation',{exact:true}).waitFor()
         await briefing.getByText('Opérations indisponibles.',{exact:false}).waitFor()
         assert.equal(await page.locator('.order-dossier').count(),0)
         await palace.getByRole('link',{name:'Intendance'}).click()
+        const details = page.locator('.house-budget-details:not([open]) > summary')
+        if (await details.isVisible()) await details.click()
         await page.getByRole('table',{name:'Flux en crédits par cycle'}).waitFor()
+        await openPalace('Intendance')
         await palace.getByRole('link',{name:'Domaines'}).click()
         const image=page.locator('.palace-domain>img').first()
         await image.scrollIntoViewIfNeeded()
         const imagePath=await image.getAttribute('src')
         assert.ok(imagePath)
-        for(const [suffix, expected] of [['',250],['?largeur=500',500]] as const){
-          const response:Response=await fetch(origin+imagePath+(suffix||'?largeur=250'))
-          const {default:sharp}=await import('sharp')
-          assert.equal((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width,expected)
+        const { default: sharp } = await import('sharp')
+        async function imageWidth(url: string) {
+          const response = await fetch(url)
+          assert.equal(response.status, 200)
+          return (await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width
         }
-        assert.ok(await image.evaluate(async (node)=>{const img=node as HTMLImageElement;await img.decode();return img.getBoundingClientRect().width<=250 && img.naturalWidth>=img.getBoundingClientRect().width}))
+        const native = await imageWidth(origin + imagePath)
+        assert.ok(native >= 500)
+        for (const width of [250, 500, 640]) {
+          assert.equal(await imageWidth(origin + imagePath + '?largeur=' + width), Math.min(width, native))
+        }
+        assert.ok(await image.evaluate(async node => {
+          const img = node as HTMLImageElement
+          await img.decode()
+          const width = img.getBoundingClientRect().width
+          return width > 0 && width <= img.parentElement!.clientWidth && img.naturalWidth >= width
+        }), 'Illustration nette et contenue dans le domaine à ' + width + ' px')
       }
 
       await page.setViewportSize({ width: 390, height: 850 })

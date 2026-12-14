@@ -38,6 +38,7 @@ export function PlayerFrame({
   const path = usePathname() || '/'
   const query = useSearchParams()
   const more = useRef<HTMLDialogElement>(null)
+  if (path === '/atlas' && query.get('vue') === 'observatoire') return <>{children}</>
   if (
     !player ||
     path === '/' || path === '/lettre-intention' || path === '/premiers-pas' ||
