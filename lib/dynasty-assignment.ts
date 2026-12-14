@@ -40,7 +40,7 @@ export async function canonicalAssignmentDesk(db:Db) {
 
 export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields,invitation?:string) {
   requireThat(await launchEnabled(db),'campagne','Ouvrez d’abord la campagne V5.4.')
-  const candidate=field(f,'role',36), account=field(f,'compte',36), reason=field(f,'motif',1000)
+  const candidate=field(f,'role',36), account=field(f,'compte',36), reason=field(f,'motif',1000,false)
   requireThat(uuid(candidate)&&uuid(account)&&f.confirmer==='oui','casting','Confirmez précisément le rôle et le compte.')
   const duke=f.duc==='oui'
   requireThat(!f.duc||duke,'casting','Choix de dignité inconnu.')
@@ -119,7 +119,7 @@ export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields,invitatio
   await refreshFeudalRanks(db,actor.id)
   if(invitation) await db.query('UPDATE invitations SET used_by=$2 WHERE id=$1',[invitation,account])
   await notify(db,account,'Votre personnage '+r.sheet.nom+' est attribué et actif. Retrouvez votre fiche, vos correspondances et votre Maison. Choisissez votre métier dans Carrière si nécessaire.')
-  await audit(db,actor.id,'régie.canon.attribution',r.person,account+' · '+r.ref+' · '+reason+(duke?' · Désignation ducale':''))
+  await audit(db,actor.id,'régie.canon.attribution',r.person,[account, r.ref, reason, duke?'Désignation ducale':''].filter(Boolean).join(' · '))
 }
 
 async function requireCastingManager(db:Db,actor:Actor,house:string,ref:string,titleHolder=false,duke=false) {

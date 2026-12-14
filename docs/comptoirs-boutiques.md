@@ -16,7 +16,7 @@ Après la publication autorisée et l’ouverture de la campagne de test, import
 
 ## Illustrations
 
-Format horizontal 16:9, peinture numérique hyperréaliste, aristocratie napoléonienne et space opera raffiné, bois, verre, marbre et métaux nobles, lumière théâtrale, technologie discrète, sans texte ni logo. À intégrer à la clé art de data/comptoirs-boutiques.json une fois les fichiers WebP vérifiés.
+Format horizontal 16:9, peinture numérique hyperréaliste, aristocratie napoléonienne et space opera raffiné, bois, verre, marbre et métaux nobles, lumière théâtrale, technologie discrète, sans texte ni logo. Les six visuels WebP associés aux enseignes figurent dans data/comptoirs-boutiques.json.
 
 - **La Lame et le Laurier** : Armurerie aristocratique, râteliers de sabres, cuirasses de parade, bois sombre, laiton et velours bleu impérial.
 - **L’Atelier des Mondes** : Atelier raffiné, astrolabes, nécessaires de précision, mallettes de prélèvement, cartes stellaires et instruments lumineux.

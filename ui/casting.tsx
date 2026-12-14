@@ -386,7 +386,7 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
           <Select name="compte" label="Compte joueur" required value={direct.accounts.some(a=>a?.id===q.compte)?q.compte:''}
             items={direct.accounts.filter(a=>a!==null).map(a=>[a!.id,a!.alias+' · '+a!.email+(a!.character_name?' · '+a!.character_name:' · Sans personnage')])}/>
           <label className="check"><input type="checkbox" name="duc" value="oui"/> Désigner aussi ce personnage duc ou duchesse de sa Maison fondatrice (titre vacant ou déjà porté par cette fiche uniquement).</label>
-          <Area name="motif" label="Motif de la décision" max={1000} required/>
+          <Area name="motif" label="Motif de la décision (facultatif)" max={1000}/>
           {confirm('J’ai vérifié le compte et l’identité canonique ; je confirme leur rattachement et l’activation du personnage.')}
           <Btn>Attribuer et activer le personnage</Btn>
         </Command>
@@ -548,8 +548,8 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
                     >
                       <Area
                         name="motif"
-                        label="Motif de la décision"
-                        required
+                        label="Motif de la décision (facultatif)"
+                        max={600}
                       />
                       {op !== 'refuser' &&
                         confirm(
