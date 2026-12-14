@@ -40,11 +40,11 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
   const compact = useSyncExternalStore(watchWidth,()=>window.matchMedia(media).matches,()=>false)
   const prefix = 'atlas-'+useId().replace(/[^a-zA-Z0-9_-]/g,'')
   const width=compact?400:1000, height=compact?550:530
-  const areas=useMemo(()=>systems.map(s=>{
+  const areas=useMemo(()=>systems.filter(s=>s.traced!==false||s.name===region).map(s=>{
     const local=worlds.filter(p=>p.system===s.name)
     const point=sectorAnchor(s.name,compact,{x:s.hub[0]*width/2490,y:s.hub[1]*height/1650})
     return {s,point,geo:chartSystem(s.name,local,width,height)}
-  }),[systems,worlds,compact,width,height])
+  }),[systems,worlds,compact,width,height,region])
   const area=areas.find(x=>x.s.name===region)
   const byName=new Map(areas.map(a=>[a.s.name,a]))
   const localPoints=new Map(area?.geo.cells.map(c=>[c.world.id,c]))
@@ -153,7 +153,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
         })}
         {tracks}
         {showStudy && study?.local.filter(l=>l.system===region).map(l=>{const a=localPoints.get(l.a),b=localPoints.get(l.b);return a&&b&&<path key={l.a+l.b} className="proposed-lane" d={`M${a.x},${a.y} L${b.x},${b.y}`}/>})}
-        {orbital && <g className={'orbit-button'+(orbitalSelection===region?' selected-orbit':'')+(orbitTargets.includes(zoneIds.get(region)??'')?' order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+region} onClick={()=>onOrbit(region)} onKeyDown={e=>onKey(e,()=>onOrbit(region))}>
+        {orbital && area.s.traced!==false && <g className={'orbit-button'+(orbitalSelection===region?' selected-orbit':'')+(orbitTargets.includes(zoneIds.get(region)??'')?' order-orbit-target':'')} role="button" tabIndex={0} aria-label={'Orbite de '+region} onClick={()=>onOrbit(region)} onKeyDown={e=>onKey(e,()=>onOrbit(region))}>
           {localFleet?<><rect x="7" y={height-40} width={compact?213:250} height="35" rx="8" className="fleet-plaque" stroke={houseTint(localFleet.houseId)}/>
             <FormationPiece kind="flotte" houseId={localFleet.houseId} shield={localFleet.shield} size={localFleet.strength} x={11} y={height-39} width={40} height={33}/>
             <text x="54" y={height-17}>{localFleet.name}</text></>:<><circle cx={26} cy={height-24} r="12"/><text x="46" y={height-19}>{'◇ Orbite · '+region}</text></>}
@@ -164,10 +164,11 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
 }
 
 export function SystemsMiniMap({systems,links,region,onSystem}:{systems:Board['systems'];links:Board['links'];region:string;onSystem:(s:string)=>void}) {
-  const points=new Map(systems.map(s=>[s.name,sectorAnchor(s.name,false,{x:s.hub[0]*1000/2490,y:s.hub[1]*530/1650})]))
+  const traced=systems.filter(s=>s.traced!==false)
+  const points=new Map(traced.map(s=>[s.name,sectorAnchor(s.name,false,{x:s.hub[0]*1000/2490,y:s.hub[1]*530/1650})]))
   return <svg viewBox="0 0 1000 530" role="group" aria-label="Choisir un système sur la minicarte">
     {links.map(l=>{const a=points.get(l.a)!,b=points.get(l.b)!;return <path key={l.a+l.b} d={orbitPath(a,b,.08)} fill="none" stroke="#738895" strokeWidth="6"/>})}
-    {systems.map(s=>{const p=points.get(s.name)!;return <g key={s.name} role="button" tabIndex={0} aria-label={'Voir '+s.name} onClick={()=>onSystem(s.name)} onKeyDown={e=>onKey(e,()=>onSystem(s.name))}>
+    {traced.map(s=>{const p=points.get(s.name)!;return <g key={s.name} role="button" tabIndex={0} aria-label={'Voir '+s.name} onClick={()=>onSystem(s.name)} onKeyDown={e=>onKey(e,()=>onSystem(s.name))}>
       <title>{s.name}</title><circle cx={p.x} cy={p.y} r="46" fill="transparent"/><circle cx={p.x} cy={p.y} r={s.name===region?27:18} fill={s.name===region?'#ffdda0':s.color} stroke="#abbfc3" strokeWidth="3"/></g>})}
   </svg>
 }
