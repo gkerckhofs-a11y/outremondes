@@ -56,7 +56,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     LEFT JOIN war_groups g ON g.place=f.id LEFT JOIN houses owner ON owner.id=g.house AND ((owner.listed AND owner.state IN ('reconnu','historique')) OR $3)
     LEFT JOIN war_commands cmd ON cmd.army=g.id AND cmd.cycle=$2 LEFT JOIN accounts officer ON officer.id=cmd.officer
     LEFT JOIN people p ON p.account=officer.id
-    WHERE f.id=ANY($1::text[]) OR (w.fief IS NOT NULL AND ($3 OR w.opening<>'réserve' AND atlas_visible_v51(f.id))) ORDER BY f.system_name,f.id`,[ids,n,registry,projection,member?.house??null])
+    WHERE f.id=ANY($1::text[]) OR ($3 AND w.fief IS NOT NULL) ORDER BY f.system_name,f.id`,[ids,n,registry,projection,member?.house??null])
   // Reports remain personal: the agent or an explicitly addressed recipient.
   // Never publish the observed count as the current strength.
   const reports=member&&!projection&&!staff?await rows<{army:string;cycle:number;strength:number;location:string}>(db,`SELECT DISTINCT ON (i.army) i.army,i.cycle,i.strength,i.location
