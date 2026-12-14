@@ -7,14 +7,15 @@ import {sectionNavigation,courtTabs,libraryCollections} from '../lib/section-nav
 import {palaceContext} from '../lib/palace-routes'
 import {publicPortalPath} from '../lib/portal-access'
 import {safePath} from '../lib/db'
+import {atlasSecretTabs,isResearchView,researchHome,researchTabs,secretHref} from '../lib/secrets-navigation'
 
 test('Atlas impérial : six entrées et classement cohérent des URL existantes',()=>{
  const expected=[
   ['/atlas',null,'carte'],['/atlas/systemes/meros',null,'carte'],['/atlas/ronce',null,'mondes'],
   ['/atlas','mondes','mondes'],['/atlas','decouvertes','decouvertes'],
   ['/atlas/reseau',null,'voyages'],['/jeu/voyages',null,'voyages'],
-  ['/jeu/secrets',null,'astrolabe'],['/jeu/secrets','localisations','astrolabe'],
-  ['/jeu/secrets','cercles','astrolabe'],['/jeu/secrets','expeditions','expeditions'],
+  ['/jeu/secrets',null,'astrolabe'],['/jeu/secrets','astrolabe','astrolabe'],
+  ['/jeu/secrets','gazette','astrolabe'],['/jeu/secrets','expeditions','expeditions'],
   ['/jeu/exploration',null,'expeditions'],['/jeu/professions','expeditions','expeditions'],
  ] as const
  assert.equal(atlasTabs.length,6)
@@ -63,4 +64,29 @@ test('Les nouveaux liens ne rendent publiques ni les opérations ni les secrets'
  assert.equal(publicPortalPath(['jeu','professions']),false)
  assert.equal(publicPortalPath(['regie','secrets']),false)
  assert.equal(publicPortalPath(['carte']),false)
+})
+
+test('Les dossiers personnels rejoignent Mon Nexus et gardent leurs anciennes URL',()=>{
+ assert.equal(researchHome,'/jeu/secrets?vue=recherches')
+ assert.deepEqual(researchTabs.map(t=>t[0]),['recherches','curiosites','carnet','localisations','transmissions','cercles'])
+ for(const [view] of researchTabs){
+  const u=new URL(secretHref(view),'https://outreciel.be')
+  assert.equal(u.pathname,'/jeu/secrets')
+  assert.equal(u.searchParams.get('vue'),view)
+  assert.equal(safePath(u.pathname+u.search),u.pathname+u.search)
+  assert.equal(isResearchView(view),true)
+  assert.equal(atlasSection(u.pathname,view),undefined)
+  assert.equal(characterContext(u.pathname,view),'nexus')
+  assert.equal(playerSection(u.pathname,view,'varkhan'),'person')
+  assert.equal(publicPortalPath(['jeu','secrets']),false)
+ }
+ assert.deepEqual(atlasSecretTabs.map(t=>t[0]),['astrolabe','gazette'])
+ for(const [view] of atlasSecretTabs){
+  assert.equal(isResearchView(view),false)
+  assert.equal(atlasSection('/jeu/secrets',view),'astrolabe')
+  assert.equal(characterContext('/jeu/secrets',view),undefined)
+ }
+ assert.equal(atlasSection('/jeu/secrets','expeditions'),'expeditions')
+ assert.equal(isResearchView('echoppes'),false)
+ assert.equal(playerSection('/atlas','observatoire','varkhan'),'court')
 })
