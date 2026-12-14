@@ -42,7 +42,13 @@ export function stewardshipRoom(path:string,q:{get:(key:string)=>string|null}){
  if(path==='/jeu/convois')return 'convois'
  return q.get('cycle')||q.get('nature')||q.get('monde')?'journal':['tresorerie','journal'].includes(q.get('salon')??'')?q.get('salon')!:'synthese'
 }
-export const palaceDescriptions:Record<string,string>={intendance:'Budget, ressources et commerce collectif',conseil:'Délibérations, scrutins et diplomatie',guerre:'Formations, opérations et renseignement',lignage:'Dynastie, générations et unions',compagnons:'Membres, mandats et recrutement',domaines:'Fiefs, ressources et infrastructures',vassalite:'Suzeraineté, rang et serments',archives:'Chroniques confidentielles de la Maison'}
+export const domainRooms=[
+ ['registre','Registre des domaines',palaceHref('domaines')],
+ ['revendications','Revendications territoriales',palaceHref('domaines')+'&salon=revendications']
+] as const
+export const claimsPath=domainRooms[1][2]
+export const domainRoom=(q:{get:(key:string)=>string|null})=>q.get('salon')==='revendications'?'revendications':'registre'
+export const palaceDescriptions:Record<string,string>={intendance:'Budget, ressources et commerce collectif',conseil:'Délibérations, scrutins et diplomatie',guerre:'Formations, opérations et renseignement',lignage:'Dynastie, générations et unions',compagnons:'Membres, mandats et recrutement',domaines:'Fiefs, ressources et ambitions territoriales',vassalite:'Suzeraineté, rang et serments',archives:'Chroniques confidentielles de la Maison'}
 export function palaceContext(path:string, q:{get:(key:string)=>string|null}, house:string) {
   const view=q.get('vue'), label=q.get('onglet')
   if(path===palaceRoot || path===palaceRoot+'/lignage') {
