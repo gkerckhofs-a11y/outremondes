@@ -1,3 +1,4 @@
+import { CollectiveClaimsDesk } from './collective-claims'
 import { HouseAdministration } from './house-admin-v54'
 import { HouseSeals } from './six-seals'
 import { HouseCasting, houseCastingPath } from './casting-reservations'
@@ -128,10 +129,10 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
-  return <Page title={palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
+  return <Page title={key==='domaines'&&q.salon==='revendications'?'Revendications territoriales':palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
     {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/></>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
-    {key==='domaines' && <Domains a={a} h={h} q={q}/>}
+    {key==='domaines' && (q.salon==='revendications'?<CollectiveClaimsDesk a={a}/>:<Domains a={a} h={h} q={q}/>)}
     {key==='archives' && <HouseSeals a={a}/>}
     {key==='compagnons' && <>
       {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p><Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
