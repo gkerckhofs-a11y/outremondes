@@ -12,29 +12,14 @@ import {
   systems,
 } from '../lib/gate-network'
 
-// Two projections of the same network keep system names legible at phone width.
-const landscape: Record<string, [number, number]> = {
-  meros: [102, 150],
-  teras: [110, 371],
-  halys: [322, 58],
-  solance: [319, 250],
-  astrea: [480, 215],
-  orvane: [629, 140],
-  neris: [689, 257],
-  kareth: [828, 58],
-  veyr: [830, 344],
-}
-const portrait: Record<string, [number, number]> = {
-  meros: [126, 48],
-  teras: [312, 52],
-  halys: [48, 178],
-  solance: [192, 197],
-  astrea: [149, 291],
-  orvane: [101, 381],
-  neris: [218, 394],
-  kareth: [43, 502],
-  veyr: [307, 504],
-}
+// Both charts use the same schematic anchors; their projections scale to the viewport.
+import { sectorAnchor } from '../lib/territory-geometry'
+import { registeredSystems } from '../lib/stellar-register'
+const layoutPoints=(compact:boolean,width:number,height:number):Record<string,[number,number]>=>Object.fromEntries(systems.map(s=>{
+ const p=sectorAnchor(s.name,compact,{x:0,y:0})
+ return [s.id,[p.x*width/(compact?400:1000),p.y*height/(compact?550:530)] as [number,number]]
+}))
+const landscape=layoutPoints(false,932,432),portrait=layoutPoints(true,360,560)
 const systemHref = (id: string) => '/atlas/systemes/' + id
 const systemName = (id: string) => systemById.get(id)!.name
 function useAtlasView<T>(key: string, initial: T) {
@@ -527,15 +512,13 @@ export type MapItem = {
 // All entries come from the already-filtered Atlas register, never from reserve data.
 export function AtlasStellarExplorer({art,items}:{art:string[];items:MapItem[]}){
  const [selected,select]=useAtlasView('selection','')
- const active=systemById.get(selected),local=active?items.filter(w=>w.system===active.name):[]
- const uncharted=items.filter(w=>!systems.some(s=>s.name===w.system))
+ const register=registeredSystems(items),active=register.find(s=>s.id===selected),local=active?items.filter(w=>w.system===active.name):[]
  return <div className="stellar-explorer">
   <div className="stellar-chart"><AtlasMap art={art} selectedSystem={active?.id} onSystem={select}/></div>
   <aside className="stellar-directory" aria-label="Systèmes et mondes connus">
    <h2>{active?active.name:'Explorer les systèmes'}</h2>
-   <label>Choisir un système<select value={active?.id??''} onChange={e=>select(e.target.value)}><option value="">Tous les systèmes</option>{systems.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-   {active?<><p role="status">{local.length} monde(s) répertorié(s) · {neighbours.get(active.id)?.length??0} liaison(s)</p><a className="button" href={systemHref(active.id)}>Ouvrir le système</a><ul className="stellar-world-list">{local.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a><small>{[w.biome,w.status].filter(Boolean).join(' · ')}</small></li>)}</ul>{!local.length&&<p>Aucun monde publié dans ce système.</p>}<a href={networkUrl(active.id)}>Portes du Ciel de ce système</a><button type="button" className="button secondary" onClick={()=>select('')}>Vue générale</button></>:<><p>Sélectionnez une étoile ou un système pour en découvrir les mondes.</p><ul className="stellar-system-list">{systems.map(s=><li key={s.id}><button type="button" onClick={()=>select(s.id)}>{s.name} <small>{items.filter(w=>w.system===s.name).length} monde(s)</small></button></li>)}</ul></>}
-   {uncharted.length>0&&<details><summary>Mondes répertoriés sans tracé stellaire</summary><ul>{uncharted.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a> · {w.system}</li>)}</ul></details>}
+   <label>Choisir un système<select value={active?.id??''} onChange={e=>select(e.target.value)}><option value="">Tous les systèmes</option>{register.map(s=><option key={s.id} value={s.id}>{s.name}{!s.traced?' · sans tracé':''}</option>)}</select></label>
+   {active?<><p role="status">{local.length} monde(s) répertorié(s) · {active.traced?(neighbours.get(active.id)?.length??0)+' liaison(s)':'aucune liaison homologuée'}</p><a className="button" href={systemHref(active.id)}>Ouvrir le système</a><ul className="stellar-world-list">{local.map(w=><li key={w.id}><a href={'/atlas/'+encodeURIComponent(w.id)}>{w.name}</a><small>{[w.biome,w.status].filter(Boolean).join(' · ')}</small></li>)}</ul>{!local.length&&<p>Aucun monde publié dans ce système.</p>}{active.traced?<a href={networkUrl(active.id)}>Portes du Ciel de ce système</a>:<p>Le système est connu mais sa position sur le réseau n’est pas encore tracée.</p>}<button type="button" className="button secondary" onClick={()=>select('')}>Vue générale</button></>:<><p>Sélectionnez une étoile ou un système pour en découvrir les mondes.</p><ul className="stellar-system-list">{register.map(s=><li key={s.id}><button type="button" onClick={()=>select(s.id)}>{s.name} <small>{items.filter(w=>w.system===s.name).length} monde(s){!s.traced?' · sans tracé':''}</small></button></li>)}</ul></>}
    <a href="/atlas?vue=mondes">Consulter le catalogue complet</a>
   </aside>
  </div>

@@ -35,9 +35,8 @@ export async function captureCampaignFrame(db: Db, cycle: number, arrival: boole
   const visible = new Map(atlas.map(w => [w.id,w]))
   const houses = await banners(db)
   const orbital = await orbitalCycle(db,cycle)
-  const stations = await rows<{id:string; name:string|null; house:string; place:string|null; orbit:string|null; commander:string|null; squadrons:number|null}>(db,
-    `SELECT g.id,g.display_name name,g.house,g.place,g.orbit,NULLIF(p.sheet->>'nom','') commander,
-       CASE WHEN g.orbit IS NOT NULL THEN (SELECT count(*)::int FROM war_units u WHERE u.army=g.id AND u.retired IS NULL) END squadrons
+  const stations = await rows<{id:string; name:string|null; house:string; place:string|null; orbit:string|null; commander:string|null}>(db,
+    `SELECT g.id,g.display_name name,g.house,g.place,g.orbit,NULLIF(p.sheet->>'nom','') commander
      FROM war_groups g LEFT JOIN war_commands c ON c.cycle=$1 AND c.army=g.id
      LEFT JOIN pro_players p ON p.account=c.officer AND p.house=g.house
      WHERE g.house=ANY($2) AND (g.place=ANY($3) OR ($4 AND g.orbit IS NOT NULL)) ORDER BY g.id`,
@@ -46,7 +45,6 @@ export async function captureCampaignFrame(db: Db, cycle: number, arrival: boole
   for (const g of stations) {
     const house = houses.get(g.house)!
     const force:PublicForce = {id:g.id, name:g.name || (g.orbit ? 'Flottille de ' : 'Légion de ') + house.name, house, commander:g.commander}
-    if (g.orbit && g.squadrons !== null) force.squadrons = g.squadrons
     forces.set(g.orbit ? 'orbite/' + g.orbit : g.place!, force)
   }
   const sites = await rows<{id:string; holder:string|null; controller:string|null; fort:boolean; blockade:boolean}>(db,
@@ -120,7 +118,7 @@ export async function readCampaignChapter(db: Db, cycle: number): Promise<Campai
     return frame.filter(p => p.orbital || atlas.has(p.id)).map(p => {
       const house=badge(p.force?.house ?? null)
       return {...p,art:p.art && !!atlas.get(p.id)?.art,holder:badge(p.holder),controller:badge(p.controller),
-        force:p.force && house ? {...p.force,house} : null}
+        force:p.force && house ? {id:p.force.id,name:p.force.name,house,commander:p.force.commander} : null}
     })
   }
   const start = filterFrame(saved.public_departure ?? legacyFrame(false))

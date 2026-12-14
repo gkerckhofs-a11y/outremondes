@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { chartedWorlds, approvedSystems, systemStories, type AtlasWorld } from '../lib/atlas'
 import { atlasWarHref } from '../lib/atlas-routes'
+import { registeredSystems, type RegisteredSystem } from '../lib/stellar-register'
 import { pool } from '../lib/db'
 import { gates, neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
@@ -81,7 +82,8 @@ function Banner({ id, role }: { id: string; role: string }) {
     </a>
   ) : null
 }
-function Neighbours({ system }: { system: (typeof catalogue.systems)[number] }) {
+function Neighbours({ system }: { system: RegisteredSystem }) {
+  if(!system.traced)return <p className="notice">Aucune Porte du Ciel homologuée ne relie encore ce système au réseau cartographié.</p>
   return (
     <nav className="gate-links" aria-label="Destinations par la Porte du Ciel">
       <strong>Porte du Ciel</strong>
@@ -128,7 +130,8 @@ export async function Atlas({
   const db = pool(),
     [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
   const browserItems=(items:typeof worlds)=>items.map(w=>account?{...lean(w),houseName:w.houseName??undefined,resources:w.sheet.resources}:lean({...w,profile:'',status:''}))
-  const s = catalogue.systems.find((x) => x.id === systemId),
+  const register=registeredSystems(worlds)
+  const s = register.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
   if (id === 'reseau')
     return (
@@ -181,11 +184,12 @@ export async function Atlas({
             })}
           </div>
         </section>
+        {register.some(s=>!s.traced)&&<Panel title="Systèmes sans liaison homologuée">{register.filter(s=>!s.traced).map(s=><p key={s.id}><a href={'/atlas/systemes/'+s.id}>{s.name}</a> · aucun trajet calculable.</p>)}</Panel>}
       </Page>
     )
   if (id && !s && !p) notFound()
   if (p) {
-    const sys = catalogue.systems.find((x) => x.name === p.system),
+    const sys = register.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
     const canPlanJourney = account && await individualModule(db, 'voyages')
     return (
@@ -264,7 +268,7 @@ export async function Atlas({
           )}
           <aside>
             <h2>{s.name === 'Solance' ? 'Siège impérial' : 'Archives du système'}</h2>
-            <p>{systemStories[s.id]}</p>
+            <p>{systemStories[s.id]??'Ce système figure au registre des mondes connus. Ses archives cartographiques restent à compléter.'}</p>
             {h && <Banner id={h.id} role="Maison ducale d’origine" />}
           </aside>
         </div>
@@ -289,7 +293,7 @@ export async function Atlas({
     {claims.some(claim=>!claim.expedition)&&<Panel title="Revendications sur les mondes d’expansion">{claims.filter(claim=>!claim.expedition).map(claim=><article className="article" key={claim.id}><h3><a href={'/atlas/'+encodeURIComponent(claim.world_id)}>{claim.world}</a> · {claim.house_name}</h3><p>{claim.declaration}</p><p>Jusqu’au cycle {claim.until_cycle-1} inclus.</p></article>)}</Panel>}
   </>
   if(account && view==='decouvertes')return <Page title="Registre des découvertes" kicker="Atlas impérial" intro="Les mondes révélés et les revendications officiellement publiées."><AtlasTravel/>{discoveryPanels}<p>Les recherches, localisations et rapports confidentiels restent dans votre Astrolabe ou votre carnet d’expédition.</p><div className="actions"><a href="/jeu/secrets?vue=localisations">Mes localisations</a><a href="/jeu/exploration">Mes expéditions</a></div></Page>
-  if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro={systems.length+' systèmes tracés, '+worlds.length+' mondes répertoriés et '+gates.length+' liaisons entre les Portes du Ciel.'}>
+  if(account)return <Page room={rooms.atlas} title="L’Atlas d’Outreciel" kicker="Les chemins de l’Imperium" intro={register.length+' systèmes répertoriés ('+systems.length+' tracés), '+worlds.length+' mondes et '+gates.length+' liaisons entre les Portes du Ciel.'}>
     <AtlasTravel/>
     <p className="atlas-lead">Sélectionnez un système sur la carte pour découvrir ses mondes. Le blason indique le berceau d’une Maison ducale, et non son contrôle territorial actuel.</p>
     <AtlasStellarExplorer art={art} items={browserItems(worlds)}/>
@@ -307,14 +311,14 @@ export async function Atlas({
       room={rooms.atlas}
       title="L’Atlas d’Outreciel"
       kicker="Les chemins de l’Imperium"
-      intro={`${systems.length} systèmes, ${worlds.length} mondes répertoriés et ${gates.length} liaisons entre les Portes du Ciel.`}
+      intro={`${register.length} systèmes, ${worlds.length} mondes répertoriés et ${gates.length} liaisons entre les Portes du Ciel.`}
     >
       <AtlasTravel />
       <AtlasMap art={art} />
       <div className="atlas-systems">
-        {catalogue.systems.map((s) => (
+        {register.map((s) => (
           <a key={s.id} href={'/atlas/systemes/' + s.id}>
-            {s.name}
+            {s.name}{!s.traced?' · sans tracé':''}
           </a>
         ))}
       </div>

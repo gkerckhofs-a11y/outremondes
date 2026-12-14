@@ -1,0 +1,66 @@
+/* V6.2 · Salle de guerre : azur nocturne, laiton, parchemin, cachet de cire. */
+.war-cycle-briefing{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin:1rem 0;padding:1rem 1.2rem;background:linear-gradient(120deg,#253b4b,#10212f);color:#fff3dc;border:1px solid #b39765;border-left:4px solid #bc9862;border-radius:.35rem}
+.war-cycle-briefing h2{color:#f6dfa6;font:600 clamp(1.6rem,3vw,2.1rem)/1.1 var(--serif);margin:.35rem 0}
+.war-cycle-briefing small,.war-roster-heading small{color:#dec496;font-size:.74rem;letter-spacing:.11em}
+.war-cycle-briefing p{margin:.35rem 0}.war-cycle-briefing a{color:#f8deb0}.war-cycle-briefing strong{font-size:1.05rem}
+.war-table.war-headquarters .war-layout{grid-template-columns:minmax(0,2.25fr) minmax(19rem,1fr)}
+.war-headquarters .war-command-roster{margin:0;padding:1rem;background:linear-gradient(115deg,#273e4d,#122635);border-bottom:1px solid #a68b60;color:#f8efd9}
+.war-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.75rem}
+.war-roster-heading h2{margin:.25rem 0 0;color:#f6dfa6;font:600 1.65rem/1.1 var(--serif)}
+.war-roster-heading a,.war-intel-report a,.war-untraced a{color:#f8deb0}
+.war-roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem}
+.war-roster-card{min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:.65rem;padding:.7rem;text-align:left;background:#102736;border:1px solid #7d8277;border-radius:.28rem;color:#f5e8ca;cursor:pointer;font:inherit}
+.war-roster-card:hover{background:#284654;border-color:#d0b078}
+.war-roster-card>span{display:grid;gap:.2rem;overflow-wrap:anywhere}
+.war-roster-card small{color:#c6d3d7;line-height:1.3}
+.war-roster-card:disabled{opacity:.55;cursor:not-allowed}
+.war-roster-card:focus-visible,.order-dossier :is(button,input,select,summary):focus-visible{outline:2px solid #d5aa64;outline-offset:3px}
+.war-intel-label{color:#cddce0}
+.war-intel-report,.war-untraced{background:#213c4a;color:#f2e8cf;border:1px dashed #c1a06b;border-radius:.25rem;padding:.65rem;margin:.75rem 0;overflow-wrap:anywhere}
+.war-intel-report p{margin:.3rem 0}
+.war-headquarters .war-detail>.world-facts,.war-headquarters .war-detail>.territory-index{min-width:0}
+.war-table.war-expanded{position:fixed;inset:0;z-index:10000;overflow:auto;overscroll-behavior:contain;border-radius:0;background:#0d1d2c}
+.war-table.war-expanded:fullscreen{position:relative;width:100%;height:100%;max-width:none;overflow:auto}
+.war-expanded .war-tools{position:sticky;top:0;z-index:3}
+.war-order-disclosure{margin-top:1rem}.war-order-disclosure>summary{cursor:pointer;color:#f6dfa6;font-weight:600;min-height:44px;padding:.4rem 0}
+.order-dossier,.war-table .order-dossier{box-sizing:border-box;display:grid;gap:.8rem;min-width:0;padding:clamp(.65rem,1.3vw,1.15rem);border:1px solid #a98d59;border-radius:.35rem;background:#f6efe0;color:#283545;max-width:100%;overflow-wrap:anywhere}
+.order-dossier-header{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:.65rem;background:linear-gradient(130deg,#253b4c,#122432);border-bottom:2px solid #b89a65;padding:.85rem;color:#f6ead0;border-radius:.25rem}
+.order-dossier-seal{width:44px;height:44px;display:grid;place-items:center;border:3px double #d0ad70;border-radius:50%;font-size:1.5rem;color:#f1d59d;background:#692f32;box-shadow:0 2px 6px #0005}
+.order-dossier-title{display:grid;gap:.18rem;min-width:0}
+.order-dossier-title small{font-size:.68rem;letter-spacing:.08em;color:#e3c696}
+.order-dossier-title strong{font:600 clamp(1.35rem,2.4vw,1.8rem)/1.12 var(--serif);color:#fff2d6}
+.order-dossier-title span{font-size:.96rem;color:#e8e1cf}
+.order-dossier-header dl,.war-table .order-dossier-header dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.4rem .8rem;margin:.35rem 0 0}
+.order-dossier-header dl div{min-width:0;padding-top:.4rem;border-top:1px solid #8e825e}
+.order-dossier-header dt,.war-table .order-dossier-header dt{color:#dbc89f;font-size:.78rem}
+.order-dossier-header dd,.war-table .order-dossier-header dd{color:#fff1d2;margin:.12rem 0;font-weight:600}
+.order-dossier-section{display:grid;gap:.6rem;min-width:0;border-bottom:1px solid #d6c6a9;padding:.35rem 0 .75rem}
+.order-dossier-section h3,.war-table .order-dossier-section h3{display:flex;gap:.5rem;align-items:center;margin:0;color:#213b50;font:600 1.3rem/1.15 var(--serif)}
+.order-dossier-section h3 span{display:inline-grid;place-items:center;flex:0 0 1.85rem;height:1.85rem;background:#253b4c;color:#f2dab0;border:1px solid #b69a68;border-radius:50%;font:.78rem var(--serif)}
+.order-dossier label,.war-table .order-dossier label{display:grid;gap:.25rem;color:#354454;font-size:.9rem;font-weight:600;min-width:0}
+.order-dossier :is(input:not([type=checkbox]):not([type=radio]),select),.war-table .order-dossier :is(input:not([type=checkbox]):not([type=radio]),select){width:100%;max-width:100%;min-width:0;min-height:44px;color:#243647;background:#fffaf0;border:1px solid #a4967b;border-radius:.25rem;padding:.5rem;box-sizing:border-box;font:inherit}
+.order-dossier input::placeholder{color:#786f60}
+.order-dossier fieldset{min-width:0;border:1px solid #c9b797;border-radius:.25rem;margin:0;padding:.6rem;display:grid;gap:.5rem}
+.order-dossier legend{font-weight:600;color:#334a5a;font-size:.9rem}
+.order-dossier label:has(input[type=checkbox]){display:flex;align-items:center;gap:.5rem;min-height:36px}
+.order-dossier .record{margin:0;background:#eee3cd;color:#283545;border:1px solid #c8b79c;border-radius:.25rem;padding:.55rem}
+.order-dossier .record summary{color:#263b51;cursor:pointer;min-height:32px}
+.order-hint,.order-dossier small{color:#5d5a50;font-size:.87rem;line-height:1.4;margin:0}
+.order-dossier .order-dossier-title small{color:#e3c696;font-size:.68rem}
+.order-dossier .order-warning{margin:0;padding:.5rem;background:#f2e1cb;border-left:3px solid #976443;color:#653d25}
+.order-dossier .order-map-pick,.war-table .order-dossier .order-map-pick{background:#e8dec8;border:1px solid #9d8b67;color:#263b51;min-height:44px;border-radius:.3rem;padding:.45rem .7rem;cursor:pointer;font:inherit;font-weight:600}
+.order-dossier-summary{background:#e7dcc6;border:1px solid #b4a07b;border-left:3px solid #876d43;border-radius:.25rem;padding:.7rem;color:#2d3d4d}
+.order-dossier-summary>small{display:block;color:#624f30;font-size:.71rem;letter-spacing:.08em}
+.order-dossier-summary>strong{display:block;color:#263b51;font:600 1.4rem var(--serif);margin:.15rem 0}
+.order-dossier-summary p{margin:.35rem 0;color:#283545}
+.order-dossier-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.order-dossier-actions .button,.war-table .order-dossier-actions .button{flex:1 1 11rem;min-height:46px;white-space:normal;line-height:1.2;text-align:center;padding:.65rem .8rem;cursor:pointer}
+.order-dossier-actions .button.secondary,.war-table .order-dossier-actions .button.secondary{color:#273b4d;background:#ece2ce;border:1px solid #ab9771}
+.order-dossier-actions .order-seal,.war-table .order-dossier-actions .order-seal{color:#fff2d9;background:#75343a;border:1px solid #a26e49;font-weight:600}
+.order-dossier-actions .order-seal:hover{background:#5b262b}
+.astrolabe-introduction{max-width:78ch;margin:.7rem 0 1rem;padding:1rem;border-left:3px solid #b99a63;background:var(--nav-paper,#faf4e9);color:var(--nav-text,#344156);border-radius:.3rem}
+.astrolabe-introduction p{margin:.5rem 0;line-height:1.5}.astrolabe-introduction .astrolabe-epigraph{color:#31475a;font:600 1.35rem/1.3 var(--serif);font-style:italic}
+.astrolabe-introduction li{margin:.45rem 0}
+@media(min-width:1050px){.war-headquarters .war-detail .order-dossier{padding:.65rem}}
+@media(max-width:1050px){.war-table.war-headquarters .war-layout{grid-template-columns:minmax(0,1fr)}.war-headquarters .war-detail{border-left:0;border-top:1px solid #a68b60}}
+@media(max-width:550px){.war-roster-grid{grid-template-columns:minmax(0,1fr)}.war-cycle-briefing{padding:.75rem}.order-dossier-actions{display:grid;grid-template-columns:minmax(0,1fr)}.order-dossier-header{grid-template-columns:38px minmax(0,1fr)}.order-dossier-seal{width:34px;height:34px;font-size:1.1rem}.war-expanded .war-tools{position:static}}

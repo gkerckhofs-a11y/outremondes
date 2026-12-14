@@ -54,14 +54,14 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
   const operations=!!a && await warEnabled(db)
   const [data,cycle,member]=await Promise.all([warTable(db,a,staff,official || presentation || palace&&!operations),palace?latestCycle(db):null,palace&&a?activeMember(db,a.id):null])
   const world = data.worlds.find(w=>w.id===worldId)
-  const region = world?.system ?? systems.find(s=>s.id===systemId)?.name ?? ''
-  return <Page title={official?'Carte stratégique de l’Imperium':'Table de guerre'} kicker={staff?'Atlas du greffe':official?'Atlas impérial · Carte officielle':presentation?'Projection publique':'Atlas impérial'}>
+  const region = world?.system ?? data.systems.find(s=>s.id===systemId)?.name ?? ''
+  return <Page title={official?'Carte stratégique de l’Imperium':'Table de guerre'} kicker={staff?'Atlas du greffe':official?'Atlas impérial · Carte officielle':presentation?'Projection publique':'Salle de guerre · État-major impérial'}>
     {official && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
-    {palace && <p className="notice">{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Clôture '+new Intl.DateTimeFormat('fr-BE',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Brussels'}).format(cycle.ends):'Aucun cycle ouvert.'} {!operations && 'Les opérations sont indisponibles pour cette campagne.'} <a href="/carte">Vue publique</a></p>}
-    <WarTable {...data} commandBase={palace?back:undefined} commandHouse={member?.house} initialOrbit={!!region && data.orbital && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation || palace&&!operations}/>
+    {palace && <section className="war-cycle-briefing"><div><small>QUARTIER GÉNÉRAL</small><h2>{cycle?'Cycle de campagne '+cycle.number:'Aucun cycle ouvert'}</h2><p>{cycle&&'État : '+cycle.state+' · Clôture '+new Intl.DateTimeFormat('fr-BE',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Brussels'}).format(cycle.ends)}{!operations&&' · Opérations indisponibles.'}</p></div><div><strong>{operations&&cycle?.trading?'Ordres ouverts':'Consultation'}</strong><p><a href="/carte">Projection publique</a> · <a href="/atlas">Atlas de l’Imperium</a></p></div></section>}
+    <WarTable {...data} commandBase={palace?back:undefined} commandHouse={member?.house} initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation || palace&&!operations}/>
     <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?warHref():"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Salle de guerre de ma Maison":"Se connecter à la Table de guerre"}</a> : <a href="/carte">Carte officielle</a>}
       {!official && <><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
-      <a className={official?'navigation-fallback':undefined} href={exercisePath}>Exercice de Ronce</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
+      <a className={official?'navigation-fallback':undefined} href={exercisePath}>Exercice de Ronce</a><a href="/atlas">Atlas de l’Imperium</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
     <Archives cycles={data.cycles} base={base} palace={palace} projection={presentation}/>
   </Page>
 }
