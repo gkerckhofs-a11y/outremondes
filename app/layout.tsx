@@ -14,6 +14,8 @@ import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/source-sans-3/latin-400.css'
 import '@fontsource/source-sans-3/latin-600.css'
 import { member } from '../lib/politics'
+import { houseRoom } from '../lib/court'
+import { canManageHouseCasting } from '../lib/casting-reservations'
 import { PlayerFrame, type PlayerContext } from '../ui/player-frame'
 import './player.css'
 import './character.css'
@@ -29,6 +31,7 @@ import './navigation.css'
 import './atlas.css'
 import './war-headquarters.css'
 import './iconographie.css'
+import './palace-v63.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
@@ -42,11 +45,11 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const person = a && (await member(db, a.id))
   let player: PlayerContext | null = null
   if (a && person) {
-    const [notifications, roles, heraldry, oracle, pilot] = await Promise.all([
+    const [notifications, roles, heraldry, oracle, pilot, palaceRoom, palaceCasting] = await Promise.all([
       one(db, 'SELECT count(*)::int n FROM notifications WHERE account=$1 AND NOT seen', [a.id]),
       rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id]),
       one(db,'SELECT name,motto,image FROM houses WHERE id=$1',[person.house]),
-      oracleReader(db,a), economyTest(db),
+      oracleReader(db,a), economyTest(db),houseRoom(db,person.house),canManageHouseCasting(db,a,person.house),
     ])
     const offices: [string, string][] = []
     if (
@@ -58,7 +61,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     )
       offices.push(['/regie', 'Régie'])
     if (roles.some((r) => r.role === 'héraut')) offices.push(['/regie/noblesse', 'Greffe de noblesse'])
-    player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot) }
+    player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot),palaceField:palaceRoom?.field,palaceTrim:palaceRoom?.trim,palaceCasting }
   }
   const header = (
     <header className={a ? 'mast' : 'mast mast--public'}>
