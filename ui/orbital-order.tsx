@@ -90,7 +90,7 @@ export function OrbitalOrder({
             className="order-map-pick"
             onClick={() => onPick({ field, kind, choices })}
           >
-            ⌖ {label} sur la carte
+            <span aria-hidden="true">⌖ </span>{label} sur la carte
           </button>
         )}
       </div>
