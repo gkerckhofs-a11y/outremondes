@@ -1,0 +1,97 @@
+main.observatory-shell {
+  display: block;
+  min-height: 100svh;
+  background: #061322;
+  color: #fff5da;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+.observatory-loading {
+  padding: 10vh 5vw;
+}
+.observatory-loading h1,
+.observatory-loading a {
+  color: #efd098;
+}
+.observatory-entry {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1.4rem);
+  margin: 1rem 0;
+  padding: 1.05rem 1.3rem;
+  border: 1px solid #bc9964;
+  border-radius: 6px;
+  color: #fff4db;
+  background:
+    linear-gradient(90deg, #081526d9, #08213bcf),
+    url('/art/atlas-ciel.webp') center / cover;
+  text-decoration: none;
+}
+.observatory-entry:hover,
+.observatory-entry:focus-visible {
+  color: white;
+  box-shadow: 0 0 0 2px #c0995a;
+}
+.observatory-entry strong {
+  display: block;
+  font: 600 clamp(1.45rem, 2.4vw, 2rem)/1.12 var(--serif);
+  color: #ffe0a6;
+}
+.observatory-entry span {
+  line-height: 1.4;
+}
+.observatory-entry .orbital-mark {
+  width: clamp(48px, 5vw, 68px);
+  flex-shrink: 0;
+  color: #ebc991;
+}
+.observatory-entry .enter {
+  padding: 0.6rem 1rem;
+  margin-left: auto;
+  border: 1px solid #c5a360;
+  color: #ffe1ad;
+  border-radius: 4px;
+}
+@media (max-width: 640px) {
+  .observatory-entry {
+    padding: 1rem;
+  }
+  .observatory-entry .enter {
+    display: none;
+  }
+}
+.atlas-allegiance {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  margin-block: 0.45rem;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.atlas-allegiance small {
+  display: block;
+  margin-top: 0.2rem;
+}
+.atlas-allegiance i {
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+}
+.local-chart .atlas-allegiance {
+  flex-direction: column;
+  gap: 0.25rem;
+  color: #ffdfa3;
+}
+.atlas-allegiance img,
+.local-chart .atlas-allegiance img {
+  flex-shrink: 0;
+  width: 32px;
+  height: 38px;
+  border-radius: 0;
+  object-fit: contain;
+}

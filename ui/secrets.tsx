@@ -1,3 +1,4 @@
+import {Astrolabe} from './astrolabe'
 import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
 import {randomUUID} from 'node:crypto'
 import {secretBannerArt,secretObjectArt} from '../lib/secrets-art'
@@ -16,6 +17,10 @@ export function SecretAction({op,staff=false,back,extra={},children,label,confir
 }
 const tabs=[['astrolabe','Interroger'],['curiosites','Mes curiosités'],['carnet','Mon carnet'],['localisations','Mes localisations'],['transmissions','Transmissions'],['cercles','Cercles de recherche'],['expeditions','Demandes de missions'],['gazette','Gazette des curiosités']] as const
 const href=(view:string)=>secretsPath+'?vue='+view
+const coordinates=[
+ ['I','Secteur','secteur'],['II','Relèvement','relevement'],
+ ['III','Résonance','resonance'],['IV','Orbite','orbite'],
+] as const
 const proof=(label:string)=><label className="check"><input name="preuves" value="oui" type="checkbox" required/>{label}</label>
 export async function SecretsPage({a,q}:{a:Actor;q:Search}){
  const db=pool()
@@ -23,18 +28,46 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
  if(!await one(db,'SELECT 1 FROM pro_players WHERE account=$1',[a.id]))return <Page title="Les Secrets d’Outreciel"><Panel>Un personnage actif est nécessaire pour accéder à son Astrolabe.</Panel></Page>
  if(q.vue==='echoppes')redirect(secretShopsPath)
  const d=await secretsDesk(db,a),view=tabs.some(x=>x[0]===q.vue)?q.vue:'astrolabe'
- return <Page title={view==='expeditions'?'Demandes de missions':'L’Astrolabe et les Secrets d’Outreciel'} kicker="Atlas impérial · Les fragments du ciel oublié" intro="Nul ciel n’est éternellement silencieux.">
-  <nav className="subnav" aria-label="Les Secrets">{(view==='expeditions'?tabs.filter(([v])=>v==='expeditions'):tabs.filter(([v])=>v!=='expeditions')).map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}{view==='expeditions'?<><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a></>:<a href={secretShopsPath}>Échoppes de curiosités ↗</a>}</nav>
-  {view==='astrolabe'&&<Panel title="L’Astrolabe · Identification stellaire">
-    <div className="astrolabe-introduction"><p className="astrolabe-epigraph">« Le ciel n’oublie rien. Ce sont les hommes qui perdent le chemin des étoiles. »</p><p>Des mondes ont disparu des cartes de l’Imperium. Leurs traces subsistent dans des carnets de voyage, des reliques, des instruments et des inscriptions que les siècles ont dispersés. L’Astrolabe du Nexus confronte ces fragments aux anciens registres stellaires : à vous de réunir les quatre éléments d’une même coordonnée.</p><ol><li><strong>Rechercher.</strong> Examinez les curiosités, échangez des informations et consignez vos indices dans votre carnet.</li><li><strong>Localiser.</strong> Renseignez le secteur, le relèvement, la résonance et l’orbite. Seule une concordance complète révèle un signal.</li><li><strong>Explorer.</strong> Si la concordance est confirmée, conservez cette localisation privée et sollicitez un Explorateur pour préparer une expédition.</li></ol><p>La consultation est gratuite, sans Aura, et ne nécessite pas de posséder les objets dont vous avez obtenu les inscriptions. Une localisation n’est ni une découverte officielle, ni un titre de propriété.</p></div>
+ // Only animate a returned success when this character has a live private localization.
+ const confirmed=q.info==='Concordance stellaire confirmée. Consultez vos localisations privées.'&&d.locations.some(l=>l.status==='localisé')
+ return <Page hideBanner={view==='astrolabe'} title={view==='expeditions'?'Demandes de missions':'L’Astrolabe et les Secrets d’Outreciel'} kicker="Atlas impérial · Les fragments du ciel oublié" intro="Nul ciel n’est éternellement silencieux.">
+  <nav className={view==='astrolabe'?'astrolabe-tabs':'subnav'} aria-label="Les Secrets">{(view==='expeditions'?tabs.filter(([v])=>v==='expeditions'):tabs.filter(([v])=>v!=='expeditions')).map(([v,label])=><a key={v} href={href(v)} aria-current={v===view?'page':undefined}>{label}</a>)}{view==='expeditions'?<><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a></>:<a href={secretShopsPath}>Échoppes de curiosités ↗</a>}</nav>
+  {view==='astrolabe'&&<Astrolabe image={secretBannerArt.astrolabe} confirmed={confirmed}>
+    <p className="astrolabe-kicker">Observatoire impérial · Nexus</p>
+    <h2 id="astrolabe-title">L’Astrolabe</h2>
+    <p className="astrolabe-quote">« Le ciel n’oublie rien. Ce sont les hommes qui perdent le chemin des étoiles. »</p>
+    <p className="astrolabe-story">Un nom effacé sur une carte. Une suite de signes gravée sur une relique. Rassemblez les quatre fragments d’une coordonnée, puis interrogez les registres stellaires.</p>
     <div className="secrets-terminal">
-    <img className="secrets-shop-art" src={secretBannerArt.astrolabe} alt="" width={1280} height={720} decoding="async"/>
-    <SecretAction op="localiser" back={href('astrolabe')} label="Interroger les registres stellaires">
-      <div className="secrets-coordinates"><Input name="secteur" label="Secteur" max={4} auto="off" placeholder="XXXX" required/><Input name="relevement" label="Relèvement" max={4} auto="off" placeholder="XXXX" required/><Input name="resonance" label="Résonance" max={4} auto="off" placeholder="XXXX" required/><Input name="orbite" label="Orbite" max={2} auto="off" placeholder="00" required/></div>
-    </SecretAction></div>
-    <p>Une concordance est inscrite dans votre registre privé. Elle ne donne aucun droit sur le monde, aucune récompense et aucune route ouverte.</p>
-    <a href={href('localisations')}>Consulter mes localisations</a> · <a href={href('expeditions')}>Préparer une expédition</a>
-  </Panel>}
+      <SecretAction op="localiser" back={href('astrolabe')} label="Interroger les registres stellaires">
+        <div className="secrets-coordinates">
+          {coordinates.map(([roman,label,name])=>{
+            const orbit=name==='orbite'
+            return <label key={name}>
+              <span><span aria-hidden="true">{roman} · </span>{label}</span>
+              <input name={name} type="text" required autoComplete="off" autoCapitalize="characters" spellCheck={false}
+                inputMode={orbit?'numeric':'text'} maxLength={orbit?2:4} pattern={orbit?'0[1-9]|[1-9][0-9]':'[A-Za-z0-9]{4}'}
+                placeholder={orbit?'··':'····'} title={orbit?'Deux chiffres de 01 à 99':'Quatre lettres de A à Z ou chiffres de 0 à 9'}
+                aria-describedby="astrolabe-format"/>
+            </label>
+          })}
+        </div>
+        <p id="astrolabe-format">Trois codes de quatre lettres ou chiffres. Orbite de 01 à 99.</p>
+      </SecretAction>
+    </div>
+    <div className="astrolabe-links">
+      <a href={href('localisations')}>Consulter mes localisations</a>
+      <span>Consultation gratuite · Sans Aura</span>
+    </div>
+    <details className="astrolabe-introduction">
+      <summary>Comment retrouver un monde perdu ?</summary>
+      <ol>
+        <li><strong>Rechercher.</strong> Examinez vos <a href={href('curiosites')}>curiosités</a>, échangez des informations et consignez les inscriptions dans <a href={href('carnet')}>votre carnet</a>. Vous pouvez utiliser un indice sans posséder l’objet qui le porte.</li>
+        <li><strong>Localiser.</strong> Seule une concordance complète révèle un signal. Le Nexus en conserve la trace dans votre registre privé.</li>
+        <li><strong>Explorer.</strong> Sollicitez un Explorateur pour <a href={href('expeditions')}>préparer une expédition</a>. La localisation seule ne vaut ni découverte officielle, ni titre de propriété. Elle n’ouvre aucune route et n’accorde aucune récompense.</li>
+      </ol>
+    </details>
+    <a className="astrolabe-return" href="/atlas?vue=observatoire"><span aria-hidden="true">←</span> Revenir à l’Atlas en 3D</a>
+  </Astrolabe>}
   {view==='curiosites'&&<Panel title="Mes curiosités"><p>Ces inscriptions sont privées. Vous pouvez les conserver dans votre carnet avant de céder votre objet.</p>{!d.items.length&&<Empty>Aucune curiosité accessible dans vos possessions.</Empty>}{d.items.map(i=><article key={i.item+'-'+i.clue+'-'+i.version} className="article"><h3>{i.name}</h3><CuriosityView name={i.name} art={i.illustration}/><p><strong>{i.title}</strong></p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{i.body}</p><SecretAction op="transcrire" back={href('curiosites')} extra={{objet:i.item,indice:i.clue,version:i.version}} label="Conserver cette inscription"/></article>)}</Panel>}
   {view==='carnet'&&<>
     <Panel title="Mon carnet des secrets"><SecretAction op="noter" back={href('carnet')} label="Conserver la note"><Input name="titre" label="Titre" max={140} required/><Area name="texte" label="Note personnelle" rows={6} max={12000} required/></SecretAction></Panel>

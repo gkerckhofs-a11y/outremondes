@@ -27,6 +27,8 @@ import './portal.css'
 import './souffle.css'
 import './navigation.css'
 import './atlas.css'
+import './observatoire.css'
+import './astrolabe.css'
 import './war-headquarters.css'
 import './iconographie.css'
 export const metadata: Metadata = {
