@@ -2,6 +2,8 @@
 
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, type ReactNode } from 'react'
+import { OutrecielSignature } from './outreciel-signature'
+import { atlasView } from '../lib/atlas-routes'
 import { PalaceHeader } from './palace-header'
 import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
 import { destinations, playerSection } from '../lib/player-routes'
@@ -38,7 +40,7 @@ export function PlayerFrame({
   const path = usePathname() || '/'
   const query = useSearchParams()
   const more = useRef<HTMLDialogElement>(null)
-  if (path === '/atlas' && query.get('vue') === 'observatoire') return <>{children}</>
+  if (path === '/atlas' && atlasView(key => query.getAll(key).length === 1 ? query.get(key) : null) === 'observatoire') return <>{children}</>
   if (
     !player ||
     path === '/' || path === '/lettre-intention' || path === '/premiers-pas' ||
@@ -88,8 +90,7 @@ export function PlayerFrame({
     <div className="player-frame">
       <header className="player-head">
         <a className="player-brand" href="/jeu">
-          <img src="/art/heraldique/ecu-imperial.webp" width="31" height="37" alt="" />
-          Outreciel
+          <OutrecielSignature />
         </a>
         <div className="player-tools">
           <a href="/jeu/recherche" aria-label="Recherche globale">

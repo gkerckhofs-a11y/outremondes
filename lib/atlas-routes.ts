@@ -25,3 +25,27 @@ export function atlasWarHref(system?:string,world?:string){
  return '/jeu/ma-maison?'+q.toString()
 }
 export function atlasWorldHref(id:string){return '/atlas/'+encodeURIComponent(id)}
+
+// Les favoris de l’ancienne carte conservaient le zoom, le système et les
+// filtres sous forme de JSON, parfois sans paramètre « vue ».
+const classicState = [
+  'selection', 'zoom', 'centre', 'porte', 'recherche', 'profil', 'biome', 'banniere', 'statut', 'titulaire',
+]
+export function atlasView(read: (key: string) => string | null | undefined) {
+  const view = read('vue')
+  if (view && view !== 'carte') return view
+  return classicState.some(key => read(key) != null) || read('systeme')?.startsWith('"')
+    ? 'classique'
+    : 'observatoire'
+}
+
+// Les liens de reprise ne peuvent désigner qu’un monde ou un système de l’Atlas.
+// Les autres paramètres d’une page de jeu ne sont jamais mémorisés.
+export function atlasResumeHref(search: string) {
+  const q = new URLSearchParams(search)
+  if (q.has('galaxie')) return atlasHome
+  const key = q.get('monde') ? 'monde' : 'systeme'
+  const id = q.get(key)
+  if (id && id.length <= 180) return atlasHome + '?vue=observatoire&' + key + '=' + encodeURIComponent(id)
+  return q.get('vue') === 'observatoire' ? atlasHome + '?vue=observatoire' : atlasHome
+}

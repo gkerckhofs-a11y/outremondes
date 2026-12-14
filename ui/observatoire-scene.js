@@ -2,7 +2,7 @@ import { armsPath, houseLabel } from '../lib/atlas-heraldry'
 import { drawGlobe as globe } from './observatoire-globes'
 import { style, decor } from './observatoire-decor'
 import { chartSeed } from '../lib/territory-geometry'
-import { atlasWarHref } from '../lib/atlas-routes'
+import { atlasTabs, atlasWarHref } from '../lib/atlas-routes'
 
 // Isoler les styles et les identifiants du cadran des autres salons du portail.
 // Aucun contenu dynamique n’est interpolé dans le gabarit HTML.
@@ -29,7 +29,10 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     data.atlas[0]
   let body =
     sys.bodies.find((b) => b.id === routeWorld) || sys.bodies.find((b) => b.id === 'ronce') || sys.bodies[0]
-  let mode = locationQuery.has('galaxie') ? 'galaxy' : !worldSystem && byId(routeSystem) ? 'system' : 'world'
+  const galaxy =
+    locationQuery.has('galaxie') ||
+    (locationQuery.get('vue') !== 'observatoire' && !worldSystem && !byId(routeSystem))
+  let mode = galaxy ? 'galaxy' : !worldSystem && byId(routeSystem) ? 'system' : 'world'
   let angle = 0,
     drag = null,
     flight = null,
@@ -91,8 +94,32 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
   function goTop() {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
-  $('home').onclick = () => location.assign('/atlas')
-  $('atlas').onclick = map
+  $('home').href = $('portal').href = signedIn ? '/jeu' : '/'
+  if (signedIn) {
+    root.querySelector('header').classList.add('signed-in')
+    const nexus = make('a', '', 'Mon Nexus')
+    nexus.href = '/personnage?onglet=nexus'
+    $('portal').after(nexus)
+  }
+  for (const [tab, label, href] of atlasTabs) {
+    if (!signedIn && !['carte', 'mondes', 'voyages'].includes(tab)) continue
+    const a = make('a')
+    a.id = tab === 'carte' ? 'atlas' : tab
+    a.href = href
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    const icon = document.createElementNS(svg.namespaceURI, 'use')
+    svg.setAttribute('aria-hidden', 'true')
+    icon.setAttribute('href', '#i-' + tab)
+    svg.append(icon)
+    a.append(svg, !signedIn && tab === 'voyages' ? 'Portes du Ciel' : label)
+    $('atlas-nav').append(a)
+  }
+  $('atlas').setAttribute('aria-current', 'page')
+  $('atlas').onclick = (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    map()
+  }
   $('up').onclick = system
   $('systemName').onclick = system
   $('light').onclick = () => {
@@ -245,14 +272,16 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     $('rail').hidden = !w
     $('mapTitle').hidden = w
     $('mapBar').hidden = w
-    const cr = $('crumbs')
-    cr.replaceChildren(btn(gal ? 'here' : '', 'Imperium', map))
-    if (!gal) cr.append(make('i', '', '›'), btn(w ? '' : 'here', sys.name, system))
+    const cr = $('trail')
+    cr.replaceChildren()
+    if (gal) cr.append(make('span', 'thin', 'Observatoire impérial'))
+    else
+      cr.append(
+        btn('', 'Imperium', map),
+        make('i', '', '›'),
+        w ? btn('', sys.name, system) : make('span', 'here', sys.name),
+      )
     if (w) cr.append(make('i', '', '›'), make('span', 'here', body.name))
-    cr.append(make('span', 'thin', 'Observatoire impérial'))
-    const exit = jump('/atlas', 'Atlas classique')
-    exit.classList.add('return')
-    cr.append(exit)
     $('untraced').hidden = true
     $('untraced').replaceChildren()
     scene.tabIndex = -1
@@ -303,13 +332,13 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
       }
       const bar = $('mapBar')
       bar.replaceChildren(
-        btn('btn', gal ? 'Revenir à ' + sys.name : 'Carte impériale', gal ? system : map),
+        btn('btn', gal ? 'Explorer ' + sys.name : 'Carte impériale', gal ? system : map),
         btn('btn filled', 'Observer ' + body.name, () => choose(sys, body)),
       )
       if (!gal) bar.append(jump('/atlas/systemes/' + encodeURIComponent(sys.id), 'Archives du système'))
       for (const el of elements()) {
         let b = btn('node' + (el === (gal ? sys : body) ? ' chosen' : ''), '', () =>
-          gal ? choose(el, el === sys ? body : null) : choose(sys, el),
+          gal ? (el === sys ? system() : choose(el)) : choose(sys, el),
         )
         b.append(make('span', '', el.name))
         if (!gal) markFief(b, el)
@@ -679,7 +708,6 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies }) {
     scene.style.cursor = mode === 'world' ? 'grab' : 'auto'
   }
 
-  if (!signedIn) $('astrolabe').remove()
   settings()
   layout()
   const resize = () => {

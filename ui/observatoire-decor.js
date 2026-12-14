@@ -8,17 +8,32 @@ svg{vertical-align:middle;flex-shrink:0}button svg{width:20px;height:20px;fill:n
 h1,h2,p{margin:0}h1,h2{font-family:var(--serif);font-weight:600;line-height:1.04}h1{font-size:clamp(56px,6.1vw,100px);letter-spacing:-.036em}h2{font-size:clamp(32px,3.8vw,60px)}
 [hidden]{display:none!important}.thin,.cap{font:12px/1.35 "Source Sans 3",sans-serif;letter-spacing:.195em;text-transform:uppercase;color:var(--gold)}.thin{color:var(--soft);letter-spacing:.12em}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-header{height:82px;padding:0 var(--pad);border-bottom:1px solid var(--fine);display:flex;align-items:center;justify-content:space-between;gap:15px;background:#050f1cd9;position:relative;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;font:25px var(--serif);text-transform:uppercase;letter-spacing:.14em}.brand svg{color:var(--gold);width:46px;height:46px;stroke-width:1}
-header nav{display:flex;gap:30px;height:100%}header nav button{position:relative;display:flex;gap:10px;align-items:center;font-size:17px;color:var(--soft)}
-header nav button.active{color:var(--gold)}header nav .active:after{content:'';position:absolute;bottom:-1px;width:100%;height:2px;background:var(--gold);box-shadow:0 0 15px #f4c37599}
+:host{--header-size:82px}
+header{min-height:var(--header-size);padding:0 var(--pad);border-bottom:1px solid var(--fine);display:flex;align-items:center;justify-content:space-between;gap:15px;background:#050f1cd9;position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:46px;height:46px}
+.signature{display:grid;gap:2px;color:var(--cream);text-transform:uppercase;white-space:nowrap;line-height:1;text-align:center}
+.signature span{font:600 11px/1 "Source Sans 3",sans-serif;letter-spacing:.24em;color:var(--gold)}
+.signature b{font:500 24px/1 var(--serif);letter-spacing:.1em}
+#atlas-nav{display:flex;align-self:stretch;gap:clamp(16px,1.9vw,36px);overflow-x:auto;scrollbar-color:#ae9568 #071625;scrollbar-width:thin}
+#atlas-nav a{position:relative;display:flex;justify-content:center;align-items:center;gap:7px;min-height:44px;white-space:nowrap;color:var(--soft);font-size:clamp(16px,1.2vw,18px)}
+#atlas-nav a svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+#atlas-nav a:hover,#atlas-nav a:focus-visible,#atlas-nav a[aria-current]{color:var(--gold)}
+#atlas-nav a:focus-visible{outline-offset:-2px}
+#atlas-nav a[aria-current]:after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);box-shadow:0 0 15px #f4c37599}
 .tools{display:flex;align-items:center;gap:12px}.btn,.circle{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #d6ba815e;border-radius:4px;padding:10px 17px;color:var(--gold);background:#0e1e2bcb;line-height:1.25;min-height:44px;font-size:16px}
 .circle{width:44px;height:44px;padding:0;border-radius:50%}.btn:hover,.circle:hover{background:#1b3245;border-color:var(--gold)}
 .filled{background:linear-gradient(115deg,#ecc889,#ffebbe 55%,#dab16c);color:#152030;border-color:#ffeec9;box-shadow:inset 0 0 0 3px #1a1b2620;font-weight:600}.filled:hover{color:#152030;background:#ffe8b6}
-#viewport{min-height:calc(100svh - 82px);position:relative;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
-#crumbs{padding:0 var(--pad);display:flex;align-items:center;gap:12px;height:62px;z-index:3;position:relative;color:var(--soft);font-size:15px}
-#crumbs button{min-height:42px;display:inline-flex;align-items:center;gap:7px}#crumbs button:hover{color:var(--gold)}#crumbs .here{color:var(--gold)}#crumbs .return{margin-left:auto} #crumbs i{color:#9e8b6b;font-style:normal;font-size:19px}
-#crumbs .thin{margin-left:auto;font-size:11px;letter-spacing:.16em}
+#viewport{min-height:calc(100svh - var(--header-size));position:relative;display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+#crumbs{padding:0 var(--pad);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;min-height:62px;position:relative;z-index:3;color:var(--soft);font-size:15px}
+#shortcuts{display:flex;align-items:center;gap:inherit}
+#crumbs button,#crumbs a{min-height:42px;display:inline-flex;align-items:center;gap:6px}
+#portal svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+#trail{display:flex;align-items:center;gap:12px;margin-inline:auto;flex-wrap:wrap;row-gap:0}
+#trail button:hover,#trail .here{color:var(--gold)}
+#trail i{color:#ad9877;font-style:normal;font-size:19px}
+#classique{padding:6px 12px;font-size:15px;margin-left:auto}
+#mapName{font-size:clamp(36px,3.8vw,60px);letter-spacing:-.02em}
 #main{position:relative;flex:1;display:grid;grid-template-columns:58% 42%;min-height:510px}
 #stage{grid-column:1;position:relative;min-height:515px;display:flex;isolation:isolate;align-items:end;justify-content:center}
 #stage:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 42% 42%,#30577647,transparent 71%);z-index:-1}
@@ -58,13 +73,28 @@ dialog::backdrop{background:#030918d9;backdrop-filter:blur(8px)}
 #results small{color:var(--soft);font-size:14px}#results button:hover{background:#172a3d}#results p{margin:20px 0}
 #photo{width:min(920px,94vw);padding:10px 14px 14px}#photo img{display:block;width:100%;object-fit:contain;max-height:70svh;margin-top:10px}
 #about p{margin-top:15px;color:#dce7ef}#about a{color:var(--gold)}
-@media(max-width:1050px){header nav{gap:22px}#toolsText{display:none}#search{padding:10px;width:44px;border-radius:50%}#story{padding-left:0}#main{grid-template-columns:54% 46%}#stage{min-height:460px}#more{gap:8px}.btn{font-size:15px;padding-inline:12px}}
+@media(min-width:761px) and (max-height:800px){:host{--header-size:66px}#crumbs{min-height:48px}}
+@media(max-width:1360px){#toolsText{display:none}#search{padding:10px;width:44px;border-radius:50%}}
+@media(max-width:1240px){#atlas-nav{gap:15px}#atlas-nav a{font-size:16px}}
+@media(max-width:1180px){
+  :host{--header-size:105px}
+  header{display:grid;grid-template-columns:1fr auto;grid-template-rows:60px auto;gap:0}
+  .brand{justify-self:start}
+  #atlas-nav{grid-row:2;grid-column:1/-1;justify-content:space-evenly}
+}
+@media(max-width:1050px){#story{padding-left:0}#main{grid-template-columns:54% 46%}#stage{min-height:460px}#more{gap:8px}.btn{font-size:15px;padding-inline:12px}}
 @media(max-width:760px){
 :host{display:block;isolation:isolate;position:relative;min-height:100svh;--pad:19px}
-header{height:105px;display:grid;grid-template-columns:1fr auto;grid-template-rows:58px 47px;gap:0;position:relative}
-.brand{font-size:21px;gap:8px}.brand svg{width:36px;height:36px}header nav{grid-row:2;grid-column:1/-1;justify-content:space-around;gap:0}header nav button{justify-content:center;font-size:16px;flex:1}#search,.tools .circle{width:39px;height:39px;min-height:39px}.tools{gap:7px}
-#viewport{min-height:calc(100svh - 105px)}
-#crumbs{height:48px;gap:8px;font-size:14px}#crumbs .thin{display:none}#crumbs .return{padding:7px;min-height:36px;font-size:13px}#crumbs{height:auto;min-height:48px;flex-wrap:wrap;row-gap:0}#crumbs button{gap:4px}#crumbs svg{width:16px}
+.brand{gap:8px}.brand svg{width:36px;height:36px}
+.signature b{font-size:19px}.signature span{font-size:10px;letter-spacing:.18em}
+#search,.tools .circle{width:40px;height:40px;min-height:40px}.tools{gap:7px}
+#atlas-nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0}
+#atlas-nav a{font-size:15px}
+#crumbs{display:flex;gap:12px;font-size:14px;min-height:48px;flex-wrap:wrap;row-gap:0;padding-block:2px}
+#crumbs a{gap:3px}
+#crumbs #classique{padding:7px;min-height:36px;font-size:14px}
+#trail:not(:empty){order:1;flex-basis:100%;justify-content:center;gap:7px}
+#trail .thin{display:none}
 #main{display:flex;flex-direction:column;min-height:0}
 #stage{min-height:0;height:min(86vw,440px);width:100%}
 #rotate{bottom:0;font-size:13px}#story{padding:18px var(--pad) 24px;width:100%;max-width:600px}
@@ -78,7 +108,19 @@ header{height:105px;display:grid;grid-template-columns:1fr auto;grid-template-ro
 
 #mobileMoves{display:flex!important;position:absolute;right:var(--pad);top:42px;gap:8px}
 }
-@media(min-width:761px) and (max-height:800px){header{height:66px}#viewport{min-height:calc(100svh - 66px)}#crumbs{height:48px}#story{padding-block:6px 20px}#story h1{font-size:60px}#bio{margin-bottom:12px;font-size:22px}#picture{height:142px}#description{margin:12px 0;font-size:16px}#stage,#main{min-height:420px}#rail{padding-block:8px}}
+@media(max-width:700px){
+  header.signed-in + #viewport{min-height:calc(100svh - 150px)}
+  #atlas-nav{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;border-top:1px solid var(--fine)}
+  #atlas-nav a{white-space:normal;text-align:center;line-height:1.15}
+  #atlas-nav a:nth-child(n+4){border-top:1px solid #dbbd8126}
+}
+@media(max-width:435px){
+  :host{--pad:14px}
+  #atlas-nav a svg{display:none}
+  #atlas-nav a{font-size:clamp(14px,4vw,16px)}
+}
+@media(max-width:348px){.brand{gap:5px}.signature b{font-size:18px}.tools{gap:5px}#crumbs{gap:8px}}
+@media(min-width:761px) and (max-height:800px){#story{padding-block:6px 20px}#story h1{font-size:60px}#bio{margin-bottom:12px;font-size:22px}#picture{height:142px}#description{margin:12px 0;font-size:16px}#stage,#main{min-height:420px}#rail{padding-block:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #pause{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid #c6ad774f;display:grid;place-items:center}
 #pause:hover{background:#e2c78822}#rotate{bottom:4px}#rotate #pause svg{width:17px}
@@ -88,8 +130,6 @@ header{height:105px;display:grid;grid-template-columns:1fr auto;grid-template-ro
 a {color:var(--gold);text-decoration:none}
 a:focus-visible {outline:2px solid var(--sky);outline-offset:3px}
 a:hover {color:white}
-header nav a {display:flex;align-items:center;gap:8px;font-size:17px}
-header nav a svg {fill:none;stroke:currentColor;width:21px;height:21px;stroke-width:1.4}
 #links {display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
 #links a,#untraced a,#untraced button {text-decoration:underline;text-underline-offset:4px;padding-block:6px;font-size:16px}
 #crest {display:flex;align-items:center;gap:10px;font-size:16px;color:var(--gold);margin-bottom:14px}
@@ -110,12 +150,15 @@ header nav a svg {fill:none;stroke:currentColor;width:21px;height:21px;stroke-wi
 #fallback a {text-decoration:underline}
 #stage:has(#scene:focus-visible) {outline:1px solid var(--gold);outline-offset:-4px}
 #light {margin-top:20px}
-@media(max-width:760px){#main.map #markers .node{font-size:14px}#story h1{padding-right:98px}header nav a{justify-content:center;flex:1;font-size:16px}#story{padding-top:25px}#mobileMoves{top:46px}}
+@media(max-width:760px){#main.map #markers .node{font-size:14px}#story h1{padding-right:98px}#story{padding-top:25px}#mobileMoves{top:46px}}
 `
 export const decor = /* html */ `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="rose" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="19"/><path d="M32 1L36 24 53 11 40 28 63 32 40 36 53 53 36 40 32 63 28 40 11 53 24 36 1 32 24 28 11 11 28 24Z" fill="#091320"/><path d="M32 2L36 28 60 32 36 36 32 62 28 36 4 32 28 28Z" fill="currentColor"/><circle fill="#0c253e" cx="32" cy="32" r="4"/></symbol>
-<symbol id="i-astro" viewBox="0 0 24 24"><circle cx="12" cy="11" r="8.6"/><ellipse cx="12" cy="11" rx="4" ry="10" transform="rotate(42 12 11)"/><path d="M4 5L20 17M12 20V22M7 22H17"/></symbol>
-<symbol id="i-map" viewBox="0 0 24 24"><path d="M6 6L17 4 20 13 10 20 4 14 6 6M6 6L20 13M10 20L17 4"/><g fill="#071325"><circle cx="6" cy="6" r="2"/><circle cx="17" cy="4" r="2"/><circle cx="20" cy="13" r="2"/><circle cx="10" cy="20" r="2"/><circle cx="4" cy="14" r="2"/></g></symbol>
+<symbol id="i-mondes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4.6 9C-6 19 9 16 15 13S28 3 19 6"/></symbol>
+<symbol id="i-voyages" viewBox="0 0 24 24"><path d="M3 11 21 3 13 21l-2-8-8-2Zm8 2L21 3"/></symbol>
+<symbol id="i-expeditions" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m17 7-3 7-7 3 3-7Z"/></symbol>
+<symbol id="i-decouvertes" viewBox="0 0 24 24"><path d="M10 3c1 9 1 9 9 10-8 1-8 1-9 9-1-8-1-8-9-9 8-1 8-1 9-10ZM18 2v6m-3-3h6"/></symbol>
+<symbol id="i-astrolabe" viewBox="0 0 24 24"><circle cx="12" cy="11" r="8.6"/><ellipse cx="12" cy="11" rx="4" ry="10" transform="rotate(42 12 11)"/><path d="M4 5L20 17M12 20V22M7 22H17"/></symbol>
+<symbol id="i-carte" viewBox="0 0 24 24"><path d="M6 6L17 4 20 13 10 20 4 14 6 6M6 6L20 13M10 20L17 4"/><g fill="#071325"><circle cx="6" cy="6" r="2"/><circle cx="17" cy="4" r="2"/><circle cx="20" cy="13" r="2"/><circle cx="10" cy="20" r="2"/><circle cx="4" cy="14" r="2"/></g></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M8 5L15 12 8 19"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M16 5L9 12 16 19"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
@@ -125,14 +168,18 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 <symbol id="i-spin" viewBox="0 0 24 24"><path d="M6 8a7 7 0 1 1 0 8M9 10C3 10 1 11 1 13S5 16 12 16 23 14 23 13 23 11 21 11M6 7L10 10 6 13" stroke-width="1.4"/></symbol>
 </defs></svg>
 <header>
-<button class="brand" id="home" aria-label="Outreciel · Retour à l’Atlas classique" title="Retour à l’Atlas classique"><svg><use href="#rose"/></svg>Outreciel</button>
-<nav aria-label="Observatoire impérial"><button id="atlas" class="active"><svg><use href="#i-map"/></svg>Atlas impérial</button><a id="astrolabe" href="/jeu/secrets"><svg><use href="#i-astro"/></svg>Astrolabe</a></nav>
+<a class="brand" id="home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/icon.svg#rose"/></svg><span class="signature"><span>Les Complaintes</span> <b>d’Outreciel</b></span></a>
+<nav id="atlas-nav" aria-label="Dans cette rubrique impériale"></nav>
 <div class="tools"><button id="search" class="btn" aria-label="Rechercher un monde ou un système"><svg><use href="#i-search"/></svg><span id="toolsText">Rechercher</span></button><button id="help" class="circle" aria-label="Guide de l’Observatoire"><svg><use href="#i-info"/></svg></button></div>
 </header>
 <section id="viewport">
-<nav id="crumbs" aria-label="Votre position"></nav>
+<nav id="crumbs" aria-label="Votre position">
+<span id="shortcuts"><a id="portal"><svg aria-hidden="true"><use href="#i-back"/></svg>Accueil</a></span>
+<span id="trail"></span>
+<a id="classique" class="btn" href="/atlas?vue=classique">Atlas classique</a>
+</nav>
 <div id="main">
-<div id="mapTitle" hidden><h2 id="mapName" tabindex="-1"></h2><p id="subtitle"></p></div>
+<div id="mapTitle" hidden><h1 id="mapName" tabindex="-1"></h1><p id="subtitle"></p></div>
 <div id="stage"><canvas id="scene" aria-label="Vue en trois dimensions"></canvas><div id="markers"></div>
 <div id="rotate"><svg viewBox="0 0 24 24"><use href="#i-spin"/></svg>Glisser pour faire pivoter<button id="pause" aria-label="Suspendre la rotation" title="Suspendre la rotation"><svg viewBox="0 0 24 24"><path d="M8 6V18M16 6V18" stroke-width="2.5"/></svg></button></div>
 </div>
@@ -141,7 +188,7 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 <div id="mobileMoves" style="display:none"><button class="circle prev" aria-label="Monde précédent"><svg><use href="#i-back"/></svg></button><button class="circle next" aria-label="Monde suivant"><svg><use href="#i-next"/></svg></button></div>
 <a id="crest" hidden></a><button id="picture" aria-label="Agrandir le paysage"><img alt="" id="surface"><span class="circle"><svg><use href="#i-open"/></svg></span></button>
 <p id="description"></p><div id="res" hidden><span class="cap">Ressources répertoriées</span><p></p></div>
-<div id="more"><button class="btn filled" id="up"><svg><use href="#i-map"/></svg>Vue du système</button><button class="btn" id="resources" aria-expanded="false">Ressources</button></div>
+<div id="more"><button class="btn filled" id="up"><svg><use href="#i-carte"/></svg>Vue du système</button><button class="btn" id="resources" aria-expanded="false">Ressources</button></div>
 <nav id="links" aria-label="Autour de ce monde"><a id="sheet">Fiche du monde</a><a id="journey">Préparer un voyage</a><a id="palace">Salle de guerre</a></nav>
 </article>
 <div id="mapBar" hidden></div><section id="untraced" hidden></section></div>
@@ -159,5 +206,5 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 <p>Le regard franchit les distances sans visa ni dépense. Pour déplacer votre personnage, adressez-vous aux Passeurs. Les tracés entre les systèmes indiquent les Portes du Ciel.</p>
 <p>Les globes évoquent les paysages décrits par les Explorateurs. Les dimensions et les distances sont symboliques.</p>
 <button id="light" class="btn" aria-pressed="false">Activer le mode léger</button>
-<p><a href="/atlas">Revenir à l’Atlas classique</a> · <a href="/atlas/reseau">Portes du Ciel</a></p>
+<p><a href="/atlas?vue=classique">Ouvrir l’Atlas classique</a> · <a href="/atlas/reseau">Portes du Ciel</a></p>
 </dialog>`

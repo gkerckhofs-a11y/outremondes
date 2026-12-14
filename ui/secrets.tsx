@@ -1,3 +1,4 @@
+import { AtlasResume } from './atlas-resume'
 import {Astrolabe} from './astrolabe'
 import {atlasSecretTabs,isResearchView,researchHome,researchIntro,researchTabs,researchTitle,secretHref as href} from '../lib/secrets-navigation'
 import {SecretResearchPanels,SecretResearchOffice} from './secrets-research'
@@ -69,7 +70,7 @@ export async function SecretsPage({a,q}:{a:Actor;q:Search}){
         <li><strong>Explorer.</strong> Sollicitez un Explorateur pour <a href={href('expeditions')}>préparer une expédition</a>. La localisation seule ne vaut ni découverte officielle, ni titre de propriété. Elle n’ouvre aucune route et n’accorde aucune récompense.</li>
       </ol>
     </details>
-    <a className="astrolabe-return" href="/atlas?vue=observatoire"><span aria-hidden="true">←</span> Revenir à l’Atlas en 3D</a>
+    <AtlasResume className="astrolabe-return"><span aria-hidden="true">←</span> Revenir à l’Atlas en 3D</AtlasResume>
   </Astrolabe>}
   {view==='curiosites'&&<Panel title="Mes curiosités"><p>Ces inscriptions sont privées. Vous pouvez les conserver dans votre carnet avant de céder votre objet.</p>{!d.items.length&&<Empty>Aucune curiosité accessible dans vos possessions.</Empty>}{d.items.map(i=><article key={i.item+'-'+i.clue+'-'+i.version} className="article"><h3>{i.name}</h3><CuriosityView name={i.name} art={i.illustration}/><p><strong>{i.title}</strong></p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{i.body}</p><SecretAction op="transcrire" back={href('curiosites')} extra={{objet:i.item,indice:i.clue,version:i.version}} label="Conserver cette inscription"/></article>)}</Panel>}
   {view==='carnet'&&<>

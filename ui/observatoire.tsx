@@ -47,12 +47,13 @@ export function Observatory({ data, signedIn, voyages, duchies }: Props) {
             ? 'La projection ne peut pas s’ouvrir sur cet appareil.'
             : 'La voûte étoilée se déploie…'}
       </p>
-      <a href="/atlas">Ouvrir l’Atlas classique</a>
+      <a href="/atlas?vue=classique">Ouvrir l’Atlas classique</a> ·{' '}
+      <a href={signedIn ? '/jeu' : '/'}>Accueil</a>
     </div>
   )
   return (
     <main id="contenu" className="observatory-shell">
-      <AtlasTravel />
+      <AtlasTravel immersive />
       {failed ? fallback : <div ref={host}>{fallback}</div>}
     </main>
   )

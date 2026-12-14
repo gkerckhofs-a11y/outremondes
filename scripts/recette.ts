@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { chromium, expect, request, type APIRequestContext, type Page } from '@playwright/test'
 import { verifierFresque } from './recette-publication'
+import { ouvrirAtlasClassique, verifierCarteStellaire } from './recette-observatoire'
 import { testIllustratedRevision } from './recette-wiki-illustre'
 import { testCreditVerification } from './recette-lettre-credit'
 import { testPossessions } from './recette-possessions'
@@ -489,6 +490,7 @@ try {
     'SELECT (SELECT count(*)::int FROM world_reservations) réservations,(SELECT count(*)::int FROM grants) dotations,(SELECT count(*)::int FROM acts) actes',
   )
   await p.goto(base + '/atlas')
+  await ouvrirAtlasClassique(p, base)
   await expect(p.getByRole('heading', { name: 'L’Atlas d’Outreciel' })).toBeVisible()
   await expect(p.locator('main')).toContainText('Portes du Ciel')
   expect(await p.locator('.atlas-map svg a[aria-label^="Porte du Ciel"]').count()).toBe(12)
@@ -530,7 +532,7 @@ try {
   await expect(p).toHaveURL(/atlas\/systemes\//)
   const hidden = welcomeRecords.find((w) => w.opening === 'réserve')!
   const anonAtlas = await request.newContext()
-  for (const path of ['/atlas', '/atlas/systemes/meros', '/atlas/acc-aulneve']) {
+  for (const path of ['/atlas', '/atlas?vue=classique', '/atlas?vue=mondes', '/atlas/systemes/meros', '/atlas/acc-aulneve']) {
     const response = await anonAtlas.get(base + path)
     expect(response.status()).toBe(200)
     expect(await response.text()).not.toContain(hidden.name)
@@ -557,8 +559,9 @@ try {
     'SELECT (SELECT count(*)::int FROM world_reservations) réservations,(SELECT count(*)::int FROM grants) dotations,(SELECT count(*)::int FROM acts) actes',
   )
   expect(afterAtlas.rows).toEqual(beforeAtlas.rows)
-  await m.goto(base + '/atlas')
   await m.emulateMedia({ reducedMotion: 'reduce' })
+  await m.goto(base + '/atlas')
+  await ouvrirAtlasClassique(m, base)
   const control = m.getByRole('button', { name: 'Agrandir' })
   await control.tap()
   expect(
@@ -1020,6 +1023,7 @@ try {
     await expect(imperialNav.getByRole('link')).toHaveCount(7)
     await imperialNav.getByRole('link',{name:'Atlas',exact:true}).click()
     await expect(fc).toHaveURL(base+'/atlas')
+    await ouvrirAtlasClassique(fc, base)
     await expect(imperialNav.getByRole('link',{name:'Atlas',exact:true})).toHaveAttribute('aria-current','page')
     const atlasNav=fc.getByRole('navigation',{name:'Dans cette rubrique impériale'})
     await expect(atlasNav.getByRole('link')).toHaveCount(6)
@@ -1041,6 +1045,17 @@ try {
     await expect(atlasNav.getByRole('link',{name:'Voyages',exact:true})).toHaveAttribute('aria-current','page')
     await atlasNav.getByRole('link',{name:'Découvertes',exact:true}).click()
     await expect(fc.getByRole('heading',{name:'Registre des découvertes'})).toBeVisible()
+    await atlasNav.getByRole('link',{name:'Carte stellaire',exact:true}).click()
+    await verifierCarteStellaire(fc, true)
+    const scene = fc.locator('main.observatory-shell')
+    await scene.locator('#markers .node').filter({hasText:/^Meros$/}).click()
+    await scene.locator('#markers .node').filter({hasText:/^Ronce$/}).click()
+    await expect(scene.locator('#title')).toHaveText('Ronce')
+    await scene.locator('#mondes').click()
+    await expect(fc.getByRole('heading',{name:'Catalogue des mondes'})).toBeVisible()
+    await expect(atlasNav.getByRole('link',{name:'Carte stellaire',exact:true})).toHaveAttribute('href',/monde=ronce/)
+    await atlasNav.getByRole('link',{name:'Carte stellaire',exact:true}).click()
+    await expect(scene.locator('#title')).toHaveText('Ronce')
     expect(await fc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
     await fc.goto(base+'/jeu/politique?vue=lois&chambre=lords')
     await expect(imperialNav.getByRole('link',{name:'Politique',exact:true})).toHaveAttribute('aria-current','page')

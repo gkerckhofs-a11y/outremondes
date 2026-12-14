@@ -1,7 +1,37 @@
 import { chromium, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
+import { atlasTabs } from '../lib/atlas-routes'
+import { systems } from '../lib/gate-network'
 
 const check = expect.configure({ timeout: 20_000 })
+
+export async function verifierCarteStellaire(page: Page, joueur: boolean) {
+  const shell = page.locator('main.observatory-shell')
+  await check(shell.locator('canvas#scene')).toBeVisible()
+  await check(shell.locator('#mapName')).toHaveText('Les Portes du Ciel')
+  await check(shell.locator('#markers .node')).toHaveCount(systems.length)
+  const noms = await shell.locator('#markers .node span').allTextContents()
+  expect(noms.sort()).toEqual(systems.map(s => s.name).sort())
+  await check(shell.locator('#home')).toHaveAttribute('href', joueur ? '/jeu' : '/')
+  const onglets = joueur ? atlasTabs : atlasTabs.filter(([id]) => ['carte', 'mondes', 'voyages'].includes(id))
+  const nav = shell.locator('#atlas-nav')
+  await check(nav.getByRole('link')).toHaveCount(onglets.length)
+  for (const [, , href] of onglets) await check(nav.locator('a[href="' + href + '"]')).toBeVisible()
+  await check(nav.locator('#atlas')).toHaveAttribute('aria-current', 'page')
+  await check(shell.locator('#classique')).toHaveAttribute('href', '/atlas?vue=classique')
+  if (!joueur) {
+    await check(shell.locator('a[href^="/jeu"], a[href^="/carte"]')).toHaveCount(0)
+    await check(shell.locator('#astrolabe')).toBeHidden()
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+}
+
+export async function ouvrirAtlasClassique(page: Page, base: string) {
+  await verifierCarteStellaire(page, true)
+  await page.locator('main.observatory-shell #classique').click()
+  await check(page).toHaveURL(new URL('/atlas?vue=classique', base).href)
+  await check(page.locator('.atlas-map')).toBeVisible()
+}
 
 export async function verifierObservatoire(page: Page, base: string) {
   const shell = page.locator('main.observatory-shell')
@@ -14,6 +44,16 @@ export async function verifierObservatoire(page: Page, base: string) {
     await check(page).toHaveURL(url => url.searchParams.get('monde') === id)
   }
 
+  await page.goto(new URL('/atlas', base).href, { waitUntil: 'domcontentloaded' })
+  await verifierCarteStellaire(page, false)
+  await shell.locator('#markers .node').filter({ hasText: /^Meros$/ }).click()
+  await check(shell.locator('#mapName')).toHaveText('Système de Meros')
+  await shell.locator('#markers .node').filter({ hasText: /^Ronce$/ }).click()
+  await verifierMonde('ronce', 'Ronce')
+  await shell.locator('#mondes').click()
+  await check(page.locator('.atlas-catalogue-grid')).toBeVisible()
+
+  // Les anciens liens directs de l’Observatoire doivent toujours ouvrir la bonne planète.
   await page.goto(new URL('/atlas?vue=observatoire&monde=ronce', base).href, {
     waitUntil: 'domcontentloaded',
   })
