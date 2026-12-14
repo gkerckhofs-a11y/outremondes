@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 import type { Choice, OrbitalOrderSheet } from '../lib/orbital-order'
+import { systemById } from '../lib/gate-network'
+import { OrderDossierHeader, OrderSection, OrderSummary } from './order-dossier'
 
 export type OrbitalPick = {
   field: 'cible' | 'repli1' | 'repli2'
@@ -16,6 +18,7 @@ export function OrbitalOrder({
   onSelect,
   onPick,
   onCancel,
+  formationName,
 }: {
   sheet: OrbitalOrderSheet
   back: string
@@ -23,6 +26,7 @@ export function OrbitalOrder({
   onSelect?: (selection: OrbitalSelection) => void
   onPick?: (pick: OrbitalPick) => void
   onCancel?: () => void
+  formationName?:string
 }) {
   const [action, setAction] = useState(
     sheet.options.some((o) => o.action === sheet.initial.action)
@@ -83,10 +87,10 @@ export function OrbitalOrder({
         {onPick && choices.length > 0 && (
           <button
             type="button"
-            className="btn quiet"
+            className="order-map-pick"
             onClick={() => onPick({ field, kind, choices })}
           >
-            {label} sur la carte
+            ⌖ {label} sur la carte
           </button>
         )}
       </div>
@@ -98,11 +102,12 @@ export function OrbitalOrder({
     (['attaquer', 'naviguer', 'soutenir', 'transporter'].includes(action) ||
       (action === 'réorganiser' && detach.length > 0))
   return (
-    <form className="form" action="/action/orbite" method="post">
+    <form className="form order-dossier order-dossier-orbit" action="/action/orbite" method="post">
+      <OrderDossierHeader kind={boarding?'Ordre d’embarquement':'Ordre orbital'} cycle={sheet.cycle} revision={sheet.revision} draft={sheet.draft} formation={formationName} origin={systemById.get(sheet.origin)?.name??sheet.origin}/>
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      {sheet.draft && <p>Brouillon personnel enregistré.</p>}
+      <OrderSection number="I" title="Mission et objectif">
       <label>
         {boarding ? 'Ordre d’embarquement' : 'Ordre de la flottille'}
         <select
@@ -192,6 +197,8 @@ export function OrbitalOrder({
           confirmer la même destination et la même flottille.
         </p>
       )}
+      </OrderSection>
+      <OrderSection number="II" title="Logistique et passage">
       {sheet.depots.length > 0 && (
         <label>
           Dépôt de vivres
@@ -205,6 +212,11 @@ export function OrbitalOrder({
           </select>
         </label>
       )}
+      {crossing&&<p className="order-hint">{sheet.passage?'Visa des Passeurs enregistré. Vérifiez qu’il couvre la destination.':'Visa des Passeurs à obtenir pour ce trajet.'}</p>}
+      {boarding&&<p className="order-hint">La flottille et la légion doivent sceller des ordres concordants.</p>}
+      </OrderSection>
+      <OrderSection number="III" title="Plan de repli">
+      {!sheet.retreats.length&&<p className="order-hint">Aucune destination de repli admissible.</p>}
       {sheet.retreats.length > 0 &&
         choose(
           'repli1',
@@ -219,6 +231,8 @@ export function OrbitalOrder({
           sheet.retreats.filter((x) => x.id !== values.repli1),
           'Second repli',
         )}
+      </OrderSection>
+      <OrderSection number="IV" title="Priorité de l’opération">
       <label>
         Priorité budgétaire
         <input
@@ -230,6 +244,8 @@ export function OrbitalOrder({
           required
         />
       </label>
+      </OrderSection>
+      <OrderSummary action={current.label} target={current.kind?current.targets.find(x=>x.id===values.cible)?.label??'À désigner':undefined} retreat={sheet.retreats.find(x=>x.id===values.repli1)?.label}>
       <p>
         {boarding
           ? 'L’embarquement demande un ordre concordant de la flottille et un passage autorisé.'
@@ -244,12 +260,13 @@ export function OrbitalOrder({
               ? 'Une autorisation de passage est enregistrée.'
               : 'Aucune autorisation de passage n’est enregistrée.')}
       </p>
-      <button className="btn quiet" name="brouillon" value="oui">
+      <small>Les ordres et les autorisations sont contrôlés au gel du cycle.</small></OrderSummary>
+      <div className="order-dossier-actions"><button className="button secondary" name="brouillon" value="oui" type="submit">
         Enregistrer le brouillon
       </button>
-      <button className="btn">
+      <button className="button order-seal" type="submit">
         {sheet.revision ? 'Remplacer l’ordre scellé' : 'Sceller cet ordre'}
-      </button>
+      </button></div><small className="order-hint">Le brouillon est personnel ; seul l’ordre scellé est soumis à la résolution du cycle.</small>
     </form>
   )
 }
