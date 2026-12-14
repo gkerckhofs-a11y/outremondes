@@ -22,7 +22,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
   const db = pool()
   if (!await warEnabled(db)) notFound()
   const m = await activeMember(db, a.id)
-  if (!m) return <Page title="Conseil de guerre" room={rooms.salle}><Panel>Votre personnage doit appartenir à une Maison active.</Panel></Page>
+  if (!m) return embedded?<Panel>Votre personnage doit appartenir à une Maison active.</Panel>:<Page title="Conseil de guerre" room={rooms.salle}><Panel>Votre personnage doit appartenir à une Maison active.</Panel></Page>
   const room = await houseRoom(db, m.house), cycle = await latestCycle(db), n = cycle?.number || 0
   const orbital=await orbitalCycle(db,n)
   const v2=await cohortsEnabled(db,n)
@@ -80,7 +80,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
             {local.some(s=>s.frontier) && <p>Un assaut sur la frontière réserve 4 crédits, 2 unités de vivres et 2 alliages pour le chantier, plus 1 crédit pour le fret local. Les coûts militaires et l’Aura s’y ajoutent.</p>}
             <OrderForm formationName={g.display_name||'Garnison de '+label(g.place)} v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={(draft??o)?.instructions || { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
-          {lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
+          {identity&&lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
             <Form action="guerre" back={back} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
               <Select name="officier" label="Général" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
               <Select name="suppleant" label="Suppléant" value={c.deputy || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
