@@ -4,7 +4,6 @@ import { rooms } from '../lib/court'
 import { pool, type Actor } from '../lib/db'
 import { explorationDesk, explorationDetail } from '../lib/exploration'
 import { explorationSiteOffice } from '../lib/exploration-sites'
-import { auraEnabled } from '../lib/aura'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
 
 const explorerPath = '/jeu/exploration'
@@ -131,7 +130,6 @@ function ExpeditionView({ expedition }: { expedition: Expedition }) {
 
 export async function ExplorationPage({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
-  const aura = await auraEnabled(db)
   if (q.expedition && !uuid.test(q.expedition)) notFound()
   const [desk, expedition] = await Promise.all([
     explorationDesk(db, a), q.expedition ? explorationDetail(db, a, q.expedition) : null,
