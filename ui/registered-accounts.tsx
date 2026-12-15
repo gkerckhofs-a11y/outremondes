@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { allowed, pool, type Actor } from '../lib/db'
+import { allowed, pool, rows, type Actor } from '../lib/db'
 import { foundingHouse } from '../lib/feudal-v54'
 import { houseCastingMandate } from '../lib/casting-reservations'
 import { oracleAccess, oracleAccessNotices } from '../lib/oracle-recipe'
@@ -21,6 +21,10 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
   const view = views.some(([id])=>id===q.vue) ? q.vue : 'inscrits'
   const page = Math.max(1,Math.min(10000,Number.parseInt(q.page,10)||1))
   const matches = await listRegisteredAccounts(db,term,view,(page-1)*registeredAccountsPageSize)
+  const reservations=new Map((reg?await rows(db,`SELECT a.id account,i.id,p.sheet->>'nom' name,i.canonical_accepted_at
+    FROM accounts a JOIN invitations i ON i.email=a.email JOIN dynasty_roles d ON d.candidate=i.canonical_role
+    JOIN people p ON p.id=d.person WHERE a.id=ANY($1::uuid[]) AND NOT i.revoked AND i.used_by IS NULL AND i.expires>now()`,
+    [matches.map(x=>x.id)]):[]).map(i=>[i.account,i]))
   // Diagnostic en lecture seule, accessible uniquement à la Régie ou aux
   // personnes déjà habilitées à gérer les comptes. Ne révèle aucun verset.
   const diagnostics=term ? new Map(await Promise.all(matches.slice(0,registeredAccountsPageSize).map(async account=>
@@ -52,7 +56,9 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
             <p>{oracleAccessNotices[oracleStatus].text}</p>
             <p>L’accès résulte des conditions du compte et du personnage, pas d’un mandat individuel.</p>
           </section>}
-          {reg && account.verified && !account.suspended && <p><a className="button secondary" href={'/regie/casting?compte='+encodeURIComponent(account.id)+'#attribution-directe'}>Attribuer un personnage canonique</a></p>}
+          {reg && reservations.has(account.id) ? <p><a className="button" href={'/regie/casting?compte='+encodeURIComponent(account.id)+'#reservation-'+reservations.get(account.id)!.id}>
+            {reservations.get(account.id)!.canonical_accepted_at?'Finaliser le rattachement de ':'Suivre l’invitation de '}{reservations.get(account.id)!.name}
+          </a></p> : reg && account.verified && !account.suspended && <p><a className="button secondary" href={'/regie/casting?compte='+encodeURIComponent(account.id)+'#attribution-directe'}>Attribuer un personnage canonique</a></p>}
           <h3>Mandats de Maison</h3>
           {!account.house_roles.length && <p>Aucun mandat de gestion.</p>}
           {account.house_roles.map(mandate=><details className="record" key={mandate.house+'/'+mandate.role}>

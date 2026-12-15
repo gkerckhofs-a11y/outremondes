@@ -13,6 +13,7 @@ export const canonicalDeskPath='/regie/casting#attribution-directe'
 
 export function canonicalRoles(db:Db,house?:string) {
   return rows(db,`SELECT d.candidate,d.ref,d.house,d.status,p.id person,p.account,p.state,
+    EXISTS(SELECT FROM invitations i WHERE i.canonical_role=d.candidate AND NOT i.revoked AND i.used_by IS NULL AND i.expires>now()) invited,
     p.sheet->>'nom' name,CASE WHEN p.published THEN p.sheet->>'portrait' END portrait,d.draft->>'role_public_propose' role,h.name house_name,a.alias,
     (p.published AND p.state IN ('actif','historique','distribution') AND h.listed AND h.state IN ('historique','reconnu')) public_profile,
     t.person title_person,t.ended_at title_ended_at,
@@ -69,15 +70,24 @@ export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields,invitatio
     ((candidate=$1 AND applicant<>$2) OR (applicant=$2 AND candidate<>$1))`,[candidate,account]),
     'casting','Une autre attribution est en cours.')
   const title=await one(db,'SELECT person,act,ended_at FROM titles WHERE house=$1 FOR UPDATE',[r.house])
-  const reserved=await one(db,`SELECT id,house,email,canonical_role,canonical_accepted_at FROM invitations
+  const reservations=await rows(db,`SELECT id,house,email,canonical_role,canonical_accepted_at,canonical_approved_by FROM invitations
     WHERE canonical_role IS NOT NULL AND NOT revoked AND used_by IS NULL AND expires>now()
       AND (canonical_role=$1 OR email=$2) ORDER BY id FOR UPDATE`,[candidate,identity.email])
-  if (invitation) {
-    requireThat(reserved?.id===invitation && reserved.canonical_role===candidate && reserved.house===r.house &&
-      reserved.email===identity.email && reserved.canonical_accepted_at,'casting','La réservation doit avoir été acceptée par le joueur.')
-    await requireCastingManager(db,actor,r.house,r.ref,Boolean(title&&title.person===r.person&&!title.ended_at),duke)
-  } else {
-    requireThat(!reserved,'casting','Une réservation nominative est en cours. Confirmez ou révoquez l’invitation dans le casting.')
+  const reserved=reservations[0]
+  let decisionBy=actor.id
+  if (invitation || reserved) {
+    requireThat(reservations.length===1 && reserved.canonical_role===candidate && reserved.house===r.house &&
+      reserved.email===identity.email && (!invitation || reserved.id===invitation),
+      'casting','Cette réservation concerne un autre compte ou personnage. Vérifiez le destinataire dans les invitations.')
+    requireThat(reserved.canonical_accepted_at,'casting','Le joueur doit encore accepter son rôle. Il peut le faire depuis son accueil.')
+    const holder=Boolean(title&&title.person===r.person&&!title.ended_at)
+    if(invitation && account===actor.id && reserved.canonical_approved_by) {
+      requireThat(!duke && !f.demande && !r.owner && r.person_state==='distribution' &&
+        await approvalValid(db,reserved.canonical_approved_by,r.house,r.ref,holder),
+        'casting','La Régie doit confirmer cette attribution.')
+      decisionBy=reserved.canonical_approved_by
+    } else await requireCastingManager(db,actor,r.house,r.ref,holder,duke)
+    invitation=reserved.id
   }
   if(duke) {
     requireThat(foundingHouse(r.house)&&r.house_state==='historique','titre','La désignation ducale concerne une Maison fondatrice.')
@@ -100,15 +110,15 @@ export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields,invitatio
   await db.query("UPDATE applications SET state='clôturée' WHERE account=$1 AND state IN ('envoyée','proposée','précision')",[account])
   if(!prior) {
     const pending=await one(db,"SELECT id FROM casting_requests WHERE candidate=$1 AND applicant=$2 AND state='soumis' FOR UPDATE",[candidate,account])
-    if(pending) await db.query("UPDATE casting_requests SET state='attribué',decided_by=$2,decided_at=now(),reason=$3 WHERE id=$1",[pending.id,actor.id,reason])
+    if(pending) await db.query("UPDATE casting_requests SET state='attribué',decided_by=$2,decided_at=now(),reason=$3 WHERE id=$1",[pending.id,decisionBy,reason])
     else await db.query(`INSERT INTO casting_requests(candidate,applicant,motivation,availability,play_style,state,decided_by,decided_at,reason)
-      VALUES($1,$2,$5,'','','attribué',$3,now(),$4)`,[candidate,account,actor.id,reason,invitation?'Invitation canonique acceptée':'Attribution directe par la Régie'])
+      VALUES($1,$2,$5,'','','attribué',$3,now(),$4)`,[candidate,account,decisionBy,reason,invitation?'Invitation canonique acceptée':'Attribution directe par la Régie'])
   }
   await db.query("UPDATE dynasty_roles SET status='réservé' WHERE candidate=$1",[candidate])
-  await db.query("UPDATE casting_requests SET state='refusé',decided_by=$3,decided_at=now(),reason='Attribution du personnage confirmée' WHERE state='soumis' AND (candidate=$1 OR applicant=$2)",[candidate,account,actor.id])
+  await db.query("UPDATE casting_requests SET state='refusé',decided_by=$3,decided_at=now(),reason='Attribution du personnage confirmée' WHERE state='soumis' AND (candidate=$1 OR applicant=$2)",[candidate,account,decisionBy])
   if(duke&&!title) {
     const deed=await one(db,`INSERT INTO acts(house,kind,actor,details) VALUES($1,'désignation-canonique-ducale-v54',$2,$3) RETURNING id`,
-      [r.house,actor.id,{rang:'DUC',personne:r.person,ref:r.ref,motif:reason}])
+      [r.house,decisionBy,{rang:'DUC',personne:r.person,ref:r.ref,motif:reason}])
     await db.query('INSERT INTO titles(house,person,act) VALUES($1,$2,$3)',[r.house,r.person,deed!.id])
   }
   if(duke||title&&title.person===r.person&&!title.ended_at) await db.query("UPDATE houses SET open=true WHERE id=$1",[r.house])
@@ -117,10 +127,18 @@ export async function assignCanonicalPlayer(db:Db,actor:Actor,f:Fields,invitatio
     await awardInitialAura(db,r.person)
     await grantFoundingTestPlayer(db,account)
   }
-  await refreshFeudalRanks(db,actor.id)
+  await refreshFeudalRanks(db,decisionBy)
   if(invitation) await db.query('UPDATE invitations SET used_by=$2 WHERE id=$1',[invitation,account])
   await notify(db,account,'Votre personnage '+r.sheet.nom+' est attribué et actif. Retrouvez votre fiche, vos correspondances et votre Maison. Choisissez votre métier dans Carrière si nécessaire.')
-  await audit(db,actor.id,'régie.canon.attribution',r.person,[account, r.ref, reason, duke?'Désignation ducale':''].filter(Boolean).join(' · '))
+  await audit(db,decisionBy,'régie.canon.attribution',r.person,[account, r.ref, reason, duke?'Désignation ducale':''].filter(Boolean).join(' · '))
+}
+
+// La décision est prise lors de la réservation. Recontrôler le mandat sans ouvrir de session de Régie.
+async function approvalValid(db:Db,id:string,house:string,ref:string,holder:boolean) {
+  const approver=await one(db,`SELECT EXISTS(SELECT FROM mandates WHERE account=$1 AND role='régie' AND scope='') staff
+    FROM accounts WHERE id=$1 AND verified AND NOT suspended AND kind<>'npc'`,[id])
+  return !!approver && (approver.staff || (castingOfficeKind(ref,holder)==='maison' &&
+    await canManageHouseCasting(db,{id,elevated:false},house)))
 }
 
 async function requireCastingManager(db:Db,actor:Actor,house:string,ref:string,titleHolder=false,duke=false) {
@@ -149,8 +167,9 @@ export async function canonicalInvitationAction(db:Db,actor:Actor,f:Fields) {
     await db.query(`UPDATE invitations SET revoked=true WHERE canonical_role IS NOT NULL
       AND NOT revoked AND used_by IS NULL AND expires<=now() AND (canonical_role=$1 OR email=$2)`,[candidate,email])
     const raw=token()
-    const created=await one(db,`INSERT INTO invitations(digest,house,issuer,email,expires,canonical_role)
-      VALUES($1,$2,$3,$4,now()+interval '7 days',$5) ON CONFLICT DO NOTHING RETURNING id`,[digest(raw),role.house,actor.id,email,candidate])
+    const created=await one(db,`INSERT INTO invitations(digest,house,issuer,email,expires,canonical_role,canonical_approved_by)
+      VALUES($1,$2,$3,$4,now()+interval '7 days',$5,$6) ON CONFLICT DO NOTHING RETURNING id`,
+      [digest(raw),role.house,actor.id,email,candidate,f.automatique==='oui'?actor.id:null])
     requireThat(created,'casting','Ce personnage ou cette adresse a déjà une réservation active.')
     await audit(db,actor.id,'casting.réserver',role.person,role.ref)
     return raw
@@ -162,8 +181,9 @@ export async function canonicalInvitationAction(db:Db,actor:Actor,f:Fields) {
     LEFT JOIN titles t ON t.house=i.house AND t.ended_at IS NULL WHERE i.id=$1`,[id])
   requireThat(i && !i.revoked && !i.used_by && i.expires>new Date(),'casting','Cette invitation n’est plus disponible.')
   if(f.operation==='accepter'||f.operation==='refuser') {
-    const target=await one(db,"SELECT email FROM accounts WHERE id=$1 AND verified AND NOT suspended AND kind<>'npc'",[actor.id])
+    const target=await one(db,"SELECT email FROM accounts WHERE id=$1 AND verified AND NOT suspended AND kind<>'npc' FOR UPDATE",[actor.id])
     requireThat(target?.email===i.email,'casting','Ouvrez cette invitation depuis le compte destinataire.')
+    await lockCastingEmail(db,i.email)
     if(f.operation==='refuser') {
       const declined=await one(db,'UPDATE invitations SET revoked=true WHERE id=$1 AND NOT revoked AND used_by IS NULL RETURNING id',[id])
       requireThat(declined,'casting','Cette invitation n’est plus disponible.')
@@ -172,13 +192,24 @@ export async function canonicalInvitationAction(db:Db,actor:Actor,f:Fields) {
     }
     requireThat(f.confirmer==='oui','casting','Confirmez votre accord pour interpréter ce personnage.')
     requireThat(!await one(db,'SELECT 1 FROM people WHERE account=$1',[actor.id]),'casting','Votre compte a déjà une fiche. La Régie doit examiner le rattachement.')
+    requireThat(await accountLegalStatus(db,actor.id)==='admis','conditions','Validez vos conditions de participation avant d’accepter.')
     const accepted=await one(db,`UPDATE invitations SET canonical_accepted_at=coalesce(canonical_accepted_at,now())
-      WHERE id=$1 AND NOT revoked AND used_by IS NULL AND expires>now() RETURNING id`,[id])
+      WHERE id=$1 AND NOT revoked AND used_by IS NULL AND expires>now() RETURNING id,canonical_approved_by`,[id])
     requireThat(accepted,'casting','Cette invitation n’est plus disponible.')
     await audit(db,actor.id,'casting.accepter',i.person,i.ref)
+    if(accepted.canonical_approved_by && await approvalValid(db,accepted.canonical_approved_by,i.house,i.ref,i.titulaire===i.person)) {
+      await assignCanonicalPlayer(db,actor,{role:i.canonical_role,compte:actor.id,confirmer:'oui',motif:'Accord du joueur sur invitation prévalidée'},id)
+    }
     return
   }
   await requireCastingManager(db,actor,i.house,i.ref,i.titulaire===i.person)
+  if(f.operation==='prevalider') {
+    const approved=await one(db,`UPDATE invitations SET canonical_approved_by=$2 WHERE id=$1
+      AND NOT revoked AND used_by IS NULL AND expires>now() AND canonical_accepted_at IS NULL RETURNING id`,[id,actor.id])
+    requireThat(approved,'casting','Cette invitation a changé. Rechargez le casting.')
+    await audit(db,actor.id,'casting.prévalider',i.person,i.ref)
+    return
+  }
   if(f.operation==='revoquer') {
     const revoked=await one(db,'UPDATE invitations SET revoked=true WHERE id=$1 AND NOT revoked AND used_by IS NULL RETURNING id',[id])
     requireThat(revoked,'casting','Cette invitation n’est plus disponible.')

@@ -138,6 +138,7 @@ const individualMigrations = {
   '165-bureaux-diplomates-passeurs.sql': ['diplomatic_credentials_v64','passage_notices_v64'],
   '166-ceremonials-v64.sql': ['ceremony_plans_v64','ceremony_plan_history_v64','court_customs_v64','court_custom_history_v64'],
   '167-precepteur.sql': ['player_guide_marks'],
+  '168-casting-accord.sql': [],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

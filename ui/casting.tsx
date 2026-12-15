@@ -415,15 +415,15 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
           <Btn>Ouvrir la fiche canonique</Btn>
         </form>
       </details>}
-      {direct&&<CastingReservations roles={directRoles} back={currentDesk} crown={crown} selectedRole={q.role}/>}
+      {direct&&<CastingReservations roles={direct.roles} back={currentDesk} crown={crown} selectedRole={q.role} selectedAccount={q.compte}/>}
       <p><a href="/regie/six-sceaux">Le Livre des Six Sceaux · confidences et chroniques privées</a></p>
       {direct && <Panel title="Attribuer un personnage canonique" id="attribution-directe">
-        <p>Choisissez une fiche vivante et un compte joueur admis. L’attribution active le personnage, sa Maison et ses correspondances. Le métier reste au choix du joueur.</p>
+        <p>Choisissez une fiche vivante et un compte joueur admis. L’attribution active le personnage, sa Maison et ses correspondances. Le métier reste au choix du joueur. Si une invitation existe, sélectionnez le compte invité après son accord. La réservation sera utilisée automatiquement.</p>
         {crown&&<p>Ce volet réunit les rôles ducaux et impériaux. Les fiches historiques non jouables, dont celle du souverain tant que son statut est historique, relèvent de leur procédure propre.</p>}
-        <p><strong>{directRoles.filter(r=>!r.account&&!r.assigned&&r.state==='distribution').length}</strong> personnages disponibles · <strong>{directRoles.filter(r=>r.account&&r.state==='actif').length}</strong> personnages actifs.</p>
+        <p><strong>{directRoles.filter(r=>!r.invited&&!r.account&&!r.assigned&&r.state==='distribution').length}</strong> personnages disponibles · <strong>{directRoles.filter(r=>r.account&&r.state==='actif').length}</strong> personnages actifs.</p>
         <form method="get" action={office} className="form"><Select name="maison" label="Filtrer par Maison" value={q.maison} items={catalogue.houses.map(h=>[h.id,h.name])} empty="Toutes les Maisons"/>{crown&&<input type="hidden" name="vue" value="couronne"/>}{q.compte&&<input type="hidden" name="compte" value={q.compte}/>}<Btn quiet>Filtrer les personnages</Btn></form>
         <Command op="attribuer-direct" back={office+'?'+assignmentQuery+'#attribution-directe'}>
-          <Select name="role" label="Personnage canonique" required items={directRoles.filter(r=>!q.maison||r.house===q.maison).map(r=>[r.candidate,r.name+' · '+r.house_name+(r.alias?' · '+r.alias+' ('+r.state+')':r.assigned?' · Attribution en cours':' · Disponible')])}/>
+          <Select name="role" label="Personnage canonique" required items={directRoles.filter(r=>!q.maison||r.house===q.maison).map(r=>[r.candidate,r.name+' · '+r.house_name+(r.alias?' · '+r.alias+' ('+r.state+')':r.assigned?' · Attribution en cours':r.invited?' · Invitation en cours':' · Disponible')])}/>
           <Select name="compte" label="Compte joueur" required value={direct.accounts.some(a=>a?.id===q.compte)?q.compte:''}
             items={direct.accounts.filter(a=>a!==null).map(a=>[a!.id,a!.alias+' · '+a!.email+(a!.character_name?' · '+a!.character_name:' · Sans personnage')])}/>
           <label className="check"><input type="checkbox" name="duc" value="oui"/> Désigner aussi ce personnage duc ou duchesse de sa Maison fondatrice (titre vacant ou déjà porté par cette fiche uniquement).</label>

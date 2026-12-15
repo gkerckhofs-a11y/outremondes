@@ -188,7 +188,7 @@ export async function Invitation({
     if(a && await one(pool(),'SELECT 1 FROM accounts WHERE id=$1 AND email=$2 AND verified',[a.id,x.email]))
       return <CanonicalInvitationPage a={a}/>
     return <Page title="Invitation de casting" kicker="Outreciel"><Panel>
-      <p>Utilise l’adresse à laquelle tu as reçu l’invitation pour retrouver ton rôle.</p>
+      <p>Utilise l’adresse qui a reçu cette invitation. Après la vérification de ton compte, accepte ton personnage depuis l’accueil. Sa Maison est déjà choisie.</p>
       <div className="actions"><LinkBtn href={'/inscription?suite='+encodeURIComponent(path)}>Créer mon compte</LinkBtn>
         <LinkBtn href={'/connexion?suite='+encodeURIComponent(path)} quiet>Se connecter</LinkBtn></div>
     </Panel></Page>

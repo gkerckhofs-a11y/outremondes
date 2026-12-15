@@ -165,7 +165,7 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
           // Older invitations stay ordinary: no role or consent is fabricated by migration 131.
           assert.deepEqual(recovered.data[table], data.map(row => ({
             ...row as Record<string, unknown>, proposed_job: null, proposed_mandate: null,
-            canonical_role: null, canonical_accepted_at: null,
+            canonical_role: null, canonical_accepted_at: null, canonical_approved_by: null,
           })), table)
         } else assert.deepEqual(recovered.data[table], data, table)
       assert.ok(recovered.data.political_seats.every((seat: any) => seat.holder === null))

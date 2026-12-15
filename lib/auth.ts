@@ -230,7 +230,9 @@ export async function openSession(
   )
   await db.query('DELETE FROM throttle WHERE key=$1', [digest('login:' + account.email)])
   await db.query("UPDATE accounts SET resume='/accueil' WHERE id=$1", [account.id])
-  const dest = safePath(next && next !== '/accueil' ? next : account.resume)
+  const waiting = await one(db,`SELECT 1 FROM invitations i WHERE i.email=$1 AND i.canonical_role IS NOT NULL
+    AND NOT i.revoked AND i.used_by IS NULL AND i.expires>now() AND NOT EXISTS(SELECT FROM people WHERE account=$2)`,[account.email,account.id])
+  const dest = waiting ? '/accueil' : safePath(next && next !== '/accueil' ? next : account.resume)
   return { raw, dest: await accountLegalStatus(db,account.id)==='admis' ? dest :
     legalDesk+'?suite='+encodeURIComponent(dest) }
 }
