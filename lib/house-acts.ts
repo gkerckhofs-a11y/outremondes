@@ -43,7 +43,7 @@ const mayReview=(rights:{finance:boolean;council:boolean},kind:HouseActKind)=>ki
 const canSign=(rights:{finance:boolean;council:boolean},m:Member,kind:HouseActKind)=>mayReview(rights,kind)&&(kind!=='vente'||m.skills.includes('NEGOCE'))
 function bounded(raw:string,minimum=0,maximum=1000000){
  const n=Number(raw)
- requireThat(typeof raw==='string'&&/^\\d+$/.test(raw)&&Number.isSafeInteger(n)&&n>=minimum&&n<=maximum,'acte-montant','Choisissez un montant entier dans la limite indiquée.')
+ requireThat(typeof raw==='string'&&/^[0-9]+$/.test(raw)&&Number.isSafeInteger(n)&&n>=minimum&&n<=maximum,'acte-montant','Choisissez un montant entier dans la limite indiquée.')
  return String(n)
 }
 // Only the requested model, own fief and local cargo are accepted. No arbitrary
