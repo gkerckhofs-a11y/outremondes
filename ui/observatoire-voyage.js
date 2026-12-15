@@ -75,7 +75,7 @@ export function mountTravelControls(root, travel, chooseWorld, showNetwork) {
   caption.append(status)
   if(travel.current)caption.append(el('p','travel-meta','Arrivée prévue · '+date(travel.current.arriveAt)))
   else if(travel.expeditionActive)caption.append(el('p','','Terminez votre expédition avant de voyager.'))
-  else if(!travel.enabled)caption.append(el('p','','Les réservations sont fermées pour ce cycle.'))
+  else if(!travel.enabled)caption.append(el('p','',travel.cycle===0?'Aucun cycle économique ouvert. Les réservations sont fermées.':'Les réservations sont fermées pour ce cycle.'))
   else if(!travel.canBook)caption.append(el('p','','Aucun départ disponible depuis votre position actuelle.'))
   const actions=el('div','travel-actions')
   if(travel.origin&&!travel.current)actions.append(button('Voir ma position',()=>chooseWorld(travel.origin.id)))

@@ -46,6 +46,17 @@ before(async () => {
   await transaction(async (db) => {
     staff = { ...await member(db, 'valdrenn', 'Régie des Portes'), elevated: true }
     await db.query("INSERT INTO mandates(account,role) VALUES($1,'régie')", [staff.id])
+    const noCycle=await civilTravelMap(db,staff)
+    assert.ok(noCycle, 'La consultation personnelle reste ouverte avant le premier cycle')
+    assert.equal(noCycle.cycle,0)
+    assert.equal(noCycle.enabled,false)
+    assert.equal(noCycle.canBook,false)
+    assert.equal(noCycle.origin,null)
+    assert.ok(noCycle.worlds.some(w=>w.id==='ilyne'))
+    assert.ok(noCycle.worlds.every(w=>w.routes.length===0))
+    assert.deepEqual(noCycle.quotes,[])
+    assert.deepEqual(noCycle.finance,[])
+    await assert.rejects(civilTravelAction(db,staff,{operation:'se-localiser',cycle:'0',monde:'ilyne'}),{code:'cycle'})
     await db.query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
     await configureIndividualModule(db, staff, { module: 'voyages', actif: 'oui' })
     await snapshotIndividualModules(db, 1)

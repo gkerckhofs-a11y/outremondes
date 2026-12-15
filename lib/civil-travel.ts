@@ -256,9 +256,11 @@ export async function resolveCivilJourneys(db: Db, cycle: number | null) {
 async function travelContext(db: Db, a: Actor) {
   if (!await economyTest(db)) return null
   const p = await traveller(db, a.id), current = await latestCycle(db)
-  if (!p || !current) return null
-  const cycle: number = current.number
-  const active = await individualModule(db, 'voyages', cycle)
+  if (!p) return null
+  // Keep the personal atlas and position readable before the first economic cycle.
+  // Cycle 0 is display-only: civilTravelAction rejects it, and canBook is false.
+  const cycle: number = current?.number ?? 0
+  const active = current ? await individualModule(db, 'voyages', cycle) : null
   const presence = await civilPresence(db, p.id)
   const busy = Boolean(await busyExpedition(db, p.id))
   const canBook = Boolean(active && !presence.enRoute && !busy)
