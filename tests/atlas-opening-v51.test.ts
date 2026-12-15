@@ -1,3 +1,4 @@
+import portraits from '../data/portraits-mondes.json'
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { one, pool, transaction } from '../lib/db'
@@ -58,6 +59,9 @@ test('Le filtre fermé conserve l’Atlas actuel ; activé en recette, il masque
   await prepareAtlasVisibility()
   const after = await chartedWorlds(pool())
   assert.equal(after.length, 73)
+  assert.deepEqual(new Set(Object.keys(portraits)),new Set(after.map(w=>w.id)))
+  assert.equal(new Set(after.map(w=>w.record.geography)).size,73)
+  for(const w of after) assert.equal(w.record.geography,portraits[w.id as keyof typeof portraits],w.name)
   const plan = atlasOpeningPlan()
   const hidden = before.find(w => !plan.selected.has(w.id) && !plan.historic.has(w.id))!
   assert.ok(hidden)

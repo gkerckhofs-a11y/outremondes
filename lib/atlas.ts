@@ -1,3 +1,4 @@
+import portraits from '../data/portraits-mondes.json'
 import welcome from '../data/mondes-accueil.json'
 import { worldSheet } from './world-sheet'
 import { catalogue } from './catalogue'
@@ -84,6 +85,7 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
     } as AtlasWorld
   })
 }
+const worldPortraits = new Map<string,string>(Object.entries(portraits))
 const referenceWorlds = new Map(welcome.map(w=>[w.id,w]))
 const historicNotices = new Map(catalogue.planets.map(w=>[w.id,w]))
 // The war map also charts open hospitality worlds before their editorial or recruitment dossier is published.
@@ -114,6 +116,11 @@ export async function chartedWorlds(db:Db,id?:string) {
     const sheet=w.noticeOnly
       ? worldSheet(w.id,w.name,w.profile,'','')
       : worldSheet(w.id,w.name,w.profile,historical?.localResources??'',note?.geography??historical?.tag??'',w.record.viability)
+    // Respecter les récits de découverte, les renommages et les notices locales révisées.
+    const portrait=worldPortraits.get(w.id)
+    const original=note?.geography??historical?.description
+    if(!w.noticeOnly && portrait && w.name===(note?.name??historical?.name) && w.record.geography===original)
+      return {...w,sheet,record:{...w.record,geography:portrait}}
     return {...w,sheet}
   }).sort((a,b)=>a.name.localeCompare(b.name,'fr'))
 }

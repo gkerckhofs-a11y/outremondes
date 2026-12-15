@@ -68,7 +68,7 @@ export function WorldDetails({
       ]
         .filter(([, v]) => v)
         .map(([k, v]) => (
-          <section key={k}>
+          <section key={k} className={v===r.geography ? 'world-portrait' : undefined}>
             <h3>{k}</h3>
             <p>{v}</p>
           </section>
