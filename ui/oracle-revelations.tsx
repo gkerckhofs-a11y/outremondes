@@ -1,3 +1,4 @@
+import { OracleSky } from './oracle-sky'
 import { SacredBookCover } from './sacred-books'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
@@ -38,10 +39,13 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
       <div className="scriptures-tools"><ScripturePrint/> <a href={path+'/'+revelationReference(detail.entry.number!)}>Retour à la révélation</a></div>
     </Page></div>
   }
-  return <Page title={staff ? 'Relecture des Révélations' : 'Livre des Révélations'} kicker="Grande Bibliothèque impériale">
+  const dossiers = q.vue==='dossiers' || Boolean(q.dossier)
+  const heading = staff ? 'Relecture des Révélations' : dossiers ? 'Mes dossiers' : 'Livre des Révélations'
+  return <Page title={heading} kicker="Grande Bibliothèque impériale" hideBanner={!staff}>
+    {!staff && <OracleSky compact title={heading} caption={dossiers?'L’Oracle · Mes révélations':'Grande Bibliothèque impériale'}/>}
     {staff && <p><a href={path}>Dossiers à la Régie</a></p>}
     {!staff && (editing || q.verset) && <p><a href={path}>Revenir aux Révélations publiées</a></p>}
-    {!staff && !editing && !q.verset && <SacredBookCover volume="revelations" />}
+    {!staff && !editing && !dossiers && !q.verset && <SacredBookCover volume="revelations" />}
     {q.verset && <Panel title="Soumettre un verset">{ownVerse ? <>
       <OracleVerse {...ownVerse}/>
       <Form action="révélation-oracle" back={path+'?verset='+q.verset} values={{operation:'soumettre',id:randomUUID(),verset:q.verset}}>

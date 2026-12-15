@@ -74,6 +74,11 @@ test('Oracle de recette : 18+, attribution des sources, conservation privée et 
     const openPage=renderToStaticMarkup(await OracleRecipe({a:member,q:{}}))
     assert.match(openPage,/Interroger l’Oracle/)
     assert.match(openPage,/name="question"/)
+    assert.match(openPage,/class="oracle-audience"/)
+    assert.match(openPage,/for="oracle-question"/)
+    const recueil=renderToStaticMarkup(await OracleRecipe({a:member,q:{vue:"versets"}}))
+    assert.match(recueil,/Mon recueil/)
+    assert.doesNotMatch(recueil,/name="question"/)
     await db.query("UPDATE seats SET state='préparatoire' WHERE account=$1",[member.id])
 
     assert.equal(await action(lord,'interroger',id,query),'/jeu/oracle?verset='+id+'#parole')

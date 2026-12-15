@@ -41,6 +41,7 @@ import './palace-v63.css'
 import './brand.css'
 import './page-headings.css'
 import './guide.css'
+import './oracle.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
