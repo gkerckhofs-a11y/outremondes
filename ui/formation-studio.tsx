@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { pool, type Actor } from '../lib/db'
-import { artStudio, formationArt, type FormationKind, type FormationImage } from '../lib/formation-art'
+import { artStudio, formationVisual, type FormationKind, type FormationImage } from '../lib/formation-art'
 import { commissionDesk, type Commission } from '../lib/formation-commissions'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 
-export function StudioPrint({kind,picture}:{kind:FormationKind;picture?:FormationImage}) {
-  const visual=picture??formationArt[kind]
-  return <figure className="studio-print"><img src={visual.src} alt={visual.alt} loading="lazy"/>
-    <figcaption>{visual.signature?'Œuvre signée par '+visual.signature:'Illustration par défaut'}</figcaption></figure>
+export function StudioPrint({kind,picture,house}:{kind:FormationKind;house:string;picture?:FormationImage}) {
+  const visual=formationVisual(kind,house,picture)
+  return <figure className="studio-print"><img data-scene={visual.panel} src={visual.src} alt={visual.alt} loading="lazy"/>
+    <figcaption>{visual.signature?'Œuvre signée par '+visual.signature:visual.banner?'Maison '+visual.banner:'Illustration par défaut'}</figcaption></figure>
 }
 function Choice({order,op,label}:{order:Commission;op:string;label:string}) {
   return <Form action="illustration-militaire" back={artStudio} values={{id:order.id,operation:op}}><Btn>{label}</Btn></Form>
@@ -27,11 +27,11 @@ export async function FormationStudio({a,selected}:{a:Actor;selected?:string}) {
         const request=orders.find(o=>o.formation===g.id && o.state!=='publiée')
         const manage=(o:Commission)=>o.client===p.id || lord
         return <article className="article" key={g.id}><small>{g.kind==='legion'?'Légion':'Flotte'}</small><h3>{g.name}</h3>
-          <StudioPrint kind={g.kind} picture={current?{src:'/media/'+current.image,alt:current.alt!,signature:current.signature!}:undefined}/>
+          <StudioPrint house={p.house} kind={g.kind} picture={current?{src:'/media/'+current.image,alt:current.alt!,signature:current.signature!}:undefined}/>
           {current && (manage(current)||current.artist===p.id) && <Choice order={current} op="retirer" label="Rétablir l’illustration par défaut"/>}
           {request?<div className="studio-order"><h4>{request.state==='proposée'?'Proposition de '+request.signature:'Commande en cours'}</h4>
             <p>{request.brief}</p>{request.state==='commandée' && <p>{request.artist_name?'Artiste · '+request.artist_name:'Un Artiste peut prendre cette commande.'}</p>}
-            {request.image && <StudioPrint kind={g.kind} picture={{src:'/media/'+request.image,alt:request.alt!,signature:request.signature!}}/>}
+            {request.image && <StudioPrint house={p.house} kind={g.kind} picture={{src:'/media/'+request.image,alt:request.alt!,signature:request.signature!}}/>}
             {manage(request) && <div className="actions">{request.state==='proposée' && <Choice order={request} op="publier" label="Publier sur la carte"/>}
               <Choice order={request} op="annuler" label={request.image?'Décliner la proposition':'Annuler la commande'}/></div>}
           </div>:<details className="record" open={g.id===selected}><summary>Commander une illustration</summary>

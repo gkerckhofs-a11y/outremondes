@@ -253,3 +253,9 @@
 .planet-resources :is(h3,h4) { font:600 .85rem var(--sans); color:#d5c6a9; margin:0; }
 .planet-resources p { margin:.12rem 0 .5rem; }
 .planet-resources p:last-child { margin-bottom:0; }
+
+/* Un seul téléchargement par Maison. Le cadre sépare les deux scènes. */
+.formation-portrait[data-scene="flotte"],.studio-print img[data-scene="flotte"] {aspect-ratio:2.81;object-position:center top}
+.formation-portrait[data-scene="legion"],.studio-print img[data-scene="legion"] {aspect-ratio:2.55;object-position:center bottom}
+.formation-portrait[data-scene] > img {object-position:inherit}
+.studio-print img[data-scene] {object-fit:cover;height:auto}

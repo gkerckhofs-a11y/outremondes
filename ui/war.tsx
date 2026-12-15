@@ -66,7 +66,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
           {section && g.place && <p><a href={warHref()+'&monde='+encodeURIComponent(g.place)}>Voir cette légion sur la Table de guerre</a></p>}
-          {g.description && <p>{g.description}</p>}<StudioPrint kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
+          {g.description && <p>{g.description}</p>}<StudioPrint house={m.house} kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
           {v2 && lord && cycle?.trading && (identity||maintenance) && <details><summary>{identity&&maintenance?'Nom et entretien des cohortes':identity?'Identité de la légion':'Entretien des cohortes'}</summary>{identity&&<Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}>
             <label>Nom de la légion<input name="nom" maxLength={80} required defaultValue={g.display_name||''}/></label><label>Histoire de la légion<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>}
             {maintenance&&units.map((u,i)=><Form key={u.id} action="guerre" back={back} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
