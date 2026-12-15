@@ -2,7 +2,7 @@ import { BudgetPlanDetails, HouseActs } from './house-acts'
 import { approvedHouseBudgets } from '../lib/house-acts'
 import { CollectiveClaimsDesk } from './collective-claims'
 import { HouseAdministration } from './house-admin-v54'
-import { HouseSeals } from './six-seals'
+import { HouseLibrary } from './house-library'
 import { HouseCasting, houseCastingPath } from './casting-reservations'
 import { canManageHouseCasting } from '../lib/casting-reservations'
 import { houseAdministrator, launchEnabled } from '../lib/feudal-v54'
@@ -141,7 +141,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}{q.salon==='actes'?<HouseActs a={a}/>:<Treasury a={a} h={h} q={q}/>}</>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && (q.salon==='revendications'?<CollectiveClaimsDesk a={a}/>:<Domains a={a} h={h} q={q}/>)}
-    {key==='archives' && !lineage && <><p><a href={palaceHref('archives')+'&salon=lignage'}>Consulter le lignage de la Maison</a></p><HouseSeals a={a}/></>}
+    {key==='archives' && !lineage && <HouseLibrary a={a} h={h} room={q.salon}/>}
     {key==='compagnons' && <>
       {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p><Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}

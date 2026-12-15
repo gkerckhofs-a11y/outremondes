@@ -286,7 +286,7 @@ async function archive(page: Page) {
 
 const cluster = await startCluster()
 const port = await freePort(), base = 'http://127.0.0.1:'+port
-Object.assign(process.env, { DATABASE_URL:cluster.url, CAMPAIGN_KIND:'test', APP_URL:base, MAIL_MODE:'file', NEXT_TELEMETRY_DISABLED:'1' })
+Object.assign(process.env, { DATABASE_URL:cluster.url, OUTRECIEL_LOCAL_EXERCISES:'1',CAMPAIGN_KIND:'test', APP_URL:base, MAIL_MODE:'file', NEXT_TELEMETRY_DISABLED:'1' })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined
 const errors:string[] = []
 let server: ReturnType<typeof spawn> | undefined, browser: Browser | undefined

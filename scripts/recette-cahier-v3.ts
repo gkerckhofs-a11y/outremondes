@@ -19,7 +19,7 @@ import { closeTestPool,freePort,startCluster } from '../tests/cluster'
 import { freeze,landFixture,makeFixtureActor,publishStep,warrant,type FixtureActor } from '../tests/campagne-terrestre'
 
 const cluster=await startCluster(),port=await freePort(),base='http://127.0.0.1:'+port
-Object.assign(process.env,{CAMPAIGN_KIND:'test',DATABASE_URL:cluster.url,APP_URL:base,MAIL_MODE:'file',NEXT_TELEMETRY_DISABLED:'1'})
+Object.assign(process.env,{OUTRECIEL_LOCAL_EXERCISES:'1',CAMPAIGN_KIND:'test',DATABASE_URL:cluster.url,APP_URL:base,MAIL_MODE:'file',NEXT_TELEMETRY_DISABLED:'1'})
 let server:ReturnType<typeof spawn>|undefined,browser:Awaited<ReturnType<typeof chromium.launch>>|undefined
 try {
   await migrate()
@@ -87,6 +87,10 @@ try {
     const page=await desktop.newPage(),mobile=await phone.newPage(),greffe=await registry.newPage()
     const errors:string[]=[]
     for (const screen of [page,mobile,greffe]) screen.on('pageerror',e=>errors.push(e.message))
+    await page.goto('/personnage?onglet=nexus')
+    await page.getByRole('link',{name:'Rejoindre la Salle de guerre'}).click()
+    await expect(page).toHaveURL(base+'/jeu/ma-maison?onglet=guerre')
+    await expect(page.getByText('Ordres ouverts',{exact:true})).toBeVisible()
     await page.goto('/jeu/table-de-guerre')
     console.log('Table · '+new URL(page.url()).pathname+' · '+(await page.locator('h1').allTextContents()).join(' / ')+' · '+await page.locator('.war-tools select').count()+' sélecteurs')
     await expect(page.locator('.war-table')).toBeVisible()

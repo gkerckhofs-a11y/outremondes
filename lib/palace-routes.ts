@@ -51,7 +51,7 @@ export const domainRooms=[
 ] as const
 export const claimsPath=domainRooms[1][2]
 export const domainRoom=(q:{get:(key:string)=>string|null})=>q.get('salon')==='revendications'?'revendications':'registre'
-export const palaceDescriptions:Record<string,string>={intendance:'Budget, ressources et commerce collectif',conseil:'Délibérations, scrutins et diplomatie',guerre:'Formations, opérations et renseignement',lignage:'Dynastie, générations et unions',compagnons:'Membres, mandats et recrutement',domaines:'Fiefs, ressources et ambitions territoriales',vassalite:'Suzeraineté, rang et serments',archives:'Chroniques de Maison, lignage et alliances'}
+export const palaceDescriptions:Record<string,string>={intendance:'Budget, ressources et commerce collectif',conseil:'Délibérations, scrutins et diplomatie',guerre:'Formations, opérations et renseignement',lignage:'Dynastie, générations et unions',compagnons:'Membres, mandats et recrutement',domaines:'Fiefs, ressources et ambitions territoriales',vassalite:'Suzeraineté, rang et serments',archives:'Bibliothèque de la Maison, lignage et registres'}
 export function palaceContext(path:string, q:{get:(key:string)=>string|null}, house:string) {
   const view=q.get('vue'), label=q.get('onglet')
   if(path===palaceRoot || path===palaceRoot+'/lignage') {
@@ -71,4 +71,11 @@ export function palaceContext(path:string, q:{get:(key:string)=>string|null}, ho
 }
 export function councilRoom(path:string,q:{get:(key:string)=>string|null}) {
   return councilRooms.find(([id])=>id===q.get('salon'))?.[0] || (q.get('dossier')?'ordre':'salle')
+}
+
+export const archiveRooms=[['catalogue','Catalogue'],['fondation','Textes fondateurs'],['chroniques','Chroniques de Maison'],['lignage','Lignage'],['portraits','Portraits'],['oeuvres','Écrits et Complaintes'],['registres','Actes et registres']] as const
+export const archiveHref=(room:string)=>palaceHref('archives')+(room==='catalogue'?'':'&salon='+room)
+export function archiveRoom(q:{get:(key:string)=>string|null}){
+ if(q.get('onglet')!=='archives')return 'lignage'
+ return archiveRooms.find(([id])=>id===q.get('salon'))?.[0]??'catalogue'
 }

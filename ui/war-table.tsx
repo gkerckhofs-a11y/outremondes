@@ -59,7 +59,7 @@ function WorldDetail({w,publicView,exercise,back,mapTarget,onTargets}:{w:Territo
   </>
 }
 
-export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,landings,orbital,study,initialRegion='',initialWorld='',initialOrbit=false,publicView=false,drill,initialHouse='valdrenn',commandBase,commandHouse,commandHeader,annexes}:Board & {initialRegion?:string;initialWorld?:string;initialOrbit?:boolean;publicView?:boolean;drill?:FormationDrill;initialHouse?:string;commandBase?:string;commandHouse?:string;commandHeader?:ReactNode;annexes?:ReactNode}) {
+export function WarTable({exercises=false,worlds,systems,links,orbitalZones,cycles,navalOrders,landings,orbital,study,initialRegion='',initialWorld='',initialOrbit=false,publicView=false,drill,initialHouse='valdrenn',commandBase,commandHouse,commandHeader,annexes}:Board & {exercises?:boolean;initialRegion?:string;initialWorld?:string;initialOrbit?:boolean;publicView?:boolean;drill?:FormationDrill;initialHouse?:string;commandBase?:string;commandHouse?:string;commandHeader?:ReactNode;annexes?:ReactNode}) {
   const [relief,setRelief]=useState(!!commandBase)
   const [unavailable,fail]=useState(false)
   const [training,setTraining]=useState(false)
@@ -206,7 +206,7 @@ export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,l
     {commandBase&&<div className="war-switchboard" role="group" aria-label="Affichage de la Table">
       <button type="button" aria-label="Carte 3D" aria-pressed={!training&&relief&&!listMode} onClick={()=>switchChart(true)}>Carte 3D</button>
       <button type="button" aria-pressed={!training&&!relief&&!listMode} onClick={()=>switchChart(false)}>Carte classique</button>
-      <button type="button" aria-pressed={training} onClick={()=>{setTraining(!training);showTools(false)}}>Exercice de Ronce</button>
+      {exercises&&<button type="button" aria-pressed={training} onClick={()=>{setTraining(!training);showTools(false)}}>Exercice de Ronce</button>}
       {!training&&commandHouse&&!publicView&&<button type="button" onClick={()=>roster.current?.scrollIntoView({block:'center'})}>Mes forces</button>}
       {cycles.length>0&&<a href={commandBase+'&cycle='+cycles[0]}>Revivre le cycle {cycles[0]}</a>}
       {!training&&<button type="button" onClick={()=>register.current?.scrollIntoView({block:'center'})}>Registres</button>}
