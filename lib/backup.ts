@@ -134,6 +134,7 @@ const individualMigrations = {
   '161-secrets-recherches.sql': ['secrets_note_offers','secrets_circles','secrets_circle_members','secrets_circle_documents','secrets_gazette','secrets_alternative_grants'],
   '162-marches.sql': ['marches_systems','marches_places','marches_links'],
   '163-actes-intendance-v64.sql': ['house_act_drafts_v64','house_act_history_v64'],
+  '164-actes-budget-commerce-diplomatie-v64.sql': [],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],

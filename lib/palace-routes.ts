@@ -8,6 +8,7 @@ export const councilRooms=[
   ['diplomatie','Diplomatie'],['actes','Registre des actes'],
 ] as const
 export const councilHref=(id:string)=>'/jeu/politique?vue=conseil&salon='+id
+export const diplomaticActsPath=councilHref('diplomatie')+'&registre=preparation'
 export const warRooms = [
   ['table','Table de guerre','/jeu/ma-maison?onglet=guerre'],
   ['recrutement','Recrutement','/jeu/ma-maison?onglet=guerre&salon=recrutement'],
