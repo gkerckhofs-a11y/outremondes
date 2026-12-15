@@ -30,9 +30,10 @@ export const administrationRooms=[
 ] as const
 export const administrationHref=(room:string)=>palaceHref('compagnons')+'&salon='+room
 export const administrationRoom=(path:string,q:{get:(key:string)=>string|null})=>path==='/recrutement'?'recrutement':administrationRooms.find(([id])=>id===q.get('salon'))?.[0]??'membres'
+export const houseActsPath=palaceHref('intendance')+'&salon=actes'
 export const stewardshipRooms=[
  ['synthese','Tableau de bord',palaceHref('intendance')],['tresorerie','Trésorerie',palaceHref('intendance')+'&salon=tresorerie'],
- ['depots','Dépôts et constructions','/jeu/intendance'],['fiscalite','Fiscalité','/jeu/fiscalite'],
+ ['actes','Actes à signer',houseActsPath],['depots','Dépôts et constructions','/jeu/intendance'],['fiscalite','Fiscalité','/jeu/fiscalite'],
  ['comptoirs','Bourse des matières','/jeu/comptoirs'],['convois','Convois','/jeu/convois'],['journal','Journal',palaceHref('intendance')+'&salon=journal']
 ] as const
 export function stewardshipRoom(path:string,q:{get:(key:string)=>string|null}){
@@ -40,7 +41,7 @@ export function stewardshipRoom(path:string,q:{get:(key:string)=>string|null}){
  if(path==='/jeu/fiscalite')return 'fiscalite'
  if(path==='/jeu/comptoirs')return 'comptoirs'
  if(path==='/jeu/convois')return 'convois'
- return q.get('cycle')||q.get('nature')||q.get('monde')?'journal':['tresorerie','journal'].includes(q.get('salon')??'')?q.get('salon')!:'synthese'
+ return q.get('cycle')||q.get('nature')||q.get('monde')?'journal':['tresorerie','journal','actes'].includes(q.get('salon')??'')?q.get('salon')!:'synthese'
 }
 export const domainRooms=[
  ['registre','Registre des domaines',palaceHref('domaines')],

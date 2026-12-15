@@ -52,6 +52,8 @@ import { professionalAction, professionalStaff } from '../../../lib/professional
 import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
+import { houseActAction } from '../../../lib/house-acts'
+import { houseActsPath } from '../../../lib/palace-routes'
 import { staffEconomy } from '../../../lib/economy-cycle'
 import { importSixSeals, maxSixSealsBytes, sixSealsAction, sixSealsPath } from '../../../lib/six-seals'
 import { foundingTrainingAction } from '../../../lib/founding-training-action'
@@ -476,6 +478,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-charte-frontière':
               await registerFrontierCharter(db,a,f.monde,f.source)
               msg = 'La charte d’expansion a été enregistrée.'
+              break
+            case 'acte-intendance':
+              await houseActAction(db,a,f)
+              dest=houseActsPath
+              msg='Le registre des actes a été mis à jour.'
               break
             case 'économie':
               await supplyOrProject(db, a, f)

@@ -1,6 +1,7 @@
 import { item, type NavItem } from './section-navigation'
 import { characterHref } from './character-routes'
-import { councilHref, palaceHref, warHref } from './palace-routes'
+import { councilHref, houseActsPath, palaceHref, warHref } from './palace-routes'
+import { canPrepareHouseAct } from './house-act-rules'
 
 export const professionHref = (view: string) => '/jeu/professions?vue='+view+'&origine=personnage'
 export const careerHome = characterHref('carriere')
@@ -35,6 +36,8 @@ const card = (id:string,title:string,href:string,reason:string,detail:string,mod
 export function careerActions(f:CareerFacts):CareerAction[] {
   const has=(...keys:string[])=>keys.some(k=>f.skills.includes(k))
   const actions:CareerAction[]=[]
+  if(f.pilot&&(f.treasuryManage||canPrepareHouseAct(f.skills,'construction')||canPrepareHouseAct(f.skills,'convoi')))
+    actions.push(card('actes-intendance','Préparer ou examiner les actes d’intendance',houseActsPath,'Gestion, Ingénierie, Logistique ou autorité d’intendance','Préparer un ouvrage ou un convoi sans engager les ressources ; la signature requiert le titre ou le mandat correspondant.'))
   if(f.pilot) {
     if(has('ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES')||['DUELLISTE_COUR','LAME_LIBRE'].includes(f.profession||''))actions.push(card('ballet-lames','Ballet des Lames et écoles',professionHref('parcours')+'#ballet-des-lames','Métier ou compétence de la lame','Consulter les écoles, déposer un dossier de grade ou proposer un défi volontaire. Mises et dotations facultatives, consenties et constatées.','action'))
     if(has('ARTS','CHRONIQUE')||f.artHistory)actions.push(card('arts','Œuvres et prestige',professionHref('arts'),
