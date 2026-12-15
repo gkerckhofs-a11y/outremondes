@@ -75,13 +75,13 @@ export async function CareerWorkbench({a}:{a:Actor}) {
           <h3><a href={entryUrl('competences',s.id)+'?origine=personnage'}>{s.name}</a></h3>
           <p><strong>En rencontre :</strong> {s.gn}</p>
           <p><strong>Entre les rencontres :</strong> {s.online}</p>
-          <a href={s.href}>Consulter la rubrique de l’Encyclopédie</a>
+          <a href={s.href}>Consulter la rubrique de l’Encyclopédie</a>{rights.has(s.id)&&<p><a href={'/bibliotheque/contribuer?rubrique='+encodeURIComponent(s.slug)}>Proposer une notice</a></p>}
         </article>)}
       </div>
       <p>Ces usages proviennent du référentiel des compétences. Certains se jouent en présence ou nécessitent une intervention de l’organisation ; ils ne sont pas tous des actions automatisées.</p>
     </Panel>
     {writing.length>0&&<Panel title="Mes contributions à la Bibliothèque">
-      <p>Rubriques dans lesquelles votre métier actuel autorise une proposition de notice. La publication reste soumise à la procédure éditoriale.</p>
+      <p>Rubriques dans lesquelles vos compétences acquises autorisent une proposition de notice. La publication reste soumise à la procédure éditoriale.</p>
       <ul>{writing.map(s=><li key={s.id}><a href={'/bibliotheque/contribuer?rubrique='+encodeURIComponent(s.slug)}>{s.section}</a></li>)}</ul>
     </Panel>}
     {facts.pilot&&<Panel title="Services communs et autres dossiers">

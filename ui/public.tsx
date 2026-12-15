@@ -48,6 +48,7 @@ import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
+import { mayDraftGazette } from '../lib/profession-rights'
 import { publicPossessionExhibits } from '../lib/possession-qr'
 import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
 import { Scriptures } from './scriptures'
@@ -391,7 +392,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
     if (!w) notFound()
     const section = wikiByCategory.get(w.category)
-    const writable = !section || (a && (await wikiRights(db, a.id)).has(section.id))
+    const writable = section ? Boolean(a && (await wikiRights(db, a.id)).has(section.id)) : w.category==='Gazette' ? Boolean(a&&await mayDraftGazette(db,a)) : !section
     const history = await rows(
       db,
       `SELECT e.version,e.published_at,e.title,e.body,e.sources,e.wiki_author_name,${editionImageList},${wikiPublishedCoauthors} FROM editions e WHERE e.work=$1 AND e.state='publié' ORDER BY e.version DESC`,
@@ -460,7 +461,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               <a href={'/bibliotheque/contribuer?ouvrage=' + w.id}>Proposer une modification</a>
             ) : section && (
               <p>
-                {section.professions.length > 0 && <>Rédaction · {section.professions.join(', ')}. </>}
+                <>Rédaction · compétence {section.name} acquise. </>
                 <a href={section.href}>Consulter les droits de la rubrique</a>
               </p>
             )}
@@ -812,7 +813,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     </Page>
   )
 }
-export async function Info({ path, encounterDesk = false, commercialDesk=false }: { path: string; encounterDesk?: boolean; commercialDesk?: boolean }) {
+export async function Info({ path, encounterDesk = false, commercialDesk=false, a }: { path: string; encounterDesk?: boolean; commercialDesk?: boolean; a?:Actor|null }) {
   const titles: Record<string, string> = {
     gazette: 'La Gazette impériale',
     rencontres: 'Les rencontres',
@@ -838,6 +839,7 @@ export async function Info({ path, encounterDesk = false, commercialDesk=false }
   )
   return (
     <Page title={title}>
+      {path==='gazette'&&a&&await mayDraftGazette(pool(),a)&&<Panel title="À la plume des chroniqueurs"><p>Les témoignages recueillis au fil de vos voyages et de vos rencontres peuvent devenir les nouvelles de l'Imperium. La rédaction relit chaque article avant sa parution.</p><a className="button" href="/bibliotheque/contribuer?collection=gazette">Soumettre un article à la Gazette</a></Panel>}
       {commercialDesk&&path==='gazette'&&<Panel title="Gazette commerciale"><p>Les annonces et recherches de fournisseurs des personnages sont accessibles dans les Comptoirs.</p><a href="/jeu/comptoirs-affaires?vue=gazette">Lire la Gazette commerciale</a></Panel>}
       {encounterDesk && <nav className="player-local" aria-label="Rencontres en jeu"><a href="/jeu/rencontres">Calendrier et inscriptions</a><a href="/jeu/politique?vue=saison">Mes invitations</a></nav>}
       <Panel>

@@ -14,13 +14,14 @@ import {
   type Fields,
 } from './db'
 import { getPerson } from './characters'
+import { mayDraftGazette } from './profession-rights'
 import { auraEnabled } from './aura'
 import { commitComplaintePublication, recognizeComplainteSubject, releaseComplaintePublication, reserveComplaintePublication } from './edition-aura'
 
 import { copyEditionImages, editionImageList, type ImageUpload } from './edition-images'
 import { checkPassage, wikiPassages } from './wiki-passages'
 import { illustrationMandate } from './wiki'
-import { requireWikiProfession, wikiByCategory, wikiSections } from './wiki'
+import { requireWikiSkill, wikiByCategory, wikiSections } from './wiki'
 import {
   copyWikiCollaborators,
   requireIndependentWikiReviewer,
@@ -150,9 +151,9 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
       'Un illustrateur des Arts peut déposer ses fresques depuis le brouillon.',
     )
     const mandate = await allowed(db, a, 'éditer', editorial[category])
-    if (wiki) await requireWikiProfession(db, a.id, category)
+    if (wiki) await requireWikiSkill(db, a.id, category)
     else requireThat(
-      editorial[category] === 'rédaction' ? mandate : mandate || (await getPerson(db, a.id))?.state === 'actif',
+      category==='Gazette' ? await mayDraftGazette(db,a) : editorial[category] === 'rédaction' ? mandate : mandate || (await getPerson(db, a.id))?.state === 'actif',
       'contributeur',
       'Cette contribution demande un personnage actif ou un mandat éditorial.',
     )
@@ -273,13 +274,14 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
       'version_obsolète',
       'Seul l’auteur peut soumettre ce brouillon.',
     )
+    if(existing.category==='Gazette')requireThat(await mayDraftGazette(db,a),'contributeur','La Gazette reçoit les textes des Chroniqueurs actifs et de sa rédaction mandatée.')
     let signature: string | null = null
     if (existing.category==='Complainte') {
       requireThat(!existing.hidden && existing.public_version===e.base_version,'version_obsolète','Le texte public a changé ou la contribution a été retirée.')
       await reserveComplaintePublication(db,a,e.work,e.version,f)
     }
     if (wikiByCategory.has(existing.category)) {
-      await requireWikiProfession(db, a.id, existing.category)
+      await requireWikiSkill(db, a.id, existing.category)
       requireThat(
         e.base_version === existing.public_version,
         'version_obsolète',
@@ -319,7 +321,7 @@ export async function editWork(db: Db, a: Actor, f: Fields, uploads: ImageUpload
     'Décision inconnue.',
   )
   if (f.choix === 'publier' && wikiByCategory.has(existing.category)) {
-    await requireWikiProfession(db, e.author, existing.category)
+    await requireWikiSkill(db, e.author, existing.category)
     await requireWikiAgreements(db, e.work, e.version, a.id)
     requireThat(e.wiki_author_name, 'signature', 'L’auteur doit signer la version soumise.')
   }

@@ -64,6 +64,7 @@ export function careerActions(f:CareerFacts):CareerAction[] {
       actions.push(card('souffle','Institutions du Souffle',professionHref('souffle'),'Théologie, cérémonial ou charge','Suivre les institutions ; les ordinations et les actes restent soumis aux charges reconnues.'))
     if(f.personalPlis)actions.push(card('plis','Mes plis et missions',professionHref('plis'),'Dossier personnel','Retrouver les invitations et missions qui vous ont été confiées.','action'))
   }
+  if(f.profession==='CHRONIQUEUR')actions.push(card('gazette','Proposer un article à la Gazette','/bibliotheque/contribuer?collection=gazette','Chroniqueur','Soumettre un récit sourcé à la rédaction. La publication exige un relecteur mandaté indépendant.','action'))
   if(f.profession==='COURTISAN')actions.push(card('rumeurs','Rédiger un feuillet de rumeurs','/jeu/rumeurs','Courtisan','Soumettre un feuillet sous votre nom de plume, selon la modération.','action'))
   if(f.lineage&&(f.profession==='HERAUT'&&has('ARCHIVES','HERALDIQUE')||f.lineageHistory))
     actions.push(card('genealogie','Recherches généalogiques','/jeu/lignages?vue=recherches','Héraut ou dossier de recherche','Suivre les recherches, commandes et étapes autorisées par les compétences.'))
@@ -78,7 +79,7 @@ export function houseCareerActions(f:CareerFacts):CareerAction[] {
     f.treasuryManage?'Consulter les comptes et engager la Maison dans la limite de vos droits.':'Consulter les comptes ; la gestion requiert le mandat correspondant.',f.treasuryManage?'conditions':'consultation'))
   if(f.pilot&&f.treasuryManage&&has('NEGOCE'))a.push(card('commerce','Ventes pour ma Maison','/jeu/comptoirs','Négoce et droit de gestion','Les offres collectives restent soumises aux stocks et au cycle.'))
   if(f.pilot&&f.argentier)a.push(card('argentier','Bureau de l’Argentier','/jeu/intendance?vue=argentier','Droit ou dossier financier','Consulter les lettres de crédit, distributions et dossiers autorisés.'))
-  if(f.pilot&&f.treasuryManage&&has('LOGISTIQUE','GESTION','INGENIERIE'))a.push(card('convois','Convois et dépôts','/jeu/convois','Droit de gestion et compétence utile','Préparer les mouvements de stocks selon les dépôts, les droits et le cycle.'))
+  if(f.pilot&&f.treasuryManage)a.push(card('convois','Convois et dépôts','/jeu/convois','Titre ou mandat d’intendance','Préparer les mouvements de stocks selon les dépôts, les droits et le cycle.'))
   if(f.council||f.oath||has('CONTRATS','PROTOCOLE'))a.push(card('diplomatie','Diplomatie et accords',councilHref('diplomatie'),f.oath?'Titre ou mandat de proposition':'Compétence ou participation au Conseil','Négocier et suivre les dossiers ; les signataires habilités prennent les décisions.',f.oath?'conditions':'consultation'))
   if(f.oath)a.push(card('vassalite','Vassalité',palaceHref('vassalite'),'Titre ou mandat de proposition','Préparer les actes de vassalité selon la procédure du Conseil.'))
   if(f.recruit)a.push(card('compagnons','Recrutement et compagnons',palaceHref('compagnons'),'Fondateur ou mandat','Suivre les candidatures et les tâches ouvertes par votre autorisation.'))

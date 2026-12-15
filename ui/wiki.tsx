@@ -31,16 +31,14 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
         <a href={'/bibliotheque/' + passage.book + '/p' + (source.index - passage.offset) + '#p' + source.index}>{passage.heading}</a>
       </section>}
       <section className="panel">
-        <h2>{section.professions.length ? 'Contribuer à cette rubrique' : 'Sources et témoignages'}</h2>
+        <h2>Contribuer à cette rubrique</h2>
         <p><strong>Exemple de notice</strong> · {section.example}</p>
-        {section.professions.length ? <>
-          <p>Métier habilité à rédiger ces notices · {section.professions.join(' ou ')}</p>
-          <p>Chaque auteur signe le texte qu’il approuve. Les illustrateurs de la Guilde des Arts signent leurs fresques.
-            Une personne mandatée, indépendante des auteurs et des illustrateurs, relit et valide l’ensemble avant publication.</p>
-        </> : <p>Cette rubrique est réservée à la lecture. Vous pouvez confier vos sources ou votre témoignage à une personne habilitée à les recueillir.</p>}
+        <p>Compétence requise pour rédiger · <strong>{section.name}</strong>. Votre métier actuel n'est pas déterminant.</p>
+        <p>Chaque auteur signe le texte qu’il approuve. Les illustrateurs mandatés signent leurs fresques.
+          Une personne mandatée, indépendante des auteurs et des illustrateurs, relit et valide l’ensemble avant publication.</p>
         <a href={entryUrl('competences', section.id)}>Fiche de compétence · {section.name}</a>
         {rights.has(section.id) ? <p><a className="button" href={'/bibliotheque/contribuer?rubrique=' + section.slug}>Rédiger une notice</a></p>
-          : !a && section.professions.length > 0 && <p><a href={'/connexion?suite=' + encodeURIComponent(section.href)}>Se connecter pour contribuer</a></p>}
+          : !a && <p><a href={'/connexion?suite=' + encodeURIComponent(section.href)}>Se connecter pour contribuer</a></p>}
       </section>
     </Page>
   }
@@ -61,7 +59,7 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
           <table className="wiki-table"><thead><tr><th scope="col">Compétence</th><th scope="col">Depuis le Nexus</th><th scope="col">Lors des rencontres</th><th scope="col">Dans les archives</th></tr></thead>
           <tbody>{visible.map(s => <tr key={s.id}><th scope="row"><div className="wiki-competence"><JobPortrait id={s.id} small/><a href={entryUrl('competences', s.id)}>{s.name}</a></div>{s.reserved && <small>Aptitude chevaleresque</small>}</th>
             <td data-label="Depuis le Nexus">{s.online}</td><td data-label="Lors des rencontres">{s.gn}</td><td data-label="Dans les archives"><a href={s.href}>{s.section}</a><small>{titles.get(s.book)}</small>
-              {s.professions.length > 0 && <small>Rédaction · {s.professions.join(', ')}</small>}
+              <small>Rédaction · compétence {s.name} acquise</small>
               {rights.has(s.id) && <small>Vous pouvez rédiger des notices ici.</small>}</td></tr>)}</tbody></table>
         </div>}
       </section>

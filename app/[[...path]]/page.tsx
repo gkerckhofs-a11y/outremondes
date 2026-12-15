@@ -334,7 +334,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'conditions':
       case 'securite':
         if (legalRecipe() && (route==='conditions' || route==='confidentialite')) return <LegalDocument slug={route}/>
-        return <Info path={route} commercialDesk={Boolean(route==='gazette'&&a&&businessEnabled()&&await economyTest(pool())&&await member(pool(),a.id))} />
+        return <Info path={route} a={a} commercialDesk={Boolean(route==='gazette'&&a&&businessEnabled()&&await economyTest(pool())&&await member(pool(),a.id))} />
       default:
         notFound()
     }

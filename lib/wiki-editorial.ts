@@ -1,6 +1,6 @@
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import type { ImageUpload } from './edition-images'
-import { canIllustrateWiki, requireWikiProfession, wikiByCategory } from './wiki'
+import { canIllustrateWiki, requireWikiSkill, wikiByCategory } from './wiki'
 
 export const wikiCoauthorList = `COALESCE((SELECT jsonb_agg(jsonb_build_object(
   'account',c.account,'person',p.id,'name',COALESCE(c.signer_name,p.sheet->>'nom'),'accepted',c.accepted_at IS NOT NULL)
@@ -37,7 +37,7 @@ export async function requireWikiAgreements(db: Db, work: string, version: numbe
   requireThat(coauthors.every(c => c.accepted), 'coauthors_pending',
     'Chaque coauteur doit signer cette version avant sa soumission.')
   if (reviewer) await requireIndependentWikiReviewer(db, work, version, reviewer)
-  for (const coauthor of coauthors) await requireWikiProfession(db, coauthor.account, document.category)
+  for (const coauthor of coauthors) await requireWikiSkill(db, coauthor.account, document.category)
 }
 
 export async function requireIndependentWikiReviewer(db: Db, work: string, version: number, reviewer: string) {
@@ -118,9 +118,9 @@ export async function wikiEditorialAction(db: Db, a: Actor, f: Fields, uploads: 
     'Le brouillon a changé. Rechargez la version avant de confirmer l’action.')
 
   const isAuthor = edition.author === a.id
-  if (isAuthor) await requireWikiProfession(db, a.id, w.category)
+  if (isAuthor) await requireWikiSkill(db, a.id, w.category)
   if (f.choix === 'signer-coauteur') {
-    await requireWikiProfession(db, a.id, w.category)
+    await requireWikiSkill(db, a.id, w.category)
     const member = await one<{ accepted: boolean }>(db, `SELECT accepted_at IS NOT NULL AS accepted
       FROM edition_coauthors WHERE work=$1 AND version=$2 AND account=$3`, [work, version, a.id])
     requireThat(member, 'wiki_coauthor', 'Seul un coauteur invité peut signer cette version.')
@@ -158,7 +158,7 @@ export async function wikiEditorialAction(db: Db, a: Actor, f: Fields, uploads: 
 
       const table = coauthor ? 'edition_coauthors' : 'edition_illustrators'
       if (f.choix.startsWith('inviter-')) {
-        if (coauthor) await requireWikiProfession(db, recipient.account, w.category)
+        if (coauthor) await requireWikiSkill(db, recipient.account, w.category)
         else requireThat(await canIllustrateWiki(db, recipient.account), 'wiki_illustrator',
           'Choisissez un illustrateur de la Guilde des Arts.')
         const inserted = await one(db, `INSERT INTO ${table}(work,version,account) VALUES($1,$2,$3)
