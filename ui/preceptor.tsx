@@ -14,18 +14,19 @@ export function Preceptor({marks,person,pilot,expanded=false}:{marks:string[];pe
      <button type="submit">{text}</button>
    </Form>
  }
- if(!expanded&&(paused||!next))return <p id="precepteur"><a href={guidePath+'#precepteur'}>{next?'Reprendre mon initiation':'Revoir mon initiation'} · {count}/{journey.length}</a></p>
+ if(!expanded&&(paused||!next))return <p id="precepteur"><a href={guidePath+'#precepteur'}>{next?'Reprendre le tutoriel':'Revoir le tutoriel'} · {count}/{journey.length}</a></p>
  return <section className="panel nexus-mentor" id="precepteur" aria-labelledby="mentor-heading">
    <div className="mentor-title"><h2 id="mentor-heading">Le Précepteur impérial <small>(tutoriel)</small></h2><span>{count} / {journey.length}</span></div>
-   <progress value={count} max={journey.length} aria-label="Étapes de l’initiation"/>
+   <progress value={count} max={journey.length} aria-label="Étapes du tutoriel"/>
    {next?<><p className="mentor-aside">{next[0]==='identite'?'« À la cour, on vous demandera votre nom. Commençons par ce que vous souhaitez en dire. »':'« Reprenons là où vous vous êtes arrêté. »'}</p>
      <h3>{next[1]}</h3><p>{next[2]}</p>
      <div className="mentor-row"><a className="button" href={next[4]}>{next[3]}</a>
        {next[0]==='identite'&&<a href={characterHref('chroniques','confidences')}>Mes confidences</a>}
        {control(next[0],'Étape comprise')}</div></>:<p>« Vous avez vos repères. À vous de choisir la prochaine affaire de la Maison. »</p>}
    <p className="mentor-note">Parcours facultatif. Cocher une étape enregistre votre progression sans effectuer d’action en jeu.</p>
-   <div className="mentor-row">{!expanded&&<DiscoverTabs/>}{!expanded&&<a href={guidePath+'#precepteur'}>Toutes les étapes</a>}
+   <div className="mentor-row">{!expanded&&<DiscoverTabs/>}{!expanded&&<a href={guidePath+'#precepteur'}>Toutes les étapes du tutoriel</a>}
     {next&&control('pause',paused?'Afficher sur mon accueil':'Masquer sur mon accueil')}</div>
+   {expanded&&<h3>Les étapes du tutoriel</h3>}
    {expanded&&<ol className="mentor-list">{journey.map(([id,title,detail,label,href])=><li key={id}>
      <details><summary>{marks.includes(id)?'✓ ':''}{title}{next?.[0]===id?' · En cours':''}</summary>
        <p>{detail}</p><div className="mentor-row"><a href={href}>{label}</a>{control(id,marks.includes(id)?'Revoir cette étape':'Marquer comme comprise')}</div>

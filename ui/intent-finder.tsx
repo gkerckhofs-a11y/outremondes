@@ -29,7 +29,7 @@ export function IntentFinder({items,initial,startGroup}:{items:Suggestion[];init
    <div className="nexus-options">{(limited?firstByGroup:visible).map(i=><article className="panel" key={i.id}>
     <small>{i.group}</small><h2><a href={i.href}>{i.title}</a></h2><p>{i.detail}</p>
     <details className="activity-lesson">
-      <summary aria-label={'Pas à pas · '+i.title}>Pas à pas</summary>
+      <summary aria-label={'Tutoriel pas à pas · '+i.title}>Tutoriel pas à pas</summary>
       {i.note&&<p className="activity-note">{i.note}</p>}
       <ol>{i.steps.map(step=><li key={step}>{step}</li>)}</ol>
       <a href={i.href}>Ouvrir « {i.title} »</a>
