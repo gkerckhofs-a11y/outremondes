@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import type { TravelPreview } from '../lib/civil-travel'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { TravelMapState } from '../lib/civil-travel'
 import type { ObservatoryData } from '../lib/observatoire'
 import { AtlasTravel } from './atlas-map'
 
@@ -10,10 +10,12 @@ type Props = {
   signedIn: boolean
   voyages: boolean
   duchies: string[]
-  travel?: TravelPreview
+  travel?: TravelMapState
+  initialWorld?: string
+  fallback?: ReactNode
 }
 
-export function Observatory({ data, signedIn, voyages, duchies, travel }: Props) {
+export function Observatory({ data, signedIn, voyages, duchies, travel, initialWorld, fallback: accessibleFallback }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const available = data.atlas.some((s) => s.bodies.length > 0)
@@ -33,6 +35,7 @@ export function Observatory({ data, signedIn, voyages, duchies, travel }: Props)
         voyages,
         duchies,
         travel: signedIn ? travel : undefined,
+        initialWorld,
       })
     }
     load().catch(() => {
@@ -42,7 +45,7 @@ export function Observatory({ data, signedIn, voyages, duchies, travel }: Props)
       disposed = true
       detach?.()
     }
-  }, [data, signedIn, voyages, duchies, travel, available])
+  }, [data, signedIn, voyages, duchies, travel, initialWorld, available])
 
   const fallback = (
     <div className="observatory-loading">
@@ -55,7 +58,7 @@ export function Observatory({ data, signedIn, voyages, duchies, travel }: Props)
             : 'La voûte étoilée se déploie…'}
       </p>
       {signedIn && travel ? (
-        <a href="/jeu/voyages">Retour au bureau des voyages</a>
+        <a href="/personnage?onglet=nexus">Retour à Mon Nexus</a>
       ) : (
         <a href="/atlas?vue=classique">Ouvrir l’Atlas classique</a>
       )}{' '}
@@ -65,7 +68,7 @@ export function Observatory({ data, signedIn, voyages, duchies, travel }: Props)
   return (
     <main id="contenu" className="observatory-shell">
       {!travel && <AtlasTravel immersive />}
-      {failed ? fallback : <div ref={host}>{fallback}</div>}
+      {(failed || !available) ? (accessibleFallback ?? fallback) : <div ref={host}>{fallback}</div>}
     </main>
   )
 }

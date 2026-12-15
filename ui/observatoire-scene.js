@@ -3,10 +3,11 @@ import { drawGlobe as globe } from './observatoire-globes'
 import { style, decor } from './observatoire-decor'
 import { chartSeed } from '../lib/territory-geometry'
 import { atlasTabs, atlasWarHref } from '../lib/atlas-routes'
+import { mountTravelControls } from './observatoire-voyage'
 
 // Isoler les styles et les identifiants du cadran des autres salons du portail.
 // Aucun contenu dynamique n’est interpolé dans le gabarit HTML.
-export function mountObservatory(root, source, { signedIn, voyages, duchies, travel: preview }) {
+export function mountObservatory(root, source, { signedIn, voyages, duchies, travel: preview, initialWorld }) {
   // Seul le bureau authentifié fournit les trajets et les tarifs de ce personnage.
   const travel = signedIn ? preview : undefined
   const routes = new Map(travel?.worlds.map((w) => [w.id, w.routes]))
@@ -23,7 +24,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
   const pi = Math.PI,
     TAU = pi * 2
   const locationQuery = new URLSearchParams(location.search)
-  const routeWorld = locationQuery.get('monde'),
+  const routeWorld = initialWorld || locationQuery.get('monde'),
     routeSystem = locationQuery.get('systeme')
   const worldSystem = data.atlas.find((s) => s.bodies.some((b) => b.id === routeWorld))
   let sys =
@@ -35,7 +36,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
   let body =
     sys.bodies.find((b) => b.id === routeWorld) || sys.bodies.find((b) => b.id === 'ronce') || sys.bodies[0]
   const galaxy =
-    locationQuery.has('galaxie') ||
+    (travel?.current && !worldSystem && !byId(routeSystem)) || locationQuery.has('galaxie') ||
     (locationQuery.get('vue') !== 'observatoire' && !worldSystem && !byId(routeSystem))
   let mode = galaxy ? 'galaxy' : !worldSystem && byId(routeSystem) ? 'system' : 'world'
   let angle = 0,
@@ -110,7 +111,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
     if (!signedIn && !['carte', 'mondes', 'voyages'].includes(tab)) continue
     const a = make('a')
     a.id = tab === 'carte' ? 'atlas' : tab
-    a.href = href
+    a.href = tab === 'voyages' ? (signedIn ? '/jeu/voyages' : '/atlas/reseau') : href
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     const icon = document.createElementNS(svg.namespaceURI, 'use')
     svg.setAttribute('aria-hidden', 'true')
@@ -120,20 +121,13 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
     $('atlas-nav').append(a)
   }
   $(travel ? 'voyages' : 'atlas').setAttribute('aria-current', 'page')
+  let travelControls
   if (travel) {
-    const panel = $('travel-panel')
-    panel.hidden = false
-    const caption = make('div')
-    caption.append(make('strong', '', origin ? 'Préparer un voyage' : 'Choisir mon premier monde'))
-    caption.append(
-      origin
-        ? make('p', 'departure', '✦ Départ · ' + origin.name + ' · ' + origin.system)
-        : make('p', '', 'Où votre histoire commence-t-elle ?'),
-    )
-    panel.append(caption, make('span', 'legend', 'Monde non desservi'))
-    const office = jump('/jeu/voyages', 'Bureau des voyages')
-    office.id = 'route-office'
-    panel.append(office)
+    $('classique').hidden=true
+    travelControls=mountTravelControls(root,travel,(id)=>{
+      const s=data.atlas.find(s=>s.bodies.some(b=>b.id===id))
+      if(s)choose(s,s.bodies.find(b=>b.id===id))
+    },map)
   } else
     $('atlas').onclick = (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
@@ -273,7 +267,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
   function passage(world) {
     if (origin?.id === world.id) return 'departure'
     const options = routes.get(world.id)
-    return !options || (origin && !options.length) ? 'unserved' : 'served'
+    return !options || (travel.canBook && origin && !options.length) ? 'unserved' : 'served'
   }
   function markPassage(button, item, sector = false) {
     if (!travel) return
@@ -285,55 +279,6 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
       status === 'departure' ? (sector ? 'Système de départ' : 'Monde de départ') : 'Monde non desservi'
     button.title = [button.title, info].filter(Boolean).join(' · ')
     button.setAttribute('aria-description', button.title)
-  }
-  function showPassage(world) {
-    const panel = $('route-preview')
-    panel.replaceChildren()
-    panel.hidden = !world
-    if (!world) return
-    const status = passage(world)
-    if (status === 'departure') {
-      panel.append(
-        make('strong', '', 'Vous êtes ici'),
-        make('p', '', 'Choisissez un autre monde pour préparer votre voyage.'),
-      )
-      return
-    }
-    if (status === 'unserved') {
-      panel.append(
-        make('strong', '', 'Monde non desservi'),
-        make('p', '', 'Les Passeurs ne proposent aucun passage vers ce monde.'),
-      )
-      return
-    }
-    if (origin) {
-      const options = routes.get(world.id)
-      panel.append(make('strong', '', origin.name + ' → ' + world.name))
-      const list = make('ul')
-      for (const route of options) {
-        const itinerary =
-          route.kind === 'local'
-            ? 'Trajet local · ' + origin.system
-            : 'Portes du Ciel · ' + route.systems.map((s) => s.name).join(' → ')
-        const row = make('li')
-        row.append(make('span', '', itinerary), make('b', '', route.minutes + ' min · ' + route.fare + ' C'))
-        list.append(row)
-      }
-      panel.append(list, make('p', '', 'Ce trajet transportera votre personnage vers ' + world.name + '. Le devis est gratuit ; les crédits seront réservés à la confirmation du départ au bureau des voyages.'))
-    } else {
-      panel.append(
-        make('strong', '', 'Premier monde · ' + world.name),
-        make('p', '', 'Confirmez votre position initiale au bureau des voyages.'),
-      )
-    }
-    // La sélection prépare le formulaire du bureau. Seul celui-ci peut enregistrer le choix.
-    const id = encodeURIComponent(world.id)
-    const offer = origin
-      ? jump('/jeu/voyages?destination=' + id + '#itineraires', 'Préparer le devis')
-      : jump('/jeu/voyages?depart=' + id + '#position', 'Choisir ce monde de départ')
-    offer.id = 'route-offer'
-    offer.classList.add('filled')
-    panel.append(offer)
   }
   function chips() {
     ribbon.replaceChildren()
@@ -378,7 +323,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
     if (travel) {
       $('travel-panel').querySelector('.legend').hidden =
         gal || w || !sys.bodies.some((planet) => passage(planet) === 'unserved')
-      showPassage(w ? body : null)
+      travelControls.showPassage(w ? body : null)
     }
     if (w) {
       $('title').textContent = body.name
@@ -692,6 +637,16 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
         c.strokeRect(-3, -3, 6, 6)
         c.restore()
       }
+      if (travel?.current && travel.current.route.length>1) {
+        const path=travel.current.route.map(id=>points.find(p=>p.b.id===id))
+        for(let i=1;i<path.length;i++){
+          const a=path[i-1],b=path[i]
+          if(a&&b)line(c,a.x,a.y,b.x,b.y,'#78e0ef',3)
+        }
+        const t=(travelControls?.progress()??0)*(path.length-1)
+        const i=Math.min(path.length-2,Math.floor(t)),a=path[i],b=path[i+1]
+        if(a&&b){const x=lerp(a.x,b.x,t-i),y=lerp(a.y,b.y,t-i);aura(c,x,y,22,'#87eaff');cross(c,x,y,8,'#fff6dc')}
+      }
     } else if (!close && !flight) {
       c.save()
       c.translate(mid.x, mid.y - 10)
@@ -779,7 +734,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
   let last = 0
   function frame(t) {
     if (closed) return
-    if (!document.hidden && (flight || (!paused && !light && !drag && mode === 'world' && t - last > 72))) {
+    if (!document.hidden && (flight || (!paused && !light && !drag && mode === 'world' && t - last > 72) || (travel?.current && mode === 'galaxy' && t-last>1000))) {
       if (!flight && !drag) {
         angle += 0.000034 * Math.min(100, t - last)
         last = t
@@ -830,6 +785,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
     observer.disconnect()
     window.removeEventListener('resize', resize)
     document.removeEventListener('keydown', onKey)
+    travelControls?.dispose()
     root.replaceChildren()
   }
 }

@@ -136,11 +136,17 @@ test('Trois cycles, dossiers professionnels distincts et acquisition sans double
   await Promise.all([play(f.artist, { operation: 'acquérir', id: lesson, version: '4' }), play(f.artist, { operation: 'acquérir', id: lesson, version: '4' })])
   assert.equal(await marks(f.artist.person), 0)
   assert.deepEqual((await one(pool(), 'SELECT skills FROM people WHERE id=$1', [f.artist.person]))!.skills.filter((s: string) => s === 'ARCHIVES'), ['ARCHIVES'])
+  await assert.rejects(play(f.artist, { operation: 'métier', metier: 'CHRONIQUEUR' }),{code:'reconversion'})
+  const before=await one(pool(),'SELECT profession,skills FROM people WHERE id=$1',[f.artist.person])
+  assert.equal(before!.profession,'MENESTREL_ARTISTE')
+  assert.equal(before!.skills.length,5)
+  // Simulation d'une acquisition déjà reconnue pour isoler le contrôle de reconversion.
+  await pool().query("UPDATE people SET skills=array_append(skills,'RENSEIGNEMENTS') WHERE id=$1",[f.artist.person])
   await play(f.artist, { operation: 'métier', metier: 'CHRONIQUEUR' })
   const m = await one(pool(), 'SELECT profession,skills,sheet FROM people WHERE id=$1', [f.artist.person])
   assert.equal(m!.profession, 'CHRONIQUEUR')
   assert.equal(m!.sheet.métier, 'MENESTREL_ARTISTE')
-  assert.equal(m!.skills.length, 5)
+  assert.equal(m!.skills.length, 6)
 })
 test('Bourse des découvertes · trois degrés, reconnaissance distincte, cession privée sans titre', async () => {
   const n = 4

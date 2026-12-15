@@ -62,7 +62,7 @@ const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {
       item('avenir','À venir',meetingsHome),
       ...(flags.pilot ? [item('proposer','Proposer une rencontre',meetingsProposal)] : []),
     ]
-    case 'atlas': return atlasTabs.map(([id,label,href])=>item(id,label,href))
+    case 'atlas': return atlasTabs.map(([id,label,href])=>item(id,label,id==='voyages'?'/jeu/voyages':href))
     case 'actualites': return [item('chronique','Chronique impériale','/actualite'),item('gazette','Gazette','/gazette')]
     default: return []
   }

@@ -179,6 +179,33 @@ a:hover {color:white}
   #route-offer{justify-self:stretch}
 }
 
+/* Commandes du voyage dans la projection privée */
+#travel-panel{align-items:center;flex-wrap:wrap}
+.travel-caption{min-width:0;flex:1}
+.travel-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.travel-actions .btn{font-size:14px;padding:7px 12px}
+.travel-form{display:grid;gap:8px;align-items:start}
+.travel-form button:disabled{opacity:.55;cursor:wait}
+.travel-route{display:grid;gap:8px;border-top:1px solid var(--fine);padding-top:12px}
+.travel-account{display:grid;gap:4px;font-size:14px}
+.travel-account select{width:100%;min-height:44px;background:#0b1c2a;color:#fff4d8;border:1px solid #d6ba815e;border-radius:4px;padding:6px}
+.travel-meta,.travel-clock{color:#c6d6df;font-size:14px!important}
+.travel-progress{display:block;width:min(360px,100%);height:9px;accent-color:#83d9ec;margin-top:8px}
+.travel-dialog{max-width:min(620px,96vw);width:100%;max-height:88dvh;overflow:auto}
+.travel-dialog h2{font-size:clamp(25px,3vw,37px)}
+.travel-tickets,.travel-ticket{display:grid;gap:9px}
+.travel-ticket{border:1px solid var(--fine);padding:12px;border-radius:5px;margin-block:8px}
+.travel-ticket h3{margin:0;color:var(--gold)}
+.travel-consent{display:block;font-size:15px;line-height:1.4}
+@media(max-width:760px){#travel-panel{display:flex;flex-direction:column;align-items:stretch}.travel-actions{justify-content:flex-start}.travel-actions .btn{flex:1}.travel-dialog{padding:14px}}
+
+.travel-cinema{position:fixed;inset:0;z-index:500;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;color:#fff4d8;background:radial-gradient(ellipse at center,#1c5073,#071728 45%,#02060d 80%);animation:travel-cinematic 4.5s ease both}
+.travel-cinema strong{font:600 clamp(24px,5vw,46px) var(--serif)}
+.travel-portal{width:min(43vw,250px);aspect-ratio:1;border:8px double #c2eafd;border-radius:50%;box-shadow:0 0 42px #78d6eb,inset 0 0 55px #a0e9fa;background:radial-gradient(circle,#fff 0%,#8fe6fb 8%,#2678a6 28%,#051f40 52%,#9ee3ed 75%,transparent 77%);animation:travel-portal 3.3s ease-in both}
+@keyframes travel-portal{0%{transform:scale(.3);opacity:.2}35%{transform:scale(.85);opacity:1}90%{transform:scale(1.7);opacity:.75}100%{transform:scale(3);opacity:0}}
+@keyframes travel-cinematic{0%{opacity:0}12%,77%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.travel-cinema,.travel-portal{animation:none}}
+
 `
 export const decor = /* html */ `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-mondes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4.6 9C-6 19 9 16 15 13S28 3 19 6"/></symbol>

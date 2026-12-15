@@ -49,7 +49,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
             <small>La somme convenue est réservée dès la signature. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
           </Act></details>)}
     </article>)}</div></Panel>
-    <Panel title="Mon étal">{mine.map(l => <details className="record" key={l.id}><summary>{skillName(l.skill)} · {l.kind} · {l.active ? 'visible' : 'retirée'}</summary>
+    <Panel title="Mon étal" id="mes-services">{mine.map(l => <details className="record" key={l.id}><summary>{skillName(l.skill)} · {l.kind} · {l.active ? 'visible' : 'retirée'}</summary>
       <Act op="annonce" row={l} values={{ competence: l.skill, type: l.kind }} label={l.active ? 'Mettre à jour mon offre' : 'Rouvrir mon offre'}>
         <label>Offre<textarea name="description" rows={2} maxLength={500} defaultValue={l.description} required /></label>
         <label>Disponibilité<input name="disponibilite" defaultValue={l.availability} required maxLength={120} /></label></Act>

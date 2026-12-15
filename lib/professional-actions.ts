@@ -11,8 +11,9 @@ import { proposeAward, recordAward, agenda } from './professional-awards'
 import { sealChapters, giftChapter, chapterStaff, novitiate, custody, communion, champion } from './professional-chapters'
 import { sealedStaff, sealedPlayer } from './professional-secrets'
 import { gift, facility, research, scientificModel, sealResearch, settleResearch } from './professional-sciences'
-import { catalogue } from './catalogue'
-import { audit, field, requireThat, type Actor, type Db, type Fields } from './db'
+import { catalogue, skills } from './catalogue'
+import { missingInitialSkills } from './profession-rights'
+import { audit, field, one, requireThat, type Actor, type Db, type Fields } from './db'
 import { affiliation, grantMandate, listing, visitor } from './professional'
 import { commission, sealContracts, settleContracts } from './professional-contracts'
 import { evidence, grade, lesson } from './professional-learning'
@@ -138,9 +139,17 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
     case 'reprendre-recherche':
     case 'annuler-recherche': return research(db, a, p, f)
     case 'métier': {
-      requireThat(catalogue.jobs.some(j => j.id === f.metier), 'métier', 'Choisissez un métier du catalogue.')
+      // Verrouiller la fiche puis recontrôler les compétences réelles avant d'ouvrir
+      // les droits liés au nouveau métier. Un ancien métier reste exercé sans migration.
+      const current=await one<{profession:string|null;skills:string[]}>(db,"SELECT profession,skills FROM people WHERE id=$1 AND account=$2 AND state='actif' FOR UPDATE",[p.id,a.id])
+      requireThat(current,'personnage','Votre personnage actif est nécessaire.')
+      const missing=missingInitialSkills(f.metier,current.skills)
+      requireThat(missing!==null,'métier','Choisissez un métier du catalogue.')
+      if(current.profession===f.metier)return
+      requireThat(missing.length===0,'reconversion','Compétences initiales à acquérir : '+missing.map(id=>skills.get(id)?.name??id).join(', ')+'.')
       await db.query(`UPDATE people SET sheet=CASE WHEN NOT(sheet?'métier') AND profession IS NOT NULL THEN jsonb_set(sheet,'{métier}',to_jsonb(profession)) ELSE sheet END,
         profession=$2,revision=revision+1 WHERE id=$1 AND profession IS DISTINCT FROM $2`, [p.id, f.metier])
+      await audit(db,a.id,'profession.reconversion',p.id,(current.profession??'')+' → '+f.metier)
       return
     }
     default: requireThat(false, 'opération', 'Action professionnelle inconnue.')

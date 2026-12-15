@@ -27,6 +27,7 @@ import { activePassage, wikiPassages } from '../lib/wiki-passages'
 import { canIllustrateWiki, illustrationMandate, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiCoauthorList, wikiIllustratorList } from '../lib/wiki-editorial'
 import { editorial, publicWorks } from '../lib/community'
+import { mayDraftGazette } from '../lib/profession-rights'
 import { complainteAuraPrice, complainteRecognitionOptions } from '../lib/edition-aura'
 import { getPerson } from '../lib/characters'
 import {
@@ -393,7 +394,7 @@ export async function Help({ a, suivi, dataRequest = false }: { a: Actor | null;
 const contributionPath = '/bibliotheque/contribuer'
 
 type EditionContributor = { account: string; person: string; name: string; accepted?: boolean }
-type CollaborationCandidate = { id: string; name: string; profession: string; illustrator: boolean }
+type CollaborationCandidate = { id: string; name: string; skills: string[]; illustrator: boolean }
 
 function editionAnchor(work: string, version: number) {
   return `edition-${work}-${version}`
@@ -406,12 +407,12 @@ function editionPath(work: string, version: number, edit = false) {
 }
 
 function EditorialInvitations({
-  authors, illustrators, candidates, writers, values, back,
+  authors, illustrators, candidates, skill, values, back,
 }: {
   authors: EditionContributor[]
   illustrators: EditionContributor[]
   candidates: CollaborationCandidate[]
-  writers: readonly string[]
+  skill: string
   values: { ouvrage: string; version: number; revision: number }
   back: string
 }) {
@@ -422,7 +423,7 @@ function EditorialInvitations({
       <Btn choice="retirer-coauteur" quiet>Retirer {author.name}</Btn>
     </Form>)}
     <InviteContributor
-      people={candidates.filter(candidate => writers.includes(candidate.profession) && !authors.some(author => author.person === candidate.id))}
+      people={candidates.filter(candidate => candidate.skills.includes(skill) && !authors.some(author => author.person === candidate.id))}
       field="coauteur" label="Coauteur" choice="inviter-coauteur" button="Inviter à cosigner" values={values} back={back}
     />
     <h3>Illustrateurs de la Guilde des Arts</h3>
@@ -497,17 +498,19 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
     body: passage.original, sources: source.title + ' · ' + passage.heading, refs: [] }
   const selected = q.edition ? picked : target || original
   const requested = wikiSections.find(s => s.slug === q.rubrique)
+  const gazette=await mayDraftGazette(db,a)
+  const requestedGazette=q.collection==='gazette'&&!selected&&!q.rubrique&&!q.passage&&!q.ouvrage
   const canWrite = (category: string) => {
     const section = wikiByCategory.get(category)
-    return section ? rights.has(section.id) : editorial[category] !== 'rédaction' || scopes.includes('rédaction')
+    return section ? rights.has(section.id) : category==='Gazette' ? gazette : editorial[category] !== 'rédaction' ? p?.state==='actif'||scopes.includes(editorial[category]) : scopes.includes('rédaction')
   }
-  const category = selected?.category || requested?.category
+  const category = selected?.category || requested?.category || (requestedGazette?'Gazette':undefined)
   const writable = (!q.passage || (!!source && !withdrawn && (!q.ouvrage || q.ouvrage === passage?.id))) && (!q.ouvrage || !!selected)
     && (!q.rubrique || !!requested) && (!category || canWrite(category))
     && (!picked || !wikiByCategory.has(picked.category) || picked.author === a.id || picked.state === 'publié')
   const editing = !q.edition || q.modifier === 'oui'
   const candidates = rr.some(e => e.author === a.id && e.state === 'brouillon' && wikiByCategory.has(e.category))
-    ? await rows<CollaborationCandidate>(db, `SELECT p.id,p.sheet->>'nom' name,p.profession,
+    ? await rows<CollaborationCandidate>(db, `SELECT p.id,p.sheet->>'nom' name,p.skills,
        EXISTS(SELECT 1 FROM mandates m WHERE m.account=p.account AND m.role=$3 AND m.scope=$4) illustrator
        FROM people p JOIN accounts a ON a.id=p.account
        WHERE p.state='actif' AND a.verified AND NOT a.suspended AND p.account<>$1
@@ -516,7 +519,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
     : []
   return (
     <Page title="Atelier de la bibliothèque" kicker="Contributions et relectures">
-      <nav className="reader-crumb"><a href="/bibliotheque/wiki">Encyclopédie des compétences</a></nav>
+      <nav className="reader-crumb"><a href="/bibliotheque/wiki">Encyclopédie des compétences</a>{gazette&&<a href="/bibliotheque/contribuer?collection=gazette">Proposer un article à la Gazette</a>}</nav>
       {editing && writable && <div id="rédaction"><Panel title={selected ? 'Préparer une nouvelle rédaction' : 'Proposer un texte'}>
         <Form
           action="édition"
@@ -526,7 +529,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
             ouvrage: selected?.work || selected?.id || '',
             passage: passage?.id || '',
             base: selected?.public_version || target?.version || 0,
-            ...(!selected && requested ? { catégorie: requested.category } : {}),
+            ...(!selected && requested ? { catégorie: requested.category } : requestedGazette ? { catégorie: 'Gazette' } : {}),
           }}
         >
           {selected ? (
@@ -535,7 +538,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               {picked && target && picked.base_version !== target.version && picked.version !== target.version &&
                 <details><summary>Comparer avec le texte actuellement publié</summary><p className="prose">{target.body}</p></details>}
             </div>
-          ) : requested ? <p>{requested.section}</p> : (
+          ) : requested ? <p>{requested.section}</p> : requestedGazette ? <p>Gazette impériale · Votre article sera soumis à la rédaction indépendante.</p> : (
             <Select
               name="catégorie"
               label="Collection"
@@ -600,7 +603,7 @@ export async function Contributions({ a, q }: { a: Actor; q: Search }) {
               Reprendre cette rédaction
             </a>}
             {section && draft && isAuthor && canWrite(e.category) && <EditorialInvitations
-              authors={authors} illustrators={illustrators} candidates={candidates} writers={section.writers} values={values} back={back}
+              authors={authors} illustrators={illustrators} candidates={candidates} skill={section.id} values={values} back={back}
             />}
             {section && draft && contributor && !contributor.accepted && canWrite(e.category) && <Form action="édition" back={back} values={values}>
               <p>Votre signature sera publiée si cette version est validée.</p>

@@ -13,7 +13,7 @@ type Journey = {
   id: string; person: string; origin: string; destination: string; route: string[];
   fare: number; minutes: number; payer_choice: string; payer: string;
   quote_cycle: number; quote_expires_at: Date; quote_live: boolean;
-  state: TravelState; departure_cycle: number | null; arrives_at: Date | null; due: boolean; settled_at: Date | null;
+  state: TravelState; departure_cycle: number | null; departed_at: Date | null; arrives_at: Date | null; due: boolean; settled_at: Date | null;
 }
 type World = { id: string; name: string; system: string }
 type Route = { key: string; systems: { id: string; name: string }[]; kind: 'local' | 'portes'; fare: number; minutes: number }
@@ -268,6 +268,32 @@ async function travelContext(db: Db, a: Actor) {
   return { p, cycle, active, presence, busy, canBook, worlds, origin, network }
 }
 
+// This private projection is read by Mon Nexus and the personal Atlas only.
+export async function civilLocationSummary(db: Db, a: Actor) {
+  const p = await traveller(db, a.id)
+  if (!p) return null
+  return (await one<{world:string; name:string; system:string; tripId:string|null; destinationName:string|null;
+    departedAt:Date|null; arrivalAt:Date|null}>(db, `
+    SELECT l.world,f.name,f.system_name AS system,j.id AS "tripId",d.name AS "destinationName",
+      j.departed_at AS "departedAt",j.arrives_at AS "arrivalAt"
+    FROM civil_locations l JOIN fiefs f ON f.id=l.world
+    LEFT JOIN civil_journeys j ON j.person=l.person AND j.state='en cours'
+    LEFT JOIN fiefs d ON d.id=j.destination
+    WHERE l.person=$1`, [p.id])) ?? null
+}
+
+// Called under the campaign write lock; a due personal arrival uses exactly the
+// existing ledger settlement, incident and notification checks.
+export async function settleOwnCivilArrival(db: Db, a: Actor) {
+  if (!await economyTest(db)) return
+  const p = await traveller(db,a.id)
+  if (!p) return
+  const j = await one<Journey>(db, journeySql + " WHERE j.person=$1 AND j.state='en cours' AND j.arrives_at<=statement_timestamp() FOR UPDATE OF j", [p.id])
+  if (!j) return
+  const cycle=await latestCycle(db)
+  if (cycle) await arrive(db,j,activeLedgerCycle(cycle))
+}
+
 export type TravelPreview = {
   origin: World | null
   worlds: { id: string; routes: Omit<Route, 'key'>[] }[]
@@ -305,7 +331,7 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
     originName: worldNames.get(j.origin) ?? j.origin, destinationName: worldNames.get(j.destination) ?? j.destination,
     payer: j.payer_choice === 'personnel' ? 'Bourse personnelle' : j.payer_choice === 'maison' ? 'Trésorerie de la Maison'
       : guilds[j.payer_choice.slice('guilde:'.length)] || j.payer_choice,
-    quoteExpiresAt: j.quote_expires_at, arriveAt: j.arrives_at, settledAt: j.settled_at,
+    quoteExpiresAt: j.quote_expires_at, departedAt: j.departed_at, arriveAt: j.arrives_at, settledAt: j.settled_at,
     canConfirm: canBook && j.state === 'devis' && j.quote_live && j.quote_cycle === cycle && j.origin === presence.world,
     canCancel: (j.state === 'devis' && j.quote_live) || (j.state === 'en cours' && !j.due),
     readyToArrive: j.state === 'en cours' && j.due,
@@ -314,5 +340,30 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
     corsairHistory:Boolean(await one(db,'SELECT 1 FROM corsair_incidents WHERE person=$1 LIMIT 1',[p.id])),
     corsairs:!!await individualModule(db,'corsaires',cycle),cycle, enabled: Boolean(active), canBook, expeditionActive: busy, presence, worlds, finance, routes: liveRoutes,
     quotes: journeys.filter((journey) => journey.state === 'devis'), journeys: journeys.filter((journey) => journey.state !== 'devis'),
+  }
+}
+
+export type TravelMapState = NonNullable<Awaited<ReturnType<typeof civilTravelMap>>>
+export async function civilTravelMap(db: Db, a: Actor) {
+  const desk = await civilTravelDesk(db,a)
+  if (!desk) return null
+  const preview = await civilTravelPreview(db,a)
+  const location = await civilLocationSummary(db,a)
+  // Preserve the published viewing surface during a voyage or a closed cycle.
+  // Route availability, finance and tickets are always derived from the actor.
+  const ticket = (j:typeof desk.journeys[number]) => ({
+    ...j, quoteExpiresAt:j.quoteExpiresAt?.toISOString()??null,
+    departedAt:j.departedAt?.toISOString()??null, arriveAt:j.arriveAt?.toISOString()??null,
+    settledAt:j.settledAt?.toISOString()??null
+  })
+  const current = desk.journeys.find(j=>j.id===desk.presence.tripId)
+  return {
+    origin:preview?.origin ?? (location ? {id:location.world,name:location.name,system:location.system} : null),
+    worlds:preview?.worlds ?? desk.worlds.map(w=>({id:w.id,routes:[]})),
+    canBook:desk.canBook && Boolean(preview),
+    enabled:desk.enabled, expeditionActive:desk.expeditionActive, cycle:desk.cycle,
+    finance:desk.finance, corsairs:desk.corsairs, corsairHistory:desk.corsairHistory,
+    current:current?ticket(current):null, quotes:desk.quotes.map(ticket),
+    history:desk.journeys.filter(j=>j.id!==current?.id).map(ticket), serverNow:Date.now()
   }
 }

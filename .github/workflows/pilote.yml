@@ -31,6 +31,7 @@ jobs:
         env:
           OUTRECIEL_V121_BROWSER: '1'
       - run: node --import tsx scripts/recette-portail.ts
+      - run: node --import tsx scripts/recette-voyages-atlas.ts
       - run: npm run test:e2e
       - run: npm run test:cahier-v3
         env:
