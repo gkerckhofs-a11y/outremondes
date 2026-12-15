@@ -29,6 +29,7 @@ CREATE TABLE passage_notices_v64 (
   recipient uuid REFERENCES people,
   recipient_account uuid REFERENCES accounts,
   recipient_house text REFERENCES houses,
+  recipient_name text,
   cycle integer NOT NULL REFERENCES eco_cycles,
   origin text NOT NULL REFERENCES fiefs,
   destination text NOT NULL REFERENCES fiefs CHECK(destination<>origin),
@@ -36,7 +37,7 @@ CREATE TABLE passage_notices_v64 (
   note text NOT NULL CHECK(char_length(note)<=1000),
   created_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   withdrawn_at timestamptz,
-  CHECK(num_nonnulls(recipient,recipient_account,recipient_house) IN (0,3)),
+  CHECK(num_nonnulls(recipient,recipient_account,recipient_house,recipient_name) IN (0,4)),
   CHECK(recipient IS NULL OR recipient<>author)
 );
 CREATE INDEX passage_notices_author_v64 ON passage_notices_v64(author,author_account);

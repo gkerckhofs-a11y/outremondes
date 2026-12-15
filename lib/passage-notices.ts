@@ -9,7 +9,7 @@ import { uuid } from './professional'
 export const passageOfficePath='/jeu/voyages?vue=passeurs'
 type Notice={
  id:string;author:string;author_account:string;house:string;author_name:string;recipient:string|null;
- recipient_account:string|null;recipient_house:string|null;cycle:number;origin:string;destination:string;
+ recipient_account:string|null;recipient_house:string|null;recipient_name:string|null;cycle:number;origin:string;destination:string;
  route:string[];note:string;created_at:Date;withdrawn_at:Date|null;author_current:boolean
 }
 export async function passageNoticeAction(db:Db,a:Actor,f:Fields){
@@ -38,9 +38,9 @@ export async function passageNoticeAction(db:Db,a:Actor,f:Fields){
   requireThat(recipient,'passeurs-destinataire','Ce destinataire est indisponible.')
  }else requireThat(!f.destinataire,'passeurs-diffusion','Retirez le destinataire pour un avis public, ou choisissez Invitation.')
  const note=field(f,'note',1000,false)
- const inserted=await one(db,`INSERT INTO passage_notices_v64(id,author,author_account,house,author_name,recipient,recipient_account,recipient_house,cycle,origin,destination,route,note)
-  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT(id) DO NOTHING RETURNING id`,
-  [id,actor.person,a.id,actor.house,actor.name,recipient?.person??null,recipient?.account??null,recipient?.house??null,
+ const inserted=await one(db,`INSERT INTO passage_notices_v64(id,author,author_account,house,author_name,recipient,recipient_account,recipient_house,recipient_name,cycle,origin,destination,route,note)
+  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT(id) DO NOTHING RETURNING id`,
+  [id,actor.person,a.id,actor.house,actor.name,recipient?.person??null,recipient?.account??null,recipient?.house??null,recipient?.name??null,
    plan.cycle,origin,destination,route.systems.map(s=>s.id),note])
  requireThat(inserted,'passeurs-avis','Cet avis existe déjà. Consultez le registre.')
  await audit(db,a.id,'passeurs.avis.publier',id)
@@ -84,7 +84,7 @@ export async function passageNoticeDesk(db:Db,a:Actor,origin?:string,destination
   // Only current, public world names and routes are displayed. Historical own
   // notices retain the note but cannot leak a newly hidden world to others.
   return [{id:n.id,author:n.author_name,origin:from?.name??'Monde non desservi',destination:to?.name??'Monde non desservi',
-    route:live?route:undefined,note:n.note,createdAt:n.created_at,cycle:n.cycle,own,invitation:!!n.recipient,
+    route:live?route:undefined,note:n.note,createdAt:n.created_at,cycle:n.cycle,own,invitation:!!n.recipient,recipientName:own?n.recipient_name:null,
     live,withdrawn:!!n.withdrawn_at,canTravel:live&&position?.world===n.origin,
     travelHref:live&&position?.world===n.origin?'/jeu/voyages?destination='+encodeURIComponent(n.destination):null}]
  })
