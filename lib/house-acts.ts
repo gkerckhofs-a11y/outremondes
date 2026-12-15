@@ -9,7 +9,7 @@ import { activeHouseMemberSql } from './feudal-v54'
 import { budgetFields, canPrepareHouseAct, houseActFreight, houseActGroup, houseActKinds, houseActModel, type BudgetDraft, type HouseActGroup, type HouseActKind, type HouseActPayload, type HouseActState } from './house-act-rules'
 
 type Draft={
- id:string;house:string;cycle:number;author_person:string;author_account:string;author_name:string;
+ id:string;house:string;cycle:number|null;author_person:string;author_account:string;author_name:string;
  kind:HouseActKind;payload:HouseActPayload;label:string;rationale:string;state:HouseActState;
  revision:number;submitted_at:Date|null;decision_note:string;signer_account:string|null;
  signer_person:string|null;signer_name:string|null;execution_id:string|null;updated_at:Date;
@@ -48,9 +48,10 @@ function bounded(raw:string,minimum=0,maximum=1000000){
 }
 // Only the requested model, own fief and local cargo are accepted. No arbitrary
 // action names, accounts, prices or hidden financial data are accepted from the client.
-async function draftContent(db:Db,house:string,kind:HouseActKind,f:Fields,cycle:number){
+async function draftContent(db:Db,house:string,kind:HouseActKind,f:Fields,cycle:number|null){
  const rationale=field(f,'motif',1600)
  if(kind==='budget'){
+  requireThat(cycle!==null,'cycle','Un cycle économique est nécessaire.')
   const titre=field(f,'titre',140)
   const periode=bounded(f.periode,cycle,cycle+1)
   const entries=Object.fromEntries(budgetFields.map(([k])=>[k,bounded(f[k])])) as Pick<BudgetDraft,typeof budgetFields[number][0]>
@@ -106,7 +107,6 @@ async function notifyAuthor(db:Db,d:Draft,message:string){
   await db.query('INSERT INTO notifications(account,body) VALUES($1,$2)',[d.author_account,message])
 }
 export async function houseActAction(db:Db,a:Actor,f:Fields){
- requireThat(await economyTest(db),'campagne','Le registre des actes est fermé.')
  const m=await houseActor(db,a)
  requireThat(m,'personnage','Un personnage actif de la Maison est nécessaire.')
  const id=(f.id||'').toLowerCase(),op=f.operation
@@ -118,7 +118,7 @@ export async function houseActAction(db:Db,a:Actor,f:Fields){
   requireThat((houseActKinds as readonly string[]).includes(f.type),'acte-type','Choisissez un type d’acte reconnu.')
   const kind=f.type as HouseActKind
   requireThat(canPrepareHouseAct(m.skills,kind),'acte-compétence','La compétence de préparation est nécessaire.')
-  const cycle=await openForOrders(db,Number(f.cycle))
+  const cycle=kind==='alliance'?null:await openForOrders(db,Number(f.cycle))
   const data=await draftContent(db,m.house,kind,f,cycle)
   await db.query(`INSERT INTO house_act_drafts_v64(id,house,cycle,author_person,author_account,author_name,kind,payload,label,rationale)
    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[id,m.house,cycle,m.id,a.id,m.name,kind,JSON.stringify(data.payload),data.label,data.rationale])
@@ -126,6 +126,7 @@ export async function houseActAction(db:Db,a:Actor,f:Fields){
   return houseActGroup(kind)
  }
  requireThat(old&&(owns(old,a,m)||mayReview(rights,old.kind)&&shared(old)),'acte-acces','Ce dossier est indisponible.')
+ if(old.kind!=='alliance')requireThat(await economyTest(db),'campagne','Le registre économique est fermé.')
  const revision=Number(f.version)
  // Replayed signature cannot create another order or reserve another fare.
  if(op==='signer'&&old.state==='signé'&&old.signer_account===a.id&&old.signer_person===m.id&&canSign(rights,m,old.kind)&&revision===old.revision-1&&f.confirmer==='oui')return houseActGroup(old.kind)
@@ -137,7 +138,7 @@ export async function houseActAction(db:Db,a:Actor,f:Fields){
   await archive(db,a,id,'retirer')
   return houseActGroup(old.kind)
  }
- await openForOrders(db,old.cycle)
+ if(old.kind!=='alliance')await openForOrders(db,old.cycle!)
  if(op==='modifier'||op==='transmettre'){
   requireThat(isAuthor&&['brouillon','à corriger'].includes(old.state),'acte-etat','Seul l’auteur peut reprendre un brouillon ou une correction demandée.')
   requireThat(canPrepareHouseAct(m.skills,old.kind),'acte-compétence','La compétence de préparation doit encore être acquise.')
@@ -184,7 +185,7 @@ export async function houseActAction(db:Db,a:Actor,f:Fields){
  return houseActGroup(old.kind)
 }
 export async function houseActDesk(db:Db,a:Actor,group:HouseActGroup='intendance'){
- if(!await economyTest(db))return null
+ if(group==='intendance'&&!await economyTest(db))return null
  const m=await houseActor(db,a)
  if(!m)return null
  const [rights,cycle]=await Promise.all([reviewerRights(db,a,m),latestCycle(db)])
@@ -199,8 +200,8 @@ export async function houseActDesk(db:Db,a:Actor,group:HouseActGroup='intendance
   LEFT JOIN political_texts t ON d.kind='alliance' AND t.id=d.execution_id AND t.first_house=d.house
   WHERE d.house=$1 AND d.kind=ANY($5::text[]) AND (d.author_person=$2 AND d.author_account=$3 OR $4 AND d.submitted_at IS NOT NULL AND d.state<>'brouillon')
   ORDER BY (d.state='transmis') DESC,d.updated_at DESC,d.id`,[m.house,m.id,a.id,manage,scope])
- const source=cycle?.trading&&kinds.length?await targets(db,m.house,group):{worlds:[],depots:[],markets:[],partners:[]}
- return {cycle,manage,kinds,group,...source,records:list.map(d=>({...d,own:owns(d,a,m),maySign:canSign(rights,m,d.kind),open:Boolean(cycle?.trading&&cycle.number===d.cycle)}))}
+ const source=(group==='diplomatie'||cycle?.trading)&&kinds.length?await targets(db,m.house,group):{worlds:[],depots:[],markets:[],partners:[]}
+ return {cycle,manage,kinds,group,...source,records:list.map(d=>({...d,own:owns(d,a,m),maySign:canSign(rights,m,d.kind),open:d.kind==='alliance'||Boolean(cycle?.trading&&cycle.number===d.cycle)}))}
 }
 /** Les prévisions approuvées sont consultables par les lecteurs du budget
  * existant. Les versions privées et les motifs de correction ne sont pas inclus. */
