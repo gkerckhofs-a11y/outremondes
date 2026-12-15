@@ -87,7 +87,7 @@ export async function settleNexus(db:Db,at?:number) {
 export async function nexusBeforeAction(db:Db,a:Actor,action:string) {
   if(!nexusHealthEnabled()||!await economyTest(db)||!await auraEnabled(db))return
   await settleNexus(db)
-  if(['nexus-v1','aura-deces','lu'].includes(action)||await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope='' AND $2",[a.id,a.elevated]))return
+  if(['nexus-v1','aura-deces','lu','precepteur'].includes(action)||await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='régie' AND scope='' AND $2",[a.id,a.elevated]))return
   const p=await nexusPerson(db,a.id)
   if(!p)return
   const v=await one(db,'SELECT hp FROM nexus_vitals WHERE person=$1',[p.id])

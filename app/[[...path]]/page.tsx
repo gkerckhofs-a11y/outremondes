@@ -194,7 +194,7 @@ export default async function Screen({ params, searchParams }: Props) {
       case 'jeu':
         if (id==='oracle' && !third) return <OracleRecipe a={privatePage()} q={q}/>
         if (id==='ma-maison') return <HousePalace a={privatePage()} q={third==='lignage'?{...q,onglet:'lignage'}:q}/>
-        if (!id) return <Today a={privatePage()}/>
+        if (!id) return <Today a={privatePage()} q={q}/>
         if(id==='casting' && !third)return <Casting a={privatePage()} q={q}/>
         if (id === 'correspondances') return <Politics a={privatePage()} q={{...q,vue:'lettre',dossier:''}}/>
         if (id === 'metier') { privatePage(); redirect(characterHref('carriere')) }
