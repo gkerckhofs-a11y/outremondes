@@ -4,14 +4,16 @@ import { administrationHref, administrationRoom, administrationRooms, councilRoo
 
 const url=(href:string)=>new URL(href,'https://outreciel.be')
 const context=(href:string)=>{const u=url(href);return palaceContext(u.pathname,u.searchParams,'aelys')}
-test('V6.3 : le palais accueille et conserve les huit espaces et anciens liens',()=>{
+test('V6.3 : le palais accueille et conserve les sept espaces et anciens liens',()=>{
   assert.equal(context(palaceHref('accueil')),'accueil')
-  assert.equal(palaceTabs.length,8)
+  assert.equal(palaceTabs.length,7)
   for(const [id] of palaceTabs)assert.equal(context(palaceHref(id)),id)
   assert.equal(context('/jeu/ma-maison?onglet=synthese'),'intendance')
   assert.equal(context('/jeu/ma-maison?onglet=gestion'),'compagnons')
   assert.equal(context('/jeu/intendance?vue=personnel'),null)
-  assert.equal(context('/jeu/ma-maison/lignage'),'lignage')
+  assert.equal(context('/jeu/ma-maison/lignage'),'archives')
+  assert.equal(context('/jeu/ma-maison?onglet=lignage'),'archives')
+  assert.equal(context('/jeu/ma-maison?onglet=archives&salon=lignage'),'archives')
   assert.equal(context('/maisons/autre/lignage?palais=lignage'),null)
 })
 test('V6.3 : les dossiers conservent leur niveau de navigation',()=>{

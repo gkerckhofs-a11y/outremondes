@@ -111,16 +111,29 @@ export async function checkBrowser(
         },
       ])
       const page = await ctx.newPage()
+      const profilePath = (ref:string) => '/personnages/' + pub.personnes.find(p=>p.ref===ref)!.id
+      await page.goto(origin + profilePath('AE4'))
+      const portrait = page.locator('.court-portrait')
+      assert.match(await portrait.innerText(), /certains jurent.*forban de passage/)
+      assert.equal(await portrait.locator('h3 a').getAttribute('href'),profilePath('AE2'))
+      await portrait.locator('.court-next a').click()
+      await page.waitForURL(origin + profilePath('OR6'))
+      assert.match(await portrait.innerText(), /La chanson inachevée/i)
       const palace = page.getByRole('navigation', { name: 'Dans ma Maison', exact: true })
       async function openPalace(current: string) {
         const summary = page.locator('.palace-navigation-2 details:not([open]) > summary')
         if (await summary.isVisible()) await summary.click()
         await palace.waitFor()
-        assert.equal(await palace.getByRole('link').count(), 8)
+        assert.equal(await palace.getByRole('link').count(), 7)
         assert.equal(await palace.locator('[aria-current="location"]').innerText(), current)
       }
       for (const width of [320, 390, 1440]) {
         await page.setViewportSize({ width, height: 850 })
+        await page.goto(origin + '/jeu/ma-maison?onglet=archives')
+        const drawer=page.locator('.palace-navigation-3 details:not([open]) > summary')
+        if(await drawer.isVisible())await drawer.click()
+        await page.getByRole('navigation',{name:'Dans les Archives',exact:true}).getByRole('link',{name:'Lignage',exact:true}).click()
+        await page.locator('.lineage-branch').first().waitFor()
         await page.goto(origin + '/jeu/ma-maison/lignage')
         const name = pub.personnes.find((p) => p.ref === 'VA2')!.nom
         const tree = page
@@ -159,16 +172,15 @@ export async function checkBrowser(
           ),
           'Débordement à ' + width + ' px',
         )
-        await openPalace('Lignage')
+        await openPalace('Archives')
         for (const [tab, label] of [
           ['intendance', 'Intendance'],
           ['conseil', 'Conseil'],
           ['guerre', 'Salle de guerre'],
-          ['lignage', 'Lignage'],
           ['compagnons', 'Administration'],
           ['domaines', 'Domaines'],
           ['vassalite', 'Vassalité'],
-          ['archives', 'Archives privées'],
+          ['archives', 'Archives'],
         ]) {
           const link = palace.getByRole('link', { name: label, exact: true })
           assert.ok(await link.isVisible(), 'Onglet ' + label)

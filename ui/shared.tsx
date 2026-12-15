@@ -166,7 +166,7 @@ export function Page({
 }: {
   title: string
   kicker?: string
-  intro?: string
+  intro?: ReactNode
   room?: Room
   cover?: EditorialArt
   children?: ReactNode
