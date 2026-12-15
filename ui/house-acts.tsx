@@ -88,7 +88,7 @@ function DraftRecord({d,desk}:{d:Record;desk:Desk}){
 }
 export async function HouseActs({a,group='intendance'}:{a:Actor;group?:HouseActGroup}){
  const desk=await houseActDesk(pool(),a,group)
- if(!desk)return <Panel title="Registre des actes"><Empty>Le registre attend l’ouverture des actes économiques et un personnage actif.</Empty></Panel>
+ if(!desk)return <Panel title="Registre des actes"><Empty>Un personnage actif est nécessaire pour accéder à ce registre. Les actes économiques dépendent aussi de l’ouverture de la campagne.</Empty></Panel>
  const back=registerPath(group)
  const diplomatic=group==='diplomatie'
  const incoming=desk.records.filter(d=>desk.manage&&d.state==='transmis'&&d.open)
@@ -100,7 +100,7 @@ export async function HouseActs({a,group='intendance'}:{a:Actor;group?:HouseActG
     {!diplomatic&&!desk.cycle?.trading&&<p>Le cycle ne reçoit plus de nouveaux actes. Les dossiers restent consultables ; les actes non signés ne sont pas reportés automatiquement.</p>}
     {diplomatic&&<a href={councilHref('diplomatie')}>Retour aux traités et délibérations</a>}
   </Panel>
-  {desk.manage&&<Panel title="Actes en attente de mon sceau">{incoming.length?incoming.map(d=><DraftRecord key={d.id} d={d} desk={desk}/>):<Empty>Aucun dossier transmis pour le cycle ouvert.</Empty>}</Panel>}
+  {desk.manage&&<Panel title="Actes en attente de mon sceau">{incoming.length?incoming.map(d=><DraftRecord key={d.id} d={d} desk={desk}/>):<Empty>{diplomatic?'Aucun projet transmis au Conseil.':'Aucun dossier transmis pour le cycle ouvert.'}</Empty>}</Panel>}
   {(diplomatic||desk.cycle?.trading)&&desk.kinds.length>0&&<Panel title={diplomatic?'Préparer un traité':'Préparer un acte'}>
    {desk.kinds.map(kind=><details className="record" key={kind}><summary>{houseActTitles[kind]}</summary>
     <p>Compétence de préparation · {houseActSkills[kind].map(id=>skills.get(id)?.name??id).join(' ou ')}.</p>
