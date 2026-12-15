@@ -3,6 +3,8 @@
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, type ReactNode } from 'react'
 import { OutrecielSignature } from './outreciel-signature'
+import { TabTour } from "./tab-tour"
+import { helpPath } from '../lib/guide-context'
 import { atlasView } from '../lib/atlas-routes'
 import { PalaceHeader } from './palace-header'
 import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
@@ -94,6 +96,7 @@ export function PlayerFrame({
           <OutrecielSignature />
         </a>
         <div className="player-tools">
+          <TabTour current={current} flags={player} guide={helpPath(path,current,palace)}/>
           <a href="/jeu/recherche" aria-label="Recherche globale">
             <Icon path="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l7 7" />
           </a>

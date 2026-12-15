@@ -10,7 +10,7 @@ export function SectionTabs({items,current,label,level=2,className='',activeKind
   return <nav className={['section-tabs','section-tabs-'+level,className].filter(Boolean).join(' ')} aria-label={label}>
     {items.map(entry=>entry.id==='carte' && entry.href==='/atlas'
       ? <AtlasResume key={entry.id} current={current===entry.id?activeKind:undefined}>{entry.label}</AtlasResume>
-      : <a key={entry.id} href={entry.href} aria-current={current===entry.id?activeKind:undefined}>
+      : <a key={entry.id} data-guide-label={entry.label} href={entry.href} aria-current={current===entry.id?activeKind:undefined}>
       {entry.symbol && <span aria-hidden="true">{entry.symbol}</span>}{entry.label}
     </a>)}
   </nav>

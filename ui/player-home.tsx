@@ -1,18 +1,25 @@
+import {DiscoverTabs} from "./tab-tour"
 import { CollectionCard } from './editorial-art'
 import { courtArt } from '../lib/editorial-art'
 import { redirect } from 'next/navigation'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { dailyAgenda, type DailyItem } from '../lib/daily-agenda'
 import { houseRoom } from '../lib/court'
-import { economyTest, latestCycle } from '../lib/economy-ledger'
+import { economyTest, latestCycle, available, personalAccount } from '../lib/economy-ledger'
 import { auraBalance } from '../lib/aura'
 import { recognizedHouseTitle } from '../lib/recognized-ranks'
-import { individualModule } from '../lib/individual-modules'
+import { civilLocationSummary } from '../lib/civil-travel'
+import { careerFacts } from '../lib/career-context'
+import { characterHref } from '../lib/character-routes'
+import { meetingRules } from '../lib/aura-meetings'
+import { guideMarks, guidePath, suggestions } from '../lib/player-guide'
+import { professionOffices } from '../lib/profession-office'
+import { Preceptor } from './preceptor'
+import { contextFor } from '../lib/guide-context'
+import { JobPortrait } from './job-portrait'
+import { IntentFinder } from './intent-finder'
 import { member } from '../lib/politics'
 import { oraclePath, oracleReader } from '../lib/oracle-recipe'
-import { catalogue, skills } from '../lib/catalogue'
-import { entryUrl, jobNotes } from '../lib/profession-guide'
-import { JobPortrait } from './job-portrait'
 import { Empty, Page, Panel, Portrait } from './shared'
 import { courtCollections, courtTabs } from '../lib/section-navigation'
 import { CareerWorkbench } from './career-workbench'
@@ -35,17 +42,28 @@ function Schedule({ items, empty }: { items: DailyItem[]; empty: string }) {
     </ul>
   )
 }
-export async function Today({ a }: { a: Actor }) {
+export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> }) {
   const db = pool(),
     p = await member(db, a.id)
   if (!p) redirect('/accueil')
   const pilot = await economyTest(db)
-  const [room, profile, day, news, cycle, aura, oracle] = await Promise.all([
+  if(q.vue==='guide'){
+    const [facts,marks,meetings]=await Promise.all([careerFacts(db,a),guideMarks(db,a.id,p.person),pilot?meetingRules(db):null])
+    if(!facts)redirect('/accueil')
+    const context=contextFor(q.origine||'')
+    return <Page title="Que puis-je faire ?" kicker={p.name} intro="Votre métier, vos compétences et vos mandats déterminent les dossiers proposés.">
+      <nav className="actions" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Parcours du Précepteur</a><DiscoverTabs/></nav>
+      {context&&<aside className="guide-context"><strong>{context[0]}</strong> · {context[1]}</aside>}
+      <IntentFinder startGroup={context?.[2]} items={suggestions(facts,!!meetings)} initial={(q.q||'').slice(0,100)}/>
+      <Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>
+    </Page>
+  }
+  const [room, profile, day, news, cycle, aura, oracle,marks,position,credits,updates] = await Promise.all([
     houseRoom(db, p.house),
     one(
       db,
-      "SELECT p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy' THEN coalesce(fr.rank,act.details->>'rang') ELSE act.details->>'rang' END rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house LEFT JOIN house_ranks_v54 fr ON fr.id=t.house WHERE p.account=$1",
-      [a.id],
+      "SELECT p.profession,p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy' THEN coalesce(fr.rank,act.details->>'rang') ELSE act.details->>'rang' END rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house LEFT JOIN house_ranks_v54 fr ON fr.id=t.house WHERE p.id=$1",
+      [p.person],
     ),
     dailyAgenda(db, a.id, p.house, pilot),
     rows(
@@ -55,32 +73,16 @@ export async function Today({ a }: { a: Actor }) {
     pilot ? latestCycle(db) : undefined,
     auraBalance(db, a, p.person),
     oracleReader(db,a),
+    guideMarks(db,a.id,p.person),
+    pilot?civilLocationSummary(db,a):null,
+    pilot?available(db,personalAccount(p.person),'C'):null,
+    rows(db,'SELECT body FROM notifications WHERE account=$1 AND NOT seen ORDER BY created_at DESC LIMIT 3',[a.id]),
   ])
-  const title = p.lord ? recognizedHouseTitle(p.house, profile?.kind, profile?.rank, profile?.address) : ''
-  return (
-    <Page
-      title="Aujourd’hui"
-      room={room}
-      kicker={['Maison ' + room?.name, title, p.name].filter(Boolean).join(' · ')}
-      intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Dans l’attente du premier cycle'}
-    >
-      {profile?.portrait && <Portrait id={profile.portrait} name={p.name}/>}
-      {(aura || oracle) && <Panel title="Mon Nexus">
-        {aura && <p><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</p>}
-        <div className="actions">
-          {aura && <a href="/jeu/patrimoine">Ouvrir mon Nexus</a>}
-          {oracle && <a href={oraclePath}>Interroger l’Oracle</a>}
-        </div>
-      </Panel>}
-      <Panel title="Actions en attente">
-        <Schedule items={day.actions} empty="Aucune décision à prendre pour le moment." />
-        <a href="/jeu/correspondances">Ouvrir mes correspondances</a>
-      </Panel>
-      <Panel title="Agenda">
+  const agenda=<Panel title="Agenda">
         <Schedule items={day.agenda} empty="Votre agenda est libre." />
         <a href="/jeu/politique?vue=saison">Ma saison mondaine</a>
       </Panel>
-      <Panel title="Actualités">
+  const newsPanel=<Panel title="Actualités">
         {news.length ? (
           <ul>
             {news.map((n) => (
@@ -94,11 +96,64 @@ export async function Today({ a }: { a: Actor }) {
         )}
         <a href="/gazette">Lire la Gazette</a>
       </Panel>
-      <nav className="actions" aria-label="Mes raccourcis">
-        <a href="/jeu/ma-maison">Ma Maison</a>
-        {pilot && <a href="/personnage?onglet=carriere">Mon bureau de métier</a>}
-        <a href="/personnage">Mon personnage</a>
-      </nav>
+  const office=professionOffices[profile?.profession]
+  const title = p.lord ? recognizedHouseTitle(p.house, profile?.kind, profile?.rank, profile?.address) : ''
+  return (
+    <Page
+      title="Aujourd’hui"
+      room={room}
+      kicker={['Maison ' + room?.name, title, p.name].filter(Boolean).join(' · ')}
+      intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Dans l’attente du premier cycle'}
+    >
+      <div className="today-brief">
+        <div className="today-heading">
+          {profile?.portrait&&<Portrait id={profile.portrait} name={p.name}/>}
+          <div><h2>Mon Nexus</h2>
+            {pilot&&<a href="/jeu/voyages">{position?.tripId&&position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':position?.tripId?'En route vers '+position.destinationName:position?'Ma position · '+position.name:'Choisir ma position'}</a>}
+            {position?.tripId&&position.arrivalAt&&<p>Arrivée prévue le {date.format(position.arrivalAt)}</p>}
+          </div>
+          <a className="today-guide" href={guidePath}>Que puis-je faire ?</a>
+        </div>
+        <div className="today-meters">
+          {aura&&<span><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</span>}
+          {credits!==null&&<span><strong>{credits}</strong> crédit{credits===1?'':'s'}</span>}
+          {aura&&<a href="/jeu/patrimoine">Ouvrir mon Nexus</a>}
+          {oracle&&<a href={oraclePath}>Interroger l’Oracle</a>}
+        </div>
+      </div>
+      <div className="today-columns">
+        <div>
+          {!day.actions.length&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+          <Panel title="Actions en attente">
+            <Schedule items={day.actions.slice(0,3)} empty="Aucune décision à prendre pour le moment."/>
+            {day.actions.length>3&&<details><summary>Autres affaires ({day.actions.length-3})</summary><Schedule items={day.actions.slice(3)} empty=""/></details>}
+            {cycle?.trading&&<p>Clôture du cycle · {date.format(cycle.ends)} (Bruxelles)</p>}
+            <a href="/jeu/correspondances">Ouvrir mes correspondances</a>
+          </Panel>
+          {updates.length>0&&<Panel title="Nouvelles non lues">
+            <ul>{updates.map((n,i)=><li key={i}>{n.body}</li>)}</ul>
+            <a href="/jeu/notifications">Voir toutes les notifications</a>
+          </Panel>}
+          {day.actions.length>0&&agenda}
+        </div>
+        <div>
+          {day.actions.length>0&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+          <Panel title={office?.title??'Mes repères'}>
+            <div className="today-job">
+              {office&&<JobPortrait id={profile!.profession} small/>}
+              <p>{office?.mission??'Retrouvez votre fiche, vos compétences et les affaires de votre Maison.'}</p>
+            </div>
+            <nav className="actions" aria-label="Mes raccourcis">
+              {pilot&&<a href={characterHref('carriere')}>Mon bureau de métier</a>}
+              <a href="/jeu/ma-maison">Ma Maison</a>
+              <a href="/personnage">Mon personnage</a>
+              {p.lord&&<a href="/jeu/ma-maison?onglet=intendance&salon=actes">Actes à signer</a>}
+            </nav>
+          </Panel>
+          {!day.actions.length&&agenda}
+          {newsPanel}
+        </div>
+      </div>
     </Page>
   )
 }
