@@ -1,6 +1,6 @@
 // Drawing coordinates only. Movement is resolved against the published network of gates.
 export type Point = { x: number; y: number }
-type ChartWorld = { id: string; x: number; y: number }
+type ChartWorld = { id: string; x: number; y: number; position?: Point }
 
 export function chartSeed(key: string) {
   let value = 2166136261
@@ -40,6 +40,7 @@ export function chartSystem<W extends ChartWorld>(name: string, worlds: W[], wid
   })
   const sorted = [...worlds].sort((a,b) => a.y - b.y || a.x - b.x || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   const sites = sorted.map((world, i) => {
+    if (world.position) return { world, x:world.position.x*width, y:world.position.y*height }
     const theta = angle + i * Math.PI * (3 - Math.sqrt(5))
     const radius = sorted.length === 1 ? 0 : .88 * Math.sqrt((i + .4) / sorted.length)
     return { world, x: cx + rx * radius * Math.cos(theta), y: cy + ry * radius * Math.sin(theta) }
@@ -58,7 +59,10 @@ const anchors: Record<string, [number, number, number, number]> = {
   Teras: [140,382,316,78], Halys: [364,76,71,196], Orvane: [737,89,305,289],
   Veyr: [570,448,299,470], Kareth: [852,303,79,474], Neris: [732,383,197,404],
 }
-export function sectorAnchor(name: string, portrait: boolean, fallback: Point): Point {
+export function sectorAnchor(name: string, portrait: boolean, fallback: Point, anchor?: Point): Point {
+  if (anchor) return portrait
+    ? {x: 40 + (1-anchor.y)*320, y: 22 + anchor.x*473}
+    : {x: 34 + anchor.x*932, y: 10 + anchor.y*482}
   const pos = anchors[name]
   return pos ? { x: pos[portrait ? 2 : 0], y: pos[portrait ? 3 : 1] } : fallback
 }

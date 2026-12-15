@@ -1,6 +1,6 @@
 import { allowed,one,rows,requireThat,type Actor,type Db,type Fields } from './db'
 import { available,post,type Move } from './economy-ledger'
-import { neighbours,systems } from './gate-network'
+import { transportNetwork } from './marches'
 
 type Stops={id:string;giver:string;receiver:string;origin:string|null;destination:string|null}
 type Booking={pact:string;cycle:number;leg:'aller'|'retour';depot:string;state:string}
@@ -14,6 +14,7 @@ export async function freightRoute(db:Db,p:Stops){
     AND NOT EXISTS(SELECT FROM welcome_worlds w WHERE w.fief IN(a.id,b.id) AND w.opening<>'ouvert')`,[p.origin,p.giver,p.destination,p.receiver])
   if(!stops)return
   if(stops.start===stops.finish)return {...stops,inter:false}
+  const {systems,neighbours}=await transportNetwork(db)
   const a=systems.find(s=>s.name===stops.start),b=systems.find(s=>s.name===stops.finish)
   if(a&&b&&neighbours.get(a.id)?.includes(b.id))return {...stops,inter:true}
 }

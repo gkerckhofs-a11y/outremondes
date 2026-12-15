@@ -1,3 +1,4 @@
+import { transportNetwork } from './marches'
 import { bookFreightPassage,completeFreightPassage,freightRoute,freightTerms,releaseUnusedFreight } from './assistance-freight'
 import { field,one,rows,requireThat,audit,type Actor,type Db,type Fields } from './db'
 import { activeMember,available,houseAccount,post,storage } from './economy-ledger'
@@ -23,7 +24,7 @@ async function deliverGroup(db:Db,p:Pact,n:number){
   const g=await groupAvailable(db,p)
   const depot=await one(db,`SELECT f.system_name FROM fiefs f JOIN war_sites s ON s.fief=f.id LEFT JOIN welcome_worlds w ON w.fief=f.id
     WHERE f.id=$1 AND f.holder=$2 AND f.controller=$2 AND f.reserved_for IS NULL AND f.kind NOT IN('fermé','protégé') AND coalesce(w.opening='ouvert',true)`,[p.destination,p.receiver])
-  const system=g?.orbital?(await import('./gate-network')).systemById.get(g.orbit)?.name:g?.system
+  const system=g?.orbital?(await transportNetwork(db)).systemById.get(g.orbit)?.name:g?.system
   requireThat(g && depot && depot.system_name===system,'station','Le groupe reste à sa position et demande un dépôt légitime du bénéficiaire dans ce système.')
   const present=await one(db,"SELECT controller FROM fiefs WHERE id=$1",[g.place])
   if(!g.orbital)requireThat([p.giver,p.receiver].includes(present?.controller),'station','Une cession demande un stationnement accepté par les deux Maisons.')

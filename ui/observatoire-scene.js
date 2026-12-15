@@ -277,7 +277,7 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
   }
   function markPassage(button, item, sector = false) {
     if (!travel) return
-    const status = sector ? (item.name === origin?.system ? 'departure' : 'served') : passage(item)
+    const status = sector ? (!item.served ? 'unserved' : item.name === origin?.system ? 'departure' : 'served') : passage(item)
     if (status === 'served') return
     button.classList.add(status)
     button.setAttribute('aria-label', item.name)
@@ -383,11 +383,11 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
     if (w) {
       $('title').textContent = body.name
       $('bio').textContent = body.biome
-      $('kicker').textContent = systName(sys)
+      $('kicker').textContent = systName(sys)+(sys.served?'':' · Sans passage homologué')
       $('description').textContent = body.text
       const encoded = encodeURIComponent(body.id)
       $('sheet').href = '/atlas/' + encoded
-      $('journey').hidden = !signedIn || !voyages || !!travel
+      $('journey').hidden = !signedIn || !voyages || !!travel || !sys.served
       if (!$('journey').hidden) $('journey').href = '/jeu/voyages?vue=atlas&monde=' + encoded
       $('palace').hidden = !signedIn
       if (signedIn) $('palace').href = atlasWarHref(sys.id, body.id)
@@ -415,7 +415,9 @@ export function mountObservatory(root, source, { signedIn, voyages, duchies, tra
       $('mapName').textContent = gal ? 'Les Portes du Ciel' : systName(sys)
       $('subtitle').textContent = gal
         ? 'Suivez les voies des Passeurs et choisissez un système.'
-        : travel
+        : !sys.served
+          ? 'Les Passeurs n’ont pas encore homologué de voie vers ce système.'
+          : travel
           ? 'Touchez un monde pour consulter les passages des Passeurs.'
           : 'Approchez d’un monde pour en découvrir les paysages.'
       const unplaced = data.atlas.filter((s) => !s.traced)

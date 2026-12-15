@@ -51,7 +51,9 @@ export function validateCatalogue(list = records) {
 export async function installWelcome(db: Db) {
   validateCatalogue()
   const check = await db.query(
-    'SELECT f.id,f.name,f.system_name,w.banner,w.profile FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id',
+    `SELECT f.id,f.name,COALESCE(p.origin,f.system_name) AS system_name,w.banner,w.profile
+     FROM fiefs f LEFT JOIN welcome_worlds w ON w.fief=f.id
+     LEFT JOIN marches_places p ON p.world=f.id AND p.system_name=f.system_name`,
   )
   const exceptions = new Map(
     (

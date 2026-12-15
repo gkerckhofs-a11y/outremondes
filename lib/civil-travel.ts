@@ -1,8 +1,9 @@
 import { expireIncidents, rollIncident } from './corsairs'
-import { publicWorlds } from './atlas'
+import { chartedWorlds, publicWorlds } from './atlas'
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { authority, available, economyTest, houseAccount, latestCycle, personalAccount, post } from './economy-ledger'
-import { shortestRoutes, systemById, systems } from './gate-network'
+import { foundingNetwork, type GateNetwork } from './gate-network'
+import { transportNetwork } from './marches'
 import { defaultCivilTerms, individualModule, requireIndividualModule } from './individual-modules'
 import { amount, guilds, hasMandate, payerFor, uuid, type Professional } from './professional'
 
@@ -19,7 +20,6 @@ type Route = { key: string; systems: { id: string; name: string }[]; kind: 'loca
 
 const porters = 'guilde:passeurs'
 const escrow = (id: string) => 'séquestre:voyage-civil/' + id
-const systemIds = new Map(systems.map(({ id, name }) => [name, id]))
 const journeySql = `SELECT j.*,j.quote_expires_at>statement_timestamp() AS quote_live,
   coalesce(j.arrives_at<=statement_timestamp(),false) AS due FROM civil_journeys j`
 
@@ -41,9 +41,11 @@ export async function civilPresence(db: Db, person: string) {
 const busyExpedition = (db: Db, person: string) =>
   one(db, "SELECT 1 FROM individual_expeditions WHERE person=$1 AND state='active'", [person])
 
-async function knownWorlds(db: Db, id?: string): Promise<World[]> {
-  const worlds = await publicWorlds(db, id)
-  return worlds.filter(({ system }) => systemIds.has(system)).map(({ id, name, system }) => ({ id, name, system }))
+async function knownWorlds(db: Db, network: GateNetwork, id?: string): Promise<World[]> {
+  // Marches transport follows the same public register as both charts. No editorial
+  // publication, recruitment permission or charter is granted by a journey.
+  const worlds = network===foundingNetwork ? await publicWorlds(db,id) : await chartedWorlds(db,id)
+  return worlds.filter(({ system }) => network.systemByName.has(system)).map(({ id, name, system }) => ({ id, name, system }))
 }
 
 function civilTerms(parameters: Record<string, unknown>): TravelParameters {
@@ -64,9 +66,10 @@ export function civilQuoteTerms(terms: TravelParameters, crossings: number) {
   }
 }
 
-function routesBetween(origin: World, destination: World, terms: TravelParameters): Route[] {
+function routesBetween(network:GateNetwork, origin: World, destination: World, terms: TravelParameters): Route[] {
   if (origin.id === destination.id) return []
-  return shortestRoutes(systemIds.get(origin.system)!, systemIds.get(destination.system)!).map((route) => {
+  const {shortestRoutes,systemById,orbitId}=network
+  return shortestRoutes(orbitId(origin.system)!,orbitId(destination.system)!).map((route) => {
     const gates = route.length - 1
     return {
       key: route.join(','), systems: route.map((id) => ({ id, name: systemById.get(id)!.name })),
@@ -76,9 +79,10 @@ function routesBetween(origin: World, destination: World, terms: TravelParameter
 }
 
 async function currentRoute(db: Db, origin: string, destination: string, key: string, terms: TravelParameters) {
-  const [from] = await knownWorlds(db, origin)
-  const [to] = await knownWorlds(db, destination)
-  const route = from && to && routesBetween(from, to, terms).find((candidate) => candidate.key === key)
+  const network=await transportNetwork(db)
+  const [from] = await knownWorlds(db, network, origin)
+  const [to] = await knownWorlds(db, network, destination)
+  const route = from && to && routesBetween(network,from, to, terms).find((candidate) => candidate.key === key)
   requireThat(route, 'itinéraire', 'Choisissez un itinéraire reconnu entre deux mondes de l’Atlas.')
   return route
 }
@@ -109,7 +113,7 @@ async function chooseWorld(db: Db, actor: Actor, p: Professional, cycle: number,
     return 'localisé' as const
   }
   await requireIndividualModule(db, 'voyages', cycle)
-  requireThat((await knownWorlds(db, world)).length > 0, 'localisation', 'Choisissez un monde connu dans l’Atlas.')
+  requireThat((await knownWorlds(db, await transportNetwork(db), world)).length > 0, 'localisation', 'Choisissez un monde connu dans l’Atlas.')
   await db.query('INSERT INTO civil_locations(person,initial_world,world) VALUES($1,$2,$2)', [p.id, world])
   await audit(db, actor.id, 'voyage-civil.localiser', p.id, world)
   return 'localisé' as const
@@ -243,9 +247,10 @@ async function travelContext(db: Db, a: Actor) {
   const presence = await civilPresence(db, p.id)
   const busy = Boolean(await busyExpedition(db, p.id))
   const canBook = Boolean(active && !presence.enRoute && !busy)
-  const worlds = await knownWorlds(db)
+  const network = await transportNetwork(db)
+  const worlds = await knownWorlds(db,network)
   const origin = worlds.find(({ id }) => id === presence.world)
-  return { p, cycle, active, presence, busy, canBook, worlds, origin }
+  return { p, cycle, active, presence, busy, canBook, worlds, origin, network }
 }
 
 export type TravelPreview = {
@@ -264,7 +269,7 @@ export async function civilTravelPreview(db: Db, a: Actor): Promise<TravelPrevie
     origin: origin ?? null,
     worlds: worlds.map(world => ({
       id: world.id,
-      routes: origin ? routesBetween(origin, world, terms).map(({ systems, kind, minutes, fare }) =>
+      routes: origin ? routesBetween(ctx.network,origin, world, terms).map(({ systems, kind, minutes, fare }) =>
         ({ systems, kind, minutes, fare })) : [],
     })),
   }
@@ -275,11 +280,12 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
   if (!ctx) return null
   const { p, cycle, active, presence, busy, canBook, worlds, origin } = ctx
   const target = worlds.find(({ id }) => id === destination)
-  const liveRoutes = canBook && origin && target && active ? routesBetween(origin, target, civilTerms(active.parameters)) : []
+  const liveRoutes = canBook && origin && target && active ? routesBetween(ctx.network,origin, target, civilTerms(active.parameters)) : []
   const finance = canBook && presence.world ? await payerChoices(db, a, p) : []
   const stored = await rows<Journey>(db, journeySql + ' WHERE j.person=$1 ORDER BY j.quote_at DESC,j.id', [p.id])
   const worldNames = new Map(worlds.map(({ id, name }) => [id, name]))
   const journeys = stored.map((j) => ({
+    routeLabels:j.route.map(id=>ctx.network.systemById.get(id)?.name??id),
     id: j.id, state: j.state, origin: j.origin, destination: j.destination, route: j.route, fare: j.fare, minutes: j.minutes,
     originName: worldNames.get(j.origin) ?? j.origin, destinationName: worldNames.get(j.destination) ?? j.destination,
     payer: j.payer_choice === 'personnel' ? 'Bourse personnelle' : j.payer_choice === 'maison' ? 'Trésorerie de la Maison'

@@ -6,11 +6,12 @@ import { chartedWorlds } from './atlas'
 import { allowed, one, requireThat, rows, type Actor, type Db } from './db'
 import { activeMember, latestCycle } from './economy-ledger'
 import type { Order } from './war-resolver'
-import { orbitalCycle, orbitId } from './war-orbit'
+import { orbitalCycle } from './war-orbit'
 import { commandRight, isLord, warMap } from './war-command'
 import { mayReadStrength, visibleStrength } from './war-visibility'
 import { registeredSystems } from './stellar-register'
-import { gates, gateId, systemById } from './gate-network'
+import { gateId, type Anchor } from './gate-network'
+import { publishedNetwork } from './marches'
 import layout from '../data/table-de-guerre.json'
 import candidateRoutes from '../data/etude-adjacences-v3.json'
 import { houseShield, publishedCampaigns } from './campaign-replay'
@@ -19,11 +20,11 @@ export type CommandSheet = {cycle:number;army:string;house:string;mode:string;or
 export type DatedIntelligence={cycle:number;strength:number;world:string}
 export type Counter = {id:string;name:string;house:string;houseId:string;shield:string|null;general:string|null;description?:string;picture?:FormationImage;canCommission?:boolean;strength?:number;command?:boolean;sheet?:CommandSheet;intelligence?:DatedIntelligence}
 export type TerritoryState = 'libre' | 'possession' | 'disputée' | 'inexplorée'
-export type Territory = {id:string;name:string;system:string;x:number;y:number;width:number;height:number;art:boolean;
+export type Territory = {position?:Anchor;id:string;name:string;system:string;x:number;y:number;width:number;height:number;art:boolean;
   holder:string|null;holderName:string|null;shield:string|null;controller:string|null;occupierShield:string|null;occupied:boolean;
   titled:boolean;controllerId:string|null;state:TerritoryState;stalemate:number|null;
   liege:string|null;profile:string;status:string;fort:boolean;blockaded:boolean;sheet?:WorldSheet;counter?:Counter}
-export type WarSystem=(typeof layout.systems)[number]&{id?:string;traced?:boolean}
+export type WarSystem=(typeof layout.systems)[number]&{id?:string;traced?:boolean;anchor?:Anchor}
 export type FleetCounter={id:string;name:string;house:string;houseId:string;system:string;strength?:number;admiral:string|null;shield:string|null;picture?:FormationImage;canCommission?:boolean;command?:boolean}
 const positions:Record<string,number[]>=layout.cells
 const tracks:Record<string,number[][]>=layout.tracks
@@ -32,8 +33,11 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
   if(staff) requireThat(a && await allowed(db,a,'régie'),'mandat','Vue du greffe réservée à la régie.')
   const projection = !a || publicOnly
   const registry = staff && !projection
-  const [visible,cycle,member]=await Promise.all([chartedWorlds(db),latestCycle(db),a && !projection && !staff?activeMember(db,a.id):null])
+  const [net, visible,cycle,member]=await Promise.all([publishedNetwork(db),chartedWorlds(db),latestCycle(db),a && !projection && !staff?activeMember(db,a.id):null])
   const byId=new Map(visible.map(w=>[w.id,w])), ids=visible.map(w=>w.id), n=cycle?.number??0
+  const {gates, systemById, systemByName, orbitId}=net
+  const pins=new Map((await rows<{world:string;x:number;y:number}>(db,
+    'SELECT world,x,y FROM marches_places WHERE world=ANY($1)',[ids])).map(p=>[p.world,{x:p.x,y:p.y}]))
   const ownLord=!!member&&await isLord(db,member)
   const militarySites=projection || staff || !cycle?.trading ? [] : await warMap(db,n)
   const orbital=await orbitalCycle(db,n)
@@ -93,7 +97,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
         }
       }
     }
-    worlds.push({id:f.id,name:w?.name||f.name,system:f.system_name,x:sys&&cell?sys.x+20+cell[1]*width:-1,
+    worlds.push({position:pins.get(f.id),id:f.id,name:w?.name||f.name,system:f.system_name,x:sys&&cell?sys.x+20+cell[1]*width:-1,
       y:sys&&cell?sys.y+48+cell[0]*height:-1,width,height,art:w?.art??false,sheet:w?.sheet,holder:f.holder,holderName:f.holder_name,
       shield:houseShield(f.holder,f.shield),controller:f.controller_name,occupierShield:houseShield(f.controller,f.occupier_shield),occupied:f.occupied,
       titled:f.titled,controllerId:f.controller,stalemate:stalemates.get(f.id)??null,
@@ -115,9 +119,11 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
       })
     }
   }
-  const register=registeredSystems(visible)
+  const register=registeredSystems(visible, net.systems)
   const systems:WarSystem[]=register.map(entry=>{
     const s=layout.systems.find(x=>x.name===entry.name)
+    const anchor=systemByName.get(entry.name)?.anchor
+    if(anchor)return {...(s??{x:0,y:0,w:0,h:0,big:false,color:'#64b6b0'}),...entry,anchor,hub:[anchor.x*2490,anchor.y*1650]}
     // Untraced systems have no chart position or orbital permissions. They are
     // selectable in the directory and have a schematic local chart only.
     return s?{...s,id:entry.id,traced:true,h:Math.max(s.h,...worlds.filter(w=>w.system===s.name).map(w=>w.y+w.height-s.y+12))}:{id:entry.id,name:entry.name,traced:false,x:0,y:0,w:0,h:0,big:false,hub:[0,0],color:'#8196a6'}
@@ -136,7 +142,7 @@ export async function warTable(db:Db,a:Actor|null,staff=false,publicOnly=false) 
     const known=visibleStrength(strength,{projection,registry,command,ownLord:ownLord&&member?.house===f.houseId})
     return [f.system,{...publicFields,...(known!==undefined?{strength:known}:{}),...(member?.house===f.houseId?{canCommission:true}:{}),...(command&&cycle?.trading?{command:true}:{}),picture:fleetArt.get(f.id),shield:houseShield(f.houseId,f.shield)}]
   }))
-  const orbitalZones=systems.filter(s=>s.traced!==false&&orbitId(s.name)).map(s=>({id:orbitId(s.name)!,system:s.name,fleet:publicFleets.get(orbitId(s.name)!)}))
+  const orbitalZones=systems.filter(s=>s.traced!==false&&orbitId(s.name)&&net.shortestRoutes('solance',s.id!).length).map(s=>({id:orbitId(s.name)!,system:s.name,fleet:publicFleets.get(orbitId(s.name)!)}))
   const navalOrders:Record<string,OrbitalOrderSheet>={},landings:Record<string,OrbitalOrderSheet>={}
   if(a && member && cycle?.trading && !projection && !staff){
     for(const f of flotillas){

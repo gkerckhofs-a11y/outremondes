@@ -103,7 +103,7 @@ export function OrbitalOrder({
       (action === 'réorganiser' && detach.length > 0))
   return (
     <form className="form order-dossier order-dossier-orbit" action="/action/orbite" method="post">
-      <OrderDossierHeader kind={boarding?'Ordre d’embarquement':'Ordre orbital'} cycle={sheet.cycle} revision={sheet.revision} draft={sheet.draft} formation={formationName} origin={systemById.get(sheet.origin)?.name??sheet.origin}/>
+      <OrderDossierHeader kind={boarding?'Ordre d’embarquement':'Ordre orbital'} cycle={sheet.cycle} revision={sheet.revision} draft={sheet.draft} formation={formationName} origin={sheet.originName??systemById.get(sheet.origin)?.name??sheet.origin}/>
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}

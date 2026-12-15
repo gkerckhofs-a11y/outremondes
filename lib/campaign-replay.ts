@@ -1,7 +1,8 @@
 import { publicWorlds } from './atlas'
 import { catalogue } from './catalogue'
 import { one, rows, type Db } from './db'
-import { systemById, systems } from './gate-network'
+import { transportNetwork } from './marches'
+import { systemById } from './gate-network'
 import { orbitalCycle } from './war-orbit'
 
 export type Verdict = 'victoire' | 'statu quo' | 'défaite'
@@ -61,7 +62,7 @@ export async function captureCampaignFrame(db: Db, cycle: number, arrival: boole
   })
   if (orbital) {
     const owners = new Map((await rows<{system:string;holder:string}>(db,'SELECT system,holder FROM war_orbit_control')).map(o => [o.system,o.holder]))
-    for (const s of systems) frame.push({id:'orbite/'+s.id,name:'Orbite de '+s.name,system:s.name,orbital:true,art:false,
+    for (const s of (await transportNetwork(db)).systems) frame.push({id:'orbite/'+s.id,name:'Orbite de '+s.name,system:s.name,orbital:true,art:false,
       holder:null,controller:houses.get(owners.get(s.id) || '') ?? null,fort:null,blockade:null,force:forces.get('orbite/'+s.id) ?? null})
   }
   return frame

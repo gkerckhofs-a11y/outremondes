@@ -1,7 +1,7 @@
 import { publicWorlds } from './atlas'
 import { individualModule } from './individual-modules'
-import { systems } from './gate-network'
-import { discoveryShareTotal, prepareCollectiveDiscovery } from './collective-discoveries'
+import { transportNetwork } from './marches'
+import { publicSystem, discoveryShareTotal, prepareCollectiveDiscovery } from './collective-discoveries'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { civilPresence } from './civil-travel'
 import { economyTest, openForOrders, personalAccount, post } from './economy-ledger'
@@ -27,7 +27,7 @@ export async function collectiveRendezvous(db: Db, expedition: string, person: s
   let travelHref:string|null=null
   if (mine?.status==='Attendu' && await individualModule(db,'voyages')) {
     const [world] = await publicWorlds(db,mission.world)
-    if (world && systems.some(system=>system.name===world.system)) {
+    if (world && (await transportNetwork(db)).systems.some(system=>system.name===world.system)) {
       travelHref='/jeu/voyages?destination='+encodeURIComponent(world.id)
     }
   }
@@ -53,14 +53,15 @@ export async function authorizeCollectiveMission(db:Db,a:Actor,f:Fields) {
     for (const choice of choices) await db.query(`INSERT INTO collective_scene_choices_v51(expedition,phase,option,label,result)
       VALUES($1,$2,$3,$4,$5)`,[id,phase,choice.option,choice.label,choice.result])
   }
-  const secret=await one<{world:string}>(db,`SELECT d.world FROM secrets_expedition_requests r
-    JOIN secrets_localizations l ON l.id=r.localization JOIN secrets_destinations d ON d.id=l.destination
+  const secret=await one<{world:string;system_name:string}>(db,`SELECT d.world,w.system_name FROM secrets_expedition_requests r
+    JOIN secrets_localizations l ON l.id=r.localization JOIN secrets_destinations d ON d.id=l.destination JOIN fiefs w ON w.id=d.world
     WHERE r.lead=$1 AND r.state='prepared'`,[e.scenario])
+  const kind=secret && !await publicSystem(db,secret.system_name)?'système':'monde'
   if(secret){
     requireThat(!f.cible||f.cible===secret.world,'secrets-cible','La destination doit correspondre à la localisation reconnue.')
-    requireThat(!f.type_decouverte||!f.cible||f.type_decouverte==='monde','secrets-cible','Cette localisation concerne un monde d’un système connu.')
+    requireThat(!f.type_decouverte||!f.cible||f.type_decouverte===kind,'secrets-cible','Le type de découverte doit correspondre au registre actuel.')
   }
-  await prepareCollectiveDiscovery(db,secret?{...f,cible:secret.world,type_decouverte:'monde'}:f,id,f.monde)
+  await prepareCollectiveDiscovery(db,secret?{...f,cible:secret.world,type_decouverte:kind}:f,id,f.monde)
   await audit(db,a.id,'collectif-mission-autorisée',id)
 }
 async function localCrew(db:Db,e:Record<string,any>,world:string) {
