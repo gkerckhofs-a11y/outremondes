@@ -2,7 +2,9 @@ import { one, pool, type Actor } from '../lib/db'
 import { launchEnabled } from '../lib/feudal-v54'
 import { JobPicker } from './jobs'
 import { characterHref } from '../lib/character-routes'
-import { catalogue } from '../lib/catalogue'
+import { catalogue, skills } from '../lib/catalogue'
+import { professionOffice } from '../lib/profession-office'
+import { missingInitialSkills } from '../lib/profession-rights'
 import { wikiRights, wikiSections } from '../lib/wiki'
 import { entryUrl } from '../lib/profession-guide'
 import { careerActions, careerHome, houseCareerActions, professionHref, type CareerAction, type CareerFacts } from '../lib/career-actions'
@@ -38,13 +40,15 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   const job=catalogue.jobs.find(j=>j.id===facts.profession)
   const unchosen=!facts.profession&&await launchEnabled(db)?await one(db,`SELECT p.revision,p.sheet FROM people p JOIN dynasty_roles d ON d.person=p.id
     JOIN dynasty_batches b ON b.version=d.version AND b.approved_at IS NOT NULL WHERE p.account=$1 AND p.state='actif' AND p.profession IS NULL`,[a.id]):null
-  const actions=careerActions(facts)
+  const office=professionOffice(facts)
+  const actions=careerActions(facts).filter(action=>!office?.primary.some(primary=>primary.id===action.id))
+  const missing=job?missingInitialSkills(job.id,facts.skills)??[]:[]
   const rights=await wikiRights(db,a.id)
   const sections=wikiSections.filter(s=>facts.skills.includes(s.id))
   const writing=wikiSections.filter(s=>rights.has(s.id))
   const example=job?jobExamples[job.id as keyof typeof jobExamples]:undefined
   return <>
-    <Panel title={job?.name || 'Mon métier'}>
+    <Panel title={office?.title || job?.name || 'Mon métier'}>
       {unchosen && <Form action="canon-premier-metier" back={characterHref('carriere')} values={{revision:unchosen.revision}}>
         <p>Votre personnage canonique est déjà actif. Choisissez maintenant votre premier métier et sa compétence complémentaire.</p>
         <JobPicker jobs={catalogue.jobs} skills={catalogue.skills} job={unchosen.sheet.métier||''} extra={unchosen.sheet.complément||''}/>
@@ -52,7 +56,9 @@ export async function CareerWorkbench({a}:{a:Actor}) {
         <Btn>Enregistrer mon métier</Btn>
       </Form>}
       {job&&<div className="career-identity"><JobPortrait id={job.id} small/><div>
-        <p>Votre bureau s’adapte à vos compétences acquises, à votre métier exercé, à vos dossiers et à vos responsabilités reconnues.</p>
+        <p>{office?.mission??'Retrouvez les services et dossiers de votre personnage.'}</p>
+        <p>{missing.length?'Métier conservé : compétences initiales encore à acquérir · '+missing.map(id=>skills.get(id)?.name??id).join(', ')+'.':'Les compétences initiales de ce métier sont acquises.'}</p>
+        {facts.pilot&&<a href={professionHref('parcours')}>Préparer ma progression ou une reconversion</a>}
         <a href={entryUrl('metiers',job.id)+'?origine=personnage'}>Lire la fiche métier</a>
       </div></div>}
       {example&&<details className="record"><summary>Comment jouer ce métier ?</summary>
@@ -62,7 +68,10 @@ export async function CareerWorkbench({a}:{a:Actor}) {
         <p><strong>À la Bibliothèque.</strong> {example.bibliotheque}</p>
       </details>}
     </Panel>
-    <Panel title="Mes actions de métier" id="actions-metier">
+    {office&&<Panel title="Mon espace de travail" id="bureau-metier"><p>{office.limit}</p>
+      {office.primary.length?<ActionCards actions={office.primary}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}
+    </Panel>}
+    <Panel title="Mes autres actions et dossiers" id="actions-metier">
       <p>Ce sont vos outils et dossiers pertinents, pas une promesse que chaque action est ouverte. Les ressources, le cycle, les consentements et les droits sont vérifiés dans chaque outil.</p>
       {facts.pilot&&!facts.cycleOpen&&<p className="notice">Aucun cycle d’action ouvert : vos dossiers et consultations restent accessibles selon leurs règles.</p>}
       {actions.length?<ActionCards actions={actions}/>:<Empty>Pas d’outil spécialisé ouvert actuellement. Vos compétences restent utilisables en rencontre et dans les services communs.</Empty>}

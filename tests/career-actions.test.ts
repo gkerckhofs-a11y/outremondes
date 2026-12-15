@@ -5,6 +5,8 @@ import { wikiSections } from '../lib/wiki'
 import jobExamples from '../data/jeu-metiers.json'
 import { careerActions, careerServices, careerCurrent, houseCareerActions, type CareerFacts } from '../lib/career-actions'
 import { careerFacts } from '../lib/career-context'
+import { professionOffice, professionOffices } from '../lib/profession-office'
+import { eligibleProfessions, missingInitialSkills } from '../lib/profession-rights'
 import { pool } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { makeFixtureActor } from './campagne-terrestre'
@@ -88,4 +90,29 @@ test('V5.2.1 : projection réelle de la base, acquisition et retrait d’un mand
     await db.query("DELETE FROM mandates WHERE account=$1 AND role='intendance' AND scope='varkhan'",[first.id])
     assert.ok(!houseIds((await careerFacts(db,first))!).includes('intendance'))
   } finally {await closeTestPool(db);await cluster.stop()}
+})
+
+test('V6.4 : les 22 bureaux sont individualisés et ne fabriquent aucun mandat',()=>{
+ assert.deepEqual(new Set(Object.keys(professionOffices)),new Set(catalogue.jobs.map(j=>j.id)))
+ for(const job of catalogue.jobs){
+  const f=facts({profession:job.id,skills:job.initial})
+  const o=professionOffice(f)!
+  assert.ok(o.title&&o.mission&&o.limit)
+  assert.deepEqual(o.required,job.initial)
+  assert.ok(o.primary.some(a=>a.id==='service-metier'),job.id)
+  assert.ok(o.primary.some(a=>a.id==='preuves-metier'),job.id)
+  assert.equal(new Set(o.primary.map(a=>a.id)).size,o.primary.length)
+  assert.ok(o.primary.every(a=>a.href.startsWith('/')))
+  assert.ok(!o.primary.some(a=>a.id==='intendance'||a.id==='convois'||a.id==='commerce'),job.id)
+  assert.deepEqual(missingInitialSkills(job.id,job.initial),[])
+  assert.equal(missingInitialSkills(job.id,[] )?.length,3)
+  assert.ok(eligibleProfessions(job.initial,null).some(j=>j.id===job.id))
+  assert.ok(!eligibleProfessions(job.initial.slice(1),null).some(j=>j.id===job.id))
+  assert.ok(eligibleProfessions([],job.id).some(j=>j.id===job.id))
+ }
+ assert.equal(missingInitialSkills('inconnu',[]),null)
+ const office=professionOffice(facts({profession:'INTENDANT',skills:['GESTION','COMPTES','CONTRATS'],treasuryRead:true,treasuryManage:true}))!
+ assert.ok(office.primary.some(a=>a.id==='intendance'))
+ assert.ok(office.primary.some(a=>a.id==='convois'))
+ assert.ok(!office.primary.some(a=>a.id==='commerce'))
 })
