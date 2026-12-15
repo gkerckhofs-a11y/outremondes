@@ -1,3 +1,4 @@
+import { canonicalRecord } from '../lib/canonical-editor'
 import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCorrection } from '../lib/dynasty-rectifications'
 import { notFound } from 'next/navigation'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
@@ -349,6 +350,36 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
         <Empty>Aucun dossier de dynastie importé.</Empty>
       </Page>
     )
+  if(q.canon && batch.approved_at) {
+    const r=await canonicalRecord(db,a,q.canon)
+    if(!r) notFound()
+    const back=office+'?canon='+r.candidate
+    const extra={personne:r.person,revision:String(r.revision)}
+    return <Page title={r.name} kicker={'Canon · '+r.house+' · '+r.ref}>
+      <a href={office}>Retour aux personnages canoniques</a>
+      <p>Enregistrez une rubrique à la fois. Chaque enregistrement recharge la fiche.</p>
+      <Panel title="Informations publiques">
+        <p>Ces textes apparaissent sur la fiche lorsqu’elle est publiée. La fonction est descriptive et ne confère aucun titre.</p>
+        {r.introduction && r.introduction!==r.biography && <p>La présentation personnelle distincte du joueur sera conservée.</p>}
+        <Command op="canon-public" role={r.candidate} back={back} extra={extra}>
+          {r.attestation?<p>Fonction fixée par acte ducal · {r.attestation}</p>:<Area label="Fonction publique" name="fonction" value={r.label} max={250} required/>}
+          <Area label="Biographie canonique" name="biographie" value={r.biography} rows={10} max={6000} required/>
+          {confirm('Je confirme que ces informations peuvent être publiques.')}
+          <Btn>Enregistrer les informations publiques</Btn>
+        </Command>
+      </Panel>
+      {r.temperament!=null && <Panel title="Consignes confidentielles">
+        <p>Le tempérament et l’objectif sont accessibles à l’interprète du rôle. La note reste réservée à la Régie.</p>
+        <Command op="canon-prive" role={r.candidate} back={back} extra={extra}>
+          <Area label="Tempérament" name="temperament" value={r.temperament} rows={5} max={6000} required/>
+          <Area label="Objectif de jeu" name="objectif" value={r.objective} rows={5} max={6000} required/>
+          <Area label="Note interne de la Régie" name="note" value={r.staff_note??''} rows={4} max={6000}/>
+          {confirm('Je confirme la modification des consignes confidentielles.')}
+          <Btn>Enregistrer les consignes</Btn>
+        </Command>
+      </Panel>}
+    </Page>
+  }
   const roles = await reviewRoles(db)
   const direct=batch.approved_at && await launchEnabled(db) ? await canonicalAssignmentDesk(db):null
   const crown=q.vue==='couronne'
@@ -377,6 +408,13 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
         <a href={office+(selectedAccount?'?'+selectedAccount:'')} aria-current={crown?undefined:'page'}>Personnages des Maisons</a>
         <a href={crownCastingPath+(selectedAccount?'&'+selectedAccount:'')} aria-current={crown?'page':undefined}>Ducs et personnages impériaux</a>
       </nav>
+      {batch.approved_at && <details className="record"><summary>Modifier les informations canoniques</summary>
+        <form className="form" method="get" action={office}>
+          <Select name="canon" label="Tous les personnages, y compris les figures historiques" required
+            items={roles.filter(r=>r.person).map(r=>[r.candidate,(members.find(m=>m.id===r.person)?.name||r.draft.nom)+' · '+r.ref])}/>
+          <Btn>Ouvrir la fiche canonique</Btn>
+        </form>
+      </details>}
       {direct&&<CastingReservations roles={directRoles} back={currentDesk} crown={crown} selectedRole={q.role}/>}
       <p><a href="/regie/six-sceaux">Le Livre des Six Sceaux · confidences et chroniques privées</a></p>
       {direct && <Panel title="Attribuer un personnage canonique" id="attribution-directe">
