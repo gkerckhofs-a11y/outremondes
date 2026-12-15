@@ -1,6 +1,6 @@
 import { item, type NavItem } from './section-navigation'
 import { characterHref } from './character-routes'
-import { councilHref, houseActsPath, palaceHref, warHref } from './palace-routes'
+import { councilHref, diplomaticActsPath, houseActsPath, palaceHref, warHref } from './palace-routes'
 import { canPrepareHouseAct } from './house-act-rules'
 
 export const professionHref = (view: string) => '/jeu/professions?vue='+view+'&origine=personnage'
@@ -36,8 +36,9 @@ const card = (id:string,title:string,href:string,reason:string,detail:string,mod
 export function careerActions(f:CareerFacts):CareerAction[] {
   const has=(...keys:string[])=>keys.some(k=>f.skills.includes(k))
   const actions:CareerAction[]=[]
-  if(f.pilot&&(f.treasuryManage||canPrepareHouseAct(f.skills,'construction')||canPrepareHouseAct(f.skills,'convoi')))
-    actions.push(card('actes-intendance','Préparer ou examiner les actes d’intendance',houseActsPath,'Gestion, Ingénierie, Logistique ou autorité d’intendance','Préparer un ouvrage ou un convoi sans engager les ressources ; la signature requiert le titre ou le mandat correspondant.'))
+  if(f.pilot&&(f.treasuryManage||canPrepareHouseAct(f.skills,'construction')||canPrepareHouseAct(f.skills,'convoi')||canPrepareHouseAct(f.skills,'budget')||canPrepareHouseAct(f.skills,'vente')))
+    actions.push(card('actes-intendance','Préparer ou examiner les actes d’intendance',houseActsPath,'Compétences économiques ou autorité d’intendance','Préparer un budget, un ouvrage, un convoi ou une offre sans engager les ressources ; la signature requiert l’autorité correspondante.'))
+  if(f.council||f.lord||canPrepareHouseAct(f.skills,'alliance'))actions.push(card('actes-diplomatie','Préparer ou examiner les projets de traités',diplomaticActsPath,'Contrats, Protocole ou autorité du Conseil','Proposer un texte privé puis le soumettre à l’autorité compétente. Les votes et signatures des Conseils restent nécessaires.'))
   if(f.pilot) {
     if(has('ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES')||['DUELLISTE_COUR','LAME_LIBRE'].includes(f.profession||''))actions.push(card('ballet-lames','Ballet des Lames et écoles',professionHref('parcours')+'#ballet-des-lames','Métier ou compétence de la lame','Consulter les écoles, déposer un dossier de grade ou proposer un défi volontaire. Mises et dotations facultatives, consenties et constatées.','action'))
     if(has('ARTS','CHRONIQUE')||f.artHistory)actions.push(card('arts','Œuvres et prestige',professionHref('arts'),

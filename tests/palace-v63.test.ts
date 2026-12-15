@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, houseActsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
+import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, diplomaticActsPath, houseActsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
 
 const url=(href:string)=>new URL(href,'https://outreciel.be')
 const context=(href:string)=>{const u=url(href);return palaceContext(u.pathname,u.searchParams,'aelys')}
@@ -36,4 +36,10 @@ test('Le registre des actes reste dans Ma Maison → Intendance',()=>{
  const u=url(houseActsPath)
  assert.equal(context(houseActsPath),'intendance')
  assert.equal(stewardshipRoom(u.pathname,u.searchParams),'actes')
+})
+
+test('Les projets de traités restent dans la Diplomatie du Conseil',()=>{
+ const u=url(diplomaticActsPath)
+ assert.equal(context(diplomaticActsPath),'conseil')
+ assert.equal(councilRoom(u.pathname,u.searchParams),'diplomatie')
 })

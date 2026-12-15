@@ -1,4 +1,5 @@
-import { HouseActs } from './house-acts'
+import { BudgetPlanDetails, HouseActs } from './house-acts'
+import { approvedHouseBudgets } from '../lib/house-acts'
 import { CollectiveClaimsDesk } from './collective-claims'
 import { HouseAdministration } from './house-admin-v54'
 import { HouseSeals } from './six-seals'
@@ -20,7 +21,7 @@ import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
 import { societies } from '../lib/court'
 import { publicFamily } from '../lib/community'
-import { administrationHref, administrationRooms, councilHref, palaceHref, palaceTabs } from '../lib/palace-routes'
+import { administrationHref, administrationRooms, councilHref, houseActsPath, palaceHref, palaceTabs } from '../lib/palace-routes'
 import { FeudalRegister } from './feudal-register'
 import { Lineage } from './lineage-explorer'
 import { DirectoryForm } from './onboarding'
@@ -55,11 +56,12 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const desk=mayOpenDesk&&<p><a className="button" href="/jeu/intendance?vue=argentier">Bureau de l’Argentier</a></p>
   if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes collectifs. Vos avoirs personnels ne sont pas ceux de la Maison.</p>{desk}{pilotOpen&&<a href="/jeu/intendance?vue=personnel">Ma bourse personnelle</a>}</Panel>
   const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier
+  const approved=section==='synthese'?await approvedHouseBudgets(db,a,h.id):[]
   const grants=await rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id])
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
   const filtered=book.filter(row=>(!q.cycle||String(row.cycle)===q.cycle)&&(!q.nature||row.kind===q.nature)&&(!q.monde||row.fief===q.monde))
   const formatDate=(d:Date)=>d.toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
-  return <>{section==='synthese'&&<><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/><div className="palace-finance-links"><a href={palaceHref('intendance')+'&salon=tresorerie'}>Trésorerie et stocks →</a>{pilot&&<a href="/jeu/intendance">Intendance et dépôts →</a>}<a href={palaceHref('intendance')+'&salon=journal'}>Journal comptable →</a></div></>}
+  return <>{section==='synthese'&&<><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/>{pilot&&<div id="previsions-approuvees"><Panel title="Prévisions approuvées"><p>Ces documents expriment les estimations retenues par l’intendance. Ils ne sont pas additionnés entre eux ni aux flux calculés du budget.</p>{approved.length?approved.map(b=><details className="record" key={b.id}><summary>{b.payload.titre} · Cycle {b.payload.periode}</summary><p>Préparé par {b.author_name} · Approuvé par {b.signer_name}</p><BudgetPlanDetails plan={b.payload}/></details>):<Empty>Aucune prévision approuvée.</Empty>}<a href={houseActsPath}>Consulter le registre des actes</a></Panel></div>}<div className="palace-finance-links"><a href={palaceHref('intendance')+'&salon=tresorerie'}>Trésorerie et stocks →</a>{pilot&&<a href="/jeu/intendance">Intendance et dépôts →</a>}<a href={palaceHref('intendance')+'&salon=journal'}>Journal comptable →</a></div></>}
     {section==='tresorerie'&&<><Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
     {stock.length?<ul className="eco-list">{stock.map(s=><li key={s.resource+String(s.fief)}><span>{names[s.resource as Resource]}{s.name && ' · '+s.name}</span><b>{s.available} disponibles · {s.reserved} réservés</b></li>)}</ul>:
       <Empty>{cycle?'Aucun avoir inscrit au registre.':'Aucun mouvement comptabilisé. Les dotations reconnues figurent ci-dessous.'}</Empty>}
