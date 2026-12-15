@@ -55,6 +55,9 @@ import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { houseActAction } from '../../../lib/house-acts'
 import { credentialAction } from '../../../lib/diplomatic-credentials'
+import { ceremonyAction } from '../../../lib/ceremony-plans'
+import { courtCustomAction } from '../../../lib/court-customs'
+import { ceremonialsPath } from '../../../lib/ceremonial-rules'
 import { passageNoticeAction, passageOfficePath } from '../../../lib/passage-notices'
 import { diplomaticCredentialsPath } from '../../../lib/palace-routes'
 import { diplomaticActsPath, houseActsPath } from '../../../lib/palace-routes'
@@ -486,6 +489,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-charte-frontière':
               await registerFrontierCharter(db,a,f.monde,f.source)
               msg = 'La charte d’expansion a été enregistrée.'
+              break
+            case 'cérémonial':
+              dest=await ceremonyAction(db,a,f)
+              msg='Le dossier de cérémonie a été mis à jour.'
+              break
+            case 'étiquette':
+              await courtCustomAction(db,a,f)
+              dest=ceremonialsPath
+              msg='Le registre des règles d’étiquette a été mis à jour.'
               break
             case 'créance':
               await credentialAction(db,a,f)
