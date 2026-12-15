@@ -190,10 +190,16 @@ try {
     const member=await browser.newContext({viewport:{width:1440,height:950}})
     await member.addCookies([{name:'om_session',value:raw,url:base}])
     const game=await member.newPage()
+    for (const path of ['/carte/manoeuvres?phase=bilan','/decouvrir/campagne-de-ronce']) {
+      await game.goto(base+path)
+      await expect(game).toHaveURL(base+'/carte')
+      await expect(game.locator('.war-stage')).toBeVisible()
+      await expect(game.locator('.formation-gallery, a[href*="campagne-de-ronce"], a[href*="/carte/manoeuvres"]')).toHaveCount(0)
+    }
     if(process.argv.includes('--illustrations')){
       const folder='public/art/portail'
       await mkdir(folder,{recursive:true})
-      await game.goto(base+'/carte/manoeuvres')
+      await game.goto(base+'/carte')
       const map=game.locator('.war-stage')
       await map.locator('svg.strategic-svg').waitFor()
       await sharp(await map.screenshot()).resize(1000,680,{fit:'cover',position:'attention',withoutEnlargement:true}).webp({quality:82}).toFile(join(folder,'table-de-guerre.webp'))

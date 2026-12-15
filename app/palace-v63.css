@@ -124,3 +124,12 @@
 .court-tie{padding:.1rem 1rem;border-left:3px solid #ae8951;margin:1.2rem 0}
 .court-portrait a,.six-seal-prose a{color:#19546a;text-decoration:underline;text-underline-offset:.18em}
 .court-next{font-size:.94rem}.page-heading .intro a{color:inherit;text-decoration:underline}
+
+.house-catalog {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-block:1.2rem}
+.house-catalog .panel {min-width:0;margin:0;border-top:3px solid #aa864c;overflow-wrap:anywhere}
+.house-catalog .panel h2 {font-size:1.35rem;margin-top:0}
+.house-catalog ul {padding-inline-start:1.15rem;line-height:1.55}
+.house-catalog li+li {margin-top:.45rem}
+.house-catalog-search {display:grid;gap:.45rem;max-width:42rem;margin-block:1rem}
+.house-catalog-search input {width:100%;min-width:0}
+.house-catalog-art {display:block;width:min(100%,48rem);height:auto;margin:1rem auto;border-radius:8px}

@@ -21,7 +21,7 @@ export async function PilotGuide() {
     </Panel>
     <Panel title="Après la publication">
       <p>Dans « Archives de campagne », choisissez le cycle publié, puis « Relire le cycle ». Suivez une formation à travers les étapes Départ, Engagement et Bilan. Sélectionnez le fief pour voir à qui il appartient et qui le contrôle. La projection présente les faits publics. Le Conseil conserve les comptes rendus privés.</p>
-      <nav className="subnav"><a href="/decouvrir/campagne-de-ronce">Exercice de Ronce</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a></nav>
+      <nav className="subnav"><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a></nav>
     </Panel>
     <Panel title="Entre deux assemblées">
       <p>Au cours de vos voyages, explorez les sites accessibles et rapportez des composants à votre atelier. Une fois le plan appris, vérifiez les ressources à réserver avant de lancer la fabrication. Vous pourrez ensuite annuler le travail ou l’achever pour obtenir votre objet.</p>
