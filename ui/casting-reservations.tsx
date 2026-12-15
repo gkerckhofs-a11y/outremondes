@@ -3,9 +3,16 @@ import { canonicalRoles } from '../lib/dynasty-assignment'
 import { canManageHouseCasting, castingOfficeKind, pendingCanonicalInvitation } from '../lib/casting-reservations'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { Area, Btn, Empty, Form, Input, Page, Panel, Portrait, Select, type R } from './shared'
+import { CopyLink } from './copy-link'
 
 export const houseCastingPath='/jeu/ma-maison?onglet=compagnons&salon=casting'
 export const crownCastingPath='/regie/casting?vue=couronne'
+
+function PublicCharacterLink({role}:{role:R}) {
+  if(!role.public_profile) return <small>Fiche publique non publiée</small>
+  const href='/personnages/'+role.person
+  return <div className="casting-public-link"><a href={href}>Voir la fiche publique</a><CopyLink href={href} label="Copier le lien public"/></div>
+}
 
 export async function CanonicalInvitationPage({a}:{a:Actor}) {
   const reservation=await pendingCanonicalInvitation(pool(),a.id)
@@ -27,7 +34,7 @@ export async function CanonicalInvitationPage({a}:{a:Actor}) {
   </Page>
 }
 
-export async function CastingReservations({roles,back,house,crown=false}:{roles:R[];back:string;house?:string;crown?:boolean}) {
+export async function CastingReservations({roles,back,house,crown=false,selectedRole}:{roles:R[];back:string;house?:string;crown?:boolean;selectedRole?:string}) {
   const all=await rows(pool(),`SELECT i.id,i.email,i.expires,i.canonical_accepted_at,d.ref,p.sheet->>'nom' name,
     h.name house_name,(t.person=p.id) titulaire
     FROM invitations i JOIN dynasty_roles d ON d.candidate=i.canonical_role
@@ -40,19 +47,23 @@ export async function CastingReservations({roles,back,house,crown=false}:{roles:
   const candidates=roles.filter(r=>!r.account&&!r.assigned&&r.state==='distribution'&&matches(r.ref,r.title_person===r.person&&!r.title_ended_at)
     && !invitations.some(i=>i.ref===r.ref))
   const assigned=roles.filter(r=>(r.account||r.assigned)&&matches(r.ref,r.title_person===r.person&&!r.title_ended_at))
-  return <Panel title="Réservations de casting">
+  const rolesByRef=new Map(roles.map(r=>[r.ref,r]))
+  const invitationHref=(candidate:string)=>back+(back.includes('?')?'&':'?')+'role='+encodeURIComponent(candidate)+'#invitation-personnage'
+  return <Panel title="Fiches et invitations">
+    <p>Le lien public présente le personnage. Le lien d’invitation réserve ce rôle à l’adresse e-mail du joueur choisi.</p>
     <p>L’invitation nominative expire après sept jours. Le joueur accepte son rôle depuis son compte vérifié, puis tu confirmes l’attribution.</p>
     <div className="palace-casting-counts"><div><small>Disponibles</small><strong>{candidates.length}</strong></div><div><small>En attente d’accord</small><strong>{invitations.filter(i=>!i.canonical_accepted_at).length}</strong></div><div><small>Acceptés</small><strong>{invitations.filter(i=>i.canonical_accepted_at).length}</strong></div><div><small>Déjà rattachés</small><strong>{assigned.length}</strong></div></div>
-    {!crown&&candidates.length>0&&<section><h3>Personnages disponibles</h3><div className="palace-casting-grid">{candidates.map(r=><article key={r.candidate}><Portrait id={r.portrait} name={r.name}/><div><strong>{r.name}</strong>{r.role&&<p>{r.role}</p>}<small>Disponible</small></div></article>)}</div></section>}
-    {candidates.length>0&&<Form action="casting-invitation" back={back} values={{operation:'reserver'}}>
-      <Select label="Personnage à réserver" name="role" required items={candidates.map(r=>[r.candidate,r.name+' · '+r.house_name])}/>
+    {candidates.length>0&&<section><h3>Personnages disponibles</h3><div className="palace-casting-grid">{candidates.map(r=><article key={r.candidate}><Portrait id={r.portrait} name={r.name}/><div><strong>{r.name}</strong><small>Maison {r.house_name} · Disponible</small>{r.role&&<p>{r.role}</p>}<PublicCharacterLink role={r}/><a className="button secondary" href={invitationHref(r.candidate)}>Inviter ce personnage</a></div></article>)}</div></section>}
+    {candidates.length>0&&<section id="invitation-personnage"><h3>Créer un lien d’invitation</h3><Form action="casting-invitation" back={back} values={{operation:'reserver'}}>
+      <Select label="Personnage à réserver" name="role" required value={candidates.some(r=>r.candidate===selectedRole)?selectedRole:''} items={candidates.map(r=>[r.candidate,r.name+' · '+r.house_name])}/>
       <Input label="Adresse e-mail du joueur" name="email" type="email" max={254} required/>
       <Btn>Réserver et créer le lien d’invitation</Btn>
-    </Form>}
+    </Form></section>}
     {!candidates.length&&!invitations.length&&<Empty>Aucune fiche disponible ni réservation en cours.</Empty>}
     {invitations.map(i=><details className="record palace-casting-reservation" key={i.id}>
       <summary>{i.name} · {i.house_name} · {i.canonical_accepted_at?'Rôle accepté':'En attente de l’accord'}</summary>
       <p>{i.email} · expiration le {i.expires.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})}</p>
+      {rolesByRef.has(i.ref)&&<PublicCharacterLink role={rolesByRef.get(i.ref)!}/>}
       {i.canonical_accepted_at&&<Form action="casting-invitation" back={back} values={{operation:'attribuer',invitation:i.id}}>
         {crown&&castingOfficeKind(i.ref,i.titulaire)==='ducal'&&<label className="check"><input type="checkbox" name="duc" value="oui"/> Désigner aussi le titulaire ducal.</label>}
         <Area label="Motif de la décision (facultatif)" name="motif" max={1000}/>
@@ -61,14 +72,14 @@ export async function CastingReservations({roles,back,house,crown=false}:{roles:
       </Form>}
       <details className="palace-danger"><summary>Révoquer la réservation</summary><Form action="casting-invitation" back={back} values={{operation:'revoquer',invitation:i.id}}><Btn quiet>Révoquer la réservation</Btn></Form></details>
     </details>)}
-    {!crown&&assigned.length>0&&<details className="record"><summary>Personnages déjà rattachés ({assigned.length})</summary><div className="palace-casting-grid">{assigned.map(r=><article key={r.candidate}><Portrait id={r.portrait} name={r.name}/><div><strong>{r.name}</strong><small>{r.state==='actif'?'Actif':'Rattaché'}</small></div></article>)}</div></details>}
+    {assigned.length>0&&<details className="record"><summary>Personnages déjà rattachés ({assigned.length})</summary><div className="palace-casting-grid">{assigned.map(r=><article key={r.candidate}><Portrait id={r.portrait} name={r.name}/><div><strong>{r.name}</strong><small>Maison {r.house_name} · {r.state==='actif'?'Actif':'Rattaché'}</small><PublicCharacterLink role={r}/></div></article>)}</div></details>}
   </Panel>
 }
 
-export async function HouseCasting({a,house}:{a:Actor;house:string}) {
+export async function HouseCasting({a,house,selectedRole}:{a:Actor;house:string;selectedRole?:string}) {
   if(!await canManageHouseCasting(pool(),a,house)) notFound()
   return <Page title="Casting de la Maison" kicker="Administration">
     <p><a href="/jeu/ma-maison?onglet=compagnons">Retour à l’administration</a></p>
-    <CastingReservations roles={await canonicalRoles(pool(),house)} house={house} back={houseCastingPath}/>
+    <CastingReservations roles={await canonicalRoles(pool(),house)} house={house} back={houseCastingPath} selectedRole={selectedRole}/>
   </Page>
 }

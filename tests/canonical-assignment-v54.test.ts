@@ -5,7 +5,10 @@ import { pool,one,transaction,type Actor } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { makeFixtureActor } from './campagne-terrestre'
 import { closeTestPool,startCluster } from './cluster'
-import { assignCanonicalPlayer,chooseCanonicalProfession,canonicalAssignmentDesk } from '../lib/dynasty-assignment'
+import { assignCanonicalPlayer,chooseCanonicalProfession,canonicalAssignmentDesk,canonicalRoles } from '../lib/dynasty-assignment'
+import { publicPeople } from '../lib/community'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { CastingReservations } from '../ui/casting-reservations'
 import { catalogue } from '../lib/catalogue'
 import { missiveContacts } from '../lib/politics'
 import { auraBalance } from '../lib/aura'
@@ -70,4 +73,20 @@ test('Attribution explicite à un inscrit sans candidature, titre vacant seuleme
   assert.equal((await one(pool(),'SELECT profession FROM people WHERE id=$1',[canonical]))?.profession,job.id)
   assert.equal((await auraBalance(pool(),actor,canonical))?.available,5)
   assert.ok(!(await canonicalAssignmentDesk(pool())).roles.some(r=>r.person===dead))
+})
+
+test('Le lien proposé dans le casting respecte la visibilité réelle de la fiche publique',async()=>{
+  const person=await role('Fiche à partager','ordan')
+  const actor=await account('Interprète de la fiche à partager')
+  await pool().query('UPDATE people SET account=$2 WHERE id=$1',[person,actor.id])
+  for(const [state,published] of [['distribution',true],['distribution',false],['brouillon',true],['soumis',true],['actif',true]] as const) {
+    await pool().query('UPDATE people SET state=$2,published=$3 WHERE id=$1',[person,state,published])
+    const candidate=(await canonicalRoles(pool())).find(r=>r.person===person)
+    assert.ok(candidate)
+    const accessible=Boolean(await one(pool(),publicPeople+' AND p.id=$1',[person]))
+    assert.equal(candidate.public_profile,accessible,state+' / publié='+published)
+    assert.equal(accessible,published&&['distribution','actif'].includes(state))
+    const markup=renderToStaticMarkup(await CastingReservations({roles:[candidate],back:'/regie/casting'}))
+    assert.equal(markup.includes('href="/personnages/'+person+'"'),accessible)
+  }
 })

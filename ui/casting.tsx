@@ -369,12 +369,15 @@ export async function CastingOffice({ a, q }: { a: Actor; q: Search }) {
   const corrections=await Promise.all(dynasticCorrections.map(c=>inspectDynasticCorrection(db,c.ref)))
   const conflicts = roles.filter((r) => r.check.reasons.length)
   return (
-    <Page title="Régie des dynasties" kicker={'Dossier ' + version}>
+    <Page title="Personnages canoniques" kicker="Régie de l’Imperium">
+      <div className="actions"><a href="/regie">Retour à la Régie</a><a href="/regie/inscrits">Désigner un administrateur de Maison</a></div>
+      <p>Choisissez un personnage, partagez sa fiche publique et créez le lien d’invitation destiné à son joueur.</p>
+      <p>Le mandat « Administration de la Maison » peut être confié à un membre actif sans titre ducal. Après l’attribution de son personnage, accordez ce mandat dans la gestion des inscrits.</p>
       <nav className="section-tabs" aria-label="Casting de la Régie">
         <a href={office+(selectedAccount?'?'+selectedAccount:'')} aria-current={crown?undefined:'page'}>Personnages des Maisons</a>
         <a href={crownCastingPath+(selectedAccount?'&'+selectedAccount:'')} aria-current={crown?'page':undefined}>Ducs et personnages impériaux</a>
       </nav>
-      {direct&&<CastingReservations roles={directRoles} back={currentDesk} crown={crown}/>}
+      {direct&&<CastingReservations roles={directRoles} back={currentDesk} crown={crown} selectedRole={q.role}/>}
       <p><a href="/regie/six-sceaux">Le Livre des Six Sceaux · confidences et chroniques privées</a></p>
       {direct && <Panel title="Attribuer un personnage canonique" id="attribution-directe">
         <p>Choisissez une fiche vivante et un compte joueur admis. L’attribution active le personnage, sa Maison et ses correspondances. Le métier reste au choix du joueur.</p>

@@ -130,7 +130,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const administrator=key==='compagnons' && await houseAdministrator(db,a,h.id)
   // Le lien de gestion historique reste valable, mais les outils sont maintenant visibles dans Administration.
   if(tab==='gestion')redirect(palaceHref('compagnons'))
-  if(key==='compagnons' && q.salon==='casting')return await canManageHouseCasting(db,a,h.id)?<HouseCasting a={a} house={h.id}/>:<Page title="Casting de la Maison"><Panel><p>Le casting canonique requiert un mandat spécifique. L’annuaire des membres reste accessible.</p><a href={palaceHref('compagnons')}>Consulter les membres</a></Panel></Page>
+  if(key==='compagnons' && q.salon==='casting')return await canManageHouseCasting(db,a,h.id)?<HouseCasting a={a} house={h.id} selectedRole={q.role}/>:<Page title="Casting de la Maison"><Panel><p>Le casting canonique requiert un mandat spécifique. L’annuaire des membres reste accessible.</p><a href={palaceHref('compagnons')}>Consulter les membres</a></Panel></Page>
   if(key==='guerre')return <WarPalace a={a} q={q}/>
   if(lineage && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const adminRoom=administrationRooms.find(([id])=>id===q.salon)?.[0]??'membres'
