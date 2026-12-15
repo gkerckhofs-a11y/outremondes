@@ -16,7 +16,7 @@ export function Preceptor({marks,person,pilot,expanded=false}:{marks:string[];pe
  }
  if(!expanded&&(paused||!next))return <p id="precepteur"><a href={guidePath+'#precepteur'}>{next?'Reprendre mon initiation':'Revoir mon initiation'} · {count}/{journey.length}</a></p>
  return <section className="panel nexus-mentor" id="precepteur" aria-labelledby="mentor-heading">
-   <div className="mentor-title"><h2 id="mentor-heading">Le Précepteur impérial</h2><span>{count} / {journey.length}</span></div>
+   <div className="mentor-title"><h2 id="mentor-heading">Le Précepteur impérial <small>(tutoriel)</small></h2><span>{count} / {journey.length}</span></div>
    <progress value={count} max={journey.length} aria-label="Étapes de l’initiation"/>
    {next?<><p className="mentor-aside">{next[0]==='identite'?'« À la cour, on vous demandera votre nom. Commençons par ce que vous souhaitez en dire. »':'« Reprenons là où vous vous êtes arrêté. »'}</p>
      <h3>{next[1]}</h3><p>{next[2]}</p>

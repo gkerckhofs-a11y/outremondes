@@ -105,7 +105,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
    <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
-   {!mode&&<nav className="actions" aria-label="Orientation du Nexus"><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur</a></nav>}
+   {!mode&&<nav className="actions" aria-label="Orientation du Nexus"><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
    <section className="panel nexus-location" aria-label="Ma position">
      <div><h2>Ma position</h2>{position?.tripId?<><strong>En voyage vers {position.destinationName}</strong>{position.arrivalAt&&<p>Arrivée prévue le {date(position.arrivalAt)}</p>}</>:position?<><strong>{position.name}</strong><p>Système · {position.system}</p></>:<><strong>Position à définir</strong><p>Choisissez votre premier monde sur la carte stellaire.</p></>}</div>
      <LinkBtn href={'/jeu/voyages'+(position&&!position.tripId?'?monde='+encodeURIComponent(position.world):'')}>{position?.tripId?'Suivre mon voyage':position?'Voyager':'Choisir mon monde'}</LinkBtn>

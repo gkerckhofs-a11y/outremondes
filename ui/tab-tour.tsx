@@ -60,8 +60,8 @@ export function TabTour({current,guide,flags}:{current:string;guide:string;flags
  }
  return <>
    <button id="tab-tour-trigger" type="button" className="guide-beacon" onClick={open} aria-haspopup="dialog" aria-label="Comprendre les onglets" title="Le Précepteur explique les onglets"><span aria-hidden="true">?</span></button>
-   <dialog className="tab-tour" ref={dialog} onClose={()=>setMenus(null)} aria-label="Le Précepteur impérial">
-     <div className="tour-head"><strong>Le Précepteur impérial</strong><button type="button" onClick={()=>dialog.current?.close()}>Fermer</button></div>
+   <dialog className="tab-tour" ref={dialog} onClose={()=>setMenus(null)} aria-label="Le Précepteur impérial (tutoriel)">
+     <div className="tour-head"><strong>Le Précepteur impérial <small>(tutoriel)</small></strong><button type="button" onClick={()=>dialog.current?.close()}>Fermer</button></div>
      {menus&&<div className="tour-body">
        <a href={guide}>Que puis-je faire ?</a>
        {menus.map(([menu,items])=><section key={menu}><h2>{menu}</h2><Entries menu={menu} items={items}/></section>)}

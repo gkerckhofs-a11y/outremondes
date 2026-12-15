@@ -52,7 +52,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     if(!facts)redirect('/accueil')
     const context=contextFor(q.origine||'')
     return <Page title="Que puis-je faire ?" kicker={p.name} intro="Choisissez un objectif. Dépliez « Pas à pas » pour apprendre à le réaliser ou ouvrez le titre pour rejoindre le bon écran. Les propositions tiennent compte de votre métier et de vos mandats.">
-      <nav className="actions" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Parcours du Précepteur</a><DiscoverTabs/></nav>
+      <nav className="actions" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Parcours du Précepteur (tutoriel)</a><DiscoverTabs/></nav>
       {context&&<aside className="guide-context"><strong>{context[0]}</strong> · {context[1]}</aside>}
       <IntentFinder startGroup={context?.[2]} items={suggestions(facts,meetings?{minimum:meetings.minimum,maximum_per_cycle:meetings.maximum_per_cycle}:null)} initial={(q.q||'').slice(0,100)}/>
       <Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>

@@ -23,18 +23,20 @@ try{
  await ctx.addCookies([{name:'om_session',value:raw,url:base}])
  const page=await ctx.newPage()
  const dir=process.env.PRECEPTEUR_CAPTURES
+
  for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:900})
    await page.goto('/jeu')
    await expect(page.getByRole('heading',{name:'Cabinet du Chroniqueur'})).toBeVisible()
    await page.getByRole('button',{name:'Découvrir les onglets'}).click()
-   const tour=page.getByRole('dialog',{name:'Le Précepteur impérial'})
+   const tour=page.getByRole('dialog',{name:'Le Précepteur impérial (tutoriel)',exact:true})
    await tour.locator('summary').filter({hasText:'Ma Maison'}).click()
    await expect(tour.getByText('Bibliothèque de votre Maison.',{exact:false})).toBeVisible()
    expect(await tour.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
    if(dir)await page.screenshot({path:dir+'/Onglets-'+width+'.png'})
    await page.keyboard.press('Escape')
    await expect(tour).toBeHidden()
+   await expect(page.getByRole("heading",{name:"Le Précepteur impérial (tutoriel)",exact:true})).toBeVisible()
    if(dir)await page.screenshot({path:dir+'/Accueil-'+width+'.png',fullPage:true})
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
    await page.getByRole('link',{name:'Que puis-je faire ?',exact:true}).last().click()
@@ -66,13 +68,13 @@ try{
  ]){
    await page.goto(path)
    await page.getByRole('button',{name:'Comprendre les onglets'}).click()
-   const tour=page.getByRole('dialog',{name:'Le Précepteur impérial'})
+   const tour=page.getByRole('dialog',{name:'Le Précepteur impérial (tutoriel)',exact:true})
    await expect(tour.getByText(label+' · Vous êtes ici',{exact:true})).toBeVisible()
    await tour.getByRole('button',{name:'Fermer'}).click()
  }
  await page.goto('/jeu/ma-maison?onglet=archives')
  await page.getByRole('button',{name:'Comprendre les onglets'}).click()
- const help=page.getByRole('dialog',{name:'Le Précepteur impérial'})
+ const help=page.getByRole('dialog',{name:'Le Précepteur impérial (tutoriel)',exact:true})
  await expect(help.getByText('Catalogue · Vous êtes ici')).toBeVisible()
  await expect(help.getByRole('link',{name:'Lignage',exact:true})).toHaveCount(1)
  await help.getByRole('link',{name:'Que puis-je faire ?',exact:true}).click()
