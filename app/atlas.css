@@ -63,3 +63,6 @@
  .atlas-world-visual .atlas-world-visual-label,.world-directory .world-catalogue-link .atlas-world-visual .atlas-world-visual-label{font-size:.72rem}
 }
 @media(max-width:320px){.local-chart.atlas-orbital-gallery{grid-template-columns:minmax(0,1fr)}}
+
+.world-facts > .world-portrait { grid-column: 1 / -1; }
+.world-facts > .world-portrait p { max-width: 75ch; line-height: 1.65; }
