@@ -15,7 +15,8 @@ import { passwordHash } from '../lib/auth'
 import { migrate } from '../lib/setup'
 import { closeTestPool, startCluster, freePort } from '../tests/cluster'
 import { makeFixtureActor, amber, a0, type FixtureActor } from '../tests/campagne-terrestre'
-import { houseActsPath } from '../lib/palace-routes'
+import { diplomaticCredentialsPath, houseActsPath } from '../lib/palace-routes'
+import { passageOfficePath } from '../lib/passage-notices'
 const cluster = await startCluster(), port = await freePort(), base = 'http://127.0.0.1:' + port
 Object.assign(process.env, { CAMPAIGN_KIND: 'test', DATABASE_URL: cluster.url, APP_URL: base, NEXT_TELEMETRY_DISABLED: '1', MAIL_MODE: 'file' })
 let server: ReturnType<typeof spawn> | undefined, browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
@@ -228,6 +229,68 @@ try {
       await expect(prepare.getByText('Construire un entrepôt · Calcédoine · retiré',{exact:true})).toBeVisible()
       checked('Actes d’intendance · brouillon privé mobile, transmission, correction et retrait sans dépense')
     }finally{await engineerContext.close();await review.close()}
+    // Lettres de créance : un vrai Conseil émet, le représentant seul reçoit
+    // les instructions (avec l'autorité). Le registre public ne livre pas le secret.
+    const lordContext=await visit(f.lord,1440),lordPage=await lordContext.newPage()
+    try{
+      const official='Mission officielle des Verrières',instructions='Instructions privées de la mission de recette'
+      await lordPage.goto(diplomaticCredentialsPath)
+      const form=lordPage.locator('form:has(input[name="operation"][value="délivrer"])')
+      await form.locator('select[name="destinataire"]').selectOption(f.cartographer.person)
+      await form.locator('select[name="maison"]').selectOption('essai-opale')
+      await form.locator('input[name="objet"]').fill(official)
+      await form.locator('textarea[name="instructions"]').fill(instructions)
+      await form.locator('input[name="confirmer"]').check()
+      await form.getByRole('button',{name:'Délivrer la lettre'}).click()
+      await expect(lordPage.getByText(official,{exact:true})).toBeVisible()
+      await p.goto(diplomaticCredentialsPath)
+      await p.getByText('Objectifs et instructions confidentiels',{exact:true}).click()
+      await expect(p.getByText(instructions,{exact:true})).toBeVisible()
+      await expect(p.getByRole('button',{name:'Révoquer',exact:true})).toHaveCount(0)
+      await r.goto(diplomaticCredentialsPath)
+      await expect(r.getByText(official,{exact:true})).toBeVisible()
+      expect(await r.content()).not.toContain(instructions)
+      expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+      await lordPage.locator('form:has(input[name="operation"][value="révoquer"]) input[name="confirmer"]').check()
+      await lordPage.getByRole('button',{name:'Révoquer',exact:true}).click()
+      await p.reload()
+      await expect(p.getByText(/révoquée · auprès de/)).toBeVisible()
+      checked('Diplomatie · lettre publique, instructions privées et révocation, sur mobile et ordinateur')
+    }finally{await lordContext.close()}
+    // Les mondes du réseau fondateur existent sur la base de recette et les
+    // voyages sont ouverts pour ce cycle. Aucune réservation n'est créée ici.
+    const navigator=await makeFixtureActor('valdrenn','Navigateur de recette',['NAVIGATION','CARTOGRAPHIE','LOGISTIQUE'])
+    await pool().query("UPDATE people SET profession='NAVIGATEUR_PASSEUR' WHERE id=$1",[navigator.person])
+    // Enable the test snapshot explicitly if the fixture does not enable travel.
+    await pool().query(`INSERT INTO individual_cycle_modules(cycle,module,parameters)
+      VALUES(1,'voyages','{"tarifLocal":1,"tarifPorte":1,"minutesLocal":10,"minutesPorte":15}')
+      ON CONFLICT(cycle,module) DO NOTHING`)
+    const navigatorContext=await visit(navigator,390),navigation=await navigatorContext.newPage()
+    try{
+      await navigation.goto('/personnage?onglet=carriere')
+      await navigation.getByRole('link',{name:'Bureau des Passeurs',exact:true}).click()
+      await navigation.locator('select[name="depart"]').selectOption('ilyne')
+      await navigation.locator('select[name="destination"]').selectOption('ronce')
+      await navigation.getByRole('button',{name:'Comparer les itinéraires'}).click()
+      const form=navigation.locator('form:has(input[name="operation"][value="publier"])')
+      await form.locator('select[name="diffusion"]').selectOption('invitation')
+      await form.locator('select[name="destinataire"]').selectOption(f.artist.person)
+      await form.locator('textarea[name="note"]').fill('Rendez-vous privé des Passeurs de recette')
+      await form.locator('input[name="confirmer"]').check()
+      await form.getByRole('button',{name:'Diffuser l’avis de traversée'}).click()
+      await expect(navigation.getByText('Rendez-vous privé des Passeurs de recette',{exact:true})).toBeVisible()
+      await q.goto(passageOfficePath)
+      await expect(q.getByText('Rendez-vous privé des Passeurs de recette',{exact:true})).toBeVisible()
+      await r.goto(passageOfficePath)
+      expect(await r.content()).not.toContain('Rendez-vous privé des Passeurs de recette')
+      await expect(navigation.getByRole('button',{name:'Homologuer',exact:true})).toHaveCount(0)
+      expect(await navigation.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+      expect(await one(pool(),'SELECT id FROM civil_journeys WHERE person=$1',[f.artist.person])).toBeUndefined()
+      await navigation.getByRole('button',{name:'Retirer cet avis'}).click()
+      await q.reload()
+      expect(await q.content()).not.toContain('Rendez-vous privé des Passeurs de recette')
+      checked('Passeurs · proposition de traversée sur invitation, confidentialité, retrait et absence de billet automatique')
+    }finally{await navigatorContext.close()}
     await g.goto('/regie/economie')
     await g.getByRole('button', { name: 'Geler le cycle 1' }).click()
     await g.getByRole('link', { name: 'Simuler la clôture du cycle 1' }).click()

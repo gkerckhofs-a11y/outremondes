@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { catalogue } from '../lib/catalogue'
 import { observatoryData } from '../lib/observatoire'
 import { Observatory } from './observatoire'
+import { PassageOffice } from './passage-notices'
+import { passageOfficePath } from '../lib/passage-notices'
 import { civilTravelDesk, civilTravelPreview } from '../lib/civil-travel'
 import { pool, type Actor } from '../lib/db'
 import { systemById } from '../lib/gate-network'
@@ -111,6 +113,7 @@ function TravelMapLink({ initial = false, selected }: { initial?: boolean; selec
 }
 
 export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
+  if(q.vue==='passeurs')return <PassageOffice a={a} q={q}/>
   if (q.vue === 'atlas') {
     const db = pool()
     const preview = await civilTravelPreview(db, a)
@@ -121,7 +124,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
   const desk = await civilTravelDesk(pool(), a, q.destination || undefined)
   if (!desk) return (
     <Page title="Voyages civils" kicker="Portes du Ciel">
-      <Panel><p>Vous n’avez pas accès aux voyages civils pour le moment.</p><LinkBtn href="/atlas">Consulter l’Atlas</LinkBtn></Panel>
+      <Panel><p>Vous n’avez pas accès aux voyages civils pour le moment.</p><LinkBtn href="/atlas">Consulter l’Atlas</LinkBtn> <LinkBtn href={passageOfficePath} quiet>Bureau des Passeurs</LinkBtn></Panel>
     </Page>
   )
 
@@ -141,6 +144,7 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
       intro="Déplacez votre personnage d’un monde à l’autre. Consultez le prix en crédits et la durée du trajet, puis confirmez votre départ auprès des Passeurs.">
       <nav className="actions" aria-label="Navigation des voyages">
         <LinkBtn href="/atlas/reseau" quiet>Réseau des Portes du Ciel</LinkBtn>
+        <LinkBtn href={passageOfficePath} quiet>Bureau des Passeurs · avis de traversée</LinkBtn>
         {desk.presence.world && !desk.presence.enRoute && <LinkBtn href="/jeu/exploration" quiet>Explorer ce monde</LinkBtn>}
       </nav>
       <p>Les itinéraires et tarifs proposés ici tiennent compte de la position de votre personnage et des liaisons accessibles. Consulter les trajets et préparer un devis est gratuit.</p>
