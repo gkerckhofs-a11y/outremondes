@@ -132,6 +132,7 @@ const individualMigrations = {
   '159-comptoirs-arbitrages.sql': ['comptoir_disputes','comptoir_dispute_decisions'],
   '160-secrets-v61.sql': ['secrets_destinations','secrets_mysteries','secrets_indices','secrets_index_versions','secrets_mystery_indices','secrets_objects','secrets_object_indices','secrets_shops','secrets_arrivals','secrets_lots','secrets_issuances','secrets_notes','secrets_localizations','secrets_attempts','secrets_receipts','secrets_expedition_requests'],
   '161-secrets-recherches.sql': ['secrets_note_offers','secrets_circles','secrets_circle_members','secrets_circle_documents','secrets_gazette','secrets_alternative_grants'],
+  '162-marches.sql': ['marches_systems','marches_places','marches_links'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],
   '113-rectifications-lignages-612.sql': ['dynasty_name_consents_612','dynasty_name_corrections_612'],
