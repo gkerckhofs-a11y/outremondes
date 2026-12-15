@@ -37,11 +37,11 @@
   ],
   [
    "p",
-   "Après vérification des comptes et acceptation du premier hommage, le fondateur reçoit la dignité de Lord. Lors de la reconnaissance initiale de la Maison, la régie constate le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles, à partir de leurs fiches, liens consentis et actes. Le fondateur reconnu dans ce lignage possède les motifs de lignage et de titre. Ses compagnons ne deviennent pas tous nobles automatiquement ; les membres de la suite restent membres à part entière. La reconnaissance du lignage peut intervenir avec la fondation, sans attendre l’attribution d’un fief ; elle est traçable et ne donne ni dotation ni titre supplémentaire. Le groupe désigne un second habilité à assurer les tâches ordinaires en cas d’absence du chef. Une Maison reçoit, selon les disponibilités, un fief initial à administrer ou un établissement protégé en attente d’investiture. La régie prépare une solution de repli avant de reconnaître une fondation sans fief : le délai cible d’attribution est de deux cycles maximum. La réserve de fiefs prévue à la règle 101 permet d’anticiper les inscriptions ; aucun monde déjà reconnu n’est confisqué pour satisfaire une nouvelle inscription. L’accès au premier fief ne dépend pas exclusivement d’une exploration réussie."
+   "Après vérification des comptes et acceptation du premier hommage, le fondateur reçoit la dignité de Baron ou de Baronne. Lors de la reconnaissance initiale de la Maison, la régie constate le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles, à partir de leurs fiches, liens consentis et actes. Le fondateur reconnu dans ce lignage possède les motifs de lignage et de titre. Ses compagnons ne deviennent pas tous nobles automatiquement ; les membres de la suite restent membres à part entière. La reconnaissance du lignage peut intervenir avec la fondation, sans attendre l’attribution d’un fief ; elle est traçable et ne donne ni dotation ni titre supplémentaire. Le groupe désigne un second habilité à assurer les tâches ordinaires en cas d’absence du chef. Une Maison reçoit, selon les disponibilités, un fief initial à administrer ou un établissement protégé en attente d’investiture. La régie prépare une solution de repli avant de reconnaître une fondation sans fief : le délai cible d’attribution est de deux cycles maximum. La réserve de fiefs prévue à la règle 101 permet d’anticiper les inscriptions ; aucun monde déjà reconnu n’est confisqué pour satisfaire une nouvelle inscription. L’accès au premier fief ne dépend pas exclusivement d’une exploration réussie."
   ],
   [
    "p",
-   "Le Lord préside le Conseil de Maison et peut nommer des conseillers, intendants, officiers et diplomates dans les limites des autorisations collectives et mandats définis à la règle 103. Tous les membres joueurs disposent d’une voix, sans privilège familial ni droit de veto. La fondation n’impose aucune confession, profession ou parenté réelle aux membres."
+   "Le chef de Maison préside le Conseil de Maison et peut nommer des conseillers, intendants, officiers et diplomates dans les limites des autorisations collectives et mandats définis à la règle 103. Tous les membres joueurs disposent d’une voix, sans privilège familial ni droit de veto. La fondation n’impose aucune confession, profession ou parenté réelle aux membres."
   ],
   [
    "h",
@@ -113,7 +113,7 @@
   ],
   [
    "p",
-   "Noblesse titrée : détention d’une dignité féodale reconnue, Lord, baron, comte électeur ou duc. Le titre n’appartient pas indistinctement à tous les membres du lignage ; il relève de l’acte d’investiture ou de succession et des conditions féodales applicables. Un noble titré peut également être noble de lignage ou de mérite."
+   "Noblesse titrée : détention d’une dignité féodale reconnue, baron, comte électeur ou duc. Le titre n’appartient pas indistinctement à tous les membres du lignage ; il relève de l’acte d’investiture ou de succession et des conditions féodales applicables. Un noble titré peut également être noble de lignage ou de mérite."
   ],
   [
    "p",
@@ -133,11 +133,11 @@
   ],
   [
    "p",
-   "Pour fonder une Maison, il faut au moins six joueurs distincts. Le dossier de fondation identifie le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles. Le fondateur reçoit le titre de Lord à la reconnaissance, et le motif de lignage lorsqu’il est reconnu dans ce lignage. Les autres compagnons peuvent être nobles de lignage, nobles extérieurs reconnus ou membres non nobles de la suite. Il n’existe pas de quota de nobles. La reconnaissance du lignage peut intervenir même en attendant le premier fief ; elle ne renouvelle aucune dotation. Les membres de la suite comptent dans le seuil de fondation et disposent des mêmes voix au Conseil."
+   "Pour fonder une Maison, il faut au moins six joueurs distincts. Le dossier de fondation identifie le lignage fondateur et les personnes explicitement reconnues comme ses membres nobles. Le fondateur reçoit le titre de Baron ou de Baronne à la reconnaissance, et le motif de lignage lorsqu’il est reconnu dans ce lignage. Les autres compagnons peuvent être nobles de lignage, nobles extérieurs reconnus ou membres non nobles de la suite. Il n’existe pas de quota de nobles. La reconnaissance du lignage peut intervenir même en attendant le premier fief ; elle ne renouvelle aucune dotation. Les membres de la suite comptent dans le seuil de fondation et disposent des mêmes voix au Conseil."
   ],
   [
    "p",
-   "Exemple fictif : Alexandre de Montclerc est Lord fondateur et membre reconnu du lignage ; Victoria, sa sœur, Édouard, son fils, et Charlotte, sa cousine, appartiennent au même lignage. Théodore, intendant, et Octave, Gardien des Cérémonials, appartiennent à la suite sans motif noble reconnu. Les quatre premiers sont nobles ; seul Alexandre est Lord. Les six membres reconnus ont chacun une voix. Si Octave est plus tard adoubé, il devient noble de mérite sans devenir Lord ni perdre son métier."
+   "Exemple fictif : Alexandre de Montclerc est Baron fondateur et membre reconnu du lignage ; Victoria, sa sœur, Édouard, son fils, et Charlotte, sa cousine, appartiennent au même lignage. Théodore, intendant, et Octave, Gardien des Cérémonials, appartiennent à la suite sans motif noble reconnu. Les quatre premiers sont nobles ; seul Alexandre est Baron. Les six membres reconnus ont chacun une voix. Si Octave est plus tard adoubé, il devient noble de mérite sans devenir Baron ni perdre son métier."
   ],
   [
    "h",
@@ -145,7 +145,7 @@
   ],
   [
    "p",
-   "Tout noble reconnu, avec ou sans titre, bénéficie du droit fictionnel de porter la lame et le bouclier nobiliaire ordinaire. Le dispositif repousse, dans la fiction, les projectiles conventionnels et les impacts trop rapides ; une lame adaptée peut franchir son champ. La déclaration d’équipement ordinaire ne coûte ni crédit, ni Nacre, ni action de cycle, ni activation du mode Expansion. Elle ne donne aucun avantage sur la carte. L’équipement peut être représenté par un signe symbolique facultatif. Le champ sacré, les lames consacrées et le bonus de champion restent soumis aux conditions chevaleresques des règles 26, 67, 90 et 113. À l’ouverture de Mon Nexus V1, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie. Le fonctionnement du champ activé est décrit à la règle 90 ; il ne procure aucun bonus stratégique sur la carte."
+   "Tout noble reconnu, avec ou sans titre, bénéficie du droit fictionnel de porter la lame et le bouclier nobiliaire ordinaire. Le dispositif repousse, dans la fiction, les projectiles conventionnels et les impacts trop rapides ; une lame adaptée peut franchir son champ. La déclaration d’équipement ordinaire ne coûte ni crédit, ni Nacre, ni action de cycle, ni activation du mode Expansion. Elle ne donne aucun avantage sur la carte. L’équipement peut être représenté par un signe symbolique facultatif. Le champ sacré, les lames consacrées et le bonus de champion restent soumis aux conditions chevaleresques des règles 26, 67, 90 et 113. À l’ouverture de Mon Nexus, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie. Le fonctionnement du champ activé est décrit à la règle 90 ; il ne procure aucun bonus stratégique sur la carte."
   ],
   [
    "p",
@@ -181,7 +181,7 @@
   ],
   [
    "p",
-   "Le Lord préside et représente la Maison, mais ses membres décident collectivement des grandes orientations. La conversation peut se tenir en costume, en ligne ou autour d’une table ; le vote reconnu doit respecter les droits des absents et les délais du règlement."
+   "Le chef de Maison préside et représente la Maison, mais ses membres décident collectivement des grandes orientations. La conversation peut se tenir en costume, en ligne ou autour d’une table ; le vote reconnu doit respecter les droits des absents et les délais du règlement."
   ],
   [
    "h",
@@ -189,15 +189,15 @@
   ],
   [
    "p",
-   "Le Lord est le chef reconnu et le président du Conseil, non le propriétaire de la volonté de ses membres. Chaque joueur membre reconnu de la Maison dispose d’une voix, y compris le Lord, les personnages sans charge et les membres sans lien de sang. Les candidats, invités, membres d’autres Maisons, PNJ et personnages secondaires ne votent pas. Une absence déclarée ou une période d’inactivité n’annule pas, à elle seule, le droit de vote d’un membre toujours reconnu. Le conseil de vassaux est une assemblée distincte de représentants : un duc ne vote pas à la place des membres de ses vassaux."
+   "Le chef de Maison préside le Conseil. Chaque membre demeure libre de sa voix. Chaque joueur membre reconnu de la Maison dispose d’une voix, y compris le chef de Maison, les personnages sans charge et les membres sans lien de sang. Les candidats, invités, membres d’autres Maisons, PNJ et personnages secondaires ne votent pas. Une absence déclarée ou une période d’inactivité n’annule pas, à elle seule, le droit de vote d’un membre toujours reconnu. Le conseil de vassaux est une assemblée distincte de représentants : un duc ne vote pas à la place des membres de ses vassaux."
   ],
   [
    "p",
-   "Le Lord convoque et préside. Chaque conseiller mandaté peut déposer un point à l’ordre du jour avec son contexte, la décision proposée et ses conséquences. Les autres membres peuvent adresser une demande ou pétition interne. Un point recevable ne peut être écarté silencieusement : report, demande de précision ou inscription sont motivés et visibles au proposant. Les débats peuvent avoir lieu en ligne ou lors d’une rencontre ; seule la décision enregistrée fait foi."
+   "Le chef de Maison convoque et préside. Chaque conseiller mandaté peut déposer un point à l’ordre du jour avec son contexte, la décision proposée et ses conséquences. Les autres membres peuvent adresser une demande ou pétition interne. Un point recevable ne peut être écarté silencieusement : report, demande de précision ou inscription sont motivés et visibles au proposant. Les débats peuvent avoir lieu en ligne ou lors d’une rencontre ; seule la décision enregistrée fait foi."
   ],
   [
    "p",
-   "Après les délibérations, le vote reste ouvert au moins trois jours. La liste des électeurs est fixée à l’ouverture. Chacun dépose son propre bulletin, sans procuration. Le Lord ne dispose ni d’une seconde voix ni d’un veto. Pour atteindre le quorum, il faut au moins la moitié des inscrits, en arrondissant à l’entier supérieur. Les abstentions comptent dans la participation. Sans Aura, chacun peut modifier son bulletin jusqu’à la clôture. Le texte est adopté si le quorum est atteint et si les voix pour sont plus nombreuses que les voix contre. Les choix individuels restent secrets par défaut. La Maison peut consulter le décompte global."
+   "Après les délibérations, le vote reste ouvert au moins trois jours. La liste des électeurs est fixée à l’ouverture. Chacun dépose son propre bulletin, sans procuration. Le chef de Maison ne dispose ni d’une seconde voix ni d’un veto. Pour atteindre le quorum, il faut au moins la moitié des inscrits, en arrondissant à l’entier supérieur. Les abstentions comptent dans la participation. Sans Aura, chacun peut modifier son bulletin jusqu’à la clôture. Le texte est adopté si le quorum est atteint et si les voix pour sont plus nombreuses que les voix contre. Les choix individuels restent secrets par défaut. La Maison peut consulter le décompte global."
   ],
   [
    "p",
@@ -209,7 +209,7 @@
   ],
   [
    "p",
-   "Le Conseil peut déléguer des actes courants : recrutement, diplomatie, budget d’entretien, achats dans une enveloppe, commandement dans le cadre d’une campagne autorisée. Une délégation précise son titulaire, sa durée, ses plafonds et ses conditions de révocation. Le Lord, son second et les officiers exécutent les décisions sans demander un vote sur chaque ordre technique. L’autorisation ne remplace ni la signature d’un tiers, ni les conditions matérielles du moteur. Si le Lord refuse d’exécuter une décision adoptée, le Conseil peut désigner un mandataire dans les limites reconnues ; il n’annule pas le titre de Lord par un simple vote de désaccord."
+   "Le Conseil peut déléguer des actes courants : recrutement, diplomatie, budget d’entretien, achats dans une enveloppe, commandement dans le cadre d’une campagne autorisée. Une délégation précise son titulaire, sa durée, ses plafonds et ses conditions de révocation. Le chef de Maison, son second et les officiers exécutent les décisions sans demander un vote sur chaque ordre technique. L’autorisation ne remplace ni la signature d’un tiers, ni les conditions matérielles du moteur. Si le chef de Maison refuse d’exécuter une décision adoptée, le Conseil peut désigner un mandataire dans les limites reconnues ; il n’annule pas le titre de Baron ou de Baronne par un simple vote de désaccord. Un spécialiste peut préparer un acte et le transmettre au mandataire. Tant que la personne habilitée n’a pas signé, le projet demeure un brouillon et les coffres de la Maison restent intacts."
   ],
   [
    "p",
@@ -245,19 +245,19 @@
   ],
   [
    "p",
-   "Lord/Lady : dirige une Maison réunissant au moins les conditions reconnues de fondation. Baron/Baronne : réunit au moins trois serments d’allégeance directe de Lords reconnus. Comte électeur/Comtesse électrice : réunit au moins deux serments d’allégeance directe de Barons reconnus et obtient la qualité électorale. Duc/Duchesse : réunit au moins deux serments d’allégeance directe de Comtes électeurs reconnus. Empereur/Impératrice : élu parmi les Comtes électeurs selon la Grande Charte."
+   "Dès la reconnaissance de votre Maison, vous portez le titre de Baron ou de Baronne. Lorsque deux Maisons reconnues au moins vous prêtent directement hommage, vous accédez au rang de Comte électeur ou de Comtesse électrice. La dignité de Duc ou de Duchesse exige l’indépendance de votre Maison et au moins trois vassaux directs de rang électoral. Les six Maisons ducales fondatrices conservent leur dignité historique. Les Comtes électeurs élisent l’Empereur ou l’Impératrice parmi les leurs selon la Grande Charte."
   ],
   [
    "p",
-   "Le registre vérifie les seuils et présente les demandes d’investiture à la régie. Une promotion ne détruit pas les engagements inférieurs : le nouveau Baron conserve sa Maison et ses Lords, et le nouveau Duc conserve les allégeances qui avaient fondé sa qualité électorale. Un vassal devenu plus élevé en dignité que son protecteur doit négocier une nouvelle situation féodale ; aucun lien circulaire n’est autorisé."
+   "Un héraut qui ouvre votre registre suit chaque lien jusqu’à son premier sceau. Si la Maison de votre vassal reçoit à son tour un hommage, ce serment lui appartient. Vous ne pouvez le compter une seconde fois sous votre bannière. Aucune Maison ne peut devenir sa propre suzeraine, même par une chaîne d’alliances."
   ],
   [
    "p",
-   "Un joueur peut porter un titre supérieur tout en conservant ses dignités sous-jacentes valides. Une seule allégeance directe par Maison est reconnue à la fois. Pour vérifier le seuil d’un rang, le moteur compte des Maisons distinctes dont le titulaire possède la dignité requise ou la dignité supérieure qui l’inclut, à condition que l’allégeance soit directe, active et de rang inférieur au titre revendiqué. Aucun seigneur ne peut compter plusieurs fois le même vassal, sa propre Maison ou un vassal indirect."
+   "Une Maison ne relève que d’un seul suzerain direct à la fois. Seules comptent pour votre rang les Maisons reconnues dont l’allégeance directe est en vigueur. Les branches plus lointaines contribuent au rayonnement de votre lignée."
   ],
   [
    "p",
-   "Exemple : un Lord et cinq compagnons forment six personnes. Un Baron qui conserve sa propre Maison et rassemble trois Maisons de six personnes représente au minimum 24 personnes. Un Comte électeur qui conserve son réseau baronnial et reçoit deux Barons équivalents représente 72 personnes. Un Duc qui conserve son réseau comtal et reçoit deux Comtes équivalents représente 216 personnes. Ce sont des minima théoriques sous l’hypothèse de réseaux distincts et cumulés, pas des objectifs de recrutement garantis."
+   "Supposons que les Maisons du Frêne et du Gué prêtent hommage à celle de la Verrière. La Baronne de la Verrière devient Comtesse électrice. Si le Gué prête ensuite serment au Frêne, les trois bannières restent dans la même mouvance. Pourtant la Verrière ne conserve qu’une vassale directe. Son rang s’en trouve changé."
   ],
   [
    "h",
@@ -285,7 +285,7 @@
   ],
   [
    "p",
-   "Si un seuil n’est plus atteint, le titre est signalé en régularisation pendant deux cycles. Les droits déjà ouverts sont conservés pendant cette période, sauf suspension motivée par une règle distincte. À son terme, le moteur propose une révision du titre et des droits correspondants ; la régie valide les conséquences. Aucun fief, bien ou personnage n’est supprimé du seul fait de cette révision. Une personne en congé peut utiliser la délégation sans être pénalisée pour avoir manqué un tour."
+   "Quand un hommage prend fin, consultez le registre des dignités. Une Maison peut perdre son rang si elle ne réunit plus les allégeances requises. Distinguez toujours ce changement de rang d’une cession de fief ou d’une transmission de biens. Chacun de ces actes a ses propres conditions."
   ],
   [
    "h",
@@ -301,7 +301,7 @@
   ],
   [
    "p",
-   "Lord/Lady : fondateur et cinq autres joueurs distincts. Baron/Baronne : trois Lords vassaux directs. Comte électeur/Comtesse électrice : deux Barons vassaux directs. Duc/Duchesse : deux Comtes électeurs vassaux directs. Sous l’hypothèse de branches disjointes et minimales, cela représente des réseaux de 6, 24, 72 et 216 personnes. Les conditions de reconnaissance, de maintien et de rang restent celles des règles 17 à 21. Les personnages historiques et secondaires ne comptent pas dans les seuils joueurs."
+   "Pour fonder une Maison, réunissez au moins six joueurs distincts, fondateur compris. Une fois la Maison reconnue, son chef porte la dignité de Baron ou de Baronne. Deux Maisons vassales directes ouvrent le rang électoral. Pour la dignité ducale, une Maison indépendante doit réunir sous sa bannière trois vassaux directs de rang électoral. Les figures historiques et les rôles secondaires ne complètent pas une compagnie de fondateurs."
   ],
   [
    "h",
@@ -341,7 +341,7 @@
   ],
   [
    "p",
-   "Exemple : un Lord possédant 4 sceaux en engage 2 pour garantir une mobilisation. Il dispose encore de 2 sceaux libres. S’il remplit son engagement, les deux sceaux sont libérés. Si un parjure imputable est établi, les deux sceaux garantissant cet engagement sont retirés ; son honneur tombe à 2. Un simple retard contesté ne suffit pas à prononcer immédiatement cette perte."
+   "Exemple : un Baron possédant 4 sceaux en engage 2 pour garantir une mobilisation. Il dispose encore de 2 sceaux libres. S’il remplit son engagement, les deux sceaux sont libérés. Si un parjure imputable est établi, les deux sceaux garantissant cet engagement sont retirés ; son honneur tombe à 2. Un simple retard contesté ne suffit pas à prononcer immédiatement cette perte."
   ],
   [
    "p",
@@ -585,11 +585,11 @@
   ],
   [
    "p",
-   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Baron/Baronne, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ],
   [
    "p",
-   "Lord et Lady, Baron et Baronne, Comte électeur et Comtesse électrice, Duc et Duchesse désignent les mêmes rangs : les seuils de fondation, d’investiture, d’allégeance, le droit de vote et les mandats sont identiques."
+   "Baron et Baronne, Comte électeur et Comtesse électrice, Duc et Duchesse désignent les mêmes rangs : les seuils de fondation, d’investiture, d’allégeance, le droit de vote et les mandats sont identiques."
   ]
  ]
 }

@@ -55,7 +55,7 @@ export async function commerce(db: Db, a: Actor, f: Fields) {
   if (op === 'proposer') {
     need(
       await canConvene(db, a, { house: m.house, lord: m.lord }),
-      'Le Lord, la Lady ou un conseiller ouvre le scrutin.'
+      'Le chef de Maison ou un conseiller ouvre le scrutin.'
     )
     need(['Expansion', 'Conservation'].includes(f.mode), 'Choisissez un mode prévu.')
     const existing = await one(db, 'SELECT * FROM pass_decisions WHERE id=$1', [id])

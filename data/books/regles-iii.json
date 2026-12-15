@@ -17,7 +17,7 @@
     ],
     [
       "p",
-      "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie. À l’ouverture de Mon Nexus V1, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie."
+      "La lame et le bouclier nobiliaires ordinaires constituent un privilège de statut, non une compétence civile ou chevaleresque. Le catalogue comprend désormais 20 métiers, 25 compétences civiles et deux aptitudes sacrées réservées aux chevaliers. Héraldique documente la noblesse reconnue et Protocole/Cérémonial les usages de cour et du défi, sans créer de rang ni de pouvoir par leur seule utilisation. L’adoubement donne la noblesse de mérite ; l’apprentissage des aptitudes sacrées suit les conditions de la chevalerie. À l’ouverture de Mon Nexus, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie."
     ],
     [
       "h",
@@ -49,7 +49,7 @@
     ],
     [
       "p",
-      "« Une armée qui a faim n’obéit plus longtemps à son seigneur. » L’intendant administre les stocks, les recettes et les engagements d’une Maison. Compétences initiales : Gestion, Comptes, Contrats. Compétence complémentaire au choix : Négoce, Logistique ou Héraldique. Tout intendant, y compris roturier, peut être désigné second de sa Maison pour les affaires courantes en l’absence du Lord ou de la Lady, dans les limites du mandat."
+      "« Une armée qui a faim n’obéit plus longtemps à son seigneur. » L’intendant administre les stocks, les recettes et les engagements d’une Maison. Compétences initiales : Gestion, Comptes, Contrats. Compétence complémentaire au choix : Négoce, Logistique ou Héraldique. Tout intendant, y compris roturier, peut être désigné second de sa Maison pour les affaires courantes en l’absence du chef de Maison, dans les limites du mandat."
     ],
     [
       "p",
@@ -65,7 +65,7 @@
     ],
     [
       "p",
-      "À jouer : Organisez une audience entre deux Maisons. Demandez à chacune ce qu’elle recherche, formulez une proposition de passage ou de non-agression, puis transmettez-la au Conseil et faites signer l’acte par les personnes habilitées. Une poignée de main ne suffit pas à engager une armée."
+      "À jouer : Organisez une audience entre deux Maisons. Demandez à chacune ce qu’elle recherche, formulez une proposition de passage ou de non-agression, puis transmettez-la au Conseil et faites signer l’acte par les personnes habilitées. Une poignée de main ne suffit pas à engager une armée. Avant l’audience, présentez votre lettre de créance. Elle atteste qui vous représentez. Gardez vos instructions confidentielles. La lettre seule ne vous autorise ni à signer un traité, ni à voter, ni à engager les fonds de votre Maison."
     ],
     [
       "h",
@@ -101,7 +101,7 @@
     ],
     [
       "p",
-      "À jouer : un Lord vous commande un bal. Vous préparez ses cartons, vérifiez les prédicats et la qualité des délégations, proposez un plan de table et présentez les usages des six cours. Pendant la réception, vous accueillez les invités, annoncez les moments du programme et aidez à résoudre un impair par la parole. Vous pouvez également préparer une union, un hommage funèbre ou une audience. Les actes sont confirmés par leurs parties et mandataires. La présence, le nombre de cérémonies et la réputation ne donnent pas de récompense automatique."
+      "À jouer : un Baron vous commande un bal. Vous préparez ses cartons, vérifiez les prédicats et la qualité des délégations, proposez un plan de table et présentez les usages des six cours. Pendant la réception, vous accueillez les invités, annoncez les moments du programme et aidez à résoudre un impair par la parole. Vous pouvez également préparer une union, un hommage funèbre ou une audience. Les actes sont confirmés par leurs parties et mandataires. La présence, le nombre de cérémonies et la réputation ne donnent pas de récompense automatique."
     ],
     [
       "p",
@@ -169,7 +169,7 @@
     ],
     [
       "p",
-      "À jouer : Présentez un devis de réparation d’infrastructure ou une maquette décorative d’un atelier. Vérifiez le mandat, le projet disponible et les ressources. La réparation mécanique ne peut être simulée sur un appareil réel dangereux ni déclarée achevée sans validation. Avec Mon Nexus V1, Atelier permet de réparer une armure conventionnelle qualifiée : deux minutes par point et un point d’Aura du réparateur, consommé à l’achèvement accepté de l’intervention. Le propriétaire peut rembourser le service par un transfert distinct. Le bouclier nobiliaire ne se répare pas en restaurant les points d’armure."
+      "À jouer : Présentez un devis de réparation d’infrastructure ou une maquette décorative d’un atelier. Vérifiez le mandat, le projet disponible et les ressources. La réparation mécanique ne peut être simulée sur un appareil réel dangereux ni déclarée achevée sans validation. Avec Mon Nexus, Atelier permet de réparer une armure conventionnelle qualifiée : deux minutes par point et un point d’Aura du réparateur, consommé à l’achèvement accepté de l’intervention. Le propriétaire peut rembourser le service par un transfert distinct. Le bouclier nobiliaire ne se répare pas en restaurant les points d’armure."
     ],
     [
       "h",
@@ -181,7 +181,7 @@
     ],
     [
       "p",
-      "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé. Avec Mon Nexus V1, les Premiers soins demandent une minute et stabilisent gratuitement le blessé sans restaurer de PV ni interrompre la stase. Médecine demande deux minutes par PV restauré et consomme un point d’Aura du soignant par PV. À zéro PV, stabiliser puis restaurer au moins un PV avant l’expiration. Le bénéficiaire accepte le soin et en confirme l’achèvement ; le soignant peut négocier un remboursement distinct en crédits ou en Aura. Un médecin conscient peut se soigner lui-même. Aucun kit médical obligatoire dans ce barème initial. Les blessures scénarisées et soins spéciaux demeurent soumis à leurs propres procédures."
+      "À jouer : Tenez une consultation fictionnelle avec un joueur consentant dont l’état est déjà reconnu. Demandez les informations prévues par sa fiche, formulez une hypothèse et enregistrez le traitement autorisé. Aucun diagnostic ou geste médical réel n’est exigé. Avec Mon Nexus, les Premiers soins demandent une minute et stabilisent gratuitement le blessé sans restaurer de PV ni interrompre la stase. Médecine demande deux minutes par PV restauré et consomme un point d’Aura du soignant par PV. À zéro PV, stabiliser puis restaurer au moins un PV avant l’expiration. Le bénéficiaire accepte le soin et en confirme l’achèvement ; le soignant peut négocier un remboursement distinct en crédits ou en Aura. Un médecin conscient peut se soigner lui-même. Aucun kit médical obligatoire dans ce barème initial. Les blessures scénarisées et soins spéciaux demeurent soumis à leurs propres procédures."
     ],
     [
       "h",
@@ -229,7 +229,7 @@
     ],
     [
       "p",
-      "À jouer : Interrogez plusieurs témoins d’un Conseil, distinguez les faits reconnus des interprétations, puis rédigez un article attribué. Vous pouvez faire circuler une rumeur sans la présenter comme un acte authentique."
+      "À jouer : Interrogez plusieurs témoins d’un Conseil, distinguez les faits reconnus des interprétations, puis rédigez un article attribué. Vous pouvez faire circuler une rumeur sans la présenter comme un acte authentique. Depuis votre bureau de Chroniqueur, soumettez votre article à la rédaction de la Gazette impériale. Un autre rédacteur habilité en décide la publication."
     ],
     [
       "h",
@@ -297,7 +297,7 @@
     ],
     [
       "p",
-      "À la création, le joueur reçoit les trois compétences de son métier et choisit une compétence complémentaire parmi les trois proposées. Il ne peut choisir deux fois la même compétence. Les compétences sont inscrites dans le terminal. Elles ne confèrent pas un bonus sur une discussion réelle ni un pouvoir sur la volonté d’un autre joueur."
+      "À la création, le joueur reçoit les trois compétences de son métier et choisit une compétence complémentaire parmi les trois proposées. Il ne peut choisir deux fois la même compétence. Les compétences sont inscrites dans le terminal. Elles ne confèrent pas un bonus sur une discussion réelle ni un pouvoir sur la volonté d’un autre joueur. Une compétence acquise vous ouvre aussi les pages de l’Encyclopédie qui lui sont consacrées. Vous pouvez y proposer un article. Une autre plume habilitée doit le relire avant sa publication."
     ],
     [
       "p",
@@ -385,7 +385,7 @@
     ],
     [
       "p",
-      "Ingénierie : proposer un projet technique, restaurer une installation de jeu ou contribuer à une recherche. Atelier : réaliser une commande de production ou de réparation reconnue, à condition de disposer des ressources et des droits requis. Les simulations n’impliquent aucune manipulation réelle d’un équipement dangereux. Avec Mon Nexus V1, Atelier permet de réparer une armure conventionnelle qualifiée : deux minutes par point et un point d’Aura du réparateur, consommé à l’achèvement accepté de l’intervention. Le propriétaire peut rembourser le service par un transfert distinct. Le bouclier nobiliaire ne se répare pas en restaurant les points d’armure."
+      "Ingénierie : proposer un projet technique, restaurer une installation de jeu ou contribuer à une recherche. Atelier : réaliser une commande de production ou de réparation reconnue, à condition de disposer des ressources et des droits requis. Les simulations n’impliquent aucune manipulation réelle d’un équipement dangereux. Avec Mon Nexus, Atelier permet de réparer une armure conventionnelle qualifiée : deux minutes par point et un point d’Aura du réparateur, consommé à l’achèvement accepté de l’intervention. Le propriétaire peut rembourser le service par un transfert distinct. Le bouclier nobiliaire ne se répare pas en restaurant les points d’armure."
     ],
     [
       "p",
@@ -425,7 +425,7 @@
     ],
     [
       "p",
-      "Exemple pratique : Un Lord vous mandate pour une armée. Préparez un ordre Défendre, un soutien ou un assaut autorisé, ses coûts et ses replis ; la compétence ne crée ni force supplémentaire ni droit d’expansion."
+      "Exemple pratique : Un Baron vous mandate pour une armée. Préparez un ordre Défendre, un soutien ou un assaut autorisé, ses coûts et ses replis ; la compétence ne crée ni force supplémentaire ni droit d’expansion."
     ],
     [
       "h",
@@ -433,7 +433,7 @@
     ],
     [
       "p",
-      "Premiers soins : stabiliser une blessure fictive selon la procédure de jeu. Médecine : traiter les états médicaux fictifs autorisés et établir les rapports correspondants. En cas de blessure réelle, la simulation cesse immédiatement ; le joueur sollicite l’organisation et les secours appropriés. Avec Mon Nexus V1, les Premiers soins demandent une minute et stabilisent gratuitement le blessé sans restaurer de PV ni interrompre la stase. Médecine demande deux minutes par PV restauré et consomme un point d’Aura du soignant par PV. À zéro PV, stabiliser puis restaurer au moins un PV avant l’expiration. Le bénéficiaire accepte le soin et en confirme l’achèvement ; le soignant peut négocier un remboursement distinct en crédits ou en Aura. Un médecin conscient peut se soigner lui-même. Aucun kit médical obligatoire dans ce barème initial. Les blessures scénarisées et soins spéciaux demeurent soumis à leurs propres procédures."
+      "Premiers soins : stabiliser une blessure fictive selon la procédure de jeu. Médecine : traiter les états médicaux fictifs autorisés et établir les rapports correspondants. En cas de blessure réelle, la simulation cesse immédiatement ; le joueur sollicite l’organisation et les secours appropriés. Avec Mon Nexus, les Premiers soins demandent une minute et stabilisent gratuitement le blessé sans restaurer de PV ni interrompre la stase. Médecine demande deux minutes par PV restauré et consomme un point d’Aura du soignant par PV. À zéro PV, stabiliser puis restaurer au moins un PV avant l’expiration. Le bénéficiaire accepte le soin et en confirme l’achèvement ; le soignant peut négocier un remboursement distinct en crédits ou en Aura. Un médecin conscient peut se soigner lui-même. Aucun kit médical obligatoire dans ce barème initial. Les blessures scénarisées et soins spéciaux demeurent soumis à leurs propres procédures."
     ],
     [
       "p",
@@ -517,7 +517,7 @@
     ],
     [
       "p",
-      "Le changement de métier se fait par apprentissage ou reconnaissance d’un parcours cohérent. Il ne donne pas automatiquement toutes les compétences d’un nouveau profil. Les compétences acquises restent sur la fiche, mais les droits associés à une fonction peuvent cesser lorsque cette fonction prend fin."
+      "Avant de changer de métier, ouvrez Carrière, puis votre parcours. Sous « Métier actuel », dépliez « Préparer une reconversion ». Le registre indique les trois compétences initiales du métier convoité et celles qu’il vous reste à acquérir. Dès que vous réunissez les trois, vous pouvez enregistrer votre nouveau métier. La compétence complémentaire reste facultative pour ce changement. Votre métier d’origine, vos savoirs et vos dossiers demeurent inscrits. Un mandat conserve ses propres conditions."
     ],
     [
       "h",
@@ -801,7 +801,7 @@
     ],
     [
       "p",
-      "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+      "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Baron/Baronne, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
     ],
     [
       "p",

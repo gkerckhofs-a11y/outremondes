@@ -17,7 +17,7 @@
   ],
   [
    "p",
-   "Vous pouvez incarner un noble de lignage reconnu (y compris une adoption ou admission reconnue), un noble titré ou un noble de mérite après adoubement ou, exceptionnellement, anoblissement impérial reconnu. Les trois formes donnent le privilège de la lame et du bouclier nobiliaire ordinaire, indépendamment du métier et du mode Expansion. Un membre de la suite n’est pas automatiquement noble ; un conjoint doit être admis au lignage par acte reconnu. À la création, proposez votre position : membre du lignage, membre de la suite ou noble extérieur. Lors de la fondation, le lignage fondateur et ses membres sont reconnus explicitement ; le Lord reçoit également le motif titré. Un noble extérieur peut servir une autre Maison sans perdre son lignage d’origine. Aucun quota de nobles ne s’applique, mais une prétention doit être vérifiée et les liens consentis. L’anoblissement impérial de mérite ne donne ni titre féodal ni aptitude chevaleresque. Le port est symbolique et facultatif, et ne crée ni titre, ni voix, ni force. Voir le Cérémonial des six Maisons pour les prédicats et duels d’honneur. À l’ouverture de Mon Nexus V1, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie."
+   "Vous pouvez incarner un noble de lignage reconnu (y compris une adoption ou admission reconnue), un noble titré ou un noble de mérite après adoubement ou, exceptionnellement, anoblissement impérial reconnu. Les trois formes donnent le privilège de la lame et du bouclier nobiliaire ordinaire, indépendamment du métier et du mode Expansion. Un membre de la suite n’est pas automatiquement noble ; un conjoint doit être admis au lignage par acte reconnu. À la création, proposez votre position : membre du lignage, membre de la suite ou noble extérieur. Lors de la fondation, le lignage fondateur et ses membres sont reconnus explicitement ; le chef de Maison reçoit également le motif titré. Un noble extérieur peut servir une autre Maison sans perdre son lignage d’origine. Aucun quota de nobles ne s’applique, mais une prétention doit être vérifiée et les liens consentis. L’anoblissement impérial de mérite ne donne ni titre féodal ni aptitude chevaleresque. Le port est symbolique et facultatif, et ne crée ni titre, ni voix, ni force. Voir le Cérémonial des six Maisons pour les prédicats et duels d’honneur. À l’ouverture de Mon Nexus, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie."
   ],
   [
    "h",
@@ -65,7 +65,7 @@
   ],
   [
    "p",
-   "Vous venez en groupe ? Choisissez une Maison ducale et découvrez les mondes disponibles sous sa bannière. Le fondateur réserve celui dont le profil et les traditions conviennent au groupe. Composez ensuite le blason, nommez votre Maison et préparez son lignage avec au moins cinq compagnons distincts et vérifiés. Une fois les fiches prêtes et l’hommage accepté, la régie peut investir la Maison sur le monde choisi. La personne qui fonde la Maison devient Lord ou Lady, selon sa forme d’adresse. Si la bannière est saturée, le groupe peut attendre ou consentir à un accueil protégé."
+   "Vous venez en groupe ? Choisissez une Maison ducale et découvrez les mondes disponibles sous sa bannière. Le fondateur réserve celui dont le profil et les traditions conviennent au groupe. Composez ensuite le blason, nommez votre Maison et préparez son lignage avec au moins cinq compagnons distincts et vérifiés. Une fois les fiches prêtes et l’hommage accepté, la régie peut investir la Maison sur le monde choisi. La personne qui fonde la Maison devient Baron ou Baronne, selon sa forme d’adresse. Si la bannière est saturée, le groupe peut attendre ou consentir à un accueil protégé."
   ],
   [
    "p",
@@ -129,7 +129,7 @@
   ],
   [
    "p",
-   "Après reconnaissance de votre Maison et validation de la fiche, ouvrez le Nexus depuis votre terminal. Le personnage commence avec 3 sceaux rouges d’honneur, 3 points de prestige, 3 crédits personnels et ses quatre compétences validées. Les biens de votre Maison et les fonds d’une guilde ne sont pas vos biens personnels. Mon Nexus V1 devient le tableau de bord personnel : PV, protection, Aura, crédits, équipement, possessions, métier, compétences, actions disponibles et accès à l’Oracle. L’identité et le portrait restent modifiables depuis les paramètres. Mon Nexus V1 permet de présenter ou scanner un QR de personnage, d’identifier le destinataire et de virer volontairement une somme entière positive de crédits ou d’Aura sur les registres existants, sans frais de transfert. Une demande de paiement distincte peut être acceptée ou refusée ; elle expire après vingt-quatre heures et ne prélève rien sans confirmation du payeur. Les soldes et réservations restent contrôlés par le serveur. Le QR n’est ni un mandat, ni un moyen d’accéder aux informations privées du personnage."
+   "Après reconnaissance de votre Maison et validation de la fiche, ouvrez le Nexus depuis votre terminal. Le personnage commence avec 3 sceaux rouges d’honneur, 3 points de prestige, 3 crédits personnels et ses quatre compétences validées. Les biens de votre Maison et les fonds d’une guilde ne sont pas vos biens personnels. Dans Mon Nexus, ouvrez « Ma position ». Si votre premier monde reste à choisir, établissez-y votre présence une seule fois. Pour rejoindre un autre monde, ouvrez « Voyager ». Sur la carte, choisissez votre destination et comparez la durée et les crédits demandés. Le devis est gratuit. Seule votre confirmation réserve les crédits et donne le départ. « Mes billets » garde la trace de vos traversées. De retour dans Mon Nexus, vous retrouverez votre destination et l’heure prévue, puis votre nouveau monde une fois l’arrivée enregistrée. Votre QR personnel sert à vous identifier auprès d’un autre personnage. Il ne lui donne aucun pouvoir sur votre bourse."
   ],
   [
    "h",
@@ -169,7 +169,7 @@
   ],
   [
    "p",
-   "Un courtisan peut inviter deux familles à une audience. Un négociant propose un lot de marchandises. Un ménestrel recueille les témoignages d’une querelle et rédige une complainte. Un écuyer demande à servir un maître. Un explorateur cherche un mécène. Un Lord soumet un projet à son Conseil. Ce sont des actions de jeu à part entière, même sans confrontation militaire."
+   "Un courtisan peut inviter deux familles à une audience. Un négociant propose un lot de marchandises. Un ménestrel recueille les témoignages d’une querelle et rédige une complainte. Un écuyer demande à servir un maître. Un explorateur cherche un mécène. Un Baron soumet un projet à son Conseil. Ce sont des actions de jeu à part entière, même sans confrontation militaire."
   ],
   [
    "p",
@@ -313,7 +313,7 @@
   ],
   [
    "p",
-   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Baron/Baronne, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ],
   [
    "p",

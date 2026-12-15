@@ -225,7 +225,7 @@
   ],
   [
    "p",
-   "Celui ou celle qui rassemble cinq compagnons distincts et consentants peut demander la reconnaissance de sa Maison et la dignité de Lord. Le fondateur dépose auprès des hérauts son nom, ses armes, sa devise, l’identité de ses compagnons et l’acte de protection de l’une des grandes Maisons ducales. Celui qui se présente sans compagnie cherche d’abord l’accueil d’une Maison reconnue."
+   "Celui ou celle qui rassemble cinq compagnons distincts et consentants peut demander la reconnaissance de sa Maison et la dignité de Baron ou de Baronne. Le fondateur dépose auprès des hérauts son nom, ses armes, sa devise, l’identité de ses compagnons et l’acte de protection de l’une des grandes Maisons ducales. Celui qui se présente sans compagnie cherche d’abord l’accueil d’une Maison reconnue."
   ],
   [
    "h",
@@ -233,7 +233,7 @@
   ],
   [
    "p",
-   "Toute Maison nouvelle commence sous la protection d’une grande Maison ducale reconnue. Le protecteur et le Lord établissent leurs engagements réciproques. L’hommage initial n’interdit pas une élévation ultérieure, un changement d’allégeance dûment reconnu ou une émancipation négociée."
+   "Toute Maison nouvelle commence sous la protection d’une grande Maison ducale reconnue. Le protecteur et le chef de Maison établissent leurs engagements réciproques. L’hommage initial n’interdit pas une élévation ultérieure, un changement d’allégeance dûment reconnu ou une émancipation négociée."
   ],
   [
    "h",
@@ -241,7 +241,7 @@
   ],
   [
    "p",
-   "Le Lord ou la Lady est à la tête d’une Maison reconnue. Celui qui reçoit l’allégeance directe d’au moins trois Lords peut prétendre à la dignité de Baron. Celui qui reçoit l’allégeance directe d’au moins deux Barons peut prétendre à la dignité de Comte électeur. Celui qui reçoit l’allégeance directe d’au moins deux Comtes électeurs peut prétendre à la dignité de Duc. Les anciennes Maisons ducales reconnues lors de la Concorde conservent leurs dignités historiques selon leurs actes. La noblesse se reconnaît sous trois formes cumulables : de lignage, par filiation, adoption ou admission reconnue dans une lignée noble ; titrée, par une dignité féodale reconnue ; de mérite, personnelle et non héréditaire, notamment par adoubement. Les trois confèrent le privilège de la lame et du bouclier nobiliaire. Nul ne reçoit pour cela seul un fief, une voix supplémentaire ou un mandat. L’appartenance à la suite ne vaut pas admission dans le lignage. Les hérauts constatent, lors de la reconnaissance d’une Maison et des admissions ultérieures, les membres reconnus de son lignage noble ; aucune limite de nombre ne découle du rang de la Maison. Le souverain peut conférer à titre exceptionnel la noblesse personnelle de mérite pour services rendus à l’Imperium, par acte motivé reconnu au registre. L’anoblissement ne confère de lui-même ni dignité féodale, ni fief, ni mandat, ni aptitude sacrée ; il ne se transmet pas par le seul fait de la descendance. La cérémonie en proclame l’acte, elle ne le remplace pas. Le privilège de noblesse n’implique aucune attribution automatique de bouclier : sa détention doit être établie."
+   "La reconnaissance d’une Maison confère à son chef la dignité de Baron ou de Baronne. Deux Maisons vassales directes au moins confèrent la dignité de Comte électeur ou de Comtesse électrice. Pour accéder à la dignité de Duc ou de Duchesse, une Maison doit être indépendante et recevoir l’hommage direct d’au moins trois Maisons de rang électoral. Les anciennes Maisons ducales reconnues lors de la Concorde conservent leurs dignités historiques selon leurs actes. La noblesse se reconnaît sous trois formes cumulables : de lignage, par filiation, adoption ou admission reconnue dans une lignée noble ; titrée, par une dignité féodale reconnue ; de mérite, personnelle et non héréditaire, notamment par adoubement. Les trois confèrent le privilège de la lame et du bouclier nobiliaire. Nul ne reçoit pour cela seul un fief, une voix supplémentaire ou un mandat. L’appartenance à la suite ne vaut pas admission dans le lignage. Les hérauts constatent, lors de la reconnaissance d’une Maison et des admissions ultérieures, les membres reconnus de son lignage noble ; aucune limite de nombre ne découle du rang de la Maison. Le souverain peut conférer à titre exceptionnel la noblesse personnelle de mérite pour services rendus à l’Imperium, par acte motivé reconnu au registre. L’anoblissement ne confère de lui-même ni dignité féodale, ni fief, ni mandat, ni aptitude sacrée ; il ne se transmet pas par le seul fait de la descendance. La cérémonie en proclame l’acte, elle ne le remplace pas. Le privilège de noblesse n’implique aucune attribution automatique de bouclier : sa détention doit être établie."
   ],
   [
    "h",
@@ -1033,11 +1033,11 @@
   ],
   [
    "p",
-   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+   "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Baron/Baronne, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ],
   [
    "p",
-   "Principe d’interprétation de la Charte — Les formes Lord/Lady, Baron/Baronne, Comte/Comtesse électrice lorsque la qualité électorale est reconnue, Duc/Duchesse et Empereur/Impératrice désignent le même rang et les mêmes droits et obligations. Les conditions d’hommage, d’investiture, d’éligibilité, de vote et de succession sont identiques quel que soit le genre. La Chambre des Lords conserve son nom institutionnel et accueille les représentantes comme les représentants dûment mandatés."
+   "Principe d’interprétation de la Charte — Les formes Baron/Baronne, Comte/Comtesse électrice lorsque la qualité électorale est reconnue, Duc/Duchesse et Empereur/Impératrice désignent le même rang et les mêmes droits et obligations. Les conditions d’hommage, d’investiture, d’éligibilité, de vote et de succession sont identiques quel que soit le genre. La Chambre des Lords conserve son nom institutionnel et accueille les représentantes comme les représentants dûment mandatés."
   ]
  ]
 }
