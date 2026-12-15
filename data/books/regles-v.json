@@ -17,7 +17,7 @@
   ],
   [
    "p",
-   "Le bouclier nobiliaire et la lame ordinaire sont des privilèges de statut, sans effet sur le nombre d’unités ou leur force sur la carte. Seul un chevalier reconnu avec garde de la lame sacrée, armure et communion active peut prétendre au +1 de champion selon les règles 26, 67 et 113, dans les plafonds existants. Un noble titré ou de lignage n’est pas un champion du seul fait de son équipement. Un duel d’honneur n’entraîne aucun changement de titre, unité, contrôle ou fief hors acte ou mission reconnue. À l’ouverture de Mon Nexus V1, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie. Le bouclier rare est un équipement personnel : aucune modification des légions, flottes et bonus de champion."
+   "Le bouclier nobiliaire et la lame ordinaire sont des privilèges de statut, sans effet sur le nombre d’unités ou leur force sur la carte. Seul un chevalier reconnu avec garde de la lame sacrée, armure et communion active peut prétendre au +1 de champion selon les règles 26, 67 et 113, dans les plafonds existants. Un noble titré ou de lignage n’est pas un champion du seul fait de son équipement. Un duel d’honneur n’entraîne aucun changement de titre, unité, contrôle ou fief hors acte ou mission reconnue. À l’ouverture de Mon Nexus, le privilège nobiliaire autorise l’usage mais ne confère pas l’objet : le bouclier doit être une possession rare identifiée, détenue et qualifiée par la Régie. Son acquisition n’est pas encore définie. Le bouclier rare est un équipement personnel : aucune modification des légions, flottes et bonus de champion."
   ],
   [
    "h",
@@ -137,7 +137,7 @@
   ],
   [
    "p",
-   "Le Lord peut désigner un officier et un suppléant pour chacun des groupes dans les limites des mandats collectifs. La dernière version validée par une personne habilitée avant la clôture fait foi ; l’historique identifie les modifications. Sans ordre transmis, le groupe exécute Tenir, sous réserve de son entretien. Un ordre permanent Tenir ou Défendre peut être enregistré."
+   "Le chef de Maison peut désigner un officier et un suppléant pour chacun des groupes dans les limites des mandats collectifs. La dernière version validée par une personne habilitée avant la clôture fait foi ; l’historique identifie les modifications. Sans ordre transmis, le groupe exécute Tenir, sous réserve de son entretien. Un ordre permanent Tenir ou Défendre peut être enregistré."
   ],
   [
    "h",
@@ -533,11 +533,11 @@
   ],
   [
    "p",
-   "Le Lord d’un fief de Teras dispose d’une armée de 3 légions et propose une attaque sur Meros. Il obtient la promesse de deux soutiens terrestres de 2 légions chacun, stationnés sur Ilyne et Ronce, dans le système de la cible. Il affecte un chevalier reconnu à son armée. Le défenseur de Meros possède 3 légions, a ordonné Défendre et dispose d’une fortification active."
+   "Le chef de Maison d’un fief de Teras dispose d’une armée de 3 légions et propose une attaque sur Meros. Il obtient la promesse de deux soutiens terrestres de 2 légions chacun, stationnés sur Ilyne et Ronce, dans le système de la cible. Il affecte un chevalier reconnu à son armée. Le défenseur de Meros possède 3 légions, a ordonné Défendre et dispose d’une fortification active."
   ],
   [
    "p",
-   "Si le Lord a choisi le mode Expansion, le service de passage des Passeurs et les droits territoriaux nécessaires, et si les deux soutiens sont valides et non retenus, sa force vaut 3 + 2 + 2 + 1 = 8. Si Meros constitue un fief ordinaire de son défenseur, la défense vaut 3 + 1 + 1 = 5. L’attaque gagne avec trois points d’écart ; le défenseur perd une légion et replie ses deux survivantes si possible. L’attaquant ne perd aucune légion et occupe Meros sans en devenir automatiquement le titulaire. Si Meros est le fief ancestral du défenseur, sa force vaut 6 ; l’attaque gagne encore avec deux points d’écart. Les deux soutiens peuvent provenir de Maisons en conservation, chacune dans sa limite d’un soutien offensif par cycle."
+   "Si le chef de Maison a choisi le mode Expansion, le service de passage des Passeurs et les droits territoriaux nécessaires, et si les deux soutiens sont valides et non retenus, sa force vaut 3 + 2 + 2 + 1 = 8. Si Meros constitue un fief ordinaire de son défenseur, la défense vaut 3 + 1 + 1 = 5. L’attaque gagne avec trois points d’écart ; le défenseur perd une légion et replie ses deux survivantes si possible. L’attaquant ne perd aucune légion et occupe Meros sans en devenir automatiquement le titulaire. Si Meros est le fief ancestral du défenseur, sa force vaut 6 ; l’attaque gagne encore avec deux points d’écart. Les deux soutiens peuvent provenir de Maisons en conservation, chacune dans sa limite d’un soutien offensif par cycle."
   ],
   [
    "p",
@@ -589,7 +589,7 @@
   ],
   [
    "p",
-   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+   "Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Baron/Baronne, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
   ]
  ]
 }

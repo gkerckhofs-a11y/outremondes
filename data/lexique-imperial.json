@@ -76,7 +76,7 @@
       "Conseil familial"
     ],
     "short": "assemblée des membres de la Maison",
-    "definition": "Le Lord ou la Lady préside. Les membres proposent des décisions et prennent part au vote selon les droits reconnus.",
+    "definition": "Le chef de Maison préside. Les membres proposent des décisions et prennent part au vote selon les droits reconnus.",
     "rules": [
       103
     ]
@@ -91,8 +91,8 @@
       "Ladies",
       "Lord/Lady"
     ],
-    "short": "personne qui dirige une Maison reconnue",
-    "definition": "Lord et Lady désignent le même rang. La personne qui le détient préside le Conseil de sa Maison.",
+    "short": "ancienne appellation du chef de Maison",
+    "definition": "Ces appellations subsistent dans les archives. Le premier rang est celui de Baron ou de Baronne. La Chambre des Lords conserve son nom.",
     "rules": [
       17,
       103
@@ -108,8 +108,8 @@
       "Baronnes",
       "Baron/Baronne"
     ],
-    "short": "rang féodal au-dessus de Lord ou Lady",
-    "definition": "Il faut réunir les serments directs d’au moins trois Lords ou Ladies reconnus pour accéder à ce rang.",
+    "short": "première dignité féodale",
+    "definition": "À la reconnaissance de sa Maison, son fondateur devient Baron ou Baronne.",
     "rules": [
       17
     ]
@@ -124,7 +124,7 @@
       "Comtesses électrices"
     ],
     "short": "rang qui donne voix à l’élection impériale",
-    "definition": "Ce rang suppose au moins deux serments directs de barons ou baronnes reconnus.",
+    "definition": "Il faut compter au moins deux Maisons reconnues parmi ses vassales directes.",
     "rules": [
       17
     ]
@@ -140,7 +140,7 @@
       "Duc/Duchesse"
     ],
     "short": "plus haut rang féodal sous la couronne",
-    "definition": "Il faut réunir les serments directs d’au moins deux comtes électeurs ou comtesses électrices reconnus pour demander ce rang.",
+    "definition": "Les six Maisons fondatrices conservent leur rang. Pour accéder à cette dignité, une autre Maison doit être indépendante et compter au moins trois vassaux directs de rang électoral.",
     "rules": [
       17
     ]

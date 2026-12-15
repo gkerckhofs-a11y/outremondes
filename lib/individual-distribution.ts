@@ -151,7 +151,7 @@ async function draftPayments(db: Db, id: string) {
 }
 
 async function changeDelegate(db: Db, a: Actor, scope: OfficeHolder, f: Fields) {
-  requireThat(scope.role === 'titulaire', 'mandat', 'Le Lord ou la Lady de la Maison doit décider de cette délégation.')
+  requireThat(scope.role === 'titulaire', 'mandat', 'Le chef de Maison doit décider de cette délégation.')
   const person = uuid(f.personne)
   const reason = field(f, 'motif', 500)
   if (f.operation === 'révoquer') {
@@ -243,7 +243,7 @@ export async function distributionAction(db: Db, a: Actor, f: Fields) {
   requireThat(requestedCycle > 0, 'cycle', 'Choisissez un cycle courant.')
   const { cycle } = await requireIndividualModule(db, 'distribution', requestedCycle)
   const scope = await holder(db, a)
-  requireThat(scope, 'mandat', 'La distribution revient au Lord, à la Lady ou à l’Argentier mandaté de la Maison.')
+  requireThat(scope, 'mandat', 'La distribution revient au chef de Maison ou à l’Argentier mandaté de la Maison.')
   if (f.operation === 'déléguer' || f.operation === 'révoquer') return changeDelegate(db, a, scope, f)
   if (f.operation === 'retirer-modèle') {
     const template = await currentTemplate(db, scope.house, f)

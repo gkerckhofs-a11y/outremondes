@@ -117,7 +117,7 @@ export const skillExample: Record<string, string> = {
   PROTECTION:
     'Convenez avec votre mandant de la personne ou du bien à protéger et préparez le compte rendu de l’escorte.',
   COMMANDEMENT:
-    'Sur mandat de votre Lord ou Lady, préparez un ordre de défense pour le prochain cycle.',
+    'Sur mandat de votre chef de Maison, préparez un ordre de défense pour le prochain cycle.',
   PREMIERS_SOINS:
     'Au cours d’une mission, jouez la stabilisation prévue sur la fiche d’un personnage blessé.',
   MEDECINE:

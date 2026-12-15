@@ -69,7 +69,7 @@
     ],
     [
       "p",
-      "Enfin, un seuil désigne la grande porte qui donne accès à un système. Un monde sans porte propre peut être accessible depuis le seuil commun par une traversée locale en vaisseau. Ainsi un Lord peut tenir une planète et relever d’un suzerain qui possède un autre monde dans le même système ; il peut également devoir emprunter plusieurs portes pour rejoindre la cour de son protecteur."
+      "Enfin, un seuil désigne la grande porte qui donne accès à un système. Un monde sans porte propre peut être accessible depuis le seuil commun par une traversée locale en vaisseau. Ainsi un Baron peut tenir une planète et relever d’un suzerain qui possède un autre monde dans le même système ; il peut également devoir emprunter plusieurs portes pour rejoindre la cour de son protecteur."
     ],
     [
       "h",
@@ -97,7 +97,7 @@
     ],
     [
       "p",
-      "Les portes ne relient pas directement tous les systèmes entre eux. Chaque seuil donne accès à un ensemble limité de correspondances attestées. Pour atteindre un système éloigné dans le réseau, un navire doit donc parfois traverser plusieurs portes successives. Il peut faire escale dans les installations orbitales, négocier un passage, acquérir les réserves nécessaires ou patienter jusqu’à ce qu’une liaison soit de nouveau disponible. Une escale dans un système n’impose pas nécessairement de descendre sur sa planète principale."
+      "Les portes ne relient pas directement tous les systèmes entre eux. Chaque seuil donne accès à un ensemble limité de correspondances attestées. Pour atteindre un système éloigné dans le réseau, un navire doit donc parfois traverser plusieurs portes successives. Il peut faire escale dans les installations orbitales, négocier un passage, acquérir les réserves nécessaires ou patienter jusqu’à ce qu’une liaison soit de nouveau disponible. Une escale dans un système n’impose pas nécessairement de descendre sur sa planète principale. Les Passeurs distinguent le voyage local de la traversée entre deux systèmes. Dans les Marches, il arrive que le nom d’un monde figure déjà sur les cartes tandis que les pilotes attendent encore l’homologation d’une voie. Un avis de passage permet de convenir du voyage. Chaque voyageur doit ensuite confirmer son propre billet."
     ],
     [
       "p",
@@ -141,7 +141,7 @@
     ],
     [
       "p",
-      "Le relevé ci-dessous présente les neuf systèmes dont les routes principales sont inscrites dans cette édition des archives. Il ne recense ni toutes les stations connues, ni tous les astres sans établissement, ni les correspondances dont les relevés demeurent secrets ou contestés. Les indications de proximité désignent uniquement la facilité de passage à travers le réseau."
+      "Sur la carte que me légua mon maître, neuf cercles entouraient les noms de vingt-cinq mondes. J’ai rouvert son écrin pour y ranger le relevé des Marches. Trois noms se sont ajoutés au registre des systèmes : Arven, Cyane et Isambre. Voici les voies que les Passeurs ont reconnues à l’ouverture des Marches."
     ],
     [
       "h",
@@ -157,35 +157,35 @@
     ],
     [
       "p",
-      "Veyr — Solance, Teras, Kareth."
+      "Veyr — Solance, Teras, Kareth, Arven."
     ],
     [
       "p",
-      "Halys — Solance, Meros, Kareth."
+      "Halys — Solance, Meros, Kareth, Cyane."
     ],
     [
       "p",
-      "Astréa — Solance, Orvane."
+      "Astréa — Solance, Orvane, Cyane."
     ],
     [
       "p",
-      "Kareth — Veyr, Halys, Orvane."
+      "Kareth — Veyr, Halys, Orvane, Isambre."
     ],
     [
       "p",
-      "Orvane — Astréa, Kareth, Neris."
+      "Orvane — Astréa, Kareth, Neris, Isambre."
     ],
     [
       "p",
-      "Teras — Meros, Veyr."
+      "Teras — Meros, Veyr, Arven."
     ],
     [
       "p",
-      "Neris — Orvane."
+      "Neris — Orvane, Isambre."
     ],
     [
       "p",
-      "Ces douze liaisons sont réciproques dans le relevé des correspondances reconnues. Elles n’établissent ni une distance entre les soleils, ni une garantie permanente d’ouverture. Les droits, les réserves et les conditions propres à chaque traversée doivent être vérifiés avant le départ."
+      "Arven relie Teras à Veyr, Cyane ouvre une voie entre Halys et Astréa, et les arches d’Isambre donnent sur Kareth, Orvane et Neris. Les dix-neuf liaisons de ce relevé se parcourent dans les deux sens. Avant d’embarquer, consultez la carte des Passeurs pour connaître les voies ouvertes au jour du départ."
     ],
     [
       "h",
@@ -209,7 +209,7 @@
     ],
     [
       "p",
-      "Kareth et Astréa offrent deux voies distinctes vers Orvane. Au-delà, le seuil de Neris constitue à ce jour la seule correspondance attestée de ce système frontalier. Sa dépendance envers Orvane ne signifie pas que son titre appartienne à la Maison Ordan. De nouveaux passages pourraient modifier radicalement la position de Neris dans les cartes de l’Imperium."
+      "De Kareth, deux routes de même longueur conduisent à Neris. L’une fait escale à Orvane, l’autre à Isambre. Un diplomate y verra deux occasions de solliciter une audience. Un négociant, deux marchés où proposer sa cargaison."
     ],
     [
       "p",
@@ -277,7 +277,7 @@
     ],
     [
       "p",
-      "Maison ducale : Varkhan. Correspondances : Solance, Teras, Kareth."
+      "Maison ducale : Varkhan. Correspondances : Solance, Teras, Kareth, Arven."
     ],
     [
       "p",
@@ -317,7 +317,7 @@
     ],
     [
       "p",
-      "Maison ducale : Sereïm. Correspondances : Solance, Meros, Kareth."
+      "Maison ducale : Sereïm. Correspondances : Solance, Meros, Kareth, Cyane."
     ],
     [
       "p",
@@ -357,7 +357,7 @@
     ],
     [
       "p",
-      "Maison ducale : Aelys. Correspondances : Solance, Orvane."
+      "Maison ducale : Aelys. Correspondances : Solance, Orvane, Cyane."
     ],
     [
       "p",
@@ -397,7 +397,7 @@
     ],
     [
       "p",
-      "Maison ducale : Kryos. Correspondances : Veyr, Halys, Orvane."
+      "Maison ducale : Kryos. Correspondances : Veyr, Halys, Orvane, Isambre."
     ],
     [
       "p",
@@ -437,7 +437,7 @@
     ],
     [
       "p",
-      "Maison ducale : Ordan. Correspondances : Astréa, Kareth, Neris."
+      "Maison ducale : Ordan. Correspondances : Astréa, Kareth, Neris, Isambre."
     ],
     [
       "p",
@@ -513,7 +513,7 @@
     ],
     [
       "p",
-      "Statut : revendications concurrentes. Correspondances : Meros, Veyr."
+      "Statut : revendications concurrentes. Correspondances : Meros, Veyr, Arven."
     ],
     [
       "p",
@@ -541,15 +541,15 @@
     ],
     [
       "h",
-      "Neris — La frontière à une seule porte"
+      "Neris — Les deux routes du retour"
     ],
     [
       "p",
-      "Statut : système des confins, dont les terres ne sont pas toutes investies. Correspondance attestée : Orvane."
+      "Statut : système des confins, dont les terres ne sont pas toutes investies. Correspondances : Orvane, Isambre."
     ],
     [
       "p",
-      "La réouverture de la route de Neris figure parmi les découvertes associées au réveil des confins. À ce jour, l’accès reconnu passe par Orvane. Il en résulte une dépendance commerciale que les seigneurs d’Ordan souhaitent organiser et dont les habitants de Neris entendent négocier les conditions. La découverte d’une seconde correspondance transformerait cette situation."
+      "Longtemps, les capitaines qui rentraient de Neris apportèrent leurs nouvelles à Orvane. Depuis l’ouverture des Marches, les mêmes dépêches peuvent gagner Kareth par Isambre. À qui confier le premier exemplaire d’un traité ? Voilà une question que les gens de Neris peuvent enfin poser à deux voisins."
     ],
     [
       "p",
@@ -589,7 +589,7 @@
     ],
     [
       "p",
-      "Les ports du ciel sont des lieux d’échange, de réparation, de dépôt et de rencontre. Certains relèvent des droits d’une planète-fief, d’autres sont administrés en vertu d’accords communs. Une station n’est pas à elle seule une planète ni un titre de Lord. Son administration peut néanmoins être confiée à une famille, une compagnie ou une corporation."
+      "Les ports du ciel sont des lieux d’échange, de réparation, de dépôt et de rencontre. Certains relèvent des droits d’une planète-fief, d’autres sont administrés en vertu d’accords communs. Une station n’est pas à elle seule une planète ni un titre de Baron ou de Baronne. Son administration peut néanmoins être confiée à une famille, une compagnie ou une corporation."
     ],
     [
       "h",
@@ -637,11 +637,11 @@
     ],
     [
       "p",
-      "Les grandes Maisons possèdent leurs domaines historiques. Les Lords nouvellement reconnus sollicitent la protection de l’une des six Maisons ducales. Ils peuvent recevoir un droit d’établissement ou se voir proposer l’investiture d’une planète, selon les disponibilités et les engagements reconnus. Le seul fait de réunir des compagnons et de fonder une Maison ne suffit pas à déposséder le titulaire légitime d’un monde."
+      "Les grandes Maisons possèdent leurs domaines historiques. Les Barons nouvellement reconnus sollicitent la protection de l’une des six Maisons ducales. Ils peuvent recevoir un droit d’établissement ou se voir proposer l’investiture d’une planète, selon les disponibilités et les engagements reconnus. Le seul fait de réunir des compagnons et de fonder une Maison ne suffit pas à déposséder le titulaire légitime d’un monde."
     ],
     [
       "p",
-      "Les accords peuvent préciser la part de production due au suzerain, les services attendus, les protections garanties, les ressources nécessaires au développement et les conditions du passage. Un Lord peut un jour devenir Baron, puis Comte électeur et Duc par les allégeances que d’autres seigneurs lui consentent. Le registre de ses dignités et celui de ses mondes ne se confondent pas : posséder une planète ne suffit pas à obtenir le droit de commander d’autres Lords."
+      "Un hommage se négocie jusque dans le détail des convois. Quelle part des récoltes quittera les greniers ? Qui paiera les Passeurs ? De quelle aide pourra-t-on se réclamer aux jours de disette ? Les hérauts consignent ces engagements. La dignité du suzerain dépend des Maisons qui lui ont prêté serment, quel que soit le nombre de mondes inscrits à son domaine."
     ],
     [
       "h",
@@ -761,7 +761,7 @@
     ],
     [
       "p",
-      "Vingt-cinq mondes nommés dans neuf systèmes ; douze correspondances interstellaires attestées dans ce relevé. Les autres corps célestes, stations et installations ne sont pas inclus dans ce compte. Les registres seront complétés lorsque de nouveaux mondes et de nouveaux titres seront reconnus."
+      "Au jour de l’ouverture des Marches, les hérauts ont porté au registre public soixante-treize mondes, douze systèmes et dix-neuf liaisons. Les découvertes à venir trouveront leur place dans l’Atlas impérial. Pour savoir si l’on peut déjà rejoindre un monde, cherchez la voie homologuée sur la carte des Passeurs."
     ],
     [
       "h",
@@ -789,7 +789,7 @@
     ],
     [
       "p",
-      "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Lord/Lady, Baron/Baronne, Comte/Comtesse, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
+      "Terminologie commune — 1er décembre 2026. Le jeu porte le nom Les Complaintes d’Outreciel ; Outreciel désigne l’univers, l’Imperium d’Outreciel l’empire (l’Imperium dans l’usage courant), et les Portes du Ciel les arches orbitales reliant les systèmes (les Portes dans l’usage courant). Les titres se déclinent sans distinction de droits : Baron/Baronne, Comte électeur/Comtesse électrice, Duc/Duchesse, Empereur/Impératrice, Chevalier/Chevalière. Les titres, métiers, charges, fonctions de ban et responsabilités sont accessibles indépendamment du genre du personnage, aux mêmes conditions de reconnaissance, de compétence et de mandat. Les formulations génériques et les noms historiques des institutions (dont la Chambre des Lords) incluent leurs titulaires de tous genres ; les titres des personnages historiques restent ceux de ces personnages."
     ]
   ]
 }
