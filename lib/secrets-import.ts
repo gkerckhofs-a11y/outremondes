@@ -26,11 +26,11 @@ export async function importSecrets(db:Db,a:Actor,raw:string){
   const d=object(value),key=ref(d.ref),world=str(d.world,120),reserve=bool(d.reserve)
   const c=normalizeCoordinates({sector:str(d.sector,4),bearing:str(d.bearing,4),resonance:str(d.resonance,4),orbit:str(d.orbit,2)})
   requireThat(c,'secrets-import','Coordonnées invalides : '+key)
-  const f=await one(db,'SELECT id,system_name FROM fiefs WHERE id=$1',[world])
+  const f=await one(db,'SELECT f.id,coalesce(p.origin,f.system_name) system_name FROM fiefs f LEFT JOIN marches_places p ON p.world=f.id WHERE f.id=$1',[world])
   requireThat(f,'secrets-import','Destination canonique absente : '+key)
-  requireThat(!await one(db,`SELECT 1 FROM secrets_destinations d JOIN fiefs w ON w.id=d.world
-    WHERE d.world=$1 OR d.ref=$2 OR d.resonance=$5 OR (w.system_name=$3 AND (d.sector<>$4 OR d.bearing<>$6 OR d.orbit=$7))
-    OR (w.system_name<>$3 AND d.sector=$4 AND d.bearing=$6)`,[world,key,f.system_name,c.sector,c.resonance,c.bearing,c.orbit]),'secrets-import','Adresse, monde ou référence en conflit : '+key)
+  requireThat(!await one(db,`SELECT 1 FROM secrets_destinations d JOIN fiefs w ON w.id=d.world LEFT JOIN marches_places p ON p.world=w.id
+    WHERE d.world=$1 OR d.ref=$2 OR d.resonance=$5 OR (coalesce(p.origin,w.system_name)=$3 AND (d.sector<>$4 OR d.bearing<>$6 OR d.orbit=$7))
+    OR (coalesce(p.origin,w.system_name)<>$3 AND d.sector=$4 AND d.bearing=$6)`,[world,key,f.system_name,c.sector,c.resonance,c.bearing,c.orbit]),'secrets-import','Adresse, monde ou référence en conflit : '+key)
   await db.query('INSERT INTO secrets_destinations(id,ref,world,sector,bearing,resonance,orbit,reserve) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[randomUUID(),key,world,c.sector,c.bearing,c.resonance,c.orbit,reserve])
  }
  for(const value of array(root.shops??[],50)){

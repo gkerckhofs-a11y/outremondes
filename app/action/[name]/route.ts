@@ -45,6 +45,7 @@ import { corsairAction } from '../../../lib/corsairs'
 import { formationCommission } from '../../../lib/formation-commissions'
 import { workshopAction } from '../../../lib/workshops'
 import { healthAction } from '../../../lib/fictional-health'
+import { attestPassage } from '../../../lib/marches'
 import { navalAction } from '../../../lib/war-orbit'
 import {commerce,commercialStaff} from '../../../lib/pass-actions'
 import {encounterAction} from '../../../lib/encounter-actions'
@@ -440,6 +441,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await workshopAction(db,a,f); break
             case 'santé':
               await healthAction(db,a,f); break
+            case 'homologuer-porte':
+              await attestPassage(db,a,f)
+              msg='La correspondance a été inscrite au registre des Portes.'
+              break
             case 'orbite':
               await navalAction(db, a, f)
               msg = "Opération orbitale enregistrée."

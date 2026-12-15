@@ -157,6 +157,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return (
           <Atlas
             id={id}
+            actor={a}
             systemId={id === 'systemes' ? third : undefined}
             departure={q.depart}
             arrival={q.arrivee}

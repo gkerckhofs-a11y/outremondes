@@ -42,7 +42,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
   const width=compact?400:1000, height=compact?550:530
   const areas=useMemo(()=>systems.filter(s=>s.traced!==false||s.name===region).map(s=>{
     const local=worlds.filter(p=>p.system===s.name)
-    const point=sectorAnchor(s.name,compact,{x:s.hub[0]*width/2490,y:s.hub[1]*height/1650})
+    const point=sectorAnchor(s.name,compact,{x:s.hub[0]*width/2490,y:s.hub[1]*height/1650},s.anchor)
     return {s,point,geo:chartSystem(s.name,local,width,height)}
   }),[systems,worlds,compact,width,height,region])
   const area=areas.find(x=>x.s.name===region)
@@ -87,7 +87,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
         {showStudy && study?.gates.map(([from,to])=>{const a=byName.get(from),b=byName.get(to);return a&&b&&<path className="proposed-lane" key={from+to} d={orbitPath(a.point,b.point,.08)}/>})}
         {tracks}
         {areas.map(({s,point,geo})=>{
-          const number=geo.cells.length, r=compact?(number>5?38:29):(number>5?64:43)
+          const number=geo.cells.length, r=s.anchor?(compact?20:36):compact?(number>5?38:29):(number>5?64:43)
           const sx=2*r/width,sy=1.38*r/height
           const hits=geo.cells.filter(c=>matching.has(c.world.id)).length
           return <g key={s.name} className={'sector-button'+(hits?'':' muted-sector')} role="button" tabIndex={0} aria-label={'Voir le système de '+s.name} onClick={()=>onSystem(s.name)} onKeyDown={e=>onKey(e,()=>onSystem(s.name))}>
@@ -165,7 +165,7 @@ export function StrategicChart({worlds,systems,links,region,selected,matching,sh
 
 export function SystemsMiniMap({systems,links,region,onSystem}:{systems:Board['systems'];links:Board['links'];region:string;onSystem:(s:string)=>void}) {
   const traced=systems.filter(s=>s.traced!==false)
-  const points=new Map(traced.map(s=>[s.name,sectorAnchor(s.name,false,{x:s.hub[0]*1000/2490,y:s.hub[1]*530/1650})]))
+  const points=new Map(traced.map(s=>[s.name,sectorAnchor(s.name,false,{x:s.hub[0]*1000/2490,y:s.hub[1]*530/1650},s.anchor)]))
   return <svg viewBox="0 0 1000 530" role="group" aria-label="Choisir un système sur la minicarte">
     {links.map(l=>{const a=points.get(l.a)!,b=points.get(l.b)!;return <path key={l.a+l.b} d={orbitPath(a,b,.08)} fill="none" stroke="#738895" strokeWidth="6"/>})}
     {traced.map(s=>{const p=points.get(s.name)!;return <g key={s.name} role="button" tabIndex={0} aria-label={'Voir '+s.name} onClick={()=>onSystem(s.name)} onKeyDown={e=>onKey(e,()=>onSystem(s.name))}>

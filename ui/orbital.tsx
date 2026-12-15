@@ -9,19 +9,21 @@ import { activeMember, latestCycle } from '../lib/economy-ledger'
 import { commandRight, isLord, warMap } from '../lib/war-command'
 import { publicWorlds } from '../lib/atlas'
 import { mayReadStrength } from '../lib/war-visibility'
-import { adjacent, orbitId, orbitalCycle } from '../lib/war-orbit'
-import { systems, systemById } from '../lib/gate-network'
+import { orbitalCycle } from '../lib/war-orbit'
+import { transportNetwork } from '../lib/marches'
 import { warHref } from '../lib/palace-routes'
 import { Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
 import { MobilisationPrices, WarAuraFunding, WarRewardPlan } from './war-aura'
 
-const name=(system:string)=>systemById.get(system)?.name??system
+
 type Choice = [string,string]
 
 export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,section,embedded=false}:{a:Actor;withinPalace?:boolean;focus?:string;tableSystem?:string;section?:string;embedded?:boolean}) {
   const back=focus&&tableSystem?'/jeu/ma-maison?onglet=guerre&orbite=1&systeme='+encodeURIComponent(tableSystem)+'&formation='+encodeURIComponent(focus)+'#commandement-orbital':withinPalace?warHref(section??'logistique')+(focus?'&formation='+encodeURIComponent(focus):''):'/jeu/flottilles'
   const db=pool(),cycle=await latestCycle(db),person=await activeMember(db,a.id)
   if(!cycle || !person || !await orbitalCycle(db,cycle.number)){if(embedded)return <Panel title="Flottilles"><Empty>Le commandement orbital n’est pas accessible pour ce cycle.</Empty></Panel>;notFound()}
+  const {systems,systemById,adjacent,orbitId}=await transportNetwork(db)
+  const name=(system:string)=>systemById.get(system)?.name??system
   const n=cycle.number,canSign=await isLord(db,person),visible=new Set((await publicWorlds(db)).map(w=>w.id))
   const commands=!section||section==='ordres',identity=!section||section==='etat-major',maintenance=!section||section==='logistique'
   const sites=(await warMap(db,n)).filter(s=>!s.protected&&(s.frontier||visible.has(s.id)||s.holder===person.house))

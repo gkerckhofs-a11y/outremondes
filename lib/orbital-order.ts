@@ -1,9 +1,8 @@
 import { visibleWarSites } from './war-display'
 import { one, rows, type Db } from './db'
-import { systems } from './gate-network'
+import { transportNetwork } from './marches'
 import { alliedSupport } from './house-assistance'
 import { commandRight, warMap } from './war-command'
-import { adjacent, orbitId } from './war-orbit'
 
 export type Choice = { id: string; label: string }
 export type NavalPlan = {
@@ -20,6 +19,7 @@ export type OrbitalOrderSheet = {
   operation?: 'embarquer'
   army: string
   origin: string
+  originName?: string
   cycle: number
   revision: number
   priority: number
@@ -44,6 +44,7 @@ export async function orbitalOrderSheet(
   army: string,
   cycle: number,
 ): Promise<OrbitalOrderSheet | undefined> {
+  const { adjacent, orbitId, systems, systemById } = await transportNetwork(db)
   const right = await commandRight(db, account, army, cycle)
   if (!right?.orbital) return
   const origin: string = right.orbit,
@@ -169,7 +170,7 @@ export async function orbitalOrderSheet(
   const pending = draft ?? previous
   return {
     army,
-    origin,
+    origin, originName:systemById.get(origin)?.name,
     cycle,
     revision: previous?.revision ?? 0,
     priority: pending?.priority ?? 100,
@@ -193,6 +194,7 @@ export async function landingOrderSheet(
   army: string,
   cycle: number,
 ): Promise<OrbitalOrderSheet | undefined> {
+  const { adjacent, orbitId, systemById } = await transportNetwork(db)
   const right = await commandRight(db, account, army, cycle)
   if (!right || right.orbital || right.loan) return
   const [sites, group, previous, draft, count] = await Promise.all([
@@ -258,7 +260,7 @@ export async function landingOrderSheet(
     ? {
         operation: 'embarquer',
         army,
-        origin,
+        origin, originName:systemById.get(origin)?.name,
         cycle,
         revision: previous?.revision ?? 0,
         priority: pending?.priority ?? 100,

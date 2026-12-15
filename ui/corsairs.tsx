@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
 import { corsairDesk } from '../lib/corsairs'
-import { systems,systemById } from '../lib/gate-network'
+import { transportNetwork } from '../lib/marches'
 import { Btn, Empty, Form, Input, Page, Panel, Select } from './shared'
 export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
   const db=pool(),back=staff?'/regie/corsaires':'/jeu/corsaires'
   if(staff&&!await allowed(db,a,'régie'))notFound()
+  const {systems,systemById}=await transportNetwork(db)
   const d=await corsairDesk(db,a,staff)
   const rivals=d.signer&&d.active?await rows(db,"SELECT id,name FROM houses WHERE listed AND id<>$1 AND state IN ('reconnu','historique') ORDER BY name",[d.m!.house]):[]
   return <Page title={staff?'Greffe des compagnies corsaires':'Lettres de course et voyages'}><nav className="subnav"><a href="/jeu/voyages">Voyages civils</a><a href="/jeu/missives">Missives</a></nav>

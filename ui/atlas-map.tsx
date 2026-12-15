@@ -5,25 +5,19 @@ import { houseLabel } from '../lib/atlas-heraldry'
 import catalogue from '../data/catalogue.json'
 import {
   gateId,
-  gates,
-  neighbours,
-  networkUrl,
   ofPlace,
-  shortestRoutes,
-  systemById,
-  systems,
+  makeNetwork,
+  type ChartSystem,
 } from '../lib/gate-network'
 
 // Both charts use the same schematic anchors; their projections scale to the viewport.
 import { sectorAnchor } from '../lib/territory-geometry'
 import { registeredSystems } from '../lib/stellar-register'
-const layoutPoints=(compact:boolean,width:number,height:number):Record<string,[number,number]>=>Object.fromEntries(systems.map(s=>{
- const p=sectorAnchor(s.name,compact,{x:0,y:0})
+const layoutPoints=(systems:ChartSystem[],compact:boolean,width:number,height:number):Record<string,[number,number]>=>Object.fromEntries(systems.map(s=>{
+ const p=sectorAnchor(s.name,compact,{x:0,y:0},s.anchor)
  return [s.id,[p.x*width/(compact?400:1000),p.y*height/(compact?550:530)] as [number,number]]
 }))
-const landscape=layoutPoints(false,932,432),portrait=layoutPoints(true,360,560)
 const systemHref = (id: string) => '/atlas/systemes/' + id
-const systemName = (id: string) => systemById.get(id)!.name
 function useAtlasView<T>(key: string, initial: T) {
   const [value, setValue] = useState(initial)
   useEffect(() => {
@@ -217,6 +211,7 @@ export function MapWindow({ children, label, tactical=false }: { children: React
   )
 }
 export function AtlasMap({
+  chart=catalogue.systems,
   art,
   extended = false,
   departure = '',
@@ -224,6 +219,7 @@ export function AtlasMap({
   selectedSystem = '',
   onSystem,
 }: {
+  chart?: ChartSystem[]
   art: string[]
   extended?: boolean
   departure?: string
@@ -231,6 +227,9 @@ export function AtlasMap({
   selectedSystem?: string
   onSystem?: (id:string)=>void
 }) {
+  const {systems,systemById,gates,neighbours,networkUrl,shortestRoutes}=makeNetwork(chart)
+  const systemName = (id: string) => systemById.get(id)!.name
+  const landscape=layoutPoints(chart,false,932,432),portrait=layoutPoints(chart,true,360,560)
   const [gate, selectGate] = useAtlasView('porte', '')
   const [routeIndex, setRouteIndex] = useState(-1)
   const frame = useRef<HTMLDivElement>(null)
@@ -531,11 +530,12 @@ function HouseMark({ world }: { world: MapItem }) {
 }
 // Connected Atlas: the map and its adjacent directory share the selected system.
 // All entries come from the already-filtered Atlas register, never from reserve data.
-export function AtlasStellarExplorer({art,items}:{art:string[];items:MapItem[]}){
+export function AtlasStellarExplorer({art,items,chart=catalogue.systems}:{art:string[];items:MapItem[];chart?:ChartSystem[]}){
+ const {neighbours,networkUrl}=makeNetwork(chart)
  const [selected,select]=useAtlasView('selection','')
- const register=registeredSystems(items),active=register.find(s=>s.id===selected),local=active?items.filter(w=>w.system===active.name):[]
+ const register=registeredSystems(items,chart),active=register.find(s=>s.id===selected),local=active?items.filter(w=>w.system===active.name):[]
  return <div className="stellar-explorer">
-  <div className="stellar-chart"><AtlasMap art={art} selectedSystem={active?.id} onSystem={select}/></div>
+  <div className="stellar-chart"><AtlasMap chart={chart} art={art} selectedSystem={active?.id} onSystem={select}/></div>
   <aside className="stellar-directory" aria-label="Systèmes et mondes connus">
    <h2>{active?active.name:'Explorer les systèmes'}</h2>
    <label>Choisir un système<select value={active?.id??''} onChange={e=>select(e.target.value)}><option value="">Tous les systèmes</option>{register.map(s=><option key={s.id} value={s.id}>{s.name}{!s.traced?' · sans tracé':''}</option>)}</select></label>

@@ -1,5 +1,5 @@
 import { one, pool, type Actor } from '../lib/db'
-import { systemById } from '../lib/gate-network'
+import { transportNetwork } from '../lib/marches'
 import { warAuraDesk, warAuraPrices } from '../lib/war-aura'
 import { militaryRewardCategories, militaryRewardDesk, warRewardPlanDesk } from '../lib/war-rewards'
 import { Btn, Form, Panel, Select } from './shared'
@@ -21,7 +21,7 @@ export async function WarAuraFunding({a,cycle,army,back}:{a:Actor;cycle:number;a
   const values={cycle,groupe:army,version:view.order.revision}
   const target=view.order.instructions.target
   const destination=target && ((await one(pool(),'SELECT name FROM fiefs WHERE id=$1',[target]))?.name ??
-    systemById.get(target)?.name)
+    (await transportNetwork(pool())).systemById.get(target)?.name)
   return <details className="record" open>
     <summary>Mobilisation en Aura · {view.funded} / {view.cost}</summary>
     <p>Ordre {view.order.instructions.action}{destination && ' · '+destination} · version {view.order.revision}. Réservez la totalité des points avant le gel des ordres.</p>

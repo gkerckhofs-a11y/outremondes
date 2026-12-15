@@ -1,8 +1,7 @@
 import landscapes from '../data/paysages/index.json'
 import { chartedWorlds, type AtlasWorld } from './atlas'
 import type { Db } from './db'
-import { gates } from './gate-network'
-import { registeredSystems } from './stellar-register'
+import type { Anchor } from './gate-network'
 import { chartSystem, sectorAnchor, type Point } from './territory-geometry'
 import { warTable } from './war-table'
 
@@ -27,6 +26,7 @@ export type ObservatorySystem = Placement & {
   id: string
   name: string
   bodies: ObservatoryBody[]
+  served:boolean
 }
 
 export type ObservatoryData = {
@@ -40,10 +40,10 @@ export function hasLandscape(world: AtlasWorld) {
 }
 
 // A new system may have an Atlas entry before either chart has a position for it.
-function placement(name: string, traced: boolean): Placement {
+function placement(name: string, traced: boolean, anchor?: Anchor): Placement {
   const missing = { x: 0, y: 0 }
-  const xy = sectorAnchor(name, false, missing)
-  const mob = sectorAnchor(name, true, missing)
+  const xy = sectorAnchor(name, false, missing, anchor)
+  const mob = sectorAnchor(name, true, missing, anchor)
   return traced && xy !== missing && mob !== missing
     ? { traced: true, xy, mob }
     : { traced: false, xy: null, mob: null }
@@ -55,7 +55,13 @@ export async function observatoryData(db: Db): Promise<ObservatoryData> {
     warTable(db, null, false, true),
   ])
   const notices = new Map(visible.map(w => [w.id, w]))
-  const atlas = registeredSystems(visible).map(({ id, name, traced }) => {
+  const served=new Set(['Solance'])
+  for(const name of served) for(const {a,b} of projection.links){
+    if(a===name)served.add(b)
+    if(b===name)served.add(a)
+  }
+  const atlas = projection.systems.map(({ id: key, name, traced, anchor }) => {
+    const id = key!
     // Keep the same geometry as the strategic chart, including the space left
     // for anonymous signals. Only pass known worlds and public fields to React.
     const local = projection.worlds.filter(w => w.system === name)
@@ -78,11 +84,11 @@ export async function observatoryData(db: Db): Promise<ObservatoryData> {
         liegeName: holder && notice.liege ? notice.liegeName : null,
       }]
     })
-    return { id, name, ...placement(name, traced), bodies }
+    return { id, name, ...placement(name, !!traced, anchor), served:served.has(name), bodies }
   })
-  const placed = new Set(atlas.filter(s => s.traced).map(s => s.id))
+  const placed = new Map(atlas.filter(s => s.traced).map(s => [s.name, s.id]))
   return {
     atlas,
-    gates: gates.filter(g => placed.has(g.a) && placed.has(g.b)).map(({ a, b }) => ({ a, b })),
+    gates: projection.links.filter(g => placed.has(g.a) && placed.has(g.b)).map(({ a, b }) => ({ a:placed.get(a)!, b:placed.get(b)! })),
   }
 }

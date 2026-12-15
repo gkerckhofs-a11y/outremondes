@@ -1,17 +1,15 @@
 import { alliedSupport } from './house-assistance'
 import { allowed, audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, available, houseAccount, openForOrders, post, type Move } from './economy-ledger'
-import { neighbours, systemById, systems } from './gate-network'
+import { transportNetwork } from './marches'
 import { commandRight, isLord, type MapSite } from './war-command'
 import { prepareWarAura } from './war-aura'
 import { prepareColonialAssault, replaceColonyPreparation } from './frontier-colony'
 import { resolveLand, battleVerdict, type Army, type Order, type Site } from './war-resolver'
 
 export const porters = 'guilde:passeurs'
-export const orbitId = (name: string) => systems.find(s => s.name === name)?.id
 export const orbitalCycle = async (db: Db, n: number) => Boolean(await one(db,
   "SELECT 1 FROM individual_cycle_modules WHERE cycle=$1 AND module='orbite'", [n]))
-export const adjacent = (from: string, to: string) => Boolean(neighbours.get(from)?.includes(to))
 
 export type NavalAction = 'tenir' | 'défendre' | 'naviguer' | 'attaquer' | 'soutenir' | 'transporter' | 'bloquer' | 'réorganiser'
 export type NavalOrder = { action: NavalAction; detach?:string[]; target: string; principal?: string; side?: 'attaque'|'défense'; retreats: string[] }
@@ -20,6 +18,7 @@ type Sealed = {army:string;instructions:NavalOrder;priority:number;revision:numb
 type Passage = {army:string;origin:string;destination:string;depot:string}
 
 export async function warAuraPassage(db:Db,cycle:number,fleet:string,destination:string) {
+  const { adjacent } = await transportNetwork(db)
   const passage=await one<Passage>(db,`SELECT p.* FROM war_passages p JOIN war_groups g ON g.id=p.army
     WHERE p.cycle=$1 AND p.army=$2 AND p.destination=$3 AND p.active AND g.orbit=p.origin`,[cycle,fleet,destination])
   return Boolean(passage && adjacent(passage.origin,destination) && await available(db,porters,'N',passage.depot)>0)
@@ -28,6 +27,7 @@ export type Embarkation = {army:string;fleet:string;target:string;action:'marche
 export type Reserve = (house:string, cost:number, budget?:boolean)=>boolean
 
 export async function dockProjectBlock(db: Db, house: string, fief: string, n: number, task: string, ownId?: string) {
+  const { orbitId } = await transportNetwork(db)
   if (!await orbitalCycle(db,n)) return 'La campagne orbitale est fermée.'
   const site = await one(db,`SELECT f.system_name,m.mode FROM fiefs f JOIN war_sites s ON s.fief=f.id
     JOIN eco_modes m ON m.house=f.holder AND m.cycle=$3
@@ -55,6 +55,7 @@ export async function dockProjectBlock(db: Db, house: string, fief: string, n: n
 }
 
 export async function launchSquadron(db:Db,n:number,house:string,depot:string,project:string) {
+  const { orbitId } = await transportNetwork(db)
   const source='escadre/'+project
   if(await one(db,'SELECT 1 FROM war_units WHERE source=$1',[source])) return
   const site=await one(db,'SELECT system_name FROM fiefs WHERE id=$1 AND holder=$2 AND controller=$2',[depot,house])
@@ -72,6 +73,7 @@ export async function launchSquadron(db:Db,n:number,house:string,depot:string,pr
 }
 
 export async function navalAction(db:Db,a:Actor,f:Fields) {
+  const { adjacent, orbitId, systemById } = await transportNetwork(db)
   const draft=f.brouillon==='oui'
   const n=await openForOrders(db,Number(f.cycle))
   requireThat(await orbitalCycle(db,n),'orbite','Les opérations orbitales sont fermées.')
@@ -164,6 +166,7 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
 
 export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[],armies:Army[],land:Army[],permissions:Map<string,boolean>,
   reserve:Reserve,groundOrders:Map<string,{instructions:Order & {carrier?:string}}>,modes:Map<string,string>,quota:Set<string>) {
+  const { adjacent, orbitId, systems } = await transportNetwork(db)
   const controls=new Map((await rows(db,'SELECT * FROM war_orbit_control ORDER BY system')).map(s=>[String(s.system),String(s.holder)]))
   const before=new Map(controls)
   const rights=await rows(db,'SELECT * FROM war_transit_rights WHERE active AND cycle=$1',[n])

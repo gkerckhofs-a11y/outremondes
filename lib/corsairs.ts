@@ -3,7 +3,7 @@ import { allowed, audit, field, notify, one, permit, requireThat, rows, type Act
 import { activeMember, authority, available, economyTest, houseAccount, latestCycle, personalAccount, post } from './economy-ledger'
 import { individualModule, requireIndividualModule } from './individual-modules'
 import { isLord } from './war-command'
-import { systemById } from './gate-network'
+import { transportNetwork } from './marches'
 import { uuid } from './professional'
 const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
@@ -48,7 +48,7 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
   const op=f.operation,member=await activeMember(db,a.id)
   if(op==='compagnie'){
     await permit(db,a,'régie')
-    requireThat(systemById.has(f.zone),'zone','Choisissez un système existant.')
+    requireThat((await transportNetwork(db)).systemById.has(f.zone),'zone','Choisissez un système existant.')
     await db.query('INSERT INTO corsair_companies VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',
       [uuid(f.id),field(f,'nom',100),f.zone,integer(f.chance,0,100),integer(f.capacite,1,20),integer(f.prix,1,20),integer(f.rancon,0,20),integer(f.heures,1,48),a.id])
     return audit(db,a.id,'corsaires.compagnie',f.id)

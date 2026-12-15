@@ -34,7 +34,7 @@ function duration(minutes: number) {
 }
 
 function Ticket({ voyage, desk }: { voyage: Journey; desk: Desk }) {
-  const route = voyage.route.map((step) => systemById.get(step)?.name ?? step).join(' → ')
+  const route = voyage.routeLabels.join(' → ')
   const terms = { cycle: desk.cycle, id: voyage.id }
   const state = voyage.state === 'devis' && !voyage.canCancel ? 'Devis expiré' : stateNames[voyage.state]
   return (
