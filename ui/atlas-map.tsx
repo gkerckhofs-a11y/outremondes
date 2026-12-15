@@ -390,7 +390,7 @@ export function AtlasMap({
       {extended && (
         <section className="route-desk" aria-labelledby="itineraires">
           <h2 id="itineraires">Comparer les itinéraires</h2>
-          <p>Choisissez deux systèmes pour repérer les Portes à traverser. Ce tracé est une aide à la préparation ; le départ de votre personnage se confirme au bureau des voyages.</p>
+          <p>Choisissez deux systèmes pour repérer les Portes à traverser. Ce tracé est une aide à la préparation ; le départ de votre personnage se confirme sur la carte 3D des voyages.</p>
           <form action="/atlas/reseau" method="get">
             <label>
               Porte de départ
