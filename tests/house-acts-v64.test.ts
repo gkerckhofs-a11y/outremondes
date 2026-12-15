@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { test } from 'node:test'
+import { pool, one, transaction, type Actor, type Fields } from '../lib/db'
+import { houseActAction, houseActDesk } from '../lib/house-acts'
+import { canPrepareHouseAct, houseActModel, houseActCost } from '../lib/house-act-rules'
+import { available, houseAccount } from '../lib/economy-ledger'
+import { supplyOrProject } from '../lib/economy-orders'
+import { freightOrder } from '../lib/economy-freight'
+import { snapshot } from '../lib/backup'
+import { migrate } from '../lib/setup'
+import { a0,a1,b0,amber,landFixture,makeFixtureActor,publishStep,freeze } from './campagne-terrestre'
+import { closeTestPool,startCluster } from './cluster'
+
+test('Les actes V6.4 utilisent les compétences et barèmes existants sans mandat implicite',()=>{
+ assert.ok(canPrepareHouseAct(['INGENIERIE'],'construction'))
+ assert.ok(canPrepareHouseAct(['GESTION'],'construction'))
+ assert.ok(canPrepareHouseAct(['LOGISTIQUE'],'convoi'))
+ assert.ok(!canPrepareHouseAct(['COMPTES'],'construction'))
+ assert.ok(!canPrepareHouseAct(['GESTION'],'convoi'))
+ assert.equal(houseActModel('légion/légion'),null)
+ assert.equal(houseActModel('établissement/établissement'),null)
+ assert.deepEqual(houseActModel('entrepôt/entrepôt')?.cost,{C:3,A:2})
+ assert.equal(houseActCost({fief:a0,modèle:'entrepôt/entrepôt'}),'3 C et 2 A à la clôture')
+})
+
+test('Un brouillon d’intendance ne dépense rien : confidentialité, versions, mandat, moteur, cycle et sauvegarde',async()=>{
+ const cluster=await startCluster()
+ Object.assign(process.env,{DATABASE_URL:cluster.url,CAMPAIGN_KIND:'test'})
+ try{
+  await migrate()
+  const f=await landFixture()
+  const specialist=await makeFixtureActor(amber,'Ingénieure des Verrières',['INGENIERIE'])
+  const logistician=await makeFixtureActor(amber,'Convoyeur des Verrières',['LOGISTIQUE'])
+  const steward=await makeFixtureActor(amber,'Intendante mandatée')
+  const peer=await makeFixtureActor(amber,'Conseiller sans intendance')
+  await pool().query("INSERT INTO mandates(account,role,scope) VALUES($1,'intendance',$3),($2,'conseiller',$3)",[steward.id,peer.id,amber])
+  await publishStep(f.staff,1,'ouvrir')
+  const act=(actor:Actor,fields:Fields)=>transaction(db=>houseActAction(db,actor,fields))
+  const byId=(id:string)=>one(pool(),'SELECT * FROM house_act_drafts_v64 WHERE id=$1',[id])
+  const sees=async(actor:Actor,id:string)=>(await houseActDesk(pool(),actor))?.records.some(x=>x.id===id)??false
+  const count=async(table:'eco_projects'|'eco_freight'|'eco_moves')=>Number((await one(pool(),'SELECT count(*)::int n FROM '+table))?.n)
+  const credit=()=>available(pool(),houseAccount(amber),'C')
+  const id=randomUUID(),start=await credit(),moves=await count('eco_moves'),projects=await count('eco_projects')
+  const construction:Fields={id,operation:'créer',type:'construction',cycle:'1',fief:a0,modèle:'entrepôt/entrepôt',motif:'Protéger les réserves de la Maison.'}
+  await assert.rejects(act(f.member,construction),{code:'acte-compétence'})
+  await assert.rejects(act(specialist,{...construction,fief:b0}),{code:'acte-cible'})
+  await assert.rejects(act(specialist,{...construction,modèle:'légion/légion'}),{code:'acte-cible'})
+  await act(specialist,construction)
+  assert.equal((await byId(id))?.state,'brouillon')
+  assert.equal(await sees(specialist,id),true)
+  for(const other of [f.lord,steward,peer,f.other,f.member])assert.equal(await sees(other,id),false)
+  await assert.rejects(act(steward,{id,operation:'signer',version:'1',confirmer:'oui'}),{code:'acte-acces'})
+  await assert.rejects(transaction(db=>supplyOrProject(db,specialist,{...construction,operation:'projet'})),{code:'mandat'})
+  assert.equal(await credit(),start)
+  assert.equal(await count('eco_moves'),moves)
+  assert.equal(await count('eco_projects'),projects)
+  await act(specialist,{id,operation:'transmettre',version:'1'})
+  assert.equal(await sees(steward,id),true)
+  assert.equal(await sees(f.lord,id),true)
+  assert.equal(await sees(peer,id),false)
+  assert.equal(await sees(f.other,id),false)
+  await assert.rejects(act(peer,{id,operation:'signer',version:'2',confirmer:'oui'}),{code:'acte-acces'})
+  await assert.rejects(act(specialist,{id,operation:'signer',version:'2',confirmer:'oui'}),{code:'acte-signature'})
+  await assert.rejects(act(steward,{id,operation:'signer',version:'2'}),{code:'acte-signature'})
+  await act(steward,{id,operation:'examiner',version:'2',choix:'corriger',motif:'Précisez le besoin.'})
+  await assert.rejects(act(steward,{id,operation:'signer',version:'2',confirmer:'oui'}),{code:'acte-version'})
+  await act(specialist,{...construction,operation:'modifier',version:'3',motif:'Conserver les vivres lors des récoltes.'})
+  assert.equal(await sees(steward,id),false)
+  await act(specialist,{id,operation:'transmettre',version:'4'})
+  await pool().query("DELETE FROM mandates WHERE account=$1 AND role='intendance' AND scope=$2",[steward.id,amber])
+  assert.equal(await sees(steward,id),false)
+  await assert.rejects(act(steward,{id,operation:'signer',version:'5',confirmer:'oui'}),{code:'acte-acces'})
+  await pool().query("UPDATE people SET skills=ARRAY[]::text[] WHERE id=$1",[specialist.person])
+  await assert.rejects(act(f.lord,{id,operation:'signer',version:'5',confirmer:'oui'}),{code:'acte-auteur'})
+  await pool().query("UPDATE people SET skills=ARRAY['INGENIERIE'] WHERE id=$1",[specialist.person])
+  const sign={id,operation:'signer',version:'5',confirmer:'oui',fief:b0,modèle:'légion/légion'}
+  await Promise.all([act(f.lord,sign),act(f.lord,sign)])
+  const signed=await byId(id)
+  assert.equal(signed?.state,'signé')
+  assert.equal(signed?.revision,6)
+  assert.equal(signed?.signer_account,f.lord.id)
+  assert.ok(signed?.execution_id&&signed.execution_id!==id)
+  const project=await one(pool(),'SELECT house,actor,fief,task,building,state FROM eco_projects WHERE id=$1',[signed!.execution_id])
+  assert.deepEqual(project,{house:amber,actor:f.lord.id,fief:a0,task:'entrepôt',building:'entrepôt',state:'préparé'})
+  assert.equal(await count('eco_projects'),projects+1)
+  assert.equal(await count('eco_moves'),moves)
+  assert.equal(await credit(),start)
+  assert.equal((await houseActDesk(pool(),specialist))?.records.find(x=>x.id===id)?.motor_state,'préparé')
+  await assert.rejects(act(specialist,{id,operation:'retirer',version:'6'}),{code:'acte-etat'})
+  assert.equal((await one(pool(),'SELECT count(*)::int n FROM house_act_history_v64 WHERE draft=$1',[id]))?.n,6)
+  // Freight uses the original engine. Failed signatures never reserve credit.
+  await pool().query("INSERT INTO mandates(account,role,scope) VALUES($1,'intendance',$2)",[steward.id,amber])
+  const freightId=randomUUID(),freights=await count('eco_freight')
+  const cargo:Fields={id:freightId,operation:'créer',cycle:'1',type:'convoi',origine:a1,destination:a0,v:'0',a:'0',n:'1',motif:'Acheminer de la Nacre.'}
+  await assert.rejects(act(specialist,cargo),{code:'acte-compétence'})
+  await assert.rejects(act(logistician,{...cargo,destination:b0}),{code:'acte-cible'})
+  await assert.rejects(act(logistician,{...cargo,v:'8',a:'1'}),{code:'acte-cargaison'})
+  await act(logistician,cargo)
+  await assert.rejects(transaction(db=>freightOrder(db,logistician,{...cargo,operation:'préparer'})),{code:'mandat'})
+  await act(logistician,{id:freightId,operation:'transmettre',version:'1'})
+  assert.equal(await count('eco_freight'),freights)
+  assert.equal(await credit(),start)
+  assert.equal(await available(pool(),houseAccount(amber),'N',a1),0)
+  await assert.rejects(act(steward,{id:freightId,operation:'signer',version:'2',confirmer:'oui'}),{code:'stock'})
+  assert.equal((await byId(freightId))?.state,'transmis')
+  assert.equal(await count('eco_freight'),freights)
+  assert.equal(await credit(),start)
+  await act(steward,{id:freightId,operation:'examiner',version:'2',choix:'corriger',motif:'Choisissez un stock disponible.'})
+  await act(logistician,{...cargo,operation:'modifier',version:'3',origine:a0,destination:a1,v:'0',a:'1',n:'0',motif:'Acheminer les alliages.'})
+  await act(logistician,{id:freightId,operation:'transmettre',version:'4'})
+  await Promise.all([act(steward,{id:freightId,operation:'signer',version:'5',confirmer:'oui'}),act(steward,{id:freightId,operation:'signer',version:'5',confirmer:'oui'})])
+  assert.equal(await count('eco_freight'),freights+1)
+  assert.equal(await credit(),start-1)
+  const freight=await one(pool(),'SELECT house,actor,origin,destination,v,a,n FROM eco_freight WHERE id=$1',[(await byId(freightId))!.execution_id])
+  assert.deepEqual(freight,{house:amber,actor:steward.id,origin:a0,destination:a1,v:0,a:1,n:0})
+  // Private withdrawals never become visible to reviewers. Closed cycles cannot be signed.
+  const withdrawn=randomUUID()
+  await act(specialist,{...construction,id:withdrawn})
+  await act(specialist,{id:withdrawn,operation:'retirer',version:'1'})
+  assert.equal(await sees(steward,withdrawn),false)
+  const late=randomUUID()
+  await act(specialist,{...construction,id:late,fief:a1})
+  await act(specialist,{id:late,operation:'transmettre',version:'1'})
+  await freeze(f.staff,1)
+  await assert.rejects(act(f.lord,{id:late,operation:'signer',version:'2',confirmer:'oui'}),{code:'cycle'})
+  await act(specialist,{id:late,operation:'retirer',version:'2'})
+  const copy=await snapshot(pool())
+  assert.equal(copy.data.house_act_drafts_v64.length,4)
+  assert.equal(copy.data.house_act_history_v64.length,17)
+  assert.ok(copy.migrations.includes('163-actes-intendance-v64.sql'))
+ }finally{await closeTestPool(pool());await cluster.stop()}
+})

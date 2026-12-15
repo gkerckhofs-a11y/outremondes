@@ -80,34 +80,26 @@ test('Chaque compétence du catalogue possède une rubrique distincte et un livr
   }
 })
 
-test('Le métier actif ouvre des rubriques précises, même lorsque des compétences sont partagées', async () => {
-  const byProfession = [
-    ['HERAUT', ['HERALDIQUE']],
-    ['CHERCHEUR_ARCHIVISTE', ['ARCHIVES', 'RECHERCHE']],
-    ['MENESTREL_ARTISTE', ['ARTS','BALLET_DES_LAMES']],
-    ['DUELLISTE_COUR',['ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES']],
-    ['LAME_LIBRE',['ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES']],
-    ['CHRONIQUEUR', ['CHRONIQUE']],
-    ['EXPLORATEUR', ['CARTOGRAPHIE']],
-    ['GARDIEN_CEREMONIALS', ['PROTOCOLE']],
-    ['DESSERVANT', ['THEOLOGIE', 'CEREMONIAL']],
-    ['INTENDANT', []],
-    ['MEDECIN', []],
-    ['DIPLOMATE', []],
-  ] as const
-  for (const [profession, expected] of byProfession) {
-    const actor = await member(profession, profession)
-    assert.deepEqual(await wikiRights(pool(), actor.id), new Set(expected), profession)
+test('Les 22 métiers et les compétences réellement acquises ouvrent les rubriques du Wiki', async () => {
+  for(const job of catalogue.jobs){
+    const actor=await member(job.id,job.name)
+    assert.deepEqual(await wikiRights(pool(),actor.id),new Set(job.initial),job.id)
   }
-  for (const options of [{ state: 'brouillon' }, { suspended: true }, { verified: false }]) {
-    const actor = await member('CHRONIQUEUR', 'Chronique en attente', options)
-    assert.deepEqual(await wikiRights(pool(), actor.id), new Set())
+  const actor=await member('INTENDANT','Compétences acquises hors métier',{skills:catalogue.skills.map(s=>s.id)})
+  assert.deepEqual(await wikiRights(pool(),actor.id),new Set(catalogue.skills.map(s=>s.id)))
+  await pool().query("UPDATE people SET profession='MEDECIN' WHERE account=$1",[actor.id])
+  assert.equal((await wikiRights(pool(),actor.id)).size,30)
+  const untrained=await member('CHRONIQUEUR','Sans savoir acquis',{skills:[]})
+  assert.equal((await wikiRights(pool(),untrained.id)).size,0)
+  for(const options of [{state:'brouillon'},{suspended:true},{verified:false}]){
+    const inactive=await member('CHRONIQUEUR','Chronique en attente',options)
+    assert.deepEqual(await wikiRights(pool(),inactive.id),new Set())
   }
 })
 
-test('La rédaction et la publication vérifient le métier, les sources et la relecture indépendante', async () => {
+test('La rédaction et la publication vérifient la compétence, les sources et la relecture indépendante', async () => {
   const author = await member('CHRONIQUEUR', 'Plume des Archives')
-  const artist = await member('MENESTREL_ARTISTE', 'Plume de la Guilde des Arts')
+  const artist = await member('MENESTREL_ARTISTE', 'Plume de la Guilde des Arts', {skills:['ARTS','MECENAT']})
   const inactive = await member('CHRONIQUEUR', 'Plume en attente', { state: 'brouillon' })
   const reviewer = await member('DIPLOMATE', 'Relecture de la Gazette')
   await pool().query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','rédaction'),($2,'éditer','rédaction')",
@@ -129,9 +121,9 @@ test('La rédaction et la publication vérifient le métier, les sources et la r
   await action(author, 'soumettre')
   await assert.rejects(action(author, 'publier'))
   await assert.rejects(action(artist, 'publier'))
-  await pool().query("UPDATE people SET profession='MENESTREL_ARTISTE' WHERE account=$1", [author.id])
-  await assert.rejects(action(reviewer, 'publier'))
-  await pool().query("UPDATE people SET profession='CHRONIQUEUR' WHERE account=$1", [author.id])
+  await pool().query("UPDATE people SET profession='MENESTREL_ARTISTE',skills=array_remove(skills,'CHRONIQUE') WHERE account=$1", [author.id])
+  await assert.rejects(action(reviewer, 'publier'),{code:'compétence_wiki'})
+  await pool().query("UPDATE people SET skills=array_append(skills,'CHRONIQUE') WHERE account=$1", [author.id])
   await action(reviewer, 'publier')
   assert.equal((await published())?.title, draft.titre)
 })
@@ -155,9 +147,9 @@ test('Le mandat de la Guilde des Arts ouvre la signature d’une fresque à un c
 
 test('Chaque coauteur signe la même version et reste distinct du relecteur', async () => {
   const author = await member('CHRONIQUEUR', 'Plume principale')
-  const coauthor = await member('CHRONIQUEUR', 'Première cosignature')
+  const coauthor = await member('MENESTREL_ARTISTE', 'Première cosignature')
   const laterCoauthor = await member('CHRONIQUEUR', 'Deuxième cosignature')
-  const wrongProfession = await member('MENESTREL_ARTISTE', 'Témoin pour la chronique')
+  const wrongProfession = await member('DIPLOMATE', 'Témoin sans Chronique')
   const reviewer = await member('DIPLOMATE', 'Relecture indépendante')
   await pool().query(
     "INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','rédaction'),($2,'éditer','rédaction')",
@@ -258,7 +250,7 @@ test('Les passages de référence restent lisibles et leur révision suit les dr
 
   const passage = wikiPassages.find((entry) => entry.skill === 'PROTOCOLE')!
   const author = await member('GARDIEN_CEREMONIALS', 'Gardien du cérémonial')
-  const witness = await member('DIPLOMATE', 'Témoin protocolaire')
+  const witness = await member('DIPLOMATE', 'Témoin protocolaire', {skills:['CONTRATS','RENSEIGNEMENTS']})
   const reviewer = await member('DIPLOMATE', 'Relecture du cérémonial')
   await pool().query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','archives')", [reviewer.id])
   const fields = { ...draft, titre: passage.heading, passage: passage.id, base: '0' }
@@ -338,4 +330,23 @@ test('La restauration préserve les anciens articles et les signatures des nouve
   } finally {
     await Promise.all(databases.map(closeTestPool))
   }
+})
+
+test('Gazette : chroniqueur auteur, rédaction indépendante, autres collections inchangées',async()=>{
+ const chronicler=await member('CHRONIQUEUR','Chroniqueur sans mandat')
+ const other=await member('MENESTREL_ARTISTE','Artiste avec Chronique')
+ const editor=await member('DIPLOMATE','Rédaction indépendante')
+ await pool().query("INSERT INTO mandates(account,role,scope) VALUES($1,'éditer','rédaction')",[editor.id])
+ const article={...draft,catégorie:'Gazette',titre:'Les nouvelles de la cour'}
+ await assert.rejects(edit(other,article),{code:'contributeur'})
+ await assert.rejects(edit(chronicler,{...article,catégorie:'Information'}),{code:'contributeur'})
+ await edit(chronicler,article)
+ const edition=await one(pool(),'SELECT work,version FROM editions WHERE author=$1',[chronicler.id])
+ assert.ok(edition)
+ const fields={ouvrage:edition.work,version:String(edition.version)}
+ await edit(chronicler,{...fields,choix:'soumettre'})
+ await assert.rejects(edit(chronicler,{...fields,choix:'publier'}),{code:'mandat_absent'})
+ assert.equal(await one(pool(),publicWorks+' AND w.id=$1',[edition.work]),undefined)
+ await edit(editor,{...fields,choix:'publier'})
+ assert.equal((await one(pool(),publicWorks+' AND w.id=$1',[edition.work]))?.title,article.titre)
 })

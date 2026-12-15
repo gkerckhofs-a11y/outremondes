@@ -5,6 +5,8 @@ import { clock, eventUrl, formatLabel } from '../lib/encounter-formats'
 import { rankLabel } from '../lib/identity'
 import { PrintReading } from './professional-print'
 import { Emblem, Empty, Panel } from './shared'
+import { approvedCeremonies } from '../lib/ceremony-plans'
+import { CeremonySheet } from './ceremony-plans'
 export async function Stationery({ a, v, kind }: { a: GuestActor; v: EventView; kind: string }) {
   const { e, admitted } = v,
     id = e.event
@@ -21,6 +23,7 @@ export async function Stationery({ a, v, kind }: { a: GuestActor; v: EventView; 
       [a.person]
     )
   if (!identity) notFound()
+  const sheets=kind==='cérémonie'?await approvedCeremonies(db,a,v):[]
   const seats =
     kind === 'places'
       ? await rows(
@@ -86,11 +89,11 @@ export async function Stationery({ a, v, kind }: { a: GuestActor; v: EventView; 
               {(
                 await rows(
                   db,
-                  'SELECT label FROM gn_programme WHERE event=$1 AND NOT withdrawn ORDER BY starts,label',
+                  'SELECT id,label FROM gn_programme WHERE event=$1 AND NOT withdrawn ORDER BY starts,label',
                   [id]
                 )
               ).map((s, i) => (
-                <li key={i}>{s.label}</li>
+                <li key={i}>{s.label}{sheets.filter(sheet=>sheet.slot===s.id).map(sheet=><CeremonySheet key={sheet.id} sheet={sheet}/>)}</li>
               ))}
             </ol>
             <small>Programme de la cérémonie · carton {e.revision}</small>

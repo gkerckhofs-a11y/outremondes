@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { civilPresence, civilTravelAction, civilTravelDesk, civilTravelPreview, type TravelPreview, resolveCivilJourneys } from '../lib/civil-travel'
+import { civilPresence, civilTravelAction, civilTravelDesk, civilTravelPreview, civilTravelMap, civilLocationSummary, settleOwnCivilArrival, type TravelPreview, resolveCivilJourneys } from '../lib/civil-travel'
 import { one, pool, transaction, type Actor, type Db, type Fields } from '../lib/db'
 import { available, checkBooks, houseAccount, personalAccount, post } from '../lib/economy-ledger'
 import { configureIndividualModule, snapshotIndividualModules } from '../lib/individual-modules'
@@ -46,6 +46,17 @@ before(async () => {
   await transaction(async (db) => {
     staff = { ...await member(db, 'valdrenn', 'Régie des Portes'), elevated: true }
     await db.query("INSERT INTO mandates(account,role) VALUES($1,'régie')", [staff.id])
+    const noCycle=await civilTravelMap(db,staff)
+    assert.ok(noCycle, 'La consultation personnelle reste ouverte avant le premier cycle')
+    assert.equal(noCycle.cycle,0)
+    assert.equal(noCycle.enabled,false)
+    assert.equal(noCycle.canBook,false)
+    assert.equal(noCycle.origin,null)
+    assert.ok(noCycle.worlds.some(w=>w.id==='ilyne'))
+    assert.ok(noCycle.worlds.every(w=>w.routes.length===0))
+    assert.deepEqual(noCycle.quotes,[])
+    assert.deepEqual(noCycle.finance,[])
+    await assert.rejects(civilTravelAction(db,staff,{operation:'se-localiser',cycle:'0',monde:'ilyne'}),{code:'cycle'})
     await db.query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
     await configureIndividualModule(db, staff, { module: 'voyages', actif: 'oui' })
     await snapshotIndividualModules(db, 1)
@@ -77,6 +88,31 @@ test('La carte privée reprend les tarifs du bureau sans devis, paiement ni hist
     assert.equal(office?.journeys.length, 0)
   }
   assert.equal(await money(personalAccount(p.person)), 10)
+})
+
+test('Mon Nexus et la carte privée reflètent la position réelle et la réservation', async () => {
+  const p = await player('Voyageur du Nexus')
+  const other = await player('Voyageur indépendant')
+  assert.equal(await civilLocationSummary(pool(),p),null)
+  assert.equal((await civilTravelMap(pool(),p))?.origin,null)
+  await localize(p)
+  assert.equal((await civilLocationSummary(pool(),p))?.world,'ilyne')
+  assert.equal((await civilTravelMap(pool(),other))?.origin,null)
+  const f=quote()
+  await play(p,f)
+  assert.equal((await civilTravelMap(pool(),p))?.quotes[0].id,f.id)
+  assert.equal((await civilTravelMap(pool(),other))?.quotes.length,0)
+  await confirm(p,f.id)
+  const location=await civilLocationSummary(pool(),p)
+  assert.equal(location?.tripId,f.id)
+  assert.ok(location?.departedAt && location?.arrivalAt)
+  const active=await civilTravelMap(pool(),p)
+  assert.equal(active?.current?.id,f.id)
+  assert.equal(active?.canBook,false)
+  assert.equal((await civilPresence(pool(),p.person)).world,null)
+  await cancel(p,f.id)
+  assert.equal((await civilTravelMap(pool(),p))?.origin?.id,'ilyne')
+  assert.equal((await civilTravelMap(pool(),p))?.history[0].state,'annulé')
 })
 
 test('La première localisation est unique et les devis suivent les itinéraires connus de l’Atlas', async () => {
@@ -201,6 +237,9 @@ test('L’arrivée et le remboursement hors cycle restent durables, sans écritu
     await db.query("UPDATE eco_cycles SET state='publié' WHERE number=1")
     await db.query('UPDATE accounts SET suspended=true WHERE id=$1', [p.id])
   })
+  await Promise.all([transaction(db=>settleOwnCivilArrival(db,self)),transaction(db=>settleOwnCivilArrival(db,self))])
+  assert.equal((await civilLocationSummary(pool(),self))?.tripId,null)
+  assert.equal((await civilLocationSummary(pool(),self))?.world,'ronce')
   assert.deepEqual(await Promise.all([play(self, follow), play(self, follow)]), ['arrivé', 'arrivé'])
   assert.equal((await civilPresence(pool(), self.person)).world, 'ronce')
   assert.equal(await money(porters), 1)

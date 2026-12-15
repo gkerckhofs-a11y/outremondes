@@ -89,7 +89,7 @@ export function FirstSteps({ signedIn = false }: { signedIn?: boolean }) {
 
       <Chapter id="maisons" number="06" title="Fondez votre Maison et bâtissez votre dynastie" art={extraArt.maisons}>
         <p>Les six Maisons ducales historiques ne sont que le point de départ. Les joueurs sont appelés à fonder leurs propres Maisons et à les faire grandir dans l’univers.</p>
-        <p>À l’ouverture des fondations, rassemblez vos amis, choisissez un nom, un blason, une devise et un lignage, puis fondez votre Maison sous la bannière d’un duché. Développez vos terres, rassemblez des alliés et accueillez des vassaux.</p>
+        <p>Pour fonder une Maison, réunissez au moins six joueurs, vous compris, choisissez un nom, un blason, une devise et un lignage, puis fondez votre Maison sous la bannière d’un duché. Développez vos terres, rassemblez des alliés et accueillez des vassaux.</p>
         <ol className="first-steps-ranks" aria-label="Ascension de la Maison">
           <li><strong>Baron / Baronne</strong><span>Dès la reconnaissance de votre Maison.</span></li>
           <li><strong>Comte électeur / Comtesse électrice</strong><span>Deux Maisons vassales directes reconnues.</span></li>
@@ -112,7 +112,7 @@ export function FirstSteps({ signedIn = false }: { signedIn?: boolean }) {
           <li>Inscrivez-vous gratuitement.</li>
           <li>Rejoignez une Maison existante ou préparez avec vos amis la fondation de la vôtre.</li>
           <li>Créez votre personnage et choisissez son métier. Si vous avez été recruté pour incarner un personnage existant, contactez d’abord son responsable de casting pour faire attribuer sa fiche à votre compte.</li>
-          <li>Découvrez le Nexus et envoyez vos premières missives.</li>
+          <li>Ouvrez Mon Nexus et envoyez votre première missive. Pour prendre la route, consultez « Ma position ». Vous pouvez parcourir l’Atlas sans quitter votre monde. Seule la confirmation du billet vous fait partir.</li>
           <li>Participez à votre première rencontre ou proposez d’en organiser une.</li>
         </ol>
         <p>Il n’est pas nécessaire de connaître toutes les règles, de posséder un costume coûteux, de combattre ou d’avoir déjà participé à un GN. Vous découvrirez progressivement l’univers en le vivant.</p>

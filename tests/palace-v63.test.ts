@@ -1,17 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
+import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, diplomaticActsPath, houseActsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
 
 const url=(href:string)=>new URL(href,'https://outreciel.be')
 const context=(href:string)=>{const u=url(href);return palaceContext(u.pathname,u.searchParams,'aelys')}
-test('V6.3 : le palais accueille et conserve les huit espaces et anciens liens',()=>{
+test('V6.3 : le palais accueille et conserve les sept espaces et anciens liens',()=>{
   assert.equal(context(palaceHref('accueil')),'accueil')
-  assert.equal(palaceTabs.length,8)
+  assert.equal(palaceTabs.length,7)
   for(const [id] of palaceTabs)assert.equal(context(palaceHref(id)),id)
   assert.equal(context('/jeu/ma-maison?onglet=synthese'),'intendance')
   assert.equal(context('/jeu/ma-maison?onglet=gestion'),'compagnons')
   assert.equal(context('/jeu/intendance?vue=personnel'),null)
-  assert.equal(context('/jeu/ma-maison/lignage'),'lignage')
+  assert.equal(context('/jeu/ma-maison/lignage'),'archives')
+  assert.equal(context('/jeu/ma-maison?onglet=lignage'),'archives')
+  assert.equal(context('/jeu/ma-maison?onglet=archives&salon=lignage'),'archives')
   assert.equal(context('/maisons/autre/lignage?palais=lignage'),null)
 })
 test('V6.3 : les dossiers conservent leur niveau de navigation',()=>{
@@ -29,4 +31,17 @@ test('V6.3 : les revendications rejoignent les domaines sans changer les routes 
   for(const [id,,href] of domainRooms){const u=url(href);assert.equal(context(href),'domaines');assert.equal(domainRoom(u.searchParams),id)}
   assert.equal(context('/jeu/professions?vue=expeditions'),null)
   assert.equal(context('/atlas?vue=decouvertes'),null)
+})
+
+test('Le registre des actes reste dans Ma Maison → Intendance',()=>{
+ assert.equal(houseActsPath,'/jeu/ma-maison?onglet=intendance&salon=actes')
+ const u=url(houseActsPath)
+ assert.equal(context(houseActsPath),'intendance')
+ assert.equal(stewardshipRoom(u.pathname,u.searchParams),'actes')
+})
+
+test('Les projets de traités restent dans la Diplomatie du Conseil',()=>{
+ const u=url(diplomaticActsPath)
+ assert.equal(context(diplomaticActsPath),'conseil')
+ assert.equal(councilRoom(u.pathname,u.searchParams),'diplomatie')
 })

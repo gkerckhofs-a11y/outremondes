@@ -53,7 +53,7 @@ test('Missives et Révélations : consentement, confidentialité, relecture ind�
     await assert.rejects(send(lord,{...form,destinataire:officer.id}),{code:'oracle'})
     assert.equal((await oracleMissiveAttachments(db,member,[message])).size,0)
     const received = (await oracleMissiveAttachments(db,other,[message])).get(message)!
-    assert.match(received.lines.join(' '),/trois Lords/)
+    assert.match(received.lines.join(' '),/La reconnaissance d’une Maison confère à son chef la dignité de Baron ou de Baronne/)
     assert.equal(Object.hasOwn(received,'id'),false)
     assert.equal(Object.hasOwn(received,'question'),false)
     assert.equal((await one(db,'SELECT count(*)::int n FROM political_messages WHERE id=$1',[message]))?.n,1)

@@ -16,7 +16,11 @@ export async function verifierCarteStellaire(page: Page, joueur: boolean) {
   const onglets = joueur ? atlasTabs : atlasTabs.filter(([id]) => ['carte', 'mondes', 'voyages'].includes(id))
   const nav = shell.locator('#atlas-nav')
   await check(nav.getByRole('link')).toHaveCount(onglets.length)
-  for (const [, , href] of onglets) await check(nav.locator('a[href="' + href + '"]')).toBeVisible()
+  for (const [id, , href] of onglets) {
+    // Les joueurs voyagent dans l’Atlas 3D ; le réseau public reste consultable.
+    const destination = joueur && id === 'voyages' ? '/jeu/voyages' : href
+    await check(nav.locator('a[href="' + destination + '"]')).toBeVisible()
+  }
   await check(nav.locator('#atlas')).toHaveAttribute('aria-current', 'page')
   await check(shell.locator('#classique')).toHaveAttribute('href', '/atlas?vue=classique')
   if (!joueur) {

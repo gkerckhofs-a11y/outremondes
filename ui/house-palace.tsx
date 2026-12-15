@@ -1,3 +1,5 @@
+import { BudgetPlanDetails, HouseActs } from './house-acts'
+import { approvedHouseBudgets } from '../lib/house-acts'
 import { CollectiveClaimsDesk } from './collective-claims'
 import { HouseAdministration } from './house-admin-v54'
 import { HouseSeals } from './six-seals'
@@ -19,7 +21,7 @@ import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
 import { societies } from '../lib/court'
 import { publicFamily } from '../lib/community'
-import { administrationHref, administrationRooms, councilHref, palaceHref, palaceTabs } from '../lib/palace-routes'
+import { administrationHref, administrationRooms, councilHref, houseActsPath, palaceHref, palaceTabs } from '../lib/palace-routes'
 import { FeudalRegister } from './feudal-register'
 import { Lineage } from './lineage-explorer'
 import { DirectoryForm } from './onboarding'
@@ -54,11 +56,12 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const desk=mayOpenDesk&&<p><a className="button" href="/jeu/intendance?vue=argentier">Bureau de l’Argentier</a></p>
   if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes collectifs. Vos avoirs personnels ne sont pas ceux de la Maison.</p>{desk}{pilotOpen&&<a href="/jeu/intendance?vue=personnel">Ma bourse personnelle</a>}</Panel>
   const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier
+  const approved=section==='synthese'?await approvedHouseBudgets(db,a,h.id):[]
   const grants=await rows(db,'SELECT kind,goods,issued_at FROM grants WHERE beneficiary=$1 ORDER BY issued_at',[h.id])
   const at=new Date().toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
   const filtered=book.filter(row=>(!q.cycle||String(row.cycle)===q.cycle)&&(!q.nature||row.kind===q.nature)&&(!q.monde||row.fief===q.monde))
   const formatDate=(d:Date)=>d.toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})
-  return <>{section==='synthese'&&<><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/><div className="palace-finance-links"><a href={palaceHref('intendance')+'&salon=tresorerie'}>Trésorerie et stocks →</a>{pilot&&<a href="/jeu/intendance">Intendance et dépôts →</a>}<a href={palaceHref('intendance')+'&salon=journal'}>Journal comptable →</a></div></>}
+  return <>{section==='synthese'&&<><HouseBudget forecast={forecast} showDrafts={q.brouillons==='oui'}/>{pilot&&<div id="previsions-approuvees"><Panel title="Prévisions approuvées"><p>Ces documents expriment les estimations retenues par l’intendance. Ils ne sont pas additionnés entre eux ni aux flux calculés du budget.</p>{approved.length?approved.map(b=><details className="record" key={b.id}><summary>{b.payload.titre} · Cycle {b.payload.periode}</summary><p>Préparé par {b.author_name} · Approuvé par {b.signer_name}</p><BudgetPlanDetails plan={b.payload}/></details>):<Empty>Aucune prévision approuvée.</Empty>}<a href={houseActsPath}>Consulter le registre des actes</a></Panel></div>}<div className="palace-finance-links"><a href={palaceHref('intendance')+'&salon=tresorerie'}>Trésorerie et stocks →</a>{pilot&&<a href="/jeu/intendance">Intendance et dépôts →</a>}<a href={palaceHref('intendance')+'&salon=journal'}>Journal comptable →</a></div></>}
     {section==='tresorerie'&&<><Panel title="Trésorerie et stocks"><p>{cycle?'Cycle '+cycle.number+' · '+cycle.state+' · Du '+formatDate(cycle.starts)+' au '+formatDate(cycle.ends):'Aucun cycle économique ouvert'} · Situation au {at} (Bruxelles)</p>
     {stock.length?<ul className="eco-list">{stock.map(s=><li key={s.resource+String(s.fief)}><span>{names[s.resource as Resource]}{s.name && ' · '+s.name}</span><b>{s.available} disponibles · {s.reserved} réservés</b></li>)}</ul>:
       <Empty>{cycle?'Aucun avoir inscrit au registre.':'Aucun mouvement comptabilisé. Les dotations reconnues figurent ci-dessous.'}</Empty>}
@@ -116,7 +119,8 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), m=await member(db,a.id)
   if(!m)redirect('/accueil')
   const h=(await one(db,'SELECT * FROM houses WHERE id=$1',[m.house]))!
-  const tab=q.onglet??'accueil'
+  const tab=q.onglet==='lignage'?'archives':q.onglet??'accueil'
+  const lineage=tab==='archives'&&(q.onglet==='lignage'||q.salon==='lignage')
   if(tab==='accueil')return <PalaceHome a={a} h={h} m={m}/>
   if(tab==='conseil'||tab==='diplomatie')redirect(councilHref(tab==='diplomatie'?'diplomatie':'salle'))
   const key=tab==='synthese'?'intendance':['membres','gestion'].includes(tab)?'compagnons':tab
@@ -128,16 +132,16 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   if(tab==='gestion')redirect(palaceHref('compagnons'))
   if(key==='compagnons' && q.salon==='casting')return await canManageHouseCasting(db,a,h.id)?<HouseCasting a={a} house={h.id}/>:<Page title="Casting de la Maison"><Panel><p>Le casting canonique requiert un mandat spécifique. L’annuaire des membres reste accessible.</p><a href={palaceHref('compagnons')}>Consulter les membres</a></Panel></Page>
   if(key==='guerre')return <WarPalace a={a} q={q}/>
-  if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
+  if(lineage && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const adminRoom=administrationRooms.find(([id])=>id===q.salon)?.[0]??'membres'
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
-  return <Page title={key==='domaines'&&q.salon==='revendications'?'Revendications territoriales':palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
-    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}<Treasury a={a} h={h} q={q}/></>}
+  return <Page title={key==='intendance'&&q.salon==='actes'?'Actes à signer':key==='domaines'&&q.salon==='revendications'?'Revendications territoriales':palaceTabs.find(([id])=>id===key)![1]} kicker={'Maison '+h.name}>
+    {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}{q.salon==='actes'?<HouseActs a={a}/>:<Treasury a={a} h={h} q={q}/>}</>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && (q.salon==='revendications'?<CollectiveClaimsDesk a={a}/>:<Domains a={a} h={h} q={q}/>)}
-    {key==='archives' && <HouseSeals a={a}/>}
+    {key==='archives' && !lineage && <><p><a href={palaceHref('archives')+'&salon=lignage'}>Consulter le lignage de la Maison</a></p><HouseSeals a={a}/></>}
     {key==='compagnons' && <>
       {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p><Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
@@ -145,6 +149,6 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
         {adminRoom==='preferences'&&(administrator || (modern?m.lord:h.founder===a.id))&&<Panel title="Annuaire public"><DirectoryForm h={h} back={administrationHref('preferences')}/></Panel>}
       </>}
     </>}
-    {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
+    {lineage && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }

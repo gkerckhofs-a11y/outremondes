@@ -1,3 +1,4 @@
+import { portraitDirectory } from './portrait-links'
 import { createHash } from 'node:crypto'
 import { ArchiveReadingResume } from './archive-reading-resume'
 import { notFound } from 'next/navigation'
@@ -7,24 +8,25 @@ import { houseSeal, personalSeal, sixSealsEditions, inspectSixSeals, staffSealTe
 import { Btn, Empty, Form, LinkBtn, Page, Panel, type Search } from './shared'
 
 // Restricted Markdown subset. React escapes text; no HTML, URLs, scripts, images,
-// includes, client-side search, or automatic publication of links.
-function SealProse({document,staff=false,indexed=false}:{document:SealText;staff?:boolean;indexed?:boolean}) {
+// includes or external links. Only published dynastic profiles are resolved.
+async function SealProse({document,staff=false,indexed=false}:{document:SealText;staff?:boolean;indexed?:boolean}) {
+  const {link}=await portraitDirectory()
   const blocks=document.body.replace(/\r\n/g,'\n').split(/\n\s*\n/u)
   return <article className="six-seal-prose">
     {blocks.flatMap((block,index)=>{
       const lines=block.split('\n').filter(Boolean)
       if(!lines.length)return []
-      if(lines.every(l=>l.startsWith('- ')))return [<ul key={index}>{lines.map((l,i)=><li key={i}>{l.slice(2)}</li>)}</ul>]
+      if(lines.every(l=>l.startsWith('- ')))return [<ul key={index}>{lines.map((l,i)=><li key={i}>{link(l.slice(2))}</li>)}</ul>]
       return lines.map((line,i)=>{
         const key=index+'-'+i,anchor=indexed?'sceau-'+key:undefined
         if(!staff&&/^\*{0,2}CONFIDENTIEL\s*[—·-]/u.test(line))return null
-        if(line.startsWith('### '))return <h4 key={key} id={anchor}>{line.slice(4)}</h4>
-        if(line.startsWith('## '))return <h3 key={key} id={anchor}>{line.slice(3)}</h3>
-        if(line.startsWith('# '))return <h2 key={key} id={anchor}>{line.slice(2)}</h2>
-        if(line.startsWith('> '))return <blockquote key={key}>{line.slice(2)}</blockquote>
-        if(/^\*\*[^*]+\*\*$/u.test(line))return <p key={key}><strong>{line.slice(2,-2)}</strong></p>
-        if(/^\*[^*]+\*$/u.test(line))return <p key={key}><em>{line.slice(1,-1)}</em></p>
-        return <p key={key}>{line}</p>
+        if(line.startsWith('### '))return <h4 key={key} id={anchor}>{link(line.slice(4))}</h4>
+        if(line.startsWith('## '))return <h3 key={key} id={anchor}>{link(line.slice(3))}</h3>
+        if(line.startsWith('# '))return <h2 key={key} id={anchor}>{link(line.slice(2))}</h2>
+        if(line.startsWith('> '))return <blockquote key={key}>{link(line.slice(2))}</blockquote>
+        if(/^\*\*[^*]+\*\*$/u.test(line))return <p key={key}><strong>{link(line.slice(2,-2))}</strong></p>
+        if(/^\*[^*]+\*$/u.test(line))return <p key={key}><em>{link(line.slice(1,-1))}</em></p>
+        return <p key={key}>{link(line)}</p>
       })
     })}
   </article>

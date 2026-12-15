@@ -1,6 +1,8 @@
 import { item, type NavItem } from './section-navigation'
 import { characterHref } from './character-routes'
-import { councilHref, palaceHref, warHref } from './palace-routes'
+import { councilHref, diplomaticActsPath, diplomaticCredentialsPath, houseActsPath, palaceHref, warHref } from './palace-routes'
+import { canPrepareHouseAct } from './house-act-rules'
+import { ceremonialsPath, canPrepareCeremony } from './ceremonial-rules'
 
 export const professionHref = (view: string) => '/jeu/professions?vue='+view+'&origine=personnage'
 export const careerHome = characterHref('carriere')
@@ -35,6 +37,12 @@ const card = (id:string,title:string,href:string,reason:string,detail:string,mod
 export function careerActions(f:CareerFacts):CareerAction[] {
   const has=(...keys:string[])=>keys.some(k=>f.skills.includes(k))
   const actions:CareerAction[]=[]
+  if(f.pilot&&(f.treasuryManage||canPrepareHouseAct(f.skills,'construction')||canPrepareHouseAct(f.skills,'convoi')||canPrepareHouseAct(f.skills,'budget')||canPrepareHouseAct(f.skills,'vente')))
+    actions.push(card('actes-intendance','Préparer ou examiner les actes d’intendance',houseActsPath,'Compétences économiques ou autorité d’intendance','Préparer un budget, un ouvrage, un convoi ou une offre sans engager les ressources ; la signature requiert l’autorité correspondante.'))
+  if(f.council||f.lord||canPrepareHouseAct(f.skills,'alliance'))actions.push(card('actes-diplomatie','Préparer ou examiner les projets de traités',diplomaticActsPath,'Contrats, Protocole ou autorité du Conseil','Proposer un texte privé puis le soumettre à l’autorité compétente. Les votes et signatures des Conseils restent nécessaires.'))
+  if(f.profession==='DIPLOMATE'||f.council||f.lord||has('CONTRATS','PROTOCOLE'))actions.push(card('lettres-creance','Lettres de créance et missions',diplomaticCredentialsPath,'Diplomatie et mandat de représentation','Retrouver les lettres officielles et vos instructions privées ; la signature d’un traité relève toujours du Conseil.'))
+  if(f.profession==='GARDIEN_CEREMONIALS'||canPrepareCeremony(f))actions.push(card('ceremonials','Registre des cérémonials et étiquette',ceremonialsPath,'Protocole, Cérémonial ou métier de Gardien','Préparer les cérémonies confiées par un hôte. Les Gardiens rédigent les règles d’étiquette, soumises à une relecture indépendante.'))
+  if(f.profession==='NAVIGATEUR_PASSEUR'||f.voyageHistory||f.voyages)actions.push(card('bureau-passeurs','Bureau des Passeurs','/jeu/voyages?vue=passeurs','Voyages et compétence Navigation','Consulter les avis ; les Navigateurs-passeurs peuvent préparer une traversée. L’homologation exige le mandat de passage.','conditions'))
   if(f.pilot) {
     if(has('ESCRIME','BOTTES_ESCRIME','BALLET_DES_LAMES')||['DUELLISTE_COUR','LAME_LIBRE'].includes(f.profession||''))actions.push(card('ballet-lames','Ballet des Lames et écoles',professionHref('parcours')+'#ballet-des-lames','Métier ou compétence de la lame','Consulter les écoles, déposer un dossier de grade ou proposer un défi volontaire. Mises et dotations facultatives, consenties et constatées.','action'))
     if(has('ARTS','CHRONIQUE')||f.artHistory)actions.push(card('arts','Œuvres et prestige',professionHref('arts'),
@@ -64,6 +72,7 @@ export function careerActions(f:CareerFacts):CareerAction[] {
       actions.push(card('souffle','Institutions du Souffle',professionHref('souffle'),'Théologie, cérémonial ou charge','Suivre les institutions ; les ordinations et les actes restent soumis aux charges reconnues.'))
     if(f.personalPlis)actions.push(card('plis','Mes plis et missions',professionHref('plis'),'Dossier personnel','Retrouver les invitations et missions qui vous ont été confiées.','action'))
   }
+  if(f.profession==='CHRONIQUEUR')actions.push(card('gazette','Proposer un article à la Gazette','/bibliotheque/contribuer?collection=gazette','Chroniqueur','Soumettre un récit sourcé à la rédaction. La publication exige un relecteur mandaté indépendant.','action'))
   if(f.profession==='COURTISAN')actions.push(card('rumeurs','Rédiger un feuillet de rumeurs','/jeu/rumeurs','Courtisan','Soumettre un feuillet sous votre nom de plume, selon la modération.','action'))
   if(f.lineage&&(f.profession==='HERAUT'&&has('ARCHIVES','HERALDIQUE')||f.lineageHistory))
     actions.push(card('genealogie','Recherches généalogiques','/jeu/lignages?vue=recherches','Héraut ou dossier de recherche','Suivre les recherches, commandes et étapes autorisées par les compétences.'))
@@ -78,7 +87,7 @@ export function houseCareerActions(f:CareerFacts):CareerAction[] {
     f.treasuryManage?'Consulter les comptes et engager la Maison dans la limite de vos droits.':'Consulter les comptes ; la gestion requiert le mandat correspondant.',f.treasuryManage?'conditions':'consultation'))
   if(f.pilot&&f.treasuryManage&&has('NEGOCE'))a.push(card('commerce','Ventes pour ma Maison','/jeu/comptoirs','Négoce et droit de gestion','Les offres collectives restent soumises aux stocks et au cycle.'))
   if(f.pilot&&f.argentier)a.push(card('argentier','Bureau de l’Argentier','/jeu/intendance?vue=argentier','Droit ou dossier financier','Consulter les lettres de crédit, distributions et dossiers autorisés.'))
-  if(f.pilot&&f.treasuryManage&&has('LOGISTIQUE','GESTION','INGENIERIE'))a.push(card('convois','Convois et dépôts','/jeu/convois','Droit de gestion et compétence utile','Préparer les mouvements de stocks selon les dépôts, les droits et le cycle.'))
+  if(f.pilot&&f.treasuryManage)a.push(card('convois','Convois et dépôts','/jeu/convois','Titre ou mandat d’intendance','Préparer les mouvements de stocks selon les dépôts, les droits et le cycle.'))
   if(f.council||f.oath||has('CONTRATS','PROTOCOLE'))a.push(card('diplomatie','Diplomatie et accords',councilHref('diplomatie'),f.oath?'Titre ou mandat de proposition':'Compétence ou participation au Conseil','Négocier et suivre les dossiers ; les signataires habilités prennent les décisions.',f.oath?'conditions':'consultation'))
   if(f.oath)a.push(card('vassalite','Vassalité',palaceHref('vassalite'),'Titre ou mandat de proposition','Préparer les actes de vassalité selon la procédure du Conseil.'))
   if(f.recruit)a.push(card('compagnons','Recrutement et compagnons',palaceHref('compagnons'),'Fondateur ou mandat','Suivre les candidatures et les tâches ouvertes par votre autorisation.'))

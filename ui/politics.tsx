@@ -1,3 +1,6 @@
+import { HouseActs } from './house-acts'
+import { DiplomaticCredentials } from './diplomatic-credentials'
+import { diplomaticCredentialsPath } from '../lib/palace-routes'
 import { oracleMissiveAttachments } from '../lib/oracle-revelations'
 import { oracleOwnedVerse } from '../lib/oracle-recipe'
 import { OracleVerse } from './oracle-verse'
@@ -14,6 +17,7 @@ import { warEnabled } from '../lib/war-command'
 import { houseRoom, rooms, societies } from '../lib/court'
 import { SocietyDirectory } from './societies'
 import { SocialCalendar } from './social-calendar'
+import { Ceremonials } from './ceremonials'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { notFound, redirect } from 'next/navigation'
@@ -284,6 +288,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       {(rep||sovereign)&&<Panel title="Nouveau projet de loi"><TextForm kind="loi"/></Panel>}
     </>)
   }
+  if(view==='saison'&&q.registre==='ceremonials')return layout(<Ceremonials a={a}/>)
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='agora'||view==='hrp'){
     const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
@@ -301,7 +306,9 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><form action={home} method="get" className="actions"><input type="hidden" name="vue" value="conseil"/><input type="hidden" name="salon" value="ordre"/><label>Type de proposition <select name="type" defaultValue={q.type||''}><option value="">Tous les dossiers</option><option value="alliance">Alliances</option><option value="serment">Serments</option></select></label><button>Filtrer les dossiers</button></form><Dossiers room="ordre" items={['alliance','serment'].includes(q.type)?open.filter(d=>d.kind===q.type):open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil" back={councilHref('ordre')}/></Panel></>)
   const diplomacy=<Panel title="Traités entre Maisons"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='alliance' && (salon==='diplomatie'||d.state!=='débat'))}/>
     <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details></Panel>
-  if(salon==='diplomatie')return layout(<>{diplomacy}<Panel title="Affaires féodales"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
+  if(salon==='diplomatie'&&q.registre==='creances')return layout(<DiplomaticCredentials a={a}/>)
+  if(salon==='diplomatie'&&q.registre==='preparation')return layout(<HouseActs a={a} group="diplomatie"/>)
+  if(salon==='diplomatie')return layout(<><Panel title="Cabinet des traités"><p>Préparez vos propositions en privé et soumettez-les à l’autorité du Conseil avant leur transmission aux Maisons concernées.</p><a className="button" href={councilHref('diplomatie')+'&registre=preparation'}>Ouvrir les projets de traités</a> <a className="button secondary" href={diplomaticCredentialsPath}>Lettres de créance et missions</a></Panel>{diplomacy}<Panel title="Affaires féodales"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
   return layout(<><Panel title="Ordre du jour"><Dossiers room="ordre" items={open}/><div className="actions"><a href={councilHref('ordre')}>Ouvrir les délibérations</a><a href={councilHref('scrutins')}>Consulter les scrutins</a><a href={councilHref('diplomatie')}>Négocier un traité</a></div></Panel>
     <HouseCommissioner a={a} house={m.house}/>
     <Companions a={a} h={h} context="conseil"/>{diplomacy}</>)
