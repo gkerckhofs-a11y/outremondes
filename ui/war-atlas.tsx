@@ -1,7 +1,8 @@
+import { localWarExercises } from '../lib/local-war-exercises'
 import { warHref } from '../lib/palace-routes'
 import { latestCycle,activeMember } from '../lib/economy-ledger'
 import { warEnabled } from '../lib/war-command'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { chartedWorlds } from '../lib/atlas'
 import { campaignExercise, exerciseLegion, exerciseTitle } from '../lib/campaign-exercise'
 import { publishedCampaigns, readCampaignChapter } from '../lib/campaign-replay'
@@ -29,6 +30,7 @@ function Archives({cycles,base,projection,cycle,palace}:{cycles:number[];base:st
 }
 
 export async function CampaignExercisePage() {
+  if(!localWarExercises())redirect('/carte')
   const art=new Set((await chartedWorlds(pool())).map(w=>w.id))
   return <Page title={exerciseTitle} kicker="Exercice dans le système de Meros">
     <nav className="subnav"><a href={manoeuvresPath}>Manœuvres des trois Maisons</a><a href="/carte?systeme=meros">Carte stratégique de Meros</a><a href="/jeu/table-de-guerre">Table de guerre</a><a href="/atlas/systemes/meros">Atlas de Meros</a></nav>
@@ -40,6 +42,7 @@ export async function CampaignExercisePage() {
 export async function WarAtlas({a,staff=false,presentation=false,official=false,palace=false,archive,formation,systemId,worldId,orbit}: {
   a:Actor|null;staff?:boolean;presentation?:boolean;official?:boolean;palace?:boolean;archive?:string;formation?:string;systemId?:string;worldId?:string;orbit?:string
 }) {
+  const demos=localWarExercises()
   const db=pool(), base=palace ? '/jeu/ma-maison' : official ? '/carte' : staff ? '/regie/table-de-guerre' : '/jeu/table-de-guerre'
   if (staff && (!a || !await allowed(db,a,'régie'))) notFound()
   const back=palace ? warHref() : base+(presentation?'?vue=projection':'')
@@ -48,7 +51,7 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
     const cycle=Number(archive), chapter=await readCampaignChapter(db,cycle)
     if (!chapter) notFound()
     return <Page title={'Campagne du cycle '+cycle} kicker="Archives de la Table de guerre">
-      <nav className="subnav"><a href={back}>Situation actuelle</a><a href={exercisePath}>Campagne d’exercice</a></nav>
+      <nav className="subnav"><a href={back}>Situation actuelle</a>{demos&&<a href={exercisePath}>Campagne d’exercice</a>}</nav>
       <Archives cycles={await publishedCampaigns(db)} base={base} palace={palace} projection={presentation} cycle={cycle}/>
       {palace?<WarReplay3D chapter={chapter} preferred={chapter.dispatches.find(d=>d.army===formation)?.army}/>:<CampaignReplay chapters={[chapter]}/>}
     </Page>
@@ -67,26 +70,27 @@ export async function WarAtlas({a,staff=false,presentation=false,official=false,
         <a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/chroniques-militaires">Livre des Gloires</a>
         {operations&&<a href="/jeu/armees">Conseil de guerre</a>}
         <a href="/jeu/illustrations-militaires">Illustrations militaires</a>
-        <a href={exercisePath}>Campagne d’exercice</a><a href={manoeuvresPath}>Manœuvres des trois Maisons</a>
+        {demos&&<><a href={exercisePath}>Campagne d’exercice</a><a href={manoeuvresPath}>Manœuvres des trois Maisons</a></>}
       </nav>
     </div>
     return <main className="wrap page war-desk" id="contenu">
-      <WarTable {...data} commandBase={back} commandHouse={member?.house} commandHeader={header} annexes={annexes}
+      <WarTable {...data} exercises={demos} commandBase={back} commandHouse={member?.house} commandHeader={header} annexes={annexes}
         initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world}
         initialRegion={region} initialWorld={world?.id} publicView={!operations}/>
     </main>
   }
   return <Page title={official?'Carte stratégique de l’Imperium':'Table de guerre'} kicker={staff?'Atlas du greffe':official?'Atlas impérial · Carte officielle':presentation?'Projection publique':'Salle de guerre · État-major impérial'}>
-    {official && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
-    <WarTable {...data} initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation}/>
+    {official && demos && <nav className="formation-entry" aria-label="Manœuvres"><a href={manoeuvresPath}>Voir les flottes et les légions en exercice <span aria-hidden="true">→</span></a></nav>}
+    <WarTable {...data} exercises={demos} initialOrbit={!!region && data.orbital && data.orbitalZones.some(z=>z.system===region) && orbit==='1' && !world} initialRegion={region} initialWorld={world?.id} publicView={official || presentation}/>
     <nav className="subnav" aria-label="Autour de la carte">{official ? <a href={a?warHref():"/connexion?suite=%2Fjeu%2Ftable-de-guerre"}>{a?"Salle de guerre de ma Maison":"Se connecter à la Table de guerre"}</a> : <a href="/carte">Carte officielle</a>}
       {!official && <><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href="/jeu/chroniques-militaires">Livre des Gloires et renseignement</a>{operations && <a href="/jeu/armees">Conseil de guerre</a>}<a href="/jeu/illustrations-militaires">Illustrations militaires</a><a href="/jeu/table-de-guerre?vue=projection">Projection publique</a></>}
-      <a className={official?'navigation-fallback':undefined} href={exercisePath}>Exercice de Ronce</a><a href="/atlas">Atlas de l’Imperium</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
+      {demos&&<a className={official?'navigation-fallback':undefined} href={exercisePath}>Exercice de Ronce</a>}<a href="/atlas">Atlas de l’Imperium</a><a href="/atlas/reseau">Portes du Ciel</a></nav>
     <Archives cycles={data.cycles} base={base} palace={palace} projection={presentation}/>
   </Page>
 }
 
 export async function FormationExercisePage({q}:{q:Record<string,string>}) {
+  if(!localWarExercises())redirect('/carte')
   const phase=q.phase==='bilan'?'bilan':'deploiement'
   const {board,drill}=formationExercise(await warTable(pool(),null),phase)
   const unit=drill.units.find(u=>u.id===q.formation)

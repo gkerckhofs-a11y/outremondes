@@ -31,12 +31,15 @@ async function SealProse({document,staff=false,indexed=false}:{document:SealText
     })}
   </article>
 }
-export async function HouseSeals({a}:{a:Actor}) {
-  const document=await houseSeal(pool(),a)
-  const chapters=document?.body.replace(/\r\n/g,'\n').split(/\n\s*\n/u).flatMap((block,index)=>block.split('\n').filter(Boolean).flatMap((line,i)=>{
+export function sealChapters(body?:string){
+  return body?.replace(/\r\n/g,'\n').split(/\n\s*\n/u).flatMap((block,index)=>block.split('\n').filter(Boolean).flatMap((line,i)=>{
     const heading=/^(#{1,3}) (.+)$/u.exec(line)
     return heading?[{id:'sceau-'+index+'-'+i,title:heading[2],level:heading[1].length}]:[]
   }))??[]
+}
+export async function HouseSeals({a}:{a:Actor}) {
+  const document=await houseSeal(pool(),a)
+  const chapters=sealChapters(document?.body)
   const storageId=document?createHash('sha256').update(a.id+':'+document.edition).digest('hex'):null
   return <Panel title="Sous le sceau de ma Maison">
     {document?<><div className="palace-archive-cover"><span aria-hidden="true">✦</span><small>LE LIVRE DES SIX SCEAUX</small><h3>{document.title}</h3><p>Archives réservées aux membres actifs de votre Maison.</p></div>

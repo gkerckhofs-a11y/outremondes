@@ -1,4 +1,4 @@
-import { administrationHref, administrationRoom, administrationRooms, councilHref, councilRoom, councilRooms, domainRoom, domainRooms, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
+import { archiveRooms,archiveRoom,archiveHref,administrationHref, administrationRoom, administrationRooms, councilHref, councilRoom, councilRooms, domainRoom, domainRooms, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
 import type { PlayerContext } from './player-frame'
 import { SectionTabs } from './section-tabs'
 import type { NavItem } from '../lib/section-navigation'
@@ -28,10 +28,7 @@ export function PalaceHeader({player,tab,path,query}:{player:PlayerContext;tab:s
       <a className="palace-home-link" href={palaceHref('accueil')} aria-current={tab==='accueil'?'page':undefined}>Accueil du palais</a>
     </div>
     <PalaceNavigation label="Dans ma Maison" current={tab} items={palaceTabs.map(([id,label])=>({id,label,href:palaceHref(id)}))}/>
-    {tab==='archives' && <PalaceNavigation level={3} label="Dans les Archives" current={query.get('onglet')==='archives'&&query.get('salon')!=='lignage'?'chroniques':'lignage'} items={[
-      {id:'chroniques',label:'Chroniques de Maison',href:palaceHref('archives')},
-      {id:'lignage',label:'Lignage',href:palaceHref('archives')+'&salon=lignage'}
-    ]}/>}
+    {tab==='archives' && <PalaceNavigation level={3} label="Dans les Archives" current={archiveRoom(query)} items={archiveRooms.map(([id,label])=>({id,label,href:archiveHref(id)}))}/>}
     {tab==='guerre' && !inWarDeck && <WarNavigation current={warRoom(path,query)}/>}
     {tab==='conseil' && <PalaceNavigation level={3} label="Salles du Conseil" current={room} items={councilRooms.map(([id,label])=>({id,label,href:councilHref(id)}))}/>}
     {tab==='intendance' && <PalaceNavigation level={3} label="Dans l’intendance" current={stewardshipRoom(path,query)} items={stewardshipRooms.filter(([id])=>player.pilot||['synthese','tresorerie','journal'].includes(id)).map(([id,label,href])=>({id,label,href}))}/>}

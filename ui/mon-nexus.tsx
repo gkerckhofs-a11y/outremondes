@@ -1,10 +1,12 @@
+import {warHref} from '../lib/palace-routes'
+import {warEnabled} from '../lib/war-command'
 import {randomUUID} from 'node:crypto'
 import {notFound} from 'next/navigation'
 import {origin} from '../lib/auth'
 import {auraBalance,auraEnabled} from '../lib/aura'
 import {catalogue,skills} from '../lib/catalogue'
 import {allowed,pool,transaction,type Actor} from '../lib/db'
-import {available,economyTest,personalAccount} from '../lib/economy-ledger'
+import {available,economyTest,personalAccount,latestCycle,activeMember} from '../lib/economy-ledger'
 import {nexusOverview,nexusOffice,nexusOfficeDesk,nexusPath,nexusQrEnabled,nexusTarget} from '../lib/nexus'
 import {nexusEnabled,nexusHealthEnabled,NEXUS} from '../lib/nexus-rules'
 import {NexusHpControl} from './nexus-hp-control'
@@ -95,7 +97,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const possessions=pilot?await listPossessions(db,p.id):[]
  if(!pilot)return <div className="nexus-dashboard"><section aria-label="État du personnage" className="nexus-stat-grid">{['Points de vie','Points d’armure','Aura disponible','Crédits'].map(label=><article className="panel nexus-stat" key={label}><h2>{label}</h2><strong className="nexus-number">—</strong><p>Registre non ouvert dans cette campagne.</p></article>)}</section><SkillSummary p={p}/><Panel title="Mes possessions"><p>Inventaire non ouvert dans cette campagne.</p><a href="/personnage?onglet=patrimoine">Patrimoine</a></Panel></div>
  const [d,secrets,position]=await Promise.all([transaction(client=>nexusOverview(client,a,p.id)),secretsOpen(db),transaction(async client=>{await settleOwnCivilArrival(client,a);return civilLocationSummary(client,a)})])
- const [wallet,credits,target]=await Promise.all([aura?auraBalance(db,a,p.id):null,available(db,personalAccount(p.id),'C'),qrEnabled&&q.cible?nexusTarget(db,a,q.cible):null])
+ const [cycle,member,operations,wallet,credits,target]=await Promise.all([latestCycle(db),activeMember(db,a.id),warEnabled(db),aura?auraBalance(db,a,p.id):null,available(db,personalAccount(p.id),'C'),qrEnabled&&q.cible?nexusTarget(db,a,q.cible):null])
  const missionConsent=d.missions.some(m=>d.consents.some(c=>c.mission===m.id))
  const arm=d.gear.find(g=>g.possession===d.v.armour&&g.kind==='armure')
  const hp=Number(d.v.hp),state=d.incident?.state==='expired'?'Décès à confirmer':d.incident?'Stase du Souffle':d.v.stabilized?'Stabilisé':hp===0?'Hors combat':hp===1?'Grièvement blessé':hp===2?'Blessé':'En pleine santé'
@@ -107,6 +109,12 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
      <div><h2>Ma position</h2>{position?.tripId?<><strong>En voyage vers {position.destinationName}</strong>{position.arrivalAt&&<p>Arrivée prévue le {date(position.arrivalAt)}</p>}</>:position?<><strong>{position.name}</strong><p>Système · {position.system}</p></>:<><strong>Position à définir</strong><p>Choisissez votre premier monde sur la carte stellaire.</p></>}</div>
      <LinkBtn href={'/jeu/voyages'+(position&&!position.tripId?'?monde='+encodeURIComponent(position.world):'')}>{position?.tripId?'Suivre mon voyage':position?'Voyager':'Choisir mon monde'}</LinkBtn>
    </section>
+   {!mode&&operations&&cycle?.trading&&member&&member.id===p.id&&<section className="panel nexus-location" aria-label="Campagne en cours">
+     <div><h2>Campagne en cours · Cycle {cycle.number}</h2><strong>{member.name}</strong>
+       <p>Les ordres sont ouverts jusqu’au {date(cycle.ends)} (heure de Bruxelles). Votre mandat détermine les ordres que vous pouvez signer.</p>
+     </div>
+     <LinkBtn href={warHref()}>Rejoindre la Salle de guerre</LinkBtn>
+   </section>}
    <section aria-label="État du personnage" className="nexus-stat-grid">
     <article className="panel nexus-stat"><h2>Points de vie</h2><strong className="nexus-number">{hp} / {NEXUS.hp}</strong><meter min={0} max={NEXUS.hp} value={hp} aria-label="Points de vie"/><p>{state}</p>{health&&hp>0&&!d.incident&&!missionConsent&&<Form action="nexus-v1" back={mode?nexusPath+'&vue=rencontre':nexusPath} className="nexus-hp-form" values={values('declarer-blessure',{revision:d.v.revision})}><NexusHpControl key={d.v.revision} hp={hp}/></Form>}{!health&&<small>Soins et déclaration de blessures non ouverts.</small>}{health&&missionConsent&&hp>0&&<small>Déclarez les dégâts dans la mission d’aventure ci-dessous.</small>}{health&&hp===0&&!d.incident&&<p role="status">Demandez les premiers soins, puis un soin médical. Aucun décès automatique.</p>}</article>
     <article className="panel nexus-stat"><h2>Points d’armure</h2><strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong><p>{arm?arm.name+(arm.integrity?' · intacte':' · à réparer'):'Aucune armure équipée'}</p></article>
