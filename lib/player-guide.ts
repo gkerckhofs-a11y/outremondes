@@ -1,3 +1,4 @@
+import {lessons,attendanceNote,type LessonId} from './activity-lessons'
 import {field,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {member} from './politics'
 import {archiveHref,councilHref} from './palace-routes'
@@ -32,32 +33,34 @@ export async function markGuide(db:Db,a:Actor,f:Fields){
    ?'INSERT INTO player_guide_marks(account,person,mark) VALUES($1,$2,$3) ON CONFLICT DO NOTHING'
    :'DELETE FROM player_guide_marks WHERE account=$1 AND person=$2 AND mark=$3',[a.id,m.person,mark])
 }
-export type Suggestion={title:string;href:string;detail:string;group:string;keywords?:string}
-export function suggestions(f:CareerFacts,meetingAura:boolean):Suggestion[]{
+export type Suggestion={id:string;steps:readonly string[];note?:string;title:string;href:string;detail:string;group:string;keywords?:string}
+export function suggestions(f:CareerFacts,meetingAura:Parameters<typeof attendanceNote>[0]|null):Suggestion[]{
  const list:Suggestion[]=[]
- const add=(group:string,title:string,href:string,detail:string,keywords='')=>list.push({group,title,href,detail,keywords})
+ const add=(id:string,group:string,title:string,href:string,detail:string,keywords='',note?:string)=>
+   list.push({id,steps:Object.hasOwn(lessons,id)?lessons[id as LessonId]:[detail,'Vérifiez les conditions indiquées dans le dossier avant de vous engager.','En cas de doute, consultez les règles liées à votre métier.'],group,title,href,detail,keywords,note})
  const office=professionOffice(f)
  const seen=new Set<string>()
  const work=careerActions(f)
  const house=houseCareerActions(f)
- add('Métier',office?.title??'Découvrir mon métier',characterHref('carriere'),office?.mission??'Consultez vos compétences et les conditions pour exercer un métier.','travail carrière bureau compétences profession')
+ add('bureau','Métier',office?.title??'Découvrir mon métier',characterHref('carriere'),office?.mission??'Consultez vos compétences et les conditions pour exercer un métier.','travail carrière bureau compétences profession',office?.limit)
  for(const action of [...(office?.primary??[]),...work,...house]){
-   if(seen.has(action.id))continue
+   // Le voyage civil figure déjà dans Voyages, y compris pour les Passeurs.
+   if(seen.has(action.id)||action.id==='voyage-metier')continue
    seen.add(action.id)
-   add(house.some(h=>h.id===action.id)?'Maison':'Métier',action.title,action.href,action.reason+' · '+action.detail,
-     action.id==='service-metier'?'gagner crédits argent':action.id==='medecine'?'soigner médecin':action.id==='explorer'?'expédition explorer':'')
+   add(action.id,house.some(h=>h.id===action.id)?'Maison':'Métier',action.title,action.href,action.detail,
+     action.id==='service-metier'?'gagner crédits argent':action.id==='medecine'?'soigner médecin':action.id==='explorer'?'expédition explorer':'', 'Accès lié à votre dossier · '+action.reason)
  }
- add('Maison','Retrouver un parent',archiveHref('lignage'),'Consultez les unions et filiations reconnues dans le lignage.','famille mariage cousin arbre généalogie')
- add('Maison','Lire les Archives',archiveHref('catalogue'),'Retrouvez les textes fondateurs, les chroniques accessibles et les portraits.','bibliothèque histoire lore')
- add('Relations','Écrire une missive','/jeu/correspondances?onglet=rediger','Choisissez le destinataire dans l’annuaire. Relisez votre lettre avant tout envoi.','message contacter écrire joueur')
- add('Relations','Découvrir les récits de cour','/gazette','Lisez les nouvelles publiées et cherchez des personnages à contacter.','intrigues rumeurs actualités')
- add('Voyages','Explorer les mondes','/atlas','Consultez les mondes connus et leurs ressources sans quitter votre position.','carte planète espace')
+ add('parent','Maison','Retrouver un parent',archiveHref('lignage'),'Consultez les unions et filiations reconnues dans le lignage.','famille mariage cousin arbre généalogie parents lignage')
+ add('archives','Maison','Lire les Archives',archiveHref('catalogue'),'Retrouvez les textes fondateurs, les chroniques accessibles et les portraits.','bibliothèque histoire lore')
+ add('missive','Relations','Écrire une missive','/jeu/correspondances?onglet=rediger','Écrivez en privé à un autre personnage pour demander une audience, solliciter un service ou renouer un lien familial.','message contacter écrire joueur courrier envoyer lettre')
+ add('presse','Relations','Découvrir les récits de cour','/gazette','Lisez les nouvelles publiées et cherchez des personnages à contacter.','intrigues rumeurs actualités')
+ add('atlas','Voyages','Explorer les mondes','/atlas','Consultez les mondes connus et leurs ressources sans quitter votre position.','carte planète espace')
  if(f.pilot){
-   add('Relations','Participer à une rencontre',meetingsHome,'Consultez les événements et les conditions de participation de chacun.','grandeur nature GN rencontrer joueurs')
-   if(meetingAura)add('Relations','Gagner de l’Aura en rencontre','/jeu/rencontres','Faites valider votre présence avec le sceau de la rencontre. Le gain dépend du seuil de participants et du plafond du cycle. Consultez votre carnet.','points aura récompense')
-   add('Voyages','Préparer un voyage','/jeu/voyages',f.voyages?'Vérifiez votre position, la durée et les frais avant de confirmer un passage.':'Consultez le registre des trajets. Les départs dépendent de l’ouverture des voyages et de votre situation.','porte voyager déplacer passeurs')
-   if(!seen.has('explorer'))add('Voyages','Découvrir les expéditions',characterHref('carriere'),'Les expéditions personnelles requièrent le métier d’Explorateur et un site accessible. Consultez les conditions du métier.','exploration expédition')
-   add('Métier','Trouver des offres de service','/jeu/professions?vue=annuaire&origine=personnage','Consultez les annonces et les conditions proposées. Une rémunération dépend de l’accord conclu.','gagner crédits argent commerce contrats')
+   add('rencontre','Relations','Participer à une rencontre',meetingsHome,'Consultez les événements et les conditions de participation de chacun.','grandeur nature GN rencontrer joueurs')
+   if(meetingAura)add('aura','Relations','Gagner de l’Aura en rencontre','/jeu/rencontres','Le sceau est le code QR qui atteste votre présence sur place. L’inscription seule ne donne pas de points.','points aura récompense QR code présence',attendanceNote(meetingAura))
+   add(f.voyages?'voyage':'attente','Voyages','Préparer un voyage','/jeu/voyages',f.voyages?'Rejoignez un autre monde par les Portes. Vous pouvez comparer les trajets et leur coût avant de vous décider.':'Consultez le registre des trajets. Les départs dépendent de l’ouverture des voyages et de votre situation.','porte voyager déplacer passeurs partir trajet prix devis destination')
+   if(!seen.has('explorer'))add('expeditions','Voyages','Découvrir les expéditions',characterHref('carriere'),'Les expéditions personnelles requièrent le métier d’Explorateur et un site accessible. Consultez les conditions du métier.','exploration expédition')
+   add('annuaire','Métier','Trouver des offres de service','/jeu/professions?vue=annuaire&origine=personnage','Consultez les annonces et les conditions proposées. Une rémunération dépend de l’accord conclu.','gagner crédits argent commerce contrats')
  }
  return list
 }

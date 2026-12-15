@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {migrate} from '../lib/setup'
 import {pool,transaction} from '../lib/db'
 import {guideMarks,markGuide,steps,suggestions} from '../lib/player-guide'
+import {professionOffices} from '../lib/profession-office'
+import {skills} from '../lib/catalogue'
+import {lessons} from '../lib/activity-lessons'
 import {careerFacts} from '../lib/career-context'
 import {makeFixtureActor} from './campagne-terrestre'
 import {startCluster,closeTestPool} from './cluster'
@@ -29,11 +32,27 @@ test('Le parcours reste privé et révocable. Les suggestions respectent les man
    assert.deepEqual(await read(),['pause'])
    const f=await careerFacts(pool(),a)
    assert.ok(f)
-   const picks=suggestions(f,false)
+   const picks=suggestions(f,null)
    assert.ok(picks.some(i=>i.href.includes('onglet=rediger')))
    assert.ok(!picks.some(i=>i.href.includes('salon=ordres')||i.href.includes('/regie')||i.title.includes('Gagner de l’Aura')))
-   assert.ok(suggestions({...f,pilot:true,profession:'MEDECIN',health:true},true).some(i=>i.href.includes('/jeu/sante')))
-   assert.ok(suggestions({...f,pilot:true},true).some(i=>i.title.includes('Gagner de l’Aura')))
+   assert.ok(suggestions({...f,pilot:true,profession:'MEDECIN',health:true},{minimum:3,maximum_per_cycle:1}).some(i=>i.href.includes('/jeu/sante')))
+   assert.ok(suggestions({...f,pilot:true},{minimum:3,maximum_per_cycle:1}).some(i=>i.title.includes('Gagner de l’Aura')))
+   const covered=new Set<string>()
+   for(const profession of Object.keys(professionOffices)){
+     for(const enabled of [false,true]){
+       const activities=suggestions({...f,profession,pilot:true,skills:[...skills.keys()],voyages:enabled,health:true,exploration:true,workshop:true,apothecary:true,lineage:true,personalPlis:true,war:true,intelligence:true,council:true,treasuryRead:true,treasuryManage:true,oath:true,recruit:true,argentier:true,souffle:true,command:true},{minimum:4,maximum_per_cycle:2})
+       assert.equal(activities.filter(x=>x.title==='Préparer un voyage').length,1)
+       assert.equal(new Set(activities.map(x=>x.id)).size,activities.length)
+       assert.match(activities.find(x=>x.id==='aura')!.note!,/4 personnages.*2 primes/)
+       for(const activity of activities){
+         assert.ok(Object.hasOwn(lessons,activity.id),activity.id)
+         assert.equal(activity.steps.length,3)
+         assert.ok(activity.steps.every(step=>step.length>35),activity.id)
+         covered.add(activity.id)
+       }
+     }
+   }
+   assert.deepEqual(Object.keys(lessons).filter(k=>!covered.has(k)),[])
    await pool().query('UPDATE accounts SET suspended=true WHERE id=$1',[a.id])
    await assert.rejects(change('lettre'),{code:'guide'})
  } finally{await closeTestPool(pool());await cluster.stop()}

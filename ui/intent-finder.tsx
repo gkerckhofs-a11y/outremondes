@@ -2,16 +2,21 @@
 import {useState} from 'react'
 import type {Suggestion} from '../lib/player-guide'
 
-const fold=(s:string)=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[’']/g,' ')
-const terms=(s:string)=>fold(s).split(/\s+/).filter(w=>w.length>1&&!['je','veux','souhaite','mon','ma','mes','un','une','des','le','la','les','de','du','comment','puis','faire','pour'].includes(w))
+const fold=(s:string)=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ')
+const terms=(s:string)=>fold(s).split(/\s+/).filter(w=>w.length>1&&!['je','veux','souhaite','mon','ma','mes','un','une','des','le','la','les','de','du','comment','puis','faire','pour','est','ce','que','me','au','aux','dans','avec','ou','peux','pouvoir'].includes(w))
 
 export function IntentFinder({items,initial,startGroup}:{items:Suggestion[];initial:string;startGroup?:string}){
  const [q,setQ]=useState(initial)
  const [group,setGroup]=useState(startGroup||'Tout')
  const [all,setAll]=useState(false)
  const words=terms(q)
- const visible=items.filter(i=>(group==='Tout'||group===i.group)&&
-   words.every(w=>fold([i.title,i.detail,i.group,i.keywords].join(' ')).includes(w)))
+ const visible=items.filter(i=>{
+   if(group!=='Tout'&&group!==i.group)return false
+   if(!words.length)return true
+   const text=fold([i.title,i.detail,i.group,i.keywords,i.note,...i.steps].join(' '))
+   return words.every(w=>text.includes(w))
+ })
+ const firstByGroup=visible.filter((item,index)=>visible.findIndex(other=>other.group===item.group)===index)
  const limited=!all&&!q.trim()&&group==='Tout'&&visible.length>4
  return <section className="nexus-finder" aria-label="Trouver une activité">
    <label>Que souhaitez-vous faire ?
@@ -21,8 +26,14 @@ export function IntentFinder({items,initial,startGroup}:{items:Suggestion[];init
     {['Tout',...new Set(items.map(i=>i.group))].map(k=><button type="button" key={k} aria-pressed={group===k} onClick={()=>{setGroup(k);setAll(false)}}>{k}</button>)}
    </div>
    <p role="status">{visible.length===0?'Aucune activité trouvée. Essayez un verbe ou le nom d’un métier.':visible.length+' piste'+(visible.length===1?'':'s')+' à explorer'}</p>
-   <div className="nexus-options">{(limited?visible.slice(0,4):visible).map((i,n)=><article className="panel" key={i.href+n}>
+   <div className="nexus-options">{(limited?firstByGroup:visible).map(i=><article className="panel" key={i.id}>
     <small>{i.group}</small><h2><a href={i.href}>{i.title}</a></h2><p>{i.detail}</p>
+    <details className="activity-lesson">
+      <summary aria-label={'Pas à pas · '+i.title}>Pas à pas</summary>
+      {i.note&&<p className="activity-note">{i.note}</p>}
+      <ol>{i.steps.map(step=><li key={step}>{step}</li>)}</ol>
+      <a href={i.href}>Ouvrir « {i.title} »</a>
+    </details>
    </article>)}</div>
    {limited&&<button type="button" onClick={()=>setAll(true)}>Voir les {visible.length} pistes</button>}
    {q.trim()&&<p><a href={'/jeu/recherche?q='+encodeURIComponent(q.trim())}>Rechercher « {q.trim()} » dans les règles et les registres</a></p>}
