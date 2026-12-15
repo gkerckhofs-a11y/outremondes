@@ -71,3 +71,4 @@
 .activity-lesson li {padding-left:.2rem;margin-bottom:.75rem}
 .activity-lesson li::marker {font-weight:bold;color:#735018}
 .activity-lesson a {display:inline-block;padding-block:.65rem;color:#174e68;text-decoration:underline}
+.mentor-title h2 small,.tab-tour .tour-head strong small {font:normal .8em var(--serif);letter-spacing:normal;text-transform:none;color:inherit}

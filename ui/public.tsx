@@ -743,7 +743,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
       cover={libraryHome ? libraryArt.accueil : !global && !term && filter ? collectionCover(filter) : undefined}
       kicker={filter ? 'Grande Bibliothèque impériale' : 'Archives de Solance'}
     >
-      {global&&term&&<p><a href={'/jeu?vue=guide&q='+encodeURIComponent(term)}>Trouver une action pour « {term} » avec le Précepteur</a></p>}
+      {global&&term&&<p><a href={'/jeu?vue=guide&q='+encodeURIComponent(term)}>Trouver une action pour « {term} » avec le Précepteur (tutoriel)</a></p>}
       <LibraryShelf catalogue entries={collectionEntries(filter, term)} title="Collections et outils">
         <form className="search" role="search" action={catalogueUrl}>
           <input
