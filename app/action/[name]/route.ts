@@ -438,6 +438,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'casting-invitation':
               secret = await canonicalInvitationAction(db,a,f) ?? ''
               if (secret) dest = '/invitation-creee'
+              else if(f.operation==='accepter'){
+                const assigned=await one(db,'SELECT 1 FROM invitations WHERE id=$1 AND used_by=$2',[f.invitation,a.id])
+                dest=assigned?'/jeu':'/accueil'
+                msg=assigned?'Ton personnage et ta Maison sont maintenant actifs.':'Ton accord est enregistré. Le casting doit confirmer ton attribution.'
+              } else if(f.operation==='attribuer') msg='Le personnage et sa Maison sont maintenant rattachés au compte invité.'
+              else if(f.operation==='prevalider') msg='Le personnage sera activé dès l’accord du joueur.'
               break
             case 'canon-premier-metier':
               await chooseCanonicalProfession(db,a,f)

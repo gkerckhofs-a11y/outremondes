@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { consume, digest, register } from '../lib/auth'
+import { consume, digest, login, register } from '../lib/auth'
 import { pendingCanonicalInvitation, houseCastingMandate } from '../lib/casting-reservations'
 import { assignCanonicalPlayer, canonicalInvitationAction } from '../lib/dynasty-assignment'
 import { one, pool, transaction, type Actor, type Fields } from '../lib/db'
@@ -129,6 +129,52 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
       await consume({jeton:verification},'verification')
       assert.equal((await one(db,'SELECT verified FROM accounts WHERE id=$1',[account.id]))?.verified,true)
       assert.equal((await pendingCanonicalInvitation(db,account.id))?.name,'AE-NEW')
+      assert.equal((await login({email:newEmail,password:'Mot de passe fictif long',suite:'/maisons'})).dest,'/accueil')
     } finally {await rm(mailbox,{recursive:true,force:true})}
+    // L’attribution directe doit reprendre l’accord exact, jamais un autre destinataire.
+    const manual=await newAccount('Accord Ordan')
+    const legacy=await reserve(staff,ducal,manual.email)
+    const legacyId=(await pendingCanonicalInvitation(db,manual.id))!.id
+    assert.ok(legacy)
+    const direct=(compte:string,role:string)=>transaction(c=>assignCanonicalPlayer(c,staff,{compte,role,confirmer:'oui'}))
+    await assert.rejects(direct(manual.id,ducal),/accepter/)
+    await run(manual,{operation:'accepter',invitation:legacyId,confirmer:'oui'})
+    await assert.rejects(direct(manual.id,imperial),/autre compte ou personnage/)
+    await assert.rejects(direct(foreign.id,ducal))
+    await direct(manual.id,ducal)
+    assert.equal((await one(db,'SELECT used_by FROM invitations WHERE id=$1',[legacyId]))?.used_by,manual.id)
+    assert.equal((await one(db,'SELECT house FROM seats WHERE account=$1',[manual.id]))?.house,'aelys')
+    assert.equal(await one(db,'SELECT 1 FROM titles WHERE person=$1',[ducal]),undefined)
+
+    const guest=await newAccount('Invitation rapide'), quick=await role('AE-QUICK')
+    await run(player,{operation:'reserver',role:quick,email:guest.email,automatique:'oui'})
+    const accept={operation:'accepter',confirmer:'oui',invitation:(await pendingCanonicalInvitation(db,guest.id))!.id}
+    await assert.rejects(run(stranger,accept))
+    const attempts=await Promise.allSettled([run(guest,{...accept,duc:'oui'}),run(guest,accept)])
+    assert.equal(attempts.filter(result=>result.status==='fulfilled').length,1)
+    assert.equal(await pendingCanonicalInvitation(db,guest.id),undefined)
+    assert.equal((await one(db,"SELECT house FROM seats WHERE account=$1 AND state='actif'",[guest.id]))?.house,'aelys')
+    assert.equal((await one(db,"SELECT id FROM people WHERE account=$1 AND state='actif'",[guest.id]))?.id,quick)
+    assert.equal((await one(db,"SELECT decided_by FROM casting_requests WHERE candidate=$1 AND state='attribué'",[quick]))?.decided_by,player.id)
+    assert.equal(await one(db,'SELECT 1 FROM titles WHERE person=$1',[quick]),undefined)
+    assert.equal(await one(db,"SELECT 1 FROM mandates WHERE account=$1 AND role='administration-maison'",[guest.id]),undefined)
+
+    const waiting=await newAccount('Ancienne réservation'), oldRole=await role('AE-OLD')
+    await reserve(staff,oldRole,waiting.email)
+    const pending=(await pendingCanonicalInvitation(db,waiting.id))!.id
+    await assert.rejects(run(foreign,{operation:'prevalider',invitation:pending}),{code:'mandat_absent'})
+    await run(staff,{operation:'prevalider',invitation:pending})
+    await run(waiting,{operation:'accepter',invitation:pending,confirmer:'oui'})
+    assert.equal((await one(db,'SELECT account FROM people WHERE id=$1',[oldRole]))?.account,waiting.id)
+
+    const changed=await newAccount('Changement de mandat'), former=await role('AE-FORMER')
+    await run(player,{operation:'reserver',role:former,email:changed.email,automatique:'oui'})
+    const inviteId=(await pendingCanonicalInvitation(db,changed.id))!.id
+    await designate(player.id,'revoquer-mandat')
+    await run(changed,{operation:'accepter',invitation:inviteId,confirmer:'oui'})
+    assert.ok((await pendingCanonicalInvitation(db,changed.id))?.canonical_accepted_at)
+    assert.equal(await one(db,'SELECT 1 FROM people WHERE account=$1',[changed.id]),undefined)
+    await direct(changed.id,former)
+    assert.equal(await pendingCanonicalInvitation(db,changed.id),undefined)
   } finally {await closeTestPool(db);await cluster.stop()}
 })

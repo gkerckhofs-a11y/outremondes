@@ -21,8 +21,8 @@ export async function lockCastingEmail(db: Db, email: string) {
 }
 
 export function pendingCanonicalInvitation(db: Db, account: string) {
-  return one<{id:string; name:string; house_name:string; canonical_accepted_at:Date|null}>(db, `
-    SELECT i.id,p.sheet->>'nom' name,h.name house_name,i.canonical_accepted_at
+  return one<{id:string; name:string; house_name:string; preapproved:boolean; canonical_accepted_at:Date|null}>(db, `
+    SELECT i.id,p.sheet->>'nom' name,h.name house_name,i.canonical_approved_by IS NOT NULL preapproved,i.canonical_accepted_at
     FROM accounts a JOIN invitations i ON i.email=a.email
     JOIN dynasty_roles d ON d.candidate=i.canonical_role
     JOIN people p ON p.id=d.person JOIN houses h ON h.id=i.house
