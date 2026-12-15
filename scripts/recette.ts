@@ -1035,8 +1035,8 @@ try {
     const openPalaceNav=async()=>{const summary=fc.locator('.palace-navigation-2 details:not([open]) > summary');if(await summary.isVisible())await summary.click()}
     await expect(fc.getByRole('heading',{name:'Accueil du palais',exact:true})).toBeVisible()
     await openPalaceNav()
-    await expect(palace.getByRole('link')).toHaveCount(8)
-    for(const label of ['Intendance','Conseil','Salle de guerre','Lignage','Administration','Domaines','Archives privées','Vassalité']){
+    await expect(palace.getByRole('link')).toHaveCount(7)
+    for(const label of ['Intendance','Conseil','Salle de guerre','Administration','Domaines','Archives','Vassalité']){
       await openPalaceNav()
       await palace.getByRole('link',{name:label,exact:true}).click()
       await openPalaceNav()
@@ -1139,7 +1139,7 @@ try {
   await rupture.getByLabel('Motif, conditions et garanties proposées').fill('Demande de délibération sans effet sur le fief.')
   await rupture.getByRole('button',{name:'Soumettre au Conseil'}).click()
   await expect(fc.getByRole('heading',{name:'Consultation sur le serment des Veilleurs'})).toBeVisible()
-  await expect(fc.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link')).toHaveCount(8)
+  await expect(fc.getByRole('navigation',{name:'Dans ma Maison'}).getByRole('link')).toHaveCount(7)
   await fc.getByText('Retirer la proposition',{exact:true}).click()
   await fc.getByLabel('Motif de la décision').fill('Demande retirée par le mandataire de la Maison.')
   await fc.getByRole('button',{name:'Confirmer la décision'}).click()

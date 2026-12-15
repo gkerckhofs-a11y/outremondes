@@ -117,3 +117,10 @@
  .palace-content .house-budget-chart{grid-template-columns:minmax(0,1fr)}
 }
 @media print{.palace-v63,.palace-finance-links,.palace-filter{display:none!important}}
+.court-portrait{padding:clamp(1rem,3vw,2rem);background:#faf5eb;color:#20384b;border-top:3px double #957745;overflow-wrap:anywhere}
+.court-portrait>p,.court-tie p{max-width:70ch;line-height:1.75}
+.court-portrait>p:first-of-type{font-family:Georgia,serif;font-size:1.15rem}
+.court-portrait h2,.court-portrait h3{color:#20384b}
+.court-tie{padding:.1rem 1rem;border-left:3px solid #ae8951;margin:1.2rem 0}
+.court-portrait a,.six-seal-prose a{color:#19546a;text-decoration:underline;text-underline-offset:.18em}
+.court-next{font-size:.94rem}.page-heading .intro a{color:inherit;text-decoration:underline}

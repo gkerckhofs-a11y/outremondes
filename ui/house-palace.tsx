@@ -119,7 +119,8 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), m=await member(db,a.id)
   if(!m)redirect('/accueil')
   const h=(await one(db,'SELECT * FROM houses WHERE id=$1',[m.house]))!
-  const tab=q.onglet??'accueil'
+  const tab=q.onglet==='lignage'?'archives':q.onglet??'accueil'
+  const lineage=tab==='archives'&&(q.onglet==='lignage'||q.salon==='lignage')
   if(tab==='accueil')return <PalaceHome a={a} h={h} m={m}/>
   if(tab==='conseil'||tab==='diplomatie')redirect(councilHref(tab==='diplomatie'?'diplomatie':'salle'))
   const key=tab==='synthese'?'intendance':['membres','gestion'].includes(tab)?'compagnons':tab
@@ -131,7 +132,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   if(tab==='gestion')redirect(palaceHref('compagnons'))
   if(key==='compagnons' && q.salon==='casting')return await canManageHouseCasting(db,a,h.id)?<HouseCasting a={a} house={h.id}/>:<Page title="Casting de la Maison"><Panel><p>Le casting canonique requiert un mandat spécifique. L’annuaire des membres reste accessible.</p><a href={palaceHref('compagnons')}>Consulter les membres</a></Panel></Page>
   if(key==='guerre')return <WarPalace a={a} q={q}/>
-  if(key==='lignage' && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
+  if(lineage && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const adminRoom=administrationRooms.find(([id])=>id===q.salon)?.[0]??'membres'
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null
@@ -140,7 +141,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='intendance' && <><p>Fief ancestral · {fief?.name??'En attente d’investiture'}</p>{guild && <a href={'/institutions/'+seat!.seat}>{guild.name} · Mon siège impérial</a>}{q.salon==='actes'?<HouseActs a={a}/>:<Treasury a={a} h={h} q={q}/>}</>}
     {key==='vassalite' && <FeudalRegister a={a} house={h.id} lord={m.lord}/>}
     {key==='domaines' && (q.salon==='revendications'?<CollectiveClaimsDesk a={a}/>:<Domains a={a} h={h} q={q}/>)}
-    {key==='archives' && <HouseSeals a={a}/>}
+    {key==='archives' && !lineage && <><p><a href={palaceHref('archives')+'&salon=lignage'}>Consulter le lignage de la Maison</a></p><HouseSeals a={a}/></>}
     {key==='compagnons' && <>
       {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p><Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
@@ -148,6 +149,6 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
         {adminRoom==='preferences'&&(administrator || (modern?m.lord:h.founder===a.id))&&<Panel title="Annuaire public"><DirectoryForm h={h} back={administrationHref('preferences')}/></Panel>}
       </>}
     </>}
-    {key==='lignage' && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
+    {lineage && <Panel title="Registre généalogique"><FamilyList items={await publicFamily(db,h.id)}/><a href="/jeu/registre">Mes actes de lignage</a></Panel>}
   </Page>
 }

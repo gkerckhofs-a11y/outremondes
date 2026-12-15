@@ -1,3 +1,4 @@
+import { CourtPortrait,portraitDirectory } from './portrait-links'
 import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { CollectionCard, EditorialListing } from './editorial-art'
 import { collectionCover, extraArt, libraryArt, volumeArt } from '../lib/editorial-art'
@@ -295,6 +296,7 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
     p = await one(db, publicPeople + ' AND p.id::text=$1', [id])
   if (!p) notFound()
   const cousins = await publicCousins(db, id)
+  const {link}=await portraitDirectory()
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
   const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
   const radiance = await visibleAuraRadiance(db, a, id)
@@ -302,9 +304,10 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
     <Page
       title={p.nom}
       kicker={p.dyn_ref ? 'Dynasties de l’an 612' : p.historical ? 'Figure historique' : 'Personnage de l’Imperium'}
-      intro={p.présentation}
+      intro={p.présentation?link(p.présentation,p.id):undefined}
     >
-      <PublicProfileFacts p={p}/>
+      <PublicProfileFacts p={p} mention={line=>link(line,p.id)}/>
+      {p.dyn_ref&&<CourtPortrait code={p.dyn_ref}/>}
       {radiance && <p>Rayonnement de l’Aura : <strong>{radiance.tier}</strong> ·
         relevé du {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
       </p>}

@@ -5,14 +5,17 @@ import { IdentityDetails } from './identity'
 import { PublicNobility } from './nobility'
 import { Portrait, type R } from './shared'
 
-export function PublicProfileFacts({ p, preview = false }: { p: R; preview?: boolean }) {
+export function PublicProfileFacts({ p, preview = false, mention = s=>s }: { p: R; preview?: boolean; mention?:(s:string)=>React.ReactNode }) {
   const status = lifeStatus({ life: p.vie || '', death: p.décès || '' })
   const age = dynastyAge(p.naissance, p.décès, p.vie)
+  // L’attestation ducale de 612 reste dans les actes après la transmission du titre.
+  const role = p.dyn_ref === 'AE2' && !p.lord && p.dyn_role === 'Duchesse d’Aelys · Sœur de l’Empereur'
+    ? 'Sœur de l’Empereur · Mère d’Aurèle' : p.dyn_role
   const job = catalogue.jobs.find(j => j.id === p.profession)
   return <>
     {!preview && <Portrait id={p.portrait} name={p.nom}/>}
-    {p.dyn_role && <p>{p.dyn_role}</p>}
-    {p.dyn_bio && p.dyn_bio !== p.présentation && <p>{p.dyn_bio}</p>}
+    {role && <p>{mention(role)}</p>}
+    {p.dyn_bio && p.dyn_bio !== p.présentation && <p>{mention(p.dyn_bio)}</p>}
     {p.dyn_source && <small>{p.dyn_source}</small>}
     <dl className="dynasty-dates" aria-label="Chronologie du personnage">
       <div><dt>{status.kind === 'deceased' ? 'Âge au décès' : 'Âge en 612'}</dt><dd>{age == null ? 'Inconnu' : age + (age === 1 ? ' an' : ' ans')}</dd></div>
