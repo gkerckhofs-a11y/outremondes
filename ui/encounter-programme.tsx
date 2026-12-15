@@ -1,6 +1,8 @@
 import { pool, rows } from '../lib/db'
 import type { EventView, GuestActor } from '../lib/encounter-access'
 import { myMeetings } from '../lib/encounter-court'
+import { approvedCeremonies } from '../lib/ceremony-plans'
+import { CeremonyEventPanel, CeremonySheet } from './ceremony-plans'
 import { clock, eventUrl } from '../lib/encounter-formats'
 import { Act, options, Tick } from './encounter-common'
 import { Empty, Input, Panel, Select } from './shared'
@@ -22,6 +24,7 @@ export async function Programme({
       'SELECT * FROM gn_programme WHERE event=$1 AND NOT withdrawn ORDER BY starts,label',
       [id]
     ),
+    sheets = admitted ? await approvedCeremonies(db,a,v) : [],
     personal = admitted ? await myMeetings(db, id, a.id) : [],
     contacts =
       admitted && live
@@ -74,6 +77,7 @@ export async function Programme({
               {clock(new Date(e.starts_at.getTime() + s.starts * 60000))} · {s.duration} min
               {admitted && s.room ? ' · ' + s.room : ''}
             </p>
+            {sheets.filter(sheet=>sheet.slot===s.id).map(sheet=><CeremonySheet key={sheet.id} sheet={sheet}/>)}
             {editable && !paper && (
               <details>
                 <summary>Modifier cette séquence</summary>
@@ -112,6 +116,7 @@ export async function Programme({
           </details>
         )}
       </Panel>
+      {admitted && !paper && <CeremonyEventPanel a={a} v={v}/>}
       {admitted && (
         <Panel title="Mon carnet de rendez-vous">
           {personal.map((m) => (

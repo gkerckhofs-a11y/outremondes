@@ -17,6 +17,7 @@ import { warEnabled } from '../lib/war-command'
 import { houseRoom, rooms, societies } from '../lib/court'
 import { SocietyDirectory } from './societies'
 import { SocialCalendar } from './social-calendar'
+import { Ceremonials } from './ceremonials'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { notFound, redirect } from 'next/navigation'
@@ -287,6 +288,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       {(rep||sovereign)&&<Panel title="Nouveau projet de loi"><TextForm kind="loi"/></Panel>}
     </>)
   }
+  if(view==='saison'&&q.registre==='ceremonials')return layout(<Ceremonials a={a}/>)
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='agora'||view==='hrp'){
     const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
