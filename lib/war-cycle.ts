@@ -2,7 +2,8 @@ import { officialDutiesEnabled, recordOfficialDuty } from './official-duty'
 import { alliedSupport } from './house-assistance'
 import { allocateSiegeAlloy,resolveSpecialOrders } from './war-special-orders'
 import { captureCampaignFrame } from './campaign-replay'
-import { orbitalCycle, orbitId, resolveOrbit, warAuraPassage } from './war-orbit'
+import { transportNetwork } from './marches'
+import { orbitalCycle, resolveOrbit, warAuraPassage } from './war-orbit'
 import { recordCommanders,recordGlory } from './war-intelligence'
 import { one, requireThat, rows, type Db } from './db'
 import { activeMember, available, houseAccount, post, type Move } from './economy-ledger'
@@ -71,6 +72,7 @@ type Submitted = { army: string; issuer: string; command_revision: number; warra
 type Funded = { amount: number; budget: number }
 type Station = { id: string; house: string; place: string; depot: string; orbit?:string; orbital?:boolean }
 async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSite>, groups: Station[], commands: Map<string, Submitted>, authorised: Map<string, boolean>) {
+  const { orbitId } = await transportNetwork(db)
   const previousBlocks = new Set((await rows(db,'SELECT fief FROM war_blockades WHERE cycle=$1',[cycle-1])).map(b=>b.fief))
   const sources = new Map<string, string>()
   for (const g of groups) {
@@ -120,6 +122,7 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
 }
 
 export async function freezeWar(db: Db, cycle: number) {
+  const { orbitId } = await transportNetwork(db)
   if (!await warEnabled(db)) return
   const permissions: Record<string, boolean> = {}
   const recognizesDuty = await officialDutiesEnabled(db)

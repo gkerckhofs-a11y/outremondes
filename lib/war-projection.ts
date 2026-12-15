@@ -48,7 +48,7 @@ export function warProjection(
   for (const s of systems) {
     if (region ? region !== s.name : s.traced === false) continue
     const id = s.id ?? registeredSystemId(s.name)
-    const anchor = sectorAnchor(s.name, compact, { x: (s.hub[0] * width) / 2490, y: (s.hub[1] * height) / 1650 })
+    const anchor = sectorAnchor(s.name, compact, { x: (s.hub[0] * width) / 2490, y: (s.hub[1] * height) / 1650 },s.anchor)
     const x = anchor.x / width,
       y = anchor.y / height
     const local = worlds.filter((w) => w.system === s.name)

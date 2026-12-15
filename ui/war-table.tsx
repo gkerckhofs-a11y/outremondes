@@ -238,8 +238,9 @@ export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,l
     </div>
     <div className="war-layout"><section ref={stage} className="war-stage" aria-label="Carte des territoires">
       {targets.length>0&&<div className="player-local">{worlds.filter(w=>targets.includes(w.id)).map(w=><button key={w.id} type="button" onClick={()=>pick(w)}>{w.name}</button>)}</div>}
-      <div className="chart-caption"><span>{region?<><button onClick={()=>openSystem('')}>Imperium</button> <b aria-hidden="true">/</b> {region}</>:'Vue de l’Imperium'}</span><small>{region?scope.length+' planètes':systems.length+' systèmes répertoriés · '+links.length+' liaisons'}</small></div>
+      <div className="chart-caption"><span>{region?<><button onClick={()=>openSystem('')}>Imperium</button> <b aria-hidden="true">/</b> {region}</>:'Vue de l’Imperium'}</span><small>{region?scope.length+(scope.length===1?' planète':' planètes'):systems.length+' systèmes répertoriés · '+links.length+' liaisons'}</small></div>
       {region&&systems.find(s=>s.name===region)?.traced===false&&<p className="war-untraced">Système répertorié · tracé et liaisons non homologués. <a href={registeredSystemHref(region)}>Consulter l’Atlas</a></p>}
+      {region && !links.some(l=>l.a===region||l.b===region) && systems.find(s=>s.name===region)?.traced && <p className="war-untraced">Monde isolé · Les Passeurs n’ont pas encore homologué de liaison.</p>}
       {training?null:listMode ? <ul className="war-list" aria-label="Planètes de la carte">{visible.map(p=><li key={p.id}><button onClick={()=>pick(p)}><i className={'legend-symbol '+p.state} aria-hidden="true"/><span>{p.name} <small>{p.system}</small></span><span>{stateLabels[p.state]}</span></button></li>)}</ul> :
         relief ? <WarGlobe {...chart} onFallback={fallback} landTarget={mapTarget}/> : <StrategicChart {...chart}/>}
       {!visible.length && <p className="map-empty">Aucune planète ne correspond à cette sélection.</p>}
@@ -256,7 +257,7 @@ export function WarTable({worlds,systems,links,orbitalZones,cycles,navalOrders,l
       :world?<><WorldDetail w={world} publicView={publicView} exercise={!!drill} back={commandBase&&commandBase+'&monde='+encodeURIComponent(world.id)} mapTarget={mapTarget} onTargets={commandBase?beginTargetPick:undefined}/>{world.counter && landings[world.counter.id] && !publicView && <button type="button" onClick={()=>selectNavy(world.counter!.id)}>Préparer un embarquement</button>}<button className="chart-back" onClick={deselect}>← Planètes du système</button></>
       :<div className="territory-index"><h2>{region?'Planètes de '+region:'Systèmes de l’Imperium'}</h2>{region&&<a href={registeredSystemHref(region)}>Ouvrir ce système dans l’Atlas</a>}
         {region?visible.map(w=><button key={w.id} onClick={()=>pick(w)}><i className={'legend-symbol '+w.state} aria-hidden="true"/><span>{w.name}</span><small>{stateLabels[w.state]}</small></button>)
-          :systems.map(s=>{const hits=visible.filter(w=>w.system===s.name).length;return <button key={s.name} onClick={()=>openSystem(s.name)}><i className="system-swatch" style={{background:s.color}}/><span>{s.name}</span><small>{hits} planètes{s.traced===false?' · sans tracé':''}</small></button>})}
+          :systems.map(s=>{const hits=visible.filter(w=>w.system===s.name).length;return <button key={s.name} onClick={()=>openSystem(s.name)}><i className="system-swatch" style={{background:s.color}}/><span>{s.name}</span><small>{hits} {hits===1?'planète':'planètes'}{s.traced===false?' · sans tracé':''}</small></button>})}
       </div>}</aside></div>
     {commandHouse && !publicView && <section ref={roster} className="war-command-roster" aria-label="Forces de ma Maison">
       <div className="war-roster-heading"><div><small>ÉTAT-MAJOR · REGISTRE DES FORCES</small><h2>Mes forces</h2></div><a href="/jeu/ma-maison?onglet=guerre&salon=ordres">Ordres du cycle →</a></div>

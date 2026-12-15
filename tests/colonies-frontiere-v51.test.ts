@@ -15,7 +15,8 @@ import { migrate } from '../lib/setup'
 import { warAuraAction } from '../lib/war-aura'
 import { decideDeath, requestDeath } from '../lib/aura-death'
 import { qualifyMilitaryReward, warRewardPlanAction } from '../lib/war-rewards'
-import { adjacent, navalAction, orbitId, porters } from '../lib/war-orbit'
+import { transportNetwork } from '../lib/marches'
+import { navalAction, porters } from '../lib/war-orbit'
 import { prepareAtlasVisibility } from '../scripts/audit-atlas-v51'
 import { a0, a1, amber, appoint, firstArmy, freeze, landFixture, order, publishStep, simulate, warrant } from './campagne-terrestre'
 import { closeTestPool, startCluster } from './cluster'
@@ -178,6 +179,7 @@ test('La perte du contrôle met fin au chantier et restitue tous ses biens au d�
 
 test('Le chantier embarqué et la garnison traversent sous un seul visa, avec restitution si le passage manque',async()=>{
   const home=await one(pool(),'SELECT system_name FROM fiefs WHERE id=$1',[a0])
+  const {adjacent,orbitId}=await transportNetwork(pool())
   const origin=orbitId(home!.system_name)!
   const target=(await frontierDefences(pool())).find(world=>adjacent(origin,orbitId(world.system)??''))!
   const destination=orbitId(target.system)!

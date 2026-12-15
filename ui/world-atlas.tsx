@@ -9,15 +9,16 @@ import { chartedWorlds, approvedSystems, systemStories, type AtlasWorld } from '
 import { claimsPath } from '../lib/palace-routes'
 import { atlasWarHref } from '../lib/atlas-routes'
 import { registeredSystems, type RegisteredSystem } from '../lib/stellar-register'
-import { pool } from '../lib/db'
-import { neighbours, networkUrl, ofPlace, systemById, systems } from '../lib/gate-network'
+import { publishedNetwork, pendingPassages } from '../lib/marches'
+import { pool, type Actor } from '../lib/db'
+import { ofPlace, type GateNetwork } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
 import orbits from '../data/atlas/index.json'
 import { hasLandscape, observatoryData } from '../lib/observatoire'
 import { AtlasResume } from './atlas-resume'
 import { Observatory } from './observatoire'
 import { AtlasTravel, AtlasBack, AtlasMap, AtlasStellarExplorer, WorldBrowser, type MapItem } from './atlas-map'
-import { Emblem, Page, Panel } from './shared'
+import { Emblem, Form, Btn, Page, Panel } from './shared'
 import { WorldRecord } from './reception'
 export function Plate({
   id,
@@ -87,8 +88,9 @@ function Banner({ id, role }: { id: string; role: string }) {
     </a>
   ) : null
 }
-function Neighbours({ system }: { system: RegisteredSystem }) {
-  if(!system.traced)return <p className="notice">Aucune Porte du Ciel homologuée ne relie encore ce système au réseau cartographié.</p>
+function Neighbours({ system,net }: { system: RegisteredSystem; net: GateNetwork }) {
+  const {neighbours, networkUrl,systemById}=net
+  if(!system.traced || !neighbours.get(system.id)?.length)return <p className="notice">Aucune Porte du Ciel homologuée ne relie encore ce système au réseau cartographié.</p>
   return (
     <nav className="gate-links" aria-label="Destinations par la Porte du Ciel">
       <strong>Porte du Ciel</strong>
@@ -139,6 +141,7 @@ export async function Atlas({
   departure,
   arrival,
   account,
+  actor,
   view,
 }: {
   id?: string
@@ -146,6 +149,7 @@ export async function Atlas({
   departure?: string
   arrival?: string
   account?: string
+  actor?: Actor | null
   view?: string
 }) {
   const db = pool()
@@ -157,7 +161,10 @@ export async function Atlas({
   }
   const [worlds, art] = await Promise.all([chartedWorlds(db), approvedSystems(db)])
   const browserItems=(items:typeof worlds)=>items.map(w=>account?{...lean(w),resources:w.sheet.resources}:lean({...w,profile:'',status:''}))
-  const register=registeredSystems(worlds)
+  const net=await publishedNetwork(db)
+  const { systems,systemById,neighbours,networkUrl }=net
+  const pending=actor && id==='reseau' ? await pendingPassages(db,actor) : []
+  const register=registeredSystems(worlds,systems)
   const s = register.find((x) => x.id === systemId),
     p = worlds.find((x) => x.id === id)
   if (id === 'reseau')
@@ -171,9 +178,17 @@ export async function Atlas({
         {account && <div className="atlas-route-intro"><p><strong>Le transport de votre personnage.</strong> Voyagez vers un autre monde pour y explorer un site ou utiliser un établissement, selon votre métier et vos accès. Le bureau des voyages indique le prix en crédits et la durée avant de confirmer le départ.</p><p>La carte ci-dessous permet de comparer les passages entre les systèmes. Tracer un itinéraire ne réserve aucun voyage et ne déplace pas votre personnage.</p><div className="actions">
           {await individualModule(db, 'voyages') && <a className="button" href="/jeu/voyages?vue=atlas">Préparer un voyage en 3D</a>}
           <a className="button" href="/jeu/voyages">Mes voyages et réservations</a></div></div>}
+        {!!pending.length && <Panel title="Homologation des Passeurs">
+          <p>Les deux seuils sont publiés. Confirmer une liaison ouvre le tracé aux voyageurs, sous réserve de leurs autorisations de passage.</p>
+          {pending.map(({a,b})=><Form key={a+'|'+b} action="homologuer-porte" back="/atlas/reseau" values={{depart:a,arrivee:b}}>
+            <label><input type="checkbox" name="confirmer" value="oui" required/> Les Passeurs attestent le passage {a} — {b} dans les deux sens.</label>
+            <Btn>Homologuer {a} — {b}</Btn>
+          </Form>)}
+        </Panel>}
         <AtlasResume className="network-back">← Revenir à l’Atlas</AtlasResume>
-        <AtlasMap art={art} extended departure={departure} arrival={arrival} />
-        <section className="system-branches" aria-labelledby="ramifications">
+        <AtlasMap chart={systems} art={art} extended departure={departure} arrival={arrival} />
+        {systems.some(s=>s.anchor) && <p className="notice">Les Marches · {systems.length} systèmes connus, {net.gates.length} liaisons homologuées. Seuls les passages attestés par les Passeurs permettent la traversée.</p>}
+        <section className="system-branches"  aria-labelledby="ramifications">
           <h2 id="ramifications">Ramifications par système</h2>
           <p>Choisissez un système pour découvrir ses mondes et les Portes du Ciel les plus proches.</p>
           <div className="branch-grid">
@@ -218,7 +233,7 @@ export async function Atlas({
   if (p) {
     const sys = register.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
-    const canPlanJourney = account && await individualModule(db, 'voyages')
+    const canPlanJourney = account && sys && net.shortestRoutes('solance',sys.id).length>0 && await individualModule(db, 'voyages')
     const worldClaims=(await activeCollectiveClaims(db)).filter(c=>c.world_id===p.id)
     return (
       <Page
@@ -276,7 +291,7 @@ export async function Atlas({
               </a>
             ))}
           </div>
-          {sys && <Neighbours system={sys} />}
+          {sys && <Neighbours net={net} system={sys} />}
         </Panel>
       </Page>
     )
@@ -301,7 +316,7 @@ export async function Atlas({
           </aside>
         </div>
         <nav className="subnav"><AtlasBack fallback="/atlas" label="Revenir à la carte précédente" />{account && <a href={atlasWarHref(s.id)}>Situer ce système dans la Salle de guerre</a>}</nav>
-        <Neighbours system={s} />
+        <Neighbours net={net} system={s} />
         <Panel title="Planètes">
           <WorldBrowser local narrative={!account} exploration={Boolean(account)} items={browserItems(worlds.filter(w=>w.system===s.name))} />
         </Panel>
@@ -325,7 +340,7 @@ export async function Atlas({
     <AtlasTravel/>
     <ObservatoryEntry/>
     <p className="atlas-lead">Sur la carte stellaire, chaque blason rappelle le berceau d’une Maison ducale. Ouvrez un système pour découvrir les mondes qui le composent et les Maisons qui les gouvernent.</p>
-    <AtlasStellarExplorer art={art} items={browserItems(worlds)}/>
+    <AtlasStellarExplorer chart={systems} art={art} items={browserItems(worlds)}/>
     <div className="atlas-destination-grid">
       <a href="/atlas?vue=mondes"><strong>Les Mondes</strong><span>Catalogue, ressources, cultures et territoires</span></a>
       <a href="/atlas/reseau"><strong>Voyages</strong><span>Transport du personnage, itinéraires et réservations</span></a>
@@ -344,7 +359,7 @@ export async function Atlas({
     >
       <AtlasTravel />
       <ObservatoryEntry/>
-      <AtlasMap art={art} />
+      <AtlasMap chart={systems} art={art} />
       <div className="atlas-systems">
         {register.map((s) => (
           <a key={s.id} href={'/atlas/systemes/' + s.id}>

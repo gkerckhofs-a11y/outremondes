@@ -7,7 +7,7 @@ import { uuid } from './professional'
 
 const newSystemReward = 15
 
-async function publicSystem(db: Db, system: string) {
+export async function publicSystem(db: Db, system: string) {
   return catalogue.systems.some(entry => entry.name.toLowerCase() === system.toLowerCase())
     || Boolean(await one(db, 'SELECT 1 FROM collective_discoveries_v51 WHERE lower(system_name)=lower($1) AND published_at IS NOT NULL', [system]))
     || Boolean(await one(db, 'SELECT 1 FROM fiefs WHERE lower(system_name)=lower($1) AND atlas_visible_v51(id)', [system]))

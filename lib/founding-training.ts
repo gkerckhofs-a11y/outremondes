@@ -6,7 +6,8 @@ import { foundingHouses, launchMode } from './feudal-v54'
 import { configureIndividualModule, type IndividualModule } from './individual-modules'
 import { foundingTrial, foundingTrialAt, foundingTrialKey, foundingTrialTerms, grantFoundingTestPlayers, type FoundingTrial } from './founding-test-grants'
 import { registerLegion } from './war-cycle'
-import { launchSquadron, orbitId, porters } from './war-orbit'
+import { transportNetwork } from './marches'
+import { launchSquadron, porters } from './war-orbit'
 
 // Canonical ancestral assignments, as in migration 047. Only profiles established
 // by the public catalogue are inferred. Missing profiles stay undetermined.
@@ -22,6 +23,7 @@ const source='Manœuvres fondatrices V5.4.2 · décision de Régie'
 const modules:IndividualModule[]=['distribution','lettres','possessions','voyages','fiscalité','cohortes','renseignement','gloire','assistance','orbite']
 
 export async function prepareFoundingTrial(db:Db,a:Actor,f:Fields) {
+  const { orbitId } = await transportNetwork(db)
   await permit(db,a,'régie')
   requireThat(await economyTest(db),'campagne','Les manœuvres sont réservées à la campagne d’essai.')
   requireThat(f.confirmer==='oui','confirmation','Confirmez l’ouverture des manœuvres sur la campagne actuelle.')

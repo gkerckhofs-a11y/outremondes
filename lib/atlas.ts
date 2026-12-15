@@ -51,7 +51,11 @@ export async function publicWorlds(db: Db, id?: string): Promise<AtlasWorld[]> {
  LEFT JOIN houses l ON l.id=h.overlord AND l.listed AND l.state IN ('historique','reconnu')
  LEFT JOIN houses c ON c.id=f.controller AND c.listed AND c.state IN ('historique','reconnu')
  LEFT JOIN world_reservations r ON r.fief=f.id AND r.status IN ('active','héritée') AND coalesce(r.review_until,r.expires_at)>now()
- WHERE ($2::text IS NULL OR f.id=$2) AND (discovery.public_notice IS NOT NULL OR (atlas_visible_v51(f.id) AND (f.id=ANY($1) OR (w.published AND ar.approved AND w.opening<>'réserve') OR (w.fief IS NULL AND e.id IS NOT NULL))))
+ WHERE ($2::text IS NULL OR f.id=$2)
+ AND (discovery.public_notice IS NOT NULL OR NOT EXISTS(
+   SELECT FROM marches_places mp WHERE mp.world=f.id AND NOT mp.initial
+     AND NOT EXISTS(SELECT FROM collective_discoveries_v51 d WHERE d.world=f.id AND d.published_at IS NOT NULL)))
+ AND (discovery.public_notice IS NOT NULL OR (atlas_visible_v51(f.id) AND (f.id=ANY($1) OR (w.published AND ar.approved AND w.opening<>'réserve') OR (w.fief IS NULL AND e.id IS NOT NULL))))
  ORDER BY f.name`,
     [
       historical,
@@ -93,7 +97,9 @@ export async function chartedWorlds(db:Db,id?:string) {
       LEFT JOIN houses h ON h.id=f.holder AND h.listed AND h.state IN ('historique','reconnu')
       LEFT JOIN houses l ON l.id=h.overlord AND l.listed AND l.state IN ('historique','reconnu')
       LEFT JOIN houses c ON c.id=f.controller AND c.listed AND c.state IN ('historique','reconnu')
-      WHERE w.opening<>'réserve' AND atlas_visible_v51(f.id) AND ($1::text IS NULL OR f.id=$1)`,[id??null])])
+      WHERE w.opening<>'réserve' AND atlas_visible_v51(f.id)
+        AND NOT EXISTS(SELECT FROM marches_places mp WHERE mp.world=f.id AND NOT mp.initial)
+        AND ($1::text IS NULL OR f.id=$1)`,[id??null])])
   const entries=new Map(published.map(w=>[w.id,w]))
   for(const item of known) {
     const source=referenceWorlds.get(item.id)
@@ -101,7 +107,7 @@ export async function chartedWorlds(db:Db,id?:string) {
     // A charted world without a published editorial dossier still uses the living
     // register for its public territorial facts, as does the military map.
     entries.set(item.id,{...item,profile:source.profile,biome:source.biome,banner:source.banner,status:item.titled?'Attribué':item.accueil?'Monde répertorié':'Zone d’expansion',art:false,
-      record:source,holder:item.holder,houseName:item.houseName,houseImage:item.houseImage,liege:item.liege,liegeName:item.liegeName,controller:item.controller,recruiting:item.recruiting})
+      record:item.system===source.system ? source : {...source,system:item.system,route:'Accès par la Porte du Ciel du système de '+item.system+'.'},holder:item.holder,houseName:item.houseName,houseImage:item.houseImage,liege:item.liege,liegeName:item.liegeName,controller:item.controller,recruiting:item.recruiting})
   }
   return [...entries.values()].map(w=>{
     const historical=historicNotices.get(w.id),note=referenceWorlds.get(w.id)
