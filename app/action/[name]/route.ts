@@ -54,6 +54,9 @@ import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { houseActAction } from '../../../lib/house-acts'
+import { credentialAction } from '../../../lib/diplomatic-credentials'
+import { passageNoticeAction, passageOfficePath } from '../../../lib/passage-notices'
+import { diplomaticCredentialsPath } from '../../../lib/palace-routes'
 import { diplomaticActsPath, houseActsPath } from '../../../lib/palace-routes'
 import { staffEconomy } from '../../../lib/economy-cycle'
 import { importSixSeals, maxSixSealsBytes, sixSealsAction, sixSealsPath } from '../../../lib/six-seals'
@@ -483,6 +486,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie-charte-frontière':
               await registerFrontierCharter(db,a,f.monde,f.source)
               msg = 'La charte d’expansion a été enregistrée.'
+              break
+            case 'créance':
+              await credentialAction(db,a,f)
+              dest=diplomaticCredentialsPath
+              msg='Le registre des lettres de créance a été mis à jour.'
+              break
+            case 'avis-passage':
+              await passageNoticeAction(db,a,f)
+              dest=passageOfficePath
+              msg='Le registre des traversées a été mis à jour.'
               break
             case 'acte-intendance':
               dest=await houseActAction(db,a,f)==='diplomatie'?diplomaticActsPath:houseActsPath

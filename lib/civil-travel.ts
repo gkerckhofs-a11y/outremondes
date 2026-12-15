@@ -78,6 +78,21 @@ function routesBetween(network:GateNetwork, origin: World, destination: World, t
   })
 }
 
+/** Professional planner: uses the same published network and current tariff,
+ * independent of the planner's own position. No ticket, balance or passenger
+ * data are exposed by this projection. */
+export async function passagePlanning(db:Db) {
+  const active=await individualModule(db,'voyages')
+  if(!active)return null
+  const network=await transportNetwork(db),worlds=await knownWorlds(db,network)
+  const terms=civilTerms(active.parameters)
+  const routes=(from:string,to:string)=>{
+    const origin=worlds.find(w=>w.id===from),destination=worlds.find(w=>w.id===to)
+    return origin&&destination?routesBetween(network,origin,destination,terms):[]
+  }
+  return {cycle:active.cycle,worlds,routes}
+}
+
 async function currentRoute(db: Db, origin: string, destination: string, key: string, terms: TravelParameters) {
   const network=await transportNetwork(db)
   const [from] = await knownWorlds(db, network, origin)
