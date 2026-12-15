@@ -14,7 +14,8 @@ import { professionFixture, greffe } from '../tests/campagne-professions'
 import { passwordHash } from '../lib/auth'
 import { migrate } from '../lib/setup'
 import { closeTestPool, startCluster, freePort } from '../tests/cluster'
-import { type FixtureActor } from '../tests/campagne-terrestre'
+import { makeFixtureActor, amber, a0, type FixtureActor } from '../tests/campagne-terrestre'
+import { houseActsPath } from '../lib/palace-routes'
 const cluster = await startCluster(), port = await freePort(), base = 'http://127.0.0.1:' + port
 Object.assign(process.env, { CAMPAIGN_KIND: 'test', DATABASE_URL: cluster.url, APP_URL: base, NEXT_TELEMETRY_DISABLED: '1', MAIL_MODE: 'file' })
 let server: ReturnType<typeof spawn> | undefined, browser: Awaited<ReturnType<typeof chromium.launch>> | undefined
@@ -186,6 +187,47 @@ try {
       expect(await r.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
     checked('Navigation sans débordement sur les écrans de guilde, d’arts, de sciences et de chevalerie')
+    // Un nouveau spécialiste et un mandataire existant, sans engager de ressources.
+    const engineer=await makeFixtureActor(amber,'Ingénieure du chantier de recette',['INGENIERIE','ATELIER','ANALYSE'])
+    await pool().query("UPDATE people SET profession='INGENIEUR_ARTISAN' WHERE id=$1",[engineer.person])
+    const engineerContext=await visit(engineer,390),prepare=await engineerContext.newPage(),review=await carto.newPage()
+    await review.setViewportSize({width:1440,height:900})
+    try{
+      await prepare.goto('/personnage?onglet=carriere')
+      await prepare.getByRole('link',{name:'Préparer ou examiner les actes d’intendance',exact:true}).click()
+      await expect(prepare).toHaveURL(base+houseActsPath)
+      await expect(prepare.getByRole('heading',{name:'Actes à signer',exact:true})).toBeVisible()
+      await prepare.getByText('Préparer un ouvrage',{exact:true}).click()
+      await prepare.getByLabel('Fief',{exact:true}).selectOption(a0)
+      await prepare.getByLabel('Ouvrage et coût',{exact:true}).selectOption('entrepôt/entrepôt')
+      await prepare.getByLabel('Objet du projet et justification').fill('Mémoire privée de la halle de recette.')
+      await prepare.getByRole('button',{name:'Enregistrer le brouillon privé'}).click()
+      await expect(prepare.getByText('Construire un entrepôt · Calcédoine · brouillon',{exact:true})).toBeVisible()
+      const doc=await one(pool(),'SELECT id FROM house_act_drafts_v64 WHERE author_person=$1',[engineer.person])
+      expect(doc?.id).toBeTruthy()
+      const selector='#acte-'+doc!.id
+      await review.goto(houseActsPath)
+      await expect(review.locator(selector)).toHaveCount(0)
+      await prepare.locator(selector+' > summary').click()
+      await expect(prepare.locator(selector).getByRole('button',{name:'Signer et inscrire l’acte'})).toHaveCount(0)
+      await prepare.locator(selector).getByRole('button',{name:'Transmettre à l’intendance'}).click()
+      await expect(prepare.getByText('Construire un entrepôt · Calcédoine · transmis',{exact:true})).toBeVisible()
+      await review.reload()
+      await review.locator(selector+' > summary').click()
+      await expect(review.locator(selector)).toContainText('Mémoire privée de la halle de recette.')
+      await expect(review.locator(selector).getByRole('button',{name:'Signer et inscrire l’acte'})).toBeVisible()
+      await review.locator(selector).getByText('Demander une correction ou refuser',{exact:true}).click()
+      await review.locator(selector).getByLabel('Motif de la décision').fill('Le dossier nécessite un plan.')
+      await review.locator(selector).getByRole('button',{name:'Demander une correction',exact:true}).click()
+      await prepare.reload()
+      await prepare.locator(selector+' > summary').click()
+      await expect(prepare.locator(selector)).toContainText('Le dossier nécessite un plan.')
+      expect(await prepare.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+      expect(await review.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+      await prepare.locator(selector).getByRole('button',{name:'Retirer mon dossier'}).click()
+      await expect(prepare.getByText('Construire un entrepôt · Calcédoine · retiré',{exact:true})).toBeVisible()
+      checked('Actes d’intendance · brouillon privé mobile, transmission, correction et retrait sans dépense')
+    }finally{await engineerContext.close();await review.close()}
     await g.goto('/regie/economie')
     await g.getByRole('button', { name: 'Geler le cycle 1' }).click()
     await g.getByRole('link', { name: 'Simuler la clôture du cycle 1' }).click()
