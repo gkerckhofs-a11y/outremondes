@@ -126,8 +126,9 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
     <Page title="Régie de l’Imperium" kicker="Administration">
       <section className="regie-dashboard" aria-label="Tableau de bord de la Régie">
         {reg && <div className="regie-priority">
-          <div><h2>Actions prioritaires</h2><p>Accès immédiat aux commandes de la campagne.</p></div>
+          <div><h2>Actions prioritaires</h2><p>Accès immédiat au casting et aux commandes de la campagne.</p></div>
           <div className="actions">
+            <LinkBtn href="/regie/casting">Personnages canoniques</LinkBtn>
             <LinkBtn href="/regie/empereur">Administration de l’Empereur</LinkBtn>
             <LinkBtn href="/regie/inscrits" quiet>Gestion des inscrits</LinkBtn>
             <LinkBtn href="/regie?vue=joueurs#fiches" quiet>Fiches à examiner ({sheets.length})</LinkBtn>
@@ -137,14 +138,14 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
         <nav className="regie-dashboard-grid" aria-label="Domaines de gestion">
           {(reg||accounts||mod)&&<section className="regie-domain"><h3>Joueurs et personnages</h3>
             {(reg||accounts)&&<a href="/regie/inscrits">Gestion des inscrits</a>}
-            {reg&&<><a href="/regie?vue=joueurs#fiches">Fiches à examiner ({sheets.length})</a><a href="/regie/casting#attribution-directe">Casting et attribution des personnages canoniques</a>{await auraEnabled(db)&&<a href="/regie/nexus">Décès, Nexus et Aura</a>}</>}
+            {reg&&<><a href="/regie?vue=joueurs#fiches">Fiches à examiner ({sheets.length})</a><a href="/regie/casting">Personnages canoniques · fiches et invitations</a>{await auraEnabled(db)&&<a href="/regie/nexus">Décès, Nexus et Aura</a>}</>}
             {(accounts||mod)&&<a href="/regie?vue=joueurs#comptes">Comptes et modération</a>}
           </section>}
           {reg&&<><section className="regie-domain"><h3>Maisons et lignages</h3>
             <a href="/regie?vue=maisons#fondations">Fondations et reconnaissance</a><a href="/regie?vue=maisons#fiefs">Fiefs et blasons</a>
             <a href="/regie/noblesse">Registre de la noblesse</a><a href="/regie/lignages">Recherche généalogique</a>
             <a href="/regie/six-sceaux">Livre des Six Sceaux · archives privées</a>
-            <a href="/regie?vue=maisons#familles">Liens familiaux</a><a href="/regie/inscrits">Mandats des membres</a>
+            <a href="/regie?vue=maisons#familles">Liens familiaux</a><a href="/regie/inscrits">Administrateurs et mandats de Maison</a>
           </section><section className="regie-domain"><h3>Imperium et institutions</h3>
             <a href="/regie/empereur">Administration de l’Empereur</a><a href="/regie/casting?vue=couronne">Casting des ducs et personnages impériaux</a><a href="/regie/politique">Chambres et contrôle des lois</a>
             <a href="/regie?vue=campagne#campagne-v54">Phase de lancement et six duchés</a><a href="/regie?vue=archives#actes">Registre des actes</a>

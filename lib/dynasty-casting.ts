@@ -1,3 +1,4 @@
+import { editCanonical } from './canonical-editor'
 import { attestDuchess612, dynasticCorrectionAction } from './dynasty-rectifications'
 import { assignCanonicalPlayer } from './dynasty-assignment'
 import { launchEnabled } from './feudal-v54'
@@ -210,6 +211,7 @@ async function eligible(db: Db, account: string, r: Record<string, any>) {
 export async function castingAction(db: Db, a: Actor, f: Fields) {
   const op = f.operation
   await player(db, a)
+  if (op==='canon-public' || op==='canon-prive') return editCanonical(db,a,f)
   if (op==='attribuer-direct') return assignCanonicalPlayer(db,a,f)
   if (op==='attester-duchesse') return attestDuchess612(db,a,f)
   if (op==='appliquer-rectification' || op==='consentir-rectification') return dynasticCorrectionAction(db,a,f)

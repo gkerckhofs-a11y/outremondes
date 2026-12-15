@@ -1,5 +1,7 @@
 import { launchMode } from '../lib/feudal-v54'
+import { castingOfficeKind } from '../lib/casting-reservations'
 import { CanonicalInvitationPage, crownCastingPath, houseCastingPath } from './casting-reservations'
+import { CopyLink } from './copy-link'
 import { FamilyLinkPreview } from './family-link-preview'
 import {performerBrief} from '../lib/dynasty-casting'
 import { ownDeathRequest } from '../lib/aura-death'
@@ -157,8 +159,10 @@ export async function Invitation({
       : digest(raw)
   const x = await one(
     pool(),
-    `SELECT h.name,h.id,i.used_by,i.revoked,i.expires,i.proposed_job,i.proposed_mandate,i.canonical_role,i.email,i.issuer
-     FROM invitations i JOIN houses h ON h.id=i.house WHERE i.digest=$1`,
+    `SELECT h.name,h.id,i.used_by,i.revoked,i.expires,i.proposed_job,i.proposed_mandate,i.canonical_role,i.email,i.issuer,
+       d.ref canonical_ref,EXISTS(SELECT 1 FROM titles t WHERE t.house=i.house AND t.person=d.person AND t.ended_at IS NULL) canonical_title_holder
+     FROM invitations i JOIN houses h ON h.id=i.house
+     LEFT JOIN dynasty_roles d ON d.candidate=i.canonical_role WHERE i.digest=$1`,
     [key],
   )
   if (!x || x.used_by || x.revoked || new Date(x.expires) <= new Date())
@@ -170,11 +174,17 @@ export async function Invitation({
     )
   const path = '/invitation/' + raw
   if(x.canonical_role) {
-    if(created && a && a.id===x.issuer) return <Page title="Votre lien de casting" kicker="Invitation nominative">
-      <Panel><label>Lien à partager<input style={{width:'100%'}} readOnly value={origin()+path}/></label>
-        <p>Transmets le lien uniquement à son destinataire. Il expire dans les sept jours suivant sa création.</p>
-        <a href={await allowed(pool(),a,'régie')?crownCastingPath:houseCastingPath}>Retour au casting</a>
-      </Panel></Page>
+    if(created && a && a.id===x.issuer) {
+      const back = await allowed(pool(),a,'régie')
+        ? (castingOfficeKind(x.canonical_ref,x.canonical_title_holder)==='maison' ? '/regie/casting' : crownCastingPath)
+        : houseCastingPath
+      return <Page title="Votre lien de casting" kicker="Invitation nominative">
+        <Panel><label>Lien à partager<input style={{width:'100%'}} readOnly value={origin()+path}/></label>
+          <CopyLink href={origin()+path}/>
+          <p>Transmets le lien uniquement à son destinataire. Il expire dans les sept jours suivant sa création.</p>
+          <a href={back}>Retour au casting</a>
+        </Panel></Page>
+    }
     if(a && await one(pool(),'SELECT 1 FROM accounts WHERE id=$1 AND email=$2 AND verified',[a.id,x.email]))
       return <CanonicalInvitationPage a={a}/>
     return <Page title="Invitation de casting" kicker="Outreciel"><Panel>
