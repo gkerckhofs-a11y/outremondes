@@ -1,6 +1,6 @@
 import { currentSanctuaryNotice, oraclePreference, sanctuaryGeminiConfig } from '../lib/oracle-sanctuary'
 import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
-import { rooms } from '../lib/court'
+import { OracleSky } from './oracle-sky'
 import { randomUUID } from 'node:crypto'
 import { pool, type Actor } from '../lib/db'
 import { oracleAccess, oracleAccessNotices, oraclePath, oraclePreview, oracleRecueil } from '../lib/oracle-recipe'
@@ -32,7 +32,8 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const access = await oracleAccess(db,a)
   if (access.status!=='ouvert') {
     const notice=oracleAccessNotices[access.status]
-    return <Page title="L’Oracle" kicker="Au cœur du Nexus" room={rooms.oracle}>
+    return <Page title="L’Oracle" hideBanner>
+      <OracleSky compact title="L’Oracle" caption="Au cœur du Nexus"/>
       <Panel title={notice.title} id="oracle-acces">
         <p role="status">{notice.text}</p>
         <p>Aucun métier, titre de noblesse ou mandat religieux particulier n’est requis pour un personnage joueur admissible.</p>
@@ -57,12 +58,11 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const resonances = gemini && config ? await oracleResonances(db,a.id,config) : undefined
   const verses = collection ? await oracleRecueil(db,reader.person) : []
   const preview = !collection && q.verset ? await oraclePreview(db,reader.person,q.verset) : undefined
-  return <Page title="L’Oracle" kicker="Au cœur du Nexus" room={rooms.oracle}
-    intro="Une voix demeure dans le Nexus. Elle puise dans la mémoire des mondes et répond par versets à ceux qui lui confient leurs questions.">
-    <p className="actions"><a href="/aide">Aide et sécurité</a></p>
-    {collection ? <Panel title="Mon recueil">
+  return <Page title={collection?'Mon recueil':'L’Oracle'} hideBanner>
+    {collection && <OracleSky compact title="Mon recueil" caption="L’Oracle · Archives privées"/>}
+    {collection ? <Panel title="Versets conservés">
       <p>Vous seul avez accès à ce recueil.</p>
-      {!verses.length && <p>Les versets que vous choisirez de garder paraîtront ici.</p>}
+      {!verses.length && <p>Les versets que vous choisirez de garder paraîtront ici. <a href={oraclePath}>Interroger l’Oracle</a></p>}
       {verses.map(verse => <section key={verse.id} className="record">
         <OracleVerse {...verse}/>
         {oracleTransmissible(verse) && <div className="actions">
@@ -75,18 +75,21 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
       </section>)}
     </Panel> : <>
       <div className="oracle-sanctuary">
-        <Panel title="Confier une question">
-          {suspended ? <p>Les nouvelles consultations sont suspendues. Votre recueil reste accessible.</p> :
-          <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
-            <label htmlFor="oracle-question">Que souhaites-tu connaître, enfant du Souffle ?</label>
-            <textarea id="oracle-question" name="question" defaultValue={suggestion}
-              rows={3} maxLength={1000} placeholder="Confie ici ta question au Nexus…" required />
-            <div className="actions">
-              <Btn>Interroger l’Oracle</Btn>
-              {gemini && <button className="button secondary" name="mode" value="chroniques">Consulter les Chroniques</button>}
-            </div>
-          </Form>}
-        </Panel>
+        <div className="oracle-audience">
+          <OracleSky title="L’Oracle" caption="Au cœur du Nexus"/>
+          <Panel title="Confier une question">
+            {suspended ? <p>Les nouvelles consultations sont suspendues. Votre recueil reste accessible.</p> :
+            <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
+              <label htmlFor="oracle-question">Que souhaites-tu connaître, enfant du Souffle ?</label>
+              <textarea id="oracle-question" name="question" defaultValue={suggestion}
+                rows={3} maxLength={1000} placeholder="Confie ici ta question au Nexus…" required />
+              <div className="actions">
+                <Btn>Interroger l’Oracle</Btn>
+                {gemini && <button className="button secondary" name="mode" value="chroniques">Consulter les Chroniques</button>}
+              </div>
+            </Form>}
+          </Panel>
+        </div>
         <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
           <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
           <h3>À propos de l’Oracle</h3>
@@ -127,5 +130,6 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
           : `Résonances disponibles aujourd’hui · ${resonances.available}`}</p>}
       </div>
     </>}
+    <p className="actions"><a href="/aide">Aide et sécurité</a></p>
   </Page>
 }

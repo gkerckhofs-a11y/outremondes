@@ -1,3 +1,4 @@
+import { OracleSky } from './oracle-sky'
 import { SacredBookCover } from './sacred-books'
 import { notFound } from 'next/navigation'
 import { findSacredLines, sacredLines, sacredVolumes, sacredChapters, sacredChapterHref, sacredChapterKey, sacredDisplayText, integralSouffleEnabled, sacredForeword, sacredVolumeIntroduction } from '../lib/sacred-edition'
@@ -21,8 +22,9 @@ export function Scriptures({q,revelations=false}:{q:Search;revelations?:boolean}
   const previous=position>0?chapters[position-1]:undefined
   const next=position>=0?chapters[position+1]:undefined
   const filterChapters=selected?sacredChapters(selected):chapters
-  return <div className="scriptures souffle-reader"><Page title="Les Saintes Écritures du Souffle" kicker="Grande Bibliothèque impériale"
+  return <div className="scriptures souffle-reader"><Page title="Les Saintes Écritures du Souffle" kicker="Grande Bibliothèque impériale" hideBanner={!print}
     intro="Trois voix, une lumière, nul ne possède le silence.">
+    {!print&&<OracleSky compact title="Les Saintes Écritures du Souffle" caption="Trois voix, une lumière, nul ne possède le silence."/>}
     {!print&&<div className="souffle-intro">
       <SacredBookCover volume="scriptures"/>
       <div><p className="souffle-lead">{integral?'Les paroles transmises par les trois traditions, les chants et les prières de leurs communautés.':'Les paroles attribuées à Naëra, Éren et Ilyr.'}</p>
