@@ -128,6 +128,6 @@ test('Un brouillon d’intendance ne dépense rien : confidentialité, versions,
   const copy=await snapshot(pool())
   assert.equal(copy.data.house_act_drafts_v64.length,4)
   assert.equal(copy.data.house_act_history_v64.length,17)
-  assert.ok(copy.migrations.includes('162-actes-intendance-v64.sql'))
+  assert.ok(copy.migrations.includes('163-actes-intendance-v64.sql'))
  }finally{await closeTestPool(pool());await cluster.stop()}
 })
