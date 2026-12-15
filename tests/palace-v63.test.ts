@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
+import { administrationHref, administrationRoom, administrationRooms, councilRoom, claimsPath, houseActsPath, domainRoom, domainRooms, palaceContext, palaceHref, palaceTabs, stewardshipRoom, stewardshipRooms, warRoom, warRooms } from '../lib/palace-routes'
 
 const url=(href:string)=>new URL(href,'https://outreciel.be')
 const context=(href:string)=>{const u=url(href);return palaceContext(u.pathname,u.searchParams,'aelys')}
@@ -29,4 +29,11 @@ test('V6.3 : les revendications rejoignent les domaines sans changer les routes 
   for(const [id,,href] of domainRooms){const u=url(href);assert.equal(context(href),'domaines');assert.equal(domainRoom(u.searchParams),id)}
   assert.equal(context('/jeu/professions?vue=expeditions'),null)
   assert.equal(context('/atlas?vue=decouvertes'),null)
+})
+
+test('Le registre des actes reste dans Ma Maison → Intendance',()=>{
+ assert.equal(houseActsPath,'/jeu/ma-maison?onglet=intendance&salon=actes')
+ const u=url(houseActsPath)
+ assert.equal(context(houseActsPath),'intendance')
+ assert.equal(stewardshipRoom(u.pathname,u.searchParams),'actes')
 })

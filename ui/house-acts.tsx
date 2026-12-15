@@ -66,6 +66,7 @@ export async function HouseActs({a}:{a:Actor}){
  return <>
   <Panel title="La plume et le sceau"><p>Les spécialistes préparent les projets de la Maison ; le titulaire ou un mandataire d’intendance y appose son sceau. Avant signature, vos propositions ne réservent ni crédits, ni matières, ni créneau de chantier.</p>
     <p>{desk.manage?'Vous pouvez examiner et signer les dossiers transmis au titre de votre autorité actuelle.':'Vos dossiers demeurent privés jusqu’à leur transmission aux autorités d’intendance.'}</p>
+    {!desk.manage&&!desk.kinds.length&&<p>La préparation d’un ouvrage requiert Gestion ou Ingénierie ; celle d’un convoi, Logistique. Vous pouvez retrouver vos anciens dossiers sans acquérir de droit sur les comptes.</p>}
     {!desk.cycle?.trading&&<p>Le cycle ne reçoit plus de nouveaux actes. Les dossiers restent consultables ; les actes non signés ne sont pas reportés automatiquement.</p>}
   </Panel>
   {desk.manage&&<Panel title="Actes en attente de mon sceau">{incoming.length?incoming.map(d=><DraftRecord key={d.id} d={d} desk={desk}/>):<Empty>Aucun dossier transmis pour le cycle ouvert.</Empty>}</Panel>}
