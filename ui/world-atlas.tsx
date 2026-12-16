@@ -1,3 +1,4 @@
+import {comptoirPath,comptoirEnabled} from '../lib/comptoirs-rules'
 import { armsPath, houseLabel } from '../lib/atlas-heraldry'
 import { activeCollectiveClaims } from '../lib/collective-claims'
 import { publicDiscoveryNotices } from '../lib/collective-discoveries'
@@ -246,6 +247,7 @@ export async function Atlas({
           <a href={'/atlas?vue=observatoire&monde='+encodeURIComponent(p.id)}>Observer en 3D</a> ·{' '}
           <a href="/atlas">Atlas impérial</a> › {sys?<a href={'/atlas/systemes/' + sys.id}>{sys.name}</a>:p.system}{' '}
           › {p.name}
+          {account&&comptoirEnabled()&&<> · <a href={comptoirPath+'?monde='+encodeURIComponent(p.id)}>Commerces de ce monde</a></>}
         </nav>
         <div className={hasLandscape(p) ? 'atlas-spread' : undefined}>
           {hasLandscape(p) && (

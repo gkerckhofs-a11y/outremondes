@@ -1,3 +1,5 @@
+import {localTrade,nearby} from './shop-location'
+import {civilPresence} from './civil-travel'
 import { randomUUID } from 'node:crypto'
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { available, economyTest, latestCycle, personalAccount, post, type Move } from './economy-ledger'
@@ -231,6 +233,7 @@ export async function possessionTradeAction(db: Db, a: Actor, f: Fields): Promis
   requireThat(current?.trading && current.number === requestedCycle, 'cycle', 'Rechargez le cycle courant avant de traiter cet échange.')
   if (trade.expired) return closeTrade(db, trade, current.number, 'expirée')
   if (outcome !== 'acceptée') return closeTrade(db, trade, current.number, outcome, player)
+  if(trade.visibility==='publique') requireThat(await localTrade(db,player.id,trade.id),'commerce-distance','Rejoignez la planète de cette enseigne pour accepter son offre.')
   return accept(db, player, trade, current.number, counterItem)
 }
 
@@ -257,7 +260,9 @@ export async function possessionTradeDesk(db: Db, a: Actor, selectedId?: string)
     WHERE p.id<>$1 AND (p.published OR p.house=$2) AND NOT EXISTS(SELECT 1 FROM social_blocks b
       WHERE (b.owner=$3 AND b.contact=p.account) OR (b.contact=$3 AND b.owner=p.account)) ORDER BY p.name,p.id`,
   [player.id, player.house, a.id]) : []
-  const trades = await rows<DeskTrade>(db, `SELECT t.*,t.expires_at<=statement_timestamp() AS expired,
+  const presence=await civilPresence(db,player.id)
+  const trades = await rows<DeskTrade & {world:string|null}>(db, `SELECT t.*,
+    (SELECT shop.world FROM comptoir_shop_offers l JOIN comptoir_shops shop ON shop.id=l.shop WHERE l.offer=t.id) world,t.expires_at<=statement_timestamp() AS expired,
     coalesce(m.hidden,false) AS hidden,coalesce(nullif(s.sheet->>'nom',''),'Personnage') AS sender_name,
     nullif(r.sheet->>'nom','') AS recipient_name,
     EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=s.account AND b.contact=coalesce(r.account,$2))
@@ -300,7 +305,7 @@ export async function possessionTradeDesk(db: Db, a: Actor, selectedId?: string)
     } as const
   }
   const cards = trades.filter((trade) => trade.sender === player.id || trade.recipient === player.id ||
-    trade.mode !== 'demande' || Boolean(trade.wanted_model && licitModels.has(trade.wanted_model))).map(view)
+    (nearby(trade.world,presence.world) && (trade.mode !== 'demande' || Boolean(trade.wanted_model && licitModels.has(trade.wanted_model))))).map(view)
   return {
     cycle, canOffer, canListPublic: canOffer && player.published, contacts, holdings,
     models: canOffer ? tradeModels : [],

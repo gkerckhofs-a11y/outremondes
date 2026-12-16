@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {randomUUID} from 'node:crypto'
 import {parseComptoirCart,type CartLine} from '../lib/comptoirs-cart-rules'
-import {comptoirAction} from '../lib/comptoirs'
+import {comptoirAction,comptoirDesk} from '../lib/comptoirs'
 import {foundingStock,imperialShopFor} from '../lib/comptoirs-rules'
 import {one,rows,pool,transaction,type Fields} from '../lib/db'
 import {migrate} from '../lib/setup'
@@ -53,6 +53,19 @@ test('Panier impérial : achat multi-boutiques atomique et reprise sans double d
   const stock=async()=>rows(db,'SELECT number,stock,revision FROM comptoir_v60_refs WHERE number=ANY($1::int[]) ORDER BY number',[[first.number,second.number]])
   const receipts=async()=>rows(db,'SELECT * FROM comptoir_v60_receipts WHERE buyer=$1',[buyer.person])
   const before=await stock()
+  const address={operation:'adresse',boutique:imperialShopFor(second.number)!.id,monde:'ronce',revision:'0'}
+  await assert.rejects(run(buyer,address))
+  await assert.rejects(run(staff,{...address,monde:'monde-inconnu'}))
+  await run(staff,address)
+  await assert.rejects(run(staff,address))
+  assert.ok(!(await comptoirDesk(db,buyer)).offers.some(o=>o.item.number===second.number))
+  await assert.rejects(order(buyer,lines),{code:'commerce-distance'})
+  await assert.rejects(run(buyer,{operation:'acheter',numero:String(second.number),prix:String(lines[1].price),
+    quantite:'1',version:String(lines[1].version),revision:String(lines[1].revision)}),{code:'commerce-distance'})
+  assert.deepEqual(await stock(),before)
+  assert.equal(await balance(),100000)
+  for(const person of [buyer.person,poor.person])await db.query("INSERT INTO civil_locations(person,initial_world,world) VALUES($1,'ronce','ronce')",[person])
+  assert.ok((await comptoirDesk(db,buyer)).offers.some(o=>o.item.number===second.number))
   await assert.rejects(order(buyer,[lines[0],{...lines[1],revision:lines[1].revision+1}]),/Offre modifiée/)
   await assert.rejects(order(poor,lines),/Crédits disponibles insuffisants/)
   await assert.rejects(order(buyer,lines,randomUUID(),{personnage:poor.person}),/personnage actif/)

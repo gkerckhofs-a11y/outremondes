@@ -1,3 +1,4 @@
+import {commercialMap,requireLocalPurchase} from './shop-location'
 import {createHash,randomUUID} from 'node:crypto'
 import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {available,economyTest,personalAccount,post} from './economy-ledger'
@@ -97,6 +98,7 @@ async function purchase(db:Db,a:Actor,p:string,f:Fields,id:string){
  JOIN secrets_shops s ON s.id=l.shop JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
  WHERE l.id=$1 AND r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL FOR UPDATE OF l`,[lot])
  requireThat(l&&l.price===price,'secrets-achat','Offre indisponible ou prix modifié.')
+ await requireLocalPurchase(db,p,[l.shop])
  requireThat(!await one(db,'SELECT 1 FROM secrets_issuances WHERE arrival=$1 AND buyer=$2 AND model=$3',[l.arrival,p,l.model]),'secrets-achat','Vous avez déjà acquis cette référence lors de cet arrivage.')
  const wallet=personalAccount(p)
  requireThat(await available(db,wallet,'C')>=price,'secrets-solde','Crédits disponibles insuffisants.')
@@ -193,7 +195,8 @@ async function shopListings(db:Db,person:string){
    FROM secrets_lots l JOIN secrets_arrivals r ON r.id=l.arrival JOIN secrets_objects o ON o.model=l.model JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
    WHERE r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL ORDER BY v.name,l.id`,[person]),
  ])
- return {shops,offers}
+ const geo=await commercialMap(db,person)
+ return {shops,offers:offers.filter(o=>geo.canEnter(o.shop))}
 }
 export async function secretStorefront(db:Db,a:Actor){
  if(!await secretsOpen(db))return null

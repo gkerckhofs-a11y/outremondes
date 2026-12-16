@@ -1,5 +1,6 @@
 import {comptoirEnabled} from './comptoirs-rules'
 export const businessEnabled=()=>comptoirEnabled()&&process.env.OUTRECIEL_COMPTOIRS_AFFAIRES==='1'
+export const storefrontsEnabled=()=>businessEnabled()||(comptoirEnabled()&&process.env.OUTRECIEL_ENSEIGNES==='1')
 export const businessPath='/jeu/comptoirs-affaires'
 export const businessOfficePath='/regie/comptoirs-affaires'
 export const shareTotal=10000

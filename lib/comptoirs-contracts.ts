@@ -1,3 +1,5 @@
+import {civilPresence} from './civil-travel'
+import {nearby} from './shop-location'
 import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {available,economyTest,latestCycle,personalAccount,post} from './economy-ledger'
 import {requireIndividualModule} from './individual-modules'
@@ -107,7 +109,7 @@ async function deposit(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>
   await db.query("INSERT INTO comptoir_consignment(id,owner,shop,item,units,total_price,commission_bps,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp()+$8*interval '1 day')",[id,p.id,shop,item,units,total,bps,days])
   const merchant=await profile(db,s.owner);if(merchant)await notify(db,merchant.account,'Un dépôt-vente vous est proposé.');return
  }
- const dep=uuid(f.depot),c=await one(db,"SELECT c.*,s.owner merchant,s.active shop_active FROM comptoir_consignment c JOIN comptoir_shops s ON s.id=c.shop WHERE c.id=$1 AND c.state IN ('offered','active') AND c.expires_at>clock_timestamp() FOR UPDATE OF c",[dep])
+ const dep=uuid(f.depot),c=await one(db,"SELECT c.*,s.owner merchant,s.active shop_active,s.world FROM comptoir_consignment c JOIN comptoir_shops s ON s.id=c.shop WHERE c.id=$1 AND c.state IN ('offered','active') AND c.expires_at>clock_timestamp() FOR UPDATE OF c",[dep])
  requireThat(c,'depot-etat','Dépôt-vente indisponible.')
  if(op==='depot-annuler'){requireThat([c.owner,c.merchant].includes(p.id),'depot-acces','Dépôt privé.');await closeConsignment(db,{id:c.id,item:c.item,owner:c.owner,units:c.units},'cancelled');return}
  if(op==='depot-accepter'){
@@ -118,6 +120,7 @@ async function deposit(db:Db,a:Actor,p:Awaited<ReturnType<typeof businessPerson>
  }
  requireThat(op==='depot-acheter'&&c.state==='active'&&c.shop_active&&p.id!==c.owner&&p.id!==c.merchant,'depot-acces','Offre indisponible.')
  await requireIndividualModule(db,'possessions')
+ requireThat(nearby(c.world,(await civilPresence(db,p.id)).world),'commerce-distance','Rejoignez la planète du dépôt-vente pour acheter ce bien.')
  const merchant=await activeCounterparty(db,p.id,c.merchant)
  await activeCounterparty(db,p.id,c.owner)
  requireThat(await one(db,'SELECT 1 FROM pro_players WHERE id=$1 AND published',[merchant.id]),'depot-public','Enseigne indisponible.')
@@ -185,7 +188,7 @@ export async function contractsDesk(db:Db,a:Actor){
    FROM comptoir_supply_contracts c JOIN people b ON b.id=c.buyer LEFT JOIN people s ON s.id=c.supplier
    JOIN LATERAL(SELECT name FROM possession_model_versions WHERE model=c.model AND published_at IS NOT NULL ORDER BY version DESC LIMIT 1)m ON true
    WHERE c.buyer=$1 OR c.supplier=$1 OR c.invited=$1 OR (c.state='offered' AND c.invited IS NULL AND EXISTS(SELECT 1 FROM pro_players WHERE id=c.buyer AND published) AND NOT EXISTS(SELECT 1 FROM social_blocks x WHERE (x.owner=$2 AND x.contact=b.account) OR (x.contact=$2 AND x.owner=b.account))) ORDER BY c.created_at DESC`,[p.id,a.id]),
-  rows(db,`SELECT c.*,s.name shop_name,s.owner merchant,m.name item_name FROM comptoir_consignment c JOIN comptoir_shops s ON s.id=c.shop JOIN possessions i ON i.id=c.item JOIN possession_model_versions m ON (m.model,m.version)=(i.model,i.model_version)
+  rows(db,`SELECT c.*,s.name shop_name,s.owner merchant,s.world,m.name item_name FROM comptoir_consignment c JOIN comptoir_shops s ON s.id=c.shop JOIN possessions i ON i.id=c.item JOIN possession_model_versions m ON (m.model,m.version)=(i.model,i.model_version)
    WHERE c.owner=$1 OR s.owner=$1 OR c.buyer=$1 OR (c.state='active' AND c.expires_at>clock_timestamp() AND s.active AND EXISTS(SELECT 1 FROM pro_players WHERE id=s.owner AND published) AND EXISTS(SELECT 1 FROM pro_players WHERE id=c.owner) AND NOT EXISTS(SELECT 1 FROM social_blocks x JOIN people z ON z.account=CASE WHEN x.owner=$2 THEN x.contact ELSE x.owner END WHERE (x.owner=$2 OR x.contact=$2) AND z.id IN(c.owner,s.owner))) ORDER BY c.created_at DESC`,[p.id,a.id]),
   rows(db,"SELECT o.*,r.name,p.sheet->>'nom' teacher_name,q.sheet->>'nom' student_name FROM comptoir_knowledge_offers o JOIN craft_recipes r ON r.id=o.recipe AND r.edition=o.edition JOIN people p ON p.id=o.teacher JOIN people q ON q.id=o.student WHERE o.teacher=$1 OR o.student=$1 ORDER BY o.created_at DESC",[p.id]),
   rows(db,"SELECT g.*,p.name author_name FROM comptoir_gazette g JOIN pro_players p ON p.id=g.author WHERE NOT g.withdrawn AND p.published AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$1 AND b.contact=p.account) OR (b.contact=$1 AND b.owner=p.account)) ORDER BY g.created_at DESC LIMIT 100",[a.id]),
@@ -193,5 +196,6 @@ export async function contractsDesk(db:Db,a:Actor){
   rows<{id:string;name:string}>(db,"SELECT s.id,s.name FROM comptoir_shops s JOIN pro_players p ON p.id=s.owner WHERE s.active AND p.published AND s.owner<>$1 AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$2 AND b.contact=p.account) OR (b.contact=$2 AND b.owner=p.account)) ORDER BY s.name",[p.id,a.id]),
   rows<{id:string;edition:number;name:string}>(db,'SELECT r.id,r.edition,r.name FROM craft_knowledge k JOIN craft_recipes r ON r.id=k.recipe AND r.edition=k.edition JOIN comptoir_v60_terms t ON t.recipe=r.id AND t.edition=r.edition WHERE k.person=$1 AND t.transmissible ORDER BY r.name',[p.id])
  ])
- return {p,contracts,deposits,knowledge,news,models,items,cycle,shops,known,production:comptoirProductionEnabled()&&await auraEnabled(db)}
+ const position=await civilPresence(db,p.id)
+ return {p,contracts,deposits:deposits.filter(d=>[d.owner,d.merchant,d.buyer].includes(p.id)||nearby(d.world,position.world)),knowledge,news,models,items,cycle,shops,known,production:comptoirProductionEnabled()&&await auraEnabled(db)}
 }

@@ -4,7 +4,9 @@ import {randomUUID} from 'node:crypto'
 import {origin} from '../lib/auth'
 import {qrDrawing} from '../lib/encounter-qr'
 import {pool,type Actor} from '../lib/db'
-import {businessDesk,businessOpen} from '../lib/comptoirs-business'
+import {storefrontsEnabled,businessEnabled} from '../lib/comptoirs-business-rules'
+import {economyTest} from '../lib/economy-ledger'
+import {storefrontDesk,businessDesk,businessOpen} from '../lib/comptoirs-business'
 import {contractsDesk} from '../lib/comptoirs-contracts'
 import {PatrimoinePanels} from './comptoirs-patrimoine'
 import {CollectivePanels} from './comptoirs-collective'
@@ -57,13 +59,18 @@ function Companies({d}:{d:Desk}){
   </article>)}</Panel>
  </>
 }
-function Shops({d,view}:{d:Desk;view:string}){
+function Shops({d,view,selected}:{d:Awaited<ReturnType<typeof storefrontDesk>>;view:string;selected?:string}){
  const s=d.shop
+ const world=s?.world||d.position.world
+ const planet=d.worlds.find(w=>w.id===world)
+ const listed=d.shops.filter(shop=>!selected||shop.id===selected)
  return <>
-  {view==='affaires'&&d.p.profession==='NEGOCIANT'&&<Panel title={s?'Mon enseigne':'Ouvrir mon enseigne'}><p>{s?'Vitrine de vos offres personnelles publiées.':'Création : 5 C, aucun entretien obligatoire.'}</p><Action op={s?'enseigne-modifier':'enseigne-creer'} view="affaires" extra={s?{revision:s.revision}:{}} label={s?'Enregistrer':'Fonder pour 5 crédits'}><Input name="nom" label="Nom commercial" value={s?.name??''} required/><Input name="devise" label="Devise" value={s?.motto??''}/><Area name="description" label="Présentation" value={s?.description??''}/><Select name="monde" label="Rattachement facultatif" items={choices(d.worlds)} value={s?.world??''} empty="Aucun"/></Action>
+  {view==='affaires'&&d.p.profession==='NEGOCIANT'&&<Panel title={s?'Mon enseigne':'Ouvrir mon enseigne'}><p>{s?'Vitrine de vos offres personnelles publiées.':'Création : 5 C, aucun entretien obligatoire.'}</p><Action op={s?'enseigne-modifier':'enseigne-creer'} view="affaires" extra={s?{revision:s.revision}:{}} label={s?'Enregistrer':'Fonder pour 5 crédits'}><Input name="nom" label="Nom commercial" value={s?.name??''} required/><Input name="devise" label="Devise" value={s?.motto??''}/><Area name="description" label="Présentation" value={s?.description??''}/><Input name="specialite" label="Spécialité" max={100} value={s?.specialty||''}/>
+    <input type="hidden" name="monde" value={world||''}/>
+    <p>{planet?'Adresse fixe · '+planet.name+' · '+planet.system:'Rejoignez une planète publiée avant de vous établir.'}</p></Action>
    {s&&<><p><a href="/jeu/possessions?vue=echanges&mode=comptoir">Créer une offre publique sur le marché</a></p>{d.offers.map(o=><div key={o.id} className="article"><strong>{o.item_name} × {o.units} · {o.credits} C</strong><Action op={o.shop?'enseigne-retirer':'enseigne-offre'} view="affaires" extra={{offre:o.id}} label={o.shop?'Retirer de la vitrine':'Présenter dans mon enseigne'}/></div>)}</>}
   </Panel>}
-  {view==='enseignes'&&<Panel title="Les enseignes de l’Imperium">{!d.shops.length&&<Empty>Aucune enseigne publique.</Empty>}{d.shops.map(s=><article key={s.id} className="article"><h3>{s.name}</h3>{s.motto&&<p><em>{s.motto}</em></p>}<p>{s.world||'Sans rattachement'} · {s.owner_name}</p><p className="prose">{s.description}</p>{d.displayOffers.filter(o=>o.shop===s.id).map(o=><p key={o.id}><a href={'/jeu/possessions?vue=echanges&offre='+o.id}>{o.item_name} × {o.units} · {o.credits} C</a></p>)}</article>)}<a href={href('depots')}>Découvrir les dépôts-ventes</a></Panel>}
+  {view==='enseignes'&&<Panel id="vitrine" title="Les enseignes de l’Imperium"><a href={comptoirPath}>Annuaire commercial</a>{!listed.length&&<Empty>Aucune enseigne publique.</Empty>}{listed.map(s=><article key={s.id} className="article"><h3>{s.name}</h3>{s.motto&&<p><em>{s.motto}</em></p>}<p>{d.worlds.find(w=>w.id===s.world_id)?.name||'Adresse en attente'} · {s.owner_name}</p><p className="prose">{s.description}</p>{s.world_id&&s.world_id!==d.position.world?<p>Les marchandises se consultent sur place. <a href={comptoirPath+'?q='+encodeURIComponent(s.name)}>Voir l’adresse</a></p>:!d.displayOffers.some(o=>o.shop===s.id)?<p>Aucune offre disponible.</p>:d.displayOffers.filter(o=>o.shop===s.id).map(o=><p key={o.id}><a href={'/jeu/possessions?vue=echanges&offre='+o.id}>{o.item_name} × {o.units} · {o.credits} C</a></p>)}</article>)}{businessEnabled()&&<a href={href('depots')}>Découvrir les dépôts-ventes</a>}</Panel>}
  </>
 }
 type CDesk=Awaited<ReturnType<typeof contractsDesk>>
@@ -111,11 +118,19 @@ function Gazette({d,c}:{d:Desk;c:CDesk}){
 }
 export async function BusinessPage({a,q}:{a:Actor;q:Search}){
  const db=pool()
+ if(!businessEnabled()&&storefrontsEnabled()&&await economyTest(db)){
+  const d=await storefrontDesk(db,a)
+  return <Page title="Enseignes indépendantes">
+    <nav className="actions"><a href={comptoirPath}>Annuaire commercial</a>
+     {d.p.profession==='NEGOCIANT'&&<a href={businessPath}>Mon enseigne</a>}</nav>
+    <Shops d={d} view={q.vue==='enseignes'||d.p.profession!=='NEGOCIANT'?'enseignes':'affaires'} selected={q.enseigne}/>
+  </Page>
+ }
  if(!await businessOpen(db))return <Page title="Les affaires de l’Imperium"><Panel>Le module est fermé pour recette.</Panel><a href={comptoirPath}>Retour aux Comptoirs</a></Page>
  const d=await businessDesk(db,a),view=views.some(x=>x[0]===q.vue)?q.vue:'affaires'
  const c=['contrats','depots','savoirs','gazette'].includes(view)?await contractsDesk(db,a):null
  return <Page title="Les affaires de l’Imperium" kicker="Commerce civil · V6.0"><nav className="subnav"><a href={comptoirPath}>Comptoir impérial</a>{views.map(([key,label])=><a key={key} href={href(key)} aria-current={view===key?'page':undefined}>{label}</a>)}<a href="/personnage?onglet=patrimoine">Mon patrimoine</a></nav><Panel title="Ma bourse personnelle"><strong>{d.credits} C</strong><p>Les trésoreries collectives sont indépendantes de votre bourse.</p></Panel>
- {['enseignes','affaires'].includes(view)&&<Shops d={d} view={view}/>}
+ {['enseignes','affaires'].includes(view)&&<Shops d={d} view={view} selected={q.enseigne}/>}
  {view==='affaires'&&<Companies d={d}/>}
  {view==='contrats'&&c&&<Contracts d={d} c={c}/>}
  {view==='depots'&&c&&<Deposits d={d} c={c} q={q}/>}
