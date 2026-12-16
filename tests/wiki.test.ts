@@ -73,7 +73,7 @@ test('Chaque compétence du catalogue possède une rubrique distincte et un livr
     wikiSections.map((section) => section.id).sort(),
     catalogue.skills.map((skill) => skill.id).sort(),
   )
-  assert.equal(new Set(wikiSections.map((section) => section.category)).size, 30)
+  assert.equal(new Set(wikiSections.map((section) => section.category)).size, catalogue.skills.length)
   for (const section of wikiSections) {
     assert.ok(bookSlugs.has(section.book))
     assert.ok(section.online && section.gn && section.example)
@@ -88,7 +88,9 @@ test('Les 22 métiers et les compétences réellement acquises ouvrent les rubri
   const actor=await member('INTENDANT','Compétences acquises hors métier',{skills:catalogue.skills.map(s=>s.id)})
   assert.deepEqual(await wikiRights(pool(),actor.id),new Set(catalogue.skills.map(s=>s.id)))
   await pool().query("UPDATE people SET profession='MEDECIN' WHERE account=$1",[actor.id])
-  assert.equal((await wikiRights(pool(),actor.id)).size,30)
+  assert.equal((await wikiRights(pool(),actor.id)).size, catalogue.skills.length)
+  const host=await member('COURTISAN','Hôte du salon',{skills:['HOSPITALITE']})
+  assert.deepEqual(await wikiRights(pool(),host.id),new Set(['HOSPITALITE']))
   const untrained=await member('CHRONIQUEUR','Sans savoir acquis',{skills:[]})
   assert.equal((await wikiRights(pool(),untrained.id)).size,0)
   for(const options of [{state:'brouillon'},{suspended:true},{verified:false}]){

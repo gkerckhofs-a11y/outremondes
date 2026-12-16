@@ -108,6 +108,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
    {!mode&&<nav className="actions" aria-label="Orientation du Nexus"><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
    <section className="panel nexus-location" aria-label="Ma position">
      <div><h2>Ma position</h2>{position?.tripId?<><strong>En voyage vers {position.destinationName}</strong>{position.arrivalAt&&<p>Arrivée prévue le {date(position.arrivalAt)}</p>}</>:position?<><strong>{position.name}</strong><p>Système · {position.system}</p></>:<><strong>Position à définir</strong><p>Choisissez votre premier monde sur la carte stellaire.</p></>}</div>
+     {position&&!position.tripId&&<LinkBtn href="/jeu/ma-planete">Ma planète</LinkBtn>}
      <LinkBtn href={'/jeu/voyages'+(position&&!position.tripId?'?monde='+encodeURIComponent(position.world):'')}>{position?.tripId?'Suivre mon voyage':position?'Voyager':'Choisir mon monde'}</LinkBtn>
    </section>
    {!mode&&operations&&cycle?.trading&&member&&member.id===p.id&&<section className="panel nexus-location" aria-label="Campagne en cours">

@@ -13,7 +13,7 @@
     ],
     [
       "p",
-      "Un métier donne trois compétences de départ. Vous choisissez la quatrième parmi trois compléments. Chaque fiche décrit ces six compétences et propose une première scène. Les liens numérotés conduisent au texte intégral de chaque règle."
+      "Un métier donne trois compétences de départ. Vous choisissez la quatrième parmi les compléments du métier. Chaque fiche décrit ces compétences et propose une première scène. Les liens numérotés conduisent au texte intégral de chaque règle."
     ],
     [
       "p",
@@ -85,7 +85,7 @@
     ],
     [
       "p",
-      "Il fait vivre les conseils, les réceptions, les alliances et les traditions de sa Maison. Compétences : Protocole, Renseignements, Mécénat. Complément : Contrats, Héraldique ou Arts. Son influence repose sur ses relations et ses actes. Le Livre des rumeurs est ouvert à la lecture de tous les personnages. Seuls les courtisans rédigent ses feuillets, sous un pseudonyme récurrent distinct de leur identité, qui reste secrète."
+      "Il fait vivre les conseils, les réceptions, les alliances et les traditions de sa Maison. Compétences : Protocole, Renseignements, Mécénat. Complément : Contrats, Héraldique, Arts ou Hospitalité. Avec Hospitalité, il peut ouvrir une auberge privée sur sa planète de séjour et en confier le mot de passe à ses invités. Son influence repose sur ses relations et ses actes. Le Livre des rumeurs est ouvert à la lecture de tous les personnages. Seuls les courtisans rédigent ses feuillets, sous un pseudonyme récurrent distinct de leur identité, qui reste secrète."
     ],
     [
       "p",
@@ -129,7 +129,7 @@
     ],
     [
       "p",
-      "Compétences : Négoce, Comptes, Logistique. Complément : Contrats, Navigation ou Renseignements. Il achète et vend des biens, organise des approvisionnements et recherche des débouchés. Il peut organiser une vente aux enchères pour un vendeur qui convient avec lui du prix minimum et de la commission."
+      "Compétences : Négoce, Comptes, Logistique. Complément : Contrats, Navigation, Renseignements ou Hospitalité. Avec Hospitalité, il peut ouvrir une auberge privée pour y recevoir ses partenaires. Il achète et vend des biens, organise des approvisionnements et recherche des débouchés. Il peut organiser une vente aux enchères pour un vendeur qui convient avec lui du prix minimum et de la commission."
     ],
     [
       "p",
@@ -297,7 +297,7 @@
     ],
     [
       "p",
-      "À la création, le joueur reçoit les trois compétences de son métier et choisit une compétence complémentaire parmi les trois proposées. Il ne peut choisir deux fois la même compétence. Les compétences sont inscrites dans le terminal. Elles ne confèrent pas un bonus sur une discussion réelle ni un pouvoir sur la volonté d’un autre joueur. Une compétence acquise vous ouvre aussi les pages de l’Encyclopédie qui lui sont consacrées. Vous pouvez y proposer un article. Une autre plume habilitée doit le relire avant sa publication."
+      "À la création, le joueur reçoit les trois compétences de son métier et choisit une compétence complémentaire parmi celles proposées. Il ne peut choisir deux fois la même compétence. Les compétences sont inscrites dans le terminal. Elles ne confèrent pas un bonus sur une discussion réelle ni un pouvoir sur la volonté d’un autre joueur. Une compétence acquise vous ouvre aussi les pages de l’Encyclopédie qui lui sont consacrées. Vous pouvez y proposer un article. Une autre plume habilitée doit le relire avant sa publication."
     ],
     [
       "p",

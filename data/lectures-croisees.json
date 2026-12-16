@@ -41,6 +41,7 @@
     "regles-vii/L’audience seigneuriale — environ une heure",
     8,
     "/regles/metiers/courtisan",
+    "/regles/competences/hospitalite",
     "/regles/competences/protocole"
   ],
   [
@@ -60,6 +61,7 @@
     "monde-7/Le négociant",
     54,
     "/regles/metiers/negociant",
+    "/regles/competences/hospitalite",
     "/regles/competences/negoce"
   ],
   [

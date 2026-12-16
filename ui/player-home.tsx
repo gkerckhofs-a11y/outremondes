@@ -109,6 +109,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         <div className="today-heading">
           {profile?.portrait&&<Portrait id={profile.portrait} name={p.name}/>}
           <div><h2>Mon Nexus</h2>
+            {pilot&&position&&!position.tripId&&<><a href="/jeu/ma-planete">Ma planète</a> · </>}
             {pilot&&<a href="/jeu/voyages">{position?.tripId&&position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':position?.tripId?'En route vers '+position.destinationName:position?'Ma position · '+position.name:'Choisir ma position'}</a>}
             {position?.tripId&&position.arrivalAt&&<p>Arrivée prévue le {date.format(position.arrivalAt)}</p>}
           </div>

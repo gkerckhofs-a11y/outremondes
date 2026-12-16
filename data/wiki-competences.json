@@ -268,5 +268,14 @@
     "online": "Préparer une représentation, chercher un partenaire et faire connaître l’œuvre dans les Jardins des Arts selon leur procédure.",
     "gn": "Présenter une figure dansée ou une représentation symbolique sans contact imposé ; le spectacle est distinct du duel.",
     "example": "Le programme d’un Ballet des Lames donné au bal d’une Maison."
+  },
+  {
+    "id": "HOSPITALITE",
+    "book": "regles-iii",
+    "scope": "archives",
+    "section": "Hospitalité et auberges privées",
+    "online": "Depuis Ma planète, ouvrir une auberge privée et transmettre le mot de passe aux invités par missive. Les convives doivent être présents sur le même monde.",
+    "gn": "Accueillir les convives et présenter deux voyageurs qui pourraient avoir des intérêts communs.",
+    "example": "Le récit d’un souper où deux délégations rivales ont renoué le dialogue, avec l’accord des convives."
   }
 ]

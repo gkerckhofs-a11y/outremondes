@@ -72,6 +72,7 @@ import { possessionAction } from '../../../lib/possessions'
 import { possessionTradeAction } from '../../../lib/possession-trade'
 import { possessionQrAction } from '../../../lib/possession-qr'
 import { civilTravelAction } from '../../../lib/civil-travel'
+import {planetAction} from '../../../lib/planet-life'
 import { explorationAction } from '../../../lib/exploration'
 import { explorationSiteAction } from '../../../lib/exploration-sites'
 import { socialAction } from '../../../lib/social'
@@ -560,6 +561,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'possession-qr':
               await possessionQrAction(db, a, f)
               msg = 'Étiquette de consultation mise à jour.'
+              break
+            case 'vie-locale':
+              dest=await planetAction(db,a,f)
+              msg='Registre local mis à jour.'
               break
             case 'voyage-civil':
               await civilTravelAction(db, a, f)

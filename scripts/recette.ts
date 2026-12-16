@@ -225,7 +225,7 @@ try {
   await expect(p.getByRole('heading', { level: 1, name: /Débuter/ })).toBeVisible()
   for (const page of [p, m]) {
     await page.goto(base + '/bibliotheque/wiki')
-    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(30)
+    await expect(page.locator('.wiki-table tbody tr')).toHaveCount(catalogue.skills.length)
     await page.getByRole('searchbox').fill('heraldique')
     await page.getByRole('button', { name: 'Rechercher', exact: true }).click()
     await expect(page.locator('.wiki-table tbody tr')).toHaveCount(1)
@@ -403,7 +403,7 @@ try {
   )
   // V5.3 : toutes les compétences et les planches intégrales, sur deux tailles d'écran.
   await m.goto(base + '/regles/competences')
-  await expect(m.locator('.skill-directory img')).toHaveCount(30)
+  await expect(m.locator('.skill-directory img')).toHaveCount(catalogue.skills.length)
   for(const image of await m.locator('.skill-directory img').all()){
     await image.scrollIntoViewIfNeeded()
     await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)

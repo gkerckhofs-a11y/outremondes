@@ -146,13 +146,13 @@ test('Le registre public couvre les 114 règles dans leur ordre et rattache les 
 test('Les fiches publiques décrivent chaque métier et chaque compétence disponible à la création', async () => {
   const book = (await books()).find((b) => b.slug === 'regles-iii')!
   assert.equal(jobLinks.length, 22)
-  assert.equal(skillLinks.length, 30)
+  assert.equal(skillLinks.length, 31)
   for (const job of catalogue.jobs) {
     assert.ok(jobLinks.some((l) => l.href === entryUrl('metiers', job.id) && l.label === job.name))
     const [heading, text] = jobNotes[job.id]
     assert.ok(text && book.body.some(([k, t]) => k === 'h' && t === heading))
     assert.equal(job.initial.length, 3)
-    assert.equal(job.options.length, job.id === 'OFFICIER' ? 4 : 3)
+    assert.equal(job.options.length, ['OFFICIER','NEGOCIANT','COURTISAN'].includes(job.id) ? 4 : 3)
     assert.equal(new Set([...job.initial, ...job.options]).size, 3 + job.options.length)
     for (const id of [...job.initial, ...job.options])
       assert.ok(skillExample[id] && skillLinks.some((l) => l.href === entryUrl('competences', id)))

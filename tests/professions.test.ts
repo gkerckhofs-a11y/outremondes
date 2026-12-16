@@ -29,8 +29,8 @@ after(async () => {
 })
 test('Catalogue, annonces volontaires, mandat de transmission et vie privée', async () => {
   assert.equal(catalogue.jobs.length, 22)
-  assert.equal(civilSkills.length, 28)
-  assert.ok(catalogue.jobs.every(j => j.initial.length === 3 && j.options.length === (j.id === 'OFFICIER' ? 4 : 3) && new Set([...j.initial, ...j.options]).size === 3 + j.options.length))
+  assert.equal(civilSkills.length, 29)
+  assert.ok(catalogue.jobs.every(j => j.initial.length === 3 && j.options.length === (['OFFICIER','NEGOCIANT','COURTISAN'].includes(j.id) ? 4 : 3) && new Set([...j.initial, ...j.options]).size === 3 + j.options.length))
   const legionnaire = catalogue.jobs.find(j => j.id==='LEGIONNAIRE')!
   const garde = catalogue.jobs.find(j => j.id==='GARDE')!
   assert.deepEqual(legionnaire.initial, ['COMBAT_CONVENTIONNEL','LOGISTIQUE','PREMIERS_SOINS'])
