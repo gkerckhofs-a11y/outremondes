@@ -24,11 +24,11 @@ export const destinations = [
     icon: 'M4 3h16v8c0 5-4 8-8 11-4-3-8-6-8-11z',
   },
   {
-    id: 'mail',
-    label: 'Correspondances',
-    short: 'Missives',
-    href: '/jeu/correspondances',
-    icon: 'M2 5h20v14H2z M2 6l10 8L22 6',
+    id: 'atlas',
+    label: 'Atlas',
+    short: 'Atlas',
+    href: '/atlas',
+    icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-9 9 0 18 9-9 0-18',
   },
   {
     id: 'court',

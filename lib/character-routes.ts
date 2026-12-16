@@ -1,4 +1,10 @@
 import { atlasSection } from './atlas-routes'
+export const personalNavigation = [
+  ['nexus','Mon Nexus'],['dignites','Ma légende'],['patrimoine','Patrimoine'],
+  ['carriere','Carrière'],['mail','Correspondances']
+] as const
+export const personalLink=(id:typeof personalNavigation[number][0])=>id==='mail'?'/jeu/correspondances':characterHref(id)
+
 export const characterTabs = [
   ['nexus', 'Mon Nexus'],
   ['patrimoine', 'Patrimoine'],

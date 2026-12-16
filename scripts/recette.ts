@@ -1010,7 +1010,7 @@ try {
     await fc.goto(base+'/jeu')
     const nav=fc.getByRole('navigation',{name: width>900?'Espace joueur':'Navigation du joueur sur mobile',exact:true})
     await expect(nav.getByRole('link',{name:'Aujourd’hui'})).toHaveAttribute('aria-current','location')
-    await nav.getByRole('link',{name:width>900?'Correspondances':'Missives'}).click()
+    await fc.locator('.player-tools a[href="/jeu/correspondances"]').click()
     await expect(fc.getByRole('heading',{name:'Missives reçues'})).toBeVisible()
     await fc.getByRole('link',{name:/Notifications · .* non lues/}).click()
     await expect(fc.getByRole('heading',{name:'Mes notifications'})).toBeVisible()

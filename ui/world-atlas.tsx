@@ -11,7 +11,8 @@ import { claimsPath } from '../lib/palace-routes'
 import { atlasWarHref } from '../lib/atlas-routes'
 import { registeredSystems, type RegisteredSystem } from '../lib/stellar-register'
 import { publishedNetwork, pendingPassages } from '../lib/marches'
-import { pool, type Actor } from '../lib/db'
+import {imperialShops} from '../lib/comptoirs-rules'
+import { pool, rows, type Actor } from '../lib/db'
 import { ofPlace, type GateNetwork } from '../lib/gate-network'
 import { individualModule } from '../lib/individual-modules'
 import orbits from '../data/atlas/index.json'
@@ -234,6 +235,8 @@ export async function Atlas({
   if (p) {
     const sys = register.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
+    const addresses=account&&comptoirEnabled()?await rows<{shop:string}>(db,'SELECT shop FROM comptoir_addresses WHERE world=$1',[p.id]):[]
+    const localStores=imperialShops.filter(shop=>addresses.some(a=>a.shop===shop.id))
     const canPlanJourney = account && sys && net.shortestRoutes('solance',sys.id).length>0 && await individualModule(db, 'voyages')
     const worldClaims=(await activeCollectiveClaims(db)).filter(c=>c.world_id===p.id)
     return (
@@ -278,6 +281,10 @@ export async function Atlas({
             {canPlanJourney && <p><a className="button" href={'/jeu/voyages?vue=atlas&monde=' + encodeURIComponent(p.id)}>Préparer un voyage vers {p.name}</a></p>}
           </aside>
         </div>
+        {localStores.length>0&&<nav className="world-stores" aria-label="Comptoirs de ce monde">{localStores.map(shop=>
+          <a key={shop.id} href={comptoirPath+'?boutique='+encodeURIComponent(shop.id)}>
+            {shop.art&&<img src={shop.art} alt=""/>}<span>Découvrir la boutique</span><strong>{shop.name} →</strong>
+          </a>)}</nav>}
         {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
         {account?<><Panel title="Découvrir ce monde"><WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/></Panel><Panel title="Explorations et chroniques"><p>Les sites accessibles et les autorisations sont déterminés par votre position et votre personnage.</p><div className="actions"><a href="/jeu/exploration">Mon carnet d’exploration</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></div><RelatedChants reference={p.id}/></Panel></>:<WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/>}

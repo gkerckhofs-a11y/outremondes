@@ -358,9 +358,19 @@ export async function civilTravelMap(db: Db, a: Actor) {
     departedAt:j.departedAt?.toISOString()??null, arriveAt:j.arriveAt?.toISOString()??null,
     settledAt:j.settledAt?.toISOString()??null
   })
+  let canSurvey=false
+  if(location&&!desk.presence.tripId&&await one(db,`
+    SELECT 1 FROM marches_places m JOIN frontier_battle_charters_v51 c ON c.world=m.world
+    WHERE m.world=$1 AND NOT m.initial AND c.discovery IS NOT NULL`,[location.world])){
+    const {explorationDesk}=await import('./exploration')
+    const report=await explorationDesk(db,a)
+    const ids=report?.world===location.world?report?.sites.filter(s=>s.canStart).map(s=>s.id):[]
+    if(ids?.length)canSurvey=!!await one(db,`SELECT 1 FROM unnest($1::uuid[]) AS candidates(id)
+      WHERE NOT EXISTS(SELECT FROM individual_expeditions e WHERE e.site=candidates.id AND e.state='terminée')`,[ids])
+  }
   const current = desk.journeys.find(j=>j.id===desk.presence.tripId)
   return {
-    origin:preview?.origin ?? (location ? {id:location.world,name:location.name,system:location.system} : null),
+    canSurvey, origin:preview?.origin ?? (location ? {id:location.world,name:location.name,system:location.system} : null),
     worlds:preview?.worlds ?? desk.worlds.map(w=>({id:w.id,routes:[]})),
     canBook:desk.canBook && Boolean(preview),
     enabled:desk.enabled, expeditionActive:desk.expeditionActive, cycle:desk.cycle,

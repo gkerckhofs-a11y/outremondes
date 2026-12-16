@@ -9,6 +9,7 @@ const explanations:Record<string,string>={
  'Mon Nexus':'Consultez votre état, vos réserves et votre position. En rencontre, ouvrez le mode GN pour les interactions de proximité.',
  'Patrimoine':'Retrouvez les biens et crédits de votre personnage. Les finances de votre famille se trouvent dans Ma Maison, sous Intendance.',
  'Carrière':'Votre métier ouvre un bureau. Vérifiez vos compétences, trouvez un maître ou proposez vos services.',
+ 'Ma légende':'Retrouvez vos dignités, votre lignage et vos chroniques. Le journal personnel conserve ses règles de partage.',
  'Dignités':'Consultez vos titres et les reconnaissances attachées à votre nom. Un titre et un mandat administratif ont des effets différents.',
  'Lignage':'Suivez les liens de parenté et les unions. Sélectionnez un portrait pour ouvrir sa notice.',
  'Dans mon personnage/Lignage':'Partez de votre personnage pour retrouver ses liens familiaux. Le grand arbre de votre Maison se consulte dans ses Archives.',
