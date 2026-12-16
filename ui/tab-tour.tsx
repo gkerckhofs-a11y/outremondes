@@ -1,7 +1,7 @@
 'use client'
 
 import {useRef,useState} from 'react'
-import {characterTabs,characterHref} from '../lib/character-routes'
+import {personalNavigation,personalLink,characterHref} from '../lib/character-routes'
 import {palaceTabs,palaceHref} from '../lib/palace-routes'
 import {destinations} from '../lib/player-routes'
 import {sectionNavigation,type NavFlags} from '../lib/section-navigation'
@@ -41,7 +41,7 @@ function Entries({menu,items,section,flags}:{menu:string;items:Entry[];section?:
 }
 
 function directory(id:string,path:string,flags:NavFlags){
- if(id==='person')return {label:'Dans mon personnage',items:characterTabs.map(([key,label])=>({label,href:characterHref(key)}))}
+ if(id==='person')return {label:'Dans mon personnage',items:personalNavigation.map(([key,label])=>({label,href:personalLink(key)}))}
  if(id==='house')return {label:'Dans ma Maison',items:palaceTabs.map(([key,label])=>({label,href:palaceHref(key)}))}
  return sectionNavigation(id,path,new URLSearchParams(),flags)
 }

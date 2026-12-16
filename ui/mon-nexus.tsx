@@ -81,11 +81,11 @@ function QrTransfers({p,v,q,target,full,health,aura}:{p:R;v:R;q:Search;target:R|
    {q.cible&&!target&&<Panel title="Interaction indisponible"><p>Le QR est invalide, révoqué ou inaccessible.</p></Panel>}
    {target&&hp>0&&<Target target={target} p={p} full={full} health={health} aura={aura}/>}
    <div className="nexus-grid">
-    <Panel title="Mon QR code"><figure className="nexus-qr"><svg role="img" aria-label="QR personnel du personnage" viewBox={'0 0 '+qr.size+' '+qr.size} width="190" height="190"><rect fill="white" width={qr.size} height={qr.size}/><path fill="black" d={qr.path}/></svg><figcaption><code>{v.qr_token}</code></figcaption></figure><p>Le QR identifie votre personnage. Il n’autorise aucun prélèvement ni soin sans consentement.</p>
+    <div id="mon-qr"><Panel title="Mon QR code"><figure className="nexus-qr"><svg role="img" aria-label="QR personnel du personnage" viewBox={'0 0 '+qr.size+' '+qr.size} width="190" height="190"><rect fill="white" width={qr.size} height={qr.size}/><path fill="black" d={qr.path}/></svg><figcaption><code>{v.qr_token}</code></figcaption></figure><p>Le QR identifie votre personnage. Il n’autorise aucun prélèvement ni soin sans consentement.</p>
      {hp>0&&<Form action="nexus-v1" back={nexusPath} values={values('renouveler-qr')}><Btn quiet>Révoquer et renouveler le QR</Btn></Form>}
      {health&&hp>0&&p.skills?.includes('MEDECINE')&&<a href={nexusPath+'&cible='+v.qr_token}>Me soigner moi-même</a>}
     </Panel>
-    <Panel title="Scanner"><NexusScanner/></Panel>
+    </div><div id="scanner"><Panel title="Scanner"><NexusScanner/></Panel></div>
    </div>
  </section>
 }
@@ -95,7 +95,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const aura=pilot&&await auraEnabled(db),full=pilot&&aura&&nexusEnabled(),health=pilot&&aura&&nexusHealthEnabled()
  const qrEnabled=pilot&&(nexusQrEnabled()||full)
  const possessions=pilot?await listPossessions(db,p.id):[]
- if(!pilot)return <div className="nexus-dashboard"><section aria-label="État du personnage" className="nexus-stat-grid">{['Points de vie','Points d’armure','Aura disponible','Crédits'].map(label=><article className="panel nexus-stat" key={label}><h2>{label}</h2><strong className="nexus-number">—</strong><p>Registre non ouvert dans cette campagne.</p></article>)}</section><SkillSummary p={p}/><Panel title="Mes possessions"><p>Inventaire non ouvert dans cette campagne.</p><a href="/personnage?onglet=patrimoine">Patrimoine</a></Panel></div>
+ if(!pilot)return <div className="nexus-dashboard"><section id="vitalite" aria-label="État du personnage" className="nexus-stat-grid">{['Points de vie','Points d’armure','Aura disponible','Crédits'].map(label=><article className="panel nexus-stat" key={label}><h2>{label}</h2><strong className="nexus-number">—</strong><p>Registre non ouvert dans cette campagne.</p></article>)}</section><SkillSummary p={p}/><Panel title="Mes possessions"><p>Inventaire non ouvert dans cette campagne.</p><a href="/personnage?onglet=patrimoine">Patrimoine</a></Panel></div>
  const [d,secrets,position]=await Promise.all([transaction(client=>nexusOverview(client,a,p.id)),secretsOpen(db),transaction(async client=>{await settleOwnCivilArrival(client,a);return civilLocationSummary(client,a)})])
  const [cycle,member,operations,wallet,credits,target]=await Promise.all([latestCycle(db),activeMember(db,a.id),warEnabled(db),aura?auraBalance(db,a,p.id):null,available(db,personalAccount(p.id),'C'),qrEnabled&&q.cible?nexusTarget(db,a,q.cible):null])
  const missionConsent=d.missions.some(m=>d.consents.some(c=>c.mission===m.id))
@@ -104,9 +104,11 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const mode=q.vue==='rencontre'
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
-   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href={nexusPath+'&vue=parametres'}>Paramètres du personnage</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
-   {!mode&&<nav className="actions" aria-label="Orientation du Nexus"><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
-   <section className="panel nexus-location" aria-label="Ma position">
+   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
+   {!mode&&<nav className="actions" aria-label="Orientation du Nexus" style={{order:5}}><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
+<nav className="nexus-stat-grid" aria-label="État du personnage"><a className="nexus-stat" href="#detail-vitalite">Vitalité<strong className="nexus-number">{hp} / {NEXUS.hp}</strong></a><a className="nexus-stat" href="#detail-armure">Armure<strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong></a><a className="nexus-stat" href="#detail-aura">Aura<strong className="nexus-number">{wallet?.available??'—'}</strong></a><a className="nexus-stat" href="#detail-credits">Crédits<strong className="nexus-number">{credits}</strong></a></nav>
+   <section className="panel nexus-location nexus-world" aria-label="Ma position">
+     {position&&!position.tripId&&<><img alt="" src={'/planche/paysage/'+encodeURIComponent(position.world)}/><LinkBtn href={'/atlas/'+encodeURIComponent(position.world)}>Découvrir</LinkBtn></>}
      <div><h2>Ma position</h2>{position?.tripId?<><strong>En voyage vers {position.destinationName}</strong>{position.arrivalAt&&<p>Arrivée prévue le {date(position.arrivalAt)}</p>}</>:position?<><strong>{position.name}</strong><p>Système · {position.system}</p></>:<><strong>Position à définir</strong><p>Choisissez votre premier monde sur la carte stellaire.</p></>}</div>
      {position&&!position.tripId&&<LinkBtn href="/jeu/ma-planete">Ma planète</LinkBtn>}
      <LinkBtn href={'/jeu/voyages'+(position&&!position.tripId?'?monde='+encodeURIComponent(position.world):'')}>{position?.tripId?'Suivre mon voyage':position?'Voyager':'Choisir mon monde'}</LinkBtn>
@@ -117,18 +119,18 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
      </div>
      <LinkBtn href={warHref()}>Rejoindre la Salle de guerre</LinkBtn>
    </section>}
-   <section aria-label="État du personnage" className="nexus-stat-grid">
-    <article className="panel nexus-stat"><h2>Points de vie</h2><strong className="nexus-number">{hp} / {NEXUS.hp}</strong><meter min={0} max={NEXUS.hp} value={hp} aria-label="Points de vie"/><p>{state}</p>{health&&hp>0&&!d.incident&&!missionConsent&&<Form action="nexus-v1" back={mode?nexusPath+'&vue=rencontre':nexusPath} className="nexus-hp-form" values={values('declarer-blessure',{revision:d.v.revision})}><NexusHpControl key={d.v.revision} hp={hp}/></Form>}{!health&&<small>Soins et déclaration de blessures non ouverts.</small>}{health&&missionConsent&&hp>0&&<small>Déclarez les dégâts dans la mission d’aventure ci-dessous.</small>}{health&&hp===0&&!d.incident&&<p role="status">Demandez les premiers soins, puis un soin médical. Aucun décès automatique.</p>}</article>
-    <article className="panel nexus-stat"><h2>Points d’armure</h2><strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong><p>{arm?arm.name+(arm.integrity?' · intacte':' · à réparer'):'Aucune armure équipée'}</p></article>
-    <article className="panel nexus-stat"><h2>Aura disponible</h2><strong className="nexus-number">{wallet?.available??'—'}</strong>{wallet?<p>{wallet.reserved} réservée(s) · {wallet.total} au total</p>:<p>Aura non ouverte dans cette campagne.</p>}<a href="#nexus-aura">Historique et Oracle</a></article>
-    <article className="panel nexus-stat"><h2>Crédits</h2><strong className="nexus-number">{credits}</strong><a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a></article>
-   </section>
+
+<details className="panel nexus-detail" open={mode||hp===0||!!d.incident}><summary>État, blessures et soldes</summary><div className="nexus-grid"><section id="detail-vitalite"><h3>Points de vie</h3><meter min={0} max={NEXUS.hp} value={hp} aria-label="Points de vie"/><p>{state}</p>{health&&hp>0&&!d.incident&&!missionConsent&&<Form action="nexus-v1" back={mode?nexusPath+'&vue=rencontre':nexusPath} className="nexus-hp-form" values={values('declarer-blessure',{revision:d.v.revision})}><NexusHpControl key={d.v.revision} hp={hp}/></Form>}{!health&&<small>Soins et déclaration de blessures non ouverts.</small>}{health&&missionConsent&&hp>0&&<small>Déclarez les dégâts dans la mission d’aventure ci-dessous.</small>}{health&&hp===0&&!d.incident&&<p role="status">Demandez les premiers soins, puis un soin médical. Aucun décès automatique.</p>}</section><section id="detail-armure"><h3>Points d’armure</h3><p>{arm?arm.name+(arm.integrity?' · intacte':' · à réparer'):'Aucune armure équipée'}</p></section><section id="detail-aura"><h3>Aura disponible</h3>{wallet?<p>{wallet.reserved} réservée(s) · {wallet.total} au total</p>:<p>Aura non ouverte dans cette campagne.</p>}<a href="#nexus-aura">Historique et Oracle</a></section><section id="detail-credits"><h3>Crédits</h3><a href="/jeu/intendance?vue=personnel">Consulter ma bourse</a></section></div></details>
    {d.incident&&<Panel title={state}>
      {d.incident.state==='expired'?<p role="alert">La stase est échue. La Régie doit reconnaître le décès ou corriger un incident attesté. Aucun soin ni transfert tardif ne peut rouvrir cette stase.</p>:<><p role="alert">Vous êtes hors combat. Montrez votre QR à vos compagnons et demandez les secours. Aura sacrifiée : {d.incident.burned}.</p><NexusStasisClock serverNow={d.now} nextAt={time(d.incident.next_at)} deadline={deadline}/></>}
    </Panel>}
+   <nav className="nexus-links" aria-label="Actions rapides">
+     {qrEnabled&&<><a href="#mon-qr">Mon QR</a><a href="#scanner">Scanner</a><a href="#nexus-qr-title">Paiements</a></>}
+     <a href="#detail-vitalite">Vitalité</a><a href="#equipement">Équipement</a><a href="/jeu/possessions">Possessions</a>
+   </nav>
    {qrEnabled&&<details className="panel nexus-qr-drawer" open={Boolean(q.cible)||mode}><summary>QR code, virements et interactions</summary><QrTransfers p={p} v={d.v} q={q} target={target} full={full} health={health} aura={aura}/></details>}
    {d.gear.filter(g=>g.kind==='bouclier').map(g=><Panel key={g.possession} title={g.name+' · Bouclier nobiliaire'}>{full?<ShieldControl item={g.possession} reference={randomUUID()} serverNow={d.now} activeUntil={time(g.active_until)} cooldownUntil={Math.max(time(g.cooldown_until),time(d.v.shield_lock_until))} eligible={d.hasNobility&&hp>0}/>:<p>Détenu · activation non ouverte.</p>}</Panel>)}
-   <Panel title="Mon équipement">
+   <div id="equipement"></div><Panel title="Mon équipement">
      {!d.gear.some(g=>g.kind==='bouclier')&&<p>Aucun bouclier nobiliaire inscrit.</p>}
      {!full&&<p>Armure et bouclier : les équipements inscrits sont visibles, leurs commandes avancées restent en préparation.</p>}
      {d.gear.filter(g=>g.kind==='armure').map(g=><article key={g.possession} className="article"><h3>{g.name}</h3><p>{g.integrity}/1 protection · {g.possession===arm?.possession?'Équipée':'Non équipée'}</p>
@@ -162,9 +164,9 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
      <a href="/jeu/rencontres">Carnet des rencontres</a>
    </Panel>}
    <Panel title="Mes possessions">{!possessions.length?<Empty>Aucune possession inscrite.</Empty>:<ul className="personal-register">{possessions.slice(0,8).map(item=><li key={item.id}><strong><a href={'/jeu/possessions?objet='+item.id}>{item.name}</a></strong> · {item.available} disponible(s){item.condition?' · '+item.condition:''}</li>)}</ul>}<div className="actions"><a href="/jeu/possessions">Toutes mes possessions</a><a href="/jeu/possessions?vue=echanges">Échanges et comptoir</a></div></Panel>
-   {secrets&&!mode&&<Panel title="Mes recherches"><p>Les inscriptions recueillies, les documents de votre carnet et les signaux stellaires que vous avez localisés sont consignés dans votre Nexus.</p><div className="actions"><LinkBtn href={researchHome}>Ouvrir mon cabinet de recherches</LinkBtn><a href={secretsPath}>Interroger l’Astrolabe de l’Atlas</a></div></Panel>}
+   {secrets&&!mode&&<Panel title="Mes recherches"><nav className="nexus-books"><a href={secretsPath+'?vue=curiosites'}>Mes curiosités</a><a href={secretsPath+'?vue=carnet'}>Mon carnet</a><a href={secretsPath+'?vue=localisations'}>Mes localisations</a></nav><p>Les inscriptions recueillies, les documents de votre carnet et les signaux stellaires que vous avez localisés sont consignés dans votre Nexus.</p><div className="actions"><LinkBtn href={researchHome}>Ouvrir mon cabinet de recherches</LinkBtn><a href={secretsPath}>Interroger l’Astrolabe de l’Atlas</a></div></Panel>}
    <SkillSummary p={p}/>
-   {!mode&&<Panel title="Mes activités"><div className="actions"><a href="/personnage?onglet=dignites">Dignités</a><a href="/personnage?onglet=chroniques">Chroniques</a><a href="/jeu/rencontres">Rencontres et missions</a><a href="/jeu/correspondances">Correspondances</a><a href="/jeu/exploration?origine=personnage">Expéditions</a></div></Panel>}
+   {!mode&&<Panel title="Mes activités"><div className="actions"><a href="/personnage?onglet=dignites">Ma légende</a><a href="/jeu/rencontres">Rencontres et missions</a><a href="/jeu/correspondances">Correspondances</a><a href="/jeu/exploration?origine=personnage">Expéditions</a></div></Panel>}
  </div>
 }
 export async function NexusOffice({a}:{a:Actor}){

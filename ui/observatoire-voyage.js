@@ -93,7 +93,8 @@ export function mountTravelControls(root, travel, chooseWorld, showNetwork) {
       return
     }
     if(travel.origin?.id===world.id){
-      preview.append(el('strong','','Vous êtes ici'),link('/jeu/exploration','Explorer ce monde'))
+      preview.append(el('strong','','Vous êtes ici'))
+      if(travel.canSurvey)preview.append(link('/jeu/exploration','Explorer ce monde'))
       return
     }
     if(!choices.has(world.id)){

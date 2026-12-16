@@ -131,6 +131,7 @@ a {color:var(--gold);text-decoration:none}
 a:focus-visible {outline:2px solid var(--sky);outline-offset:3px}
 a:hover {color:white}
 #links {display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+#links #sheet{background:linear-gradient(#ffe8b7,#c99f61);border-radius:5px;color:#102030;padding:9px 16px;text-decoration:none;font-weight:bold}
 #links a,#untraced a,#untraced button {text-decoration:underline;text-underline-offset:4px;padding-block:6px;font-size:16px}
 #crest {display:flex;align-items:center;gap:10px;font-size:16px;color:var(--gold);margin-bottom:14px}
 #crest img,#crest .monogram {width:46px;height:54px;object-fit:contain;flex-shrink:0}
@@ -224,7 +225,7 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 </defs></svg>
 <header>
 <a class="brand" id="home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/icon.svg#rose"/></svg><span class="signature"><span>Les Complaintes</span> <b>d’Outreciel</b></span></a>
-<nav id="atlas-nav" aria-label="Dans cette rubrique impériale"></nav>
+<nav id="atlas-nav" aria-label="Dans l’Atlas"></nav>
 <div class="tools"><button id="search" class="btn" aria-label="Rechercher un monde ou un système"><svg><use href="#i-search"/></svg><span id="toolsText">Rechercher</span></button><button id="help" class="circle" aria-label="Guide de l’Observatoire"><svg><use href="#i-info"/></svg></button></div>
 </header>
 <section id="viewport">
@@ -246,7 +247,7 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 <a id="crest" hidden></a><button id="picture" aria-label="Agrandir le paysage"><img alt="" id="surface"><span class="circle"><svg><use href="#i-open"/></svg></span></button>
 <p id="description"></p><div id="res" hidden><span class="cap">Ressources répertoriées</span><p></p></div>
 <div id="more"><button class="btn filled" id="up"><svg><use href="#i-carte"/></svg>Vue du système</button><button class="btn" id="resources" aria-expanded="false">Ressources</button></div>
-<nav id="links" aria-label="Autour de ce monde"><a id="sheet">Fiche du monde</a><a id="journey">Préparer un voyage</a><a id="palace">Salle de guerre</a></nav>
+<nav id="links" aria-label="Autour de ce monde"><a id="sheet">Découvrir</a><a id="journey">Préparer un voyage</a><a id="palace">Salle de guerre</a></nav>
 </article>
 <div id="mapBar" hidden></div><section id="untraced" hidden></section></div>
 <footer id="rail"><div id="railTop"><button id="systemName"></button><span class="thin" id="count"></span></div>

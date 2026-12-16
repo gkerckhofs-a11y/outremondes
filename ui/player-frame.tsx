@@ -66,11 +66,12 @@ export function PlayerFrame({
   const palace=palaceContext(path,query,player.house)
   const current = palace?'house':playerSection(path, query.get('vue'), player.house, query.get('origine'))
   const available = destinations
+  const highlighted = current==='mail'?'person':current
   const mobileCount = 4
   const navigation = !palace && sectionNavigation(current,path,query,player)
-  const section = available.find((d) => d.id === current)
-  const link = (d: (typeof destinations)[number], mobile = false) => (
-    <a key={d.id} href={d.href} aria-current={d.id === current ? 'location' : undefined}>
+  const section = current==='mail'?{href:'/jeu/correspondances',label:'Correspondances'}:available.find(d=>d.id===highlighted)
+  const link = (d: (typeof available)[number], mobile = false) => (
+    <a key={d.id} href={d.href} aria-current={d.id === highlighted ? 'location' : undefined}>
       <Icon path={d.icon} />
       {mobile ? d.short : d.label}
     </a>
@@ -96,7 +97,8 @@ export function PlayerFrame({
           <OutrecielSignature />
         </a>
         <div className="player-tools">
-          <TabTour current={current} flags={player} guide={helpPath(path,current,palace)}/>
+          <TabTour current={highlighted} flags={player} guide={helpPath(path,current,palace)}/>
+          <a href="/jeu/correspondances" aria-label="Correspondances"><Icon path="M2 5h20v14H2z M2 6l10 8L22 6"/></a>
           <a href="/jeu/recherche" aria-label="Recherche globale">
             <Icon path="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l7 7" />
           </a>
@@ -152,7 +154,7 @@ export function PlayerFrame({
           type="button"
           aria-haspopup="dialog"
           aria-current={
-            section && !available.slice(0, mobileCount).some((d) => d.id === section.id) ? 'location' : undefined
+            section && !available.slice(0, mobileCount).some((d) => d.id === highlighted) ? 'location' : undefined
           }
           onClick={() => more.current?.showModal()}
         >

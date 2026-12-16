@@ -5,7 +5,7 @@ import { catalogue } from '../lib/catalogue'
 import { getPerson } from '../lib/characters'
 import { privatePublicProfile, publicPeople } from '../lib/community'
 import { comptoirEnabled, comptoirPath } from '../lib/comptoirs-rules'
-import { characterHref, characterTab, characterTabs, type CharacterTab } from '../lib/character-routes'
+import { characterHref, characterTab, personalNavigation,personalLink, type CharacterTab } from '../lib/character-routes'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { lifeStatus } from '../lib/dynasty-tree'
 import { activeMember, available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
@@ -100,12 +100,12 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       </div>}
       {!compact && !archived && <div className="personal-shortcuts">
         {p.state === 'actif' && pilot && comptoirEnabled() && <a href={comptoirPath}>Boutiques de l’Imperium</a>}
-        <a href={characterHref('nexus','parametres')}>⚙ Paramètres du personnage</a>
+        <a href={characterHref('nexus','parametres')}><span aria-hidden="true">⚙</span> Paramètres du personnage</a>
         {published && <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>}
       </div>}
     </div>
-    {!archived && <SectionTabs className="personal-tabs" label="Dans mon personnage" current={tab}
-      items={characterTabs.map(([id,label],index)=>({id,label,href:characterHref(id),symbol:tabSymbols[index]}))}/>}
+    {!archived && <SectionTabs className="personal-tabs" label="Dans mon personnage" current={['lignage','chroniques'].includes(tab)?'dignites':tab}
+      items={personalNavigation.map(([id,label],index)=>({id,label,href:personalLink(id),symbol:tabSymbols[index]}))}/>}
     {children.length>1 && <SectionTabs level={3} label="Dans cette rubrique du personnage" items={children} current={selected}/>}
   </header>
 }
@@ -209,9 +209,14 @@ export async function ActiveCharacter({ a, p, q, edit, nobility, family }: {
     {tab==='nexus' && (editing ? edit : closing ? <Terminal a={a} personal="cloture"/> : parameters ? <><div className="actions"><a href={characterHref('nexus')}>Retour à Mon Nexus</a><LinkBtn href={characterHref('identite','modifier')}>Modifier mon identité</LinkBtn></div><Identity a={a} p={p}/></> : <><MonNexus a={a} p={p} q={q}/><div id="nexus-aura"><Terminal a={a} personal="nexus"/></div></>)}
     {tab==='patrimoine' && <Terminal a={a} personal="patrimoine"/>}
     {tab==='carriere' && <Career a={a}/>}
-    {tab==='dignites' && <><Dignities a={a} p={p}/>{nobility}</>}
-    {tab==='lignage' && family}
-    {tab==='chroniques' && <CharacterChronicles a={a} p={p} q={q} editable={Boolean(await activeMember(pool(),a.id))}/>}
+    {['dignites','lignage','chroniques'].includes(tab) && <div className="legend">
+      <div className="legend-title"><h2>Ma légende</h2><nav aria-label="Ma légende">
+        <a href="#dignites">Dignités</a><a href="#lignage">Lignage</a><a href="#chroniques">Chroniques</a>
+      </nav></div>
+      <section id="dignites"><Dignities a={a} p={p}/>{nobility}</section>
+      <section id="lignage">{family}</section>
+      <section id="chroniques"><CharacterChronicles a={a} p={p} q={q} editable={Boolean(await activeMember(pool(),a.id))}/></section>
+    </div>}
   </main>
 }
 
