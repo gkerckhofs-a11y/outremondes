@@ -62,7 +62,10 @@ try{
    await page.getByRole('button',{name:'Effacer les filtres'}).click()
  }
  for(const [path,label] of [
-   ['/personnage?onglet=chroniques','Chroniques'],
+   ['/personnage?onglet=chroniques','Ma légende'],
+   ['/personnage?onglet=lignage','Ma légende'],
+   ['/personnage?onglet=dignites','Ma légende'],
+   ['/atlas/ronce','Les Mondes'],
    ['/jeu/correspondances','Reçues'],
    ['/jeu/vie-imperiale','Accueil'],
    ['/bibliotheque/lignages','Lignages'],
