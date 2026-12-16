@@ -1,3 +1,5 @@
+import {transportNetwork} from '../lib/marches'
+import {suggestedSite,commercialRoutes} from '../lib/shop-plan'
 import {randomUUID} from 'node:crypto'
 import {pool,rows,type Actor} from '../lib/db'
 import {publicWorlds,type AtlasWorld} from '../lib/atlas'
@@ -108,17 +110,41 @@ export async function ShopDirectory({a,q,geo,secrets,merchant}:{merchant:boolean
 
 export async function AddressOffice(){
  const db=pool()
- const [worlds,secret,addresses]=await Promise.all([
-   publicWorlds(db),rows<{id:string;name:string}>(db,'SELECT id,name FROM secrets_shops ORDER BY name'),
-   rows<{shop:string;world:string;revision:number}>(db,'SELECT * FROM comptoir_addresses')
+ const [worlds,secret,addresses,network]=await Promise.all([
+   publicWorlds(db),rows<{id:string;name:string;location:string}>(db,'SELECT id,name,location FROM secrets_shops ORDER BY name,id'),
+   rows<{shop:string;world:string;revision:number}>(db,'SELECT * FROM comptoir_addresses'),
+   transportNetwork(db)
  ])
+ const routes=commercialRoutes(network)
+ const reachable=worlds.filter(w=>routes.has(w.system))
+ const shops=[...imperialShops,...secret]
+ const count=shops.filter(shop=>addresses.some(a=>a.shop===shop.id)).length
  return <Panel title="Adresses des Comptoirs" id="adresses">
-   <p>Une adresse réserve immédiatement la consultation et les achats aux personnages présents sur ce monde. Sans adresse, le commerce reste ouvert à distance.</p>
-   {[...imperialShops,...secret].map(shop=>{
+   <p><strong>{count} sur {shops.length} établissements localisés</strong> · {imperialShops.length} boutiques impériales et {secret.length} échoppes importées.</p>
+   <p>Les propositions restent sans effet jusqu’à confirmation. Une adresse réserve immédiatement la consultation du stock et les achats aux personnages présents sur ce monde. Sans adresse, le commerce reste ouvert à distance.</p>
+   <p>Seuls les mondes publiés reliés à Solance peuvent être choisis. Le trajet indiqué est un repère géographique. Il ne garantit ni départ ni tarif.</p>
+   {shops.map(shop=>{
      const current=addresses.find(row=>row.shop===shop.id)
-     return <details className="record" key={shop.id}><summary>{shop.name} · {worlds.find(w=>w.id===current?.world)?.name||'À localiser'}</summary>
+     const assigned=worlds.find(w=>w.id===current?.world)
+     const plan=suggestedSite(shop)
+     const proposed=worlds.find(w=>w.id===plan?.world)
+     const route=proposed&&routes.get(proposed.system)
+     const duplicate=secret.filter(s=>s.name===shop.name).length>1
+     const suggestion=proposed&&route&&!duplicate?proposed:undefined
+     const initial=current?assigned&&routes.has(assigned.system)?assigned.id:'':suggestion?.id
+     return <details className="record" key={shop.id}>
+       <summary>{shop.name} · {current?'Adresse enregistrée — '+(assigned?.name||'monde indisponible'):suggestion?'Proposition — '+suggestion.name+' · '+suggestion.system:'À localiser'}</summary>
+       {'location' in shop&&<p>Adresse du récit d’origine · {shop.location}</p>}
+       {current&&(!assigned||!routes.has(assigned.system))&&<p>Adresse hors du réseau accessible. Choisissez un autre monde ou vérifiez les Portes.</p>}
+       {duplicate&&<p>Plusieurs échoppes portent ce nom. Vérifiez leur adresse avant tout choix.</p>}
+       {proposed&&plan&&<div className="shop-proposal">
+         <strong>Implantation proposée · <a href={'/atlas/'+encodeURIComponent(proposed.id)}>{proposed.name}</a></strong>
+         <p>{plan.reason}</p>
+         <p>{route?route.length===1?'Système de Solance · aucune Porte intersystème':route.join(' → ')+' · '+(route.length-1)+(route.length===2?' Porte':' Portes'):'Aucune route ouverte depuis Solance.'}</p>
+       </div>}
+       {plan&&!proposed&&<p>Le monde envisagé est absent de l’Atlas public. Aucune adresse de remplacement automatique.</p>}
        <Form action="comptoirs-v60" back={comptoirOfficePath+'#adresses'} values={{operation:'adresse',reference:randomUUID(),boutique:shop.id,revision:current?.revision??0}}>
-         <Select name="monde" label="Planète d’établissement" required items={worlds.map(w=>[w.id,w.name+' · '+w.system])} value={current?.world}/>
+         <Select name="monde" label="Planète d’établissement" required items={reachable.map(w=>[w.id,w.name+' · '+w.system])} value={initial}/>
          <label className="check"><input type="checkbox" required name="confirmation" value="oui"/>Je confirme l’adresse et la restriction des achats à cette planète.</label>
          <Btn>Enregistrer l’adresse</Btn>
        </Form>

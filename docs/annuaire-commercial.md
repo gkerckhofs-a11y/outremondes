@@ -20,3 +20,33 @@ Le paramètre OUTRECIEL_ENSEIGNES ouvre seulement les vitrines et leur gestion q
 ## Vérification hors production
 
 Après compilation, exécuter `node --import tsx scripts/recette-annuaire.ts` avec Chromium. Le script utilise sa propre base éphémère. Les noms et les attributions utilisés dans ce scénario n’établissent aucune adresse dans la campagne.
+
+## Plan d’implantation proposé
+
+Le tableau ci-dessous s’appuie sur les notices de l’Atlas et les provenances du catalogue. Les systèmes sont ceux du registre fondateur. La Régie reprend le système réel de chaque planète dans la campagne et recalcule les routes à partir des Portes ouvertes. Une lecture du registre ne crée ni établissement, ni adresse, ni lot.
+
+| Comptoir impérial | Monde | Système fondateur | Motif |
+|---|---|---|---|
+| La Lame et le Laurier | Veyr | Veyr | Écoles de service et tradition des officiers |
+| L’Atelier des Mondes | Kareth | Kareth | Instruments et écoles scientifiques |
+| Le Grand Grimoire | Sépale | Astréa | Herboristes, médecins et pétale de nuit |
+| L’Écrin de la Concorde | Halys | Halys | Commandes de prestige et mécénat |
+| L’Herbier des Mondes | Vélune | Orvane | Perle des marais et ravitaillement des expéditions |
+| Pierres et Étoiles | Ronce | Meros | Cuivre astral, silice et obsidienne |
+
+| Échoppe des Secrets | Monde | Motif |
+|---|---|---|
+| Cabinet des Mondes perdus | Vespéra | Vestiges et inscriptions indéchiffrées |
+| Échoppe des Mille Soleils | Névane | Entrepôts et réexpédition des lots |
+| Archives oubliées | Clairval | Actes anciens des domaines de fondation |
+| Bazar des Confins | Neris | Haltes des compagnies aux frontières |
+| Rose des Étoiles | Orvane | Capitaines et Passeurs |
+| Reliquaire du Souffle | Astréa | Sanctuaires des trois traditions |
+| Héritage des Cours | Solance | Audiences et faste impérial |
+| Vestiges du Voyageur | Teras | Relais de transit et anciens serments |
+| Comptoir des Naufragés | Sélas | Archipel et stations de communication |
+| Atelier des Énigmes | Tessyr | Enquêtes sur les liaisons oubliées |
+
+Les dix échoppes sont celles du registre iconographique. Seules celles qui ont réellement été importées apparaissent en Régie. Une correspondance exacte du nom commercial permet de suggérer une adresse. En cas d’homonymie, la sélection reste manuelle. L’adresse d’origine est conservée pour comparaison. Le choix reste individuel et doit être confirmé par la Régie. Aucune proposition ne déplace une enseigne indépendante.
+
+Sources internes · [Notices des mondes](../data/portraits-mondes.json), [provenances des composants](../data/comptoirs-v60.json), [boutiques impériales](../data/comptoirs-boutiques.json), [échoppes illustrées](secrets-illustrations.md) et [réseau de transport](../lib/marches.ts).

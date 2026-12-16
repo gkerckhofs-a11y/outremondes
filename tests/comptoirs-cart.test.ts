@@ -56,6 +56,12 @@ test('Panier impérial : achat multi-boutiques atomique et reprise sans double d
   const address={operation:'adresse',boutique:imperialShopFor(second.number)!.id,monde:'ronce',revision:'0'}
   await assert.rejects(run(buyer,address))
   await assert.rejects(run(staff,{...address,monde:'monde-inconnu'}))
+  // Une ancienne page de Régie ne peut pas attribuer une planète isolée après fermeture de la Porte.
+  await assert.rejects(transaction(async c=>{
+    await c.query("INSERT INTO marches_systems(name,x,y) VALUES('Solance',0.2,0.2),('Meros',0.8,0.8)")
+    await c.query("INSERT INTO marches_places(world,origin,system_name,x,y,initial) VALUES('solance','Solance','Solance',0.2,0.2,true),('ronce','Meros','Meros',0.8,0.8,true)")
+    await comptoirAction(c,staff,{...address,confirmation:'oui',reference:randomUUID()})
+  }),/Aucune route ouverte/)
   await run(staff,address)
   await assert.rejects(run(staff,address))
   assert.ok(!(await comptoirDesk(db,buyer)).offers.some(o=>o.item.number===second.number))

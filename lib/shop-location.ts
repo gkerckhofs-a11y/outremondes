@@ -1,3 +1,5 @@
+import {transportNetwork} from './marches'
+import {commercialRoutes} from './shop-plan'
 import {audit,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {publicWorlds} from './atlas'
 import {civilPresence} from './civil-travel'
@@ -34,7 +36,11 @@ export async function assignAddress(db:Db,a:Actor,f:Fields){
  const shop=f.boutique,world=f.monde
  requireThat(shop&&(imperialShop(shop)||await one(db,'SELECT 1 FROM secrets_shops WHERE id::text=$1',[shop])),
   'commerce-adresse','Établissement inconnu.')
- requireThat(world&&(await publicWorlds(db,world)).some(w=>w.id===world),'commerce-adresse','Choisissez un monde publié.')
+ requireThat(world,'commerce-adresse','Choisissez un monde publié.')
+ const [planets,network]=await Promise.all([publicWorlds(db,world),transportNetwork(db)])
+ const planet=planets.find(w=>w.id===world)
+ requireThat(planet,'commerce-adresse','Choisissez un monde publié.')
+ requireThat(commercialRoutes(network).has(planet.system),'commerce-adresse','Aucune route ouverte depuis Solance. Vérifiez les passages avant de localiser cette boutique.')
  const old=await one(db,'SELECT revision FROM comptoir_addresses WHERE shop=$1 FOR UPDATE',[shop])
  requireThat(String(old?.revision??0)===f.revision,'commerce-adresse','Adresse modifiée. Rechargez le registre.')
  if(old)await db.query('UPDATE comptoir_addresses SET world=$2,revision=revision+1 WHERE shop=$1',[shop,world])

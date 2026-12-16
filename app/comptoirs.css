@@ -67,3 +67,5 @@
 .shop-links a.button{background:#19385a;color:#fff6e2;padding:.7rem .85rem}
 .shop-monogram{display:grid;place-items:center;aspect-ratio:16/9;background:radial-gradient(ellipse,#344c63,#112234);color:#eacf93;font:3rem var(--serif);border:4px double #b4975e}
 .shop-filters summary{padding:.75rem 0;cursor:pointer;font-weight:600;color:#19385a;overflow-wrap:anywhere}
+.shop-proposal{background:#f6eedc;border-left:3px solid #977136;color:#17283d;padding:.9rem 1rem;margin-block:.8rem;overflow-wrap:anywhere}
+.shop-proposal p:last-child{margin-bottom:0;color:#465363}

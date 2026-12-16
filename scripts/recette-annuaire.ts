@@ -7,7 +7,7 @@ import {migrate} from '../lib/setup'
 import {digest,token} from '../lib/auth'
 import {makeFixtureActor} from '../tests/campagne-terrestre'
 import {startCluster,freePort,closeTestPool} from '../tests/cluster'
-import {comptoirPath,foundingStock,imperialShopFor} from '../lib/comptoirs-rules'
+import {comptoirOfficePath,comptoirPath,foundingStock,imperialShopFor} from '../lib/comptoirs-rules'
 import {comptoirAction} from '../lib/comptoirs'
 import {businessAction} from '../lib/comptoirs-business'
 import {post,personalAccount} from '../lib/economy-ledger'
@@ -43,6 +43,27 @@ try{
  server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p',String(port),'-H','127.0.0.1'],{stdio:'inherit'})
  await expect.poll(async()=>{try{return (await fetch(base+'/connexion')).ok}catch{return false}},{timeout:30000}).toBe(true)
  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--disable-dev-shm-usage']})
+ const admin=await browser.newContext({baseURL:base,locale:'fr-BE'})
+ const key=token()
+ await pool().query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,true,now()+interval '10 minutes')",[digest(key),staff.id])
+ await admin.addCookies([{name:'om_session',value:key,url:base}])
+ const office=await admin.newPage()
+ await office.goto(comptoirOfficePath)
+ const plan=office.locator('#adresses')
+ await expect(plan).toContainText('1 sur 6')
+ const assigned=plan.locator('details').filter({hasText:shop.name})
+ await expect(assigned.locator('select')).toHaveValue('ronce')
+ const proposed=plan.locator('details').filter({hasText:'Le Grand Grimoire'})
+ await proposed.locator('summary').click()
+ await expect(proposed.locator('select')).toHaveValue('sepale')
+ await expect(proposed).toContainText('Solance → Astréa')
+ await expect(proposed.locator('input[name=confirmation]')).not.toBeChecked()
+ for(const width of [320,1440]){
+   await office.setViewportSize({width,height:900})
+   expect(await plan.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+ }
+ expect((await pool().query('SELECT * FROM comptoir_addresses')).rowCount).toBe(1)
+ await admin.close()
  const ctx=await browser.newContext({baseURL:base,locale:'fr-BE'})
  await ctx.addCookies([{name:'om_session',value:raw,url:base}])
  const page=await ctx.newPage()

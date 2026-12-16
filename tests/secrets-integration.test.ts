@@ -54,6 +54,7 @@ test('Secrets : import privé, achats, copie, cercle, localisation et préflight
   assert.ok(!JSON.stringify(desk).includes('TEXTE-PRIVE-RECETTE')&&!JSON.stringify(desk).includes('ZZ33')&&!JSON.stringify(desk).includes('test-object'))
   await assert.rejects(run(a,{operation:'acheter',lot:desk.offers[0].id,prix:'5',confirmation:'oui'}),/prix/)
   await db.query("INSERT INTO comptoir_addresses(shop,world) VALUES($1,'ronce')",[desk.offers[0].shop])
+  assert.match((await secretStorefront(db,a))!.shops.find(s=>s.id===desk.offers[0].shop)!.location,/^Ronce · Meros$/)
   assert.ok(!(await secretStorefront(db,a))?.offers.some(o=>o.id===desk.offers[0].id))
   await assert.rejects(run(a,{operation:'acheter',lot:desk.offers[0].id,prix:'4',confirmation:'oui'}),{code:'commerce-distance'})
   await db.query('DELETE FROM comptoir_addresses WHERE shop=$1',[desk.offers[0].shop])
