@@ -1,5 +1,4 @@
 'use client'
-import {atlasTabs} from "../lib/atlas-routes"
 
 import {useRef,useState} from 'react'
 import {personalNavigation,personalLink,characterHref} from '../lib/character-routes'
@@ -42,7 +41,6 @@ function Entries({menu,items,section,flags}:{menu:string;items:Entry[];section?:
 }
 
 function directory(id:string,path:string,flags:NavFlags){
- if(id==='atlas')return {label:'Atlas',items:atlasTabs.map(([,label,href])=>({label,href}))}
  if(id==='person')return {label:'Dans mon personnage',items:personalNavigation.map(([key,label])=>({label,href:personalLink(key)}))}
  if(id==='house')return {label:'Dans ma Maison',items:palaceTabs.map(([key,label])=>({label,href:palaceHref(key)}))}
  return sectionNavigation(id,path,new URLSearchParams(),flags)

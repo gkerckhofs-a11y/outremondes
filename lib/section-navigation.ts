@@ -12,7 +12,6 @@ export const courtTabs = [
   item('politique','Politique',p('lois'),'⚖'),
   item('cour','Vie de cour','/jeu/rumeurs','✦'),
   item('rencontres','Rencontres GN',meetingsHome,'◇'),
-  item('atlas','Atlas','/atlas','⌖'),
   item('actualites','Actualités','/actualite','≡'),
 ]
 export const courtCollections = [
@@ -20,7 +19,6 @@ export const courtCollections = [
   { id: 'politique', description: 'Chambres impériales, dossiers législatifs et débats.' },
   { id: 'cour', description: 'Rumeurs de la cour et ventes aux enchères.' },
   { id: 'rencontres', description: 'Rencontres à venir, propositions des joueurs et invitations.' },
-  { id: 'atlas', description: 'Carte stellaire, mondes connus, Portes du Ciel, Astrolabe et expéditions.' },
   { id: 'actualites', description: 'Chronique de l’Empire et Gazette impériale.' },
 ] as const
 export function libraryTabs(flags: NavFlags): NavItem[] {
@@ -62,7 +60,6 @@ const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {
       item('avenir','À venir',meetingsHome),
       ...(flags.pilot ? [item('proposer','Proposer une rencontre',meetingsProposal)] : []),
     ]
-    case 'atlas': return atlasTabs.map(([id,label,href])=>item(id,label,id==='voyages'?'/jeu/voyages':href))
     case 'actualites': return [item('chronique','Chronique impériale','/actualite'),item('gazette','Gazette','/gazette')]
     default: return []
   }
@@ -92,11 +89,13 @@ export function sectionNavigation(section: string, path: string, q: Query, flags
     if(current==='historique')items.push(item('historique','Historique','/jeu/correspondances?onglet=historique'))
     return { title: 'Correspondances', label: 'Boîte de correspondance', items, current }
   }
+  if (section === 'atlas') {
+    const items = atlasTabs.map(([id,label,href])=>item(id,label,id==='voyages'?'/jeu/voyages':href))
+    return {title:'Atlas',label:'Dans l’Atlas',items,current:atlasSection(path,view) ?? 'carte'}
+  }
   if (section === 'court') {
     let current = 'accueil', subCurrent = ''
-    const atlasTab=atlasSection(path,view)
-    if(atlasTab){current='atlas';subCurrent=atlasTab}
-    else if(root==='institutions' || root==='maisons' || root==='casting' || root==='jeu' && sub==='casting') {
+    if(root==='institutions' || root==='maisons' || root==='casting' || root==='jeu' && sub==='casting') {
       current='institutions'
       subCurrent=root==='maisons'?'maisons':root==='casting'||sub==='casting'?'dynasties':sub==='couronne'?'couronne':sub==='gouvernement'?'gouvernement':'annuaire'
     } else if(root==='jeu' && sub==='politique') {

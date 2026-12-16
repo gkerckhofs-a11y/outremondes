@@ -8,7 +8,7 @@ test('Six destinations principales ; l’Oracle, l’Atlas et la carte militaire
   for (const item of destinations) assert.equal(playerSection(item.href, null, 'varkhan'), item.id)
   assert.equal(playerSection('/jeu/oracle', null, 'varkhan'), 'books')
   assert.equal(playerSection('/carte', null, 'varkhan'), 'house')
-  assert.equal(playerSection('/atlas', null, 'varkhan'), 'court')
+  assert.equal(playerSection('/atlas', null, 'varkhan'), 'atlas')
   assert.equal(playerSection('/jeu/table-de-guerre', null, 'varkhan'), 'house')
 })
 test('Les liens de politique hérités distinguent Conseil, missives RP, institutions et échanges hors jeu', () => {
@@ -22,7 +22,7 @@ test('Les liens de politique hérités distinguent Conseil, missives RP, institu
   assert.equal(playerSection('/maisons/varkhan/lignage', null, 'varkhan'), 'books')
   assert.equal(playerSection('/jeu/ma-maison/lignage', null, 'varkhan'), 'house')
   assert.equal(playerSection('/jeu/rencontres', null, 'varkhan'), 'court')
-  assert.equal(playerSection('/atlas/ronce', null, 'varkhan'), 'court')
+  assert.equal(playerSection('/atlas/ronce', null, 'varkhan'), 'atlas')
 })
 test('La reprise de session garde le dossier et les paramètres internes', () => {
   const path = '/jeu/politique?vue=conseil&dossier=ab'

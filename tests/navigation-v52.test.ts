@@ -14,10 +14,10 @@ function context(url:string, options=flags) {
   return [primary,plan?.current,plan?.subCurrent,plan] as const
 }
 test('V6.2 : six entrées principales, Atlas impérial et commandement distincts',()=>{
-  assert.deepEqual(destinations.map(d=>d.id),['today','person','house','mail','court','books'])
-  assert.deepEqual(context('/atlas').slice(0,3),['court','atlas','carte'])
-  assert.deepEqual(context('/atlas/ronce?palais=domaines').slice(0,3),['court','atlas','mondes'])
-  assert.deepEqual(context('/atlas/reseau').slice(0,3),['court','atlas','voyages'])
+  assert.deepEqual(destinations.map(d=>d.id),['today','person','house','atlas','court','books'])
+  assert.deepEqual(context('/atlas').slice(0,3),['atlas','carte',undefined])
+  assert.deepEqual(context('/atlas/ronce?palais=domaines').slice(0,3),['atlas','mondes',undefined])
+  assert.deepEqual(context('/atlas/reseau').slice(0,3),['atlas','voyages',undefined])
   assert.equal(context('/carte?monde=ronce&palais=domaines')[0],'house')
   assert.equal(context('/carte/manoeuvres')[0],'house')
   assert.equal(context('/decouvrir/campagne-de-ronce')[0],'house')
@@ -78,7 +78,7 @@ test('V5.2 : droits et anciens liens ne sont pas confondus avec la navigation',(
   assert.deepEqual(context('/jeu/correspondances')[3]?.items.map(i=>i.id),['rediger','recues','envoyees','bloques'])
   for(const path of ['/jeu/professions','/jeu/ateliers','/jeu/sante'])
     assert.equal(context(path)[0],'person')
-  for(const [path,tab] of [['/jeu/voyages','voyages'],['/jeu/exploration','expeditions'],['/jeu/secrets','astrolabe']])assert.deepEqual(context(path).slice(0,3),['court','atlas',tab])
+  for(const [path,tab] of [['/jeu/voyages','voyages'],['/jeu/exploration','expeditions'],['/jeu/secrets','astrolabe']])assert.deepEqual(context(path).slice(0,3),['atlas',tab,undefined])
   for(const url of ['/jeu/vie-imperiale','/bibliotheque','/jeu/correspondances','/jeu/oracle','/atlas']) {
     const plan=context(url)[3]!
     for(const entries of [plan.items,plan.subItems||[]]) {

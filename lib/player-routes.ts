@@ -47,7 +47,7 @@ export const destinations = [
 ] as const
 
 export function playerSection(path: string, view: string | null, ownHouse: string, origin?: string | null) {
-  if (atlasSection(path, view)) return 'court'
+  if (atlasSection(path, view)) return 'atlas'
   if (characterContext(path, view, origin)) return 'person'
   const [, root, sub, child] = path.split('/')
   if (root === 'jeu') {

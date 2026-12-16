@@ -5,7 +5,7 @@ import { useRef, type ReactNode } from 'react'
 import { OutrecielSignature } from './outreciel-signature'
 import { TabTour } from "./tab-tour"
 import { helpPath } from '../lib/guide-context'
-import { atlasView, atlasSection } from '../lib/atlas-routes'
+import { atlasView } from '../lib/atlas-routes'
 import { PalaceHeader } from './palace-header'
 import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
 import { destinations, playerSection } from '../lib/player-routes'
@@ -66,7 +66,7 @@ export function PlayerFrame({
   const palace=palaceContext(path,query,player.house)
   const current = palace?'house':playerSection(path, query.get('vue'), player.house, query.get('origine'))
   const available = destinations
-  const highlighted = atlasSection(path,query.get('vue'))?'atlas':current==='mail'?'person':current
+  const highlighted = current==='mail'?'person':current
   const mobileCount = 4
   const navigation = !palace && sectionNavigation(current,path,query,player)
   const section = current==='mail'?{href:'/jeu/correspondances',label:'Correspondances'}:available.find(d=>d.id===highlighted)

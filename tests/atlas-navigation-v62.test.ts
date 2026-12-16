@@ -20,18 +20,18 @@ test('Atlas impérial : six entrées et classement cohérent des URL existantes'
   ['/jeu/exploration',null,'expeditions'],['/jeu/professions','expeditions','expeditions'],
  ] as const
  assert.equal(atlasTabs.length,6)
- assert.equal(courtTabs.length,7)
- assert.ok(courtTabs.some(t=>t.label==='Atlas'&&t.href==='/atlas'))
+ assert.equal(courtTabs.length,6)
+ assert.ok(!courtTabs.some(t=>t.label==='Atlas'&&t.href==='/atlas'))
  assert.ok(!courtTabs.some(t=>t.label==='Carte stratégique'))
  for(const [path,view,tab] of expected){
   assert.equal(atlasSection(path,view),tab)
-  assert.equal(playerSection(path,view,'varkhan','personnage'),'court')
+  assert.equal(playerSection(path,view,'varkhan','personnage'),'atlas')
   assert.equal(characterContext(path,view,'personnage'),undefined)
   const q=new URLSearchParams(view?{vue:view}:{})
-  const plan=sectionNavigation('court',path,q,{oracle:true,pilot:true})
-  assert.equal(plan?.current,'atlas')
-  assert.equal(plan?.subCurrent,tab)
-  assert.deepEqual(plan?.subItems?.map(i=>i.id),atlasTabs.map(t=>t[0]))
+  const plan=sectionNavigation('atlas',path,q,{oracle:true,pilot:true})
+  assert.equal(plan?.title,'Atlas')
+  assert.equal(plan?.current,tab)
+  assert.deepEqual(plan?.items?.map(i=>i.id),atlasTabs.map(t=>t[0]))
  }
  assert.equal(playerSection('/jeu/secrets','echoppes','varkhan'),'person')
  assert.equal(playerSection('/jeu/professions','sciences','varkhan'),'person')
@@ -113,5 +113,5 @@ test('Les dossiers personnels rejoignent Mon Nexus et gardent leurs anciennes UR
  }
  assert.equal(atlasSection('/jeu/secrets','expeditions'),'expeditions')
  assert.equal(isResearchView('echoppes'),false)
- assert.equal(playerSection('/atlas','observatoire','varkhan'),'court')
+ assert.equal(playerSection('/atlas','observatoire','varkhan'),'atlas')
 })
