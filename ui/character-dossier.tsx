@@ -100,7 +100,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       </div>}
       {!compact && !archived && <div className="personal-shortcuts">
         {p.state === 'actif' && pilot && comptoirEnabled() && <a href={comptoirPath}>Boutiques de l’Imperium</a>}
-        <a href={characterHref('nexus','parametres')}>⚙ Paramètres du personnage</a>
+        <a href={characterHref('nexus','parametres')}><span aria-hidden="true">⚙</span> Paramètres du personnage</a>
         {published && <a href={'/personnages/' + p.id}>Voir ma fiche publique</a>}
       </div>}
     </div>
