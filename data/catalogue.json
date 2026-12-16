@@ -415,7 +415,8 @@
       "options": [
         "CONTRATS",
         "HERALDIQUE",
-        "ARTS"
+        "ARTS",
+        "HOSPITALITE"
       ]
     },
     {
@@ -444,7 +445,8 @@
       "options": [
         "CONTRATS",
         "NAVIGATION",
-        "RENSEIGNEMENTS"
+        "RENSEIGNEMENTS",
+        "HOSPITALITE"
       ]
     },
     {
@@ -822,6 +824,11 @@
       "id": "BALLET_DES_LAMES",
       "name": "Ballet des Lames",
       "description": "Préparer une représentation dansée ou symbolique des traditions de la lame, avec des partenaires consentants. Une figure artistique n’est pas une touche de combat ni un droit automatique à une récompense."
+    },
+    {
+      "id": "HOSPITALITE",
+      "name": "Hospitalité",
+      "description": "Ouvrez une auberge privée sur la planète où vous séjournez. Choisissez son mot de passe et veillez aux échanges entre vos invités."
     }
   ]
 }

@@ -93,6 +93,7 @@ export const skillExample: Record<string, string> = {
   CONTRATS:
     'Mettez par écrit la quantité de vivres promise, son prix et la date de livraison pour les signataires.',
   PROTOCOLE: 'Lors d’une audience, présentez les délégations et organisez les prises de parole.',
+  HOSPITALITE: 'Sur Ma planète, ouvrez une auberge privée et transmettez le mot de passe à vos invités par missive.',
   NEGOCE: 'Proposez quatre unités d’alliages à une Maison et discutez des conditions de vente.',
   LOGISTIQUE:
     'Regroupez plusieurs commandes dans un convoi et vérifiez sa capacité avant le départ.',

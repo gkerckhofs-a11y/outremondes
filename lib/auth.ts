@@ -38,7 +38,7 @@ export async function passwordHash(password: string) {
   return `${salt}:${((await derive(password, salt, 64)) as Buffer).toString('hex')}`
 }
 const dummy = '00000000000000000000000000000000:' + '00'.repeat(64)
-async function matches(password: string, stored: string) {
+export async function matches(password: string, stored: string) {
   const [salt, expected] = stored.split(':')
   return timingSafeEqual(
     (await derive(password.slice(0, 200), salt, 64)) as Buffer,

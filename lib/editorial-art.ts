@@ -18,6 +18,7 @@ const duelArt:EditorialArt={src:'/art/fresques/duel-devant-temoins.webp',thumb:'
 const balletArt:EditorialArt={src:'/art/fresques/bal-sous-les-etoiles.webp',thumb:'/art/fresques/bal-sous-les-etoiles-vignette.webp',alt:'Des couples dansent sous les lanternes des Maisons.',width:1448,height:1086,fit:'contain'}
 export const fencingJobArtwork:Record<string,EditorialArt>={DUELLISTE_COUR:fencingArt['cercle-argent']??duelArt,LAME_LIBRE:fencingArt['capitaines']??{src:'/art/fresques/champion-de-maison.webp',thumb:'/art/fresques/champion-de-maison-vignette.webp',alt:'Une figure en armure et cape pose la main sur une balustrade.',width:1122,height:1402,fit:'contain'}}
 const fallback: Record<string, EditorialArt> = {
+  HOSPITALITE:{src:'/art/fresques/banquet-des-delegations.webp',thumb:'/art/fresques/banquet-des-delegations-vignette.webp',alt:'Deux convives se passent un pain rond à la table des délégations.',width:1448,height:1086,fit:'contain'},
   ESCRIME:fencingArt.varka??duelArt,
   BOTTES_ESCRIME:fencingArt['six-mesures']??duelArt,
   BALLET_DES_LAMES:balletArt,

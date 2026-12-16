@@ -267,7 +267,7 @@ export function ProfessionGuide({
                   Votre <strong>métier</strong> vous donne une place dans l’Imperium.
                   Vos <strong>compétences</strong> déterminent ce que vous savez faire.
                   Chaque métier vous en confère trois. À la création du personnage, choisissez
-                  la quatrième parmi les trois compléments proposés.
+                  la quatrième parmi les compléments proposés.
                 </p>
                 <p>
                   Par exemple, <a href="/regles/metiers/intendant">l’intendant</a> reçoit Gestion,

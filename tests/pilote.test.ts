@@ -924,9 +924,9 @@ test('N03 · un personnage historique nécessite un passage publié et une secon
   assert.equal((await rows(db(), 'SELECT 1 FROM titles WHERE person=$1', [p.id])).length, 0)
 })
 
-test('C01 et C02 · les 22 métiers, leurs 67 combinaisons et le Gardien des Cérémonials en jeu', async () => {
+test('C01 et C02 · les 22 métiers, leurs 69 combinaisons et le Gardien des Cérémonials en jeu', async () => {
   const sacred = ['LAME_ENERGETIQUE', 'CHAMP_CHEVALERESQUE']
-  assert.equal(catalogue.skills.filter((s) => !sacred.includes(s.id)).length, 28)
+  assert.equal(catalogue.skills.filter((s) => !sacred.includes(s.id)).length, 29)
   assert.equal(catalogue.skills.filter((s) => sacred.includes(s.id)).length, 2)
   const guard = catalogue.jobs.find((j) => j.id === 'GARDIEN_CEREMONIALS')!
   assert.deepEqual(guard.initial, ['PROTOCOLE', 'CEREMONIAL', 'HERALDIQUE'])

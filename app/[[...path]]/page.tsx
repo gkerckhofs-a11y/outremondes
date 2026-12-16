@@ -42,6 +42,7 @@ import { IndividualSettings } from '../../ui/individual-settings'
 import { CreditVerification } from '../../ui/credit-verification'
 import { PossessionOffice, PossessionsPage } from '../../ui/possessions'
 import { CivilTravel } from '../../ui/civil-travel'
+import {PlanetLife} from '../../ui/planet-life'
 import { ExplorationOffice, ExplorationPage } from '../../ui/exploration'
 import { SocietySalon } from '../../ui/societies'
 import { Politics, PoliticalOffice, PublicInstitutions } from '../../ui/politics'
@@ -230,6 +231,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'armees') return <WarRoom a={privatePage()} />
         if (id === 'intendance') return <Stewardship a={privatePage()} q={q} />
         if (id === 'possessions') return <PossessionsPage a={privatePage()} q={q} />
+        if (id === 'ma-planete' && !third) return <PlanetLife a={privatePage()} q={q}/>
         if (id === 'voyages') return <CivilTravel a={privatePage()} q={q} />
         if (id === 'exploration') return <ExplorationPage a={privatePage()} q={q} />
         if (id === 'lettre-credit' && third && path.length === 3)

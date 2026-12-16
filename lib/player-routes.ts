@@ -72,7 +72,7 @@ export function playerSection(path: string, view: string | null, ownHouse: strin
         rencontres: 'court',
       }[sub] ?? 'off'
     if (sub === 'illustrations-militaires') return 'house'
-    if (['professions', 'ateliers', 'sante', 'exploration', 'voyages', 'patrimoine'].includes(sub)) return 'person'
+    if (['professions', 'ateliers', 'sante', 'exploration', 'voyages', 'ma-planete', 'patrimoine'].includes(sub)) return 'person'
     if (sub === 'casting') return 'court'
     if (sub === 'lignages') return 'house'
     if (sub === 'comptoirs') return 'house'
