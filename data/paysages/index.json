@@ -1,38 +1,38 @@
 {
  "meros": [
-  "planche-00",
+  "hd-meros",
   0,
-  72524
+  651834
  ],
  "ilyne": [
-  "planche-00",
-  72524,
-  76996
+  "hd-ilyne",
+  0,
+  722704
  ],
  "ronce": [
-  "planche-00",
-  149520,
-  55978
+  "hd-ronce",
+  0,
+  513702
  ],
  "selas": [
-  "planche-00",
-  205498,
-  59086
+  "hd-selas",
+  0,
+  556908
  ],
  "veyr": [
-  "planche-00",
-  264584,
-  67684
+  "hd-veyr",
+  0,
+  611640
  ],
  "dravenn": [
-  "planche-00",
-  332268,
-  59262
+  "hd-dravenn",
+  0,
+  557678
  ],
  "ostel": [
-  "planche-00",
-  391530,
-  52076
+  "hd-ostel",
+  0,
+  515504
  ],
  "halys": [
   "planche-00",
@@ -125,9 +125,9 @@
   54730
  ],
  "acc-aulneve": [
-  "planche-02",
-  436532,
-  67900
+  "hd-acc-aulneve",
+  0,
+  601138
  ],
  "acc-bellecorce": [
   "planche-02",
