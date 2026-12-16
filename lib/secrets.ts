@@ -1,3 +1,4 @@
+import {commercialMap,requireLocalPurchase} from './shop-location'
 import {createHash,randomUUID} from 'node:crypto'
 import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {available,economyTest,personalAccount,post} from './economy-ledger'
@@ -97,6 +98,7 @@ async function purchase(db:Db,a:Actor,p:string,f:Fields,id:string){
  JOIN secrets_shops s ON s.id=l.shop JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
  WHERE l.id=$1 AND r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL FOR UPDATE OF l`,[lot])
  requireThat(l&&l.price===price,'secrets-achat','Offre indisponible ou prix modifié.')
+ await requireLocalPurchase(db,p,[l.shop])
  requireThat(!await one(db,'SELECT 1 FROM secrets_issuances WHERE arrival=$1 AND buyer=$2 AND model=$3',[l.arrival,p,l.model]),'secrets-achat','Vous avez déjà acquis cette référence lors de cet arrivage.')
  const wallet=personalAccount(p)
  requireThat(await available(db,wallet,'C')>=price,'secrets-solde','Crédits disponibles insuffisants.')
@@ -187,13 +189,17 @@ export async function secretsAction(db:Db,a:Actor,f:Fields){
 // Seules les données commerciales sont utilisées dans les boutiques.
 async function shopListings(db:Db,person:string){
  const [shops,offers]=await Promise.all([
-  rows<{id:string;name:string;proprietor:string;location:string;specialty:string;biography:string;motto:string}>(db,'SELECT id,name,proprietor,location,specialty,biography,motto FROM secrets_shops ORDER BY name'),
+  rows<{id:string;name:string;proprietor:string;location:string;specialty:string;biography:string;motto:string}>(db,`SELECT s.id,s.name,s.proprietor,CASE WHEN a.shop IS NULL THEN s.location
+    ELSE coalesce(nullif(e.name,''),f.name)||' · '||f.system_name END AS location,s.specialty,s.biography,s.motto
+    FROM secrets_shops s LEFT JOIN comptoir_addresses a ON a.shop=s.id::text LEFT JOIN fiefs f ON f.id=a.world
+    LEFT JOIN world_editions e ON e.fief=a.world AND e.status='publié' ORDER BY s.name`),
   rows<{id:string;shop:string;model:string;price:number;name:string;description:string;illustration:string|null;acquired:boolean}>(db,`SELECT l.id,l.shop,l.model,l.price,v.name,v.description,v.illustration,
    EXISTS(SELECT 1 FROM secrets_issuances i WHERE i.arrival=l.arrival AND i.buyer=$1 AND i.model=l.model) acquired
    FROM secrets_lots l JOIN secrets_arrivals r ON r.id=l.arrival JOIN secrets_objects o ON o.model=l.model JOIN possession_model_versions v ON (v.model,v.version)=(o.model,o.version)
    WHERE r.state='released' AND o.state='validated' AND l.sold<l.quantity AND v.published_at IS NOT NULL ORDER BY v.name,l.id`,[person]),
  ])
- return {shops,offers}
+ const geo=await commercialMap(db,person)
+ return {shops,offers:offers.filter(o=>geo.canEnter(o.shop))}
 }
 export async function secretStorefront(db:Db,a:Actor){
  if(!await secretsOpen(db))return null

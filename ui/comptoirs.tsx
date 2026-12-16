@@ -1,7 +1,8 @@
+import {ShopDirectory,AddressOffice} from './shop-directory'
 import {ComptoirCartProvider,ComptoirCartLink,ComptoirCartNotice,ComptoirPurchase,ComptoirQuickAdd,ComptoirCartCheckout,type CartOffer} from './comptoirs-cart'
 import {secretsOpen,secretStorefront} from '../lib/secrets'
 import {secretsPath,secretsOfficePath} from '../lib/secrets-rules'
-import {secretBannerArt,secretMerchantArt,secretShopArt} from '../lib/secrets-art'
+import {secretMerchantArt,secretShopArt} from '../lib/secrets-art'
 import {CuriosityView,SecretAction} from './secrets'
 import {randomUUID} from 'node:crypto'
 import {notFound} from 'next/navigation'
@@ -31,16 +32,6 @@ function ItemArt({item,stock}:{item:typeof comptoirCatalogue[number];stock?:R}){
 }
 function ShopArt({shop}:{shop:Pick<ImperialShop,'name'|'art'>}){
  return shop.art?<img className="comptoir-shop-art" src={shop.art} alt={'Intérieur de '+shop.name} width={1280} height={720} loading="lazy" decoding="async"/>:<div className="comptoir-shop-art comptoir-placeholder" aria-hidden="true"><span>✧</span></div>
-}
-function ShopCard({shop,link,count}:{shop:Pick<ImperialShop,'name'|'art'|'description'>;link:string;count:number}){
- return <article className="comptoir-product">
-  <a className="comptoir-entry" href={link}>
-   <ShopArt shop={shop}/><h3>{shop.name}</h3>
-   <p>{shop.description}</p>
-   <span className="comptoir-meta">{count===0?'En attente d’un arrivage':count===1?'1 référence disponible':count+' références disponibles'}</span>
-   <strong>Entrer dans la boutique →</strong>
-  </a>
- </article>
 }
 function MerchantView({name,location}:{name:string;location:string}){
  const art=secretMerchantArt(name)
@@ -81,6 +72,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  const offer=d.offers.find(o=>o.item.number===amount(q.numero)&&(!q.boutique||o.shop.id===q.boutique))
  const selected=offer?.item,stock=offer?.stock,selectedShop=offer?.shop
  const query=(q.q||'').trim().toLocaleLowerCase('fr'),filter=q.categorie
+ const remote=(shop&&!d.geography.canEnter(shop.id)?shop:echoppe&&!d.geography.canEnter(echoppe.id)?echoppe:null)
  const inShop=shop?d.offers.filter(o=>o.shop.id===shop.id):[]
  const visible=inShop.filter(({item})=>(!query||item.name.toLocaleLowerCase('fr').includes(query))&&(!filter||item.category===filter))
  const unavailable=view==='boutique'&&!directory&&(q.echoppe!==undefined
@@ -91,7 +83,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
   revision:stock.revision,version:stock.version,selling:stock.selling
  }))
  return <ComptoirCartProvider character={d.p.id} credits={d.credits} active={d.active&&d.hp>0} offers={offers}>
- <Page title="Boutiques de l’Imperium" kicker="Les richesses de la Concorde" intro="Commerce civil · Crédits RP uniquement">
+ <Page title="Les Comptoirs de l’Imperium" kicker="Les richesses de la Concorde" intro="Commerce civil · Crédits RP uniquement">
   <nav className="subnav comptoir-nav" aria-label="Boutiques">
    <a href={comptoirPath} aria-current={directory?'page':undefined}>Toutes les boutiques</a>
    {secrets&&<a href={secretShopsPath} aria-current={echoppe?'page':undefined}>Échoppes des Secrets</a>}
@@ -112,9 +104,13 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
    </nav>
   </details>
   {!d.active&&<p>Le registre des possessions est fermé pour ce cycle. Vous pouvez consulter les boutiques.</p>}
-  {unavailable&&<Panel title="Offre indisponible"><p>Cette boutique ou cet article n’est plus disponible.</p><a href={comptoirPath}>Retour aux boutiques</a></Panel>}
-  {view==='boutique'&&!unavailable&&echoppe&&secrets&&<SecretShop shop={echoppe} offers={secrets.offers} credits={d.credits} trading={d.active}/>}
-  {view==='boutique'&&!unavailable&&selected&&stock&&selectedShop&&<Panel title={selected.name}>
+  {remote&&view==='boutique'&&<Panel title={remote.name}>
+    <p>Cette boutique se visite sur place. Retrouvez son adresse dans l’annuaire pour préparer votre voyage.</p>
+    <a href={comptoirPath+'?q='+encodeURIComponent(remote.name)}>Voir la fiche de la boutique</a>
+  </Panel>}
+  {!remote&&unavailable&&<Panel title="Offre indisponible"><p>Cette boutique ou cet article n’est plus disponible.</p><a href={comptoirPath}>Retour aux boutiques</a></Panel>}
+  {view==='boutique'&&!remote&&!unavailable&&echoppe&&secrets&&<SecretShop shop={echoppe} offers={secrets.offers} credits={d.credits} trading={d.active}/>}
+  {view==='boutique'&&!remote&&!unavailable&&selected&&stock&&selectedShop&&<Panel title={selected.name}>
     <div className="comptoir-detail"><ItemArt item={selected} stock={stock}/><div>
      <p><a href={comptoirPath+'?boutique='+selectedShop.id}>{selectedShop.name}</a></p><p>{categoryName(selected.category)} · {selected.rarity}</p><p>{selected.effect}</p>{selected.provenance&&<p>Provenance proposée : {selected.provenance}</p>}
      <p><strong>{fmt(stock.price)} C</strong> · {stock.stock} en stock</p>
@@ -123,26 +119,10 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
     </div></div>
   </Panel>}
   {directory&&<>
-   <Panel title="Boutiques impériales" id="imperiales">
-    <div className="comptoir-shop-grid">{imperialShops.map(s=>
-     <ShopCard key={s.id} shop={s} link={comptoirPath+'?boutique='+s.id} count={d.offers.filter(o=>o.shop.id===s.id).length}/>
-    )}</div>
-   </Panel>
-   {secrets&&<Panel title="Échoppes des Secrets" id="echoppes">
-    <div className="comptoir-collection">
-     <img src={secretBannerArt.secrets} width={1280} height={720} loading="lazy" alt=""/>
-     <div><p>Certains objets portent des inscriptions. Après l’achat, retrouvez-les dans « Mes curiosités ».</p>
-      <a href={secretsPath}>Ouvrir l’Astrolabe</a> · <a href={comptoirPath+'#imperiales'}>Boutiques impériales</a>
-     </div>
-    </div>
-    <div className="comptoir-shop-grid">{secrets.shops.map(s=>
-     <ShopCard key={s.id} shop={{name:s.name,art:secretShopArt(s.name),description:s.specialty}}
-      link={comptoirPath+'?echoppe='+s.id} count={new Set(secrets.offers.filter(o=>o.shop===s.id).map(o=>o.model)).size}/>
-    )}</div>
-   </Panel>}
+   <ShopDirectory merchant={d.p.profession==='NEGOCIANT'} a={a} q={q} geo={d.geography} secrets={secrets}/>
    {businessEnabled()&&<ExceptionalPanels a={a}/>}
   </>}
-  {view==='boutique'&&!unavailable&&!selected&&shop&&<Panel title={shop.name}>
+  {view==='boutique'&&!remote&&!unavailable&&!selected&&shop&&<Panel title={shop.name}>
     <div className="comptoir-shop-intro"><ShopArt shop={shop}/><div><p>{shop.description}</p><a href={comptoirPath}>Retour aux boutiques</a></div></div>
     {!inShop.length?<Empty>Cette boutique attend son prochain arrivage.</Empty>:<>
      <form className="form comptoir-filter" method="get" action={comptoirPath}>
@@ -178,6 +158,7 @@ export async function ComptoirOffice({a,q}:{a:Actor;q:Search}){
  const pending=foundingStock.filter(c=>{const r=d.stock.find(x=>x.number===c.number);return r&&eligibleFoundingStock({revision:r.revision,stock:r.stock,selling:r.selling,price:r.price},c.price)})
  return <Page title="Régie des Comptoirs" kicker="Observatoire économique V6.0">
    <nav className="subnav"><a href="/regie">Régie</a><a href={comptoirPath}>Boutique</a><a href="/regie/possessions">Modèles et illustrations</a><a href="/regie/ateliers">Recettes et transmissions</a><a href="/regie/exploration">Sites de récolte</a>{await secretsOpen(db)&&<a href={secretsOfficePath}>Registre des Secrets</a>}{businessEnabled()&&<a href={comptoirOfficePath+'?vue=observatoire'}>Observatoire par cycle</a>}</nav>
+   <AddressOffice/>
    <Panel title="Référentiels fondateurs"><p>{comptoirCatalogue.filter(x=>d.stock.find(r=>r.number===x.number)?.illustration||comptoirIllustration(x.number)).length}/{comptoirCatalogue.length} références illustrées.</p><p>{d.stock.length}/50 références importées. Import explicite, sans création d’objet, de crédit ni de stock. Les homonymes existants exigent un rapprochement avant import.</p><Form action="comptoirs-v60" back={comptoirOfficePath} values={values('importer')}>{confirm('Je confirme l’import du catalogue et des plans fondateurs dans les registres existants.')}<Btn>Importer les références</Btn></Form></Panel>
    <Panel title="Approvisionnement des boutiques fondatrices">
     <p>Les six boutiques partagent le registre impérial. Aucun réassort automatique. Les tarifs et quantités de départ proviennent du catalogue V6.0.</p>

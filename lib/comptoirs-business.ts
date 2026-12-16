@@ -1,3 +1,5 @@
+import {nearby} from './shop-location'
+import {civilPresence} from './civil-travel'
 import {createHash} from 'node:crypto'
 import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {available,economyTest,personalAccount,post,latestCycle,type Move} from './economy-ledger'
@@ -6,13 +8,16 @@ import {accountLegalStatus} from './legal-access'
 import {publicWorlds} from './atlas'
 import {assertLiquidatable,expireCollective} from './comptoirs-collective'
 import {requireIndividualModule} from './individual-modules'
-import {businessEnabled,companyWallet,distribute,strictMajority,shareTotal} from './comptoirs-business-rules'
+import {storefrontsEnabled,businessEnabled,companyWallet,distribute,strictMajority,shareTotal} from './comptoirs-business-rules'
 
 export const businessUuid=(v:string|undefined)=>{requireThat(v&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v),'affaires-reference','Référence invalide.');return v.toLowerCase()}
 export const businessNumber=(v:string|undefined,min=1,max=1000000)=>{const n=Number(v);requireThat(v&&/^\d+$/.test(v)&&Number.isSafeInteger(n)&&n>=min&&n<=max,'affaires-montant','Montant ou quantité invalide.');return n}
 export async function businessOpen(db:Db){return businessEnabled()&&await economyTest(db)}
 export async function businessPerson(db:Db,a:Actor){
  requireThat(await businessOpen(db),'affaires-ferme','Les affaires commerciales sont en recette.')
+ return eligibleMerchant(db,a)
+}
+async function eligibleMerchant(db:Db,a:Actor){
  const p=await visitor(db,a)
  requireThat(await accountLegalStatus(db,a.id)==='admis','affaires-compte','Compte non admissible.')
  requireThat(!await one(db,"SELECT 1 FROM aura_wallets WHERE person=$1 AND closed_at IS NOT NULL",[p.id])&&!await one(db,"SELECT 1 FROM nexus_vitals WHERE person=$1 AND hp=0",[p.id]),'affaires-personnage','Personnage indisponible.')
@@ -40,27 +45,36 @@ export async function businessOnce(db:Db,a:Actor,f:Fields,run:(id:string)=>Promi
 const member=(db:Db,company:string,p:string)=>one(db,'SELECT * FROM comptoir_company_members WHERE company=$1 AND person=$2',[company,p])
 const members=(db:Db,company:string)=>rows<{person:string;shares:number;capital:number;role:string;consent:boolean;name:string}>(db,"SELECT m.*,coalesce(p.sheet->>'nom','Personnage') name FROM comptoir_company_members m JOIN people p ON p.id=m.person WHERE company=$1 ORDER BY m.person",[company])
 export async function businessAction(db:Db,a:Actor,f:Fields){
- const p=await businessPerson(db,a),op=f.operation
- await expireCollective(db)
- await (await import('./comptoirs-financement')).expireCompanyFinance(db)
+ const op=f.operation
+ const shopOnly=['enseigne-creer','enseigne-modifier','enseigne-offre','enseigne-retirer'].includes(op)
+ if(shopOnly) requireThat(storefrontsEnabled()&&await economyTest(db),'affaires-ferme','Les enseignes sont fermées.')
+ const p=shopOnly?await eligibleMerchant(db,a):await businessPerson(db,a)
+ if(!shopOnly){
+  await expireCollective(db)
+  await (await import('./comptoirs-financement')).expireCompanyFinance(db)
+ }
  await businessOnce(db,a,f,async id=>{
   requireThat(f.confirmation==='oui','affaires-confirmation','Confirmez cette opération commerciale.')
   if(op==='enseigne-creer'||op==='enseigne-modifier'){
    requireThat(p.profession==='NEGOCIANT','affaires-metier','Seul un négociant peut gérer une enseigne.')
    const name=field(f,'nom',100),description=field(f,'description',1800,false),motto=field(f,'devise',150,false),world=f.monde?.trim()||null
-   requireThat(!world||(await publicWorlds(db,world)).length,'affaires-monde','Monde inconnu.')
+   const specialty=field(f,'specialite',100,false)
    const old=await one(db,'SELECT * FROM comptoir_shops WHERE owner=$1 FOR UPDATE',[p.id])
+   if(!old?.world){
+    requireThat(world&&world===(await civilPresence(db,p.id)).world&&(await publicWorlds(db,world)).some(w=>w.id===world),'affaires-monde','Vous devez vous trouver sur un monde publié pour y installer votre enseigne.')
+   }else requireThat(world===old.world,'affaires-monde','L’adresse de votre enseigne est fixe.')
    if(op==='enseigne-creer'){
     requireThat(!old,'affaires-enseigne','Vous disposez déjà d’une enseigne.')
     await businessMove(db,a,id,'Création d’une enseigne',[{asset:'C',units:5,from:personalAccount(p.id),to:'imperium:comptoirs'}],{shop:id})
-    await db.query('INSERT INTO comptoir_shops(id,owner,name,description,motto,world) VALUES($1,$2,$3,$4,$5,$6)',[id,p.id,name,description,motto,world])
+    await db.query('INSERT INTO comptoir_shops(id,owner,name,description,motto,world,specialty) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,p.id,name,description,motto,world,specialty])
    }else{
     requireThat(old&&old.revision===businessNumber(f.revision,1,2147483647),'affaires-version','Rechargez l’enseigne.')
-    await db.query('UPDATE comptoir_shops SET name=$2,description=$3,motto=$4,world=$5,revision=revision+1 WHERE id=$1',[old.id,name,description,motto,world])
+    await db.query('UPDATE comptoir_shops SET name=$2,description=$3,motto=$4,world=$5,specialty=$6,revision=revision+1 WHERE id=$1',[old.id,name,description,motto,world,specialty])
    }
    await audit(db,a.id,'comptoir-'+op,p.id);return
   }
   if(op==='enseigne-offre'||op==='enseigne-retirer'){
+   requireThat(op==='enseigne-retirer'||p.profession==='NEGOCIANT','affaires-metier','Seul un négociant peut ajouter des offres.')
    const shop=await one(db,'SELECT id FROM comptoir_shops WHERE owner=$1 AND active',[p.id]),offer=businessUuid(f.offre)
    requireThat(shop,'affaires-enseigne','Créez d’abord votre enseigne.')
    if(op==='enseigne-retirer'){
@@ -156,22 +170,34 @@ export async function businessAction(db:Db,a:Actor,f:Fields){
   requireThat(false,'affaires-action','Action commerciale inconnue.')
  })
 }
-export async function businessDesk(db:Db,a:Actor){
- requireThat(await businessOpen(db),'affaires-ferme','Les affaires commerciales sont fermées.')
+export async function publicShopfronts(db:Db,a:Actor){
+ return rows(db,"SELECT s.id,s.name,s.description,s.motto,s.world world_id,s.specialty,pr.id AS owner,pr.account,pr.name owner_name FROM comptoir_shops s JOIN pro_players pr ON pr.id=s.owner WHERE s.active AND pr.published AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$1 AND b.contact=pr.account) OR (b.contact=$1 AND b.owner=pr.account)) ORDER BY s.name",[a.id])
+}
+export async function storefrontDesk(db:Db,a:Actor){
+ requireThat(storefrontsEnabled()&&await economyTest(db),'affaires-ferme','Les enseignes sont fermées.')
  const p=await visitor(db,a)
  requireThat(await accountLegalStatus(db,a.id)==='admis','affaires-compte','Compte non admissible.')
- const [shop,shops,offers,companies,contacts,worlds,credits]=await Promise.all([
+ const [shop,shops,offers,worlds,credits]=await Promise.all([
   one(db,'SELECT * FROM comptoir_shops WHERE owner=$1',[p.id]),
-  rows(db,"SELECT s.id,s.name,s.description,s.motto,f.name world,pr.name owner_name FROM comptoir_shops s JOIN pro_players pr ON pr.id=s.owner LEFT JOIN fiefs f ON f.id=s.world WHERE s.active AND pr.published AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$1 AND b.contact=pr.account) OR (b.contact=$1 AND b.owner=pr.account)) ORDER BY s.name",[a.id]),
+  publicShopfronts(db,a),
   rows(db,"SELECT t.id,t.item_name,t.units,t.credits,l.shop FROM possession_trades t LEFT JOIN comptoir_shop_offers l ON l.offer=t.id WHERE t.sender=$1 AND t.visibility='publique' AND t.state='ouverte' AND t.mode='vente' AND t.expires_at>statement_timestamp()",[p.id]),
-  rows(db,'SELECT c.*,m.shares,m.role,m.consent,m.capital FROM comptoir_companies c JOIN comptoir_company_members m ON m.company=c.id WHERE m.person=$1 ORDER BY c.created_at DESC',[p.id]),
-  rows<{id:string;name:string}>(db,"SELECT id,name FROM pro_players pr WHERE id<>$1 AND (published OR house=$2) AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$3 AND b.contact=pr.account) OR (b.contact=$3 AND b.owner=pr.account)) ORDER BY name",[p.id,p.house,a.id]),
   publicWorlds(db),
   available(db,personalAccount(p.id),'C')
  ])
- const collective=await Promise.all(companies.map(async c=>({...c,id:String(c.id),founder:String(c.founder),name:String(c.name),statutes:String(c.statutes),state:String(c.state),revision:Number(c.revision),shares:Number(c.shares),role:String(c.role),consent:Boolean(c.consent),capital:Number(c.capital),roster:await members(db,c.id),balance:await available(db,companyWallet(c.id),'C'),votes:await rows(db,"SELECT v.*,coalesce(sum(b.shares) FILTER(WHERE b.choice),0) yes,coalesce(sum(b.shares) FILTER(WHERE NOT b.choice),0) no,bool_or(b.voter=$2) voted,v.expires_at>clock_timestamp() live FROM comptoir_company_votes v LEFT JOIN comptoir_company_ballots b ON b.proposal=v.id WHERE v.company=$1 GROUP BY v.id ORDER BY v.created_at DESC LIMIT 50",[c.id,p.id])})))
+ const position=await civilPresence(db,p.id)
+ const accessible=new Set(shops.filter(s=>nearby(s.world_id,position.world)).map(s=>s.id))
  const displayOffers=await rows(db,"SELECT l.shop,t.id,t.item_name,t.units,t.credits FROM comptoir_shop_offers l JOIN comptoir_shops s ON s.id=l.shop JOIN possession_trades t ON t.id=l.offer JOIN pro_players pr ON pr.id=s.owner JOIN possessions i ON i.id=t.item JOIN possession_model_versions m ON (m.model,m.version)=(i.model,i.model_version) WHERE s.active AND pr.published AND t.sender=s.owner AND t.visibility='publique' AND t.mode='vente' AND t.state='ouverte' AND t.expires_at>statement_timestamp() AND i.owner=s.owner AND i.status='active' AND i.identified AND m.legal_status='licite' AND m.transferable AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$1 AND b.contact=pr.account) OR (b.contact=$1 AND b.owner=pr.account)) ORDER BY t.item_name",[a.id])
- return {p,shop,shops,offers,companies:collective,contacts,worlds,credits,displayOffers}
+ return {p,shop,shops,offers,worlds,credits,position,displayOffers:displayOffers.filter(o=>accessible.has(o.shop))}
+}
+export async function businessDesk(db:Db,a:Actor){
+ requireThat(await businessOpen(db),'affaires-ferme','Les affaires commerciales sont fermées.')
+ const desk=await storefrontDesk(db,a),{p}=desk
+ const [companies,contacts]=await Promise.all([
+  rows(db,'SELECT c.*,m.shares,m.role,m.consent,m.capital FROM comptoir_companies c JOIN comptoir_company_members m ON m.company=c.id WHERE m.person=$1 ORDER BY c.created_at DESC',[p.id]),
+  rows<{id:string;name:string}>(db,"SELECT id,name FROM pro_players pr WHERE id<>$1 AND (published OR house=$2) AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE (b.owner=$3 AND b.contact=pr.account) OR (b.contact=$3 AND b.owner=pr.account)) ORDER BY name",[p.id,p.house,a.id]),
+ ])
+ const collective=await Promise.all(companies.map(async c=>({...c,id:String(c.id),founder:String(c.founder),name:String(c.name),statutes:String(c.statutes),state:String(c.state),revision:Number(c.revision),shares:Number(c.shares),role:String(c.role),consent:Boolean(c.consent),capital:Number(c.capital),roster:await members(db,c.id),balance:await available(db,companyWallet(c.id),'C'),votes:await rows(db,"SELECT v.*,coalesce(sum(b.shares) FILTER(WHERE b.choice),0) yes,coalesce(sum(b.shares) FILTER(WHERE NOT b.choice),0) no,bool_or(b.voter=$2) voted,v.expires_at>clock_timestamp() live FROM comptoir_company_votes v LEFT JOIN comptoir_company_ballots b ON b.proposal=v.id WHERE v.company=$1 GROUP BY v.id ORDER BY v.created_at DESC LIMIT 50",[c.id,p.id])})))
+ return {...desk,companies:collective,contacts}
 }
 export async function businessOverview(db:Db,a:Actor){
  await permit(db,a,'régie')

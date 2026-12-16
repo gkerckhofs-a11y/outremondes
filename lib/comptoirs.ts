@@ -1,3 +1,4 @@
+import {assignAddress,commercialMap,requireImperialPurchase} from './shop-location'
 import {randomUUID} from 'node:crypto'
 import {parseComptoirCart} from './comptoirs-cart-rules'
 import {audit,field,notify,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
@@ -84,6 +85,7 @@ async function purchase(db:Db,a:Actor,f:Fields){
  const prior=await one(db,'SELECT * FROM comptoir_v60_receipts WHERE id=$1',[id])
  if(prior){requireThat(prior.account===a.id&&prior.buyer===p.id&&prior.reference===number&&prior.revision===revision&&prior.version===version&&prior.quantity===quantity&&prior.unit_price===price,'comptoir-ref','Cette référence désigne un autre achat.');return}
  const {cycle}=await requireIndividualModule(db,'possessions')
+ await requireImperialPurchase(db,p.id,[number])
  const c=itemByNumber(number)!
  requireThat(!c.deferred&&!c.exceptional,'comptoir-objet','Ce bien ne peut pas être acheté librement.')
  const stock=await one(db,'SELECT * FROM comptoir_v60_refs WHERE number=$1 FOR UPDATE',[number])
@@ -120,6 +122,7 @@ async function purchaseCart(db:Db,a:Actor,f:Fields){
  const p=await participant(db,a)
  requireThat(person===p.id,'comptoir-personnage','Le personnage actif a changé. Rechargez la boutique.')
  const {cycle}=await requireIndividualModule(db,'possessions')
+ await requireImperialPurchase(db,p.id,lines.map(l=>l.number))
  const offers=[]
  for(const line of lines){
   const c=itemByNumber(line.number)
@@ -181,6 +184,7 @@ export async function comptoirAction(db:Db,a:Actor,f:Fields){
  if(f.operation==='acheter-panier')return purchaseCart(db,a,f)
  await requireOpen(db)
  switch(f.operation){
+ case 'adresse':return assignAddress(db,a,f)
  case 'importer':requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’import des modèles et plans.');return install(db,a)
  case 'stock':return setStock(db,a,f)
  case 'stock-fondateur':return stockFoundingShops(db,a,f)
@@ -206,7 +210,8 @@ export async function comptoirDesk(db:Db,a:Actor){
   one(db,'SELECT hp FROM nexus_vitals WHERE person=$1',[p.id])
  ])
  const production=comptoirProductionEnabled()&&await auraEnabled(db)
- return {p,offers:storefrontOffers(stock),catalogueReady:stock.length===comptoirCatalogue.length,credits,receipts,items,known:known.map(x=>String(x.recipe)),used:Number(used?.n??0),apothecary:!!apothecary,active:!!active,production,hp:Number(hp?.hp??3),health:nexusEnabled()&&await auraEnabled(db)}
+ const geography=await commercialMap(db,p.id)
+ return {p,geography,offers:storefrontOffers(stock).filter(o=>geography.canEnter(o.shop.id)),catalogueReady:stock.length===comptoirCatalogue.length,credits,receipts,items,known:known.map(x=>String(x.recipe)),used:Number(used?.n??0),apothecary:!!apothecary,active:!!active,production,hp:Number(hp?.hp??3),health:nexusEnabled()&&await auraEnabled(db)}
 }
 export async function comptoirOfficeDesk(db:Db,a:Actor){
  await requireOpen(db);await permit(db,a,'régie')

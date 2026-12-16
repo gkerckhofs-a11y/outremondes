@@ -186,6 +186,21 @@ test('Le marché affiche les ventes licites et crée une missive de reçu seulem
   assert.equal((await desk(other))?.publicOffers.some(({ id }) => id === offered.id), false)
 })
 
+test('Une offre en vitrine reste locale même depuis le marché général', async () => {
+  const {seller,buyer}=await players()
+  const item=await stock(seller.person,3,'Charte de navigation')
+  const listing={...sale(item.item,buyer.person),visibilite:'publique',destinataire:'',message:''}
+  await play(seller,listing)
+  const shop=randomUUID()
+  await pool().query("INSERT INTO comptoir_shops(id,owner,name,world) VALUES($1,$2,'Archives du Port','ronce')",[shop,seller.person])
+  await pool().query("INSERT INTO comptoir_shop_offers(offer,shop) VALUES($1,$2)",[listing.id,shop])
+  assert.equal((await desk(buyer))?.publicOffers.some(o=>o.id===listing.id),false)
+  await assert.rejects(play(buyer,{id:listing.id,operation:'accepter'}),{code:'commerce-distance'})
+  await pool().query("INSERT INTO civil_locations(person,initial_world,world) VALUES($1,'ronce','ronce')",[buyer.person])
+  assert.ok((await desk(buyer))?.publicOffers.some(o=>o.id===listing.id))
+  assert.equal(await play(buyer,{id:listing.id,operation:'accepter'}),'acceptée')
+})
+
 test('Une demande publique réserve la bourse de l’acheteur et rémunère le fournisseur de la quantité convenue', async () => {
   const { seller, buyer, other } = await players()
   const wanted = await stock(seller.person, 3, 'Atlas recherché')

@@ -52,3 +52,20 @@
 .comptoir-product>.button{margin-top:.65rem;width:100%}
 .comptoir-buy .button:disabled,.comptoir-cart .button:disabled,.comptoir-product .button:disabled,.comptoir-cart-notice .button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:600px){.comptoir-cart .comptoir-register li{align-items:flex-start;flex-direction:column}.comptoir-cart-actions{max-width:100%}.comptoir-product>.button{padding:.45rem;overflow-wrap:anywhere}}
+.shop-search.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));align-items:end;gap:.8rem;margin-block:1rem}
+.shop-search.form :is(label,input,select){min-width:0;width:100%;max-width:100%}
+.shop-position,.shop-links,.shop-address{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap}
+.shop-position{justify-content:space-between;padding:.8rem 1rem;background:#17283d;color:#fff4dc;border-left:4px solid #c29b5b}
+.shop-position a{color:#ffe0a6}
+.comptoir-shop-grid .directory-card{overflow-wrap:anywhere;gap:.55rem;border-top:3px solid #a68a55}
+.directory-card :is(h3,p){margin:0}
+.directory-card small{letter-spacing:.08em;text-transform:uppercase;color:#775324}
+.shop-address{margin-top:auto;border-top:1px solid #d5c6a9;padding:.7rem 0}
+.shop-address img{object-fit:contain}
+.shop-address div{min-width:0;flex:1}
+.shop-links{margin-top:.3rem}
+.shop-links a.button{background:#19385a;color:#fff6e2;padding:.7rem .85rem}
+.shop-monogram{display:grid;place-items:center;aspect-ratio:16/9;background:radial-gradient(ellipse,#344c63,#112234);color:#eacf93;font:3rem var(--serif);border:4px double #b4975e}
+.shop-filters summary{padding:.75rem 0;cursor:pointer;font-weight:600;color:#19385a;overflow-wrap:anywhere}
+.shop-proposal{background:#f6eedc;border-left:3px solid #977136;color:#17283d;padding:.9rem 1rem;margin-block:.8rem;overflow-wrap:anywhere}
+.shop-proposal p:last-child{margin-bottom:0;color:#465363}
