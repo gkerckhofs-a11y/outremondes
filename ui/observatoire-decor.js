@@ -225,7 +225,7 @@ export const decor = /* html */ `<svg width="0" height="0" style="position:absol
 </defs></svg>
 <header>
 <a class="brand" id="home"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/icon.svg#rose"/></svg><span class="signature"><span>Les Complaintes</span> <b>d’Outreciel</b></span></a>
-<nav id="atlas-nav" aria-label="Dans cette rubrique impériale"></nav>
+<nav id="atlas-nav" aria-label="Dans l’Atlas"></nav>
 <div class="tools"><button id="search" class="btn" aria-label="Rechercher un monde ou un système"><svg><use href="#i-search"/></svg><span id="toolsText">Rechercher</span></button><button id="help" class="circle" aria-label="Guide de l’Observatoire"><svg><use href="#i-info"/></svg></button></div>
 </header>
 <section id="viewport">
