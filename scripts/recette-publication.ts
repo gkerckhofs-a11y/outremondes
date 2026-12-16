@@ -17,6 +17,7 @@ export async function verifierFresque(page: Page, base: string) {
   await expect(image).toHaveCount(1)
   await expect(image).toHaveAttribute('src', '/art/chroniques/premier-pain-du-duc.webp')
   await imageChargee(image)
+  expect(await image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(1024)
 }
 
 async function verifierAtlas(page: Page, base: string, id: string, nom: string) {

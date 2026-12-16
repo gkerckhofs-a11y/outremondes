@@ -714,6 +714,7 @@ try {
   await p.screenshot({ path: dir + '/terminal.png', fullPage: true })
   await p.goto(base + '/personnage')
   await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  await p.waitForURL('**/personnages/*', { waitUntil: 'load' })
   expect(await p.content()).not.toMatch(
     /Rumeur privée|Identité personnelle de recette|Pronom privé de recette/,
   )
@@ -741,6 +742,7 @@ try {
   await claim.getByRole('button', { name: 'Reconnaître cette admission' }).click()
   await p.goto(base + '/personnage')
   await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  await p.waitForURL('**/personnages/*', { waitUntil: 'load' })
   await expect(p.getByText(/Droit de port reconnu pour la lame/)).toBeVisible()
   expect(await p.content()).not.toContain('Déposition confidentielle sur Ariane')
   success(

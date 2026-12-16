@@ -1,553 +1,553 @@
 {
   "scenes": {
     "premier-pain-du-duc": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À Meros, le duc rompt la miche devant la convoyeuse qui recevra le premier morceau."
     },
     "releve-du-seuil": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À la porte de Veyr, une officière présente la personne qui prendra la relève de la délégation."
     },
     "chaise-du-temoin": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À la table d’Halys, on tire une troisième chaise pour le témoin."
     },
     "coupe-des-deux-voix": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À Astréa, une interlocutrice fait passer la coupe vide sous le regard de la médiatrice."
     },
     "main-de-l-ouvrage": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À Kareth, une artisane explique le mécanisme qu’elle a fabriqué devant les invités de la cour."
     },
     "carte-de-l-arrivant": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À Orvane, l’hôte tourne la carte des étoiles vers une personne qui vient d’arriver."
     },
     "ardan-le-concordant": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Ardan Ier reçoit les représentants des Maisons venus faire reconnaître leurs serments."
     },
     "serena-la-main-ouverte": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Séréna Ire reçoit un accord de transit au port."
     },
     "maurel-le-gardien": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Maurel Ier rencontre les gardes chargés de la protection du passage."
     },
     "yselle-la-nourriciere": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Yselle Ire se tient parmi les réserves de grain et les gens qui les gèrent."
     },
     "elian-le-pelerin": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Élian Ier accueille des pèlerins auprès des archives d’un sanctuaire."
     },
     "maurel-des-vigies": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Maurel II examine les défenses d’un passage avec ses interlocuteurs."
     },
     "liora-la-cartographe": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Liora Ire étudie les routes stellaires et les relevés des arches."
     },
     "odran-abdique": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Odran Ier dépose sa couronne devant les délégations."
     },
     "yselle-restauratrice": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Yselle II supervise la reconstitution des réserves après la réouverture des échanges."
     },
     "cassian-des-comptes": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Cassian Ier examine les comptes dans une salle de négoce."
     },
     "maurel-et-la-charte": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Maurel III devant la Charte que lui présentent les représentants des barons et des guildes."
     },
     "elian-le-juriste": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Élian II écoute les représentants des deux chambres."
     },
     "liora-l-erudite": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Liora II examine une relique avec un gardien."
     },
     "severin-le-devot": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Séverin Ier écoute des gardiens du Reliquaire dans un sanctuaire."
     },
     "ardan-des-trois-voix": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Ardan II rencontre des représentants des traditions religieuses."
     },
     "yselle-reconciliatrice": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Yselle III réunit à sa table des familles divisées par la guerre."
     },
     "sevran-le-confident": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Sévran Ier renonce à la couronne sous le regard d’un proche."
     },
     "cassian-retablisseur": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Cassian II examine les engagements commerciaux dont la validité est discutée."
     },
     "liora-aux-archives": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Liora III fait comparer des documents scientifiques et religieux."
     },
     "ardan-le-decouvreur": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Ardan III assiste au départ d’une expédition vers une Porte des confins."
     },
     "maurel-des-confins": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Maurel IV discute de la surveillance des routes à un poste de la frontière."
     },
     "yselle-tisserande": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Yselle IV réunit les parties autour d’un relevé des domaines à approvisionner."
     },
     "serena-des-contrats": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Séréna II réunit des partenaires pour discuter d’une concession."
     },
     "elian-pacificateur": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Élian III écoute les délégations reçues à Solance."
     },
     "aube-eternelle": {
-      "width": 764,
-      "height": 252,
+      "width": 2184,
+      "height": 720,
       "alt": "La lumière blanche et ambrée de l’Aube éternelle éclaire un inventaire."
     },
     "veille-de-meros": {
-      "width": 764,
-      "height": 252,
+      "width": 2184,
+      "height": 720,
       "alt": "Près du convoi, une chevalière tient la Veille de Meros à la lumière bleu pâle."
     },
     "derniere-parole": {
-      "width": 764,
-      "height": 252,
+      "width": 2182,
+      "height": 721,
       "alt": "La Dernière Parole éclaire de sa lueur argentée la transmission d’un serment."
     },
     "lampe-des-cendres": {
-      "width": 764,
-      "height": 252,
+      "width": 2183,
+      "height": 720,
       "alt": "La lumière dorée de la Lampe des Cendres se détache à l’entrée du refuge."
     },
     "etoile-des-profondeurs": {
-      "width": 764,
-      "height": 252,
+      "width": 2184,
+      "height": 720,
       "alt": "L’Étoile des Profondeurs éclaire de vert les relevés des chercheurs."
     },
     "serment-du-guet": {
-      "width": 764,
-      "height": 252,
+      "width": 2184,
+      "height": 720,
       "alt": "La lumière rouge orangé du Serment du Guet brille près d’un poste fortifié."
     },
     "sept-silences": {
-      "width": 764,
-      "height": 252,
+      "width": 2184,
+      "height": 720,
       "alt": "Une lueur violette tombe sur la poignée sombre des Sept Silences."
     },
     "oree-des-mondes": {
-      "width": 764,
-      "height": 252,
+      "width": 2184,
+      "height": 720,
       "alt": "L’Orée des mondes éclaire de blanc bleuté le seuil d’un observatoire."
     },
     "naera-au-grenier": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Naëra veille à la distribution des réserves du grenier."
     },
     "eren-en-chemin": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Éren fait halte auprès d’une personne rencontrée en chemin."
     },
     "ilyr-sous-l-arche": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 885,
       "alt": "Ilyr confronte ses relevés aux traces laissées sur une arche."
     },
     "les-trois-lampes": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Des mains de plusieurs traditions allument trois lampes dans le sanctuaire."
     },
     "echantillon-de-nacre": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Un échantillon de Nacre noire renvoie une lumière irisée sous le regard des savants."
     },
     "la-complainte": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Plusieurs générations écoutent le récit chanté d’un événement disputé."
     },
     "scrutin-des-electeurs": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Un électeur dépose son bulletin dans l’urne devant les témoins."
     },
     "assiette-du-tribut": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Au bureau de l’Argentier, les comptes sont rapprochés des relevés des récoltes."
     },
     "audience-des-sceaux": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "La cour entend une requête en audience publique."
     },
     "assemblee-des-metiers": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Les gens de métier débattent dans la Chambre des Guildes."
     },
     "publication-de-la-loi": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Un héraut présente l’acte scellé aux habitants rassemblés."
     },
     "examen-des-actes": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Deux versions d’un acte sont examinées à la table des archives."
     },
     "medecin-en-visite": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Un médecin reçoit un voyageur dans une infirmerie orbitale."
     },
     "atelier-du-compagnon": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Le maître et son apprenti travaillent ensemble sur le même ouvrage."
     },
     "derriere-le-rideau": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Artistes et techniciens préparent la lumière d’un spectacle."
     },
     "financement-du-convoi": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 885,
       "alt": "Autour d’une cargaison, les partenaires discutent des conditions de son financement."
     },
     "instrument-de-terrain": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Une exploratrice et un cartographe examinent un instrument de terrain."
     },
     "entretien-en-galerie": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Deux interlocuteurs s’entretiennent à l’écart du passage dans une galerie de cour."
     },
     "retrait-du-sceau": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Un officier retire le sceau d’un acte devant son ancien titulaire."
     },
     "accord-de-reparation": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Deux parties échangent un acte de réconciliation."
     },
     "retrait-du-juge": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Un magistrat passe le dossier à un autre juge devant l’audience."
     },
     "preuve-sous-sceau": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Un témoin présente à l’audience un document dont le sceau a été brisé."
     },
     "depot-de-plainte": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Au greffe, une personne remet sa requête."
     },
     "retour-de-l-insigne": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Le héraut restitue son insigne à une personne réhabilitée."
     },
     "siege-de-la-regence": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Au pied du trône vacant, la régence reçoit une dépêche scellée."
     },
     "navette-des-chambres": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Les émissaires des deux chambres se croisent avec leurs actes."
     },
     "publicite-du-scrutin": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Un greffier affiche le résultat d’un vote devant les habitants."
     },
     "serment-du-vassal": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Une allégeance est prononcée sur la bannière de la Maison."
     },
     "titre-du-fief": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "La charte planétaire est remise devant une carte en relief du fief."
     },
     "secours-des-chambres": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 885,
       "alt": "La chambre délibère sur le secours à accorder tandis qu’un convoi se prépare."
     },
     "arches-des-anciens": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Deux anneaux se détachent devant un ciel étoilé au-delà de la baie."
     },
     "escale-du-courrier": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Au quai, des passagers et leurs bagages attendent le départ du navire."
     },
     "porte-en-sommeil": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1023,
       "alt": "Un équipage de reconnaissance approche une arche silencieuse."
     },
     "manifeste-du-port": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Le manifeste d’une cargaison est vérifié sur le quai."
     },
     "bord-de-la-carte": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Un explorateur s’arrête au bord encore blanc d’une carte stellaire."
     },
     "releve-des-routes": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Des cartographes confrontent leurs itinéraires dans l’observatoire."
     },
     "service-de-l-ecuyer": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Avant le départ, un écuyer ajuste la tenue de la chevalerie."
     },
     "hospitalite-des-veilleurs": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Un chevalier de passage est accueilli dans un refuge."
     },
     "calice-du-seuil": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Le Calice est porté sous la garde du chapitre."
     },
     "registre-de-la-lame": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Le gardien consigne la transmission d’une lame sacrée."
     },
     "trois-fidelites": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Une lame au fourreau repose entre les parties qui demandent fidélité au chevalier."
     },
     "derniere-veille": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "À l’aube, la garde veille près d’un reliquaire et d’un siège vide."
     },
     "arbres-et-temoins": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Un chroniqueur et ses témoins examinent plusieurs versions d’un arbre de famille."
     },
     "annonce-du-heraut": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Un héraut se tourne vers la cour pour annoncer une arrivée."
     },
     "carte-de-visite": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Une carte personnelle est présentée à deux mains au seuil d’un salon."
     },
     "complainte-au-salon": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 885,
       "alt": "Un petit cercle écoute une complainte au salon."
     },
     "ouvrage-de-maitrise": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Un artisan montre un instrument à ses pairs."
     },
     "registre-a-ouvrir": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Deux familles disposent leurs rubans au-dessus d’une page de registre encore blanche."
     },
     "atelier-de-l-isolement": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Dans un atelier isolé, des villageois remettent un mécanisme en état."
     },
     "part-du-grenier": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Au grenier, le grain est partagé avec le voisinage."
     },
     "hospitalite-du-chemin": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Un voyageur écoute son hôte à la lumière d’une lanterne."
     },
     "veille-du-souvenir": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Une lampe éclaire deux personnes qui veillent sur un livre de mémoire."
     },
     "lampe-du-pelerin": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Un pèlerin approche sa lampe de celles du sanctuaire."
     },
     "ecole-du-seuil": {
-      "width": 508,
-      "height": 508,
+      "width": 1254,
+      "height": 1254,
       "alt": "Un maître montre à ses élèves le relevé d’une arche ancienne."
     },
     "bal-des-moissons": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "À Meros, les invités se rejoignent dans une danse sous les gerbes."
     },
     "bal-des-bannieres": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Les délégations de Veyr font leur entrée sous les bannières rouges et argent."
     },
     "bal-des-lanternes": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "À Halys, des invités consultent leur carnet de bal à la lumière des lanternes."
     },
     "bal-des-deux-astres": {
-      "width": 623,
-      "height": 414,
+      "width": 1538,
+      "height": 1022,
       "alt": "Sous les couleurs d’Aelys, les invités écoutent une lecture entre deux danses."
     },
     "bal-des-inventeurs": {
-      "width": 623,
-      "height": 414,
+      "width": 1537,
+      "height": 1023,
       "alt": "Au bal de Kareth, on se penche sur les maquettes exposées."
     },
     "bal-des-horizons": {
-      "width": 623,
-      "height": 414,
+      "width": 1539,
+      "height": 1022,
       "alt": "Sur la terrasse d’Orvane, des voyageurs sont présentés aux explorateurs."
     },
     "confier-la-garde": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 885,
       "alt": "Dans le sanctuaire, une gardienne confie la clef du dépôt devant témoin."
     },
     "querelle-des-gardes": {
-      "width": 720,
-      "height": 358,
+      "width": 1774,
+      "height": 887,
       "alt": "Deux gardiens débattent devant les réserves du grenier."
     },
     "veille-du-silence": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Un pèlerin solitaire écoute le vent au seuil d’une cour."
     },
     "accueil-du-voyageur": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 885,
       "alt": "Un hôte offre de l’eau au voyageur à sa table."
     },
     "releve-de-l-apprenti": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Un novice reporte les marques de l’arche dans son carnet sous le regard du gardien."
     },
     "discussion-des-ecoles": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Des érudits confrontent leurs textes au sanctuaire des trois lampes."
     },
     "nouvelle-banniere": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Une communauté reçoit sa bannière devant le hall encore inachevé."
     },
     "premier-etablissement": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Le premier chargement de poutres arrive au débarcadère de l’établissement."
     },
     "conseil-de-maison": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Les conseillers écoutent un membre de la Maison qui prend la parole."
     },
     "place-de-la-convoyeuse": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "La duchesse présente une chaise à la convoyeuse à la table du duc."
     },
     "apprentissage-au-chapitre": {
-      "width": 720,
-      "height": 358,
+      "width": 1779,
+      "height": 884,
       "alt": "Au chapitre, une personne écuyère s’exerce sous le regard de son maître."
     },
     "depot-des-insignes": {
-      "width": 720,
-      "height": 358,
+      "width": 1778,
+      "height": 884,
       "alt": "Les insignes du service et la lame au fourreau sont déposés devant le greffe."
     }
   },
