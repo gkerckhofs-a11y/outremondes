@@ -263,11 +263,12 @@ export async function Recruiting({ a }: { a: Actor }) {
               <p>
                 {x.name} · {x.state}
               </p>
+              <p>Votre accord rattache directement le candidat à la Maison. Les mandats sont disponibles dès l’activation de sa fiche.</p>
               <p>{x.message}</p>
               <Form action="candidature" back="/recrutement" values={{ id: x.id }}>
                 <Area label="Réponse au candidat" name="message" />
                 <div className="actions">
-                  <Btn choice="proposée">Proposer une place</Btn>
+                  <Btn choice="accepter">Accepter et intégrer à la Maison</Btn>
                   <Btn quiet choice="précision">
                     Demander une précision
                   </Btn>
