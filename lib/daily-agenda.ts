@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from './house-mandates'
 import { rows, type Db } from './db'
 import { eventUrl } from './encounter-formats'
 
@@ -32,13 +33,13 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
     ),
     rows(
       db,
-      `SELECT x.id,h.name FROM applications x JOIN houses h ON h.id=x.house JOIN mandates m
+      `SELECT x.id,h.name FROM applications x JOIN houses h ON h.id=x.house JOIN ${effectiveMandatesSql} m
       ON m.scope=h.id AND m.role='recruter' AND m.account=$1 WHERE x.state='envoyée' ORDER BY x.created_at`,
       [account],
     ),
     rows(
       db,
-      `SELECT h.id,h.name FROM homages t JOIN houses h ON h.id=t.house AND h.overlord=t.overlord JOIN mandates m
+      `SELECT h.id,h.name FROM homages t JOIN houses h ON h.id=t.house AND h.overlord=t.overlord JOIN ${effectiveMandatesSql} m
       ON m.scope=t.overlord AND m.role='hommage' AND m.account=$1 WHERE t.decision='proposé'
       AND h.state IN ('projet','soumis','correction','refusé') AND t.version=(SELECT max(v.version) FROM homages v WHERE v.house=h.id)`,
       [account],
@@ -47,7 +48,7 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
       AND ($2=t.sponsor_house OR (t.dispatched_at IS NOT NULL AND $2 IN(t.first_house,t.second_house)))
       AND NOT EXISTS(SELECT FROM political_polls p WHERE p.document=t.id AND p.constituency=$2)
       AND (EXISTS(SELECT FROM titles s JOIN people p ON p.id=s.person WHERE p.account=$1 AND s.house=$2 AND s.ended_at IS NULL)
-        OR EXISTS(SELECT FROM mandates WHERE account=$1 AND scope=$2 AND role='conseiller'))`,[account,house]),
+        OR EXISTS(SELECT FROM ${effectiveMandatesSql} rights WHERE account=$1 AND scope=$2 AND role='conseiller'))`,[account,house]),
   ])
   const actions: DailyItem[] = [],
     agenda: DailyItem[] = []

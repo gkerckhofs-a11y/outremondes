@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from './house-mandates'
 import { randomUUID } from 'node:crypto'
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, economyTest, latestCycle, openForOrders } from './economy-ledger'
@@ -97,7 +98,7 @@ async function notifyReviewers(db:Db,d:Draft){
   WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended AND a.kind<>'npc'
   AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions x WHERE x.person=p.id)
   AND (EXISTS(SELECT 1 FROM titles t WHERE t.house=p.house AND t.person=p.id AND t.ended_at IS NULL)
-    OR EXISTS(SELECT 1 FROM mandates m WHERE m.account=p.account AND m.scope=p.house AND m.role=$2))`,[d.house,d.kind==='alliance'?'conseiller':'intendance'])
+    OR EXISTS(SELECT 1 FROM ${effectiveMandatesSql} m WHERE m.account=p.account AND m.scope=p.house AND m.role=$2))`,[d.house,d.kind==='alliance'?'conseiller':'intendance'])
  for(const p of recipients)if(p.account!==d.author_account)await db.query('INSERT INTO notifications(account,body) VALUES($1,$2)',[p.account,d.kind==='alliance'?'Un projet de traité attend votre examen dans Ma Maison → Conseil → Diplomatie.':'Un projet attend votre décision dans Ma Maison → Intendance → Actes à signer.'])
 }
 async function notifyAuthor(db:Db,d:Draft,message:string){

@@ -2,11 +2,8 @@ import { opening } from './prelaunch'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
 export type LaunchMode = 'legacy'|'fondateurs'|'public'
-export const foundingHouses = ['aelys','varkhan','sereim','valdrenn','kryos','ordan'] as const
-export const foundingRefs = ['AE2','VA1','SE1','VL1','KR1','OR1'] as const
-export const foundingHouse = (id:string) => (foundingHouses as readonly string[]).includes(id)
-export const localMandates = ['recruter','hommage','conseiller','intendance','héraut'] as const
-export const houseAdministrationMandate = 'administration-maison'
+export { foundingHouses, foundingRefs, foundingHouse, localMandates, houseAdministrationMandate, activeHouseMemberSql } from './house-mandates'
+import { foundingHouses, foundingRefs, foundingHouse, localMandates, houseAdministrationMandate, activeHouseMemberSql } from './house-mandates'
 export const launchMode = async (db:Db):Promise<LaunchMode> =>
   (await one<{mode:LaunchMode}>(db,'SELECT mode FROM launch_v54 WHERE singleton'))?.mode ?? 'legacy'
 export const launchEnabled = async (db:Db) => (await launchMode(db)) !== 'legacy'
@@ -19,12 +16,6 @@ export async function houseLeader(db:Db, actor:Actor, house?:string) {
     AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended AND a.kind<>'npc'
     AND h.state IN ('historique','reconnu')`,[actor.id,house??null])
 }
-export const activeHouseMemberSql = `SELECT 1 FROM accounts a JOIN seats s ON s.account=a.id
-  JOIN people p ON p.account=a.id AND p.house=s.house JOIN houses h ON h.id=s.house
-  WHERE a.id=$1 AND s.house=$2 AND a.verified AND NOT a.suspended AND a.kind<>'npc'
-  AND s.state='actif' AND p.state='actif' AND h.state IN ('historique','reconnu')
-  AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=p.id)`
-
 export async function houseAdministrator(db:Db,actor:Actor,house:string) {
   return await allowed(db,actor,houseAdministrationMandate,house) && Boolean(await one(db,activeHouseMemberSql,[actor.id,house]))
 }

@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from './house-mandates'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { imperialOffices, imperialRecipe } from './imperial-appointments'
 import { councilHref } from './palace-routes'
@@ -193,7 +194,7 @@ export async function imperialCommissionAction(db: Db, actor: Actor, f: Fields, 
         'Mandat de représentation administrative. Le Conseil de la Maison peut en demander le réexamen.'].join('\n')
       const recipients=await rows<{ recipient:string }>(db,`INSERT INTO political_messages(id,author,recipient,title,body)
         SELECT gen_random_uuid(),$1,m.account,'Affectation d’un Commissaire impérial',$3 FROM (${memberSql}) m
-        WHERE (m.house=$2 AND (m.lord OR EXISTS(SELECT 1 FROM mandates s WHERE s.account=m.account
+        WHERE (m.house=$2 AND (m.lord OR EXISTS(SELECT 1 FROM ${effectiveMandatesSql} s WHERE s.account=m.account
           AND s.scope=$2 AND s.role='conseiller'))) OR m.person=$4
         RETURNING recipient`,[actor.id,dossier.house,notice,dossier.candidate])
       for(const row of recipients) await notify(db,row.recipient,'Une missive officielle de la Chancellerie vous attend.')

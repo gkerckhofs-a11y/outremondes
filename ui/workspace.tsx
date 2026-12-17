@@ -1,3 +1,5 @@
+import { effectiveMandatesSql } from '../lib/house-mandates'
+import { RecruitmentCasting } from './casting-reservations'
 import { businessEnabled,businessPath } from '../lib/comptoirs-business-rules'
 import { canRecruitHouse } from '../lib/recruit'
 import { characterHref } from '../lib/character-routes'
@@ -223,11 +225,12 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
       </nav>
     </>
 }
+
 export async function Recruiting({ a }: { a: Actor }) {
   const db = pool(),
     role = await rows(
       db,
-      "SELECT m.role,h.id,h.name FROM mandates m JOIN houses h ON h.id=m.scope WHERE account=$1 AND role IN ('recruter','hommage','administration-maison') ORDER BY h.name",
+      `SELECT m.role,h.id,h.name FROM ${effectiveMandatesSql} m JOIN houses h ON h.id=m.scope WHERE account=$1 AND role IN ('recruter','hommage','administration-maison') ORDER BY h.name`,
       [a.id],
     )
   const projects = await rows(
@@ -246,11 +249,12 @@ export async function Recruiting({ a }: { a: Actor }) {
   )
   const acts = await rows(
     db,
-    `SELECT h.name,t.* FROM homages t JOIN houses h ON h.id=t.house AND h.overlord=t.overlord JOIN mandates m ON m.scope=t.overlord AND m.role='hommage' AND m.account=$1 WHERE t.decision='proposé' AND h.state IN ('projet','soumis','correction','refusé') AND t.version=(SELECT max(u.version) FROM homages u WHERE u.house=t.house)`,
+    `SELECT h.name,t.* FROM homages t JOIN houses h ON h.id=t.house AND h.overlord=t.overlord JOIN ${effectiveMandatesSql} m ON m.scope=t.overlord AND m.role='hommage' AND m.account=$1 WHERE t.decision='proposé' AND h.state IN ('projet','soumis','correction','refusé') AND t.version=(SELECT max(u.version) FROM homages u WHERE u.house=t.house)`,
     [a.id],
   )
   return (
     <Page title="Les mandats de ma Maison">
+      {[...recruiters.keys()].map(house=><RecruitmentCasting key={house} a={a} house={house} showHelp/>)}
       <div className="cols">
         <Panel title="Candidatures">
           {!apps.length && <Empty>Aucune candidature en attente.</Empty>}

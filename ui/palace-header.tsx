@@ -33,6 +33,6 @@ export function PalaceHeader({player,tab,path,query}:{player:PlayerContext;tab:s
     {tab==='conseil' && <PalaceNavigation level={3} label="Salles du Conseil" current={room} items={councilRooms.map(([id,label])=>({id,label,href:councilHref(id)}))}/>}
     {tab==='intendance' && <PalaceNavigation level={3} label="Dans l’intendance" current={stewardshipRoom(path,query)} items={stewardshipRooms.filter(([id])=>player.pilot||['synthese','tresorerie','journal'].includes(id)).map(([id,label,href])=>({id,label,href}))}/>}
     {tab==='domaines' && <PalaceNavigation level={3} label="Domaines de la Maison" current={domainRoom(query)} items={domainRooms.map(([id,label,href])=>({id,label,href}))}/>}
-    {tab==='compagnons' && <PalaceNavigation level={3} label="Administration de la Maison" current={administrationRoom(path,query)} items={administrationRooms.filter(([id])=>id!=='casting'||player.palaceCasting||query.get('salon')==='casting').map(([id,label])=>({id,label,href:administrationHref(id)}))}/>}
+    {tab==='compagnons' && <PalaceNavigation level={3} label="Administration de la Maison" current={administrationRoom(path,query)} items={administrationRooms.map(([id,label])=>({id,label,href:administrationHref(id)}))}/>}
   </section>
 }

@@ -1,3 +1,5 @@
+import { foundingHouse } from '../lib/feudal-v54'
+import { administrationHref } from '../lib/palace-routes'
 import { notFound } from 'next/navigation'
 import { canonicalRoles } from '../lib/dynasty-assignment'
 import { canManageHouseCasting, castingOfficeKind, pendingCanonicalInvitation } from '../lib/casting-reservations'
@@ -92,10 +94,22 @@ export async function CastingReservations({roles,back,house,crown=false,selected
   </Panel>
 }
 
+export async function RecruitmentCasting({a,house,showHelp=false}:{a:Actor;house:string;showHelp?:boolean}) {
+  if(!foundingHouse(house)) return null
+  const access=await canManageHouseCasting(pool(),a,house)
+  if(!access && !showHelp) return null
+  return <Panel title="Casting des personnages canoniques">
+    {access ? <>
+      <p>Choisissez un rôle de la Maison pour inviter la personne qui l’incarnera ou suivre une réservation.</p>
+      <a className="button" href={houseCastingPath}>Inviter un personnage canonique</a>
+    </> : <p>Pour inviter un joueur à reprendre un personnage canonique, contactez la Régie. Elle peut accorder le mandat « Casting de la Maison » à un membre actif. Les administrateurs de la Maison disposent aussi de cet accès.</p>}
+  </Panel>
+}
+
 export async function HouseCasting({a,house,selectedRole}:{a:Actor;house:string;selectedRole?:string}) {
   if(!await canManageHouseCasting(pool(),a,house)) notFound()
   return <Page title="Casting de la Maison" kicker="Administration">
-    <p><a href="/jeu/ma-maison?onglet=compagnons">Retour à l’administration</a></p>
+    <p><a href={administrationHref('recrutement')}>Retour au recrutement</a></p>
     <CastingReservations roles={await canonicalRoles(pool(),house)} house={house} back={houseCastingPath} selectedRole={selectedRole}/>
   </Page>
 }

@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from '../lib/house-mandates'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { publicPeople } from '../lib/community'
 import { Area, Btn, Form, Input, Page, Panel, Select, Empty } from './shared'
@@ -8,7 +9,7 @@ export async function Registry({ a }: { a: Actor }) {
     me = await one(db, 'SELECT id,house FROM people WHERE account=$1', [a.id])
   const houses = await rows(
     db,
-    `SELECT h.id,h.name,EXISTS(SELECT FROM mandates m WHERE m.scope=h.id AND m.role='héraut' AND m.account=$1) herald FROM houses h WHERE EXISTS(SELECT FROM genealogy_delegates d WHERE d.house=h.id AND d.account=$1)`,
+    `SELECT h.id,h.name,EXISTS(SELECT FROM ${effectiveMandatesSql} m WHERE m.scope=h.id AND m.role='héraut' AND m.account=$1) herald FROM houses h WHERE EXISTS(SELECT FROM genealogy_delegates d WHERE d.house=h.id AND d.account=$1)`,
     [a.id],
   )
   const scopes = houses.map((h) => h.id)

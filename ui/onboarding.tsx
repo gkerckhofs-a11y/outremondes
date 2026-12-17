@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from '../lib/house-mandates'
 import { opening } from '../lib/prelaunch'
 import { launchMode } from '../lib/feudal-v54'
 import { castingOfficeKind } from '../lib/casting-reservations'
@@ -53,7 +54,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     'SELECT x.*,h.name FROM applications x JOIN houses h ON h.id=x.house WHERE x.account=$1 ORDER BY x.created_at DESC',
     [a.id],
   )
-  const access = await rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id])
+  const access = await rows(db, `SELECT role,scope FROM ${effectiveMandatesSql} rights WHERE account=$1`, [a.id])
   const unread = await one(
     db,
     'SELECT count(*)::int AS n FROM notifications WHERE account=$1 AND NOT seen',
