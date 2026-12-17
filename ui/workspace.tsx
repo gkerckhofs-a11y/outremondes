@@ -63,6 +63,7 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
             n.map((x) => (
               <div className="article" key={x.id}>
                 <p>{x.body}</p>
+                {x.body.startsWith('Premiers pas à la tête de votre Maison ·') && <p><a className="button" href="/jeu/ma-maison#guide-baron">Ouvrir le guide du baron et de la baronne</a></p>}
                 {x.dossier && <a href={'/jeu/politique?vue=conseil&dossier='+x.dossier}>Consulter le dossier du Conseil</a>}
                 {x.body==='Une missive vous attend dans les Correspondances.' && <p><a href="/jeu/correspondances">Ouvrir les missives reçues</a></p>}
                 {x.body==='Un carton vous attend dans la Saison mondaine.' && <p><a href="/jeu/politique?vue=saison">Consulter mes invitations</a></p>}

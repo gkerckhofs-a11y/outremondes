@@ -15,9 +15,18 @@ export const inheritedHouseMandates = [...localMandates,'fiscalité','lettre-de-
 
 // Les mandats hérités ne sont jamais enregistrés. La révocation prend effet à la prochaine lecture.
 export const effectiveMandatesSql = `(
-  SELECT account,role,scope FROM mandates
+  WITH sources AS (
+    SELECT account,role,scope FROM mandates
+    UNION ALL
+    SELECT titled.account,'administration-maison',h.id
+    FROM houses h JOIN titles t ON t.house=h.id AND t.ended_at IS NULL
+    JOIN people titled ON titled.id=t.person AND titled.house=h.id AND titled.account=h.founder
+    WHERE h.state='reconnu' AND titled.state='actif'
+      AND EXISTS(${activeHouseMemberSql.replace('$1','titled.account').replace('$2','titled.house')})
+  )
+  SELECT account,role,scope FROM sources
   UNION
-  SELECT adm.account, inherited.role, adm.scope FROM mandates adm
+  SELECT adm.account, inherited.role, adm.scope FROM sources adm
   CROSS JOIN unnest(ARRAY['${inheritedHouseMandates.join("','")}']) inherited(role)
   WHERE adm.role='administration-maison'
     AND (inherited.role<>'casting-maison' OR adm.scope IN ('${foundingHouses.join("','")}'))

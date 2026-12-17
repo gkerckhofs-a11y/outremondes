@@ -77,7 +77,7 @@ export type Actor = { id: string; elevated: boolean }
 export async function allowed(db: Db, actor: Actor, role: string, scope = '') {
   if (['régie', 'support', 'modération', 'comptes', 'canon', 'finance', 'assistance-achats', 'catalogue-marchand'].includes(role) && !actor.elevated)
     return false
-  const source = scope && (inheritedHouseMandates as readonly string[]).includes(role)
+  const source = scope && (role==='administration-maison' || (inheritedHouseMandates as readonly string[]).includes(role))
     ? effectiveMandatesSql : 'mandates'
   return !!(await one(db, `SELECT 1 FROM ${source} rights WHERE account=$1 AND role=$2 AND scope=$3`, [
     actor.id,
