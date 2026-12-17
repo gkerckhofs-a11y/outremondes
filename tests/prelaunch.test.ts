@@ -3,14 +3,18 @@ import assert from 'node:assert/strict'
 import {startCluster,closeTestPool} from './cluster'
 import {pool,transaction,one} from '../lib/db'
 import {migrate} from '../lib/setup'
-import {register} from '../lib/auth'
+import {mkdtemp,readdir,readFile,rm} from 'node:fs/promises'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {register,consume} from '../lib/auth'
 import {opening,setOpening} from '../lib/prelaunch'
 import {foundation} from '../lib/recruit'
 import {admissionHouse} from '../lib/feudal-v54'
 
 test('Prélancement : fondation vassale, consentement et pauses indépendantes',async()=>{
  const instance=await startCluster()
- Object.assign(process.env,{DATABASE_URL:instance.url,CAMPAIGN_KIND:'test',MAIL_MODE:'file'})
+ const dir=await mkdtemp(join(tmpdir(),'prelaunch-'))
+ Object.assign(process.env,{OUTREMONDES_LOCAL_DIR:dir,DATABASE_URL:instance.url,CAMPAIGN_KIND:'test',MAIL_MODE:'file'})
  const db=pool()
  try{
   await migrate()
@@ -25,6 +29,18 @@ test('Prélancement : fondation vassale, consentement et pauses indépendantes',
   await config('oui','oui')
   const form={pseudonyme:'Joueur',email:'nouveau@example.test',password:'Mot de passe fictif suffisamment long',conditions:'oui'}
   await assert.rejects(register(form),{code:'discretion'})
+  const accepted={...form,discretion:'oui'}
+  await register(accepted)
+  await register(accepted)
+  const inbox=join(dir,'courrier'),files=await readdir(inbox)
+  assert.equal(files.length,1)
+  const mail=JSON.parse(await readFile(join(inbox,files[0]),'utf8'))
+  assert.equal(mail.to,form.email)
+  assert.ok(mail.body.endsWith('Bienvenue dans l\'Imperium.\n\nGuillaume'))
+  assert.match(mail.html,/Évitons encore les publications/)
+  const link=mail.body.split('\n')[1]
+  assert.ok(mail.html.includes(link))
+  await consume({jeton:new URL(link).searchParams.get('jeton')!},'verification')
   const h=await create(founder)
   await config('oui','non')
   await assert.rejects(create(other),{code:'campagne'})
@@ -34,5 +50,5 @@ test('Prélancement : fondation vassale, consentement et pauses indépendantes',
   await assert.rejects(register({...form,discretion:'oui'}),{code:'inscriptions'})
   await create(other)
   assert.equal((await one(db,'SELECT house FROM seats WHERE account=$1',[founder.id]))?.house,h)
- }finally{await closeTestPool(db);await instance.stop()}
+ }finally{await closeTestPool(db);await instance.stop();await rm(dir,{recursive:true,force:true})}
 })
