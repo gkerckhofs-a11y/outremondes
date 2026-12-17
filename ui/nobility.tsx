@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from '../lib/house-mandates'
 import { rankLabel } from '../lib/identity'
 import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { books } from '../lib/catalogue'
@@ -145,7 +146,7 @@ export async function NobilityDesk({ a }: { a: Actor }) {
   const db = pool(),
     staff = await allowed(db, a, 'régie')
   const scopes = (
-    await rows(db, "SELECT scope FROM mandates WHERE account=$1 AND role='héraut'", [a.id])
+    await rows(db, `SELECT scope FROM ${effectiveMandatesSql} rights WHERE account=$1 AND role='héraut'`, [a.id])
   ).map((x) => x.scope)
   if (!staff && !scopes.length) notFound()
   const queue = await rows(

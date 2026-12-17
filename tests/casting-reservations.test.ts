@@ -7,8 +7,8 @@ import { join } from 'node:path'
 import { consume, digest, login, register } from '../lib/auth'
 import { pendingCanonicalInvitation, houseCastingMandate } from '../lib/casting-reservations'
 import { assignCanonicalPlayer, canonicalInvitationAction } from '../lib/dynasty-assignment'
-import { one, pool, transaction, type Actor, type Fields } from '../lib/db'
-import { houseAdministrationMandate, houseAdministrator } from '../lib/feudal-v54'
+import { allowed, one, pool, transaction, type Actor, type Fields } from '../lib/db'
+import { localMandates, houseAdministrationMandate, houseAdministrator } from '../lib/feudal-v54'
 import { houseAdminAction } from '../lib/house-admin-v54'
 import { canRecruitHouse, invite, redeem } from '../lib/recruit'
 import { registeredAccountAction } from '../lib/registered-accounts'
@@ -81,6 +81,11 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
     assert.equal(await houseAdministrator(db,manager,'aelys'),true)
     assert.equal(await houseAdministrator(db,manager,'ordan'),false)
     assert.equal(await canRecruitHouse(db,manager,'aelys'),true)
+    for(const role of [...localMandates,'fiscalité','lettre-de-course',houseCastingMandate]){
+      assert.equal(await allowed(db,manager,role,'aelys'),true,role)
+      assert.equal(await allowed(db,manager,role,'ordan'),false,role)
+    }
+    assert.equal(await allowed(db,manager,'régie'),false)
     const adminAction=(f:Fields)=>transaction(c=>houseAdminAction(c,manager,{maison:'aelys',...f}))
     await adminAction({operation:'accueil',ouvert:'non'})
     await assert.rejects(adminAction({operation:'accueil',maison:'ordan',ouvert:'non'}),{code:'mandat_absent'})
@@ -105,6 +110,8 @@ test('Casting nominatif des six Maisons et rôles réservés à la Régie', asyn
     await designate(manager.id,'revoquer-mandat')
     assert.equal(await houseAdministrator(db,manager,'aelys'),false)
     assert.equal(await canRecruitHouse(db,manager,'aelys'),false)
+    for(const role of [...localMandates,'fiscalité','lettre-de-course',houseCastingMandate])
+      assert.equal(await allowed(db,manager,role,'aelys'),false,role)
     await designate(player.id)
     assert.equal(await houseAdministrator(db,player,'aelys'),true)
 

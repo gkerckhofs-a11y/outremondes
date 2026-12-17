@@ -2,7 +2,8 @@ import { allowed, one, requireThat, type Actor, type Db } from './db'
 import { activeHouseMemberSql, foundingHouse, houseAdministrationMandate, launchEnabled } from './feudal-v54'
 import { ducalRefs } from './dynasty-import'
 
-export const houseCastingMandate = 'casting-maison'
+import { houseCastingMandate } from './house-mandates'
+export { houseCastingMandate }
 // Références de l’édition 612 : maison impériale immédiate et personnages réservés à la Cour.
 const imperialRefs = new Set(['AE1','AE3','AE4','AE5','AE6','VA2','SE2','KR2'])
 export function castingOfficeKind(ref: string, titleHolder = false) {

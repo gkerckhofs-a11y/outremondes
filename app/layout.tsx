@@ -1,3 +1,4 @@
+import { effectiveMandatesSql } from "../lib/house-mandates"
 import { opening } from '../lib/prelaunch'
 import { canRecruitHouse } from '../lib/recruit'
 import './secrets.css'
@@ -69,7 +70,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   if (a && person) {
     const [notifications, roles, heraldry, oracle, pilot, palaceRoom] = await Promise.all([
       one(db, 'SELECT count(*)::int n FROM notifications WHERE account=$1 AND NOT seen', [a.id]),
-      rows(db, 'SELECT role,scope FROM mandates WHERE account=$1', [a.id]),
+      rows(db, `SELECT role,scope FROM ${effectiveMandatesSql} rights WHERE account=$1`, [a.id]),
       one(db,'SELECT name,motto,image FROM houses WHERE id=$1',[person.house]),
       oracleReader(db,a), economyTest(db),houseRoom(db,person.house),
     ])
