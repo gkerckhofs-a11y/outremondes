@@ -1,4 +1,5 @@
-import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, launchMode, localMandates } from './feudal-v54'
+import { opening } from './prelaunch'
+import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, localMandates } from './feudal-v54'
 import { requireNoCanonicalReservation } from './casting-reservations'
 import { catalogue } from './catalogue'
 import { activeChoice, releaseChoice, verifiedFounder } from './reservations'
@@ -77,7 +78,7 @@ async function takeSeat(db: Db, account: string, h: string) {
   await recalc(db, h)
 }
 export async function foundation(db: Db, a: Actor, f: Fields) {
-  requireThat(await launchMode(db)!=='fondateurs','campagne','La fondation de nouvelles Maisons ouvrira lors du lancement public.')
+  if(!f.maison) requireThat((await opening(db,true)).found,'campagne','Les nouvelles fondations sont suspendues. Les projets existants restent accessibles.')
   const h = await house(db, field(f, 'suzerain', 90))
   requireThat(h.state === 'historique', 'suzerain', 'Choisissez une Maison ducale.')
   await verifiedFounder(db, a)

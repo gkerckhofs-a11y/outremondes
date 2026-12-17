@@ -1,3 +1,4 @@
+import { opening } from '../lib/prelaunch'
 import { canRecruitHouse } from '../lib/recruit'
 import './secrets.css'
 import { catalogue } from '../lib/catalogue'
@@ -55,6 +56,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   await checkCampaign()
   const a = await session((await cookies()).get('om_session')?.value)
   const db = pool()
+  const gates=await opening(db)
   const person = a && (await member(db, a.id))
   const pending: string[]=[]
   if(a){
@@ -85,7 +87,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot),palaceField:palaceRoom?.field,palaceTrim:palaceRoom?.trim,palaceCasting }
   }
   const header = (
-    <header className={a ? 'mast' : 'mast mast--public'}>
+    <><header className={a ? 'mast' : 'mast mast--public'}>
       <div className="wrap mast-inner">
         <a className="brand" href="/" aria-label="Les Complaintes d’Outreciel, accueil">
           <OutrecielSignature />
@@ -109,6 +111,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </details>
       </div>
     </header>
+          {gates.active&&<details className="notice"><summary>Les Premières Maisons · Prélancement — invitations personnelles uniquement</summary><p>Invitez vos proches et réservez les publications sur les réseaux sociaux au lancement officiel. Vos retours sont les bienvenus. L’économie, les forces militaires, les territoires, les découvertes et l’Aura pourront être rééquilibrés.</p><a href="/aide">Aide et retours</a></details>}</>
   )
   const footer = (
     <footer className="foot">
@@ -136,6 +139,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <PlayerFrame player={player} header={header} footer={footer}>
+
           {pending.length>0&&<aside className="notice" aria-label="Recrutement"><a className="button" href="/recrutement">{pending.join(' • ')} → Traiter les demandes</a></aside>}
           {children}
         </PlayerFrame>

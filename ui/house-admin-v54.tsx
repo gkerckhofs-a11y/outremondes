@@ -1,3 +1,4 @@
+import { opening } from '../lib/prelaunch'
 import { pool, rows, one, type Actor } from '../lib/db'
 import { foundingHouses, houseAdministrator, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
 import { administrationHref } from '../lib/palace-routes'
@@ -7,10 +8,30 @@ import { Btn, Empty, Form, Input, Panel, Select, type R } from './shared'
 const labels:Record<string,string>={recruter:'Recruteur',hommage:'Mandataire des hommages',conseiller:'Conseiller',intendance:'Intendant',héraut:'Héraut','administration-maison':'Administration de la Maison','casting-maison':'Casting de la Maison'}
 export async function LaunchPanel({a}:{a:Actor}) {
   const db=pool(),mode=await launchMode(db)
+  const gates=await opening(db)
+  const totals=await one(db,`SELECT (SELECT count(*) FROM accounts WHERE kind='player') joueurs,
+    count(*) FILTER(WHERE p.state='actif') actifs,count(*) FILTER(WHERE p.state='brouillon') brouillons,
+    (SELECT count(*) FROM houses WHERE state IN ('projet','soumis','correction')) projets,
+    (SELECT count(*) FROM applications WHERE state='envoyée') demandes,
+    (SELECT count(*) FROM support WHERE reply IS NULL) retours,
+    (SELECT count(DISTINCT actor) FROM events WHERE created_at>now()-interval '7 days') semaine
+    FROM people p JOIN accounts a ON a.id=p.account WHERE a.kind='player'`)
+  const groups=await rows(db,`SELECT coalesce(h.name,'Sans Maison') maison,coalesce(p.profession,'Sans métier') metier,count(*) n
+    FROM people p JOIN accounts a ON a.id=p.account LEFT JOIN houses h ON h.id=p.house WHERE p.state='actif' AND a.kind='player' GROUP BY 1,2 ORDER BY 1,2`)
   const houses=await rows(db,`SELECT h.id,h.name,p.sheet->>'nom' name_duke,a.alias FROM houses h LEFT JOIN titles t ON t.house=h.id AND t.ended_at IS NULL
     LEFT JOIN people p ON p.id=t.person LEFT JOIN accounts a ON a.id=p.account WHERE h.id=ANY($1::text[]) ORDER BY h.name`,[foundingHouses])
   return <Panel title="Campagne fondatrice · V5.4">
-    <p>Mode actuel : {mode==='legacy'?'Parcours historique':mode==='fondateurs'?'Campagne des six duchés':'Campagne publique'}. Le changement ouvre les inscriptions sans liste préalable et active les nouveaux rangs.</p>
+    {mode==='fondateurs'&&<><h3>Les Premières Maisons · {gates.active?'Prélancement en cours':'Préparer le prélancement'}</h3>
+      <p>Une pause conserve les comptes, les Maisons et les projets en cours. Les invitations personnelles restent la voie recommandée.</p>
+      <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'prelancement'}}>
+        <Select name="inscriptions" label="Nouvelles inscriptions" items={[[ 'oui','Ouvertes'],['non','En pause']]} value={gates.signup?'oui':'non'} required/>
+        <Select name="fondations" label="Nouvelles fondations vassales" items={[[ 'oui','Ouvertes'],['non','En pause']]} value={gates.found?'oui':'non'} required/>
+        <Btn>{gates.active?'Enregistrer les accès':'Activer le prélancement'}</Btn>
+      </Form></>}
+      <h3>Suivi de la communauté</h3>
+      <p>{totals?.joueurs} comptes joueurs · {totals?.actifs} personnages actifs · {totals?.brouillons} brouillons · {totals?.projets} projets de Maison · {totals?.demandes} candidatures envoyées · {totals?.retours} demandes d’aide sans réponse · {totals?.semaine} comptes ayant effectué une action journalisée en sept jours</p>
+      <details><summary>Personnages actifs par Maison et métier</summary>{groups.map(g=><p key={g.maison+'-'+g.metier}>{g.maison} · {g.metier} · {g.n}</p>)}</details>
+    <p>Mode actuel : {mode==='legacy'?'Parcours historique':mode==='fondateurs'?'Campagne des six duchés':'Campagne publique'}. Le lancement public définitif met fin aux commandes de prélancement et ne peut pas être annulé ici.</p>
     <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'mode'}}>
       <Select name="mode" label="Phase" items={mode==='public'?[['public','Ouverture publique']]:[['fondateurs','Campagne fondatrice'],['public','Ouverture publique']]} value={mode==='legacy'?'fondateurs':mode} required/>
       <Btn>Appliquer la phase</Btn>

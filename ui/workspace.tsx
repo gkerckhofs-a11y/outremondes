@@ -325,7 +325,7 @@ export async function Recruiting({ a }: { a: Actor }) {
     </Page>
   )
 }
-export async function Help({ a, suivi, dataRequest = false }: { a: Actor | null; suivi?: string; dataRequest?: boolean }) {
+export async function Help({ a, suivi, nexus=false, dataRequest = false }: { nexus?:boolean; a: Actor | null; suivi?: string; dataRequest?: boolean }) {
   const ticket = a
     ? await rows(pool(), 'SELECT * FROM support WHERE account=$1 ORDER BY created_at DESC', [a.id])
     : []
@@ -334,21 +334,20 @@ export async function Help({ a, suivi, dataRequest = false }: { a: Actor | null;
     <Page title="Aide et contact" kicker="Outreciel">
       <Panel title="Trouver sa place">
         <p>
-          Vous venez seul ? Consultez les Maisons ouvertes au recrutement. Une candidature refusée
-          ou retirée vous laisse libre de choisir une autre Maison. Pour une fondation, les cinq
-          compagnons doivent confirmer chacun leur place.
+          <a href="/maisons">Déposez votre candidature</a> puis consultez <a href="/accueil">votre accueil</a>. Après acceptation, ouvrez votre fiche sans reconfirmer. Si une Maison vous invite, acceptez son invitation. Pour <a href="/fondation">fonder une Maison</a>, choisissez un duché et suivez les étapes du dossier avant de rejoindre une autre famille.
         </p>
         <a href="/regles/regles-i">Lire le guide de démarrage</a>
       </Panel>
-      <Panel title={dataRequest?'Exercer un droit ou demander la fermeture du compte':'Écrire à la régie'}>
+      <span id="retour"/><Panel title={dataRequest?'Exercer un droit ou demander la fermeture du compte':'Écrire à la régie'}>
         {dataRequest && <p>Indiquez le droit que vous souhaitez exercer. Si une vérification d’identité est nécessaire, l’organisation vous précisera comment la faire. Ce formulaire ouvre une demande privée.</p>}
         {a ? (
-          <Form action="aider" back={dataRequest?'/aide?vue=donnees':'/aide'}>
+          <Form action="aider" values={{source:nexus?'nexus':'aide'}} back={dataRequest?'/aide?vue=donnees':'/aide'}>
             <Select
               name="objet"
               label="Objet"
               required
               items={dataRequest ? ['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données'] : [
+                'Problème technique','Difficulté de compréhension','Suggestion','Incohérence de l’univers ou des règles',
                 'Question sur mon parcours',
                 'Candidature sans réponse',
                 'Signalement',

@@ -1,3 +1,4 @@
+import { opening } from '../lib/prelaunch'
 import { launchMode } from '../lib/feudal-v54'
 import { castingOfficeKind } from '../lib/casting-reservations'
 import { CanonicalInvitationPage, crownCastingPath, houseCastingPath } from './casting-reservations'
@@ -59,7 +60,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     [a.id],
   )
   const room = s?.house ? await houseRoom(db, s.house) : undefined
-  const launch=await launchMode(db)
+  const gates=await opening(db)
   return (
     <Page
       room={room}
@@ -91,10 +92,10 @@ export async function Dashboard({ a }: { a: Actor }) {
       ) : (
         <div className="cols">
           <Panel title="Rejoindre une Maison">
-            <p>Découvrez les familles qui recrutent et présentez votre candidature.</p>
+            <p>Choisissez une Maison et déposez votre candidature. Dès son accord, revenez ici et cliquez sur « Ouvrir ma fiche ». Seules les invitations reçues nécessitent votre acceptation. Si vous voulez fonder une Maison, commencez avant de rejoindre une autre famille.</p>
             <LinkBtn href="/maisons">Voir les Maisons</LinkBtn>
           </Panel>
-          {launch!=='fondateurs'&&<Panel title="Fonder une Maison">
+          {gates.found&&<Panel title="Fonder une Maison">
             <p>Réunissez au moins cinq compagnons sous votre propre bannière.</p>
             <LinkBtn href="/fondation" quiet>
               Préparer une fondation
@@ -268,7 +269,7 @@ export async function Foundation({
 }) {
   const db = pool(),
     s = await seat(db, a.id)
-  if(!id&&await launchMode(db)==='fondateurs') return <Page title="Campagne fondatrice"><Panel><p>La fondation de nouvelles Maisons ouvrira au lancement public. Rejoignez l’une des six Maisons ducales.</p><LinkBtn href="/maisons">Voir les Maisons</LinkBtn></Panel></Page>
+  if(!id&&!s&&!(await opening(db)).found) return <Page title="Campagne fondatrice"><Panel><p>Les nouvelles fondations sont suspendues. Les projets déjà engagés restent accessibles.</p><LinkBtn href="/maisons">Voir les Maisons</LinkBtn></Panel></Page>
   if (!id && s) {
     const mine = await one(db, 'SELECT founder FROM houses WHERE id=$1', [s.house])
     if (mine?.founder === a.id) redirect('/fondation/' + s.house)

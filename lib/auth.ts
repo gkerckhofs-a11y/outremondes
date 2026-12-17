@@ -1,3 +1,5 @@
+import {welcomeMail} from './welcome-prelaunch'
+import { opening } from './prelaunch'
 import { launchEnabled } from './feudal-v54'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -78,13 +80,13 @@ async function issue(db: Db, account: string, purpose: string) {
   )
   return raw
 }
-export async function sendMail(to: string, subject: string, body: string, replyTo?:string) {
+export async function sendMail(to: string, subject: string, body: string, replyTo?:string, html?:string) {
   if (process.env.MAIL_MODE === 'file' && process.env.CAMPAIGN_KIND === 'test') {
     const dir = join(process.env.OUTREMONDES_LOCAL_DIR || '.local', 'courrier')
     await mkdir(dir, { recursive: true, mode: 0o700 })
     await writeFile(
       join(dir, `${Date.now()}-${randomBytes(5).toString('hex')}.json`),
-      JSON.stringify({ to, subject, body, ...(replyTo && {replyTo}) }, null, 2),
+      JSON.stringify({ to, subject, body, ...(html && {html}), ...(replyTo && {replyTo}) }, null, 2),
       { mode: 0o600 },
     )
     return
@@ -96,7 +98,7 @@ export async function sendMail(to: string, subject: string, body: string, replyT
   )
   const sent=await nodemailer
     .createTransport(process.env.SMTP_URL)
-    .sendMail({ from: process.env.MAIL_FROM, to, subject, text: body, replyTo })
+    .sendMail({ from: process.env.MAIL_FROM, to, subject, text: body, html, replyTo })
   requireThat(sent.accepted.some((address:string)=>address.toLowerCase()===to.toLowerCase()),'courrier','Le serveur de messagerie n’a pas accepté le message.')
 }
 export async function register(f: Fields) {
@@ -107,6 +109,9 @@ export async function register(f: Fields) {
   await limit('register:' + email, 5, 30)
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {
+    const gates=await opening(db,true)
+    requireThat(gates.signup,'inscriptions','Les nouvelles inscriptions sont suspendues.')
+    if(gates.active)requireThat(f.discretion==='oui','discretion','Merci de confirmer les modalités du prélancement.')
     if (invitationOnly() && !await launchEnabled(db)) {
       requireThat(
         await one(db, 'SELECT 1 FROM approved_registrations WHERE email=$1', [email]),
@@ -130,14 +135,14 @@ export async function register(f: Fields) {
     if (!a) return null
     if (legalRecipe()) await acceptLegalTerms(db,a.id,f,'inscription')
     if (invitationOnly() && !await launchEnabled(db)) await db.query('DELETE FROM approved_registrations WHERE email=$1', [email])
-    return issue(db, a.id, 'verification')
+    return {token:await issue(db, a.id, 'verification'),prelaunch:gates.active}
   })
-  if (raw)
-    await sendMail(
-      email,
-      'Confirmez votre compte Outreciel',
-      `${origin()}/confirmer-compte?jeton=${raw}`,
-    )
+  if (!raw) return
+  const link=origin()+'/confirmer-compte?jeton='+raw.token
+  if(raw.prelaunch){
+    const mail=welcomeMail(link)
+    await sendMail(email,'Bienvenue dans Outreciel · Confirmez votre compte',mail.text,undefined,mail.html)
+  }else await sendMail(email,'Confirmez votre compte Outreciel',link)
 }
 export async function askLink(f: Fields, purpose: 'verification' | 'reset') {
   const email = emailAddress(f)

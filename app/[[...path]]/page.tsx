@@ -287,7 +287,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
         return <Staff a={privatePage()} q={q} />
       case 'aide':
-        return <Help a={a} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
+        return <Help a={a} nexus={q.source==='nexus'} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
       case 'contact':
         if(id)notFound()
         return q.vue==='proposer' ? <RpProposalPage a={privatePage()} q={q}/> : <Contact signedIn={Boolean(a)}/>
