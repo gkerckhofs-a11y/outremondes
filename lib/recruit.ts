@@ -221,10 +221,16 @@ export async function apply(db: Db, a: Actor, f: Fields) {
     h.id,
     field(f, 'message', 1000, false),
   ])
+  for (const r of await rows(db, "SELECT DISTINCT account FROM mandates WHERE scope=$1 AND role IN ('recruter','administration-maison')",[h.id])) {
+    if(await canRecruitHouse(db,{id:r.account,elevated:false},h.id))
+      await notify(db,r.account,`Maison ${h.name} · Nouvelle candidature à traiter dans Recrutement.`)
+  }
   await audit(db, a.id, 'candidature.envoyer', h.id)
 }
 export async function application(db: Db, a: Actor, f: Fields) {
-  const app = await one(db, 'SELECT * FROM applications WHERE id=$1', [f.id])
+  // Sérialiser retrait, acceptation et confirmation avec la prise de place.
+  await one(db,'SELECT id FROM accounts WHERE id=(SELECT account FROM applications WHERE id=$1) FOR UPDATE',[f.id])
+  const app = await one(db, 'SELECT * FROM applications WHERE id=$1 FOR UPDATE', [f.id])
   requireThat(app, 'candidature_inconnue', 'Candidature introuvable.')
   const h = await house(db, app.house),
     reason = field(f, 'message', 1000, false)
@@ -272,6 +278,15 @@ export async function application(db: Db, a: Actor, f: Fields) {
   } else {
     if (!(h.founder === a.id && ['projet', 'correction'].includes(h.state)))
       requireThat(await canRecruitHouse(db,a,h.id),'mandat_absent','Ce mandat est nécessaire pour répondre à la candidature.')
+    if(f.choix==='accepter'){
+      const accepted=await one(db,`UPDATE applications SET state='acceptée',response=$2 WHERE id=$1
+        AND (state IN ('envoyée','précision') OR (state='proposée' AND expires>now())) RETURNING id`,[app.id,reason])
+      requireThat(h.open && accepted,'transition','Cette candidature n’est plus disponible.')
+      await takeSeat(db,app.account,h.id)
+      await notify(db,app.account,`Bienvenue chez ${h.name} ! Votre candidature est acceptée. Retrouvez votre fiche dans Mon personnage. ${reason}`)
+      await audit(db,a.id,'candidature.acceptée',app.id)
+      return
+    }
     requireThat(
       ['envoyée', 'précision', 'proposée'].includes(app.state) &&
         ['proposée', 'refusée', 'précision', 'retirée'].includes(f.choix),
@@ -279,7 +294,7 @@ export async function application(db: Db, a: Actor, f: Fields) {
       'Cette réponse n’est plus possible.',
     )
     await db.query(
-      "UPDATE applications SET state=$2,response=$3,expires=now()+interval '7 days' WHERE id=$1",
+      "UPDATE applications SET state=$2,response=$3,expires=now()+interval '7 days' WHERE id=$1 AND state IN ('envoyée','précision','proposée')",
       [f.id, f.choix, reason],
     )
     await notify(db, app.account, `${h.name} · Candidature ${f.choix}. ${reason}`)

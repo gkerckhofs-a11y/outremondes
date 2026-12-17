@@ -143,7 +143,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='domaines' && (q.salon==='revendications'?<CollectiveClaimsDesk a={a}/>:<Domains a={a} h={h} q={q}/>)}
     {key==='archives' && !lineage && <HouseLibrary a={a} h={h} room={q.salon}/>}
     {key==='compagnons' && <>
-      {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p><Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
+      {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p>{(m.lord||administrator)&&<p><a className="button" href={administrationHref('mandats')}>Recrues en préparation et mandats</a></p>}<Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
         {adminRoom==='recrutement'&&(manage||m.lord||administrator)&&<Panel title="Candidatures et recrutements"><a className="button" href="/recrutement">Ouvrir les candidatures</a></Panel>}
         {adminRoom==='preferences'&&(administrator || (modern?m.lord:h.founder===a.id))&&<Panel title="Annuaire public"><DirectoryForm h={h} back={administrationHref('preferences')}/></Panel>}

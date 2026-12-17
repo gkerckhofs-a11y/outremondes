@@ -27,7 +27,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
   const back=administrationHref(section)
   const modern=await launchMode(db)!=='legacy'
   const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
-  const members=await rows(db,`SELECT p.id,p.account,p.state,p.sheet->>'nom' name,p.profession,a.alias,
+  const members=await rows(db,`SELECT p.id,p.account,p.state,p.published,p.sheet->>'nom' name,p.profession,a.alias,
     ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=$1 ORDER BY m.role) roles,
     ARRAY(SELECT n.label FROM house_honours_v54 n WHERE n.house=$1 AND n.person=p.id ORDER BY n.label) honours,
     t.person IS NOT NULL leader FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
@@ -52,6 +52,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
   {section==='mandats'&&<Panel title="Membres, mandats et distinctions"><p>Les mandats donnent des droits de gestion. Les distinctions sont honorifiques et ne confèrent pas automatiquement de nouvelles permissions.</p>
     {!members.length&&<Empty>Aucun membre.</Empty>}
     {members.map(p=><details className="record palace-member-dossier" key={p.id}><summary>{p.name||p.alias} · {p.state}{p.leader?' · Seigneur':''}</summary>
+      {p.state==='actif' ? (p.published&&h.listed?<p><a href={'/personnages/'+p.id}>Voir la fiche publique</a></p>:<p>Fiche non publiée.</p>):<p>Rattachement enregistré. Les mandats seront disponibles après activation du personnage.</p>}
       <p>{p.roles.map((r:string)=>labels[r]??r).join(' · ')||'Aucun mandat'}{p.honours.length>0?' · '+p.honours.join(' · '):''}</p>
       {p.state==='actif'&&<><Form action="maison-v54" back={back} values={{operation:'mandat',maison:h.id,compte:p.account}}>
         <Select name="role" label="Mandat" items={localMandates.filter(r=>leader||r!=='hommage').map(r=>[r,labels[r]])} required/>
