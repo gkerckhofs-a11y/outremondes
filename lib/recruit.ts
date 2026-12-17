@@ -228,7 +228,9 @@ export async function apply(db: Db, a: Actor, f: Fields) {
   await audit(db, a.id, 'candidature.envoyer', h.id)
 }
 export async function application(db: Db, a: Actor, f: Fields) {
-  const app = await one(db, 'SELECT * FROM applications WHERE id=$1', [f.id])
+  // Sérialiser retrait, acceptation et confirmation avec la prise de place.
+  await one(db,'SELECT id FROM accounts WHERE id=(SELECT account FROM applications WHERE id=$1) FOR UPDATE',[f.id])
+  const app = await one(db, 'SELECT * FROM applications WHERE id=$1 FOR UPDATE', [f.id])
   requireThat(app, 'candidature_inconnue', 'Candidature introuvable.')
   const h = await house(db, app.house),
     reason = field(f, 'message', 1000, false)
@@ -277,7 +279,6 @@ export async function application(db: Db, a: Actor, f: Fields) {
     if (!(h.founder === a.id && ['projet', 'correction'].includes(h.state)))
       requireThat(await canRecruitHouse(db,a,h.id),'mandat_absent','Ce mandat est nécessaire pour répondre à la candidature.')
     if(f.choix==='accepter'){
-      await one(db,'SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[app.account])
       const accepted=await one(db,`UPDATE applications SET state='acceptée',response=$2 WHERE id=$1
         AND (state IN ('envoyée','précision') OR (state='proposée' AND expires>now())) RETURNING id`,[app.id,reason])
       requireThat(h.open && accepted,'transition','Cette candidature n’est plus disponible.')
