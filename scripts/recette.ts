@@ -682,9 +682,11 @@ try {
   const rp = await pageFor(recruiter),
     sp = await pageFor(staff)
   await rp.goto(base + '/recrutement')
-  await rp.getByRole('button', { name: 'Proposer une place' }).click()
+  await expect(rp.getByRole('complementary',{name:'Recrutement'})).toBeVisible()
+  await rp.getByRole('button', { name: 'Accepter et intégrer à la Maison' }).click()
+  await expect(rp.getByRole('complementary',{name:'Recrutement'})).toHaveCount(0)
   await p.reload()
-  await p.getByRole('button', { name: 'Confirmer ma place' }).click()
+  await expect(p.getByRole('button', { name: 'Confirmer ma place' })).toHaveCount(0)
   await p.getByLabel('Nom du personnage').fill('Ariane de Meros')
   await p.getByRole('combobox', { name: /Genre du personnage/ }).selectOption('autre')
   await p.getByLabel(/Si vous choisissez « Autre »/).fill('Identité personnelle de recette')
