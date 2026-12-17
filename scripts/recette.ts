@@ -687,6 +687,7 @@ try {
   await expect(rp.getByRole('complementary',{name:'Recrutement'})).toHaveCount(0)
   await p.reload()
   await expect(p.getByRole('button', { name: 'Confirmer ma place' })).toHaveCount(0)
+  await p.getByRole('link', { name: 'Ouvrir ma fiche' }).click()
   await p.getByLabel('Nom du personnage').fill('Ariane de Meros')
   await p.getByRole('combobox', { name: /Genre du personnage/ }).selectOption('autre')
   await p.getByLabel(/Si vous choisissez « Autre »/).fill('Identité personnelle de recette')
