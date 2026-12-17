@@ -1,3 +1,4 @@
+import { setOpening } from './prelaunch'
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
 import { configureLaunch, foundingHouse, houseAdministrator, houseLeader, launchEnabled, localMandates, refreshFeudalRanks, renounceVassalage } from './feudal-v54'
 import { assignCanonicalPlayer } from './dynasty-assignment'
@@ -13,6 +14,7 @@ export async function assignFoundingDuke(db:Db,a:Actor,f:Fields) {
 }
 
 export async function launchAction(db:Db,a:Actor,f:Fields) {
+  if(f.operation==='prelancement') return setOpening(db,a,f)
   if(f.operation==='mode') return configureLaunch(db,a,f)
   requireThat(f.operation==='duc','action','Action inconnue.')
   return assignFoundingDuke(db,a,f)

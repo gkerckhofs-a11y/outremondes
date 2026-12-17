@@ -1,3 +1,4 @@
+import { opening } from './prelaunch'
 import { launchEnabled } from './feudal-v54'
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -107,6 +108,9 @@ export async function register(f: Fields) {
   await limit('register:' + email, 5, 30)
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {
+    const gates=await opening(db,true)
+    requireThat(gates.signup,'inscriptions','Les nouvelles inscriptions sont suspendues.')
+    if(gates.active)requireThat(f.discretion==='oui','discretion','Merci de confirmer les modalités du prélancement.')
     if (invitationOnly() && !await launchEnabled(db)) {
       requireThat(
         await one(db, 'SELECT 1 FROM approved_registrations WHERE email=$1', [email]),

@@ -736,14 +736,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await registeredAccountAction(db, a, f)
               msg = 'La décision a été enregistrée.'
               break
-            case 'aider':
+            case 'aider': {
+              const perso=f.source==='nexus'?await db.query("SELECT id FROM people WHERE account=$1",[a.id]):null
               await db.query('INSERT INTO support(account,subject,message) VALUES($1,$2,$3)', [
                 a.id,
                 field(f, 'objet', 100),
-                field(f, 'message', 2000),
+                (perso?'Mon Nexus · /personnage?onglet=nexus · personnage '+(perso.rows[0]?.id??'non créé')+'\n':'')+field(f, 'message', 2000),
               ])
               await audit(db, a.id, 'aide.demande', a.id)
               break
+            }
             case 'lu':
               await db.query('UPDATE notifications SET seen=true WHERE id=$1 AND account=$2', [
                 f.id,

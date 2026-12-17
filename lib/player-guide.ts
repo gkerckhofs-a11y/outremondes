@@ -11,12 +11,12 @@ export const guidePath='/jeu?vue=guide'
 export const steps=[
   ['identite','Faire connaissance avec mon personnage','Relisez votre présentation et choisissez ce que la cour saura de vous.','Relire ma fiche',characterHref('identite')],
   ['maison','Découvrir ma Maison','Lisez la devise et cherchez dans les textes fondateurs une conviction que vous aimeriez défendre.','Ouvrir les textes fondateurs',archiveHref('fondation')],
-  ['famille','Retrouver mes proches','Suivez une branche de votre lignage. Repérez un parent ou un allié à qui écrire.','Parcourir le lignage',archiveHref('lignage')],
-  ['lettre','Écrire ma première missive','Présentez-vous à un autre personnage. Demandez-lui quelle affaire occupe la Maison.','Préparer une missive','/jeu/correspondances?onglet=rediger'],
+  ['famille','Retrouver mes proches','Dans Mon personnage → Ma légende, retrouvez Dignités, Lignage et Chroniques. Suivez une branche de votre lignage. Repérez un parent ou un allié à qui écrire.','Parcourir le lignage',characterHref('dignites')+'#lignage'],
+  ['lettre','Écrire ma première missive','Dans Mon personnage → Correspondances, présentez-vous à un autre personnage. Demandez-lui quelle affaire occupe la Maison.','Préparer une missive','/jeu/correspondances?onglet=rediger'],
   ['metier','Prendre mes fonctions','Repérez les services que vous pouvez rendre avec vos compétences actuelles.','Entrer dans mon bureau',characterHref('carriere')],
   ['bourse','Comprendre mes ressources','Les crédits financent vos achats. Certaines décisions engagent votre Aura. Repérez le solde disponible avant de vous engager.','Voir mes soldes',characterHref('nexus')],
-  ['atlas','Situer mon monde','Trouvez votre monde dans l’Atlas et ouvrez sa notice. La consultation ne vous déplace pas.','Consulter l’Atlas','/atlas'],
-  ['voyage','Préparer un passage','Comparez les destinations, les tarifs et les durées. Vous pouvez vous arrêter avant de confirmer le départ.','Voir les voyages','/jeu/voyages'],
+  ['atlas','Situer mon monde','Ouvrez l’Atlas depuis le menu principal. Choisissez un monde puis « Découvrir ». Les boutiques illustrées indiquent où vous rendre. La consultation ne vous déplace pas.','Consulter l’Atlas','/atlas'],
+  ['voyage','Préparer un passage','Vérifiez Ma position dans Mon Nexus. Comparez les destinations, les tarifs et les durées. Après l’arrivée, les achats locaux sont possibles. « Explorer ce monde » apparaît sur place si un nouveau monde possède un site inédit accessible à votre personnage. Vous pouvez vous arrêter avant de confirmer le départ.','Voir les voyages','/jeu/voyages'],
   ['conseil','Écouter le Conseil','Parcourez les affaires de votre Maison et repérez les scrutins auxquels vous pouvez participer.','Entrer au Conseil',councilHref('salle')],
   ['rencontre','Préparer une rencontre','Consultez les invitations et les rendez-vous annoncés. Imaginez la première question que vous poserez à votre interlocuteur.','Voir les rencontres',meetingsHome],
 ] as const

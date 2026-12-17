@@ -1,3 +1,4 @@
+import { opening } from '../lib/prelaunch'
 import { launchEnabled } from '../lib/feudal-v54'
 import { pool } from '../lib/db'
 import { safePath } from '../lib/db'
@@ -10,6 +11,8 @@ import { Btn, Form, Input, Page, Panel, type Search } from './shared'
 export async function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
   const google = path === 'connexion' && /^\/regie(?:[/?#]|$)/u.test(suite) ? googleStaffConfig() : null
+  const gates=path==='inscription'?await opening(pool()):null
+  if(gates&&!gates.signup)return <Page title="Inscriptions en pause"><Panel>Les comptes existants restent accessibles. <a href="/connexion">Se connecter</a></Panel></Page>
   if (path === 'inscription')
     return (
       <Page
@@ -43,6 +46,7 @@ export async function AuthPage({ path, q }: { path: string; q: Search }) {
                   .
                 </span>
               </label>}
+              {gates?.active&&<label className="check"><input type="checkbox" name="discretion" value="oui" required/><span>Je participe au prélancement. Je privilégie les invitations personnelles et garde les annonces publiques pour le lancement officiel. Je comprends que les ressources, les territoires, les forces et l’Aura pourront être rééquilibrés.</span></label>}
               <Btn>Créer mon compte gratuit</Btn>
             </Form>
             <p>

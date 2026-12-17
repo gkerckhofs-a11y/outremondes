@@ -1,3 +1,4 @@
+import { opening } from './prelaunch'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
 export type LaunchMode = 'legacy'|'fondateurs'|'public'
@@ -28,7 +29,7 @@ export async function houseAdministrator(db:Db,actor:Actor,house:string) {
   return await allowed(db,actor,houseAdministrationMandate,house) && Boolean(await one(db,activeHouseMemberSql,[actor.id,house]))
 }
 export async function admissionHouse(db:Db,house:string) {
-  requireThat(await launchMode(db)!=='fondateurs' || foundingHouse(house),
+  requireThat(await launchMode(db)!=='fondateurs' || foundingHouse(house) || (await opening(db)).active,
     'campagne','La campagne fondatrice est réservée aux six Maisons ducales.')
 }
 export async function refreshFeudalRanks(db:Db,actor:string|null) {
