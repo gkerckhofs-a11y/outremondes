@@ -1,3 +1,4 @@
+import { canRecruitHouse } from '../lib/recruit'
 import './secrets.css'
 import { catalogue } from '../lib/catalogue'
 import { OutrecielSignature } from '../ui/outreciel-signature'
@@ -55,6 +56,14 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const a = await session((await cookies()).get('om_session')?.value)
   const db = pool()
   const person = a && (await member(db, a.id))
+  const pending: string[]=[]
+  if(a){
+    const inbox=await rows(db,`SELECT h.id,h.name,count(*)::int n FROM applications x JOIN houses h ON h.id=x.house
+      WHERE (x.state='envoyée' OR (x.state='proposée' AND x.expires>now()))
+      AND EXISTS(SELECT FROM mandates m WHERE m.scope=h.id AND m.account=$1 AND m.role IN ('recruter','administration-maison'))
+      GROUP BY h.id,h.name`,[a.id])
+    for(const entry of inbox) if(await canRecruitHouse(db,a,entry.id)) pending.push(entry.name+' · '+entry.n+(entry.n===1?' candidature':' candidatures'))
+  }
   let player: PlayerContext | null = null
   if (a && person) {
     const [notifications, roles, heraldry, oracle, pilot, palaceRoom, palaceCasting] = await Promise.all([
@@ -127,6 +136,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <PlayerFrame player={player} header={header} footer={footer}>
+          {pending.length>0&&<aside className="notice" aria-label="Recrutement"><a className="button" href="/recrutement">{pending.join(' • ')} → Traiter les demandes</a></aside>}
           {children}
         </PlayerFrame>
       </body>
