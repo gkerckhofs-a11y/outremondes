@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after,before,test } from 'node:test'
-import { pool,one,transaction } from '../lib/db'
+import { allowed,pool,one,transaction } from '../lib/db'
 import { migrate } from '../lib/setup'
 import { admissionHouse,launchMode,refreshFeudalRanks } from '../lib/feudal-v54'
 import { houseAdminAction } from '../lib/house-admin-v54'
@@ -55,6 +55,18 @@ test('V5.4 : administration circonscrite à la Maison et titres honorifiques san
   await transaction(async db=>{
     const deed=await one(db,"INSERT INTO acts(house,kind,actor,details) VALUES($1,'reconnaissance',$2,'{}') RETURNING id",['test-comte-1',lord.id])
     await db.query('INSERT INTO titles(house,person,act) VALUES($1,$2,$3)',['test-comte-1',lord.person,deed!.id])
+  })
+  await transaction(async db=>{
+    const house='test-comte-1'
+    await db.query('UPDATE houses SET founder=$1 WHERE id=$2',[lord.id,house])
+    for(const role of ['administration-maison','intendance','conseiller','recruter','hommage','fiscalité','lettre-de-course','héraut']){
+      assert.equal(await allowed(db,lord,role,house),true,role)
+      assert.equal(await allowed(db,lord,role,'varkhan'),false,role)
+    }
+    assert.equal(await allowed(db,lord,'casting-maison',house),false)
+    assert.equal(await allowed(db,member,'administration-maison',house),false)
+    await db.query('UPDATE houses SET founder=NULL WHERE id=$1',[house])
+    assert.equal(await allowed(db,lord,'administration-maison',house),false)
   })
   const mandate={operation:'mandat',maison:'test-comte-1',compte:member.id,role:'recruter',choix:'accorder'}
   await assert.rejects(transaction(db=>houseAdminAction(db,member,mandate)))

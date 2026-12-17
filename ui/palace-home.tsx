@@ -4,7 +4,7 @@ import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { member } from '../lib/politics'
 import { houseRoom } from '../lib/court'
 import { launchEnabled } from '../lib/feudal-v54'
-import { palaceTabs,palaceDescriptions,palaceHref,councilHref } from '../lib/palace-routes'
+import { administrationHref, palaceTabs,palaceDescriptions,palaceHref,councilHref } from '../lib/palace-routes'
 import { rankLabel } from '../lib/identity'
 import { Page,Panel,Empty,Emblem, type R } from './shared'
 import { HouseCareerPanel } from './career-workbench'
@@ -36,6 +36,19 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
     <div className="palace-hero-identity"><Emblem id={h.id} name={h.name} image={h.image} large/><div><small>VOTRE MAISON</small><h2>{h.name}</h2>{h.motto&&<p>« {h.motto} »</p>}</div></div>
     <dl className="palace-hero-facts"><div><dt>Rang reconnu</dt><dd>{rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné')}</dd></div><div><dt>Titulaire</dt><dd>{leader?.name??'Non renseigné'}</dd></div><div><dt>Fief ancestral</dt><dd>{home?.name??'En attente d’investiture'}</dd></div><div><dt>Membres actifs</dt><dd>{members?.n??0}</dd></div></dl>
   </section>
+  {m.lord && h.state==='reconnu' && h.founder===a.id && <section id="guide-baron">
+    <Panel title="Baron, Baronne · Vos premiers pas">
+      <p>Votre Maison porte désormais votre sceau. Pour votre premier Conseil, donnez à chacun une raison de prendre part à son histoire.</p>
+      <ol>
+        <li><a href={administrationHref('recrutement')}>Accueillez vos compagnons.</a> Vérifiez si les candidatures sont ouvertes et répondez aux demandes en attente.</li>
+        <li><a href={administrationHref('mandats')}>Partagez les responsabilités.</a> Demandez qui souhaite recruter, tenir les comptes ou représenter la Maison. Confiez à chacun le mandat convenu.</li>
+        <li><a href={palaceHref('intendance')}>Examinez votre trésor.</a> Avant de promettre une dépense, vérifiez vos ressources et les engagements du cycle.</li>
+        <li><a href={palaceHref('vassalite')}>Relisez votre hommage.</a> Prenez contact avec votre suzerain et convenez de ce que vos deux Maisons feront ensemble.</li>
+        <li><a href={councilHref('salle')}>Réunissez votre Conseil.</a> Choisissez un premier projet, par exemple une expédition. Qui la mènera et quand vous retrouverez-vous pour en parler ?</li>
+      </ol>
+      <p>Ces pistes sont libres. Vous pouvez exercer les mandats de votre Maison sans vous les attribuer un à un.</p>
+    </Panel>
+  </section>}
   <div className="palace-dashboard-grid">
     <Panel title="Mes affaires en cours">
       <p>{cycle?<>Cycle {cycle.number} · {cycle.state}{cycle.trading?' · Clôture '+when(cycle.ends):''}</>:'Aucun cycle économique ouvert.'}</p>

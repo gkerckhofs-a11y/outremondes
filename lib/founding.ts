@@ -297,6 +297,8 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       h.founder,
       `Votre titre est reconnu · ${rankLabel(await launchEnabled(db)?'BARON':'LORD', founder?.address)} de la Maison ${h.name}.`,
     )
+    if(await launchEnabled(db)) await notify(db,h.founder,
+      'Premiers pas à la tête de votre Maison · Votre sceau vous donne accès à l’administration. Réunissez vos compagnons, répartissez les responsabilités et choisissez ensemble votre première ambition. Votre guide vous attend à l’accueil du palais.')
     await registerFoundation(
       db,
       a,
