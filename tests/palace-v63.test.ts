@@ -45,3 +45,10 @@ test('Les projets de traités restent dans la Diplomatie du Conseil',()=>{
  assert.equal(context(diplomaticActsPath),'conseil')
  assert.equal(councilRoom(u.pathname,u.searchParams),'diplomatie')
 })
+
+test('Le casting reste dans Recrutement, y compris via un ancien lien',()=>{
+  const u=url(administrationHref('casting')+'&role=aldric')
+  assert.equal(administrationRoom(u.pathname,u.searchParams),'recrutement')
+  assert.equal(administrationRoom('/recrutement',new URLSearchParams()),'recrutement')
+  assert.ok(!administrationRooms.some(([id])=>String(id)==='casting'))
+})

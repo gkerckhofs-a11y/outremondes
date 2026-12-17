@@ -28,10 +28,10 @@ export function warRoom(path:string,q:{get:(key:string)=>string|null}) {
 }
 export const palaceHref=(tab:string)=>tab==='accueil'?palaceRoot:tab==='conseil'?councilHref('salle'):palaceRoot+'?onglet='+tab
 export const administrationRooms=[
- ['membres','Membres'],['mandats','Mandats'],['recrutement','Recrutement'],['casting','Casting'],['preferences','Préférences'],['journal','Journal des décisions']
+ ['membres','Membres'],['mandats','Mandats'],['recrutement','Recrutement'],['preferences','Préférences'],['journal','Journal des décisions']
 ] as const
 export const administrationHref=(room:string)=>palaceHref('compagnons')+'&salon='+room
-export const administrationRoom=(path:string,q:{get:(key:string)=>string|null})=>path==='/recrutement'?'recrutement':administrationRooms.find(([id])=>id===q.get('salon'))?.[0]??'membres'
+export const administrationRoom=(path:string,q:{get:(key:string)=>string|null})=>path==='/recrutement'||q.get('salon')==='casting'?'recrutement':administrationRooms.find(([id])=>id===q.get('salon'))?.[0]??'membres'
 export const houseActsPath=palaceHref('intendance')+'&salon=actes'
 export const stewardshipRooms=[
  ['synthese','Tableau de bord',palaceHref('intendance')],['tresorerie','Trésorerie',palaceHref('intendance')+'&salon=tresorerie'],

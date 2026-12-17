@@ -3,7 +3,7 @@ import { approvedHouseBudgets } from '../lib/house-acts'
 import { CollectiveClaimsDesk } from './collective-claims'
 import { HouseAdministration } from './house-admin-v54'
 import { HouseLibrary } from './house-library'
-import { HouseCasting, houseCastingPath } from './casting-reservations'
+import { RecruitmentCasting, HouseCasting, houseCastingPath } from './casting-reservations'
 import { canManageHouseCasting } from '../lib/casting-reservations'
 import { houseAdministrator, launchEnabled } from '../lib/feudal-v54'
 import { notFound, redirect } from 'next/navigation'
@@ -144,7 +144,8 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='archives' && !lineage && <HouseLibrary a={a} h={h} room={q.salon}/>}
     {key==='compagnons' && <>
       {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p>{(m.lord||administrator)&&<p><a className="button" href={administrationHref('mandats')}>Recrues en préparation et mandats</a></p>}<Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
-        {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
+        {adminRoom==='recrutement'&&<RecruitmentCasting a={a} house={h.id} showHelp={Boolean(manage||m.lord||administrator)}/>}
+        {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:adminRoom!=='recrutement'&&<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
         {adminRoom==='recrutement'&&(manage||m.lord||administrator)&&<Panel title="Candidatures et recrutements"><a className="button" href="/recrutement">Ouvrir les candidatures</a></Panel>}
         {adminRoom==='preferences'&&(administrator || (modern?m.lord:h.founder===a.id))&&<Panel title="Annuaire public"><DirectoryForm h={h} back={administrationHref('preferences')}/></Panel>}
       </>}

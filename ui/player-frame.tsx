@@ -12,7 +12,7 @@ import { destinations, playerSection } from '../lib/player-routes'
 import { sectionNavigation } from '../lib/section-navigation'
 import { SectionHeader } from './section-tabs'
 
-export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string; palaceCasting?:boolean }
+export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string }
 function Icon({ path }: { path: string }) {
   return (
     <svg

@@ -1,3 +1,4 @@
+import { RecruitmentCasting } from './casting-reservations'
 import { businessEnabled,businessPath } from '../lib/comptoirs-business-rules'
 import { canRecruitHouse } from '../lib/recruit'
 import { characterHref } from '../lib/character-routes'
@@ -223,6 +224,7 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
       </nav>
     </>
 }
+
 export async function Recruiting({ a }: { a: Actor }) {
   const db = pool(),
     role = await rows(
@@ -251,6 +253,7 @@ export async function Recruiting({ a }: { a: Actor }) {
   )
   return (
     <Page title="Les mandats de ma Maison">
+      {[...recruiters.keys()].map(house=><RecruitmentCasting key={house} a={a} house={house} showHelp/>)}
       <div className="cols">
         <Panel title="Candidatures">
           {!apps.length && <Empty>Aucune candidature en attente.</Empty>}
