@@ -9,7 +9,7 @@ const manager=async(db:Db,a:Actor,h:string)=>!!await houseLeader(db,a,h)||await 
 const saleSql=`SELECT r.*,i.person,i.house,i.demand,p.account captive,p.sheet->>'nom' traveller,h.name origin
  FROM ransom_sales r JOIN corsair_incidents i USING(journey)
  JOIN people p ON p.id=i.person JOIN houses h ON h.id=i.house`
-type Sale={journey:string;person:string;house:string;demand:number;captive:string;traveller:string;origin:string;phase:string;leader:string|null;payer:string|null;keeper:string|null;amount:number;revision:number;closes:Date}
+type Sale={terms_price:number|null;journey:string;person:string;house:string;demand:number;captive:string;traveller:string;origin:string;phase:string;leader:string|null;payer:string|null;keeper:string|null;amount:number;revision:number;closes:Date}
 
 export async function openRansom(db:Db,id:string){
   const sale=await one(db,`INSERT INTO ransom_sales(journey) VALUES($1) RETURNING closes`,[id])
@@ -27,7 +27,7 @@ export async function openRansom(db:Db,id:string){
 }
 
 async function free(db:Db,s:Sale){
-  await db.query("UPDATE ransom_sales SET phase='libéré',released=now(),revision=revision+1 WHERE journey=$1",[s.journey])
+  await db.query("UPDATE ransom_sales SET terms_price=NULL,phase='libéré',released=now(),revision=revision+1 WHERE journey=$1",[s.journey])
   await db.query("UPDATE corsair_incidents SET state='libéré',outcome='Liberté retrouvée',revision=revision+1 WHERE journey=$1",[s.journey])
   if(s.captive)await notify(db,s.captive,'Votre captivité prend fin. Vous êtes protégé des nouvelles prises pendant 72 heures.')
 }
@@ -60,6 +60,7 @@ export async function ransomAction(db:Db,a:Actor,f:Fields){
   const s=await one<Sale>(db,saleSql+" WHERE r.journey=$1 AND r.phase<>'libéré' FOR UPDATE OF r",[uuid(f.voyage)])
   requireThat(s&&s.revision===Number(f.version),'version','La situation a changé. Consultez la Chambre des Rançons.')
   const m=await activeMember(db,a.id)
+  if(treatyActions.includes(f.operation))return negotiate(db,a,f,s,m?.house)
   if(f.operation==='libérer-prise'){
     requireThat(s.phase==='garde' && (await allowed(db,a,'régie')||m&&m.house===s.keeper&&await manager(db,a,m.house)),'mandat','Libération non autorisée.')
     return free(db,s)
@@ -102,7 +103,15 @@ export async function ransomDesk(db:Db,a:Actor){
     JOIN houses h ON h.id=i.house LEFT JOIN houses k ON k.id=r.keeper
     WHERE r.phase='enchères' OR (r.phase='garde' AND (p.account=$1 OR $3 OR r.keeper=$2))
     ORDER BY r.closes`,[a.id,manage?m!.house:null,staff])
-  return {lots,manage,staff,jailed,active:!!m}
+  const offers=manage&&!jailed?await rows(db,`SELECT r.journey,r.revision,r.terms_price,r.closes,p.sheet->>'nom' traveller,
+    k.name keeper,r.keeper counterpart,r.keeper=$1 outgoing FROM ransom_sales r
+    JOIN corsair_incidents i USING(journey) JOIN people p ON p.id=i.person JOIN houses k ON k.id=r.keeper
+    WHERE r.phase='garde' AND r.terms_price IS NOT NULL AND r.closes>statement_timestamp()
+    AND (i.house=$1 OR r.keeper=$1) ORDER BY r.closes`,[m!.house]):[]
+  const held=manage&&!jailed?await rows(db,`SELECT r.journey,i.house,p.sheet->>'nom' traveller FROM ransom_sales r
+    JOIN corsair_incidents i USING(journey) JOIN people p ON p.id=i.person WHERE r.keeper=$1 AND r.phase='garde'
+    AND r.closes>statement_timestamp() ORDER BY r.closes`,[m!.house]):[]
+  return {lots,manage,staff,jailed,active:!!m,offers,held}
 }
 
 export async function ransomEnabled(db:Db){
@@ -131,4 +140,41 @@ export async function myCaptivity(a:Actor):Promise<CaptivityStatus|null>{
   }
   if(!s||(!s.phase&&s.until_at.getTime()<=Date.now()))return null
   return {phase:s.phase??'incident',deadline:(s.closes??s.until_at).toISOString(),prison:s.prison,journey:s.journey,price:s.price}
+}
+
+export const treatyActions=['proposer-rançon','proposer-échange','accepter-accord','refuser-accord','retirer-accord']
+
+async function informCouncil(db:Db,house:string,message:string){
+  const council=await rows(db,'SELECT DISTINCT account FROM pro_players WHERE house=$1',[house])
+  for(const p of council)if(await manager(db,{id:p.account,elevated:false},house))await notify(db,p.account,message)
+}
+
+async function negotiate(db:Db,a:Actor,f:Fields,s:Sale,house?:string){
+  requireThat(house&&s.phase==='garde'&&s.keeper&&await manager(db,a,house)&&!await captive(db,a),'mandat','Cette décision appartient au Conseil habilité.')
+  const op=f.operation,keep=house===s.keeper
+  const proposing=op==='proposer-rançon'||op==='proposer-échange'
+  requireThat((proposing||op==='retirer-accord')?keep:house===s.house,'mandat','Cette décision relève de l’autre Maison.')
+  requireThat(proposing?s.terms_price===null:s.terms_price!==null,'accord','Les conditions ont changé.')
+  const price=op==='proposer-échange'?0:Number(f.montant)
+  if(op==='proposer-rançon')requireThat(Number.isSafeInteger(price)&&price>=1&&price<=1000000,'montant','Indiquez de 1 à 1 000 000 crédits.')
+  const updated=await one(db,`UPDATE ransom_sales SET terms_price=$2,revision=revision+1
+    WHERE journey=$1 AND phase='garde' AND closes>statement_timestamp() RETURNING journey`,[s.journey,proposing?price:null])
+  requireThat(updated,'accord','La garde est terminée.')
+  const recipient=keep?s.house:s.keeper
+  if(op==='accepter-accord'){
+    if(s.terms_price===0){
+      const other=await one<Sale>(db,saleSql+" WHERE r.journey=$1 AND r.phase='garde' AND r.closes>statement_timestamp() AND r.keeper=$2 AND i.house=$3 FOR UPDATE OF r",[uuid(f.contrepartie),house,s.keeper])
+      requireThat(other,'accord','La contrepartie n’est plus sous votre garde.')
+      await free(db,other)
+    }else{
+      const amount=s.terms_price!,payer=houseAccount(house)
+      requireThat(await available(db,payer,'C')>=amount,'fonds','Le trésor ne couvre pas la rançon.')
+      const cycle=await latestCycle(db)
+      await post(db,{id:'prise/accord/'+s.journey,cycle:cycle?.trading?cycle.number:null,actor:a.id,kind:'rançon',label:'Accord de libération',detail:{montant:amount}},
+        [{asset:'C',units:amount,from:payer,to:houseAccount(s.keeper)}])
+    }
+    await free(db,s)
+  }
+  const decision=proposing?'Une proposition de libération vous attend':op==='accepter-accord'?'Accord exécuté':op==='refuser-accord'?'Proposition refusée':'Proposition retirée'
+  await informCouncil(db,recipient,decision+' · '+s.traveller+' · Chambre des Rançons, rubrique Geôles.')
 }

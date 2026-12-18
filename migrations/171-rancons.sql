@@ -27,3 +27,7 @@ ALTER TABLE corsair_commissions ADD COLUMN scope text NOT NULL DEFAULT 'voyageur
 ALTER TABLE house_assistance ADD COLUMN raid_seed uuid,
   ADD COLUMN protection smallint CHECK(protection BETWEEN 0 AND 4),
   ADD COLUMN raid_report text;
+
+-- A zero price means a reciprocal exchange. Null means no outstanding offer.
+ALTER TABLE ransom_sales ADD COLUMN terms_price int CHECK(terms_price BETWEEN 0 AND 1000000 AND phase='garde');
+ALTER TABLE corsair_companies ADD COLUMN banner text UNIQUE;

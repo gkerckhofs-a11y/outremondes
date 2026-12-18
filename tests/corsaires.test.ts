@@ -138,3 +138,49 @@ test('Trace de course · seuls les espions habilités de la cible reçoivent le 
     await db.query('ROLLBACK TO trace')
   })
 })
+
+test('Douze pavillons · inscription réservée à la régie et non duplicable',async()=>{
+  const flags={pavillon:'lys',zone:'meros'}
+  await assert.rejects(scene(f.lord,'pavillon',flags))
+  await scene(f.staff,'pavillon',flags)
+  await scene(f.staff,'pavillon',flags)
+  assert.equal((await incidents(f.lord)).companies.filter(c=>c.banner==='lys').length,1)
+})
+
+test('Conseils · rançon confidentielle, refus et échange simultané sans prolongation',async t=>{
+  t.mock.method(courseDraw,'next',()=>0)
+  await transaction(db=>post(db,{id:'recette/conseils',cycle:1,kind:'dotation',label:'Trésors',detail:{}},[amber,opal].map(h=>({asset:'C' as const,units:20,from:'source:recette',to:houseAccount(h)}))))
+  async function hold(h:string,owner:Actor){
+    const v=await makeFixtureActor(h,'Captif '+randomUUID().slice(0,6))
+    await pool().query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[v.person])
+    const voyage=await trip(v,'chambre')
+    await scene(owner,'enchérir',{voyage,compte:'maison',version:'1',montant:'3'})
+    await pool().query("UPDATE ransom_sales SET closes=now()-interval '1 second' WHERE journey=$1",[voyage])
+    await transaction(settleSales)
+    return {v,voyage}
+  }
+  const {v,voyage}=await hold(opal,f.lord)
+  const terms=async()=>({voyage,version:String((await one(pool(),'SELECT revision FROM ransom_sales WHERE journey=$1',[voyage]))!.revision)})
+  const deadline=(await myCaptivity(v))!.deadline
+  await scene(f.lord,'proposer-rançon',{...await terms(),montant:'4'})
+  assert.equal((await ransomDesk(pool(),v)).offers.length,0)
+  assert.equal((await ransomDesk(pool(),f.other)).offers[0].terms_price,4)
+  await assert.rejects(scene(f.lord,'accepter-accord',await terms()),{code:'mandat'})
+  await scene(f.other,'refuser-accord',await terms())
+  assert.equal((await myCaptivity(v))!.deadline,deadline)
+  await scene(f.lord,'proposer-rançon',{...await terms(),montant:'2'})
+  const before=await available(pool(),houseAccount(amber),'C'),offer=await terms()
+  await scene(f.other,'accepter-accord',offer)
+  await assert.rejects(scene(f.other,'accepter-accord',offer))
+  assert.equal(await available(pool(),houseAccount(amber),'C'),before+2)
+  assert.equal(await myCaptivity(v),null)
+  const x=await hold(opal,f.lord),y=await hold(amber,f.other)
+  const lot=(await ransomDesk(pool(),f.lord)).held.find(h=>h.journey===x.voyage)!
+  const rev=(await one(pool(),'SELECT revision FROM ransom_sales WHERE journey=$1',[lot.journey]))!.revision
+  await scene(f.lord,'proposer-échange',{voyage:x.voyage,version:String(rev)})
+  const swap={voyage:x.voyage,version:String(rev+1)}
+  await assert.rejects(scene(f.other,'accepter-accord',{...swap,contrepartie:voyage}))
+  await scene(f.other,'accepter-accord',{...swap,contrepartie:y.voyage})
+  assert.equal(await myCaptivity(x.v),null)
+  assert.equal(await myCaptivity(y.v),null)
+})

@@ -1,4 +1,5 @@
-import { openRansom, ransomAction, ransomEnabled, settleSales } from './ransoms'
+import {registry} from './course-companies'
+import { treatyActions, openRansom, ransomAction, ransomEnabled, settleSales } from './ransoms'
 import { createHash } from 'node:crypto'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, economyTest, houseAccount, latestCycle, personalAccount, post } from './economy-ledger'
@@ -88,7 +89,17 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     await db.query('INSERT INTO ransom_settings(enabled) VALUES($1) ON CONFLICT(singleton) DO UPDATE SET enabled=excluded.enabled',[f.choix==='ouvrir'])
     return audit(db,a.id,'chambre.'+f.choix,'corsaires')
   }
-  if(op==='enchérir'||op==='libérer-prise')return ransomAction(db,a,f)
+  if(treatyActions.includes(op)||op==='enchérir'||op==='libérer-prise')return ransomAction(db,a,f)
+  if(op==='pavillon'){
+    await permit(db,a,'régie')
+    const c=registry.find(b=>b.id===f.pavillon)
+    requireThat(c&&(await transportNetwork(db)).systemById.has(f.zone),'zone','Pavillon ou système inconnu.')
+    const entry=await one(db,`INSERT INTO corsair_companies(id,name,zone,chance,capacity,price,ransom,hours,registrar,banner)
+      VALUES(gen_random_uuid(),$1,$2,$3,$4,$5,$6,24,$7,$8) ON CONFLICT(banner) DO NOTHING RETURNING id`,
+      [c.name,f.zone,c.chance,c.capacity,c.price,c.ransom,a.id,c.id])
+    if(entry)await audit(db,a.id,'corsaires.pavillon',entry.id)
+    return
+  }
   if(op==='compagnie'){
     await permit(db,a,'régie')
     requireThat((await transportNetwork(db)).systemById.has(f.zone),'zone','Choisissez un système existant.')
@@ -177,7 +188,7 @@ export async function corsairDesk(db:Db,a:Actor,staff:boolean){
     FROM corsair_incidents i JOIN corsair_draws d USING(journey) JOIN corsair_commissions l ON l.id=d.commission
     JOIN corsair_companies c ON c.id=l.company JOIN pro_players p ON p.id=i.person
     WHERE NOT EXISTS(SELECT FROM ransom_sales r WHERE r.journey=i.journey) AND ($1 OR i.person=$2 OR (i.house=$3 AND $4 AND i.state<>'incident')) ORDER BY i.until_at DESC,i.journey`,[staff,m?.id??null,m?.house??null,!!delegate])
-  const companies=active||staff?await rows(db,'SELECT id,name,zone,price,ransom,hours,chance FROM corsair_companies ORDER BY name,id'):[]
+  const companies=active||staff?await rows(db,'SELECT id,name,zone,price,ransom,hours,chance,banner FROM corsair_companies ORDER BY name,id'):[]
   const letters=staff||signer?await rows(db,`SELECT m.cycle,m.scope,m.cargo_hits,h.name AS rival,c.name AS company FROM corsair_commissions m JOIN houses h ON h.id=m.rival
     JOIN corsair_companies c ON c.id=m.company WHERE m.sponsor=$1 OR $2 ORDER BY m.cycle DESC,m.id`,[m?.house??null,staff]):[]
   return {m,n,active,delegate,signer,incidents,companies,letters}
