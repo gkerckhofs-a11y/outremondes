@@ -272,14 +272,14 @@ export async function Freight({ a }: { a: Actor }) {
     <EconomicNav active={freight} /><CycleLine cycle={cycle} />
     {rights.read ? <><Panel title="Carnet des transports">
       {shipments.length ? shipments.map(c => <article key={c.id} className="article">
-        <h3>{c.start} → {c.finish}</h3><p>Cycle {c.cycle} · {c.state} · {c.protection!=null&&freightPlans[Number(c.protection)].name+' · '}Chargement initial · {stockText({ V: c.v, A: c.a, N: c.n })}</p>
-        <p>{c.state === 'préparé' ? (1+c.premium)+' C sous séquestre. Départ prévu à la clôture.' : c.state === 'livré' ? (c.reason||'Remise complète au cycle ' + c.delivered + '.') : c.reason}</p>
+        <h3>{c.start} → {c.finish}</h3><p>Cycle {c.cycle} · {c.state} · {c.protection!=null&&freightPlans[Number(c.protection)].name+' · Chargement initial · '}{stockText({ V: c.v, A: c.a, N: c.n })}</p>
+        <p>{c.state === 'préparé' ? (c.premium?(1+c.premium)+' C':'Un crédit')+' sous séquestre. Départ prévu à la clôture.' : c.state === 'livré' ? (c.reason||'Remise complète au cycle ' + c.delivered + '.') : c.reason}</p>
         {rights.manage && cycle?.trading && c.state === 'préparé' && <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: c.id, operation: 'retirer' }}><Btn quiet>Retirer le convoi</Btn></Form>}
       </article>) : <Empty>Aucun convoi de Maison inscrit.</Empty>}
     </Panel>
       {rights.manage && cycle?.trading && <Panel title="Affréter un convoi local">
         {risk&&<img src="/art/course/convoi.webp" alt="Interception d’un convoi marchand" style={{width:'100%',maxHeight:260,objectFit:'cover',borderRadius:10}}/>}
-        <p>Un convoi transporte jusqu’à huit unités entre deux dépôts du même système. Il part à la clôture du cycle. Si le dépôt d’arrivée manque de place, toute la cargaison reste en transit.</p>
+        <p>{risk?'Un':'Pour un crédit, un'} convoi transporte jusqu’à huit unités entre deux dépôts du même système. Il part à la clôture du cycle. Si le dépôt d’arrivée manque de place, toute la cargaison reste en transit.</p>
         {starts.length ? starts.map(w => <details className="record" key={w.id}><summary>Départ · {w.name} · système {w.system_name}</summary>
           <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: randomUUID(), operation: 'préparer', origine: w.id }}>
             <Select label="Dépôt d’arrivée" name="destination" required items={worlds.filter(v => v.system_name === w.system_name && v.id !== w.id).map(v => [v.id, v.name])} />
