@@ -26,3 +26,18 @@ export function splitPrize(total:number,percent:number){
   const sponsor=Math.floor(bounded(total,0,1e9)*bounded(percent,50,70)/100)
   return {sponsor,company:total-sponsor}
 }
+
+export const passages=['Économique','Régulier','Sécurisé','Escorté','Sous haute protection'] as const
+export function passageQuote(plan:number,base:number,natural:number,hostile:number[]=[],covered=false){
+  bounded(plan,0,4)
+  const risk=[150,100,50,25,10][plan]
+  const price=[50,100,200,300,500][plan]
+  const targeted=hostile.map(x=>bounded(x,0,100)/(covered?2:1)).sort((a,b)=>b-a).slice(0,2)
+  const thresholds=[natural,...targeted].map((_,i,list)=>{
+    const safe=list.slice(0,i+1).reduce((p,x)=>p*(1-x/100),1)
+    return Math.max(100,Math.min(4000,Math.round((1-safe)*risk*100)))
+  })
+  bounded(natural,1,100)
+  return {cost:Math.ceil(bounded(base,1,1e9)*price/100),thresholds}
+}
+export const routeRisk=(systems:number)=>systems<=2?5:systems===3?10:15

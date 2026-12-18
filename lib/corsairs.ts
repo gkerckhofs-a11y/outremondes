@@ -6,13 +6,14 @@ import { individualModule, requireIndividualModule } from './individual-modules'
 import { isLord } from './war-command'
 import { transportNetwork } from './marches'
 import { uuid } from './professional'
-import { splitPrize } from './course-rules'
+import {courseDraw} from './course-draw'
+import { passageQuote,routeRisk,splitPrize } from './course-rules'
 
 const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
 const integer=(s:string,min:number,max:number)=>{const v=Number(s);requireThat(/^\d+$/.test(s)&&Number.isInteger(v)&&v>=min&&v<=max,'montant','Ce montant dépasse les limites du barème.');return v}
 type Incident = {journey:string;cycle:number;person:string;house:string;until_at:Date;state:string;demand:number;offer:number|null;revision:number;expired:boolean}
-export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean,acknowledged=false) {
+export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean,acknowledged=false,plan=1) {
   if(j.route.length<2 || !await individualModule(db,'corsaires',n))return
   const sales=await ransomEnabled(db)
   if(sales)requireThat(acknowledged,'capture','Les règles de capture ont changé. Rechargez votre itinéraire avant de partir.')
@@ -22,17 +23,30 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
   if(sales&&await one(db,"SELECT FROM people WHERE id=$1 AND active_at>now()-interval '7 days'",[person.id]))return
   if(await one(db,'SELECT 1 FROM corsair_incidents WHERE cycle=$1 AND person=$2 UNION ALL SELECT 1 FROM corsair_draws WHERE journey=$3',[n,person.id,j.id]))return
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended('course/cycle/'||$1::text,0))",[n])
-  const mission=await one(db,`SELECT m.id,m.seed,c.* ,m.id AS mandate FROM corsair_commissions m JOIN corsair_companies c ON c.id=m.company
+  const missions=await rows(db,`SELECT m.id,m.seed,c.* ,m.id AS mandate FROM corsair_commissions m JOIN corsair_companies c ON c.id=m.company
     WHERE m.cycle=$1 AND m.rival=$2 AND c.zone=ANY($3) AND
     (SELECT count(*) FROM corsair_incidents i JOIN corsair_draws d USING(journey) JOIN corsair_commissions other ON other.id=d.commission
-      WHERE other.company=c.id AND i.cycle=$1)<least(c.capacity,3) ORDER BY m.id LIMIT 1`,[n,person.house,j.route])
+      WHERE other.company=c.id AND i.cycle=$1)<least(c.capacity,3) ORDER BY CASE WHEN $4::boolean THEN c.chance END DESC,m.id LIMIT 2`,[n,person.house,j.route,sales])
+  if(sales){
+    const covered=!!await one(db,'SELECT FROM local_covers WHERE person=$1 AND account=$2 AND cycle=$3 AND active',[person.id,person.account,n])
+    const {thresholds}=passageQuote(plan,1,routeRisk(j.route.length),missions.map(m=>m.chance),covered)
+    const draw=courseDraw.next()
+    const hit=thresholds.findIndex(limit=>draw<limit)
+    const attacker=hit>0?missions[hit-1]:null
+    await db.query('INSERT INTO corsair_draws VALUES($1,$2,$3,$4,$5)',[j.id,attacker?.mandate??null,person.id,n,Math.floor(draw/100)])
+    if(hit<0)return
+    await db.query(`INSERT INTO corsair_incidents(journey,cycle,person,house,until_at,state,demand)
+      VALUES($1,$2,$3,$4,now()+interval '24 hours','incident',$5)`,[j.id,n,person.id,person.house,Math.max(1,attacker?.ransom??3)])
+    return openRansom(db,j.id)
+  }
+  const mission=missions[0]
   if(!mission)return
   const outcome=roll(mission.seed,person.id,n,'rencontre')
   await db.query('INSERT INTO corsair_draws VALUES($1,$2,$3,$4,$5)',[j.id,mission.mandate,person.id,n,outcome])
   if(outcome>=mission.chance)return
   await db.query(`INSERT INTO corsair_incidents(journey,cycle,person,house,until_at,state,demand)
     VALUES($1,$2,$3,$4,statement_timestamp()+make_interval(hours=>$5),'incident',$6)`,[j.id,n,person.id,person.house,mission.hours,mission.ransom])
-  if(sales&&mission.ransom>0)return openRansom(db,j.id)
+
   await db.query("INSERT INTO corsair_notices(journey,person,chapter,company,body) VALUES($1,$2,'rencontre',$3,$4)",[j.id,person.id,mission.name,'Nos voiles vous attendent à la Porte. Vous pouvez tenter de nous échapper, ouvrir la négociation ou quitter la scène.'])
   await notify(db,person.account,'Message de '+mission.name+' · Une rencontre corsaire vous attend dans Voyages civils. Vous pouvez quitter cette scène à tout moment.')
 }

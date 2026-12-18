@@ -16,3 +16,13 @@ test('Partage et conservation des unités',()=>{
   }
   assert.deepEqual(splitPrize(30,60),{company:12,sponsor:18})
 })
+
+import {passageQuote} from '../lib/course-rules'
+test('Passages · protection, cumul plafonné et couverture locale',()=>{
+  assert.deepEqual([0,1,2,3,4].map(i=>passageQuote(i,3,10).cost),[2,3,6,9,15])
+  assert.deepEqual(passageQuote(1,3,10,[20,10,5]).thresholds,[1000,2800,3520])
+  assert.deepEqual(passageQuote(1,3,10,[20],true).thresholds,[1000,1900])
+  assert.deepEqual(passageQuote(0,3,25,[100]).thresholds,[3750,4000])
+  assert.deepEqual(passageQuote(4,3,5).thresholds,[100])
+  assert.throws(()=>passageQuote(-1,3,10))
+})

@@ -15,3 +15,7 @@ CREATE TABLE ransom_sales (
 );
 CREATE INDEX ransom_pending ON ransom_sales(closes) WHERE phase<>'libéré';
 CREATE TABLE ransom_settings(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), enabled boolean NOT NULL DEFAULT false);
+
+ALTER TABLE corsair_draws ALTER COLUMN commission DROP NOT NULL;
+ALTER TABLE eco_freight ADD COLUMN protection smallint CHECK(protection BETWEEN 0 AND 4),
+  ADD COLUMN premium integer NOT NULL DEFAULT 0 CHECK(premium BETWEEN 0 AND 2);

@@ -1,3 +1,4 @@
+import {courseDraw} from '../lib/course-draw'
 import {myCaptivity,ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -75,7 +76,8 @@ test('Le délai libère le voyage et rend la contribution, même après deux tra
   assert.equal((await one(pool(),'SELECT state FROM civil_journeys WHERE id=$1',[id]))?.state,'arrivé')
 })
 
-test('Capture, séquestre, anonymat, garde et libération',async()=>{
+test('Capture, séquestre, anonymat, garde et libération',async t=>{
+  t.mock.method(courseDraw,'next',()=>2500)
   const v=await makeFixtureActor(opal,'Voyageur des Brumes')
   await pool().query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[v.person])
   await scene(f.staff,'chambre',{choix:'ouvrir'})

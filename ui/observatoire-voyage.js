@@ -38,6 +38,14 @@ export function mountTravelControls(root, travel, chooseWorld, showNetwork) {
       if(travel.corsairs&&j.route.length>1){
         const label=el('label','travel-consent');const c=document.createElement('input');c.type=travel.sales?'hidden':'checkbox';c.name='corsaires';c.value=travel.sales?'chambre':'oui'
         label.append(c,document.createTextNode(travel.sales?'Risque de capture · Nom et Maison révélés aux enchères (24 h, prolongation maximale de 30 min). Garde possible pendant 72 h supplémentaires. Seules les missives et votre rachat restent accessibles.':' Accepter une éventuelle scène corsaire facultative (48 h maximum, retrait possible).'))
+        if(travel.sales){
+          const box=el('label','','Protection · Hors contrats corsaires')
+          const select=document.createElement('select')
+          select.name='protection'
+          j.protections.forEach((name,i)=>select.add(new Option(name,String(i),i===1,i===1)))
+          box.append(select)
+          fields.push(box)
+        }
         fields.push(label,link('/jeu/corsaires','Conditions des scènes corsaires'))
       }
       card.append(form('confirmer',{id:j.id},mapUrl(undefined)+'&animation=1',fields,'Confirmer et partir'))

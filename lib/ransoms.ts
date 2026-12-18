@@ -40,9 +40,9 @@ export async function settleSales(db:Db){
   for(const s of due){
     if(s.phase==='garde'||!s.leader){await free(db,s);continue}
     const l=await one(db,`SELECT m.sponsor FROM corsair_draws d JOIN corsair_commissions m ON m.id=d.commission WHERE d.journey=$1`,[s.journey])
-    const share=s.keeper===l!.sponsor?0:splitPrize(s.amount,60).sponsor
+    const share=!l?.sponsor||s.keeper===l.sponsor?0:splitPrize(s.amount,60).sponsor
     await post(db,{id:'prise/solde/'+s.journey,cycle,kind:'rançon',label:'Clôture des enchères',detail:{montant:s.amount}},[
-      {asset:'C',units:share,from:escrow(s.journey),to:houseAccount(l!.sponsor)},
+      {asset:'C',units:share,from:escrow(s.journey),to:share?houseAccount(l!.sponsor):'puits:corsaires'},
       {asset:'C',units:s.amount-share,from:escrow(s.journey),to:'puits:corsaires'}])
     await notify(db,s.leader,'Votre enchère pour '+s.traveller+' a été retenue.')
     if(!s.keeper||s.keeper===s.house){await free(db,s);continue}
