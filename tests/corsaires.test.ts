@@ -24,6 +24,7 @@ before(async()=>{
   const letter={id:commission,compagnie:company,rivale:opal,cycle:'1'}
   const before=await available(pool(),houseAccount(amber),'C')
   await scene(f.lord,'lettre',letter);await scene(f.lord,'lettre',letter)
+  await assert.rejects(scene(f.lord,'lettre',{...letter,id:randomUUID()}),{code:'compagnie'})
   assert.equal(await available(pool(),houseAccount(amber),'C'),before-2)
 })
 after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
@@ -43,7 +44,10 @@ test('Embarquement volontaire, anonymat de la lettre, séquestre et libération 
   assert.equal(view.letters.length,0); assert.equal(view.companies[0].ransom,4); assert.equal(view.incidents[0].state,'incident')
   assert.equal((await incidents(f.lord)).incidents.length,0); assert.equal((await incidents(f.other)).incidents.length,0)
   await assert.rejects(scene(f.lord,'sortir',{voyage:id}),{code:'incident'})
+  const revealed=()=>one(pool(),"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'Prise confirmée · Voyageuse · %'",[f.lord.id])
+  assert.equal(await revealed(),undefined)
   await scene(voyager,'reddition',{voyage:id,version:'1'})
+  assert.ok(await revealed())
   assert.equal((await incidents(f.other)).incidents[0].state,'captif')
   assert.equal((await one(pool(),"SELECT count(*)::int n FROM corsair_notices WHERE journey=$1 AND person=$2",[id,f.other.person]))?.n,1)
   assert.equal((await one(pool(),"SELECT count(*)::int n FROM corsair_notices WHERE journey=$1 AND person=$2",[id,f.lord.person]))?.n,0)

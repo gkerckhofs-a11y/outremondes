@@ -5,6 +5,8 @@ import { individualModule, requireIndividualModule } from './individual-modules'
 import { isLord } from './war-command'
 import { transportNetwork } from './marches'
 import { uuid } from './professional'
+import { splitPrize } from './course-rules'
+
 const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
 const integer=(s:string,min:number,max:number)=>{const v=Number(s);requireThat(/^\d+$/.test(s)&&Number.isInteger(v)&&v>=min&&v<=max,'montant','Ce montant dépasse les limites du barème.');return v}
@@ -12,10 +14,11 @@ type Incident = {journey:string;cycle:number;person:string;house:string;until_at
 export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean) {
   if(!consent || j.route.length<2 || !await individualModule(db,'corsaires',n))return
   if(await one(db,'SELECT 1 FROM corsair_incidents WHERE cycle=$1 AND person=$2 UNION ALL SELECT 1 FROM corsair_draws WHERE journey=$3',[n,person.id,j.id]))return
+  await db.query("SELECT pg_advisory_xact_lock(hashtextextended('course/cycle/'||$1::text,0))",[n])
   const mission=await one(db,`SELECT m.id,m.seed,c.* ,m.id AS mandate FROM corsair_commissions m JOIN corsair_companies c ON c.id=m.company
     WHERE m.cycle=$1 AND m.rival=$2 AND c.zone=ANY($3) AND
     (SELECT count(*) FROM corsair_incidents i JOIN corsair_draws d USING(journey) JOIN corsair_commissions other ON other.id=d.commission
-      WHERE other.company=c.id AND i.cycle=$1)<c.capacity ORDER BY m.id LIMIT 1`,[n,person.house,j.route])
+      WHERE other.company=c.id AND i.cycle=$1)<least(c.capacity,3) ORDER BY m.id LIMIT 1`,[n,person.house,j.route])
   if(!mission)return
   const outcome=roll(mission.seed,person.id,n,'rencontre')
   await db.query('INSERT INTO corsair_draws VALUES($1,$2,$3,$4,$5)',[j.id,mission.mandate,person.id,n,outcome])
@@ -29,10 +32,17 @@ async function release(db:Db,i:Incident,why:string,pay:boolean,cycle:number|null
   if(i.state==='libéré')return
   const pledges=await rows(db,"SELECT * FROM corsair_pledges WHERE journey=$1 AND state='réservé' ORDER BY id",[i.journey])
   let remaining=pay?i.demand:0
+  const contract=pay?await one(db,`SELECT l.sponsor FROM corsair_draws d
+    JOIN corsair_commissions l ON l.id=d.commission
+    JOIN eco_operations o ON o.id='corsaire/mandat/'||l.id::text
+    WHERE d.journey=$1 AND o.detail->>'part'='60'`,[i.journey]):null
+  let share=contract?splitPrize(remaining,60).sponsor:0
   for(const p of pledges) {
     const paid=Math.min(remaining,p.units)
+    const proceeds=Math.min(share,paid)
+    share-=proceeds
     await post(db,{id:'corsaire/solde/'+p.id,cycle,kind:'rançon',label:'Clôture de la contribution',detail:{contribution:p.id}},
-      [{asset:'C',units:paid,from:box(p.id),to:'puits:corsaires'},{asset:'C',units:p.units-paid,from:box(p.id),to:p.payer}])
+      [{asset:'C',units:paid-proceeds,from:box(p.id),to:'puits:corsaires'},...(proceeds?[{asset:'C' as const,units:proceeds,from:box(p.id),to:houseAccount(contract!.sponsor)}]:[]),{asset:'C',units:p.units-paid,from:box(p.id),to:p.payer}])
     await db.query('UPDATE corsair_pledges SET state=$2 WHERE id=$1',[p.id,paid?'payé':'rendu'])
     remaining-=paid
   }
@@ -57,15 +67,18 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     const {cycle}=await requireIndividualModule(db,'corsaires',Number(f.cycle))
     requireThat(member && (await isLord(db,member)||await allowed(db,a,'lettre-de-course',member.house)),'mandat','Le titulaire ou son mandataire signe la lettre de course.')
     const house=member.house,id=uuid(f.id),company=uuid(f.compagnie)
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended('course/cycle/'||$1::text,0))",[cycle])
     const previous=await one(db,'SELECT * FROM corsair_commissions WHERE id=$1',[id])
     if(previous){requireThat(previous.company===company && previous.signer===a.id && previous.rival===f.rivale && previous.cycle===cycle,'référence','Lettre déjà employée.');return}
     const mode=await one(db,'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2',[house,cycle])
     const rival=await one(db,"SELECT id FROM houses WHERE id=$1 AND listed AND state IN ('historique','reconnu')",[f.rivale])
     const c=await one(db,'SELECT * FROM corsair_companies WHERE id=$1',[company])
     requireThat(c && rival && rival.id!==house && mode?.mode==='Expansion','lettre','La lettre de course exige une Maison en Expansion et une Maison rivale reconnue.')
+    requireThat(!await one(db,'SELECT 1 FROM corsair_commissions WHERE cycle=$1 AND company=$2',[cycle,company]),'compagnie','Cette compagnie est déjà engagée pour ce cycle.')
+    requireThat(!await one(db,'SELECT 1 FROM corsair_commissions WHERE cycle=$1 AND sponsor=$2 OFFSET 1',[cycle,house]),'limite','Deux compagnies au maximum par Maison et par cycle.')
     requireThat(await available(db,houseAccount(house),'C')>=c.price,'crédits','Le budget ne couvre pas la lettre de course.')
     await db.query('INSERT INTO corsair_commissions(id,cycle,company,sponsor,rival,signer) VALUES($1,$2,$3,$4,$5,$6)',[id,cycle,company,house,rival.id,a.id])
-    await post(db,{id:'corsaire/mandat/'+id,cycle,kind:'lettre de course',label:'Prestation confidentielle',actor:a.id,detail:{house}},[{asset:'C',units:c.price,from:houseAccount(house),to:'puits:corsaires'}])
+    await post(db,{id:'corsaire/mandat/'+id,cycle,kind:'lettre de course',label:'Prestation confidentielle',actor:a.id,detail:{house,part:60}},[{asset:'C',units:c.price,from:houseAccount(house),to:'puits:corsaires'}])
     return
   }
   const i=await one<Incident>(db,'SELECT *,until_at<=statement_timestamp() AS expired FROM corsair_incidents WHERE journey=$1 FOR UPDATE',[uuid(f.voyage)])
@@ -96,6 +109,12 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     if(op==='évasion' && roll(mission!.seed,i.person,i.cycle,'évasion')<50)return release(db,i,'Évasion narrative',false,cycle)
     if(!i.demand)return release(db,i,'Passage accordé',false,cycle)
     await db.query("UPDATE corsair_incidents SET state='captif',revision=revision+1 WHERE journey=$1",[i.journey])
+    // Le signataire ne reçoit que l'identité de jeu et la Maison, après capture effective.
+    await db.query(`INSERT INTO notifications(account,body)
+      SELECT l.signer,'Prise confirmée · '||p.name||' · Maison '||h.name
+      FROM corsair_draws d JOIN corsair_commissions l ON l.id=d.commission
+      JOIN pro_players p ON p.id=d.person JOIN houses h ON h.id=p.house
+      WHERE d.journey=$1 AND EXISTS(SELECT FROM pro_players signer WHERE signer.account=l.signer AND signer.house=l.sponsor)`,[i.journey])
     const body=mission!.name+' propose une libération contre '+i.demand+' crédits. Consultez le registre des voyages.'
     await db.query(`INSERT INTO corsair_notices(journey,person,chapter,company,body) SELECT $4,p.id,'négociation',$5,$2 FROM pro_players p WHERE p.id=$1 OR
       EXISTS(SELECT FROM titles t WHERE t.house=$3 AND t.person=p.id AND t.ended_at IS NULL) ON CONFLICT DO NOTHING`,[i.person,body,i.house,i.journey,mission!.name])

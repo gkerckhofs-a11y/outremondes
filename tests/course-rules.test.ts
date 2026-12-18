@@ -1,0 +1,18 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {freightQuote,freightLoss,splitPrize} from '../lib/course-rules'
+test('Fret escorté et attaques indépendantes',()=>{
+  assert.deepEqual(freightQuote(3,2,10,[20]),{cost:4,basisPoints:980})
+  assert.equal(freightQuote(0,2,25,[30,30]).basisPoints,4000)
+  assert.equal(freightQuote(1,2,0,[1,10,20]).basisPoints,2800)
+  assert.throws(()=>freightQuote(5,1,10))
+})
+test('Partage et conservation des unités',()=>{
+  for(let n=1;n<101;n++)for(let plan=0;plan<5;plan++)for(const d of [0,5000,9999]){
+    const taken=freightLoss(n,plan,d)
+    assert.ok(taken>0 && (taken<n||n===1))
+    const {company,sponsor}=splitPrize(taken,60)
+    assert.equal(n-taken+company+sponsor,n)
+  }
+  assert.deepEqual(splitPrize(30,60),{company:12,sponsor:18})
+})
