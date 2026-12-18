@@ -19,3 +19,7 @@ CREATE TABLE ransom_settings(singleton boolean PRIMARY KEY DEFAULT true CHECK(si
 ALTER TABLE corsair_draws ALTER COLUMN commission DROP NOT NULL;
 ALTER TABLE eco_freight ADD COLUMN protection smallint CHECK(protection BETWEEN 0 AND 4),
   ADD COLUMN premium integer NOT NULL DEFAULT 0 CHECK(premium BETWEEN 0 AND 2);
+
+ALTER TABLE eco_freight ADD COLUMN raid_seed uuid;
+ALTER TABLE corsair_commissions ADD COLUMN scope text NOT NULL DEFAULT 'voyageurs' CHECK(scope IN ('voyageurs','fret','mixte')),
+  ADD COLUMN cargo_hits int NOT NULL DEFAULT 0 CHECK(cargo_hits BETWEEN 0 AND 3);

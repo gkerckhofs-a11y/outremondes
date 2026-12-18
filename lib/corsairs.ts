@@ -24,7 +24,7 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
   if(await one(db,'SELECT 1 FROM corsair_incidents WHERE cycle=$1 AND person=$2 UNION ALL SELECT 1 FROM corsair_draws WHERE journey=$3',[n,person.id,j.id]))return
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended('course/cycle/'||$1::text,0))",[n])
   const missions=await rows(db,`SELECT m.id,m.seed,c.* ,m.id AS mandate FROM corsair_commissions m JOIN corsair_companies c ON c.id=m.company
-    WHERE m.cycle=$1 AND m.rival=$2 AND c.zone=ANY($3) AND
+    WHERE m.cycle=$1 AND m.rival=$2 AND c.zone=ANY($3) AND m.scope<>'fret' AND m.cargo_hits+
     (SELECT count(*) FROM corsair_incidents i JOIN corsair_draws d USING(journey) JOIN corsair_commissions other ON other.id=d.commission
       WHERE other.company=c.id AND i.cycle=$1)<least(c.capacity,3) ORDER BY CASE WHEN $4::boolean THEN c.chance END DESC,m.id LIMIT 2`,[n,person.house,j.route,sales])
   if(sales){
@@ -98,8 +98,10 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     requireThat(member && (await isLord(db,member)||await allowed(db,a,'lettre-de-course',member.house)),'mandat','Le titulaire ou son mandataire signe la lettre de course.')
     const house=member.house,id=uuid(f.id),company=uuid(f.compagnie)
     await db.query("SELECT pg_advisory_xact_lock(hashtextextended('course/cycle/'||$1::text,0))",[cycle])
+    const scope=f.cible||'voyageurs'
+    requireThat(scope==='voyageurs'||(['fret','mixte'].includes(scope)&&await ransomEnabled(db)),'lettre','Choisissez une cible disponible.')
     const previous=await one(db,'SELECT * FROM corsair_commissions WHERE id=$1',[id])
-    if(previous){requireThat(previous.company===company && previous.signer===a.id && previous.rival===f.rivale && previous.cycle===cycle,'référence','Lettre déjà employée.');return}
+    if(previous){requireThat(previous.scope===scope && previous.company===company && previous.signer===a.id && previous.rival===f.rivale && previous.cycle===cycle,'référence','Lettre déjà employée.');return}
     const mode=await one(db,'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2',[house,cycle])
     const rival=await one(db,"SELECT id FROM houses WHERE id=$1 AND listed AND state IN ('historique','reconnu')",[f.rivale])
     const c=await one(db,'SELECT * FROM corsair_companies WHERE id=$1',[company])
@@ -107,7 +109,7 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     requireThat(!await one(db,'SELECT 1 FROM corsair_commissions WHERE cycle=$1 AND company=$2',[cycle,company]),'compagnie','Cette compagnie est déjà engagée pour ce cycle.')
     requireThat(!await one(db,'SELECT 1 FROM corsair_commissions WHERE cycle=$1 AND sponsor=$2 OFFSET 1',[cycle,house]),'limite','Deux compagnies au maximum par Maison et par cycle.')
     requireThat(await available(db,houseAccount(house),'C')>=c.price,'crédits','Le budget ne couvre pas la lettre de course.')
-    await db.query('INSERT INTO corsair_commissions(id,cycle,company,sponsor,rival,signer) VALUES($1,$2,$3,$4,$5,$6)',[id,cycle,company,house,rival.id,a.id])
+    await db.query('INSERT INTO corsair_commissions(id,cycle,company,sponsor,rival,signer,scope) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,cycle,company,house,rival.id,a.id,scope])
     await post(db,{id:'corsaire/mandat/'+id,cycle,kind:'lettre de course',label:'Prestation confidentielle',actor:a.id,detail:{house,part:60}},[{asset:'C',units:c.price,from:houseAccount(house),to:'puits:corsaires'}])
     return
   }
@@ -173,7 +175,7 @@ export async function corsairDesk(db:Db,a:Actor,staff:boolean){
     JOIN corsair_companies c ON c.id=l.company JOIN pro_players p ON p.id=i.person
     WHERE NOT EXISTS(SELECT FROM ransom_sales r WHERE r.journey=i.journey) AND ($1 OR i.person=$2 OR (i.house=$3 AND $4 AND i.state<>'incident')) ORDER BY i.until_at DESC,i.journey`,[staff,m?.id??null,m?.house??null,!!delegate])
   const companies=active||staff?await rows(db,'SELECT id,name,zone,price,ransom,hours,chance FROM corsair_companies ORDER BY name,id'):[]
-  const letters=staff||signer?await rows(db,`SELECT m.cycle,h.name AS rival,c.name AS company FROM corsair_commissions m JOIN houses h ON h.id=m.rival
+  const letters=staff||signer?await rows(db,`SELECT m.cycle,m.scope,m.cargo_hits,h.name AS rival,c.name AS company FROM corsair_commissions m JOIN houses h ON h.id=m.rival
     JOIN corsair_companies c ON c.id=m.company WHERE m.sponsor=$1 OR $2 ORDER BY m.cycle DESC,m.id`,[m?.house??null,staff]):[]
   return {m,n,active,delegate,signer,incidents,companies,letters}
 }

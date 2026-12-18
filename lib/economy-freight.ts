@@ -4,8 +4,9 @@ import { localFreight, materials } from './economy-rules'
 
 import {individualModule} from './individual-modules'
 import {ransomEnabled} from './ransoms'
-import {courseDraw} from './course-draw'
-import {freightLoss,freightQuote} from './course-rules'
+import {createHash} from 'node:crypto'
+import {transportNetwork} from './marches'
+import {freightLoss,freightQuote,splitPrize} from './course-rules'
 
 export async function freightRiskEnabled(db:Db,cycle:number){
   return await ransomEnabled(db)&&!!await individualModule(db,'corsaires',cycle)
@@ -29,7 +30,7 @@ async function route(db: Db, house: string, origin: string, destination: string)
     AND ${acceptsFreight}`, [house, origin, destination])
 }
 export async function freightList(db: Db, house: string) {
-  return rows(db, `SELECT c.*,a.name start,b.name finish FROM eco_freight c JOIN fiefs a ON a.id=c.origin
+  return rows(db, `SELECT c.id,c.state,c.cycle,c.v,c.a,c.n,c.reason,c.delivered,c.premium,c.protection,a.name start,b.name finish FROM eco_freight c JOIN fiefs a ON a.id=c.origin
     JOIN fiefs b ON b.id=c.destination WHERE c.house=$1 ORDER BY c.cycle DESC,c.created_at DESC,c.id LIMIT 40`, [house])
 }
 async function returnFee(db: Db, id: string, house: string, cycle: number) {
@@ -56,7 +57,7 @@ export async function freightOrder(db: Db, a: Actor, f: Fields) {
   requireThat(units > 0 && units <= localFreight.capacity, 'cargaison', 'Un convoi local transporte de une à huit unités au total.')
   if (prior) {
     requireThat(prior.house === member.house && prior.actor === a.id && prior.cycle === cycle && prior.origin === origine &&
-      prior.destination === destination && prior.v === lot.V && prior.a === lot.A && prior.n === lot.N, 'référence', 'Cette référence appartient à un autre convoi.')
+      prior.destination === destination && prior.v === lot.V && prior.a === lot.A && prior.n === lot.N && (prior.protection==null?!f.protection:String(prior.protection)===f.protection), 'référence', 'Cette référence appartient à un autre convoi.')
     return
   }
   requireThat(await route(db, member.house, origine, destination), 'itinéraire', 'Choisissez deux dépôts contrôlés par la Maison dans le même système.')
@@ -66,7 +67,7 @@ export async function freightOrder(db: Db, a: Actor, f: Fields) {
   const cost=plan===null?localFreight.cost:freightQuote(plan,localFreight.cost,10).cost
   requireThat(await available(db,owner,'C')>=cost,'crédits','La trésorerie ne couvre pas ce transport.')
   for (const k of materials) requireThat(await available(db, owner, k, origine) >= lot[k], 'stock', 'La cargaison dépasse le stock disponible au départ.')
-  await db.query('INSERT INTO eco_freight(id,cycle,house,actor,origin,destination,v,a,n,protection,premium) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+  await db.query('INSERT INTO eco_freight(id,cycle,house,actor,origin,destination,v,a,n,protection,premium,raid_seed) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,CASE WHEN $10::smallint IS NOT NULL THEN gen_random_uuid() END)',
     [id, cycle, member.house, a.id, origine, destination, lot.V, lot.A, lot.N,plan,cost-localFreight.cost])
   await post(db, { id: 'fret/réserve/' + id, cycle, kind: 'réserve-fret', label: 'Fret local · crédit séquestré', actor: a.id, detail: { convoi: id, house: member.house } },
     [{ asset: 'C', units: cost, from: owner, to: escrow(id) }])
@@ -108,21 +109,53 @@ export async function resolveFreight(db: Db, cycle: number) {
     } else {
       const lost={V:0,A:0,N:0}
       let reason=''
-      if(f.protection!=null&&await freightRiskEnabled(db,cycle)&&courseDraw.next()<freightQuote(f.protection,localFreight.cost,10).basisPoints){
+      const prize:Move[]=[]
+      // Frozen cycles must reproduce the preview exactly.
+      if(f.raid_seed&&f.protection!=null&&await ransomEnabled(db)&&await one(db,"SELECT FROM individual_cycle_modules WHERE module='corsaires' AND cycle=$1",[cycle])){
+        const system=(await one(db,'SELECT system_name FROM fiefs WHERE id=$1',[f.origin]))!.system_name
+        const zone=(await transportNetwork(db)).orbitId(system)
+        const contracts=await rows(db,`SELECT m.id,m.sponsor,c.chance FROM corsair_commissions m
+          JOIN corsair_companies c ON c.id=m.company WHERE m.cycle=$1 AND m.rival=$2 AND m.scope<>'voyageurs' AND c.zone=$3
+          AND m.cargo_hits+(SELECT count(*) FROM corsair_draws d JOIN corsair_incidents i USING(journey) WHERE d.commission=m.id)<least(3,c.capacity)
+          ORDER BY c.chance DESC,m.id LIMIT 2`,[cycle,f.house,zone??null])
+        let counter=0
+        const draw=()=>Math.floor(createHash('sha256').update(f.raid_seed+'/'+counter++).digest().readUInt32BE(0)*10000/4294967296)
+        const roll=draw()
+        const hit=[0,1,2].find(i=>roll<freightQuote(f.protection,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance)).basisPoints)
+        if(hit!==undefined){
         const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
-        const count=freightLoss(units.length,f.protection,courseDraw.next())
+        const count=freightLoss(units.length,f.protection,draw())
         for(let i=0;i<count;i++){
-          const [k]=units.splice(Math.floor(courseDraw.next()*units.length/10000),1)
+          const [k]=units.splice(Math.floor(draw()*units.length/10000),1)
           lost[k]++
         }
-        reason='Attaque pirate · pertes sur le chargement initial · '+lost.V+' V · '+lost.A+' A · '+lost.N+' N'
+        const mandate=contracts[hit-1]
+        if(mandate){
+          await db.query('UPDATE corsair_commissions SET cargo_hits=cargo_hits+1 WHERE id=$1',[mandate.id])
+          let share=splitPrize(count,60).sponsor
+          const depots=await rows(db,`SELECT id FROM fiefs WHERE system_name=$1 AND controller=$2 AND holder=$2
+            AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$3 AND fief=fiefs.id AND house<>$2) ORDER BY id`,[system,mandate.sponsor,cycle])
+          for(const depot of depots){
+            if(!share)break
+            const space=await storage(db,depot.id,cycle)
+            for(const k of materials){
+              const qty=Math.min(share,lost[k],space.cap[k]-space.used[k])
+              if(qty<=0)continue
+              prize.push({asset:k,units:qty,from:transit(f.id),to:houseAccount(mandate.sponsor),fief:f.origin,arrival:depot.id})
+              share-=qty
+            }
+            if(prize.length)break
+          }
+        }
+        reason=(mandate?'Attaque corsaire':'Attaque pirate')+' · pertes sur le chargement initial · '+lost.V+' V · '+lost.A+' A · '+lost.N+' N'
         result.résultat=reason
+        }
       }
       await post(db, { id: 'fret/remise/' + f.id, cycle, kind: 'livraison-fret', label: 'Remise du convoi local', detail: { convoi: f.id, house: f.house } },
-        materials.flatMap(k => [
+        [...prize,...materials.flatMap(k => [
           {asset:k,units:lot[k]-lost[k],from:transit(f.id),to:owner,fief:f.origin,arrival:f.destination},
-          {asset:k,units:lost[k],from:transit(f.id),to:'puits:pirates',fief:f.origin}
-        ]))
+          {asset:k,units:lost[k]-(prize.find(m=>m.asset===k)?.units??0),from:transit(f.id),to:'puits:pirates',fief:f.origin}
+        ])])
       await db.query("UPDATE eco_freight SET state='livré',reason=$3,delivered=$2 WHERE id=$1", [f.id, cycle,reason])
     }
     results.push(result)

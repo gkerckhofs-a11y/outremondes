@@ -30,12 +30,12 @@ before(async()=>{
   assert.equal(await available(pool(),houseAccount(amber),'C'),before-2)
 })
 after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
-async function trip(actor:FixtureActor,consent:boolean|'chambre') {
+async function trip(actor:FixtureActor,consent:boolean|'chambre',protection='1') {
   const id=randomUUID()
   await transaction(db=>post(db,{id:'recette/'+id,cycle:1,kind:'dotation',label:'Bourse de recette',detail:{}},[{asset:'C',units:10,from:'source:recette',to:personalAccount(actor.person)}]))
   await travel(actor,'se-localiser',{monde:'ilyne'})
   await travel(actor,'préparer',{id,destination:'asterne',itineraire:'meros,halys,kareth,orvane',compte:'personnel'})
-  await travel(actor,'confirmer',{id,corsaires:consent==='chambre'?'chambre':consent?'oui':''})
+  await travel(actor,'confirmer',{id,protection,corsaires:consent==='chambre'?'chambre':consent?'oui':''})
   return id
 }
 test('Embarquement volontaire, anonymat de la lettre, séquestre et libération sans surcoût ni double prélèvement',async()=>{
@@ -106,4 +106,17 @@ test('Capture, séquestre, anonymat, garde et libération',async t=>{
   await scene(f.lord,'libérer-prise',{voyage,version:String(held.revision)})
   assert.equal(await myCaptivity(v),null)
   assert.equal((await desk(v)).jailed,false)
+})
+
+test('Pirates sans commanditaire · rachat personnel sur passage économique',async t=>{
+  t.mock.method(courseDraw,'next',()=>0)
+  const v=await makeFixtureActor(opal,'Passager indépendant')
+  await pool().query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[v.person])
+  const voyage=await trip(v,'chambre','0')
+  assert.equal((await one(pool(),'SELECT commission FROM corsair_draws WHERE journey=$1',[voyage]))?.commission,null)
+  assert.equal((await one(pool(),'SELECT fare FROM civil_journeys WHERE id=$1',[voyage]))?.fare,2)
+  await scene(v,'enchérir',{voyage,compte:'personnel',version:'1',montant:'3'})
+  await pool().query("UPDATE ransom_sales SET closes=now()-interval '1 second' WHERE journey=$1",[voyage])
+  await transaction(settleSales)
+  assert.equal(await myCaptivity(v),null)
 })

@@ -286,7 +286,7 @@ export async function Freight({ a }: { a: Actor }) {
 const units = stock.find(r => r.fief === w.id && r.resource === k)?.available ?? 0
               return <label key={k}>{names[k]} · {units} disponibles<input type="number" defaultValue="0" required name={k.toLowerCase()} min="0" max={Math.min(8, units)} /></label>
             })}
-            {risk&&<label>Protection contre la piraterie<select name="protection" defaultValue="1">{freightPlans.map((plan,i)=>{
+            {risk&&<label>Protection · Risque pirate hors contrats corsaires<select name="protection" defaultValue="1">{freightPlans.map((plan,i)=>{
               const q=freightQuote(i,1,10)
               return <option key={i} value={i}>{plan.name} · {q.cost} C · risque {q.basisPoints/100} %</option>
             })}</select>Une attaque peut coûter la totalité d’un envoi d’une unité.</label>}

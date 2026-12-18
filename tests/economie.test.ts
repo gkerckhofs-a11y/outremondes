@@ -1,4 +1,4 @@
-import { freightOrder, checkFreight } from '../lib/economy-freight'
+import { freightOrder, checkFreight, resolveFreight } from '../lib/economy-freight'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -236,6 +236,20 @@ test('E39–E40, E43–E45, E71 · fret local, séquestre, dépôt plein et déc
   await transaction(db => post(db, { id: 'fixture/place', kind: 'essai', cycle: 4, label: 'Retrait de recette', detail: {} },
     [{ asset: 'V', units: 3, from: first, to: 'puits:essai', fief: food }]))
   await staff(4, 'geler')
+  await transaction(async db=>{
+    await db.query('SAVEPOINT essai_course')
+    await db.query("INSERT INTO ransom_settings(enabled) VALUES(true) ON CONFLICT(singleton) DO UPDATE SET enabled=true")
+    await db.query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(4,'corsaires','{}') ON CONFLICT DO NOTHING")
+    await db.query("UPDATE eco_freight SET protection=1,raid_seed='00000000-0000-4000-8000-000000000007' WHERE id=$1",[id])
+    await db.query('SAVEPOINT simulation_course')
+    const result=await resolveFreight(db,4)
+    assert.match(result[0].résultat,/Attaque pirate/)
+    await checkFreight(db)
+    await db.query('ROLLBACK TO simulation_course')
+    assert.deepEqual(await resolveFreight(db,4),result)
+    assert.deepEqual(await resolveFreight(db,4),[])
+    await db.query('ROLLBACK TO essai_course')
+  })
   const rep = await preview(4, 'publier')
   assert.equal(rep.convois[0].résultat, 'livré')
   await Promise.all([staff(4, 'publier', rep.hash), staff(4, 'publier', rep.hash)])
