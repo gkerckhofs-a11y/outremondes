@@ -1,3 +1,5 @@
+import {freightDelivery,freightRiskEnabled} from './economy-freight'
+import {freightQuote} from './course-rules'
 import { transportNetwork } from './marches'
 import { bookFreightPassage,completeFreightPassage,freightRoute,freightTerms,releaseUnusedFreight } from './assistance-freight'
 import { field,one,rows,requireThat,audit,type Actor,type Db,type Fields } from './db'
@@ -7,7 +9,8 @@ import { uuid } from './professional'
 import type { Material } from './economy-rules'
 
 const kinds=['don-crédits','prêt-crédits','don-matières','prêt-matières','appui','prêt-groupe','cession']
-type Pact={id:string;cycle:number;giver:string;receiver:string;kind:string;units:number;asset:'C'|Material;army:string|null;origin:string|null;destination:string|null;due:number;terms:string;signer:string;countersigner:string|null;state:string;remainder:number}
+type Pact={raid_seed:string|null;protection:number|null;id:string;cycle:number;giver:string;receiver:string;kind:string;units:number;asset:'C'|Material;army:string|null;origin:string|null;destination:string|null;due:number;terms:string;signer:string;countersigner:string|null;state:string;remainder:number}
+const passageCost=(plan:number|null,base:number)=>plan==null?base:freightQuote(plan,base,10).cost
 const escrow=(id:string)=>'séquestre:assistance/'+id
 const amount=(raw:string,min:number,max:number)=>{
   const n=Number(raw);requireThat(/^\d+$/.test(raw)&&Number.isSafeInteger(n)&&n>=min&&n<=max,'montant','Montant ou échéance invalide.');return n
@@ -57,11 +60,14 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
     const units=group?0:amount(f.quantite,1,material?8:100000),asset=material?f.ressource:'C',due=kind.startsWith('prêt-')?amount(f.echeance,kind==='prêt-groupe'?cycle:cycle+1,cycle+26):cycle
     requireThat(!material||['A','V','N'].includes(asset),'stock','Choisissez une matière stratégique.')
     const army=group?field(f,'groupe',200):null,origin=material?field(f,'origine',160):null,destination=material||['cession','prêt-groupe'].includes(kind)?field(f,'destination',160):null
-    if(p){requireThat(p.cycle===cycle && p.signer===a.id && p.receiver===receiver && p.kind===kind && p.units===units && p.asset===asset && p.army===army && p.origin===origin && p.destination===destination && p.due===due && p.terms===terms,'référence','Contrat différent sous cette référence.');return}
+    const exposed=material&&await freightRiskEnabled(db,cycle)
+    requireThat(exposed?/^[1-4]$/.test(f.protection):!f.protection,'convoi','Actualisez les conditions de passage avant la proposition.')
+    const protection=exposed?Number(f.protection):null
+    if(p){requireThat(p.protection===protection&&p.cycle===cycle && p.signer===a.id && p.receiver===receiver && p.kind===kind && p.units===units && p.asset===asset && p.army===army && p.origin===origin && p.destination===destination && p.due===due && p.terms===terms,'référence','Contrat différent sous cette référence.');return}
     if(material)requireThat(await freightRoute(db,{id,giver:m.house,receiver,origin,destination}),'route','Choisissez deux dépôts légitimes du même système ou reliés par une Porte directe.')
     if(group)requireThat(await one(db,'SELECT 1 FROM war_groups WHERE id=$1 AND house=$2 AND (place IS NOT NULL OR orbit IS NOT NULL)',[army,m.house]),'groupe','Choisissez un groupe actif de votre Maison.')
-    await db.query(`INSERT INTO house_assistance(id,cycle,giver,receiver,kind,units,asset,army,origin,destination,due,terms,signer)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,[id,cycle,m.house,receiver,kind,units,asset,army,origin,destination,due,terms,a.id])
+    await db.query(`INSERT INTO house_assistance(id,cycle,giver,receiver,kind,units,asset,army,origin,destination,due,terms,signer,protection,raid_seed)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,CASE WHEN $14::smallint IS NOT NULL THEN gen_random_uuid() END)`,[id,cycle,m.house,receiver,kind,units,asset,army,origin,destination,due,terms,a.id,protection])
     await db.query("INSERT INTO notifications(account,body) SELECT p.account,'Un traité vous attend au Conseil des alliances.' FROM titles t JOIN pro_players p ON p.id=t.person WHERE t.house=$1 AND t.ended_at IS NULL",[receiver])
     return
   }
@@ -71,7 +77,7 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
     if(p.state==='retiré')return
     const owner=houseAccount(p.giver)
     await post(db,{id:'assistance/rappel/'+id,cycle,kind:'restitution',label:'Cargaison rappelée avant départ',actor:a.id,detail:{contrat:id}},[
-      {asset:p.asset,units:p.units,from:escrow(id),to:owner,fief:p.origin!},{asset:'C',units:3,from:escrow(id),to:owner}])
+      {asset:p.asset,units:p.units,from:escrow(id),to:owner,fief:p.origin!},{asset:'C',units:passageCost(p.protection,3),from:escrow(id),to:owner}])
     await db.query("UPDATE house_assistance SET state='retiré' WHERE id=$1",[id])
     await releaseUnusedFreight(db,cycle,id)
     return
@@ -87,7 +93,7 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
   p={...p,countersigner:a.id}
   const giver=houseAccount(p.giver),receiver=houseAccount(p.receiver)
   if(p.kind.endsWith('matières')){
-    const route=await freightRoute(db,p),fee=route?.inter?3:1
+    const route=await freightRoute(db,p),fee=passageCost(p.protection,route?.inter?3:1)
     requireThat(route && await available(db,giver,p.asset,p.origin!)>=p.units && await available(db,giver,'C')>=fee,'convoi','Les deux dépôts, la cargaison et les crédits de fret doivent être disponibles.')
     if(route.inter)await db.query('INSERT INTO assistance_routes VALUES($1,$2,$3)',[p.id,route.start,route.finish])
     await post(db,{id:'assistance/réservation/'+id,cycle,kind:'convoi d’assistance',label:'Cargaison et fret réservés',detail:{contrat:id}},[
@@ -128,14 +134,25 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
       const ship=route.legal&&await qualified(db,p),block=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.destination])
       const capacity=await storage(db,p.destination!,n),asset=p.asset as Material,accept=ship&&route.booked&&!block&&capacity.used[asset]+p.units<=capacity.cap[asset]
       if(route.inter&&ship&&!accept){notes.push({contrat:p.id,attente:true});continue}
+      let received=p.units
+      const extra=passageCost(p.protection,route.fee)-route.fee
       if(accept){
         const transit='transit:assistance/'+p.id
-        await post(db,{id:'assistance/départ/'+p.id,cycle:n,kind:'fret allié',label:'Départ du convoi allié',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:transit,fief:p.origin!},{asset:'C',units:route.fee,from:escrow(p.id),to:route.payee}])
-        await post(db,{id:'assistance/remise/'+p.id,cycle:n,kind:'livraison alliée',label:'Arrivée au dépôt allié',detail:{contrat:p.id}},[{asset,units:p.units,from:transit,to:receiver,fief:p.origin!,arrival:p.destination!}])
+        await post(db,{id:'assistance/départ/'+p.id,cycle:n,kind:'fret allié',label:'Départ du convoi allié',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:transit,fief:p.origin!},{asset:'C',units:route.fee,from:escrow(p.id),to:route.payee},{asset:'C',units:extra,from:escrow(p.id),to:'puits:escorte'}])
+        const lot={V:0,A:0,N:0}
+        lot[asset]=p.units
+        const delivery=await freightDelivery(db,n,{origin:p.origin!,destination:p.destination!,house:p.giver,protection:p.protection,raid_seed:p.raid_seed},lot,transit,receiver)
+        received-=delivery.lost[asset]
+        if(delivery.reason){
+          const report=delivery.reason+' · Quantité reçue '+received+' / '+p.units
+          await db.query('UPDATE house_assistance SET raid_report=$2 WHERE id=$1',[p.id,report])
+          await db.query("INSERT INTO notifications(account,body) SELECT DISTINCT account,'Convoi entre Maisons · '||$3 FROM pro_players WHERE account IN ($1,$2) AND house IN ($4,$5)",[p.signer,p.countersigner,report,p.giver,p.receiver])
+        }
+        await post(db,{id:'assistance/remise/'+p.id,cycle:n,kind:'livraison alliée',label:'Arrivée au dépôt allié',detail:{contrat:p.id}},delivery.moves)
         await completeFreightPassage(db,route.booking)
-      }else await post(db,{id:'assistance/restitution/'+p.id,cycle:n,kind:'restitution',label:'Convoi allié suspendu et rendu',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:giver,fief:p.origin!},{asset:'C',units:route.fee,from:escrow(p.id),to:giver}])
-      const loan=accept&&p.kind==='prêt-matières'
-      await db.query('UPDATE house_assistance SET state=$2,remainder=$3 WHERE id=$1',[p.id,loan?'livré':accept?'exécuté':'retiré',loan?p.units:0]);notes.push({contrat:p.id,livré:!!accept})
+      }else await post(db,{id:'assistance/restitution/'+p.id,cycle:n,kind:'restitution',label:'Convoi allié suspendu et rendu',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:giver,fief:p.origin!},{asset:'C',units:route.fee+extra,from:escrow(p.id),to:giver}])
+      const loan=accept&&received>0&&p.kind==='prêt-matières'
+      await db.query('UPDATE house_assistance SET state=$2,remainder=$3 WHERE id=$1',[p.id,loan?'livré':accept?'exécuté':'retiré',loan?received:0]);notes.push({contrat:p.id,livré:!!accept,...(accept&&received!==p.units?{reçu:received}:{})})
     }else if(stage==='après-combats'&&['prêt-groupe','appui'].includes(p.kind)&&p.due<=n){
       await db.query("UPDATE house_assistance SET state='échu' WHERE id=$1",[p.id]);notes.push({contrat:p.id,échu:true})
     }

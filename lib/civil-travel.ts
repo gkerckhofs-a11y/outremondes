@@ -1,3 +1,4 @@
+import {patrols} from './course-watch'
 import {passages,passageQuote,routeRisk} from './course-rules'
 import { ransomEnabled } from './ransoms'
 import { expireIncidents, rollIncident } from './corsairs'
@@ -336,10 +337,12 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
   const finance = canBook && presence.world ? await payerChoices(db, a, p) : []
   const stored = await rows<Journey>(db, journeySql + ' WHERE j.person=$1 ORDER BY j.quote_at DESC,j.id', [p.id])
   const worldNames = new Map(worlds.map(({ id, name }) => [id, name]))
+  const escort=await patrols(db,p.house,cycle)
   const journeys = stored.map((j) => ({
     protections:passages.map((name,i)=>{
-      const q=passageQuote(i,j.fare,routeRisk(j.route.length))
-      return name+' · '+q.cost+' C · risque pirate '+(q.thresholds[0]/100).toLocaleString('fr-BE')+' %'
+      const protectedRoute=j.route.some(id=>escort.has(id))
+      const q=passageQuote(i,j.fare,routeRisk(j.route.length),[],false,protectedRoute)
+      return name+' · '+q.cost+' C · risque pirate '+(q.thresholds[0]/100).toLocaleString('fr-BE')+' %'+(protectedRoute?' · Patrouille':'')
     }),
     routeLabels:j.route.map(id=>ctx.network.systemById.get(id)?.name??id),
     id: j.id, state: j.state, origin: j.origin, destination: j.destination, route: j.route, fare: j.fare, minutes: j.minutes,

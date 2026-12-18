@@ -6,6 +6,7 @@ import { individualModule, requireIndividualModule } from './individual-modules'
 import { isLord } from './war-command'
 import { transportNetwork } from './marches'
 import { uuid } from './professional'
+import {patrols,traceRaid} from './course-watch'
 import {courseDraw} from './course-draw'
 import { passageQuote,routeRisk,splitPrize } from './course-rules'
 
@@ -29,7 +30,8 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
       WHERE other.company=c.id AND i.cycle=$1)<least(c.capacity,3) ORDER BY CASE WHEN $4::boolean THEN c.chance END DESC,m.id LIMIT 2`,[n,person.house,j.route,sales])
   if(sales){
     const covered=!!await one(db,'SELECT FROM local_covers WHERE person=$1 AND account=$2 AND cycle=$3 AND active',[person.id,person.account,n])
-    const {thresholds}=passageQuote(plan,1,routeRisk(j.route.length),missions.map(m=>m.chance),covered)
+    const escort=await patrols(db,person.house,n)
+    const {thresholds}=passageQuote(plan,1,routeRisk(j.route.length),missions.map(m=>m.chance),covered,j.route.some(id=>escort.has(id)))
     const draw=courseDraw.next()
     const hit=thresholds.findIndex(limit=>draw<limit)
     const attacker=hit>0?missions[hit-1]:null
@@ -37,6 +39,7 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
     if(hit<0)return
     await db.query(`INSERT INTO corsair_incidents(journey,cycle,person,house,until_at,state,demand)
       VALUES($1,$2,$3,$4,now()+interval '24 hours','incident',$5)`,[j.id,n,person.id,person.house,Math.max(1,attacker?.ransom??3)])
+    if(attacker)await traceRaid(db,attacker.mandate,j.id,n,'abordage')
     return openRansom(db,j.id)
   }
   const mission=missions[0]

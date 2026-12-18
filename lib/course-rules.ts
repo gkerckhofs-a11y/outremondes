@@ -10,11 +10,11 @@ function bounded(n:number,low:number,high:number){
   if(!Number.isSafeInteger(n)||n<low||n>high)throw new RangeError('Barème de course invalide')
   return n
 }
-export function freightQuote(plan:number,base:number,natural:number,hostile:number[]=[]){
+export function freightQuote(plan:number,base:number,natural:number,hostile:number[]=[],patrolled=false){
   const f=freightPlans[bounded(plan,0,freightPlans.length-1)]
   const threats=hostile.map(x=>bounded(x,0,100)).sort((a,b)=>b-a).slice(0,2)
   const safe=threats.reduce((p,x)=>p*(1-x/100),1-bounded(natural,0,100)/100)
-  return {cost:Math.ceil(bounded(base,1,1e9)*f.price/100),basisPoints:Math.min(4000,Math.round((1-safe)*f.risk*100))}
+  return {cost:Math.ceil(bounded(base,1,1e9)*f.price/100),basisPoints:Math.min(4000,Math.round((1-safe)*f.risk*(patrolled?75:100)))}
 }
 export function freightLoss(units:number,plan:number,draw:number){
   const f=freightPlans[bounded(plan,0,freightPlans.length-1)]
@@ -28,9 +28,9 @@ export function splitPrize(total:number,percent:number){
 }
 
 export const passages=['Économique','Régulier','Sécurisé','Escorté','Sous haute protection'] as const
-export function passageQuote(plan:number,base:number,natural:number,hostile:number[]=[],covered=false){
+export function passageQuote(plan:number,base:number,natural:number,hostile:number[]=[],covered=false,patrolled=false){
   bounded(plan,0,4)
-  const risk=[150,100,50,25,10][plan]
+  const risk=[150,100,50,25,10][plan]*(patrolled?0.75:1)
   const price=[50,100,200,300,500][plan]
   const targeted=hostile.map(x=>bounded(x,0,100)/(covered?2:1)).sort((a,b)=>b-a).slice(0,2)
   const thresholds=[natural,...targeted].map((_,i,list)=>{

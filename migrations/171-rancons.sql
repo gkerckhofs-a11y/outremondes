@@ -23,3 +23,7 @@ ALTER TABLE eco_freight ADD COLUMN protection smallint CHECK(protection BETWEEN 
 ALTER TABLE eco_freight ADD COLUMN raid_seed uuid;
 ALTER TABLE corsair_commissions ADD COLUMN scope text NOT NULL DEFAULT 'voyageurs' CHECK(scope IN ('voyageurs','fret','mixte')),
   ADD COLUMN cargo_hits int NOT NULL DEFAULT 0 CHECK(cargo_hits BETWEEN 0 AND 3);
+
+ALTER TABLE house_assistance ADD COLUMN raid_seed uuid,
+  ADD COLUMN protection smallint CHECK(protection BETWEEN 0 AND 4),
+  ADD COLUMN raid_report text;

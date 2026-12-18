@@ -26,3 +26,9 @@ test('Passages · protection, cumul plafonné et couverture locale',()=>{
   assert.deepEqual(passageQuote(4,3,5).thresholds,[100])
   assert.throws(()=>passageQuote(-1,3,10))
 })
+
+test('Patrouille de la Maison · passage et fret',()=>{
+  assert.deepEqual(passageQuote(1,3,10,[20],false,true).thresholds,[750,2100])
+  assert.equal(freightQuote(1,3,10,[20],true).basisPoints,2100)
+  assert.equal(passageQuote(4,3,5,[],false,true).thresholds[0],100)
+})

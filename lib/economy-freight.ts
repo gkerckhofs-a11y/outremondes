@@ -4,6 +4,7 @@ import { localFreight, materials } from './economy-rules'
 
 import {individualModule} from './individual-modules'
 import {ransomEnabled} from './ransoms'
+import {patrols,traceRaid} from './course-watch'
 import {createHash} from 'node:crypto'
 import {transportNetwork} from './marches'
 import {freightLoss,freightQuote,splitPrize} from './course-rules'
@@ -107,55 +108,10 @@ export async function resolveFreight(db: Db, cycle: number) {
       result.résultat = accepts ? 'En attente de place pour la cargaison entière' : 'En attente de droit de dépôt'
       await db.query('UPDATE eco_freight SET reason=$2 WHERE id=$1', [f.id, result.résultat])
     } else {
-      const lost={V:0,A:0,N:0}
-      let reason=''
-      const prize:Move[]=[]
-      // Frozen cycles must reproduce the preview exactly.
-      if(f.raid_seed&&f.protection!=null&&await ransomEnabled(db)&&await one(db,"SELECT FROM individual_cycle_modules WHERE module='corsaires' AND cycle=$1",[cycle])){
-        const system=(await one(db,'SELECT system_name FROM fiefs WHERE id=$1',[f.origin]))!.system_name
-        const zone=(await transportNetwork(db)).orbitId(system)
-        const contracts=await rows(db,`SELECT m.id,m.sponsor,c.chance FROM corsair_commissions m
-          JOIN corsair_companies c ON c.id=m.company WHERE m.cycle=$1 AND m.rival=$2 AND m.scope<>'voyageurs' AND c.zone=$3
-          AND m.cargo_hits+(SELECT count(*) FROM corsair_draws d JOIN corsair_incidents i USING(journey) WHERE d.commission=m.id)<least(3,c.capacity)
-          ORDER BY c.chance DESC,m.id LIMIT 2`,[cycle,f.house,zone??null])
-        let counter=0
-        const draw=()=>Math.floor(createHash('sha256').update(f.raid_seed+'/'+counter++).digest().readUInt32BE(0)*10000/4294967296)
-        const roll=draw()
-        const hit=[0,1,2].find(i=>roll<freightQuote(f.protection,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance)).basisPoints)
-        if(hit!==undefined){
-          const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
-          const count=freightLoss(units.length,f.protection,draw())
-          for(let i=0;i<count;i++){
-            const [k]=units.splice(Math.floor(draw()*units.length/10000),1)
-            lost[k]++
-          }
-          const mandate=contracts[hit-1]
-          if(mandate){
-            await db.query('UPDATE corsair_commissions SET cargo_hits=cargo_hits+1 WHERE id=$1',[mandate.id])
-            let share=splitPrize(count,60).sponsor
-            const depots=await rows(db,`SELECT id FROM fiefs WHERE system_name=$1 AND controller=$2 AND holder=$2
-              AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$3 AND fief=fiefs.id AND house<>$2) ORDER BY id`,[system,mandate.sponsor,cycle])
-            for(const depot of depots){
-              if(!share)break
-              const space=await storage(db,depot.id,cycle)
-              for(const k of materials){
-                const qty=Math.min(share,lost[k],space.cap[k]-space.used[k])
-                if(qty<=0)continue
-                prize.push({asset:k,units:qty,from:transit(f.id),to:houseAccount(mandate.sponsor),fief:f.origin,arrival:depot.id})
-                share-=qty
-              }
-              if(prize.length)break
-            }
-          }
-          reason=(mandate?'Attaque corsaire':'Attaque pirate')+' · pertes sur le chargement initial · '+lost.V+' V · '+lost.A+' A · '+lost.N+' N'
-          result.résultat=reason
-        }
-      }
+      const {moves,reason}=await freightDelivery(db,cycle,{origin:f.origin,destination:f.destination,house:f.house,protection:f.protection,raid_seed:f.raid_seed},lot,transit(f.id),owner)
+      if(reason)result.résultat=reason
       await post(db, { id: 'fret/remise/' + f.id, cycle, kind: 'livraison-fret', label: 'Remise du convoi local', detail: { convoi: f.id, house: f.house } },
-        [...prize,...materials.flatMap(k => [
-          {asset:k,units:lot[k]-lost[k],from:transit(f.id),to:owner,fief:f.origin,arrival:f.destination},
-          {asset:k,units:lost[k]-(prize.find(m=>m.asset===k)?.units??0),from:transit(f.id),to:'puits:pirates',fief:f.origin}
-        ])])
+        moves)
       await db.query("UPDATE eco_freight SET state='livré',reason=$3,delivered=$2 WHERE id=$1", [f.id, cycle,reason])
     }
     results.push(result)
@@ -170,4 +126,63 @@ export async function checkFreight(db: Db) {
       WHERE coalesce((SELECT total FROM eco_balances WHERE owner='transit:'||f.id::text AND fief=f.origin AND resource=l.r),0)
       <> CASE WHEN f.state='en transit' THEN l.q ELSE 0 END) LIMIT 1`, [localFreight.cost])
   requireThat(!invalid, 'bilan', 'Les fonds ou la cargaison d’un convoi divergent du registre.')
+}
+
+// Shared by internal shipments and the outbound leg of material treaties.
+export async function freightDelivery(db:Db,cycle:number,f:{origin:string;destination:string;house:string;protection:number|null;raid_seed:string|null},lot:{V:number;A:number;N:number},source:string,owner:string){
+  const lost={V:0,A:0,N:0}
+  let reason=''
+  const prize:Move[]=[]
+  // Frozen cycles must reproduce the preview exactly.
+  if(f.raid_seed&&f.protection!=null&&await ransomEnabled(db)&&await one(db,"SELECT FROM individual_cycle_modules WHERE module='corsaires' AND cycle=$1",[cycle])){
+    const network=await transportNetwork(db)
+    const stops=await rows(db,'SELECT DISTINCT system_name FROM fiefs WHERE id IN ($1,$2)',[f.origin,f.destination])
+    const zones=stops.map(s=>network.orbitId(s.system_name)).filter((id):id is string=>!!id)
+    const escort=await patrols(db,f.house,cycle)
+    const protectedRoute=zones.some(id=>escort.has(id))
+    const contracts=await rows(db,`SELECT m.id,m.sponsor,c.chance,c.zone FROM corsair_commissions m
+      JOIN corsair_companies c ON c.id=m.company WHERE m.cycle=$1 AND m.rival=$2 AND m.scope<>'voyageurs' AND c.zone=ANY($3::text[])
+      AND m.cargo_hits+(SELECT count(*) FROM corsair_draws d JOIN corsair_incidents i USING(journey) WHERE d.commission=m.id)<least(3,c.capacity)
+      ORDER BY c.chance DESC,m.id LIMIT 2`,[cycle,f.house,zones])
+    let counter=0
+    const draw=()=>Math.floor(createHash('sha256').update(f.raid_seed+'/'+counter++).digest().readUInt32BE(0)*10000/4294967296)
+    const roll=draw()
+    const hit=[0,1,2].find(i=>roll<freightQuote(f.protection,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance),protectedRoute).basisPoints)
+    if(hit!==undefined){
+      const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
+      const count=freightLoss(units.length,f.protection,draw())
+      for(let i=0;i<count;i++){
+        const [k]=units.splice(Math.floor(draw()*units.length/10000),1)
+        lost[k]++
+      }
+      const mandate=contracts[hit-1]
+      if(mandate){
+        const system=network.systemById.get(mandate.zone)?.name
+        await traceRaid(db,mandate.id,source,cycle,'pillage')
+        await db.query('UPDATE corsair_commissions SET cargo_hits=cargo_hits+1 WHERE id=$1',[mandate.id])
+        let share=splitPrize(count,60).sponsor
+        const depots=await rows(db,`SELECT id FROM fiefs WHERE system_name=$1 AND controller=$2 AND holder=$2
+          AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$3 AND fief=fiefs.id AND house<>$2) ORDER BY id`,[system,mandate.sponsor,cycle])
+        for(const depot of depots){
+          if(!share)break
+          const space=await storage(db,depot.id,cycle)
+          for(const k of materials){
+            const qty=Math.min(share,lost[k],space.cap[k]-space.used[k])
+            if(qty<=0)continue
+            prize.push({asset:k,units:qty,from:source,to:houseAccount(mandate.sponsor),fief:f.origin,arrival:depot.id})
+            share-=qty
+          }
+          if(prize.length)break
+        }
+      }
+      reason=(mandate?'Attaque corsaire':'Attaque pirate')+' · pertes sur le chargement initial · '+lost.V+' V · '+lost.A+' A · '+lost.N+' N'
+
+    }
+  }
+
+  const moves:Move[]=[...prize,...materials.flatMap(k => [
+          {asset:k,units:lot[k]-lost[k],from:source,to:owner,fief:f.origin,arrival:f.destination},
+          {asset:k,units:lost[k]-(prize.find(m=>m.asset===k)?.units??0),from:source,to:'puits:pirates',fief:f.origin}
+        ])]
+  return {moves,reason,lost}
 }
