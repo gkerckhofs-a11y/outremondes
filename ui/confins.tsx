@@ -1,3 +1,4 @@
+import {Flagship} from './flagship'
 import {notFound} from 'next/navigation'
 import {figures,confinsPath} from '../lib/confins'
 import {Page} from './shared'
@@ -34,6 +35,7 @@ export function Confins({slug}:{slug?:string}){
         <aside style={{borderLeft:'2px solid #b68b50',paddingLeft:18}}><h3>Bruits de quai</h3><p><em>{c.rumour}</em></p></aside>
       </div>
     </article>
+    <Flagship {...c}/>
     <nav className="actions" aria-label="Autres capitaines"><a rel="prev" href={previous.href}>← {previous.captain}</a><a rel="next" href={next.href}>{next.captain} →</a></nav>
   </Page>
 }

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {freightQuote,freightLoss,splitPrize} from '../lib/course-rules'
+import {corridorRisk,freightQuote,freightLoss,splitPrize} from '../lib/course-rules'
 test('Fret escorté et attaques indépendantes',()=>{
   assert.deepEqual(freightQuote(3,2,10,[20]),{cost:4,basisPoints:980})
   assert.equal(freightQuote(0,2,25,[30,30]).basisPoints,4000)
@@ -31,4 +31,15 @@ test('Patrouille de la Maison · passage et fret',()=>{
   assert.deepEqual(passageQuote(1,3,10,[20],false,true).thresholds,[750,2100])
   assert.equal(freightQuote(1,3,10,[20],true).basisPoints,2100)
   assert.equal(passageQuote(4,3,5,[],false,true).thresholds[0],100)
+})
+
+test('Conflits · seul le pire danger traversé compte avant la patrouille',()=>{
+  const danger=new Map([['A',20],['B',25]])
+  assert.equal(corridorRisk(['C'],danger),5)
+  assert.equal(corridorRisk(['C'],danger,10),10)
+  assert.equal(corridorRisk(['A','C'],danger),20)
+  const risk=corridorRisk(['B','A','B'],danger)
+  assert.equal(risk,25)
+  assert.equal(passageQuote(1,1,risk,[],false,true).thresholds[0],1875)
+  assert.equal(freightQuote(1,1,risk,[],true).basisPoints,1875)
 })

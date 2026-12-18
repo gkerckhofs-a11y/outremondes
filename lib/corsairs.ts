@@ -7,9 +7,9 @@ import { individualModule, requireIndividualModule } from './individual-modules'
 import { isLord } from './war-command'
 import { transportNetwork } from './marches'
 import { uuid } from './professional'
-import {patrols,traceRaid} from './course-watch'
+import {hazards,patrols,traceRaid} from './course-watch'
 import {courseDraw} from './course-draw'
-import { passageQuote,routeRisk,splitPrize } from './course-rules'
+import { passageQuote,corridorRisk,splitPrize } from './course-rules'
 
 const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
@@ -31,8 +31,9 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
       WHERE other.company=c.id AND i.cycle=$1)<least(c.capacity,3) ORDER BY CASE WHEN $4::boolean THEN c.chance END DESC,m.id LIMIT 2`,[n,person.house,j.route,sales])
   if(sales){
     const covered=!!await one(db,'SELECT FROM local_covers WHERE person=$1 AND account=$2 AND cycle=$3 AND active',[person.id,person.account,n])
+    const danger=await hazards(db,n)
     const escort=await patrols(db,person.house,n)
-    const {thresholds}=passageQuote(plan,1,routeRisk(j.route.length),missions.map(m=>m.chance),covered,j.route.some(id=>escort.has(id)))
+    const {thresholds}=passageQuote(plan,1,corridorRisk(j.route,danger),missions.map(m=>m.chance),covered,j.route.some(id=>escort.has(id)))
     const draw=courseDraw.next()
     const hit=thresholds.findIndex(limit=>draw<limit)
     const attacker=hit>0?missions[hit-1]:null

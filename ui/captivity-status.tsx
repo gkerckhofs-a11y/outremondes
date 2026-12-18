@@ -1,4 +1,5 @@
 'use client'
+import {Flagship} from './flagship'
 import {registry} from '../lib/course-companies'
 import {useEffect,useState} from 'react'
 import {useRouter} from 'next/navigation'
@@ -33,7 +34,7 @@ export function CaptivityStatusCard({status:s}:{status:CaptivityStatus}){
       <summary>Récit de l’abordage · {s.company||'Pirates indépendants'}</summary>
       {captain?<div style={{display:'flex',flexWrap:'wrap',gap:16,alignItems:'center',marginTop:12}}>
         <img src={captain.portrait} alt={captain.captain} style={{width:'min(100%,174px)',aspectRatio:'3/4',objectFit:'cover',border:'1px solid #bc9756',borderRadius:8}}/>
-        <div style={{flex:'1 1 200px'}}><strong style={{color:'#ffd996'}}>Capitaine {captain.captain}</strong><br/><em>{captain.ship}</em><p>{captain.boarding}</p></div>
+        <div style={{flex:'1 1 200px'}}><strong style={{color:'#ffd996'}}>Capitaine {captain.captain}</strong><br/><em>{captain.ship}</em><p>{captain.boarding}</p><Flagship {...captain}/></div>
       </div>:<><img alt="" src="/art/course/abordage.webp" style={{width:'100%',maxHeight:220,objectFit:'cover',borderRadius:8}}/>
       <p>{s.company?'Le pavillon de la compagnie se déploie derrière la verrière. Une escorte vous conduit à bord du bâtiment corsaire.':'Un bâtiment sans pavillon se détache du flanc de votre transport. Depuis sa soute, vous voyez les feux de votre convoi s’éloigner. Les pirates se disputent déjà le prix de votre liberté.'}</p></>}
     </details>

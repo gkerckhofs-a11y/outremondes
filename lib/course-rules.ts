@@ -41,3 +41,7 @@ export function passageQuote(plan:number,base:number,natural:number,hostile:numb
   return {cost:Math.ceil(bounded(base,1,1e9)*price/100),thresholds}
 }
 export const routeRisk=(systems:number)=>systems<=2?5:systems===3?10:15
+
+export function corridorRisk(route:readonly string[],danger:ReadonlyMap<string,number>,base=routeRisk(route.length)){
+  return route.reduce((risk,id)=>Math.max(risk,danger.get(id)??0),base)
+}

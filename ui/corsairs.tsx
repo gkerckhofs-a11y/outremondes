@@ -1,3 +1,4 @@
+import {Flagship} from './flagship'
 import {figures,confinsPath} from '../lib/confins'
 import {roleSheet} from '../lib/confins-scenes'
 import {registry} from '../lib/course-companies'
@@ -17,12 +18,8 @@ function Banner({id}:{id:string}){
   return <div style={{display:'flex',gap:16,alignItems:'center'}}>
     <div style={{position:'relative',flexShrink:0,width:'min(30%,145px)'}}>
       <img src={c.portrait} alt={c.captain} loading="lazy" style={{width:'100%',aspectRatio:'3/4',objectFit:'cover',borderRadius:8,border:'1px solid #b48b51'}}/>
-    <svg aria-hidden="true" viewBox="0 0 80 94" width="36" style={{position:"absolute",bottom:-5,right:-6}}>
-      <path d="M3 4H77V89L40 71L3 89Z" fill={c.color} stroke="#b48b51" strokeWidth="2"/>
-      <path d="M8 9H72V81L40 65L8 81Z" fill="none" stroke="#dcbe84"/>
-      <path fillRule="evenodd" d={c.mark} fill="#f3d9a0"/>
-    </svg></div>
-    <div><strong>Capitaine {c.captain}</strong><br/><em>{c.ship}</em><p>{c.story}</p><a href={confinsPath+'/'+c.id}>Lire le portrait public</a></div>
+</div>
+    <div style={{minWidth:0}}><strong>Capitaine {c.captain}</strong><br/><em>{c.ship}</em><p>{c.story}</p><Flagship {...c}/><a href={confinsPath+'/'+c.id}>Lire le portrait public</a></div>
   </div>
 }
 function Scene({name,alt}:{name:string;alt:string}){
@@ -39,7 +36,7 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
   const auctions=chamber.lots.filter(l=>l.phase==='enchères'),prisons=chamber.lots.filter(l=>l.phase==='garde')
   const d=await corsairDesk(db,a,staff)
   const rivals=d.signer&&d.active?await rows(db,"SELECT id,name FROM houses WHERE listed AND id<>$1 AND state IN ('reconnu','historique') ORDER BY name",[d.m!.house]):[]
-  return <Page title={staff?'Greffe des compagnies corsaires':'Lettres de course et voyages'}><nav className="subnav"><a href="/jeu/voyages">Voyages civils</a><a href="/jeu/missives">Missives</a><a href="#rancons">Chambre des Rançons</a><a href="#geoles">Geôles</a></nav>
+  return <Page title={staff?'Greffe des compagnies corsaires':'Lettres de course et voyages'}><nav className="subnav"><a href="/regles/piraterie">Règles de la course</a><a href="/jeu/voyages">Voyages civils</a><a href="/jeu/missives">Missives</a><a href="#rancons">Chambre des Rançons</a><a href="#geoles">Geôles</a></nav>
     {staff&&<Panel title="Régime des nouvelles captures">
       <p>{sales?'Enchères ouvertes':'Scènes facultatives'}. Les prises déjà engagées conservent leurs règles.</p>
       <Form action="corsaires" back={back} values={{operation:'chambre',choix:sales?'fermer':'ouvrir'}}><Btn>{sales?'Revenir aux scènes facultatives':'Activer les enchères et le risque sur le fret local'}</Btn></Form>
@@ -97,7 +94,7 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
       <p>Choisissez une fiche à remettre à la personne qui jouera le rôle. La fiche ne donne aucun accès au Nexus ni aux lettres de course.</p>
       {figures.map(c=><details key={c.id} className="record">
         <summary>{c.captain} · {c.ship}</summary>
-        <p style={{whiteSpace:'pre-line'}}>{roleSheet(c)}</p>
+        <Flagship {...c}/><p style={{whiteSpace:'pre-line'}}>{roleSheet(c)}</p>
         <div className="actions"><a href={c.href}>Portrait public</a>
         <a download={'Outreciel-'+c.id+'.txt'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(roleSheet(c))}>Télécharger la fiche de jeu</a></div>
       </details>)}

@@ -196,6 +196,8 @@ test('Conseils · rançon confidentielle, refus et échange simultané sans prol
 test('Douze capitaines, douze bâtiments et douze récits distincts',async()=>{
   for(const field of ['captain','ship','portrait','boarding'] as const)assert.equal(new Set(registry.map(c=>c[field])).size,12)
   for(const c of registry){
+    const hull=await readFile('public/art/course/flotte/'+c.id+'.webp')
+    assert.equal(hull.toString('ascii',8,12),'WEBP')
     const data=await readFile('public'+c.portrait)
     assert.equal(data.toString('ascii',8,12),'WEBP')
   }

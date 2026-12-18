@@ -26,6 +26,7 @@ export function publicPortalPath(path:string[]) {
   }
   if(section==='regles') {
     if(!id)return !sub
+    if(id==='piraterie')return !sub
     if(ruleBook(id))return chapter(sub)
     if(id==='numeros')return !sub || /^\d+$/.test(sub)
     if(['lexique','metiers','competences'].includes(id))return !sub || /^[\p{L}\p{N}_-]+$/u.test(sub)

@@ -4,10 +4,10 @@ import { localFreight, materials } from './economy-rules'
 
 import {individualModule} from './individual-modules'
 import {ransomEnabled} from './ransoms'
-import {patrols,traceRaid} from './course-watch'
+import {hazards,patrols,traceRaid} from './course-watch'
 import {createHash} from 'node:crypto'
 import {transportNetwork} from './marches'
-import {freightLoss,freightQuote,splitPrize} from './course-rules'
+import {corridorRisk,freightLoss,freightQuote,splitPrize} from './course-rules'
 
 export async function freightRiskEnabled(db:Db,cycle:number){
   return await ransomEnabled(db)&&!!await individualModule(db,'corsaires',cycle)
@@ -138,6 +138,7 @@ export async function freightDelivery(db:Db,cycle:number,f:{origin:string;destin
     const network=await transportNetwork(db)
     const stops=await rows(db,'SELECT DISTINCT system_name FROM fiefs WHERE id IN ($1,$2)',[f.origin,f.destination])
     const zones=stops.map(s=>network.orbitId(s.system_name)).filter((id):id is string=>!!id)
+    const danger=await hazards(db,cycle)
     const escort=await patrols(db,f.house,cycle)
     const protectedRoute=zones.some(id=>escort.has(id))
     const contracts=await rows(db,`SELECT m.id,m.sponsor,c.chance,c.zone FROM corsair_commissions m
@@ -148,7 +149,7 @@ export async function freightDelivery(db:Db,cycle:number,f:{origin:string;destin
     const draw=()=>Math.floor(createHash('sha256').update(f.raid_seed+'/'+counter++).digest().readUInt32BE(0)*10000/4294967296)
     const roll=draw()
     const plan=f.protection
-    const hit=[0,1,2].find(i=>roll<freightQuote(plan,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance),protectedRoute).basisPoints)
+    const hit=[0,1,2].find(i=>roll<freightQuote(plan,localFreight.cost,corridorRisk(zones,danger,10),contracts.slice(0,i).map(c=>c.chance),protectedRoute).basisPoints)
     if(hit!==undefined){
       const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
       const count=freightLoss(units.length,f.protection,draw())

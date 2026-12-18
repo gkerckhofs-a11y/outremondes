@@ -1,5 +1,5 @@
-import {patrols} from './course-watch'
-import {passages,passageQuote,routeRisk} from './course-rules'
+import {hazards,patrols} from './course-watch'
+import {passages,passageQuote,routeRisk,corridorRisk} from './course-rules'
 import { ransomEnabled } from './ransoms'
 import { expireIncidents, rollIncident } from './corsairs'
 import { chartedWorlds, publicWorlds } from './atlas'
@@ -337,11 +337,12 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
   const finance = canBook && presence.world ? await payerChoices(db, a, p) : []
   const stored = await rows<Journey>(db, journeySql + ' WHERE j.person=$1 ORDER BY j.quote_at DESC,j.id', [p.id])
   const worldNames = new Map(worlds.map(({ id, name }) => [id, name]))
-  const escort=await patrols(db,p.house,cycle)
+  const danger=await hazards(db,cycle)
+    const escort=await patrols(db,p.house,cycle)
   const journeys = stored.map((j) => ({
     protections:passages.map((name,i)=>{
       const protectedRoute=j.route.some(id=>escort.has(id))
-      const q=passageQuote(i,j.fare,routeRisk(j.route.length),[],false,protectedRoute)
+      const q=passageQuote(i,j.fare,corridorRisk(j.route,danger),[],false,protectedRoute)
       return name+' · '+q.cost+' C · risque pirate '+(q.thresholds[0]/100).toLocaleString('fr-BE')+' %'+(protectedRoute?' · Patrouille':'')
     }),
     routeLabels:j.route.map(id=>ctx.network.systemById.get(id)?.name??id),
