@@ -1,3 +1,4 @@
+import { openRansom, ransomAction, ransomEnabled, settleSales } from './ransoms'
 import { createHash } from 'node:crypto'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, economyTest, houseAccount, latestCycle, personalAccount, post } from './economy-ledger'
@@ -11,8 +12,14 @@ const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
 const integer=(s:string,min:number,max:number)=>{const v=Number(s);requireThat(/^\d+$/.test(s)&&Number.isInteger(v)&&v>=min&&v<=max,'montant','Ce montant dépasse les limites du barème.');return v}
 type Incident = {journey:string;cycle:number;person:string;house:string;until_at:Date;state:string;demand:number;offer:number|null;revision:number;expired:boolean}
-export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean) {
-  if(!consent || j.route.length<2 || !await individualModule(db,'corsaires',n))return
+export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean,acknowledged=false) {
+  if(j.route.length<2 || !await individualModule(db,'corsaires',n))return
+  const sales=await ransomEnabled(db)
+  if(sales)requireThat(acknowledged,'capture','Les règles de capture ont changé. Rechargez votre itinéraire avant de partir.')
+  if(!sales&&!consent)return
+  if(await one(db,`SELECT FROM ransom_sales r JOIN corsair_incidents i USING(journey)
+    WHERE i.person=$1 AND r.released>now()-interval '72 hours'`,[person.id]))return
+  if(sales&&await one(db,"SELECT FROM people WHERE id=$1 AND active_at>now()-interval '7 days'",[person.id]))return
   if(await one(db,'SELECT 1 FROM corsair_incidents WHERE cycle=$1 AND person=$2 UNION ALL SELECT 1 FROM corsair_draws WHERE journey=$3',[n,person.id,j.id]))return
   await db.query("SELECT pg_advisory_xact_lock(hashtextextended('course/cycle/'||$1::text,0))",[n])
   const mission=await one(db,`SELECT m.id,m.seed,c.* ,m.id AS mandate FROM corsair_commissions m JOIN corsair_companies c ON c.id=m.company
@@ -25,6 +32,7 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
   if(outcome>=mission.chance)return
   await db.query(`INSERT INTO corsair_incidents(journey,cycle,person,house,until_at,state,demand)
     VALUES($1,$2,$3,$4,statement_timestamp()+make_interval(hours=>$5),'incident',$6)`,[j.id,n,person.id,person.house,mission.hours,mission.ransom])
+  if(sales&&mission.ransom>0)return openRansom(db,j.id)
   await db.query("INSERT INTO corsair_notices(journey,person,chapter,company,body) VALUES($1,$2,'rencontre',$3,$4)",[j.id,person.id,mission.name,'Nos voiles vous attendent à la Porte. Vous pouvez tenter de nous échapper, ouvrir la négociation ou quitter la scène.'])
   await notify(db,person.account,'Message de '+mission.name+' · Une rencontre corsaire vous attend dans Voyages civils. Vous pouvez quitter cette scène à tout moment.')
 }
@@ -50,12 +58,20 @@ async function release(db:Db,i:Incident,why:string,pay:boolean,cycle:number|null
   await db.query("UPDATE corsair_incidents SET state='libéré',outcome=$2,revision=revision+1 WHERE journey=$1",[i.journey,why])
 }
 export async function expireIncidents(db:Db,cycle:number|null) {
-  const expired=await rows<Incident>(db,"SELECT * FROM corsair_incidents WHERE state<>'libéré' AND until_at<=statement_timestamp() ORDER BY journey FOR UPDATE")
+  await settleSales(db)
+  const expired=await rows<Incident>(db,"SELECT * FROM corsair_incidents WHERE NOT EXISTS(SELECT FROM ransom_sales r WHERE r.journey=corsair_incidents.journey) AND state<>'libéré' AND until_at<=statement_timestamp() ORDER BY journey FOR UPDATE")
   for(const incident of expired)await release(db,incident,'Délai écoulé',false,cycle)
 }
 export async function corsairAction(db:Db,a:Actor,f:Fields) {
   requireThat(await economyTest(db),'campagne','Les compagnies corsaires ne sont pas disponibles dans cette campagne.')
   const op=f.operation,member=await activeMember(db,a.id)
+  if(op==='chambre'){
+    await permit(db,a,'régie')
+    requireThat(['ouvrir','fermer'].includes(f.choix),'chambre','Décision inconnue.')
+    await db.query('UPDATE ransom_settings SET enabled=$1 WHERE singleton',[f.choix==='ouvrir'])
+    return audit(db,a.id,'chambre.'+f.choix,'corsaires')
+  }
+  if(op==='enchérir'||op==='libérer-prise')return ransomAction(db,a,f)
   if(op==='compagnie'){
     await permit(db,a,'régie')
     requireThat((await transportNetwork(db)).systemById.has(f.zone),'zone','Choisissez un système existant.')
@@ -82,6 +98,7 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
     return
   }
   const i=await one<Incident>(db,'SELECT *,until_at<=statement_timestamp() AS expired FROM corsair_incidents WHERE journey=$1 FOR UPDATE',[uuid(f.voyage)])
+  requireThat(!await one(db,'SELECT FROM ransom_sales WHERE journey=$1',[f.voyage]),'chambre','Consultez la Chambre des Rançons.')
   const staff=await allowed(db,a,'régie'),mine=!!member && member.id===i?.person
   const delegate=member && i && member.house===i.house && (await authority(db,a,i.house)).manage
   requireThat(i && (mine||delegate||staff),'incident','Cette intrigue est indisponible.')
@@ -140,7 +157,7 @@ export async function corsairDesk(db:Db,a:Actor,staff:boolean){
     i.until_at>statement_timestamp() AS live,c.name,p.name AS traveller,coalesce((SELECT sum(units) FROM corsair_pledges WHERE journey=i.journey AND state='réservé'),0)::int AS pledged
     FROM corsair_incidents i JOIN corsair_draws d USING(journey) JOIN corsair_commissions l ON l.id=d.commission
     JOIN corsair_companies c ON c.id=l.company JOIN pro_players p ON p.id=i.person
-    WHERE $1 OR i.person=$2 OR (i.house=$3 AND $4 AND i.state<>'incident') ORDER BY i.until_at DESC,i.journey`,[staff,m?.id??null,m?.house??null,!!delegate])
+    WHERE NOT EXISTS(SELECT FROM ransom_sales r WHERE r.journey=i.journey) AND ($1 OR i.person=$2 OR (i.house=$3 AND $4 AND i.state<>'incident')) ORDER BY i.until_at DESC,i.journey`,[staff,m?.id??null,m?.house??null,!!delegate])
   const companies=active||staff?await rows(db,'SELECT id,name,zone,price,ransom,hours,chance FROM corsair_companies ORDER BY name,id'):[]
   const letters=staff||signer?await rows(db,`SELECT m.cycle,h.name AS rival,c.name AS company FROM corsair_commissions m JOIN houses h ON h.id=m.rival
     JOIN corsair_companies c ON c.id=m.company WHERE m.sponsor=$1 OR $2 ORDER BY m.cycle DESC,m.id`,[m?.house??null,staff]):[]

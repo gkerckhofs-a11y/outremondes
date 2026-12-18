@@ -1,3 +1,4 @@
+import { ransomEnabled } from './ransoms'
 import { expireIncidents, rollIncident } from './corsairs'
 import { chartedWorlds, publicWorlds } from './atlas'
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
@@ -173,7 +174,7 @@ async function prepare(db: Db, actor: Actor, p: Professional, cycle: number, id:
   return 'devis'
 }
 
-async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: number, consent:boolean): Promise<TravelState> {
+async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: number, consent:boolean,acknowledged:boolean): Promise<TravelState> {
   if (j.departure_cycle === cycle) return j.state
   requireThat(j.state === 'devis' && j.quote_live && j.quote_cycle === cycle, 'devis', 'Ce devis a expiré. Préparez un nouveau trajet.')
   const active = await requireIndividualModule(db, 'voyages', cycle)
@@ -189,7 +190,7 @@ async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: 
     WHERE id=$1 AND state='devis' AND quote_expires_at>statement_timestamp() RETURNING id`,
   [j.id, cycle])
   requireThat(started, 'devis', 'Ce devis a expiré. Préparez un nouveau trajet.')
-  await rollIncident(db,j,p,cycle,consent)
+  await rollIncident(db,j,p,cycle,consent,acknowledged)
   await audit(db, actor.id, 'voyage-civil.partir', j.id)
   return 'en cours'
 }
@@ -225,7 +226,7 @@ export async function civilTravelAction(db: Db, a: Actor, f: Fields): Promise<Tr
   requireThat(!previous || previous.person === p.id, 'voyage', 'Ce voyage est indisponible.')
   if (f.operation === 'préparer') return prepare(db, a, p, cycle, id, f, previous)
   requireThat(previous, 'voyage', 'Ce voyage est indisponible.')
-  if (f.operation === 'confirmer') return depart(db, a, p, previous, cycle, f.corsaires==='oui')
+  if (f.operation === 'confirmer') return depart(db, a, p, previous, cycle, f.corsaires==='oui',f.corsaires==='chambre')
   if (previous.state === 'annulé' || previous.state === 'arrivé') return previous.state
   if (f.operation === 'actualiser' && (previous.state !== 'en cours' || !previous.due)) return previous.state
   const last = await latestCycle(db)
@@ -340,7 +341,7 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
   }))
   return {
     corsairHistory:Boolean(await one(db,'SELECT 1 FROM corsair_incidents WHERE person=$1 LIMIT 1',[p.id])),
-    corsairs:!!await individualModule(db,'corsaires',cycle),cycle, enabled: Boolean(active), canBook, expeditionActive: busy, presence, worlds, finance, routes: liveRoutes,
+    sales:await ransomEnabled(db),corsairs:!!await individualModule(db,'corsaires',cycle),cycle, enabled: Boolean(active), canBook, expeditionActive: busy, presence, worlds, finance, routes: liveRoutes,
     quotes: journeys.filter((journey) => journey.state === 'devis'), journeys: journeys.filter((journey) => journey.state !== 'devis'),
   }
 }
@@ -374,7 +375,7 @@ export async function civilTravelMap(db: Db, a: Actor) {
     worlds:preview?.worlds ?? desk.worlds.map(w=>({id:w.id,routes:[]})),
     canBook:desk.canBook && Boolean(preview),
     enabled:desk.enabled, expeditionActive:desk.expeditionActive, cycle:desk.cycle,
-    finance:desk.finance, corsairs:desk.corsairs, corsairHistory:desk.corsairHistory,
+    finance:desk.finance, sales:desk.sales,corsairs:desk.corsairs, corsairHistory:desk.corsairHistory,
     current:current?ticket(current):null, quotes:desk.quotes.map(ticket),
     history:desk.journeys.filter(j=>j.id!==current?.id).map(ticket), serverNow:Date.now()
   }

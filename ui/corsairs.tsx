@@ -1,3 +1,5 @@
+import { ransomDesk,ransomEnabled,settleSales } from '../lib/ransoms'
+import { transaction } from '../lib/db'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
@@ -15,9 +17,40 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
   const db=pool(),back=staff?'/regie/corsaires':'/jeu/corsaires'
   if(staff&&!await allowed(db,a,'régie'))notFound()
   const {systems,systemById}=await transportNetwork(db)
+  await transaction(settleSales)
+  const chamber=await ransomDesk(db,a),sales=await ransomEnabled(db)
+  const auctions=chamber.lots.filter(l=>l.phase==='enchères'),prisons=chamber.lots.filter(l=>l.phase==='garde')
   const d=await corsairDesk(db,a,staff)
   const rivals=d.signer&&d.active?await rows(db,"SELECT id,name FROM houses WHERE listed AND id<>$1 AND state IN ('reconnu','historique') ORDER BY name",[d.m!.house]):[]
-  return <Page title={staff?'Greffe des compagnies corsaires':'Lettres de course et voyages'}><nav className="subnav"><a href="/jeu/voyages">Voyages civils</a><a href="/jeu/missives">Missives</a></nav>
+  return <Page title={staff?'Greffe des compagnies corsaires':'Lettres de course et voyages'}><nav className="subnav"><a href="/jeu/voyages">Voyages civils</a><a href="/jeu/missives">Missives</a><a href="#rancons">Chambre des Rançons</a><a href="#geoles">Geôles</a></nav>
+    {staff&&<Panel title="Régime des nouvelles captures">
+      <p>{sales?'Enchères ouvertes':'Scènes facultatives'}. Les prises déjà engagées conservent leurs règles.</p>
+      <Form action="corsaires" back={back} values={{operation:'chambre',choix:sales?'fermer':'ouvrir'}}><Btn>{sales?'Revenir aux scènes facultatives':'Activer les captures aux enchères'}</Btn></Form>
+    </Panel>}
+    {(sales||auctions.length>0||staff)&&<section id="rancons"><Panel title="La Chambre des Rançons">
+      <Scene name="rancons" alt="La magistrate recueille les offres sous le portrait du captif."/>
+      <p>Les offres sont anonymes. Une offre personnelle libère le captif. Une Maison étrangère qui remporte la vente obtient sa garde pour 72 heures au maximum. Le lieu de détention reste confidentiel.</p>
+      <p>Les crédits restent réservés tant que vous êtes en tête. Dans les cinq dernières minutes, chaque surenchère ajoute cinq minutes, dans la limite de trente minutes supplémentaires.</p>
+      {!auctions.length&&<Empty>Aucune rançon aux enchères.</Empty>}
+      {auctions.map(l=><article className="article" key={l.journey}>
+        <h3>{l.traveller} · Maison {l.origin}</h3>
+        <p>Mise à prix · {l.demand} C — {l.amount?'Meilleure offre · '+l.amount+' C':'Aucune offre'} {l.leading&&'· Vous êtes en tête'}</p>
+        <p>Clôture · {new Date(l.closes).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
+        {chamber.active&&(!chamber.jailed||l.mine)&&<Form action="corsaires" back={back} values={{operation:'enchérir',voyage:l.journey,version:l.revision}}>
+          <Input name="montant" label="Votre offre en crédits" type="number" value={String(Math.max(l.demand,l.amount+1))} required/>
+          <Select name="compte" label="Financement" items={chamber.manage&&!chamber.jailed?[['personnel','Personnel · libération'],['maison','Trésor de la Maison']]:[['personnel','Personnel · libération']]} required/>
+          <Btn>{l.mine?'Racheter ma liberté':'Enchérir'}</Btn>
+        </Form>}
+      </article>)}
+    </Panel></section>}
+    {(prisons.length>0||chamber.manage||staff)&&<section id="geoles"><Panel title="Les Geôles">
+      <Scene name="geoles" alt="Un prisonnier écrit dans une cellule du palais orbital."/>
+      {!prisons.length&&<Empty>Aucun prisonnier sous votre garde.</Empty>}
+      {prisons.map(l=><article className="article" key={l.journey}>
+        <h3>{l.traveller} · Maison {l.origin}</h3><p>Garde de la Maison {l.prison} jusqu’au {new Date(l.closes).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles).</p>
+        {(staff||!l.mine&&!chamber.jailed)&&<Form action="corsaires" back={back} values={{operation:'libérer-prise',voyage:l.journey,version:l.revision}}><Btn>Libérer immédiatement</Btn></Form>}
+      </article>)}
+    </Panel></section>
     <Scene name="abordage" alt="Une capitaine corsaire et ses soldats investissent la galerie d’un paquebot stellaire."/>
     <p>En cas de capture, le signataire de la lettre de course reçoit le nom de votre personnage et sa Maison. Une évasion réussie préserve votre anonymat.</p>
     {staff && <Panel title="Enregistrer une compagnie corsaire"><Form action="corsaires" back={back} values={{operation:'compagnie',id:randomUUID()}}>
@@ -25,11 +58,11 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
       <Input name="chance" type="number" label="Chance de rencontre par trajet admissible (%)" value="15" required/><Input name="capacite" type="number" label="Rencontres par cycle" value="1" required/>
       <Input name="prix" type="number" label="Coût de la lettre (C)" value="2" required/><Input name="rancon" type="number" label="Rançon maximale (C)" value="2" required/>
       <Input name="heures" type="number" label="Durée maximale de la scène (1 à 48 h)" value="24" required/><Btn>Enregistrer ce modèle</Btn></Form></Panel>}
-    {!!d.companies.length && <Panel title="Conditions des rencontres"><p>À chaque départ, vous êtes libre d’accepter ou de refuser une rencontre avec les corsaires. Vous pouvez vous retirer à tout moment. Toute contribution en crédits est facultative.</p>
+    {!!d.companies.length && <Panel title="Conditions des rencontres"><p>{sales?'Les prises corsaires entraînent des enchères de 24 heures. Protection initiale de 7 jours et immunité de 72 heures après libération.':'À chaque départ, vous êtes libre d’accepter ou de refuser une rencontre avec les corsaires. Vous pouvez vous retirer à tout moment. Toute contribution en crédits est facultative.'}</p>
       {d.companies.map(c=><article key={c.id}><h3>{c.name}</h3><p>{systemById.get(c.zone)?.name} · Chance de rencontre si un contrat vise votre Maison et que la compagnie est disponible · {c.chance} %. Durée maximale · {c.hours} h. Rançon maximale · {c.ransom} C.</p></article>)}</Panel>}
     {d.signer && d.active && !!rivals.length && !!d.companies.length && <Panel title="Financer une lettre de course"><Form action="corsaires" back={back} values={{operation:'lettre',id:randomUUID(),cycle:d.n}}>
       <Select name="compagnie" label="Contrat pour le cycle" items={d.companies.map(c=>[c.id,c.name+' · '+systemById.get(c.zone)?.name+' · '+c.price+' C'])} required/>
-      <Select name="rivale" label="Maison visée" items={rivals.map(h=>[h.id,h.name])} required/><p>Les alliés et votre suzerain peuvent être visés. Le prix est versé à la signature. La compagnie vous est réservée pour ce cycle. Deux contrats par Maison, trois prises au maximum par compagnie. Votre trésor reçoit 60 % des rançons encaissées, arrondis au crédit inférieur. Seuls les voyageurs volontaires peuvent rencontrer la compagnie.</p><Btn>Signer la lettre confidentielle</Btn></Form></Panel>}
+      <Select name="rivale" label="Maison visée" items={rivals.map(h=>[h.id,h.name])} required/><p>Les alliés et votre suzerain peuvent être visés. Le prix est versé à la signature. La compagnie vous est réservée pour ce cycle. Deux contrats par Maison, trois prises au maximum par compagnie. Votre trésor reçoit 60 % des rançons encaissées, arrondis au crédit inférieur. {!sales&&'Seuls les voyageurs volontaires peuvent rencontrer la compagnie.'}</p><Btn>Signer la lettre confidentielle</Btn></Form></Panel>}
     {!!d.letters.length && <Panel title="Lettres consultables">{d.letters.map((l,i)=><p key={i}>Cycle {l.cycle} · {l.company} · {l.rival}</p>)}</Panel>}
     {d.incidents.some(i=>i.state==='captif'&&i.live)&&<Scene name="geoles" alt="Un prisonnier écrit une missive derrière la paroi de sa cellule orbitale."/>}
     <Panel title="Rencontres en voyage">{!d.incidents.length && <Empty>Votre carnet ne mentionne aucune rencontre avec des corsaires.</Empty>}{d.incidents.map(i=>{
@@ -46,9 +79,6 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
     {staff&&<><Panel title="Pillage des convois · Simulation">
       <Scene name="convoi" alt="Des corsaires détachent un conteneur d’un cargo au-dessus des anneaux d’une planète."/>
       <FreightPreview/>
-    </Panel><Panel title="Chambre des Rançons · Aperçu">
-      <Scene name="rancons" alt="Les représentants des Maisons enchérissent devant le portrait holographique d’un captif."/>
-      <p>Les enchères publiques ne sont pas encore ouvertes.</p>
     </Panel></>}
   </Page>
 }

@@ -1,0 +1,18 @@
+CREATE TABLE ransom_sales (
+  journey uuid PRIMARY KEY REFERENCES corsair_incidents,
+  closes timestamptz NOT NULL DEFAULT now()+interval '24 hours',
+  hard_stop timestamptz NOT NULL DEFAULT now()+interval '24 hours 30 minutes',
+  phase text NOT NULL DEFAULT 'enchères' CHECK(phase IN ('enchères','garde','libéré')),
+  leader uuid REFERENCES accounts,
+  payer text,
+  keeper text REFERENCES houses,
+  amount integer NOT NULL DEFAULT 0 CHECK(amount>=0),
+  revision integer NOT NULL DEFAULT 1,
+  released timestamptz,
+  CHECK ((leader IS NULL AND payer IS NULL AND amount=0) OR (leader IS NOT NULL AND payer IS NOT NULL AND amount>0)),
+  CHECK (phase<>'garde' OR keeper IS NOT NULL),
+  CHECK ((phase='libéré')=(released IS NOT NULL))
+);
+CREATE INDEX ransom_pending ON ransom_sales(closes) WHERE phase<>'libéré';
+CREATE TABLE ransom_settings(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), enabled boolean NOT NULL DEFAULT false);
+INSERT INTO ransom_settings DEFAULT VALUES;

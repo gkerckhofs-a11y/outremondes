@@ -1,3 +1,4 @@
+import {ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -20,7 +21,7 @@ before(async()=>{
   await transaction(async db=>{for(const module of ['voyages','corsaires'])await configureIndividualModule(db,f.staff,{module,actif:'oui'})})
   await pool().query('UPDATE houses SET listed=true WHERE id IN ($1,$2)',[amber,opal])
   await publishStep(f.staff,1,'ouvrir')
-  await scene(f.staff,'compagnie',{id:company,nom:'Les Quatre Voiles',zone:'meros',chance:'100',capacite:'2',prix:'2',rancon:'4',heures:'12'})
+  await scene(f.staff,'compagnie',{id:company,nom:'Les Quatre Voiles',zone:'meros',chance:'100',capacite:'3',prix:'2',rancon:'4',heures:'12'})
   const letter={id:commission,compagnie:company,rivale:opal,cycle:'1'}
   const before=await available(pool(),houseAccount(amber),'C')
   await scene(f.lord,'lettre',letter);await scene(f.lord,'lettre',letter)
@@ -28,12 +29,12 @@ before(async()=>{
   assert.equal(await available(pool(),houseAccount(amber),'C'),before-2)
 })
 after(async()=>{if(cluster){await closeTestPool(pool());await cluster.stop()}})
-async function trip(actor:FixtureActor,consent:boolean) {
+async function trip(actor:FixtureActor,consent:boolean|'chambre') {
   const id=randomUUID()
   await transaction(db=>post(db,{id:'recette/'+id,cycle:1,kind:'dotation',label:'Bourse de recette',detail:{}},[{asset:'C',units:10,from:'source:recette',to:personalAccount(actor.person)}]))
   await travel(actor,'se-localiser',{monde:'ilyne'})
   await travel(actor,'préparer',{id,destination:'asterne',itineraire:'meros,halys,kareth,orvane',compte:'personnel'})
-  await travel(actor,'confirmer',{id,corsaires:consent?'oui':''})
+  await travel(actor,'confirmer',{id,corsaires:consent==='chambre'?'chambre':consent?'oui':''})
   return id
 }
 test('Embarquement volontaire, anonymat de la lettre, séquestre et libération sans surcoût ni double prélèvement',async()=>{
@@ -72,4 +73,31 @@ test('Le délai libère le voyage et rend la contribution, même après deux tra
   assert.equal(await available(pool(),personalAccount(voyager.person),'C'),7)
   assert.equal((await incidents(voyager)).incidents[0].outcome,'Délai écoulé')
   assert.equal((await one(pool(),'SELECT state FROM civil_journeys WHERE id=$1',[id]))?.state,'arrivé')
+})
+
+test('Capture, séquestre, anonymat, garde et libération',async()=>{
+  const v=await makeFixtureActor(opal,'Voyageur des Brumes')
+  await pool().query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[v.person])
+  await scene(f.staff,'chambre',{choix:'ouvrir'})
+  const voyage=await trip(v,'chambre')
+  const desk=(actor:Actor)=>ransomDesk(pool(),actor)
+  assert.equal((await desk(v)).jailed,true)
+  await assert.rejects(transaction(db=>guardCaptivity(db,v,'économie',{})),{code:'captivité'})
+  await transaction(db=>guardCaptivity(db,v,'politique',{operation:'message',canal:'lettre'}))
+  const before=await available(pool(),personalAccount(v.person),'C')
+  await scene(v,'enchérir',{voyage,compte:'personnel',version:'1',montant:'4'})
+  assert.equal(await available(pool(),personalAccount(v.person),'C'),before-4)
+  await assert.rejects(scene(f.lord,'enchérir',{voyage,compte:'maison',version:'1',montant:'5'}),{code:'version'})
+  await scene(f.lord,'enchérir',{voyage,compte:'maison',version:'2',montant:'5'})
+  assert.equal(await available(pool(),personalAccount(v.person),'C'),before)
+  assert.equal((await desk(f.other)).lots[0].prison,null)
+  await pool().query("UPDATE ransom_sales SET closes=now()-interval '1 second' WHERE journey=$1",[voyage])
+  await Promise.all([transaction(settleSales),transaction(settleSales)])
+  assert.equal((await desk(f.other)).lots.length,0)
+  assert.ok((await desk(v)).lots[0].prison)
+  const held=(await desk(f.lord)).lots[0]
+  assert.equal(held.phase,'garde')
+  await assert.rejects(scene(f.other,'libérer-prise',{voyage,version:String(held.revision)}),{code:'mandat'})
+  await scene(f.lord,'libérer-prise',{voyage,version:String(held.revision)})
+  assert.equal((await desk(v)).jailed,false)
 })
