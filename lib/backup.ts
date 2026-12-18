@@ -140,6 +140,7 @@ const individualMigrations = {
   '167-precepteur.sql': ['player_guide_marks'],
   '168-casting-accord.sql': [],
   '169-adresses-commerciales.sql': ['comptoir_addresses'],
+  '171-rancons.sql': ['ransom_sales','ransom_settings'],
   '170-vie-planetaire.sql': ['local_covers','local_inns','local_guests','local_posts'],
   '111-conventions-matrimoniales.sql': [],
   '112-atelier-lignages.sql': ['lineage_trails','lineage_orders','lineage_invitations','lineage_contributions'],

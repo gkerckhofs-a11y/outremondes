@@ -15,4 +15,3 @@ CREATE TABLE ransom_sales (
 );
 CREATE INDEX ransom_pending ON ransom_sales(closes) WHERE phase<>'libéré';
 CREATE TABLE ransom_settings(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), enabled boolean NOT NULL DEFAULT false);
-INSERT INTO ransom_settings DEFAULT VALUES;

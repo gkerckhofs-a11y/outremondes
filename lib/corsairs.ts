@@ -68,7 +68,7 @@ export async function corsairAction(db:Db,a:Actor,f:Fields) {
   if(op==='chambre'){
     await permit(db,a,'régie')
     requireThat(['ouvrir','fermer'].includes(f.choix),'chambre','Décision inconnue.')
-    await db.query('UPDATE ransom_settings SET enabled=$1 WHERE singleton',[f.choix==='ouvrir'])
+    await db.query('INSERT INTO ransom_settings(enabled) VALUES($1) ON CONFLICT(singleton) DO UPDATE SET enabled=excluded.enabled',[f.choix==='ouvrir'])
     return audit(db,a.id,'chambre.'+f.choix,'corsaires')
   }
   if(op==='enchérir'||op==='libérer-prise')return ransomAction(db,a,f)
