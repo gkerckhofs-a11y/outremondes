@@ -27,12 +27,12 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
       <p>{sales?'Enchères ouvertes':'Scènes facultatives'}. Les prises déjà engagées conservent leurs règles.</p>
       <Form action="corsaires" back={back} values={{operation:'chambre',choix:sales?'fermer':'ouvrir'}}><Btn>{sales?'Revenir aux scènes facultatives':'Activer les captures aux enchères'}</Btn></Form>
     </Panel>}
-    {(sales||auctions.length>0||staff)&&<section id="rancons"><Panel title="La Chambre des Rançons">
+    {<section id="rancons"><Panel title="La Chambre des Rançons">
       <Scene name="rancons" alt="La magistrate recueille les offres sous le portrait du captif."/>
       <p>Les offres sont anonymes. Une offre personnelle libère le captif. Une Maison étrangère qui remporte la vente obtient sa garde pour 72 heures au maximum. Le lieu de détention reste confidentiel.</p>
       <p>Les crédits restent réservés tant que vous êtes en tête. Dans les cinq dernières minutes, chaque surenchère ajoute cinq minutes, dans la limite de trente minutes supplémentaires.</p>
       {!auctions.length&&<Empty>Aucune rançon aux enchères.</Empty>}
-      {auctions.map(l=><article className="article" key={l.journey}>
+      {auctions.map(l=><article id={'prise-'+l.journey} className="article" key={l.journey}>
         <h3>{l.traveller} · Maison {l.origin}</h3>
         <p>Mise à prix · {l.demand} C — {l.amount?'Meilleure offre · '+l.amount+' C':'Aucune offre'} {l.leading&&'· Vous êtes en tête'}</p>
         <p>Clôture · {new Date(l.closes).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
@@ -50,7 +50,7 @@ export async function Corsairs({a,staff=false}:{a:Actor;staff?:boolean}){
         <h3>{l.traveller} · Maison {l.origin}</h3><p>Garde de la Maison {l.prison} jusqu’au {new Date(l.closes).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles).</p>
         {(staff||!l.mine&&!chamber.jailed)&&<Form action="corsaires" back={back} values={{operation:'libérer-prise',voyage:l.journey,version:l.revision}}><Btn>Libérer immédiatement</Btn></Form>}
       </article>)}
-    </Panel></section>
+    </Panel></section>}
     <Scene name="abordage" alt="Une capitaine corsaire et ses soldats investissent la galerie d’un paquebot stellaire."/>
     <p>En cas de capture, le signataire de la lettre de course reçoit le nom de votre personnage et sa Maison. Une évasion réussie préserve votre anonymat.</p>
     {staff && <Panel title="Enregistrer une compagnie corsaire"><Form action="corsaires" back={back} values={{operation:'compagnie',id:randomUUID()}}>

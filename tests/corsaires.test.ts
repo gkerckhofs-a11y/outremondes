@@ -1,4 +1,4 @@
-import {ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
+import {myCaptivity,ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -81,6 +81,8 @@ test('Capture, séquestre, anonymat, garde et libération',async()=>{
   await scene(f.staff,'chambre',{choix:'ouvrir'})
   const voyage=await trip(v,'chambre')
   const desk=(actor:Actor)=>ransomDesk(pool(),actor)
+  assert.equal((await myCaptivity(v))?.phase,'enchères')
+  assert.equal(await myCaptivity(f.lord),null)
   assert.equal((await desk(v)).jailed,true)
   await assert.rejects(transaction(db=>guardCaptivity(db,v,'économie',{})),{code:'captivité'})
   await transaction(db=>guardCaptivity(db,v,'politique',{operation:'message',canal:'lettre'}))
@@ -96,8 +98,10 @@ test('Capture, séquestre, anonymat, garde et libération',async()=>{
   assert.equal((await desk(f.other)).lots.length,0)
   assert.ok((await desk(v)).lots[0].prison)
   const held=(await desk(f.lord)).lots[0]
+  assert.equal((await myCaptivity(v))?.prison,held.prison)
   assert.equal(held.phase,'garde')
   await assert.rejects(scene(f.other,'libérer-prise',{voyage,version:String(held.revision)}),{code:'mandat'})
   await scene(f.lord,'libérer-prise',{voyage,version:String(held.revision)})
+  assert.equal(await myCaptivity(v),null)
   assert.equal((await desk(v)).jailed,false)
 })

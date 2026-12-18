@@ -1,4 +1,4 @@
-import {one,rows,requireThat,notify,allowed,type Db,type Actor,type Fields} from './db'
+import {pool,transaction,one,rows,requireThat,notify,allowed,type Db,type Actor,type Fields} from './db'
 import {activeMember,available,post,houseAccount,personalAccount,economyTest,latestCycle} from './economy-ledger'
 import {houseAdministrator,houseLeader} from './feudal-v54'
 import {splitPrize} from './course-rules'
@@ -116,4 +116,19 @@ export async function guardCaptivity(db:Db,a:Actor,name:string,f:Fields){
     ||name==='social'&&['signaler','bloquer','débloquer','bloquer-correspondant','réadmettre-correspondant'].includes(f.operation)
     ||name==='corsaires'&&f.operation==='enchérir')return
   requireThat(!await captive(db,a),'captivité','Vous êtes en captivité. Les missives et votre propre rachat restent accessibles depuis la Chambre des Rançons.')
+}
+
+export type CaptivityStatus={phase:string;deadline:string;prison:string|null;journey:string;price:number}
+export async function myCaptivity(a:Actor):Promise<CaptivityStatus|null>{
+  const lookup=(conn:Db)=>one(conn,`SELECT i.journey,i.until_at,r.phase,r.closes,
+    CASE WHEN r.phase='garde' THEN h.name END prison,greatest(i.demand,r.amount+1) price
+    FROM corsair_incidents i JOIN people p ON p.id=i.person LEFT JOIN ransom_sales r ON r.journey=i.journey
+    LEFT JOIN houses h ON h.id=r.keeper WHERE p.account=$1 AND i.state='captif'
+    ORDER BY i.cycle DESC LIMIT 1`,[a.id])
+  let s=await lookup(pool())
+  if(s?.phase && s.closes.getTime()<=Date.now()){
+    s=await transaction(async conn=>{await settleSales(conn);return lookup(conn)})
+  }
+  if(!s||(!s.phase&&s.until_at.getTime()<=Date.now()))return null
+  return {phase:s.phase??'incident',deadline:(s.closes??s.until_at).toISOString(),prison:s.prison,journey:s.journey,price:s.price}
 }
