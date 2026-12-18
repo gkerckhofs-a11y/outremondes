@@ -1,4 +1,4 @@
-import {NexusSituation} from './nexus-situation'
+import {nexusSituation} from './nexus-situation'
 import { myCaptivity } from '../lib/ransoms'
 import { CaptivityStatusCard } from './captivity-status'
 import {DiscoverTabs} from "./tab-tour"
@@ -111,7 +111,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Dans l’attente du premier cycle'}
     >
       {detention&&<CaptivityStatusCard status={detention}/>}
-      {pilot&&<NexusSituation person={p.person} captive={!!detention} position={position}/>} 
+      {pilot&&await nexusSituation({person:p.person,captive:!!detention,position})}
       <div className="today-brief">
         <div className="today-heading">
           {profile?.portrait&&<Portrait id={profile.portrait} name={p.name}/>}

@@ -1,4 +1,4 @@
-import {NexusSituation} from './nexus-situation'
+import {nexusSituation} from './nexus-situation'
 import { myCaptivity } from '../lib/ransoms'
 import { CaptivityStatusCard } from './captivity-status'
 import {warHref} from '../lib/palace-routes'
@@ -109,7 +109,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
    {detention&&<CaptivityStatusCard status={detention}/>}
-      {pilot&&<NexusSituation person={p.id} captive={!!detention} position={position}/>} 
+      {pilot&&await nexusSituation({person:p.id,captive:!!detention,position})}
    <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href="/aide?source=nexus#retour">Faire un retour</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
    {!mode&&<nav className="actions" aria-label="Orientation du Nexus" style={{order:5}}><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
 <nav className="nexus-stat-grid" aria-label="État du personnage"><a className="nexus-stat" href="#detail-vitalite">Vitalité<strong className="nexus-number">{hp} / {NEXUS.hp}</strong></a><a className="nexus-stat" href="#detail-armure">Armure<strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong></a><a className="nexus-stat" href="#detail-aura">Aura<strong className="nexus-number">{wallet?.available??'—'}</strong></a><a className="nexus-stat" href="#detail-credits">Crédits<strong className="nexus-number">{credits}</strong></a></nav>

@@ -1,6 +1,6 @@
 import {pool,one} from '../lib/db'
 
-export async function NexusSituation({person,captive,position}:{
+export async function nexusSituation({person,captive,position}:{
   person:string
   captive:boolean
   position?:{tripId?:string|null;name?:string;destinationName?:string|null}|null
