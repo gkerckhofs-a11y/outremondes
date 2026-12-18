@@ -127,11 +127,14 @@ export async function guardCaptivity(db:Db,a:Actor,name:string,f:Fields){
   requireThat(!await captive(db,a),'captivité','Vous êtes en captivité. Les missives et votre propre rachat restent accessibles depuis la Chambre des Rançons.')
 }
 
-export type CaptivityStatus={phase:string;deadline:string;prison:string|null;journey:string;price:number}
+export type CaptivityStatus={banner?:string|null;company?:string|null;phase:string;deadline:string;prison:string|null;journey:string;price:number}
 export async function myCaptivity(a:Actor):Promise<CaptivityStatus|null>{
-  const lookup=(conn:Db)=>one(conn,`SELECT i.journey,i.until_at,r.phase,r.closes,
+  const lookup=(conn:Db)=>one(conn,`SELECT i.journey,i.until_at,r.phase,r.closes,c.banner,c.name company,
     CASE WHEN r.phase='garde' THEN h.name END prison,greatest(i.demand,r.amount+1) price
     FROM corsair_incidents i JOIN people p ON p.id=i.person LEFT JOIN ransom_sales r ON r.journey=i.journey
+    LEFT JOIN corsair_draws d ON d.journey=i.journey
+    LEFT JOIN corsair_commissions m ON m.id=d.commission
+    LEFT JOIN corsair_companies c ON c.id=m.company
     LEFT JOIN houses h ON h.id=r.keeper WHERE p.account=$1 AND i.state='captif'
     ORDER BY i.cycle DESC LIMIT 1`,[a.id])
   let s=await lookup(pool())
@@ -139,7 +142,7 @@ export async function myCaptivity(a:Actor):Promise<CaptivityStatus|null>{
     s=await transaction(async conn=>{await settleSales(conn);return lookup(conn)})
   }
   if(!s||(!s.phase&&s.until_at.getTime()<=Date.now()))return null
-  return {phase:s.phase??'incident',deadline:(s.closes??s.until_at).toISOString(),prison:s.prison,journey:s.journey,price:s.price}
+  return {banner:s.banner,company:s.company,phase:s.phase??'incident',deadline:(s.closes??s.until_at).toISOString(),prison:s.prison,journey:s.journey,price:s.price}
 }
 
 export const treatyActions=['proposer-rançon','proposer-échange','accepter-accord','refuser-accord','retirer-accord']

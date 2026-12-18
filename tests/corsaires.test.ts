@@ -1,3 +1,5 @@
+import {registry} from '../lib/course-companies'
+import {readFile} from 'node:fs/promises'
 import {traceRaid} from '../lib/course-watch'
 import {courseDraw} from '../lib/course-draw'
 import {myCaptivity,ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
@@ -82,7 +84,12 @@ test('Capture, séquestre, anonymat, garde et libération',async t=>{
   const v=await makeFixtureActor(opal,'Voyageur des Brumes')
   await pool().query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[v.person])
   await scene(f.staff,'chambre',{choix:'ouvrir'})
+  await pool().query("UPDATE corsair_companies SET banner='veuves' WHERE id=$1",[company])
   const voyage=await trip(v,'chambre')
+  const capture=await myCaptivity(v)
+  assert.equal(capture?.banner,'veuves')
+  assert.equal(capture?.company,'Les Quatre Voiles')
+  assert.ok(capture&&!('sponsor' in capture))
   const desk=(actor:Actor)=>ransomDesk(pool(),actor)
   assert.equal((await myCaptivity(v))?.phase,'enchères')
   assert.equal(await myCaptivity(f.lord),null)
@@ -114,6 +121,7 @@ test('Pirates sans commanditaire · rachat personnel sur passage économique',as
   const v=await makeFixtureActor(opal,'Passager indépendant')
   await pool().query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[v.person])
   const voyage=await trip(v,'chambre','0')
+  assert.equal((await myCaptivity(v))?.banner,null)
   assert.equal((await one(pool(),'SELECT commission FROM corsair_draws WHERE journey=$1',[voyage]))?.commission,null)
   assert.equal((await one(pool(),'SELECT fare FROM civil_journeys WHERE id=$1',[voyage]))?.fare,2)
   await scene(v,'enchérir',{voyage,compte:'personnel',version:'1',montant:'3'})
@@ -183,4 +191,12 @@ test('Conseils · rançon confidentielle, refus et échange simultané sans prol
   await scene(f.other,'accepter-accord',{...swap,contrepartie:y.voyage})
   assert.equal(await myCaptivity(x.v),null)
   assert.equal(await myCaptivity(y.v),null)
+})
+
+test('Douze capitaines, douze bâtiments et douze récits distincts',async()=>{
+  for(const field of ['captain','ship','portrait','boarding'] as const)assert.equal(new Set(registry.map(c=>c[field])).size,12)
+  for(const c of registry){
+    const data=await readFile('public'+c.portrait)
+    assert.equal(data.toString('ascii',8,12),'WEBP')
+  }
 })

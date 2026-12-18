@@ -13,12 +13,14 @@ function Banner({id}:{id:string}){
   const c=registry.find(b=>b.id===id)
   if(!c)return null
   return <div style={{display:'flex',gap:16,alignItems:'center'}}>
-    <svg aria-hidden="true" viewBox="0 0 80 94" width="72" style={{flexShrink:0}}>
+    <div style={{position:'relative',flexShrink:0,width:'min(30%,145px)'}}>
+      <img src={c.portrait} alt={c.captain} loading="lazy" style={{width:'100%',aspectRatio:'3/4',objectFit:'cover',borderRadius:8,border:'1px solid #b48b51'}}/>
+    <svg aria-hidden="true" viewBox="0 0 80 94" width="36" style={{position:"absolute",bottom:-5,right:-6}}>
       <path d="M3 4H77V89L40 71L3 89Z" fill={c.color} stroke="#b48b51" strokeWidth="2"/>
       <path d="M8 9H72V81L40 65L8 81Z" fill="none" stroke="#dcbe84"/>
       <path fillRule="evenodd" d={c.mark} fill="#f3d9a0"/>
-    </svg>
-    <div><strong>Capitaine {c.captain}</strong><p>{c.story}</p></div>
+    </svg></div>
+    <div><strong>Capitaine {c.captain}</strong><br/><em>{c.ship}</em><p>{c.story}</p></div>
   </div>
 }
 function Scene({name,alt}:{name:string;alt:string}){
