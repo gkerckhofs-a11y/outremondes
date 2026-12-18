@@ -31,6 +31,8 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { findBookPassages } from '../lib/library-search'
+import {Confins,ConfinsEntry} from './confins'
+import {searchConfins} from '../lib/confins'
 import { BookBody } from './book-body'
 import { relatedReadings } from '../lib/related-readings'
 import { IllustratedWorldBooks } from './book-illustrations'
@@ -348,6 +350,10 @@ function publicationAuthors(author: string | null, coauthors: { name: string }[]
   return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
 }
 export async function Library({ path, q, a, global = false }: { global?: boolean; path: string[]; q: Search; a: Actor | null }) {
+  if(path[0]==='bibliotheque'&&path[1]==='confins'){
+    if(path.length>3)notFound()
+    return <Confins slug={path[2]}/>
+  }
   if (path[0] === 'bibliotheque' && path[1] === 'ecritures') {
     if (path.length!==2) notFound()
     return <Scriptures q={q} revelations={Boolean(a && (await revelationAccess(pool(),a))?.reader)}/>
@@ -643,7 +649,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     // les lignages, les articles, les Complaintes ou les dossiers du Nexus.
     if (filter !== 'mondes' || global) notFound()
     const world = list.filter(b=>b.category==='monde')
-    const results = term ? findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString()) : []
+    const results = term ? [...searchConfins(term),...findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString())] : []
     return <Page title="Les Livres du Monde" cover={collectionCover('mondes')} kicker="Grande Bibliothèque impériale"
       intro="Explorez l’histoire, les peuples, les institutions et les croyances d’Outreciel.">
       <LibraryShelf catalogue entries={collectionEntries('mondes',term,true)} title="Collections et outils">
@@ -654,7 +660,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         {term ? <>
           <p role="status">{results.length ? results.length+' résultat'+(results.length===1?'':'s') : 'Aucun résultat'} pour « {term} ». <a href="/bibliotheque/mondes">Effacer la recherche</a></p>
           <Listing items={results}/>
-        </> : <><ImperialArms/><IllustratedWorldBooks books={world}/></>}
+        </> : <><ImperialArms/><ConfinsEntry/><IllustratedWorldBooks books={world}/></>}
       </LibraryShelf>
     </Page>
   }
@@ -662,7 +668,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     <input type="search" name="q" maxLength={120} required aria-label="Rechercher dans Outreciel" placeholder="Personnage, Maison, planète, règle…"/><button className="button">Rechercher</button></form></Page>
   const world = list.filter((b) => b.category === 'monde')
   const worldItems = term
-    ? findBookPassages(world, term, context)
+    ? [...searchConfins(term),...findBookPassages(world, term, context)]
     : world.map((b) => ({ href: '/bibliotheque/' + b.slug, title: b.title }))
   const guideItems = !filter && term ? findBookPassages(guides, term, context) : []
   const numberQuery = !filter && /^(?:r[eè]gle\s*|n[°º]\s*)?(\d+)$/iu.exec(term)
@@ -779,7 +785,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               {items.length ? (
                 <>
                   {k === 'mondes' && filter === 'mondes' && !term ? (
-                    <IllustratedWorldBooks books={world} />
+                    <><ConfinsEntry/><IllustratedWorldBooks books={world} /></>
                   ) : !term && !global && (k === 'articles' || k === 'complaintes') ? (
                     <EditorialListing items={items.map(item=>{
                       const work=works.find(w=>item.href.split('?')[0]==='/bibliotheque/articles/'+w.id)
