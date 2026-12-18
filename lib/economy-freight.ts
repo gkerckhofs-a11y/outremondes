@@ -123,32 +123,32 @@ export async function resolveFreight(db: Db, cycle: number) {
         const roll=draw()
         const hit=[0,1,2].find(i=>roll<freightQuote(f.protection,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance)).basisPoints)
         if(hit!==undefined){
-        const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
-        const count=freightLoss(units.length,f.protection,draw())
-        for(let i=0;i<count;i++){
-          const [k]=units.splice(Math.floor(draw()*units.length/10000),1)
-          lost[k]++
-        }
-        const mandate=contracts[hit-1]
-        if(mandate){
-          await db.query('UPDATE corsair_commissions SET cargo_hits=cargo_hits+1 WHERE id=$1',[mandate.id])
-          let share=splitPrize(count,60).sponsor
-          const depots=await rows(db,`SELECT id FROM fiefs WHERE system_name=$1 AND controller=$2 AND holder=$2
-            AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$3 AND fief=fiefs.id AND house<>$2) ORDER BY id`,[system,mandate.sponsor,cycle])
-          for(const depot of depots){
-            if(!share)break
-            const space=await storage(db,depot.id,cycle)
-            for(const k of materials){
-              const qty=Math.min(share,lost[k],space.cap[k]-space.used[k])
-              if(qty<=0)continue
-              prize.push({asset:k,units:qty,from:transit(f.id),to:houseAccount(mandate.sponsor),fief:f.origin,arrival:depot.id})
-              share-=qty
-            }
-            if(prize.length)break
+          const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
+          const count=freightLoss(units.length,f.protection,draw())
+          for(let i=0;i<count;i++){
+            const [k]=units.splice(Math.floor(draw()*units.length/10000),1)
+            lost[k]++
           }
-        }
-        reason=(mandate?'Attaque corsaire':'Attaque pirate')+' · pertes sur le chargement initial · '+lost.V+' V · '+lost.A+' A · '+lost.N+' N'
-        result.résultat=reason
+          const mandate=contracts[hit-1]
+          if(mandate){
+            await db.query('UPDATE corsair_commissions SET cargo_hits=cargo_hits+1 WHERE id=$1',[mandate.id])
+            let share=splitPrize(count,60).sponsor
+            const depots=await rows(db,`SELECT id FROM fiefs WHERE system_name=$1 AND controller=$2 AND holder=$2
+              AND NOT EXISTS(SELECT FROM war_blockades WHERE cycle=$3 AND fief=fiefs.id AND house<>$2) ORDER BY id`,[system,mandate.sponsor,cycle])
+            for(const depot of depots){
+              if(!share)break
+              const space=await storage(db,depot.id,cycle)
+              for(const k of materials){
+                const qty=Math.min(share,lost[k],space.cap[k]-space.used[k])
+                if(qty<=0)continue
+                prize.push({asset:k,units:qty,from:transit(f.id),to:houseAccount(mandate.sponsor),fief:f.origin,arrival:depot.id})
+                share-=qty
+              }
+              if(prize.length)break
+            }
+          }
+          reason=(mandate?'Attaque corsaire':'Attaque pirate')+' · pertes sur le chargement initial · '+lost.V+' V · '+lost.A+' A · '+lost.N+' N'
+          result.résultat=reason
         }
       }
       await post(db, { id: 'fret/remise/' + f.id, cycle, kind: 'livraison-fret', label: 'Remise du convoi local', detail: { convoi: f.id, house: f.house } },

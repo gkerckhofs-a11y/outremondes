@@ -450,7 +450,11 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t==='secrets_arrivals' && pending.includes('161-secrets-recherches.sql')
+      const compatible = t==='eco_freight' && pending.includes('171-rancons.sql')
+        ? copy.data[t].map(record=>({...(record as object),premium:0,protection:null,raid_seed:null}))
+        : t==='corsair_commissions' && pending.includes('171-rancons.sql')
+        ? copy.data[t].map(record=>({...(record as object),scope:'voyageurs',cargo_hits:0}))
+        : t==='secrets_arrivals' && pending.includes('161-secrets-recherches.sql')
         ? copy.data[t].map(record=>({...(record as object),scheduled_by:null}))
         : t==='comptoir_loans' && pending.includes('159-comptoirs-arbitrages.sql')
         ? copy.data[t].map(record=>({...(record as object),waived:0}))
