@@ -20,11 +20,13 @@ export function publicPortalPath(path:string[]) {
   const [section='', id, sub] = path
   if(path.length>3)return false
   if(section==='bibliotheque') {
+    if(id==='confins')return !sub||['veuves','soleil','chiens','porte','main','naufrages','cendres','loups','lys','nacre','sentinelles','pacte'].includes(sub)
     if(id==='mondes')return !sub
     return !!id && publicWorldBook(id) && chapter(sub)
   }
   if(section==='regles') {
     if(!id)return !sub
+    if(id==='piraterie')return !sub
     if(ruleBook(id))return chapter(sub)
     if(id==='numeros')return !sub || /^\d+$/.test(sub)
     if(['lexique','metiers','competences'].includes(id))return !sub || /^[\p{L}\p{N}_-]+$/u.test(sub)

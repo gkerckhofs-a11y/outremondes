@@ -23,7 +23,11 @@ export function Preceptor({marks,person,pilot,expanded=false}:{marks:string[];pe
      <div className="mentor-row"><a className="button" href={next[4]}>{next[3]}</a>
        {next[0]==='identite'&&<a href={characterHref('chroniques','confidences')}>Mes confidences</a>}
        {control(next[0],'Étape comprise')}</div></>:<p>« Vous avez vos repères. À vous de choisir la prochaine affaire de la Maison. »</p>}
-   <p className="mentor-note">Parcours facultatif. Cocher une étape enregistre votre progression sans effectuer d’action en jeu.</p>
+   <details><summary>Voyage, capture et rançon</summary>
+      <p>Avant le départ, vérifiez le risque et la présence de patrouilles. Gardez une réserve de crédits pour votre rachat. Si le Nexus indique « Prisonnier », envoyez une missive à votre Conseil et consultez la Chambre des Rançons.</p>
+      <a href="/regles/piraterie">Comprendre les protections, le fret et les geôles</a>
+    </details>
+    <p className="mentor-note">Parcours facultatif. Cocher une étape enregistre votre progression sans effectuer d’action en jeu.</p>
    <div className="mentor-row">{!expanded&&<DiscoverTabs/>}{!expanded&&<a href={guidePath+'#precepteur'}>Toutes les étapes du tutoriel</a>}
     {next&&control('pause',paused?'Afficher sur mon accueil':'Masquer sur mon accueil')}</div>
    {expanded&&<h3>Les étapes du tutoriel</h3>}

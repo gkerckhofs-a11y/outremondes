@@ -292,7 +292,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='agora'||view==='hrp'){
     const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
-    return layout(<><Panel title="Prendre la parole"><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
+    return layout(<>{view==='agora'&&<p><a className="button" href="/jeu/corsaires#rancons">Chambre des Rançons</a></p>}<Panel title="Prendre la parole"><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
   const h=(await one(db,'SELECT id,listed,state FROM houses WHERE id=$1',[m.house]))!

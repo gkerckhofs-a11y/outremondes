@@ -31,6 +31,8 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { findBookPassages } from '../lib/library-search'
+import {Confins,ConfinsEntry} from './confins'
+import {searchConfins} from '../lib/confins'
 import { BookBody } from './book-body'
 import { relatedReadings } from '../lib/related-readings'
 import { IllustratedWorldBooks } from './book-illustrations'
@@ -348,6 +350,28 @@ function publicationAuthors(author: string | null, coauthors: { name: string }[]
   return [...(author ? [author] : []), ...coauthors.map(({ name }) => name)]
 }
 export async function Library({ path, q, a, global = false }: { global?: boolean; path: string[]; q: Search; a: Actor | null }) {
+  if(path[0]==='regles'&&path[1]==='piraterie'&&path.length===2)return <Page title="Piraterie et lettres de course" kicker="Livre des règles">
+    <article className="panel">
+      <img alt="Abordage dans les Confins" src="/art/course/abordage.webp" style={{width:'100%',borderRadius:8}}/>
+      <h2>Avant de franchir une Porte</h2>
+      <p>Consultez le régime en vigueur dans la Chambre des Rançons. En mode facultatif, vous choisissez de participer à la scène. Lorsque les enchères sont ouvertes, prévoyez du temps avant votre prochaine rencontre et gardez de quoi payer votre liberté.</p>
+      <p>Le risque pirate de base est de 5 % pour un ou deux systèmes, 10 % pour trois et 15 % au-delà. Au cycle suivant une bataille orbitale, il atteint 20 % dans le système concerné et 25 % après un blocus. Seul le taux le plus élevé du trajet s’applique.</p>
+      <p>Comparez les cinq passages proposés au départ. Une patrouille réduit le risque d’un quart, une seule fois. Une escadre active sur la route peut appartenir à votre Maison, à son suzerain direct, à un vassal direct ou à un allié qui vous a engagé cette escadre par un accord d’appui ou de prêt en vigueur.</p>
+      <h2>Ce que le devis ne révèle pas</h2>
+      <p>Une Maison peut financer une compagnie contre une autre, même alliée ou suzeraine. Jusqu’à deux lettres de course peuvent accroître le risque annoncé. Une couverture active divise par deux chaque menace ciblée. Une capture révèle votre identité et votre Maison. Le risque final d’un passage exposé reste compris entre 1 et 40 %.</p>
+      <p>En régime d’enchères, vous êtes protégé pendant les sept premiers jours après activation et les 72 heures suivant une libération. Vous ne pouvez être capturé qu’une fois par cycle.</p>
+      <h2>Retrouver sa liberté</h2>
+      <p>Prisonnier, vous pouvez envoyer des missives et enchérir pour votre propre liberté. Prévenez votre Conseil. Les enchères durent 24 heures avec des prolongations de cinq minutes, dans la limite de trente minutes. Les fonds engagés sont placés sous séquestre.</p>
+      <p>Vous êtes libre si vous remportez la vente, si votre Maison l’emporte ou si personne ne se porte acquéreur. Une autre Maison peut vous garder en geôle jusqu’à 72 heures supplémentaires. Elle peut vous libérer à tout moment. Les Conseils peuvent négocier une rançon privée ou un échange de prisonniers sans repousser l’échéance.</p>
+      <h2>Expédier des marchandises</h2>
+      <p>Le fret exposé part de 10 % de risque naturel. Les conflits aux deux extrémités, les patrouilles et les lettres visant le fret peuvent le modifier. La protection limite aussi la perte en cas de pillage, de 40 à 80 % en économique et de 5 à 20 % en blindé, avant arrondi. Une prise coûte au moins une unité. Sur un lot de plusieurs unités, il en reste toujours au moins une.</p>
+      <a href="/bibliotheque/confins">Reconnaître les douze pavillons</a> · <a href="/regles">Revenir aux règles</a>
+    </article>
+  </Page>
+  if(path[0]==='bibliotheque'&&path[1]==='confins'){
+    if(path.length>3)notFound()
+    return <Confins slug={path[2]}/>
+  }
   if (path[0] === 'bibliotheque' && path[1] === 'ecritures') {
     if (path.length!==2) notFound()
     return <Scriptures q={q} revelations={Boolean(a && (await revelationAccess(pool(),a))?.reader)}/>
@@ -623,6 +647,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
       >
         <LibraryShelf catalogue entries={collectionEntries('regles','',!a)}>
           <div className="rule-entry">
+            <a href="/regles/piraterie">Piraterie et lettres de course</a>
             <LinkBtn href="/regles/regles-i/p4">Faire mes premiers pas</LinkBtn>
             <a href="/premiers-pas">Découvrir Outreciel en huit étapes</a>
             <a href="/regles/lexique">Lexique de l’Imperium</a>
@@ -643,7 +668,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     // les lignages, les articles, les Complaintes ou les dossiers du Nexus.
     if (filter !== 'mondes' || global) notFound()
     const world = list.filter(b=>b.category==='monde')
-    const results = term ? findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString()) : []
+    const results = term ? [...searchConfins(term),...findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString())] : []
     return <Page title="Les Livres du Monde" cover={collectionCover('mondes')} kicker="Grande Bibliothèque impériale"
       intro="Explorez l’histoire, les peuples, les institutions et les croyances d’Outreciel.">
       <LibraryShelf catalogue entries={collectionEntries('mondes',term,true)} title="Collections et outils">
@@ -654,7 +679,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         {term ? <>
           <p role="status">{results.length ? results.length+' résultat'+(results.length===1?'':'s') : 'Aucun résultat'} pour « {term} ». <a href="/bibliotheque/mondes">Effacer la recherche</a></p>
           <Listing items={results}/>
-        </> : <><ImperialArms/><IllustratedWorldBooks books={world}/></>}
+        </> : <><ImperialArms/><ConfinsEntry/><IllustratedWorldBooks books={world}/></>}
       </LibraryShelf>
     </Page>
   }
@@ -662,7 +687,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     <input type="search" name="q" maxLength={120} required aria-label="Rechercher dans Outreciel" placeholder="Personnage, Maison, planète, règle…"/><button className="button">Rechercher</button></form></Page>
   const world = list.filter((b) => b.category === 'monde')
   const worldItems = term
-    ? findBookPassages(world, term, context)
+    ? [...searchConfins(term),...findBookPassages(world, term, context)]
     : world.map((b) => ({ href: '/bibliotheque/' + b.slug, title: b.title }))
   const guideItems = !filter && term ? findBookPassages(guides, term, context) : []
   const numberQuery = !filter && /^(?:r[eè]gle\s*|n[°º]\s*)?(\d+)$/iu.exec(term)
@@ -779,7 +804,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               {items.length ? (
                 <>
                   {k === 'mondes' && filter === 'mondes' && !term ? (
-                    <IllustratedWorldBooks books={world} />
+                    <><ConfinsEntry/><IllustratedWorldBooks books={world} /></>
                   ) : !term && !global && (k === 'articles' || k === 'complaintes') ? (
                     <EditorialListing items={items.map(item=>{
                       const work=works.find(w=>item.href.split('?')[0]==='/bibliotheque/articles/'+w.id)

@@ -143,6 +143,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='domaines' && (q.salon==='revendications'?<CollectiveClaimsDesk a={a}/>:<Domains a={a} h={h} q={q}/>)}
     {key==='archives' && !lineage && <HouseLibrary a={a} h={h} room={q.salon}/>}
     {key==='compagnons' && <>
+      {(m.lord||administrator)&&<a className="button secondary" href="/jeu/corsaires#geoles">Les Geôles</a>}
       {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p>{(m.lord||administrator)&&<p><a className="button" href={administrationHref('mandats')}>Recrues en préparation et mandats</a></p>}<Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {adminRoom==='recrutement'&&<RecruitmentCasting a={a} house={h.id} showHelp={Boolean(manage||m.lord||administrator)}/>}
         {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:adminRoom!=='recrutement'&&<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}

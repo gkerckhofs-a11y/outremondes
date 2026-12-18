@@ -1,3 +1,6 @@
+import {nexusSituation} from './nexus-situation'
+import { myCaptivity } from '../lib/ransoms'
+import { CaptivityStatusCard } from './captivity-status'
 import {warHref} from '../lib/palace-routes'
 import {warEnabled} from '../lib/war-command'
 import {randomUUID} from 'node:crypto'
@@ -96,6 +99,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const qrEnabled=pilot&&(nexusQrEnabled()||full)
  const possessions=pilot?await listPossessions(db,p.id):[]
  if(!pilot)return <div className="nexus-dashboard"><section id="vitalite" aria-label="État du personnage" className="nexus-stat-grid">{['Points de vie','Points d’armure','Aura disponible','Crédits'].map(label=><article className="panel nexus-stat" key={label}><h2>{label}</h2><strong className="nexus-number">—</strong><p>Registre non ouvert dans cette campagne.</p></article>)}</section><SkillSummary p={p}/><Panel title="Mes possessions"><p>Inventaire non ouvert dans cette campagne.</p><a href="/personnage?onglet=patrimoine">Patrimoine</a></Panel></div>
+ const detention=await myCaptivity(a)
  const [d,secrets,position]=await Promise.all([transaction(client=>nexusOverview(client,a,p.id)),secretsOpen(db),transaction(async client=>{await settleOwnCivilArrival(client,a);return civilLocationSummary(client,a)})])
  const [cycle,member,operations,wallet,credits,target]=await Promise.all([latestCycle(db),activeMember(db,a.id),warEnabled(db),aura?auraBalance(db,a,p.id):null,available(db,personalAccount(p.id),'C'),qrEnabled&&q.cible?nexusTarget(db,a,q.cible):null])
  const missionConsent=d.missions.some(m=>d.consents.some(c=>c.mission===m.id))
@@ -104,15 +108,17 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const mode=q.vue==='rencontre'
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
+   {detention&&<CaptivityStatusCard status={detention}/>}
+      {pilot&&await nexusSituation({person:p.id,captive:!!detention,position})}
    <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href="/aide?source=nexus#retour">Faire un retour</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
    {!mode&&<nav className="actions" aria-label="Orientation du Nexus" style={{order:5}}><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
 <nav className="nexus-stat-grid" aria-label="État du personnage"><a className="nexus-stat" href="#detail-vitalite">Vitalité<strong className="nexus-number">{hp} / {NEXUS.hp}</strong></a><a className="nexus-stat" href="#detail-armure">Armure<strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong></a><a className="nexus-stat" href="#detail-aura">Aura<strong className="nexus-number">{wallet?.available??'—'}</strong></a><a className="nexus-stat" href="#detail-credits">Crédits<strong className="nexus-number">{credits}</strong></a></nav>
-   <section className="panel nexus-location nexus-world" aria-label="Ma position">
+   {!detention&&<section className="panel nexus-location nexus-world" aria-label="Ma position">
      {position&&!position.tripId&&<><img alt="" src={'/planche/paysage/'+encodeURIComponent(position.world)}/><LinkBtn href={'/atlas/'+encodeURIComponent(position.world)}>Découvrir</LinkBtn></>}
      <div><h2>Ma position</h2>{position?.tripId?<><strong>En voyage vers {position.destinationName}</strong>{position.arrivalAt&&<p>Arrivée prévue le {date(position.arrivalAt)}</p>}</>:position?<><strong>{position.name}</strong><p>Système · {position.system}</p></>:<><strong>Position à définir</strong><p>Choisissez votre premier monde sur la carte stellaire.</p></>}</div>
      {position&&!position.tripId&&<LinkBtn href="/jeu/ma-planete">Ma planète</LinkBtn>}
      <LinkBtn href={'/jeu/voyages'+(position&&!position.tripId?'?monde='+encodeURIComponent(position.world):'')}>{position?.tripId?'Suivre mon voyage':position?'Voyager':'Choisir mon monde'}</LinkBtn>
-   </section>
+   </section>}
    {!mode&&operations&&cycle?.trading&&member&&member.id===p.id&&<section className="panel nexus-location" aria-label="Campagne en cours">
      <div><h2>Campagne en cours · Cycle {cycle.number}</h2><strong>{member.name}</strong>
        <p>Les ordres sont ouverts jusqu’au {date(cycle.ends)} (heure de Bruxelles). Votre mandat détermine les ordres que vous pouvez signer.</p>

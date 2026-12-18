@@ -4,7 +4,8 @@ import { fiscalScope } from '../lib/feudal-tax'
 import { dockProjectBlock, orbitalCycle } from '../lib/war-orbit'
 import { cohortsEnabled } from '../lib/war-command'
 import { militaryProjectBlock } from '../lib/war-cycle'
-import { freightList, localFreightDepots } from '../lib/economy-freight'
+import {freightPlans,freightQuote} from '../lib/course-rules'
+import { freightRiskEnabled, freightList, localFreightDepots } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { houseRoom, rooms } from '../lib/court'
@@ -262,6 +263,7 @@ export async function Freight({ a }: { a: Actor }) {
   const member = await activeMember(db, a.id)
   if (!member) return <EmptyDesk />
   const home = member.house, rights = await authority(db, a, home), cycle = await latestCycle(db)
+  const risk=cycle?.trading&&rights.manage&&await freightRiskEnabled(db,cycle.number)
   const shipments = rights.read ? await freightList(db, home) : []
   const worlds = rights.manage && cycle?.trading ? await localFreightDepots(db,home) : []
   const stock = rights.manage ? await holdings(db, houseAccount(home)) : []
@@ -270,13 +272,14 @@ export async function Freight({ a }: { a: Actor }) {
     <EconomicNav active={freight} /><CycleLine cycle={cycle} />
     {rights.read ? <><Panel title="Carnet des transports">
       {shipments.length ? shipments.map(c => <article key={c.id} className="article">
-        <h3>{c.start} → {c.finish}</h3><p>Cycle {c.cycle} · {c.state} · {stockText({ V: c.v, A: c.a, N: c.n })}</p>
-        <p>{c.state === 'préparé' ? 'Un crédit sous séquestre. Départ prévu à la clôture.' : c.state === 'livré' ? 'Remise complète au cycle ' + c.delivered + '.' : c.reason}</p>
+        <h3>{c.start} → {c.finish}</h3><p>Cycle {c.cycle} · {c.state} · {c.protection!=null&&freightPlans[Number(c.protection)].name+' · Chargement initial · '}{stockText({ V: c.v, A: c.a, N: c.n })}</p>
+        <p>{c.state === 'préparé' ? (c.premium?(1+c.premium)+' C':'Un crédit')+' sous séquestre. Départ prévu à la clôture.' : c.state === 'livré' ? (c.reason||'Remise complète au cycle ' + c.delivered + '.') : c.reason}</p>
         {rights.manage && cycle?.trading && c.state === 'préparé' && <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: c.id, operation: 'retirer' }}><Btn quiet>Retirer le convoi</Btn></Form>}
       </article>) : <Empty>Aucun convoi de Maison inscrit.</Empty>}
     </Panel>
       {rights.manage && cycle?.trading && <Panel title="Affréter un convoi local">
-        <p>Pour un crédit, un convoi transporte jusqu’à huit unités entre deux dépôts du même système. Il part à la clôture du cycle. Si le dépôt d’arrivée manque de place, toute la cargaison reste en transit.</p>
+        {risk&&<img src="/art/course/convoi.webp" alt="Interception d’un convoi marchand" style={{width:'100%',maxHeight:260,objectFit:'cover',borderRadius:10}}/>}
+        <p>{risk?'Un':'Pour un crédit, un'} convoi transporte jusqu’à huit unités entre deux dépôts du même système. Il part à la clôture du cycle. Si le dépôt d’arrivée manque de place, toute la cargaison reste en transit.</p>
         {starts.length ? starts.map(w => <details className="record" key={w.id}><summary>Départ · {w.name} · système {w.system_name}</summary>
           <Form action="convoi" back={freight} values={{ cycle: cycle.number, id: randomUUID(), operation: 'préparer', origine: w.id }}>
             <Select label="Dépôt d’arrivée" name="destination" required items={worlds.filter(v => v.system_name === w.system_name && v.id !== w.id).map(v => [v.id, v.name])} />
@@ -284,7 +287,11 @@ export async function Freight({ a }: { a: Actor }) {
 const units = stock.find(r => r.fief === w.id && r.resource === k)?.available ?? 0
               return <label key={k}>{names[k]} · {units} disponibles<input type="number" defaultValue="0" required name={k.toLowerCase()} min="0" max={Math.min(8, units)} /></label>
             })}
-            <Btn>Réserver le convoi pour 1 C</Btn>
+            {risk&&<label>Protection · Risque pirate hors contrats corsaires<select name="protection" defaultValue="1">{freightPlans.map((plan,i)=>{
+              const q=freightQuote(i,1,10)
+              return <option key={i} value={i}>{plan.name} · {q.cost} C · risque {q.basisPoints/100} %</option>
+            })}</select>Une attaque peut coûter la totalité d’un envoi d’une unité.</label>}
+            <Btn>{risk?'Réserver le convoi':'Réserver le convoi pour 1 C'}</Btn>
           </Form></details>) : <Empty>Votre Maison doit détenir et contrôler deux fiefs dans le même système pour affréter ce transport.</Empty>}
       </Panel>}</> : <Panel><p>Votre Maison doit vous mandater pour suivre ses convois.</p></Panel>}
   </Page>

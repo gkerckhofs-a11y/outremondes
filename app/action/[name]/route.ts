@@ -1,3 +1,4 @@
+import { guardCaptivity } from '../../../lib/ransoms'
 import { markGuide } from '../../../lib/player-guide'
 import { houseAdminAction, launchAction } from '../../../lib/house-admin-v54'
 import { registeredAccountAction } from '../../../lib/registered-accounts'
@@ -294,6 +295,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'session',
             'Votre session a expiré.',
           )
+          await guardCaptivity(db,a,name,f)
           await nexusBeforeAction(db,a,name)
           switch (name) {
             case 'secrets-v61': {
