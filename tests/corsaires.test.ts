@@ -1,6 +1,6 @@
 import {registry} from '../lib/course-companies'
 import {readFile} from 'node:fs/promises'
-import {traceRaid} from '../lib/course-watch'
+import {hazards,patrols,traceRaid} from '../lib/course-watch'
 import {courseDraw} from '../lib/course-draw'
 import {myCaptivity,ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
 import { after, before, test } from 'node:test'
@@ -201,4 +201,26 @@ test('Douze capitaines, douze bâtiments et douze récits distincts',async()=>{
     const data=await readFile('public'+c.portrait)
     assert.equal(data.toString('ascii',8,12),'WEBP')
   }
+})
+
+test('Escadres · serment direct, appui qualifié et conflits du cycle passé',async()=>{
+  await transaction(async db=>{
+    await db.query(`
+      CREATE TEMP TABLE houses ON COMMIT DROP AS SELECT * FROM (VALUES ('a','b'),('b',NULL),('c','a'),('d',NULL)) h(id,overlord);
+      CREATE TEMP TABLE war_groups ON COMMIT DROP AS SELECT id, id AS house, true AS orbital, id AS orbit FROM houses;
+      CREATE TEMP TABLE war_units ON COMMIT DROP AS SELECT id AS army,NULL::int AS retired FROM houses;
+      CREATE TEMP TABLE individual_cycle_modules ON COMMIT DROP AS SELECT 2 AS cycle,'orbite' AS module;
+      CREATE TEMP TABLE house_assistance ON COMMIT DROP AS SELECT 'd' AS army,'d' AS giver,'a' AS receiver,'appui' AS kind,'signé' AS state,2 AS cycle,2 AS due,'d' AS signer,'a' AS countersigner;
+      CREATE TEMP TABLE titles ON COMMIT DROP AS SELECT id AS person,id AS house,NULL::int AS ended_at FROM houses;
+      CREATE TEMP TABLE pro_players ON COMMIT DROP AS SELECT id,id AS account,id AS house FROM houses;
+      CREATE TEMP TABLE war_reports ON COMMIT DROP AS SELECT n AS cycle,jsonb_build_object('orbital',true,'bataille',jsonb_build_object('lieu','zone'||n)) AS result FROM generate_series(0,2) n;
+      CREATE TEMP TABLE war_blockades (cycle int,fief text) ON COMMIT DROP;
+    `)
+    assert.deepEqual(await patrols(db,'a',2),new Set(['a','b','c','d']))
+    await db.query("UPDATE titles SET ended_at=1 WHERE house='d'")
+    assert.deepEqual(await patrols(db,'a',2),new Set(['a','b','c']))
+    assert.deepEqual(await patrols(db,'b',2),new Set(['a','b']))
+    assert.equal((await patrols(db,'a',3)).size,0)
+    assert.deepEqual(await hazards(db,2),new Map([['zone1',20]]))
+  })
 })
