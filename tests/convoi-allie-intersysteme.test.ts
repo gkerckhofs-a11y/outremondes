@@ -31,6 +31,20 @@ test('Le convoi allié attend le visa, restitue une réservation inutilisée et 
       await transaction(c=>assistanceAction(c,f.other,{cycle:'1',id,operation:'signer'}))
       return id
     }
+    await transaction(async c=>{
+      await c.query('SAVEPOINT escorte')
+      await c.query('INSERT INTO ransom_settings(enabled) VALUES(true) ON CONFLICT(singleton) DO UPDATE SET enabled=true')
+      await c.query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(1,'corsaires','{}') ON CONFLICT DO NOTHING")
+      const id=randomUUID(),owner=houseAccount(amber)
+      const before=await available(c,owner,'C')
+      await assistanceAction(c,f.lord,{cycle:'1',id,operation:'proposer',type:'don-matières',maison:opal,
+        clauses:'Passage escorté',quantite:'1',ressource:'A',origine:a0,destination:b0,protection:'3'})
+      await assistanceAction(c,f.other,{cycle:'1',id,operation:'signer'})
+      assert.equal(await available(c,owner,'C'),before-6)
+      await assistanceAction(c,f.lord,{cycle:'1',id,operation:'rappeler'})
+      assert.equal(await available(c,owner,'C'),before)
+      await c.query('ROLLBACK TO escorte')
+    })
     const a=await file(),recall=await file()
     const booking={operation:'visa',cycle:'1',id:recall,depot:a0,etape:'aller'}
     await assert.rejects(transaction(c=>assistanceAction(c,f.lord,booking)),{code:'mandat'})

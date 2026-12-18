@@ -147,7 +147,8 @@ export async function freightDelivery(db:Db,cycle:number,f:{origin:string;destin
     let counter=0
     const draw=()=>Math.floor(createHash('sha256').update(f.raid_seed+'/'+counter++).digest().readUInt32BE(0)*10000/4294967296)
     const roll=draw()
-    const hit=[0,1,2].find(i=>roll<freightQuote(f.protection,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance),protectedRoute).basisPoints)
+    const plan=f.protection
+    const hit=[0,1,2].find(i=>roll<freightQuote(plan,localFreight.cost,10,contracts.slice(0,i).map(c=>c.chance),protectedRoute).basisPoints)
     if(hit!==undefined){
       const units=materials.flatMap(k=>Array<typeof k>(lot[k]).fill(k))
       const count=freightLoss(units.length,f.protection,draw())

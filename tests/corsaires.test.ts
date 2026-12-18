@@ -1,3 +1,4 @@
+import {traceRaid} from '../lib/course-watch'
 import {courseDraw} from '../lib/course-draw'
 import {myCaptivity,ransomDesk,settleSales,guardCaptivity} from '../lib/ransoms'
 import { after, before, test } from 'node:test'
@@ -119,4 +120,21 @@ test('Pirates sans commanditaire · rachat personnel sur passage économique',as
   await pool().query("UPDATE ransom_sales SET closes=now()-interval '1 second' WHERE journey=$1",[voyage])
   await transaction(settleSales)
   assert.equal(await myCaptivity(v),null)
+})
+
+test('Trace de course · seuls les espions habilités de la cible reçoivent le sceau',async()=>{
+  const spy=await makeFixtureActor(opal,'L’Écoute',['RENSEIGNEMENTS'])
+  const foreign=await makeFixtureActor(amber,'Le Guet',['RENSEIGNEMENTS'])
+  await transaction(async db=>{
+    await db.query('SAVEPOINT trace')
+    await db.query("UPDATE people SET profession='ECLAIREUR_COURTIER' WHERE id IN ($1,$2)",[spy.person,foreign.person])
+    await db.query("UPDATE corsair_commissions SET seed='00000000-0000-4000-8000-000000000007' WHERE id=$1",[commission])
+    await db.query("INSERT INTO individual_cycle_modules(cycle,module,parameters) VALUES(1,'renseignement','{}') ON CONFLICT DO NOTHING")
+    await traceRaid(db,commission,'11',1,'pillage')
+    const reports=await db.query("SELECT account,body FROM notifications WHERE body LIKE 'Renseignement confidentiel · Cycle 1 · pillage%'")
+    assert.equal(reports.rows.length,1)
+    assert.equal(reports.rows[0].account,spy.id)
+    assert.match(reports.rows[0].body,/révèle le commanditaire/)
+    await db.query('ROLLBACK TO trace')
+  })
 })
