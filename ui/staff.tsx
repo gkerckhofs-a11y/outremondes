@@ -129,6 +129,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
           <div><h2>Actions prioritaires</h2><p>Accès immédiat au casting et aux commandes de la campagne.</p></div>
           <div className="actions">
             <LinkBtn href="/regie/casting">Personnages canoniques</LinkBtn>
+            <LinkBtn href="/jeu/cabinet">Cabinet des Destinées</LinkBtn>
             <LinkBtn href="/regie/empereur">Administration de l’Empereur</LinkBtn>
             <LinkBtn href="/regie/inscrits" quiet>Gestion des inscrits</LinkBtn>
             <LinkBtn href="/regie?vue=joueurs#fiches" quiet>Fiches à examiner ({sheets.length})</LinkBtn>

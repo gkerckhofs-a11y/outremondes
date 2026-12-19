@@ -1,3 +1,4 @@
+import { Cabinet, Reveal } from '../../ui/destinees'
 import { FrontierOffice } from '../../ui/frontier-office'
 import { RegisteredAccounts } from '../../ui/registered-accounts'
 import { characterContext, characterHref, characterReturn } from '../../lib/character-routes'
@@ -193,6 +194,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id) notFound()
         return <Character a={privatePage()} q={q} />
       case 'jeu':
+        if(id==='cabinet')return <Cabinet a={privatePage()} q={q}/>
+        if(id==='indice'){privatePage();return <Reveal code={q.code}/>}
         if (id==='oracle' && !third) return <OracleRecipe a={privatePage()} q={q}/>
         if (id==='ma-maison') return <HousePalace a={privatePage()} q={third==='lignage'?{...q,onglet:'lignage'}:q}/>
         if (!id) return <Today a={privatePage()} q={q}/>

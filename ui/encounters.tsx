@@ -1,3 +1,4 @@
+import { Handouts } from './destinees'
 import { SectionTabs } from './section-tabs'
 import { notFound } from 'next/navigation'
 import { pool, rows, one, allowed, type Actor } from '../lib/db'
@@ -527,6 +528,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     )
     return (
       <Page title="Mon carnet de rencontre" kicker="Saison mondaine" room={rooms.saison}>
+        {await one(db,'SELECT FROM story_team WHERE account=$1',[a.id])&&<a href="/jeu/cabinet">Cabinet des Destinées</a>}
         <nav className="actions">
           <a href={meetingsHome}>Rencontres à venir</a>
           <a href={meetingsProposal}>Proposer une rencontre</a>
@@ -569,6 +571,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
         <p>Après la rencontre, signalez tout incident ou présence à régulariser à la Régie. L’organisateur assume les démarches et assurances applicables à sa rencontre.</p>
         <a href="/contact">Contacter l’organisation</a>
       </Panel>
+      <Handouts v={v}/>
       <MeetingSeal a={a} event={id} canRequest={v.live && e.current}/>
     </Page>
   }
@@ -606,6 +609,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
       {!paper && !plates && view !== 'papeterie' && (
         <SectionTabs className="gn-tabs" level={3} label="Rubriques de la rencontre" current={view} items={menu.map(([key,label])=>({id:key,label,href:eventUrl(id,key)}))}/>
       )}
+      {view==='accueil'&&<Handouts v={v}/>}
       {view === 'accueil' && <Today a={p} v={v} />}
       {view === 'programme' && <Programme a={p} v={v} />}
       {(view === 'atelier' || plates) && <Workshop a={p} v={v} paper={plates} />}
