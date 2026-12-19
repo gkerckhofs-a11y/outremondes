@@ -1,3 +1,6 @@
+import {RemedyArt} from './remedy-art'
+import {offers as remedyOffers} from '../lib/officine'
+import {individualModule as medicalModule} from '../lib/individual-modules'
 import {ShopDirectory,AddressOffice} from './shop-directory'
 import {ComptoirCartProvider,ComptoirCartLink,ComptoirCartNotice,ComptoirPurchase,ComptoirQuickAdd,ComptoirCartCheckout,type CartOffer} from './comptoirs-cart'
 import {secretsOpen,secretStorefront} from '../lib/secrets'
@@ -73,6 +76,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  const selected=offer?.item,stock=offer?.stock,selectedShop=offer?.shop
  const query=(q.q||'').trim().toLocaleLowerCase('fr'),filter=q.categorie
  const remote=(shop&&!d.geography.canEnter(shop.id)?shop:echoppe&&!d.geography.canEnter(echoppe.id)?echoppe:null)
+ const remedies=shop?.id==='grand-grimoire'&&!remote&&d.active&&await medicalModule(db,'santé')?(await remedyOffers(db)).filter(o=>o.stock>0):null
  const inShop=shop?d.offers.filter(o=>o.shop.id===shop.id):[]
  const visible=inShop.filter(({item})=>(!query||item.name.toLocaleLowerCase('fr').includes(query))&&(!filter||item.category===filter))
  const unavailable=view==='boutique'&&!directory&&(q.echoppe!==undefined
@@ -124,7 +128,16 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
   </>}
   {view==='boutique'&&!remote&&!unavailable&&!selected&&shop&&<Panel title={shop.name}>
     <div className="comptoir-shop-intro"><ShopArt shop={shop}/><div><p>{shop.description}</p><a href={comptoirPath}>Retour aux boutiques</a></div></div>
-    {!inShop.length?<Empty>Cette boutique attend son prochain arrivage.</Empty>:<>
+    {shop.id==='grand-grimoire'&&<details className="record"><summary>Remèdes du Collège impérial de médecine</summary>
+      <p>Chaque achat ajoute une dose à votre carnet de santé. Seul un médecin autorisé peut la prescrire. Les honoraires sont distincts.</p>
+      <a href="/jeu/sante">Voir mes doses</a>
+      {remedies&&!remedies.length&&<p>Le prochain arrivage de remèdes est attendu.</p>}
+      {remedies?remedies.map(o=>
+       <Form key={o.cure} action="comptoirs-v60" back={comptoirPath+'?boutique=grand-grimoire'} values={values('acheter-remede',{remede:o.cure,prix:o.price,version:o.revision,confirmation:'oui'})}>
+        <RemedyArt name={o.cure}/><strong>{o.cure} · Stock {o.stock}</strong><Btn>Acheter une dose · {o.price} C</Btn>
+       </Form>):<p>Vente fermée pour le moment.</p>}
+    </details>}
+    {!inShop.length?(!remedies?.length&&<Empty>Cette boutique attend son prochain arrivage.</Empty>):<>
      <form className="form comptoir-filter" method="get" action={comptoirPath}>
       <input type="hidden" name="boutique" value={shop.id}/><Input name="q" label="Rechercher dans cette boutique" value={q.q||''}/>
       <Select name="categorie" label="Collection" items={categories.filter(([x])=>inShop.some(o=>o.item.category===x)).map(([x,y])=>[x,y] as [string,string])} empty="Toutes" value={filter||''}/>

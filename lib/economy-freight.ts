@@ -61,6 +61,7 @@ export async function freightOrder(db: Db, a: Actor, f: Fields) {
       prior.destination === destination && prior.v === lot.V && prior.a === lot.A && prior.n === lot.N && (prior.protection==null?!f.protection:String(prior.protection)===f.protection), 'référence', 'Cette référence appartient à un autre convoi.')
     return
   }
+  requireThat(!await (await import('./college-watch')).closedFreight(db,cycle,origine,destination),'quarantaine','Quarantaine totale sur cet itinéraire.')
   requireThat(await route(db, member.house, origine, destination), 'itinéraire', 'Choisissez deux dépôts contrôlés par la Maison dans le même système.')
   const risk=await freightRiskEnabled(db,cycle)
   requireThat(risk?/^[0-4]$/.test(f.protection):!f.protection,'convoi','Les conditions du fret ont changé. Rechargez la page.')
@@ -78,6 +79,11 @@ export async function resolveFreight(db: Db, cycle: number) {
   for (const f of await rows(db, "SELECT * FROM eco_freight WHERE state IN ('préparé','en transit') AND cycle<=$1 ORDER BY cycle,created_at,id", [cycle])) {
     const lot = cargo(f), owner = houseAccount(f.house)
     const result = { convoi: f.id, résultat: 'livré' }
+    if(await (await import('./college-watch')).closedFreight(db,cycle,f.origin,f.destination)){
+      result.résultat='En attente de la levée de quarantaine'
+      results.push(result)
+      continue
+    }
     if (f.state === 'préparé') {
       const delegate = await authority(db, { id: f.actor, elevated: false }, f.house)
       if (!delegate.manage || !await route(db, f.house, f.origin, f.destination)) {

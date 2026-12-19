@@ -1,4 +1,5 @@
 import {nexusSituation} from './nexus-situation'
+import { healthDesk } from '../lib/fictional-health'
 import { myCaptivity } from '../lib/ransoms'
 import { CaptivityStatusCard } from './captivity-status'
 import {DiscoverTabs} from "./tab-tour"
@@ -62,6 +63,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       <Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>
     </Page>
   }
+  const records=pilot?(await healthDesk(pool(),a))?.cases.filter(c=>c.patient&&c.live&&c.state!=='clos'):[]
   const detention=pilot?await myCaptivity(a):null
   const [room, profile, day, news, cycle, aura, oracle,marks,position,credits,updates] = await Promise.all([
     houseRoom(db, p.house),
@@ -111,6 +113,10 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       intro={cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Dans l’attente du premier cycle'}
     >
       {detention&&<CaptivityStatusCard status={detention}/>}
+      {!!records?.length&&<section className="panel"><h2>Mon carnet de santé</h2>
+        {records.map(c=><details key={c.id}><summary>{c.state==='actif'?'Scène en cours':'Scène proposée'} · {new Date(c.until_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})}</summary>
+          <p>{c.symptom}</p><p>{c.adjustment}</p></details>)}
+        <a href="/jeu/sante">Ouvrir mon carnet</a> · <a href="/bibliotheque/medecine">Consulter le Codex médical</a></section>}
       {pilot&&await nexusSituation({person:p.person,captive:!!detention,position})}
       <div className="today-brief">
         <div className="today-heading">

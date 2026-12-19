@@ -185,6 +185,11 @@ try {
   const actor=await makeFixtureActor('varkhan','Personnage de démonstration'),raw=token()
   await pool().query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,false,now()+interval '20 minutes')",[digest(raw),actor.id])
   app = await startPortal(port)
+  await new Promise<void>((resolve,reject)=>{
+    const check=spawn(process.execPath,['--import','tsx','scripts/recette-publication.ts',base],{stdio:'inherit'})
+    check.once('error',reject)
+    check.once('exit',code=>code===0?resolve():reject(new Error('Échec de la recette publique du pilote')))
+  })
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--disable-dev-shm-usage']})
   try {
     const member=await browser.newContext({viewport:{width:1440,height:950}})

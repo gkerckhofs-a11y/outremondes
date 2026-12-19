@@ -180,6 +180,7 @@ async function depart(db: Db, actor: Actor, p: Professional, j: Journey, cycle: 
   if (j.departure_cycle === cycle) return j.state
   requireThat(j.state === 'devis' && j.quote_live && j.quote_cycle === cycle, 'devis', 'Ce devis a expiré. Préparez un nouveau trajet.')
   const active = await requireIndividualModule(db, 'voyages', cycle)
+  await (await import('./college-watch')).worldCheck(db,cycle,p.id,[j.origin,j.destination])
   const presence = await civilPresence(db, p.id)
   requireThat(presence.world === j.origin && !await busyExpedition(db, p.id), 'présence',
     'Le départ demande votre présence au monde prévu et la fin des activités en cours.')
@@ -215,6 +216,7 @@ async function arrive(db: Db, j: Journey, cycle: number | null) {
     WHERE id=$1 AND state='en cours'`, [j.id, cycle])
   const person = await one<{ account: string | null }>(db, 'SELECT account FROM people WHERE id=$1', [j.person])
   if (person?.account) await notify(db, person.account, 'Votre voyage civil est arrivé à destination.')
+  await (await import('./college-watch')).exposure(db,j.person,j.destination)
   await audit(db, null, 'voyage-civil.arriver', j.id)
   return 'arrivé' as const
 }

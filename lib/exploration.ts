@@ -170,6 +170,9 @@ async function start(db: Db, a: Actor, person: GamePerson, id: string, f: Fields
   }
   await db.query(`INSERT INTO individual_expeditions(id,person,site,site_version,world,title,cycle,pa_cost,aura_free)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [id, person.id, siteId, version, site.world, site.title, cycle, terms.cost, terms.auraFree])
+  const watch=await import('./college-watch')
+  await watch.worldCheck(db,cycle,person.id,[site.world])
+  await watch.exposure(db,person.id,site.world)
   await audit(db, a.id, 'expédition.partir', id)
   return detailPath(id)
 }

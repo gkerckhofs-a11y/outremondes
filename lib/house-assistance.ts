@@ -120,6 +120,7 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
       const asset=p.asset as Material,capacity=await storage(db,p.origin!,n),reverse={...p,giver:p.receiver,receiver:p.giver,origin:p.destination,destination:p.origin}
       const blocked=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.origin])
       const quantity=Math.min(p.remainder,await available(db,receiver,asset,p.destination!),capacity.cap[asset]-capacity.used[asset])
+      if(await (await import('./college-watch')).closedFreight(db,n,p.origin!,p.destination!))continue
       const route=await freightTerms(db,reverse,n,'retour')
       if(quantity>0 && !blocked && route.legal && route.booked && await available(db,receiver,'C')>=route.fee){
         const transit='transit:retour-allié/'+p.id
@@ -130,6 +131,7 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
         notes.push({contrat:p.id,restitué:quantity})
       }
     }else if(stage==='après-combats'&&p.kind.endsWith('matières')&&p.state==='signé'){
+      if(await (await import('./college-watch')).closedFreight(db,n,p.origin!,p.destination!))continue
       const route=await freightTerms(db,p,n,'aller')
       const ship=route.legal&&await qualified(db,p),block=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.destination])
       const capacity=await storage(db,p.destination!,n),asset=p.asset as Material,accept=ship&&route.booked&&!block&&capacity.used[asset]+p.units<=capacity.cap[asset]

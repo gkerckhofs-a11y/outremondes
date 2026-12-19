@@ -137,6 +137,10 @@ const lean = (world: AtlasWorld): MapItem => ({
     ? armsPath(world.holder, world.houseImage, catalogue.houses.some(h => h.id === world.holder))
     : undefined,
 })
+import {related} from '../lib/initial-profiles'
+import {situation} from '../lib/college-watch'
+import {bulletin} from '../lib/college-surveys'
+
 export async function Atlas({
   id,
   systemId,
@@ -235,6 +239,10 @@ export async function Atlas({
   if (p) {
     const sys = register.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
+    const sanitary=account?await individualModule(db,'santé'):null
+    const order=sanitary?await rows(db,'SELECT scope,expires,reason FROM college_orders WHERE cycle=$1 AND world=$2 AND released IS NULL AND expires>now()',[sanitary.cycle,p.id]):[]
+    const localAlert=sanitary?await situation(db,p.id):null
+    const report=account?await bulletin(db,p.id):null
     const addresses=account&&comptoirEnabled()?await rows<{shop:string}>(db,'SELECT shop FROM comptoir_addresses WHERE world=$1',[p.id]):[]
     const localStores=imperialShops.filter(shop=>addresses.some(a=>a.shop===shop.id))
     const canPlanJourney = account && sys && net.shortestRoutes('solance',sys.id).length>0 && await individualModule(db, 'voyages')
@@ -287,6 +295,13 @@ export async function Atlas({
           </a>)}</nav>}
         {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
+        {account&&<details className="panel"><summary>Collège impérial de médecine · {report?report.label:'Expertise en attente'}</summary>
+          {localAlert&&<p>{['Cas isolé','Foyer local'].includes(localAlert.alert)?'Veille en cours':localAlert.alert}</p>}
+          {order.map(o=><p key={o.scope}>Mesure {o.scope} · {o.reason} · jusqu’au {new Date(o.expires).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})}</p>)}
+          {report?<><p>{report.climate} · Indice {report.grade} sur 6 · {new Date(report.date).toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})}</p>
+            <p>Risque de base · {report.percent} %. En cas d’épidémie, le taux passe à 25 % si la Régie a activé les scènes.</p>
+            <a href={'/bibliotheque/medecine?q='+encodeURIComponent(related[report.climate]??report.climate)+'#registre'}>Consulter les notices du milieu</a></>:<p>Le Collège n’a pas encore établi de bulletin pour ce monde. Le risque reste inconnu.</p>}
+        </details>}
         {account?<><Panel title="Découvrir ce monde"><WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/></Panel><Panel title="Explorations et chroniques"><p>Les sites accessibles et les autorisations sont déterminés par votre position et votre personnage.</p><div className="actions"><a href="/jeu/exploration">Mon carnet d’exploration</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></div><RelatedChants reference={p.id}/></Panel></>:<WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/>}
         {hasOrbitalPlate(p) && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
         <WorldRecord id={p.id} account={account} landscapeImage={p.publishedImage} />
@@ -336,7 +351,7 @@ export async function Atlas({
   const knownIds=new Set(worlds.map(w=>w.id))
   const discoveries=publishedDiscoveries.filter(d=>knownIds.has(d.world))
   const claims=publishedClaims.filter(c=>knownIds.has(c.world_id))
-  if(view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser narrative={!account} exploration={!!account} items={browserItems(worlds)}/></Panel><p><AtlasResume>Revenir à la carte stellaire</AtlasResume></p></Page>
+  if(view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><a href="/bibliotheque/medecine#registre">Consulter les affections par milieu</a><WorldBrowser narrative={!account} exploration={!!account} items={browserItems(worlds)}/></Panel><p><AtlasResume>Revenir à la carte stellaire</AtlasResume></p></Page>
   const discoveryPanels=<>
     <Panel title="Découvertes publiées">
       {!discoveries.length&&<p>Aucune nouvelle découverte officiellement publiée.</p>}
@@ -381,7 +396,7 @@ export async function Atlas({
         Pour savoir à qui revient le titre d’un monde, consultez son registre.
       </p>
       {(discoveries.length>0||claims.some(claim=>!claim.expedition))&&discoveryPanels}
-      <Panel title="Catalogue des mondes">
+      <Panel title="Catalogue des mondes"><a href="/bibliotheque/medecine#registre">Consulter les affections par milieu</a>
         <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>
     </Page>

@@ -31,6 +31,7 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { findBookPassages } from '../lib/library-search'
+import {Codex,CodexLink} from './medical-codex'
 import {Confins,ConfinsEntry} from './confins'
 import {searchConfins} from '../lib/confins'
 import { BookBody } from './book-body'
@@ -368,6 +369,10 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
       <a href="/bibliotheque/confins">Reconnaître les douze pavillons</a> · <a href="/regles">Revenir aux règles</a>
     </article>
   </Page>
+  if(path.length===2&&path[0]==='bibliotheque'&&path[1]==='medecine'){
+    const doctor=!!a&&!!await one(pool(),"SELECT 1 FROM pro_players WHERE account=$1 AND profession='MEDECIN'",[a.id])
+    return <Codex query={q.q||''} doctor={doctor}/>
+  }
   if(path[0]==='bibliotheque'&&path[1]==='confins'){
     if(path.length>3)notFound()
     return <Confins slug={path[2]}/>
@@ -679,7 +684,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         {term ? <>
           <p role="status">{results.length ? results.length+' résultat'+(results.length===1?'':'s') : 'Aucun résultat'} pour « {term} ». <a href="/bibliotheque/mondes">Effacer la recherche</a></p>
           <Listing items={results}/>
-        </> : <><ImperialArms/><ConfinsEntry/><IllustratedWorldBooks books={world}/></>}
+        </> : <><ImperialArms/><ConfinsEntry/><CodexLink/><IllustratedWorldBooks books={world}/></>}
       </LibraryShelf>
     </Page>
   }
@@ -804,7 +809,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               {items.length ? (
                 <>
                   {k === 'mondes' && filter === 'mondes' && !term ? (
-                    <><ConfinsEntry/><IllustratedWorldBooks books={world} /></>
+                    <><ConfinsEntry/><CodexLink/><IllustratedWorldBooks books={world} /></>
                   ) : !term && !global && (k === 'articles' || k === 'complaintes') ? (
                     <EditorialListing items={items.map(item=>{
                       const work=works.find(w=>item.href.split('?')[0]==='/bibliotheque/articles/'+w.id)

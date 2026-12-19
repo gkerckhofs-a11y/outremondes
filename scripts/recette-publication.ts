@@ -2,7 +2,8 @@ import { chromium, expect, type Locator, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 
 async function imageChargee(image: Locator) {
-  await image.scrollIntoViewIfNeeded()
+  // Le panoramique de l’Atlas reste animé pendant toute la visite.
+  await image.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}))
   await expect(image).toBeVisible()
   await expect.poll(() => image.evaluate(node => {
     const img = node as HTMLImageElement

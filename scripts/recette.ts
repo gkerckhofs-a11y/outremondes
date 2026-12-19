@@ -1116,6 +1116,14 @@ try {
   }
   for (const width of [360,1440]) {
     await fc.setViewportSize({width,height:900})
+    await fc.goto(base+'/bibliotheque/medecine')
+    await expect(fc.getByRole('heading',{name:'Codex médical',exact:true})).toBeVisible()
+    await expect(fc.getByText('30 / 30 notices')).toBeVisible()
+    await expect(fc.getByText('Songe des Portes',{exact:false})).toHaveCount(0)
+    await fc.getByLabel('Milieu, nom ou signe').fill('Floraison écarlate')
+    await fc.locator('form[action*="medecine"]').getByRole('button').click()
+    await expect(fc.getByText('1 / 30 notices')).toBeVisible()
+    expect(await fc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
     await fc.goto(base+'/bibliotheque/confins/main')
     const hull=fc.locator('img[src="/art/course/flotte/main.webp"]')
     await expect(hull).toBeVisible()
