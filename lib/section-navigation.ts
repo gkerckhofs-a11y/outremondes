@@ -15,7 +15,7 @@ export const courtTabs = [
   item('actualites','Actualités','/actualite','≡'),
 ]
 export const courtCollections = [
-  { id: 'institutions', description: 'Couronne, Gouvernement, Maisons, dynasties, guildes et ordres.' },
+  { id: 'institutions', description: 'Couronne, Gouvernement, justice, collèges, guildes, ordres et Maisons.' },
   { id: 'politique', description: 'Chambres impériales, dossiers législatifs et débats.' },
   { id: 'cour', description: 'Rumeurs de la cour et ventes aux enchères.' },
   { id: 'rencontres', description: 'Rencontres à venir, propositions des joueurs et invitations.' },
@@ -43,7 +43,7 @@ export const libraryCollections = [
 const courtChildren = (tab: string, flags: NavFlags): NavItem[] => {
   switch(tab) {
     case 'institutions': return [
-      item('annuaire','Guildes et ordres','/institutions'),
+      item('annuaire','Institutions impériales','/institutions'),
       item('couronne','Couronne','/institutions/couronne'),
       item('gouvernement','Gouvernement','/institutions/gouvernement'),
       item('maisons','Maisons','/maisons'),

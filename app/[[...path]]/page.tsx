@@ -137,7 +137,7 @@ export default async function Screen({ params, searchParams }: Props) {
         }
         if(id==='couronne' && !third)return <Crown/>
         if (id) return <SocietySalon id={id} a={a} />
-        return <PublicInstitutions />
+        return <PublicInstitutions a={a} />
       case 'lettre-intention':
         if(id)notFound()
         return <IntentLetter/>

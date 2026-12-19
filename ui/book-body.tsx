@@ -10,6 +10,7 @@ import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
 import { BookIllustration, illustrationFor } from './book-illustrations'
+import { supplements } from './world-supplements'
 import { RelatedReadings } from './related-readings'
 import { readingKey, type ReadingIndex } from '../lib/related-readings'
 const jobForHeading = new Map(Object.entries(jobNotes).map(([id, [label]]) => [label, id]))
@@ -36,7 +37,8 @@ export function BookBody({
   const shown = new Set<string>()
   function illustration(passage: string, start: number) {
     const scene = illustrationFor(passage)
-    const links = readings.get(readingKey(passage))
+    const combined = [...(readings.get(readingKey(passage)) || []), ...(supplements[passage] || [])]
+    const links = combined.filter((link,i)=>combined.findIndex(other=>other.href===link.href)===i)
     const compact = chapter !== start
     if (!scene || (guide && shown.has(scene.file))) return <RelatedReadings links={links} compact={compact} />
     shown.add(scene.file)

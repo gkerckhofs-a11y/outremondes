@@ -1,3 +1,5 @@
+import { MyRegisters } from './institution-register'
+import { InstitutionDirectory } from './institutions'
 import { HouseActs } from './house-acts'
 import { DiplomaticCredentials } from './diplomatic-credentials'
 import { diplomaticCredentialsPath } from '../lib/palace-routes'
@@ -335,20 +337,23 @@ export async function PoliticalOffice({a}:{a:Actor}) {
     </Command></Panel></Page>
 }
 
-export async function PublicInstitutions() {
+export async function PublicInstitutions({a=null}:{a?:Actor|null}={}) {
   await transaction(settlePolitics)
   const db = pool()
   const laws = await rows(db, "SELECT id,title,body,version,decision_at FROM political_texts WHERE kind='loi' AND state='publié' ORDER BY decision_at DESC")
   const seats = await rows(db, `SELECT s.chamber,s.seat,p.sheet->>'nom' name FROM political_seats s
     LEFT JOIN people p ON p.account=s.holder AND p.published AND p.state='actif' ORDER BY s.chamber,s.seat`)
-  return <Page title="Imperium" kicker="Institutions d’Outreciel" room={rooms.imperial}>
+  return <Page title="Institutions impériales" kicker="Imperium" room={rooms.imperial}>
     <nav className="actions" aria-label="Dans le répertoire des institutions">
-      <a className="navigation-fallback" href="/institutions/couronne">La Couronne</a><a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a className="navigation-fallback" href="/jeu/politique?vue=lois">Prendre part aux débats</a>
+      <a className="navigation-fallback" href="/institutions/couronne">La Couronne</a><a href="#autorites">Pouvoirs et institutions</a><a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a className="navigation-fallback" href="/jeu/politique?vue=lois">Prendre part aux débats</a>
     </nav>
-    <div id="chambres" className="cols">{['lords','guildes'].map(chamber=><Panel key={chamber} title={label(chamber)}>
+    <MyRegisters a={a}/>
+    <div id="autorites"><InstitutionDirectory/></div>
+    <h2 id="chambres">Chambres impériales</h2>
+    <div className="cols">{['lords','guildes'].map(chamber=><Panel key={chamber} title={label(chamber)}>
       <ul>{seats.filter(s=>s.chamber===chamber).map(s=><li key={s.seat}><a href={chamber === 'guildes' ? '/institutions/' + s.seat : '/maisons/' + s.seat}>{label(s.seat)}</a>{s.name?' · '+s.name:''}</li>)}</ul>
     </Panel>)}</div>
-    <div id="guildes"><SocietyDirectory guilds /></div>
+    <div id="guildes"><SocietyDirectory guilds /><InstitutionDirectory autonomous/></div>
     <div id="ordres"><SocietyDirectory guilds={false} /></div>
     <section id="lois"><h2>Lois promulguées</h2>{laws.length?laws.map(d=><article className="panel" key={d.id} id={'loi-'+d.id}>
       <h3>{d.title}</h3><small>Version {d.version} · {when(d.decision_at)} (Bruxelles)</small>

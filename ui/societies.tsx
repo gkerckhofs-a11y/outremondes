@@ -1,3 +1,5 @@
+import { Register } from './institution-register'
+import { Institution, institutions } from './institutions'
 import type { CSSProperties } from 'react'
 import { notFound } from 'next/navigation'
 import { books } from '../lib/catalogue'
@@ -23,6 +25,8 @@ export function SocietyDirectory({ guilds }: { guilds: boolean }) {
 }
 
 export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
+  if(id.startsWith('registre-'))return <Register id={id.slice(9)} a={a}/>
+  if (Object.hasOwn(institutions,id)) return <Institution id={id as keyof typeof institutions} a={a}/>
   if (!Object.hasOwn(societies, id)) notFound()
   const s = societies[id]
   const book = (await books()).find(b => b.slug === s.book)!
@@ -42,6 +46,7 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
         <a href="/institutions">← Imperium</a>
         <a href={'/institutions#' + (s.guild ? 'guildes' : 'ordres')}>{s.guild ? 'Toutes les guildes' : 'Tous les ordres'}</a>
       </nav>
+      {id==='sciences' && <nav className="actions"><a href="/institutions/medecine">Collège impérial de médecine</a></nav>}
       <div className="cols">
         <Panel title={s.guild ? 'La guilde et ses métiers' : 'La vie du chapitre'}>
           <p>{book.body[s.chapter + 1][1].split('Devise :')[0].trim()}</p>
