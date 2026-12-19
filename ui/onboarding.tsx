@@ -1,5 +1,5 @@
 import {ActivationCard,FinishSheet} from './activation'
-import {missingFields} from '../lib/activation'
+import {houseLabel,missingFields} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
 import { opening } from '../lib/prelaunch'
 import { launchMode } from '../lib/feudal-v54'
@@ -68,7 +68,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     <Page
       room={room}
       title="Votre entrée dans l’Imperium"
-      kicker={room ? 'Maison ' + room.name : 'Premiers pas'}
+      kicker={room ? houseLabel(room.name) : 'Premiers pas'}
     >
       {s&&<ActivationCard a={a}/>}
       <a href="/jeu/casting">Les dynasties et mes candidatures</a>

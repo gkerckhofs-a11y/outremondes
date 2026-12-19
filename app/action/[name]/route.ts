@@ -1,3 +1,4 @@
+import {addressLetter} from '../../../lib/institution-life'
 import {confirmation} from '../../../lib/activation'
 import { registerAction } from '../../../lib/institution-register'
 import { honoursAction } from '../../../lib/honours'
@@ -323,7 +324,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break
             case 'precepteur': await markGuide(db,a,f); dest=back.startsWith('/jeu?vue=guide')?'/jeu?vue=guide#precepteur':'/jeu#precepteur'; msg='Progression enregistrée.'; break
             case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
-            case 'institution': dest=await registerAction(db,a,f); break
+            case 'institution':
+              dest=await registerAction(db,a,f)
+              msg=f.choix==='postuler'?'Candidature déposée.':f.choix==='retirer-demande'?'Candidature retirée.':f.choix==='publier'?'Texte publié dans les archives.':'Registre mis à jour.'
+              break
             case 'honneurs': await honoursAction(db,a,f); break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-six-sceaux': {
@@ -605,7 +609,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               dest = governmentPath
               break
             case 'politique':
-              dest = await politicalAction(db, a, f)
+              if(f.institution && f.operation==='message'){
+                dest=await addressLetter(db,a,f)
+                msg='Missive remise à l’administration de l’institution.'
+              }else dest=await politicalAction(db, a, f)
               break
             case 'déclaration-lignage': {
               const p = await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])

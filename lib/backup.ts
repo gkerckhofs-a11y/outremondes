@@ -144,6 +144,7 @@ const individualMigrations = {
   '177-honneurs.sql': ['imperial_honours'],
   '180-activation.sql': ['activation_due'],
   '179-institutions.sql': ['institution_admins','institution_members'],
+  '181-vie-institutions.sql': ['institution_requests','institution_records'],
   '176-soutiens.sql': ['relief_support','relief_volunteers','relief_medals'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],

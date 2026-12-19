@@ -209,3 +209,34 @@
   main.wrap.page > .page-head-compact::before,
   main.wrap.page > .page-head-compact::after {display:none}
 }
+
+/* Les salles des institutions conservent leur scène dans le bandeau compact. */
+@media screen and (min-width:701px) {
+  main.wrap.page > .page-head-compact:has(> img[src^="/art/institutions/"]) {
+    min-height:clamp(8.5rem,15vw,13rem);
+    --heading-art-width:40%;
+  }
+}
+@media screen and (max-width:700px) {
+  main.wrap.page > .page-head.page-head-compact:has(> img[src^="/art/institutions/"]) {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+    padding:0;
+  }
+  main.wrap.page > .page-head-compact > .salon-art[src^="/art/institutions/"] {
+    display:block;
+    position:static;
+    width:100%;
+    height:clamp(7.5rem,38vw,13rem);
+    object-fit:cover;
+    object-position:center 36%;
+    border:0;
+    border-bottom:1px solid var(--heading-rule);
+  }
+  main.wrap.page > .page-head-compact:has(> img[src^="/art/institutions/"]) .page-heading {
+    padding:.65rem .8rem;
+    max-width:100%;
+  }
+}

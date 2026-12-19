@@ -26,11 +26,16 @@ export function FinishSheet({sheet,house,modern,recognized,step}:{sheet:Record<s
   const missing=missingFields(sheet)
   return <Panel title={house?welcomeTitle:'Finaliser mon personnage'}>
     {house&&<p>Votre candidature a été acceptée. Vous appartenez désormais à la {houseLabel(house)}.</p>}
-    {missing.length?<><p>Il vous reste à compléter les rubriques suivantes dans votre brouillon.</p>
-      <ul>{[1,2,3].map(i=>{
-        const labels=missing.filter(m=>m.step===i).map(m=>m.label)
-        return labels.length?<li key={i}><a href={i===step?'#etape-fiche':'/personnage?etape='+i}>Étape {i} · {labels.join(', ')}</a></li>:null
-      })}</ul></>:<p>✓ Tous les champs obligatoires sont renseignés. Relisez votre fiche avant de la valider.</p>}
+    {missing.length?<><p>À compléter dans votre brouillon</p>
+      {[1,2,3].map(i=>{
+        const fields=missing.filter(m=>m.step===i)
+        if(!fields.length)return null
+        return <details className="record" key={i} open={step===i||step===4}>
+          <summary>{['','Identité','Histoire et famille','Métier et rumeurs'][i]} · {fields.length} champ{fields.length>1?'s':''}</summary>
+          <ul>{fields.map(m=><li key={m.label}>{m.label}</li>)}</ul>
+          <a href={i===step?'#etape-fiche':'/personnage?etape='+i}>Compléter l’étape {i}</a>
+        </details>
+      })}</>:<p>✓ Tous les champs obligatoires sont renseignés. Relisez votre fiche avant de la valider.</p>}
     {step===4?<p>{!modern?'La Régie examinera votre fiche avant l’activation.':recognized?'La validation active votre personnage et confirme votre métier et vos compétences. Vous pourrez alors recevoir des mandats.':'Votre fiche sera validée dès maintenant. Votre personnage sera activé lorsque votre Maison sera reconnue.'} La publication dans l’annuaire reste facultative. Enregistrer un brouillon vous permet de reprendre plus tard.</p>:
       !missing.length&&<a href="/personnage?etape=4">Relire ma fiche enregistrée et la valider</a>}
   </Panel>

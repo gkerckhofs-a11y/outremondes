@@ -1,3 +1,5 @@
+import { InstitutionLife } from './institution-life'
+import { institutionArt } from '../lib/institution-art'
 import { Register } from './institution-register'
 import { Institution, institutions } from './institutions'
 import type { CSSProperties } from 'react'
@@ -15,7 +17,7 @@ export function SocietyDirectory({ guilds }: { guilds: boolean }) {
         {Object.entries(societies).filter(([, s]) => s.guild === guilds).map(([id, s]) => (
           <a key={id} href={'/institutions/' + id} className="salon-card"
             style={{ '--cloth': s.room.field, '--trim': s.room.trim } as CSSProperties}>
-            <img src={s.room.art} alt="" loading="lazy" />
+            <img src={institutionArt(id)} alt="" loading="lazy" />
             <strong>{s.name}</strong><span aria-hidden="true">→</span>
           </a>
         ))}
@@ -41,7 +43,7 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
     WHERE v.account=$1 AND v.seat=$2 AND p.constituency='guildes' AND t.kind='loi'
       AND t.state='vote' AND p.result IS NULL AND p.closes_at>now() ORDER BY p.closes_at,t.title`, [a.id, id]) : []
   return (
-    <Page title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={s.room} intro={'« ' + s.motto + ' »'}>
+    <Page title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={{...s.room,art:institutionArt(id)}} intro={'« ' + s.motto + ' »'}>
       <nav className="reader-crumb" aria-label="Retour aux institutions">
         <a href="/institutions">← Imperium</a>
         <a href={'/institutions#' + (s.guild ? 'guildes' : 'ordres')}>{s.guild ? 'Toutes les guildes' : 'Tous les ordres'}</a>
@@ -70,6 +72,7 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
           <a className="button" href={url + s.chapter}>Lire le chapitre de l’ordre</a>
         </Panel>}
       </div>
+    <InstitutionLife id={id} a={a}/>
     </Page>
   )
 }

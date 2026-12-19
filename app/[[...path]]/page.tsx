@@ -135,7 +135,7 @@ export default async function Screen({ params, searchParams }: Props) {
           if (!await member(pool(), who.id)) redirect('/accueil')
           return <ImperialGovernment a={who} />
         }
-        if(id==='couronne' && !third)return <Crown/>
+        if(id==='couronne' && !third)return <Crown a={a}/>
         if (id) return <SocietySalon id={id} a={a} />
         return <PublicInstitutions a={a} />
       case 'lettre-intention':

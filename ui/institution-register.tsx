@@ -1,10 +1,12 @@
+import {Annals} from './institution-life'
+import {activeRoster,affiliations,institutionPath} from '../lib/institution-life'
 import { notFound } from 'next/navigation'
 import { pool, rows, one, type Actor } from '../lib/db'
-import { member, memberSql } from '../lib/politics'
+
 import { appointmentPath,bodies,isGuild,registerPath } from '../lib/institution-register'
 import { Btn, Form, Page, Panel, Select } from './shared'
 
-const candidates=async()=>rows(pool(),`SELECT m.person,m.name,h.name house FROM (${memberSql}) m JOIN houses h ON h.id=m.house ORDER BY m.name`)
+const candidates=async()=>rows(pool(),`SELECT m.person,m.name,h.name house FROM (${activeRoster}) m JOIN houses h ON h.id=m.house ORDER BY m.name`)
 const options=(players:Awaited<ReturnType<typeof candidates>>)=>players.map(p=>[p.person,p.name+' · '+p.house] as [string,string])
 
 export async function Appointments(){
@@ -29,14 +31,14 @@ export async function Appointments(){
 
 export async function MyRegisters({a}:{a:Actor|null}){
   if(!a)return null
-  const mine=await rows(pool(),`SELECT institution FROM institution_admins a JOIN (${memberSql}) m ON m.person=a.person WHERE m.account=$1 ORDER BY institution`,[a.id])
+  const mine=await rows(pool(),`SELECT institution FROM institution_admins a JOIN (${activeRoster}) m ON m.person=a.person WHERE m.account=$1 ORDER BY institution`,[a.id])
   return mine.length?<Panel title="Mes registres de membres"><div className="listing">{mine.map(r=>
     <a key={r.institution} href={registerPath(r.institution)}>{bodies[r.institution]} →</a>)}</div></Panel>:null
 }
 
 export async function Register({id,a}:{id:string;a:Actor|null}){
   if(!a||!Object.hasOwn(bodies,id))notFound()
-  const db=pool(),me=await member(db,a.id)
+  const db=pool(),me=await one(db,activeRoster+' AND p.account=$1',[a.id])
   if(!me)notFound()
   const seat=await one(db,'SELECT revision FROM institution_admins WHERE institution=$1 AND person=$2',[id,me.person])
   if(!seat)notFound()
@@ -45,9 +47,25 @@ export async function Register({id,a}:{id:string;a:Actor|null}){
     "SELECT person,state,revision FROM pro_affiliations WHERE guild=$1 AND state IN ('active','admise','demandée')":
     "SELECT person,'active' state,0 revision FROM institution_members WHERE institution=$1"}) r
     JOIN people p ON p.id=r.person LEFT JOIN houses h ON h.id=p.house ORDER BY r.state DESC,name`,[id])
-  const available=guild?[]:(await candidates()).filter(p=>p.person!==me.person&&!roster.some(r=>r.person===p.person))
+  const linked=(await affiliations(db,id,true)).filter(x=>!x.manual||x.roles.length>1)
+  const requests=guild?[]:await rows(db,`SELECT r.id,r.person,r.reason,p.sheet->>'nom' name,h.name house,r.created_at
+    FROM institution_requests r JOIN people p ON p.id=r.person LEFT JOIN houses h ON h.id=p.house
+    WHERE institution=$1 AND outcome IS NULL ORDER BY r.created_at`,[id])
+  const unavailable=new Set([me.person,...roster.map(r=>r.person),...linked.map(x=>x.person),...requests.map(r=>r.person)])
+  const available=guild?[]:(await candidates()).filter(p=>!unavailable.has(p.person))
   return <Page title={bodies[id]} kicker="Registre des membres">
-    <nav className="actions"><a href="/institutions">← Institutions impériales</a></nav>
+    <nav className="actions"><a href="/institutions">← Institutions impériales</a><a href={institutionPath(id)}>Fiche de l’institution</a><a href="#archives">Archives</a></nav>
+    {!!requests.length&&<Panel title="Candidatures à examiner">{requests.map(r=><details key={r.id} className="record">
+      <summary>{r.name} · {r.house} · {r.created_at.toLocaleDateString('fr-BE')}</summary>
+      <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.reason}</p>
+      {me.person!==r.person&&<Form action="institution" back={back} values={{...values,personne:r.person,demande:r.id}}>
+        <Btn choice="accepter">Admettre</Btn><Btn quiet choice="refuser">Refuser</Btn>
+      </Form>}
+    </details>)}</Panel>}
+    {!guild&&linked.length>0&&<Panel title="Appartenances liées aux charges et aux serments">
+      <p>Cette liste suit les mandats, serments et titres en vigueur. Leur modification se fait dans le bureau compétent.</p>
+      <ul>{linked.map(r=><li key={r.person}>{r.name} · {r.roles.join(' · ')}</li>)}</ul>
+    </Panel>}
     {guild?<p>Les candidatures se déposent dans « Mes guildes ». Après votre accord, le joueur confirme son affiliation et choisit sa guilde principale.</p>:
       <Panel title="Inscrire un membre">
         <p>Ce registre ne modifie ni les droits de vote, ni les fonctions, ni les compétences, ni les adoubements.</p>
@@ -56,7 +74,7 @@ export async function Register({id,a}:{id:string;a:Actor|null}){
         </Form>
       </Panel>}
     <Panel title={guild?'Candidatures et affiliations':'Membres inscrits'}>
-      {!roster.length&&<p>Le registre est vide.</p>}
+      {!roster.length&&<p>{guild?'Aucune affiliation ni candidature.':'Aucune inscription manuelle dans cette rubrique.'}</p>}
       {roster.map(r=><details key={r.person} className="record">
         <summary>{r.name} · {r.house}{guild?' · '+r.state:''}</summary>
         {me.person===r.person?<p>Vous ne pouvez pas statuer sur votre propre dossier.</p>:
@@ -65,5 +83,6 @@ export async function Register({id,a}:{id:string;a:Actor|null}){
           </Form>}
       </details>)}
     </Panel>
+    <Annals id={id} manage={seat.revision}/>
   </Page>
 }
