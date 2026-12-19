@@ -15,7 +15,7 @@ const box=(id:string)=>'séquestre:rançon/'+id
 const roll=(seed:string,person:string,cycle:number,purpose:string)=>createHash('sha256').update([seed,person,cycle,purpose].join('/')).digest().readUInt32BE(0)%100
 const integer=(s:string,min:number,max:number)=>{const v=Number(s);requireThat(/^\d+$/.test(s)&&Number.isInteger(v)&&v>=min&&v<=max,'montant','Ce montant dépasse les limites du barème.');return v}
 type Incident = {journey:string;cycle:number;person:string;house:string;until_at:Date;state:string;demand:number;offer:number|null;revision:number;expired:boolean}
-export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id:string;account:string;house:string},n:number,consent:boolean,acknowledged=false,plan=1) {
+export async function rollIncident(db:Db,j:{id:string;route:string[];destination?:string},person:{id:string;account:string;house:string},n:number,consent:boolean,acknowledged=false,plan=1) {
   if(j.route.length<2 || !await individualModule(db,'corsaires',n))return
   const sales=await ransomEnabled(db)
   if(sales)requireThat(acknowledged,'capture','Les règles de capture ont changé. Rechargez votre itinéraire avant de partir.')
@@ -33,7 +33,8 @@ export async function rollIncident(db:Db,j:{id:string;route:string[]},person:{id
     const covered=!!await one(db,'SELECT FROM local_covers WHERE person=$1 AND account=$2 AND cycle=$3 AND active',[person.id,person.account,n])
     const danger=await hazards(db,n)
     const escort=await patrols(db,person.house,n)
-    const {thresholds}=passageQuote(plan,1,corridorRisk(j.route,danger),missions.map(m=>m.chance),covered,j.route.some(id=>escort.has(id)))
+    const support=await (await import('./relief-support')).reliefPatrols(db,person.id,n)
+    const {thresholds}=passageQuote(plan,1,corridorRisk(j.route,danger),missions.map(m=>m.chance),covered,support(j.destination??"",j.route)||j.route.some(id=>escort.has(id)))
     const draw=courseDraw.next()
     const hit=thresholds.findIndex(limit=>draw<limit)
     const attacker=hit>0?missions[hit-1]:null

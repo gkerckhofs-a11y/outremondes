@@ -140,6 +140,9 @@ const individualMigrations = {
   '167-precepteur.sql': ['player_guide_marks'],
   '168-casting-accord.sql': [],
   '169-adresses-commerciales.sql': ['comptoir_addresses'],
+  '175-secours.sql': ['relief_calls','relief_deliveries'],
+  '177-honneurs.sql': ['imperial_honours'],
+  '176-soutiens.sql': ['relief_support','relief_volunteers','relief_medals'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],
@@ -246,7 +249,8 @@ const tables = [
   ...pilotTables,
   ...imageTables,
   ...wikiTables,
-  ...Object.values(individualMigrations).flat(),
+  ...Object.values(individualMigrations).flat().filter(t=>t!=='relief_deliveries'),
+  'relief_deliveries',
   // Le rôle canonique d’une invitation référence dynasty_roles depuis la migration 131.
   'invitations',
 ] as const

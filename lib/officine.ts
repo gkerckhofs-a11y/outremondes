@@ -54,8 +54,10 @@ export async function compound(db:Db,person:string,f:Fields){
  await reservePossession(db,hold)
  await consumeWorkshopInput(db,hold)
 }
+const sealed=`EXISTS(SELECT FROM relief_calls r JOIN eco_cycles ec ON ec.number=r.cycle
+ WHERE r.id=d.relief AND r.closed IS NULL AND ec.state='ouvert' AND now()>=ec.starts AND now()<ec.ends)`
 export async function bag(db:Db,person:string){
- return rows(db,`SELECT d.*,coalesce(c.state='actif' AND c.until_at>now(),false) AS held FROM college_doses d LEFT JOIN health_cases c ON c.id=d.incident WHERE d.owner=$1 AND d.used_at IS NULL ORDER BY d.cure,d.created_at`,[person])
+ return rows(db,`SELECT d.*,done.dose IS NOT NULL AS donated,${sealed} OR coalesce(c.state='actif' AND c.until_at>now(),false) AS held FROM college_doses d LEFT JOIN relief_deliveries done ON done.dose=d.id LEFT JOIN health_cases c ON c.id=d.incident WHERE d.owner=$1 AND d.used_at IS NULL ORDER BY d.cure,d.created_at`,[person])
 }
 export async function releaseDose(db:Db,id:string){
  await db.query('UPDATE college_doses SET incident=NULL WHERE incident=$1 AND used_at IS NULL',[id])
@@ -68,8 +70,8 @@ export async function prescribe(db:Db,id:string,doctor:string,patient:string,cho
  const formula=formulas.find(c=>c.symptom===scene?.symptom&&c.finding===scene?.finding)
  requireThat(formula&&['patient','cabinet'].includes(choice),'remède','Cette scène ne correspond pas à une prescription du Codex.')
  const dose=await one(db,`SELECT d.id FROM college_doses d WHERE owner=$1 AND cure=$2 AND used_at IS NULL
- AND NOT EXISTS(SELECT FROM health_cases h WHERE h.id=d.incident AND h.state='actif' AND h.until_at>now())
+ AND NOT ${sealed} AND NOT EXISTS(SELECT FROM health_cases h WHERE h.id=d.incident AND h.state='actif' AND h.until_at>now())
  ORDER BY created_at,id LIMIT 1 FOR UPDATE OF d SKIP LOCKED`,[choice==='patient'?patient:doctor,formula.cure])
  requireThat(dose,'remède','Aucune dose libre dans cette réserve.')
- await db.query('UPDATE college_doses SET incident=$2 WHERE id=$1',[dose.id,id])
+ await db.query('UPDATE college_doses SET incident=$2,relief=NULL WHERE id=$1',[dose.id,id])
 }

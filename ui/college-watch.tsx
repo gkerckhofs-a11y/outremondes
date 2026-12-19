@@ -11,7 +11,7 @@ export async function Watch({people,worlds}:{people:R[];worlds:R[]}){
  const fleets=await rows(db,'SELECT g.id,h.name FROM war_groups g JOIN houses h ON h.id=g.house WHERE g.orbital AND g.orbit IS NOT NULL ORDER BY h.name')
  const measures=await rows(db,'SELECT * FROM college_orders WHERE cycle=$1 AND released IS NULL AND expires>now()',[cycle])
  return <details><summary>Veille sanitaire · cycle {cycle} · scènes {enabled?'ouvertes':'suspendues'}</summary>
- <p>Une proposition facultative au maximum par monde et par cycle. Les mesures de quarantaine sont indépendantes de cette option.</p>
+ <img loading="lazy" src="/art/secours/blocus.webp" alt="Blocus sanitaire en orbite" style={{width:"100%",borderRadius:12}}/><p>Une proposition facultative au maximum par monde et par cycle. Les mesures de quarantaine sont indépendantes de cette option.</p>
  <Form action="santé" back={back} values={{operation:'veille-mode',cycle,actif:enabled?'non':'oui'}}><Btn>{enabled?'Suspendre les propositions':'Activer les propositions automatiques'}</Btn></Form>
  <p>Le contrôle retient les personnages ayant accepté une scène sanitaire automatique encore active. Une quarantaine partielle suspend les départs civils et les nouvelles explorations. Une quarantaine totale suspend aussi le fret. Les trajets déjà partis peuvent arriver.</p>
  {['Planète','Flottille'].map((kind,i)=><details key={kind}><summary>Ordonner une mesure · {kind}</summary>

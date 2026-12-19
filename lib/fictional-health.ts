@@ -12,6 +12,7 @@ export const fictionalSymptoms=[...symptoms]
 export async function healthAction(db:Db,a:Actor,f:Fields){
   requireThat(await economyTest(db),'campagne','Ce registre appartient au pilote.')
   if(['brouillon','publier-modèle','retirer-modèle'].includes(f.operation))return writeHealthScenario(db,a,f)
+  if(f.operation.startsWith('secours-'))return (await import('./relief')).reliefAction(db,a,f)
   if(f.operation.startsWith('veille-'))return (await import('./college-watch')).watchAction(db,a,f)
   if(f.operation==='stock-remede'){await permit(db,a,'régie');return setOffer(db,a,f)}
   if(f.operation.startsWith('college-'))return collegeAction(db,a,f)

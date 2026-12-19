@@ -1,3 +1,4 @@
+import { reservedHonour } from './honours-rules'
 import { setOpening } from './prelaunch'
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
 import { configureLaunch, foundingHouse, houseAdministrator, houseLeader, launchEnabled, localMandates, refreshFeudalRanks, renounceVassalage } from './feudal-v54'
@@ -61,6 +62,7 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
     requireThat(p.state==='actif'&&p.seat_state==='actif','personnage','Le titre honorifique demande un membre actif.')
     const label=field(f,'label',80),mode=field(f,'choix',20)
     requireThat(['accorder','retirer'].includes(mode),'choix','Choix invalide.')
+    if(mode==='accorder')requireThat(!reservedHonour(label),'titre','Cette décoration relève de la Grande Chancellerie des Honneurs.')
     // Honour labels do not create any noble rank or privileges.
     requireThat(!/\b(lord|lady|baron(?:ne)?|comte(?:sse)?|duc(?:hesse)?|empereur|impératrice|chevalier|chevalière|électeur|électrice)\b/iu.test(label),'titre','Un titre de noblesse ou de chevalerie ne peut être accordé ici.')
     if(mode==='accorder') await db.query('INSERT INTO house_honours_v54(house,person,label,awarded_by) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[home,p.id,label,a.id])
