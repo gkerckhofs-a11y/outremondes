@@ -1,3 +1,4 @@
+import { Ceremony } from './honour-ceremony'
 import { allowed, pool, rows, type Actor } from '../lib/db'
 import { candidatesSql } from '../lib/honours'
 import { orders, ranks, uniqueOrder } from '../lib/honours-rules'
@@ -35,6 +36,15 @@ function Decree({d}:{d:R}){
     <blockquote>{d.citation}</blockquote>
     <p>Pour ces faits, nous conférons à {d.recipient_name} la distinction « {orders[d.decoration][0]} »{d.grade?' au degré '+ranks[d.grade]:''} et le droit d’en porter les couleurs.</p>
     <p>Signé par {d.sovereign_name} · Décret {d.id}</p>
+    <Ceremony>
+      <small>Imperium · Grande Chancellerie des Honneurs</small>
+      <h2>{d.recipient_name}</h2>
+      <Insignia order={d.decoration} grade={d.grade} size={144}/>
+      <blockquote>« {d.citation} »</blockquote>
+      <p>Par notre volonté, nous vous conférons cette distinction et vous accordons le droit d’en porter les couleurs devant la Cour et dans tout l’Imperium.</p>
+      <p><strong>{d.sovereign_name}</strong></p>
+      <footer>Décret du {dates.format(d.signed_at)} · {d.id}</footer>
+    </Ceremony>
   </details>
 }
 
@@ -48,6 +58,9 @@ export async function Chancery({a,staff=false}:{a:Actor;staff?:boolean}){
     (SELECT count(*)::int FROM imperial_honours x WHERE x.person=d.person AND x.decoration=d.decoration AND x.status='signed') prior
     FROM imperial_honours d JOIN people p ON p.id=d.person JOIN people w ON w.id=d.proposer
     WHERE d.status='reviewed' OR ($1 AND d.status='pending') ORDER BY d.created_at`,[staff])
+  const signed=await rows(db,`SELECT id,decoration,grade,signed_at,sovereign_name,citation,recipient_name,recipient_name AS name
+    FROM imperial_honours WHERE status='signed' AND ($1 OR sovereign=$2)
+    ORDER BY signed_at DESC LIMIT 50`,[staff,crown?.person??null])
   return <Panel id="chancellerie" title="Grande Chancellerie des Honneurs">
     <p>{sign?'Décisions au nom de '+crown.name+'.':'Vérifiez les témoignages et les faits avant transmission au souverain.'}</p>
     {!queue.length&&<p>Aucun dossier en attente.</p>}
@@ -64,6 +77,9 @@ export async function Chancery({a,staff=false}:{a:Actor;staff?:boolean}){
         </>}
       </Form>
     </details>)}
+    {!!signed.length&&<details><summary>Dernières investitures · lecture et impression</summary>
+      {signed.map(d=><Decree key={d.id} d={d}/>)}
+    </details>}
   </Panel>
 }
 
@@ -99,7 +115,7 @@ export async function Honours({a,person,name}:{a:Actor;person:string;name:string
       </Form>
       {sent.map(d=><p key={d.id}>{d.name} · {orders[d.decoration][0]} · {d.status==='signed'?'Décernée':d.status==='declined'?'Classée':d.status==='reviewed'?'Transmise':'Déposée'}</p>)}
     </details>
-    <details><summary>Livre d’Or · {book.length} décrets sur les fiches publiques</summary>
+    <details><summary>Livre d’Or · {book.length} décret{book.length===1?'':'s'} sur les fiches publiques</summary>
       {book.map(d=><Decree key={d.id} d={d}/>)}
     </details>
   </Panel><Chancery a={a}/></>
