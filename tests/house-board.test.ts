@@ -1,0 +1,62 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {renderToReadableStream} from 'react-dom/server'
+import {startCluster,closeTestPool} from './cluster'
+import {landFixture,amber,opal} from './campagne-terrestre'
+import {pool,transaction,type Actor} from '../lib/db'
+import {readFile,readdir} from 'node:fs/promises'
+import {installWelcome} from '../lib/welcome-catalogue'
+import {migrate,installReferenceWorlds} from '../lib/setup'
+import {houseAdminAction} from '../lib/house-admin-v54'
+import {board} from '../lib/house-board'
+import {HouseBoard} from '../ui/house-board'
+import {snapshot,restore} from '../lib/backup'
+import pg from 'pg'
+
+test('Registre · droits, cycle, journal, organigramme et restauration',async()=>{
+ const cluster=await startCluster()
+ Object.assign(process.env,{CAMPAIGN_KIND:'test',DATABASE_URL:cluster.url})
+ const db=pool()
+ try{
+  await migrate()
+  const {lord,other,member,officer}=await landFixture()
+  const act=(a:Actor,acte:string,extra={})=>transaction(t=>houseAdminAction(t,a,{maison:amber,operation:'registre-interne',acte,texte:'Caravane',...extra}))
+  await assert.rejects(board(db,other,amber))
+  await assert.rejects(act(member,'chronique'))
+  await assert.rejects(act(lord,'mission',{membre:other.person}))
+  await assert.rejects(act(lord,'objectif',{cycle:'1'}))
+  await db.query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
+  await act(lord,'objectif',{cycle:'1'})
+  await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'administration-maison',$2)",[officer.id,amber])
+  await act(officer,'chronique')
+  await act(lord,'mission',{membre:member.person})
+  const data=await board(db,member,amber)
+  assert.equal(data.entries.length,3)
+  assert.equal((await board(db,other,opal)).entries.length,0)
+  const stream=await renderToReadableStream(await HouseBoard({a:member,home:amber}))
+  const html=await new Response(stream).text()
+  assert.match(html,/Mission accomplie/)
+  assert.match(html,/Administration de la Maison/)
+  assert.doesNotMatch(html,/Confier la mission/)
+  const id=data.entries.find(e=>e.kind==='mission')!.id
+  await assert.rejects(act(member,'annulé',{id}))
+  await assert.rejects(act(other,'accompli',{id}))
+  await act(member,'accompli',{id})
+  await assert.rejects(act(member,'accompli',{id}))
+  const copy=await snapshot(db)
+  const target=await startCluster()
+  const restored=new pg.Pool({connectionString:target.url})
+  try{
+   await restored.query('CREATE TABLE migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())')
+   for(const name of (await readdir('migrations')).filter(f=>f.endsWith('.sql')).sort()){
+    await restored.query(await readFile('migrations/'+name,'utf8'))
+    await restored.query('INSERT INTO migrations(name) VALUES($1)',[name])
+   }
+   await restored.query("INSERT INTO campaign(kind) VALUES('test')")
+   await installReferenceWorlds(restored)
+   await installWelcome(restored)
+   await restore(restored,copy)
+   assert.equal((await board(restored,member,amber)).entries.find(e=>e.id===id)?.outcome,'accompli')
+  }finally{await closeTestPool(restored);await target.stop()}
+ }finally{await closeTestPool(db);await cluster.stop()}
+})

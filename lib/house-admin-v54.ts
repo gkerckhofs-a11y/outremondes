@@ -1,3 +1,4 @@
+import {boardAction} from './house-board'
 import {sheetStatus,reminderTitle} from './activation'
 import { reservedHonour } from './honours-rules'
 import { setOpening } from './prelaunch'
@@ -22,6 +23,7 @@ export async function launchAction(db:Db,a:Actor,f:Fields) {
   return assignFoundingDuke(db,a,f)
 }
 export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
+  if(f.operation==='registre-interne')return boardAction(db,a,f)
   // Les mandats locaux, l’accueil et les distinctions n’activent pas le nouveau régime féodal.
   if(['renier','exclure'].includes(f.operation))requireThat(await launchEnabled(db),'campagne','Cette opération exige l’ouverture du régime féodal V5.4.')
   const home=field(f,'maison',90)
