@@ -140,6 +140,7 @@ const individualMigrations = {
   '167-precepteur.sql': ['player_guide_marks'],
   '168-casting-accord.sql': [],
   '169-adresses-commerciales.sql': ['comptoir_addresses'],
+  '172-college.sql': ['college_surveys'],
   '171-rancons.sql': ['ransom_sales','ransom_settings'],
   '170-vie-planetaire.sql': ['local_covers','local_inns','local_guests','local_posts'],
   '111-conventions-matrimoniales.sql': [],
@@ -450,7 +451,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t==='eco_freight' && pending.includes('171-rancons.sql')
+      const compatible = t==='health_cases' && pending.includes('172-college.sql')
+        ? copy.data[t].map(record=>({...(record as object),fee:0,treated_at:null,practitioner:null}))
+        : t==='eco_freight' && pending.includes('171-rancons.sql')
         ? copy.data[t].map(record=>({...(record as object),premium:0,protection:null,raid_seed:null}))
         : t==='corsair_commissions' && pending.includes('171-rancons.sql')
         ? copy.data[t].map(record=>({...(record as object),scope:'voyageurs',cargo_hits:0}))
