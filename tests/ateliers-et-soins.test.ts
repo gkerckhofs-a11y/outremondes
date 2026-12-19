@@ -193,3 +193,17 @@ test('Collège · médecin assermenté, mandat confirmé et mission locale',asyn
  await assert.rejects(act(f.staff,'approuver',{id}))
  assert.equal((await bulletin(pool(),world.id))?.grade,2)
 })
+
+test('Officine · seul un médecin prépare et une référence ne consomme qu’une unité',async()=>{
+ process.env.OUTRECIEL_COMPTOIRS_V60='1'
+ await transaction(db=>comptoirAction(db,f.staff,{operation:'importer',confirmation:'oui'}))
+ const formula=formulas[0],objet=randomUUID(),id=randomUUID(),personnage=f.officer.person
+ await transaction(db=>possessionAction(db,f.staff,{operation:'attribuer',objet,modele:formula.model,version:'1',personnage,quantite:'2',provenance:'Lot du Collège',condition:'Intact',identifie:'oui'}))
+ const make=(a:typeof f.member,remede:string)=>transaction(db=>healthAction(db,a,{operation:'college-preparer',id,objet,remede}))
+ await assert.rejects(make(f.member,formula.cure),{code:'médecin'})
+ await assert.rejects(make(f.officer,formulas[1].cure),{code:'composant'})
+ await make(f.officer,formula.cure)
+ await assert.rejects(make(f.officer,formula.cure),{code:'version'})
+ assert.equal((await one(pool(),'SELECT quantity FROM possessions WHERE id=$1',[objet]))?.quantity,1)
+ assert.equal((await bag(pool(),personnage)).filter(d=>d.source_item===objet).length,1)
+})
