@@ -31,7 +31,7 @@ export async function CollegeDesk({a}:{a:Actor}){
     {!doses.length&&<p>Réserve vide.</p>}
     {doses.map(x=><p key={x.id}><RemedyArt name={x.cure}/>{x.cure} · {x.donated?'Don humanitaire':x.source_item?'Préparé en officine':'Acheté pour '+x.paid+' C'} · {x.held?'Réservé':'Disponible'}</p>)}
   </Panel>
-  {active&&<Relief cycle={active.cycle} person={p.id} doses={doses} manage={d?.leader?.id===p.id}/>}
+  {active&&<Relief actor={a} cycle={active.cycle} person={p.id} doses={doses} manage={d?.leader?.id===p.id}/>}
   {doctor&&d&&<Panel title="Collège impérial de médecine">
    <details><summary>Mon officine</summary>
     <p>Une préparation consomme une unité de l’ingrédient indiqué. Les doses sont conservées dans votre réserve.</p>

@@ -341,11 +341,12 @@ export async function civilTravelDesk(db: Db, a: Actor, destination?: string) {
   const worldNames = new Map(worlds.map(({ id, name }) => [id, name]))
   const danger=await hazards(db,cycle)
     const escort=await patrols(db,p.house,cycle)
+  const support=await (await import('./relief-support')).reliefPatrols(db,p.id,cycle)
   const journeys = stored.map((j) => ({
     protections:passages.map((name,i)=>{
-      const protectedRoute=j.route.some(id=>escort.has(id))
+      const protectedRoute=support(j.destination,j.route)||j.route.some(id=>escort.has(id))
       const q=passageQuote(i,j.fare,corridorRisk(j.route,danger),[],false,protectedRoute)
-      return name+' · '+q.cost+' C · risque pirate '+(q.thresholds[0]/100).toLocaleString('fr-BE')+' %'+(protectedRoute?' · Patrouille':'')
+      return name+' · '+q.cost+' C · risque pirate '+(q.thresholds[0]/100).toLocaleString('fr-BE')+' %'+(support(j.destination,j.route)?' · Escorte humanitaire':protectedRoute?' · Patrouille':'')
     }),
     routeLabels:j.route.map(id=>ctx.network.systemById.get(id)?.name??id),
     id: j.id, state: j.state, origin: j.origin, destination: j.destination, route: j.route, fare: j.fare, minutes: j.minutes,

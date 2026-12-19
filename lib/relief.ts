@@ -18,6 +18,7 @@ export async function reliefAction(db:Db,a:Actor,f:Fields){
  const {cycle}=await requireIndividualModule(db,'santé')
  requireThat(String(cycle)===f.cycle,'cycle','Rechargez les appels du cycle.')
  const id=uuid(f.id)
+ if(f.operation.startsWith('secours-maison-'))return (await import('./relief-support')).supportAction(db,a,f,cycle,id)
  const person=await one(db,'SELECT id FROM pro_players WHERE account=$1',[a.id])
  if(['secours-ouvrir','secours-clore'].includes(f.operation)){
   if(!person||(await council(db,cycle)).leader?.id!==person.id)await permit(db,a,'régie')
@@ -57,7 +58,7 @@ export async function reliefAction(db:Db,a:Actor,f:Fields){
      requireThat(doctor,'médecin','Choisissez un autre personnage médecin.')
      await db.query('SELECT person FROM civil_locations WHERE person IN ($1,$2) ORDER BY person FOR UPDATE',[person.id,doctor.id])
      requireThat((await civilPresence(db,person.id)).world===call.world&&(await civilPresence(db,doctor.id)).world===call.world,'présence','Le médecin et le convoyeur doivent être à destination.')
-     await db.query('INSERT INTO relief_deliveries(dose,request,courier,doctor) VALUES($1,$2,$3,$4)',[dose.id,id,person.id,doctor.id])
+     await db.query('INSERT INTO relief_deliveries(dose,request,courier,doctor,sponsor) VALUES($1,$2,$3,$4,(SELECT s.house FROM relief_support s JOIN pro_players p ON p.house=s.house WHERE p.id=$3 AND s.request=$2))',[dose.id,id,person.id,doctor.id])
      await db.query('UPDATE college_doses SET relief=NULL,owner=$2 WHERE id=$1',[dose.id,doctor.id])
      if(status.received+1===call.target)await db.query('UPDATE relief_calls SET closed=now() WHERE id=$1',[id])
      await notify(db,doctor.account,'Le convoi humanitaire vous a remis une dose de '+call.cure+'. Elle figure dans votre réserve.')
