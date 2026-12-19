@@ -50,6 +50,7 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const showPoints = !inCharacter || !await auraEnabled(db)
   const personalView=careerCurrent('/jeu/professions',view)
   return <Page title={title} kicker={p.name+(view==='expeditions'?' · Atlas impérial':' · Carrière')} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
+    {p.profession==='MEDECIN'&&<a href="/bibliotheque/medecine#officine">Collège impérial de médecine · Pharmacopée</a>}
     {view==='expeditions'?<nav className="subnav" aria-label="Expéditions"><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions" aria-current="page">Bureau des Explorateurs</a><a href="/jeu/secrets?vue=expeditions">Demandes de missions</a></nav>:<p className="actions">{personalView==='bureau'&&<a href={careerHome}>← Retour à mon bureau de métier</a>}<a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>}
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points && showPoints ? <ActivityBalance points={points} /> : showPoints ? <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span> : <span>Le registre de l’Aura est ouvert.</span>}

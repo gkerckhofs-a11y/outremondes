@@ -23,6 +23,7 @@ export function Preceptor({marks,person,pilot,expanded=false}:{marks:string[];pe
      <div className="mentor-row"><a className="button" href={next[4]}>{next[3]}</a>
        {next[0]==='identite'&&<a href={characterHref('chroniques','confidences')}>Mes confidences</a>}
        {control(next[0],'Étape comprise')}</div></>:<p>« Vous avez vos repères. À vous de choisir la prochaine affaire de la Maison. »</p>}
+   <details><summary>Jouer une consultation</summary><p>Une scène médicale se joue avec votre accord. Vous pouvez choisir un médecin, autoriser son examen et accepter le soin proposé ou quitter la scène.</p><a href="/bibliotheque/medecine">Découvrir le Collège</a></details>
    <details><summary>Voyage, capture et rançon</summary>
       <p>Avant le départ, vérifiez le risque et la présence de patrouilles. Gardez une réserve de crédits pour votre rachat. Si le Nexus indique « Prisonnier », envoyez une missive à votre Conseil et consultez la Chambre des Rançons.</p>
       <a href="/regles/piraterie">Comprendre les protections, le fret et les geôles</a>

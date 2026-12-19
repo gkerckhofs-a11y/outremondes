@@ -1,3 +1,5 @@
+import {MedicalPreview} from './medical-preview'
+import {codex} from '../lib/medical-codex'
 import { randomUUID } from 'node:crypto'
 import { pool,rows } from '../lib/db'
 import { publishedScenarios } from '../lib/health-scenarios'
@@ -18,6 +20,10 @@ export async function HealthEditor({people,open}:{people:R[];open:boolean}){
   const latest=new Map<string,number>()
   for(const m of models)latest.set(m.id,Math.max(m.edition,latest.get(m.id)??0))
   return <Panel title="Éditeur de scènes de santé"><details><summary>Créer un modèle de scène</summary><Draft/></details>
+    <MedicalPreview/><details><summary>Importer une scène du Codex médical</summary>
+      <p>Relisez les indications avant d’enregistrer un brouillon. Les dossiers des Anciens restent confidentiels.</p>
+      {codex.map(c=><details key={c.label}><summary>{c.category} · {c.label}</summary><Draft m={c}/></details>)}
+    </details>
     {models.map(m=><details key={m.id+m.edition}><summary>{m.label} · édition {m.edition} · {m.state}</summary>
       <h3>Aperçu du joueur</h3><p>{m.symptom} · {m.severity} · {m.duration} h</p><p>{m.constraint_text}</p><p>{m.adjustment}</p>
       <h3>Aperçu du médecin après examen</h3><p>{m.finding}</p><p>{m.remedy}</p>

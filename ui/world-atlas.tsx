@@ -336,7 +336,7 @@ export async function Atlas({
   const knownIds=new Set(worlds.map(w=>w.id))
   const discoveries=publishedDiscoveries.filter(d=>knownIds.has(d.world))
   const claims=publishedClaims.filter(c=>knownIds.has(c.world_id))
-  if(view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><WorldBrowser narrative={!account} exploration={!!account} items={browserItems(worlds)}/></Panel><p><AtlasResume>Revenir à la carte stellaire</AtlasResume></p></Page>
+  if(view==='mondes')return <Page title="Les Mondes" kicker="Atlas impérial" intro="Des berceaux des grandes Maisons aux terres encore sans bannière, les archives impériales racontent les mondes connus, leurs peuples et les richesses qu’ils recèlent."><AtlasTravel/><Panel title="Catalogue des mondes"><a href="/bibliotheque/medecine#registre">Consulter les affections par milieu</a><WorldBrowser narrative={!account} exploration={!!account} items={browserItems(worlds)}/></Panel><p><AtlasResume>Revenir à la carte stellaire</AtlasResume></p></Page>
   const discoveryPanels=<>
     <Panel title="Découvertes publiées">
       {!discoveries.length&&<p>Aucune nouvelle découverte officiellement publiée.</p>}
@@ -381,7 +381,7 @@ export async function Atlas({
         Pour savoir à qui revient le titre d’un monde, consultez son registre.
       </p>
       {(discoveries.length>0||claims.some(claim=>!claim.expedition))&&discoveryPanels}
-      <Panel title="Catalogue des mondes">
+      <Panel title="Catalogue des mondes"><a href="/bibliotheque/medecine#registre">Consulter les affections par milieu</a>
         <WorldBrowser narrative={!account} items={browserItems(worlds)} />
       </Panel>
     </Page>
