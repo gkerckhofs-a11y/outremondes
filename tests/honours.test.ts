@@ -1,3 +1,5 @@
+import { renderToReadableStream } from 'react-dom/server'
+import { Chancery, Honours } from '../ui/honours'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { houseAdminAction } from '../lib/house-admin-v54'
@@ -62,6 +64,26 @@ test('Décrets impériaux, transaction Aura et port sur la fiche',async()=>{
     assert.equal((await one(db,'SELECT recipient_name FROM imperial_honours WHERE id=$1',[latest]))?.recipient_name,'Esmée')
     await act(member,'retirer',{id:(await one(db,'SELECT id FROM imperial_honours WHERE slot=1'))!.id})
     await act(member,'porter',{id:latest})
+    const staffView=await renderToReadableStream(await Chancery({a:staff,staff:true}))
+    await staffView.allReady
+    const register=await new Response(staffView).text()
+    assert.match(register,/Dernières investitures/)
+    assert.match(register,/Ouvrir la cérémonie/)
+    assert.match(register,/Esmée/)
+    assert.doesNotMatch(register,/Convoi 0|Nouveau nom/)
+    assert.equal(await Chancery({a:other,staff:true}),null)
+    const viewer=async()=>{
+      const page=await renderToReadableStream(await Honours({a:other,person:other.person,name:'Lord Nadir'}))
+      await page.allReady
+      return new Response(page).text()
+    }
+    await db.query('UPDATE people SET published=false WHERE id=$1',[member.person])
+    assert.doesNotMatch(await viewer(),/A secouru les voyageurs/)
+    await db.query("UPDATE houses SET listed=true WHERE id='essai-ambre'")
+    await db.query('UPDATE people SET published=true WHERE id=$1',[member.person])
+    const visible=await viewer()
+    assert.match(visible,/A secouru les voyageurs/)
+    assert.doesNotMatch(visible,/Convoi 0/)
     assert.equal((await auraBalance(db,member,member.person))?.total,8)
   }finally{await closeTestPool(db);await cluster.stop()}
 })
