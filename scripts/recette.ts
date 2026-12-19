@@ -990,7 +990,7 @@ try {
   for (const [i, g] of pages.entries()) {
     await g.goto(base + '/accueil')
     await expect(g).toHaveURL(base+'/jeu')
-    await expect(g.getByRole('heading',{name:'Actions en attente'})).toBeVisible()
+    await expect(g.getByRole('heading',{name:'Mes affaires en cours'})).toBeVisible()
     await g.goto(base+'/jeu/ma-maison')
     await expect(g.getByRole('heading',{name:'Accueil du palais',exact:true})).toBeVisible()
     await expect(g.locator('.palace-hero-facts')).toContainText('Aulnève')
@@ -1275,12 +1275,12 @@ try {
       await sharp(await fc.screenshot({animations:'disabled'})).webp({quality:82}).toFile(join(process.env.OUTRECIEL_NAV_VIEWS,'aujourdhui-'+width+'.webp'))
     }
   }
-  await fc.getByRole('heading',{name:'Actions en attente'}).locator('..').getByRole('link',{name:'Vote · Traité de la bibliothèque'}).click()
+  await fc.getByRole('heading',{name:'Mes affaires en cours'}).locator('..').getByRole('link',{name:'Vote · Traité de la bibliothèque'}).click()
   await fc.getByRole('button', { name: 'pour', exact: true }).click()
   await expect(fc.getByText(/Votre bulletin actuel · pour/)).toBeVisible()
   const docket = fc.url()
   await fc.goto(base+'/jeu')
-  await expect(fc.getByRole('heading',{name:'Actions en attente'}).locator('..')).not.toContainText('Traité de la bibliothèque')
+  await expect(fc.getByRole('heading',{name:'Mes affaires en cours'}).locator('..')).not.toContainText('Traité de la bibliothèque')
   await fc.goto(docket)
   await cadet.goto(base+'/jeu/ma-maison?onglet=gestion')
   await expect(cadet).toHaveURL(base+'/jeu/ma-maison?onglet=compagnons')

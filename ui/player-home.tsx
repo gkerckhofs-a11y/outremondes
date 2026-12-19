@@ -1,3 +1,5 @@
+import {nexusReturn} from '../lib/nexus-return'
+import {NexusVisit} from './nexus-visit'
 import {ActivationCard} from './activation'
 import {nexusSituation} from './nexus-situation'
 import { healthDesk } from '../lib/fictional-health'
@@ -70,7 +72,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   }
   const records=pilot?(await healthDesk(pool(),a))?.cases.filter(c=>c.patient&&c.live&&c.state!=='clos'):[]
   const detention=pilot?await myCaptivity(a):null
-  const [room, profile, day, news, cycle, aura, oracle,marks,position,credits,updates] = await Promise.all([
+  const [room, profile, day, news, cycle, aura, oracle,marks,position,credits,updates,recap] = await Promise.all([
     houseRoom(db, p.house),
     one(
       db,
@@ -89,8 +91,18 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     pilot?civilLocationSummary(db,a):null,
     pilot?available(db,personalAccount(p.person),'C'):null,
     rows(db,'SELECT body FROM notifications WHERE account=$1 AND NOT seen ORDER BY created_at DESC LIMIT 3',[a.id]),
+    nexusReturn(db,a.id,p.person),
   ])
-  const agenda=<Panel title="Agenda">
+  const ongoing:DailyItem[]=[]
+  if(!detention&&position?.tripId)ongoing.push({key:'journey',label:position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':'Suivre mon voyage',href:'/jeu/voyages',when:position.arrivalAt??undefined})
+  if(!detention&&records?.length)ongoing.push({key:'health',label:'Consulter mon suivi médical',href:'/jeu/sante',when:new Date(Math.min(...records.map(c=>new Date(c.until_at).getTime())))})
+  const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
+  const recent=[
+    {key:'letters',count:recap.letters,label:recap.letters===1?'missive reçue':'missives reçues',href:'/jeu/correspondances'},
+    {key:'alerts',count:recap.alerts,label:recap.alerts===1?'notification':'notifications',href:'/jeu/notifications'},
+    {key:'dispatches',count:recap.dispatches,label:recap.dispatches===1?'dépêche impériale':'dépêches impériales',href:'/actualite'},
+  ].filter(item=>item.count>0&&(!detention||item.key==='letters'))
+  const agenda=detention?null:<Panel title="Agenda">
         <Schedule items={day.agenda} empty="Votre agenda est libre." />
         <a href="/jeu/politique?vue=saison">Ma saison mondaine</a>
       </Panel>
@@ -142,21 +154,26 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       </div>
       <div className="today-columns">
         <div>
-          {!day.actions.length&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
-          <Panel title="Actions en attente">
-            <Schedule items={day.actions.slice(0,3)} empty="Aucune décision à prendre pour le moment."/>
-            {day.actions.length>3&&<details><summary>Autres affaires ({day.actions.length-3})</summary><Schedule items={day.actions.slice(3)} empty=""/></details>}
-            {cycle?.trading&&<p>Clôture du cycle · {date.format(cycle.ends)} (Bruxelles)</p>}
+          {!affairs.length&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+          {!detention&&<NexusVisit/>}
+          {recap.since&&<Panel title="Depuis votre dernière visite">
+            <p>Depuis le {date.format(recap.since)} (Bruxelles)</p>
+            {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}>{item.count} {item.label}</a></li>)}</ul>:<Empty>Aucune nouvelle à signaler.</Empty>}
+          </Panel>}
+          <Panel title="Mes affaires en cours">
+            <Schedule items={affairs.slice(0,3)} empty={detention?"Seules les missives sont disponibles pendant votre captivité.":"Aucune décision à prendre pour le moment."}/>
+            {affairs.length>3&&<details><summary>Autres affaires ({affairs.length-3})</summary><Schedule items={affairs.slice(3)} empty=""/></details>}
+            {!detention&&cycle?.trading&&<p>Clôture du cycle · {date.format(cycle.ends)} (Bruxelles)</p>}
             <a href="/jeu/correspondances">Ouvrir mes correspondances</a>
           </Panel>
           {updates.length>0&&<Panel title="Nouvelles non lues">
             <ul>{updates.map((n,i)=><li key={i}>{n.body}</li>)}</ul>
             <a href="/jeu/notifications">Voir toutes les notifications</a>
           </Panel>}
-          {day.actions.length>0&&agenda}
+          {affairs.length>0&&agenda}
         </div>
         <div>
-          {day.actions.length>0&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+          {affairs.length>0&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
           <Panel title={office?.title??'Mes repères'}>
             <div className="today-job">
               {office&&<JobPortrait id={profile!.profession} small/>}
@@ -169,7 +186,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
               {p.lord&&<a href="/jeu/ma-maison?onglet=intendance&salon=actes">Actes à signer</a>}
             </nav>
           </Panel>
-          {!day.actions.length&&agenda}
+          {!affairs.length&&agenda}
           {newsPanel}
         </div>
       </div>

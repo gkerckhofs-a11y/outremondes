@@ -89,6 +89,14 @@ try{
       await expect.poll(async()=> (await one(db,'SELECT state FROM people WHERE account=$1',[a!.id]))?.state).toBe('actif')
       await p.goto(base+'/jeu?vue=guide')
       await expect(p.locator('main')).toContainText('Précepteur')
+      await p.goto(base+'/jeu')
+      await expect(p.getByRole('heading',{name:'Mes affaires en cours'})).toBeVisible()
+      await expect.poll(async()=>!!await one(db,"SELECT 1 FROM events WHERE action='nexus.visite' AND actor=$1",[a!.id])).toBe(true)
+      await db.query("UPDATE events SET created_at=now()-interval '2 hours' WHERE action='nexus.visite' AND actor=$1",[a!.id])
+      await db.query("INSERT INTO notifications(account,body) VALUES($1,'Retour au Nexus')",[a!.id])
+      await p.reload()
+      await expect(p.getByRole('heading',{name:'Depuis votre dernière visite'})).toBeVisible()
+      await expect(p.getByRole('link',{name:/^\d+ notifications?$/}).first()).toBeVisible()
       console.log(width,'sauvegarde, reprise, activation, tutoriel OK')
     }catch(error){console.log(new URL(p.url()).pathname.split('/')[1],(await p.locator('body').innerText()).slice(0,600));throw error}
     finally{await p.close()}

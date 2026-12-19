@@ -1,3 +1,4 @@
+import {markNexusVisit} from '../../../lib/nexus-return'
 import {addressLetter} from '../../../lib/institution-life'
 import {confirmation} from '../../../lib/activation'
 import { registerAction } from '../../../lib/institution-register'
@@ -782,6 +783,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await audit(db, a.id, 'aide.demande', a.id)
               break
             }
+            case 'visite-nexus':
+              await markNexusVisit(db,a.id)
+              dest='/jeu'
+              break
             case 'lu':
               await db.query('UPDATE notifications SET seen=true WHERE id=$1 AND account=$2', [
                 f.id,
