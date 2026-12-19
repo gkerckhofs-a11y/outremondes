@@ -1,4 +1,4 @@
-import { orders, normaliseHonour } from './honours-rules'
+import { reservedHonour } from './honours-rules'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { administrativeSovereign, imperialAppointmentAction, imperialRecipe } from './imperial-appointments'
 import { accountLegalStatus } from './legal-access'
@@ -13,7 +13,7 @@ export const judicialDignities={
 } as const
 const kinds=[...Object.keys(judicialDignities),'mission','distinction']
 const reserved=/\b(empereurs?|imperatrices?|souverains?|souveraines?|regents?|regentes?|ducs?|duchesses?|comtes?|comtesses?|barons?|baronnes?|lords?|ladys?|chevaliers?|chevalieres?|chanceliers?|chancelieres?|argentiers?|argentieres?|marechaux|marechales?|herauts?|gardien(?:ne)? des passages|commissaires? imperia(?:l|le|ux|les)|juges?|senateurs?|senatrices?|regie|anoblissement)\b/u
-export const isReservedDignity=(label:string)=>orders.some(([title])=>normaliseHonour(title)===normaliseHonour(label))||reserved.test(label.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[-’']/gu,' '))
+export const isReservedDignity=(label:string)=>reservedHonour(label)||reserved.test(label.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[-’']/gu,' '))
 
 export async function imperialDignities(db:Db) {
   return rows(db,`SELECT d.*,p.sheet->>'nom' AS name,p.account,h.name house_name

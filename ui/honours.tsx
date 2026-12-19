@@ -31,9 +31,9 @@ export async function WornHonours({person}:{person:string}){
 function Decree({d}:{d:R}){
   return <details><summary>{d.name} · {orders[d.decoration][0]} · {ranks[d.grade]} · {dates.format(d.signed_at)}</summary>
     <Insignia order={d.decoration} grade={d.grade}/>
-    <p>Que {d.name} s’avance devant le Trône.</p>
+    <p>Que {d.recipient_name} s’avance devant le Trône.</p>
     <blockquote>{d.citation}</blockquote>
-    <p>Pour ces faits, nous conférons à {d.name} la distinction « {orders[d.decoration][0]} »{d.grade?' au degré '+ranks[d.grade]:''} et le droit d’en porter les couleurs.</p>
+    <p>Pour ces faits, nous conférons à {d.recipient_name} la distinction « {orders[d.decoration][0]} »{d.grade?' au degré '+ranks[d.grade]:''} et le droit d’en porter les couleurs.</p>
     <p>Signé par {d.sovereign_name} · Décret {d.id}</p>
   </details>
 }
@@ -73,7 +73,7 @@ export async function Honours({a,person,name}:{a:Actor;person:string;name:string
     rows(db,`SELECT DISTINCT ON (decoration) * FROM imperial_honours WHERE person=$1 AND status='signed' ORDER BY decoration,grade DESC`,[person]),
     rows(db,'SELECT cycle FROM relief_medals WHERE person=$1 ORDER BY cycle DESC',[person]),
     rows(db,candidatesSql+' AND m.account<>$1 ORDER BY m.name',[a.id]),
-    rows(db,`SELECT d.id,d.decoration,d.grade,d.signed_at,d.sovereign_name,d.citation,p.nom name
+    rows(db,`SELECT d.id,d.decoration,d.grade,d.signed_at,d.sovereign_name,d.citation,d.recipient_name,p.nom name
       FROM imperial_honours d JOIN (${publicPeople}) p ON p.id=d.person WHERE d.status='signed' ORDER BY d.signed_at DESC`),
     rows(db,`SELECT d.id,d.decoration,d.status,p.sheet->>'nom' name FROM imperial_honours d JOIN people p ON p.id=d.person WHERE d.proposer=$1 ORDER BY d.created_at DESC`,[person])
   ])

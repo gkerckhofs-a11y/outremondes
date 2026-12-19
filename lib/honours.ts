@@ -74,7 +74,7 @@ export async function honoursAction(db:Db,a:Actor,f:Fields) {
       if(old)await db.query('UPDATE imperial_honours SET slot=NULL WHERE person=$1 AND decoration=$2 AND slot IS NOT NULL',[d.person,d.decoration])
       if(gain)await awardAura(db,d.person,gain,'honneurs/'+id,title)
       await db.query(`UPDATE imperial_honours SET status='signed',signer=$2,sovereign=$3,sovereign_name=$4,
-        signed_at=now(),grade=$5,gain=$6,slot=$7 WHERE id=$1`,[id,a.id,crown.person,crown.name,rank,gain,old?.slot??null])
+        signed_at=now(),grade=$5,gain=$6,slot=$7,recipient_name=$8 WHERE id=$1`,[id,a.id,crown.person,crown.name,rank,gain,old?.slot??null,target.name])
       await notify(db,target.account,'Par décret de '+crown.name+' : '+title+'. Retrouvez votre insigne dans Ma légende → Mes honneurs.')
     }
   }

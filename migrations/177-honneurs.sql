@@ -13,6 +13,7 @@ CREATE TABLE imperial_honours (
  signer uuid REFERENCES accounts,
  sovereign uuid REFERENCES people,
  sovereign_name text,
+ recipient_name text,
  signed_at timestamptz,
  grade integer,
  gain integer,
@@ -20,7 +21,7 @@ CREATE TABLE imperial_honours (
  CHECK(person<>proposer),
  CHECK(slot IS NULL OR status='signed'),
  CHECK((status='signed' AND signed_at IS NOT NULL AND signer IS NOT NULL AND sovereign IS NOT NULL
-   AND sovereign_name IS NOT NULL AND reviewer IS NOT NULL AND grade IS NOT NULL AND gain IS NOT NULL
+   AND recipient_name IS NOT NULL AND sovereign_name IS NOT NULL AND reviewer IS NOT NULL AND grade IS NOT NULL AND gain IS NOT NULL
    AND CASE WHEN decoration IN (0,1,2,13) THEN grade=0 AND gain=0
      ELSE grade BETWEEN 1 AND 3 AND gain=CASE WHEN grade=2 THEN 2 ELSE 3 END END)
    OR (status<>'signed' AND signed_at IS NULL AND grade IS NULL AND gain IS NULL)),

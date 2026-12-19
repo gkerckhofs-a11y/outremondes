@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { houseAdminAction } from '../lib/house-admin-v54'
 import { honoursAction } from '../lib/honours'
 import { orders, promotion } from '../lib/honours-rules'
 import { isReservedDignity } from '../lib/imperial-regie'
@@ -29,6 +30,7 @@ test('Décrets impériaux, transaction Aura et port sur la fiche',async()=>{
     const act=(a:Actor,choix:string,f:Fields)=>transaction(c=>honoursAction(c,a,{choix,...f}))
     const proposal=(decoration:number,n:number)=>({person:member.person,decoration:String(decoration),citation:'A secouru les voyageurs de la ligne '+n,reference:'Convoi '+n})
     await assert.rejects(act(member,'proposer',proposal(7,1)))
+    await assert.rejects(transaction(c=>houseAdminAction(c,lord,{operation:'honneur',maison:'essai-ambre',compte:member.id,choix:'accorder',label:'Etoile du Secours imperial · Bronze'})),{code:'titre'})
     let latest=''
     for(const [n,k] of [7,7,7,0,1,2].entries()){
       const f=proposal(k,n)
@@ -56,6 +58,10 @@ test('Décrets impériaux, transaction Aura et port sur la fiche',async()=>{
       latest=id
     }
     await assert.rejects(act(other,'proposer',proposal(7,8)))
+    await db.query("UPDATE people SET sheet=sheet||jsonb_build_object('nom','Nouveau nom') WHERE id=$1",[member.person])
+    assert.equal((await one(db,'SELECT recipient_name FROM imperial_honours WHERE id=$1',[latest]))?.recipient_name,'Esmée')
+    await act(member,'retirer',{id:(await one(db,'SELECT id FROM imperial_honours WHERE slot=1'))!.id})
+    await act(member,'porter',{id:latest})
     assert.equal((await auraBalance(db,member,member.person))?.total,8)
   }finally{await closeTestPool(db);await cluster.stop()}
 })

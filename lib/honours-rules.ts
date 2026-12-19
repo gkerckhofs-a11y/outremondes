@@ -19,6 +19,10 @@ export const orders = [
 export const ranks = ['Unique','Bronze','Argent','Or']
 export const uniqueOrder = (order:number) => [0,1,2,13].includes(order)
 export const normaliseHonour = (s:string) => s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
+export function reservedHonour(label:string) {
+  const value=' '+normaliseHonour(label)+' '
+  return orders.some(([title])=>value.includes(' '+normaliseHonour(title)+' '))
+}
 export function promotion(order:number, previous:number) {
   if(!Number.isInteger(order)||!orders[order]||!Number.isInteger(previous)||previous<0) return null
   if(uniqueOrder(order)) return previous===0 ? {rank:0,gain:0} : null
