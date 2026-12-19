@@ -1,7 +1,5 @@
 import { LaunchPanel } from './house-admin-v54'
 import { launchEnabled } from '../lib/feudal-v54'
-import { oracleEnabled } from '../lib/oracle-recipe'
-import { oracleBudgetPath } from '../lib/oracle-budget'
 import { economyTest } from '../lib/economy-ledger'
 import { auraEnabled } from '../lib/aura'
 import { invitationOnly } from '../lib/auth'
@@ -11,11 +9,12 @@ import { rankLabel } from '../lib/identity'
 import { notFound } from 'next/navigation'
 import { allowed, audit, one, pool, rows, type Actor } from '../lib/db'
 import { illustrationMandate } from '../lib/wiki'
-import { Form, Input, Area, Select, Btn, Page, Panel, Empty, LinkBtn, type Search } from './shared'
-const back = '/regie'
+import { Form, Input, Area, Select, Btn, Page, Panel, Empty, type Search } from './shared'
+
 export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
   const view=['joueurs','maisons','campagne','technique','archives','support'].includes(q.vue)?q.vue:''
-  const show=(section:string)=>!view||view===section
+  const show=(section:string)=>view===section
+  const back='/regie?vue='+view
   const db = pool(),
     reg = await allowed(db, a, 'régie'),
     support = await allowed(db, a, 'support'),
@@ -24,34 +23,34 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
   const edit = await one(db, "SELECT 1 FROM mandates WHERE account=$1 AND role='éditer'", [a.id])
   if (!reg && !support && !mod && !accounts && !edit) notFound()
   if (reg || support || mod || accounts) await audit(db, a.id, 'régie.consulter', 'tableau')
-  const sheets = reg
+  const sheets = reg && show('joueurs')
     ? await rows(
         db,
         `SELECT p.id,p.revision,p.sheet,h.name maison FROM people p JOIN houses h ON h.id=p.house WHERE p.state='soumis' ORDER BY p.id`,
       )
     : []
-  const houses = reg
+  const houses = reg && ['maisons','technique','archives'].includes(view)
     ? await rows(
         db,
         `SELECT h.*,p.sheet->>'formeAdresse' AS address FROM houses h LEFT JOIN people p ON p.account=h.founder ORDER BY h.name`,
       )
     : []
-  const draws = reg
+  const draws = reg && show('maisons')
     ? await rows(
         db,
         "SELECT d.house,d.fief,f.name FROM world_reservations d JOIN fiefs f ON f.id=d.fief WHERE d.status='active' AND coalesce(review_until,expires_at)>now()",
       )
     : []
-  const designs = reg
+  const designs = reg && show('maisons')
     ? await rows(
         db,
         'SELECT d.*,h.name FROM founding_designs d JOIN houses h ON h.id=d.house WHERE pending_image IS NOT NULL',
       )
     : []
-  const fiefs = reg ? await rows(db, 'SELECT * FROM fiefs ORDER BY system_name,name') : []
+  const fiefs = reg && ['maisons','archives'].includes(view) ? await rows(db, 'SELECT * FROM fiefs ORDER BY system_name,name') : []
 
   const recruits =
-    reg || accounts || mod
+    (reg || accounts || mod) && ['joueurs','technique','maisons','archives'].includes(view)
       ? await rows(
           db,
           `SELECT a.id,a.alias,a.verified,a.suspended,a.kind,s.house,p.state,
@@ -66,11 +65,11 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
     (r) => r.illustrator || (r.state === 'actif' && r.verified && !r.suspended),
   )
   const administrators = recruits.filter(r => r.id !== a.id && (r.admin || (r.verified && !r.suspended && r.kind !== 'npc')))
-  const registrationApprovals = reg && invitationOnly()
+  const registrationApprovals = reg && show('technique') && invitationOnly()
     ? await rows(db, 'SELECT email FROM approved_registrations ORDER BY email')
     : []
   const indicator =
-    reg || accounts
+    (reg || accounts) && show('joueurs')
       ? await one(
           db,
           `WITH eligible AS (
@@ -81,96 +80,49 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
     count(*) FILTER(WHERE state='actif') actifs FROM eligible e`,
         )
       : null
-  const links = reg
+  const links = reg && show('maisons')
     ? await rows(
         db,
         `SELECT f.*,coalesce(c.version,1) version,pa.sheet->>'nom' nom_a,pb.sheet->>'nom' nom_b FROM family f LEFT JOIN family_cases c ON c.link=f.id JOIN people pa ON pa.id=f.a JOIN people pb ON pb.id=f.b WHERE f.state IN ('proposé','consenti')`,
       )
     : []
-  const tickets = support
+  const tickets = support && show('support')
     ? await rows(
         db,
         'SELECT s.*,a.alias FROM support s JOIN accounts a ON a.id=s.account ORDER BY s.created_at DESC',
       )
     : []
-  const publicTickets = support
+  const publicTickets = support && show('support')
     ? await rows(db, 'SELECT id,subject,message,reply FROM public_support ORDER BY created_at DESC')
     : []
-  const events = reg
+  const events = reg && show('archives')
     ? await rows(
         db,
         'SELECT seq,action,target,reason,created_at FROM events ORDER BY seq DESC LIMIT 100',
       )
     : []
-  const acts = reg
+  const acts = reg && show('archives')
     ? await rows(
         db,
         `SELECT x.id,x.kind,x.created_at,x.details,x.rules,h.name,a.alias,tp.id AS title_person,tp.sheet->>'nom' AS title_name,tp.sheet->>'formeAdresse' AS title_address,t.ended_at FROM acts x JOIN houses h ON h.id=x.house JOIN accounts a ON a.id=x.actor LEFT JOIN titles t ON t.act=x.id LEFT JOIN people tp ON tp.id=t.person ORDER BY x.created_at DESC`,
       )
     : []
-  const claims = reg
+  const claims = reg && show('maisons')
     ? await rows(
         db,
         `SELECT d.person,d.revision,d.basis,d.visibility,d.provenance,p.sheet->>'nom' nom FROM lineage_declarations d JOIN people p ON p.id=d.person JOIN houses h ON h.id=p.house WHERE h.state='soumis' AND d.lineage=h.id AND d.status='PENDING'`,
       )
     : []
-  const allocations = reg ? await rows(db, 'SELECT source,kind,goods FROM grants') : []
+  const allocations = reg && show('archives') ? await rows(db, 'SELECT source,kind,goods FROM grants') : []
   const selections = houses.filter((h) => ['historique', 'reconnu'].includes(h.state))
-  const publicWorks = mod
+  const publicWorks = mod && show('joueurs')
     ? await rows(
         db,
         `SELECT w.id,e.title,w.hidden FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version`,
       )
     : []
   return (
-    <Page title="Régie de l’Imperium" kicker="Administration">
-      <section className="regie-dashboard" aria-label="Tableau de bord de la Régie">
-        {reg && <div className="regie-priority">
-          <div><h2>Actions prioritaires</h2><p>Accès immédiat au casting et aux commandes de la campagne.</p></div>
-          <div className="actions">
-            <LinkBtn href="/regie/casting">Personnages canoniques</LinkBtn>
-            <LinkBtn href="/regie/empereur">Administration de l’Empereur</LinkBtn>
-            <LinkBtn href="/regie/inscrits" quiet>Gestion des inscrits</LinkBtn>
-            <LinkBtn href="/regie?vue=joueurs#fiches" quiet>Fiches à examiner ({sheets.length})</LinkBtn>
-            <LinkBtn href="/regie?vue=maisons#fondations" quiet>Fondations ({houses.filter(h=>h.state==='soumis').length})</LinkBtn>
-          </div>
-        </div>}
-        <nav className="regie-dashboard-grid" aria-label="Domaines de gestion">
-          {(reg||accounts||mod)&&<section className="regie-domain"><h3>Joueurs et personnages</h3>
-            {(reg||accounts)&&<a href="/regie/inscrits">Gestion des inscrits</a>}
-            {reg&&<><a href="/regie?vue=joueurs#fiches">Fiches à examiner ({sheets.length})</a><a href="/regie/casting">Personnages canoniques · fiches et invitations</a>{await auraEnabled(db)&&<a href="/regie/nexus">Décès, Nexus et Aura</a>}</>}
-            {(accounts||mod)&&<a href="/regie?vue=joueurs#comptes">Comptes et modération</a>}
-          </section>}
-          {reg&&<><section className="regie-domain"><h3>Maisons et lignages</h3>
-            <a href="/regie?vue=maisons#fondations">Fondations et reconnaissance</a><a href="/regie?vue=maisons#fiefs">Fiefs et blasons</a>
-            <a href="/regie/noblesse">Registre de la noblesse</a><a href="/regie/lignages">Recherche généalogique</a>
-            <a href="/regie/six-sceaux">Livre des Six Sceaux · archives privées</a>
-            <a href="/regie?vue=maisons#familles">Liens familiaux</a><a href="/regie/inscrits">Administrateurs et mandats de Maison</a>
-          </section><section className="regie-domain"><h3>Imperium et institutions</h3>
-            <a href="/regie/empereur">Administration de l’Empereur</a><a href="/regie/casting?vue=couronne">Casting des ducs et personnages impériaux</a><a href="/regie/politique">Chambres et contrôle des lois</a>
-            <a href="/regie?vue=campagne#campagne-v54">Phase de lancement et six duchés</a><a href="/regie?vue=archives#actes">Registre des actes</a>
-          </section>
-          {await economyTest(db)&&<section className="regie-domain"><h3>Stratégie et économie</h3>
-            <a href="/regie/pilote">Suivi des cycles</a><a href="/regie/economie">Économie des Maisons</a><a href="/regie/economie-individuelle">Économie individuelle</a>
-            <a href="/regie/guerres#manoeuvres-fondatrices">Manœuvres des six duchés</a><a href="/regie/guerres">Guerres et commandements</a><a href="/regie/table-de-guerre">Carte stratégique</a><a href="/regie/fiscalite">Fiscalité</a><a href="/regie/exploration">Exploration</a><a href="/regie/confins">Forces des confins</a>
-          </section>}
-          {await economyTest(db)&&<section className="regie-domain"><h3>Animation et métiers</h3>
-            <a href="/regie/rencontres">Rencontres et missions</a><a href="/regie/comptoirs-imperium">Comptoirs · Catalogue et observatoire V6.0</a><a href="/regie/nexus-v1">Nexus · Santé, stases et boucliers</a><a href="/regie/professions">Greffe des professions</a><a href="/regie/possessions">Possessions</a><a href="/regie/ateliers">Ateliers</a>
-          </section>}</>}
-          {(edit||mod||reg||await allowed(db,a,'canon')||await allowed(db,a,'éditer','arts'))&&<section className="regie-domain"><h3>Univers et publications</h3>
-            {(await allowed(db,a,'canon')||await allowed(db,a,'éditer','arts'))&&<a href="/regie/actualite">Actualité et Complaintes</a>}
-            {await allowed(db,a,'canon')&&<a href="/regie/editions">Ouvrages publics</a>}
-            {mod&&<a href="/regie/rumeurs">Modération des rumeurs</a>}
-            {edit&&<a href="/bibliotheque/contribuer">Relecture éditoriale</a>}
-            {reg&&await oracleEnabled(db)&&<><a href={oracleBudgetPath}>Oracle : budget et diagnostic</a><a href="/regie/revelations">Livre des Révélations</a></>}
-          </section>}
-          {(reg||support)&&<section className="regie-domain"><h3>Organisation et technique</h3>
-            {reg&&<><a href="/regie?vue=technique#mandats">Accès techniques et mandats</a><a href="/regie?vue=archives#journal">Journal de la campagne</a></>}
-            {support&&<a href="/regie?vue=support#aide">Aide ({tickets.filter(t=>!t.reply).length+publicTickets.filter(t=>!t.reply).length})</a>}
-          </section>}
-        </nav>
-        {view&&<p><a href="/regie">Afficher tous les dossiers de la Régie</a></p>}
-      </section>
+    <Page title={({joueurs:'Joueurs et personnages',maisons:'Maisons et lignages',campagne:'Lancement de la campagne',technique:'Accès et mandats',archives:'Actes et journal',support:'Demandes d’aide'} as Record<string,string>)[view]||'Régie'} kicker="Régie de l’Imperium" >
       {reg && (
         <>
           {show('campagne')&&<section id="campagne-v54"><LaunchPanel a={a}/></section>}
@@ -310,7 +262,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
                 <img width="150" src={'/media/' + d.pending_image} alt="Blason proposé" />
                 <Form
                   action="examiner-blason"
-                  back="/regie"
+                  back={back}
                   values={{ maison: d.house, image: d.pending_image }}
                 >
                   <Area

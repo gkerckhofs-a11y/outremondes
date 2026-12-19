@@ -46,6 +46,7 @@ import './page-headings.css'
 import './guide.css'
 import './oracle.css'
 import './escales.css'
+import './regie.css'
 export const metadata: Metadata = {
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
@@ -83,6 +84,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       )
     )
       offices.push(['/regie', 'Régie'])
+    if (await one(db,'SELECT 1 FROM destiny_team WHERE account=$1',[a.id])) offices.push(['/regie/destinees','Cabinet des Destinées'])
     if (roles.some((r) => r.role === 'héraut')) offices.push(['/regie/noblesse', 'Greffe de noblesse'])
     player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot),palaceField:palaceRoom?.field,palaceTrim:palaceRoom?.trim }
   }

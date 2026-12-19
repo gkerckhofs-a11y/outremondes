@@ -708,7 +708,7 @@ try {
   await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
   await p.getByRole('checkbox').check()
   await p.getByRole('button', { name: 'Soumettre à la régie' }).click()
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=joueurs')
   await sp.locator('#fiches details summary').filter({ hasText: 'Ariane de Meros' }).click()
   await sp.getByRole('button', { name: 'Approuver la fiche' }).click()
   await p.goto(base + '/jeu')
@@ -902,7 +902,7 @@ try {
   await fc.getByLabel(/Je dispose des droits de diffusion/).check()
   await fc.getByRole('button', { name: 'Enregistrer l’image' }).click()
   await expect(fc.getByText('Blason importé en attente de relecture.')).toBeVisible()
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=maisons')
   const imageURL = await sp.getByAltText('Blason proposé', { exact: true }).getAttribute('src')
   const publicHttp = await request.newContext()
   try {
@@ -967,7 +967,7 @@ try {
       cercle3: 'Public RP',
     })
   }
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=joueurs')
   for (let i = 0; i < 6; i++) {
     const detail = sp.locator('#fiches details').filter({ hasText: 'Fondateur numéro ' + i })
     await detail.locator('summary').click()
@@ -980,7 +980,7 @@ try {
   expect(await claimants.count()).toBe(4)
   for (const c of await claimants.all()) await c.check()
   await fc.getByRole('button', { name: 'Soumettre le dossier' }).click()
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=maisons')
   const proof = sp.locator('#fondations details').filter({ hasText: '6 fiches' })
   await proof.locator('summary').click()
   await expect(proof).toContainText('Aulnève')
@@ -999,7 +999,7 @@ try {
       ),
     ).toBeVisible()
   }
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=archives')
   await sp.locator('#actes summary').filter({ hasText: 'reconnaissance' }).click()
   await expect(sp.locator('#actes details[open]').getByText(/Hommage version 1/)).toBeVisible()
   success(
@@ -1201,7 +1201,7 @@ try {
   await fiefForm.getByRole('button', { name: 'Soumettre à la régie' }).click()
   await m.goto(base + '/atlas/acc-aulneve')
   await expect(m.locator('main')).not.toContainText('La Citadelle rouge')
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=maisons')
   await sp.getByText(/Proposition pour acc-aulneve/).click()
   await sp.getByLabel('Examen du canon et des droits').fill('Noms et récit validés.')
   await sp.getByRole('button', { name: 'Publier cette version' }).click()

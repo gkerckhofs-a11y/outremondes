@@ -28,6 +28,16 @@ export function NexusScanner(){
   const stop=()=>{cancelled.current=true;cancelAnimationFrame(frame.current);stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;setRunning(false)}
   useEffect(()=>()=>{cancelled.current=true;cancelAnimationFrame(frame.current);stream.current?.getTracks().forEach(t=>t.stop())},[])
   function open(raw:string){
+    if(/^OC-[A-F0-9]{24}$/i.test(raw.trim())){
+      stop()
+      const form=document.createElement('form')
+      form.method='post';form.action='/action/destinees'
+      for(const [name,value] of Object.entries({operation:'lire',code:raw.trim(),retour:'/personnage?onglet=nexus#indices'})){
+        const field=document.createElement('input')
+        field.type='hidden';field.name=name;field.value=value;form.append(field)
+      }
+      document.body.append(form);form.submit();return true
+    }
     const path=destination(raw)
     if(!path){setMessage('Ce code n’est pas reconnu par Outreciel.');return false}
     stop();location.assign(path);return true
@@ -80,7 +90,7 @@ export function NexusScanner(){
     <video ref={video} hidden={!running} muted playsInline aria-label="Caméra de lecture QR"/>
     <details className="record"><summary>Photo ou code manuel</summary>
       <label>Photographier le QR code<input type="file" accept="image/*" capture="environment" onChange={photo}/></label>
-      <form className="form" onSubmit={submit}><label>Code du personnage ou lien Outreciel<input value={manual} onChange={e=>setManual(e.target.value)} required autoComplete="off" spellCheck={false}/></label><button className="button">Lire</button></form>
+      <form className="form" onSubmit={submit}><label>Code du personnage, indice ou lien Outreciel<input value={manual} onChange={e=>setManual(e.target.value)} required autoComplete="off" spellCheck={false}/></label><button className="button">Lire</button></form>
     </details>
     <p role="status">{message}</p>
   </section>

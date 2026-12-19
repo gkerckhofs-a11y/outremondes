@@ -1,3 +1,4 @@
+import {Notebook} from './destinees'
 import {nexusSituation} from './nexus-situation'
 import { myCaptivity } from '../lib/ransoms'
 import { CaptivityStatusCard } from './captivity-status'
@@ -110,7 +111,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
    {detention&&<CaptivityStatusCard status={detention}/>}
       {pilot&&await nexusSituation({person:p.id,captive:!!detention,position})}
-   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href="/aide?source=nexus#retour">Faire un retour</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
+   <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href="/aide?source=nexus#retour">Faire un retour</a><a href="#indices">Mes indices</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
    {!mode&&<nav className="actions" aria-label="Orientation du Nexus" style={{order:5}}><a href="/jeu">Mes affaires du jour</a><a href="/jeu?vue=guide">Que puis-je faire ?</a><a href="/jeu?vue=guide#precepteur">Mon Précepteur (tutoriel)</a></nav>}
 <nav className="nexus-stat-grid" aria-label="État du personnage"><a className="nexus-stat" href="#detail-vitalite">Vitalité<strong className="nexus-number">{hp} / {NEXUS.hp}</strong></a><a className="nexus-stat" href="#detail-armure">Armure<strong className="nexus-number">{arm?.integrity??0} / {arm?NEXUS.armour:0}</strong></a><a className="nexus-stat" href="#detail-aura">Aura<strong className="nexus-number">{wallet?.available??'—'}</strong></a><a className="nexus-stat" href="#detail-credits">Crédits<strong className="nexus-number">{credits}</strong></a></nav>
    {!detention&&<section className="panel nexus-location nexus-world" aria-label="Ma position">
@@ -134,6 +135,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
      {qrEnabled&&<><a href="#mon-qr">Mon QR</a><a href="#scanner">Scanner</a><a href="#nexus-qr-title">Paiements</a></>}
      <a href="#detail-vitalite">Vitalité</a><a href="#equipement">Équipement</a><a href="/jeu/possessions">Possessions</a>
    </nav>
+   {!detention&&<Notebook a={a}/>}
    {qrEnabled&&<details className="panel nexus-qr-drawer" open={Boolean(q.cible)||mode}><summary>QR code, virements et interactions</summary><QrTransfers p={p} v={d.v} q={q} target={target} full={full} health={health} aura={aura}/></details>}
    {d.gear.filter(g=>g.kind==='bouclier').map(g=><Panel key={g.possession} title={g.name+' · Bouclier nobiliaire'}>{full?<ShieldControl item={g.possession} reference={randomUUID()} serverNow={d.now} activeUntil={time(g.active_until)} cooldownUntil={Math.max(time(g.cooldown_until),time(d.v.shield_lock_until))} eligible={d.hasNobility&&hp>0}/>:<p>Détenu · activation non ouverte.</p>}</Panel>)}
    <div id="equipement"></div><Panel title="Mon équipement">
