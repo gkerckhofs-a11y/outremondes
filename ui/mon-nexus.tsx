@@ -16,7 +16,7 @@ import {NexusHpControl} from './nexus-hp-control'
 import {listPossessions} from '../lib/possessions'
 import {secretsOpen} from '../lib/secrets'
 import {secretsPath} from '../lib/secrets-rules'
-import {researchHome} from '../lib/secrets-navigation'
+import {researchHome,secretHref} from '../lib/secrets-navigation'
 import {qrDrawing} from '../lib/encounter-qr'
 import {Area,Btn,Empty,Form,Input,LinkBtn,Page,Panel,Portrait,Select,type R,type Search} from './shared'
 import {NexusScanner} from './nexus-scanner'
@@ -132,8 +132,10 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
    </Panel>}
    <nav className="nexus-links" aria-label="Actions rapides">
      {qrEnabled&&<><a href="#mon-qr">Mon QR</a><a href="#scanner">Scanner</a><a href="#nexus-qr-title">Paiements</a></>}
+     {secrets&&!detention&&<a href={secretHref('carnet')}>Mes indices</a>}
      <a href="#detail-vitalite">Vitalité</a><a href="#equipement">Équipement</a><a href="/jeu/possessions">Possessions</a>
    </nav>
+   {!qrEnabled&&secrets&&!detention&&<details className="panel"><summary>Scanner un indice</summary><NexusScanner/></details>}
    {qrEnabled&&<details className="panel nexus-qr-drawer" open={Boolean(q.cible)||mode}><summary>QR code, virements et interactions</summary><QrTransfers p={p} v={d.v} q={q} target={target} full={full} health={health} aura={aura}/></details>}
    {d.gear.filter(g=>g.kind==='bouclier').map(g=><Panel key={g.possession} title={g.name+' · Bouclier nobiliaire'}>{full?<ShieldControl item={g.possession} reference={randomUUID()} serverNow={d.now} activeUntil={time(g.active_until)} cooldownUntil={Math.max(time(g.cooldown_until),time(d.v.shield_lock_until))} eligible={d.hasNobility&&hp>0}/>:<p>Détenu · activation non ouverte.</p>}</Panel>)}
    <div id="equipement"></div><Panel title="Mon équipement">

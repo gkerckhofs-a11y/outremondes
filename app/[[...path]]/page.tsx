@@ -1,3 +1,4 @@
+import { RegieHome, RegieNav } from '../../ui/regie-nav'
 import { Cabinet, Reveal } from '../../ui/destinees'
 import { FrontierOffice } from '../../ui/frontier-office'
 import { RegisteredAccounts } from '../../ui/registered-accounts'
@@ -251,6 +252,8 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
         return <Terminal a={privatePage()} section={id} />
       case 'regie':
+        if(!id&&!q.vue)return <RegieHome a={privatePage()}/>
+        if(id==='destinees')return <Cabinet a={privatePage()} q={q}/>
         if(id==='six-sceaux'&&path.length===2)return <SixSealsOffice a={privatePage()} q={q}/>
         if(id==='empereur'&&!third)return <ImperialRegie a={privatePage()} q={q}/>
         if (id === 'inscrits') {
@@ -288,6 +291,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'politique') return <PoliticalOffice a={privatePage()} />
         if (id === 'noblesse') return <NobilityDesk a={privatePage()} />
         if (id === 'editions') return <Canon a={privatePage()} slug={third} />
+        if(id)notFound()
         return <Staff a={privatePage()} q={q} />
       case 'aide':
         return <Help a={a} nexus={q.source==='nexus'} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
@@ -374,6 +378,7 @@ export default async function Screen({ params, searchParams }: Props) {
           {(q.erreur || q.info).slice(0, 350)}
         </p>
       )}
+      {a&&((route==='regie'&&(id||q.vue))||(route==='jeu'&&id==='cabinet'))&&<RegieNav a={a}/>}
       {await content()}
     </>
   )

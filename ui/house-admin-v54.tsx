@@ -23,7 +23,7 @@ export async function LaunchPanel({a}:{a:Actor}) {
   return <Panel title="Campagne fondatrice · V5.4">
     {mode==='fondateurs'&&<><h3>Les Premières Maisons · {gates.active?'Prélancement en cours':'Préparer le prélancement'}</h3>
       <p>Une pause conserve les comptes, les Maisons et les projets en cours. Les invitations personnelles restent la voie recommandée.</p>
-      <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'prelancement'}}>
+      <Form action="regie-v54" back="/regie?vue=campagne#campagne-v54" values={{operation:'prelancement'}}>
         <Select name="inscriptions" label="Nouvelles inscriptions" items={[[ 'oui','Ouvertes'],['non','En pause']]} value={gates.signup?'oui':'non'} required/>
         <Select name="fondations" label="Nouvelles fondations vassales" items={[[ 'oui','Ouvertes'],['non','En pause']]} value={gates.found?'oui':'non'} required/>
         <Btn>{gates.active?'Enregistrer les accès':'Activer le prélancement'}</Btn>
@@ -32,7 +32,7 @@ export async function LaunchPanel({a}:{a:Actor}) {
       <p>{totals?.joueurs} comptes joueurs · {totals?.actifs} personnages actifs · {totals?.brouillons} brouillons · {totals?.projets} projets de Maison · {totals?.demandes} candidatures envoyées · {totals?.retours} demandes d’aide sans réponse · {totals?.semaine} comptes ayant effectué une action journalisée en sept jours</p>
       <details><summary>Personnages actifs par Maison et métier</summary>{groups.map(g=><p key={g.maison+'-'+g.metier}>{g.maison} · {g.metier} · {g.n}</p>)}</details>
     <p>Mode actuel : {mode==='legacy'?'Parcours historique':mode==='fondateurs'?'Campagne des six duchés':'Campagne publique'}. Le lancement public définitif met fin aux commandes de prélancement et ne peut pas être annulé ici.</p>
-    <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'mode'}}>
+    <Form action="regie-v54" back="/regie?vue=campagne#campagne-v54" values={{operation:'mode'}}>
       <Select name="mode" label="Phase" items={mode==='public'?[['public','Ouverture publique']]:[['fondateurs','Campagne fondatrice'],['public','Ouverture publique']]} value={mode==='legacy'?'fondateurs':mode} required/>
       <Btn>Appliquer la phase</Btn>
     </Form>

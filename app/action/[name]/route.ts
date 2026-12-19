@@ -322,7 +322,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break
             case 'precepteur': await markGuide(db,a,f); dest=back.startsWith('/jeu?vue=guide')?'/jeu?vue=guide#precepteur':'/jeu#precepteur'; msg='Progression enregistrée.'; break
             case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
-            case 'destinees': dest=await storyAction(db,a,f); break
+            case 'destinees': {
+              const file=form.get('image')
+              const image=file instanceof File && file.size && ['preparer','corriger'].includes(f.operation)
+                ? (await imageBytes(file,1000)).toString('base64') : undefined
+              dest=await storyAction(db,a,f,image)
+              if(f.operation==='lire')msg='Indice conservé dans votre carnet de recherches.'
+              break
+            }
             case 'honneurs': await honoursAction(db,a,f); break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-six-sceaux': {

@@ -1,3 +1,4 @@
+import {storyMembership,cabinet} from '../lib/destinees'
 import { Handouts } from './destinees'
 import { SectionTabs } from './section-tabs'
 import { notFound } from 'next/navigation'
@@ -528,7 +529,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
     )
     return (
       <Page title="Mon carnet de rencontre" kicker="Saison mondaine" room={rooms.saison}>
-        {await one(db,'SELECT FROM story_team WHERE account=$1',[a.id])&&<a href="/jeu/cabinet">Cabinet des Destinées</a>}
+        {await one(db,storyMembership,[a.id])&&<a href={cabinet}>Cabinet des Destinées</a>}
         <nav className="actions">
           <a href={meetingsHome}>Rencontres à venir</a>
           <a href={meetingsProposal}>Proposer une rencontre</a>
