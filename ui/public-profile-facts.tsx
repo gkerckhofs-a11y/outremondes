@@ -1,3 +1,4 @@
+import { WornHonours } from './honours'
 import { catalogue } from '../lib/catalogue'
 import { dynastyAge, lifeStatus } from '../lib/dynasty-tree'
 import { recognizedHouseTitle } from '../lib/recognized-ranks'
@@ -29,6 +30,7 @@ export function PublicProfileFacts({ p, preview = false, mention = s=>s }: { p: 
       {job && <> · {job.name}</>}
       {p.origine && <> · {p.origine}</>}
     </p>
+    <WornHonours person={p.id}/>
     <IdentityDetails identity={p.identity}/>
   </>
 }

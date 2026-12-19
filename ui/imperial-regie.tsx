@@ -1,3 +1,4 @@
+import { Chancery } from './honours'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, transaction, type Actor } from '../lib/db'
@@ -34,6 +35,7 @@ export async function ImperialRegie({a,q}:{a:Actor;q:Search}) {
   const available=Object.entries(imperialOffices).filter(([id])=>!current.some(d=>d.office===id)).map(([id,o])=>[id,o.title] as [string,string])
   return <Page title="Administration de l’Empereur" kicker="Régie de l’Imperium" intro="Gouvernement, officiers, dignitaires et institutions. Vos décisions sont enregistrées au nom de la Régie, sans modifier votre propre personnage.">
     <nav className="actions" aria-label="Bureaux impériaux"><LinkBtn href="/regie" quiet>Retour à la Régie</LinkBtn><a href="#ministeres">Ministères</a><a href="#dignitaires">Dignitaires</a><a href="#commissariats">Commissariats</a><a href="#historique">Historique</a></nav>
+    <Chancery a={a} staff/>
     <Panel title="La Couronne">
       <p>{crown?<><strong>{crown.name}</strong> · {crown.account?'Personnage rattaché à un compte':'Souverain historique'}</>:'Couronne indisponible ou à vérifier.'}</p>
       <p>Phase : {phase==='legacy'?'Historique':phase==='fondateurs'?'Fondatrice':'Publique'}. Aucune modification automatique de phase.</p>

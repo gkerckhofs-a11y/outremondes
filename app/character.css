@@ -120,3 +120,47 @@
 @media print {
   .personal-dossier, .personal-tool-header { display: none !important; }
 }
+
+.honour-stage[open] {
+  margin: 0; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  border: none; box-sizing: border-box; padding: clamp(12px,3vw,40px); overflow: auto;
+  background: radial-gradient(ellipse at top, #28425b, #070f1c 90%); color: #fff4dc;
+}
+.honour-stage::backdrop {background:#070f1c}
+.honour-controls {display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-bottom:22px}
+.honour-controls button {
+  color:#f8dfaf; background:#0e1c2b; border:1px solid #c9a76b; padding:10px 16px;
+  font: 600 16px 'Source Sans 3', sans-serif; cursor:pointer; border-radius:4px;
+}
+.honour-controls button:hover {background:#293e54}
+.honour-decree {
+  margin:auto; box-sizing:border-box; max-width:960px; text-align:center;
+  border:4px double #c49a5e; padding:clamp(16px,3vw,46px);
+  font:500 clamp(20px,2.1vw,31px)/1.24 'Cormorant Garamond',Georgia,serif;
+  overflow-wrap:anywhere; color:inherit;
+}
+.honour-decree > * {margin:0 auto .65em; color:inherit; font:inherit}
+.honour-decree > small {display:block; text-transform:uppercase; letter-spacing:.14em; color:#e4c185; font:600 14px/1.5 'Source Sans 3',sans-serif}
+.honour-decree > h2 {font-size:1.75em; line-height:1.05; font-weight:600; margin:.35em auto}
+.honour-decree > div {max-width:none!important; color:#e4c185}
+.honour-decree > blockquote {border:0; background:none; padding:0; font-style:italic; max-width:46ch}
+.honour-decree > footer {font-size:.58em; letter-spacing:.04em; margin-bottom:0}
+@media print {
+  @page honours {size:A4 portrait; margin:13mm}
+  html:has(.honour-stage[open]), body:has(.honour-stage[open]) {
+    page:honours; margin:0!important; padding:0!important; display:block!important;
+    background:white!important; height:auto!important; overflow:visible!important;
+  }
+  body:has(.honour-stage[open]) > :not(.honour-stage), .honour-controls {display:none!important}
+  .honour-stage[open] {
+    position:static!important; display:block!important; width:auto; height:auto;
+    padding:0; overflow:visible; color:#17283b; background:white;
+  }
+  .honour-stage::backdrop {display:none}
+  .honour-decree {border-color:#876128; font-size:16pt; padding:10mm; min-height:267mm;
+    display:flex; flex-direction:column; justify-content:space-evenly; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  .honour-decree > small,.honour-decree > div {color:#755020}
+  .honour-decree > small {font-size:10pt}
+  .honour-decree > div span {width:37mm!important}
+  .honour-decree > footer {font-size:9pt}
+}

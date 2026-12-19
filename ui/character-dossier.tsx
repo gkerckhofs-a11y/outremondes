@@ -1,3 +1,4 @@
+import { Honours } from './honours'
 import type { ReactNode } from 'react'
 import { auraBalance } from '../lib/aura'
 import { ownDeathRequest } from '../lib/aura-death'
@@ -211,9 +212,9 @@ export async function ActiveCharacter({ a, p, q, edit, nobility, family }: {
     {tab==='carriere' && <Career a={a}/>}
     {['dignites','lignage','chroniques'].includes(tab) && <div className="legend">
       <div className="legend-title"><h2>Ma légende</h2><nav aria-label="Ma légende">
-        <a href="#dignites">Dignités</a><a href="#lignage">Lignage</a><a href="#chroniques">Chroniques</a>
+        <a href="#dignites">Dignités</a><a href="#honneurs">Mes honneurs</a><a href="#lignage">Lignage</a><a href="#chroniques">Chroniques</a>
       </nav></div>
-      <section id="dignites"><Dignities a={a} p={p}/>{nobility}</section>
+      <section id="dignites"><Dignities a={a} p={p}/>{nobility}<Honours a={a} person={p.id} name={p.sheet.nom}/></section>
       <section id="lignage">{family}</section>
       <section id="chroniques"><CharacterChronicles a={a} p={p} q={q} editable={Boolean(await activeMember(pool(),a.id))}/></section>
     </div>}
