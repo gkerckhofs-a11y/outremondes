@@ -1,6 +1,6 @@
 import {chromium,expect} from '@playwright/test'
 import {startCluster,closeTestPool,freePort} from '../tests/cluster'
-import {amber,landFixture} from '../tests/campagne-terrestre'
+import {amber,opal,a0,landFixture} from '../tests/campagne-terrestre'
 import {pool,transaction,one} from '../lib/db'
 import {invite,application} from '../lib/recruit'
 import {migrate} from '../lib/setup'
@@ -89,7 +89,43 @@ try{
       await expect.poll(async()=> (await one(db,'SELECT state FROM people WHERE account=$1',[a!.id]))?.state).toBe('actif')
       await p.goto(base+'/jeu?vue=guide')
       await expect(p.locator('main')).toContainText('Précepteur')
-      console.log(width,'sauvegarde, reprise, activation, tutoriel OK')
+      await p.goto(base+'/jeu')
+      await expect(p.getByRole('heading',{name:'Mes affaires en cours'})).toBeVisible()
+      await expect.poll(async()=>!!await one(db,"SELECT 1 FROM events WHERE action='nexus.visite' AND actor=$1",[a!.id])).toBe(true)
+      await db.query("UPDATE events SET created_at=now()-interval '2 hours' WHERE action='nexus.visite' AND actor=$1",[a!.id])
+      await db.query("INSERT INTO notifications(account,body) VALUES($1,'Retour au Nexus')",[a!.id])
+      const person=(await one(db,'SELECT id FROM people WHERE account=$1',[a!.id]))!.id
+      const meeting=randomUUID(),lab=randomUUID(),model=randomUUID(),project=randomUUID()
+      await db.query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert') ON CONFLICT DO NOTHING")
+      await db.query(`INSERT INTO pro_facilities(id,cycle,fief,house,master,skill,owner,name,kind)
+        VALUES($1,1,$2,$3,$4,'RECHERCHE','essai','Atelier','laboratoire')`,[lab,a0,amber,lord.person])
+      await db.query(`INSERT INTO pro_science_models(id,title,kind,brief,finding,source,registrar)
+        VALUES($1,'Fragments','relevé de vestige','Notice','Secret','Essai',$2)`,[model,lord.id])
+      await db.query(`INSERT INTO pro_research(id,model,facility,researcher,patron,cycle)
+        VALUES($1,$2,$3,$4,$5,1)`,[project,model,lab,lord.person,person])
+      await db.query(`INSERT INTO political_texts(id,kind,author,title,body,first_house,second_house,state,fingerprint)
+        VALUES(gen_random_uuid(),'alliance',$1,$2,'Texte diplomatique',$3,$4,'débat',repeat('a',64))`,[lord.id,'Pacte '+width,amber,opal])
+      await db.query(`INSERT INTO social_receptions(id,host,kind,title,invitation,starts_at)
+        VALUES($1,$2,'Bal',$3,'Invitation',now()+interval '1 day')`,[meeting,lord.id,'Bal '+width])
+      await db.query(`INSERT INTO gn_events(event,state,audience,admission,ends_at,house_scope)
+        VALUES($1,'publié','maison','directe',now()+interval '2 days',$2)`,[meeting,amber])
+      await db.query("INSERT INTO events(action,target) VALUES('rencontre.publier',$1)",[meeting])
+      const visit=async(reload=false)=>{
+        const response=p.waitForResponse(r=>r.url()===base+'/action/visite-nexus'&&r.request().method()==='POST')
+        if(reload)await p.reload()
+        else await p.goto(base+'/jeu')
+        expect((await response).ok()).toBe(true)
+      }
+      await visit(true)
+      await expect(p.getByRole('heading',{name:'Depuis votre dernière visite'})).toBeVisible()
+      await expect(p.getByRole('link',{name:/^\d+ notifications?$/}).first()).toBeVisible()
+      for(const [label,expected] of [['Rencontre de Maison · Bal '+width,'Bal '+width],['Alliance · Pacte '+width,'Pacte '+width],['Examiner la proposition · Fragments','Fragments']]){
+        await p.getByRole('link',{name:label}).click()
+        await expect(p.locator('main')).toContainText(expected)
+        if(expected==='Fragments')await expect(p.locator('#recherche-'+project)).toBeVisible()
+        else await visit()
+      }
+      console.log(width,'activation, visite, rencontre, alliance et recherche OK')
     }catch(error){console.log(new URL(p.url()).pathname.split('/')[1],(await p.locator('body').innerText()).slice(0,600));throw error}
     finally{await p.close()}
   }

@@ -2,7 +2,7 @@ import { effectiveMandatesSql } from './house-mandates'
 import { rows, type Db } from './db'
 import { eventUrl } from './encounter-formats'
 
-export type DailyItem = { key: string; label: string; href: string; when?: Date }
+export type DailyItem = { key: string; label: string; href: string; when?: Date; houseUpdate?: Date }
 export async function dailyAgenda(db: Db, account: string, house: string, meetings: boolean) {
   const [polls, events, signatures, applications, homages, oaths] = await Promise.all([
     rows(
@@ -17,10 +17,17 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
     ),
     rows(
       db,
-      `SELECT r.id,r.title,r.starts_at,g.reply,e.event meeting FROM social_receptions r
+      `SELECT r.id,r.title,r.starts_at,g.reply,e.event meeting,
+        CASE WHEN e.audience='maison' AND e.house_scope=$3 AND e.state='publié' THEN
+          (SELECT max(log.created_at) FROM events log WHERE log.target=r.id::text
+           AND log.action IN ('rencontre.publier','rencontre.modifier','rendez-vous.published'))
+        END house_update
+      FROM social_receptions r
       LEFT JOIN social_guests g ON g.reception=r.id AND g.guest=$1 LEFT JOIN gn_events e ON e.event=r.id
       WHERE NOT r.cancelled AND r.starts_at>=now() AND (r.host=$1 OR g.guest=$1 AND g.reply<>'décliné' OR ($2 AND g.guest IS NULL AND e.state='publié' AND e.ends_at>now() AND (e.audience='ouverte' OR e.audience='maison' AND e.house_scope=$3)))
       AND (e.event IS NULL OR ($2 AND e.state NOT IN ('annulé','clos') AND (r.host=$1 OR e.state='publié')))
+      AND (NOT EXISTS(SELECT 1 FROM rp_event_editions_v51 rp WHERE rp.event=e.event)
+        OR EXISTS(SELECT 1 FROM rp_adult_attestations_v51 att WHERE att.account=$1))
       ORDER BY r.starts_at,r.id`,
       [account, meetings, house],
     ),
@@ -68,6 +75,7 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
       label: e.title,
       href: e.meeting ? eventUrl(e.id) : '/jeu/politique?vue=saison#reception-' + e.id,
       when: e.starts_at,
+      ...(e.house_update ? {houseUpdate:e.house_update} : {}),
     }
     agenda.push(item)
     if (e.reply === 'invité') actions.push({ ...item, label: 'Invitation · ' + e.title })

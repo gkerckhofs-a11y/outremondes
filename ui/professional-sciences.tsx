@@ -48,7 +48,7 @@ export async function SciencesDesk({ a, p, cycle, paPrices }: Desk) {
       <Select name="fief" label="Fief d’accueil" items={places.map(w => [w.id, w.name])} required /><Select name="proprietaire" label="Propriétaire et financeur" items={[['maison', 'Maison titulaire du fief'], ...Object.entries(guilds) as Options]} required />
       <small>3 crédits et 2 alliages, un créneau de projet. Le financeur et l’autorité du fief doivent donner leur accord.</small></Act></details>}
   </Panel>
-    <Panel title="Recherches documentaires">{aura && !proposalOptions.length && <p>Les recherches pourront commencer dès que le barème d’Aura sera en vigueur.</p>}{projects.map(r => <article className="article" key={r.id}><h3>{r.title}</h3>
+    <Panel title="Recherches documentaires">{aura && !proposalOptions.length && <p>Les recherches pourront commencer dès que le barème d’Aura sera en vigueur.</p>}{projects.map(r => <article className="article" id={'recherche-'+r.id} key={r.id}><h3>{r.title}</h3>
       <p>{r.lab} · {r.stage}/2 cycles de travail · {r.state}</p>{r.result && <p>{r.result}</p>}
       {(r.aura_cost ? aura && r.aura_state === 'reserved' : !aura) && open && r.cycle === n && r.state === 'proposée' && r.patron === p.id && <Act op="financer-recherche" view="sciences" row={r} values={{ cycle: n }} label="Financer le lancement">
         <Select name="compte" label="Compte et stocks du mécène" items={sponsors} empty={null} /><p>3 crédits, 2 alliages et 1 unité de Nacre du dépôt du laboratoire.{r.aura_cost ? ` Le chercheur a réservé ${r.aura_cost} points d’Aura pour le lancement.` : paPrices && ` Le lancement réserve ${paPrices.recherche} PA au chercheur.`}</p></Act>}
