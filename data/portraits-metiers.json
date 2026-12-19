@@ -7,8 +7,8 @@
   },
   "DIPLOMATE": {
     "file": "diplomate",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une diplomate présente une lettre scellée, la main ouverte vers son interlocuteur."
   },
   "HERAUT": {
@@ -25,32 +25,32 @@
   },
   "OFFICIER": {
     "file": "officier",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une officière en cape grenat consulte une carte sous les arcades d’un poste orbital."
   },
   "NEGOCIANT": {
     "file": "negociant",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Un marchand déplie une étoffe verte au-dessus d’une balance, devant les plateaux rouges."
   },
   "BANQUIER_COURTIER": {
     "file": "banquier-courtier",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Un Argentier pose un sceau sur un coffret, des registres ouverts devant lui."
   },
   "CHERCHEUR_ARCHIVISTE": {
     "file": "chercheur-archiviste",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une chercheuse examine un échantillon transparent près de son analyseur de terrain."
   },
   "INGENIEUR_ARTISAN": {
     "file": "ingenieur-artisan",
-    "width": 580,
-    "height": 870,
+    "width": 1024,
+    "height": 1536,
     "alt": "Une ingénieure étudie le plan d’un vaisseau devant les instruments de son atelier."
   },
   "MEDECIN": {
@@ -61,14 +61,14 @@
   },
   "NAVIGATEUR_PASSEUR": {
     "file": "navigateur-passeur",
-    "width": 580,
-    "height": 870,
+    "width": 1024,
+    "height": 1536,
     "alt": "Une navigatrice en manteau étoilé, un compas à la main, consulte une carte près d’une sphère armillaire."
   },
   "EXPLORATEUR": {
     "file": "explorateur",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une exploratrice déplie sa carte sur un promontoire rocheux, son carnet à portée de main."
   },
   "MENESTREL_ARTISTE": {
@@ -79,8 +79,8 @@
   },
   "CHRONIQUEUR": {
     "file": "chroniqueur",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une chroniqueuse prend des notes sous un auvent, sa tablette contre elle."
   },
   "ECLAIREUR_COURTIER": {
@@ -91,8 +91,8 @@
   },
   "DESSERVANT": {
     "file": "desservant",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une femme en habit clair transmet une leçon, assise à côté d’un pupitre."
   },
   "ECUYER": {
@@ -103,32 +103,32 @@
   },
   "GARDIEN_CEREMONIALS": {
     "file": "gardien-ceremonials",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une préposée fixe une plaque au dossier d’un siège dans une salle de réception."
   },
   "ARCHIVES": {
     "file": "archives",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une archiviste examine un sceau rouge à la loupe, avec un rouleau sur sa table."
   },
   "CARTOGRAPHIE": {
     "file": "cartographie",
-    "width": 580,
-    "height": 870,
+    "width": 1024,
+    "height": 1536,
     "alt": "Une cartographe tient un instrument armillaire sur une terrasse qui domine un monde lointain."
   },
   "COMPTES": {
     "file": "comptes",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une intendante inscrit une écriture dans un grand livre, près de poids et d’une balance."
   },
   "NEGOCE": {
     "file": "negoce",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Un marchand examine un petit objet doré, un coffre et des étoffes à portée de main."
   },
   "ANALYSE": {
@@ -139,14 +139,14 @@
   },
   "LOGISTIQUE": {
     "file": "logistique",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une intendante dirige la manutention sur un quai, entre les caisses et un vaisseau."
   },
   "RECHERCHE": {
     "file": "recherche",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Un géologue examine le sol près de son rover et d’un coffret d’échantillons."
   },
   "NAVIGATION": {
@@ -157,20 +157,20 @@
   },
   "atelier-des-metiers": {
     "file": "atelier-des-metiers",
-    "width": 660,
-    "height": 825,
+    "width": 1122,
+    "height": 1402,
     "alt": "Une femme en cape présente une sphère armillaire dans une salle ouverte sur le ciel."
   },
   "observer-le-ciel": {
     "file": "observer-le-ciel",
-    "width": 580,
-    "height": 870,
+    "width": 1024,
+    "height": 1536,
     "alt": "Une astronome tient un instrument de visée dans un observatoire."
   },
   "sur-les-quais": {
     "file": "sur-les-quais",
-    "width": 580,
-    "height": 870,
+    "width": 1024,
+    "height": 1536,
     "alt": "Une navigatrice étudie son registre devant un chantier spatial."
   },
   "LEGIONNAIRE": {

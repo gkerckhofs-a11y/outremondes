@@ -1,3 +1,6 @@
+import {CrestLink} from './institution-arms'
+import { InstitutionLife } from './institution-life'
+import { institutionArt } from '../lib/institution-art'
 import { canonicalRecord } from '../lib/canonical-editor'
 import { duchesses612, dynasticCorrections, inspectDuchess612, inspectDynasticCorrection } from '../lib/dynasty-rectifications'
 import { notFound } from 'next/navigation'
@@ -55,7 +58,7 @@ const confirm = (label: string) => (
     {label}
   </label>
 )
-export async function Crown() {
+export async function Crown({a=null}:{a?:Actor|null}={}) {
   const db = pool(),
     people = await rows(
       db,
@@ -73,7 +76,8 @@ export async function Crown() {
     AND (f.kind='union' OR (f.kind='filiation' AND f.a=emperor.person)) ORDER BY f.kind,name`,
   )
   return (
-    <Page title="La Couronne" kicker="Vie impériale">
+    <Page badge={<CrestLink id="couronne"/>} title="La Couronne" kicker="Vie impériale" room={{art:institutionArt('couronne')}}>
+      <InstitutionLife id="couronne" a={a}/>
       <Panel title="La dignité impériale">
         <p>
           En 598, les Comtes électeurs ont confié la couronne à Élian III Aelys.

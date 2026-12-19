@@ -1,3 +1,4 @@
+import {sheetStatus} from '../lib/activation'
 import { opening } from '../lib/prelaunch'
 import { pool, rows, one, type Actor } from '../lib/db'
 import { foundingHouses, houseAdministrator, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
@@ -23,7 +24,7 @@ export async function LaunchPanel({a}:{a:Actor}) {
   return <Panel title="Campagne fondatrice · V5.4">
     {mode==='fondateurs'&&<><h3>Les Premières Maisons · {gates.active?'Prélancement en cours':'Préparer le prélancement'}</h3>
       <p>Une pause conserve les comptes, les Maisons et les projets en cours. Les invitations personnelles restent la voie recommandée.</p>
-      <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'prelancement'}}>
+      <Form action="regie-v54" back="/regie?vue=campagne#campagne-v54" values={{operation:'prelancement'}}>
         <Select name="inscriptions" label="Nouvelles inscriptions" items={[[ 'oui','Ouvertes'],['non','En pause']]} value={gates.signup?'oui':'non'} required/>
         <Select name="fondations" label="Nouvelles fondations vassales" items={[[ 'oui','Ouvertes'],['non','En pause']]} value={gates.found?'oui':'non'} required/>
         <Btn>{gates.active?'Enregistrer les accès':'Activer le prélancement'}</Btn>
@@ -32,7 +33,7 @@ export async function LaunchPanel({a}:{a:Actor}) {
       <p>{totals?.joueurs} comptes joueurs · {totals?.actifs} personnages actifs · {totals?.brouillons} brouillons · {totals?.projets} projets de Maison · {totals?.demandes} candidatures envoyées · {totals?.retours} demandes d’aide sans réponse · {totals?.semaine} comptes ayant effectué une action journalisée en sept jours</p>
       <details><summary>Personnages actifs par Maison et métier</summary>{groups.map(g=><p key={g.maison+'-'+g.metier}>{g.maison} · {g.metier} · {g.n}</p>)}</details>
     <p>Mode actuel : {mode==='legacy'?'Parcours historique':mode==='fondateurs'?'Campagne des six duchés':'Campagne publique'}. Le lancement public définitif met fin aux commandes de prélancement et ne peut pas être annulé ici.</p>
-    <Form action="regie-v54" back="/regie#campagne-v54" values={{operation:'mode'}}>
+    <Form action="regie-v54" back="/regie?vue=campagne#campagne-v54" values={{operation:'mode'}}>
       <Select name="mode" label="Phase" items={mode==='public'?[['public','Ouverture publique']]:[['fondateurs','Campagne fondatrice'],['public','Ouverture publique']]} value={mode==='legacy'?'fondateurs':mode} required/>
       <Btn>Appliquer la phase</Btn>
     </Form>
@@ -48,7 +49,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
   const back=administrationHref(section)
   const modern=await launchMode(db)!=='legacy'
   const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
-  const members=await rows(db,`SELECT p.id,p.account,p.state,p.published,p.sheet->>'nom' name,p.profession,a.alias,
+  const members=await rows(db,`SELECT p.id,p.account,p.state,p.published,p.sheet,p.sheet->>'nom' name,p.profession,a.alias,
     ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=$1 ORDER BY m.role) roles,
     ARRAY(SELECT n.label FROM house_honours_v54 n WHERE n.house=$1 AND n.person=p.id ORDER BY n.label) honours,
     t.person IS NOT NULL leader FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
@@ -72,8 +73,10 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
   </Panel>}
   {section==='mandats'&&<Panel title="Membres, mandats et distinctions"><p>Les mandats donnent des droits de gestion. Les distinctions sont honorifiques et ne confèrent pas automatiquement de nouvelles permissions.</p>
     {!members.length&&<Empty>Aucun membre.</Empty>}
-    {members.map(p=><details className="record palace-member-dossier" key={p.id}><summary>{p.name||p.alias} · {p.state}{p.leader?' · Seigneur':''}</summary>
-      {p.state==='actif' ? (p.published&&h.listed?<p><a href={'/personnages/'+p.id}>Voir la fiche publique</a></p>:<p>Fiche non publiée.</p>):<p>Rattachement enregistré. Les mandats seront disponibles après activation du personnage.</p>}
+    {members.map(p=>{const status=sheetStatus({state:p.state,sheet:p.sheet},modern);return <details className="record palace-member-dossier" key={p.id}><summary>{p.name||p.alias} · {status.title}{p.leader?' · Seigneur':''}</summary>
+      {p.state==='actif' ? (p.published&&h.listed?<p><a href={'/personnages/'+p.id}>Voir la fiche publique</a></p>:<p>Fiche non publiée.</p>):null}
+      <p>{status.hint}</p>
+      {status.remind&&<Form action="maison-v54" back={back} values={{operation:'rappel-activation',maison:h.id,compte:p.account}}><Btn>Envoyer un rappel</Btn></Form>}
       <p>{p.roles.map((r:string)=>labels[r]??r).join(' · ')||'Aucun mandat'}{p.honours.length>0?' · '+p.honours.join(' · '):''}</p>
       {p.state==='actif'&&<><Form action="maison-v54" back={back} values={{operation:'mandat',maison:h.id,compte:p.account}}>
         <Select name="role" label="Mandat" items={localMandates.filter(r=>leader||r!=='hommage').map(r=>[r,labels[r]])} required/>
@@ -84,7 +87,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
         <Input name="motif" label="Motif communiqué au joueur" max={1000} required/>
         <label><input name="confirmer" type="checkbox" value="oui" required/> Exclure ce membre sans supprimer son personnage ni ses biens.</label>
         <Btn quiet>Exclure de la Maison</Btn></Form></details>}
-    </details>)}
+    </details>})}
   </Panel>}
   {section==='journal'&&<Panel title="Journal des décisions">{journal.length?journal.map((e,i)=><p key={i}>{new Date(e.created_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} · {e.action} · {e.reason}</p>):<Empty>Aucun acte V5.4.</Empty>}</Panel>}
   {section==='preferences'&&<p>Les préférences de l’annuaire et l’ouverture des candidatures restent contrôlées par les autorisations existantes.</p>}</>

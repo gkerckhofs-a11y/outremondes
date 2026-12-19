@@ -1,3 +1,7 @@
+import {addressLetter} from '../../../lib/institution-life'
+import {confirmation} from '../../../lib/activation'
+import { registerAction } from '../../../lib/institution-register'
+import { storyAction } from '../../../lib/destinees'
 import { honoursAction } from '../../../lib/honours'
 import { guardCaptivity } from '../../../lib/ransoms'
 import { markGuide } from '../../../lib/player-guide'
@@ -321,6 +325,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break
             case 'precepteur': await markGuide(db,a,f); dest=back.startsWith('/jeu?vue=guide')?'/jeu?vue=guide#precepteur':'/jeu#precepteur'; msg='Progression enregistrée.'; break
             case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
+            case 'institution':
+              dest=await registerAction(db,a,f)
+              msg=f.choix==='postuler'?'Candidature déposée.':f.choix==='retirer-demande'?'Candidature retirée.':f.choix==='publier'?'Texte publié dans les archives.':'Registre mis à jour.'
+              break
+            case 'destinees': {
+              const file=form.get('image')
+              const image=file instanceof File && file.size && ['preparer','corriger'].includes(f.operation)
+                ? (await imageBytes(file,1000)).toString('base64') : undefined
+              dest=await storyAction(db,a,f,image)
+              if(f.operation==='lire')msg='Indice conservé dans votre carnet de recherches.'
+              break
+            }
             case 'honneurs': await honoursAction(db,a,f); break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-six-sceaux': {
@@ -338,8 +354,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             }
             case 'regie-v54': await launchAction(db,a,f); break
-            case 'maison-v54': await houseAdminAction(db,a,f); break
-            case 'fiche-reprendre-v54': await resumePendingSheet(db,a); dest='/personnage'; break
+            case 'maison-v54':
+              await houseAdminAction(db,a,f)
+              if(f.operation==='rappel-activation')msg='Rappel envoyé dans les notifications du joueur.'
+              break
+            case 'fiche-reprendre-v54':
+              await resumePendingSheet(db,a)
+              dest='/personnage'
+              msg=await confirmation(db,a.id)
+              break
             case 'oracle-missive':
               dest = await sendOracleMissive(db,a,f)
               msg = 'Verset transmis par missive.'
@@ -595,7 +618,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               dest = governmentPath
               break
             case 'politique':
-              dest = await politicalAction(db, a, f)
+              if(f.institution && f.operation==='message'){
+                dest=await addressLetter(db,a,f)
+                msg='Missive remise à l’administration de l’institution.'
+              }else dest=await politicalAction(db, a, f)
               break
             case 'déclaration-lignage': {
               const p = await one(db, 'SELECT id FROM people WHERE account=$1', [a.id])
@@ -704,6 +730,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'fiche':
               await saveSheet(db, a, f)
+              if(f.choix==='soumettre'){
+                dest='/personnage'
+                msg=await confirmation(db,a.id)
+                break
+              }
+              if(f.étape)msg='Brouillon enregistré. Vous pourrez reprendre cette fiche à tout moment.'
               dest = f.étape ?
                 '/personnage?etape=' + Math.max(1, Math.min(4, (Number(f.étape) || 1) + (f.choix === 'suivant' ? 1 : 0))) :
                 back.startsWith('/personnage?etape=') ? back : characterHref('identite','modifier')

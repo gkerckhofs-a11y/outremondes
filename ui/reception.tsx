@@ -90,7 +90,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
             {w.name} · {w.banner} · {w.protected ? 'accueil protégé' : 'alerte demandée'}
           </p>
         ))}
-        <Form action="accueil-fief" back="/regie">
+        <Form action="accueil-fief" back="/regie?vue=maisons#fiefs">
           <Select
             name="fief"
             label="Monde de la vague"
@@ -132,7 +132,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
             <a href={'/planche/' + key}>Examiner la planche · {name}</a>
             <Form
               action="accueil-fief"
-              back="/regie"
+              back="/regie?vue=maisons#fiefs"
               values={{ choix: 'illustration', asset: key }}
             >
               <label className="check">
@@ -146,7 +146,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
       </details>
       <details>
         <summary>Révision exceptionnelle d’un nom officiel</summary>
-        <Form action="accueil-fief" back="/regie" values={{ choix: 'renommer-officiel' }}>
+        <Form action="accueil-fief" back="/regie?vue=maisons#fiefs" values={{ choix: 'renommer-officiel' }}>
           <Select name="fief" label="Monde à renommer" items={fiefs.map((w) => [w.id, w.name])} />
           <Input name="nom" label="Nouveau nom officiel" required />
           <Input name="motif" label="Motif du changement de nom officiel" required />
@@ -161,7 +161,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
         <summary>Échéances des réservations</summary>
         <Form
           action="accueil-fief"
-          back="/regie"
+          back="/regie?vue=maisons#fiefs"
           values={{ choix: 'nettoyer', motif: 'Nettoyage demandé en régie' }}
         >
           <Btn>Libérer les réservations échues</Btn>
@@ -169,7 +169,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
       </details>
       <details>
         <summary>Inscrire une réserve attestée</summary>
-        <Form action="accueil-fief" back="/regie" values={{ choix: 'inscrire-réserve' }}>
+        <Form action="accueil-fief" back="/regie?vue=maisons#fiefs" values={{ choix: 'inscrire-réserve' }}>
           <Input name="nom" label="Désignation de registre" required />
           <Select
             label="Système du monde"
@@ -193,7 +193,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
             {p.fief} · {p.viable ? 'Profil validé' : 'Profil suspendu'} · {p.reason}
           </p>
         ))}
-        <Form action="accueil-fief" back="/regie" values={{ choix: 'profil' }}>
+        <Form action="accueil-fief" back="/regie?vue=maisons#fiefs" values={{ choix: 'profil' }}>
           <Select
             name="fief"
             label="Fief à qualifier"
@@ -217,7 +217,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
             {p.functional && p.permitted ? 'Praticable' : 'Fermé'} · {p.reason}
           </p>
         ))}
-        <Form action="accueil-fief" back="/regie" values={{ choix: 'passage' }}>
+        <Form action="accueil-fief" back="/regie?vue=maisons#fiefs" values={{ choix: 'passage' }}>
           <Select
             name="suzerain"
             label="Suzerain du passage"
@@ -254,7 +254,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
           {d.review_until && (
             <Form
               action="accueil-fief"
-              back="/regie"
+              back="/regie?vue=maisons#fiefs"
               values={{ choix: 'délai', réservation: d.id }}
             >
               <Input name="motif" label="Motif de prolongation de l’examen" required />
@@ -264,7 +264,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
           {houses.some((h) => h.id === d.house && h.state === 'reconnu') && (
             <Form
               action="fief"
-              back="/regie"
+              back="/regie?vue=maisons#fiefs"
               values={{ choix: 'investir', maison: d.house, fief: d.fief }}
             >
               <Btn>Confirmer l’investiture</Btn>
@@ -272,7 +272,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
           )}
           <Form
             action="accueil-fief"
-            back="/regie"
+            back="/regie?vue=maisons#fiefs"
             values={{ choix: 'invalider', réservation: d.id }}
           >
             <Input name="motif" label="Cause technique ou réglementaire" required />
@@ -287,7 +287,7 @@ export async function ReceptionDesk({ houses, fiefs }: { houses: R[]; fiefs: R[]
           </summary>
           <WorldText e={e} />
           <p>Droits déclarés · {e.rights || 'Sans illustration'}</p>
-          <Form action="édition-monde" back="/regie" values={{ fief: e.fief, id: e.id }}>
+          <Form action="édition-monde" back="/regie?vue=maisons#fiefs" values={{ fief: e.fief, id: e.id }}>
             <Area name="motif" label="Examen du canon et des droits" required />
             <Btn choice="publier">Publier cette version</Btn>
             <Btn choice="refuser" quiet>

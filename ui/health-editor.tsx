@@ -23,7 +23,7 @@ export async function HealthEditor({people,open}:{people:R[];open:boolean}){
   const worlds=await surveyList(db)
   const latest=new Map<string,number>()
   for(const m of models)latest.set(m.id,Math.max(m.edition,latest.get(m.id)??0))
-  return <Panel title="Éditeur de scènes de santé"><details><summary>Créer un modèle de scène</summary><Draft/></details>
+  return <Panel id="sante" title="Éditeur de scènes de santé"><details><summary>Créer un modèle de scène</summary><Draft/></details>
     <details><summary>Expertises planétaires · {worlds.filter(w=>w.current).length} / {worlds.length}</summary>
       <p>Le milieu suggéré vient du biome de l’Atlas. Choisissez un indice et vérifiez le milieu avant de publier. Les propositions automatiques nécessitent une activation séparée.</p>
       <Form action="santé" back={back} values={{operation:'veille-profils'}}><Btn>Appliquer les profils proposés aux mondes connus sans expertise ni mission en attente</Btn></Form>

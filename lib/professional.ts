@@ -45,6 +45,7 @@ export async function visitor(db: Db, a: Actor) {
   return p
 }
 export async function hasMandate(db: Db, person: string, role: string, scope: string) {
+  if(role==='admettre' && Object.hasOwn(guilds,scope) && await one(db,'SELECT 1 FROM institution_admins a JOIN pro_players p ON p.id=a.person WHERE a.person=$1 AND a.institution=$2',[person,scope]))return true
   if (['maître-chevalier', 'garde-chapitre'].includes(role) && !await knightAt(db, person, scope))
     return false
   return Boolean(await one(db, `SELECT 1 FROM pro_mandates m JOIN pro_players p ON p.id=m.person
@@ -134,7 +135,7 @@ export async function affiliation(db: Db, p: Professional, f: Fields) {
   const guild = f.guilde
   requireThat(Object.hasOwn(guilds, guild), 'guilde', 'Guilde inconnue.')
   const applicant = f.operation === 'admission' ? uuid(f.personne) : p.id
-  const prev = await one(db, 'SELECT * FROM pro_affiliations WHERE guild=$1 AND person=$2', [guild, applicant])
+  const prev = await one(db, 'SELECT * FROM pro_affiliations WHERE guild=$1 AND person=$2 FOR UPDATE', [guild, applicant])
   requireThat((prev?.revision || 0) === Number(f.version), 'version', 'La candidature a changé. Relisez son état.')
   if (f.operation === 'candidater') {
     requireThat(!prev || ['retirée', 'refusée'].includes(prev.state), 'affiliation', 'Cette candidature est déjà enregistrée.')

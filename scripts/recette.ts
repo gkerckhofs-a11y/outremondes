@@ -708,7 +708,7 @@ try {
   await p.getByRole('button', { name: 'Enregistrer et continuer' }).click()
   await p.getByRole('checkbox').check()
   await p.getByRole('button', { name: 'Soumettre à la régie' }).click()
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=joueurs#fiches')
   await sp.locator('#fiches details summary').filter({ hasText: 'Ariane de Meros' }).click()
   await sp.getByRole('button', { name: 'Approuver la fiche' }).click()
   await p.goto(base + '/jeu')
@@ -717,6 +717,7 @@ try {
   await p.screenshot({ path: dir + '/terminal.png', fullPage: true })
   await p.goto(base + '/personnage')
   await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  await p.waitForURL('**/personnages/*', { waitUntil: 'load' })
   expect(await p.content()).not.toMatch(
     /Rumeur privée|Identité personnelle de recette|Pronom privé de recette/,
   )
@@ -744,6 +745,7 @@ try {
   await claim.getByRole('button', { name: 'Reconnaître cette admission' }).click()
   await p.goto(base + '/personnage')
   await p.getByRole('link', { name: 'Voir ma fiche publique' }).click()
+  await p.waitForURL('**/personnages/*', { waitUntil: 'load' })
   await expect(p.getByText(/Droit de port reconnu pour la lame/)).toBeVisible()
   expect(await p.content()).not.toContain('Déposition confidentielle sur Ariane')
   success(
@@ -902,7 +904,7 @@ try {
   await fc.getByLabel(/Je dispose des droits de diffusion/).check()
   await fc.getByRole('button', { name: 'Enregistrer l’image' }).click()
   await expect(fc.getByText('Blason importé en attente de relecture.')).toBeVisible()
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=maisons#fiefs')
   const imageURL = await sp.getByAltText('Blason proposé', { exact: true }).getAttribute('src')
   const publicHttp = await request.newContext()
   try {
@@ -967,7 +969,7 @@ try {
       cercle3: 'Public RP',
     })
   }
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=joueurs#fiches')
   for (let i = 0; i < 6; i++) {
     const detail = sp.locator('#fiches details').filter({ hasText: 'Fondateur numéro ' + i })
     await detail.locator('summary').click()
@@ -980,7 +982,7 @@ try {
   expect(await claimants.count()).toBe(4)
   for (const c of await claimants.all()) await c.check()
   await fc.getByRole('button', { name: 'Soumettre le dossier' }).click()
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=maisons#fondations')
   const proof = sp.locator('#fondations details').filter({ hasText: '6 fiches' })
   await proof.locator('summary').click()
   await expect(proof).toContainText('Aulnève')
@@ -999,7 +1001,7 @@ try {
       ),
     ).toBeVisible()
   }
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=archives#actes')
   await sp.locator('#actes summary').filter({ hasText: 'reconnaissance' }).click()
   await expect(sp.locator('#actes details[open]').getByText(/Hommage version 1/)).toBeVisible()
   success(
@@ -1201,7 +1203,7 @@ try {
   await fiefForm.getByRole('button', { name: 'Soumettre à la régie' }).click()
   await m.goto(base + '/atlas/acc-aulneve')
   await expect(m.locator('main')).not.toContainText('La Citadelle rouge')
-  await sp.goto(base + '/regie')
+  await sp.goto(base + '/regie?vue=maisons#fiefs')
   await sp.getByText(/Proposition pour acc-aulneve/).click()
   await sp.getByLabel('Examen du canon et des droits').fill('Noms et récit validés.')
   await sp.getByRole('button', { name: 'Publier cette version' }).click()
@@ -1297,8 +1299,13 @@ try {
   await visiteur.goto(base + '/institutions')
   await expect(visiteur.getByRole('heading', { name: 'Chambre des Guildes' })).toBeVisible()
   await expect(visiteur.locator('main')).not.toContainText('Traité de la bibliothèque')
-  await expect(visiteur.getByRole('heading', { name: 'Imperium', exact: true })).toBeVisible()
-  await expect(visiteur.locator('.salon-card')).toHaveCount(7)
+  await expect(visiteur.getByRole('heading', { name: 'Institutions impériales', level: 1, exact: true })).toBeVisible()
+  const cards = visiteur.locator('main a.institution-card')
+  await expect(cards).toHaveCount(22)
+  expect(new Set(await cards.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).size).toBe(22)
+  await expect(cards.locator('img.institution-crest')).toHaveCount(22)
+  await expect(cards.filter({ hasText: 'Collège impérial de médecine' })).toHaveAttribute('href','/institutions/medecine')
+  await expect(visiteur.getByRole('link', { name: 'Armorial des institutions', exact: true })).toHaveAttribute('href', /#institutions$/)
   const guildLink = visiteur.locator('.salon-card').filter({ hasText: 'Guilde des Sciences' })
   await guildLink.click()
   await expect(visiteur.getByRole('heading', { name: 'Guilde des Sciences' })).toBeVisible()

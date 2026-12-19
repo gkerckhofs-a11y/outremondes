@@ -209,3 +209,137 @@
   main.wrap.page > .page-head-compact::before,
   main.wrap.page > .page-head-compact::after {display:none}
 }
+
+/* Les salles des institutions conservent leur scène dans le bandeau compact. */
+@media screen and (min-width:701px) {
+  main.wrap.page > .page-head-compact:has(> img[src^="/art/institutions/"]) {
+    min-height:clamp(8.5rem,15vw,13rem);
+    --heading-art-width:40%;
+  }
+}
+@media screen and (max-width:700px) {
+  main.wrap.page > .page-head.page-head-compact:has(> img[src^="/art/institutions/"]) {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+    padding:0;
+  }
+  main.wrap.page > .page-head-compact > .salon-art[src^="/art/institutions/"] {
+    display:block;
+    position:static;
+    width:100%;
+    height:clamp(7.5rem,38vw,13rem);
+    object-fit:cover;
+    object-position:center 36%;
+    border:0;
+    border-bottom:1px solid var(--heading-rule);
+  }
+  main.wrap.page > .page-head-compact:has(> img[src^="/art/institutions/"]) .page-heading {
+    padding:.65rem .8rem;
+    max-width:100%;
+  }
+}
+
+/* Les armes, dans les salons et sur les planches de l’Armorial. */
+main.wrap.page > .page-head-compact > .page-heading:has(> .crest-link) {
+  grid-template-columns:auto minmax(0,1fr);
+  column-gap:clamp(.65rem,1.4vw,1.2rem);
+  align-content:center;
+}
+.page-heading > .crest-link {
+  display:block;
+  grid-column:1;
+  grid-row:1 / span 3;
+  align-self:center;
+  border-radius:.2rem;
+}
+.page-heading > .crest-link img {
+  display:block;
+  width:clamp(4.5rem,7.5vw,7.25rem);
+  height:auto;
+  filter:drop-shadow(0 3px 4px #0005);
+}
+.page-heading:has(> .crest-link) > :not(.crest-link) {grid-column:2}
+.crest-link:focus-visible {outline:2px solid #fff2bf; outline-offset:3px}
+.salon-card.institution-card {
+  min-height:11.5rem;
+  padding-top:5.2rem;
+  overflow-wrap:anywhere;
+}
+.salon-card.institution-card > img.institution-crest {
+  inset:.6rem auto auto .7rem;
+  z-index:0;
+  object-fit:contain;
+  width:3.55rem;
+  height:auto;
+  filter:drop-shadow(0 2px 3px #0009);
+}
+.crest-summary .institution-crest {
+  display:inline-block;
+  vertical-align:middle;
+  margin-right:.6rem;
+  width:1.75rem;
+  height:auto;
+}
+.institution-armorial h3 {
+  display:flex;
+  align-items:center;
+  gap:.85rem;
+  font:600 1.45rem/1.1 var(--serif,Georgia,serif);
+  color:#25374b;
+  margin:1.7rem 0 .9rem;
+}
+.institution-armorial h3::after {content:"";flex:1;border-top:1px solid #b49b70}
+.crest-gallery {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));
+  gap:1rem;
+  margin:0 0 1.3rem;
+}
+.crest-gallery > article {
+  scroll-margin-top:6rem;
+  padding:1.1rem .85rem;
+  text-align:center;
+  background:linear-gradient(180deg,#f3e8d2,#fffaf0 75%);
+  border:1px solid #cfbd9d;
+  outline:1px solid #d5c6ad;
+  outline-offset:-5px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.crest-gallery > article:target {
+  border-color:#997135;
+  outline:2px solid #b78d49;
+  box-shadow:0 4px 14px #4b361721;
+}
+.crest-gallery .full-crest {display:inline-block;max-width:100%;cursor:zoom-in}
+.crest-gallery .institution-crest {
+  display:block;
+  width:min(8.7rem,100%);
+  height:auto;
+  margin:auto;
+  filter:drop-shadow(0 3px 3px #3a240926);
+}
+.crest-gallery h4 {
+  font:600 1.44rem/1.05 var(--serif,Georgia,serif);
+  margin:.65rem 0 .45rem;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.crest-gallery h4 a {color:#192c40;text-underline-offset:.2em;text-decoration-color:#b99a69}
+.crest-gallery p {font-size:.97rem;line-height:1.3;color:#4f4334;margin:.7rem 0 .2rem}
+@media (max-width:700px) {
+  .page-heading > .crest-link img {width:clamp(3.35rem,15.5vw,5.25rem)}
+  .salon-card.institution-card {min-height:10.1rem;padding-top:4.1rem}
+  .salon-card.institution-card > img.institution-crest {width:2.7rem;inset:.5rem auto auto .6rem}
+  .salon-card.institution-card strong {font-size:clamp(1.13rem,4.7vw,1.35rem)}
+  .crest-gallery {gap:.6rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .crest-gallery > article {padding:.85rem .55rem}
+  .crest-gallery .institution-crest {width:min(6.3rem,100%)}
+  .crest-gallery h4 {font-size:1.2rem}
+  .crest-gallery p {font-size:.9rem}
+}
+@media (max-width:340px) {
+  .crest-gallery {grid-template-columns:minmax(0,1fr)}
+}

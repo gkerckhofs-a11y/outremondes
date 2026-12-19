@@ -1,3 +1,6 @@
+import {CrestLink} from './institution-arms'
+import { InstitutionLife } from './institution-life'
+import { institutionArt } from '../lib/institution-art'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { auraEnabled } from '../lib/aura'
@@ -54,7 +57,8 @@ export async function ImperialGovernment({ a }: { a: Actor }) {
   const auraReady = recipe && await auraEnabled(db)
   const dignities=recipe?await publicImperialDignities(db):[]
   return (
-    <Page title="Gouvernement impérial" kicker="Vie impériale">
+    <Page badge={<CrestLink id="gouvernement"/>} title="Gouvernement impérial" kicker="Vie impériale" room={{art:institutionArt('gouvernement')}}>
+      <InstitutionLife id="gouvernement" a={a}/>
       <Panel title="Registre des grandes charges">
         <p>L’Empereur nomme les ministres. Ceux-ci désignent les Commissaires impériaux auprès des Maisons.</p>
         <div className="pro-grid">

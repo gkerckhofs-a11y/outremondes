@@ -1,3 +1,8 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { institutions } from '../ui/institutions'
+import { SocietySalon } from '../ui/societies'
+import { PublicInstitutions } from '../ui/politics'
+import { publicPortalPath } from '../lib/portal-access'
 import { renderToReadableStream } from 'react-dom/server'
 import { Chancery, Honours } from '../ui/honours'
 import { test } from 'node:test'
@@ -77,10 +82,31 @@ test('Décrets impériaux, transaction Aura et port sur la fiche',async()=>{
       await page.allReady
       return new Response(page).text()
     }
+    const render=async(element:React.ReactNode)=>{
+      const stream=await renderToReadableStream(element)
+      await stream.allReady
+      return new Response(stream).text()
+    }
+    const salon=async(id:string)=>render(await SocietySalon({id,a:other}))
+    const directory=await render(await PublicInstitutions())
+    for(const [id,entry] of Object.entries(institutions)){
+      assert.equal(publicPortalPath(['institutions',id]),false)
+      assert.ok(existsSync('public'+entry.art),entry.art)
+      assert.ok(directory.includes('href="/institutions/'+id+'"'),id)
+      assert.ok((await salon(id)).includes(entry.name),entry.name)
+      for(const [,url] of entry.links){
+        const chapter=url.match(/^\/bibliotheque\/(monde-\d+)\/p(\d+)$/)
+        if(chapter) assert.equal(JSON.parse(readFileSync('data/books/'+chapter[1]+'.json','utf8')).body[Number(chapter[2])][0],'h',url)
+      }
+    }
     await db.query('UPDATE people SET published=false WHERE id=$1',[member.person])
+    assert.doesNotMatch(await salon('honneurs'),/A secouru les voyageurs/)
     assert.doesNotMatch(await viewer(),/A secouru les voyageurs/)
     await db.query("UPDATE houses SET listed=true WHERE id='essai-ambre'")
     await db.query('UPDATE people SET published=true WHERE id=$1',[member.person])
+    const book=await salon('honneurs')
+    assert.match(book,/A secouru les voyageurs/)
+    assert.doesNotMatch(book,/Convoi 0/)
     const visible=await viewer()
     assert.match(visible,/A secouru les voyageurs/)
     assert.doesNotMatch(visible,/Convoi 0/)

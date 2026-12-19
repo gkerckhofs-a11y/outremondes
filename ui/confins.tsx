@@ -3,17 +3,12 @@ import {notFound} from 'next/navigation'
 import {figures,confinsPath} from '../lib/confins'
 import {Page} from './shared'
 
-export function ConfinsEntry(){
-  return <a className="panel" href={confinsPath} style={{display:'flex',gap:18,alignItems:'center',flexWrap:'wrap',background:'linear-gradient(115deg,#101e32,#372030)',color:'#ffebc4',marginBlock:18}}>
-    <span style={{display:'flex',paddingLeft:14}}>{[4,3,2].map(i=><img key={i} alt="" loading="lazy" src={figures[i].portrait} width="66" height="88" style={{marginLeft:-14,border:'1px solid #c2995e',borderRadius:5}}/>)}</span>
-    <span style={{flex:'1 1 190px'}}><strong style={{fontSize:'1.35rem'}}>Les figures des Confins</strong><br/>Douze capitaines, leurs bâtiments et les histoires que l’on raconte aux escales. <u>Feuilleter</u></span>
-  </a>
-}
+import { ReturnReadings } from './world-supplements'
 
 export function Confins({slug}:{slug?:string}){
   if(!slug)return <Page title="Les figures des Confins" kicker="Grande Bibliothèque impériale · Les Livres du Monde"
     intro="Sur les quais, on reconnaît un corsaire à son pavillon. Dans les salons, mieux vaut connaître son visage.">
-    <nav className="actions"><a href="/bibliotheque/mondes">Retour aux Livres du Monde</a></nav>
+    <ReturnReadings/>
     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,235px),1fr))',gap:20}}>
       {figures.map(c=><a key={c.id} href={c.href} style={{position:'relative',display:'block',overflow:'hidden',borderRadius:12,border:'1px solid #ad8b59',background:c.color}}>
         <img alt="" src={c.portrait} loading="lazy" style={{width:'100%',display:'block',aspectRatio:'3/4',objectFit:'cover'}}/>
@@ -27,7 +22,7 @@ export function Confins({slug}:{slug?:string}){
   if(i<0)notFound()
   const c=figures[i],previous=figures[(i+figures.length-1)%figures.length],next=figures[(i+1)%figures.length]
   return <Page title={c.captain} kicker={'Les figures des Confins · '+c.epithet}>
-    <nav className="actions"><a href={confinsPath}>Les douze portraits</a><a href="/bibliotheque/mondes">Livres du Monde</a></nav>
+    <nav className="actions"><a href={confinsPath}>Les douze portraits</a></nav><ReturnReadings/>
     <article className="panel" style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'clamp(16px,4vw,48px)',borderTop:'4px solid '+c.color}}>
       <img src={c.portrait} alt={'Portrait de '+c.captain} style={{width:'100%',minWidth:0,flex:'1 1 260px',maxWidth:420,margin:'auto',aspectRatio:'3/4',objectFit:'cover',borderRadius:8}}/>
       <div style={{flex:'1.4 1 310px',lineHeight:1.75}}>

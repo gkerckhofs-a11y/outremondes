@@ -1,3 +1,4 @@
+import {claimActivation} from './activation'
 import {welcomeMail} from './welcome-prelaunch'
 import { opening } from './prelaunch'
 import { launchEnabled } from './feudal-v54'
@@ -237,7 +238,9 @@ export async function openSession(
   await db.query("UPDATE accounts SET resume='/accueil' WHERE id=$1", [account.id])
   const waiting = await one(db,`SELECT 1 FROM invitations i WHERE i.email=$1 AND i.canonical_role IS NOT NULL
     AND NOT i.revoked AND i.used_by IS NULL AND i.expires>now() AND NOT EXISTS(SELECT FROM people WHERE account=$2)`,[account.email,account.id])
-  const dest = waiting ? '/accueil' : safePath(next && next !== '/accueil' ? next : account.resume)
+  const requested=safePath(next && next !== '/accueil' ? next : account.resume)
+  const activation=waiting||elevated&&requested.startsWith('/regie')?null:await claimActivation(db,account.id,await launchEnabled(db))
+  const dest = waiting ? '/accueil' : activation ?? requested
   return { raw, dest: await accountLegalStatus(db,account.id)==='admis' ? dest :
     legalDesk+'?suite='+encodeURIComponent(dest) }
 }

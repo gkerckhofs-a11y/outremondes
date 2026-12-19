@@ -1,4 +1,8 @@
-import type { CSSProperties } from 'react'
+import { InstitutionLife } from './institution-life'
+import { institutionArt } from '../lib/institution-art'
+import { Register } from './institution-register'
+import { Institution, institutions } from './institutions'
+import {CrestLink,InstitutionCard} from './institution-arms'
 import { notFound } from 'next/navigation'
 import { books } from '../lib/catalogue'
 import { societies } from '../lib/court'
@@ -11,11 +15,7 @@ export function SocietyDirectory({ guilds }: { guilds: boolean }) {
       <h2>{guilds ? 'Les grandes guildes' : 'Les ordres de chevalerie'}</h2>
       <div className="salon-cards">
         {Object.entries(societies).filter(([, s]) => s.guild === guilds).map(([id, s]) => (
-          <a key={id} href={'/institutions/' + id} className="salon-card"
-            style={{ '--cloth': s.room.field, '--trim': s.room.trim } as CSSProperties}>
-            <img src={s.room.art} alt="" loading="lazy" />
-            <strong>{s.name}</strong><span aria-hidden="true">→</span>
-          </a>
+          <InstitutionCard key={id} id={id} field={s.room.field} trim={s.room.trim}/>
         ))}
       </div>
     </section>
@@ -23,6 +23,8 @@ export function SocietyDirectory({ guilds }: { guilds: boolean }) {
 }
 
 export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
+  if(id.startsWith('registre-'))return <Register id={id.slice(9)} a={a}/>
+  if (Object.hasOwn(institutions,id)) return <Institution id={id as keyof typeof institutions} a={a}/>
   if (!Object.hasOwn(societies, id)) notFound()
   const s = societies[id]
   const book = (await books()).find(b => b.slug === s.book)!
@@ -37,11 +39,12 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
     WHERE v.account=$1 AND v.seat=$2 AND p.constituency='guildes' AND t.kind='loi'
       AND t.state='vote' AND p.result IS NULL AND p.closes_at>now() ORDER BY p.closes_at,t.title`, [a.id, id]) : []
   return (
-    <Page title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={s.room} intro={'« ' + s.motto + ' »'}>
+    <Page badge={<CrestLink id={id}/>} title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={{...s.room,art:institutionArt(id)}} intro={'« ' + s.motto + ' »'}>
       <nav className="reader-crumb" aria-label="Retour aux institutions">
         <a href="/institutions">← Imperium</a>
         <a href={'/institutions#' + (s.guild ? 'guildes' : 'ordres')}>{s.guild ? 'Toutes les guildes' : 'Tous les ordres'}</a>
       </nav>
+      {id==='sciences' && <nav className="actions"><a href="/institutions/medecine">Collège impérial de médecine</a></nav>}
       <div className="cols">
         <Panel title={s.guild ? 'La guilde et ses métiers' : 'La vie du chapitre'}>
           <p>{book.body[s.chapter + 1][1].split('Devise :')[0].trim()}</p>
@@ -65,6 +68,7 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
           <a className="button" href={url + s.chapter}>Lire le chapitre de l’ordre</a>
         </Panel>}
       </div>
+    <InstitutionLife id={id} a={a}/>
     </Page>
   )
 }

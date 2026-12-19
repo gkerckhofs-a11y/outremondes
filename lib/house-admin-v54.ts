@@ -1,3 +1,4 @@
+import {sheetStatus,reminderTitle} from './activation'
 import { reservedHonour } from './honours-rules'
 import { setOpening } from './prelaunch'
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
@@ -39,11 +40,19 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
   }
   const target=field(f,'compte',90)
   requireThat(/^[a-f0-9-]{36}$/i.test(target),'compte','Compte invalide.')
-  const p=await one(db,`SELECT p.id,p.state,s.state seat_state,t.person IS NOT NULL leader
+  const p=await one(db,`SELECT p.id,p.state,p.sheet,s.state seat_state,t.person IS NOT NULL leader
     FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
     JOIN accounts u ON u.id=s.account LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL
     WHERE s.house=$1 AND s.account=$2 AND u.kind<>'npc'`,[home,target])
   requireThat(p,'personnage','Ce joueur ne fait pas partie de votre Maison.')
+  if(f.operation==='rappel-activation'){
+    const status=sheetStatus({state:p.state,sheet:p.sheet},await launchEnabled(db))
+    requireThat(p.seat_state==='préparatoire'&&status.remind,'personnage','Aucune action n’est attendue de ce joueur.')
+    const h=await one(db,'SELECT name FROM houses WHERE id=$1',[home])
+    await notify(db,target,reminderTitle+' · '+h?.name+' vous invite à compléter et valider votre fiche dans Mon personnage.')
+    await audit(db,a.id,'v54.rappel-activation',home,p.id)
+    return
+  }
   if(f.operation==='mandat') {
     requireThat(p.state==='actif'&&p.seat_state==='actif','personnage','Le mandat demande un membre actif.')
     const role=field(f,'role',40), mode=field(f,'choix',20)

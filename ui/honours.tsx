@@ -83,17 +83,36 @@ export async function Chancery({a,staff=false}:{a:Actor;staff?:boolean}){
   </Panel>
 }
 
+const signedBook=(db:ReturnType<typeof pool>)=>rows(db,`SELECT d.id,d.decoration,d.grade,d.signed_at,d.sovereign_name,d.citation,d.recipient_name,p.nom name
+      FROM imperial_honours d JOIN (${publicPeople}) p ON p.id=d.person WHERE d.status='signed' ORDER BY d.signed_at DESC`)
+
+function Catalogue(){
+  return <div style={grid}>{orders.map((o,i)=><div key={i}><Insignia order={i}/><p>{o[1]}</p>{uniqueOrder(i)&&<small>Distinction unique</small>}</div>)}</div>
+}
+
+export async function HonourRegister({active}:{active:boolean}){
+  const book=active?await signedBook(pool()):[]
+  return <>
+    <Panel title="Livre d’Or" id="livre-or">
+      {active?<><p><a href={back}>Mes honneurs et propositions de distinction</a></p>
+        {book.length?book.map(d=><Decree key={d.id} d={d}/>):<p>Aucun décret signé sur les fiches publiques.</p>}
+      </>:<p>Le registre des décrets est réservé aux membres actifs.</p>}
+    </Panel>
+    <Panel title="Les distinctions impériales" id="insignes"><Catalogue/></Panel>
+  </>
+}
+
 export async function Honours({a,person,name}:{a:Actor;person:string;name:string}){
   const db=pool()
   const [mine,relief,people,book,sent]=await Promise.all([
     rows(db,`SELECT DISTINCT ON (decoration) * FROM imperial_honours WHERE person=$1 AND status='signed' ORDER BY decoration,grade DESC`,[person]),
     rows(db,'SELECT cycle FROM relief_medals WHERE person=$1 ORDER BY cycle DESC',[person]),
     rows(db,candidatesSql+' AND m.account<>$1 ORDER BY m.name',[a.id]),
-    rows(db,`SELECT d.id,d.decoration,d.grade,d.signed_at,d.sovereign_name,d.citation,d.recipient_name,p.nom name
-      FROM imperial_honours d JOIN (${publicPeople}) p ON p.id=d.person WHERE d.status='signed' ORDER BY d.signed_at DESC`),
+    signedBook(db),
     rows(db,`SELECT d.id,d.decoration,d.status,p.sheet->>'nom' name FROM imperial_honours d JOIN people p ON p.id=d.person WHERE d.proposer=$1 ORDER BY d.created_at DESC`,[person])
   ])
   return <><Panel title="Mes honneurs" id="honneurs">
+    <a href="/institutions/honneurs">Grande Chancellerie des Honneurs</a>
     <p>{mine.filter(d=>d.slot).length} / 3 insignes portés sur votre fiche publique.</p>
     {!mine.length&&<p>Vous n’avez reçu aucun décret impérial.</p>}
     <div style={grid}>{mine.map(d=><div key={d.id}><Insignia order={d.decoration} grade={d.grade}/>
@@ -103,7 +122,7 @@ export async function Honours({a,person,name}:{a:Actor;person:string;name:string
     {!!relief.length&&<p>Citations du Secours impérial sans Aura · cycles {relief.map(d=>d.cycle).join(', ')}. Elles peuvent appuyer une candidature à l’Étoile.</p>}
     <details><summary>Les quinze distinctions impériales</summary>
       <p>Bronze, argent et or rapportent respectivement 3, 5 et 8 points d’Aura au total. Chaque promotion exige un fait nouveau. Les distinctions uniques sont honorifiques.</p>
-      <div style={grid}>{orders.map((o,i)=><div key={i}><Insignia order={i}/><p>{o[1]}</p>{uniqueOrder(i)&&<small>Distinction unique</small>}</div>)}</div>
+      <Catalogue/>
     </details>
     <details><summary>Proposer un personnage à la Chancellerie</summary>
       <Form action="honneurs" back={back}>

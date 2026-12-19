@@ -1,3 +1,5 @@
+import {ActivationCard} from './activation'
+import {welcomeTitle,reminderTitle,finalPath,editableSheet} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
 import { RecruitmentCasting } from './casting-reservations'
 import { businessEnabled,businessPath } from '../lib/comptoirs-business-rules'
@@ -62,7 +64,8 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
           {n.length ? (
             n.map((x) => (
               <div className="article" key={x.id}>
-                <p>{x.body}</p>
+                <p>{x.body.startsWith(welcomeTitle)?<><strong>{welcomeTitle}</strong><br/>{x.body.slice(welcomeTitle.length)}</>:x.body}</p>
+                {p?.house&&editableSheet(p.state)&&(x.body.startsWith(welcomeTitle)||x.body.startsWith(reminderTitle))&&<p><LinkBtn href={finalPath(p.sheet)}>Finaliser mon personnage</LinkBtn></p>}
                 {x.body.startsWith('Premiers pas à la tête de votre Maison ·') && <p><a className="button" href="/jeu/ma-maison#guide-baron">Ouvrir le guide du baron et de la baronne</a></p>}
                 {x.dossier && <a href={'/jeu/politique?vue=conseil&dossier='+x.dossier}>Consulter le dossier du Conseil</a>}
                 {x.body==='Une missive vous attend dans les Correspondances.' && <p><a href="/jeu/correspondances">Ouvrir les missives reçues</a></p>}
@@ -102,6 +105,7 @@ export async function Terminal({ a, section, personal }: { a: Actor; section?: s
   if (p?.state !== 'actif')
     return (
       <Page title={await auraEnabled(db) ? 'Votre Nexus' : 'Votre terminal'}>
+        <ActivationCard a={a}/>
         <Panel>
           <p>{await auraEnabled(db) ? 'Le Nexus' : 'Le terminal'} s’ouvre à l’activation de votre personnage.</p>
           <LinkBtn href="/accueil">Reprendre mon parcours</LinkBtn>

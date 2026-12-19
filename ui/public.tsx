@@ -31,8 +31,10 @@ import {
 } from '../lib/rulebook'
 import { Glossary } from './glossary'
 import { findBookPassages } from '../lib/library-search'
-import {Codex,CodexLink} from './medical-codex'
-import {Confins,ConfinsEntry} from './confins'
+import {Supplements} from './world-supplements'
+import {searchMedicine} from '../lib/medical-readings'
+import {Codex} from './medical-codex'
+import {Confins} from './confins'
 import {searchConfins} from '../lib/confins'
 import { BookBody } from './book-body'
 import { relatedReadings } from '../lib/related-readings'
@@ -366,7 +368,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
       <p>Vous êtes libre si vous remportez la vente, si votre Maison l’emporte ou si personne ne se porte acquéreur. Une autre Maison peut vous garder en geôle jusqu’à 72 heures supplémentaires. Elle peut vous libérer à tout moment. Les Conseils peuvent négocier une rançon privée ou un échange de prisonniers sans repousser l’échéance.</p>
       <h2>Expédier des marchandises</h2>
       <p>Le fret exposé part de 10 % de risque naturel. Les conflits aux deux extrémités, les patrouilles et les lettres visant le fret peuvent le modifier. La protection limite aussi la perte en cas de pillage, de 40 à 80 % en économique et de 5 à 20 % en blindé, avant arrondi. Une prise coûte au moins une unité. Sur un lot de plusieurs unités, il en reste toujours au moins une.</p>
-      <a href="/bibliotheque/confins">Reconnaître les douze pavillons</a> · <a href="/regles">Revenir aux règles</a>
+      <a href="/bibliotheque/confins">Reconnaître les douze pavillons</a> · <a href="/bibliotheque/monde-1/p176">Les pirates, enfants de la route</a> · <a href="/regles">Revenir aux règles</a>
     </article>
   </Page>
   if(path.length===2&&path[0]==='bibliotheque'&&path[1]==='medecine'){
@@ -673,7 +675,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     // les lignages, les articles, les Complaintes ou les dossiers du Nexus.
     if (filter !== 'mondes' || global) notFound()
     const world = list.filter(b=>b.category==='monde')
-    const results = term ? [...searchConfins(term),...findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString())] : []
+    const results = term ? [...searchConfins(term),...searchMedicine(term),...findBookPassages(world,term,'?'+new URLSearchParams({q:term,rayon:'mondes'}).toString())] : []
     return <Page title="Les Livres du Monde" cover={collectionCover('mondes')} kicker="Grande Bibliothèque impériale"
       intro="Explorez l’histoire, les peuples, les institutions et les croyances d’Outreciel.">
       <LibraryShelf catalogue entries={collectionEntries('mondes',term,true)} title="Collections et outils">
@@ -684,7 +686,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
         {term ? <>
           <p role="status">{results.length ? results.length+' résultat'+(results.length===1?'':'s') : 'Aucun résultat'} pour « {term} ». <a href="/bibliotheque/mondes">Effacer la recherche</a></p>
           <Listing items={results}/>
-        </> : <><ImperialArms/><ConfinsEntry/><CodexLink/><IllustratedWorldBooks books={world}/></>}
+        </> : <><ImperialArms/><Supplements/><IllustratedWorldBooks books={world}/></>}
       </LibraryShelf>
     </Page>
   }
@@ -692,7 +694,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     <input type="search" name="q" maxLength={120} required aria-label="Rechercher dans Outreciel" placeholder="Personnage, Maison, planète, règle…"/><button className="button">Rechercher</button></form></Page>
   const world = list.filter((b) => b.category === 'monde')
   const worldItems = term
-    ? [...searchConfins(term),...findBookPassages(world, term, context)]
+    ? [...searchConfins(term),...searchMedicine(term),...findBookPassages(world, term, context)]
     : world.map((b) => ({ href: '/bibliotheque/' + b.slug, title: b.title }))
   const guideItems = !filter && term ? findBookPassages(guides, term, context) : []
   const numberQuery = !filter && /^(?:r[eè]gle\s*|n[°º]\s*)?(\d+)$/iu.exec(term)
@@ -809,7 +811,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               {items.length ? (
                 <>
                   {k === 'mondes' && filter === 'mondes' && !term ? (
-                    <><ConfinsEntry/><CodexLink/><IllustratedWorldBooks books={world} /></>
+                    <><Supplements/><IllustratedWorldBooks books={world} /></>
                   ) : !term && !global && (k === 'articles' || k === 'complaintes') ? (
                     <EditorialListing items={items.map(item=>{
                       const work=works.find(w=>item.href.split('?')[0]==='/bibliotheque/articles/'+w.id)

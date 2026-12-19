@@ -162,7 +162,7 @@ export function LinkBtn({
   )
 }
 export function Page({
-  title, kicker, intro, room, cover, children, hideBanner = false,
+  title, kicker, intro, room, cover, children, hideBanner = false, badge,
 }: {
   title: string
   kicker?: string
@@ -170,6 +170,7 @@ export function Page({
   room?: Room
   cover?: EditorialArt
   children?: ReactNode
+  badge?: ReactNode
   /** A section navigation already supplies the visible banner. Keep the semantic H1. */
   hideBanner?: boolean
 }) {
@@ -180,6 +181,7 @@ export function Page({
         {room?.art && <img className="salon-art" src={room.art} alt="" decoding="async" />}
         {room?.arms && <div className="salon-arms"><Emblem {...room.arms} large /></div>}
         <div className="page-heading">
+          {badge}
           {kicker && <p className="eyebrow">{kicker}</p>}
           <h1>{title}</h1>
           {intro && <p className="intro">{intro}</p>}

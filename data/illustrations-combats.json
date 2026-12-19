@@ -3,8 +3,8 @@
     "file": "conseil-de-guerre",
     "caption": "Au conseil de guerre, la carte réunit les officiers de la Maison.",
     "alt": "Un officier, les deux mains sur une carte lumineuse, écoute les personnes assises autour de la table.",
-    "width": 484,
-    "height": 316,
+    "width": 1552,
+    "height": 1013,
     "passages": [
       "Règle 64. Le conseil de guerre"
     ]
@@ -13,8 +13,8 @@
     "file": "duel-devant-temoins",
     "caption": "Les deux champions se font face devant témoins.",
     "alt": "Deux adversaires croisent leurs lames dans une galerie ouverte sur la cité. Des témoins se tiennent entre les colonnes.",
-    "width": 839,
-    "height": 316,
+    "width": 2043,
+    "height": 770,
     "passages": [
       "monde-4/Le défi de la lame",
       "monde-9/Le défi d’honneur",
@@ -26,8 +26,8 @@
     "file": "chevaliere-au-heaume",
     "caption": "Une chevalière en tenue de cérémonie.",
     "alt": "Une chevalière en cuirasse argentée tient son heaume sous le bras, devant une bannière bleue.",
-    "width": 343,
-    "height": 316,
+    "width": 1307,
+    "height": 1203,
     "passages": [
       "Règle 26. La chevalerie"
     ]
@@ -36,8 +36,8 @@
     "file": "legion-en-marche",
     "caption": "Une colonne de légionnaires en marche sous ses bannières.",
     "alt": "Les rangs de soldats suivent une route qui longe les fortifications. Des porte-étendards marchent à leur tête.",
-    "width": 866,
-    "height": 331,
+    "width": 2027,
+    "height": 776,
     "passages": [
       "Règle 63. Les groupes de forces",
       "monde-5/Les frontières de la guerre"
@@ -47,8 +47,8 @@
     "file": "alliance-des-lignages",
     "caption": "Deux nobles sur les terrasses de la cité.",
     "alt": "Un couple en tenue d’apparat regarde vers la cité et son grand anneau orbital.",
-    "width": 802,
-    "height": 331,
+    "width": 1952,
+    "height": 806,
     "passages": [
       "monde-2/Les alliances de sang"
     ]

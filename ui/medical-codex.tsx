@@ -1,17 +1,19 @@
 import {RemedyArt} from './remedy-art'
 import {codex,publicCodex} from '../lib/medical-codex'
 import {Page} from './shared'
-export function CodexLink(){
-  return <a className="panel" style={{display:'block'}} href="/bibliotheque/medecine">Collège impérial de médecine · Consulter le Codex médical</a>
-}
+import { ReturnReadings } from './world-supplements'
+import { notices,observations } from '../lib/medical-readings'
 function Art({name,alt}:{name:string;alt:string}){
   return <img src={'/art/medecine/'+name+'.webp'} alt={alt} style={{width:'100%',display:'block',borderRadius:10,marginBlock:16}}/>
 }
 export function Codex({query,doctor}:{query:string;doctor:boolean}){
-  const needle=query.trim().toLocaleLowerCase('fr').slice(0,80)
-  const list=publicCodex().filter(c=>Object.values(c).join(' ').toLocaleLowerCase('fr').includes(needle))
+  const list=notices(query.slice(0,80))
   return <Page title="Codex médical" kicker="Guilde des Sciences · Collège impérial de médecine">
+    <ReturnReadings medical/>
     <article className="panel">
+      <p><strong>{doctor?'Édition des médecins':'Édition publique'}</strong> · {publicCodex().length} affections de fiction. Chaque notice propose un signe, une scène facultative et une question de consultation.</p>
+      <p>Le Collège rassemble les récits des escales et vérifie les relevés des médecins. En cas d’épidémie, consultez le bulletin du monde avant de voyager. Les convois de secours peuvent réunir des médecins volontaires et une escorte.</p>
+      <p>{doctor?'Votre métier vous donne accès aux durées de jeu, aux remèdes et à leurs composants dans chaque notice.':'Les durées de jeu, les remèdes et leurs composants sont réservés aux personnages exerçant le métier de médecin. L’inscription au Collège ne suffit pas.'}</p>
       <Art name="college" alt="Les médecins réunis sous la verrière du Collège"/>
       <h2>Le serment du Collège</h2>
       <blockquote>Au seuil de mon cabinet, je laisserai les querelles des Maisons. Je garderai le secret des confidences et partagerai le savoir qui peut sauver un monde.</blockquote>
@@ -27,7 +29,18 @@ export function Codex({query,doctor}:{query:string;doctor:boolean}){
       </form>
       <p>{list.length} / {publicCodex().length} notices</p>
       {!list.length&&<p>Aucune notice. Essayez « Glaces » ou « reflet ».</p>}
-      {list.map(c=><details className="record" key={c.label}><summary>{c.label} · {c.climate}</summary><p>{c.category} · {c.symptom}</p></details>)}
+      {list.map(c=>{
+        const [scene,question]=observations[c.label]
+        const file=doctor?codex.find(x=>x.label===c.label):undefined
+        return <details className="record" key={c.label} open={list.length===1}>
+          <summary>{c.label} · {c.climate} · {c.category}</summary>
+          <p><strong>Signe rapporté</strong> · {c.symptom}</p>
+          <p><strong>Scène proposée</strong> · {scene}</p>
+          <blockquote>{question}</blockquote>
+          {file&&<div><h3>Note du médecin</h3><p>Intensité {file.severity} · {file.duration} h de jeu</p>
+            <p>{file.remedy}</p><p>{file.adjustment}</p></div>}
+        </details>
+      })}
     </section>
     <section className="panel" id="officine">
       <Art name="officine" alt="Les flacons et les spécimens de la pharmacie impériale"/>
