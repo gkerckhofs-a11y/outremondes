@@ -1,3 +1,4 @@
+import {HouseBoard} from './house-board'
 import type { CSSProperties } from 'react'
 import { one, rows, pool, type Actor } from '../lib/db'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
@@ -58,6 +59,7 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
     <Panel title="La vie de la Maison"><h3>Dossiers du Conseil</h3>{cases.length?<ul className="palace-task-list">{cases.map(d=><li key={d.id}><a href={'/jeu/politique?vue=conseil&salon=ordre&dossier='+d.id}>{d.title}</a><small>{d.state} · version {d.version}</small></li>)}</ul>:<Empty>Aucun dossier actif au registre.</Empty>}<a href={councilHref('ordre')}>Ouvrir l’ordre du jour →</a></Panel>
   </div>
   <section className="palace-rooms-index"><h2>Les espaces du palais</h2><div className="palace-room-grid">{palaceTabs.map(([id,label])=><a key={id} href={palaceHref(id)}><span className="palace-room-symbol" aria-hidden="true">{symbols[id]}</span><div><strong>{label}</strong><p>{palaceDescriptions[id]}</p></div><span aria-hidden="true">→</span></a>)}</div></section>
+  <HouseBoard a={a} home={h.id}/>
   <HouseCareerPanel a={a}/>
  </Page>
 }

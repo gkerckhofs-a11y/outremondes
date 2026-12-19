@@ -147,6 +147,7 @@ const individualMigrations = {
   '179-institutions.sql': ['institution_admins','institution_members'],
   '180-activation.sql': ['activation_due'],
   '181-vie-institutions.sql': ['institution_requests','institution_records'],
+  '182-vie-maison.sql': ['house_board'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],
