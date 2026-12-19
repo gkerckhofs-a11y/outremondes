@@ -1,3 +1,4 @@
+import {welcomeApplicant} from './activation'
 import { opening } from './prelaunch'
 import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, localMandates } from './feudal-v54'
 import { requireNoCanonicalReservation } from './casting-reservations'
@@ -245,6 +246,7 @@ export async function application(db: Db, a: Actor, f: Fields) {
         'Cette offre ne peut plus être confirmée.',
       )
       await takeSeat(db, a.id, h.id)
+      await welcomeApplicant(db,a.id,h)
       await db.query("UPDATE applications SET state='acceptée' WHERE id=$1", [app.id])
     } else {
       requireThat(
@@ -284,7 +286,7 @@ export async function application(db: Db, a: Actor, f: Fields) {
         AND (state IN ('envoyée','précision') OR (state='proposée' AND expires>now())) RETURNING id`,[app.id,reason])
       requireThat(h.open && accepted,'transition','Cette candidature n’est plus disponible.')
       await takeSeat(db,app.account,h.id)
-      await notify(db,app.account,`Bienvenue chez ${h.name} ! Votre candidature est acceptée. Retrouvez votre fiche dans Mon personnage. ${reason}`)
+      await welcomeApplicant(db,app.account,h,reason)
       await audit(db,a.id,'candidature.acceptée',app.id)
       return
     }

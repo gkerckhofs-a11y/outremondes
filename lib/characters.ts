@@ -1,3 +1,4 @@
+import {circles} from './activation'
 import { houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from './feudal-v54'
 import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
@@ -31,7 +32,7 @@ export const banRoles = [
   'Champion',
   'Non-combattant',
 ]
-export const circles = ['Régie', 'Maison', 'Public RP', 'Organisation ciblée']
+export {circles} from './activation'
 // Les anciennes fiches conservent leur valeur de diffusion dans le registre.
 export const circleLabel = (value: string) => value === 'Public RP' ? 'Public' : value
 export const beliefs = [

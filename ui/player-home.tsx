@@ -1,3 +1,4 @@
+import {ActivationCard} from './activation'
 import {nexusSituation} from './nexus-situation'
 import { healthDesk } from '../lib/fictional-health'
 import { myCaptivity } from '../lib/ransoms'
@@ -49,6 +50,10 @@ function Schedule({ items, empty }: { items: DailyItem[]; empty: string }) {
 export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> }) {
   const db = pool(),
     p = await member(db, a.id)
+  if (!p && q.vue==='guide'){
+    const priority=await ActivationCard({a,guide:true})
+    if(priority)return <Page title="Que puis-je faire ?" kicker="Le Précepteur">{priority}</Page>
+  }
   if (!p) redirect('/accueil')
   const pilot = await economyTest(db)
   if(q.vue==='guide'){

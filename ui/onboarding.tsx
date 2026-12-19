@@ -1,3 +1,5 @@
+import {ActivationCard,FinishSheet} from './activation'
+import {missingFields} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
 import { opening } from '../lib/prelaunch'
 import { launchMode } from '../lib/feudal-v54'
@@ -68,12 +70,13 @@ export async function Dashboard({ a }: { a: Actor }) {
       title="Votre entrée dans l’Imperium"
       kicker={room ? 'Maison ' + room.name : 'Premiers pas'}
     >
+      {s&&<ActivationCard a={a}/>}
       <a href="/jeu/casting">Les dynasties et mes candidatures</a>
       {!s&&p?.state==='actif'&&<Panel title="Personnage sans Maison"><p>Votre identité et votre patrimoine restent conservés. Choisissez une nouvelle Maison ou consultez votre personnage.</p><LinkBtn href="/personnage">Mon personnage</LinkBtn></Panel>}
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
-            Votre place est confirmée. Fiche de personnage · <b>{p?.state || 'à préparer'}</b>.
+            Votre place est confirmée.
           </p>
           <div className="actions">
             <LinkBtn href="/personnage">Ouvrir ma fiche</LinkBtn>
@@ -745,15 +748,18 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               ? 'Votre personnage rejoindra sa Maison dès qu’elle sera reconnue.'
               : 'La régie examine la version soumise.'}
           </p>
-          {p.state==='soumis'&&await launchMode(db)!=='legacy'&&<Form action="fiche-reprendre-v54" back="/personnage"><Btn>Valider automatiquement ma fiche</Btn></Form>}
+          {p.state==='soumis'&&await launchMode(db)!=='legacy'&&<Form action="fiche-reprendre-v54" back="/personnage"><Btn>Valider définitivement mon personnage</Btn></Form>}
           <a href="/accueil">Retrouver mon parcours</a>
         </Panel>
         <PrivateNobility person={p.id} home={p.house} edit />
         <FamilyForms a={a} p={p} />
       </Page>
     )
+  const home=await one(db,`SELECT h.name,h.state,EXISTS(SELECT FROM applications x WHERE x.house=h.id AND x.account=$1 AND x.state='acceptée') accepted FROM houses h WHERE h.id=$2`,[a.id,p.house])
+  const modern=await launchMode(db)!=='legacy'
   return (
     <Page title="Créer mon personnage" kicker={'Étape ' + step + ' sur 4'}>
+      <FinishSheet sheet={sh} house={home?.accepted?home.name:undefined} modern={modern} recognized={publicStates.includes(home?.state)} step={step}/>
       <nav className="subnav">
         {labels.map((l, i) => (
           <a
@@ -766,7 +772,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
         ))}
       </nav>
       <div className="narrow">
-        <Panel title={labels[step - 1]}>
+        <Panel title={labels[step - 1]} id="etape-fiche">
           {p.review && <p className="notice">{p.review}</p>}
           <Form
             action="fiche"
@@ -915,7 +921,8 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               {step < 4 ? (
                 <Btn choice="suivant">Enregistrer et continuer</Btn>
               ) : (
-                <Btn choice="soumettre">{await launchMode(db)==='legacy'?'Soumettre à la régie':'Valider mon personnage'}</Btn>
+                missingFields(sh).length?<a className="button" href={'/personnage?etape='+missingFields(sh)[0].step}>Compléter les champs manquants</a>:
+                <Btn choice="soumettre">{modern?'Valider définitivement mon personnage':'Soumettre à la régie'}</Btn>
               )}
               <Btn quiet choice="enregistrer">
                 Enregistrer le brouillon

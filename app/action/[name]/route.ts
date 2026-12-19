@@ -1,3 +1,4 @@
+import {confirmation} from '../../../lib/activation'
 import { registerAction } from '../../../lib/institution-register'
 import { honoursAction } from '../../../lib/honours'
 import { guardCaptivity } from '../../../lib/ransoms'
@@ -340,8 +341,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             }
             case 'regie-v54': await launchAction(db,a,f); break
-            case 'maison-v54': await houseAdminAction(db,a,f); break
-            case 'fiche-reprendre-v54': await resumePendingSheet(db,a); dest='/personnage'; break
+            case 'maison-v54':
+              await houseAdminAction(db,a,f)
+              if(f.operation==='rappel-activation')msg='Rappel envoyé dans les notifications du joueur.'
+              break
+            case 'fiche-reprendre-v54':
+              await resumePendingSheet(db,a)
+              dest='/personnage'
+              msg=await confirmation(db,a.id)
+              break
             case 'oracle-missive':
               dest = await sendOracleMissive(db,a,f)
               msg = 'Verset transmis par missive.'
@@ -706,6 +714,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'fiche':
               await saveSheet(db, a, f)
+              if(f.choix==='soumettre'){
+                dest='/personnage'
+                msg=await confirmation(db,a.id)
+                break
+              }
+              if(f.étape)msg='Brouillon enregistré. Vous pourrez reprendre cette fiche à tout moment.'
               dest = f.étape ?
                 '/personnage?etape=' + Math.max(1, Math.min(4, (Number(f.étape) || 1) + (f.choix === 'suivant' ? 1 : 0))) :
                 back.startsWith('/personnage?etape=') ? back : characterHref('identite','modifier')

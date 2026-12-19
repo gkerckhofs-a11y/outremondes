@@ -1,3 +1,4 @@
+import {sheetStatus} from '../lib/activation'
 import { opening } from '../lib/prelaunch'
 import { pool, rows, one, type Actor } from '../lib/db'
 import { foundingHouses, houseAdministrator, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
@@ -48,7 +49,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
   const back=administrationHref(section)
   const modern=await launchMode(db)!=='legacy'
   const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
-  const members=await rows(db,`SELECT p.id,p.account,p.state,p.published,p.sheet->>'nom' name,p.profession,a.alias,
+  const members=await rows(db,`SELECT p.id,p.account,p.state,p.published,p.sheet,p.sheet->>'nom' name,p.profession,a.alias,
     ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=$1 ORDER BY m.role) roles,
     ARRAY(SELECT n.label FROM house_honours_v54 n WHERE n.house=$1 AND n.person=p.id ORDER BY n.label) honours,
     t.person IS NOT NULL leader FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
@@ -72,8 +73,10 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
   </Panel>}
   {section==='mandats'&&<Panel title="Membres, mandats et distinctions"><p>Les mandats donnent des droits de gestion. Les distinctions sont honorifiques et ne confèrent pas automatiquement de nouvelles permissions.</p>
     {!members.length&&<Empty>Aucun membre.</Empty>}
-    {members.map(p=><details className="record palace-member-dossier" key={p.id}><summary>{p.name||p.alias} · {p.state}{p.leader?' · Seigneur':''}</summary>
-      {p.state==='actif' ? (p.published&&h.listed?<p><a href={'/personnages/'+p.id}>Voir la fiche publique</a></p>:<p>Fiche non publiée.</p>):<p>Rattachement enregistré. Les mandats seront disponibles après activation du personnage.</p>}
+    {members.map(p=>{const status=sheetStatus({state:p.state,sheet:p.sheet},modern);return <details className="record palace-member-dossier" key={p.id}><summary>{p.name||p.alias} · {status.title}{p.leader?' · Seigneur':''}</summary>
+      {p.state==='actif' ? (p.published&&h.listed?<p><a href={'/personnages/'+p.id}>Voir la fiche publique</a></p>:<p>Fiche non publiée.</p>):null}
+      <p>{status.hint}</p>
+      {status.remind&&<Form action="maison-v54" back={back} values={{operation:'rappel-activation',maison:h.id,compte:p.account}}><Btn>Envoyer un rappel</Btn></Form>}
       <p>{p.roles.map((r:string)=>labels[r]??r).join(' · ')||'Aucun mandat'}{p.honours.length>0?' · '+p.honours.join(' · '):''}</p>
       {p.state==='actif'&&<><Form action="maison-v54" back={back} values={{operation:'mandat',maison:h.id,compte:p.account}}>
         <Select name="role" label="Mandat" items={localMandates.filter(r=>leader||r!=='hommage').map(r=>[r,labels[r]])} required/>
@@ -84,7 +87,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
         <Input name="motif" label="Motif communiqué au joueur" max={1000} required/>
         <label><input name="confirmer" type="checkbox" value="oui" required/> Exclure ce membre sans supprimer son personnage ni ses biens.</label>
         <Btn quiet>Exclure de la Maison</Btn></Form></details>}
-    </details>)}
+    </details>})}
   </Panel>}
   {section==='journal'&&<Panel title="Journal des décisions">{journal.length?journal.map((e,i)=><p key={i}>{new Date(e.created_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} · {e.action} · {e.reason}</p>):<Empty>Aucun acte V5.4.</Empty>}</Panel>}
   {section==='preferences'&&<p>Les préférences de l’annuaire et l’ouverture des candidatures restent contrôlées par les autorisations existantes.</p>}</>
