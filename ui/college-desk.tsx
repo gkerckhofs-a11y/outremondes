@@ -1,3 +1,4 @@
+import {Relief} from './relief'
 import {RemedyArt} from './remedy-art'
 import {randomUUID} from 'node:crypto'
 import {pool,one,rows,type Actor} from '../lib/db'
@@ -28,8 +29,9 @@ export async function CollegeDesk({a}:{a:Actor}){
     <p>Un médecin doit prescrire votre dose avant que vous puissiez confirmer le soin. Vous restez libre de vous retirer.</p>
     <a href={comptoirPath+'?boutique=grand-grimoire'}>Acheter au Grand Grimoire</a>
     {!doses.length&&<p>Réserve vide.</p>}
-    {doses.map(x=><p key={x.id}><RemedyArt name={x.cure}/>{x.cure} · {x.source_item?'Préparé en officine':'Acheté pour '+x.paid+' C'} · {x.held?'Réservé':'Disponible'}</p>)}
+    {doses.map(x=><p key={x.id}><RemedyArt name={x.cure}/>{x.cure} · {x.donated?'Don humanitaire':x.source_item?'Préparé en officine':'Acheté pour '+x.paid+' C'} · {x.held?'Réservé':'Disponible'}</p>)}
   </Panel>
+  {active&&<Relief cycle={active.cycle} person={p.id} doses={doses} manage={d?.leader?.id===p.id}/>}
   {doctor&&d&&<Panel title="Collège impérial de médecine">
    <details><summary>Mon officine</summary>
     <p>Une préparation consomme une unité de l’ingrédient indiqué. Les doses sont conservées dans votre réserve.</p>
@@ -68,6 +70,7 @@ export async function CollegeOffice(){
  const reports=await rows(db,`SELECT r.*,p.name doctor_name,f.name FROM college_reports r JOIN people person ON person.id=r.doctor LEFT JOIN pro_players p ON p.id=person.id JOIN fiefs f ON f.id=r.world WHERE r.state='déposé'`)
  const d=active?await council(db,active.cycle):null
  return <>
+ {active&&<Relief cycle={active.cycle} manage/>}
  <details><summary>Le Grand Grimoire · approvisionnement en remèdes</summary>
   <p>Pour suspendre une vente, fixez le stock à zéro. Le tarif suggéré est modifiable.</p>
   {formulas.map(c=>{
