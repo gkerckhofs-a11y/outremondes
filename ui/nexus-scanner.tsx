@@ -4,9 +4,12 @@ import {useEffect,useRef,useState,type ChangeEvent,type FormEvent} from 'react'
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 function destination(raw:string){
   const value=raw.trim()
+  if(/^OC-/i.test(value)&&uuid.test(value.slice(3)))return '/jeu/indice?code='+value.slice(3)
   if(uuid.test(value))return '/personnage?onglet=nexus&cible='+encodeURIComponent(value)
   try {
     const u=new URL(value,location.origin)
+    const code=u.searchParams.get('code')||''
+    if(u.pathname==='/jeu/indice'&&uuid.test(code)&&samePortalOrigin(location.origin,u.origin))return '/jeu/indice?code='+code
     const token=u.searchParams.get('cible')||''
     if(u.pathname==='/personnage'&&uuid.test(token)&&samePortalOrigin(location.origin,u.origin))return '/personnage?onglet=nexus&cible='+encodeURIComponent(token)
     if(u.origin!==location.origin)return null
@@ -80,7 +83,7 @@ export function NexusScanner(){
     <video ref={video} hidden={!running} muted playsInline aria-label="Caméra de lecture QR"/>
     <details className="record"><summary>Photo ou code manuel</summary>
       <label>Photographier le QR code<input type="file" accept="image/*" capture="environment" onChange={photo}/></label>
-      <form className="form" onSubmit={submit}><label>Code du personnage ou lien Outreciel<input value={manual} onChange={e=>setManual(e.target.value)} required autoComplete="off" spellCheck={false}/></label><button className="button">Lire</button></form>
+      <form className="form" onSubmit={submit}><label>Code du personnage, indice ou lien Outreciel<input value={manual} onChange={e=>setManual(e.target.value)} required autoComplete="off" spellCheck={false}/></label><button className="button">Lire</button></form>
     </details>
     <p role="status">{message}</p>
   </section>

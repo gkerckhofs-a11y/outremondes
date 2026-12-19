@@ -1,6 +1,7 @@
 import {addressLetter} from '../../../lib/institution-life'
 import {confirmation} from '../../../lib/activation'
 import { registerAction } from '../../../lib/institution-register'
+import { storyAction } from '../../../lib/destinees'
 import { honoursAction } from '../../../lib/honours'
 import { guardCaptivity } from '../../../lib/ransoms'
 import { markGuide } from '../../../lib/player-guide'
@@ -328,6 +329,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               dest=await registerAction(db,a,f)
               msg=f.choix==='postuler'?'Candidature déposée.':f.choix==='retirer-demande'?'Candidature retirée.':f.choix==='publier'?'Texte publié dans les archives.':'Registre mis à jour.'
               break
+            case 'destinees': {
+              const file=form.get('image')
+              const image=file instanceof File && file.size && ['preparer','corriger'].includes(f.operation)
+                ? (await imageBytes(file,1000)).toString('base64') : undefined
+              dest=await storyAction(db,a,f,image)
+              if(f.operation==='lire')msg='Indice conservé dans votre carnet de recherches.'
+              break
+            }
             case 'honneurs': await honoursAction(db,a,f); break
             case 'regie-empereur': await imperialRegieAction(db,a,f); dest=imperialRegiePath+(f.operation.startsWith('commission-')?'#commissariats':f.operation.includes('dignite')?'#dignitaires':'#ministeres'); break
             case 'regie-six-sceaux': {

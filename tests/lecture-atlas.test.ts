@@ -306,3 +306,23 @@ test('Les vingt portraits historiques sont préservés et les deux nouveaux mét
     assert.ok(thumb.width! <= 176)
   }
 })
+
+test('Livre du Monde · les originaux des illustrations affichées sont en HD et leurs dimensions correspondent au catalogue', async () => {
+  const { default: sharp } = await import('sharp')
+  const { illustrationFor } = await import('../lib/world-book-art')
+  const seen = new Set<string>()
+  for (const book of (await books()).filter(b => b.category === 'monde')) {
+    for (const [kind, heading] of book.body) {
+      if (kind !== 'h') continue
+      const scene = illustrationFor(book.slug + '/' + heading)
+      if (!scene || scene.planet) continue
+      const file = 'public' + (scene.src ?? '/art/fresques/' + scene.file + '.webp')
+      if (seen.has(file)) continue
+      const { width, height } = await sharp(file).metadata()
+      assert.ok(width >= 1024, file)
+      assert.deepEqual([width, height], [scene.width, scene.height], file)
+      seen.add(file)
+    }
+  }
+  assert.ok(seen.size >= 137)
+})

@@ -1,0 +1,315 @@
+.ri-home,
+.ri-dialog,
+.ri-bar {
+  --navy: #162e44;
+  --trim: #c5a36d;
+  --rule: #d8cab1;
+  --warm: #fffdf7;
+  --faint: #526273;
+  color: var(--navy);
+}
+.ri-home {
+  padding: 1.2rem 0 3rem;
+}
+.ri-hero {
+  background:
+    linear-gradient(95deg, #0b2034 3%, #11293ded 34%, #11293d18 96%),
+    url(/art/cour.webp) center 38% / cover;
+  color: #fffbef;
+  border-bottom: 3px solid var(--trim);
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+  border-radius: 8px 8px 0 0;
+}
+.ri-hero small {
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #eed1a1;
+  font-weight: 600;
+}
+.ri-hero h1 {
+  font: 600 clamp(2.4rem, 5vw, 4rem) / 1 var(--serif);
+  color: inherit;
+  margin: 0.5rem 0 1.4rem;
+}
+.ri-hero div,
+.ri-bar,
+.ri-line,
+.ri-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+.ri-hero a,
+.ri-bar > a,
+.ri-bar button,
+.ri-filters a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border-radius: 5px;
+  border: 1px solid #e6d3acaa;
+  background: #11263de8;
+  color: #fffaf0;
+  line-height: 1.2;
+}
+.ri-hero a:first-child,
+.ri-hero a:hover,
+.ri-bar > a:hover,
+.ri-bar button:hover {
+  background: #f1dbb2;
+  color: #132b41;
+  border-color: #f1dbb2;
+}
+.ri-hero a:focus-visible,
+.ri-bar > a:focus-visible,
+.ri-bar > button:focus-visible {
+  outline-color: #fff;
+}
+.ri-today,
+.ri-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.ri-today section,
+.ri-directory section {
+  padding: 1rem 1.25rem;
+  background: var(--warm);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  min-width: 0;
+}
+.ri-today h2,
+.ri-search label,
+.ri-directory h3 {
+  font: 600 1.7rem/1.1 var(--serif);
+  margin: 0 0 0.6rem;
+  color: var(--navy);
+}
+.ri-today p {
+  color: var(--faint);
+  margin: 0.75rem 0;
+}
+.ri-today a,
+.ri-directory a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 43px;
+  line-height: 1.24;
+  padding: 0.5rem 0;
+  color: #253f53;
+  text-decoration: none;
+  border-top: 1px solid #eee6d7;
+  overflow-wrap: anywhere;
+}
+.ri-today a:hover,
+.ri-directory a:hover {
+  color: #783c25;
+  text-decoration: underline;
+}
+.ri-today strong {
+  padding: 0.18rem 0.48rem;
+  background: #f7e6cc;
+  color: #77421e;
+  text-align: center;
+  min-width: 2rem;
+  border-radius: 4px;
+}
+.ri-today small {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #695431;
+}
+.ri-today a.ri-more {
+  color: var(--wine);
+  font-weight: 600;
+}
+.ri-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.6rem 0 0.8rem;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.ri-search label {
+  font-size: 2rem;
+  margin: 0;
+}
+.ri-search div {
+  position: relative;
+  width: min(100%, 24rem);
+}
+.ri-search input {
+  width: 100%;
+  padding: 0.55rem 0.8rem 0.55rem 2.6rem;
+  background: var(--warm);
+  border: 1px solid #a69272;
+  border-radius: 5px;
+}
+.ri-search svg {
+  position: absolute;
+  width: 1.25rem;
+  top: 50%;
+  left: 0.8rem;
+  transform: translateY(-50%);
+}
+.ri-directory {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+.ri-directory section {
+  border-top: 3px solid var(--trim);
+}
+.ri-directory h3 {
+  font-size: 1.52rem;
+}
+.ri-directory a::after {
+  content: '›';
+  margin-left: auto;
+  color: #85653c;
+  font-size: 1.15rem;
+}
+.ri-bar {
+  margin-top: 1rem;
+  background: var(--navy);
+  color: white;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+.ri-bar > a {
+  background: transparent;
+  border-color: transparent;
+}
+.ri-bar > button {
+  margin-left: auto;
+}
+.ri-dialog {
+  width: min(94vw, 70rem);
+  max-height: 88dvh;
+  background: #f5efe3;
+  padding: 1.2rem;
+  border: 1px solid var(--trim);
+  border-radius: 7px;
+  overscroll-behavior: contain;
+}
+.ri-dialog::backdrop {
+  background: #0d1b2dda;
+}
+.ri-dialog form {
+  display: flex;
+  justify-content: flex-end;
+}
+.ri-dialog .ri-search {
+  margin-top: 0.8rem;
+}
+.ri-filters {
+  margin: 0.8rem 0;
+}
+.ri-filters a {
+  background: #fffaf0;
+  border-color: var(--line);
+  color: #213b50;
+}
+.ri-filters a:hover,
+.ri-filters [aria-current] {
+  background: #173249;
+  color: #fff;
+}
+.ri-line {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+  overflow-wrap: anywhere;
+}
+.ri-line h3,
+.ri-line form {
+  margin: 0;
+}
+.ri-illustration {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  margin: 0.8rem 0;
+}
+.ri-code {
+  display: block;
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.3rem;
+}
+.story-slip {
+  max-width: 29rem;
+}
+@media (max-width: 640px) {
+  .ri-bar {
+    gap: 0.3rem;
+  }
+  .ri-bar > a,
+  .ri-bar > button,
+  .ri-filters a {
+    font-size: 0.95rem;
+    padding: 0.45rem 0.6rem;
+    flex: 1 1 auto;
+  }
+  .ri-home {
+    padding-top: 0.75rem;
+  }
+  .ri-hero {
+    background-image: linear-gradient(90deg, #0c2036f7, #0c203696), url(/art/cour.webp);
+  }
+  .ri-hero a {
+    flex: 1 1 auto;
+    padding: 0.45rem 0.7rem;
+  }
+  .ri-today section,
+  .ri-directory section {
+    padding: 1rem;
+  }
+  .ri-today,
+  .ri-directory {
+    gap: 0.75rem;
+  }
+  .ri-search div {
+    width: 100%;
+  }
+}
+@media print {
+  .ri-bar {
+    display: none !important;
+  }
+  .story-slip {
+    width: 105mm;
+    max-width: 100%;
+    margin: 0 auto 6mm;
+  }
+  .story-slip svg {
+    width: 46mm;
+    height: 46mm;
+  }
+  .story-slip .ri-code {
+    font-size: 9pt;
+  }
+}
+.ri-filters a,
+.ri-line > div,
+.ri-today span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.page:has(.ri-filters) :is(.panel, .record, .form, .form label, .form select, .form input, .article) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.page:has(.ri-filters) .form {
+  grid-template-columns: minmax(0, 1fr);
+}

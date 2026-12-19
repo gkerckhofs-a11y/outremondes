@@ -158,7 +158,11 @@ try {
     expect(await r.content()).not.toContain(privateHistory)
     expect(await r.content()).not.toContain('Les lecteurs du velours')
     await q.getByText('Mettre fin à ma participation').click()
-    await q.getByRole('button', { name: 'Quitter le cercle' }).click()
+    await Promise.all([
+      q.waitForEvent('framenavigated', frame => frame === q.mainFrame()),
+      q.getByRole('button', { name: 'Quitter le cercle' }).click(),
+    ])
+    await q.waitForLoadState('load')
     expect(await q.content()).not.toContain(privateHistory)
     checked('Pli scellé · consentement avant lecture, confidentialité face aux URL devinées et retrait')
     await q.goto(tab('salons'))

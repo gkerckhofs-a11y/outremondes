@@ -214,7 +214,7 @@ export async function secretsDesk(db:Db,a:Actor){
    JOIN possession_model_versions v ON (v.model,v.version)=(p.model,p.model_version)
    JOIN secrets_object_indices o ON o.model=p.model JOIN secrets_index_versions c ON (c.clue,c.version)=(o.clue,o.version)
    WHERE ${ownership} ORDER BY v.name,p.id,c.title`,[p.id]),
-  rows(db,'SELECT id,title,body,created_at FROM secrets_notes WHERE owner=$1 ORDER BY created_at DESC,id',[p.id]),
+  rows(db,'SELECT n.id,n.title,n.body,n.created_at,c.art,c.image FROM secrets_notes n LEFT JOIN story_finds f ON f.note=n.id LEFT JOIN story_clues c ON c.id=f.clue WHERE n.owner=$1 ORDER BY n.created_at DESC,n.id',[p.id]),
   rows(db,`SELECT l.id,d.sector,d.bearing,d.resonance,d.orbit,l.created_at,
     CASE WHEN ${eligibleWorld} AND d.state='active' THEN 'localisé' ELSE 'archivé' END status
     FROM secrets_localizations l JOIN secrets_destinations d ON d.id=l.destination WHERE l.person=$1 ORDER BY l.created_at DESC`,[p.id]),

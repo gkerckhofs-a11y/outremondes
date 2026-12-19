@@ -21,6 +21,10 @@ export function Scan() {
       const url = new URL(read.data, location.origin)
       const code = url.searchParams.get('code') || ''
       const seal = url.searchParams.get('sceau') || ''
+      if (url.origin === location.origin && url.pathname === '/jeu/indice' && /^[a-f0-9-]{36}$/i.test(code)) {
+        location.assign('/jeu/indice?code=' + code)
+        return
+      }
       if (
         url.origin !== location.origin ||
         url.pathname !== '/jeu/rencontres' ||
