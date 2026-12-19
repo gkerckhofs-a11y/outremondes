@@ -137,6 +137,8 @@ const lean = (world: AtlasWorld): MapItem => ({
     ? armsPath(world.holder, world.houseImage, catalogue.houses.some(h => h.id === world.holder))
     : undefined,
 })
+import {bulletin} from '../lib/college-surveys'
+
 export async function Atlas({
   id,
   systemId,
@@ -235,6 +237,7 @@ export async function Atlas({
   if (p) {
     const sys = register.find((x) => x.name === p.system),
       siblings = worlds.filter((x) => x.system === p.system && x.id !== p.id)
+    const report=account?await bulletin(db,p.id):null
     const addresses=account&&comptoirEnabled()?await rows<{shop:string}>(db,'SELECT shop FROM comptoir_addresses WHERE world=$1',[p.id]):[]
     const localStores=imperialShops.filter(shop=>addresses.some(a=>a.shop===shop.id))
     const canPlanJourney = account && sys && net.shortestRoutes('solance',sys.id).length>0 && await individualModule(db, 'voyages')
@@ -287,6 +290,11 @@ export async function Atlas({
           </a>)}</nav>}
         {worldClaims.length>0&&<Panel title="Prétentions des Maisons"><p>Les déclarations consignées ici expriment des ambitions territoriales. Elles ne valent ni titre de propriété ni réservation.</p>{worldClaims.map(c=><details key={c.id} className="record"><summary>Maison {c.house_name} · jusqu’au cycle {c.until_cycle-1}</summary><p>{c.declaration}</p></details>)}{account&&<p><a href={claimsPath}>Registre des revendications de ma Maison</a></p>}</Panel>}
         <AtlasBack fallback={sys?'/atlas/systemes/'+sys.id:'/atlas'} label="Revenir à la carte précédente" />
+        {account&&<details className="panel"><summary>Collège impérial de médecine · {report?report.label:'Expertise en attente'}</summary>
+          {report?<><p>{report.climate} · Indice {report.grade} sur 6 · {new Date(report.date).toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})}</p>
+            <p>Risque théorique de jeu · {report.percent} %. Aucun tirage automatique à l’arrivée.</p>
+            <a href={'/bibliotheque/medecine?q='+encodeURIComponent(report.climate)+'#registre'}>Consulter les notices du milieu</a></>:<p>Le Collège n’a pas encore établi de bulletin pour ce monde. Le risque reste inconnu.</p>}
+        </details>}
         {account?<><Panel title="Découvrir ce monde"><WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/></Panel><Panel title="Explorations et chroniques"><p>Les sites accessibles et les autorisations sont déterminés par votre position et votre personnage.</p><div className="actions"><a href="/jeu/exploration">Mon carnet d’exploration</a><a href="/jeu/professions?vue=expeditions">Bureau des Explorateurs</a><a href="/bibliotheque/mondes">Grande Bibliothèque · Livres du Monde</a></div><RelatedChants reference={p.id}/></Panel></>:<WorldDetails record={p.record} resources={p.sheet.resources} noticeOnly={p.noticeOnly}/>}
         {hasOrbitalPlate(p) && <details className="record"><summary>Observer {p.name} depuis l’orbite</summary><Plate id={p.id} alt={'Vue orbitale ' + ofPlace(p.name)}/></details>}
         <WorldRecord id={p.id} account={account} landscapeImage={p.publishedImage} />

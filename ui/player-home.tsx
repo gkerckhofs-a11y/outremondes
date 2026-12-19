@@ -116,7 +116,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       {!!records?.length&&<section className="panel"><h2>Mon carnet de santé</h2>
         {records.map(c=><details key={c.id}><summary>{c.state==='actif'?'Scène en cours':'Scène proposée'} · {new Date(c.until_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})}</summary>
           <p>{c.symptom}</p><p>{c.adjustment}</p></details>)}
-        <a href="/bibliotheque/medecine">Consulter le Codex médical</a></section>}
+        <a href="/jeu/sante">Ouvrir mon carnet</a> · <a href="/bibliotheque/medecine">Consulter le Codex médical</a></section>}
       {pilot&&await nexusSituation({person:p.person,captive:!!detention,position})}
       <div className="today-brief">
         <div className="today-heading">

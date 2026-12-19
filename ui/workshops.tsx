@@ -57,19 +57,24 @@ export async function Workshop({a,staff=false}:{a:Actor;staff?:boolean}){
 export async function Health({a}:{a:Actor}){
   const desk=await healthDesk(pool(),a)
   if(!desk)notFound()
-  return <Page title="Santé de mon personnage"><nav className="subnav"><a href={shop}>Grimoire et atelier</a><a href="/jeu/rencontres">Carnet de rencontre</a></nav>
+  return <Page title={desk.physician?'Mon cabinet médical':'Santé de mon personnage'}><nav className="subnav"><a href="/bibliotheque/medecine#officine">Pharmacopée</a><a href={shop}>Grimoire et atelier</a><a href="/jeu/rencontres">Carnet de rencontre</a></nav>
+    {desk.physician&&<Panel title="Consultations en attente"><img src="/art/medecine/officine.webp" alt="" style={{width:'100%',maxHeight:230,objectFit:'cover',borderRadius:8}}/>
+      <p>Chaque patient autorise votre examen. Les honoraires sont versés quand il accepte le soin. Une nouvelle proposition remplace la précédente.</p>
+      {desk.cases.filter(c=>!c.patient).map(c=><p key={c.id}><a href={'#consultation-'+c.id}>{c.name} · {c.treatment?'Réponse attendue':c.examined?'Rédiger le devis':'Examiner'}</a></p>)}
+      {!desk.cases.some(c=>!c.patient)&&<p>Aucun patient en attente.</p>}</Panel>}
     <Panel title="Scènes de jeu">{!desk.cases.length && <Empty>Aucune scène proposée.</Empty>}{desk.cases.map(c=>{
       const values={id:c.id,version:c.revision},active=c.live&&c.state!=='clos'
-      return <article className="article" key={c.id}><h3>{c.symptom}</h3><p>{c.name} · {c.live?c.state:'Échu'} · {new Date(c.until_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
+      return <article id={'consultation-'+c.id} className="article" key={c.id}><h3>{c.symptom}</h3><p>{c.name} · {c.treated_at?'Soins reçus':c.state==='clos'?'Scène close':c.live?c.state:'Échu'} · {new Date(c.until_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
         {c.edition&&<><p>Édition {c.edition} · {c.severity}</p><p>{c.constraint_text}</p><p>{c.adjustment}</p></>}
         {c.patient && active && c.state==='proposé' && <Form action="santé" back={health} values={{...values,operation:'accepter'}}><Btn>Participer à la scène</Btn></Form>}
         {c.patient && active && c.state==='actif' && <Form action="santé" back={health} values={{...values,operation:'autoriser'}}>
-          <Select name="medecin" label="Médecin autorisé à examiner mon personnage" items={desk.doctors.map(d=>[d.id,d.name])} required/><Btn>Autoriser l’examen</Btn></Form>}
+          {c.doctor&&<p>Médecin actuel · {c.doctor}. Une nouvelle autorisation annule le devis en cours.</p>}<Select name="medecin" label="Médecin autorisé à examiner mon personnage" items={desk.doctors.map(d=>[d.id,d.name])} required/><Btn>Autoriser l’examen</Btn></Form>}
         {!c.patient && !c.examined && <Form action="santé" back={health} values={{...values,operation:'examiner'}}><Btn>Consulter l’indice de la scène</Btn></Form>}
         {!c.patient && c.examined && <><p>{c.finding}</p>{c.remedy&&<p>{c.remedy}</p>}<Form action="santé" back={health} values={{...values,operation:'proposer-soin'}}>
-          <Area name="note" label="Compte rendu fictionnel" required/><Input name="soin" label="Soin proposé en jeu" required/><Btn>Soumettre au patient</Btn></Form></>}
-        {c.treatment && <p>{c.note} · {c.treatment}</p>}
-        {c.patient && active && c.treatment && <Form action="santé" back={health} values={{...values,operation:'consentir-soin'}}><Btn>Accepter le soin et clore la scène</Btn></Form>}
+          <Area name="note" label="Compte rendu fictionnel" required/><Input name="soin" label="Soin proposé en jeu" required/><Input name="honoraires" label="Honoraires en crédits · 0 pour un soin gratuit" type="number" value={String(c.fee)} required/><Btn>Soumettre au patient</Btn></Form></>}
+        {c.treatment && <p>{c.note} · {c.treatment} · {c.fee} C</p>}
+        {c.patient && active && c.treatment && <Form action="santé" back={health} values={{...values,operation:'consentir-soin',montant:c.fee}}><p>Votre bourse · {desk.balance} C</p><Btn>{c.fee?'Accepter le soin et payer '+c.fee+' C':'Accepter le soin et clore la scène'}</Btn></Form>}
+        {c.patient&&c.treated_at&&<details><summary>Attestation privée de soins</summary><p>{c.name} · Soins de {c.practitioner} le {new Date(c.treated_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} · {c.fee} C réglés. Cette attestation de jeu ne vaut pas autorisation de voyage.</p></details>}
         {c.patient && active && <Form action="santé" back={health} values={{...values,operation:'retirer'}}><Btn quiet>Me retirer de la scène</Btn></Form>}
       </article>})}</Panel></Page>
 }

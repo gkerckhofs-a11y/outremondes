@@ -1,3 +1,5 @@
+import {post,personalAccount,available} from '../lib/economy-ledger'
+import {surveyList,bulletin,suggestion} from '../lib/college-surveys'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -88,4 +90,50 @@ test('Une édition de santé annonce les informations par rôle et reste fidèle
   await submit(f.officer,{id:scene,operation:'examiner',version:'3'})
   const exam=(await healthDesk(pool(),f.officer))?.cases.find(s=>s.id===scene)
   assert.equal(exam?.finding,draft.cause);assert.equal(exam?.remedy,draft.issue);assert.equal(exam?.edition,1)
+})
+
+test('Honoraires · devis explicite, retrait gratuit, aucune double perception',async()=>{
+ const patient=f.member,doctor=f.officer
+ const from=personalAccount(patient.person),to=personalAccount(doctor.person)
+ await transaction(db=>post(db,{id:'recette/soin',cycle:1,kind:'dotation',label:'Bourse de recette',detail:{}},[{asset:'C',units:5,from:'source:recette',to:from}]))
+ const balance=()=>Promise.all([available(pool(),from,'C'),available(pool(),to,'C')])
+ const [before,earned]=await balance()
+ for(const cancel of [true,false]){
+  const id=randomUUID()
+  const act=(who:typeof f.member,operation:string,v:number,extra:Fields={})=>transaction(db=>healthAction(db,who,{operation,id,version:String(v),...extra}))
+  await act(f.staff,'proposer',0,{patient:patient.person,symptome:'Échos de la Nacre',cause:'Le sceau de la lune',heures:'12'})
+  await act(patient,'accepter',1)
+  await act(patient,'autoriser',2,{medecin:doctor.person})
+  await act(doctor,'examiner',3)
+  const offer={note:'Écho identifié',soin:'Séance au salon astral'}
+  await assert.rejects(act(doctor,'proposer-soin',4,{...offer,honoraires:'-3'}),{code:'honoraires'})
+  await act(doctor,'proposer-soin',4,{...offer,honoraires:'3'})
+  await assert.rejects(act(patient,'consentir-soin',5,{montant:'2'}),{code:'devis'})
+  if(cancel){
+   await act(patient,'retirer',5)
+   assert.deepEqual(await balance(),[before,earned])
+   continue
+  }
+  const pay=()=>act(patient,'consentir-soin',5,{montant:'3'})
+  await pay()
+  await assert.rejects(pay(),{code:'version'})
+  assert.deepEqual(await balance(),[before-3,earned+3])
+  assert.ok((await healthDesk(pool(),patient))?.cases.find(c=>c.id===id)?.treated_at)
+ }
+})
+test('Bulletins · publication uniquement par la Régie sur des mondes publics',async()=>{
+ assert.equal(suggestion('désert de dunes'),'Désert')
+ assert.equal(suggestion('forêt et marais'),'')
+ const [world]=await surveyList(pool())
+ assert.ok(world)
+ const report={operation:'expertise',monde:world.id,milieu:'Glaces',indice:'3',version:'0'}
+ const publish=(a:typeof f.staff,extra:Fields={})=>transaction(db=>healthAction(db,a,{...report,...extra}))
+ await assert.rejects(publish(f.member))
+ await assert.rejects(publish(f.staff,{monde:'absent'}),{code:'monde'})
+ await assert.rejects(publish(f.staff,{indice:'7'}),{code:'profil'})
+ await publish(f.staff)
+ await assert.rejects(publish(f.staff),{code:'version'})
+ assert.equal((await bulletin(pool(),world.id))?.percent,5)
+ await publish(f.staff,{version:'1',indice:'2'})
+ assert.equal((await bulletin(pool(),world.id))?.percent,2)
 })
