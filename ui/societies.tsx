@@ -2,7 +2,7 @@ import { InstitutionLife } from './institution-life'
 import { institutionArt } from '../lib/institution-art'
 import { Register } from './institution-register'
 import { Institution, institutions } from './institutions'
-import type { CSSProperties } from 'react'
+import {CrestLink,InstitutionCard} from './institution-arms'
 import { notFound } from 'next/navigation'
 import { books } from '../lib/catalogue'
 import { societies } from '../lib/court'
@@ -15,11 +15,7 @@ export function SocietyDirectory({ guilds }: { guilds: boolean }) {
       <h2>{guilds ? 'Les grandes guildes' : 'Les ordres de chevalerie'}</h2>
       <div className="salon-cards">
         {Object.entries(societies).filter(([, s]) => s.guild === guilds).map(([id, s]) => (
-          <a key={id} href={'/institutions/' + id} className="salon-card"
-            style={{ '--cloth': s.room.field, '--trim': s.room.trim } as CSSProperties}>
-            <img src={institutionArt(id)} alt="" loading="lazy" />
-            <strong>{s.name}</strong><span aria-hidden="true">→</span>
-          </a>
+          <InstitutionCard key={id} id={id} field={s.room.field} trim={s.room.trim}/>
         ))}
       </div>
     </section>
@@ -43,7 +39,7 @@ export async function SocietySalon({ id, a }: { id: string; a: Actor | null }) {
     WHERE v.account=$1 AND v.seat=$2 AND p.constituency='guildes' AND t.kind='loi'
       AND t.state='vote' AND p.result IS NULL AND p.closes_at>now() ORDER BY p.closes_at,t.title`, [a.id, id]) : []
   return (
-    <Page title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={{...s.room,art:institutionArt(id)}} intro={'« ' + s.motto + ' »'}>
+    <Page badge={<CrestLink id={id}/>} title={s.name} kicker={s.guild ? 'Salon de guilde' : 'Chapitre de chevalerie'} room={{...s.room,art:institutionArt(id)}} intro={'« ' + s.motto + ' »'}>
       <nav className="reader-crumb" aria-label="Retour aux institutions">
         <a href="/institutions">← Imperium</a>
         <a href={'/institutions#' + (s.guild ? 'guildes' : 'ordres')}>{s.guild ? 'Toutes les guildes' : 'Tous les ordres'}</a>

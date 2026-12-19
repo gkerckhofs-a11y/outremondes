@@ -91,6 +91,7 @@ const explanations:Record<string,string>={
  'Rencontres GN':'Consultez les événements physiques et leurs invitations pour retrouver les joueurs en personnage.',
  'Atlas':'Ouvrez l’Atlas dans le menu principal. Sélectionnez un monde puis Découvrir pour consulter sa fiche sans vous déplacer.',
  'Actualités':'Distinguez les annonces impériales des récits publiés par la Gazette.',
+ 'Institutions impériales':'Repérez un blason, ouvrez la fiche de son institution pour consulter les membres et les archives, écrire au responsable ou déposer une candidature.',
  'Guildes et ordres':'Cherchez la communauté qui correspond à votre vocation et consultez sa présentation.',
  'Couronne':'Retrouvez le souverain et les figures de l’institution impériale.',
  'Gouvernement':'Identifiez les charges du gouvernement et leurs titulaires.',

@@ -1,3 +1,4 @@
+import {CrestLink} from './institution-arms'
 import { InstitutionLife } from './institution-life'
 import { institutionArt } from '../lib/institution-art'
 import { canonicalRecord } from '../lib/canonical-editor'
@@ -75,7 +76,7 @@ export async function Crown({a=null}:{a?:Actor|null}={}) {
     AND (f.kind='union' OR (f.kind='filiation' AND f.a=emperor.person)) ORDER BY f.kind,name`,
   )
   return (
-    <Page title="La Couronne" kicker="Vie impériale" room={{art:institutionArt('couronne')}}>
+    <Page badge={<CrestLink id="couronne"/>} title="La Couronne" kicker="Vie impériale" room={{art:institutionArt('couronne')}}>
       <InstitutionLife id="couronne" a={a}/>
       <Panel title="La dignité impériale">
         <p>

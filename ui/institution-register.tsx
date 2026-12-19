@@ -1,3 +1,4 @@
+import {Crest,CrestLink} from './institution-arms'
 import {Annals} from './institution-life'
 import {activeRoster,affiliations,institutionPath} from '../lib/institution-life'
 import { notFound } from 'next/navigation'
@@ -18,7 +19,7 @@ export async function Appointments(){
     {Object.entries(bodies).map(([institution,name])=>{
       const seat=seats.find(s=>s.institution===institution)
       const values={institution,version:seat?.revision??0}
-      return <details className="record" key={institution}><summary>{name} · {seat?.person?(seat.name||'Indisponible'):'Vacant'}</summary>
+      return <details className="record" key={institution}><summary className="crest-summary"><Crest id={institution}/>{name} · {seat?.person?(seat.name||'Indisponible'):'Vacant'}</summary>
         <Form action="institution" back={appointmentPath} values={values}>
           <Select name="personne" label="Joueur administrateur" required items={options(players.filter(p=>p.person!==seat?.person))}/>
           <Btn choice="nommer">{seat?.person?'Remplacer l’administrateur':'Nommer'}</Btn>
@@ -33,7 +34,7 @@ export async function MyRegisters({a}:{a:Actor|null}){
   if(!a)return null
   const mine=await rows(pool(),`SELECT institution FROM institution_admins a JOIN (${activeRoster}) m ON m.person=a.person WHERE m.account=$1 ORDER BY institution`,[a.id])
   return mine.length?<Panel title="Mes registres de membres"><div className="listing">{mine.map(r=>
-    <a key={r.institution} href={registerPath(r.institution)}>{bodies[r.institution]} →</a>)}</div></Panel>:null
+    <a key={r.institution} href={registerPath(r.institution)}><span className="crest-summary"><Crest id={r.institution}/>{bodies[r.institution]}</span> →</a>)}</div></Panel>:null
 }
 
 export async function Register({id,a}:{id:string;a:Actor|null}){
@@ -53,7 +54,7 @@ export async function Register({id,a}:{id:string;a:Actor|null}){
     WHERE institution=$1 AND outcome IS NULL ORDER BY r.created_at`,[id])
   const unavailable=new Set([me.person,...roster.map(r=>r.person),...linked.map(x=>x.person),...requests.map(r=>r.person)])
   const available=guild?[]:(await candidates()).filter(p=>!unavailable.has(p.person))
-  return <Page title={bodies[id]} kicker="Registre des membres">
+  return <Page badge={<CrestLink id={id}/>} title={bodies[id]} kicker="Registre des membres">
     <nav className="actions"><a href="/institutions">← Institutions impériales</a><a href={institutionPath(id)}>Fiche de l’institution</a><a href="#archives">Archives</a></nav>
     {!!requests.length&&<Panel title="Candidatures à examiner">{requests.map(r=><details key={r.id} className="record">
       <summary>{r.name} · {r.house} · {r.created_at.toLocaleDateString('fr-BE')}</summary>

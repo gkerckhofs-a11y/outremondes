@@ -1,3 +1,4 @@
+import {InstitutionArmorial} from './institution-arms'
 import { extraArt } from '../lib/editorial-art'
 import { catalogue, type Book } from '../lib/catalogue'
 import { armsRegister } from '../lib/figures'
@@ -69,13 +70,14 @@ export function ImperialArmorial({ books, atelier }: { books: Book[]; atelier: b
       title="L’Armorial de l’Imperium"
       cover={extraArt.armorial}
       kicker="Grande Bibliothèque impériale"
-      intro="Avant même que le héraut annonce une délégation, sa bannière vous dit quelle Maison s’avance."
+      intro="Avant même que le héraut annonce une délégation, sa bannière vous dit quelle Maison ou quelle institution s’avance."
     >
       <LibraryShelf
         bookNavigation={<BookNavigation books={books} />}
         entries={[
           { href: '#imperium', label: 'Les armes de l’Imperium' },
           { href: '#maisons-ducales', label: 'Les six Maisons ducales' },
+          { href: '#institutions', label: 'Les armes des institutions' },
           { href: '#figures', label: 'Les figures de l’héritage ducal' },
           { href: armsRegister + '/atelier', label: 'L’atelier du blason' },
         ]}
@@ -99,6 +101,7 @@ export function ImperialArmorial({ books, atelier }: { books: Book[]; atelier: b
           </div>
           <a href={art + 'armorial-ducal.webp'}>Voir la planche des six écus</a>
         </section>
+        <InstitutionArmorial/>
         <section id="figures" className="heraldic-section">
           <h2>Les figures de l’héritage ducal</h2>
           <p>

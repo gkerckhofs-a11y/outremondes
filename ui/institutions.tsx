@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import {CrestLink,InstitutionCard} from './institution-arms'
 import { pool, type Actor } from '../lib/db'
 import { member } from '../lib/politics'
 import { InstitutionLife } from './institution-life'
@@ -76,15 +76,9 @@ export function InstitutionDirectory({autonomous=false}:{autonomous?:boolean}) {
       {group===guild && <p>Ces deux guildes reconnues ne disposent pas de siège automatique à la Chambre des Guildes.</p>}
       {group===justice && <nav className="actions"><a href="/bibliotheque/monde-6">Grande Charte des Sceaux</a><a href="#lois">Lois promulguées</a></nav>}
       <div className="salon-cards">
-        {group===power&&[['couronne','La Couronne'],['gouvernement','Gouvernement impérial']].map(([id,name])=>
-          <a key={id} href={'/institutions/'+id} className="salon-card" style={{'--cloth':'#172c46','--trim':'#d9b677',overflowWrap:'anywhere'} as CSSProperties}>
-            <img src={institutionArt(id)} alt="" loading="lazy"/><strong>{name}</strong><span aria-hidden="true">→</span>
-          </a>)}
-        {Object.entries(institutions).filter(([,entry])=>entry.group===group).map(([id,e])=>
-          <a key={id} href={'/institutions/'+id} className="salon-card"
-            style={{'--cloth':'#172c46','--trim':'#d9b677',overflowWrap:'anywhere'} as CSSProperties}>
-            <img src={e.art} alt="" loading="lazy"/><strong>{e.name}</strong><span aria-hidden="true">→</span>
-          </a>)}
+        {group===power&&<><InstitutionCard id="couronne"/><InstitutionCard id="gouvernement"/></>}
+        {Object.entries(institutions).filter(([,entry])=>entry.group===group).map(([id])=>
+          <InstitutionCard key={id} id={id}/>)}
       </div>
     </section>)
 }
@@ -92,7 +86,7 @@ export function InstitutionDirectory({autonomous=false}:{autonomous?:boolean}) {
 export async function Institution({id,a}:{id:keyof typeof institutions;a:Actor|null}) {
   const entry:Entry=institutions[id]
   const active=a && await member(pool(),a.id)
-  return <Page title={entry.name} kicker={entry.group} room={{field:'#172c46',trim:'#d9b677',art:entry.art}}>
+  return <Page badge={<CrestLink id={id}/>} title={entry.name} kicker={entry.group} room={{field:'#172c46',trim:'#d9b677',art:entry.art}}>
     <nav className="reader-crumb"><a href={'/institutions'+(entry.group===guild?'#guildes':'')}>← Institutions impériales</a></nav>
     {active&&<nav className="actions" aria-label="Bureau de l’institution"><a href="#rejoindre">Écrire ou rejoindre</a><a href="#effectifs">Membres</a><a href="#archives">Archives</a></nav>}
     <Panel title="Attributions">

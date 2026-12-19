@@ -1,3 +1,4 @@
+import {institutionArmsPath} from './institution-arms'
 import { MyRegisters } from './institution-register'
 import { InstitutionDirectory } from './institutions'
 import { HouseActs } from './house-acts'
@@ -345,6 +346,7 @@ export async function PublicInstitutions({a=null}:{a?:Actor|null}={}) {
     LEFT JOIN people p ON p.account=s.holder AND p.published AND p.state='actif' ORDER BY s.chamber,s.seat`)
   return <Page title="Institutions impériales" kicker="Imperium" room={rooms.imperial}>
     <nav className="actions" aria-label="Dans le répertoire des institutions">
+      <a href={institutionArmsPath}>Armorial des institutions</a>
       <a className="navigation-fallback" href="/institutions/couronne">La Couronne</a><a href="#autorites">Pouvoirs et institutions</a><a href="#chambres">Chambres impériales</a><a href="#guildes">Guildes</a><a href="#ordres">Ordres de chevalerie</a><a href="#lois">Lois promulguées</a><a className="navigation-fallback" href="/jeu/politique?vue=lois">Prendre part aux débats</a>
     </nav>
     <MyRegisters a={a}/>
