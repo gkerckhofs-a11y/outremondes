@@ -278,7 +278,19 @@ test('Convoi de Maison · soutien, volontariat, escorte, reçu et médaille uniq
  await assert.rejects(act(f.member,'maison-volontaire'),{code:'médecin'})
  await act(f.officer,'maison-volontaire')
  await act(f.member,'sceller')
- assert.equal((await reliefPatrols(pool(),owner,1))(w.id,['ailleurs']),false)
+ await transaction(async db=>{
+  await db.query(`CREATE TEMP TABLE war_groups ON COMMIT DROP AS SELECT 'escorte' AS id,'essai-opale' AS house,true AS orbital,'meros' AS orbit;
+   CREATE TEMP TABLE war_units ON COMMIT DROP AS SELECT 'escorte' AS army,NULL::int AS retired;
+   CREATE TEMP TABLE individual_cycle_modules ON COMMIT DROP AS SELECT 1 AS cycle,'orbite' AS module;
+   CREATE TEMP TABLE college_orders(cycle int,fleet text,released timestamptz,expires timestamptz) ON COMMIT DROP`)
+  const covered=await reliefPatrols(db,owner,1)
+  assert.ok(covered(w.id,['meros']))
+  assert.equal(covered(w.id,['ailleurs']),false)
+  assert.equal(covered('autre',['meros']),false)
+  assert.equal((await reliefPatrols(db,doctor,1))(w.id,['meros']),false)
+  await db.query("INSERT INTO college_orders VALUES(1,'escorte',NULL,now()+interval '1 hour')")
+  assert.equal((await reliefPatrols(db,owner,1))(w.id,['meros']),false)
+ })
  await act(f.member,'livrer')
  await assert.rejects(act(f.other,'maison-rembourser'),{code:'reçu'})
  await assert.rejects(act(f.lord,'maison-rembourser',{prix:'3'}),{code:'reçu'})

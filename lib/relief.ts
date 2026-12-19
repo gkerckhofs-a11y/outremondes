@@ -38,6 +38,7 @@ export async function reliefAction(db:Db,a:Actor,f:Fields){
    await db.query('UPDATE college_doses SET relief=NULL WHERE relief=$1',[id])
   }else{
    requireThat(person,'personnage','Personnage requis.')
+   requireThat(!(await civilPresence(db,person.id)).enRoute,'trajet','Attendez la fin de votre voyage pour modifier le chargement.')
    const dose=await one(db,`SELECT * FROM college_doses WHERE id=$1 AND owner=$2 AND cure=$3 AND used_at IS NULL FOR UPDATE`,[uuid(f.dose),person.id,call.cure])
    requireThat(dose,'dose','Dose indisponible.')
    const status=await one(db,`SELECT (SELECT count(*)::int FROM college_doses WHERE relief=$1) packed,
