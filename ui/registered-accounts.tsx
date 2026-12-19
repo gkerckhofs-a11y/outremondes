@@ -1,3 +1,4 @@
+import {CampaignHealth} from './campaign-health'
 import {sheetStatus} from '../lib/activation'
 import {launchEnabled} from '../lib/feudal-v54'
 import { notFound } from 'next/navigation'
@@ -48,6 +49,7 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
   const back = pagePath(page)
   return <Page title="Gestion des inscrits" kicker="Régie de l’Imperium">
     <p><a href="/regie">Retour à la Régie</a></p>
+    {reg&&<CampaignHealth a={a}/>}
     {reg&&<Panel title="Progression des inscriptions">
       <p>Ensemble des comptes joueurs non suspendus, indépendamment de la recherche. Un seul état par compte.</p>
       <ul>{Array.from(progress,([label,count])=><li key={label}>{label} · <strong>{count}</strong></li>)}</ul>

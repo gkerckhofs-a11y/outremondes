@@ -45,6 +45,7 @@ export async function directory(a: Actor) {
   )
   add(
     'Joueurs et personnages',
+    reg && ['Santé de la campagne', '/regie/inscrits#sante-campagne', 'activité présence métiers mandats vacants'],
     (reg || accounts) && ['Gestion des inscrits', '/regie/inscrits', 'mandats administrateurs de maison'],
     reg && ['Casting des personnages', '/regie/casting', 'canoniques invitation'],
     reg && ['Fiches à examiner', '/regie?vue=joueurs#fiches'],

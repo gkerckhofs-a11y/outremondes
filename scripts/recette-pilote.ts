@@ -125,6 +125,10 @@ try {
     const regie = await login(f.staff, 390),
       member = await login(f.member, 1080)
     await regie.goto('/regie')
+    await regie.getByRole('link',{name:'Santé de la campagne',exact:true}).click()
+    await expect(regie.locator('#sante-campagne')).toContainText('Vie de la campagne')
+    expect((await member.goto('/regie/inscrits'))?.status()).toBe(404)
+    await regie.goto('/regie')
     const cycleTracking = regie.getByRole('link', { name: 'Suivi des cycles', exact: true })
     await expect(cycleTracking).toHaveAttribute('href','/regie/pilote')
     await cycleTracking.click()
