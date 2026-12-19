@@ -1,4 +1,5 @@
-import {one,type Db} from './db'
+import type {DailyItem} from './daily-agenda'
+import {one,rows,type Db} from './db'
 
 // A visit lasts 30 minutes. Reading the guide, prefetching and reloading
 // the home page must not consume the previous recap.
@@ -23,4 +24,31 @@ export async function nexusReturn(db:Db,account:string,person:string){
       (SELECT count(*)::int FROM imperial_dispatches d WHERE NOT d.withdrawn
        AND d.publish_at>since AND d.publish_at<=now()) dispatches FROM previous`,[account,person])
   return summary!
+}
+
+
+export async function researchAffairs(db:Db,account:string):Promise<DailyItem[]>{
+  const projects=await rows(db,`SELECT r.id,m.title,r.state,r.stage,r.patron=p.id AS sponsor
+    FROM pro_players p JOIN pro_research r ON p.id IN (r.researcher,r.patron)
+    JOIN pro_science_models m ON m.id=r.model WHERE p.account=$1
+    AND r.state IN ('proposée','réservée','en cours') ORDER BY r.cycle DESC,r.id`,[account])
+  return projects.map(r=>({
+    key:'research-'+r.id,
+    label:(r.state==='proposée'&&r.sponsor?'Examiner la proposition':'Recherche '+r.state)+' · '+r.title+' ('+r.stage+'/2)',
+    href:'/jeu/professions?vue=sciences#recherche-'+r.id,
+  }))
+}
+
+export async function diplomaticNews(db:Db,account:string,since:Date):Promise<DailyItem[]>{
+  // Dispatched oaths are visible to the second House only after transmission.
+  const texts=await rows(db,`SELECT t.id,t.title,t.kind,t.state,
+      greatest(t.created_at,t.dispatched_at,t.decision_at,t.effective_at) AS changed
+    FROM pro_players p JOIN political_texts t ON p.house IN (t.first_house,t.second_house)
+    WHERE p.account=$1 AND (t.kind='alliance' OR
+      (t.kind='serment' AND (p.house=t.sponsor_house OR t.dispatched_at IS NOT NULL)))
+    AND greatest(t.created_at,t.dispatched_at,t.decision_at,t.effective_at)>$2
+    AND greatest(t.created_at,t.dispatched_at,t.decision_at,t.effective_at)<=now()
+    ORDER BY changed DESC,t.id`,[account,since])
+  return texts.map(t=>({key:'diplomacy-'+t.id,label:(t.kind==='alliance'?'Alliance':'Serment')+' · '+t.title+' · '+t.state,
+    href:'/jeu/politique?vue=conseil&dossier='+t.id}))
 }

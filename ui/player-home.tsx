@@ -1,4 +1,4 @@
-import {nexusReturn} from '../lib/nexus-return'
+import {nexusReturn,diplomaticNews,researchAffairs} from '../lib/nexus-return'
 import {NexusVisit} from './nexus-visit'
 import {ActivationCard} from './activation'
 import {nexusSituation} from './nexus-situation'
@@ -93,7 +93,14 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     rows(db,'SELECT body FROM notifications WHERE account=$1 AND NOT seen ORDER BY created_at DESC LIMIT 3',[a.id]),
     nexusReturn(db,a.id,p.person),
   ])
-  const ongoing:DailyItem[]=[]
+  const [ongoing,diplomacy]=await Promise.all([
+    pilot&&!detention?researchAffairs(db,a.id):[] as DailyItem[],
+    recap.since&&!detention?diplomaticNews(db,a.id,recap.since):[],
+  ])
+  const since=recap.since
+  const houseNews=since&&!detention?day.agenda.filter(i=>i.houseUpdate&&i.houseUpdate>since)
+    .map(i=>({...i,label:'Rencontre de Maison · '+i.label})):[]
+  const changes:DailyItem[]=[...houseNews,...diplomacy]
   if(!detention&&position?.tripId)ongoing.push({key:'journey',label:position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':'Suivre mon voyage',href:'/jeu/voyages',when:position.arrivalAt??undefined})
   if(!detention&&records?.length)ongoing.push({key:'health',label:'Consulter mon suivi médical',href:'/jeu/sante',when:new Date(Math.min(...records.map(c=>new Date(c.until_at).getTime())))})
   const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
@@ -158,7 +165,9 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
           {!detention&&<NexusVisit/>}
           {recap.since&&<Panel title="Depuis votre dernière visite">
             <p>Depuis le {date.format(recap.since)} (Bruxelles)</p>
-            {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}>{item.count} {item.label}</a></li>)}</ul>:<Empty>Aucune nouvelle à signaler.</Empty>}
+            {changes.length>0&&<Schedule items={changes.slice(0,4)} empty=""/>}
+            {changes.length>4&&<details><summary>Autres nouvelles ({changes.length-4})</summary><Schedule items={changes.slice(4)} empty=""/></details>}
+            {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}>{item.count} {item.label}</a></li>)}</ul>:!changes.length&&<Empty>Aucune nouvelle à signaler.</Empty>}
           </Panel>}
           <Panel title="Mes affaires en cours">
             <Schedule items={affairs.slice(0,3)} empty={detention?"Seules les missives sont disponibles pendant votre captivité.":"Aucune décision à prendre pour le moment."}/>
