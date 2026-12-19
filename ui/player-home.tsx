@@ -111,7 +111,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   ].filter(item=>item.count>0&&(!detention||item.key==='letters'))
   const agenda=detention?null:<Panel title="Agenda">
         <Schedule items={day.agenda} empty="Votre agenda est libre." />
-        <a href="/jeu/politique?vue=saison">Ma saison mondaine</a>
+        <a href="/jeu/politique?vue=saison#calendrier-imperial">Calendrier impérial</a>
       </Panel>
   const newsPanel=<Panel title="Actualités">
         {news.length ? (

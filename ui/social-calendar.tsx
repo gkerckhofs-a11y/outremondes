@@ -1,3 +1,6 @@
+import {dailyAgenda} from '../lib/daily-agenda'
+import {latestCycle} from '../lib/economy-ledger'
+import {ImperialCalendar} from './imperial-calendar'
 import { randomUUID } from 'node:crypto'
 import { pool, rows, type Actor } from '../lib/db'
 import { memberSql } from '../lib/politics'
@@ -10,6 +13,9 @@ import { ceremonialsPath } from '../lib/ceremonial-rules'
 const back='/jeu/politique?vue=saison'
 export async function SocialCalendar({a,house}:{a:Actor;house:string}) {
   const db=pool(), pilot=await economyTest(db)
+  const [day,cycle]=await Promise.all([dailyAgenda(db,a.id,house,pilot),pilot?latestCycle(db):undefined])
+  const dates=[...day.agenda,...day.actions.filter(i=>i.when&&!day.agenda.some(e=>e.key===i.key))]
+  if(cycle?.trading)dates.push({key:'cycle',when:cycle.ends,label:'Clôture du cycle '+cycle.number,href:'/jeu'})
   const events=await rows(db,`SELECT r.id,r.title,r.kind,r.invitation,r.starts_at,r.cancelled,r.host=$1 AS mine,
     r_host.sheet->>'nom' host_name,g.reply,e.state AS meeting,
     CASE WHEN e.event IS NULL AND NOT r.cancelled AND (r.host=$1 OR g.reply='accepté') THEN r.practical END practical
@@ -23,13 +29,13 @@ export async function SocialCalendar({a,house}:{a:Actor;house:string}) {
     JOIN social_receptions r ON r.id=g.reception JOIN people p ON p.account=g.guest
     WHERE r.host=$1 ORDER BY name`,[a.id])
   const contacts=(await rows(db,memberSql+' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',[house,a.id])).map(p=>[p.account,p.name] as [string,string])
-  return <><div className="actions"><a href={ceremonialsPath} className="button secondary">Registre des cérémonials et étiquette</a></div>{pilot&&<div className="actions"><a className="button" href={meetingsHome}>Rencontres à venir</a><a href={meetingsProposal}>Proposer une rencontre</a><a href={fieldDesk+'?vue=nouvelle'}>Préparer un carnet de rencontre</a><a href={fieldDesk}>Ouvrir mon carnet de rencontre</a></div>}<details className="panel"><summary>Organiser une réception</summary>
+  return <><ImperialCalendar now={new Date().toISOString()} items={dates.flatMap(i=>i.when?[{key:i.key,title:i.label,href:i.href,at:i.when.toISOString(),format:i.format,reply:i.reply,audience:i.audience}]:[])}/><div className="actions"><a href={ceremonialsPath} className="button secondary">Registre des cérémonials et étiquette</a></div>{pilot&&<div className="actions"><a className="button" href={meetingsHome}>Rencontres à venir</a><a href={meetingsProposal}>Proposer une rencontre</a><a href={fieldDesk+'?vue=nouvelle'}>Préparer un carnet de rencontre</a><a href={fieldDesk}>Ouvrir mon carnet de rencontre</a></div>}<details className="panel"><summary>Organiser une réception</summary>
     <Form action="social" back={back} values={{operation:'recevoir',id:randomUUID()}}>
       <Select label="Type de réception" name="format" items={receptionKinds} required/>
       <Input name="titre" label="Nom de la réception" required max={140}/><Input name="debut" type="datetime-local" label="Date et heure de Bruxelles" required/>
       <Area name="texte" label="Carton d’invitation" required/><Area name="pratique" label="Lieu et consignes pratiques, communiqués aux invités après acceptation"/>
       <Btn>Créer la réception</Btn></Form></details>
-    <h2>Mon calendrier</h2>{!events.length&&<Empty>Vous n’avez encore ni réception prévue ni invitation.</Empty>}
+    <h2>Mes cartons et réceptions</h2>{!events.length&&<Empty>Vous n’avez encore ni réception prévue ni invitation.</Empty>}
     {events.map(e=><Panel key={e.id} title={e.title} id={'reception-'+e.id}><p>{e.kind} · {e.host_name} · {new Date(e.starts_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
       <p className="political-prose">{e.invitation}</p>{e.practical&&<p className="political-prose"><strong>Informations pratiques</strong><br/>{e.practical}</p>}
       {e.meeting?<p><a className="button secondary" href={eventUrl(e.id)}>Ouvrir la rencontre</a> · {e.meeting}{e.reply&&' · '+e.reply}</p>:e.cancelled?<p>Réception annulée.</p>:e.mine?<><Form action="social" back={back} values={{operation:'inviter',id:e.id}}><Select label="Inviter un personnage" name="destinataire" items={contacts} required/><Btn>Envoyer le carton</Btn></Form>

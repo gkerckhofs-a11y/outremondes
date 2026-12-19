@@ -2,7 +2,7 @@ import { effectiveMandatesSql } from './house-mandates'
 import { rows, type Db } from './db'
 import { eventUrl } from './encounter-formats'
 
-export type DailyItem = { key: string; label: string; href: string; when?: Date; houseUpdate?: Date }
+export type DailyItem = { key: string; label: string; href: string; when?: Date; houseUpdate?: Date; format?: string; reply?: string; audience?: string }
 export async function dailyAgenda(db: Db, account: string, house: string, meetings: boolean) {
   const [polls, events, signatures, applications, homages, oaths] = await Promise.all([
     rows(
@@ -17,7 +17,7 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
     ),
     rows(
       db,
-      `SELECT r.id,r.title,r.starts_at,g.reply,e.event meeting,
+      `SELECT r.id,r.title,r.kind,r.starts_at,g.reply,e.audience,e.event meeting,
         CASE WHEN e.audience='maison' AND e.house_scope=$3 AND e.state='publié' THEN
           (SELECT max(log.created_at) FROM events log WHERE log.target=r.id::text
            AND log.action IN ('rencontre.publier','rencontre.modifier','rendez-vous.published'))
@@ -73,6 +73,7 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
     const item = {
       key: e.id,
       label: e.title,
+      format:e.kind,reply:e.reply,audience:e.audience||'cartons',
       href: e.meeting ? eventUrl(e.id) : '/jeu/politique?vue=saison#reception-' + e.id,
       when: e.starts_at,
       ...(e.house_update ? {houseUpdate:e.house_update} : {}),
