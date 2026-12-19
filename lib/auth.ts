@@ -1,4 +1,4 @@
-import {claimActivation} from './activation'
+import {claimActivation,remindPending} from './activation'
 import {welcomeMail} from './welcome-prelaunch'
 import { opening } from './prelaunch'
 import { launchEnabled } from './feudal-v54'
@@ -239,7 +239,9 @@ export async function openSession(
   const waiting = await one(db,`SELECT 1 FROM invitations i WHERE i.email=$1 AND i.canonical_role IS NOT NULL
     AND NOT i.revoked AND i.used_by IS NULL AND i.expires>now() AND NOT EXISTS(SELECT FROM people WHERE account=$2)`,[account.email,account.id])
   const requested=safePath(next && next !== '/accueil' ? next : account.resume)
-  const activation=waiting||elevated&&requested.startsWith('/regie')?null:await claimActivation(db,account.id,await launchEnabled(db))
+  const modern=await launchEnabled(db)
+  const activation=waiting||elevated&&requested.startsWith('/regie')?null:await claimActivation(db,account.id,modern)
+  if(!waiting && !elevated) await remindPending(db,modern,account.id)
   const dest = waiting ? '/accueil' : activation ?? requested
   return { raw, dest: await accountLegalStatus(db,account.id)==='admis' ? dest :
     legalDesk+'?suite='+encodeURIComponent(dest) }

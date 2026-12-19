@@ -1,3 +1,5 @@
+import {sheetStatus} from '../lib/activation'
+import {launchEnabled} from '../lib/feudal-v54'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
 import { foundingHouse } from '../lib/feudal-v54'
@@ -17,6 +19,19 @@ const date = new Intl.DateTimeFormat('fr-BE',{dateStyle:'medium',timeZone:'Europ
 export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
   const db = pool(), reg = await allowed(db,a,'régie')
   if (!reg && !await allowed(db,a,'comptes')) notFound()
+  const progress=new Map<string,number>()
+  if(reg){
+    const modern=await launchEnabled(db)
+    const players=await rows(db,`SELECT a.verified,p.state,CASE WHEN p.state IN ('brouillon','correction','refusé') THEN p.sheet END sheet,
+      EXISTS(SELECT 1 FROM applications x WHERE x.account=a.id AND x.state IN ('envoyée','précision','proposée')) pending
+      FROM accounts a LEFT JOIN people p ON p.account=a.id
+      WHERE a.kind='player' AND NOT a.suspended`)
+    for(const p of players){
+      const label=!p.verified?'Adresse à confirmer':p.state?sheetStatus({state:p.state,sheet:p.sheet??{}},modern).title:
+        p.pending?'Candidature en cours':'Sans personnage'
+      progress.set(label,1+(progress.get(label)??0))
+    }
+  }
   const term = (q.q || '').trim().slice(0,120)
   const view = views.some(([id])=>id===q.vue) ? q.vue : 'inscrits'
   const page = Math.max(1,Math.min(10000,Number.parseInt(q.page,10)||1))
@@ -33,6 +48,10 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
   const back = pagePath(page)
   return <Page title="Gestion des inscrits" kicker="Régie de l’Imperium">
     <p><a href="/regie">Retour à la Régie</a></p>
+    {reg&&<Panel title="Progression des inscriptions">
+      <p>Ensemble des comptes joueurs non suspendus, indépendamment de la recherche. Un seul état par compte.</p>
+      <ul>{Array.from(progress,([label,count])=><li key={label}>{label} · <strong>{count}</strong></li>)}</ul>
+    </Panel>}
     <form className="form registered-account-search" role="search" action={registeredAccountsPath}>
       <label>Rechercher un inscrit <input type="search" name="q" defaultValue={term} maxLength={120} placeholder="Pseudo, adresse ou personnage"/></label>
       <Select label="État du compte" name="vue" items={views} value={view} empty={null}/>

@@ -1,3 +1,5 @@
+import {remindPending} from '../lib/activation'
+import {launchEnabled} from '../lib/feudal-v54'
 import { installComplaintes } from '../lib/complaintes'
 import { expireChoices } from '../lib/reservations'
 import { settleNexus } from '../lib/nexus'
@@ -24,6 +26,7 @@ try {
         console.log(await expireCollective(db), 'offres collectives échues réconciliées.')
         console.log(await markOverdueLoans(db), 'prêts en défaut enregistrés.')
         console.log(await settleNexus(db), 'minutes de stase réconciliées.')
+        console.log(await remindPending(db,await launchEnabled(db)), 'rappels internes de création de personnage.')
         console.log(await expireChoices(db), 'réservations échues libérées.')
         if (await economyTest(db)) {
           const cycle = await latestCycle(db)
