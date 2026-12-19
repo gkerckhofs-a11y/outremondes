@@ -1,3 +1,6 @@
+import {formulas,bag} from '../lib/officine'
+import {comptoirAction} from '../lib/comptoirs'
+import {council} from '../lib/college-actions'
 import {post,personalAccount,available} from '../lib/economy-ledger'
 import {surveyList,bulletin,suggestion} from '../lib/college-surveys'
 import { after, before, test } from 'node:test'
@@ -136,4 +139,57 @@ test('Bulletins · publication uniquement par la Régie sur des mondes publics',
  assert.equal((await bulletin(pool(),world.id))?.percent,5)
  await publish(f.staff,{version:'1',indice:'2'})
  assert.equal((await bulletin(pool(),world.id))?.percent,2)
+})
+
+test('Grand Grimoire · achat personnel, prescription réservée, consentement et consommation unique',async()=>{
+ process.env.OUTRECIEL_COMPTOIRS_V60='1'
+ const h=(actor:typeof f.member,operation:string,extra:Fields)=>transaction(db=>healthAction(db,actor,{operation,...extra}))
+ const c=formulas[0],remede=c.cure,reference=randomUUID()
+ assert.equal(formulas.length,30)
+ const offer={remede,prix:'2',stock:'1',version:'0'}
+ await assert.rejects(h(f.member,'stock-remede',offer))
+ await h(f.staff,'stock-remede',offer)
+ const buyer=f.member.person
+ await transaction(db=>post(db,{id:'recette/remede',cycle:1,kind:'dotation',label:'Bourse de recette',detail:{}},[{asset:'C',units:5,from:'source:recette',to:personalAccount(buyer)}]))
+ const before=await available(pool(),personalAccount(buyer),'C')
+ const buy=(prix:string)=>transaction(db=>comptoirAction(db,f.member,{operation:'acheter-remede',reference,remede,prix,version:'1',confirmation:'oui'}))
+ await assert.rejects(buy('1'),{code:'version'})
+ await buy('2');await buy('2')
+ assert.equal(await available(pool(),personalAccount(buyer),'C'),before-2)
+ assert.equal((await bag(pool(),buyer)).length,1)
+ const model=randomUUID(),id=randomUUID()
+ await h(f.staff,'brouillon',{id:model,edition:'1',nom:c.label,symptome:c.symptom,gravite:c.severity,heures:'12',jeu:c.constraint_text,adaptation:c.adjustment,cause:c.finding,issue:c.remedy})
+ await h(f.staff,'publier-modèle',{id:model,edition:'1'})
+ await h(f.staff,'proposer',{id,patient:buyer,modele:model+'/1'})
+ await h(f.member,'accepter',{id,version:'1'})
+ await h(f.member,'autoriser',{id,version:'2',medecin:f.officer.person})
+ await h(f.officer,'examiner',{id,version:'3'})
+ const rx={id,version:'4',note:'Consultation du Collège',soin:remede,reserve:'patient'}
+ await assert.rejects(h(f.member,'proposer-soin',rx))
+ await h(f.officer,'proposer-soin',rx)
+ assert.equal((await bag(pool(),buyer))[0].held,true)
+ await assert.rejects(h(f.member,'consentir-soin',{id,version:'5'}),{code:'remède'})
+ await h(f.member,'consentir-soin',{id,version:'5',dose:reference})
+ assert.equal((await bag(pool(),buyer)).length,0)
+ assert.equal(await available(pool(),personalAccount(buyer),'C'),before-2)
+})
+test('Collège · médecin assermenté, mandat confirmé et mission locale',async()=>{
+ const act=(a:typeof f.member,op:string,fields:Fields={})=>transaction(db=>healthAction(db,a,{operation:'college-'+op,cycle:'1',...fields}))
+ const candidat=f.officer.person
+ await assert.rejects(act(f.member,'serment'),{code:'médecin'})
+ await act(f.officer,'serment')
+ await act(f.officer,'voter',{candidat})
+ await assert.rejects(act(f.member,'confirmer',{candidat}))
+ await act(f.staff,'confirmer',{candidat})
+ assert.equal((await council(pool(),1)).leader?.id,candidat)
+ await assert.rejects(act(f.officer,'voter',{candidat}))
+ const world=(await surveyList(pool())).find(w=>!w.current)!
+ const id=randomUUID(),request={id,monde:world.id,milieu:'Glaces',indice:'2',observations:'Relevé de la banquise orbitale.'}
+ await assert.rejects(act(f.officer,'rapport',request),{code:'mission'})
+ await pool().query('INSERT INTO civil_locations(person,initial_world,world) VALUES($1,$2,$2)',[candidat,world.id])
+ await act(f.officer,'rapport',request)
+ await assert.rejects(act(f.officer,'approuver',{id}))
+ await act(f.staff,'approuver',{id})
+ await assert.rejects(act(f.staff,'approuver',{id}))
+ assert.equal((await bulletin(pool(),world.id))?.grade,2)
 })

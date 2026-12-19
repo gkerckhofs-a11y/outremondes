@@ -1,3 +1,4 @@
+import {buyDose} from './officine'
 import {assignAddress,commercialMap,requireImperialPurchase} from './shop-location'
 import {randomUUID} from 'node:crypto'
 import {parseComptoirCart} from './comptoirs-cart-rules'
@@ -188,6 +189,7 @@ export async function comptoirAction(db:Db,a:Actor,f:Fields){
  case 'importer':requireThat(f.confirmation==='oui','comptoir-confirmation','Confirmez l’import des modèles et plans.');return install(db,a)
  case 'stock':return setStock(db,a,f)
  case 'stock-fondateur':return stockFoundingShops(db,a,f)
+ case 'acheter-remede':return buyDose(db,a,(await participant(db,a)).id,f)
  case 'acheter':return purchase(db,a,f)
  case 'utiliser':return heal(db,a,f)
  case 'initiation':return starter(db,a,f)

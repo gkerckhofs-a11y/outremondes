@@ -1,3 +1,4 @@
+import {CollegeOffice} from './college-desk'
 import {climates,grades,suggestion,surveyList} from '../lib/college-surveys'
 import {MedicalPreview} from './medical-preview'
 import {codex} from '../lib/medical-codex'
@@ -31,7 +32,7 @@ export async function HealthEditor({people,open}:{people:R[];open:boolean}){
           <Select name="indice" label="Indice sanitaire" items={grades.map((g,i)=>[String(i+1),g])} value={String(w.current?.grade??'')} required/>
           <Btn>Publier dans l’Atlas</Btn>
         </Form></details>)}
-    </details><MedicalPreview/><details><summary>Importer une scène du Codex médical</summary>
+    </details><CollegeOffice/><MedicalPreview/><details><summary>Importer une scène du Codex médical</summary>
       <p>Relisez les indications avant d’enregistrer un brouillon. Les dossiers des Anciens restent confidentiels.</p>
       {codex.map(c=><details key={c.label}><summary>{c.category} · {c.label}</summary><Draft m={c}/></details>)}
     </details>
