@@ -432,5 +432,6 @@ export async function redeem(db: Db, a: Actor, f: Fields) {
     }
   }
   await db.query('UPDATE invitations SET used_by=$1 WHERE id=$2', [a.id, i.id])
+  await welcomeApplicant(db,a.id,h,'',true)
   await audit(db, a.id, 'invitation.accepter', h.id)
 }

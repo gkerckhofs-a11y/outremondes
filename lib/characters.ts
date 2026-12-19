@@ -118,7 +118,7 @@ function updateChronology(sheet: Record<string, string>, f: Fields) {
 }
 export async function saveSheet(db: Db, a: Actor, f: Fields) {
   const s = await seat(db, a.id),
-    p = await getPerson(db, a.id)
+    p = await one(db, "SELECT * FROM people WHERE account=$1 FOR UPDATE", [a.id])
   requireThat(
     p && (s || (p.state==='actif' && !p.house && await launchEnabled(db))) && p.revision === version(f),
     'revision_obsolète',
@@ -157,6 +157,9 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     'fiche_verrouillée',
     'Cette version est en cours d’examen.',
   )
+  if (f.choix==='autosave') {
+    requireThat(!f.situation,'declaration','Confirmez votre déclaration séparément.')
+  }
   if (f.situation) await declareStatus(db, a, p.id, f)
   else if (publish && !(await latestDeclaration(db, p.id)))
     await declareStatus(db, a, p.id, { situation: 'RETINUE' })
@@ -229,6 +232,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
       ],
     )
   }
+  if(!publish) await audit(db,a.id,'fiche.brouillon',p.id)
   await recalc(db, s.house)
   if (publish) {
     await audit(db, a.id, 'fiche.soumettre', p.id)

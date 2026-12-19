@@ -9,7 +9,7 @@ import {application} from '../lib/recruit'
 import {openSession} from '../lib/auth'
 import {getPerson,saveSheet} from '../lib/characters'
 import {houseAdminAction} from '../lib/house-admin-v54'
-import {sheetStatus,missingFields,confirmation} from '../lib/activation'
+import {remindPending,sheetStatus,missingFields,confirmation} from '../lib/activation'
 import {catalogue} from '../lib/catalogue'
 import {Character,Dashboard} from '../ui/onboarding'
 import {Today} from '../ui/player-home'
@@ -45,6 +45,7 @@ test('Maison · adhésion, connexion unique, Précepteur, rappel, brouillon et a
   const remind=(actor:typeof a)=>transaction(t=>houseAdminAction(t,actor,{operation:'rappel-activation',maison:amber,compte:a.id}))
   await assert.rejects(remind(other))
   await remind(lord)
+  await assert.rejects(remind(lord),/72 dernières heures/)
   assert.ok(await one(db,"SELECT 1 FROM notifications WHERE account=$1 AND body LIKE 'Votre Maison attend%'",[a.id]))
   const save=async(fields:Record<string,string>)=>{
     const p=await getPerson(db,a.id)
@@ -53,6 +54,18 @@ test('Maison · adhésion, connexion unique, Précepteur, rappel, brouillon et a
   await save({choix:'enregistrer',nom:'Sélène'})
   assert.match(await html(await Character({a,q:{etape:'4'}})),/Compléter les champs manquants/)
   await assert.rejects(save({choix:'soumettre'}))
+  const sweep=()=>transaction(t=>remindPending(t,true))
+  await db.query("UPDATE seats SET confirmed_at=now()-interval '5 days' WHERE account=$1",[a.id])
+  assert.equal(await sweep(),0)
+  assert.match(await admin(),/Rappel déjà envoyé/)
+  await db.query("UPDATE events SET created_at=now()-interval '4 days' WHERE action IN ('fiche.brouillon','v54.rappel-activation')")
+  assert.equal(await sweep(),1)
+  assert.equal(await sweep(),0)
+  await assert.rejects(remind(lord),/72 dernières heures/)
+  const before=await getPerson(db,a.id)
+  await save({choix:'autosave',origine:'Astréa'})
+  await assert.rejects(transaction(t=>saveSheet(t,a,{revision:String(before!.revision),choix:'autosave',nom:'Ancienne version'})),{code:'revision_obsolète'})
+  assert.equal((await getPerson(db,a.id))!.sheet.nom,'Sélène')
   const job=catalogue.jobs[0]
   await save({choix:'enregistrer',origine:'Astréa',présentation:'Sélène',histoire:'privée',ambition:'Voyager',métier:job.id,complément:job.options[0],rumeur1:'A',rumeur2:'B',rumeur3:'C',cercle1:'Régie',cercle2:'Maison',cercle3:'Régie'})
   assert.equal(missingFields((await getPerson(db,a.id))!.sheet).length,0)

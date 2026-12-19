@@ -108,7 +108,7 @@ export async function AuthPage({ path, q }: { path: string; q: Search }) {
         <Panel>
           {verify && <p>{q.jeton
             ? 'Confirmez votre adresse pour pouvoir vous connecter.'
-            : 'Dans le dernier e-mail d’Outreciel, suivez le lien et choisissez « Confirmer mon adresse ». Si le message est introuvable, vérifiez vos courriers indésirables ou demandez un nouveau lien.'}</p>}
+            : 'Le lien est valable 24 heures. Dans le dernier e-mail d’Outreciel, suivez le lien et choisissez « Confirmer mon adresse ». Si le message est introuvable, vérifiez vos courriers indésirables ou demandez un nouveau lien.'}</p>}
           {q.jeton && (verify || reset) ? (
             <Form
               action={verify ? 'confirmer' : 'réinitialiser'}

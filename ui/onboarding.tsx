@@ -1,3 +1,4 @@
+import {DraftSave} from './draft-save'
 import {ActivationCard,FinishSheet} from './activation'
 import {houseLabel,missingFields} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
@@ -698,7 +699,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
       </Page>
     )
   const sh = p.sheet,
-    step = Math.max(1, Math.min(4, parseInt(q.etape) || 1)),
+    step = Math.max(1, Math.min(4, parseInt(q.etape) || (missingFields(sh)[0]?.step ?? 4))),
     labels = ['Identité', 'Histoire et famille', 'Métier et rumeurs', 'Relecture']
   const declaration = step === 4 ? await latestDeclaration(db, p.id) : null
   if (p.state === 'actif') return <ActiveCharacter a={a} p={p} q={q}
@@ -736,6 +737,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             <ImageForm back={characterHref('identite','modifier')} />
           </Panel>}
   />
+  const modern=await launchMode(db)!=='legacy'
   if (!['brouillon', 'correction', 'refusé'].includes(p.state))
     return (
       <Page title={sh.nom || 'Mon personnage'} kicker="Fiche en cours">
@@ -746,9 +748,9 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
           <p>
             {p.state === 'approuvé'
               ? 'Votre personnage rejoindra sa Maison dès qu’elle sera reconnue.'
-              : 'La régie examine la version soumise.'}
+              : p.state==='soumis' && modern ? 'Votre fiche est prête. Confirmez-la pour poursuivre votre entrée en jeu.' : 'La régie examine la version soumise.'}
           </p>
-          {p.state==='soumis'&&await launchMode(db)!=='legacy'&&<Form action="fiche-reprendre-v54" back="/personnage"><Btn>Valider définitivement mon personnage</Btn></Form>}
+          {p.state==='soumis'&&modern&&<Form action="fiche-reprendre-v54" back="/personnage"><Btn>Valider définitivement mon personnage</Btn></Form>}
           <a href="/accueil">Retrouver mon parcours</a>
         </Panel>
         <PrivateNobility person={p.id} home={p.house} edit />
@@ -756,7 +758,6 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
       </Page>
     )
   const home=await one(db,`SELECT h.name,h.state,EXISTS(SELECT FROM applications x WHERE x.house=h.id AND x.account=$1 AND x.state='acceptée') accepted FROM houses h WHERE h.id=$2`,[a.id,p.house])
-  const modern=await launchMode(db)!=='legacy'
   return (
     <Page title="Créer mon personnage" kicker={'Étape ' + step + ' sur 4'}>
       <FinishSheet sheet={sh} house={home?.accepted?home.name:undefined} modern={modern} recognized={publicStates.includes(home?.state)} step={step}/>
@@ -779,6 +780,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             back={'/personnage?etape=' + step}
             values={{ revision: p.revision, étape: step }}
           >
+            {step < 4 && <DraftSave key={p.id+'-'+step+'-'+p.revision} step={step}/>}
             {step === 1 ? (
               <>
                 <Input
@@ -827,6 +829,10 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   value={sh.croyance}
                 />
                 <ClaimEditor person={p.id} home={p.house} />
+                <details className="record"><summary>Besoin d’inspiration pour votre histoire ?</summary>
+                  <p>Qui vous a ouvert les portes de la Maison ? Que lui devez-vous encore ? Donnez à votre personnage une raison de solliciter un autre joueur.</p>
+                  <p>« Mon frère a disparu lors d’une traversée. Je cherche un Passeur qui accepterait de rouvrir le registre des départs. »</p>
+                </details>
                 <Area label="Histoire du personnage · privée" name="histoire" value={sh.histoire} />
                 <Area label="Ambition · privée" name="ambition" value={sh.ambition} />
                 <Area
