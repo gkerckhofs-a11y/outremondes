@@ -1,9 +1,10 @@
+import {initialProfile,related} from './initial-profiles'
 import {publicWorlds} from './atlas'
 import {audit,one,permit,requireThat,rows,type Actor,type Db,type Fields} from './db'
 import {publicCodex} from './medical-codex'
 import {risk} from './medical-preview'
 
-export const climates=[...new Set(publicCodex().map(c=>c.climate))]
+export const climates=[...new Set<string>([...publicCodex().map(c=>c.climate),...Object.keys(related)])]
 export const grades=['Salubre','Tempéré','Sensible','Hostile','Extrême','Foyer épidémique']
 const patterns:Record<string,RegExp>={
  Désert:/désert|dunes|aride/i,Glaces:/glac|polaire|neige|banquise/i,Tropiques:/tropica|équatorial/i,
@@ -18,7 +19,7 @@ export function suggestion(biome:string){
 export async function surveyList(db:Db){
  const known=await publicWorlds(db)
  const profiles=await rows(db,'SELECT world,climate,grade,revision FROM college_surveys')
- return known.map(w=>({id:w.id,name:w.name,biome:w.noticeOnly?'':w.biome,
+ return known.map(w=>({id:w.id,name:w.name,proposal:initialProfile(w),biome:w.noticeOnly?'':w.biome,
    current:profiles.find(p=>p.world===w.id)}))
 }
 export async function publishSurvey(db:Db,a:Actor,f:Fields){

@@ -110,6 +110,7 @@ export async function navalAction(db:Db,a:Actor,f:Fields) {
     LEFT JOIN welcome_worlds w ON w.fief=f.id LEFT JOIN frontier_battle_charters_v51 c ON c.world=f.id
     WHERE (f.holder IS NOT NULL AND f.controller IS NOT NULL OR c.world IS NOT NULL)
     AND f.kind NOT IN ('fermé','protégé') AND f.reserved_for IS NULL AND (coalesce(w.opening='ouvert',true) OR c.world IS NOT NULL)`)
+  if(fleet&&f.operation==='ordre'&&!['tenir','défendre'].includes(action))requireThat(!await (await import('./college-watch')).fleetHeld(db,n,fleet.id),'quarantaine','Cette flottille est maintenue en orbite.')
   const planet=planets.find(s=>s.id===target)
   let instructions:Record<string,unknown>
   if(f.operation==='embarquer') {
@@ -186,6 +187,7 @@ export async function resolveOrbit(db:Db,n:number,sites:MapSite[],fleets:Vessel[
   for(const entry of orders) {
     const fleet=fleetById.get(entry.army),o=entry.instructions
     if(!fleet || !maintained.has(fleet.id) || !permissions.get(fleet.id)) continue
+    if(await (await import('./college-watch')).fleetHeld(db,n,fleet.id)&&!['tenir','défendre'].includes(o.action))continue
     const retreat=(o.retreats||[]).filter(s=>adjacent(fleet.orbit,s)&&before.get(s)===fleet.house)
     if(retreat.length && reserve(fleet.house,1)) fallbacks.set(fleet.id,retreat)
     const target=planets.get(o.target)

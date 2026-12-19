@@ -1,3 +1,4 @@
+import {RemedyArt} from './remedy-art'
 import {offers as remedyOffers} from '../lib/officine'
 import {individualModule as medicalModule} from '../lib/individual-modules'
 import {ShopDirectory,AddressOffice} from './shop-directory'
@@ -133,7 +134,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
       {remedies&&!remedies.length&&<p>Le prochain arrivage de remèdes est attendu.</p>}
       {remedies?remedies.map(o=>
        <Form key={o.cure} action="comptoirs-v60" back={comptoirPath+'?boutique=grand-grimoire'} values={values('acheter-remede',{remede:o.cure,prix:o.price,version:o.revision,confirmation:'oui'})}>
-        <strong>{o.cure} · Stock {o.stock}</strong><Btn>Acheter une dose · {o.price} C</Btn>
+        <RemedyArt name={o.cure}/><strong>{o.cure} · Stock {o.stock}</strong><Btn>Acheter une dose · {o.price} C</Btn>
        </Form>):<p>Vente fermée pour le moment.</p>}
     </details>}
     {!inShop.length?(!remedies?.length&&<Empty>Cette boutique attend son prochain arrivage.</Empty>):<>

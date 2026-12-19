@@ -207,3 +207,27 @@ test('Officine · seul un médecin prépare et une référence ne consomme qu’
  assert.equal((await one(pool(),'SELECT quantity FROM possessions WHERE id=$1',[objet]))?.quantity,1)
  assert.equal((await bag(pool(),personnage)).filter(d=>d.source_item===objet).length,1)
 })
+
+test('Veille · contrôle des autorisations, fret, passe, levée et unicité des visites',async()=>{
+ const {worldCheck,closedFreight,exposure}=await import('../lib/college-watch')
+ const [w]=await surveyList(pool())
+ const id=randomUUID(), base={cycle:'1',id,portee:'totale',cible:w.id,heures:'4',motif:'Exercice de la Régie'}
+ const act=(op:string,more:Fields={})=>transaction(db=>healthAction(db,f.staff,{...base,operation:'veille-'+op,...more}))
+ await assert.rejects(transaction(db=>healthAction(db,f.member,{...base,operation:'veille-ordonner'})))
+ await assert.rejects(act('ordonner',{heures:'49'}),{code:'durée'})
+ await act('ordonner')
+ await assert.rejects(worldCheck(pool(),1,f.member.person,[w.id]),{code:'quarantaine'})
+ assert.ok(await closedFreight(pool(),1,w.id,w.id))
+ await act('passe',{personne:f.member.person})
+ await worldCheck(pool(),1,f.member.person,[w.id])
+ await act('lever')
+ assert.equal(await closedFreight(pool(),1,w.id,w.id),false)
+ await act('profils')
+ await act('mode',{actif:'oui'})
+ await transaction(async db=>{
+  await db.query("UPDATE people SET active_at=now()-interval '10 days' WHERE id=$1",[f.member.person])
+  await exposure(db,f.member.person,w.id)
+  await exposure(db,f.member.person,w.id)
+ })
+ assert.equal((await one(pool(),'SELECT count(*)::int n FROM college_visits WHERE person=$1',[f.member.person]))?.n,1)
+})

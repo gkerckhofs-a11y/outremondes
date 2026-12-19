@@ -1,3 +1,4 @@
+import {Watch} from './college-watch'
 import {CollegeOffice} from './college-desk'
 import {climates,grades,suggestion,surveyList} from '../lib/college-surveys'
 import {MedicalPreview} from './medical-preview'
@@ -24,15 +25,16 @@ export async function HealthEditor({people,open}:{people:R[];open:boolean}){
   for(const m of models)latest.set(m.id,Math.max(m.edition,latest.get(m.id)??0))
   return <Panel title="Éditeur de scènes de santé"><details><summary>Créer un modèle de scène</summary><Draft/></details>
     <details><summary>Expertises planétaires · {worlds.filter(w=>w.current).length} / {worlds.length}</summary>
-      <p>Le milieu suggéré vient du biome de l’Atlas. Choisissez un indice et vérifiez le milieu avant de publier. Les bulletins sont informatifs et ne déclenchent aucune scène.</p>
+      <p>Le milieu suggéré vient du biome de l’Atlas. Choisissez un indice et vérifiez le milieu avant de publier. Les propositions automatiques nécessitent une activation séparée.</p>
+      <Form action="santé" back={back} values={{operation:'veille-profils'}}><Btn>Appliquer les profils proposés aux mondes connus sans expertise ni mission en attente</Btn></Form>
       {worlds.map(w=><details key={w.id} className="record"><summary>{w.name} · {w.current?grades[w.current.grade-1]:'À étudier'}</summary>
         <p>{w.biome||'Milieu encore inconnu'}</p>
         <Form action="santé" back={back} values={{operation:'expertise',monde:w.id,version:w.current?.revision??0}}>
-          <Select name="milieu" label="Milieu" items={climates} value={w.current?.climate??suggestion(w.biome)} required/>
-          <Select name="indice" label="Indice sanitaire" items={grades.map((g,i)=>[String(i+1),g])} value={String(w.current?.grade??'')} required/>
+          <Select name="milieu" label="Milieu" items={climates} value={w.current?.climate??w.proposal?.climate??suggestion(w.biome)} required/>
+          <Select name="indice" label="Indice sanitaire" items={grades.map((g,i)=>[String(i+1),g])} value={String(w.current?.grade??w.proposal?.grade??'')} required/>
           <Btn>Publier dans l’Atlas</Btn>
         </Form></details>)}
-    </details><CollegeOffice/><MedicalPreview/><details><summary>Importer une scène du Codex médical</summary>
+    </details><Watch people={people} worlds={worlds}/><CollegeOffice/><MedicalPreview/><details><summary>Importer une scène du Codex médical</summary>
       <p>Relisez les indications avant d’enregistrer un brouillon. Les dossiers des Anciens restent confidentiels.</p>
       {codex.map(c=><details key={c.label}><summary>{c.category} · {c.label}</summary><Draft m={c}/></details>)}
     </details>

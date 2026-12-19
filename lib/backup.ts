@@ -140,6 +140,7 @@ const individualMigrations = {
   '167-precepteur.sql': ['player_guide_marks'],
   '168-casting-accord.sql': [],
   '169-adresses-commerciales.sql': ['comptoir_addresses'],
+  '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],
   '171-rancons.sql': ['ransom_sales','ransom_settings'],

@@ -1,3 +1,4 @@
+import {codex} from './medical-codex'
 import { publishedScenarios,writeHealthScenario } from './health-scenarios'
 import { audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { individualModule, requireIndividualModule } from './individual-modules'
@@ -11,6 +12,7 @@ export const fictionalSymptoms=[...symptoms]
 export async function healthAction(db:Db,a:Actor,f:Fields){
   requireThat(await economyTest(db),'campagne','Ce registre appartient au pilote.')
   if(['brouillon','publier-modèle','retirer-modèle'].includes(f.operation))return writeHealthScenario(db,a,f)
+  if(f.operation.startsWith('veille-'))return (await import('./college-watch')).watchAction(db,a,f)
   if(f.operation==='stock-remede'){await permit(db,a,'régie');return setOffer(db,a,f)}
   if(f.operation.startsWith('college-'))return collegeAction(db,a,f)
   if(f.operation==='expertise')return publishSurvey(db,a,f)
@@ -82,9 +84,19 @@ export async function healthDesk(db:Db,a:Actor){
   if(!await economyTest(db))return null
   const person=await one(db,'SELECT * FROM pro_players WHERE account=$1',[a.id])
   if(!person)return null
-  const cases=await rows(db,`SELECT c.id,c.person=$1 AS patient,c.symptom,c.revision,c.state,c.until_at,c.until_at>statement_timestamp() AS live,
+  const cases=await rows(db,`SELECT cv.incident IS NOT NULL AS automatic,c.id,c.person=$1 AS patient,c.symptom,c.revision,c.state,c.until_at,c.until_at>statement_timestamp() AS live,
     doses.id dose,doses.cure,doses.owner=c.person personal,c.fee,c.practitioner,c.treated_at,c.note,c.treatment,c.examined,s.severity,s.constraint_text,s.adjustment,cs.edition,CASE WHEN c.doctor=$1 AND c.examined THEN s.remedy END AS remedy,CASE WHEN c.doctor=$1 AND c.examined THEN c.finding END AS finding,
-    p.name AS name,d.name AS doctor FROM health_cases c LEFT JOIN college_doses doses ON doses.incident=c.id LEFT JOIN health_case_sources cs ON cs.incident=c.id LEFT JOIN health_scenarios s ON s.id=cs.model AND s.edition=cs.edition JOIN pro_players p ON p.id=c.person LEFT JOIN pro_players d ON d.id=c.doctor
+    p.name AS name,d.name AS doctor FROM health_cases c LEFT JOIN college_visits cv ON cv.incident=c.id LEFT JOIN college_doses doses ON doses.incident=c.id LEFT JOIN health_case_sources cs ON cs.incident=c.id LEFT JOIN health_scenarios s ON s.id=cs.model AND s.edition=cs.edition JOIN pro_players p ON p.id=c.person LEFT JOIN pro_players d ON d.id=c.doctor
     WHERE c.person=$1 OR c.doctor=$1 AND $2 AND c.state='actif' AND c.until_at>statement_timestamp() ORDER BY c.until_at DESC,c.id`,[person.id,person.profession==='MEDECIN'])
+  for(const c of cases)if(c.automatic){
+    const entry=codex.find(x=>x.symptom===c.symptom)
+    if(entry){
+      c.edition=1
+      c.severity=entry.severity
+      c.constraint_text=entry.constraint_text
+      c.adjustment=entry.adjustment
+      if(c.finding)c.remedy=entry.remedy
+    }
+  }
   return {cases,physician:person.profession==='MEDECIN',balance:await available(db,personalAccount(person.id),'C'),active:await individualModule(db,'santé'),doctors:await rows(db,"SELECT id,name FROM pro_players WHERE profession='MEDECIN' AND account IS NOT NULL AND id<>$1 ORDER BY name,id",[person.id])}
 }

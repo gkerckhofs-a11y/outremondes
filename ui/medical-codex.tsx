@@ -1,3 +1,4 @@
+import {RemedyArt} from './remedy-art'
 import {codex,publicCodex} from '../lib/medical-codex'
 import {Page} from './shared'
 export function CodexLink(){
@@ -32,7 +33,7 @@ export function Codex({query,doctor}:{query:string;doctor:boolean}){
       <Art name="officine" alt="Les flacons et les spécimens de la pharmacie impériale"/>
       <h2>Pharmacopée</h2>
       <p>Les apothicaires distinguent la fleur d’argent, le lichen opalin et la perle des marais à la lumière du jour. Le registre des correspondances est réservé aux médecins.</p>
-      {doctor&&<><h3>Registre professionnel</h3>{codex.filter(c=>c.cure).map(c=><details key={c.label}><summary>{c.label}</summary><p>{c.remedy}</p></details>)}</>}
+      {doctor&&<><h3>Registre professionnel</h3>{codex.filter(c=>c.cure).map(c=><details key={c.label}><summary>{c.label}</summary><RemedyArt name={c.cure}/><p>{c.remedy}</p></details>)}</>}
     </section>
   </Page>
 }

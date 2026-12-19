@@ -1,3 +1,4 @@
+import {RemedyArt} from './remedy-art'
 import {randomUUID} from 'node:crypto'
 import {pool,one,rows,type Actor} from '../lib/db'
 import {individualModule} from '../lib/individual-modules'
@@ -27,7 +28,7 @@ export async function CollegeDesk({a}:{a:Actor}){
     <p>Un médecin doit prescrire votre dose avant que vous puissiez confirmer le soin. Vous restez libre de vous retirer.</p>
     <a href={comptoirPath+'?boutique=grand-grimoire'}>Acheter au Grand Grimoire</a>
     {!doses.length&&<p>Réserve vide.</p>}
-    {doses.map(x=><p key={x.id}>{x.cure} · {x.source_item?'Préparé en officine':'Acheté pour '+x.paid+' C'} · {x.held?'Réservé':'Disponible'}</p>)}
+    {doses.map(x=><p key={x.id}><RemedyArt name={x.cure}/>{x.cure} · {x.source_item?'Préparé en officine':'Acheté pour '+x.paid+' C'} · {x.held?'Réservé':'Disponible'}</p>)}
   </Panel>
   {doctor&&d&&<Panel title="Collège impérial de médecine">
    <details><summary>Mon officine</summary>
@@ -71,7 +72,7 @@ export async function CollegeOffice(){
   <p>Pour suspendre une vente, fixez le stock à zéro. Le tarif suggéré est modifiable.</p>
   {formulas.map(c=>{
    const row=stock.find(x=>x.cure===c.cure)
-   return <details key={c.cure}><summary>{c.cure} · {row?.stock??0} en stock</summary><Form action="santé" back={office} values={{operation:'stock-remede',remede:c.cure,version:row?.revision??0}}>
+   return <details key={c.cure}><summary>{c.cure} · {row?.stock??0} en stock</summary><RemedyArt name={c.cure}/><Form action="santé" back={office} values={{operation:'stock-remede',remede:c.cure,version:row?.revision??0}}>
     <Input name="prix" label="Crédits par dose" type="number" value={String(row?.price??(c.category==='Rare'?8:4))} required/>
     <Input name="stock" label="Stock total disponible" type="number" value={String(row?.stock??0)} required/><Btn>Actualiser la vente</Btn>
    </Form></details>
