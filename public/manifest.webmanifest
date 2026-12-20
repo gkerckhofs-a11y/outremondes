@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Les Complaintes d’Outreciel",
+  "short_name": "Outreciel",
+  "lang": "fr-BE",
+  "start_url": "/jeu",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#091320",
+  "theme_color": "#091320",
+  "icons": [
+    {"src": "/outreciel-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/outreciel-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/outreciel-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

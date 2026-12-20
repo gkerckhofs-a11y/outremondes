@@ -53,7 +53,11 @@ import './guide.css'
 import './oracle.css'
 import './escales.css'
 import './regie.css'
+import './mobile-install.css'
 export const metadata: Metadata = {
+  manifest: '/manifest.webmanifest',
+  icons: { apple: '/outreciel-180.png' },
+  appleWebApp: { capable: true, title: 'Outreciel' },
   title: { default: 'Les Complaintes d’Outreciel', template: '%s · Outreciel' },
   description:
     'Dans l’Imperium, vos alliances se nouent au fil des rencontres et se poursuivent par missives dans le Nexus.',

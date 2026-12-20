@@ -96,7 +96,19 @@ export function PlayerFrame({
   return (
     <div className="player-frame">
       <header className="player-head">
-        <a className="player-brand" href="/jeu">
+        {(path !== '/jeu' || query.size > 0) && (
+          <button type="button" className="app-back" aria-label="Retour" onClick={() => {
+            const nav = (window as Window & {navigation?: {canGoBack: boolean}}).navigation
+            if (nav?.canGoBack ?? (history.length > 1 && document.referrer.startsWith(location.origin + '/'))) {
+              history.back()
+            } else {
+              location.replace(section && (section.href !== path || query.size) ? section.href : '/jeu')
+            }
+          }}>
+            <Icon path="M20 12H4M12 4l-8 8 8 8" />
+          </button>
+        )}
+        <a className="player-brand" href="/jeu" aria-label="Les Complaintes d’Outreciel, accueil">
           <OutrecielSignature />
         </a>
         <div className="player-tools">
@@ -172,6 +184,13 @@ export function PlayerFrame({
         <nav aria-label="Autres rubriques">{available.slice(mobileCount).map((d) => link(d))}</nav>
         <h2>Compte et assistance</h2>
         <nav aria-label="Compte et assistance">{personal}</nav>
+        <details className="mobile-install">
+          <summary>Installer Outreciel</summary>
+          <p>Pour jouer sans la barre du navigateur, ouvre cette page dans ton navigateur habituel.</p>
+          <p><strong>Android</strong> · Dans Chrome, ouvre le menu ⋮ puis choisis « Ajouter à l’écran d’accueil » et « Installer ».</p>
+          <p><strong>iPhone</strong> · Dans Safari, touche « Partager » puis « Sur l’écran d’accueil ». Active « Ouvrir comme app web » si proposé.</p>
+          <p>Lance ensuite Outreciel depuis son icône. Une connexion Internet reste nécessaire.</p>
+        </details>
       </dialog>
     </div>
   )
