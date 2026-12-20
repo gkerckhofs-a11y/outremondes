@@ -107,7 +107,11 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   const houseNews=since&&!detention?day.agenda.filter(i=>i.houseUpdate&&i.houseUpdate>since)
     .map(i=>({...i,label:'Rencontre de Maison · '+i.label})):[]
   const changes:DailyItem[]=[...houseNews,...diplomacy]
-  if(!detention&&position?.tripId)ongoing.push({key:'journey',label:position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':'Suivre mon voyage',href:'/jeu/voyages',when:position.arrivalAt??undefined})
+  const arrival=position?.tripId?position.arrivalAt:null
+  const now=new Date()
+  const due=arrival&&arrival<=now
+  const dayFormat=new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels'})
+  const sameDay=arrival&&dayFormat.format(arrival)===dayFormat.format(now)
   if(!detention&&records?.length)ongoing.push({key:'health',label:'Consulter mon suivi médical',href:'/jeu/sante',when:new Date(Math.min(...records.map(c=>new Date(c.until_at).getTime())))})
   if(!detention){
     const tasks=await responsibilities(db,a,cycle?.trading?cycle.number:undefined)
@@ -162,10 +166,15 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         <div className="today-heading">
           {profile?.portrait&&<Portrait id={profile.portrait} name={p.name}/>}
           <div><h2>Mon Nexus</h2>
-            {!detention&&pilot&&(position&&!position.tripId
-              ? <><a href="/jeu/ma-planete">Planète {position.name}</a> · <a href="/jeu/voyages">Voyager</a></>
-              : <a href="/jeu/voyages">{!position?'Choisir ma position':position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':'En route vers '+position.destinationName}</a>)}
-            {!detention&&position?.tripId&&position.arrivalAt&&<p>Arrivée prévue le {date.format(position.arrivalAt)}</p>}
+            {!detention&&pilot&&(!position
+              ? <a href="/jeu/voyages">Choisir ma position</a>
+              : <>
+                <div>{position.tripId
+                  ? <>Je voyage vers <strong>{position.destinationName}</strong>.</>
+                  : <>Je suis sur la planète <a href="/jeu/ma-planete"><strong>{position.name}</strong></a>.</>}</div>
+                {arrival&&!due&&<div>Arrivée prévue {sameDay?'à '+arrival.toLocaleTimeString('fr-BE',{timeZone:'Europe/Brussels',timeStyle:'short'}):'le '+date.format(arrival)}.</div>}
+                <a href="/jeu/voyages"><span aria-hidden="true">🚀 </span>{!position.tripId?'Voyager ailleurs':due?'Vérifier mon arrivée':'Suivre mon voyage'}</a>
+              </>)}
           </div>
           {showGuide&&<a className="today-guide" href={guidePath}>Que puis-je faire ?</a>}
         </div>
