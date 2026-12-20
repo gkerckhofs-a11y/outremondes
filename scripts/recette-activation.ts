@@ -34,7 +34,7 @@ try{
     p.setDefaultTimeout(7500)
     const email='alice'+width+'@example.test',password=randomUUID()
     const field=(name:string)=>p.locator('main [name="'+name+'"]').first()
-    const click=async(action:string)=>{await p.locator('form[action="/action/'+action+'"] button').first().click();await p.waitForLoadState()}
+    const click=async(action:string)=>{await p.locator('form[action="/action/'+action+'"] button[type=submit]').first().click();await p.waitForLoadState()}
     try{
       await p.goto(base+'/inscription')
       await field('pseudonyme').fill('Alice'+width)
