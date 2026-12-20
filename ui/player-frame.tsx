@@ -96,7 +96,19 @@ export function PlayerFrame({
   return (
     <div className="player-frame">
       <header className="player-head">
-        <a className="player-brand" href="/jeu">
+        {(path !== '/jeu' || query.size > 0) && (
+          <button type="button" className="app-back" aria-label="Retour" onClick={() => {
+            const nav = (window as Window & {navigation?: {canGoBack: boolean}}).navigation
+            if (nav?.canGoBack ?? (history.length > 1 && document.referrer.startsWith(location.origin + '/'))) {
+              history.back()
+            } else {
+              location.replace(section && (section.href !== path || query.size) ? section.href : '/jeu')
+            }
+          }}>
+            <Icon path="M20 12H4M12 4l-8 8 8 8" />
+          </button>
+        )}
+        <a className="player-brand" href="/jeu" aria-label="Les Complaintes d’Outreciel, accueil">
           <OutrecielSignature />
         </a>
         <div className="player-tools">

@@ -18,3 +18,43 @@
 @media (max-width: 359px) {
   .player-head .player-brand .outreciel-signature svg { display: none; }
 }
+
+.app-back { display: none; }
+@media (display-mode: standalone) and (max-width: 900px) {
+  html { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  .player-frame .player-head { padding: 0 .35rem; gap: .15rem; }
+  .player-head .app-back {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--gold);
+  }
+  .app-back svg { width: 22px; height: 22px; }
+  .player-head .player-brand { margin-right: auto; min-width: 44px; justify-content: center; }
+  .player-content .player-crumb[aria-label="Fil d’Ariane"]:has(+ .section-navigation),
+  .section-navigation-banner > span { display: none; }
+  .player-content .section-navigation { margin-block: .4rem; }
+  .section-navigation .section-navigation-banner { padding: .4rem .65rem; }
+  .section-navigation-banner strong { font-size: 1.4rem; }
+  .player-frame .player-bottom { grid-template-columns: 1.15fr 1.25fr 1fr .8fr .8fr; }
+  .player-frame .player-bottom :is(a,button) { min-height: 50px; overflow-wrap: anywhere; }
+  .player-frame .player-bottom [aria-current] { background: #ffffff10; color: var(--gold); }
+  .player-more { border-radius: 1rem 1rem 0 0; overscroll-behavior: contain; }
+  .player-more form { position: sticky; top: -1rem; background: var(--night); padding-block: .4rem; }
+  .player-more :is(a,button) { min-height: 44px; }
+  html:has(.player-more[open]) { overflow: hidden; }
+  .player-content :is(input,textarea,select) { font-size: max(16px,1rem); }
+  .player-frame :is(.app-back,.player-tools a,.player-bottom a,.player-bottom button):active { background: #efd09833; }
+}
+@media (display-mode: standalone) and (max-width: 420px) {
+  .player-head .app-back + .player-brand .outreciel-signature svg { display: block; width: 32px; height: 32px; }
+  .app-back + .player-brand .outreciel-signature > span { display: none; }
+}
+@media (display-mode: standalone) and (max-width: 359px) {
+  .player-frame .player-bottom :is(a,button) { font-size: .68rem; }
+}
