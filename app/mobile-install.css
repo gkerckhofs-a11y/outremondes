@@ -1,0 +1,20 @@
+.mobile-install { display: none; }
+@media (max-width: 700px) {
+  .player-frame .player-head { padding-block: 0; }
+  .player-head .player-brand .outreciel-signature svg { width: 28px; height: 28px; }
+  .player-frame:has(.section-navigation a[href="/jeu/correspondances?onglet=rediger"]) .missive-new {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (display-mode: browser) {
+  .player-more .mobile-install { display: block; margin: 1rem 0; }
+  .mobile-install summary { color: var(--gold); padding: .8rem 0; cursor: pointer; }
+}
+@media (max-width: 470px) {
+  .player-frame .player-head { padding-inline: .35rem; gap: .2rem; }
+  .player-head .player-brand .outreciel-signature { font-size: .53rem; letter-spacing: .08em; gap: .3rem; }
+  .player-head .player-brand .outreciel-signature b { font-size: 1rem; }
+}
+@media (max-width: 359px) {
+  .player-head .player-brand .outreciel-signature svg { display: none; }
+}
