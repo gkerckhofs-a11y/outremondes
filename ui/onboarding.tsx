@@ -1,3 +1,4 @@
+import {earlyDraft} from '../lib/early-draft'
 import {DraftSave} from './draft-save'
 import {ActivationCard,FinishSheet} from './activation'
 import {houseLabel,missingFields} from '../lib/activation'
@@ -47,11 +48,29 @@ import { latestDeclaration } from '../lib/nobility'
 import { situationNames, claimStates } from '../lib/nobility-labels'
 import { ClaimEditor, PrivateNobility } from './nobility'
 import { JobPicker } from './jobs'
+function FirstSteps({draft,found,editing=false,waiting=false}:{draft:R;found:boolean;editing?:boolean;waiting?:boolean}){
+  const missing=missingFields(draft.sheet)
+  const job=catalogue.jobs.find(j=>j.id===draft.sheet.métier)
+  const begun=draft.revision>1
+  return <Panel title={!begun?'Bienvenue dans l’Imperium':missing.length?'Votre personnage prend forme':'Votre fiche est prête'}>
+    <p>Vous pouvez créer et modifier votre personnage dès maintenant. <strong>Votre aventure commencera véritablement au sein d’une Maison.</strong> Pour profiter pleinement du jeu, postulez auprès d’une Maison{found?' ou fondez la vôtre avec vos compagnons':'. Les nouvelles fondations sont actuellement suspendues'}. Une fois votre place confirmée, revenez valider votre fiche.</p>
+    <ol><li>✓ Compte créé</li><li>{missing.length?'○':'✓'} Fiche complétée</li><li>○ {waiting?'Réponse de la Maison attendue':'Maison rejointe ou fondée'}</li><li>○ Personnage activé</li></ol>
+    {editing && missing.length>0&&<details><summary>Champs à compléter ({missing.length})</summary><ul>{missing.map(x=><li key={x.label}><a href={'/personnage?etape='+x.step}>{x.label}</a></li>)}</ul></details>}
+    {!editing&&<LinkBtn href={'/personnage?etape='+(missing[0]?.step??4)}>{begun?'Reprendre ma fiche':'Créer mon personnage'}</LinkBtn>}
+    {editing&&<div className="actions"><LinkBtn href="/maisons">Découvrir les Maisons</LinkBtn>{found&&<LinkBtn quiet href="/fondation">Fonder ma Maison</LinkBtn>}<a href="/accueil">Mes candidatures</a></div>}
+    {waiting&&<p>En attendant, enrichissez votre fiche, explorez <a href="/atlas">l’Atlas</a> ou consultez <a href="/bibliotheque">la bibliothèque</a>.</p>}
+    {(draft.seeking||draft.sheet.nom&&job&&draft.sheet.présentation)&&<Form action="disponibilite" back={editing?'/personnage?etape=4':'/accueil'}>
+      <p>{draft.seeking?'Les recruteurs voient':'Si vous le souhaitez, les recruteurs pourront voir'} uniquement votre nom de personnage, votre métier et votre présentation publique. Vos secrets restent privés.</p>
+      <Btn quiet choice={draft.seeking?'non':'oui'}>{draft.seeking?'Retirer mon profil du recrutement':'Je recherche une Maison'}</Btn>
+    </Form>}
+  </Panel>
+}
 export async function Dashboard({ a }: { a: Actor }) {
   const db = pool(),
     p = await getPerson(db, a.id)
   if (p?.state === 'actif' && await member(db,a.id)) redirect('/jeu')
   const s = await seat(db, a.id)
+  const draft=!s&&!p?await earlyDraft(db,a.id):null
   const applications = await rows(
     db,
     'SELECT x.*,h.name FROM applications x JOIN houses h ON h.id=x.house WHERE x.account=$1 ORDER BY x.created_at DESC',
@@ -71,6 +90,7 @@ export async function Dashboard({ a }: { a: Actor }) {
       title="Votre entrée dans l’Imperium"
       kicker={room ? houseLabel(room.name) : 'Premiers pas'}
     >
+      {draft&&<FirstSteps draft={draft} found={gates.found} waiting={applications.some(x=>['envoyée','précision'].includes(x.state))}/>}
       {s&&<ActivationCard a={a}/>}
       <a href="/jeu/casting">Les dynasties et mes candidatures</a>
       {!s&&p?.state==='actif'&&<Panel title="Personnage sans Maison"><p>Votre identité et votre patrimoine restent conservés. Choisissez une nouvelle Maison ou consultez votre personnage.</p><LinkBtn href="/personnage">Mon personnage</LinkBtn></Panel>}
@@ -97,7 +117,7 @@ export async function Dashboard({ a }: { a: Actor }) {
       ) : (
         <div className="cols">
           <Panel title="Rejoindre une Maison">
-            <p>Choisissez une Maison et déposez votre candidature. Dès son accord, revenez ici et cliquez sur « Ouvrir ma fiche ». Seules les invitations reçues nécessitent votre acceptation. Si vous voulez fonder une Maison, commencez avant de rejoindre une autre famille.</p>
+            <p>Présentez votre candidature à une Maison qui recrute. Son accord vous rattache automatiquement. Si elle vous invite, vous restez libre d’accepter ou de décliner.</p>
             <LinkBtn href="/maisons">Voir les Maisons</LinkBtn>
           </Panel>
           {gates.found&&<Panel title="Fonder une Maison">
@@ -109,23 +129,22 @@ export async function Dashboard({ a }: { a: Actor }) {
         </div>
       )}
       {applications.length > 0 && (
-        <Panel title="Mes candidatures">
+        <Panel title="Mes candidatures et propositions">
           {applications.map((x) => (
             <div className="article" key={x.id}>
-              <b>{x.name}</b> · {x.state}
+              <b>{x.name}</b> · {x.state==='proposée'&&new Date(x.expires)<=new Date()?'offre expirée':x.state}
+              {x.state==='proposée'&&<p>Réponse avant le {new Date(x.expires).toLocaleDateString('fr-BE')}.</p>}
               <p>{x.response}</p>
-              {['envoyée', 'proposée', 'précision'].includes(x.state) && (
+              {['envoyée', 'proposée', 'précision'].includes(x.state) && (x.state!=='proposée'||new Date(x.expires)>new Date()) && (
                 <Form action="candidature" back="/accueil" values={{ id: x.id }}>
                   {x.state === 'précision' && <Area name="message" label="Votre précision" />}
                   <div className="actions">
                     {x.state === 'proposée' && <Btn choice="confirmer">Confirmer ma place</Btn>}
                     {x.state === 'précision' && <Btn choice="préciser">Envoyer la précision</Btn>}
                     <Btn choice="retirer" quiet>
-                      Retirer
+                      {x.recruiter_offer?'Décliner':'Retirer'}
                     </Btn>
-                    <Btn choice="relancer" quiet>
-                      Relancer
-                    </Btn>
+                    {!x.recruiter_offer&&<Btn choice="relancer" quiet>Relancer</Btn>}
                   </div>
                 </Form>
               )}
@@ -683,13 +702,13 @@ export function ImageForm({ back, house }: { back: string; house?: string }) {
 }
 export async function Character({ a, q }: { a: Actor; q: Search }) {
   const db = pool(),
-    p = await getPerson(db, a.id),
+    p = await getPerson(db, a.id) ?? await earlyDraft(db,a.id),
     s = await seat(db, a.id)
   if (p?.state === 'historique' && (await ownDeathRequest(db, a, p.id))?.state === 'recognized')
     return ArchivedCharacter({a,p,q})
   const cast=await performerBrief(db,a.id)
   if(cast && (!s||!p))return <Page title={cast.name} kicker="Mon personnage"><Panel title="Mon rôle"><a href={'/personnages/'+cast.person}>Consulter ma fiche de dynastie</a><p><a href="/jeu/casting">Mon dossier confidentiel</a></p></Panel></Page>
-  if (!p || (!s && !(p.state==='actif' && !p.house && await launchMode(db)!=='legacy')))
+  if (!p || (!p.early && !s && !(p.state==='actif' && !p.house && await launchMode(db)!=='legacy')))
     return (
       <Page title="Créer mon personnage">
         <Panel>
@@ -701,7 +720,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   const sh = p.sheet,
     step = Math.max(1, Math.min(4, parseInt(q.etape) || (missingFields(sh)[0]?.step ?? 4))),
     labels = ['Identité', 'Histoire et famille', 'Métier et rumeurs', 'Relecture']
-  const declaration = step === 4 ? await latestDeclaration(db, p.id) : null
+  const declaration = !p.early && step === 4 ? await latestDeclaration(db, p.id) : null
   if (p.state === 'actif') return <ActiveCharacter a={a} p={p} q={q}
     nobility={<PrivateNobility person={p.id} home={p.house} edit/>}
     family={<FamilyForms a={a} p={p}/>}
@@ -760,7 +779,8 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   const home=await one(db,`SELECT h.name,h.state,EXISTS(SELECT FROM applications x WHERE x.house=h.id AND x.account=$1 AND x.state='acceptée') accepted FROM houses h WHERE h.id=$2`,[a.id,p.house])
   return (
     <Page title="Créer mon personnage" kicker={'Étape ' + step + ' sur 4'}>
-      <FinishSheet sheet={sh} house={home?.accepted?home.name:undefined} modern={modern} recognized={publicStates.includes(home?.state)} step={step}/>
+      {p.early?step===4?<FirstSteps draft={p} found={(await opening(db)).found} editing/>:
+        <p className="notice">Votre fiche reste modifiable. Vous pourrez la valider après avoir rejoint ou fondé une Maison. <a href="/accueil">Mon parcours</a></p>:<FinishSheet sheet={sh} house={home?.accepted?home.name:undefined} modern={modern} recognized={publicStates.includes(home?.state)} step={step}/>}
       <nav className="subnav">
         {labels.map((l, i) => (
           <a
@@ -828,7 +848,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   items={beliefs}
                   value={sh.croyance}
                 />
-                <ClaimEditor person={p.id} home={p.house} />
+                {!p.early&&<ClaimEditor person={p.id} home={p.house} />}
                 <details className="record"><summary>Besoin d’inspiration pour votre histoire ?</summary>
                   <p>Qui vous a ouvert les portes de la Maison ? Que lui devez-vous encore ? Donnez à votre personnage une raison de solliciter un autre joueur.</p>
                   <p>« Mon frère a disparu lors d’une traversée. Je cherche un Passeur qui accepterait de rouvrir le registre des départs. »</p>
@@ -879,7 +899,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
               </>
             ) : (
               <>
-                <h3>Ma déclaration de situation</h3>
+                {!p.early&&<><h3>Ma déclaration de situation</h3>
                 <p>
                   {declaration
                     ? (situationNames[declaration.situation as keyof typeof situationNames] ||
@@ -888,9 +908,9 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                       claimStates[declaration.status]
                     : 'Suite par défaut'}
                 </p>
-                <a href="/personnage?etape=2">Revoir ma déclaration privée</a>
+                <a href="/personnage?etape=2">Revoir ma déclaration privée</a></>}
                 <h3>Aperçu de la fiche publique</h3>
-                <label className="check">
+                {!p.early&&<label className="check">
                   <input
                     type="checkbox"
                     name="publication"
@@ -899,7 +919,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                   />
                   Autoriser la publication de ma fiche de personnage à l’activation, si ma Maison figure dans
                   l’annuaire.
-                </label>
+                </label>}
                 <Portrait id={sh.portrait} name={sh.nom} />
                 <p>
                   <b>{sh.nom}</b> · {sh.origine} ·{' '}
@@ -928,7 +948,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 <Btn choice="suivant">Enregistrer et continuer</Btn>
               ) : (
                 missingFields(sh).length?<a className="button" href={'/personnage?etape='+missingFields(sh)[0].step}>Compléter les champs manquants</a>:
-                <Btn choice="soumettre">{modern?'Valider définitivement mon personnage':'Soumettre à la régie'}</Btn>
+                p.early?<LinkBtn href="/accueil">Choisir ma Maison</LinkBtn>:<Btn choice="soumettre">{modern?'Valider définitivement mon personnage':'Soumettre à la régie'}</Btn>
               )}
               <Btn quiet choice="enregistrer">
                 Enregistrer le brouillon
@@ -941,7 +961,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             <ImageForm back="/personnage" />
           </Panel>
         )}
-        {step === 2 && <FamilyForms a={a} p={p} />}
+        {!p.early && step === 2 && <FamilyForms a={a} p={p} />}
       </div>
     </Page>
   )

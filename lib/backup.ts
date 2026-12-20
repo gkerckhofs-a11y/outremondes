@@ -148,6 +148,7 @@ const individualMigrations = {
   '180-activation.sql': ['activation_due'],
   '181-vie-institutions.sql': ['institution_requests','institution_records'],
   '182-vie-maison.sql': ['house_board'],
+  '183-premiers-pas.sql': ['player_drafts','recruitment_mail'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],
@@ -483,7 +484,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
           : t === 'war_caps' && pending.includes('034-operations-orbitales.sql')
             ? copy.data[t].map(record => ({ ...(record as object), squadrons: 0 }))
             : copy.data[t]
-      const records = t === 'war_groups' && pending.includes('050-commandement-maison.sql')
+      const records = t==='applications' && pending.includes('183-premiers-pas.sql')
+        ? compatible.map(record=>({...(record as object),recruiter_offer:false}))
+        : t === 'war_groups' && pending.includes('050-commandement-maison.sql')
         ? compatible.map(record => ({...(record as object),description:''}))
         : t==='frontier_colonies_v51' && pending.includes('091-chantier-embarque-v51.sql')
           ? compatible.map(record=>({...(record as object),boarded_rations:0,unloaded:false}))
