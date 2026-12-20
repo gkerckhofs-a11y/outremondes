@@ -1,6 +1,6 @@
 'use client'
 import {useState} from 'react'
-import styles from './imperial-calendar.module.css'
+const styles={'bar': 'imperial-bar', 'calendar': 'imperial-calendar', 'grid': 'imperial-grid', 'heading': 'imperial-heading', 'item': 'imperial-item'}
 
 type Entry={key:string;title:string;href:string;at:string;format?:string;reply?:string;audience?:string}
 const zone='Europe/Brussels'

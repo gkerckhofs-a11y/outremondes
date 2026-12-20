@@ -2,6 +2,7 @@ import {storyMembership} from '../lib/destinees'
 import { effectiveMandatesSql } from "../lib/house-mandates"
 import { opening } from '../lib/prelaunch'
 import { canRecruitHouse } from '../lib/recruit'
+import './imperial-calendar.css'
 import './secrets.css'
 import { catalogue } from '../lib/catalogue'
 import { OutrecielSignature } from '../ui/outreciel-signature'
