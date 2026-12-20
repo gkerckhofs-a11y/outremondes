@@ -1,3 +1,4 @@
+import { PasswordField } from './password-field'
 import { EditorialCover } from './editorial-art'
 import type { EditorialArt } from '../lib/editorial-art'
 import { rankLabel } from '../lib/identity'
@@ -56,6 +57,7 @@ export function Input({
   auto?: string
   placeholder?: string
 }) {
+  if (type === "password") return <PasswordField label={label} name={name} defaultValue={value} required={required} maxLength={max} autoComplete={auto} placeholder={placeholder} />
   return (
     <label>
       {label}
