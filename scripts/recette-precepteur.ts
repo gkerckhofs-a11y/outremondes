@@ -1,3 +1,4 @@
+import {guideSteps} from '../lib/player-guide'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {chromium,expect,type Browser} from '@playwright/test'
@@ -90,10 +91,19 @@ try{
  await page.goto('/jeu')
  await expect(page.getByRole('heading',{name:'Découvrir ma Maison'})).toBeVisible()
  await page.getByRole('button',{name:'Masquer sur mon accueil'}).click()
+ await expect(page.locator('.today-guide,.nexus-mentor')).toHaveCount(0)
  await page.getByRole('link',{name:/Reprendre le tutoriel/}).click()
  await page.getByRole('button',{name:'Afficher sur mon accueil'}).click()
  await page.goto('/jeu')
  await expect(page.getByRole('heading',{name:'Découvrir ma Maison'})).toBeVisible()
+ await expect(page.locator('.today-guide')).toBeVisible()
+ for(const [mark] of guideSteps(true)){
+   await pool().query('INSERT INTO player_guide_marks(account,person,mark) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[a.id,a.person,mark])
+ }
+ await page.reload()
+ await expect(page.locator('.today-guide,.nexus-mentor')).toHaveCount(0)
+ await page.getByRole('link',{name:'Revoir le tutoriel du Précepteur'}).click()
+ await expect(page.getByRole('heading',{name:'Les étapes du tutoriel'})).toBeVisible()
  console.log('Guide et reprise vérifiés à 320, 390 et 1440 px.')
 }finally{
  await browser?.close()

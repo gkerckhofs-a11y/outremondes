@@ -56,7 +56,7 @@ try{
    await page.getByRole('link',{name:carton,exact:true}).click()
    await expect(page.locator('#reception-'+reception)).toBeInViewport()
    await page.goto(base+start)
-   await expect(page.locator('.nexus-mentor')).toHaveCount(0)
+   await expect(page.locator('.nexus-mentor,.today-guide')).toHaveCount(0)
    await expect(page.getByRole('heading',{name:'Depuis votre dernière visite'})).toBeVisible()
    await page.reload()
    await page.getByRole('link',{name:'Missive '+width}).click()

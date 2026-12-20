@@ -1,8 +1,9 @@
 import {pool,one} from '../lib/db'
 
-export async function nexusSituation({person,captive,position}:{
+export async function nexusSituation({person,captive,position,showLocation=true}:{
   person:string
   captive:boolean
+  showLocation?:boolean
   position?:{tripId?:string|null;name?:string;destinationName?:string|null}|null
 }){
   const v=await one(pool(),`SELECT p.sheet->>'vie' AS life,v.hp,v.stabilized,s.state AS stasis,
@@ -13,7 +14,7 @@ export async function nexusSituation({person,captive,position}:{
   if(!v)return null
   const health=v.stasis==='expired'?'Décès à confirmer':v.stasis?'Stase du Souffle':
     v.stabilized?'Stabilisé':v.hp===0?'Hors combat':v.hp===1?'Grièvement blessé':v.hp===2?'Blessé':null
-  const activity=captive?null:v.expedition?'En expédition':position?.tripId?'En voyage vers '+position.destinationName:
+  const activity=captive?null:v.expedition?'En expédition':!showLocation?null:position?.tripId?'En voyage vers '+position.destinationName:
     position?.name?(health?'Sur ':'Disponible sur ')+position.name:'Position à définir'
   const states=v.life==='décédé'?['Décédé']:[health,activity].filter(Boolean)
   if(!states.length)return null

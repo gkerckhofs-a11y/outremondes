@@ -23,7 +23,7 @@ import { civilLocationSummary } from '../lib/civil-travel'
 import { careerFacts } from '../lib/career-context'
 import { characterHref } from '../lib/character-routes'
 import { meetingRules } from '../lib/aura-meetings'
-import { guideMarks, guidePath, suggestions } from '../lib/player-guide'
+import { guideMarks, guidePath, guideSteps, suggestions } from '../lib/player-guide'
 import { professionOffices } from '../lib/profession-office'
 import { Preceptor } from './preceptor'
 import { contextFor } from '../lib/guide-context'
@@ -115,7 +115,8 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     for(const c of cases.filter(c=>!c.patient&&c.live&&c.state==='actif'))
       ongoing.push({key:'soin-'+c.id,label:'Consultation · '+c.name,href:'/jeu/sante',when:c.until_at})
   }
-  const returning=!!since&&!marks.includes('epingle')||marks.includes('pause')
+  const finished=guideSteps(pilot).every(([id])=>marks.includes(id))
+  const showGuide=!detention&&!finished&&!marks.includes('pause')&&(!since||marks.includes('epingle'))
   const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
   const discussions=feed.threads.filter(x=>since&&x.stamp>since&&!x.topic.startsWith('imperium/')).length
   const recent=[
@@ -156,16 +157,17 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         {records.map(c=><details key={c.id}><summary>{c.state==='actif'?'Scène en cours':'Scène proposée'} · {new Date(c.until_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})}</summary>
           <p>{c.symptom}</p><p>{c.adjustment}</p></details>)}
         <a href="/jeu/sante">Ouvrir mon carnet</a> · <a href="/bibliotheque/medecine">Consulter le Codex médical</a></section>}
-      {pilot&&await nexusSituation({person:p.person,captive:!!detention,position})}
+      {pilot&&await nexusSituation({person:p.person,captive:!!detention,position,showLocation:false})}
       <div className="today-brief">
         <div className="today-heading">
           {profile?.portrait&&<Portrait id={profile.portrait} name={p.name}/>}
           <div><h2>Mon Nexus</h2>
-            {!detention&&pilot&&position&&!position.tripId&&<><a href="/jeu/ma-planete">Ma planète</a> · </>}
-            {!detention&&pilot&&<a href="/jeu/voyages">{position?.tripId&&position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':position?.tripId?'En route vers '+position.destinationName:position?'Ma position · '+position.name:'Choisir ma position'}</a>}
+            {!detention&&pilot&&(position&&!position.tripId
+              ? <><a href="/jeu/ma-planete">Planète {position.name}</a> · <a href="/jeu/voyages">Voyager</a></>
+              : <a href="/jeu/voyages">{!position?'Choisir ma position':position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':'En route vers '+position.destinationName}</a>)}
             {!detention&&position?.tripId&&position.arrivalAt&&<p>Arrivée prévue le {date.format(position.arrivalAt)}</p>}
           </div>
-          <a className="today-guide" href={guidePath}>Que puis-je faire ?</a>
+          {showGuide&&<a className="today-guide" href={guidePath}>Que puis-je faire ?</a>}
         </div>
         <div className="today-meters">
           {aura&&<span><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</span>}
@@ -176,7 +178,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       </div>
       <div className="today-columns">
         <div>
-          {!returning&&!detention&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+          {showGuide&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
           {!detention&&<NexusVisit/>}
           {!detention&&<nav className="actions" aria-label="Mon fil"><a href="/jeu/notifications">Mon fil de notifications</a><a href="/jeu/notifications?filtre=archives">Historique</a></nav>}
           {recap.since&&<Panel title="Depuis votre dernière visite">
@@ -200,7 +202,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         </div>
         <div>
 
-          {returning&&!detention&&<a href={guidePath+'#precepteur'}>Reprendre le tutoriel du Précepteur</a>}
+          {!showGuide&&!detention&&<a href={guidePath+'#precepteur'}>{finished?'Revoir':'Reprendre'} le tutoriel du Précepteur</a>}
           <Panel title={office?.title??'Mes repères'}>
             <div className="today-job">
               {office&&<JobPortrait id={profile!.profession} small/>}
