@@ -315,7 +315,7 @@ export async function manageEvent(db: Db, a: GuestActor, v: EventView, f: Fields
     ])
     if (!before) {
       await setReply(db, id, guest, 'invité')
-      await notify(db, guest, 'Un carton vous attend dans la Saison mondaine.')
+      await notify(db, guest, 'Un carton vous attend dans la Saison mondaine.',{reception:id})
     }
   } else if (op === 'répondre' || op === 'admettre-demande') {
     const review = op === 'admettre-demande',
@@ -351,7 +351,7 @@ export async function manageEvent(db: Db, a: GuestActor, v: EventView, f: Fields
         ? 'en attente'
         : 'accepté'
       await setReply(db, id, who, next)
-      if (review) await notify(db, who, 'Votre demande de place a reçu une réponse.')
+      if (review) await notify(db, who, 'Votre demande de place a reçu une réponse.',{reception:id})
     }
   } else if (op === 'annuaire') {
     requireThat(!host && admitted, 'présence', 'Une place acceptée est nécessaire.')

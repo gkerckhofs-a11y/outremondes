@@ -2,7 +2,7 @@ import {openSession} from '../lib/auth'
 import {chromium,expect} from '@playwright/test'
 import {startCluster,closeTestPool,freePort} from '../tests/cluster'
 import {amber,landFixture} from '../tests/campagne-terrestre'
-import {pool,transaction,one} from '../lib/db'
+import {pool,transaction,one,notify} from '../lib/db'
 import {migrate} from '../lib/setup'
 import {mkdtemp,rm,readdir} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -48,6 +48,13 @@ try{
    const letter=randomUUID()
    await db.query("INSERT INTO political_messages(id,author,recipient,title,body) VALUES($1,$2,$3,$4,'Texte de la missive')",[letter,other.id,lord.id,'Missive '+width])
    await db.query("INSERT INTO notifications(account,body) VALUES($1,'Invitation de test')",[lord.id])
+   const reception=randomUUID(),carton='Un carton vous attend dans la Saison mondaine.'
+   await db.query("INSERT INTO social_receptions(id,host,kind,title,invitation,starts_at) VALUES($1,$2,'Bal','Bal des étoiles','Invitation',now()+interval '2 days')",[reception,other.id])
+   await db.query("INSERT INTO social_guests(reception,guest) VALUES($1,$2)",[reception,lord.id])
+   await notify(db,lord.id,carton,{reception})
+   await page.goto(base+start)
+   await page.getByRole('link',{name:carton,exact:true}).click()
+   await expect(page.locator('#reception-'+reception)).toBeInViewport()
    await page.goto(base+start)
    await expect(page.locator('.nexus-mentor')).toHaveCount(0)
    await expect(page.getByRole('heading',{name:'Depuis votre dernière visite'})).toBeVisible()
@@ -66,6 +73,10 @@ try{
    await expect(page.locator('#message-'+post)).toBeInViewport()
    await page.goto(base+'/jeu/notifications')
    await expect(page.locator('main')).toContainText('Invitation de test')
+   await expect(page.getByRole('link',{name:/Un carton vous attend/})).toHaveAttribute('href','/jeu/politique?vue=saison#reception-'+reception)
+   await db.query('DELETE FROM social_guests WHERE reception=$1',[reception])
+   await page.reload()
+   await expect(page.getByRole('link',{name:/Un carton vous attend/})).toHaveAttribute('href','/jeu/politique?vue=saison')
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
    await page.getByRole('button',{name:'Tout marquer comme lu'}).click()
    await expect(page.locator('main')).toContainText('Aucun élément')

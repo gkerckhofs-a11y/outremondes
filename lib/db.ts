@@ -70,8 +70,9 @@ export async function audit(
     reason,
   ])
 }
-export async function notify(db: Db, account: string, body: string) {
-  await db.query('INSERT INTO notifications(account,body) VALUES ($1,$2)', [account, body])
+export async function notify(db: Db, account: string, body: string, ref?: {application:string}|{reception:string}) {
+  await db.query('INSERT INTO notifications(account,body,application_ref,reception_ref) VALUES ($1,$2,$3,$4)',
+    [account, body, ref && 'application' in ref ? ref.application : null, ref && 'reception' in ref ? ref.reception : null])
 }
 export type Actor = { id: string; elevated: boolean }
 export async function allowed(db: Db, actor: Actor, role: string, scope = '') {

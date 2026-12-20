@@ -150,6 +150,7 @@ const individualMigrations = {
   '182-vie-maison.sql': ['house_board'],
   '183-premiers-pas.sql': ['player_drafts','recruitment_mail'],
   '184-nexus-inbox.sql': ['nexus_reads','nexus_follows','nexus_digest'],
+  '185-notification-targets.sql': [],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],

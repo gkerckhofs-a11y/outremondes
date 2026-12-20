@@ -6,3 +6,5 @@
 [id^="message-"]:target,[id^="missive-"]:target,[id^="acte-"]:target,[id^="commande-"]:target,[id^="registre-"]:target{outline:2px solid #ad873f;outline-offset:3px}
 .nexus-bell{display:inline-flex;align-items:center;justify-content:center;position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));right:1rem;z-index:25;min-width:44px;min-height:44px;border-radius:22px;border:1px solid #d5b379;background:#14283d;color:#fff4d9;padding:6px;gap:4px}
 .nexus-bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75}
+.inbox-entry .notice-link { display:grid; gap:.3rem; min-height:44px; align-content:center; text-underline-offset:.18em }
+.inbox-entry .notice-link strong { display:block }

@@ -20,7 +20,7 @@ export async function alertRecruiters(db:Db,app:{id:string;house:string},name:st
   const recipients=await rows(db,`SELECT DISTINCT m.account FROM ${effectiveMandatesSql} m JOIN accounts a ON a.id=m.account
     WHERE m.scope=$1 AND m.role='recruter' AND a.verified AND NOT a.suspended AND a.kind<>'npc'`,[app.house])
   for(const r of recipients){
-    await notify(db,r.account,name+' · '+(kind==='attente'?'Une candidature attend votre réponse depuis 48 heures.':'Nouvelle candidature à traiter dans Recrutement.'))
+    await notify(db,r.account,name+' · '+(kind==='attente'?'Une candidature attend votre réponse depuis 48 heures.':'Nouvelle candidature à traiter dans Recrutement.'),{application:app.id})
     await queueMail(db,r.account,kind,app.house,app.id,app.id)
   }
 }

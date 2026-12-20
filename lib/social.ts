@@ -65,7 +65,7 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
       requireThat(uuid(guest)&&guest!==a.id&&event.host===a.id,'social','Invitation indisponible.')
       requireThat(!await blocked(db,a.id,guest)&&await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2)',[guest,m.house]),'social','Destinataire indisponible.')
       const added=await one(db,'INSERT INTO social_guests(reception,guest) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING guest',[id,guest])
-      if(added)await notify(db,guest,'Un carton vous attend dans la Saison mondaine.')
+      if(added)await notify(db,guest,'Un carton vous attend dans la Saison mondaine.',{reception:id})
     } else if(operation==='annuler'){
       requireThat(event.host===a.id,'social','Seul l’hôte peut annuler.')
       await db.query('UPDATE social_receptions SET cancelled=true WHERE id=$1',[id])

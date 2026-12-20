@@ -1,7 +1,7 @@
-import {channels,hub,news,noticeFilter,target,topicLabel} from '../lib/nexus-inbox'
+import {channels,hub,news,target,topicLabel} from '../lib/nexus-inbox'
 import {one,pool,rows,type Actor} from '../lib/db'
-import {Btn,Form,LinkBtn,Panel,Page,type R,type Search} from './shared'
-import {welcomeTitle,reminderTitle,finalPath,editableSheet} from '../lib/activation'
+import {Btn,Form,Panel,Page,type R,type Search} from './shared'
+import {notices,noticeLink} from '../lib/notification-links'
 const date=new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels',dateStyle:'short',timeStyle:'short'})
 const types={tout:'Tout',lettres:'Missives',fils:'Discussions',alertes:'Notifications',actualite:'Imperium',archives:'Historique',reglages:'Mes abonnements'}
 const url=(key:string)=>hub+'?filtre='+key
@@ -57,10 +57,7 @@ export async function Inbox({a,p,q}:{a:Actor;p:R|undefined;q:Search}){
  const db=pool(),filter=Object.hasOwn(types,q.filtre||'')?q.filtre:'tout',back=url(filter)
  const history=filter==='archives',settings=filter==='reglages'
  const {mail,threads}=settings?{mail:[],threads:[]}:await news(db,a.id,history)
- const alerts=settings?[]:await rows(db,`SELECT n.id,n.body,n.seen,n.created_at stamp,t.id dossier FROM notifications n
- LEFT JOIN political_texts t ON t.id=n.political_document AND EXISTS(SELECT FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house
- WHERE p.account=$1 AND p.state='actif' AND s.state='actif' AND (p.house=t.sponsor_house OR t.dispatched_at IS NOT NULL AND p.house IN (t.first_house,t.second_house)))
- WHERE n.account=$1 AND ${noticeFilter} AND ($2 OR NOT n.seen) ORDER BY n.created_at DESC`,[a.id,history])
+ const alerts=settings?[]:await notices(db,a.id,history)
  const prefs=settings?await channels(db,a.id):[]
  const digest=settings&&await one(db,'SELECT enabled FROM nexus_digest WHERE account=$1',[a.id])
  const list:{stamp:Date;node:React.ReactNode}[]=[]
@@ -72,11 +69,7 @@ export async function Inbox({a,p,q}:{a:Actor;p:R|undefined;q:Search}){
  else if(show('fils')||filter==='actualite')for(const items of grouping(threads.filter(x=>filter==='tout'||(filter==='actualite')===x.topic.startsWith('imperium/'))))list.push({stamp:items[0].stamp,node:<Discussion key={items[0].topic} items={items} back={back}/>})
  if(show('alertes'))for(const x of alerts)list.push({stamp:x.stamp,node:<article className="inbox-entry" id={'notice-'+x.id} key={x.id}>
     <small>{date.format(x.stamp)} · {x.seen?'Lue':'Nouvelle'}</small>
-    <p>{x.body}</p>
-    {p?.house&&editableSheet(p.state)&&(x.body.startsWith(welcomeTitle)||x.body.startsWith(reminderTitle))&&<LinkBtn href={finalPath(p.sheet)}>Finaliser mon personnage</LinkBtn>}
-    {x.body.startsWith('Premiers pas à la tête de votre Maison ·')&&<a href="/jeu/ma-maison#guide-baron">Ouvrir le guide du baron et de la baronne</a>}
-    {x.dossier&&<a href={'/jeu/politique?vue=conseil&dossier='+x.dossier}>Consulter le dossier du Conseil</a>}
-    {x.body==='Un carton vous attend dans la Saison mondaine.'&&<a href="/jeu/politique?vue=saison">Consulter mes invitations</a>}
+    <NoticeText x={x} p={p}/>
     {!x.seen&&<Form className="inbox-tools" action="lu" back={back} values={{id:x.id}}><Btn quiet>Marquer comme lue</Btn></Form>}
  </article>})
  list.sort((a,b)=>+b.stamp-+a.stamp)
@@ -97,4 +90,12 @@ export async function Inbox({a,p,q}:{a:Actor;p:R|undefined;q:Search}){
     <nav className="actions">{page>1&&<a href={back+'&page='+(page-1)}>Plus récents</a>}{page*25<list.length&&<a href={back+'&page='+(page+1)}>Plus anciens</a>}</nav>
   </Panel>}
  </Page>
+}
+
+function NoticeText({x,p}:{x:R;p?:R}){
+ const link=noticeLink(x,p)
+ if(!link)return <p>{x.body}</p>
+ return <a className="notice-link" href={link.href}>
+   {x.body}{link.label&&<strong>{link.label}</strong>}
+ </a>
 }

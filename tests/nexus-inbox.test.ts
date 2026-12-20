@@ -47,3 +47,14 @@ test('Nexus · suivi, confidentialité, lecture explicite et compteur',async()=>
  }finally{await closeTestPool(db);await pg.stop()}
 })
 
+test('Destinations des alertes · anciennes notifications et absence de destination fiable',async()=>{
+ const {noticeLink}=await import('../lib/notification-links')
+ const link=(body:string)=>noticeLink({body})?.href
+ assert.equal(link('Achat enregistré : 2 objets'),'/jeu/possessions')
+ assert.equal(link('Une proposition de soin est disponible dans votre carnet de santé.'),'/jeu/sante')
+ assert.equal(link('Transfert Nexus reçu : 5 C · https://example.com'),'/personnage?onglet=nexus')
+ assert.equal(link('Invitation de test https://example.com'),undefined)
+ assert.equal(link('Maison · Nouvelle candidature à traiter dans Recrutement.'),undefined)
+ assert.equal(noticeLink({body:'Maison · Nouvelle candidature à traiter dans Recrutement.',recruiting:true})?.href,'/recrutement')
+ assert.equal(noticeLink({body:'Conseil',dossier:'abc'})?.href,'/jeu/politique?vue=conseil&dossier=abc')
+})

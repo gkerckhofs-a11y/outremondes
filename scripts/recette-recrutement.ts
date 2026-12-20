@@ -65,7 +65,12 @@ try{
      await p.getByRole('button',{name:'Déposer ma candidature'}).click()
      await expect.poll(count).toBe(1)
    }
-   await admin.goto(base+'/recrutement')
+   if(direct){
+     await admin.goto(base+'/jeu/notifications')
+     await admin.getByRole('link',{name:/Nouvelle candidature à traiter/}).first().click()
+     await expect(admin).toHaveURL(/\/recrutement#demande-[a-f0-9-]+$/)
+     await expect(admin.locator('div[id^="demande-"]:target')).toContainText('Lucile de Ronce')
+   }else await admin.goto(base+'/recrutement')
    await expect(admin.locator('main')).toContainText('Lucile de Ronce')
    await expect(admin.locator('main')).not.toContainText('Secret du voyage')
    if(direct){

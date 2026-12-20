@@ -276,7 +276,7 @@ export async function application(db: Db, a: Actor, f: Fields) {
           [h.id],
         ))
           if (await canRecruitHouse(db,{id:r.account,elevated:false},h.id))
-            await notify(db, r.account, `Une candidature attend une réponse chez ${h.name}.`)
+            await notify(db, r.account, `Une candidature attend une réponse chez ${h.name}.`,{application:app.id})
       }
     }
   } else {

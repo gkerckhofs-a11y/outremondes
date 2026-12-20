@@ -1,5 +1,6 @@
+import {notices,noticeLink} from '../lib/notification-links'
 import {Highlights} from './nexus-inbox'
-import {news as inboxNews,noticeFilter} from '../lib/nexus-inbox'
+import {news as inboxNews} from '../lib/nexus-inbox'
 import {responsibilities} from '../lib/nexus-alerts'
 import {nexusReturn,diplomaticNews,researchAffairs} from '../lib/nexus-return'
 import {NexusVisit} from './nexus-visit'
@@ -95,7 +96,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     guideMarks(db,a.id,p.person),
     pilot?civilLocationSummary(db,a):null,
     pilot?available(db,personalAccount(p.person),'C'):null,
-    rows(db,`SELECT id,body FROM notifications n WHERE account=$1 AND NOT seen AND ${noticeFilter} ORDER BY created_at DESC LIMIT 5`,[a.id]),
+    notices(db,a.id,false,5),
     nexusReturn(db,a.id,p.person),inboxNews(db,a.id),
   ])
   const [ongoing,diplomacy]=await Promise.all([
@@ -192,7 +193,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
           </Panel>
           <Highlights feed={feed} detained={!!detention}/>
           {!detention&&updates.length>0&&<Panel title="Nouvelles non lues">
-            <ul>{updates.map(n=><li key={n.id}><a href={'/jeu/notifications?filtre=alertes#notice-'+n.id}>{n.body}</a></li>)}</ul>
+            <ul>{updates.map(n=><li key={n.id}><a href={noticeLink(n,p)?.href??('/jeu/notifications?filtre=alertes#notice-'+n.id)}>{n.body}</a></li>)}</ul>
             <a href="/jeu/notifications">Voir toutes les notifications</a>
           </Panel>}
           {affairs.length>0&&agenda}
