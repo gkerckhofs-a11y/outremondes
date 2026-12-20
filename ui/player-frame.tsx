@@ -42,8 +42,11 @@ export function PlayerFrame({
   const path = usePathname() || '/'
   const query = useSearchParams()
   const more = useRef<HTMLDialogElement>(null)
-  if (path === '/jeu/voyages') return <>{children}</>
-  if (path === '/atlas' && atlasView(key => query.getAll(key).length === 1 ? query.get(key) : null) === 'observatoire') return <>{children}</>
+  const bell=player&&<a className="nexus-bell" href="/jeu/notifications" aria-label={'Notifications · '+player.unread+' non lues'}>
+    <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />{player.unread>0&&<b>{player.unread}</b>}
+  </a>
+  if (path === '/jeu/voyages') return <>{bell}{children}</>
+  if (path === '/atlas' && atlasView(key => query.getAll(key).length === 1 ? query.get(key) : null) === 'observatoire') return <>{bell}{children}</>
   if (
     !player ||
     path === '/' || path === '/lettre-intention' || path === '/premiers-pas' ||
@@ -58,7 +61,7 @@ export function PlayerFrame({
   )
     return (
       <>
-        {header}
+        {header}{bell}
         {children}
         {footer}
       </>

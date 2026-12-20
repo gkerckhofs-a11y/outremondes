@@ -1,0 +1,8 @@
+.inbox-entry { display:grid; gap:.35rem; padding:.9rem 0; border-top:1px solid currentColor; border-color:color-mix(in srgb,currentColor 22%, transparent); overflow-wrap:anywhere; min-width:0 }
+.inbox-entry p,.inbox-entry form {margin:0}
+.form.inbox-tools {display:flex;flex-flow:row wrap;gap:.45rem;align-items:center;margin:.45rem 0}
+.form.inbox-tools .button {width:auto;min-height:40px;padding:.45rem .8rem;font-size:.88rem}
+[id^="message-"],[id^="missive-"],[id^="acte-"],[id^="commande-"],[id^="registre-"]{scroll-margin-top:8rem}
+[id^="message-"]:target,[id^="missive-"]:target,[id^="acte-"]:target,[id^="commande-"]:target,[id^="registre-"]:target{outline:2px solid #ad873f;outline-offset:3px}
+.nexus-bell{display:inline-flex;align-items:center;justify-content:center;position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));right:1rem;z-index:25;min-width:44px;min-height:44px;border-radius:22px;border:1px solid #d5b379;background:#14283d;color:#fff4d9;padding:6px;gap:4px}
+.nexus-bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75}

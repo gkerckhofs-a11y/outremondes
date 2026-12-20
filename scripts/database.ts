@@ -1,3 +1,4 @@
+import {dailyDigest} from '../lib/nexus-inbox'
 import {scheduleRecruitment,deliverRecruitment} from '../lib/recruitment-mail'
 import {launchEnabled} from '../lib/feudal-v54'
 import { installComplaintes } from '../lib/complaintes'
@@ -38,6 +39,7 @@ try {
         }
       })
       await deliverRecruitment()
+      await dailyDigest()
       break
     case 'migrate':
       await migrate()

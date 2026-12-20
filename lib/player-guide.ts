@@ -29,6 +29,10 @@ export async function markGuide(db:Db,a:Actor,f:Fields){
  requireThat(m&&m.person===f.personnage,'guide','Votre personnage actif a changé. Revenez à votre accueil.')
  const mark=field(f,'repere',64)
  requireThat((mark==='pause'||steps.some(([key])=>key===mark))&&['cocher','retirer'].includes(f.operation),'guide','Repère de lecture inconnu.')
+ if(mark==='pause'){
+   if(f.operation==='retirer')await db.query("INSERT INTO player_guide_marks(account,person,mark) VALUES($1,$2,'epingle') ON CONFLICT DO NOTHING",[a.id,m.person])
+   else await db.query("DELETE FROM player_guide_marks WHERE account=$1 AND person=$2 AND mark='epingle'",[a.id,m.person])
+ }
  await db.query(f.operation==='cocher'
    ?'INSERT INTO player_guide_marks(account,person,mark) VALUES($1,$2,$3) ON CONFLICT DO NOTHING'
    :'DELETE FROM player_guide_marks WHERE account=$1 AND person=$2 AND mark=$3',[a.id,m.person,mark])

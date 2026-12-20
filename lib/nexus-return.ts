@@ -1,3 +1,4 @@
+import {noticeFilter} from './nexus-inbox'
 import type {DailyItem} from './daily-agenda'
 import {one,rows,type Db} from './db'
 
@@ -20,7 +21,7 @@ export async function nexusReturn(db:Db,account:string,person:string){
       (SELECT count(*)::int FROM political_messages m JOIN people p ON p.account=m.author
        WHERE m.recipient=$1 AND NOT m.hidden AND m.created_at>since) letters,
       (SELECT count(*)::int FROM notifications n WHERE n.account=$1 AND n.created_at>since
-       AND n.body<>'Une missive vous attend dans les Correspondances.') alerts,
+       AND ${noticeFilter}) alerts,
       (SELECT count(*)::int FROM imperial_dispatches d WHERE NOT d.withdrawn
        AND d.publish_at>since AND d.publish_at<=now()) dispatches FROM previous`,[account,person])
   return summary!

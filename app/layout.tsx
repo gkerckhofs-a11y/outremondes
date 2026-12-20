@@ -1,3 +1,5 @@
+import './nexus-inbox.css'
+import {badge,dailyDigest} from '../lib/nexus-inbox'
 import {after} from 'next/server'
 import {recruitmentTick} from '../lib/recruitment-mail'
 import {storyMembership} from '../lib/destinees'
@@ -59,7 +61,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 export default async function Layout({ children }: { children: ReactNode }) {
   await checkCampaign()
-  after(()=>recruitmentTick())
+  after(async()=>{await recruitmentTick();await dailyDigest()})
   const a = await session((await cookies()).get('om_session')?.value)
   const db = pool()
   const gates=await opening(db)
@@ -75,7 +77,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   let player: PlayerContext | null = null
   if (a && person) {
     const [notifications, roles, heraldry, oracle, pilot, palaceRoom] = await Promise.all([
-      one(db, 'SELECT count(*)::int n FROM notifications WHERE account=$1 AND NOT seen', [a.id]),
+      badge(db,a.id),
       rows(db, `SELECT role,scope FROM ${effectiveMandatesSql} rights WHERE account=$1`, [a.id]),
       one(db,'SELECT name,motto,image FROM houses WHERE id=$1',[person.house]),
       oracleReader(db,a), economyTest(db),houseRoom(db,person.house),

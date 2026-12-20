@@ -250,7 +250,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if (id === 'registre') return <Registry a={privatePage()} />
         if (id === 'personnage') return <Character a={privatePage()} q={q} />
         if (id && !['ma-maison', 'notifications'].includes(id)) notFound()
-        return <Terminal a={privatePage()} section={id} />
+        return <Terminal a={privatePage()} section={id} q={q} />
       case 'regie':
         if(!id&&!q.vue)return <RegieHome a={privatePage()}/>
         if(id==='destinees')return <Cabinet a={privatePage()} q={q}/>

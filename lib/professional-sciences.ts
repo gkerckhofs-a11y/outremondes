@@ -151,6 +151,7 @@ export async function research(db: Db, a: Actor, p: Professional, f: Fields) {
       requireThat(await pilotPremium(db, 'individuel', p.account, n), 'premium_individuel', 'Cette activité requiert le droit individuel pour ce cycle.')
     }
     await db.query('INSERT INTO pro_research(id,model,facility,researcher,patron,cycle) VALUES($1,$2,$3,$4,$5,$6)', [id, model, lab.id, p.id, patron, n])
+    await db.query("INSERT INTO events(actor,action,target,reason) VALUES($1,'nexus.recherche',$2,$3)",[a.id,id,f.operation])
     if (price) {
       const reservation = 'recherche/' + id
       await reserveAura(db, a, p.id, price.points, price.code, reservation)
@@ -168,6 +169,7 @@ export async function research(db: Db, a: Actor, p: Professional, f: Fields) {
     if (s.state === 'réservée')
       await finishSlots(db, s.cycle, 'recherche', id, false)
     await db.query("UPDATE pro_research SET state='annulée',revision=revision+1 WHERE id=$1", [id])
+    await db.query("INSERT INTO events(actor,action,target,reason) VALUES($1,'nexus.recherche',$2,$3)",[a.id,id,f.operation])
     return
   }
   requireThat(await labAccess(db, s.facility, s.researcher), 'laboratoire', 'L’accès au laboratoire est requis.')
@@ -184,11 +186,13 @@ export async function research(db: Db, a: Actor, p: Professional, f: Fields) {
     }
     await escrow(db, n, id, 'recherche', 'réserver', payer, 'puits:recherche', launchCost(s.fief))
     await db.query("UPDATE pro_research SET payer=$2,state='réservée',revision=revision+1 WHERE id=$1", [id, payer])
+    await db.query("INSERT INTO events(actor,action,target,reason) VALUES($1,'nexus.recherche',$2,$3)",[a.id,id,f.operation])
   }
   else {
     requireThat(f.operation === 'reprendre-recherche' && p.id === s.researcher && s.state === 'en cours' && s.stage === 1 && s.cycle < n, 'recherche', 'Le chercheur peut consacrer un nouveau cycle au projet lancé.')
     if (!s.reservation && !await auraEnabled(db)) await reserveSlot(db, n, [p.id], 'recherche', id)
     await db.query("UPDATE pro_research SET state='réservée',cycle=$2,revision=revision+1 WHERE id=$1", [id, n])
+    await db.query("INSERT INTO events(actor,action,target,reason) VALUES($1,'nexus.recherche',$2,$3)",[a.id,id,f.operation])
   }
 }
 export async function sealResearch(db: Db, n: number) {
@@ -222,6 +226,7 @@ export async function settleResearch(db: Db, n: number) {
     await finishSlots(db, n, 'recherche', s.id, accepted)
     const next = s.stage + Number(accepted), state = next === 2 ? 'achevée' : next === 1 ? 'en cours' : 'annulée'
     await db.query('UPDATE pro_research SET stage=$2,state=$3,result=$4,revision=revision+1 WHERE id=$1', [s.id, next, state, next === 2 ? s.finding : ''])
+    await db.query("INSERT INTO events(action,target,reason) VALUES('nexus.recherche',$1,$2)",[s.id,'Recherche '+state])
     if (next === 2) {
       if (rates && s.finding.trim()) await recordMajorAchievement(db, rates, 'recherche', s.id, s.id, s.researcher, n)
       const ref = 'recherche/' + s.id

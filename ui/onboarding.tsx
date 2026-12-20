@@ -1,3 +1,4 @@
+import {badge} from '../lib/nexus-inbox'
 import {earlyDraft} from '../lib/early-draft'
 import {DraftSave} from './draft-save'
 import {ActivationCard,FinishSheet} from './activation'
@@ -77,11 +78,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     [a.id],
   )
   const access = await rows(db, `SELECT role,scope FROM ${effectiveMandatesSql} rights WHERE account=$1`, [a.id])
-  const unread = await one(
-    db,
-    'SELECT count(*)::int AS n FROM notifications WHERE account=$1 AND NOT seen',
-    [a.id],
-  )
+  const unread = await badge(db,a.id)
   const room = s?.house ? await houseRoom(db, s.house) : undefined
   const gates=await opening(db)
   return (
