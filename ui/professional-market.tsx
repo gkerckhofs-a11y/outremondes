@@ -78,7 +78,7 @@ export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
   return <Panel title="Mes commandes">{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
     {list.map(c => {
       const provider = c.provider === p.id, can = cycle?.trading && c.cycle === cycle.number, params = { cycle: c.cycle }
-      return <article className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}</small><h3>{c.terms}</h3>
+      return <article id={'commande-'+c.id} className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}</small><h3>{c.terms}</h3>
         <p>{c.customer} commande à {c.professional} · {c.price} crédit{c.price > 1 ? 's' : ''} · {c.state}.</p>
         <p>{!c.significant ? 'Service ordinaire.' : can && paPrices ? `Réserve ${paPrices.commande} PA au prestataire à la signature.` : 'Engagement professionnel du cycle de signature.'} {c.rights}.</p>
         {c.delivery && <p><b>Remise</b> · {c.delivery}</p>}{c.reason && <p>{c.reason}</p>}

@@ -1,3 +1,4 @@
+import {news} from '../lib/nexus-inbox'
 import { after,before,test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -44,6 +45,9 @@ test('Le rapport daté sous couverture demeure privé, réessayable et blocable 
   await act('transmettre',values);await act('transmettre',values)
   const sent=await one(pool(),'SELECT message,signature FROM war_dispatches WHERE mission=$1',[mission])
   assert.equal(sent?.signature,'La Plume d’Argent')
+  const preview=(await news(pool(),f.lord.id)).mail.find(x=>x.id===sent!.message)
+  assert.equal(preview?.sender,'La Plume d’Argent')
+  assert.ok(!JSON.stringify(preview).includes(f.member.id))
   const mail=await one(pool(),letterMessages,[f.lord.id])
   assert.equal(mail?.sender,'La Plume d’Argent');assert.equal(mail?.author,null)
   for(const key of ['correspondent_profile','correspondent_portrait','correspondent_house','correspondent_title_house','correspondent_title_act','correspondent_title_rank','reply_account'])

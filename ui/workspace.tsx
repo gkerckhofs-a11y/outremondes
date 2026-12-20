@@ -1,6 +1,6 @@
+import {Inbox} from './nexus-inbox'
 import {freePlayer} from '../lib/early-draft'
 import {ActivationCard} from './activation'
-import {welcomeTitle,reminderTitle,finalPath,editableSheet} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
 import { RecruitmentCasting } from './casting-reservations'
 import { businessEnabled,businessPath } from '../lib/comptoirs-business-rules'
@@ -49,45 +49,10 @@ import {
   type Search,
 } from './shared'
 
-export async function Terminal({ a, section, personal }: { a: Actor; section?: string; personal?: 'nexus' | 'patrimoine' | 'cloture' }) {
+export async function Terminal({ a, section, personal, q={} }: { q?:Search; a: Actor; section?: string; personal?: 'nexus' | 'patrimoine' | 'cloture' }) {
   const db = pool(),
     p = await getPerson(db, a.id)
-  if (section === 'notifications') {
-    const n = await rows(
-      db,
-      `SELECT n.id,n.body,n.seen,n.created_at,t.id dossier FROM notifications n LEFT JOIN political_texts t ON t.id=n.political_document AND EXISTS(SELECT FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house WHERE p.account=$1 AND p.state='actif' AND s.state='actif' AND (p.house=t.sponsor_house OR t.dispatched_at IS NOT NULL AND p.house IN (t.first_house,t.second_house))) WHERE n.account=$1 ORDER BY n.created_at DESC`,
-      [a.id],
-    )
-    return (
-      <Page title="Mes notifications">
-
-        <Panel>
-          {n.length ? (
-            n.map((x) => (
-              <div className="article" key={x.id}>
-                <p>{x.body.startsWith(welcomeTitle)?<><strong>{welcomeTitle}</strong><br/>{x.body.slice(welcomeTitle.length)}</>:x.body}</p>
-                {p?.house&&editableSheet(p.state)&&(x.body.startsWith(welcomeTitle)||x.body.startsWith(reminderTitle))&&<p><LinkBtn href={finalPath(p.sheet)}>Finaliser mon personnage</LinkBtn></p>}
-                {x.body.startsWith('Premiers pas à la tête de votre Maison ·') && <p><a className="button" href="/jeu/ma-maison#guide-baron">Ouvrir le guide du baron et de la baronne</a></p>}
-                {x.dossier && <a href={'/jeu/politique?vue=conseil&dossier='+x.dossier}>Consulter le dossier du Conseil</a>}
-                {x.body==='Une missive vous attend dans les Correspondances.' && <p><a href="/jeu/correspondances">Ouvrir les missives reçues</a></p>}
-                {x.body==='Un carton vous attend dans la Saison mondaine.' && <p><a href="/jeu/politique?vue=saison">Consulter mes invitations</a></p>}
-                <small>
-                  {new Date(x.created_at).toLocaleString('fr-BE')} · {x.seen ? 'Lue' : 'Nouvelle'}
-                </small>
-                {!x.seen && (
-                  <Form action="lu" back="/jeu/notifications" values={{ id: x.id }}>
-                    <Btn quiet>Marquer comme lue</Btn>
-                  </Form>
-                )}
-              </div>
-            ))
-          ) : (
-            <Empty>Aucune notification.</Empty>
-          )}
-        </Panel>
-      </Page>
-    )
-  }
+  if (section === 'notifications') return <Inbox a={a} p={p} q={q}/>
   if(p?.state==='historique' &&
     await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[p.id])) {
     const [history,request]=await Promise.all([auraHistory(db,a,p.id),ownDeathRequest(db,a,p.id)])

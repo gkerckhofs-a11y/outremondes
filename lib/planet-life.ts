@@ -41,7 +41,7 @@ async function inns(db:Db,a:Actor,v:Stay){
    FROM local_inns i JOIN people h ON h.id=i.host WHERE i.world=$2 AND ${unblocked('h.account')}
    ORDER BY lower(i.title)`,[a.id,v.world,v.person])
 }
-export async function planetLife(db:Db,a:Actor,inn='',before=''){
+export async function planetLife(db:Db,a:Actor,inn='',before='',focus=''){
  const v=await visit(db,a)
  if(!v?.world)return {enRoute:v?.enRoute??false,local:null}
  const rooms=await inns(db,a,v),room=rooms.find(r=>r.id===inn)
@@ -57,7 +57,9 @@ export async function planetLife(db:Db,a:Actor,inn='',before=''){
    FROM local_posts m WHERE m.world=$2 AND m.inn IS NOT DISTINCT FROM $3::uuid AND ${unblocked('m.account')}
    AND ($5::text='' OR (m.written,m.id)<(SELECT written,id FROM local_posts WHERE id::text=$5
     AND world=$2 AND inn IS NOT DISTINCT FROM $3::uuid))
-   ORDER BY m.written DESC,m.id DESC LIMIT 31`,[a.id,v.world,inn||null,v.person,before]):[]
+   AND ($6::text='' OR (m.written,m.id)<=(SELECT written,id FROM local_posts WHERE id::text=$6
+    AND world=$2 AND inn IS NOT DISTINCT FROM $3::uuid))
+   ORDER BY m.written DESC,m.id DESC LIMIT 31`,[a.id,v.world,inn||null,v.person,before,focus]):[]
  return {enRoute:false,local:{...v,rooms,room,present,open,posts:posts.slice(0,30),more:posts.length>30,aura:await auraEnabled(db)}}
 }
 

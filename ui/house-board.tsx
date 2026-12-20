@@ -12,7 +12,7 @@ export async function HouseBoard({a,home}:{a:Actor;home:string}){
  const values={operation:'registre-interne',maison:home}
  const current=entries.filter(e=>!e.outcome&&e.kind!=='chronique')
  const name=(id:string)=>members.find(m=>m.id===id)?.name||'Ancien membre'
- const card=(e:R)=><article key={e.id} className="record">
+ const card=(e:R)=><article id={'registre-'+e.id} key={e.id} className="record">
    <strong>{e.kind==='mission'?'Mission · '+name(e.assigned):e.kind==='objectif'?'Objectif':'Chronique'}{e.cycle?' · Cycle '+e.cycle:''}</strong>
    <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{e.content}</p>
    <small>{e.writer} · {date(e.created_at)}{e.outcome?' · '+e.outcome+' · '+date(e.closed_at)+' · '+name(e.closed_by):''}</small>

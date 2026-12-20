@@ -1,3 +1,6 @@
+import {Highlights} from './nexus-inbox'
+import {news as inboxNews,noticeFilter} from '../lib/nexus-inbox'
+import {responsibilities} from '../lib/nexus-alerts'
 import {nexusReturn,diplomaticNews,researchAffairs} from '../lib/nexus-return'
 import {NexusVisit} from './nexus-visit'
 import {ActivationCard} from './activation'
@@ -59,7 +62,8 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   if (!p) redirect('/accueil')
   const pilot = await economyTest(db)
   if(q.vue==='guide'){
-    const [facts,marks,meetings]=await Promise.all([careerFacts(db,a),guideMarks(db,a.id,p.person),pilot?meetingRules(db):null])
+    const [facts,marks,meetings,returnVisit]=await Promise.all([careerFacts(db,a),guideMarks(db,a.id,p.person),pilot?meetingRules(db):null,nexusReturn(db,a.id,p.person)])
+    if(returnVisit.since&&!marks.includes('epingle')&&!marks.includes('pause'))marks.push('pause')
     if(!facts)redirect('/accueil')
     const context=contextFor(q.origine||'')
     return <Page title="Que puis-je faire ?" kicker={'Tutoriel · '+p.name} intro="Choisissez un objectif. Dépliez « Tutoriel pas à pas » pour apprendre à le réaliser ou ouvrez le titre pour rejoindre le bon écran. Les propositions tiennent compte de votre métier et de vos mandats.">
@@ -70,9 +74,10 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       <Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>
     </Page>
   }
-  const records=pilot?(await healthDesk(pool(),a))?.cases.filter(c=>c.patient&&c.live&&c.state!=='clos'):[]
+  const cases=pilot?(await healthDesk(pool(),a))?.cases??[]:[]
+  const records=cases.filter(c=>c.patient&&c.live&&c.state!=='clos')
   const detention=pilot?await myCaptivity(a):null
-  const [room, profile, day, news, cycle, aura, oracle,marks,position,credits,updates,recap] = await Promise.all([
+  const [room, profile, day, news, cycle, aura, oracle,marks,position,credits,updates,recap,feed] = await Promise.all([
     houseRoom(db, p.house),
     one(
       db,
@@ -90,8 +95,8 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     guideMarks(db,a.id,p.person),
     pilot?civilLocationSummary(db,a):null,
     pilot?available(db,personalAccount(p.person),'C'):null,
-    rows(db,'SELECT body FROM notifications WHERE account=$1 AND NOT seen ORDER BY created_at DESC LIMIT 3',[a.id]),
-    nexusReturn(db,a.id,p.person),
+    rows(db,`SELECT id,body FROM notifications n WHERE account=$1 AND NOT seen AND ${noticeFilter} ORDER BY created_at DESC LIMIT 5`,[a.id]),
+    nexusReturn(db,a.id,p.person),inboxNews(db,a.id),
   ])
   const [ongoing,diplomacy]=await Promise.all([
     pilot&&!detention?researchAffairs(db,a.id):[] as DailyItem[],
@@ -103,8 +108,17 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   const changes:DailyItem[]=[...houseNews,...diplomacy]
   if(!detention&&position?.tripId)ongoing.push({key:'journey',label:position.arrivalAt&&position.arrivalAt.getTime()<=Date.now()?'Vérifier mon arrivée':'Suivre mon voyage',href:'/jeu/voyages',when:position.arrivalAt??undefined})
   if(!detention&&records?.length)ongoing.push({key:'health',label:'Consulter mon suivi médical',href:'/jeu/sante',when:new Date(Math.min(...records.map(c=>new Date(c.until_at).getTime())))})
+  if(!detention){
+    const tasks=await responsibilities(db,a,cycle?.trading?cycle.number:undefined)
+    for(const task of tasks)ongoing.push({...task,when:task.key.startsWith('mission-')?undefined:cycle?.ends})
+    for(const c of cases.filter(c=>!c.patient&&c.live&&c.state==='actif'))
+      ongoing.push({key:'soin-'+c.id,label:'Consultation · '+c.name,href:'/jeu/sante',when:c.until_at})
+  }
+  const returning=!!since&&!marks.includes('epingle')||marks.includes('pause')
   const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
+  const discussions=feed.threads.filter(x=>since&&x.stamp>since&&!x.topic.startsWith('imperium/')).length
   const recent=[
+    {key:'discussions',count:discussions,label:discussions===1?'message non lu dans vos espaces':'messages non lus dans vos espaces',href:'/jeu/notifications?filtre=fils'},
     {key:'letters',count:recap.letters,label:recap.letters===1?'missive reçue':'missives reçues',href:'/jeu/correspondances'},
     {key:'alerts',count:recap.alerts,label:recap.alerts===1?'notification':'notifications',href:'/jeu/notifications'},
     {key:'dispatches',count:recap.dispatches,label:recap.dispatches===1?'dépêche impériale':'dépêches impériales',href:'/actualite'},
@@ -161,8 +175,9 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       </div>
       <div className="today-columns">
         <div>
-          {!affairs.length&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+          {!returning&&!detention&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
           {!detention&&<NexusVisit/>}
+          {!detention&&<nav className="actions" aria-label="Mon fil"><a href="/jeu/notifications">Mon fil de notifications</a><a href="/jeu/notifications?filtre=archives">Historique</a></nav>}
           {recap.since&&<Panel title="Depuis votre dernière visite">
             <p>Depuis le {date.format(recap.since)} (Bruxelles)</p>
             {changes.length>0&&<Schedule items={changes.slice(0,4)} empty=""/>}
@@ -170,19 +185,21 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
             {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}>{item.count} {item.label}</a></li>)}</ul>:!changes.length&&<Empty>Aucune nouvelle à signaler.</Empty>}
           </Panel>}
           <Panel title="Mes affaires en cours">
+            {affairs.length>0&&<p className="eyebrow">Votre attention est requise</p>}
             <Schedule items={affairs.slice(0,3)} empty={detention?"Seules les missives sont disponibles pendant votre captivité.":"Aucune décision à prendre pour le moment."}/>
             {affairs.length>3&&<details><summary>Autres affaires ({affairs.length-3})</summary><Schedule items={affairs.slice(3)} empty=""/></details>}
             {!detention&&cycle?.trading&&<p>Clôture du cycle · {date.format(cycle.ends)} (Bruxelles)</p>}
-            <a href="/jeu/correspondances">Ouvrir mes correspondances</a>
           </Panel>
-          {updates.length>0&&<Panel title="Nouvelles non lues">
-            <ul>{updates.map((n,i)=><li key={i}>{n.body}</li>)}</ul>
+          <Highlights feed={feed} detained={!!detention}/>
+          {!detention&&updates.length>0&&<Panel title="Nouvelles non lues">
+            <ul>{updates.map(n=><li key={n.id}><a href={'/jeu/notifications?filtre=alertes#notice-'+n.id}>{n.body}</a></li>)}</ul>
             <a href="/jeu/notifications">Voir toutes les notifications</a>
           </Panel>}
           {affairs.length>0&&agenda}
         </div>
         <div>
-          {affairs.length>0&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
+
+          {returning&&!detention&&<a href={guidePath+'#precepteur'}>Reprendre le tutoriel du Précepteur</a>}
           <Panel title={office?.title??'Mes repères'}>
             <div className="today-job">
               {office&&<JobPortrait id={profile!.profession} small/>}

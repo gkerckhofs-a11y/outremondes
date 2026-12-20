@@ -1,3 +1,4 @@
+import {FollowHere} from './nexus-inbox'
 import {storyMembership,cabinet} from '../lib/destinees'
 import { Handouts } from './destinees'
 import { SectionTabs } from './section-tabs'
@@ -248,7 +249,7 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
     messages = admitted
       ? await rows(
           db,
-          'SELECT body,kind,posted_at FROM gn_messages WHERE event=$1 ORDER BY posted_at DESC LIMIT 20',
+          'SELECT id,body,kind,posted_at FROM gn_messages WHERE event=$1 ORDER BY posted_at DESC',
           [id]
         )
       : []
@@ -274,8 +275,9 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
       {e.managed_rp && <RpEventDetails v={v} a={a}/>}
       {admitted && live && e.current && (
         <Panel title="Sur place">
-          {messages.map((x, i) => (
-            <p key={i}>
+          <FollowHere a={a} topic={'rencontre/'+id} back={eventUrl(id)}/>
+          {messages.map(x => (
+            <p key={x.id} id={'message-'+x.id}>
               <strong>{x.kind}</strong> · {x.body} <small>{clock(x.posted_at)}</small>
             </p>
           ))}

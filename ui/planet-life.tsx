@@ -1,3 +1,4 @@
+import {FollowHere} from './nexus-inbox'
 import {chartedWorlds} from '../lib/atlas'
 import {comptoirPath} from '../lib/comptoirs-rules'
 import {pool,transaction,type Actor} from '../lib/db'
@@ -11,7 +12,7 @@ function Code(){
 }
 export async function PlanetLife({a,q}:{a:Actor;q:Search}){
  const inn=q.auberge||''
- const {local:v,enRoute}=await transaction(db=>planetLife(db,a,inn,q.avant))
+ const {local:v,enRoute}=await transaction(db=>planetLife(db,a,inn,q.avant,q.message))
  if(!v)return <Page title="Ma planète"><Panel title={enRoute?'Entre deux mondes':'Votre première escale'}>
    <p>{enRoute?'Le registre et les auberges vous attendent de l’autre côté de la Porte.':'Un personnage actif et une position sont nécessaires pour rencontrer les voyageurs.'}</p>
    <LinkBtn href="/jeu/voyages">{enRoute?'Suivre mon voyage':'Voir mes voyages'}</LinkBtn>
@@ -72,13 +73,14 @@ export async function PlanetLife({a,q}:{a:Actor;q:Search}){
       {room?.host&&<details><summary>Changer le mot de passe</summary>
        <Form {...form} values={{...common,operation:'changer'}}><p>Tous les invités devront saisir le nouveau mot de passe.</p><Code/><Btn>Changer le mot de passe</Btn></Form>
       </details>}
+      <FollowHere a={a} topic={inn?'auberge/'+inn:'place/'+v.world} back={back}/>
       <Form {...form} values={{...common,operation:'ecrire'}}>
        <Area name="message" label={'Prendre la parole sous le nom de '+v.signature} rows={3} max={1800} required/>
        <Btn>Publier dans cette salle</Btn>
       </Form>
       <div className="actions"><a href={back}>{q.avant?'Revenir aux derniers messages':'Actualiser les échanges'}</a></div>
       {!v.posts.length&&<p>La salle est silencieuse.</p>}
-      {v.posts.map(m=><article key={m.id}>
+      {v.posts.map(m=><article id={'message-'+m.id} key={m.id}>
         <strong>{m.signature}</strong> · <time dateTime={m.written.toISOString()}>{date.format(m.written)}</time>
         <p>{m.body}</p>
         {(m.mine||room?.host)&&<details><summary>{m.mine?'Retirer mon message':'Modérer ce message'}</summary>

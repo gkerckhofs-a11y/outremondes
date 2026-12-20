@@ -1,3 +1,4 @@
+import {news} from '../lib/nexus-inbox'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
@@ -43,10 +44,14 @@ test('Escale, couverture et accès aux auberges',async()=>{
   assert.equal((await view(guest,auberge))!.posts.length,0)
   await assert.rejects(run(guest,'ecrire',{auberge,message:'Sans accès'}),{code:'porte'})
   await assert.rejects(run(guest,'entrer',{auberge,code:'non'}),{code:'code'})
+  const receives=async()=> (await news(db,guest.id,true)).threads.some(x=>x.topic==='auberge/'+auberge)
+  assert.equal(await receives(),false)
   await run(guest,'entrer',{auberge,code})
+  assert.equal(await receives(),true)
   assert.equal((await view(guest,auberge))!.posts[0].body,'Secret')
   await run(host,'changer',{auberge,code:'un autre secret'})
   assert.equal((await view(guest,auberge))!.open,false)
+  assert.equal(await receives(),false)
   await run(guest,'entrer',{auberge,code:'un autre secret'})
   const alias='Le Rossignol'
   await assert.rejects(run(guest,'activer',{alias:'Louise'}),{code:'alias'})

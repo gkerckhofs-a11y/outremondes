@@ -1,3 +1,4 @@
+import {news} from '../lib/nexus-inbox'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {closeTestPool,startCluster} from './cluster'
@@ -40,9 +41,15 @@ test('Nexus · cloisonnement des recherches, rencontres et serments',async()=>{
     await db.query("INSERT INTO social_guests(reception,guest) VALUES($1,$2)",[event.id,member.id])
     assert.ok(await meeting())
     assert.equal((await meeting())?.houseUpdate,undefined)
+    await db.query("INSERT INTO gn_messages(id,event,author,kind,body) VALUES(gen_random_uuid(),$1,$2,'programme','Confidentiel')",[event.id,lord.id])
+    const inbox=async()=> (await news(db,member.id)).threads.some(x=>x.topic==='rencontre/'+event.id)
+    assert.equal(await inbox(),false)
+    await db.query("UPDATE social_guests SET reply='accepté' WHERE reception=$1",[event.id])
+    assert.equal(await inbox(),true)
     await db.query("UPDATE social_receptions SET cancelled=true WHERE id=$1",[event.id])
     assert.equal(await meeting(),undefined)
 
+    assert.equal(await inbox(),false)
     await db.query("INSERT INTO eco_cycles(number,state) VALUES(1,'ouvert')")
     const {rows:[lab]}=await db.query(`INSERT INTO pro_facilities(id,cycle,fief,house,master,skill,owner,name,kind)
       VALUES(gen_random_uuid(),1,$1,$2,$3,'RECHERCHE','essai','Atelier','laboratoire') RETURNING id`,[a0,amber,lord.person])
@@ -50,6 +57,10 @@ test('Nexus · cloisonnement des recherches, rencontres et serments',async()=>{
       VALUES(gen_random_uuid(),'Fragments','relevé de vestige','Notice','Secret','Essai',$1) RETURNING id`,[lord.id])
     const {rows:[project]}=await db.query(`INSERT INTO pro_research(id,model,facility,researcher,patron,cycle)
       VALUES(gen_random_uuid(),$1,$2,$3,$4,1) RETURNING id`,[model.id,lab.id,lord.person,other.person])
+    await db.query("INSERT INTO events(action,target,reason) VALUES('nexus.recherche',$1,'Travail en cours')",[project.id])
+    const researchNews=async(id:string)=>(await news(db,id)).threads.some(t=>t.topic==='recherche/'+project.id)
+    assert.equal(await researchNews(member.id),false)
+    assert.equal(await researchNews(other.id),true)
     assert.deepEqual(await researchAffairs(db,member.id),[])
     assert.ok((await researchAffairs(db,lord.id))[0].href.endsWith('#recherche-'+project.id))
     assert.match((await researchAffairs(db,other.id))[0].label,/Examiner la proposition/)

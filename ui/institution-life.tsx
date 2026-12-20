@@ -20,7 +20,7 @@ export async function Annals({id,manage=false}:{id:string;manage?:number|false})
       </Form>
     </details>}
     {!list.length&&<p>Aucun acte publié à ce jour.</p>}
-    {list.map(r=><details className="record" key={r.kind+r.id}>
+    {list.map(r=><details id={'acte-'+r.id} className="record" key={r.kind+r.id}>
       <summary>{date.format(r.created_at)} · {r.kind} · {r.title}{r.name?' · '+r.name:''}</summary>
       {r.body?<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.body}</p>:<p>{r.name||'Identité non publiée'}</p>}
       {manage!==false&&['Décision','Publication'].includes(r.kind)&&<Form action="institution" back={back} values={{...values,archive:r.id}}>

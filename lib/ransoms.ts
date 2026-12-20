@@ -120,7 +120,7 @@ export async function ransomEnabled(db:Db){
 export async function guardCaptivity(db:Db,a:Actor,name:string,f:Fields){
   if(await one(db,"SELECT FROM ransom_sales WHERE phase<>'libéré' AND closes<=statement_timestamp() LIMIT 1"))await settleSales(db)
   if(a.elevated&&await allowed(db,a,'régie'))return
-  if(['aider','lu','precepteur'].includes(name)
+  if(['aider','lu','precepteur'].includes(name)||name==='inbox'&&f.choix==='lire'&&f.item?.startsWith('lettre/')
     ||name==='politique'&&f.operation==='message'&&f.canal==='lettre'
     ||name==='social'&&['signaler','bloquer','débloquer','bloquer-correspondant','réadmettre-correspondant'].includes(f.operation)
     ||name==='corsaires'&&f.operation==='enchérir')return

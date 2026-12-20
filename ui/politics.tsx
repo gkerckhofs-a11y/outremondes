@@ -1,3 +1,4 @@
+import {FollowHere} from './nexus-inbox'
 import {institutionArmsPath} from './institution-arms'
 import { MyRegisters } from './institution-register'
 import { InstitutionDirectory } from './institutions'
@@ -88,9 +89,11 @@ export function MissiveMessageHeader({message:x,account}:{message:R;account:stri
   </header>
 }
 function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>;creditCycle?:number}) {
-  return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : undefined}>
+  return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : 'message-'+x.id}>
     {view==='lettre'?<MissiveMessageHeader message={x} account={account}/>:<small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>}
-    <h3>{x.title}</h3><p className="political-prose">{x.body}</p>
+    <h3>{x.title}</h3>
+    {view==='lettre'&&x.recipient===account&&x.unread&&<Form action="inbox" back={'/jeu/correspondances?onglet=recues#missive-'+x.id} className="inbox-tools" values={{item:'lettre/'+x.id}}><Btn quiet choice="lire">Marquer comme lu</Btn></Form>}
+    <p className="political-prose">{x.body}</p>
     {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
     {view === 'lettre' && x.possession_trade && !x.credit_gift && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
     {view === 'lettre' && x.credit_gift && <div className="missive-received-gift">
@@ -137,7 +140,7 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
   const db=pool(), path='/jeu/correspondances', tab=q.onglet || 'recues'
   const tabs=[['rediger','Écrire une missive'],['recues','Reçues'],['envoyees','Envoyées'],['bloques','Contacts bloqués']]
   if (tab!=='historique' && !tabs.some(([id])=>id===tab)) notFound()
-  const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,letterMessages,[a.id]) : []
+  const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,`SELECT m.*,NOT EXISTS(SELECT FROM nexus_reads WHERE account=$1 AND item='lettre/'||m.id) unread FROM (${letterMessages}) m ORDER BY m.created_at DESC`,[a.id]) : []
   const contacts = tab==='rediger' ? await missiveContacts(db,a,house) : []
   const current = await economyTest(db) ? await latestCycle(db) : null
   const creditCycle = current?.trading ? Number(current.number) : undefined
@@ -262,7 +265,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       }))}
       {d.state==='ratifié'&&sovereign&&<Panel title="Décision de la Couronne"><Command op="promulguer" id={d.id} back={href}><Btn>Promulguer la loi</Btn></Command>
         {!d.reexamined&&<Command op="réexaminer" id={d.id} back={href}><Area name="motif" label="Motif du réexamen" required/><Btn>Demander le réexamen</Btn></Command>}</Panel>}
-      <Panel title="Délibérations"><Messages items={debate} view={view} account={a.id}/>{d.state==='débat'&&<MessageForm mode="débat" thread={d.id} back={href}/>}</Panel>
+      <Panel title="Délibérations"><FollowHere a={a} topic={'debat/'+d.id} back={href}/><Messages items={debate} view={view} account={a.id}/>{d.state==='débat'&&<MessageForm mode="débat" thread={d.id} back={href}/>}</Panel>
       {d.kind==='serment' && d.state==='débat' && await oathAuthority(db,a,m.house,m.lord) && <>
         <details className="panel"><summary>Proposer une autre version</summary><OathForm action={d.oath_action} previous={d}/></details>
         <details className="panel"><summary>{d.sponsor_house===m.house?'Retirer la proposition':'Refuser les conditions'}</summary><Command op="clore-serment" id={d.id} back={href}>
@@ -295,7 +298,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='agora'||view==='hrp'){
     const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
-    return layout(<>{view==='agora'&&<p><a className="button" href="/jeu/corsaires#rancons">Chambre des Rançons</a></p>}<Panel title="Prendre la parole"><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
+    return layout(<>{view==='agora'&&<p><a className="button" href="/jeu/corsaires#rancons">Chambre des Rançons</a></p>}<Panel title="Prendre la parole"><FollowHere a={a} topic={'forum/'+view} back={home+'?vue='+view}/><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
   const h=(await one(db,'SELECT id,listed,state FROM houses WHERE id=$1',[m.house]))!
@@ -312,7 +315,10 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(salon==='diplomatie'&&q.registre==='creances')return layout(<DiplomaticCredentials a={a}/>)
   if(salon==='diplomatie'&&q.registre==='preparation')return layout(<HouseActs a={a} group="diplomatie"/>)
   if(salon==='diplomatie')return layout(<><Panel title="Cabinet des traités"><p>Préparez vos propositions en privé et soumettez-les à l’autorité du Conseil avant leur transmission aux Maisons concernées.</p><a className="button" href={councilHref('diplomatie')+'&registre=preparation'}>Ouvrir les projets de traités</a> <a className="button secondary" href={diplomaticCredentialsPath}>Lettres de créance et missions</a></Panel>{diplomacy}<Panel title="Affaires féodales"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
+  const council=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])
   return layout(<><Panel title="Ordre du jour"><Dossiers room="ordre" items={open}/><div className="actions"><a href={councilHref('ordre')}>Ouvrir les délibérations</a><a href={councilHref('scrutins')}>Consulter les scrutins</a><a href={councilHref('diplomatie')}>Négocier un traité</a></div></Panel>
+    <Panel title="Discussion du Conseil"><FollowHere a={a} topic={'conseil/'+m.house} back={home+'?vue=conseil'}/>
+      <MessageForm mode="conseil" back={home+'?vue=conseil'}/><Messages items={council} view="conseil" account={a.id}/></Panel>
     <HouseCommissioner a={a} house={m.house}/>
     <Companions a={a} h={h} context="conseil"/>{diplomacy}</>)
 

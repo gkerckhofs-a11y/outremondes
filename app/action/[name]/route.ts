@@ -1,3 +1,4 @@
+import {inboxAction} from '../../../lib/nexus-inbox'
 import {after} from 'next/server'
 import {recruitmentTick} from '../../../lib/recruitment-mail'
 import {earlyDraft} from '../../../lib/early-draft'
@@ -798,6 +799,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'visite-nexus':
               await markNexusVisit(db,a.id)
               dest='/jeu'
+              break
+            case 'inbox':
+              await inboxAction(db,a,f)
               break
             case 'lu':
               await db.query('UPDATE notifications SET seen=true WHERE id=$1 AND account=$2', [
