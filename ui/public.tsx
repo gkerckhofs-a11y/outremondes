@@ -261,10 +261,11 @@ export async function Houses({ id, a, q = {} }: { id?: string; a: Actor | null; 
         </Panel>
         {a && <Panel title="Rejoindre cette Maison">
           {h.open ? (
+            <><p>Vous pouvez déjà <a href="/personnage">créer votre personnage</a>. Votre brouillon reste privé. Pour partager votre profil avec les recruteurs, activez « Je recherche une Maison » dans votre accueil.</p>
             <Form action="candidater" back={'/maisons/' + id} values={{ maison: id }}>
               <Area name="message" label="Votre message à la Maison (facultatif)" />
               <Btn>Déposer ma candidature</Btn>
-            </Form>
+            </Form></>
           ) : (
             <Empty>Les candidatures sont fermées pour le moment.</Empty>
           )}

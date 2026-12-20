@@ -1,3 +1,7 @@
+import {after} from 'next/server'
+import {recruitmentTick} from '../../../lib/recruitment-mail'
+import {earlyDraft} from '../../../lib/early-draft'
+import {availability,proposeSeat} from '../../../lib/recruit'
 import {markNexusVisit} from '../../../lib/nexus-return'
 import {addressLetter} from '../../../lib/institution-life'
 import {confirmation} from '../../../lib/activation'
@@ -651,6 +655,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'reconfirmer':
               await agree(db, a, f)
               break
+            case 'disponibilite':
+              await availability(db,a,f)
+              msg=f.choix==='oui'?'Votre profil est visible des recruteurs.':'Votre profil a été retiré.'
+              break
+            case 'proposer-maison':
+              await proposeSeat(db,a,f)
+              msg='Proposition envoyée. Le joueur dispose de sept jours pour répondre.'
+              break
             case 'candidater':
               await apply(db, a, f)
               dest = '/accueil'
@@ -860,13 +872,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                   "SELECT * FROM people WHERE account=$1 AND state IN ('brouillon','correction','refusé','actif') AND house IS NOT NULL",
                   [a.id],
                 )
-                requireThat(p, 'fiche', 'Votre fiche ne peut pas être modifiée.')
+                const draft=!p && await earlyDraft(db,a.id,true)
+                requireThat(p || draft, 'fiche', 'Votre fiche ne peut pas être modifiée.')
                 const m = await one(
                   db,
                   'INSERT INTO media(owner,bytes) VALUES($1,$2) RETURNING id',
                   [a.id, bytes],
                 )
-                await db.query(
+                if(!p)await db.query(`INSERT INTO player_drafts(account,sheet,revision) VALUES($1,jsonb_build_object('portrait',$2::text),2)
+                  ON CONFLICT(account) DO UPDATE SET sheet=player_drafts.sheet||excluded.sheet,revision=player_drafts.revision+1`,[a.id,m!.id])
+                else await db.query(
                   "UPDATE people SET sheet=jsonb_set(sheet,'{portrait}',to_jsonb($2::text)),revision=revision+1 WHERE id=$1",
                   [p.id, m!.id],
                 )
@@ -880,6 +895,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         if (generation) await completeOracleGeneration(generation)
       }
     }
+    if(['candidater','candidature','proposer-maison','connexion'].includes(name))after(()=>recruitmentTick(true))
     dest = withCharacterOrigin(dest, req.headers.get('referer'), responseOrigin)
     const url = new URL(dest, responseOrigin)
     url.searchParams.set('info', msg)

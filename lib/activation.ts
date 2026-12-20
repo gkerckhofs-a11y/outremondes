@@ -1,3 +1,4 @@
+import {queueMail} from './recruitment-mail'
 import { catalogue } from './catalogue'
 import { notify,one,type Db } from './db'
 
@@ -37,6 +38,10 @@ export function sheetStatus(p:{state:string;sheet:Record<string,string>},modern:
 export const houseLabel=(name:string)=>/^maison\s/i.test(name)?name:'Maison '+name
 export async function welcomeApplicant(db:Db,account:string,h:Record<string,any>,reply='',invited=false){
   const pending=await one(db,"INSERT INTO activation_due(account) SELECT account FROM seats WHERE account=$1 AND house=$2 AND state='préparatoire' ON CONFLICT(account) DO UPDATE SET account=excluded.account RETURNING account",[account,h.id])
+  if(!invited){
+    const seat=await one(db,'SELECT confirmed_at::text stamp FROM seats WHERE account=$1',[account])
+    if(seat)await queueMail(db,account,'bienvenue',h.id,h.id+'/'+seat.stamp)
+  }
   await notify(db,account,(welcomeTitle+(invited?' Vous avez accepté votre invitation.':' Votre candidature a été acceptée.')+' Vous appartenez désormais à la '+houseLabel(h.name)+'. '+
     (pending?'Complétez et validez votre fiche pour prendre pleinement part aux affaires de l’Imperium. ':'Votre personnage est déjà actif. ')+reply).trim())
 }
@@ -56,7 +61,7 @@ export async function confirmation(db:Db,account:string){
 // Only pending players receive a single in-game reminder per admission.
 // Run inside the same campaign transaction as admission and manual reminders.
 export async function remindPending(db:Db,modern:boolean,account:string|null=null){
-  const due=await db.query(`SELECT p.id,p.account FROM people p JOIN seats s
+  const due=await db.query(`SELECT p.id,p.account,s.house,s.confirmed_at FROM people p JOIN seats s
     ON s.account=p.account AND s.house=p.house
     JOIN accounts a ON a.id=p.account
     WHERE ($1::uuid IS NULL OR p.account=$1) AND s.state='préparatoire'
@@ -71,6 +76,8 @@ export async function remindPending(db:Db,modern:boolean,account:string|null=nul
       ))))
     ORDER BY s.confirmed_at,p.id LIMIT 100 FOR UPDATE OF p`,[account,modern])
   for(const p of due.rows){
+    if(await one(db,"SELECT 1 FROM migrations WHERE name='183-premiers-pas.sql' AND applied_at<=$1",[p.confirmed_at]))
+      await queueMail(db,p.account,'activation',p.house,p.id+'/'+p.confirmed_at.toISOString())
     await notify(db,p.account,reminderTitle+' · Reprenez votre fiche dans Mon personnage. Votre brouillon est conservé.')
     await db.query("INSERT INTO events(action,target) VALUES('fiche.relance',$1)",[p.id])
   }

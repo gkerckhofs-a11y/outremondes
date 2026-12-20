@@ -1,3 +1,5 @@
+import {queueMail,alertRecruiters} from './recruitment-mail'
+import {earlyDraft,freePlayer} from './early-draft'
 import {welcomeApplicant} from './activation'
 import { opening } from './prelaunch'
 import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, localMandates } from './feudal-v54'
@@ -76,6 +78,8 @@ async function takeSeat(db: Db, account: string, h: string) {
     `INSERT INTO people(account,house) VALUES($1,$2) ON CONFLICT(account) DO UPDATE SET house=$2,state='brouillon',revision=people.revision+1`,
     [account, h],
   )
+  const draft=await one(db,'DELETE FROM player_drafts WHERE account=$1 RETURNING sheet,revision',[account])
+  if(draft&&!former)await db.query('UPDATE people SET sheet=$2,revision=$3 WHERE account=$1',[account,draft.sheet,draft.revision+1])
   await recalc(db, h)
 }
 export async function foundation(db: Db, a: Actor, f: Fields) {
@@ -218,15 +222,12 @@ export async function apply(db: Db, a: Actor, f: Fields) {
     'accueil_fermé',
     'Cette candidature ne peut pas être déposée.',
   )
-  await db.query('INSERT INTO applications(account,house,message) VALUES($1,$2,$3)', [
-    a.id,
-    h.id,
-    field(f, 'message', 1000, false),
-  ])
-  for (const r of await rows(db, "SELECT DISTINCT account FROM mandates WHERE scope=$1 AND role IN ('recruter','administration-maison')",[h.id])) {
-    if(await canRecruitHouse(db,{id:r.account,elevated:false},h.id))
-      await notify(db,r.account,`Maison ${h.name} · Nouvelle candidature à traiter dans Recrutement.`)
-  }
+  await requireNoCanonicalReservation(db,a.id)
+  await expireOffers(db,a.id)
+  const app=await one(db,`INSERT INTO applications(account,house,message) VALUES($1,$2,$3)
+    ON CONFLICT DO NOTHING RETURNING id`,[a.id,h.id,field(f,'message',1000,false)])
+  requireThat(app,'candidature','Une demande existe déjà. Retrouvez-la dans votre accueil.')
+  await alertRecruiters(db,{id:app.id,house:h.id},h.name,'candidature')
   await audit(db, a.id, 'candidature.envoyer', h.id)
 }
 export async function application(db: Db, a: Actor, f: Fields) {
@@ -281,6 +282,7 @@ export async function application(db: Db, a: Actor, f: Fields) {
   } else {
     if (!(h.founder === a.id && ['projet', 'correction'].includes(h.state)))
       requireThat(await canRecruitHouse(db,a,h.id),'mandat_absent','Ce mandat est nécessaire pour répondre à la candidature.')
+    requireThat(!app.recruiter_offer||f.choix==='retirée','offre','Seul le joueur peut accepter cette proposition.')
     if(f.choix==='accepter'){
       const accepted=await one(db,`UPDATE applications SET state='acceptée',response=$2 WHERE id=$1
         AND (state IN ('envoyée','précision') OR (state='proposée' AND expires>now())) RETURNING id`,[app.id,reason])
@@ -300,6 +302,7 @@ export async function application(db: Db, a: Actor, f: Fields) {
       "UPDATE applications SET state=$2,response=$3,expires=now()+interval '7 days' WHERE id=$1 AND state IN ('envoyée','précision','proposée')",
       [f.id, f.choix, reason],
     )
+    if(f.choix==='refusée')await queueMail(db,app.account,'refus',h.id,app.id,app.id)
     await notify(db, app.account, `${h.name} · Candidature ${f.choix}. ${reason}`)
   }
   await audit(db, a.id, 'candidature.' + f.choix, app.id)
@@ -434,4 +437,34 @@ export async function redeem(db: Db, a: Actor, f: Fields) {
   await db.query('UPDATE invitations SET used_by=$1 WHERE id=$2', [a.id, i.id])
   await welcomeApplicant(db,a.id,h,'',true)
   await audit(db, a.id, 'invitation.accepter', h.id)
+}
+
+async function expireOffers(db:Db,id:string){
+  await db.query("UPDATE applications SET state='retirée' WHERE account=$1 AND recruiter_offer AND state='proposée' AND expires<=now()",[id])
+}
+
+export async function availability(db:Db,a:Actor,f:Fields){
+  const draft=await earlyDraft(db,a.id,true)
+  const active=f.choix==='oui'
+  requireThat(draft && (!active || draft.sheet.nom && draft.sheet.présentation && catalogue.jobs.some(j=>j.id===draft.sheet.métier)),
+    'profil','Complétez votre nom, votre présentation publique et votre métier.')
+  await db.query('UPDATE player_drafts SET seeking=$2 WHERE account=$1',[a.id,active])
+}
+
+export async function proposeSeat(db:Db,a:Actor,f:Fields){
+  const h=await house(db,f.maison)
+  await admissionHouse(db,h.id)
+  requireThat(h.open && h.listed && publicStates.includes(h.state) && await canRecruitHouse(db,a,h.id),'mandat','Recrutement indisponible.')
+  const target=await one(db,`SELECT a.id FROM accounts a JOIN player_drafts d ON d.account=a.id
+    WHERE a.id=$1 AND d.seeking AND ${freePlayer} AND NOT EXISTS(SELECT FROM applications x
+      WHERE x.account=a.id AND x.house=$2 AND x.created_at>now()-interval '7 days')`,[f.compte,h.id])
+  requireThat(target,'profil','Profil indisponible ou déjà contacté cette semaine.')
+  await expireOffers(db,target.id)
+  const offer=await one(db,`INSERT INTO applications(account,house,state,response,expires,recruiter_offer)
+    VALUES($1,$2,'proposée','Cette Maison vous invite à la rejoindre.',now()+interval '7 days',true)
+    ON CONFLICT DO NOTHING RETURNING id`,[target.id,h.id])
+  requireThat(offer,'offre','Une demande existe déjà.')
+  await notify(db,target.id,h.name+' vous propose de la rejoindre. Répondez dans votre accueil sous sept jours.')
+  await queueMail(db,target.id,'offre',h.id,offer.id,offer.id)
+  await audit(db,a.id,'recrutement.proposition',offer.id)
 }

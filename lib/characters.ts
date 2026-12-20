@@ -1,3 +1,4 @@
+import {earlyDraft} from './early-draft'
 import {circles} from './activation'
 import { houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from './feudal-v54'
 import { fictionalYear } from './genealogy'
@@ -118,9 +119,9 @@ function updateChronology(sheet: Record<string, string>, f: Fields) {
 }
 export async function saveSheet(db: Db, a: Actor, f: Fields) {
   const s = await seat(db, a.id),
-    p = await one(db, "SELECT * FROM people WHERE account=$1 FOR UPDATE", [a.id])
+    p = await one(db, "SELECT * FROM people WHERE account=$1 FOR UPDATE", [a.id]) ?? (!s ? await earlyDraft(db,a.id,true) : undefined)
   requireThat(
-    p && (s || (p.state==='actif' && !p.house && await launchEnabled(db))) && p.revision === version(f),
+    p && (s || p.early || (p.state==='actif' && !p.house && await launchEnabled(db))) && p.revision === version(f),
     'revision_obsolète',
     'Rechargez votre fiche pour reprendre sa dernière version.',
   )
@@ -151,7 +152,8 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     await audit(db, a.id, 'fiche.présentation', p.id)
     return
   }
-  requireThat(s,'place','Votre place dans une Maison doit être confirmée.')
+  if(p.early)requireThat(!publish && !f.situation && ['autosave','enregistrer','suivant'].includes(f.choix),'place','Rejoignez ou fondez une Maison avant de valider votre personnage.')
+  requireThat(s || p.early,'place','Votre place dans une Maison doit être confirmée.')
   requireThat(
     ['brouillon', 'correction', 'refusé'].includes(p.state),
     'fiche_verrouillée',
@@ -217,6 +219,11 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
       'Choisissez un portrait autorisé.',
     )
   }
+  if(p.early){
+    await db.query(`INSERT INTO player_drafts(account,sheet,revision) VALUES($1,$2,2)
+      ON CONFLICT(account) DO UPDATE SET sheet=excluded.sheet,revision=player_drafts.revision+1`,[a.id,sheet])
+    return
+  }
   await db.query(
     'UPDATE people SET sheet=$2,state=$3,revision=revision+1,published=CASE WHEN $4 THEN $5 ELSE published END WHERE id=$1',
     [p.id, sheet, publish ? 'soumis' : 'brouillon', publish, f.publication === 'oui'],
@@ -233,6 +240,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     )
   }
   if(!publish) await audit(db,a.id,'fiche.brouillon',p.id)
+  requireThat(s,'place','Votre place doit être confirmée.')
   await recalc(db, s.house)
   if (publish) {
     await audit(db, a.id, 'fiche.soumettre', p.id)

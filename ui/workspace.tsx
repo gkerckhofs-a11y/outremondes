@@ -1,3 +1,4 @@
+import {freePlayer} from '../lib/early-draft'
 import {ActivationCard} from './activation'
 import {welcomeTitle,reminderTitle,finalPath,editableSheet} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
@@ -247,9 +248,15 @@ export async function Recruiting({ a }: { a: Actor }) {
   for (const entry of role)
     if (entry.role!=='hommage' && !recruiters.has(entry.id) && await canRecruitHouse(db,a,entry.id)) recruiters.set(entry.id,entry)
   if (!recruiters.size && !role.some(entry=>entry.role==='hommage') && !projects.length) notFound()
+  const available=recruiters.size?await rows(db,`SELECT a.id,h.id house,h.name,d.sheet->>'nom' nom,
+    d.sheet->>'métier' job,d.sheet->>'présentation' presentation FROM player_drafts d JOIN accounts a ON a.id=d.account
+    CROSS JOIN houses h WHERE d.seeking AND ${freePlayer} AND h.id=ANY($1::text[]) AND h.listed AND h.open
+      AND h.state IN ('historique','reconnu') AND NOT EXISTS(SELECT FROM applications x WHERE x.house=h.id AND x.account=a.id
+        AND (x.state IN ('envoyée','précision') OR x.state='proposée' AND x.expires>now() OR x.created_at>now()-interval '7 days'))
+    ORDER BY h.name,nom`,[[...recruiters.keys()]]):[]
   const apps = await rows(
     db,
-    `SELECT x.*,ac.alias,h.name,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (h.id=ANY($2::text[]) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
+    `SELECT x.*,ac.alias,h.name,d.sheet->>'nom' candidate_name,d.sheet->>'métier' candidate_job,d.sheet->>'présentation' candidate_bio,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN player_drafts d ON d.account=x.account AND d.seeking AND x.house=ANY($2::text[]) LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (h.id=ANY($2::text[]) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
     [a.id,[...recruiters.keys()]],
   )
   const acts = await rows(
@@ -259,6 +266,16 @@ export async function Recruiting({ a }: { a: Actor }) {
   )
   return (
     <Page title="Les mandats de ma Maison">
+      {recruiters.size>0&&<Panel title="Personnages à la recherche d’une Maison">
+        {!available.length&&<Empty>Aucun nouveau profil disponible pour votre Maison.</Empty>}
+        {available.map(x=><details key={x.id+x.house} className="record">
+          <summary>{x.nom} · {catalogue.jobs.find(j=>j.id===x.job)?.name}</summary>
+          <p>{x.presentation}</p>
+          <Form action="proposer-maison" back="/recrutement" values={{compte:x.id,maison:x.house}}>
+            <Btn>Proposer de rejoindre {x.name}</Btn>
+          </Form>
+        </details>)}
+      </Panel>}
       {[...recruiters.keys()].map(house=><RecruitmentCasting key={house} a={a} house={house} showHelp/>)}
       <div className="cols">
         <Panel title="Candidatures">
@@ -272,18 +289,20 @@ export async function Recruiting({ a }: { a: Actor }) {
               <p>
                 {x.name} · {x.state}
               </p>
-              <p>Votre accord rattache directement le candidat à la Maison. Les mandats sont disponibles dès l’activation de sa fiche.</p>
+              {x.recruiter_offer?<p>Proposition envoyée. Seul le joueur peut confirmer sa place.</p>:<p>Votre accord rattache directement le candidat à la Maison. Les mandats sont disponibles dès l’activation de sa fiche.</p>}
+              {x.candidate_name&&<p><b>{x.candidate_name} · {catalogue.jobs.find(j=>j.id===x.candidate_job)?.name}</b><br/>{x.candidate_bio}</p>}
               <p>{x.message}</p>
               <Form action="candidature" back="/recrutement" values={{ id: x.id }}>
-                <Area label="Réponse au candidat" name="message" />
+                {!x.recruiter_offer&&<Area label="Réponse au candidat" name="message" />}
                 <div className="actions">
-                  <Btn choice="accepter">Accepter et intégrer à la Maison</Btn>
+                  {!x.recruiter_offer&&<><Btn choice="accepter">Accepter et intégrer à la Maison</Btn>
                   <Btn quiet choice="précision">
                     Demander une précision
                   </Btn>
                   <Btn quiet choice="refusée">
                     Refuser
                   </Btn>
+                  </>}
                   {x.state === 'proposée' && (
                     <Btn quiet choice="retirée">
                       Retirer l’offre
