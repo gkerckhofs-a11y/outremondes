@@ -4,8 +4,8 @@ export function EditorialImage({ art, kind='card', alt='', priority=false }: {
   art: EditorialArt; kind?: 'cover'|'card'|'thumb'; alt?: string; priority?: boolean
 }) {
   const useThumb=kind!=='cover' && Boolean(art.thumb)
-  const size=art.fit==='contain' ? [useThumb?art.thumbWidth??art.width??1122:art.width??1122,useThumb?art.thumbHeight??art.height??1402:art.height??1402] :
-    kind==='cover'?[1280,720]:kind==='thumb'?[360,240]:[720,480]
+  const size=kind==='cover' ? [art.width,art.height] : art.fit==='contain' ? [useThumb?art.thumbWidth??art.width??1122:art.width??1122,useThumb?art.thumbHeight??art.height??1402:art.height??1402] :
+    kind==='thumb'?[360,240]:[720,480]
   return <img className={'editorial-image editorial-image-'+kind+(art.fit==='contain'?' editorial-image-contain':'')}
     src={useThumb?art.thumb:art.src} alt={alt}
     width={size[0]} height={size[1]} loading={priority?'eager':'lazy'}

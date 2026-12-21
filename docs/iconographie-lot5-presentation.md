@@ -23,3 +23,12 @@ node --import tsx scripts/recette-illustrations-bibliotheque.ts
 ```
 
 La recette de présentation vérifie 320, 390, 768 et 1366 px, les ratios d'affichage, les destinations et le chargement effectif des images, les cibles des écus, la navigation publique, le catalogue et les couvertures. Le contrôle de non-régression des 17 livres/guides est celui des lots précédents. Aucun déploiement Firebase.
+
+## Complément — chapeaux des rubriques
+
+Vérification du site public le 21 décembre 2026 : sur /regles, l'image source 1280 × 720 était présentée dans une boîte 1188 × 268 px (object-fit: cover), ne conservant qu'environ 40 % de la hauteur d'origine. Sur /bibliotheque/mondes, la source 880 × 587 était recadrée dans une boîte identique, n'affichant qu'environ 34 % de sa hauteur.
+
+- Le composant EditorialCover conserve maintenant la composition intégrale dans toutes les rubriques qui l'utilisent, y compris les compétences, l'armorial, les lignages et la Vie impériale. Il ne modifie pas les arrière-plans décoratifs, le portail ou les images opérationnelles. Il reste volontairement centré et limité en hauteur plutôt que d'étirer l'image sur la largeur des grands écrans.
+- Nouvelle illustration originale du Livre du Monde : deux historiens à la bibliothèque de Solance. Composition dédiée (1280 × 720, WebP 262 kB ; miniature 420 × 236, 30 kB), non réutilisée comme couverture de volume. L'ancien fichier atlas est conservé.
+- Les dimensions intrinsèques des visuels éditoriaux sont transmises quand elles sont connues ; les dimensions absentes de l'inventaire ont été relevées sur les fichiers.
+- Recette : `node --import tsx scripts/recette-chapeaux-editoriaux.ts` ; 9 chapeaux principaux à quatre tailles de fenêtre, 31 rubriques de compétences à 390 et 1366 px, soit 98 contrôles réussis, tous en ratio natif et sans débordement. Le nouveau chapeau mesure 283 × 160 px sur téléphone et 539 × 304 px à 1366 px. Tests unitaires iconographie et cadre de lecture : 7 réussis ; compilation et TypeScript réussis. Aucun déploiement.

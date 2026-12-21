@@ -57,3 +57,15 @@ test('V5.3 : les trois planches des Maisons restent entières à toutes les tail
     assert.ok(Math.abs(thumb.width/thumb.height-1122/1402)<.005)
   }
 })
+
+test('Le nouveau chapeau du Livre du Monde a une composition indépendante et des dimensions natives',async()=>{
+  const cover=libraryArt.monde
+  assert.equal(cover.src,'/art/v53/bibliotheque/livres-du-monde.webp')
+  assert.notEqual(cover.src,libraryArt.accueil.src)
+  assert.ok(!Object.values(volumeArt).some(a=>a.src===cover.src))
+  const full=await sharp('public'+cover.src).metadata()
+  const thumb=await sharp('public'+cover.thumb).metadata()
+  assert.deepEqual([full.width,full.height],[cover.width,cover.height])
+  assert.deepEqual([thumb.width,thumb.height],[cover.thumbWidth,cover.thumbHeight])
+  assert.ok(full.width!>=1280)
+})
