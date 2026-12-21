@@ -374,7 +374,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   </Page>
   if(path.length===2&&path[0]==='bibliotheque'&&path[1]==='medecine'){
     const doctor=!!a&&!!await one(pool(),"SELECT 1 FROM pro_players WHERE account=$1 AND profession='MEDECIN'",[a.id])
-    return <Codex query={q.q||''} doctor={doctor}/>
+    return <Codex query={q.q||''} doctor={doctor} signedIn={!!a}/>
   }
   if(path[0]==='bibliotheque'&&path[1]==='confins'){
     if(path.length>3)notFound()
@@ -619,6 +619,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               </p>
             )}
             <BookBody
+              signedIn={!!a}
               wiki={wiki}
               readings={relatedReadings(list, currentRules(baseBooks, list))}
               book={book}

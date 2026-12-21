@@ -2102,6 +2102,57 @@ details > summary {
   width: 5rem;
   height: 5.7rem;
 }
+/* Institutional arms sit beside the chapter title, not in place of its fresco. */
+.book-institution-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.65rem, 2vw, 1.15rem);
+  margin: 1.6rem 0 1rem;
+}
+.book-institution-heading .book-institution-crest {
+  display: block;
+  width: clamp(3.6rem, 12vw, 5.5rem);
+  border-radius: .2rem;
+  line-height: 0;
+}
+.book-institution-crest .institution-crest {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px #0003);
+}
+.book-institution-crest:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.book-institution-copy {
+  min-width: 0;
+}
+.book-institution-copy h2,
+.book-institution-copy h3,
+.book .book-institution-copy h2,
+.book .book-institution-copy h3 {
+  margin: 0 0 .4rem;
+  overflow-wrap: anywhere;
+}
+.book-institution-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .85rem;
+  row-gap: .25rem;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.book-institution-links a {
+  overflow-wrap: anywhere;
+}
+.book-institution-login {
+  flex-basis: 100%;
+  font-size: .78rem;
+  color: var(--slate);
+}
 .world-volumes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));

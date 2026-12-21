@@ -2,6 +2,8 @@ import { IllustratedText } from './edition-gallery'
 import type { EditionImage } from '../lib/edition-images'
 import { Fragment, type ReactNode } from 'react'
 import { catalogue, type Book } from '../lib/catalogue'
+import { bookInstitution } from '../lib/book-institutions'
+import { BookInstitutionHeading } from './book-institution'
 import { DucalPlate } from './imperial-armorial'
 import { Emblem } from './shared'
 import { chapterOpenings, makeReader, plainRule } from '../lib/lecture'
@@ -22,8 +24,10 @@ export function BookBody({
   url,
   readings,
   wiki = {},
+  signedIn = false,
 }: {
   book: Book
+  signedIn?: boolean
   wiki?: Record<number, { work: string; images?: EditionImage[]; body?: string; version?: number; authors?: string[]; article?: string; href: string; label: string; edit?: string }>
   reviewed: boolean
   chapter: number | null
@@ -48,6 +52,7 @@ export function BookBody({
     const [kind, t] = book.body[i]
     const id = 'p' + i,
       back = page + '#' + id
+    const institution = kind === 'h' ? bookInstitution(book.slug,t) : undefined
     const linked = (text: string, definitions = true) => (
       <ReadingText tokens={vocabulary.read(text, definitions)} back={back} />
     )
@@ -85,7 +90,7 @@ export function BookBody({
         catalogue.houses.find((h) => t.startsWith('Maison ' + h.name + ' —'))
       return (
         <Fragment key={id}>
-          <h2 id={id}>{t}</h2>
+          {institution ? <BookInstitutionHeading institution={institution} anchor={id} heading={t} signedIn={signedIn}/> : <h2 id={id}>{t}</h2>}
           {house && (
             <figure className="book-banner">
               <a href={'/maisons/' + house.id}>
@@ -177,6 +182,7 @@ export function BookBody({
         </Fragment>
       )
     }
+    if(institution) return <BookInstitutionHeading key={id} institution={institution} anchor={id} heading={t} level={3} signedIn={signedIn}/>
     const job = book.slug === 'regles-iii' && jobForHeading.get(t)
     return job ? (
       <div className="job-in-book" key={id}>
