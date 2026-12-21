@@ -79,7 +79,7 @@ for (const scene of originalLot4) {
   illustrations.set(readingKey(scene.book+'/'+scene.heading),scene)
 }
 
-export function illustrationForBookHeading(book:Pick<Book,'slug'|'body'>, index:number, passage=book.slug+'/'+book.body[index][1]) {
+export function illustrationForBookHeading(book:Pick<Book,'slug'|'body'>, index:number, passage=book.slug+'/'+book.body[index][1]): Illustration | undefined {
   const [kind,heading] = book.body[index]
   const choices = kind==='h' && passage===book.slug+'/'+heading ? contextualReuses.get(passage) : undefined
   if (choices) {
