@@ -34,7 +34,7 @@ function positiveInt(input: string | undefined) {
 }
 
 const character = (db: Db, account: string) => one<GamePerson>(db,
-  'SELECT id,house,profession FROM pro_players WHERE account=$1', [account])
+  'SELECT id,house,profession FROM civil_players WHERE account=$1', [account])
 
 async function opening(db: Db, cycle?: number) {
   const flag = await individualModule(db, 'exploration', cycle)
@@ -115,7 +115,7 @@ export async function explorationDetail(db: Db, a: Actor, id: string) {
     active ? civilPresence(db, person.id) : null,
     active && person.profession === 'EXPLORATEUR'
       ? explorationSiteForActor(db, a, expedition.site, expedition.site_version) : null,
-    canShare ? rows<{ id: string; name: string }>(db, `SELECT p.id,p.name FROM pro_players p
+    canShare ? rows<{ id: string; name: string }>(db, `SELECT p.id,p.name FROM civil_players p
       WHERE p.id<>$1 AND (p.published OR p.house=$2) AND NOT EXISTS(SELECT 1 FROM social_blocks b
         WHERE (b.owner=$3 AND b.contact=p.account) OR (b.owner=p.account AND b.contact=$3))
       ORDER BY lower(p.name),p.id`, [person.id, person.house, a.id]) : [],
@@ -224,7 +224,7 @@ async function share(db: Db, a: Actor, person: GamePerson, e: Expedition, f: Fie
     if (updated) await audit(db, a.id, 'expédition.retirer-partage', e.id)
     return
   }
-  const recipient = await one<{ account: string }>(db, 'SELECT account FROM pro_players WHERE id=$1 AND (published OR house=$2)',
+  const recipient = await one<{ account: string }>(db, 'SELECT account FROM civil_players WHERE id=$1 AND (published OR house=$2)',
     [other, person.house])
   requireThat(recipient && await mayContact(db, person.id, other), 'expédition-partage', 'Ce destinataire est indisponible.')
   const granted = await one(db, `INSERT INTO individual_expedition_shares(expedition,person) VALUES($1,$2)

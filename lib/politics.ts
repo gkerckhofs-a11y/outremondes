@@ -17,6 +17,8 @@ export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' n
 
 export const member = (db: Db, account: string) => one(db, memberSql + ' AND p.account=$1', [account])
 
+export const independentSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,false lord FROM independent_players p WHERE true`
+export const activePlayer = async (db:Db,account:string) => await member(db,account) ?? await one(db,independentSql+' AND p.account=$1',[account])
 // La publication de la biographie n'est pas une condition de correspondance.
  // Annuaire RP minimal réservé aux membres actifs : aucun e-mail, pseudo HRP,
  // extrait de fiche ou autre information privée.
@@ -25,14 +27,14 @@ const missiveEligibility = ` AND p.account<>$1 AND NOT EXISTS(
     (b.owner=$1 AND b.contact=p.account) OR (b.contact=$1 AND b.owner=p.account))`
 
 export async function missiveContacts(db: Db, actor: Actor, _house?: string): Promise<MissiveContact[]> {
-  if (!await member(db,actor.id)) return []
+  if (!await activePlayer(db,actor.id)) return []
   const contacts=await rows<MissiveContact & {lord:boolean;titleAct:string|null;titleRank:string|null}>(db,
-    `SELECT m.account,m.name,h.name AS "houseName",m.house,m.lord,ta.kind AS "titleAct",
+    `SELECT m.account,m.name,coalesce(h.name,'Sans Maison') AS "houseName",coalesce(m.house,'') house,m.lord,ta.kind AS "titleAct",
       CASE WHEN p.published AND h.listed THEN p.id END AS "profileId",
       CASE WHEN p.published AND h.listed THEN p.sheet->>'portrait' END AS portrait,
       CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy'
         THEN coalesce(fr.rank,ta.details->>'rang') ELSE ta.details->>'rang' END AS "titleRank"
-      FROM (${memberSql}${missiveEligibility}) m JOIN houses h ON h.id=m.house
+      FROM (${memberSql}${missiveEligibility} UNION ALL ${independentSql}${missiveEligibility}) m LEFT JOIN houses h ON h.id=m.house
       JOIN people p ON p.id=m.person
       LEFT JOIN titles t ON t.person=m.person AND t.house=m.house AND t.ended_at IS NULL
       LEFT JOIN acts ta ON ta.id=t.act AND ta.house=t.house
@@ -112,7 +114,7 @@ export async function settlePolitics(db: Db) {
 export async function politicalAction(db: Db,a: Actor,f: Fields) {
   await settlePolitics(db)
   const op = field(f,'operation',40)
-  const m = await member(db,a.id)
+  const m = await member(db,a.id) ?? ((op==='aura-don'||op==='message' && ['lettre','sans-maison'].includes(f.canal)) ? await activePlayer(db,a.id):null)
   const staff = await allowed(db,a,'régie')
   if (op==='siège' || op==='charge') {
     await permit(db,a,'régie')
@@ -166,15 +168,15 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
   if (op==='message') {
     const mode=field(f,'canal',20)
     const recipient=mode==='lettre'?idField(f,'destinataire'):null
-    const target = recipient ? await one(db,memberSql+missiveEligibility+' AND p.account=$2',[a.id,recipient]) : null
+    const target = recipient ? await one(db,memberSql+missiveEligibility+' AND p.account=$2 UNION ALL '+independentSql+missiveEligibility+' AND p.account=$2',[a.id,recipient]) : null
     if (recipient) need(target,'Destinataire indisponible.')
     const thread=mode==='débat'?idField(f,'sujet'):null
     if (thread) {
       const subject=await one(db,'SELECT * FROM political_texts WHERE id=$1',[thread])
       need(subject && subject.state==='débat' && visibleText(subject as Parameters<typeof visibleText>[0],a.id,m.house),'Débat indisponible.')
     }
-    need(['lettre','débat','agora','conseil','hrp'].includes(mode),'Espace inconnu.')
-    const forum=mode==='conseil'?m.house:mode==='agora'||mode==='hrp'?mode:null
+    need(['lettre','débat','agora','conseil','hrp','sans-maison'].includes(mode),'Espace inconnu.')
+    const forum=mode==='conseil'?m.house:mode==='agora'||mode==='hrp'||mode==='sans-maison'?mode:null
     const auraText = (f.aura || '').trim()
     const auraUnits = auraText ? Number(auraText) : 0
     need(!auraText || mode==='lettre' && recipient && await auraEnabled(db), 'Un don d’Aura accompagne uniquement une missive privée lorsque le Nexus est ouvert.')

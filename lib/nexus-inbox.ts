@@ -1,5 +1,5 @@
 import {one,rows,requireThat,pool,type Actor,type Db,type Fields} from './db'
-import {member,memberSql} from './politics'
+import {activePlayer,member,memberSql,independentSql} from './politics'
 import {economyTest} from './economy-ledger'
 import {bodies} from './institution-life'
 import {eventUrl} from './encounter-formats'
@@ -9,13 +9,18 @@ const sources=`WITH me AS (
  SELECT m.*,s.confirmed_at FROM (${memberSql}) m JOIN seats s ON s.account=m.account
  WHERE m.account=$1 AND NOT EXISTS(SELECT FROM aura_death_recognitions d WHERE d.person=m.person)
  AND NOT EXISTS(SELECT FROM corsair_incidents c WHERE c.person=m.person AND c.state='captif')
-), rooms AS (
+), independent AS (
+ SELECT m.*,p.active_at confirmed_at FROM (${independentSql}) m JOIN people p ON p.id=m.person WHERE m.account=$1
+ AND NOT EXISTS(SELECT FROM aura_death_recognitions d WHERE d.person=m.person)
+ AND NOT EXISTS(SELECT FROM corsair_incidents c WHERE c.person=m.person AND c.state='captif')
+), eligible AS (SELECT * FROM me UNION ALL SELECT * FROM independent), rooms AS (
  SELECT l.world,l.updated_at,m.person FROM me m JOIN civil_locations l ON l.person=m.person
  WHERE $2 AND EXISTS(SELECT FROM pro_players p WHERE p.id=m.person)
  AND NOT EXISTS(SELECT FROM civil_journeys j WHERE j.person=m.person AND j.state='en cours')
 ), topics(topic,label,automatic,begin_at) AS (
  SELECT 'forum/'||f.id,f.name,false,m.confirmed_at FROM me m CROSS JOIN
  (VALUES ('agora','Agora'),('hrp','Échanges entre membres')) f(id,name)
+ UNION ALL SELECT 'forum/sans-maison','Salon des Sans Maison',house IS NULL,confirmed_at FROM eligible
  UNION ALL SELECT 'conseil/'||house,'Conseil de Maison',true,confirmed_at FROM me
  UNION ALL SELECT 'maison/'||house,'Registre de la Maison',true,confirmed_at FROM me
  UNION ALL SELECT 'debat/'||t.id,t.title,
@@ -41,10 +46,10 @@ const sources=`WITH me AS (
 ), channels AS (
  SELECT t.*,coalesce(f.mode,CASE WHEN t.automatic THEN 'suivre' ELSE 'retirer' END) mode,
  greatest(t.begin_at,coalesce(f.since,(SELECT applied_at FROM migrations WHERE name='184-nexus-inbox.sql'))) since
- FROM topics t CROSS JOIN me m LEFT JOIN nexus_follows f ON f.account=$1 AND f.person=m.person AND f.topic=t.topic
+ FROM topics t CROSS JOIN eligible m LEFT JOIN nexus_follows f ON f.account=$1 AND f.person=m.person AND f.topic=t.topic
 )`
 const events=`, entries(topic,id,stamp,headline) AS (
- SELECT CASE WHEN p.document IS NOT NULL THEN 'debat/'||p.document WHEN p.forum IN ('agora','hrp') THEN 'forum/'||p.forum
+ SELECT CASE WHEN p.document IS NOT NULL THEN 'debat/'||p.document WHEN p.forum IN ('agora','hrp','sans-maison') THEN 'forum/'||p.forum
  ELSE 'conseil/'||p.forum END,p.id::text,p.created_at,p.title FROM political_messages p
  WHERE p.recipient IS NULL AND NOT p.hidden AND p.author<>$1 AND EXISTS(SELECT FROM people WHERE account=p.author)
  AND NOT EXISTS(SELECT FROM social_blocks b WHERE (b.owner=$1 AND b.contact=p.author) OR (b.contact=$1 AND b.owner=p.author))
@@ -108,13 +113,13 @@ export async function badge(db:Db,id:string){
 export async function inboxAction(db:Db,a:Actor,f:Fields){
  const id=a.id
  if(f.choix==='courriel'){
-   if(f.digest==='oui')requireThat(await member(db,id),'digest','Activez votre personnage pour recevoir le résumé.')
+   if(f.digest==='oui')requireThat(await activePlayer(db,id),'digest','Activez votre personnage pour recevoir le résumé.')
    await db.query(`INSERT INTO nexus_digest(account,enabled,next_at) VALUES($1,$2,now()+interval '24 hours')
     ON CONFLICT(account) DO UPDATE SET enabled=excluded.enabled,next_at=excluded.next_at,since=now()`,[id,f.digest==='oui'])
    return
  }
  if(['suivre','silence','retirer'].includes(f.choix)){
-   const me=await member(db,id),c=(await channels(db,id)).find(x=>x.topic===f.topic)
+   const me=await activePlayer(db,id),c=(await channels(db,id)).find(x=>x.topic===f.topic)
    requireThat(me&&c,'suivi','Cette discussion est inaccessible.')
    await db.query(`INSERT INTO nexus_follows(account,person,topic,mode,since) VALUES($1,$2,$3,$4,
      CASE WHEN $5 THEN now() ELSE $6::timestamptz END)

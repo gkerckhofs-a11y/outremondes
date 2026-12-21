@@ -38,9 +38,10 @@ export type Professional = {
   sheet: Record<string, string>
 }
 export const profile = (db: Db, person: string) => one<Professional>(db, 'SELECT * FROM pro_players WHERE id=$1', [person])
-export async function visitor(db: Db, a: Actor) {
+export const civilProfile = (db:Db,person:string)=>one<Professional>(db,'SELECT * FROM civil_players WHERE id=$1',[person])
+export async function visitor(db: Db, a: Actor, personal=false) {
   requireThat(await economyTest(db), 'campagne', 'Les Comptoirs professionnels sont fermés pour le moment.')
-  const p = await one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [a.id])
+  const p = await one<Professional>(db, personal?'SELECT * FROM civil_players WHERE account=$1':'SELECT * FROM pro_players WHERE account=$1', [a.id])
   requireThat(p, 'personnage', 'Un personnage actif est nécessaire.')
   return p
 }
@@ -57,7 +58,7 @@ export async function mayContact(db: Db, p: string, q: string) {
     WHERE (a.id=$1 AND z.id=$2) OR (a.id=$2 AND z.id=$1)`, [p, q])
 }
 export async function writing(db: Db, p: Professional, other: string, title: string, body: string) {
-  const who = await profile(db, other)
+  const who = await civilProfile(db, other)
   requireThat(who && await mayContact(db, p.id, other), 'destinataire', 'Cette personne est indisponible.')
   await db.query("INSERT INTO political_messages(id,author,recipient,title,body) VALUES($1,$2,$3,$4,$5)", [randomUUID(), p.account, who.account, title, body])
   await notify(db, who.account, 'Une nouvelle demande vous attend dans les Comptoirs professionnels.')
@@ -65,14 +66,14 @@ export async function writing(db: Db, p: Professional, other: string, title: str
 export async function payerFor(db: Db, p: Professional, a: Actor, choice: string) {
   if (choice === 'personnel')
     return personalAccount(p.id)
-  requireThat(choice === 'maison' && (await authority(db, a, p.house)).manage, 'mandat', 'Un mandat d’intendance est nécessaire pour engager la Maison.')
+  requireThat(choice === 'maison' && p.house && (await authority(db, a, p.house)).manage, 'mandat', 'Un mandat d’intendance est nécessaire pour engager la Maison.')
   return houseAccount(p.house)
 }
 export async function stillPayer(db: Db, person: string, wallet: string) {
-  const m = await profile(db, person)
+  const m = await civilProfile(db, person)
   if (wallet?.startsWith('chapitre:'))
     return Boolean(m && await hasMandate(db, person, 'garde-chapitre', wallet.slice(9)))
-  return Boolean(m && (wallet === personalAccount(person) || wallet === houseAccount(m.house) && (await authority(db, { id: m.account, elevated: false }, m.house)).manage))
+  return Boolean(m && (wallet === personalAccount(person) || m.house && wallet === houseAccount(m.house) && (await authority(db, { id: m.account, elevated: false }, m.house)).manage))
 }
 export async function reserveSlot(db: Db, cycle: number, people: string[], kind: ProfessionalActivity, id: string,
   exception?: 'atelier-ordinaire') {
@@ -110,7 +111,7 @@ export async function escrow(db: Db, cycle: number, id: string, kind: string, st
 }
 export async function directory(db: Db, viewer: string, skill = '', kind = '') {
   return rows(db, `SELECT l.id,l.skill,l.kind,l.description,l.availability,l.revision,p.name,p.profession,p.id AS person
-    FROM pro_listings l JOIN pro_players p ON p.id=l.person WHERE l.active AND l.skill=ANY(p.skills)
+    FROM pro_listings l JOIN civil_players p ON p.id=l.person WHERE l.active AND l.skill=ANY(p.skills)
     AND ($2='' OR l.skill=$2) AND ($3='' OR l.kind=$3)
     AND (l.kind='service' OR EXISTS(SELECT FROM pro_mandates m WHERE m.person=p.id AND m.role='enseigner' AND m.scope=l.skill AND m.active AND m.until_at>statement_timestamp()))
     AND NOT EXISTS(SELECT FROM social_blocks b JOIN people v ON v.id=$1 WHERE (b.owner=v.account AND b.contact=p.account) OR (b.contact=v.account AND b.owner=p.account))

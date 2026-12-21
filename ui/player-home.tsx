@@ -31,7 +31,7 @@ import { Preceptor } from './preceptor'
 import { contextFor } from '../lib/guide-context'
 import { JobPortrait } from './job-portrait'
 import { IntentFinder } from './intent-finder'
-import { member } from '../lib/politics'
+import { activePlayer, member } from '../lib/politics'
 import { oraclePath, oracleReader } from '../lib/oracle-recipe'
 import { Empty, Page, Panel, Portrait } from './shared'
 import { courtCollections, courtTabs } from '../lib/section-navigation'
@@ -57,7 +57,11 @@ function Schedule({ items, empty }: { items: DailyItem[]; empty: string }) {
 }
 export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> }) {
   const db = pool(),
-    p = await member(db, a.id)
+    p = await activePlayer(db, a.id)
+  if(p && !p.house) {
+    const [wallet,position,credits]=await Promise.all([auraBalance(db,a,p.person),civilLocationSummary(db,a),available(db,personalAccount(p.person),'C')])
+    return <Page title="Aujourd’hui" kicker={p.name+" · Sans Maison"}><Panel title="Mon Nexus"><p>Vous êtes libre de choisir votre allégeance.</p><p>{wallet?.available??0} points d’Aura · {credits} crédits</p>{position?.world&&<p>Votre position : {position.name}</p>}<div className="actions"><a className="button" href="/personnage">Mon personnage</a><a href="/personnage?onglet=carriere">Mon métier</a><a href="/jeu/voyages">Voyager ailleurs</a></div></Panel><Panel title="Trouver ma place"><p>Rencontrez les recruteurs et posez vos questions dans le salon. Une Maison donnera accès aux mandats et aux affaires politiques.</p><div className="actions"><a className="button" href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a><a href="/accueil">Mes candidatures</a><a href="/maisons">Découvrir les Maisons</a></div></Panel><Panel title="Mes échanges"><a href="/jeu/correspondances">Mes missives</a> · <a href="/jeu/notifications">Mes notifications</a></Panel></Page>
+  }
   if (!p && q.vue==='guide'){
     const priority=await ActivationCard({a,guide:true})
     if(priority)return <Page title="Que puis-je faire ?" kicker="Le Précepteur">{priority}</Page>

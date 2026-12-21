@@ -27,7 +27,7 @@ const journeySql = `SELECT j.*,j.quote_expires_at>statement_timestamp() AS quote
   coalesce(j.arrives_at<=statement_timestamp(),false) AS due FROM civil_journeys j`
 
 async function traveller(db: Db, account: string) {
-  return one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [account])
+  return one<Professional>(db, 'SELECT * FROM civil_players WHERE account=$1', [account])
 }
 
 export async function civilPresence(db: Db, person: string) {
@@ -115,7 +115,7 @@ async function travelPayer(db: Db, a: Actor, p: Professional, choice: string) {
 
 async function payerChoices(db: Db, a: Actor, p: Professional) {
   const choices = [{ id: 'personnel', name: 'Bourse personnelle', available: await available(db, personalAccount(p.id), 'C') }]
-  if ((await authority(db, a, p.house)).manage)
+  if (p.house && (await authority(db, a, p.house)).manage)
     choices.push({ id: 'maison', name: 'Trésorerie de la Maison', available: await available(db, houseAccount(p.house), 'C') })
   for (const [id, name] of Object.entries(guilds)) {
     if (await hasMandate(db, p.id, 'trésor-guilde', id))

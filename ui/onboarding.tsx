@@ -54,8 +54,8 @@ function FirstSteps({draft,found,editing=false,waiting=false}:{draft:R;found:boo
   const job=catalogue.jobs.find(j=>j.id===draft.sheet.métier)
   const begun=draft.revision>1
   return <Panel title={!begun?'Bienvenue dans l’Imperium':missing.length?'Votre personnage prend forme':'Votre fiche est prête'}>
-    <p>Vous pouvez créer et modifier votre personnage dès maintenant. <strong>Votre aventure commencera véritablement au sein d’une Maison.</strong> Pour profiter pleinement du jeu, postulez auprès d’une Maison{found?' ou fondez la vôtre avec vos compagnons':'. Les nouvelles fondations sont actuellement suspendues'}. Une fois votre place confirmée, revenez valider votre fiche.</p>
-    <ol><li>✓ Compte créé</li><li>{missing.length?'○':'✓'} Fiche complétée</li><li>○ {waiting?'Réponse de la Maison attendue':'Maison rejointe ou fondée'}</li><li>○ Personnage activé</li></ol>
+    <p>Vous pouvez créer et modifier votre personnage dès maintenant. <strong>Validez votre fiche pour commencer à jouer Sans Maison.</strong> Vous pourrez rencontrer les recruteurs et postuler auprès d’une Maison{found?' ou préparer une fondation avant activation':'. Les nouvelles fondations sont actuellement suspendues'}.</p>
+    <ol><li>✓ Compte créé</li><li>{missing.length?'○':'✓'} Fiche complétée</li><li>○ Personnage activé</li><li>Facultatif : {waiting?'Réponse de la Maison attendue':'Rejoindre une Maison'}</li></ol>
     {editing && missing.length>0&&<details><summary>Champs à compléter ({missing.length})</summary><ul>{missing.map(x=><li key={x.label}><a href={'/personnage?etape='+x.step}>{x.label}</a></li>)}</ul></details>}
     {!editing&&<LinkBtn href={'/personnage?etape='+(missing[0]?.step??4)}>{begun?'Reprendre ma fiche':'Créer mon personnage'}</LinkBtn>}
     {editing&&<div className="actions"><LinkBtn href="/maisons">Découvrir les Maisons</LinkBtn>{found&&<LinkBtn quiet href="/fondation">Fonder ma Maison</LinkBtn>}<a href="/accueil">Mes candidatures</a></div>}
@@ -84,13 +84,13 @@ export async function Dashboard({ a }: { a: Actor }) {
   return (
     <Page
       room={room}
-      title="Votre entrée dans l’Imperium"
+      title={p?.state==='actif'&&!s?'Trouver ma Maison':'Votre entrée dans l’Imperium'}
       kicker={room ? houseLabel(room.name) : 'Premiers pas'}
     >
       {draft&&<FirstSteps draft={draft} found={gates.found} waiting={applications.some(x=>['envoyée','précision'].includes(x.state))}/>}
       {s&&<ActivationCard a={a}/>}
       <a href="/jeu/casting">Les dynasties et mes candidatures</a>
-      {!s&&p?.state==='actif'&&<Panel title="Personnage sans Maison"><p>Votre identité et votre patrimoine restent conservés. Choisissez une nouvelle Maison ou consultez votre personnage.</p><LinkBtn href="/personnage">Mon personnage</LinkBtn></Panel>}
+      {!s&&p?.state==='actif'&&<Panel title="Personnage sans Maison"><p>Votre aventure a commencé. Vous pouvez jouer et rechercher une Maison à votre rythme.</p><div className="actions"><LinkBtn href="/jeu">Aujourd’hui</LinkBtn><LinkBtn href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</LinkBtn></div><Form action="disponibilite" back="/accueil"><Btn quiet choice={p.seeking_house?'non':'oui'}>{p.seeking_house?'Retirer mon profil du recrutement':'Je recherche une Maison'}</Btn></Form></Panel>}
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
@@ -117,7 +117,7 @@ export async function Dashboard({ a }: { a: Actor }) {
             <p>Présentez votre candidature à une Maison qui recrute. Son accord vous rattache automatiquement. Si elle vous invite, vous restez libre d’accepter ou de décliner.</p>
             <LinkBtn href="/maisons">Voir les Maisons</LinkBtn>
           </Panel>
-          {gates.found&&<Panel title="Fonder une Maison">
+          {gates.found&&p?.state!=='actif'&&<Panel title="Fonder une Maison">
             <p>Réunissez au moins cinq compagnons sous votre propre bannière.</p>
             <LinkBtn href="/fondation" quiet>
               Préparer une fondation
@@ -777,7 +777,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
   return (
     <Page title="Créer mon personnage" kicker={'Étape ' + step + ' sur 4'}>
       {p.early?step===4?<FirstSteps draft={p} found={(await opening(db)).found} editing/>:
-        <p className="notice">Votre fiche reste modifiable. Vous pourrez la valider après avoir rejoint ou fondé une Maison. <a href="/accueil">Mon parcours</a></p>:<FinishSheet sheet={sh} house={home?.accepted?home.name:undefined} modern={modern} recognized={publicStates.includes(home?.state)} step={step}/>}
+        <p className="notice">Votre fiche reste modifiable. Validez-la pour commencer votre aventure. <a href="/accueil">Mon parcours</a></p>:<FinishSheet sheet={sh} house={home?.accepted?home.name:undefined} modern={modern} recognized={publicStates.includes(home?.state)} step={step}/>}
       <nav className="subnav">
         {labels.map((l, i) => (
           <a
@@ -945,7 +945,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
                 <Btn choice="suivant">Enregistrer et continuer</Btn>
               ) : (
                 missingFields(sh).length?<a className="button" href={'/personnage?etape='+missingFields(sh)[0].step}>Compléter les champs manquants</a>:
-                p.early?<LinkBtn href="/accueil">Choisir ma Maison</LinkBtn>:<Btn choice="soumettre">{modern?'Valider définitivement mon personnage':'Soumettre à la régie'}</Btn>
+                p.early&&!modern?<LinkBtn href="/accueil">Choisir ma Maison</LinkBtn>:<Btn choice="soumettre">{modern?'Valider définitivement mon personnage':'Soumettre à la régie'}</Btn>
               )}
               <Btn quiet choice="enregistrer">
                 Enregistrer le brouillon

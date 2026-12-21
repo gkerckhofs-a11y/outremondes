@@ -53,7 +53,7 @@ export async function listExplorationSites(db: Db, actor: Actor, world?: string)
   if (!visibleWorlds.length) return []
   return rows<SiteSummary>(db, `SELECT s.id,s.fief AS world,current.version,current.title,current.description,
     current.capacity,current.protected,(NOT current.protected OR ${permission.enter()}) AS "mayEnter"
-    FROM exploration_sites s JOIN fiefs w ON w.id=s.fief JOIN pro_players p ON p.account=$1
+    FROM exploration_sites s JOIN fiefs w ON w.id=s.fief JOIN civil_players p ON p.account=$1
     ${latestPublication}
     WHERE s.retired_at IS NULL AND s.fief=ANY($2::text[])
       AND (current.visibility='public' OR ${permission.know})
@@ -65,7 +65,7 @@ export async function explorationSiteForActor(db: Db, actor: Actor, siteId: stri
   if (!await economyTest(db)) return null
   const site = await one<PublishedSite>(db, `SELECT s.id,s.fief AS world,v.version,v.revision,v.title,v.description,
     v.visibility,v.protected,v.capacity,v.steps
-    FROM exploration_sites s JOIN fiefs w ON w.id=s.fief JOIN pro_players p ON p.account=$1
+    FROM exploration_sites s JOIN fiefs w ON w.id=s.fief JOIN civil_players p ON p.account=$1
     ${latestPublication}
     JOIN exploration_site_versions v ON v.site=s.id AND v.version=COALESCE($3::int,current.version)
       AND v.published_at IS NOT NULL
@@ -101,7 +101,7 @@ export async function explorationSiteOffice(db: Db, actor: Actor) {
   const [worlds, models, people, grants] = await Promise.all([
     staff ? publicWorlds(db) : [],
     staff ? listExplorationComponents(db) : [],
-    rows<{ id: string; name: string }>(db, 'SELECT id,name FROM pro_players WHERE $1 OR published OR house=$2 ORDER BY name,id', [staff, controller]),
+    rows<{ id: string; name: string }>(db, 'SELECT id,name FROM civil_players WHERE $1 OR published OR house=$2 ORDER BY name,id', [staff, controller]),
     rows<{ site: string; person: string; name: string; kind: 'knowledge' | 'permit'; active: boolean }>(db,
       `SELECT a.site,a.person,COALESCE(NULLIF(p.sheet->>'nom',''),'Personnage') AS name,a.kind,
         (a.revoked_at IS NULL AND (a.kind='knowledge' OR a.issuer_house=w.controller)) AS active
@@ -183,7 +183,7 @@ async function siteGrant(db: Db, actor: Actor, f: Fields, site: string, controll
     if (!changed.rowCount) return
   } else {
     if(kind==='permit'&&businessEnabled())requireThat(!await one(db,"SELECT 1 FROM comptoir_concessions WHERE site=$1 AND house=$2 AND explorer<>$3 AND exclusive AND state='active' AND valid_until>statement_timestamp()",[site,controller,person]),'concession-exclusivite','Ce site est réservé par une concession exclusive active.')
-    requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1 AND ($2::text IS NULL OR published OR house=$2)',
+    requireThat(await one(db, 'SELECT 1 FROM civil_players WHERE id=$1 AND ($2::text IS NULL OR published OR house=$2)',
       [person, controller]), 'exploration-personnage', 'Choisissez un personnage disponible.')
     const changed = await db.query(`INSERT INTO exploration_site_access(site,person,kind,granted_by,issuer_house)
       VALUES($1,$2,$3,$4,$5) ON CONFLICT(site,person,kind) DO UPDATE SET granted_by=excluded.granted_by,

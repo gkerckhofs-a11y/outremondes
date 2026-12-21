@@ -1,5 +1,6 @@
 import {FollowHere} from './nexus-inbox'
 import {institutionArmsPath} from './institution-arms'
+import {activePlayer} from '../lib/politics'
 import { MyRegisters } from './institution-register'
 import { InstitutionDirectory } from './institutions'
 import { HouseActs } from './house-acts'
@@ -193,6 +194,16 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
 }
 export async function Politics({a,q}:{a:Actor;q:Search}) {
   const db=pool(),m=await member(db,a.id)
+  const player=m??await activePlayer(db,a.id)
+  if(q.vue==='sans-maison' && player){
+    const items=await rows(db,messages+" WHERE msg.forum='sans-maison' ORDER BY msg.created_at DESC LIMIT 100")
+    return <Page title="Salon des Sans Maison" intro="Un espace pour poser vos questions, échanger avec les joueurs et les recruteurs, et trouver votre place dans l’Imperium.">
+      <div className="actions"><LinkBtn href="/maisons">Découvrir les Maisons et postuler</LinkBtn><a href="/accueil">Mes candidatures</a></div>
+      <Panel title="Poser une question ou se présenter"><FollowHere a={a} topic="forum/sans-maison" back={home+'?vue=sans-maison'}/><MessageForm mode="sans-maison" back={home+'?vue=sans-maison'}/></Panel>
+      <Panel title="Discussions"><Messages items={items} view="sans-maison" account={a.id}/></Panel>
+    </Page>
+  }
+  if(q.vue==='lettre'&&!q.dossier&&player)return <Correspondence a={a} house={player.house??''} person={player.person} q={q}/>
   if(!m) return <Page title="Vie politique"><Panel><p>Vous pourrez prendre part aux délibérations dès que votre personnage sera actif au sein d’une Maison.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
   if (q.vue==='lettre' && !q.dossier) return <Correspondence a={a} house={m.house} person={m.person} q={q}/>
   await transaction(settlePolitics)
@@ -316,7 +327,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='agora'||view==='hrp'){
     const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
-    return layout(<>{view==='agora'&&<p><a className="button" href="/jeu/corsaires#rancons">Chambre des Rançons</a></p>}<Panel title="Prendre la parole"><FollowHere a={a} topic={'forum/'+view} back={home+'?vue='+view}/><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
+    return layout(<>{view==='agora'&&<p><a className="button" href="/jeu/corsaires#rancons">Chambre des Rançons</a></p>}<Panel title="Prendre la parole">{view==='hrp'&&<p><LinkBtn href={home+'?vue=sans-maison'}>Salon des Sans Maison</LinkBtn></p>}<FollowHere a={a} topic={'forum/'+view} back={home+'?vue='+view}/><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
   const h=(await one(db,'SELECT id,listed,state FROM houses WHERE id=$1',[m.house]))!

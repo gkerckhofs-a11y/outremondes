@@ -59,23 +59,8 @@ export async function activate(db: Db, account: string, houseId: string, source:
     'fiche_attendue',
     'La place et la fiche approuvée sont nécessaires.',
   )
-  const job = catalogue.jobs.find((j) => j.id === p.sheet.métier)
-  requireThat(
-    job && job.options.includes(p.sheet.complément),
-    'métier',
-    'Cette compétence complémentaire ne correspond pas au métier choisi.',
-  )
-  await db.query(
-    "UPDATE people SET state='actif',profession=$2,skills=$3,rules=(SELECT reference_rules FROM campaign),active_at=now(),revision=revision+1 WHERE id=$1",
-    [p.id, job.id, [...job.initial, p.sheet.complément]],
-  )
   await db.query("UPDATE seats SET state='actif' WHERE account=$1", [account])
-  await db.query(
-    `INSERT INTO grants(kind,beneficiary,goods,source) VALUES('personnage',$1,$2,$3) ON CONFLICT(kind,beneficiary) DO NOTHING`,
-    [p.id, { crédits: 3, 'sceaux rouges': 3, prestige: 3 }, source],
-  )
-  await grantOpenActivityPoints(db, p.id)
-  await awardInitialAura(db, p.id)
+  const job = await activatePersonal(db,p,account,source)
   await grantFoundingTestPlayer(db,account)
   if(await launchEnabled(db)) {
     if(s.proposed_mandate && (localMandates as readonly string[]).includes(s.proposed_mandate) &&
@@ -90,6 +75,26 @@ export async function activate(db: Db, account: string, houseId: string, source:
   await notify(db, account, await auraEnabled(db)
     ? 'Votre personnage est actif. Votre Nexus est ouvert.'
     : 'Votre personnage est actif. Votre terminal est ouvert.')
+}
+
+async function activatePersonal(db:Db,p:Record<string,any>,account:string,source:string) {
+  const job = catalogue.jobs.find(j=>j.id===p.sheet.métier)
+  requireThat(
+    job && job.options.includes(p.sheet.complément),
+    'métier',
+    'Cette compétence complémentaire ne correspond pas au métier choisi.',
+  )
+  await db.query(
+    "UPDATE people SET state='actif',profession=$2,skills=$3,rules=(SELECT reference_rules FROM campaign),active_at=now(),revision=revision+1 WHERE id=$1",
+    [p.id, job.id, [...job.initial, p.sheet.complément]],
+  )
+  await db.query(
+    `INSERT INTO grants(kind,beneficiary,goods,source) VALUES('personnage',$1,$2,$3) ON CONFLICT(kind,beneficiary) DO NOTHING`,
+    [p.id, { crédits: 3, 'sceaux rouges': 3, prestige: 3 }, source],
+  )
+  await grantOpenActivityPoints(db, p.id)
+  await awardInitialAura(db, p.id)
+  return job
 }
 
 function updateChronology(sheet: Record<string, string>, f: Fields) {
@@ -118,6 +123,7 @@ function updateChronology(sheet: Record<string, string>, f: Fields) {
   if (death !== null && !sheet.vie) sheet.vie = 'décédé'
 }
 export async function saveSheet(db: Db, a: Actor, f: Fields) {
+  await one(db,"SELECT id FROM accounts WHERE id=$1 FOR UPDATE",[a.id])
   const s = await seat(db, a.id),
     p = await one(db, "SELECT * FROM people WHERE account=$1 FOR UPDATE", [a.id]) ?? (!s ? await earlyDraft(db,a.id,true) : undefined)
   requireThat(
@@ -152,7 +158,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     await audit(db, a.id, 'fiche.présentation', p.id)
     return
   }
-  if(p.early)requireThat(!publish && !f.situation && ['autosave','enregistrer','suivant'].includes(f.choix),'place','Rejoignez ou fondez une Maison avant de valider votre personnage.')
+  if(p.early)requireThat(!f.situation && (publish ? modern : ['autosave','enregistrer','suivant'].includes(f.choix)),'place','Cette validation indépendante n’est pas disponible dans cette campagne.')
   requireThat(s || p.early,'place','Votre place dans une Maison doit être confirmée.')
   requireThat(
     ['brouillon', 'correction', 'refusé'].includes(p.state),
@@ -162,8 +168,8 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
   if (f.choix==='autosave') {
     requireThat(!f.situation,'declaration','Confirmez votre déclaration séparément.')
   }
-  if (f.situation) await declareStatus(db, a, p.id, f)
-  else if (publish && !(await latestDeclaration(db, p.id)))
+  if (!p.early && f.situation) await declareStatus(db, a, p.id, f)
+  else if (!p.early && publish && !(await latestDeclaration(db, p.id)))
     await declareStatus(db, a, p.id, { situation: 'RETINUE' })
   const sheet: Record<string, string> = { ...p.sheet, ...identity }
   updateChronology(sheet, f)
@@ -220,6 +226,17 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
     )
   }
   if(p.early){
+    if(publish){
+      const person=await one(db,`INSERT INTO people(account,sheet,state,revision,published,seeking_house)
+        VALUES($1,$2,'approuvé',$3,$4,$5) RETURNING *`,[a.id,sheet,p.revision+1,f.publication==='oui',Boolean(p.seeking)])
+      requireThat(person,'personnage','Création impossible.')
+      await db.query("INSERT INTO sheet_versions(person,revision,sheet,state) VALUES($1,$2,$3,'approuvé')",[person.id,person.revision,sheet])
+      await activatePersonal(db,person,a.id,person.id)
+      await db.query('DELETE FROM player_drafts WHERE account=$1',[a.id])
+      await audit(db,a.id,'fiche.sans-maison',person.id)
+      await notify(db,a.id,'Votre personnage est actif, Sans Maison. Votre aventure commence !')
+      return
+    }
     await db.query(`INSERT INTO player_drafts(account,sheet,revision) VALUES($1,$2,2)
       ON CONFLICT(account) DO UPDATE SET sheet=excluded.sheet,revision=player_drafts.revision+1`,[a.id,sheet])
     return

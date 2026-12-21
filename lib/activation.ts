@@ -52,8 +52,8 @@ export async function claimActivation(db:Db,account:string,modern:boolean){
   return row?(row.state==='soumis'?'/personnage':finalPath(row.sheet)):null
 }
 export async function confirmation(db:Db,account:string){
-  const row=await one(db,'SELECT state FROM people WHERE account=$1',[account])
-  if(row?.state==='actif')return 'Votre personnage est actif ! Votre Nexus est ouvert. Votre Maison peut désormais vous confier un mandat.'
+  const row=await one(db,'SELECT state,house FROM people WHERE account=$1',[account])
+  if(row?.state==='actif')return row.house?'Votre personnage est actif ! Votre Nexus est ouvert. Votre Maison peut désormais vous confier un mandat.':'Votre personnage est actif, Sans Maison ! Votre Nexus est ouvert.'
   if(row?.state==='approuvé')return 'Fiche validée. Votre personnage sera activé dès la reconnaissance de sa Maison.'
   return 'Fiche transmise à la Régie pour examen.'
 }

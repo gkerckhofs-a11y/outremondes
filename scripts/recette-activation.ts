@@ -66,7 +66,7 @@ try{
         await p.getByRole('button',{name:'Enregistrer le brouillon'}).click()
         await expect(field('nom')).toHaveValue('Brouillon avant invitation')
         await p.goto(base+'/personnage?etape=4')
-        await expect(p.getByText('Votre aventure commencera véritablement au sein d’une Maison.')).toBeVisible()
+        await expect(p.getByText('Validez votre fiche pour commencer à jouer Sans Maison.')).toBeVisible()
         await expect(p.getByRole('button',{name:'Valider définitivement mon personnage'})).toHaveCount(0)
         expect(await one(db,'SELECT FROM people WHERE account=$1',[a!.id])).toBeUndefined()
         const raw=await transaction(t=>invite(t,lord,{email,maison:amber,metier:'MEDECIN'}))

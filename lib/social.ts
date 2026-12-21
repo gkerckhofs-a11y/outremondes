@@ -1,5 +1,5 @@
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
-import { member, memberSql, uuid } from './politics'
+import { activePlayer, member, memberSql, uuid } from './politics'
 import {randomUUID} from 'node:crypto'
 import {encounterAction} from './encounter-actions'
 
@@ -20,15 +20,15 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     await audit(db,a.id,'modération.signalement',id,f.choix)
     return '/regie/politique'
   }
-  const m=await member(db,a.id)
+  const m=await (['bloquer','débloquer','signaler'].includes(operation)?activePlayer:member)(db,a.id)
   requireThat(m,'social','Un personnage actif est nécessaire.')
   if(operation==='signaler'){
     const msg=await one(db,`SELECT msg.id FROM political_messages msg LEFT JOIN political_texts t ON t.id=msg.document
-      WHERE msg.id=$1 AND NOT msg.hidden AND (msg.author=$2 OR msg.recipient=$2 OR msg.forum IN ('agora','hrp',$3)
-        OR t.kind='loi' AND t.state<>'contrôle' OR ($3 IN (t.first_house,t.second_house) AND (t.kind<>'serment' OR t.sponsor_house=$3 OR t.dispatched_at IS NOT NULL)))`,[id,a.id,m.house])
+      WHERE msg.id=$1 AND NOT msg.hidden AND (msg.author=$2 OR msg.recipient=$2 OR (msg.forum='sans-maison' OR ($3::text IS NOT NULL AND msg.forum IN ('agora','hrp',$3)))
+        OR $3::text IS NOT NULL AND t.kind='loi' AND t.state<>'contrôle' OR ($3 IN (t.first_house,t.second_house) AND (t.kind<>'serment' OR t.sponsor_house=$3 OR t.dispatched_at IS NOT NULL)))`,[id,a.id,m.house])
     requireThat(msg,'social','Message indisponible.')
     await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
-    return '/jeu/politique?vue='+(['agora','hrp','conseil','lettre'].includes(f.vue)?f.vue:'lettre')
+    return '/jeu/politique?vue='+(['agora','hrp','conseil','lettre','sans-maison'].includes(f.vue)?f.vue:'lettre')
   }
   if(operation==='bloquer-correspondant'||operation==='réadmettre-correspondant'){
     const delivery=await one(db,`SELECT x.recipient,i.agent FROM war_dispatches x JOIN war_intelligence i ON i.id=x.mission

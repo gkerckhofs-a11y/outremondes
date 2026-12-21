@@ -36,7 +36,11 @@ export async function HouseCareerPanel({a}:{a:Actor}) {
 }
 export async function CareerWorkbench({a}:{a:Actor}) {
   const db=pool(), facts=await careerFacts(db,a)
-  if(!facts)return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif dans une Maison.</Empty></Panel>
+  if(!facts){
+    const p=await one(db,"SELECT * FROM independent_players WHERE account=$1",[a.id])
+    if(p){const job=catalogue.jobs.find(j=>j.id===p.profession);return <Panel title={job?.name??'Mon métier'}><p>Vos compétences : {catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p><div className="actions"><a href="/jeu/professions?vue=annuaire">Proposer mes services</a><a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div></Panel>}
+    return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif.</Empty></Panel>
+  }
   const job=catalogue.jobs.find(j=>j.id===facts.profession)
   const unchosen=!facts.profession&&await launchEnabled(db)?await one(db,`SELECT p.revision,p.sheet FROM people p JOIN dynasty_roles d ON d.person=p.id
     JOIN dynasty_batches b ON b.version=d.version AND b.approved_at IS NOT NULL WHERE p.account=$1 AND p.state='actif' AND p.profession IS NULL`,[a.id]):null

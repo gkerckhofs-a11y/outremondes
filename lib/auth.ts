@@ -242,7 +242,8 @@ export async function openSession(
   const modern=await launchEnabled(db)
   const activation=waiting||elevated&&requested.startsWith('/regie')?null:await claimActivation(db,account.id,modern)
   if(!waiting && !elevated) await remindPending(db,modern,account.id)
-  const dest = waiting ? '/accueil' : activation ?? requested
+  const independent=modern&&requested==='/accueil'&&await one(db,'SELECT 1 FROM independent_players WHERE account=$1',[account.id])
+  const dest = waiting ? '/accueil' : activation ?? (independent?'/jeu':requested)
   return { raw, dest: await accountLegalStatus(db,account.id)==='admis' ? dest :
     legalDesk+'?suite='+encodeURIComponent(dest) }
 }

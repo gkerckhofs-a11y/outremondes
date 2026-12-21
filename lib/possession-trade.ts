@@ -73,9 +73,9 @@ function sameTerms(trade: Trade, expected: Terms) {
 }
 
 const participant = (db: Db, person: string) => one<Player>(db,
-  'SELECT id,account,house,name,published FROM pro_players WHERE id=$1', [person])
+  'SELECT id,account,house,name,published FROM civil_players WHERE id=$1', [person])
 const ownPlayer = (db: Db, account: string) => one<Player>(db,
-  'SELECT id,account,house,name,published FROM pro_players WHERE account=$1', [account])
+  'SELECT id,account,house,name,published FROM civil_players WHERE account=$1', [account])
 
 async function missive(db: Db, sender: Player, recipient: Player, title: string, note: string) {
   const id = randomUUID()
@@ -110,7 +110,7 @@ async function propose(db: Db, player: Player, cycle: number, id: string, values
     // porter un don de crédits, même si la biographie du destinataire est privée.
     // Les autres échanges et les conditions du marché restent inchangés.
     const attachedCredit = Boolean(attachedMessage && t.mode==='cadeau-crédits')
-    requireThat(recipient && recipient.id !== player.id && (attachedCredit || recipient.published || recipient.house === player.house) &&
+    requireThat(recipient && recipient.id !== player.id && (attachedCredit || recipient.published || (player.house && recipient.house === player.house)) &&
       await mayContact(db, player.id, recipient.id), 'destinataire', 'Ce destinataire est indisponible.')
   } else {
     requireThat(player.published, 'marché', 'Publiez la fiche de votre personnage avant de proposer un échange sur le marché.')
@@ -256,7 +256,7 @@ export async function possessionTradeDesk(db: Db, a: Actor, selectedId?: string)
   const holdings = await listPossessions(db, player.id)
   const tradeModels = await listTradeablePossessionModels(db)
   const licitModels = new Set(tradeModels.map(({ id }) => id))
-  const contacts = canOffer ? await rows<{ id: string; name: string }>(db, `SELECT p.id,p.name FROM pro_players p
+  const contacts = canOffer ? await rows<{ id: string; name: string }>(db, `SELECT p.id,p.name FROM civil_players p
     WHERE p.id<>$1 AND (p.published OR p.house=$2) AND NOT EXISTS(SELECT 1 FROM social_blocks b
       WHERE (b.owner=$3 AND b.contact=p.account) OR (b.contact=$3 AND b.owner=p.account)) ORDER BY p.name,p.id`,
   [player.id, player.house, a.id]) : []
@@ -269,7 +269,7 @@ export async function possessionTradeDesk(db: Db, a: Actor, selectedId?: string)
       OR (b.contact=s.account AND b.owner=coalesce(r.account,$2))) AS blocked,
     sp.id IS NOT NULL AND (t.recipient IS NULL OR rp.id IS NOT NULL) AS parties_active
     FROM possession_trades t JOIN people s ON s.id=t.sender LEFT JOIN people r ON r.id=t.recipient
-    LEFT JOIN pro_players sp ON sp.id=t.sender LEFT JOIN pro_players rp ON rp.id=t.recipient
+    LEFT JOIN civil_players sp ON sp.id=t.sender LEFT JOIN civil_players rp ON rp.id=t.recipient
     LEFT JOIN political_messages m ON m.id=t.message
     WHERE t.sender=$1 OR t.recipient=$1 OR (t.visibility='publique' AND t.state='ouverte'
       AND t.expires_at>statement_timestamp() AND sp.published AND (t.mode='demande' OR EXISTS(

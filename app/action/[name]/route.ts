@@ -745,7 +745,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'fiche':
               await saveSheet(db, a, f)
               if(f.choix==='soumettre'){
-                dest='/personnage'
+                dest=await one(db,'SELECT 1 FROM independent_players WHERE account=$1',[a.id])?'/jeu':'/personnage'
                 msg=await confirmation(db,a.id)
                 break
               }
@@ -873,7 +873,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               } else {
                 const p = await one(
                   db,
-                  "SELECT * FROM people WHERE account=$1 AND state IN ('brouillon','correction','refusé','actif') AND house IS NOT NULL",
+                  "SELECT * FROM people WHERE account=$1 AND state IN ('brouillon','correction','refusé','actif') AND (house IS NOT NULL OR EXISTS(SELECT 1 FROM independent_players i WHERE i.account=people.account))",
                   [a.id],
                 )
                 const draft=!p && await earlyDraft(db,a.id,true)

@@ -54,6 +54,8 @@ const sections:[RegExp,string][]=[
 type Row=Record<string,any>
 export function noticeLink(n:Row,p?:Row):{href:string;label?:string}|undefined{
  const body:string=n.body
+ if(body.startsWith('Votre personnage est actif, Sans Maison.'))return {href:'/jeu',label:'Ouvrir mon Nexus'}
+ if(body.endsWith('vous propose de la rejoindre. Répondez dans votre accueil sous sept jours.'))return {href:'/accueil',label:'Voir la proposition'}
  if(n.dossier)return {href:'/jeu/politique?vue=conseil&dossier='+n.dossier,label:'Consulter le dossier du Conseil'}
  if(n.application)return {href:'/recrutement#demande-'+n.application,label:'Examiner la candidature'}
  if(n.reception)return {href:'/jeu/politique?vue=saison#reception-'+n.reception,label:'Voir le carton'}

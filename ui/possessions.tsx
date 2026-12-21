@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { origin } from '../lib/auth'
 import { rooms } from '../lib/court'
 import { allowed, pool, rows, type Actor } from '../lib/db'
-import { activeMember, economyTest } from '../lib/economy-ledger'
+import { activeCivil, activeMember, economyTest } from '../lib/economy-ledger'
 import { individualModule } from '../lib/individual-modules'
 import { searchForm } from '../lib/lecture'
 import { qrDrawing } from '../lib/encounter-qr'
@@ -168,7 +168,7 @@ function PossessionDetail({ item, history, label, active, canExchange }: {
 export async function PossessionsPage({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
   if (!await economyTest(db)) notFound()
-  const member = await activeMember(db, a.id)
+  const member = await activeCivil(db, a.id)
   if (!member) notFound()
   const offerId = q.offre && validId.test(q.offre) ? q.offre : undefined
   const tradeView = q.vue === 'echanges'

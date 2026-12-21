@@ -47,6 +47,7 @@ export async function seat(db: Db, id: string) {
   return one(db, 'SELECT * FROM seats WHERE account=$1', [id])
 }
 async function takeSeat(db: Db, account: string, h: string) {
+  await one(db,"SELECT id FROM accounts WHERE id=$1 FOR UPDATE",[account])
   await requireNoCanonicalReservation(db, account)
   await admissionHouse(db,h)
   requireThat(!await one(db,"SELECT 1 FROM casting_requests WHERE applicant=$1 AND state='attribué'",[account]), 'casting', 'Ce compte interprète déjà un personnage. Consultez votre casting.')
@@ -61,7 +62,7 @@ async function takeSeat(db: Db, account: string, h: string) {
     requireThat(former.state==='actif' && !former.house && publicStates.includes((await house(db,h)).state),
       'personnage','Un personnage déjà joué ne peut rejoindre qu’une Maison reconnue et ne reçoit pas de seconde dotation.')
     await db.query("INSERT INTO seats(account,house,agreement,state) SELECT $1,id,terms_revision,'actif' FROM houses WHERE id=$2",[account,h])
-    await db.query('UPDATE people SET house=$2,revision=revision+1 WHERE id=$1',[former.id,h])
+    await db.query('UPDATE people SET house=$2,seeking_house=false,revision=revision+1 WHERE id=$1',[former.id,h])
     await db.query("UPDATE applications SET state='clôturée' WHERE account=$1 AND state IN ('envoyée','proposée','précision')",[account])
     await audit(db,account,'v54.réadmission',h,former.id)
     return
@@ -223,6 +224,7 @@ export async function apply(db: Db, a: Actor, f: Fields) {
     'Cette candidature ne peut pas être déposée.',
   )
   await requireNoCanonicalReservation(db,a.id)
+  requireThat(publicStates.includes(h.state)||!await one(db,'SELECT 1 FROM independent_players WHERE account=$1',[a.id]),'maison','Choisissez une Maison reconnue pour rejoindre ses rangs avec un personnage actif.')
   await expireOffers(db,a.id)
   const app=await one(db,`INSERT INTO applications(account,house,message) VALUES($1,$2,$3)
     ON CONFLICT DO NOTHING RETURNING id`,[a.id,h.id,field(f,'message',1000,false)])
@@ -444,6 +446,8 @@ async function expireOffers(db:Db,id:string){
 }
 
 export async function availability(db:Db,a:Actor,f:Fields){
+  const independent=await one(db,"SELECT id,sheet FROM independent_players WHERE account=$1",[a.id])
+  if(independent){await db.query("UPDATE people SET seeking_house=$2 WHERE id=$1",[independent.id,f.choix==='oui']);return}
   const draft=await earlyDraft(db,a.id,true)
   const active=f.choix==='oui'
   requireThat(draft && (!active || draft.sheet.nom && draft.sheet.présentation && catalogue.jobs.some(j=>j.id===draft.sheet.métier)),
@@ -455,8 +459,8 @@ export async function proposeSeat(db:Db,a:Actor,f:Fields){
   const h=await house(db,f.maison)
   await admissionHouse(db,h.id)
   requireThat(h.open && h.listed && publicStates.includes(h.state) && await canRecruitHouse(db,a,h.id),'mandat','Recrutement indisponible.')
-  const target=await one(db,`SELECT a.id FROM accounts a JOIN player_drafts d ON d.account=a.id
-    WHERE a.id=$1 AND d.seeking AND ${freePlayer} AND NOT EXISTS(SELECT FROM applications x
+  const target=await one(db,`SELECT a.id FROM accounts a JOIN recruitment_profiles d ON d.account=a.id
+    WHERE a.id=$1 AND NOT EXISTS(SELECT FROM applications x
       WHERE x.account=a.id AND x.house=$2 AND x.created_at>now()-interval '7 days')`,[f.compte,h.id])
   requireThat(target,'profil','Profil indisponible ou déjà contacté cette semaine.')
   await expireOffers(db,target.id)

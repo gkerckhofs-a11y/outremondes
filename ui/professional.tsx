@@ -33,9 +33,10 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
     if(q.vue==='expeditions')return <Page title="Bureau des Explorateurs" kicker="Atlas impérial"><Panel><p>Le registre des expéditions collectives n’est pas ouvert pour cette campagne.</p><a href="/jeu/exploration">Exploration planétaire</a></Panel></Page>
     notFound()
   }
-  const p = await one<Professional>(db, 'SELECT * FROM pro_players WHERE account=$1', [a.id])
+  const p = await one<Professional>(db, 'SELECT * FROM civil_players WHERE account=$1', [a.id])
   if (!p) return <Page title="Comptoirs professionnels" room={rooms.guildes}><Panel>Rejoignez une Maison avec votre personnage actif pour accéder aux Comptoirs.</Panel></Page>
   const cycle = await latestCycle(db), view = q.vue || 'annuaire'
+  if(!p.house&&!['annuaire','commandes'].includes(view))return <Page title="Comptoirs professionnels"><Panel><p>Cette activité demande une Maison reconnue.</p><a href="/jeu/professions?vue=annuaire">Annuaire des services</a></Panel></Page>
   const areas = {...professionalAreas,...(await souffleEnabled(db)?{souffle:'Institutions du Souffle'}:{})}
   if (!Object.hasOwn(areas, view)) notFound()
   const title = areas[view as keyof typeof areas]

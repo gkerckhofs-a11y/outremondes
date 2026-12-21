@@ -4,7 +4,7 @@ import { prepareProfessionalAura, professionalAuraPrice, releaseProfessionalAura
 import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { openForOrders, personalAccount } from './economy-ledger'
 import { closeContractItem, contractItemReady, holdContractItem, type DeliverableContract } from './possession-delivery'
-import { amount, current, escrow, finishSlots, mayContact, payerFor, profile, reserveSlot, stillPayer, uuid, writing, type Professional } from './professional'
+import { amount, current, escrow, finishSlots, mayContact, payerFor, civilProfile, reserveSlot, stillPayer, uuid, writing, type Professional } from './professional'
 
 const commissionAuraCode = 'commande-cycle'
 export const commissionAuraPrice = (db: Db) => professionalAuraPrice(db, commissionAuraCode)
@@ -46,7 +46,7 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields, w
   const lineage=await one(db,'SELECT 1 FROM lineage_orders WHERE id=$1 OR contract=$1',[id])
   requireThat(Boolean(lineage)===workshop,'commande','Ouvrez cette commande dans son espace de travail.')
   if (f.operation === 'commander') {
-    const listing = await one(db, `SELECT l.* FROM pro_listings l JOIN pro_players pp ON pp.id=l.person
+    const listing = await one(db, `SELECT l.* FROM pro_listings l JOIN civil_players pp ON pp.id=l.person
       WHERE l.id=$1 AND l.kind='service' AND l.active AND l.skill=ANY(pp.skills)`, [uuid(f.annonce)])
     requireThat(listing && listing.person !== p.id && await mayContact(db, p.id, listing.person), 'annonce', 'Cette offre est indisponible.')
     const price = amount(f.prix), payer = await payerFor(db, p, a, f.compte), terms = field(f, 'livrable', 1000), rights = field(f, 'diffusion', 350)
@@ -112,7 +112,7 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields, w
 }
 export async function sealContracts(db: Db, n: number) {
   const list = await rows<Contract & { skills: string[] | null }>(db, `SELECT c.*,p.skills,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state
-    FROM pro_contracts c LEFT JOIN pro_players p ON p.id=c.provider
+    FROM pro_contracts c LEFT JOIN civil_players p ON p.id=c.provider
     LEFT JOIN pro_contract_deliveries d ON d.contract=c.id LEFT JOIN contract_aura_funding_v51 f ON f.contract=c.id
     LEFT JOIN aura_reservations r ON r.reference=f.reservation
     WHERE c.cycle=$1 AND c.state IN ('proposée','signée','livrée','confirmée') ORDER BY c.id`, [n])
@@ -131,7 +131,7 @@ export async function settleContracts(db: Db, n: number) {
     WHERE s.cycle=$1 AND s.kind='commande' ORDER BY c.id`, [n])) {
     let accepted = c.accepted && await contractItemReady(db, c)
     if (c.reservation) {
-      const provider = accepted && await profile(db, c.provider)
+      const provider = accepted && await civilProfile(db, c.provider)
       accepted = Boolean(provider && provider.skills.includes(c.skill) && c.aura_state === 'reserved' && await auraEnabled(db)
         && await stillPayer(db, c.client, c.payer))
       if (accepted && provider) await resolveAura(db, { id: provider.account, elevated: false }, c.provider, c.reservation, 'committed')
