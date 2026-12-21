@@ -1,0 +1,45 @@
+.character-menu,.character-back {display:none}
+@media (max-width:900px) {
+  .personal-dossier:has(>.character-menu):not(:has(:target)) {
+    padding-top:.45rem;
+    & > .character-menu {display:block}
+    & > .nexus-dashboard, & > #nexus-aura, & .personal-header > :is(nav,.character-back),
+    & .personal-banner :is(.personal-indicators,.personal-shortcuts a[href*="parametres"]) {display:none}
+    & .personal-header {margin:0}
+    & .personal-banner {
+      background:linear-gradient(100deg,#0c192bee,#10233890),url(/art/atlas-ciel.webp) center/cover;
+      padding:.75rem;gap:.45rem .7rem;border-bottom:0;
+    }
+    & .personal-portrait {width:clamp(3.3rem,16vw,5rem);border-radius:48% 48% .3rem .3rem}
+    & .personal-name h1 {font-size:clamp(1.55rem,6.6vw,2.1rem);line-height:1.04}
+    & .personal-name p {font-size:.92rem;overflow-wrap:anywhere}
+    & .personal-name .eyebrow {font-size:.72rem}
+    & .personal-shortcuts {grid-column:1/-1;justify-content:space-around;font-size:.92rem}
+    & .personal-shortcuts:not(:has(a[href^="/personnages/"],a[href^="/jeu/"])) {display:none}
+  }
+  .character-balances,.character-modes {display:flex;flex-wrap:wrap;justify-content:space-evenly}
+  .character-balances {background:#142c40;border-bottom:2px solid #b99559;color:#ffdfa3}
+  .character-menu a,.character-back {align-items:center;min-height:44px;font-weight:600}
+  .character-menu a {display:flex;text-decoration:none;padding:0 .4rem;color:inherit}
+  .character-menu nav a {gap:.8rem;border-bottom:1px solid #d6c6ab;padding:.52rem .3rem;color:#13293c;line-height:1.25}
+  .character-menu nav svg {width:1.3rem;flex:none;color:#8f5a20}
+  .character-menu nav small {display:block;font-size:.9rem;color:#4f4b43;font-weight:400}
+  .character-menu nav a:after {content:"";margin-left:auto;border:solid #885b26;border-width:2px 2px 0 0;width:.45rem;height:.45rem;transform:rotate(45deg);flex:none}
+  .character-modes {margin-top:.7rem;font-size:.94rem;color:#723740}
+  .character-modes a:first-child {width:100%;border:1px solid #ad8b54;border-radius:.35rem;justify-content:center;color:#142c40;background:#fffaf0}
+  .character-menu a:active {background:#b2894840}
+  .character-back {display:flex}
+  .personal-tool-header:has(.character-back) {padding-top:0}
+  .personal-tool-header .personal-header-compact:has(.character-back) {margin-bottom:.4rem}
+  .personal-tool-header .personal-header-compact:has(.character-back) :is(.personal-banner,.personal-tabs) {display:none}
+  .personal-dossier:has(.character-back):not(:has(.character-menu)) {padding-top:0}
+}
+@media (max-width:900px) {
+  .player-content:has(.character-back) > .player-crumb[aria-label="Fil d’Ariane"] {display:none}
+  .personal-dossier:has(.character-back):not(:has(.nexus-dashboard)) .personal-header {
+    & .personal-tabs, & .personal-portrait, & .personal-arms, & .personal-shortcuts,
+    & .personal-indicators, & .personal-name p {display:none}
+    & .personal-banner {display:block;border-radius:.35rem;padding:.45rem .7rem}
+    & .personal-name h1 {margin:0;font-size:1.35rem}
+  }
+}

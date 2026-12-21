@@ -103,6 +103,49 @@ try{
    await page.close()
    console.log(width,'retour, lecture, forum, historique OK')
  }
+ const profile=await enter(lord.id,390)
+ const directory=profile.getByRole('navigation',{name:'Rubriques du personnage'})
+ const destinations=['Ma fiche','Mon métier','Mes possessions','Mes finances','Ma santé','Ma légende','Mes activités']
+ for(const width of [320,390,768,900,901,1440]){
+   await profile.setViewportSize({width,height:844})
+   await profile.goto(base+'/personnage')
+   await profile.evaluate(()=>document.fonts.ready)
+   if(width<=900){
+     await expect(directory.getByRole('link')).toHaveCount(7)
+     await expect(profile.locator('.nexus-dashboard')).toBeHidden()
+   }else{
+     await expect(directory).toBeHidden()
+     await expect(profile.locator('.nexus-dashboard')).toBeVisible()
+   }
+   expect(await profile.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+ }
+ await profile.setViewportSize({width:390,height:844})
+ for(const label of [...destinations,'Mode Rencontre GN','Mon Nexus complet','Correspondances','PV']){
+   await profile.goto(base+'/personnage')
+   const action=profile.locator('.character-menu').getByRole('link',{name:new RegExp(label)})
+   const path=await action.getAttribute('href')
+   await action.click()
+   await expect(profile).toHaveURL(base+path)
+   await expect(profile.locator('main')).not.toContainText('Page introuvable')
+   await expect(profile.locator('main')).toBeVisible()
+   await expect(directory).toBeHidden()
+   expect(await profile.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+   if(label==='Ma fiche'){
+     await profile.locator('.character-back').click()
+     await expect(directory).toBeVisible()
+   }
+   if(label==='Mode Rencontre GN')await expect(profile.locator('.nexus-field-mode')).toBeVisible()
+   if(label==='PV')await expect(profile.locator('#detail-vitalite')).toBeVisible()
+ }
+ await profile.goto(base+'/personnage#equipement')
+ await expect(profile.locator('.nexus-dashboard')).toBeVisible()
+ await profile.goto(base+'/jeu')
+ await db.query('UPDATE nexus_vitals SET hp=0 WHERE person=$1',[lord.person])
+ await profile.goto(base+'/personnage')
+ await expect(directory).toBeHidden()
+ await expect(profile.locator('#detail-vitalite')).toContainText('Hors combat')
+ await profile.close()
+ console.log('Personnage, 7 rubriques, mode GN, liens directs et hors combat OK')
 }finally{
   await browser?.close()
   server?.kill()

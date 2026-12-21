@@ -55,6 +55,7 @@ import './escales.css'
 import './regie.css'
 import './mobile-install.css'
 import './mobile-home.css'
+import './mobile-character.css'
 import {comptoirEnabled} from '../lib/comptoirs-rules'
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',

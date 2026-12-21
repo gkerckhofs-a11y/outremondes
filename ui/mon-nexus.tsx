@@ -1,3 +1,4 @@
+import {MobileCharacter} from './mobile-character'
 import {nexusSituation} from './nexus-situation'
 import { myCaptivity } from '../lib/ransoms'
 import { CaptivityStatusCard } from './captivity-status'
@@ -107,7 +108,10 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
  const hp=Number(d.v.hp),state=d.incident?.state==='expired'?'Décès à confirmer':d.incident?'Stase du Souffle':d.v.stabilized?'Stabilisé':hp===0?'Hors combat':hp===1?'Grièvement blessé':hp===2?'Blessé':'En pleine santé'
  const mode=q.vue==='rencontre'
  const deadline=d.incident?time(d.incident.began_at)+Math.min(NEXUS.maxMinutes,Math.max(NEXUS.freeMinutes,Number(d.incident.minutes)+(wallet?.available??0)))*NEXUS.minute:0
- return <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
+ return <>
+   {Object.keys(q).length===0&&member?.id===p.id&&!detention&&!d.incident&&hp>0&&
+     <MobileCharacter hp={hp} credits={credits} aura={wallet?.available}/>}
+   <div className={'nexus-dashboard'+(mode?' nexus-field-mode':'')}>
    {detention&&<CaptivityStatusCard status={detention}/>}
       {pilot&&await nexusSituation({person:p.id,captive:!!detention,position})}
    <div className="actions nexus-top-actions"><LinkBtn href={mode?nexusPath:nexusPath+'&vue=rencontre'}>{mode?'Retour au tableau de bord':'Mode Rencontre GN'}</LinkBtn><a href="/aide?source=nexus#retour">Faire un retour</a><a href="/jeu/sante?origine=personnage">Scènes de santé</a>{secrets&&<a href={researchHome}>Mes recherches</a>}</div>
@@ -175,7 +179,7 @@ export async function MonNexus({a,p,q}:{a:Actor;p:R;q:Search}){
    {secrets&&!mode&&<Panel title="Mes recherches"><nav className="nexus-books"><a href={secretsPath+'?vue=curiosites'}>Mes curiosités</a><a href={secretsPath+'?vue=carnet'}>Mon carnet</a><a href={secretsPath+'?vue=localisations'}>Mes localisations</a></nav><p>Les inscriptions recueillies, les documents de votre carnet et les signaux stellaires que vous avez localisés sont consignés dans votre Nexus.</p><div className="actions"><LinkBtn href={researchHome}>Ouvrir mon cabinet de recherches</LinkBtn><a href={secretsPath}>Interroger l’Astrolabe de l’Atlas</a></div></Panel>}
    <SkillSummary p={p}/>
    {!mode&&<Panel title="Mes activités"><div className="actions"><a href="/personnage?onglet=dignites">Ma légende</a><a href="/personnage?onglet=dignites#honneurs">Mes honneurs</a><a href="/jeu/rencontres">Rencontres et missions</a><a href="/jeu/correspondances">Correspondances</a><a href="/jeu/exploration?origine=personnage">Expéditions</a></div></Panel>}
- </div>
+ </div></>
 }
 export async function NexusOffice({a}:{a:Actor}){
  const db=pool()

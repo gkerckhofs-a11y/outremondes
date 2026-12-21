@@ -84,6 +84,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
     }
   }
   return <header className={'personal-header' + (compact ? ' personal-header-compact' : '')}>
+    {!archived && member && pilot && <a className="character-back" href="/personnage">← Mon personnage</a>}
     <div className="personal-banner">
       <div className="personal-portrait">
         {p.sheet.portrait ? <Portrait id={p.sheet.portrait} name={p.sheet.nom}/> : <span aria-hidden="true">♙</span>}
