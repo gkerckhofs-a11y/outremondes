@@ -5,7 +5,7 @@ import { signatures } from '../lib/encounter-events'
 import { clock, eventUrl, formatChoices, formatLabel, encounterCategories, encounterMode, encounterModeLabels, meetingAttendanceAura, meetingsHome, meetingsProposal, fieldDesk, season } from '../lib/encounter-formats'
 import { collectiveEnabled } from '../lib/collective-expeditions'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
-import { member, uuid } from '../lib/politics'
+import { activePlayer,member, uuid } from '../lib/politics'
 import { economyTest } from '../lib/economy-ledger'
 import { adultForRp, organizerTerms, publishedMeetingAgenda, rpAgenda, rpDesk, rpEditions, rpQueue, rpRegie } from '../lib/rp-events'
 import { Area, Btn, Empty, Form, Input, LinkBtn, Page, Panel, Select, type Search } from './shared'
@@ -206,8 +206,8 @@ function UsefulLinks({links}: {links: {title:string;href:string}[]}) {
 }
 
 export async function RpAgendaPage({a}: {a:Actor}) {
-  const db=pool()
-  if (!await economyTest(db) || !await member(db,a.id)) notFound()
+  const db=pool(),player=await activePlayer(db,a.id)
+  if (!await economyTest(db) || !player) notFound()
   const upcoming = await publishedMeetingAgenda(db,a)
   const archive = upcoming===null ? [] : (await rpAgenda(db,a.id)).filter(event=>
     event.state!=='publié' || new Date(event.ends_at)<=new Date())
@@ -232,7 +232,7 @@ export async function RpAgendaPage({a}: {a:Actor}) {
             {event.has_qr && <p className="meta">Sceau de résonance prévu</p>}
             <LinkBtn href={eventUrl(event.event)} quiet>Voir la rencontre</LinkBtn>
           </div>
-        </article>)}</div> : <Panel><Empty>Aucune rencontre publiée à venir pour le moment.</Empty><LinkBtn href={meetingsProposal}>Proposer une rencontre</LinkBtn></Panel>}
+        </article>)}</div> : <Panel><Empty>Aucune rencontre publiée à venir pour le moment.</Empty>{player.house&&<LinkBtn href={meetingsProposal}>Proposer une rencontre</LinkBtn>}</Panel>}
       </section>
       {archive.length>0 && <details className="panel"><summary>Archives des rendez-vous</summary>
         <ul>{archive.map(event=><li key={event.event}><a href={eventUrl(event.event)}>{event.title}</a> · {clock(event.starts_at)}

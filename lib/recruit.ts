@@ -59,10 +59,14 @@ async function takeSeat(db: Db, account: string, h: string) {
   const former=await one(db,'SELECT id,house,state,active_at FROM people WHERE account=$1',[account])
   const modern=await launchEnabled(db)
   if(modern && former?.active_at) {
-    requireThat(former.state==='actif' && !former.house && publicStates.includes((await house(db,h)).state),
-      'personnage','Un personnage déjà joué ne peut rejoindre qu’une Maison reconnue et ne reçoit pas de seconde dotation.')
-    await db.query("INSERT INTO seats(account,house,agreement,state) SELECT $1,id,terms_revision,'actif' FROM houses WHERE id=$2",[account,h])
-    await db.query('UPDATE people SET house=$2,seeking_house=false,revision=revision+1 WHERE id=$1',[former.id,h])
+    const target=await house(db,h)
+    const recognized=publicStates.includes(target.state)
+    requireThat(former.state==='actif' && !former.house && (recognized||['projet','correction','refusé','soumis'].includes(target.state)),
+      'personnage','Ce personnage ne peut pas rejoindre cette Maison.')
+    await db.query("INSERT INTO seats(account,house,agreement,state) SELECT $1,id,terms_revision,$3 FROM houses WHERE id=$2",[account,h,recognized?'actif':'préparatoire'])
+    // A project is not yet a House. Keep civil status and identity until recognition.
+    await db.query('UPDATE people SET house=$2,seeking_house=false,revision=revision+1 WHERE id=$1',[former.id,recognized?h:null])
+    if(!recognized)await recalc(db,h)
     await db.query("UPDATE applications SET state='clôturée' WHERE account=$1 AND state IN ('envoyée','proposée','précision')",[account])
     await audit(db,account,'v54.réadmission',h,former.id)
     return
@@ -224,7 +228,6 @@ export async function apply(db: Db, a: Actor, f: Fields) {
     'Cette candidature ne peut pas être déposée.',
   )
   await requireNoCanonicalReservation(db,a.id)
-  requireThat(publicStates.includes(h.state)||!await one(db,'SELECT 1 FROM independent_players WHERE account=$1',[a.id]),'maison','Choisissez une Maison reconnue pour rejoindre ses rangs avec un personnage actif.')
   await expireOffers(db,a.id)
   const app=await one(db,`INSERT INTO applications(account,house,message) VALUES($1,$2,$3)
     ON CONFLICT DO NOTHING RETURNING id`,[a.id,h.id,field(f,'message',1000,false)])
@@ -327,14 +330,15 @@ export async function leave(db: Db, a: Actor) {
       "UPDATE people SET state='brouillon',house=NULL,revision=revision+1 WHERE account=$1 AND state<>'actif'",
       [m.account],
     )
-    await db.query(
+    // An already played independent character keeps all existing relationships.
+    if(!await one(db,"SELECT 1 FROM people WHERE account=$1 AND state='actif' AND active_at IS NOT NULL",[m.account])) await db.query(
       `UPDATE family SET state='retiré' WHERE state IN ('proposé','consenti','reconnu') AND
       (a IN (SELECT id FROM people WHERE account=$1) OR b IN (SELECT id FROM people WHERE account=$1))`,
       [m.account],
     )
     await db.query(
-      "UPDATE lineage_declarations SET status='SUPERSEDED' WHERE person IN (SELECT id FROM people WHERE account=$1) AND status='PENDING'",
-      [m.account],
+      "UPDATE lineage_declarations SET status='SUPERSEDED' WHERE person IN (SELECT id FROM people WHERE account=$1) AND status='PENDING' AND (lineage=$2 OR NOT EXISTS(SELECT 1 FROM people WHERE account=$1 AND state='actif'))",
+      [m.account,h.id],
     )
     await notify(db, m.account, `Votre place préparatoire chez ${h.name} a été libérée.`)
   }
@@ -447,7 +451,7 @@ async function expireOffers(db:Db,id:string){
 
 export async function availability(db:Db,a:Actor,f:Fields){
   const independent=await one(db,"SELECT id,sheet FROM independent_players WHERE account=$1",[a.id])
-  if(independent){await db.query("UPDATE people SET seeking_house=$2 WHERE id=$1",[independent.id,f.choix==='oui']);return}
+  if(independent){requireThat(!await seat(db,a.id),'place_occupée','Vous participez déjà à une fondation.');await db.query("UPDATE people SET seeking_house=$2 WHERE id=$1",[independent.id,f.choix==='oui']);return}
   const draft=await earlyDraft(db,a.id,true)
   const active=f.choix==='oui'
   requireThat(draft && (!active || draft.sheet.nom && draft.sheet.présentation && catalogue.jobs.some(j=>j.id===draft.sheet.métier)),

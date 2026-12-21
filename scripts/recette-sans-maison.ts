@@ -51,8 +51,15 @@ try{
     expect(response?.status(),path).toBe(200)
     await expect(p.locator('main'),path).toBeVisible()
    }
+   for(const [path,title] of [['/rencontres','Rencontres GN'],['/jeu/rencontres','Mon carnet de rencontre']]){
+    const response=await p.goto(base+path)
+    expect(response?.status(),path).toBe(200)
+    await expect(p.getByRole('heading',{name:title,exact:true})).toBeVisible()
+   }
+   await p.goto(base+'/jeu')
+   await expect(p.getByRole('heading',{name:'Mes rencontres',exact:true})).toBeVisible()
    expect((await one(db,'SELECT state,house FROM people WHERE account=$1',[a.id]))?.state).toBe('actif')
-   console.log(width,'px : activation, accueil, salon, missives, notifications, Nexus, métier, voyages et possessions OK')
+   console.log(width,'px : activation, accueil, salon, missives, notifications, Nexus, métier, voyages, possessions et rencontres GN OK')
   }finally{await p.close()}
  }
 }finally{await browser?.close();server?.kill();await closeTestPool(db);await pg.stop();await rm(local,{force:true,recursive:true})}

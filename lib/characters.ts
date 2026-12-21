@@ -54,25 +54,27 @@ export async function activate(db: Db, account: string, houseId: string, source:
     'L’activation nécessite un compte vérifié et disponible.',
   )
   const s = await seat(db, account)
+  const played=Boolean(p?.state==='actif'&&!p.house&&p.active_at&&s?.state==='préparatoire'&&s.house===houseId&&await launchEnabled(db))
   requireThat(
-    p?.state === 'approuvé' && s?.house === houseId && p?.house === houseId,
+    p && (played||p.state === 'approuvé' && p?.house === houseId) && s?.house === houseId && publicStates.includes((await house(db,houseId)).state),
     'fiche_attendue',
     'La place et la fiche approuvée sont nécessaires.',
   )
   await db.query("UPDATE seats SET state='actif' WHERE account=$1", [account])
-  const job = await activatePersonal(db,p,account,source)
-  await grantFoundingTestPlayer(db,account)
+  const job=played?catalogue.jobs.find(j=>j.id===p.profession):await activatePersonal(db,p,account,source)
+  if(played)await db.query('UPDATE people SET house=$2,seeking_house=false,revision=revision+1 WHERE id=$1',[p.id,houseId])
+  else await grantFoundingTestPlayer(db,account)
   if(await launchEnabled(db)) {
     if(s.proposed_mandate && (localMandates as readonly string[]).includes(s.proposed_mandate) &&
       s.proposed_issuer && await houseLeader(db,{id:s.proposed_issuer,elevated:false},houseId)) {
       const accepted=await one(db,'SELECT proposed_job FROM invitations WHERE used_by=$1 AND house=$2 AND issuer=$3 AND proposed_mandate=$4 ORDER BY expires DESC LIMIT 1',[account,houseId,s.proposed_issuer,s.proposed_mandate])
-      if(accepted&&(!accepted.proposed_job||accepted.proposed_job===job.id))
+      if(accepted&&(!accepted.proposed_job||accepted.proposed_job===job?.id))
         await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[account,s.proposed_mandate,houseId])
     }
     await db.query('UPDATE seats SET proposed_mandate=NULL,proposed_issuer=NULL WHERE account=$1',[account])
     await refreshFeudalRanks(db,account)
   }
-  await notify(db, account, await auraEnabled(db)
+  await notify(db, account, played?'Votre Maison est reconnue ! Votre personnage conserve son identité, ses compétences et son patrimoine.':await auraEnabled(db)
     ? 'Votre personnage est actif. Votre Nexus est ouvert.'
     : 'Votre personnage est actif. Votre terminal est ouvert.')
 }
@@ -155,6 +157,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
       p.revision,
     ])
     requireThat(saved.rowCount === 1, 'revision_obsolète', 'Votre fiche a changé. Rechargez-la avant de réessayer.')
+    if(s?.state==='préparatoire')await recalc(db,s.house)
     await audit(db, a.id, 'fiche.présentation', p.id)
     return
   }

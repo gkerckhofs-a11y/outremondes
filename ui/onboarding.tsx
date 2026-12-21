@@ -54,7 +54,7 @@ function FirstSteps({draft,found,editing=false,waiting=false}:{draft:R;found:boo
   const job=catalogue.jobs.find(j=>j.id===draft.sheet.métier)
   const begun=draft.revision>1
   return <Panel title={!begun?'Bienvenue dans l’Imperium':missing.length?'Votre personnage prend forme':'Votre fiche est prête'}>
-    <p>Vous pouvez créer et modifier votre personnage dès maintenant. <strong>Validez votre fiche pour commencer à jouer Sans Maison.</strong> Vous pourrez rencontrer les recruteurs et postuler auprès d’une Maison{found?' ou préparer une fondation avant activation':'. Les nouvelles fondations sont actuellement suspendues'}.</p>
+    <p>Vous pouvez créer et modifier votre personnage dès maintenant. <strong>Validez votre fiche pour commencer à jouer Sans Maison.</strong> Vous pourrez rencontrer les recruteurs et postuler auprès d’une Maison{found?' ou préparer une fondation tout en jouant':'. Les nouvelles fondations sont actuellement suspendues'}.</p>
     <ol><li>✓ Compte créé</li><li>{missing.length?'○':'✓'} Fiche complétée</li><li>○ Personnage activé</li><li>Facultatif : {waiting?'Réponse de la Maison attendue':'Rejoindre une Maison'}</li></ol>
     {editing && missing.length>0&&<details><summary>Champs à compléter ({missing.length})</summary><ul>{missing.map(x=><li key={x.label}><a href={'/personnage?etape='+x.step}>{x.label}</a></li>)}</ul></details>}
     {!editing&&<LinkBtn href={'/personnage?etape='+(missing[0]?.step??4)}>{begun?'Reprendre ma fiche':'Créer mon personnage'}</LinkBtn>}
@@ -84,7 +84,7 @@ export async function Dashboard({ a }: { a: Actor }) {
   return (
     <Page
       room={room}
-      title={p?.state==='actif'&&!s?'Trouver ma Maison':'Votre entrée dans l’Imperium'}
+      title={p?.state==='actif'?(s?'Mon projet de Maison':'Trouver ma Maison'):'Votre entrée dans l’Imperium'}
       kicker={room ? houseLabel(room.name) : 'Premiers pas'}
     >
       {draft&&<FirstSteps draft={draft} found={gates.found} waiting={applications.some(x=>['envoyée','précision'].includes(x.state))}/>}
@@ -94,7 +94,7 @@ export async function Dashboard({ a }: { a: Actor }) {
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
-            Votre place est confirmée.
+            {p?.state==='actif'&&!p.house?'Votre place dans le projet est confirmée. Vous restez Sans Maison et pouvez continuer à jouer jusqu’à la reconnaissance.':'Votre place est confirmée.'}
           </p>
           <div className="actions">
             <LinkBtn href="/personnage">Ouvrir ma fiche</LinkBtn>
@@ -103,7 +103,7 @@ export async function Dashboard({ a }: { a: Actor }) {
           <details>
             <summary>Libérer ma place</summary>
             <p>
-              Votre brouillon est conservé. Si vous êtes le fondateur, l’abandon libère aussi les
+              Votre fiche et votre patrimoine sont conservés. Si vous êtes le fondateur, l’abandon libère aussi les
               compagnons du projet.
             </p>
             <Form action="quitter" back="/accueil">
@@ -117,7 +117,7 @@ export async function Dashboard({ a }: { a: Actor }) {
             <p>Présentez votre candidature à une Maison qui recrute. Son accord vous rattache automatiquement. Si elle vous invite, vous restez libre d’accepter ou de décliner.</p>
             <LinkBtn href="/maisons">Voir les Maisons</LinkBtn>
           </Panel>
-          {gates.found&&p?.state!=='actif'&&<Panel title="Fonder une Maison">
+          {gates.found&&<Panel title="Fonder une Maison">
             <p>Réunissez au moins cinq compagnons sous votre propre bannière.</p>
             <LinkBtn href="/fondation" quiet>
               Préparer une fondation
@@ -361,7 +361,7 @@ export async function Foundation({
   const claimants = lead
     ? await rows(
         db,
-        `SELECT p.id,p.sheet->>'nom' nom FROM people p JOIN LATERAL (SELECT * FROM lineage_declarations WHERE person=p.id ORDER BY revision DESC LIMIT 1) d ON true WHERE p.house=$1 AND p.state='approuvé' AND d.lineage=$1 AND d.situation='LINEAGE' AND d.consent AND d.status='PENDING' ORDER BY nom`,
+        `SELECT p.id,p.sheet->>'nom' nom FROM people p JOIN LATERAL (SELECT * FROM lineage_declarations WHERE person=p.id ORDER BY revision DESC LIMIT 1) d ON true WHERE (p.state='approuvé' AND p.house=$1 OR EXISTS(SELECT FROM independent_players i JOIN seats s ON s.account=i.account WHERE i.id=p.id AND s.house=$1)) AND d.lineage=$1 AND d.situation='LINEAGE' AND d.consent AND d.status='PENDING' ORDER BY nom`,
         [id],
       )
     : []
@@ -600,10 +600,10 @@ export async function Foundation({
                       name="membres"
                       value={m.account}
                       defaultChecked={
-                        m.state === 'approuvé' && m.admissible && m.agreement === h.terms_revision
+                        ['approuvé','actif'].includes(m.state) && m.admissible && m.agreement === h.terms_revision
                       }
                       disabled={
-                        m.state !== 'approuvé' || !m.admissible || m.agreement !== h.terms_revision
+                        !['approuvé','actif'].includes(m.state) || !m.admissible || m.agreement !== h.terms_revision
                       }
                     />
                     {m.nom || m.alias} · {m.state}
@@ -719,7 +719,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
     labels = ['Identité', 'Histoire et famille', 'Métier et rumeurs', 'Relecture']
   const declaration = !p.early && step === 4 ? await latestDeclaration(db, p.id) : null
   if (p.state === 'actif') return <ActiveCharacter a={a} p={p} q={q}
-    nobility={<PrivateNobility person={p.id} home={p.house} edit/>}
+    nobility={<PrivateNobility person={p.id} home={p.house??s?.house} edit={Boolean(p.house||s?.house)}/>}
     family={<FamilyForms a={a} p={p}/>}
     edit={<Panel title="Modifier mon identité">
             <Form action="fiche" back={characterHref('identite','modifier')} values={{ revision: p.revision, modifierPublication: 'oui' }}>

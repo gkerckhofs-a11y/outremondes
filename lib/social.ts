@@ -1,5 +1,5 @@
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
-import { activePlayer, member, memberSql, uuid } from './politics'
+import { activePlayer, member, memberSql, independentSql, uuid } from './politics'
 import {randomUUID} from 'node:crypto'
 import {encounterAction} from './encounter-actions'
 
@@ -20,7 +20,7 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     await audit(db,a.id,'modération.signalement',id,f.choix)
     return '/regie/politique'
   }
-  const m=await (['bloquer','débloquer','signaler'].includes(operation)?activePlayer:member)(db,a.id)
+  const m=await (['bloquer','débloquer','signaler','répondre'].includes(operation)?activePlayer:member)(db,a.id)
   requireThat(m,'social','Un personnage actif est nécessaire.')
   if(operation==='signaler'){
     const msg=await one(db,`SELECT msg.id FROM political_messages msg LEFT JOIN political_texts t ON t.id=msg.document
@@ -63,7 +63,7 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     if(operation==='inviter'){
       const guest=field(f,'destinataire',36)
       requireThat(uuid(guest)&&guest!==a.id&&event.host===a.id,'social','Invitation indisponible.')
-      requireThat(!await blocked(db,a.id,guest)&&await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2)',[guest,m.house]),'social','Destinataire indisponible.')
+      requireThat(!await blocked(db,a.id,guest)&&await one(db,memberSql+' AND p.account=$1 AND (p.published OR p.house=$2) UNION ALL '+independentSql+' AND p.account=$1 AND p.published',[guest,m.house]),'social','Destinataire indisponible.')
       const added=await one(db,'INSERT INTO social_guests(reception,guest) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING guest',[id,guest])
       if(added)await notify(db,guest,'Un carton vous attend dans la Saison mondaine.',{reception:id})
     } else if(operation==='annuler'){

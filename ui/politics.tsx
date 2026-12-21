@@ -204,6 +204,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     </Page>
   }
   if(q.vue==='lettre'&&!q.dossier&&player)return <Correspondence a={a} house={player.house??''} person={player.person} q={q}/>
+  if(!m&&player&&q.vue==='saison'&&!q.registre)return <Page title="Saison mondaine" room={rooms.saison}><SocialCalendar a={a} house={null}/></Page>
   if(!m) return <Page title="Vie politique"><Panel><p>Vous pourrez prendre part aux délibérations dès que votre personnage sera actif au sein d’une Maison.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
   if (q.vue==='lettre' && !q.dossier) return <Correspondence a={a} house={m.house} person={m.person} q={q}/>
   await transaction(settlePolitics)

@@ -17,7 +17,7 @@ import { CanonicalInvitationPage } from '../../ui/casting-reservations'
 import { pendingCanonicalInvitation } from '../../lib/casting-reservations'
 import { HousePalace } from '../../ui/house-palace'
 import { Today, CourtHub } from '../../ui/player-home'
-import { member } from '../../lib/politics'
+import { activePlayer,member } from '../../lib/politics'
 import { Auctions } from '../../ui/auctions'
 import { PremiumOffice } from '../../ui/premium-office'
 import { ImperialNews, ChantShelf, EditorialOffice } from '../../ui/imperial-news'
@@ -336,7 +336,7 @@ export default async function Screen({ params, searchParams }: Props) {
         const who=privatePage()
         if(q.vue==='proposer')return <RpProposalPage a={who} q={q}/>
         if(q.vue && q.vue!=='avenir')notFound()
-        if(await economyTest(pool()) && await member(pool(),who.id))return <RpAgendaPage a={who}/>
+        if(await economyTest(pool()) && await activePlayer(pool(),who.id))return <RpAgendaPage a={who}/>
         return <Info path="rencontres"/>
       }
       case 'gazette':

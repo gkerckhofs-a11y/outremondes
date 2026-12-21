@@ -27,7 +27,7 @@ const sources=`WITH me AS (
  (t.kind<>'loi' OR t.author=$1 OR EXISTS(SELECT FROM political_messages z WHERE z.document=t.id AND z.author=$1 AND NOT z.hidden)),m.confirmed_at
  FROM me m JOIN political_texts t ON (t.kind='loi' AND (t.state<>'contrôle' OR t.author=$1))
  OR (m.house IN (t.first_house,t.second_house) AND (t.kind<>'serment' OR t.sponsor_house=m.house OR t.dispatched_at IS NOT NULL))
- UNION ALL SELECT 'rencontre/'||e.event,r.title,true,m.confirmed_at FROM me m
+ UNION ALL SELECT 'rencontre/'||e.event,r.title,true,m.confirmed_at FROM eligible m
  JOIN social_receptions r ON r.host=$1 OR EXISTS(SELECT FROM social_guests g WHERE g.reception=r.id AND g.guest=$1 AND g.reply='accepté')
  JOIN gn_events e ON e.event=r.id WHERE $2 AND NOT r.cancelled AND e.state='publié' AND e.ends_at>now()
  AND (NOT EXISTS(SELECT FROM rp_event_editions_v51 v WHERE v.event=e.event) OR EXISTS(SELECT FROM rp_adult_attestations_v51 WHERE account=$1))
