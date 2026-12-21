@@ -50,7 +50,10 @@ test('Le pilote conserve ses lignages en passant du schéma officiel au socle V5
     const after = await snapshot(db)
     for (const [table, id] of Object.entries({ accounts: fixture.owner, people: fixture.person, family: fixture.union })) {
       const match = (row: unknown) => (row as { id: string }).id === id
-      assert.deepEqual(after.data[table].find(match), before.data[table].find(match), table)
+      const original = before.data[table].find(match)
+      assert.ok(original)
+      assert.deepEqual(after.data[table].find(match),
+        table === 'people' ? { ...original as object, seeking_house: false } : original, table)
     }
     assert.deepEqual(after.data.oracle_verses, [])
     assert.equal(await oracleEnabled(db), false)

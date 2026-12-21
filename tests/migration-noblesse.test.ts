@@ -151,6 +151,10 @@ test('V0.4 → V0.5 · sauvegarde avant migration, titres attestés, relecture, 
             data,
             table,
           )
+        } else if (table === 'people') {
+          assert.deepEqual(recovered.data[table], data.map(row => ({
+            ...row as Record<string, unknown>, seeking_house: false,
+          })), table)
         } else if (table === 'accounts') {
           assert.deepEqual(recovered.data[table], data.map(row => ({
             ...row as Record<string, unknown>, google_subject: null,

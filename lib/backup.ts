@@ -151,6 +151,7 @@ const individualMigrations = {
   '183-premiers-pas.sql': ['player_drafts','recruitment_mail'],
   '184-nexus-inbox.sql': ['nexus_reads','nexus_follows','nexus_digest'],
   '185-notification-targets.sql': [],
+  '186-sans-maison.sql': [],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],
@@ -465,7 +466,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t==='health_cases' && pending.includes('172-college.sql')
+      const compatible = t==='people' && pending.includes('186-sans-maison.sql')
+        ? copy.data[t].map(record=>({...(record as object),seeking_house:false}))
+        : t==='health_cases' && pending.includes('172-college.sql')
         ? copy.data[t].map(record=>({...(record as object),fee:0,treated_at:null,practitioner:null}))
         : t==='eco_freight' && pending.includes('171-rancons.sql')
         ? copy.data[t].map(record=>({...(record as object),premium:0,protection:null,raid_seed:null}))
