@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { OutrecielSignature } from './outreciel-signature'
 import { TabTour } from "./tab-tour"
 import { helpPath } from '../lib/guide-context'
@@ -12,7 +12,7 @@ import { destinations, playerSection } from '../lib/player-routes'
 import { sectionNavigation } from '../lib/section-navigation'
 import { SectionHeader } from './section-tabs'
 
-export type PlayerContext = { name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string }
+export type PlayerContext = { shops?:boolean; name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string }
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -41,6 +41,14 @@ export function PlayerFrame({
 }) {
   const path = usePathname() || '/'
   const query = useSearchParams()
+  const explorer=useRef<HTMLDialogElement>(null)
+  const [full,setFull]=useState(false)
+  useEffect(()=>{try{setFull(localStorage.getItem('outreciel-home')==='full')}catch{}},[])
+  function toggleHome(){
+    setFull(!full)
+    try{localStorage.setItem('outreciel-home',full?'compact':'full')}catch{}
+    more.current?.close()
+  }
   const more = useRef<HTMLDialogElement>(null)
   const bell=player&&<a className="nexus-bell" href="/jeu/notifications" aria-label={'Notifications · '+player.unread+' non lues'}>
     <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />{player.unread>0&&<b>{player.unread}</b>}
@@ -76,7 +84,7 @@ export function PlayerFrame({
   const link = (d: (typeof available)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === highlighted ? 'location' : undefined}>
       <Icon path={d.icon} />
-      {mobile ? d.short : d.label}
+      {mobile ? (d.id==='today'?'Accueil':d.short) : d.label}
     </a>
   )
   const personal = (
@@ -94,7 +102,7 @@ export function PlayerFrame({
     </>
   )
   return (
-    <div className="player-frame">
+    <div className={full?'player-frame':'player-frame mobile-compact'}>
       <header className="player-head">
         {(path !== '/jeu' || query.size > 0) && (
           <button type="button" className="app-back" aria-label="Retour" onClick={() => {
@@ -164,7 +172,11 @@ export function PlayerFrame({
         {children}
       </div>
       <nav className="player-bottom" aria-label="Navigation du joueur sur mobile">
-        {available.slice(0, mobileCount).map((d) => link(d, true))}
+        {available.slice(0, mobileCount).map(d=>d.id==='atlas'
+          ? <button type="button" key={d.id} aria-haspopup="dialog" aria-current={highlighted==='atlas'?'location':undefined} onClick={()=>explorer.current?.showModal()}>
+              <Icon path={d.icon}/>Explorer
+            </button>
+          : link(d,true))}
         <button
           type="button"
           aria-haspopup="dialog"
@@ -174,14 +186,29 @@ export function PlayerFrame({
           onClick={() => more.current?.showModal()}
         >
           <Icon path="M3 6h18M3 12h18M3 18h18" />
-          Plus
+          Menu
         </button>
       </nav>
+      <dialog ref={explorer} className="player-more mobile-explore" aria-label="Explorer">
+        <form method="dialog"><button autoFocus>Fermer</button></form>
+        <h2>Explorer</h2>
+        <nav aria-label="Destinations">
+          <a href="/atlas"><Icon path={destinations[3].icon}/>Atlas</a>
+          {player.pilot&&<>
+            <a href="/jeu/voyages"><Icon path="M3 11 21 3l-8 18-2-8z M11 13 21 3"/>Voyager</a>
+            <a href="/jeu/ma-planete"><Icon path="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M2 17 22 7"/>Ma planète</a>
+            <a href="/jeu/exploration"><Icon path="M2 19 9 5l4 8 3-5 6 11z"/>Expéditions</a>
+          </>}
+          {player.shops&&<a href="/jeu/comptoirs-imperium"><Icon path="M3 10 5 4h14l2 6z M5 10v10h14V10 M10 20v-6h4v6"/>Boutiques</a>}
+          <a href="/rencontres"><Icon path="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4"/>Rencontres</a>
+        </nav>
+      </dialog>
       <dialog ref={more} className="player-more" aria-label="Plus de rubriques">
         <form method="dialog">
           <button autoFocus>Fermer</button>
         </form>
         <nav aria-label="Autres rubriques">{available.slice(mobileCount).map((d) => link(d))}</nav>
+        <button type="button" className="home-switch" onClick={toggleHome}>{full?'Simplifier mon accueil':'Afficher mon accueil complet'}</button>
         <h2>Compte et assistance</h2>
         <nav aria-label="Compte et assistance">{personal}</nav>
         <details className="mobile-install">

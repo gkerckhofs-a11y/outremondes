@@ -1,3 +1,5 @@
+import {NEXUS} from '../lib/nexus-rules'
+import {landscapeHref} from '../lib/world-sheet'
 import {notices,noticeLink} from '../lib/notification-links'
 import {Highlights} from './nexus-inbox'
 import {news as inboxNews} from '../lib/nexus-inbox'
@@ -82,7 +84,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     houseRoom(db, p.house),
     one(
       db,
-      "SELECT p.profession,p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy' THEN coalesce(fr.rank,act.details->>'rang') ELSE act.details->>'rang' END rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house LEFT JOIN house_ranks_v54 fr ON fr.id=t.house WHERE p.id=$1",
+      "SELECT (SELECT hp FROM nexus_vitals WHERE person=p.id) hp,p.profession,p.sheet->>'formeAdresse' address,p.sheet->>'portrait' portrait,act.kind,               CASE WHEN (SELECT mode FROM launch_v54 WHERE singleton)<>'legacy' THEN coalesce(fr.rank,act.details->>'rang') ELSE act.details->>'rang' END rank FROM people p        LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL        LEFT JOIN acts act ON act.id=t.act AND act.house=t.house LEFT JOIN house_ranks_v54 fr ON fr.id=t.house WHERE p.id=$1",
       [p.person],
     ),
     dailyAgenda(db, a.id, p.house, pilot),
@@ -163,6 +165,11 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         <a href="/jeu/sante">Ouvrir mon carnet</a> · <a href="/bibliotheque/medecine">Consulter le Codex médical</a></section>}
       {pilot&&await nexusSituation({person:p.person,captive:!!detention,position,showLocation:false})}
       <div className="today-brief">
+        {!detention&&<div className="mobile-greeting">
+          {position&&!position.tripId&&<picture><source media="(max-width: 900px)" srcSet={landscapeHref(position.world)+'?largeur=640'}/><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="/></picture>}
+          <small>{[cycle&&'Cycle '+cycle.number+' · '+cycle.state,title||room?.name].filter(Boolean).join(' · ')}</small>
+          <strong>Bonjour, {p.name}</strong>
+        </div>}
         <div className="today-heading">
           {profile?.portrait&&<Portrait id={profile.portrait} name={p.name}/>}
           <div><h2>Mon Nexus</h2>
@@ -181,27 +188,33 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         <div className="today-meters">
           {aura&&<span><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</span>}
           {credits!==null&&<span><strong>{credits}</strong> crédit{credits===1?'':'s'}</span>}
+          {!detention&&pilot&&profile?.hp!=null&&<span className="mobile-hp"><strong>{profile.hp} / {NEXUS.hp}</strong> PV</span>}
           {aura&&<a href="/jeu/patrimoine">Ouvrir mon Nexus</a>}
           {oracle&&<a href={oraclePath}>Interroger l’Oracle</a>}
         </div>
       </div>
-      <div className="today-columns">
+      <div className={'today-columns'+(detention?' detained':'')}>
         <div>
           {showGuide&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
           {!detention&&<NexusVisit/>}
           {!detention&&<nav className="actions" aria-label="Mon fil"><a href="/jeu/notifications">Mon fil de notifications</a><a href="/jeu/notifications?filtre=archives">Historique</a></nav>}
-          {recap.since&&<Panel title="Depuis votre dernière visite">
+          {recap.since&&<Panel id="today-return" title="Depuis votre dernière visite">
             <p>Depuis le {date.format(recap.since)} (Bruxelles)</p>
             {changes.length>0&&<Schedule items={changes.slice(0,4)} empty=""/>}
             {changes.length>4&&<details><summary>Autres nouvelles ({changes.length-4})</summary><Schedule items={changes.slice(4)} empty=""/></details>}
-            {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}>{item.count} {item.label}</a></li>)}</ul>:!changes.length&&<Empty>Aucune nouvelle à signaler.</Empty>}
+            {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}><strong>{item.count}</strong> {item.label}</a></li>)}</ul>:!changes.length&&<Empty>Aucune nouvelle à signaler.</Empty>}
           </Panel>}
-          <Panel title="Mes affaires en cours">
+          <Panel id="today-priorities" title="Mes affaires en cours">
             {affairs.length>0&&<p className="eyebrow">Votre attention est requise</p>}
             <Schedule items={affairs.slice(0,3)} empty={detention?"Seules les missives sont disponibles pendant votre captivité.":"Aucune décision à prendre pour le moment."}/>
             {affairs.length>3&&<details><summary>Autres affaires ({affairs.length-3})</summary><Schedule items={affairs.slice(3)} empty=""/></details>}
             {!detention&&cycle?.trading&&<p>Clôture du cycle · {date.format(cycle.ends)} (Bruxelles)</p>}
           </Panel>
+          {!detention&&<nav aria-label="Actions rapides" className="mobile-quick">
+            <a href="/jeu/correspondances?onglet=rediger">Écrire</a>
+            <a href="/jeu/politique?vue=saison#calendrier-imperial">Agenda</a>
+            {oracle&&<a href={oraclePath}>Oracle</a>}
+          </nav>}
           <Highlights feed={feed} detained={!!detention}/>
           {!detention&&updates.length>0&&<Panel title="Nouvelles non lues">
             <ul>{updates.map(n=><li key={n.id}><a href={noticeLink(n,p)?.href??('/jeu/notifications?filtre=alertes#notice-'+n.id)}>{n.body}</a></li>)}</ul>

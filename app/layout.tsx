@@ -54,6 +54,8 @@ import './oracle.css'
 import './escales.css'
 import './regie.css'
 import './mobile-install.css'
+import './mobile-home.css'
+import {comptoirEnabled} from '../lib/comptoirs-rules'
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: { apple: '/outreciel-180.png' },
@@ -97,7 +99,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       offices.push(['/regie', 'Régie impériale'])
     else if(await one(db,storyMembership,[a.id])) offices.push(['/regie','Régie impériale'])
     if (roles.some((r) => r.role === 'héraut')) offices.push(['/regie/noblesse', 'Greffe de noblesse'])
-    player = { name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot),palaceField:palaceRoom?.field,palaceTrim:palaceRoom?.trim }
+    player = { shops:comptoirEnabled(), name: person.name, house: person.house, houseName:heraldry!.name, motto:heraldry!.motto, arms:catalogue.houses.some(h=>h.id===person.house)?'/art/'+person.house+'.png':heraldry!.image?'/media/'+heraldry!.image:null, unread: notifications!.n, offices, oracle:Boolean(oracle), scriptures:process.env.OUTRECIEL_V51_EDITORIAL==='1', pilot:Boolean(pilot),palaceField:palaceRoom?.field,palaceTrim:palaceRoom?.trim }
   }
   const header = (
     <><header className={a ? 'mast' : 'mast mast--public'}>
