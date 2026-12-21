@@ -185,7 +185,14 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
                   ? <>Je voyage vers <strong>{position.destinationName}</strong>.</>
                   : <>Je suis sur la planète <a href="/jeu/ma-planete"><strong>{position.name}</strong></a>.</>}</div>
                 {arrival&&!due&&<div>Arrivée prévue {sameDay?'à '+arrival.toLocaleTimeString('fr-BE',{timeZone:'Europe/Brussels',timeStyle:'short'}):'le '+date.format(arrival)}.</div>}
-                <a href="/jeu/voyages"><span aria-hidden="true">🚀 </span>{!position.tripId?'Voyager ailleurs':due?'Vérifier mon arrivée':'Suivre mon voyage'}</a>
+                <a className="today-travel-link" href="/jeu/voyages">
+                  <svg className="travel-emblem" viewBox="0 0 32 28" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M4 13h5l3-3h4l-2-5 5 2 4 5 7 3-7 3-4 5-5 2 2-5h-4l-3-3H4l2-2-2-2Z"/>
+                    <path d="M9 15h15M17 12l5 3-5 3" fill="none" stroke="#142c3d" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M2 12H5M1 15h3M2 18h3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+                  </svg>
+                  {!position.tripId?'Voyager ailleurs':due?'Vérifier mon arrivée':'Suivre mon voyage'}
+                </a>
               </>)}
           </div>
           {showGuide&&<a className="today-guide" href={guidePath}>Que puis-je faire ?</a>}
