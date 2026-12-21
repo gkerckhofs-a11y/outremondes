@@ -1,0 +1,839 @@
+{
+  "assets": {
+    "library.archives": {
+      "file": "reemploi-library.archives",
+      "src": "/art/bibliotheque/lignages.webp",
+      "width": 880,
+      "height": 587,
+      "alt": "Registres de lignage, portraits et sceaux.",
+      "caption": ""
+    },
+    "famille.valdrenn": {
+      "file": "reemploi-famille.valdrenn",
+      "src": "/art/portraits-ducaux/valdrenn-768.webp",
+      "width": 768,
+      "height": 512,
+      "alt": "Portrait de la famille ducale Valdrenn.",
+      "caption": "La famille ducale Valdrenn"
+    },
+    "famille.varkhan": {
+      "file": "reemploi-famille.varkhan",
+      "src": "/art/portraits-ducaux/varkhan-768.webp",
+      "width": 768,
+      "height": 512,
+      "alt": "Portrait de la famille ducale Varkhan.",
+      "caption": "La famille ducale Varkhan"
+    },
+    "famille.sereim": {
+      "file": "reemploi-famille.sereim",
+      "src": "/art/portraits-ducaux/sereim-768.webp",
+      "width": 768,
+      "height": 512,
+      "alt": "Portrait de la famille ducale Sereïm.",
+      "caption": "La famille ducale Sereïm"
+    },
+    "famille.aelys": {
+      "file": "reemploi-famille.aelys",
+      "src": "/art/portraits-ducaux/aelys-768.webp",
+      "width": 768,
+      "height": 512,
+      "alt": "Portrait de la famille ducale Aelys.",
+      "caption": "La famille ducale Aelys"
+    },
+    "famille.kryos": {
+      "file": "reemploi-famille.kryos",
+      "src": "/art/portraits-ducaux/kryos-768.webp",
+      "width": 768,
+      "height": 512,
+      "alt": "Portrait de la famille ducale Kryos.",
+      "caption": "La famille ducale Kryos"
+    },
+    "famille.ordan": {
+      "file": "reemploi-famille.ordan",
+      "src": "/art/portraits-ducaux/ordan-768.webp",
+      "width": 768,
+      "height": 576,
+      "alt": "Portrait de la famille ducale Ordan.",
+      "caption": "La famille ducale Ordan"
+    },
+    "volumes.regles-v": {
+      "file": "reemploi-volumes.regles-v",
+      "src": "/art/v53/guides/livre-v.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Le conseil de guerre de Varkhan prépare une campagne sous la tour et l’étoile d’argent.",
+      "caption": ""
+    },
+    "institution.couronne": {
+      "file": "reemploi-institution.couronne",
+      "src": "/art/institutions/couronne.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un souverain couronné contemple une cité impériale.",
+      "caption": ""
+    },
+    "other.maisons": {
+      "file": "reemploi-other.maisons",
+      "src": "/art/v53/portail/maisons.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Une assemblée de nobles portant des livrées variées.",
+      "caption": ""
+    },
+    "court.carte": {
+      "file": "reemploi-court.carte",
+      "src": "/art/v53/vie-imperiale/carte-strategique.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Des officiers et des diplomates consultent une carte stellaire.",
+      "caption": ""
+    },
+    "volumes.regles-ii": {
+      "file": "reemploi-volumes.regles-ii",
+      "src": "/art/v53/guides/livre-ii.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "Des représentants de Maisons négocient autour d’une table.",
+      "caption": ""
+    },
+    "institution.naera": {
+      "file": "reemploi-institution.naera",
+      "src": "/art/institutions/naera.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Une desservante présente un livre ouvert devant une assemblée.",
+      "caption": ""
+    },
+    "institution.eren": {
+      "file": "reemploi-institution.eren",
+      "src": "/art/institutions/eren.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un personnage recueilli dans une galerie ouverte sur le ciel.",
+      "caption": ""
+    },
+    "institution.ilyr": {
+      "file": "reemploi-institution.ilyr",
+      "src": "/art/institutions/ilyr.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un personnage gravit un escalier lumineux.",
+      "caption": ""
+    },
+    "scene.legion-en-marche": {
+      "file": "reemploi-scene.legion-en-marche",
+      "src": "/art/fresques/legion-en-marche.webp",
+      "width": 2027,
+      "height": 776,
+      "alt": "Les rangs de soldats suivent une route qui longe les fortifications. Des porte-étendards marchent à leur tête.",
+      "caption": ""
+    },
+    "institution.trois-voix": {
+      "file": "reemploi-institution.trois-voix",
+      "src": "/art/institutions/trois-voix.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Trois personnages réunis autour de lampes allumées.",
+      "caption": ""
+    },
+    "skillDedicated.THEOLOGIE": {
+      "file": "reemploi-skillDedicated.THEOLOGIE",
+      "src": "/art/v53/competences/theologie.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Des religieux étudient les écrits du Souffle.",
+      "caption": ""
+    },
+    "scene.premier-hommage": {
+      "file": "reemploi-scene.premier-hommage",
+      "src": "/art/fresques/premier-hommage.webp",
+      "width": 1448,
+      "height": 1086,
+      "alt": "Un homme portant un cerf sur son manteau s’agenouille devant une femme qui tient un acte enroulé.",
+      "caption": ""
+    },
+    "scene.complainte-au-port": {
+      "file": "reemploi-scene.complainte-au-port",
+      "src": "/art/fresques/complainte-au-port.webp",
+      "width": 1448,
+      "height": 1086,
+      "alt": "Une musicienne tient un instrument à cordes au milieu d’un groupe. Une carte, des verres et un globe lumineux occupent la table.",
+      "caption": ""
+    },
+    "skillDedicated.CHAMP_CHEVALERESQUE": {
+      "file": "reemploi-skillDedicated.CHAMP_CHEVALERESQUE",
+      "src": "/art/v53/competences/champ-chevaleresque.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Une vision artistique de la protection du champ chevaleresque.",
+      "caption": ""
+    },
+    "skillDedicated.LAME_ENERGETIQUE": {
+      "file": "reemploi-skillDedicated.LAME_ENERGETIQUE",
+      "src": "/art/v53/competences/lame-energetique.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Une chevalière présente sa lame énergétique lors d’une démonstration.",
+      "caption": ""
+    },
+    "institution.reliquaire": {
+      "file": "reemploi-institution.reliquaire",
+      "src": "/art/institutions/reliquaire.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un chevalier en armure claire dans un sanctuaire doré.",
+      "caption": ""
+    },
+    "institution.aube": {
+      "file": "reemploi-institution.aube",
+      "src": "/art/institutions/aube.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un chevalier en armure cuivrée et blanche devant un soleil levant.",
+      "caption": ""
+    },
+    "institution.explorateurs": {
+      "file": "reemploi-institution.explorateurs",
+      "src": "/art/institutions/explorateurs.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Des explorateurs en tenue de terrain consultent une carte.",
+      "caption": ""
+    },
+    "institution.seuil": {
+      "file": "reemploi-institution.seuil",
+      "src": "/art/institutions/seuil.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Deux chevaliers devant une arche lumineuse.",
+      "caption": ""
+    },
+    "institution.veilleurs": {
+      "file": "reemploi-institution.veilleurs",
+      "src": "/art/institutions/veilleurs.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un chevalier et ses compagnons dans une salle éclairée.",
+      "caption": ""
+    },
+    "library.accueil": {
+      "file": "reemploi-library.accueil",
+      "src": "/art/bibliotheque/solance.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "Une archiviste dans la salle de lecture de Solance.",
+      "caption": ""
+    },
+    "library.monde": {
+      "file": "reemploi-library.monde",
+      "src": "/art/bibliotheque/atlas.webp",
+      "width": 880,
+      "height": 587,
+      "alt": "Une cartographe et une sphère armillaire.",
+      "caption": ""
+    },
+    "institution.passeurs": {
+      "file": "reemploi-institution.passeurs",
+      "src": "/art/institutions/passeurs.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un navigateur aux commandes d’un vaisseau.",
+      "caption": ""
+    },
+    "institution.commerce": {
+      "file": "reemploi-institution.commerce",
+      "src": "/art/institutions/commerce.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Des marchands négocient autour d’une table.",
+      "caption": ""
+    },
+    "library.regles": {
+      "file": "reemploi-library.regles",
+      "src": "/art/v53/bibliotheque/regles.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Les dignitaires entourent la Grande Charte des Sceaux.",
+      "caption": ""
+    },
+    "scene.alliance-des-lignages": {
+      "file": "reemploi-scene.alliance-des-lignages",
+      "src": "/art/fresques/alliance-des-lignages.webp",
+      "width": 1952,
+      "height": 806,
+      "alt": "Un couple en tenue d’apparat regarde vers la cité et son grand anneau orbital.",
+      "caption": ""
+    },
+    "institution.college-electoral": {
+      "file": "reemploi-institution.college-electoral",
+      "src": "/art/institutions/college-electoral.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Un dignitaire dépose un bulletin dans une urne.",
+      "caption": ""
+    },
+    "court.institutions": {
+      "file": "reemploi-court.institutions",
+      "src": "/art/v53/vie-imperiale/institutions.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "Des représentants de Maisons et d’institutions sont réunis dans un grand conseil.",
+      "caption": ""
+    },
+    "court.politique": {
+      "file": "reemploi-court.politique",
+      "src": "/art/v53/vie-imperiale/politique.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "Une oratrice défend sa proposition devant une assemblée de délégations.",
+      "caption": ""
+    },
+    "institution.gouvernement": {
+      "file": "reemploi-institution.gouvernement",
+      "src": "/art/institutions/gouvernement.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Des dignitaires réunis autour d’une table de travail.",
+      "caption": ""
+    },
+    "skillDedicated.GESTION": {
+      "file": "reemploi-skillDedicated.GESTION",
+      "src": "/art/v53/competences/gestion.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Un intendant examine les comptes et les prévisions.",
+      "caption": ""
+    },
+    "other.metiers": {
+      "file": "reemploi-other.metiers",
+      "src": "/art/v53/guides/livre-iii.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Des personnages de métiers différents incarnent les voies de jeu.",
+      "caption": ""
+    },
+    "skillDedicated.CONTRATS": {
+      "file": "reemploi-skillDedicated.CONTRATS",
+      "src": "/art/v53/competences/contrats.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Deux parties échangent un acte scellé devant témoins.",
+      "caption": ""
+    },
+    "institution.honneurs": {
+      "file": "reemploi-institution.honneurs",
+      "src": "/art/institutions/honneurs.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Une distinction est remise à un personnage en grande tenue.",
+      "caption": ""
+    },
+    "institution.cour-des-sceaux": {
+      "file": "reemploi-institution.cour-des-sceaux",
+      "src": "/art/institutions/cour-des-sceaux.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Des magistrats siègent devant un personnage présentant sa requête.",
+      "caption": ""
+    },
+    "other.articles": {
+      "file": "reemploi-other.articles",
+      "src": "/art/chroniques/liora-aux-archives.webp",
+      "width": 1539,
+      "height": 1022,
+      "alt": "Une érudite dans les archives.",
+      "caption": ""
+    },
+    "skillDedicated.CHRONIQUE": {
+      "file": "reemploi-skillDedicated.CHRONIQUE",
+      "src": "/art/v53/competences/chronique.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Une chroniqueuse rédige un récit illustré.",
+      "caption": ""
+    },
+    "scene.port-du-ciel": {
+      "file": "reemploi-scene.port-du-ciel",
+      "src": "/art/fresques/port-du-ciel.webp",
+      "width": 1199,
+      "height": 1312,
+      "alt": "Deux nobles en manteaux bleu et blanc se tiennent devant une baie donnant sur des vaisseaux et un anneau orbital.",
+      "caption": ""
+    },
+    "chronique.releve-de-l-apprenti": {
+      "file": "reemploi-chronique.releve-de-l-apprenti",
+      "src": "/art/chroniques/releve-de-l-apprenti.webp",
+      "width": 1779,
+      "height": 884,
+      "alt": "Un novice reporte les marques de l’arche dans son carnet sous le regard du gardien.",
+      "caption": ""
+    },
+    "skillDedicated.HERALDIQUE": {
+      "file": "reemploi-skillDedicated.HERALDIQUE",
+      "src": "/art/v53/competences/heraldique.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Des hérauts étudient des figures, des sceaux et des compositions héraldiques.",
+      "caption": ""
+    },
+    "skillDedicated.INGENIERIE": {
+      "file": "reemploi-skillDedicated.INGENIERIE",
+      "src": "/art/v53/competences/ingenierie.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Une ingénieure examine un mécanisme énergétique.",
+      "caption": ""
+    },
+    "institution.sciences": {
+      "file": "reemploi-institution.sciences",
+      "src": "/art/institutions/sciences.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Des savants observent des instruments et le ciel.",
+      "caption": ""
+    },
+    "library.encyclopedie": {
+      "file": "reemploi-library.encyclopedie",
+      "src": "/art/v53/bibliotheque/encyclopedie.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Des lettrés, des artisans et des savants travaillent dans une bibliothèque impériale.",
+      "caption": ""
+    },
+    "institution.arts": {
+      "file": "reemploi-institution.arts",
+      "src": "/art/institutions/arts.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Une musicienne joue de la lyre.",
+      "caption": ""
+    },
+    "skillDedicated.ARTS": {
+      "file": "reemploi-skillDedicated.ARTS",
+      "src": "/art/v53/competences/arts.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Musiciens, peintre et interprète partagent un salon des arts.",
+      "caption": ""
+    },
+    "skillDedicated.ATELIER": {
+      "file": "reemploi-skillDedicated.ATELIER",
+      "src": "/art/v53/competences/atelier.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Des artisans fabriquent des objets et des instruments.",
+      "caption": ""
+    },
+    "skillDedicated.RENSEIGNEMENTS": {
+      "file": "reemploi-skillDedicated.RENSEIGNEMENTS",
+      "src": "/art/v53/competences/renseignements.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Deux personnages échangent une missive confidentielle.",
+      "caption": ""
+    },
+    "institution.chambre-guildes": {
+      "file": "reemploi-institution.chambre-guildes",
+      "src": "/art/institutions/chambre-guildes.webp",
+      "width": 615,
+      "height": 406,
+      "alt": "Des représentants s’adressent à une assemblée.",
+      "caption": ""
+    },
+    "skillDedicated.MECENAT": {
+      "file": "reemploi-skillDedicated.MECENAT",
+      "src": "/art/v53/competences/mecenat.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Un mécène reçoit un projet et remet un acte de soutien.",
+      "caption": ""
+    },
+    "skillDedicated.PROTOCOLE": {
+      "file": "reemploi-skillDedicated.PROTOCOLE",
+      "src": "/art/v53/competences/protocole.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": "Une maîtresse de cérémonie présente des invités à la cour.",
+      "caption": ""
+    },
+    "court.cour": {
+      "file": "reemploi-court.cour",
+      "src": "/art/v53/vie-imperiale/vie-de-cour.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "Des courtisans venus de plusieurs mondes échangent dans un salon.",
+      "caption": ""
+    },
+    "scene.accord-sous-les-sceaux": {
+      "file": "reemploi-scene.accord-sous-les-sceaux",
+      "src": "/art/fresques/accord-sous-les-sceaux.webp",
+      "width": 1448,
+      "height": 1086,
+      "alt": "Deux signataires se penchent sur un parchemin portant deux sceaux. Des témoins assistent à la signature autour de la table.",
+      "caption": ""
+    }
+  },
+  "assignments": [
+    {
+      "book": "monde-2",
+      "heading": "I. Du sang, du nom et de la parole",
+      "asset": "library.archives"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Lignages et unions remarquables",
+      "asset": "famille.valdrenn",
+      "after": "Maison Valdrenn — Le rempart des moissons"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Lignages et unions remarquables",
+      "asset": "famille.varkhan",
+      "after": "Maison Varkhan — Le fer des frontières"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Lignages et unions remarquables",
+      "asset": "famille.sereim",
+      "after": "Maison Sereïm — Les clefs d’or"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Lignages et unions remarquables",
+      "asset": "famille.aelys",
+      "after": "Maison Aelys — La couronne de silence"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Lignages et unions remarquables",
+      "asset": "famille.kryos",
+      "after": "Maison Kryos — Les bâtisseurs du lendemain"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Lignages et unions remarquables",
+      "asset": "famille.ordan",
+      "after": "Maison Ordan — Au-delà de la dernière étoile"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Sous la bannière de la tour",
+      "asset": "volumes.regles-v"
+    },
+    {
+      "book": "monde-2",
+      "heading": "V. Les couronnes de l’Imperium",
+      "asset": "institution.couronne"
+    },
+    {
+      "book": "monde-2",
+      "heading": "VI. Les bannières qui restent à lever",
+      "asset": "other.maisons"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Les blessures que Veyr n’oublie pas",
+      "asset": "court.carte"
+    },
+    {
+      "book": "monde-2",
+      "heading": "Les blessures qu’Orvane n’oublie pas",
+      "asset": "volumes.regles-ii"
+    },
+    {
+      "book": "monde-3",
+      "heading": "La foi de la garde",
+      "asset": "institution.naera"
+    },
+    {
+      "book": "monde-3",
+      "heading": "La foi du chemin",
+      "asset": "institution.eren"
+    },
+    {
+      "book": "monde-3",
+      "heading": "La foi du devenir",
+      "asset": "institution.ilyr"
+    },
+    {
+      "book": "monde-3",
+      "heading": "V. Les guerres de la Révélation",
+      "asset": "scene.legion-en-marche"
+    },
+    {
+      "book": "monde-3",
+      "heading": "Les autorités de la foi",
+      "asset": "institution.trois-voix"
+    },
+    {
+      "book": "monde-3",
+      "heading": "VIII. Les controverses de l’an 612",
+      "asset": "skillDedicated.THEOLOGIE"
+    },
+    {
+      "book": "monde-3",
+      "heading": "La consécration d’un serment",
+      "asset": "scene.premier-hommage"
+    },
+    {
+      "book": "monde-3",
+      "heading": "Le chant des Trois Lampes",
+      "asset": "scene.complainte-au-port"
+    },
+    {
+      "book": "monde-4",
+      "heading": "I. De la lumière et de la garde",
+      "asset": "skillDedicated.CHAMP_CHEVALERESQUE"
+    },
+    {
+      "book": "monde-4",
+      "heading": "Les armes des Anciens",
+      "asset": "skillDedicated.LAME_ENERGETIQUE"
+    },
+    {
+      "book": "monde-4",
+      "heading": "III. L’Ordre du Reliquaire",
+      "asset": "institution.reliquaire"
+    },
+    {
+      "book": "monde-4",
+      "heading": "V. L’Ordre de l’Aube",
+      "asset": "institution.aube"
+    },
+    {
+      "book": "monde-4",
+      "heading": "Les chevaliers du devenir",
+      "asset": "institution.explorateurs"
+    },
+    {
+      "book": "monde-4",
+      "heading": "V bis. L’Ordre du Seuil",
+      "asset": "institution.seuil"
+    },
+    {
+      "book": "monde-4",
+      "heading": "Les refuges et les maîtres",
+      "asset": "institution.veilleurs"
+    },
+    {
+      "book": "monde-4",
+      "heading": "VIII. Le registre des lames mémorables",
+      "asset": "library.archives"
+    },
+    {
+      "book": "monde-4",
+      "heading": "Le registre de transmission",
+      "asset": "library.accueil"
+    },
+    {
+      "book": "monde-5",
+      "heading": "III. Les chemins reconnus de l’Imperium",
+      "asset": "library.monde"
+    },
+    {
+      "book": "monde-5",
+      "heading": "VI. La vie entre les mondes",
+      "asset": "institution.passeurs"
+    },
+    {
+      "book": "monde-5",
+      "heading": "Le commerce et les droits de passage",
+      "asset": "institution.commerce"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Deuxième partie — Recueil des dispositions de l’Imperium",
+      "asset": "library.regles"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 4 — De l’ordre des textes",
+      "asset": "library.accueil"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Titre II — De la noblesse et des allégeances",
+      "asset": "scene.alliance-des-lignages"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Titre III — De la couronne élective",
+      "asset": "institution.couronne"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 17 — Du scrutin",
+      "asset": "institution.college-electoral"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Titre IV — Des deux chambres impériales",
+      "asset": "court.institutions"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 28 — Des présidences",
+      "asset": "court.politique"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 36 — Du Chancelier",
+      "asset": "institution.gouvernement"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 37 — Du Grand Argentier",
+      "asset": "skillDedicated.GESTION"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Titre VI — Des guildes, des croyances et des arts",
+      "asset": "other.metiers"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 43 — Des chartes corporatives",
+      "asset": "skillDedicated.CONTRATS"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 50 — De l’honneur personnel",
+      "asset": "institution.honneurs"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 56 — De la Cour des Sceaux",
+      "asset": "institution.cour-des-sceaux"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 65 — De la circulation et des ressources",
+      "asset": "institution.commerce"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Titre IX — Des archives et de la révision de la Charte",
+      "asset": "other.articles"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Article 72 — Des registres",
+      "asset": "skillDedicated.CHRONIQUE"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Troisième partie — Commentaires et actes des archives",
+      "asset": "library.archives"
+    },
+    {
+      "book": "monde-6",
+      "heading": "Affaire du péage de Teras",
+      "asset": "scene.port-du-ciel"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Trois grandes guildes et des libertés nouvelles",
+      "asset": "other.metiers"
+    },
+    {
+      "book": "monde-7",
+      "heading": "L’apprentissage",
+      "asset": "chronique.releve-de-l-apprenti"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les sceaux du métier et les sceaux de la parole",
+      "asset": "skillDedicated.HERALDIQUE"
+    },
+    {
+      "book": "monde-7",
+      "heading": "L’organisation des comptoirs",
+      "asset": "institution.commerce"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Ce que peut un marchand",
+      "asset": "skillDedicated.GESTION"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les héritiers des ateliers",
+      "asset": "skillDedicated.INGENIERIE"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les métiers des Sciences",
+      "asset": "institution.sciences"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les collèges et les maîtres",
+      "asset": "library.encyclopedie"
+    },
+    {
+      "book": "monde-7",
+      "heading": "L’artiste et le maître des spectacles",
+      "asset": "institution.arts"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les salons et les collèges",
+      "asset": "skillDedicated.ARTS"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les Artisans",
+      "asset": "skillDedicated.ATELIER"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Les courtiers de l’information",
+      "asset": "skillDedicated.RENSEIGNEMENTS"
+    },
+    {
+      "book": "monde-7",
+      "heading": "VII. La Chambre des Guildes",
+      "asset": "institution.chambre-guildes"
+    },
+    {
+      "book": "monde-7",
+      "heading": "L’affaire des droits de transit",
+      "asset": "institution.passeurs"
+    },
+    {
+      "book": "monde-7",
+      "heading": "IX. Les actes des gens de métier",
+      "asset": "skillDedicated.CONTRATS"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Feuillet d’une œuvre des Arts",
+      "asset": "skillDedicated.MECENAT"
+    },
+    {
+      "book": "monde-7",
+      "heading": "Épilogue — La grandeur sans fief",
+      "asset": "institution.honneurs"
+    },
+    {
+      "book": "monde-9",
+      "heading": "Six Maisons, six façons de recevoir",
+      "asset": "other.maisons"
+    },
+    {
+      "book": "monde-9",
+      "heading": "Qui a préséance ce soir ?",
+      "asset": "skillDedicated.PROTOCOLE"
+    },
+    {
+      "book": "monde-9",
+      "heading": "Six cours, six saisons",
+      "asset": "court.cour"
+    },
+    {
+      "book": "monde-9",
+      "heading": "Les écoles, les témoins et l’honneur",
+      "asset": "scene.accord-sous-les-sceaux"
+    }
+  ]
+}

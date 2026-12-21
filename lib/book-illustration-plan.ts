@@ -1,5 +1,5 @@
 import type {Book} from './catalogue'
-import {illustrationFor,type Illustration} from './world-book-art'
+import {illustrationForBookHeading,type Illustration} from './world-book-art'
 import {readingKey,type ReadingKey} from './related-readings'
 import {ruleHeading} from './rulebook'
 import frescoes from '../data/fresques-du-monde.json'
@@ -39,7 +39,7 @@ export function bookIllustrationPlan(book:Book,start:number,end:number) {
   const selected=new Map<string,IllustrationPlacement>()
   const guide=book.category==='guide'
   function offer(index:number,passage:string){
-    const scene=illustrationFor(passage)
+    const scene=illustrationForBookHeading(book,index,passage)
     if(!scene)return
     const key=illustrationAsset(scene)
     const preferred=!guide && Boolean(originals.get(readingKey(passage))?.has(scene.file))

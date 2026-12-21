@@ -4,7 +4,8 @@ import military from '../data/illustrations-combats.json'
 import ceremonies from '../data/illustrations-ceremonies.json'
 import portraits from '../data/portraits-metiers.json'
 import collection from '../data/iconographie-du-monde.json'
-import { catalogue } from './catalogue'
+import { catalogue, type Book } from './catalogue'
+import reuses from '../data/iconographie-reemploi.json'
 import { readingKey, type ReadingKey } from './related-readings'
 
 export type Illustration = Pick<(typeof frescoes)[number], 'file' | 'width' | 'height' | 'alt' | 'caption'> & {
@@ -53,4 +54,33 @@ for(const school of fencingSchools){
 
 export function illustrationFor(passage: string) {
   return illustrations.get(readingKey(passage))
+}
+
+// The reuse catalogue points only to existing artwork. Context is needed for
+// headings shared by several houses, rather than relying on paragraph offsets.
+type Reuse = {book:string; heading:string; after?:string; asset:keyof typeof reuses.assets}
+const contextualReuses = new Map<string, Reuse[]>()
+for (const item of reuses.assignments as Reuse[]) {
+  const scene = reuses.assets[item.asset]
+  if (!scene) throw Error('Illustration de réemploi inconnue · '+item.asset)
+  const key = item.book+'/'+item.heading
+  if (item.after) {
+    contextualReuses.set(key,[...(contextualReuses.get(key)??[]),item])
+  } else {
+    illustrations.set(key,scene)
+  }
+}
+
+export function illustrationForBookHeading(book:Pick<Book,'slug'|'body'>, index:number, passage=book.slug+'/'+book.body[index][1]) {
+  const [kind,heading] = book.body[index]
+  const choices = kind==='h' && passage===book.slug+'/'+heading ? contextualReuses.get(passage) : undefined
+  if (choices) {
+    let previous:string|undefined
+    for (let i=index-1;i>=0;i--) {
+      if (book.body[i][0]==='h') { previous=book.body[i][1]; break }
+    }
+    const match=choices.find(item=>item.after===previous)
+    if(match)return reuses.assets[match.asset]
+  }
+  return illustrationFor(passage)
 }

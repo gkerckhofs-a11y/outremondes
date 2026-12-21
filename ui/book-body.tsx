@@ -11,7 +11,8 @@ import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
 import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
-import { BookIllustration, illustrationFor } from './book-illustrations'
+import { BookIllustration } from './book-illustrations'
+import {illustrationForBookHeading} from '../lib/world-book-art'
 import {bookIllustrationPlan,illustrationAsset} from '../lib/book-illustration-plan'
 import { supplements } from './world-supplements'
 import { RelatedReadings } from './related-readings'
@@ -42,7 +43,7 @@ export function BookBody({
   const plan=bookIllustrationPlan(book,chapter??0,until)
   const shown = new Set<string>()
   function illustration(passage: string, start: number) {
-    const scene = illustrationFor(passage)
+    const scene = illustrationForBookHeading(book,start,passage)
     const combined = [...(readings.get(readingKey(passage)) || []), ...(supplements[passage] || [])]
     const links = combined.filter((link,i)=>combined.findIndex(other=>other.href===link.href)===i)
     const compact = chapter !== start

@@ -4,7 +4,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {books,type Book} from '../lib/catalogue'
 import {BookBody} from '../ui/book-body'
 import {bookIllustrationPlan,illustrationAsset,illustrationAssetKey} from '../lib/book-illustration-plan'
-import {illustrationFor} from '../lib/world-book-art'
+import {illustrationFor,illustrationForBookHeading} from '../lib/world-book-art'
 import {endOfSection} from '../lib/rulebook'
 import {volumeArt} from '../lib/editorial-art'
 
@@ -52,7 +52,7 @@ test('Chaque rubrique du Livre du Monde conserve son illustration dans sa lectur
     for(const book of (await books()).filter(b=>b.category==='monde')){
       for(const [i,[kind,heading]] of book.body.entries()){
         if(kind!=='h')continue
-        const scene=illustrationFor(book.slug+'/'+heading)
+        const scene=illustrationForBookHeading(book,i)
         assert.ok(scene,book.slug+'/'+heading)
         assert.deepEqual(figures(render(book,i)),[href(scene)],book.slug+'/p'+i)
       }

@@ -6,7 +6,7 @@ import {books} from '../lib/catalogue'
 import {bookIllustrationPlan,illustrationAsset,illustrationAssetKey} from '../lib/book-illustration-plan'
 import {bookInstitutions} from '../lib/book-institutions'
 import {volumeArt} from '../lib/editorial-art'
-import {illustrationFor} from '../lib/world-book-art'
+import {illustrationFor,illustrationForBookHeading} from '../lib/world-book-art'
 import {migrate} from '../lib/setup'
 import {digest,token} from '../lib/auth'
 import {spawn} from 'node:child_process'
@@ -72,6 +72,20 @@ try{
         const image=figure.locator('img')
         await image.scrollIntoViewIfNeeded()
         await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
+      }
+      // Check the context-dependent portraits in isolated chapters, and the repaired Aube scene.
+      for(const book of list.filter(b=>b.slug==='monde-2'||b.slug==='monde-4')){
+        for(const [index,[kind,heading]] of book.body.entries()){
+          if(kind!=='h'||!['Lignages et unions remarquables','V. L’Ordre de l’Aube','L’Aube éternelle','La Dernière Parole','L’Étoile des Profondeurs','L’Orée des mondes'].includes(heading))continue
+          await open(page,'/bibliotheque/'+book.slug+'/p'+index)
+          const scene=illustrationForBookHeading(book,index)!
+          const figure=page.locator('figure.world-fresco > a')
+          await expect(figure).toHaveCount(1)
+          await expect(figure).toHaveAttribute('href',illustrationAsset(scene))
+          const photo=figure.locator('img')
+          await photo.scrollIntoViewIfNeeded()
+          await expect.poll(()=>photo.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
+        }
       }
       console.log(width+' px · '+list.length+' livres/guides, '+worldCount+' scènes du Monde, '+count+' scènes au total, '+suppressedCovers+' couvertures redondantes masquées ; aucun doublon.')
     }finally{await page.close()}
