@@ -34,6 +34,11 @@ test('Chaque réemploi correspond à une rubrique unique, une ressource existant
     assert.equal(info.width,asset.width,key)
     assert.equal(info.height,asset.height,key)
     assert.ok(asset.alt,key)
+    if('readingSrc' in asset){
+      const small=await sharp(join(process.cwd(),'public',asset.readingSrc)).metadata()
+      assert.equal(small.width,768,key)
+      assert.ok(Math.abs((small.height??0)-asset.height*768/asset.width)<=1,key)
+    }
   }
 })
 
@@ -42,7 +47,7 @@ test('Les six lignages, l’Ordre de l’Aube et les quatre lames nommées retro
   const dynasties=list.find(b=>b.slug==='monde-2')!
   const families=['valdrenn','varkhan','sereim','aelys','kryos','ordan']
   const portraits=dynasties.body.flatMap(([k,t],i)=>k==='h'&&t==='Lignages et unions remarquables'?[illustrationForBookHeading(dynasties,i)?.src]:[])
-  assert.deepEqual(portraits,families.map(id=>'/art/portraits-ducaux/'+id+'-768.webp'))
+  assert.deepEqual(portraits,families.map(id=>'/art/portraits-ducaux/'+id+'.webp'))
   const knights=list.find(b=>b.slug==='monde-4')!
   const plan=bookIllustrationPlan(knights,0,knights.body.length)
   for(const [heading,src] of Object.entries({

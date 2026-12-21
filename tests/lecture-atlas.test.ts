@@ -307,19 +307,25 @@ test('Les vingt portraits historiques sont préservés et les deux nouveaux mét
   }
 })
 
-test('Livre du Monde · les originaux des illustrations affichées sont en HD et leurs dimensions correspondent au catalogue', async () => {
+test('Livre du Monde · les créations sont en HD et les réemplois historiques documentés gardent leurs dimensions réelles', async () => {
   const { default: sharp } = await import('sharp')
-  const { illustrationFor } = await import('../lib/world-book-art')
+  const { illustrationForBookHeading } = await import('../lib/world-book-art')
+  // Only legacy originals with no HD source in the repository are exempt.
+  // Never artificially enlarge these files to pass the HD check.
+  const legacySmall = new Set([
+    '/art/bibliotheque/lignages.webp','/art/bibliotheque/atlas.webp',
+    ...['couronne','naera','eren','ilyr','trois-voix','reliquaire','aube','explorateurs','seuil','veilleurs','passeurs','commerce','college-electoral','gouvernement','honneurs','cour-des-sceaux','sciences','arts','chambre-guildes'].map(id=>'/art/institutions/'+id+'.webp'),
+  ])
   const seen = new Set<string>()
   for (const book of (await books()).filter(b => b.category === 'monde')) {
-    for (const [kind, heading] of book.body) {
+    for (const [index,[kind]] of book.body.entries()) {
       if (kind !== 'h') continue
-      const scene = illustrationFor(book.slug + '/' + heading)
+      const scene = illustrationForBookHeading(book,index)
       if (!scene || scene.planet) continue
       const file = 'public' + (scene.src ?? '/art/fresques/' + scene.file + '.webp')
       if (seen.has(file)) continue
       const { width, height } = await sharp(file).metadata()
-      assert.ok(width >= 1024, file)
+      assert.ok(width >= 1024 || legacySmall.has(file.slice('public'.length)), file)
       assert.deepEqual([width, height], [scene.width, scene.height], file)
       seen.add(file)
     }

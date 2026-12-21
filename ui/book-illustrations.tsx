@@ -47,7 +47,7 @@ export function BookIllustration({
               alt={scene.alt} loading="lazy" decoding="async" />
           ) : (
             <img
-              src={scene.src ?? base + (scene.width > 960 ? '-lecture.webp' : '.webp')}
+              src={scene.readingSrc ?? scene.src ?? base + (scene.width > 960 ? '-lecture.webp' : '.webp')}
               srcSet={scene.src ? undefined : variants.join(', ')}
               sizes={scene.src ? undefined : portrait
                 ? '(max-width: 500px) 86vw, 25rem'

@@ -5,6 +5,7 @@ import {pool} from '../lib/db'
 import {books} from '../lib/catalogue'
 import {bookIllustrationPlan,illustrationAsset,illustrationAssetKey} from '../lib/book-illustration-plan'
 import {bookInstitutions} from '../lib/book-institutions'
+import originalLot4 from '../data/iconographie-originale-lot4.json'
 import {volumeArt} from '../lib/editorial-art'
 import {illustrationFor,illustrationForBookHeading} from '../lib/world-book-art'
 import {migrate} from '../lib/setup'
@@ -86,6 +87,19 @@ try{
           await photo.scrollIntoViewIfNeeded()
           await expect.poll(()=>photo.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
         }
+      }
+      // Check every new painting in the isolated chapter and load its responsive source.
+      for(const scene of originalLot4){
+        const book=list.find(b=>b.slug===scene.book)!
+        const index=book.body.findIndex(([k,t])=>k==='h'&&t===scene.heading)
+        await open(page,'/bibliotheque/'+scene.book+'/p'+index)
+        const figure=page.locator('figure.world-fresco > a')
+        await expect(figure).toHaveCount(1)
+        await expect(figure).toHaveAttribute('href','/art/fresques/'+scene.file+'.webp')
+        const photo=figure.locator('img')
+        await photo.scrollIntoViewIfNeeded()
+        await expect.poll(()=>photo.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true)
+        await expect(photo).toHaveAttribute('alt',scene.alt)
       }
       console.log(width+' px · '+list.length+' livres/guides, '+worldCount+' scènes du Monde, '+count+' scènes au total, '+suppressedCovers+' couvertures redondantes masquées ; aucun doublon.')
     }finally{await page.close()}

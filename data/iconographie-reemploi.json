@@ -10,51 +10,57 @@
     },
     "famille.valdrenn": {
       "file": "reemploi-famille.valdrenn",
-      "src": "/art/portraits-ducaux/valdrenn-768.webp",
-      "width": 768,
-      "height": 512,
+      "src": "/art/portraits-ducaux/valdrenn.webp",
+      "width": 1536,
+      "height": 1024,
       "alt": "Portrait de la famille ducale Valdrenn.",
-      "caption": "La famille ducale Valdrenn"
+      "caption": "La famille ducale Valdrenn",
+      "readingSrc": "/art/portraits-ducaux/valdrenn-768.webp"
     },
     "famille.varkhan": {
       "file": "reemploi-famille.varkhan",
-      "src": "/art/portraits-ducaux/varkhan-768.webp",
-      "width": 768,
-      "height": 512,
+      "src": "/art/portraits-ducaux/varkhan.webp",
+      "width": 1536,
+      "height": 1024,
       "alt": "Portrait de la famille ducale Varkhan.",
-      "caption": "La famille ducale Varkhan"
+      "caption": "La famille ducale Varkhan",
+      "readingSrc": "/art/portraits-ducaux/varkhan-768.webp"
     },
     "famille.sereim": {
       "file": "reemploi-famille.sereim",
-      "src": "/art/portraits-ducaux/sereim-768.webp",
-      "width": 768,
-      "height": 512,
+      "src": "/art/portraits-ducaux/sereim.webp",
+      "width": 1536,
+      "height": 1024,
       "alt": "Portrait de la famille ducale Sereïm.",
-      "caption": "La famille ducale Sereïm"
+      "caption": "La famille ducale Sereïm",
+      "readingSrc": "/art/portraits-ducaux/sereim-768.webp"
     },
     "famille.aelys": {
       "file": "reemploi-famille.aelys",
-      "src": "/art/portraits-ducaux/aelys-768.webp",
-      "width": 768,
-      "height": 512,
+      "src": "/art/portraits-ducaux/aelys.webp",
+      "width": 1536,
+      "height": 1024,
       "alt": "Portrait de la famille ducale Aelys.",
-      "caption": "La famille ducale Aelys"
+      "caption": "La famille ducale Aelys",
+      "readingSrc": "/art/portraits-ducaux/aelys-768.webp"
     },
     "famille.kryos": {
       "file": "reemploi-famille.kryos",
-      "src": "/art/portraits-ducaux/kryos-768.webp",
-      "width": 768,
-      "height": 512,
+      "src": "/art/portraits-ducaux/kryos.webp",
+      "width": 1536,
+      "height": 1024,
       "alt": "Portrait de la famille ducale Kryos.",
-      "caption": "La famille ducale Kryos"
+      "caption": "La famille ducale Kryos",
+      "readingSrc": "/art/portraits-ducaux/kryos-768.webp"
     },
     "famille.ordan": {
       "file": "reemploi-famille.ordan",
-      "src": "/art/portraits-ducaux/ordan-768.webp",
-      "width": 768,
-      "height": 576,
+      "src": "/art/portraits-ducaux/ordan.webp",
+      "width": 1448,
+      "height": 1086,
       "alt": "Portrait de la famille ducale Ordan.",
-      "caption": "La famille ducale Ordan"
+      "caption": "La famille ducale Ordan",
+      "readingSrc": "/art/portraits-ducaux/ordan-768.webp"
     },
     "volumes.regles-v": {
       "file": "reemploi-volumes.regles-v",

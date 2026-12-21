@@ -6,11 +6,13 @@ import portraits from '../data/portraits-metiers.json'
 import collection from '../data/iconographie-du-monde.json'
 import { catalogue, type Book } from './catalogue'
 import reuses from '../data/iconographie-reemploi.json'
+import originalLot4 from '../data/iconographie-originale-lot4.json'
 import { readingKey, type ReadingKey } from './related-readings'
 
 export type Illustration = Pick<(typeof frescoes)[number], 'file' | 'width' | 'height' | 'alt' | 'caption'> & {
   passages?: string[]
   src?: string
+  readingSrc?: string
   planet?: string
 }
 
@@ -69,6 +71,12 @@ for (const item of reuses.assignments as Reuse[]) {
   } else {
     illustrations.set(key,scene)
   }
+}
+
+// Original scenes created for previously underserved chapters. They take precedence
+// over generic reuse while retaining the existing responsive fresco pipeline.
+for (const scene of originalLot4) {
+  illustrations.set(readingKey(scene.book+'/'+scene.heading),scene)
 }
 
 export function illustrationForBookHeading(book:Pick<Book,'slug'|'body'>, index:number, passage=book.slug+'/'+book.body[index][1]) {
