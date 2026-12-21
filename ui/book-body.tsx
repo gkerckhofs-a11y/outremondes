@@ -12,6 +12,7 @@ import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
 import { BookIllustration, illustrationFor } from './book-illustrations'
+import {bookIllustrationPlan,illustrationAsset} from '../lib/book-illustration-plan'
 import { supplements } from './world-supplements'
 import { RelatedReadings } from './related-readings'
 import { readingKey, type ReadingIndex } from '../lib/related-readings'
@@ -38,14 +39,18 @@ export function BookBody({
   const guide = book.category === 'guide',
     reader = makeReader(),
     page = url + (chapter !== null ? '/p' + chapter : '')
+  const plan=bookIllustrationPlan(book,chapter??0,until)
   const shown = new Set<string>()
   function illustration(passage: string, start: number) {
     const scene = illustrationFor(passage)
     const combined = [...(readings.get(readingKey(passage)) || []), ...(supplements[passage] || [])]
     const links = combined.filter((link,i)=>combined.findIndex(other=>other.href===link.href)===i)
     const compact = chapter !== start
-    if (!scene || (guide && shown.has(scene.file))) return <RelatedReadings links={links} compact={compact} />
-    shown.add(scene.file)
+    if (!scene) return <RelatedReadings links={links} compact={compact} />
+    const asset=illustrationAsset(scene), placement=plan.get(asset)
+    if (!placement || placement.index!==start || placement.passage!==passage || shown.has(asset))
+      return <RelatedReadings links={links} compact={compact} />
+    shown.add(asset)
     return <BookIllustration passage={passage} scene={scene} links={links} compact={compact} />
   }
   function block(i: number, vocabulary = reader) {
