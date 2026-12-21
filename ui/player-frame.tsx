@@ -53,7 +53,7 @@ export function PlayerFrame({
   const bell=player&&<a className="nexus-bell" href="/jeu/notifications" aria-label={'Notifications · '+player.unread+' non lues'}>
     <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />{player.unread>0&&<b>{player.unread}</b>}
   </a>
-  if (path === '/jeu/voyages') return <>{bell}{children}</>
+  if (path === '/jeu/voyages' && query.get('vue') !== 'liste') return <>{bell}{children}</>
   if (path === '/atlas' && atlasView(key => query.getAll(key).length === 1 ? query.get(key) : null) === 'observatoire') return <>{bell}{children}</>
   if (
     !player ||
@@ -79,7 +79,7 @@ export function PlayerFrame({
   const available = destinations
   const highlighted = current==='mail'?'person':current
   const mobileCount = 4
-  const navigation = !palace && sectionNavigation(current,path,query,player)
+  const navigation = !palace && !(path==='/jeu/voyages' && query.get('vue')==='liste') && sectionNavigation(current,path,query,player)
   const section = current==='mail'?{href:'/jeu/correspondances',label:'Correspondances'}:available.find(d=>d.id===highlighted)
   const link = (d: (typeof available)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === highlighted ? 'location' : undefined}>
@@ -193,9 +193,10 @@ export function PlayerFrame({
         <form method="dialog"><button autoFocus>Fermer</button></form>
         <h2>Explorer</h2>
         <nav aria-label="Destinations">
-          <a href="/atlas"><Icon path={destinations[3].icon}/>Atlas</a>
+          <a href="/atlas"><Icon path={destinations[3].icon}/>Carte 3D</a>
+          <a href="/atlas?vue=mondes"><Icon path="M4 5h16M4 12h16M4 19h16"/>Les mondes</a>
           {player.pilot&&<>
-            <a href="/jeu/voyages"><Icon path="M3 11 21 3l-8 18-2-8z M11 13 21 3"/>Voyager</a>
+            <a href="/jeu/voyages?vue=liste"><Icon path="M3 11 21 3l-8 18-2-8z M11 13 21 3"/>Voyager</a>
             <a href="/jeu/ma-planete"><Icon path="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M2 17 22 7"/>Ma planète</a>
             <a href="/jeu/exploration"><Icon path="M2 19 9 5l4 8 3-5 6 11z"/>Expéditions</a>
           </>}

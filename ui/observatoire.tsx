@@ -13,14 +13,21 @@ type Props = {
   travel?: TravelMapState
   initialWorld?: string
   fallback?: ReactNode
+  mobileTravelDefault?: boolean
 }
 
-export function Observatory({ data, signedIn, voyages, duchies, travel, initialWorld, fallback: accessibleFallback }: Props) {
+export function Observatory({ data, signedIn, voyages, duchies, travel, initialWorld, fallback: accessibleFallback, mobileTravelDefault }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const available = data.atlas.some((s) => s.bodies.length > 0)
 
   useEffect(() => {
+    if (mobileTravelDefault && window.matchMedia('(max-width: 900px)').matches) {
+      const url = new URL(window.location.href)
+      url.searchParams.set('vue', 'liste')
+      window.location.replace(url.href)
+      return
+    }
     const element = host.current
     if (!element || !available) return
     let disposed = false
@@ -45,7 +52,7 @@ export function Observatory({ data, signedIn, voyages, duchies, travel, initialW
       disposed = true
       detach?.()
     }
-  }, [data, signedIn, voyages, duchies, travel, initialWorld, available])
+  }, [data, signedIn, voyages, duchies, travel, initialWorld, available, mobileTravelDefault])
 
   const fallback = (
     <div className="observatory-loading">

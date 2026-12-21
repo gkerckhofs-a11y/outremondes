@@ -1068,7 +1068,7 @@ try {
     const primaryNav=fc.getByRole('navigation',{name:width>900?'Espace joueur':'Navigation du joueur sur mobile',exact:true})
     const primaryAtlas=width>900?primaryNav.getByRole('link',{name:'Atlas',exact:true}):primaryNav.getByRole('button',{name:'Explorer'})
     await primaryAtlas.click()
-    if(width<=900)await fc.getByRole('dialog',{name:'Explorer'}).getByRole('link',{name:'Atlas',exact:true}).click()
+    if(width<=900)await fc.getByRole('dialog',{name:'Explorer'}).getByRole('link',{name:'Carte 3D',exact:true}).click()
     await expect(fc).toHaveURL(base+'/atlas')
     await ouvrirAtlasClassique(fc, base)
     await expect(primaryAtlas).toHaveAttribute('aria-current','location')
@@ -1088,6 +1088,13 @@ try {
     await fc.getByLabel('Rechercher un monde').fill('Ronce')
     await expect(fc.locator('.atlas-catalogue-grid').getByRole('link',{name:'Ronce',exact:true})).toBeVisible()
     await atlasNav.getByRole('link',{name:'Voyages',exact:true}).click()
+    if(width<=900){
+      await expect(fc).toHaveURL(/vue=liste/)
+      await expect(fc.getByRole('region',{name:'Ma position'})).toContainText('Les réservations sont fermées')
+      await expect(fc.getByRole('region',{name:'Choisir une destination'})).toHaveCount(0)
+      await expect(primaryAtlas).toHaveAttribute('aria-current','location')
+      await fc.getByRole('link',{name:'Carte 3D',exact:true}).click()
+    }
     await expect(fc.locator('main.observatory-shell #travel-panel')).toBeVisible()
     await expect(fc.locator('#travel-panel')).toContainText('Aucun cycle économique ouvert')
     await expect(fc.getByRole('button',{name:'Mes billets'})).toBeVisible()

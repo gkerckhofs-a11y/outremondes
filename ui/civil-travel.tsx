@@ -19,8 +19,9 @@ export async function CivilTravel({ a, q }: { a: Actor; q: Search }) {
   if (!travel) return <Page title="Voyages civils" kicker="Portes du Ciel">
     <Panel><p>Le registre des voyages n’est pas encore accessible à votre personnage.</p><LinkBtn href="/atlas">Consulter l’Atlas</LinkBtn> <LinkBtn href="/personnage?onglet=nexus">Mon Nexus</LinkBtn> <LinkBtn href={passageOfficePath} quiet>Bureau des Passeurs</LinkBtn></Panel>
   </Page>
-  const data = await observatoryData(pool())
   const selected = q.monde || q.destination || q.depart || undefined
+  if(q.vue==='liste')return <Page title="Voyager"><TravelFallback travel={travel} selected={selected} billet={q.billet}/></Page>
+  const data = await observatoryData(pool())
   return <Observatory signedIn voyages data={data} travel={travel} duchies={catalogue.houses.map(h => h.id)}
-    initialWorld={selected} fallback={<TravelFallback travel={travel} selected={selected} data={data}/>}/>
+    initialWorld={selected} mobileTravelDefault={!q.vue&&!q.billet&&!q.animation} fallback={<TravelFallback travel={travel} selected={selected} billet={q.billet} fallback/>}/>
 }

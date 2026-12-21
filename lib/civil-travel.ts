@@ -310,7 +310,7 @@ export async function settleOwnCivilArrival(db: Db, a: Actor) {
 
 export type TravelPreview = {
   origin: World | null
-  worlds: { id: string; routes: Omit<Route, 'key'>[] }[]
+  worlds: (World & { routes: Omit<Route, 'key'>[] })[]
 }
 
 // Only the private planner gets a departure world and the currently offered
@@ -323,7 +323,7 @@ export async function civilTravelPreview(db: Db, a: Actor): Promise<TravelPrevie
   return {
     origin: origin ?? null,
     worlds: worlds.map(world => ({
-      id: world.id,
+      ...world,
       routes: origin ? routesBetween(ctx.network,origin, world, terms).map(({ systems, kind, minutes, fare }) =>
         ({ systems, kind, minutes, fare })) : [],
     })),
@@ -391,7 +391,7 @@ export async function civilTravelMap(db: Db, a: Actor) {
   const current = desk.journeys.find(j=>j.id===desk.presence.tripId)
   return {
     canSurvey, origin:preview?.origin ?? (location ? {id:location.world,name:location.name,system:location.system} : null),
-    worlds:preview?.worlds ?? desk.worlds.map(w=>({id:w.id,routes:[]})),
+    worlds:preview?.worlds ?? desk.worlds.map(w=>({...w,routes:[]})),
     canBook:desk.canBook && Boolean(preview),
     enabled:desk.enabled, expeditionActive:desk.expeditionActive, cycle:desk.cycle,
     finance:desk.finance, sales:desk.sales,corsairs:desk.corsairs, corsairHistory:desk.corsairHistory,

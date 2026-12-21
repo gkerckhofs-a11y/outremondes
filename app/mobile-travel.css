@@ -1,0 +1,30 @@
+.travel-list {display:grid;gap:.8rem;max-width:58rem;margin-inline:auto;overflow-wrap:anywhere}
+.travel-list-position,.travel-list-panel {padding:clamp(.8rem,2vw,1.3rem);border:1px solid #bca77e;border-radius:.45rem;background:#fffaf0;color:#192e43;min-width:0}
+.travel-list-position {background:#192e43;color:#fff4db}
+.travel-list-position :is(h2,h3,a,strong) {color:#ffe0a6}
+.travel-list-position .button.secondary {color:#ffe0a6;border-color:#c5a36d}
+.travel-list-position .button.secondary:is(:hover,:focus-visible) {background:#324351;color:#fff4db}
+.travel-list-position :is(h2,h3),.travel-list-panel :is(h2,h3) {margin:0 0 .45rem}
+.travel-list h2 {font-size:clamp(1.35rem,3vw,1.9rem)}
+.travel-list h3 {font-size:1.28rem}
+.travel-list h3 small {display:block;font:400 .9rem var(--sans)}
+.travel-list p {margin:.3rem 0 .65rem}
+.travel-list form {margin:.5rem 0;gap:.5rem;min-width:0}
+.travel-list :is(select,.button) {min-height:44px;max-width:100%;width:100%;min-width:0}
+.travel-list .form label {min-width:0}
+.travel-list-target,.travel-list-ticket+.travel-list-ticket,.travel-list-route {border-top:1px solid #bca77e;margin-top:.85rem;padding-top:.85rem}
+.travel-list-route>strong {font-size:1.15rem;color:#20384a}
+.travel-list-meta {font-size:.9rem}
+.travel-list-position .travel-list-meta {color:#f5e5c4}
+.travel-list-panel summary {font-weight:600;cursor:pointer;min-height:44px;display:list-item;padding:.45rem 0}
+.travel-list-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.travel-list-progress progress {width:100%;height:1rem;accent-color:#e4c384}
+.travel-list-consent {display:flex;align-items:flex-start;gap:.5rem}
+.travel-list-consent input {width:1.2rem;min-height:1.2rem;flex:none}
+.travel-list-fallback {padding:1rem}
+.travel-list-fallback>h1 {color:#ffe0a6}
+@media(max-width:900px){
+  .player-content:has(.travel-list)>.player-crumb {display:none}
+  .page:has(>.travel-list)>.page-head {padding:.6rem .8rem;min-height:0;margin-bottom:.6rem}
+  .travel-list-links .button {font-size:.9rem;padding:.45rem;text-align:center}
+}

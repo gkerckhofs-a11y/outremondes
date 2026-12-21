@@ -88,11 +88,13 @@ export function mountTravelControls(root, travel, chooseWorld, showNetwork) {
   const actions=el('div','travel-actions')
   if(travel.origin&&!travel.current)actions.append(button('Voir ma position',()=>chooseWorld(travel.origin.id)))
   if(travel.current){actions.append(button('Suivre l’itinéraire',showNetwork),button('Voir la destination',()=>chooseWorld(travel.current.destination)))}
-  actions.append(button('Mes billets',()=>openTickets()),link('/jeu/voyages?vue=passeurs','Bureau des Passeurs'))
+  const listLink=link('/jeu/voyages?vue=liste','Voyager sans la carte')
+  actions.append(listLink,button('Mes billets',()=>openTickets()),link('/jeu/voyages?vue=passeurs','Bureau des Passeurs'))
   if(travel.corsairs||travel.corsairHistory)actions.append(link('/jeu/corsaires','Incidents'))
   panel.hidden=false;panel.append(caption,el('span','legend','Monde non desservi'),actions)
   const choices=new Map(travel.worlds.map(w=>[w.id,w.routes]))
   function showPassage(world){
+    listLink.href='/jeu/voyages?vue=liste'+(world?'&monde='+encodeURIComponent(world.id):'')
     preview.replaceChildren();preview.hidden=!world
     if(!world)return
     if(travel.current){
