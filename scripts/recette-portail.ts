@@ -531,7 +531,9 @@ try {
         await expect(composer.locator('.missive-contact.selected a[href^="/personnages/"]')).toHaveCount(0)
         assert.ok(await game.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'missives '+width)
       }
+      await game.setViewportSize({width:390,height:900})
       const composer=game.locator('.missive-composer')
+      await composer.getByRole('button',{name:'Joindre un don (facultatif)'}).click()
       await composer.getByLabel('Objet',{exact:true}).fill('Invitation de recette')
       await composer.getByLabel('Texte de la missive').fill('Une invitation avec deux dons.')
       await composer.getByLabel('Crédits à offrir').fill('3')
@@ -553,6 +555,7 @@ try {
       await pool().query("INSERT INTO sessions(digest,account,elevated,expires) VALUES($1,$2,false,now()+interval '20 minutes')",[digest(recipientSession),correspondent.id])
       await member.addCookies([{name:'om_session',value:recipientSession,url:base}])
       await game.goto(base+'/jeu/correspondances?onglet=recues')
+      await game.locator('.missive-preview').click()
       const identity=game.locator('.missive-identity')
       const publicLink=identity.getByRole('link',{name:/Consulter la fiche publique de/})
       await expect(publicLink).toHaveAttribute('href','/personnages/'+actor.person)
@@ -561,6 +564,7 @@ try {
       await publicLink.click()
       await expect(game).toHaveURL(base+'/personnages/'+actor.person)
       await game.goto(base+'/jeu/correspondances?onglet=recues')
+      await game.locator('.missive-preview').click()
       await game.getByRole('button',{name:'Accepter les crédits'}).click()
       await expect(game.locator('.political-ledger')).toContainText('Accepté')
       await game.getByRole('button',{name:'Accepter le don',exact:true}).click()
@@ -570,6 +574,7 @@ try {
       await game.locator('.missive-identity').getByRole('link',{name:'Répondre'}).click()
       await expect(game).toHaveURL(base+'/jeu/correspondances?onglet=rediger&destinataire='+actor.id)
       await expect(game.locator('.missive-composer input[name="destinataire"]:checked')).toHaveValue(actor.id)
+      await game.getByRole('button',{name:'Modifier le destinataire'}).click()
       await expect(game.locator('.missive-contact.selected a[href="/personnages/'+actor.person+'"]')).toBeVisible()
       console.log('Missives : annuaire inter-Maisons, miniatures, fiche publique, réponse présélectionnée et dons.')
 
