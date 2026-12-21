@@ -40,7 +40,9 @@
     "test:pilote": "node --import tsx scripts/recette-pilote.ts",
     "test:commerce": "node --import tsx scripts/recette-commerce.ts",
     "test:rencontres": "node --import tsx scripts/recette-rencontres.ts",
-    "essai:rencontres": "node --import tsx scripts/recette-rencontres.ts --visite"
+    "essai:rencontres": "node --import tsx scripts/recette-rencontres.ts --visite",
+    "audit:illustrations": "node --import tsx scripts/audit-illustrations.ts",
+    "prebuild": "npm run audit:illustrations"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "5.3.0",

@@ -45,9 +45,30 @@ try{
         const expected=[...plan.values()].map(({scene})=>scene.planet?'/atlas/'+scene.planet:illustrationAsset(scene))
         expect(hrefs.map(illustrationAssetKey).sort(),path).toEqual(expected.sort())
         expect(new Set(hrefs.map(illustrationAssetKey)).size,path).toBe(hrefs.length)
+        // A correct destination alone is not sufficient: the image actually
+        // assigned to the link and its responsive candidates must be the same scene.
+        const rendered=await figures.evaluateAll(nodes=>nodes.map(el=>{
+          const image=el.querySelector('img')!
+          return {href:el.getAttribute('href')!,src:image.getAttribute('src')!,srcset:image.getAttribute('srcset')??''}
+        }))
+        const byHref=new Map([...plan.values()].map(({scene})=>[scene.planet?'/atlas/'+scene.planet:illustrationAsset(scene),scene]))
+        for(const item of rendered){
+          const scene=byHref.get(item.href)!
+          expect(scene,item.href).toBeTruthy()
+          const root='/art/fresques/'+scene.file
+          const source=scene.readingSrc??scene.src??root+(scene.width>960?'-lecture.webp':'.webp')
+          expect(item.src,path+' · '+item.href).toBe(source)
+          const variants=scene.src?'':[
+            ...(scene.width>360?[root+'-vignette.webp 360w']:[]),
+            ...(scene.width>960?[root+'-lecture.webp 800w']:[]),
+            root+'.webp '+scene.width+'w',
+          ].join(', ')
+          expect(item.srcset,path+' · '+item.href).toBe(variants)
+        }
         const cover=volumeArt[book.slug]
         const coverRepeated=Boolean(cover&&plan.has(illustrationAssetKey(cover.src)))
         await expect(page.locator('main > figure.editorial-cover')).toHaveCount(cover&&!coverRepeated?1:0)
+        if(cover&&!coverRepeated)await expect(page.locator('main > figure.editorial-cover img')).toHaveAttribute('src',cover.src)
         if(coverRepeated)suppressedCovers++
         count+=hrefs.length
         if(book.category==='monde')worldCount+=hrefs.length

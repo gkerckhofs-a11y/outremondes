@@ -35,17 +35,17 @@ export type IllustrationPlacement = {
   scene:Illustration
   original:boolean
 }
-export function bookIllustrationPlan(book:Book,start:number,end:number) {
-  const selected=new Map<string,IllustrationPlacement>()
+/** The unfiltered offers, shared by the reader and the regression audit.
+ * Keeping these visible to the audit prevents a new duplicate from being
+ * silently hidden by the display plan. */
+export function bookIllustrationCandidates(book:Book,start:number,end:number) {
+  const candidates:IllustrationPlacement[]=[]
   const guide=book.category==='guide'
   function offer(index:number,passage:string){
     const scene=illustrationForBookHeading(book,index,passage)
     if(!scene)return
-    const key=illustrationAsset(scene)
     const preferred=!guide && Boolean(originals.get(readingKey(passage))?.has(scene.file))
-    const prior=selected.get(key)
-    if(!prior || (preferred && !prior.original))
-      selected.set(key,{index,passage,scene,original:preferred})
+    candidates.push({index,passage,scene,original:preferred})
   }
   for(let i=start;i<end;i++){
     const [kind,heading]=book.body[i]
@@ -56,6 +56,15 @@ export function bookIllustrationPlan(book:Book,start:number,end:number) {
     if(next?.[0]==='p' && i+1<end &&
       !(guide && i+1===3 && /nobl|bouclier|lame/i.test(next[1])))
       offer(i,book.slug+'/'+heading)
+  }
+  return candidates
+}
+export function bookIllustrationPlan(book:Book,start:number,end:number) {
+  const selected=new Map<string,IllustrationPlacement>()
+  for(const placement of bookIllustrationCandidates(book,start,end)){
+    const key=illustrationAsset(placement.scene)
+    const prior=selected.get(key)
+    if(!prior || (placement.original && !prior.original))selected.set(key,placement)
   }
   return selected
 }

@@ -1,0 +1,464 @@
+[
+  {
+    "page": "/bibliotheque/monde-1",
+    "asset": "/art/fresques/congres-de-solance.webp",
+    "first": "@couverture",
+    "second": "monde-1/II. Les siècles de l’Imperium"
+  },
+  {
+    "page": "/bibliotheque/monde-1",
+    "asset": "/art/fresques/congres-de-solance.webp",
+    "first": "@couverture",
+    "second": "monde-1/Le Congrès de Solance — An 0"
+  },
+  {
+    "page": "/bibliotheque/monde-1",
+    "asset": "/art/fresques/congres-de-solance.webp",
+    "first": "monde-1/II. Les siècles de l’Imperium",
+    "second": "monde-1/Le Congrès de Solance — An 0"
+  },
+  {
+    "page": "/bibliotheque/monde-2",
+    "asset": "/art/fresques/registre-des-unions.webp",
+    "first": "@couverture",
+    "second": "monde-2/IV. Le registre des unions et des dettes anciennes"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/accueil-du-voyageur.webp",
+    "first": "monde-3/Deuxième veille — L’hôte",
+    "second": "monde-3/Les autres mondes"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/accueil-du-voyageur.webp",
+    "first": "monde-3/Deuxième veille — L’hôte",
+    "second": "monde-3/Salutations et bénédictions"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/accueil-du-voyageur.webp",
+    "first": "monde-3/Les autres mondes",
+    "second": "monde-3/Salutations et bénédictions"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/arches-des-anciens.webp",
+    "first": "monde-3/I. Le seuil",
+    "second": "monde-3/Le visible et l’invisible"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/confier-la-garde.webp",
+    "first": "monde-3/I. De ce qui nous est confié",
+    "second": "monde-3/III. De la garde sacrée"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/discussion-des-ecoles.webp",
+    "first": "monde-3/Le nom absent",
+    "second": "monde-3/Les écoles du chemin"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/lampe-du-pelerin.webp",
+    "first": "monde-3/IX. Prières et paroles communes",
+    "second": "monde-3/VI. Les sanctuaires et leurs serviteurs"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/les-trois-lampes.webp",
+    "first": "@couverture",
+    "second": "monde-3/Prologue — Les trois lampes"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/porte-en-sommeil.webp",
+    "first": "monde-3/Le chercheur des arches",
+    "second": "monde-3/Les grands mystères"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/querelle-des-gardes.webp",
+    "first": "monde-3/Avant le premier appel aux armes",
+    "second": "monde-3/La querelle des deux gardes"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/releve-de-l-apprenti.webp",
+    "first": "monde-3/De la révélation nouvelle",
+    "second": "monde-3/Fragments d’Ilyr — Extraits des Écritures"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/trois-fidelites.webp",
+    "first": "monde-3/De l’obéissance et de la conscience",
+    "second": "monde-3/Troisième veille — La lame"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/veille-du-silence.webp",
+    "first": "monde-3/I. L’Indicible et le Souffle",
+    "second": "monde-3/Première veille — Le silence"
+  },
+  {
+    "page": "/bibliotheque/monde-3",
+    "asset": "/art/chroniques/veille-du-souvenir.webp",
+    "first": "monde-3/Les Veilles d’Éren — Extraits des Écritures",
+    "second": "monde-3/Quatrième veille — La mémoire"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/chroniques/apprentissage-au-chapitre.webp",
+    "first": "monde-4/II. Les chemins de la chevalerie",
+    "second": "monde-4/Les grades des écoles"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/chroniques/registre-de-la-lame.webp",
+    "first": "monde-4/La fondation et la mémoire",
+    "second": "monde-4/Prologue — La main qui reçoit"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/chroniques/trois-fidelites.webp",
+    "first": "monde-4/Les quatre vœux de la garde",
+    "second": "monde-4/Les trois fidélités"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/fresques/champion-de-maison.webp",
+    "first": "monde-4/Le service d’une Maison",
+    "second": "monde-4/VI. Les chevaliers hors des grands chapitres"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/fresques/chemins-de-la-chevalerie.webp",
+    "first": "monde-4/De la naissance à l’investiture",
+    "second": "monde-4/Les commanderies"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/fresques/duel-devant-temoins.webp",
+    "first": "monde-4/Le défi de la lame",
+    "second": "monde-4/Les bottes et les figures"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/fresques/lame-a-la-cour.webp",
+    "first": "monde-4/Les métiers de la lame",
+    "second": "monde-4/Épilogue — La lame et le nom"
+  },
+  {
+    "page": "/bibliotheque/monde-4",
+    "asset": "/art/metiers/archives.webp",
+    "first": "monde-4/Feuillet du registre des lames",
+    "second": "monde-4/Les lames dont le nom reste à écrire"
+  },
+  {
+    "page": "/bibliotheque/monde-5",
+    "asset": "/art/chroniques/bord-de-la-carte.webp",
+    "first": "monde-5/I. La géographie de l’inconnu",
+    "second": "monde-5/Épilogue — La place laissée au blanc"
+  },
+  {
+    "page": "/bibliotheque/monde-5",
+    "asset": "/art/fresques/cartes-du-ciel.webp",
+    "first": "@couverture",
+    "second": "monde-5/Prologue — La carte qui ne ressemblait pas au ciel"
+  },
+  {
+    "page": "/bibliotheque/monde-5",
+    "asset": "/art/metiers/cartographie.webp",
+    "first": "monde-5/Annales cartographiques — Répertoire des mondes",
+    "second": "monde-5/Trois manières de nommer un lieu"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/accord-de-reparation.webp",
+    "first": "monde-6/Article 13 — Des différends et de la rupture",
+    "second": "monde-6/Article 59 — Des jugements et des réparations"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/annonce-du-heraut.webp",
+    "first": "monde-6/Article 16 — De la convocation du collège",
+    "second": "monde-6/Titres et usages dans l’Imperium d’Outreciel"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/assiette-du-tribut.webp",
+    "first": "monde-6/Des tributs",
+    "second": "monde-6/Titre V — Des charges et des biens communs"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/audience-des-sceaux.webp",
+    "first": "monde-6/Article 23 — De la responsabilité impériale",
+    "second": "monde-6/Article 55 — Des juridictions locales"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/audience-des-sceaux.webp",
+    "first": "monde-6/Article 23 — De la responsabilité impériale",
+    "second": "monde-6/De la parole et du jugement"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/audience-des-sceaux.webp",
+    "first": "monde-6/Article 23 — De la responsabilité impériale",
+    "second": "monde-6/Titre VII — Des sceaux, des engagements et de la justice"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/audience-des-sceaux.webp",
+    "first": "monde-6/Article 55 — Des juridictions locales",
+    "second": "monde-6/De la parole et du jugement"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/audience-des-sceaux.webp",
+    "first": "monde-6/Article 55 — Des juridictions locales",
+    "second": "monde-6/Titre VII — Des sceaux, des engagements et de la justice"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/audience-des-sceaux.webp",
+    "first": "monde-6/De la parole et du jugement",
+    "second": "monde-6/Titre VII — Des sceaux, des engagements et de la justice"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/depot-de-plainte.webp",
+    "first": "monde-6/Article 54 — Du droit de présenter une plainte",
+    "second": "monde-6/Formule de requête à la Cour des Sceaux"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/examen-des-actes.webp",
+    "first": "monde-6/Article 60 — Du réexamen",
+    "second": "monde-6/Les clauses originelles"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/maurel-et-la-charte.webp",
+    "first": "monde-6/Prologue — Le jour où le trône dut répondre",
+    "second": "monde-6/Trois lectures du même pacte"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/navette-des-chambres.webp",
+    "first": "monde-6/Article 32 — De la navette",
+    "second": "monde-6/Article 74 — De la révision"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/navette-des-chambres.webp",
+    "first": "monde-6/Article 32 — De la navette",
+    "second": "monde-6/Des deux chambres"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/navette-des-chambres.webp",
+    "first": "monde-6/Article 74 — De la révision",
+    "second": "monde-6/Des deux chambres"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/publication-de-la-loi.webp",
+    "first": "monde-6/Article 34 — De la promulgation",
+    "second": "monde-6/Article 35 — De la force des lois"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/serment-du-vassal.webp",
+    "first": "monde-6/Article 12 — Du serment féodal",
+    "second": "monde-6/Des allégeances"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/serment-du-vassal.webp",
+    "first": "monde-6/Article 12 — Du serment féodal",
+    "second": "monde-6/Formule d’un serment féodal"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/serment-du-vassal.webp",
+    "first": "monde-6/Des allégeances",
+    "second": "monde-6/Formule d’un serment féodal"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/titre-du-fief.webp",
+    "first": "monde-6/Article 63 — Du titre planétaire",
+    "second": "monde-6/Article 68 — De l’occupation et du titre"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/titre-du-fief.webp",
+    "first": "monde-6/Article 63 — Du titre planétaire",
+    "second": "monde-6/Des dignités et des possessions"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/chroniques/titre-du-fief.webp",
+    "first": "monde-6/Article 68 — De l’occupation et du titre",
+    "second": "monde-6/Des dignités et des possessions"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/congres-de-solance.webp",
+    "first": "monde-6/Préambule de la Grande Charte",
+    "second": "monde-6/Titre I — De l’union des mondes"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/conversations-a-couvert.webp",
+    "first": "monde-6/Article 21 — Des intérêts du souverain",
+    "second": "monde-6/Article 52 — Des contrats confidentiels"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/grande-charte-des-sceaux.webp",
+    "first": "@couverture",
+    "second": "monde-6/Article 75 — De la fidélité à la Charte"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/grande-charte-des-sceaux.webp",
+    "first": "@couverture",
+    "second": "monde-6/Première partie — Le pacte de l’an 271"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/grande-charte-des-sceaux.webp",
+    "first": "monde-6/Article 75 — De la fidélité à la Charte",
+    "second": "monde-6/Première partie — Le pacte de l’an 271"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/parole-devant-l-assemblee.webp",
+    "first": "monde-6/Article 29 — Du droit de proposition",
+    "second": "monde-6/Formule de proposition de loi"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/portrait-de-la-couronne.webp",
+    "first": "monde-6/Article 18 — De la durée de la couronne",
+    "second": "monde-6/Du trône et de la Concorde"
+  },
+  {
+    "page": "/bibliotheque/monde-6",
+    "asset": "/art/fresques/presentation-des-armes.webp",
+    "first": "monde-6/Article 25 — Des nouvelles grandes Maisons",
+    "second": "monde-6/Article 8 — Des degrés de la noblesse"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/assemblee-des-metiers.webp",
+    "first": "@couverture",
+    "second": "monde-7/Feuillet de demande de charte corporative"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/assemblee-des-metiers.webp",
+    "first": "@couverture",
+    "second": "monde-7/Prologue — Les trois sièges"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/assemblee-des-metiers.webp",
+    "first": "monde-7/Feuillet de demande de charte corporative",
+    "second": "monde-7/Prologue — Les trois sièges"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/atelier-du-compagnon.webp",
+    "first": "monde-7/II. Le chemin du compagnon",
+    "second": "monde-7/L’accueil d’un apprenti"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/financement-du-convoi.webp",
+    "first": "monde-7/Feuillet d’un contrat de métier",
+    "second": "monde-7/Les métiers du Commerce"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/financement-du-convoi.webp",
+    "first": "monde-7/Feuillet d’un contrat de métier",
+    "second": "monde-7/L’Argentier et le courtage"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/chroniques/financement-du-convoi.webp",
+    "first": "monde-7/Les métiers du Commerce",
+    "second": "monde-7/L’Argentier et le courtage"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/metiers/atelier-des-metiers.webp",
+    "first": "monde-7/I. La naissance des libertés corporatives",
+    "second": "monde-7/VI. Les guildes autonomes, confréries et compagnies"
+  },
+  {
+    "page": "/bibliotheque/monde-7",
+    "asset": "/art/metiers/recherche.webp",
+    "first": "monde-7/Feuillet d’une entreprise savante",
+    "second": "monde-7/Les quatre devoirs du savant"
+  },
+  {
+    "page": "/bibliotheque/monde-8",
+    "asset": "/art/fresques/conversations-a-couvert.webp",
+    "first": "@couverture",
+    "second": "monde-8/I. Les serments que l’on ne voit pas"
+  },
+  {
+    "page": "/bibliotheque/monde-8",
+    "asset": "/art/fresques/conversations-a-couvert.webp",
+    "first": "@couverture",
+    "second": "monde-8/Prologue — Les noms derrière les noms"
+  },
+  {
+    "page": "/bibliotheque/monde-8",
+    "asset": "/art/fresques/conversations-a-couvert.webp",
+    "first": "monde-8/I. Les serments que l’on ne voit pas",
+    "second": "monde-8/Prologue — Les noms derrière les noms"
+  },
+  {
+    "page": "/bibliotheque/monde-9",
+    "asset": "/art/chroniques/annonce-du-heraut.webp",
+    "first": "monde-9/Parler à quelqu’un, parler de quelqu’un",
+    "second": "monde-9/Titres et usages dans l’Imperium d’Outreciel"
+  },
+  {
+    "page": "/bibliotheque/monde-9",
+    "asset": "/art/chroniques/bal-des-deux-astres.webp",
+    "first": "monde-9/Aelys d’Astréa — Les deux voix",
+    "second": "monde-9/D’Astréa aux confins"
+  },
+  {
+    "page": "/bibliotheque/monde-9",
+    "asset": "/art/chroniques/carte-de-visite.webp",
+    "first": "monde-9/Le carton, la carte et la visite",
+    "second": "monde-9/Une coutume de branche à essayer"
+  },
+  {
+    "page": "/bibliotheque/monde-9",
+    "asset": "/art/fresques/reception-diplomatique.webp",
+    "first": "@couverture",
+    "second": "monde-9/La saison mondaine de l’Imperium"
+  },
+  {
+    "page": "/regles/regles-ii",
+    "asset": "/art/fresques/hommage-sous-les-bannieres.webp",
+    "first": "Règle 19. L’hommage et le contrat féodal",
+    "second": "regles-ii/Une cérémonie d’hommage"
+  },
+  {
+    "page": "/regles/regles-vii",
+    "asset": "/art/fresques/bal-sous-les-etoiles.webp",
+    "first": "@couverture",
+    "second": "regles-vii/Le bal des Maisons — 3 à 4 heures"
+  }
+]
