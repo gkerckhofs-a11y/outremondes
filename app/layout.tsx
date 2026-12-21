@@ -56,6 +56,7 @@ import './regie.css'
 import './mobile-install.css'
 import './mobile-home.css'
 import './mobile-character.css'
+import './mobile-house.css'
 import {comptoirEnabled} from '../lib/comptoirs-rules'
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
@@ -74,12 +75,16 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const gates=await opening(db)
   const person = a && (await member(db, a.id))
   const pending: string[]=[]
+  const pendingScopes:{id:string;actionable:boolean}[]=[]
   if(a){
-    const inbox=await rows(db,`SELECT h.id,h.name,count(*)::int n FROM applications x JOIN houses h ON h.id=x.house
+    const inbox=await rows(db,`SELECT h.id,h.name,count(*)::int n,bool_and(x.state='envoyée') actionable FROM applications x JOIN houses h ON h.id=x.house
       WHERE NOT x.recruiter_offer AND (x.state='envoyée' OR (x.state='proposée' AND x.expires>now()))
       AND EXISTS(SELECT FROM ${effectiveMandatesSql} m WHERE m.scope=h.id AND m.account=$1 AND m.role IN ('recruter','administration-maison'))
       GROUP BY h.id,h.name`,[a.id])
-    for(const entry of inbox) if(await canRecruitHouse(db,a,entry.id)) pending.push(entry.name+' · '+entry.n+(entry.n===1?' candidature':' candidatures'))
+    for(const entry of inbox) if(await canRecruitHouse(db,a,entry.id)) {
+      pending.push(entry.name+' · '+entry.n+(entry.n===1?' candidature':' candidatures'))
+      pendingScopes.push({id:entry.id,actionable:entry.actionable})
+    }
   }
   let player: PlayerContext | null = null
   if (a && person) {
@@ -156,7 +161,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         </a>
         <PlayerFrame player={player} header={header} footer={footer}>
 
-          {pending.length>0&&<aside className="notice" aria-label="Recrutement"><a className="button" href="/recrutement">{pending.join(' • ')} → Traiter les demandes</a></aside>}
+          {pending.length>0&&<aside className="notice" aria-label="Recrutement" data-house-only={pendingScopes.length===1&&pendingScopes[0].id===person?.house&&pendingScopes[0].actionable?'true':undefined}><a className="button" href="/recrutement">{pending.join(' • ')} → Traiter les demandes</a></aside>}
           {children}
         </PlayerFrame>
       </body>

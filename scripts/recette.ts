@@ -1039,6 +1039,11 @@ try {
     const palace=fc.getByRole('navigation',{name:'Dans ma Maison'})
     const openPalaceNav=async()=>{const summary=fc.locator('.palace-navigation-2 details:not([open]) > summary');if(await summary.isVisible())await summary.click()}
     await expect(fc.getByRole('heading',{name:'Accueil du palais',exact:true})).toBeVisible()
+    if(width<=900) {
+      const directory=fc.getByRole('navigation',{name:'Espaces de la Maison'})
+      await expect(directory.getByRole('link')).toHaveCount(9)
+      await directory.getByRole('link',{name:'Conseil',exact:true}).click()
+    }
     await openPalaceNav()
     await expect(palace.getByRole('link')).toHaveCount(7)
     for(const label of ['Intendance','Conseil','Salle de guerre','Administration','Domaines','Archives','Vassalité']){

@@ -1,0 +1,33 @@
+.mobile-house {display:none}
+@media (max-width:900px) {
+  .palace-content:has(main > .mobile-house) > :is(.palace-header,.player-crumb) {display:none}
+  .palace-content main.wrap.page:has(>.mobile-house) > .page-head.page-head-compact {
+    position:absolute;min-height:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0
+  }
+  .palace-content main.wrap.page:has(>.mobile-house) {padding-top:.45rem}
+  .palace-content main:has(>.mobile-house) .palace-hero {margin:0 0 .65rem}
+  .palace-content main:has(>.mobile-house) .palace-hero-identity {min-height:0;padding:.85rem;gap:.8rem}
+  .palace-content main:has(>.mobile-house) .palace-hero-identity h2 {font-size:clamp(1.7rem,6.6vw,2.4rem);overflow-wrap:anywhere}
+  .palace-content main:has(>.mobile-house) .palace-hero-identity .emblem-large {width:3.5rem}
+  .palace-content main:has(>.mobile-house) .palace-hero-facts {grid-template-columns:repeat(3,minmax(0,1fr));padding:.35rem;gap:.15rem;font-size:.81rem}
+  .palace-content main:has(>.mobile-house) .palace-hero-facts>div {padding:.2rem .4rem}
+  .palace-content main:has(>.mobile-house) .palace-hero-facts>div:first-child {display:none}
+  .palace-content:has(.mobile-house[data-recruitment="true"]) > aside[data-house-only="true"] {display:none}
+  .house-unread {display:inline-block;background:#893930;color:white;font:600 .85rem/1.5 var(--sans);border-radius:1rem;padding:0 .45rem;vertical-align:middle}
+  .palace-content main:has(>.mobile-house) .palace-hero-facts dt {font-size:.72rem}
+  .palace-content main:has(>.mobile-house) > :is(.palace-rooms-index,.palace-dashboard-grid) {display:none}
+  .mobile-house {display:grid;gap:.65rem;color:#172c40;margin-bottom:1rem}
+  .mobile-house h2 {font-size:1.55rem;line-height:1.15;margin:.3rem 0 .4rem}
+  .mobile-house section {min-width:0}
+  .mobile-house section p {margin:.3rem 0}
+  .house-mobile-spaces {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  .house-mobile-spaces a {min-height:44px;display:flex;align-items:center;gap:.5rem;padding:.45rem;border:1px solid #bba06c;border-radius:.35rem;background:#fffaf0;color:#172c40;font-size:.95rem;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+  .house-mobile-spaces svg {width:1.2rem;flex:none;color:#916126}
+  .house-action-list {list-style:none;padding:0;margin:0}
+  .house-action-list li {border-bottom:1px solid #d5c6ab}
+  .house-action-list a {min-height:44px;display:flex;align-items:center;gap:.7rem;padding:.45rem 0;color:#172c40;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+  .house-action-list a:after {content:"";margin-left:auto;border:solid #885b26;border-width:2px 2px 0 0;width:.45rem;height:.45rem;transform:rotate(45deg);flex:none}
+  .house-thread-link {display:inline-flex;align-items:center;min-height:44px;margin-right:.65rem}
+  .mobile-house details summary {min-height:44px;display:list-item;padding:.6rem 0;cursor:pointer}
+  .palace-content main:has(>.mobile-house) #guide-baron .panel {margin:0 0 .65rem}
+}

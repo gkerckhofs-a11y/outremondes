@@ -6,8 +6,8 @@ import {palaceRoot} from '../lib/palace-routes'
 
 const date=(v:Date)=>v.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})
 const labels:Record<string,string>=houseMandateLabels
-export async function HouseBoard({a,home}:{a:Actor;home:string}){
- const {manager,person,entries,members,cycle}=await board(pool(),a,home)
+export async function HouseBoard({a,home,data}:{a:Actor;home:string;data?:Awaited<ReturnType<typeof board>>}){
+ const {manager,person,entries,members,cycle}=data??await board(pool(),a,home)
  const back=palaceRoot+'#registre-maison'
  const values={operation:'registre-interne',maison:home}
  const current=entries.filter(e=>!e.outcome&&e.kind!=='chronique')

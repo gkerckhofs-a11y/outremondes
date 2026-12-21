@@ -1,3 +1,10 @@
+import {MobileHouse} from './mobile-house'
+import {dailyAgenda,type DailyItem} from '../lib/daily-agenda'
+import {news} from '../lib/nexus-inbox'
+import {board} from '../lib/house-board'
+import {canRecruitHouse} from '../lib/recruit'
+import {houseActDesk} from '../lib/house-acts'
+import {diplomaticActsPath,houseActsPath} from '../lib/palace-routes'
 import {HouseBoard} from './house-board'
 import type { CSSProperties } from 'react'
 import { one, rows, pool, type Actor } from '../lib/db'
@@ -32,11 +39,24 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
     AND t.state IN ('débat','vote','ratifié') ORDER BY t.created_at DESC LIMIT 10`,[h.id])
  ])
  const rankName=rank?.rank&&['LORD','BARON','COMTE','COMTE_ELECTEUR','DUC'].includes(rank.rank)?rankLabel(rank.rank):undefined
+ const [day,register,recruit,finance,diplomacy,inbox]=await Promise.all([
+   dailyAgenda(db,a.id,h.id,false),board(db,a,h.id),canRecruitHouse(db,a,h.id),
+   houseActDesk(db,a,'intendance',false),houseActDesk(db,a,'diplomatie',false),news(db,a.id)
+ ])
+ const applications=recruit?await rows(db,"SELECT id FROM applications WHERE house=$1 AND state='envoyée' AND NOT recruiter_offer ORDER BY created_at",[h.id]):[]
+ const priorities:DailyItem[]=[
+   ...day.actions.filter(item=>(item.href.startsWith('/jeu/politique?vue=conseil&')||item.href.startsWith('/jeu/politique?dossier='))&&(!item.label.startsWith('Vote · ')||polls.some(p=>!p.aura_voted&&item.key===p.id))),
+   ...(applications.length?[{key:'applications',label:applications.length===1?'Candidature à examiner':applications.length+' candidatures à examiner',href:applications.length===1?'/recrutement#demande-'+applications[0].id:'/recrutement'}]:[]),
+   ...register.entries.filter(e=>!e.outcome&&e.kind==='mission'&&e.assigned===register.person).map(e=>({key:e.id,label:'Mission · '+(e.content.length>100?e.content.slice(0,100)+'…':e.content),href:'/jeu/ma-maison#registre-'+e.id})),
+   ...[finance,diplomacy].flatMap(desk=>desk?.manage?desk.records.filter(d=>d.state==='transmis'&&d.open).map(d=>({key:d.id,label:(d.maySign?d.kind==='alliance'?'Traité à approuver · ':d.kind==='budget'?'Prévision à approuver · ':'Acte à signer · ':'Acte à examiner · ')+d.label,href:(desk.group==='diplomatie'?diplomaticActsPath:houseActsPath)+'#acte-'+d.id})):[]),
+ ]
+ const council=inbox.threads.filter(t=>t.topic==='conseil/'+h.id)
  return <Page title="Accueil du palais" kicker={'Maison '+h.name} intro="Sous une même bannière, chacun contribue à la destinée de sa Maison.">
   <section className="palace-hero" style={{'--palace-field':room?.field??'#25394c','--palace-trim':room?.trim??'#bd9b64'} as CSSProperties}><div className="palace-hero-art">{room?.art&&<img src={room.art} alt="" decoding="async"/>}</div>
-    <div className="palace-hero-identity"><Emblem id={h.id} name={h.name} image={h.image} large/><div><small>VOTRE MAISON</small><h2>{h.name}</h2>{h.motto&&<p>« {h.motto} »</p>}</div></div>
+    <div className="palace-hero-identity"><Emblem id={h.id} name={h.name} image={h.image} large/><div><small>MA MAISON{' · '+(rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné'))}</small><h2>{h.name}</h2>{h.motto&&<p>« {h.motto} »</p>}</div></div>
     <dl className="palace-hero-facts"><div><dt>Rang reconnu</dt><dd>{rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné')}</dd></div><div><dt>Titulaire</dt><dd>{leader?.name??'Non renseigné'}</dd></div><div><dt>Fief ancestral</dt><dd>{home?.name??'En attente d’investiture'}</dd></div><div><dt>Membres actifs</dt><dd>{members?.n??0}</dd></div></dl>
   </section>
+  <MobileHouse actions={priorities} threads={council}/>
   {m.lord && h.state==='reconnu' && h.founder===a.id && <section id="guide-baron">
     <Panel title="Baron, Baronne · Vos premiers pas">
       <p>Votre Maison porte désormais votre sceau. Pour votre premier Conseil, donnez à chacun une raison de prendre part à son histoire.</p>
@@ -59,7 +79,7 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
     <Panel title="La vie de la Maison"><h3>Dossiers du Conseil</h3>{cases.length?<ul className="palace-task-list">{cases.map(d=><li key={d.id}><a href={'/jeu/politique?vue=conseil&salon=ordre&dossier='+d.id}>{d.title}</a><small>{d.state} · version {d.version}</small></li>)}</ul>:<Empty>Aucun dossier actif au registre.</Empty>}<a href={councilHref('ordre')}>Ouvrir l’ordre du jour →</a></Panel>
   </div>
   <section className="palace-rooms-index"><h2>Les espaces du palais</h2><div className="palace-room-grid">{palaceTabs.map(([id,label])=><a key={id} href={palaceHref(id)}><span className="palace-room-symbol" aria-hidden="true">{symbols[id]}</span><div><strong>{label}</strong><p>{palaceDescriptions[id]}</p></div><span aria-hidden="true">→</span></a>)}</div></section>
-  <HouseBoard a={a} home={h.id}/>
+  <HouseBoard a={a} home={h.id} data={register}/>
   <HouseCareerPanel a={a}/>
  </Page>
 }

@@ -185,7 +185,7 @@ export async function houseActAction(db:Db,a:Actor,f:Fields){
  await notifyAuthor(db,old,old.kind==='alliance'?'Votre projet a été approuvé pour délibération. Les Conseils doivent encore statuer.':old.kind==='budget'?'Votre prévision budgétaire a été approuvée. Elle ne constitue pas un ordre de dépense.':'Votre acte d’intendance a été signé et inscrit au cycle. Consultez son suivi.')
  return houseActGroup(old.kind)
 }
-export async function houseActDesk(db:Db,a:Actor,group:HouseActGroup='intendance'){
+export async function houseActDesk(db:Db,a:Actor,group:HouseActGroup='intendance',includeTargets=true){
  if(group==='intendance'&&!await economyTest(db))return null
  const m=await houseActor(db,a)
  if(!m)return null
@@ -201,7 +201,7 @@ export async function houseActDesk(db:Db,a:Actor,group:HouseActGroup='intendance
   LEFT JOIN political_texts t ON d.kind='alliance' AND t.id=d.execution_id AND t.first_house=d.house
   WHERE d.house=$1 AND d.kind=ANY($5::text[]) AND (d.author_person=$2 AND d.author_account=$3 OR $4 AND d.submitted_at IS NOT NULL AND d.state<>'brouillon')
   ORDER BY (d.state='transmis') DESC,d.updated_at DESC,d.id`,[m.house,m.id,a.id,manage,scope])
- const source=(group==='diplomatie'||cycle?.trading)&&kinds.length?await targets(db,m.house,group):{worlds:[],depots:[],markets:[],partners:[]}
+ const source=includeTargets&&(group==='diplomatie'||cycle?.trading)&&kinds.length?await targets(db,m.house,group):{worlds:[],depots:[],markets:[],partners:[]}
  return {cycle,manage,kinds,group,...source,records:list.map(d=>({...d,own:owns(d,a,m),maySign:canSign(rights,m,d.kind),open:d.kind==='alliance'||Boolean(cycle?.trading&&cycle.number===d.cycle)}))}
 }
 /** Les prévisions approuvées sont consultables par les lecteurs du budget
