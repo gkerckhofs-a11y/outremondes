@@ -34,7 +34,7 @@ export async function contractItemReady(db: Db, contract: DeliverableContract) {
   const delivery = contract.possession_delivery
   return !delivery || Boolean(await one(db, `SELECT 1 FROM possession_reservations r
     JOIN possessions p ON p.id=r.item AND p.owner=r.owner AND p.status='active' AND p.quantity>=r.quantity
-    JOIN pro_players provider ON provider.id=r.owner JOIN pro_players client ON client.id=$5
+    JOIN civil_players provider ON provider.id=r.owner JOIN civil_players client ON client.id=$5
     WHERE r.ref=$1 AND r.item=$2 AND r.owner=$3 AND r.quantity=$4 AND r.state='active'`,
     [delivery.hold, delivery.item, contract.provider, delivery.quantity, contract.client]))
 }

@@ -122,7 +122,7 @@ function view(item: PossessionRow): PossessionView {
 
 export async function listPossessions(db: Db, owner: string) {
   if (!await economyTest(db) || !uuidPattern.test(owner)) return []
-  const items = await rows<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed')) AND EXISTS(SELECT 1 FROM pro_players WHERE id=$1)
+  const items = await rows<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed')) AND EXISTS(SELECT 1 FROM civil_players WHERE id=$1)
     ORDER BY CASE WHEN p.identified THEN lower(meta.name) ELSE 'objet non identifié' END,p.id`, [owner])
   return items.map(view)
 }
@@ -130,7 +130,7 @@ export async function listPossessions(db: Db, owner: string) {
 export async function possessionForOwner(db: Db, owner: string, item: string) {
   if (!await economyTest(db) || !uuidPattern.test(owner) || !uuidPattern.test(item)) return null
   const found = await one<PossessionRow>(db, itemSql + ` WHERE p.owner=$1 AND p.id=$2 AND NOT EXISTS(SELECT 1 FROM comptoir_company_assets a WHERE a.item=p.id AND a.state IN ('held','listed'))
-    AND EXISTS(SELECT 1 FROM pro_players WHERE id=$1)`, [owner, item])
+    AND EXISTS(SELECT 1 FROM civil_players WHERE id=$1)`, [owner, item])
   return found ? view(found) : null
 }
 
@@ -192,7 +192,7 @@ export async function reservePossession(db: Db, input: Hold): Promise<void> {
   const prior = await lockHold(db, input)
   if (prior) return
   requireThat(item.owner === uuid(input.owner) && eligible(item)
-    && await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [input.owner]),
+    && await one(db, 'SELECT 1 FROM civil_players WHERE id=$1', [input.owner]),
   'possession-cession', 'Ce bien n’est pas disponible pour un échange.')
   requireThat(item.quantity - item.reserved >= input.quantity,
     'possession-stock', 'La quantité disponible ne couvre pas cet engagement.')
@@ -225,7 +225,7 @@ export async function transferPossession(db: Db, input: Transfer): Promise<strin
     return hold.received_item!
   }
   requireThat(item.owner === uuid(input.owner) && eligible(item) && item.quantity >= item.reserved
-    && item.reserved >= input.quantity && await one(db, `SELECT 1 FROM pro_players WHERE id=ANY($1::uuid[])
+    && item.reserved >= input.quantity && await one(db, `SELECT 1 FROM civil_players WHERE id=ANY($1::uuid[])
       HAVING count(*)=2`, [[input.owner, recipient]]),
   'possession-cession', 'Le bien et les deux personnages doivent toujours être habilités.')
 
@@ -362,7 +362,7 @@ async function minted(db: Db, { ref, item, model, version, owner, quantity }: Mi
 async function insertMint(db: Db, input: Mint, stackable: boolean, fingerprint: string, secret=false) {
   requireThat(secret||!await one(db,'SELECT 1 FROM secrets_objects WHERE model=$1',[input.model]),'secrets-emission','Cette curiosité relève du registre contrôlé des Secrets.')
   const { item, model, version, owner, quantity, identified, condition, provenance, creator, estimate, estimateSource } = input
-  requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [owner]),
+  requireThat(await one(db, 'SELECT 1 FROM civil_players WHERE id=$1', [owner]),
     'possession-propriétaire', 'Choisissez un personnage actif.')
   if (creator) requireThat(await one(db, 'SELECT 1 FROM people WHERE id=$1', [creator]),
     'possession-créateur', 'Le créateur doit être un personnage du registre.')
@@ -517,7 +517,7 @@ export async function consumeComptoirPreparation(db:Db,ref:string,itemId:string,
 export async function transferEstatePossession(db:Db,a:Actor,input:{ref:string;item:string;owner:string;recipient:string;reason:string}){
  await permit(db,a,'régie')
  const item=await lockItem(db,input.item)
- requireThat(await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[input.owner])&&await one(db,'SELECT 1 FROM pro_players WHERE id=$1',[input.recipient]),'succession-personnage','Décès reconnu et héritier actif requis.')
+ requireThat(await one(db,'SELECT 1 FROM aura_death_recognitions WHERE person=$1',[input.owner])&&await one(db,'SELECT 1 FROM civil_players WHERE id=$1',[input.recipient]),'succession-personnage','Décès reconnu et héritier actif requis.')
  requireThat(item.owner===input.owner&&eligible(item)&&item.reserved===0&&input.recipient!==input.owner,'succession-bien','Ce lot est indisponible, réservé ou incessible.')
  await db.query('UPDATE possessions SET owner=$2,ownership_revision=ownership_revision+1 WHERE id=$1',[item.id,input.recipient])
  await recordMovement(db,'transfer',{ref:input.ref,item:item.id,owner:item.owner,quantity:item.quantity,received:item.id,from:item.owner,target:input.recipient,note:'Legs reconnu · '+input.reason})
@@ -547,7 +547,7 @@ export async function transferCompanyPossession(db:Db,input:{asset:string;recipi
  const a=await one(db,"SELECT * FROM comptoir_company_assets WHERE id=$1 AND state='sold' AND buyer=$2 AND price=$3",[input.asset,input.recipient,input.price])
  requireThat(a,'collectif-transfert','Vente collective non reconnue.')
  const item=await lockItem(db,a.item),hold=await lockHold(db,{ref:a.id,item:a.item,owner:a.custodian,quantity:a.units})
- requireThat(hold?.state==='active'&&item.owner===a.custodian&&eligible(item)&&item.quantity===a.units&&item.reserved===a.units&&await one(db,'SELECT 1 FROM pro_players WHERE id=$1',[input.recipient]),'collectif-transfert','Le lot collectif n’est plus disponible.')
+ requireThat(hold?.state==='active'&&item.owner===a.custodian&&eligible(item)&&item.quantity===a.units&&item.reserved===a.units&&await one(db,'SELECT 1 FROM civil_players WHERE id=$1',[input.recipient]),'collectif-transfert','Le lot collectif n’est plus disponible.')
  await db.query('UPDATE possessions SET owner=$2,ownership_revision=ownership_revision+1 WHERE id=$1',[item.id,input.recipient])
  await db.query("UPDATE possession_reservations SET state='transferred',received_item=$2,recipient=$3,settled_price=$4,settled_at=statement_timestamp() WHERE ref=$1 AND item=$2",[a.id,item.id,input.recipient,input.price])
  await recordMovement(db,'transfer',{ref:a.id,item:item.id,owner:item.owner,quantity:item.quantity,received:item.id,from:item.owner,target:input.recipient,price:input.price,note:'Vente par la compagnie '+a.company})

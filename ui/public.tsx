@@ -37,6 +37,7 @@ import {Codex} from './medical-codex'
 import {Confins} from './confins'
 import {searchConfins} from '../lib/confins'
 import { BookBody } from './book-body'
+import {bookIllustrationPlan,illustrationAssetKey} from '../lib/book-illustration-plan'
 import { relatedReadings } from '../lib/related-readings'
 import { IllustratedWorldBooks } from './book-illustrations'
 import { ProfessionGuide } from './profession-guide'
@@ -374,7 +375,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   </Page>
   if(path.length===2&&path[0]==='bibliotheque'&&path[1]==='medecine'){
     const doctor=!!a&&!!await one(pool(),"SELECT 1 FROM pro_players WHERE account=$1 AND profession='MEDECIN'",[a.id])
-    return <Codex query={q.q||''} doctor={doctor}/>
+    return <Codex query={q.q||''} doctor={doctor} signedIn={!!a}/>
   }
   if(path[0]==='bibliotheque'&&path[1]==='confins'){
     if(path.length>3)notFound()
@@ -565,12 +566,14 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     const sections = rules && chapter !== null && chapterHeading(book.body[chapter][1])
       ? index.filter((x) => chapterHeading(x.text))
       : index
+    const cover=chapter===null ? volumeArt[book.slug] : undefined
+    const redundantCover=cover && bookIllustrationPlan(book,0,until).has(illustrationAssetKey(cover.src))
     const previous = sections.findLast((x) => chapter !== null && x.i < chapter)
     const next = sections.find((x) => x.i >= until)
     return (
       <Page
         title={chapterTitle || book.title}
-        cover={chapter === null ? volumeArt[book.slug] : undefined}
+        cover={redundantCover?undefined:cover}
         kicker={
           chapterTitle
             ? book.title
@@ -619,6 +622,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
               </p>
             )}
             <BookBody
+              signedIn={!!a}
               wiki={wiki}
               readings={relatedReadings(list, currentRules(baseBooks, list))}
               book={book}

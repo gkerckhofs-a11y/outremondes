@@ -31,7 +31,7 @@ import { Preceptor } from './preceptor'
 import { contextFor } from '../lib/guide-context'
 import { JobPortrait } from './job-portrait'
 import { IntentFinder } from './intent-finder'
-import { member } from '../lib/politics'
+import { activePlayer, member } from '../lib/politics'
 import { oraclePath, oracleReader } from '../lib/oracle-recipe'
 import { Empty, Page, Panel, Portrait } from './shared'
 import { courtCollections, courtTabs } from '../lib/section-navigation'
@@ -57,7 +57,11 @@ function Schedule({ items, empty }: { items: DailyItem[]; empty: string }) {
 }
 export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> }) {
   const db = pool(),
-    p = await member(db, a.id)
+    p = await activePlayer(db, a.id)
+  if(p && !p.house) {
+    const [wallet,position,credits,project,feed]=await Promise.all([auraBalance(db,a,p.person),civilLocationSummary(db,a),available(db,personalAccount(p.person),'C'),one(db,"SELECT h.id,h.name FROM seats s JOIN houses h ON h.id=s.house WHERE s.account=$1 AND s.state='préparatoire'",[a.id]),inboxNews(db,a.id)])
+    return <Page title="Aujourd’hui" kicker={p.name+" · Sans Maison"}><Panel title="Mon Nexus"><p>Vous êtes libre de choisir votre allégeance.</p><p>{wallet?.available??0} points d’Aura · {credits} crédits</p>{position?.world&&<p>Votre position : {position.name}</p>}<div className="actions"><a className="button" href="/personnage">Mon personnage</a><a href="/personnage?onglet=carriere">Mon métier</a><a href="/jeu/voyages">Voyager ailleurs</a></div></Panel><Panel title={project?'Mon projet de Maison':'Trouver ma place'}>{project&&<p><a href={'/fondation/'+project.id}>{project.name}</a> · Vous restez libre de jouer pendant sa préparation.</p>}<p>Rencontrez les recruteurs et posez vos questions dans le salon. Une Maison donnera accès aux mandats et aux affaires politiques.</p><div className="actions"><a className="button" href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a><a href="/accueil">Mes candidatures</a><a href="/maisons">Découvrir les Maisons</a></div></Panel><Panel title="Mes rencontres"><a href="/rencontres">Rencontres à venir</a> · <a href="/jeu/rencontres">Mon carnet</a></Panel><Highlights feed={feed} detained={false}/><p><a href="/jeu/notifications">Toutes mes notifications</a></p></Page>
+  }
   if (!p && q.vue==='guide'){
     const priority=await ActivationCard({a,guide:true})
     if(priority)return <Page title="Que puis-je faire ?" kicker="Le Précepteur">{priority}</Page>
@@ -185,7 +189,14 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
                   ? <>Je voyage vers <strong>{position.destinationName}</strong>.</>
                   : <>Je suis sur la planète <a href="/jeu/ma-planete"><strong>{position.name}</strong></a>.</>}</div>
                 {arrival&&!due&&<div>Arrivée prévue {sameDay?'à '+arrival.toLocaleTimeString('fr-BE',{timeZone:'Europe/Brussels',timeStyle:'short'}):'le '+date.format(arrival)}.</div>}
-                <a href="/jeu/voyages"><span aria-hidden="true">🚀 </span>{!position.tripId?'Voyager ailleurs':due?'Vérifier mon arrivée':'Suivre mon voyage'}</a>
+                <a className="today-travel-link" href="/jeu/voyages">
+                  <svg className="travel-emblem" viewBox="0 0 32 28" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M4 13h5l3-3h4l-2-5 5 2 4 5 7 3-7 3-4 5-5 2 2-5h-4l-3-3H4l2-2-2-2Z"/>
+                    <path d="M9 15h15M17 12l5 3-5 3" fill="none" stroke="#142c3d" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M2 12H5M1 15h3M2 18h3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+                  </svg>
+                  {!position.tripId?'Voyager ailleurs':due?'Vérifier mon arrivée':'Suivre mon voyage'}
+                </a>
               </>)}
           </div>
           {showGuide&&<a className="today-guide" href={guidePath}>Que puis-je faire ?</a>}

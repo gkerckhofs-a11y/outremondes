@@ -35,7 +35,7 @@ export function rejectDirectGrant(f: Fields) {
 
 export async function declareStatus(db: Db, a: Actor, person: string, f: Fields) {
   rejectDirectGrant(f)
-  const p = await one(db, 'SELECT id,account,house FROM people WHERE id=$1', [person])
+  const p = await one(db, `SELECT p.id,p.account,coalesce(p.house,(SELECT s.house FROM seats s JOIN houses h ON h.id=s.house WHERE s.account=p.account AND s.state='préparatoire' AND h.state IN ('projet','correction','refusé','soumis') AND EXISTS(SELECT FROM independent_players i WHERE i.id=p.id))) house FROM people p WHERE p.id=$1`, [person])
   requireThat(p?.account === a.id && p.house, 'accès', 'Cette déclaration est personnelle.')
   const previous = await latestDeclaration(db, person)
   requireThat(

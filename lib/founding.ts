@@ -70,8 +70,8 @@ async function dossier(db: Db, h: Record<string, any>, ids: string[]) {
   const members = await rows(
     db,
     `SELECT a.id,p.id AS person,p.revision FROM seats s JOIN accounts a ON a.id=s.account
-    JOIN people p ON p.account=s.account AND p.house=s.house WHERE s.house=$1 AND a.id=ANY($2::uuid[])
-    AND s.agreement=(SELECT terms_revision FROM houses WHERE id=s.house) AND s.state='préparatoire' AND p.state='approuvé' AND a.verified AND NOT a.suspended
+    JOIN people p ON p.account=s.account WHERE s.house=$1 AND a.id=ANY($2::uuid[])
+    AND s.agreement=(SELECT terms_revision FROM houses WHERE id=s.house) AND s.state='préparatoire' AND ((p.state='approuvé' AND p.house=s.house) OR EXISTS(SELECT FROM independent_players i WHERE i.id=p.id)) AND a.verified AND NOT a.suspended
     AND (a.kind='player' OR ($3='test' AND a.kind='test')) ORDER BY a.id`,
     [h.id, ids, campaign?.kind],
   )
@@ -283,6 +283,13 @@ export async function recognize(db: Db, a: Actor, f: Fields) {
       [h.id],
     )
     for (const member of proof.members) await activate(db, member.id, h.id, act!.id)
+    // An independent who was not selected never becomes a member implicitly.
+    const unselected=await rows(db,`DELETE FROM seats s USING people p WHERE s.house=$1 AND s.state='préparatoire'
+      AND p.account=s.account AND p.house IS NULL AND p.state='actif' AND p.active_at IS NOT NULL RETURNING s.account,p.id`,[h.id])
+    for(const x of unselected){
+      await db.query("UPDATE lineage_declarations SET status='SUPERSEDED' WHERE person=$1 AND lineage=$2 AND status='PENDING'",[x.id,h.id])
+      await notify(db,x.account,'La Maison '+h.name+' est reconnue. Vous n’êtes pas inclus dans son acte : vous restez Sans Maison et libre de postuler.')
+    }
     await db.query(
       'INSERT INTO titles(house,person,act) SELECT $1,id,$3 FROM people WHERE account=$2',
       [h.id, h.founder, act!.id],

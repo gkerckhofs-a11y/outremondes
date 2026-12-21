@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { audit, field, notify, one, rows, requireThat, type Db, type Fields } from './db'
-import { memberSql } from './politics'
+import { memberSql,independentSql } from './politics'
 import { chapters, guilds, hasMandate, uuid } from './professional'
 import { representsHouse } from './professional-arts'
 import { instant, version, whole, type GuestActor, type EventView } from './encounter-access'
@@ -14,7 +14,7 @@ export const accepted = (db: Db, id: string, account: string) =>
   )
 export async function signatures(db: Db, a: GuestActor) {
   const values: [string, string][] = [['personnelle', a.name]]
-  if (await representsHouse(db, a.person, a.house)) values.push(['maison', 'Au nom de ma Maison'])
+  if (a.house && await representsHouse(db, a.person, a.house)) values.push(['maison', 'Au nom de ma Maison'])
   for (const [key, name] of Object.entries(guilds))
     if (await hasMandate(db, a.person, 'admettre', key)) values.push([key, name])
   for (const [key, name] of Object.entries(chapters))
@@ -57,6 +57,7 @@ export async function eventFields(db: Db, a: GuestActor, f: Fields) {
   }
 }
 export async function createEvent(db: Db, a: GuestActor, f: Fields, id: string = randomUUID()) {
+  requireThat(a.house,'maison','La préparation d’une rencontre nécessite une Maison reconnue. Vous pouvez toutefois participer aux rencontres ouvertes ou sur invitation.')
   const x = await eventFields(db, a, f)
   await db.query(
     'INSERT INTO social_receptions(id,host,kind,title,invitation,starts_at,practical) VALUES($1,$2,$3,$4,$5,$6,$7)',
@@ -93,6 +94,7 @@ export async function createEvent(db: Db, a: GuestActor, f: Fields, id: string =
   return eventUrl(id)
 }
 export async function adoptEvent(db: Db, a: GuestActor, f: Fields) {
+  requireThat(a.house,'maison','La préparation d’une rencontre nécessite une Maison reconnue.')
   const id = uuid(f.rencontre),
     r = await one(
       db,
@@ -297,7 +299,7 @@ export async function manageEvent(db: Db, a: GuestActor, v: EventView, f: Fields
     requireThat(
       power('accueil') &&
         guest !== e.host &&
-        (await one(db, memberSql + ' AND p.account=$1 AND (p.published OR p.house=$2)', [
+        (await one(db, memberSql + ' AND p.account=$1 AND (p.published OR p.house=$2) UNION ALL '+independentSql+' AND p.account=$1 AND p.published', [
           guest,
           a.house,
         ])) &&

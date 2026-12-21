@@ -23,7 +23,9 @@ import { collectiveAction } from './collective-expeditions'
 import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   if(f.operation?.startsWith('escrime-'))return fencingAction(db,a,f)
-  const p = await visitor(db, a)
+  const personal=['annonce','retirer-annonce','commander','signer-commande','livrer','recevoir','annuler-commande'].includes(f.operation)
+  const p = await visitor(db, a, personal)
+  if(!p.house&&f.operation==='annonce')requireThat(f.type==='service','maison','Seules les annonces de service sont ouvertes aux Sans Maison.')
   switch (f.operation) {
     case 'souffle-proposer-pacte':
     case 'souffle-signer-pacte':

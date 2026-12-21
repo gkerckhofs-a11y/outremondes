@@ -123,6 +123,7 @@ export async function rpPlayerAction(db: Db, actor: Actor, f: Fields, image: () 
     await rpInterest(db, actor, event, f.operation)
     return eventUrl(event)
   }
+  requireThat(guest.house,'maison','Proposer une rencontre nécessite une Maison reconnue. Vous pouvez participer aux rencontres ouvertes.')
   const main = await one(db, `SELECT r.host,r.cancelled,e.state FROM social_receptions r
     JOIN gn_events e ON e.event=r.id WHERE r.id=$1`, [event])
   requireThat(!main || main.host===actor.id && !main.cancelled && ['brouillon','publié'].includes(main.state),

@@ -4,6 +4,8 @@
 .today-heading,.today-meters,.mentor-row,.mentor-title,.nexus-filters {display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap}
 .today-heading h2 {font:500 1.65rem/1.2 var(--serif)}
 .today-heading .portrait {width:4.2rem;height:4.8rem;object-fit:cover;float:none;margin:0}
+.today-heading .today-travel-link {display:inline-flex;align-items:center;gap:.45rem;max-width:100%}
+.today-heading .travel-emblem {display:block;flex:none;width:1.75rem;height:1.5rem;padding:.1rem;color:#f5d399;background:#142c3d;border:1px solid #bc9a60;border-radius:.2rem}
 .today-brief .today-guide {margin-left:auto;background:#efd198;color:#162c35;border-radius:.3rem;padding:.7rem 1rem;text-decoration:none;font-weight:650}
 .today-meters:not(:empty) {border-top:1px solid #ffffff40;margin-top:1rem;padding-top:.85rem}
 .today-meters strong {font:600 1.25rem var(--serif);color:#f5d399}

@@ -2,6 +2,8 @@ import { IllustratedText } from './edition-gallery'
 import type { EditionImage } from '../lib/edition-images'
 import { Fragment, type ReactNode } from 'react'
 import { catalogue, type Book } from '../lib/catalogue'
+import { bookInstitution } from '../lib/book-institutions'
+import { BookInstitutionHeading } from './book-institution'
 import { DucalPlate } from './imperial-armorial'
 import { Emblem } from './shared'
 import { chapterOpenings, makeReader, plainRule } from '../lib/lecture'
@@ -9,7 +11,9 @@ import { chapterHeading, headingLabel, ruleHeading } from '../lib/rulebook'
 import { jobNotes, entryUrl } from '../lib/profession-guide'
 import { ReadingText } from './glossary'
 import { JobPortrait } from './job-portrait'
-import { BookIllustration, illustrationFor } from './book-illustrations'
+import { BookIllustration } from './book-illustrations'
+import {illustrationForBookHeading} from '../lib/world-book-art'
+import {bookIllustrationPlan,illustrationAsset} from '../lib/book-illustration-plan'
 import { supplements } from './world-supplements'
 import { RelatedReadings } from './related-readings'
 import { readingKey, type ReadingIndex } from '../lib/related-readings'
@@ -22,8 +26,10 @@ export function BookBody({
   url,
   readings,
   wiki = {},
+  signedIn = false,
 }: {
   book: Book
+  signedIn?: boolean
   wiki?: Record<number, { work: string; images?: EditionImage[]; body?: string; version?: number; authors?: string[]; article?: string; href: string; label: string; edit?: string }>
   reviewed: boolean
   chapter: number | null
@@ -34,20 +40,25 @@ export function BookBody({
   const guide = book.category === 'guide',
     reader = makeReader(),
     page = url + (chapter !== null ? '/p' + chapter : '')
+  const plan=bookIllustrationPlan(book,chapter??0,until)
   const shown = new Set<string>()
   function illustration(passage: string, start: number) {
-    const scene = illustrationFor(passage)
+    const scene = illustrationForBookHeading(book,start,passage)
     const combined = [...(readings.get(readingKey(passage)) || []), ...(supplements[passage] || [])]
     const links = combined.filter((link,i)=>combined.findIndex(other=>other.href===link.href)===i)
     const compact = chapter !== start
-    if (!scene || (guide && shown.has(scene.file))) return <RelatedReadings links={links} compact={compact} />
-    shown.add(scene.file)
+    if (!scene) return <RelatedReadings links={links} compact={compact} />
+    const asset=illustrationAsset(scene), placement=plan.get(asset)
+    if (!placement || placement.index!==start || placement.passage!==passage || shown.has(asset))
+      return <RelatedReadings links={links} compact={compact} />
+    shown.add(asset)
     return <BookIllustration passage={passage} scene={scene} links={links} compact={compact} />
   }
   function block(i: number, vocabulary = reader) {
     const [kind, t] = book.body[i]
     const id = 'p' + i,
       back = page + '#' + id
+    const institution = kind === 'h' ? bookInstitution(book.slug,t) : undefined
     const linked = (text: string, definitions = true) => (
       <ReadingText tokens={vocabulary.read(text, definitions)} back={back} />
     )
@@ -85,11 +96,11 @@ export function BookBody({
         catalogue.houses.find((h) => t.startsWith('Maison ' + h.name + ' —'))
       return (
         <Fragment key={id}>
-          <h2 id={id}>{t}</h2>
+          {institution ? <BookInstitutionHeading institution={institution} anchor={id} heading={t} signedIn={signedIn}/> : <h2 id={id}>{t}</h2>}
           {house && (
             <figure className="book-banner">
               <a href={'/maisons/' + house.id}>
-                <Emblem id={house.id} name={house.name} />
+                <Emblem id={house.id} name={house.name} loading="lazy" />
               </a>
               <figcaption>
                 {house.emblem} · <a href={'/maisons/' + house.id}>Maison {house.name}</a>
@@ -177,6 +188,7 @@ export function BookBody({
         </Fragment>
       )
     }
+    if(institution) return <BookInstitutionHeading key={id} institution={institution} anchor={id} heading={t} level={3} signedIn={signedIn}/>
     const job = book.slug === 'regles-iii' && jobForHeading.get(t)
     return job ? (
       <div className="job-in-book" key={id}>

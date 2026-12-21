@@ -214,14 +214,14 @@ export async function Recruiting({ a }: { a: Actor }) {
     if (entry.role!=='hommage' && !recruiters.has(entry.id) && await canRecruitHouse(db,a,entry.id)) recruiters.set(entry.id,entry)
   if (!recruiters.size && !role.some(entry=>entry.role==='hommage') && !projects.length) notFound()
   const available=recruiters.size?await rows(db,`SELECT a.id,h.id house,h.name,d.sheet->>'nom' nom,
-    d.sheet->>'métier' job,d.sheet->>'présentation' presentation FROM player_drafts d JOIN accounts a ON a.id=d.account
-    CROSS JOIN houses h WHERE d.seeking AND ${freePlayer} AND h.id=ANY($1::text[]) AND h.listed AND h.open
+    d.sheet->>'métier' job,d.sheet->>'présentation' presentation FROM recruitment_profiles d JOIN accounts a ON a.id=d.account
+    CROSS JOIN houses h WHERE h.id=ANY($1::text[]) AND h.listed AND h.open
       AND h.state IN ('historique','reconnu') AND NOT EXISTS(SELECT FROM applications x WHERE x.house=h.id AND x.account=a.id
         AND (x.state IN ('envoyée','précision') OR x.state='proposée' AND x.expires>now() OR x.created_at>now()-interval '7 days'))
     ORDER BY h.name,nom`,[[...recruiters.keys()]]):[]
   const apps = await rows(
     db,
-    `SELECT x.*,ac.alias,h.name,d.sheet->>'nom' candidate_name,d.sheet->>'métier' candidate_job,d.sheet->>'présentation' candidate_bio,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN player_drafts d ON d.account=x.account AND d.seeking AND x.house=ANY($2::text[]) LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (h.id=ANY($2::text[]) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
+    `SELECT x.*,ac.alias,h.name,d.sheet->>'nom' candidate_name,d.sheet->>'métier' candidate_job,d.sheet->>'présentation' candidate_bio,t.person IS NOT NULL lord,public_rp_identity(p.sheet)->>'formeAdresse' address FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account LEFT JOIN recruitment_profiles d ON d.account=x.account AND x.house=ANY($2::text[]) LEFT JOIN people p ON p.account=x.account AND p.published AND p.state='actif' AND EXISTS (SELECT 1 FROM houses ph WHERE ph.id=p.house AND ph.listed AND ph.state IN ('historique','reconnu')) LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL WHERE (h.id=ANY($2::text[]) OR (h.founder=$1 AND h.state IN ('projet','correction','soumis'))) AND x.state IN ('envoyée','précision','proposée') ORDER BY x.created_at`,
     [a.id,[...recruiters.keys()]],
   )
   const acts = await rows(

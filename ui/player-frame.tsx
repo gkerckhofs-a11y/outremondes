@@ -74,12 +74,12 @@ export function PlayerFrame({
         {footer}
       </>
     )
-  const palace=palaceContext(path,query,player.house)
-  const current = palace?'house':playerSection(path, query.get('vue'), player.house, query.get('origine'))
-  const available = destinations
+  const palace=player.house?palaceContext(path,query,player.house):undefined
+  const current = !player.house&&path==='/accueil'?'house':query.get('vue')==='sans-maison'?'off':palace?'house':playerSection(path, query.get('vue'), player.house, query.get('origine'))
+  const available = player.house?destinations:destinations.filter(d=>d.id!=='court').map(d=>d.id==='house'?{...d,href:'/accueil',label:'Rejoindre une Maison'}:d)
   const highlighted = current==='mail'?'person':current
   const mobileCount = 4
-  const navigation = !palace && !(path==='/jeu/voyages' && query.get('vue')==='liste') && sectionNavigation(current,path,query,player)
+  const navigation = !(!player.house&&current==='house') && !palace && !(path==='/jeu/voyages' && query.get('vue')==='liste') && sectionNavigation(current,path,query,player)
   const section = current==='mail'?{href:'/jeu/correspondances',label:'Correspondances'}:available.find(d=>d.id===highlighted)
   const link = (d: (typeof available)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === highlighted ? 'location' : undefined}>
@@ -93,7 +93,7 @@ export function PlayerFrame({
       <a href="/compte">Mon compte et déconnexion</a>
       <a href="/jeu?vue=guide">Tutoriel et activités</a>
       <a href="/aide">Aide et contact</a>
-      <a href="/jeu/politique?vue=hrp">Échanges entre membres</a>
+      <a href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a>{player.house&&<a href="/jeu/politique?vue=hrp">Échanges entre membres</a>}
       {player.offices.map(([href, label]) => (
         <a key={href} href={href}>
           {label}

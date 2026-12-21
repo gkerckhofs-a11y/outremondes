@@ -110,8 +110,8 @@ export function FirstSteps({ signedIn = false }: { signedIn?: boolean }) {
       <Chapter id="commencer" number="08" title="Comment commencer ?" art={extraArt.appel}>
         <ol className="first-steps-start">
           <li>Inscrivez-vous gratuitement.</li>
-          <li>Rejoignez une Maison existante ou préparez avec vos amis la fondation de la vôtre.</li>
           <li>Créez votre personnage et choisissez son métier. Si vous avez été recruté pour incarner un personnage existant, contactez d’abord son responsable de casting pour faire attribuer sa fiche à votre compte.</li>
+          <li>Validez votre personnage pour jouer Sans Maison, ou rejoignez une Maison dès le départ. Vous pouvez aussi préparer une fondation avec vos amis, avant ou après l’activation.</li>
           <li>Ouvrez Mon Nexus et envoyez votre première missive. Pour prendre la route, consultez « Ma position ». Vous pouvez parcourir l’Atlas sans quitter votre monde. Seule la confirmation du billet vous fait partir.</li>
           <li>Participez à votre première rencontre ou proposez d’en organiser une.</li>
         </ol>

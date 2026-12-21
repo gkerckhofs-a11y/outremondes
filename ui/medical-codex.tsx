@@ -1,12 +1,17 @@
+import {BookInstitutionHeading} from './book-institution'
+import {BookMediaFrame} from './book-media'
 import {RemedyArt} from './remedy-art'
 import {codex,publicCodex} from '../lib/medical-codex'
 import {Page} from './shared'
 import { ReturnReadings } from './world-supplements'
 import { notices,observations } from '../lib/medical-readings'
 function Art({name,alt}:{name:string;alt:string}){
-  return <img src={'/art/medecine/'+name+'.webp'} alt={alt} style={{width:'100%',display:'block',borderRadius:10,marginBlock:16}}/>
+  const src='/art/medecine/'+name+'.webp'
+  return <BookMediaFrame kind="fresco" href={src} label={'Voir l’illustration en grand · '+alt} action="Agrandir" width={1439}>
+    <img src={src} alt={alt} width={1439} height={810} loading="lazy" decoding="async"/>
+  </BookMediaFrame>
 }
-export function Codex({query,doctor}:{query:string;doctor:boolean}){
+export function Codex({query,doctor,signedIn=false}:{query:string;doctor:boolean;signedIn?:boolean}){
   const list=notices(query.slice(0,80))
   return <Page title="Codex médical" kicker="Guilde des Sciences · Collège impérial de médecine">
     <ReturnReadings medical/>
@@ -15,7 +20,7 @@ export function Codex({query,doctor}:{query:string;doctor:boolean}){
       <p>Le Collège rassemble les récits des escales et vérifie les relevés des médecins. En cas d’épidémie, consultez le bulletin du monde avant de voyager. Les convois de secours peuvent réunir des médecins volontaires et une escorte.</p>
       <p>{doctor?'Votre métier vous donne accès aux durées de jeu, aux remèdes et à leurs composants dans chaque notice.':'Les durées de jeu, les remèdes et leurs composants sont réservés aux personnages exerçant le métier de médecin. L’inscription au Collège ne suffit pas.'}</p>
       <Art name="college" alt="Les médecins réunis sous la verrière du Collège"/>
-      <h2>Le serment du Collège</h2>
+      <BookInstitutionHeading institution="medecine" heading="Le serment du Collège" anchor="serment" signedIn={signedIn}/>
       <blockquote>Au seuil de mon cabinet, je laisserai les querelles des Maisons. Je garderai le secret des confidences et partagerai le savoir qui peut sauver un monde.</blockquote>
       <p>Les médecins de toutes les Maisons sont invités à consigner ici les récits des voyageurs. Un signe isolé ne suffit jamais à établir un diagnostic. Les consultations sont des scènes de fiction facultatives.</p>
       <nav className="actions"><a href="#registre">Feuilleter le registre</a><a href="#officine">Pharmacopée</a><a href="/atlas?vue=mondes">Atlas</a></nav>

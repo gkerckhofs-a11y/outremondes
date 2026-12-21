@@ -4,7 +4,7 @@ import { Handouts } from './destinees'
 import { SectionTabs } from './section-tabs'
 import { notFound } from 'next/navigation'
 import { pool, rows, one, allowed, type Actor } from '../lib/db'
-import { member, memberSql, uuid } from '../lib/politics'
+import { activePlayer, member, memberSql, independentSql, uuid } from '../lib/politics'
 import { profile, skillName, guilds, chapters } from '../lib/professional'
 import { economyTest, latestCycle } from '../lib/economy-ledger'
 import { analysisAuraPrice } from '../lib/professional-salons'
@@ -110,7 +110,7 @@ async function Host({ a, v }: { a: GuestActor; v: EventView }) {
       power('accueil') && live
         ? await rows(
             db,
-            memberSql + ' AND (p.published OR p.house=$1) AND p.account<>$2 ORDER BY name',
+            memberSql + ' AND (p.published OR p.house=$1) AND p.account<>$2 UNION ALL '+independentSql+' AND p.published AND p.account<>$2 ORDER BY name',
             [a.house, e.host]
           )
         : []
@@ -379,7 +379,7 @@ async function MeetingSeal({ a, event, canRequest }: { a: Actor; event: string; 
 export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
   if (!(await economyTest(db))) notFound()
-  const m = await member(db, a.id)
+  const m = await activePlayer(db, a.id)
   if (!m) notFound()
   const p = { ...a, person: m.person, house: m.house, name: m.name },
     view = q.vue || 'accueil'
@@ -511,6 +511,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
   }
   if (!q.rencontre) {
     if (view === 'rendez-vous') return <RpAgendaPage a={a}/>
+    if (view === 'nouvelle'&&!p.house)return <Page title="Préparer une rencontre"><Panel>La préparation nécessite une Maison reconnue. <a href={meetingsHome}>Participer à une rencontre</a></Panel></Page>
     if (view === 'nouvelle')
       return (
         <Page title="Préparer une rencontre" kicker="Saison mondaine" room={rooms.saison}>
@@ -526,7 +527,7 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
       )
     const current = await rows(
       db,
-      `SELECT e.event,r.title,r.kind,r.starts_at FROM gn_events e JOIN social_receptions r ON r.id=e.event LEFT JOIN social_guests g ON g.reception=e.event AND g.guest=$1 WHERE (r.host=$1 OR g.reply='accepté') AND e.state='publié' AND e.ends_at>now() ORDER BY r.starts_at`,
+      `SELECT e.event,r.title,r.kind,r.starts_at FROM gn_events e JOIN social_receptions r ON r.id=e.event LEFT JOIN social_guests g ON g.reception=e.event AND g.guest=$1 WHERE (r.host=$1 OR g.reply IN ('accepté','invité','demande','attente')) AND e.state='publié' AND e.ends_at>now() ORDER BY r.starts_at`,
       [p.id]
     )
     return (
@@ -534,11 +535,11 @@ export async function Encounters({ a, q }: { a: Actor; q: Search }) {
         {await one(db,storyMembership,[a.id])&&<a href={cabinet}>Cabinet des Destinées</a>}
         <nav className="actions">
           <a href={meetingsHome}>Rencontres à venir</a>
-          <a href={meetingsProposal}>Proposer une rencontre</a>
+          {p.house&&<a href={meetingsProposal}>Proposer une rencontre</a>}
           <a href={season}>Saison mondaine et invitations</a>
-          <a href={fieldDesk + '?vue=nouvelle'}>Préparer un carnet de rencontre</a>
+          {p.house&&<a href={fieldDesk + '?vue=nouvelle'}>Préparer un carnet de rencontre</a>}
         </nav>
-        <Panel title="Mes rencontres confirmées">
+        <Panel title="Mes rencontres et invitations">
           {current.length ? (
             <ul>
               {current.map((r) => (

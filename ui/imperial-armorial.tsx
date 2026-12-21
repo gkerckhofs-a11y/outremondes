@@ -1,4 +1,5 @@
 import {InstitutionArmorial} from './institution-arms'
+import {BookMediaFrame} from './book-media'
 import { extraArt } from '../lib/editorial-art'
 import { catalogue, type Book } from '../lib/catalogue'
 import { armsRegister } from '../lib/figures'
@@ -36,20 +37,13 @@ export function ImperialArms({ inRegister = false }: { inRegister?: boolean }) {
 
 export function DucalPlate() {
   return (
-    <figure className="heraldic-plate">
-      <a href={armsRegister + '#maisons-ducales'}>
-        <img
-          src={art + 'armorial-ducal.webp'}
-          alt="Les six écus des Maisons ducales, réunis sur une planche"
-          width="1448"
-          height="1086"
-          loading="lazy"
-        />
-      </a>
-      <figcaption>
-        <a href={armsRegister + '#maisons-ducales'}>Reconnaître les six bannières</a>
-      </figcaption>
-    </figure>
+    <BookMediaFrame kind="plate" className="heraldic-plate" href={armsRegister + '#maisons-ducales'}
+      label="Ouvrir l’armorial des six Maisons ducales" action="Voir dans l’Armorial"
+      caption="Les six bannières ducales." width={1448}>
+      <img src={art + 'armorial-ducal.webp'}
+        alt="Les six écus des Maisons ducales, réunis sur une planche"
+        width={1448} height={1086} loading="lazy" decoding="async" />
+    </BookMediaFrame>
   )
 }
 

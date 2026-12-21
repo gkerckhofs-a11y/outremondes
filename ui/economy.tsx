@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation'
 import { houseRoom, rooms } from '../lib/court'
 import { allowed, one, pool, Refus, rows, transaction, type Actor } from '../lib/db'
 import { forecast, type CycleStep } from '../lib/economy-cycle'
-import { activeMember, authority, available, economyTest, holdings, houseAccount, latestCycle, personalAccount, storage, titledWorlds } from '../lib/economy-ledger'
+import { activeCivil, activeMember, authority, available, economyTest, holdings, houseAccount, latestCycle, personalAccount, storage, titledWorlds } from '../lib/economy-ledger'
 import { localOffers, publicDepots, reliefUsed } from '../lib/economy-orders'
 import { materials, names, profiles, projectCosts, relief, yieldLabel, type Profile, type Resource } from '../lib/economy-rules'
 import { distributionOffice } from '../lib/individual-distribution'
@@ -94,11 +94,11 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
 export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
   const db = pool()
   if (!await economyTest(db)) notFound()
-  const member = await activeMember(db, a.id)
+  const member = await (q.vue==='personnel'?activeCivil:activeMember)(db, a.id)
   if (!member) return <EmptyDesk />
   const home = member.house, personal = personalAccount(member.id), owner = houseAccount(home)
   const [distribution, letters, cycle, room] = await Promise.all([
-    distributionOffice(db, a), creditLetterDesk(db, a), latestCycle(db), houseRoom(db, home),
+    distributionOffice(db, a), creditLetterDesk(db, a), latestCycle(db), home?houseRoom(db, home):undefined,
   ])
   const mayReadLetters = Boolean(letters && (letters.isArgentier || letters.letters.length > 0))
   const mayOpenDesk = Boolean(distribution) || mayReadLetters || Boolean(await fiscalScope(db, a))

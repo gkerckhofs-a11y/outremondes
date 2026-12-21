@@ -30,7 +30,9 @@ test('Brouillon privé, mandats cumulés, refus, offre consentie, relances et ac
     const profile={nom:'Sélène Test',origine:'Ronce',présentation:'Présentation visible',histoire:'Secret absolu',ambition:'Privée',métier:job.id,complément:job.options[0],rumeur1:'A',rumeur2:'B',rumeur3:'C',cercle1:'Régie',cercle2:'Maison',cercle3:'Régie'}
     await transaction(t=>saveSheet(t,a,{...profile,revision:'1',choix:'autosave'}))
     assert.ok(!await getPerson(db,a.id))
+    await db.query("UPDATE launch_v54 SET mode='legacy'")
     await assert.rejects(transaction(t=>saveSheet(t,a,{revision:'2',choix:'soumettre'})),{code:'place'})
+    await db.query("UPDATE launch_v54 SET mode='public'")
     const html=async()=>new Response(await renderToReadableStream(await Recruiting({a:other}))).text()
     assert.doesNotMatch(await html(),/Sélène Test/)
     const offer=()=>transaction(t=>proposeSeat(t,other,{maison:opal,compte:a.id}))

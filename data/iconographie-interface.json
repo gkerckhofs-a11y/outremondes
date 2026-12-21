@@ -3,11 +3,18 @@
     "accueil": {
       "src": "/art/bibliotheque/solance.webp",
       "alt": "Une archiviste dans la salle de lecture de Solance.",
-      "caption": "La salle de lecture de Solance"
+      "caption": "La salle de lecture de Solance",
+      "width": 1280,
+      "height": 853
     },
     "monde": {
-      "src": "/art/bibliotheque/atlas.webp",
-      "alt": "Une cartographe et une sphère armillaire."
+      "src": "/art/v53/bibliotheque/livres-du-monde.webp",
+      "thumb": "/art/v53/bibliotheque/livres-du-monde-vignette.webp",
+      "alt": "Deux historiens consultent un atlas ouvert dans la grande bibliothèque impériale de Solance.",
+      "width": 1280,
+      "height": 720,
+      "thumbWidth": 420,
+      "thumbHeight": 236
     },
     "regles": {
       "src": "/art/v53/bibliotheque/regles.webp",
@@ -29,7 +36,9 @@
     },
     "archives": {
       "src": "/art/bibliotheque/lignages.webp",
-      "alt": "Registres de lignage, portraits et sceaux."
+      "alt": "Registres de lignage, portraits et sceaux.",
+      "width": 880,
+      "height": 587
     },
     "oracle": {
       "src": "/art/v53/bibliotheque/oracle.webp",
@@ -109,17 +118,27 @@
   "other": {
     "articles": {
       "src": "/art/chroniques/liora-aux-archives.webp",
-      "alt": "Une érudite dans les archives."
+      "alt": "Une érudite dans les archives.",
+      "width": 1539,
+      "height": 1022
     },
     "complaintes": {
       "src": "/art/fresques/complainte-au-port-lecture.webp",
       "alt": "Une complainte au port du ciel.",
-      "thumb": "/art/fresques/complainte-au-port-vignette.webp"
+      "thumb": "/art/fresques/complainte-au-port-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "armorial": {
       "src": "/art/fresques/hommage-sous-les-bannieres-lecture.webp",
       "alt": "Des bannières lors d’un hommage.",
-      "thumb": "/art/fresques/hommage-sous-les-bannieres-vignette.webp"
+      "thumb": "/art/fresques/hommage-sous-les-bannieres-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "metiers": {
       "src": "/art/v53/guides/livre-iii.webp",
@@ -141,25 +160,39 @@
     },
     "contact": {
       "src": "/art/chroniques/escale-du-courrier.webp",
-      "alt": "Une escale du courrier."
+      "alt": "Une escale du courrier.",
+      "width": 1539,
+      "height": 1022
     },
     "lettre": {
       "src": "/art/chroniques/carte-de-visite.webp",
-      "alt": "Un document de correspondance."
+      "alt": "Un document de correspondance.",
+      "width": 1779,
+      "height": 884
     },
     "faveur": {
       "src": "/art/fresques/conversations-a-couvert-lecture.webp",
       "alt": "Une conversation à l’écart.",
-      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp"
+      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "missive": {
       "src": "/art/chroniques/preuve-sous-sceau.webp",
-      "alt": "Un document sous sceau."
+      "alt": "Un document sous sceau.",
+      "width": 1778,
+      "height": 884
     },
     "premiersPas": {
       "src": "/art/fresques/au-seuil-du-hall-lecture.webp",
       "alt": "Des visiteurs au seuil d’un hall impérial.",
-      "thumb": "/art/fresques/au-seuil-du-hall-vignette.webp"
+      "thumb": "/art/fresques/au-seuil-du-hall-vignette.webp",
+      "width": 800,
+      "height": 533,
+      "thumbWidth": 360,
+      "thumbHeight": 240
     },
     "terrasse": {
       "src": "/art/v53/portail/terrasse-imperiale.webp",
@@ -211,49 +244,83 @@
     "monde-1": {
       "src": "/art/fresques/congres-de-solance-lecture.webp",
       "alt": "Les délégations au Congrès de Solance.",
-      "thumb": "/art/fresques/congres-de-solance-vignette.webp"
+      "thumb": "/art/fresques/congres-de-solance-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "monde-2": {
       "src": "/art/fresques/registre-des-unions-lecture.webp",
       "alt": "Le registre des alliances et des unions.",
-      "thumb": "/art/fresques/registre-des-unions-vignette.webp"
+      "thumb": "/art/fresques/registre-des-unions-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "monde-3": {
       "src": "/art/chroniques/les-trois-lampes.webp",
-      "alt": "Les trois lampes du Souffle."
+      "alt": "Les trois lampes du Souffle.",
+      "width": 1778,
+      "height": 884
     },
     "monde-4": {
       "src": "/art/fresques/adoubement-devant-le-chapitre-lecture.webp",
       "alt": "L’adoubement devant le chapitre.",
-      "thumb": "/art/fresques/adoubement-devant-le-chapitre-vignette.webp"
+      "thumb": "/art/fresques/adoubement-devant-le-chapitre-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "monde-5": {
       "src": "/art/fresques/cartes-du-ciel-lecture.webp",
       "alt": "Les cartographes du ciel.",
-      "thumb": "/art/fresques/cartes-du-ciel-vignette.webp"
+      "thumb": "/art/fresques/cartes-du-ciel-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "monde-6": {
       "src": "/art/fresques/grande-charte-des-sceaux-lecture.webp",
       "alt": "La promulgation de la Grande Charte des Sceaux.",
-      "thumb": "/art/fresques/grande-charte-des-sceaux-vignette.webp"
+      "thumb": "/art/fresques/grande-charte-des-sceaux-vignette.webp",
+      "width": 800,
+      "height": 533,
+      "thumbWidth": 360,
+      "thumbHeight": 240
     },
     "monde-7": {
       "src": "/art/chroniques/assemblee-des-metiers.webp",
-      "alt": "Une assemblée des métiers de l’Imperium."
+      "alt": "Une assemblée des métiers de l’Imperium.",
+      "width": 1539,
+      "height": 1022
     },
     "monde-8": {
       "src": "/art/fresques/conversations-a-couvert-lecture.webp",
       "alt": "Une conversation à l’écart.",
-      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp"
+      "thumb": "/art/fresques/conversations-a-couvert-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "monde-9": {
       "src": "/art/fresques/reception-diplomatique-lecture.webp",
       "alt": "Une réception diplomatique.",
-      "thumb": "/art/fresques/reception-diplomatique-vignette.webp"
+      "thumb": "/art/fresques/reception-diplomatique-vignette.webp",
+      "width": 800,
+      "height": 450,
+      "thumbWidth": 360,
+      "thumbHeight": 203
     },
     "monde-10": {
       "src": "/art/nexus/oracle.webp",
-      "alt": "Le Nexus sacré de l’Oracle."
+      "alt": "Le Nexus sacré de l’Oracle.",
+      "width": 1536,
+      "height": 1024
     },
     "regles-i": {
       "src": "/art/v53/guides/livre-i.webp",
@@ -303,12 +370,20 @@
     "regles-vi": {
       "src": "/art/fresques/chemins-de-la-chevalerie-lecture.webp",
       "alt": "Les chemins de la chevalerie.",
-      "thumb": "/art/fresques/chemins-de-la-chevalerie-vignette.webp"
+      "thumb": "/art/fresques/chemins-de-la-chevalerie-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     },
     "regles-vii": {
       "src": "/art/fresques/bal-sous-les-etoiles-lecture.webp",
       "alt": "Un bal sous les étoiles.",
-      "thumb": "/art/fresques/bal-sous-les-etoiles-vignette.webp"
+      "thumb": "/art/fresques/bal-sous-les-etoiles-vignette.webp",
+      "width": 800,
+      "height": 600,
+      "thumbWidth": 360,
+      "thumbHeight": 270
     }
   },
   "skillFallback": {

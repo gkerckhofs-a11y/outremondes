@@ -35,7 +35,7 @@ export async function openIndividualPoints(db: Db, cycle: number) {
   const dotation = wholePoints(config.parameters.dotation, 14, 1)
   const costs = prices(config.parameters)
   await db.query(`INSERT INTO individual_pa_budgets(cycle,person,dotation)
-    SELECT $1,id,$2 FROM pro_players ORDER BY id ON CONFLICT(cycle,person) DO NOTHING`, [cycle, dotation])
+    SELECT $1,id,$2 FROM civil_players ORDER BY id ON CONFLICT(cycle,person) DO NOTHING`, [cycle, dotation])
   const budgets = await rows<{ person: string; dotation: number }>(db,
     'SELECT person,dotation FROM individual_pa_budgets WHERE cycle=$1 ORDER BY person', [cycle])
   return {
@@ -47,7 +47,7 @@ export async function openIndividualPoints(db: Db, cycle: number) {
 
 async function grantPoints(db: Db, cycle: number, person: string, dotation: number) {
   await db.query(`INSERT INTO individual_pa_budgets(cycle,person,dotation)
-    SELECT $1,id,$3 FROM pro_players WHERE id=$2 ON CONFLICT(cycle,person) DO NOTHING`, [cycle, person, dotation])
+    SELECT $1,id,$3 FROM civil_players WHERE id=$2 ON CONFLICT(cycle,person) DO NOTHING`, [cycle, person, dotation])
 }
 
 export async function grantOpenActivityPoints(db: Db, person: string) {
@@ -64,7 +64,7 @@ async function usage(db: Db, cycle: number, person: string) {
 }
 
 export async function activityPoints(db: Db, cycle: number, person: string): Promise<Points | null> {
-  const profile = await one<{ dotation: number | null }>(db, `SELECT b.dotation FROM pro_players p
+  const profile = await one<{ dotation: number | null }>(db, `SELECT b.dotation FROM civil_players p
     LEFT JOIN individual_pa_budgets b ON b.person=p.id AND b.cycle=$1 WHERE p.id=$2`, [cycle, person])
   if (!profile) return null
   let dotation = profile.dotation
@@ -90,7 +90,7 @@ export async function reserveActivitySlots(db: Db, cycle: number, participants: 
   if (!config) {
     if (!previous.length || previous.length !== participants.length || previous.some(p => !p.with_pa)) {
       for(const person of participants) {
-        const owner=await one(db,'SELECT account FROM pro_players WHERE id=$1',[person])
+        const owner=await one(db,'SELECT account FROM civil_players WHERE id=$1',[person])
         requireThat(owner && await pilotPremium(db,'individuel',owner.account,cycle),'premium_individuel','Cette activité requiert le droit individuel pour ce cycle.')
       }
       return false
@@ -112,12 +112,12 @@ export async function reserveActivitySlots(db: Db, cycle: number, participants: 
 
   for(const person of people) {
     if(previous.some(p=>p.person===person)) continue
-    const owner=await one(db,'SELECT account FROM pro_players WHERE id=$1',[person])
+    const owner=await one(db,'SELECT account FROM civil_players WHERE id=$1',[person])
     requireThat(owner && await pilotPremium(db,'individuel',owner.account,cycle),'premium_individuel','Cette activité requiert le droit individuel pour ce cycle.')
   }
   const baseCost = explicitCost ?? (config ? prices(config.parameters)[kind] : 0)
   for (const person of people) {
-    requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1', [person]), 'pa_personnages',
+    requireThat(await one(db, 'SELECT 1 FROM civil_players WHERE id=$1', [person]), 'pa_personnages',
       'Le personnage doit être actif pour engager cette activité.')
     const cost = previous.some(p => p.person === person) ? 0 : baseCost
     if (config) {

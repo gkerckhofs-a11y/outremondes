@@ -1,0 +1,202 @@
+/* Library reading media: a consistent frame, natural aspect ratios and explicit destinations.
+ * Do not change the art direction or crop a heraldic or narrative original. */
+.book-media {
+  --book-media-limit: 43rem;
+  inline-size: min(100%, var(--book-media-source, 100%), var(--book-media-limit));
+  max-inline-size: 100%;
+  margin: clamp(.85rem, 2vw, 1.25rem) auto clamp(1.25rem, 2.5vw, 1.8rem);
+  min-inline-size: 0;
+}
+.book-media.book-media-portrait { --book-media-limit: 19rem; max-width: 19rem; }
+.book-media.book-media-plate { --book-media-limit: 43rem; }
+.book-media > .book-media-link {
+  display: block;
+  border: 1px solid var(--gold);
+  border-radius: .25rem;
+  overflow: hidden;
+  color: var(--wine);
+  text-decoration: none;
+  background: var(--paper);
+  box-sizing: border-box;
+}
+.book-media > .book-media-link img {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+.book-media .book-media-action {
+  display: flex;
+  justify-content: flex-end;
+  gap: .45rem;
+  align-items: center;
+  min-height: 1.8rem;
+  padding: .18rem .65rem;
+  border-top: 1px solid var(--line);
+  font: 600 .85rem/1.3 var(--sans);
+}
+.book-media-link:hover .book-media-action { text-decoration: underline; }
+.book-media-link:focus-visible, .book-banner a:focus-visible, .book-institution-heading a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.book-media-landscape > .book-media-link, .book-media-plate > .book-media-link { cursor: pointer; }
+.book-media figcaption {
+  margin: .4rem 0 0;
+  padding-inline: .2rem;
+  color: var(--slate);
+  font: italic 500 clamp(1rem, 2.8vw, 1.12rem)/1.35 var(--serif);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.book-media figcaption .fresco-rule {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: .1rem 0 0;
+  font: normal .93rem/1.35 var(--sans);
+}
+.book-media figcaption:not(:empty) .fresco-rule { display: flex; justify-content: center; }
+
+/* An institution's name and crest occupy the heading; its destinations stay
+   readable and tappable without forcing the text into a narrow column. */
+.book-institution-heading {
+  grid-template-columns: clamp(3.35rem, 8vw, 4.65rem) minmax(0, 1fr);
+  grid-template-areas: 'crest heading' 'crest links';
+  align-items: center;
+  gap: 0 .85rem;
+  margin: 1.4rem 0 .9rem;
+  padding: .35rem 0 .45rem;
+  border-bottom: 1px solid var(--line);
+}
+.book-institution-heading .book-institution-crest { grid-area: crest; width: 100%; }
+.book-institution-crest .institution-crest { object-fit: contain; }
+.book-institution-copy { display: contents; }
+.book-institution-copy h2,
+.book-institution-copy h3,
+.book .book-institution-copy h2,
+.book .book-institution-copy h3 {
+  grid-area: heading;
+  margin: 0;
+  overflow-wrap: break-word;
+  line-height: 1.08;
+}
+.book-institution-links {
+  grid-area: links;
+  min-width: 0;
+  align-items: center;
+  column-gap: .8rem;
+  row-gap: 0;
+}
+.book-institution-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-underline-offset: .15em;
+}
+.book-institution-login { padding-bottom: .3rem; }
+
+.book-banner {
+  gap: .85rem;
+  padding: .45rem 0;
+  margin: .35rem 0 .95rem;
+  border-block-end: 1px solid var(--line);
+}
+.book-banner > a { flex: 0 0 4.65rem; }
+.book-banner .emblem { width: 100%; height: auto; max-height: 5.65rem; object-fit: contain; }
+.book-banner figcaption { min-width: 0; overflow-wrap: anywhere; color: var(--slate); line-height: 1.35; }
+.book-banner figcaption a { display: inline-flex; min-height: 44px; align-items: center; }
+.library-content .imperial-arms { padding: clamp(.65rem, 2vw, 1.25rem); }
+.library-content .imperial-arms figcaption a { display: inline-flex; min-height: 44px; align-items: center; }
+
+/* The library shelf can crop a banner for a card elsewhere, but not the
+   actual book cover or the catalogue thumbnail shown to its readers. */
+.page:has(> .library-layout) > .editorial-cover .editorial-image-cover {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 19rem;
+  aspect-ratio: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.library-content .world-volumes li { min-width: 0; }
+.library-content .world-volumes li > div { min-width: 0; overflow-wrap: anywhere; }
+.library-content .world-volumes .volume-thumbnail img {
+  aspect-ratio: 3/2;
+  object-fit: contain;
+  background: var(--paper);
+  border-radius: .2rem;
+  box-sizing: border-box;
+}
+.library-content .world-volumes .volume-title,
+.library-content .world-volumes .volume-passage {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
+}
+.library-content .world-volumes .volume-passage { display: block; padding-block: .4rem; }
+
+@media (max-width: 550px) {
+  .book-media.book-media-portrait { --book-media-limit: min(14rem, 74%); max-width: 14rem; }
+  .book-media figcaption { font-size: 1rem; }
+  .book-institution-heading {
+    grid-template-columns: 3.35rem minmax(0, 1fr);
+    grid-template-areas: 'crest heading' 'links links';
+    gap: .15rem .65rem;
+  }
+  .book-institution-copy h2, .book .book-institution-copy h2 {
+    font-size: clamp(1.4rem, 6vw, 1.75rem);
+  }
+  .book-institution-copy h3, .book .book-institution-copy h3 {
+    font-size: clamp(1.25rem, 5.5vw, 1.5rem);
+  }
+  .book-institution-links { font-size: .9rem; }
+  .book-banner > a { flex-basis: 3.35rem; }
+  .book-banner .emblem { max-height: 4.2rem; }
+  .page:has(> .library-layout) > .editorial-cover .editorial-image-cover { max-height: 10rem; }
+  .library-content .world-volumes li { gap: .65rem; }
+  .library-content .volume-thumbnail { flex-basis: 5rem; }
+  .library-content .volume-title { font-size: 1.25rem; }
+  .library-content .volume-passage { font-size: .88rem; }
+}
+
+.book-media-link { scroll-margin-block: 4.5rem 6rem; }
+.book-media-fresco > .book-media-link, .book-media-portrait > .book-media-link { cursor: zoom-in; }
+.book-media-arrow {
+  position: relative;
+  inline-size: .6rem;
+  block-size: .6rem;
+  flex: none;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+.book-media-arrow::after {
+  content: '';
+  position: absolute;
+  inline-size: .75rem;
+  block-size: 1.5px;
+  background: currentColor;
+  top: -.5px;
+  right: -.5px;
+  transform-origin: right center;
+  transform: rotate(-45deg);
+}
+.confins-biography {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(.85rem, 3vw, 2rem);
+}
+.confins-biography > .confins-portrait { flex: 0 1 19rem; margin-block: 0; }
+.confins-biography-copy { flex: 1 1 20rem; min-width: 0; line-height: 1.65; }
+@media (max-width: 550px) {
+  .confins-biography { display: block; }
+  .confins-biography > .confins-portrait { margin-block: 0 1rem; }
+}

@@ -9,7 +9,7 @@ import { comptoirEnabled, comptoirPath } from '../lib/comptoirs-rules'
 import { characterHref, characterTab, personalNavigation,personalLink, type CharacterTab } from '../lib/character-routes'
 import { one, pool, rows, type Actor } from '../lib/db'
 import { lifeStatus } from '../lib/dynasty-tree'
-import { activeMember, available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
+import { activeCivil, activeMember, available, economyTest, latestCycle, personalAccount } from '../lib/economy-ledger'
 import { recognizedHouseTitle } from '../lib/recognized-ranks'
 import { rankLabel } from '../lib/identity'
 import { individualModule } from '../lib/individual-modules'
@@ -51,7 +51,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
   const [house, titles, member, pilot, published] = await Promise.all([
     one(db, 'SELECT name,image FROM houses WHERE id=$1', [p.house]),
     recordedTitles(p),
-    archived ? null : activeMember(db, a.id),
+    archived ? null : activeCivil(db, a.id),
     economyTest(db),
     p.published ? one(db, publicPeople + ' AND p.id=$1', [p.id]) : null,
   ])
@@ -92,7 +92,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       <div className="personal-name">
         <p className="eyebrow">{archived ? 'Archives du personnage' : 'Mon personnage'}</p>
         {compact ? <p className="personal-display-name">{p.sheet.nom}</p> : <h1>{p.sheet.nom}</h1>}
-        <p>{[title && titleName(title,p), house?.name, job?.name].filter(Boolean).join(' · ')}</p>
+        <p>{[title && titleName(title,p), house?.name??'Sans Maison', job?.name].filter(Boolean).join(' · ')}</p>
       </div>
       {house && <div className="personal-arms"><Emblem id={p.house} name={house.name} image={house.image}/></div>}
       {!archived && <div className="personal-indicators">

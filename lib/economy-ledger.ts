@@ -14,6 +14,9 @@ export async function activeMember(db: Db, account: string) {
     WHERE a.id=$1 AND a.verified AND NOT a.suspended AND p.state='actif' AND s.state='actif'
     AND h.state IN ('historique','reconnu')`, [account])
 }
+export async function activeCivil(db:Db,account:string) {
+  return await activeMember(db,account) ?? await one(db,"SELECT id,house,skills,'Sans Maison' name,NULL::text mode FROM independent_players WHERE account=$1",[account])
+}
 export async function authority(db: Db, a: Actor, house: string) {
   const member = await activeMember(db, a.id)
   if (member?.house !== house) return { manage: false, read: false }
@@ -22,7 +25,7 @@ export async function authority(db: Db, a: Actor, house: string) {
   return { manage, read: manage || await allowed(db, a, 'conseiller', house) }
 }
 export async function onDuty(db: Db, a: Actor, collective: boolean, trade = false) {
-  const member = await activeMember(db, a.id)
+  const member = await (collective?activeMember:activeCivil)(db, a.id)
   requireThat(member, 'personnage', 'Un personnage actif est nécessaire.')
   if (collective) {
     requireThat((await authority(db, a, member.house)).manage, 'mandat', 'Un mandat d’intendance de cette Maison est nécessaire.')

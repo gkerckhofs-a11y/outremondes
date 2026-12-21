@@ -37,13 +37,13 @@ export function sheetStatus(p:{state:string;sheet:Record<string,string>},modern:
 }
 export const houseLabel=(name:string)=>/^maison\s/i.test(name)?name:'Maison '+name
 export async function welcomeApplicant(db:Db,account:string,h:Record<string,any>,reply='',invited=false){
-  const pending=await one(db,"INSERT INTO activation_due(account) SELECT account FROM seats WHERE account=$1 AND house=$2 AND state='préparatoire' ON CONFLICT(account) DO UPDATE SET account=excluded.account RETURNING account",[account,h.id])
+  const pending=await one(db,"INSERT INTO activation_due(account) SELECT account FROM seats WHERE account=$1 AND house=$2 AND state='préparatoire' AND NOT EXISTS(SELECT FROM people p WHERE p.account=seats.account AND p.state='actif') ON CONFLICT(account) DO UPDATE SET account=excluded.account RETURNING account",[account,h.id])
   if(!invited){
     const seat=await one(db,'SELECT confirmed_at::text stamp FROM seats WHERE account=$1',[account])
     if(seat)await queueMail(db,account,'bienvenue',h.id,h.id+'/'+seat.stamp)
   }
-  await notify(db,account,(welcomeTitle+(invited?' Vous avez accepté votre invitation.':' Votre candidature a été acceptée.')+' Vous appartenez désormais à la '+houseLabel(h.name)+'. '+
-    (pending?'Complétez et validez votre fiche pour prendre pleinement part aux affaires de l’Imperium. ':'Votre personnage est déjà actif. ')+reply).trim())
+  await notify(db,account,(welcomeTitle+(invited?' Vous avez accepté votre invitation.':' Votre candidature a été acceptée.')+(['historique','reconnu'].includes(h.state)?' Vous appartenez désormais à la ':' Vous rejoignez le projet de ')+houseLabel(h.name)+'. '+
+    (pending?'Complétez et validez votre fiche pour prendre pleinement part aux affaires de l’Imperium. ':!['historique','reconnu'].includes(h.state)?'Votre personnage reste Sans Maison et actif jusqu’à la reconnaissance du projet. ':'Votre personnage est déjà actif. ')+reply).trim())
 }
 export async function claimActivation(db:Db,account:string,modern:boolean){
   const row=await one(db,`DELETE FROM activation_due d USING seats s,people p
@@ -52,8 +52,8 @@ export async function claimActivation(db:Db,account:string,modern:boolean){
   return row?(row.state==='soumis'?'/personnage':finalPath(row.sheet)):null
 }
 export async function confirmation(db:Db,account:string){
-  const row=await one(db,'SELECT state FROM people WHERE account=$1',[account])
-  if(row?.state==='actif')return 'Votre personnage est actif ! Votre Nexus est ouvert. Votre Maison peut désormais vous confier un mandat.'
+  const row=await one(db,'SELECT state,house FROM people WHERE account=$1',[account])
+  if(row?.state==='actif')return row.house?'Votre personnage est actif ! Votre Nexus est ouvert. Votre Maison peut désormais vous confier un mandat.':'Votre personnage est actif, Sans Maison ! Votre Nexus est ouvert.'
   if(row?.state==='approuvé')return 'Fiche validée. Votre personnage sera activé dès la reconnaissance de sa Maison.'
   return 'Fiche transmise à la Régie pour examen.'
 }

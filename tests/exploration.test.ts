@@ -10,6 +10,7 @@ import { one, pool, rows, transaction, type Fields } from '../lib/db'
 import { explorationAction, explorationDesk, explorationDetail } from '../lib/exploration'
 import { explorationSiteAction } from '../lib/exploration-sites'
 import { configureIndividualModule, defaultActivityCosts, type IndividualModule } from '../lib/individual-modules'
+import {available,personalAccount,post} from '../lib/economy-ledger'
 import { activityPoints } from '../lib/individual-pa'
 import { possessionTradeAction } from '../lib/possession-trade'
 import { listPossessions, possessionAction } from '../lib/possessions'
@@ -216,6 +217,40 @@ test('La vente par missive transmet le lot récolté sans livrer le nom d’un s
   assert.ok(!JSON.stringify(purchased).includes(hiddenTitle))
   assert.equal(await explorationDetail(pool(), partner, id), null)
   assert.deepEqual((await explorationDetail(pool(), explorer, id))?.finds, [{ item: null, quantity: 2 }])
+})
+
+test('Sans Maison : exploration, trouvaille et vente personnelles sans accès au site protégé',async()=>{
+  await pool().query("UPDATE launch_v54 SET mode='public'")
+  const independent=await makeFixtureActor(amber,'Explorateur sans Maison',['CARTOGRAPHIE','ANALYSE','NAVIGATION'])
+  await transaction(async db=>{
+    await db.query('DELETE FROM seats WHERE account=$1',[independent.id])
+    await db.query("UPDATE people SET house=NULL,active_at=now(),profession='EXPLORATEUR' WHERE id=$1",[independent.person])
+  })
+  const buyer=await makeFixtureActor(amber,'Acheteur indépendant')
+  await transaction(async db=>{
+    await db.query('DELETE FROM seats WHERE account=$1',[buyer.id])
+    await db.query("UPDATE people SET house=NULL,active_at=now(),published=true WHERE id=$1",[buyer.person])
+    await db.query("INSERT INTO grants(kind,beneficiary,goods,source) VALUES('personnage',$1,$2,'Base du scénario d’essai')",[buyer.person,{crédits:3}])
+    await post(db,{id:'recette-sans/'+buyer.person,cycle:1,kind:'dotation',label:'Recette',detail:{}},[{asset:'C',units:3,from:'source:recette',to:personalAccount(buyer.person)}])
+  })
+  await voyage(independent,{operation:'se-localiser',cycle,monde:'ilyne'})
+  const protectedSite=await site({protege:'oui'})
+  await assert.rejects(depart(independent,protectedSite),{code:'expédition-site'})
+  const id=randomUUID(),publicSite=await site()
+  await depart(independent,publicSite,id)
+  await decide(independent,id,1,'a')
+  await decide(independent,id,2,'a')
+  const result=await explorationDetail(pool(),independent,id)
+  assert.equal(result?.state,'terminée')
+  assert.equal(result?.finds[0].quantity,2)
+  const before=await available(pool(),personalAccount(independent.person),'C')
+  const trade=randomUUID()
+  await transaction(db=>possessionTradeAction(db,independent,{id:trade,operation:'proposer',cycle,mode:'vente',visibilite:'privée',objet:result!.finds[0].item!,destinataire:buyer.person,quantite:'2',credits:'1',message:'Vente personnelle'}))
+  await transaction(db=>possessionTradeAction(db,buyer,{id:trade,cycle,operation:'accepter'}))
+  assert.equal(await available(pool(),personalAccount(independent.person),'C'),before+1)
+  assert.equal((await listPossessions(pool(),buyer.person))[0].quantity,2)
+  assert.equal((await activityPoints(pool(),1,independent.person))?.spent,2)
+  await pool().query("UPDATE launch_v54 SET mode='legacy'")
 })
 
 test('Une expédition engagée se termine sans redébit pendant le cycle suivant, avec les départs fermés', async () => {

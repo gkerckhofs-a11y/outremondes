@@ -1,14 +1,14 @@
 import { one, rows, requireThat, type Db, type Actor } from './db'
-import { member } from './politics'
+import { activePlayer } from './politics'
 import { economyTest } from './economy-ledger'
 export type GuestActor = Actor & {
   person: string
-  house: string
+  house: string|null
   name: string
 }
 export async function activeGuest(db: Db, a: Actor): Promise<GuestActor> {
   requireThat(await economyTest(db), 'campagne', 'Cette rencontre appartient à la campagne d’essai.')
-  const m = await member(db, a.id)
+  const m = await activePlayer(db, a.id)
   requireThat(m, 'personnage', 'Un personnage actif est nécessaire.')
   return { ...a, person: m.person, house: m.house, name: m.name }
 }
@@ -36,7 +36,7 @@ export async function eventAccess(db: Db, a: GuestActor, id: string) {
   )
   const scopes = new Set<string>(powers.map((x) => x.scope))
   const admitted = host || reply === 'accepté'
-  const inHouse = e.host_house === a.house
+  const inHouse = Boolean(a.house && e.host_house === a.house)
   if (
     (e.state === 'brouillon' && !host) ||
     (!host &&
