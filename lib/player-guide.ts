@@ -21,6 +21,25 @@ export const steps=[
   ['rencontre','Préparer une rencontre','Consultez les invitations et les rendez-vous annoncés. Imaginez la première question que vous poserez à votre interlocuteur.','Voir les rencontres',meetingsHome],
 ] as const
 export const guideSteps=(pilot:boolean)=>steps.filter(([id])=>pilot||!['bourse','voyage','rencontre'].includes(id))
+// Learning stages only: none of these marks grant access or perform a game action.
+export const guideStages=[
+ {id:'premier-jour',label:'Premiers pas',steps:['identite','maison','lettre']},
+ {id:'decouverte',label:'Découvrir les possibilités',steps:['metier','bourse','atlas','famille','conseil','voyage','rencontre']},
+] as const
+export function guideJourney(pilot:boolean){
+ const allowed=guideSteps(pilot)
+ return guideStages.map(stage=>({...stage,journey:stage.steps.flatMap(id=>allowed.filter(s=>s[0]===id))}))
+}
+export function guideProgress(pilot:boolean,marks:readonly string[],first:Date|null,now=Date.now()){
+ const stages=guideJourney(pilot)
+ const journey=stages.flatMap(stage=>stage.journey)
+ const stage=stages.find(s=>s.journey.some(step=>!marks.includes(step[0])))
+ const started=journey.some(step=>marks.includes(step[0]))
+ const firstDay=!first||now-first.getTime()<24*60*60*1000
+ const finished=!stage
+ const show=!finished&&!marks.includes('pause')&&(firstDay||marks.includes('epingle')||(started&&stage?.id==='premier-jour'))
+ return {stage,finished,show,firstDay,started}
+}
 export async function guideMarks(db:Db,account:string,person:string){
  return (await rows<{mark:string}>(db,'SELECT mark FROM player_guide_marks WHERE account=$1 AND person=$2',[account,person])).map(r=>r.mark)
 }

@@ -9,6 +9,7 @@ import { listPossessions } from '../lib/possessions'
 import { civilSkills, directory, hasMandate, skillName } from '../lib/professional'
 import { Empty, Panel, Select, type Search } from './shared'
 import { JobPortrait } from './job-portrait'
+import { FormOptions } from './form-options'
 import { Act, at, Decision, Note, type Desk, type Options } from './professional-common'
 
 export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Search } & Desk) {
@@ -39,7 +40,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
         cycle?.trading && <details className="record"><summary>Passer commande</summary>
           <Act op="commander" values={{ annonce: l.id, cycle: cycle.number }} label="Proposer la commande">
             <Note name="livrable" label="Travail attendu avant la clôture" />
-            <label>Droits de publication<input required name="diffusion" maxLength={350} defaultValue="Remise privée au commanditaire" /></label>
+            <FormOptions label="Droits de publication (remise privée par défaut)"><label>Droits de publication<input required name="diffusion" maxLength={350} defaultValue="Remise privée au commanditaire" /></label></FormOptions>
             <Select name="compte" label="Payeur" items={funds} empty={null} />
             <label>Prix convenu en crédits<input type="number" min={0} max={1000000} name="prix" required defaultValue="0" /></label>
             <Select name="portee" label="Engagement du prestataire" items={price && !terms ? [['ordinaire', 'Service ordinaire']] : [
@@ -93,11 +94,11 @@ export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
           </Act>}
         {can && provider && c.state === 'signée' && <Act op="livrer" view="commandes" row={c} values={params} label="Remettre le travail">
           <Note name="preuve" label="Livrable ou preuve de remise" max={1600} />
-          {personalDelivery(c.client, c.payer) && inventoryOptions.length > 0 && <>
+          {personalDelivery(c.client, c.payer) && inventoryOptions.length > 0 && <FormOptions label="Joindre un bien d’inventaire (facultatif)">
             <Select name="objet" label="Bien à livrer (facultatif)" items={inventoryOptions} empty="Remise sans bien d’inventaire" />
             <label>Quantité<input type="number" name="quantite" min={1} max={1000000} defaultValue={1} /></label>
             <small>Le bien choisi est réservé puis transféré dans l’inventaire du commanditaire au règlement.</small>
-          </>}
+          </FormOptions>}
         </Act>}
         {can && !provider && c.state === 'livrée' && <Act op="recevoir" view="commandes" row={c} values={params} label={c.significant ? 'Confirmer la remise pour la clôture' : 'Confirmer et régler'} />}
         {can && ['proposée', 'signée', 'livrée', 'confirmée'].includes(c.state) && <details className="record"><summary>Annulation</summary><Act op="annuler-commande" view="commandes" row={c} values={params} label="Annuler et libérer les réserves" /></details>}

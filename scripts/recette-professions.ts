@@ -104,6 +104,11 @@ try {
     checked('Téléphone de 390 px · annuaire accessible depuis le terminal, filtré par compétence')
     const privateTitle = 'Élégie confidentielle des Verrières', proof = 'Manuscrit remis à la cartographe'
     await p.getByText('Passer commande', { exact: true }).click()
+    const terms=p.locator('.form-options').filter({hasText:'Droits de publication'})
+    await expect(terms).not.toHaveAttribute('open','')
+    await terms.locator('summary').click()
+    await expect(terms.getByLabel('Droits de publication')).toHaveValue('Remise privée au commanditaire')
+    await terms.locator('summary').click()
     await p.getByLabel('Travail attendu avant la clôture').fill(privateTitle)
     await p.getByLabel('Prix convenu en crédits').fill('2')
     await p.getByLabel('Engagement du prestataire').selectOption('cycle')

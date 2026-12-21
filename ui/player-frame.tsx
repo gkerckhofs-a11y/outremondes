@@ -91,6 +91,7 @@ export function PlayerFrame({
     <>
       <a href="/jeu/notifications">Notifications</a>
       <a href="/compte">Mon compte et déconnexion</a>
+      <a href="/jeu?vue=guide">Tutoriel et activités</a>
       <a href="/aide">Aide et contact</a>
       <a href="/jeu/politique?vue=hrp">Échanges entre membres</a>
       {player.offices.map(([href, label]) => (
@@ -196,7 +197,7 @@ export function PlayerFrame({
           <a href="/atlas"><Icon path={destinations[3].icon}/>Carte 3D</a>
           <a href="/atlas?vue=mondes"><Icon path="M4 5h16M4 12h16M4 19h16"/>Les mondes</a>
           {player.pilot&&<>
-            <a href="/jeu/voyages?vue=liste"><Icon path="M3 11 21 3l-8 18-2-8z M11 13 21 3"/>Voyager</a>
+            <a href={full?'/jeu/voyages?vue=atlas':'/jeu/voyages?vue=liste'}><Icon path="M3 11 21 3l-8 18-2-8z M11 13 21 3"/>Voyager</a>
             <a href="/jeu/ma-planete"><Icon path="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M2 17 22 7"/>Ma planète</a>
             <a href="/jeu/exploration"><Icon path="M2 19 9 5l4 8 3-5 6 11z"/>Expéditions</a>
           </>}
@@ -209,7 +210,7 @@ export function PlayerFrame({
           <button autoFocus>Fermer</button>
         </form>
         <nav aria-label="Autres rubriques">{available.slice(mobileCount).map((d) => link(d))}</nav>
-        <button type="button" className="home-switch" onClick={toggleHome}>{full?'Simplifier mon accueil':'Afficher mon accueil complet'}</button>
+        <button type="button" className="home-switch" onClick={toggleHome}>{full?'Afficher l’interface simplifiée':'Afficher l’interface complète'}</button>
         <h2>Compte et assistance</h2>
         <nav aria-label="Compte et assistance">{personal}</nav>
         <details className="mobile-install">

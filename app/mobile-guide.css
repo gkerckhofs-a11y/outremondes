@@ -1,0 +1,23 @@
+#activites {scroll-margin-top:5rem}
+.mentor-stage {color:#75552a;font-weight:650;margin:.4rem 0}
+.mentor-phase {margin:.55rem 0;border:1px solid #c9b797;border-radius:.35rem;padding:.3rem .6rem}
+.mentor-phase>summary,.form-options>summary {cursor:pointer;min-height:44px;padding:.65rem .15rem;font-weight:650;overflow-wrap:anywhere}
+.form-options {border:1px solid #c9b797;border-radius:.35rem;padding:.3rem .7rem;min-width:0}
+.form-options-fields {display:grid;gap:.65rem;padding:.35rem 0 .65rem}
+.form-options-fields :is(input,textarea,select) {max-width:100%;min-width:0}
+@media(max-width:900px) {
+  .mobile-compact .today-columns #precepteur :is(.mentor-directory,.mentor-extra) {display:none}
+  .mobile-compact .nexus-mentor .mentor-aside {display:none}
+  .mobile-compact .guide-shortcuts {gap:.4rem .8rem}
+  .mobile-compact .guide-shortcuts a {display:inline-flex;align-items:center;min-height:44px}
+  .mobile-compact .nexus-finder {margin:.8rem 0}
+  .mobile-compact .nexus-options {grid-template-columns:minmax(0,1fr);gap:.5rem}
+  .mobile-compact .nexus-options .panel {padding:.6rem .7rem;margin:0}
+  .mobile-compact .nexus-options .panel h2 {margin:.2rem 0}
+  .mobile-compact .mentor-row {gap:.4rem}
+  .mobile-compact .mentor-row :is(.button,button) {min-height:44px}
+  .mobile-compact .mentor-row .guide-mark {max-width:100%}
+  .mobile-compact .mentor-list {padding-left:1rem}
+  .mobile-compact .mentor-title h2 {font-size:1.55rem}
+  .mobile-compact .form-options-fields {gap:.45rem}
+}

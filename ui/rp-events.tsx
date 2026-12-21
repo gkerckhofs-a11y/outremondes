@@ -13,6 +13,7 @@ import { Tick } from './encounter-common'
 import { RpImagePicker } from './rp-image-picker'
 import { LegalAgeDialog } from './legal-age-dialog'
 import { EncounterTypePicker } from './encounter-type-picker'
+import { FormOptions } from './form-options'
 const states: Record<string,string> = {
   draft:'Brouillon', submitted:'En attente de la Régie', changes:'À compléter', rejected:'Refusée',
   published:'Approuvée', withdrawn:'Retirée',
@@ -165,9 +166,11 @@ export async function RpProposalPage({a,q}: {a:Actor;q:Search}) {
         <Select name="portee" label="Visibilité" items={[[ 'ouverte','Ouvert aux membres' ],[ 'cartons','Privé, sur invitation' ]]}
           value={fields.portee || 'cartons'} required/>
         <Select name="signature" label="Signature de l’événement" items={await signatures(db,actor)} value={fields.signature} required/>
+        <FormOptions label="Précisions facultatives (consignes, coût, capacité)" important={Boolean(fields.acces||fields.frais||fields.jauge)}>
         <Area name="acces" label="Conditions d’âge et consignes" max={600} value={fields.acces}/>
         <Input name="frais" label="Coût éventuel" max={200} value={fields.frais}/>
         <Input name="jauge" label="Capacité indicative" type="number" value={fields.jauge}/>
+        </FormOptions>
         <RpImagePicker existing={existing?.image ? '/media/'+existing.image : undefined}/>
         <Tick name="droits" label="Je dispose des droits sur l’image et de l’accord des personnes identifiables."/>
         <details className="record" open={Boolean(content.links?.length)}>

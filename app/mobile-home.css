@@ -30,7 +30,7 @@
  .mobile-compact .today-columns #precepteur h3{margin:.25rem 0;font-size:1.15rem}
  .mobile-compact .today-columns #precepteur p{margin:.25rem 0;font-size:1rem}
  .mobile-compact .today-columns #precepteur .mentor-row{gap:.25rem .75rem;font-size:.95rem;margin:.25rem 0}
- .mobile-compact #today-priorities{order:-3}
+ .mobile-compact #today-priorities{order:-5}
  .mobile-compact #today-priorities:has(.empty){order:1}
  .mobile-compact #today-return{order:-2}
  .mobile-compact #today-return>p:first-of-type,.mobile-compact #today-priorities .eyebrow{display:none}

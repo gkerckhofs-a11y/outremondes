@@ -1,5 +1,6 @@
 .mobile-house {display:none}
 @media (max-width:900px) {
+ .player-frame.mobile-compact {
   .palace-content:has(main > .mobile-house) > :is(.palace-header,.player-crumb) {display:none}
   .palace-content main.wrap.page:has(>.mobile-house) > .page-head.page-head-compact {
     position:absolute;min-height:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0
@@ -30,4 +31,5 @@
   .house-thread-link {display:inline-flex;align-items:center;min-height:44px;margin-right:.65rem}
   .mobile-house details summary {min-height:44px;display:list-item;padding:.6rem 0;cursor:pointer}
   .palace-content main:has(>.mobile-house) #guide-baron .panel {margin:0 0 .65rem}
+ }
 }

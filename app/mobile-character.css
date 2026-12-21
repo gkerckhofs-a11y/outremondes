@@ -1,5 +1,6 @@
 .character-menu,.character-back {display:none}
 @media (max-width:900px) {
+ .player-frame.mobile-compact {
   .personal-dossier:has(>.character-menu):not(:has(:target)) {
     padding-top:.45rem;
     & > .character-menu {display:block}
@@ -33,8 +34,10 @@
   .personal-tool-header .personal-header-compact:has(.character-back) {margin-bottom:.4rem}
   .personal-tool-header .personal-header-compact:has(.character-back) :is(.personal-banner,.personal-tabs) {display:none}
   .personal-dossier:has(.character-back):not(:has(.character-menu)) {padding-top:0}
+ }
 }
 @media (max-width:900px) {
+ .player-frame.mobile-compact {
   .player-content:has(.character-back) > .player-crumb[aria-label="Fil d’Ariane"] {display:none}
   .personal-dossier:has(.character-back):not(:has(.nexus-dashboard)) .personal-header {
     & .personal-tabs, & .personal-portrait, & .personal-arms, & .personal-shortcuts,
@@ -42,4 +45,5 @@
     & .personal-banner {display:block;border-radius:.35rem;padding:.45rem .7rem}
     & .personal-name h1 {margin:0;font-size:1.35rem}
   }
+ }
 }

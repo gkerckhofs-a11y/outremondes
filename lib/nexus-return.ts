@@ -12,12 +12,12 @@ export async function markNexusVisit(db:Db,account:string){
       AND e.action='nexus.visite' AND e.created_at>now()-interval '30 minutes')`,[account])
 }
 export async function nexusReturn(db:Db,account:string,person:string){
-  const summary=await one<{since:Date|null;letters:number;alerts:number;dispatches:number}>(db,`
+  const summary=await one<{since:Date|null;first:Date|null;letters:number;alerts:number;dispatches:number}>(db,`
     WITH previous AS (
-      SELECT max(created_at) AS since FROM events WHERE target=$2 AND actor=$1
-      AND action='nexus.visite' AND created_at<=now()-interval '30 minutes'
+      SELECT max(created_at) FILTER (WHERE created_at<=now()-interval '30 minutes') AS since,
+        min(created_at) AS first FROM events WHERE target=$2 AND actor=$1 AND action='nexus.visite'
     )
-    SELECT since,
+    SELECT since,first,
       (SELECT count(*)::int FROM political_messages m JOIN people p ON p.account=m.author
        WHERE m.recipient=$1 AND NOT m.hidden AND m.created_at>since) letters,
       (SELECT count(*)::int FROM notifications n WHERE n.account=$1 AND n.created_at>since

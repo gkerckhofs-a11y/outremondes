@@ -3,6 +3,7 @@
 .missive-filters a {display:flex;align-items:center;min-height:44px;padding:.35rem .7rem;border:1px solid #bca77e;border-radius:.35rem;color:#20384a;text-decoration:none}
 .missive-filters a[aria-current] {background:#21384c;color:#fff4db}
 @media (max-width:900px) {
+ .player-frame.mobile-compact {
   .player-content:has(.missive-page-marker) > .player-crumb {display:none}
   .player-content:has(.missive-page-marker) .section-navigation {margin:.45rem auto .3rem}
   .player-content:has(.missive-page-marker) .section-navigation-banner {padding:.45rem .7rem}
@@ -53,4 +54,5 @@
   #inbox-list .inbox-entry > small {font-size:.82rem;color:#625540}
   #inbox-list .form.inbox-tools {margin:0}
   #inbox-list .form.inbox-tools .button {min-height:44px;padding:.2rem .55rem;font-size:.84rem}
+ }
 }

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {migrate} from '../lib/setup'
 import {pool,transaction} from '../lib/db'
-import {guideMarks,markGuide,steps,suggestions} from '../lib/player-guide'
+import {guideMarks,markGuide,steps,suggestions,guideProgress,guideJourney} from '../lib/player-guide'
 import {professionOffices} from '../lib/profession-office'
 import {skills} from '../lib/catalogue'
 import {lessons} from '../lib/activity-lessons'
@@ -56,4 +56,23 @@ test('Le parcours reste privé et révocable. Les suggestions respectent les man
    await pool().query('UPDATE accounts SET suspended=true WHERE id=$1',[a.id])
    await assert.rejects(change('lettre'),{code:'guide'})
  } finally{await closeTestPool(pool());await cluster.stop()}
+})
+
+test('Le premier jour, les repères choisis et le mode autonome ne modifient pas les droits',()=>{
+ const now=Date.now(),recent=new Date(now-60*60*1000),old=new Date(now-2*24*60*60*1000)
+ const status=(marks:string[],first:Date|null)=>guideProgress(true,marks,first,now)
+ assert.equal(status([],null).show,true)
+ assert.equal(status([],recent).show,true)
+ assert.equal(status([],old).show,false)
+ assert.equal(status(['identite'],old).show,true)
+ assert.equal(status(['identite','maison','lettre'],recent).stage?.id,'decouverte')
+ assert.equal(status(['identite','maison','lettre'],old).show,false)
+ assert.equal(status(['identite','maison','lettre','epingle'],old).show,true)
+ assert.equal(status(['pause','epingle'],recent).show,false)
+ assert.equal(status(steps.map(s=>s[0]),recent).finished,true)
+ for(const pilot of [true,false]){
+   const ids=guideJourney(pilot).flatMap(s=>s.journey.map(step=>step[0]))
+   assert.equal(new Set(ids).size,pilot?10:7)
+   assert.equal(ids.includes('voyage'),pilot)
+ }
 })

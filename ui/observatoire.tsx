@@ -22,7 +22,9 @@ export function Observatory({ data, signedIn, voyages, duchies, travel, initialW
   const available = data.atlas.some((s) => s.bodies.length > 0)
 
   useEffect(() => {
-    if (mobileTravelDefault && window.matchMedia('(max-width: 900px)').matches) {
+    let full = false
+    try { full = localStorage.getItem('outreciel-home') === 'full' } catch {}
+    if (mobileTravelDefault && !full && window.matchMedia('(max-width: 900px)').matches) {
       const url = new URL(window.location.href)
       url.searchParams.set('vue', 'liste')
       window.location.replace(url.href)

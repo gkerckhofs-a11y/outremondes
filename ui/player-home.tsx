@@ -25,7 +25,7 @@ import { civilLocationSummary } from '../lib/civil-travel'
 import { careerFacts } from '../lib/career-context'
 import { characterHref } from '../lib/character-routes'
 import { meetingRules } from '../lib/aura-meetings'
-import { guideMarks, guidePath, guideSteps, suggestions } from '../lib/player-guide'
+import { guideMarks, guidePath, guideProgress, suggestions } from '../lib/player-guide'
 import { professionOffices } from '../lib/profession-office'
 import { Preceptor } from './preceptor'
 import { contextFor } from '../lib/guide-context'
@@ -66,15 +66,19 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   const pilot = await economyTest(db)
   if(q.vue==='guide'){
     const [facts,marks,meetings,returnVisit]=await Promise.all([careerFacts(db,a),guideMarks(db,a.id,p.person),pilot?meetingRules(db):null,nexusReturn(db,a.id,p.person)])
-    if(returnVisit.since&&!marks.includes('epingle')&&!marks.includes('pause'))marks.push('pause')
+    const progress=guideProgress(pilot,marks,returnVisit.first)
+    if(!progress.show&&!progress.finished&&!marks.includes('pause'))marks.push('pause')
     if(!facts)redirect('/accueil')
     const context=contextFor(q.origine||'')
+    const beginner=progress.stage?.id==='premier-jour'&&progress.show&&!q.origine&&!q.q
+    const mentor=<Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>
     return <Page title="Que puis-je faire ?" kicker={'Tutoriel · '+p.name} intro="Choisissez un objectif. Dépliez « Tutoriel pas à pas » pour apprendre à le réaliser ou ouvrez le titre pour rejoindre le bon écran. Les propositions tiennent compte de votre métier et de vos mandats.">
       <details className="panel"><summary>Rejoindre ou fonder une Maison</summary><p>Dès que le recruteur accepte votre candidature, votre place est confirmée. Une invitation reçue reste à accepter. Sur votre accueil, choisissez « Ouvrir ma fiche » puis « Valider mon personnage » après avoir rempli les étapes.</p><p>Pour fonder votre Maison, partez d’un compte vérifié sans place occupée. Choisissez votre Maison ducale, préparez votre identité et vos armes, réunissez vos compagnons, puis suivez la demande d’hommage et l’examen du dossier. Une pause des nouvelles fondations laisse les projets existants accessibles.</p><p>Pour signaler une difficulté à la Régie, ouvrez Mon Nexus → Faire un retour.</p></details>
-      <nav className="actions" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Tutoriel du Précepteur</a><DiscoverTabs/></nav>
+      <nav className="actions guide-shortcuts" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Tutoriel du Précepteur</a><a href="#activites">Trouver une activité</a><DiscoverTabs/></nav>
       {context&&<aside className="guide-context"><strong>{context[0]}</strong> · {context[1]}</aside>}
-      <IntentFinder startGroup={context?.[2]} items={suggestions(facts,meetings?{minimum:meetings.minimum,maximum_per_cycle:meetings.maximum_per_cycle}:null)} initial={(q.q||'').slice(0,100)}/>
-      <Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>
+      {beginner&&mentor}
+      <IntentFinder beginner={beginner} startGroup={context?.[2]} items={suggestions(facts,meetings?{minimum:meetings.minimum,maximum_per_cycle:meetings.maximum_per_cycle}:null)} initial={(q.q||'').slice(0,100)}/>
+      {!beginner&&mentor}
     </Page>
   }
   const cases=pilot?(await healthDesk(pool(),a))?.cases??[]:[]
@@ -121,8 +125,9 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     for(const c of cases.filter(c=>!c.patient&&c.live&&c.state==='actif'))
       ongoing.push({key:'soin-'+c.id,label:'Consultation · '+c.name,href:'/jeu/sante',when:c.until_at})
   }
-  const finished=guideSteps(pilot).every(([id])=>marks.includes(id))
-  const showGuide=!detention&&!finished&&!marks.includes('pause')&&(!since||marks.includes('epingle'))
+  const progress=guideProgress(pilot,marks,recap.first)
+  const finished=progress.finished
+  const showGuide=!detention&&progress.show
   const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
   const discussions=feed.threads.filter(x=>since&&x.stamp>since&&!x.topic.startsWith('imperium/')).length
   const recent=[
