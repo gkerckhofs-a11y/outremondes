@@ -88,11 +88,13 @@ export function MissiveMessageHeader({message:x,account}:{message:R;account:stri
     </LinkBtn>}
   </header>
 }
-function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>;creditCycle?:number}) {
-  return items.length ? <ol className="political-ledger">{items.map(x=><li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : 'message-'+x.id}>
+function Messages({items,view,account,attachments,creditCycle,letterBack='/jeu/correspondances?onglet=recues'}:{items:R[];view:string;account:string;attachments?:Map<string,OracleAnswer>;creditCycle?:number;letterBack?:string}) {
+  return items.length ? <ol className={'political-ledger'+(view==='lettre'?' missive-ledger':'')} id={view==='lettre'?'liste-missives':undefined}>{items.map(x=>{
+    const content=<>
+    {view==='lettre'&&<a className="missive-return" href="#liste-missives">← Retour aux missives</a>}
     {view==='lettre'?<MissiveMessageHeader message={x} account={account}/>:<small>{when(x.created_at)} · {x.sender}{x.to_name?' → '+x.to_name:''}</small>}
     <h3>{x.title}</h3>
-    {view==='lettre'&&x.recipient===account&&x.unread&&<Form action="inbox" back={'/jeu/correspondances?onglet=recues#missive-'+x.id} className="inbox-tools" values={{item:'lettre/'+x.id}}><Btn quiet choice="lire">Marquer comme lu</Btn></Form>}
+    {view==='lettre'&&x.recipient===account&&x.unread&&<Form action="inbox" back={letterBack+'#missive-'+x.id} className="inbox-tools" values={{item:'lettre/'+x.id}}><Btn quiet choice="lire">Marquer comme lu</Btn></Form>}
     <p className="political-prose">{x.body}</p>
     {attachments?.has(x.id) && <OracleVerse {...attachments.get(x.id)!}/>}
     {view === 'lettre' && x.possession_trade && !x.credit_gift && <p><a href={exchangeHref(x.possession_trade)}>Consulter la proposition jointe</a></p>}
@@ -102,26 +104,37 @@ function Messages({items,view,account,attachments,creditCycle}:{items:R[];view:s
         x.credit_gift_state==='acceptée'?'Accepté':x.credit_gift_state==='refusée'?'Refusé':x.credit_gift_state==='retirée'?'Retiré':'Expiré'}</p>
       {x.credit_gift_state==='ouverte' && creditCycle && <div className="actions">
         {x.recipient===account && <>
-          {!x.credit_gift_expired && x.credit_gift_contact && <Form action="echange-possessions" back="/jeu/correspondances?onglet=recues" values={{operation:'accepter',id:x.possession_trade,cycle:creditCycle}}><Btn>Accepter les crédits</Btn></Form>}
-          <Form action="echange-possessions" back="/jeu/correspondances?onglet=recues" values={{operation:'refuser',id:x.possession_trade,cycle:creditCycle}}><Btn quiet>Refuser les crédits</Btn></Form>
+          {!x.credit_gift_expired && x.credit_gift_contact && <Form action="echange-possessions" back={letterBack+'#missive-'+x.id} values={{operation:'accepter',id:x.possession_trade,cycle:creditCycle}}><Btn>Accepter les crédits</Btn></Form>}
+          <Form action="echange-possessions" back={letterBack+'#missive-'+x.id} values={{operation:'refuser',id:x.possession_trade,cycle:creditCycle}}><Btn quiet>Refuser les crédits</Btn></Form>
         </>}
-        {x.author===account && <Form action="echange-possessions" back="/jeu/correspondances?onglet=envoyees" values={{operation:'retirer',id:x.possession_trade,cycle:creditCycle}}><Btn quiet>Retirer le don de crédits</Btn></Form>}
+        {x.author===account && <Form action="echange-possessions" back={letterBack+'#missive-'+x.id} values={{operation:'retirer',id:x.possession_trade,cycle:creditCycle}}><Btn quiet>Retirer le don de crédits</Btn></Form>}
       </div>}
       {x.credit_gift_state==='ouverte' && !creditCycle && <small>Le don pourra être traité à la réouverture des échanges.</small>}
       <p><a href={exchangeHref(x.possession_trade)}>Voir le registre de l’échange</a></p>
     </div>}
     {view === 'lettre' && x.aura_gift && <div className="missive-received-gift">Don d’Aura · {x.aura_gift} {x.aura_gift === 1 ? 'point' : 'points'} · {x.aura_gift_state==='offered'?'en attente de réponse':x.aura_gift_state==='accepted'?'accepté':x.aura_gift_state==='refused'?'refusé':'annulé'}.
       {x.aura_gift_state==='offered' && <>
-        {x.recipient===account && <><Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'accepted'}}><Btn>Accepter le don</Btn></Form>
-          <Form action="politique" back="/jeu/correspondances?onglet=recues" values={{operation:'aura-don',document:x.id,choix:'refused'}}><Btn quiet>Refuser</Btn></Form></>}
-        {x.author===account && <Form action="politique" back="/jeu/correspondances?onglet=envoyees" values={{operation:'aura-don',document:x.id,choix:'cancelled'}}><Btn quiet>Annuler le don</Btn></Form>}
+        {x.recipient===account && <><Form action="politique" back={letterBack+'#missive-'+x.id} values={{operation:'aura-don',document:x.id,choix:'accepted'}}><Btn>Accepter le don</Btn></Form>
+          <Form action="politique" back={letterBack+'#missive-'+x.id} values={{operation:'aura-don',document:x.id,choix:'refused'}}><Btn quiet>Refuser</Btn></Form></>}
+        {x.author===account && <Form action="politique" back={letterBack+'#missive-'+x.id} values={{operation:'aura-don',document:x.id,choix:'cancelled'}}><Btn quiet>Annuler le don</Btn></Form>}
       </>}
     </div>}
     {x.author!==account&&<details><summary>Signaler ce message</summary><Form action="social" back={home} values={{operation:'signaler',id:x.id,vue:view}}>
       <Area name="motif" label="Motif du signalement à la régie" required/><Btn>Transmettre à la régie</Btn></Form>
       {x.recipient===account&&<Form action="social" back={home} values={{operation:x.masked?(x.cover_blocked?'réadmettre-correspondant':'bloquer-correspondant'):'bloquer',id:x.masked?x.id:x.author}}><Btn quiet>{x.cover_blocked?'Réadmettre ce correspondant':'Bloquer ce contact'}</Btn></Form>}</details>}
-  </li>)}</ol> : <Empty>Aucun échange dans cet espace.</Empty>
+    </>
+    return <li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : 'message-'+x.id}>
+    {view==='lettre'&&<a className="missive-preview" href={'#missive-'+x.id}>
+      <span className={'missive-preview-dot'+(x.recipient===account&&x.unread?' unread':'')} aria-hidden="true"/>
+      <span className="missive-preview-copy"><span><strong>{x.author===account?'À '+(x.to_name||'Destinataire'):x.sender||'Correspondant'}</strong><time>{when(x.created_at)}</time></span>
+        <span className="missive-preview-subject">{x.title}</span>
+        <small>{[x.recipient===account&&x.unread?'Non lue':'',x.possession_trade||x.aura_gift||attachments?.has(x.id)?'Pièce jointe':''].filter(Boolean).join(' · ')}</small>
+      </span>
+    </a>}
+    {view==='lettre'?<div className="missive-reading">{content}</div>:content}
+  </li>})}</ol> : <Empty>Aucun échange dans cet espace.</Empty>
 }
+
 const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
@@ -141,6 +154,10 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
   const tabs=[['rediger','Écrire une missive'],['recues','Reçues'],['envoyees','Envoyées'],['bloques','Contacts bloqués']]
   if (tab!=='historique' && !tabs.some(([id])=>id===tab)) notFound()
   const items = ['recues','envoyees','historique'].includes(tab) ? await rows(db,`SELECT m.*,NOT EXISTS(SELECT FROM nexus_reads WHERE account=$1 AND item='lettre/'||m.id) unread FROM (${letterMessages}) m ORDER BY m.created_at DESC`,[a.id]) : []
+  const shown=items.filter(x=>tab==='historique'||(tab==='recues'?x.recipient===a.id:x.author===a.id))
+  const unread=shown.filter(x=>x.recipient===a.id&&x.unread)
+  const onlyUnread=tab==='recues'&&q.lecture==='non-lues'
+  const letterBack=path+'?onglet='+tab
   const contacts = tab==='rediger' ? await missiveContacts(db,a,house) : []
   const current = await economyTest(db) ? await latestCycle(db) : null
   const creditCycle = current?.trading ? Number(current.number) : undefined
@@ -153,6 +170,7 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
   const blocks = tab==='bloques' ? await rows(db,"SELECT b.contact,p.sheet->>'nom' name FROM social_blocks b JOIN people p ON p.account=b.contact WHERE b.owner=$1",[a.id]) : []
   const notices = tab==='recues' ? await rows(db,'SELECT n.journey,n.chapter,n.company,n.body FROM corsair_notices n JOIN people p ON p.id=n.person WHERE p.account=$1 ORDER BY n.sent_at DESC',[a.id]) : []
   return <Page title="Correspondances" room={rooms.lettre} hideBanner>
+    <span className="missive-page-marker" hidden/>
     {tab!=='rediger' && <div className="missive-new"><LinkBtn href={path+'?onglet=rediger'}><span aria-hidden="true">✉ </span> Écrire une missive</LinkBtn></div>}
     {tab==='rediger' && <Panel title="Rédiger une missive">{q.verset ? verse ? <>
       <OracleVerse {...verse}/>
@@ -169,7 +187,7 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
       {creditOpen && <p><a href={exchangesPath}>Joindre une possession ou proposer un échange</a></p>}
     </>}</Panel>}
     {tab==='bloques' && <Panel title="Contacts bloqués">{blocks.length?blocks.map(b=><Form key={b.contact} action="social" back={path+'?onglet=bloques'} values={{operation:'débloquer',id:b.contact}}><Btn quiet>Débloquer {b.name}</Btn></Form>):<Empty>Aucun contact bloqué.</Empty>}</Panel>}
-    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}><Messages items={items.filter(x=>tab==='historique' || (tab==='recues'?x.recipient===a.id:x.author===a.id))} account={a.id} view="lettre" attachments={attachments} creditCycle={creditCycle}/></Panel>}
+    {(tab==='recues'||tab==='envoyees'||tab==='historique') && <Panel title={tab==='historique'?'Missives envoyées et reçues':tab==='recues'?'Missives reçues':'Missives envoyées'}>{tab==='recues'&&<nav className="missive-filters" aria-label="Filtrer les missives"><a href={path+'?onglet=recues'} aria-current={!onlyUnread?'page':undefined}>Toutes ({shown.length})</a><a href={path+'?onglet=recues&lecture=non-lues'} aria-current={onlyUnread?'page':undefined}>Non lues ({unread.length})</a></nav>}<Messages items={onlyUnread?unread:shown} account={a.id} view="lettre" attachments={attachments} creditCycle={creditCycle} letterBack={letterBack}/></Panel>}
     {notices.length>0 && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><strong>{n.company}</strong><p>{n.body}</p><a href="/jeu/corsaires">Retrouver les corsaires</a></article>)}</Panel>}
   </Page>
 }

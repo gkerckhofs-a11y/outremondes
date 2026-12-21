@@ -10,14 +10,17 @@ const maxCredits=2_147_483_647, maxAura=1_000_000
 export function RecipientPicker({contacts,initial}:{contacts:MissiveContact[];initial?:string}) {
   const id=useId(), [query,setQuery]=useState(''), [house,setHouse]=useState('')
   const [selected,setSelected]=useState(contacts.some(c=>c.account===initial)?initial||'':'')
+  const [editing,setEditing]=useState(!selected)
   const houses=Array.from(new Map(contacts.map(c=>[c.house,c.houseName]))).sort((a,b)=>a[1].localeCompare(b[1],'fr-BE'))
   const results=filterMissiveContacts(contacts,query,house)
   const choose=(q:string,h:string)=>{
     setQuery(q);setHouse(h)
     if(!filterMissiveContacts(contacts,q,h).some(c=>c.account===selected))setSelected('')
   }
-  return <fieldset className="missive-directory">
+  return <fieldset className="missive-directory" data-selected={selected||undefined} data-editing={editing}>
     <legend>1. Destinataire</legend>
+    {selected&&<button type="button" className="missive-recipient-toggle" onClick={()=>setEditing(v=>!v)} aria-expanded={editing}>{editing?'Fermer l’annuaire':'Modifier le destinataire'}</button>}
+    <div className="missive-recipient-options">
     <div className="missive-contact-filters">
       <label htmlFor={id+'-search'}>Rechercher un personnage
         <input id={id+'-search'} type="search" value={query} onChange={e=>choose(e.target.value,house)}
@@ -42,7 +45,7 @@ export function RecipientPicker({contacts,initial}:{contacts:MissiveContact[];in
           return <li key={c.account} className={'missive-contact'+(selected===c.account?' selected':'')}>
             <label className="missive-contact-choice" htmlFor={inputId}>
               <input id={inputId} type="radio" name="destinataire" value={c.account} checked={selected===c.account}
-                required onChange={()=>setSelected(c.account)} aria-label={'Choisir '+c.name+' · '+c.houseName}/>
+                required onChange={()=>{setSelected(c.account);setEditing(false)}} aria-label={'Choisir '+c.name+' · '+c.houseName}/>
               <span>Choisir</span>
             </label>
             {href?<a className="missive-contact-identity" href={href} target="_blank" rel="noopener noreferrer"
@@ -52,11 +55,13 @@ export function RecipientPicker({contacts,initial}:{contacts:MissiveContact[];in
         })}
       </ul>
     </div>
-    {selected && <p className="missive-selection" role="status">Destinataire sélectionné : <strong>{contacts.find(c=>c.account===selected)?.name}</strong></p>}
+
     <small>Les personnages joueurs actifs de toutes les Maisons sont joignables, même si leur fiche n’est pas publiée.</small>
     <p id={id+'-status'} className="missive-contact-status" role="status">{results.length
       ? results.length+' personnage'+(results.length===1?'':'s')+' disponible'+(results.length===1?'':'s')
       : 'Aucun personnage disponible pour cette recherche.'}</p>
+    </div>
+    {selected && <p className="missive-selection" role="status">Destinataire sélectionné : <strong>{contacts.find(c=>c.account===selected)?.name}</strong></p>}
   </fieldset>
 }
 
@@ -64,6 +69,7 @@ export function MissiveComposer({document,contacts,initial,creditsAvailable,cred
   document:string;contacts:MissiveContact[];initial?:string;creditsAvailable:number;creditsOpen:boolean;auraAvailable:number|null
 }) {
   const [credits,setCredits]=useState(''),[aura,setAura]=useState(''),[sending,setSending]=useState(false),[error,setError]=useState('')
+  const [giftEditor,setGiftEditor]=useState(false)
   const busy=useRef(false)
   const hasGift=Boolean(credits||aura)
   const cMax=Math.min(maxCredits,Math.max(0,creditsAvailable)),aMax=Math.min(maxAura,Math.max(0,auraAvailable??0))
@@ -97,7 +103,8 @@ export function MissiveComposer({document,contacts,initial,creditsAvailable,cred
       <label>Objet<input name="titre" required maxLength={140} placeholder="Objet de votre missive"/></label>
       <label>Texte de la missive<textarea name="texte" required maxLength={5000} rows={7} placeholder="Votre message…"/></label>
     </fieldset>
-    <fieldset className="missive-gifts">
+    <button type="button" className="missive-gift-toggle" aria-expanded={giftEditor||hasGift} onClick={()=>setGiftEditor(v=>!v)} hidden={hasGift}>{giftEditor||hasGift?'Fermer les dons facultatifs':'Joindre un don (facultatif)'}</button>
+    <fieldset className="missive-gifts" data-expanded={giftEditor||hasGift}>
       <legend>3. Joindre un don (facultatif)</legend>
       <div className="missive-balances" aria-label="Vos avoirs disponibles">
         <div><span>Crédits disponibles</span><strong>{format(creditsAvailable)} C</strong></div>
