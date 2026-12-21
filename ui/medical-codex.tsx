@@ -1,11 +1,15 @@
 import {BookInstitutionHeading} from './book-institution'
+import {BookMediaFrame} from './book-media'
 import {RemedyArt} from './remedy-art'
 import {codex,publicCodex} from '../lib/medical-codex'
 import {Page} from './shared'
 import { ReturnReadings } from './world-supplements'
 import { notices,observations } from '../lib/medical-readings'
 function Art({name,alt}:{name:string;alt:string}){
-  return <img src={'/art/medecine/'+name+'.webp'} alt={alt} style={{width:'100%',display:'block',borderRadius:10,marginBlock:16}}/>
+  const src='/art/medecine/'+name+'.webp'
+  return <BookMediaFrame kind="fresco" href={src} label={'Voir l’illustration en grand · '+alt} action="Agrandir" width={1439}>
+    <img src={src} alt={alt} width={1439} height={810} loading="lazy" decoding="async"/>
+  </BookMediaFrame>
 }
 export function Codex({query,doctor,signedIn=false}:{query:string;doctor:boolean;signedIn?:boolean}){
   const list=notices(query.slice(0,80))

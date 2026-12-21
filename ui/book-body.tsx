@@ -100,7 +100,7 @@ export function BookBody({
           {house && (
             <figure className="book-banner">
               <a href={'/maisons/' + house.id}>
-                <Emblem id={house.id} name={house.name} />
+                <Emblem id={house.id} name={house.name} loading="lazy" />
               </a>
               <figcaption>
                 {house.emblem} · <a href={'/maisons/' + house.id}>Maison {house.name}</a>
