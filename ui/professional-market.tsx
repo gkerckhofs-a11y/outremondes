@@ -1,8 +1,11 @@
+import { MissionBoard } from './mission-board'
+import { boardPath } from '../lib/mission-board'
 import { ordinationTrainingSkills } from '../lib/souffle-ordinations'
 import { souffleEnabled } from '../lib/souffle-offices'
 import { catalogue } from '../lib/catalogue'
 import { commissionAuraPrice } from '../lib/professional-contracts'
 import { one, pool, rows } from '../lib/db'
+import { bodies } from '../lib/institution-life'
 import { authority, personalAccount } from '../lib/economy-ledger'
 import { individualModule } from '../lib/individual-modules'
 import { listPossessions } from '../lib/possessions'
@@ -13,6 +16,7 @@ import { FormOptions } from './form-options'
 import { Act, at, Decision, Note, type Desk, type Options } from './professional-common'
 
 export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Search } & Desk) {
+  if(q.onglet==='missions')return <MissionBoard {...{p,a,cycle,q}}/>
   const db = pool(), skill = q.competence || '', type = q.type || ''
   const price = await commissionAuraPrice(db), terms = price?.terms
   const offers = await directory(db, p.id, skill, type), mine = await rows(db, 'SELECT * FROM pro_listings WHERE person=$1 ORDER BY kind,skill', [p.id])
@@ -22,7 +26,7 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
   const ordinationTraining = p.profession==='DESSERVANT' && await souffleEnabled(db)
   const candidates = p.skills.filter(id => civilSkills.some(s => s.id === id) && !mine.some(m => m.skill === id && m.kind === 'service')).map(id => [id, skillName(id)] as [string, string])
   const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
-  return <><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes qui engagent une action du cycle seront possibles dès que le barème d’Aura sera en vigueur.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
+  return <><nav className="actions" aria-label="Missions et commandes"><a className="button" href={boardPath}>Bourse impériale des missions</a><a href={at('commandes')}>Suivre mes commandes</a></nav><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes qui engagent une action du cycle seront possibles dès que le barème d’Aura sera en vigueur.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
     <input type="hidden" name="vue" value="annuaire" />
     {q.origine === 'personnage' && <input type="hidden" name="origine" value="personnage" />}
     <Select name="competence" label="Compétence" empty="Toutes les compétences" value={skill} items={civilSkills.map(s => [s.id, s.name])} />
@@ -64,9 +68,10 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
 }
 export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
   const db = pool(), price = await commissionAuraPrice(db), terms = price?.terms
-  const list = await rows(db, `SELECT c.*,pc.sheet->>'nom' customer,pp.sheet->>'nom' professional,
+  const list = await rows(db, `SELECT c.*,m.institution,pc.sheet->>'nom' customer,pp.sheet->>'nom' professional,
    d.title item_name,d.quantity item_quantity,received.id received_item
    FROM pro_contracts c JOIN people pc ON pc.id=c.client JOIN people pp ON pp.id=c.provider
+   LEFT JOIN pro_missions m ON m.id=c.mission
    LEFT JOIN pro_contract_deliveries d ON d.contract=c.id
    LEFT JOIN possessions received ON received.id=d.received_item AND received.owner=$1 AND received.status='active'
    WHERE (c.client=$1 OR c.provider=$1) AND NOT EXISTS(SELECT FROM lineage_orders lo WHERE lo.contract=c.id) ORDER BY c.cycle DESC,c.id`, [p.id])
@@ -76,10 +81,11 @@ export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
     ? (await listPossessions(db, p.id)).filter(item => item.canTransfer && item.available > 0)
       .map(item => [item.id, `${item.name} · ${item.available} disponible${item.available === 1 ? '' : 's'}`])
     : []
-  return <Panel title="Mes commandes">{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
+  return <Panel title="Mes commandes"><a href={boardPath+'&filtre=suivi'}>Mes annonces et candidatures</a>{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
     {list.map(c => {
       const provider = c.provider === p.id, can = cycle?.trading && c.cycle === cycle.number, params = { cycle: c.cycle }
-      return <article id={'commande-'+c.id} className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}</small><h3>{c.terms}</h3>
+      return <article id={'commande-'+c.id} className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}{c.mission&&" · Bourse impériale"}</small><h3>{c.terms}</h3>
+        {c.mission&&<p>{c.institution?bodies[c.institution]+' · ':''}{personalDelivery(c.client,c.payer)?'Financement personnel du commanditaire':'Paiement par la Maison du commanditaire'}</p>}
         <p>{c.customer} commande à {c.professional} · {c.price} crédit{c.price > 1 ? 's' : ''} · {c.state}.</p>
         <p>{!c.significant ? 'Service ordinaire.' : can && paPrices ? `Réserve ${paPrices.commande} PA au prestataire à la signature.` : 'Engagement professionnel du cycle de signature.'} {c.rights}.</p>
         {c.delivery && <p><b>Remise</b> · {c.delivery}</p>}{c.reason && <p>{c.reason}</p>}

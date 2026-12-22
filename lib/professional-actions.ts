@@ -1,3 +1,4 @@
+import { missionAction } from './mission-board'
 import { fencingAction,fencingStaff } from './escrime'
 import { collectiveClaimAction, expansionOfferStaff } from './collective-claims'
 import { souffleTreasuryAction } from './souffle-treasuries'
@@ -23,6 +24,7 @@ import { collectiveAction } from './collective-expeditions'
 import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   if(f.operation?.startsWith('escrime-'))return fencingAction(db,a,f)
+  if(f.operation?.startsWith('bourse-'))return missionAction(db,a,await visitor(db,a,true),f)
   const personal=['annonce','retirer-annonce','commander','signer-commande','livrer','recevoir','annuler-commande'].includes(f.operation)
   const p = await visitor(db, a, personal)
   if(!p.house&&f.operation==='annonce')requireThat(f.type==='service','maison','Seules les annonces de service sont ouvertes aux Sans Maison.')

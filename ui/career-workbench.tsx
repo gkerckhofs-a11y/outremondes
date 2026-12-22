@@ -1,3 +1,4 @@
+import { boardPath } from '../lib/mission-board'
 import { one, pool, type Actor } from '../lib/db'
 import { launchEnabled } from '../lib/feudal-v54'
 import { JobPicker } from './jobs'
@@ -55,7 +56,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
           <OfficeGuide account={a.id} job={job.id}/>
         </>}
         <p>Vos compétences : {catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p>
-        <div className="actions"><a href="/jeu/professions?vue=annuaire">Proposer mes services</a><a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div>
+        <div className="actions"><a href={boardPath}>Bourse impériale des missions</a><a href="/jeu/professions?vue=annuaire">Proposer mes services</a><a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div>
       </Panel>
     }
     return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif.</Empty></Panel>
@@ -85,6 +86,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
       {job&&office&&<OfficeGuide account={a.id} job={job.id} actions={office.primary}/>}
     </Panel>
     {office&&<Panel title="Mon espace de travail" id="bureau-metier">
+      {facts.pilot&&<p><a className="button secondary" href={boardPath+'&filtre=compatibles'}>Bourse impériale des missions</a></p>}
       {office.primary.length?<ActionCards actions={office.primary}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}
     </Panel>}
     <Panel title="Mes autres actions et dossiers" id="actions-metier">
