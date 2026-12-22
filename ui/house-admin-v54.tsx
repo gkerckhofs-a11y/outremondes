@@ -1,3 +1,4 @@
+import {houseDecisions} from '../lib/house-decisions'
 import {sheetStatus} from '../lib/activation'
 import { opening } from '../lib/prelaunch'
 import { pool, rows, one, type Actor } from '../lib/db'
@@ -84,7 +85,8 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
   const military=section==="mandats"&&leader?await commands(db,a,h.id,members.filter(p=>p.eligible).map(p=>({account:String(p.account),name:String(p.name||p.alias)}))):null
   const current=people.find(p=>p.id===q.membre)
   const mode=q.decision==='retirer'||(!role&&current&&!current.accorder.length&&current.retirer.length)?'retirer':'accorder'
-  const journal=section!=='journal'?[]:await rows(db,`SELECT action,reason,created_at FROM events WHERE target=$1 AND action LIKE 'v54.%' ORDER BY seq DESC LIMIT 60`,[h.id])
+  const onlyNominations=q.filtre==='nominations'
+  const journal=section!=='journal'?[]:await houseDecisions(db,a,h.id,onlyNominations)
   return <>{section==='recrutement'&&<Panel title="Administration seigneuriale">
     {rank&&<p><strong>{rankLabel(rank.rank)}</strong> · {rank.direct} vassaux directs · {rank.direct_counts} Comtes électeurs directs{rank.renegade?' · Renégat':''}</p>}
     <p>Le titulaire et l’administrateur gèrent l’accueil, les mandats internes et les distinctions. Seul le titulaire peut proposer un mandat avec une invitation.</p>
@@ -103,7 +105,7 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
   {section==='mandats'&&<>
     <Panel title="Nominations">
       <div id="nominations">
-        <nav className="actions" aria-label="Nominations"><a href={governmentHref}>Gouvernement</a><a href="#fonctions-service">Fonctions de service</a><a href="#finances-maison">Finances</a><a href="#dossiers-maison">Suivi et distinctions</a></nav>
+        <nav className="actions" aria-label="Nominations"><a href={governmentHref}>Gouvernement</a><a href="#fonctions-service">Fonctions de service</a><a href="#finances-maison">Finances</a><a href="#dossiers-maison">Suivi et distinctions</a><a href={administrationHref('journal')+'&filtre=nominations'}>Historique des nominations</a></nav>
         <h3>Mandats internes</h3>
         {!leader&&<p>Seul le titulaire de la Maison peut déléguer les hommages.</p>}
         <Form action="maison-v54" back={back+'#nominations'} className="nomination-desk" values={{operation:'mandat',maison:h.id}}>
@@ -145,6 +147,13 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
         <Btn quiet>Exclure de la Maison</Btn></Form></details>}
     </details>})}
   </Panel></>}
-  {section==='journal'&&<Panel title="Journal des décisions">{journal.length?journal.map((e,i)=><p key={i}>{new Date(e.created_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} · {e.action} · {e.reason}</p>):<Empty>Aucun acte V5.4.</Empty>}</Panel>}
+  {section==='journal'&&<Panel title="Journal des décisions">
+    <nav className="actions" aria-label="Filtrer le journal">
+      <a aria-current={!onlyNominations?'page':undefined} href={back}>Toutes les décisions</a>
+      <a aria-current={onlyNominations?'page':undefined} href={back+'&filtre=nominations'}>Nominations et retraits</a>
+    </nav>
+    <p>Les 60 dernières décisions visibles. Un retrait de mandat direct peut laisser des droits hérités. <a href={governmentHref}>Vérifier le gouvernement actuel</a></p>
+    {journal.length?journal.map(e=><article className="record" key={e.seq}><strong>{e.title}</strong>
+      <p>{new Date(e.date).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} · {e.issuer}</p></article>):<Empty>Aucune décision dans cette sélection.</Empty>}</Panel>}
   {section==='preferences'&&<p>Les préférences de l’annuaire et l’ouverture des candidatures restent contrôlées par les autorisations existantes.</p>}</>
 }

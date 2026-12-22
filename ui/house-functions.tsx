@@ -69,6 +69,11 @@ export async function FinanceNominations({home,members,titular,enabled,cycle}:{
       </article>
     </div>
     {!titular?<p>Seul le titulaire peut déléguer la fiscalité et la redistribution.</p>:!enabled?<p>Les opérations financières sont fermées.</p>:<>
+      {members.filter(p=>p.roles.includes('fiscalité')&&!brokers.includes(p)).map(p=>
+        <Form key={p.id} action="fiscalité" back={financeNominations} values={{operation:'mandat',person:p.id,mode:'retirer'}}>
+          <p>{p.name||p.alias} · Mandat fiscal direct conservé après changement de fonction. Son retrait ne modifie pas les droits du titre.</p>
+          <Btn quiet>Retirer le mandat fiscal</Btn>
+        </Form>)}
       {!brokers.length&&<p>Aucun autre membre actif n’exerce le métier d’Argentier.</p>}
       {brokers.map(p=>{
         const d=delegates.find(x=>x.person===p.id)

@@ -2,7 +2,7 @@ import {queueMail,alertRecruiters} from './recruitment-mail'
 import {earlyDraft,freePlayer} from './early-draft'
 import {welcomeApplicant} from './activation'
 import { opening } from './prelaunch'
-import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, localMandates } from './feudal-v54'
+import { admissionHouse, grantInvitedMandate, houseAdministrator, houseLeader, launchEnabled, localMandates } from './feudal-v54'
 import { requireNoCanonicalReservation } from './casting-reservations'
 import { catalogue } from './catalogue'
 import { activeChoice, releaseChoice, verifiedFounder } from './reservations'
@@ -436,7 +436,7 @@ export async function redeem(db: Db, a: Actor, f: Fields) {
        await houseLeader(db,{id:i.issuer,elevated:false},h.id)) {
       if(person?.state==='actif') {
         if(!i.proposed_job||person.profession===i.proposed_job)
-          await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[a.id,i.proposed_mandate,h.id])
+          await grantInvitedMandate(db,a.id,h.id,i.issuer,i.proposed_mandate)
       } else await db.query('UPDATE seats SET proposed_mandate=$2,proposed_issuer=$3 WHERE account=$1',[a.id,i.proposed_mandate,i.issuer])
     }
   }

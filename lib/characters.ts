@@ -1,6 +1,6 @@
 import {earlyDraft} from './early-draft'
 import {circles} from './activation'
-import { houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from './feudal-v54'
+import { grantInvitedMandate, launchEnabled, refreshFeudalRanks } from './feudal-v54'
 import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
@@ -65,11 +65,10 @@ export async function activate(db: Db, account: string, houseId: string, source:
   if(played)await db.query('UPDATE people SET house=$2,seeking_house=false,revision=revision+1 WHERE id=$1',[p.id,houseId])
   else await grantFoundingTestPlayer(db,account)
   if(await launchEnabled(db)) {
-    if(s.proposed_mandate && (localMandates as readonly string[]).includes(s.proposed_mandate) &&
-      s.proposed_issuer && await houseLeader(db,{id:s.proposed_issuer,elevated:false},houseId)) {
+    if(s.proposed_mandate && s.proposed_issuer) {
       const accepted=await one(db,'SELECT proposed_job FROM invitations WHERE used_by=$1 AND house=$2 AND issuer=$3 AND proposed_mandate=$4 ORDER BY expires DESC LIMIT 1',[account,houseId,s.proposed_issuer,s.proposed_mandate])
       if(accepted&&(!accepted.proposed_job||accepted.proposed_job===job?.id))
-        await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[account,s.proposed_mandate,houseId])
+        await grantInvitedMandate(db,account,houseId,s.proposed_issuer,s.proposed_mandate)
     }
     await db.query('UPDATE seats SET proposed_mandate=NULL,proposed_issuer=NULL WHERE account=$1',[account])
     await refreshFeudalRanks(db,account)

@@ -62,14 +62,18 @@ export async function boardAction(db:Db,a:Actor,f:Fields){
   }
   if(op==='fonction'){
     requireThat(manager,'mandat_absent','La direction de la Maison est requise.')
-    const target=await one(db,'SELECT id,account FROM people WHERE id::text=$1 AND house=$2',[field(f,'membre',36),home])
+    const target=await one(db,'SELECT id,account FROM people WHERE id::text=$1 AND house=$2 FOR UPDATE',[field(f,'membre',36),home])
     requireThat(target&&await one(db,activeHouseMemberSql,[target.account,home]),'membre','Choisissez un membre actif de votre Maison.')
     const duty=houseDuty(field(f,'fonction',48))
     requireThat(duty,'fonction','Choisissez une fonction de service.')
     const current=await one(db,'SELECT id,duty FROM house_board WHERE house=$1 AND assigned=$2 AND duty IS NOT NULL AND outcome IS NULL',[home,target.id])
     if(current?.duty===duty[0])return
     requireThat((current?.id??'')===(f.precedente??''),'fonction','La fonction a changé. Rechargez les nominations.')
-    if(current)await db.query("UPDATE house_board SET outcome='annulé',closed_at=now(),closed_by=$1 WHERE id=$2",[person,current.id])
+    if(current){
+      const ended=await db.query("UPDATE house_board SET outcome='annulé',closed_at=now(),closed_by=$1 WHERE id=$2 AND outcome IS NULL",[person,current.id])
+      requireThat(ended.rowCount,'fonction','La fonction a changé. Rechargez les nominations.')
+      await audit(db,a.id,'v54.fonction',home,target.id+' · '+current.duty+' · annulé')
+    }
     const content=duty[1]+' · '+duty[2]
     await db.query("INSERT INTO house_board(house,author,kind,content,assigned,duty) VALUES($1,$2,'mission',$3,$4,$5)",[home,person,content,target.id,duty[0]])
     await notify(db,target.account,'Votre Maison vous confie une fonction de service · '+content+' Consultez le Registre de la Maison.')

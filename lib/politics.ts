@@ -1,3 +1,4 @@
+import {staffHouseDecision} from './staff-house-decision'
 import {memberSql} from './representation'
 import { recordOfficialDuty } from './official-duty'
 import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
@@ -128,8 +129,8 @@ export async function politicalAction(db: Db,a: Actor,f: Fields) {
       need(f.choix!=='retirer' || scope==='conseiller','Pour une charge impériale, choisissez « Laisser vacant ».')
       if (scope==='conseiller') {
         need(who && target,'Choisissez un membre actif.')
-        if (f.choix==='retirer') await db.query("DELETE FROM mandates WHERE account=$1 AND role='conseiller' AND scope=$2",[who,target!.house])
-        else await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'conseiller',$2) ON CONFLICT DO NOTHING",[who,target!.house])
+        await staffHouseDecision(db,a,who!,target!.house,'conseiller',f.choix!=='retirer',field(f,'motif',500))
+        return '/regie/politique'
       } else {
         if (scope==='chancelier') need(!await one(db,"SELECT 1 FROM imperial_appointments WHERE office='chancelier' AND state='en fonction'"),
           'La chancellerie en exercice est attachée à un acte du registre impérial.')

@@ -1,3 +1,4 @@
+import {staffHouseDecision} from './staff-house-decision'
 import { ancestorAction, familyDecision, fictionalYear, represents } from './genealogy'
 import { emailAddress } from './auth'
 import {
@@ -411,14 +412,10 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
           'portée',
           'Portée éditoriale inconnue.',
         )
-      else
-        requireThat(
-          await one(db, `SELECT 1 FROM houses WHERE id=$1 AND state IN ('historique','reconnu')`, [
-            f.portée,
-          ]),
-          'portée',
-          'Maison inconnue.',
-        )
+      else {
+        requireThat(['accorder','retirer'].includes(f.opération),'mandat','Décision inconnue.')
+        return staffHouseDecision(db,a,f.compte,f.portée,f.rôle,f.opération==='accorder',reason)
+      }
       if (f.opération === 'retirer')
         await db.query('DELETE FROM mandates WHERE account=$1 AND role=$2 AND scope=$3', [
           f.compte,

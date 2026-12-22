@@ -88,3 +88,11 @@ export async function configureLaunch(db:Db,a:Actor,f:Fields) {
   await refreshFeudalRanks(db,a.id)
   await audit(db,a.id,'v54.campagne','campagne',current+' → '+next)
 }
+
+// Les deux parcours (fiche déjà active ou activation différée) utilisent le même journal.
+export async function grantInvitedMandate(db:Db,account:string,home:string,issuer:string,role:string){
+  if(!(localMandates as readonly string[]).includes(role)||!await houseLeader(db,{id:issuer,elevated:false},home))return
+  if(!await one(db,activeHouseMemberSql,[account,home])||await houseAdministrator(db,{id:account,elevated:false},home))return
+  const result=await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[account,role,home])
+  if(result.rowCount)await audit(db,issuer,'v54.mandat',home,account+' · '+role+' · accorder')
+}

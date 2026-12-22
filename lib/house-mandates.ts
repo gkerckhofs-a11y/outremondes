@@ -14,15 +14,17 @@ export const houseCastingMandate = 'casting-maison'
 export const inheritedHouseMandates = [...localMandates,'fiscalité','lettre-de-course',houseCastingMandate] as const
 
 // Les mandats hérités ne sont jamais enregistrés. La révocation prend effet à la prochaine lecture.
+export const founderMandatesSql = `SELECT titled.account,'administration-maison' AS role,h.id AS scope
+    FROM houses h JOIN titles t ON t.house=h.id AND t.ended_at IS NULL
+    JOIN people titled ON titled.id=t.person AND titled.house=h.id AND titled.account=h.founder
+    WHERE h.state='reconnu' AND titled.state='actif'
+      AND EXISTS(${activeHouseMemberSql.replace('$1','titled.account').replace('$2','titled.house')})`
+
 export const effectiveMandatesSql = `(
   WITH sources AS (
     SELECT account,role,scope FROM mandates
     UNION ALL
-    SELECT titled.account,'administration-maison',h.id
-    FROM houses h JOIN titles t ON t.house=h.id AND t.ended_at IS NULL
-    JOIN people titled ON titled.id=t.person AND titled.house=h.id AND titled.account=h.founder
-    WHERE h.state='reconnu' AND titled.state='actif'
-      AND EXISTS(${activeHouseMemberSql.replace('$1','titled.account').replace('$2','titled.house')})
+    ${founderMandatesSql}
   )
   SELECT account,role,scope FROM sources
   UNION

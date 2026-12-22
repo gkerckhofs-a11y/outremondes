@@ -1,3 +1,4 @@
+import {staffHouseDecision} from './staff-house-decision'
 import {changedRecruitmentSite,recruitmentSite,saveRecruitment} from './war-recruitment'
 import { randomUUID } from 'node:crypto'
 import { recordOfficialDuty } from './official-duty'
@@ -252,7 +253,5 @@ export async function appointIntendant(db: Db, a: Actor, f: Fields) {
   const person = await activeMember(db, f.personne)
   requireThat(person && ['accorder', 'retirer'].includes(f.choix), 'mandat', 'Choisissez un membre actif et une décision.')
   const reason = field(f, 'motif', 500)
-  if (f.choix === 'retirer') await db.query("DELETE FROM mandates WHERE account=$1 AND role='intendance' AND scope=$2", [f.personne, person.house])
-  else await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'intendance',$2) ON CONFLICT DO NOTHING", [f.personne, person.house])
-  await audit(db, a.id, 'économie.mandat', f.personne, person.house + ' · ' + reason)
+  await staffHouseDecision(db,a,f.personne,person.house,'intendance',f.choix==='accorder',reason)
 }

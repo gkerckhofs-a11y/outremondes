@@ -378,7 +378,8 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
                 </Form>
               </details>
               <details className="record">
-                <summary>Accorder ou révoquer un mandat</summary>
+                <summary>Mandats de Maison et d’édition</summary>
+                <p><a href="/regie/inscrits">Gérer les mandats de Maison dans les inscrits</a></p>
                 <Form action="régie" back={back} values={{ choix: 'mandat' }}>
                   <Select
                     name="compte"
@@ -389,14 +390,13 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
                   <Select
                     name="rôle"
                     label="Mandat"
-                    items={['recruter', 'hommage', 'héraut', 'éditer']}
+                    items={['éditer']}
                     required
                   />
                   <Select
                     name="portée"
-                    label="Maison ou service éditorial"
+                    label="Service éditorial"
                     items={[
-                      ...selections.map((h) => [h.id, h.name] as [string, string]),
                       'arts',
                       'sciences',
                       'archives',

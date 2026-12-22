@@ -1,7 +1,7 @@
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
-import { activeHouseMemberSql, foundingHouse, houseAdministrationMandate, localMandates } from './feudal-v54'
-import { houseCastingMandate } from './casting-reservations'
-import { member, uuid } from './politics'
+import { activeHouseMemberSql, foundingHouse, houseAdministrationMandate, localMandates, houseCastingMandate, founderMandatesSql } from './house-mandates'
+import {staffHouseDecision} from './staff-house-decision'
+import { uuid } from './politics'
 
 export const registeredAccountsPath = '/regie/inscrits'
 export const houseMandateLabels = {
@@ -19,19 +19,20 @@ type HouseMandate = (typeof managedMandates)[number]
 type Registration = {
   id: string; alias: string; email: string; verified: boolean; suspended: boolean; created_at: Date
   house: string | null; house_name: string | null; character_name: string | null
-  active_member: boolean; admin: boolean
+  active_member: boolean; founder_admin:boolean; admin: boolean
   house_roles: { role: HouseMandate; house: string; house_name: string }[]
 }
 
 export async function listRegisteredAccounts(db: Db, term: string, view: string, offset: number) {
   return rows<Registration>(db, `SELECT a.id,a.alias,a.email,a.verified,a.suspended,a.created_at,s.house,
     h.name AS house_name,p.sheet->>'nom' AS character_name,
-    coalesce(p.house=s.house AND p.state='actif' AND s.state='actif' AND h.state IN ('historique','reconnu'),false) AS active_member,
+    EXISTS(${activeHouseMemberSql.replace('$1','outer_account.id').replace('$2','outer_account.house')}) AS active_member,
+    EXISTS(SELECT FROM (${founderMandatesSql}) founders WHERE founders.account=a.id AND founders.scope=s.house) founder_admin,
     EXISTS(SELECT 1 FROM mandates m WHERE m.account=a.id AND m.role='régie' AND m.scope='') AS admin,
     coalesce((SELECT jsonb_agg(jsonb_build_object('role',m.role,'house',mh.id,'house_name',mh.name) ORDER BY mh.name,m.role)
       FROM mandates m JOIN houses mh ON mh.id=m.scope WHERE m.account=a.id AND m.role=ANY($4::text[])), '[]') AS house_roles
     FROM accounts a LEFT JOIN seats s ON s.account=a.id LEFT JOIN houses h ON h.id=s.house
-    LEFT JOIN people p ON p.account=a.id
+    LEFT JOIN people p ON p.account=a.id CROSS JOIN LATERAL (SELECT a.id,s.house) outer_account
     WHERE a.kind='player' AND (
       $2='tous' OR ($2='retires' AND a.suspended) OR
       ($2='attente' AND NOT a.suspended AND NOT a.verified) OR ($2='inscrits' AND NOT a.suspended)
@@ -71,17 +72,5 @@ export async function registeredAccountAction(db: Db, actor: Actor, form: Fields
     if(operation==='accorder-mandat') requireThat(!await one(db,'SELECT 1 FROM mandates WHERE role=$1 AND scope=$2 AND account<>$3',[role,house,account]),
       'mandat','Révoquez la désignation actuelle avant de choisir un nouvel administrateur.')
   }
-  if (operation === 'accorder-mandat') {
-    const active = role===houseAdministrationMandate || role===houseCastingMandate
-      ? await one(db,activeHouseMemberSql,[account,house])
-      : (await member(db,account))?.house===house
-    requireThat(active, 'personnage',
-      'Le compte doit être vérifié et son personnage actif dans la Maison sélectionnée.')
-    const result = await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING', [account,role,house])
-    if (!result.rowCount) return
-  } else {
-    const result = await db.query('DELETE FROM mandates WHERE account=$1 AND role=$2 AND scope=$3', [account,role,house])
-    if (!result.rowCount) return
-  }
-  await audit(db, actor.id, 'régie.inscrits.'+operation, account, [house, role, reason].filter(Boolean).join(' · '))
+  return staffHouseDecision(db,actor,account,house,role,operation==='accorder-mandat',reason)
 }

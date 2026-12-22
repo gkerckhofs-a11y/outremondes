@@ -368,9 +368,9 @@ export async function PoliticalOffice({a}:{a:Actor}) {
     <Panel title="Représentation des chambres"><ul>{seats.map(s=><li key={s.seat}>{label(s.chamber)} · {label(s.seat)} · {s.name||'vacant'}</li>)}</ul>
       <Command op="siège" back={back}><Select name="siege" label="Siège" items={seats.map(s=>[s.seat,label(s.chamber)+' · '+label(s.seat)])} required/>
         <Select name="personne" label="Titulaire" items={people} empty="Laisser vacant"/><Input name="motif" label="Acte justifiant le mandat" required/><Btn>Enregistrer le siège</Btn></Command></Panel>
-    <Panel title="Charges reconnues"><Command op="charge" back={back}><Select name="siege" label="Charge" items={['conseiller','souverain','chancelier']} required/>
+    <Panel title="Charges reconnues"><p><a href="/regie/inscrits">Nommer ou révoquer un Conseiller de Maison</a></p><Command op="charge" back={back}><Select name="siege" label="Charge" items={['souverain','chancelier']} required/>
       <Select name="personne" label="Titulaire" items={people} empty="Laisser une charge impériale vacante"/>
-      <Input name="motif" label="Référence de l’acte d’investiture ou de révocation" required/><div className="actions"><Btn>Reconnaître le mandat</Btn><Btn choice="retirer" quiet>Retirer le mandat de conseiller</Btn></div>
+      <Input name="motif" label="Référence de l’acte d’investiture ou de révocation" required/><div className="actions"><Btn>Reconnaître le mandat</Btn></div>
     </Command></Panel></Page>
 }
 

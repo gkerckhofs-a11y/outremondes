@@ -315,10 +315,6 @@ report = await transaction(async tx => {
       })    
 } catch (e) { if (e instanceof Refus) problem = e.message; else throw e }
   }
-  const members = await rows(db, `SELECT p.account,p.sheet->>'nom' name,h.name house,h.id,
-    EXISTS(SELECT FROM mandates m WHERE m.account=p.account AND role='intendance' AND scope=h.id) delegated
-    FROM people p JOIN houses h ON h.id=p.house JOIN seats s ON s.account=p.account AND s.house=h.id
-    WHERE p.state='actif' AND s.state='actif' ORDER BY h.name,name,p.id`)
   const prior = await rows(db, `SELECT number,state,starts,ends,result FROM eco_cycles ORDER BY number DESC LIMIT 10`)
   return <Page title="Régie économique" room={rooms.atlas} kicker="Campagne d’essai"><nav className="subnav"><a href="/regie">Retour à la régie</a><a href="/regie/economie-individuelle">Paramètres économiques</a><a href="/regie/guerres">Régie des guerres</a><a href="/regles/regles-iv">Livre de l’économie</a></nav>
     <p><a href="/regie/guerres#manoeuvres-fondatrices">Manœuvres fondatrices · dotations, Wargame et suivi des six duchés</a></p>
@@ -341,11 +337,7 @@ report = await transaction(async tx => {
         </details><Form action="régie-économie" back={office} values={{ operation: step, cycle: n, empreinte: report.hash }}>
           <Btn>{step === 'ouvrir' ? 'Ouvrir le cycle ' + n : 'Publier le bilan du cycle ' + n}</Btn></Form></div>}
     </Panel>
-    <Panel title="Mandats d’intendance">{members.length ? <Form action="régie-économie" back={office} values={{ operation: 'mandat' }}>
-      <Select name="personne" label="Membre et Maison" items={members.map(m => [m.account, m.name + ' · ' + m.house + (m.delegated ? ' · mandat actif' : '')])} required />
-      <Select name="choix" label="Décision" items={[['accorder', 'Accorder le mandat'], ['retirer', 'Retirer le mandat']]} required />
-      <label>Acte ou motif<input name="motif" required maxLength={500} /></label>
-      <Btn>Enregistrer le mandat</Btn></Form> : <Empty>Aucun membre actif.</Empty>}</Panel>
+    <Panel title="Mandats d’intendance"><a href="/regie/inscrits">Gérer les Intendants et vérifier leurs droits dans les inscrits</a></Panel>
     {prior.length > 0 && <Panel title="Registre des cycles"><ul className="eco-list">{prior.map(c => <li key={c.number}><span>Cycle {c.number} · {c.state}<small>Ouvert le {date(c.starts)}</small></span></li>)}</ul></Panel>}
   </Page>
 }

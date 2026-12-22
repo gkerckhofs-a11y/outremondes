@@ -1,12 +1,14 @@
 # Fonctions et permissions des Maisons
 
-Audit du 22 décembre 2026 · Outreciel · lot 1
+Audit du 22 décembre 2026 · Outreciel · lots 1 à 6
 
-Référence de départ [3f47c00, après la PR 201](https://github.com/gkerckhofs-a11y/outremondes/commit/3f47c003b4c59dfd8cc5271a061e7c2cfaf73204). Les liens relatifs renvoient au code avec les changements de ce lot. L’audit porte sur les règles applicables dans le jeu, les formulaires et les contrôles côté serveur. Les essais utilisent deux Maisons fictives. Aucun recensement des joueurs ni des sièges réellement vacants en production.
+Référence de départ [3f47c00, après la PR 201](https://github.com/gkerckhofs-a11y/outremondes/commit/3f47c003b4c59dfd8cc5271a061e7c2cfaf73204). Les liens relatifs renvoient au code avec les changements des six lots. L’audit porte sur les règles applicables dans le jeu, les formulaires et les contrôles côté serveur. Les essais utilisent deux Maisons fictives. Aucun recensement des joueurs ni des sièges réellement vacants en production.
 
 ## Comment confier des responsabilités
 
-Dans **Ma Maison → Administration → Mandats**, ouvrir le dossier d’un membre actif puis **Accorder des mandats**. Cocher les fonctions utiles, y compris dans plusieurs groupes, puis **Accorder la sélection**. Pour en retirer une partie, ouvrir **Révoquer des mandats**. Une case laissée vide ne change aucun droit. Les distinctions restent des titres honorifiques.
+Dans **Ma Maison → Administration → Gouvernement**, ouvrir la fonction souhaitée. Dans **Nominations**, choisir un membre actif, cocher une ou plusieurs fonctions et confirmer la nomination ou le retrait. Une case laissée vide ne change aucun droit. Les distinctions restent des titres honorifiques.
+
+**Fonctions de service** permet de confier une mission par membre dans le Registre. Plusieurs membres peuvent remplir la même fonction. Cette responsabilité ne donne aucun droit de signature. Pour le commandement ou la représentation diplomatique, choisir la formation ou ouvrir la lettre de créance du candidat, puis confirmer dans le bureau compétent. **Finances** distingue l’intendance, la fiscalité et les versements plafonnés.
 
 | Groupe | Mandat | Ce que la personne peut faire | Limite importante |
 |---|---|---|---|
@@ -68,7 +70,7 @@ Une profession, une distinction, une fonction de guilde ou une responsabilité d
 | Recrutement, Régie et Administration peuvent confier un mandat | La proposition d’invitation reste individuelle. L’activation recontrôle son émetteur et le métier proposé. La Régie conserve les procédures réservées. |
 | Registre, annuaire et Administration présentent les membres | Garder le registre pour la structure interne, l’annuaire pour contacter un membre et les mandats pour agir. Le registre ne recense pas toutes les délégations spécialisées. |
 
-Lors d’une exclusion, le traitement local supprime les mandats directs de la Maison et les distinctions internes, révoque les invitations inutilisées de l’émetteur, libère son éventuel siège politique de Maison et conserve le personnage et ses biens. Une redistribution est enregistrée séparément. La vérifier avant un départ ou un retour dans la même Maison, sans supposer que le retrait de l’intendance l’annule.
+Lors d’une exclusion, le titulaire doit d’abord retirer les commandements militaires en cours. L’exclusion supprime les mandats directs et distinctions internes, révoque les invitations inutilisées de l’émetteur, libère son éventuel siège politique de Maison, clôt sa fonction de service, retire sa délégation de versement et révoque ses lettres de créance encore valables pour cette Maison. Le personnage et ses biens sont conservés. Le simple retrait de l’intendance laisse les délégations spécialisées en place.
 
 Sources · [décisions de Maison](../lib/house-admin-v54.ts), [redistribution](../lib/individual-distribution.ts), [registre](../ui/house-board.tsx), [annuaire](../ui/house-palace.tsx).
 
@@ -77,7 +79,10 @@ Sources · [décisions de Maison](../lib/house-admin-v54.ts), [redistribution](.
 1. **Corrigé** — L’annuaire des membres ne reprenait que quatre mandats et affichait des identifiants internes. Il reprend les cinq mêmes fonctions que l’Administration, Héraut compris. Le registre interne reste le point de départ de l’organigramme.
 2. **Corrigé** — Les mandats directs et les distinctions étaient affichés ensemble. Les droits hérités sont expliqués à part. Les nouvelles attributions locales à un administrateur déjà couvert sont bloquées. Un ancien mandat direct peut survivre au retrait de l’administration. Le retirer explicitement si nécessaire.
 3. **Corrigé** — Une décision groupée utilise les mêmes mandats, en une transaction, avec un événement par fonction modifiée et une notification récapitulative. Le formulaire individuel antérieur reste accepté. Une sélection interdite est rejetée en entier. Aucune migration des droits existants.
-4. **À conserver pour le lot 2** — Partir du registre existant. Ne pas déduire une vacance de l’absence de mandat direct. Distinguer une charge unique, un mandat partagé, un droit hérité et une mission temporaire. Afficher les raisons d’indisponibilité des commandes spécialisées selon l’utilisateur et le cycle.
-5. **À conserver pour les lots suivants** — Réutiliser les procédures spécialisées et leurs historiques. Réconcilier les vues des droits directs de la Régie avec les droits hérités. Vérifier séparément les délégations lors des changements de fonction. Garder les instructions diplomatiques privées et les lettres de course hors de toute présentation publique.
+4. **Gouvernement** — L’organigramme renvoie aux nominations. Les mandats directs et les droits hérités sont distingués. Les procédures militaires et diplomatiques restent séparées.
+5. **Régie** — Les formulaires de Maison renvoient à Inscrits. Vérifier les mandats directs qui resteront après le retrait de l’administration. Une attribution héritée ne se retire pas individuellement.
+6. **[Journal des décisions](../lib/house-decisions.ts)** — Le filtre Nominations et retraits affiche les 60 derniers événements correspondants de la Maison. Seul le titulaire y voit les changements de commandement. Les motifs privés de Régie, les plafonds et les instructions diplomatiques ne sont pas repris. Les anciens événements sans bénéficiaire identifiable restent limités aux informations disponibles. Les noms sont ceux des fiches accessibles au moment de la consultation.
+
+[Recette des révocations et de la confidentialité](../tests/house-decisions.test.ts) · [parcours mobile](../scripts/recette-mobile-maison.ts)
 
 [Tests des sélections et permissions](../tests/house-mandates.test.ts) · [tests du registre](../tests/house-board.test.ts) · [tests de l’héritage](../tests/casting-reservations.test.ts) · [tests des mandats en Régie](../tests/registered-accounts.test.ts).

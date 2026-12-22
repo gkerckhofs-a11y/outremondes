@@ -1,3 +1,4 @@
+import {governmentHref} from '../lib/palace-routes'
 import {houseActAction} from '../lib/house-acts'
 import {openSession} from '../lib/auth'
 import {chromium,expect} from '@playwright/test'
@@ -90,6 +91,21 @@ try{
  const revoked=await enter(lord.id,390)
  await revoked.goto(base+'/jeu/ma-maison')
  await expect(revoked.locator('.mobile-house')).not.toContainText('Candidature à examiner')
+ // La décision se prend dans Nominations depuis la centralisation des mandats.
+ const card=revoked.getByRole('article',{name:'Héraut',exact:true})
+ const desk=revoked.locator('.nomination-desk')
+ for(const action of ['Nommer','Révoquer']){
+   await revoked.goto(base+governmentHref)
+   await card.getByRole('link',{name:action}).click()
+   await desk.locator('select').selectOption({label:'Esmée'})
+   await expect(desk.locator('[name=mandat-héraut]')).toBeChecked()
+   await desk.getByRole('button',{name:/Confirmer/}).click()
+   await revoked.waitForURL(/salon=mandats(?!.*fonction)/)
+   await revoked.getByRole('link',{name:'Historique des nominations'}).click()
+   const label=action==='Nommer'?'Mandat accordé':'Mandat direct retiré'
+   await expect(revoked.locator('main')).toContainText(label+' · Héraut · Esmée')
+   expect(await revoked.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+ }
  await revoked.close()
  console.log('Maison mobile : neuf espaces, candidatures, Conseil, mission et révocation vérifiés.')
 }finally{

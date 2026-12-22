@@ -34,15 +34,15 @@ export async function fiscalAction(db: Db, a: Actor, f: Fields) {
   const scope=await fiscalScope(db,a)
   if (f.operation==='mandat') {
     requireThat(scope?.lord,'mandat','Le titulaire désigne son Argentier.')
-    const p=await one(db,"SELECT account FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' AND id=$2",[scope.house,f.person])
+    const p=await one(db,"SELECT account,profession FROM people WHERE house=$1 AND id=$2 FOR UPDATE",[scope.house,f.person])
     requireThat(p && ['accorder','retirer'].includes(f.mode),'argentier','Choisissez un Argentier de votre Maison.')
     if(f.mode==='accorder'){
-      requireThat(p.account!==a.id&&await one(db,activeHouseMemberSql,[p.account,scope.house]),'argentier','Choisissez un autre Argentier actif de votre Maison.')
+      requireThat(p.profession==='BANQUIER_COURTIER'&&p.account!==a.id&&await one(db,activeHouseMemberSql,[p.account,scope.house]),'argentier','Choisissez un autre Argentier actif de votre Maison.')
       requireThat(!await allowed(db,{id:p.account,elevated:false},houseAdministrationMandate,scope.house),'mandat','Le droit fiscal est déjà couvert par l’administration.')
-      await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'fiscalité',$2) ON CONFLICT DO NOTHING",[p.account,scope.house])
+      if(!(await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'fiscalité',$2) ON CONFLICT DO NOTHING",[p.account,scope.house])).rowCount)return
     }
-    else await db.query("DELETE FROM mandates WHERE account=$1 AND role='fiscalité' AND scope=$2",[p.account,scope.house])
-    await audit(db,a.id,'fiscalité.mandat',scope.house,f.mode)
+    else if(!(await db.query("DELETE FROM mandates WHERE account=$1 AND role='fiscalité' AND scope=$2",[p.account,scope.house])).rowCount)return
+    await audit(db,a.id,'fiscalité.mandat',scope.house,p.account+' · '+f.mode)
     return
   }
   const vassal=field(f,'vassal',160), homage=integer(f.hommage,1)

@@ -4,7 +4,7 @@ import {launchEnabled} from '../lib/feudal-v54'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
 import { foundingHouse } from '../lib/feudal-v54'
-import { houseCastingMandate } from '../lib/casting-reservations'
+import {houseAdministrationMandate,houseCastingMandate,inheritedHouseMandates,mandateTitle} from '../lib/house-mandates'
 import { oracleAccess, oracleAccessNotices } from '../lib/oracle-recipe'
 import { houseMandateLabels, listRegisteredAccounts, registeredAccountsPageSize, registeredAccountsPath } from '../lib/registered-accounts'
 import { Btn, Empty, Form, Input, Page, Panel, Select, type Search } from './shared'
@@ -66,7 +66,11 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
       {matches.slice(0,registeredAccountsPageSize).map(account=>{
         const editable = reg && account.id!==a.id && !account.admin
         const oracleStatus=diagnostics?.get(account.id)
-        const available = Object.entries(houseMandateLabels).filter(([role])=>(role!==houseCastingMandate||foundingHouse(account.house??'')) && !account.house_roles.some(m=>m.house===account.house&&m.role===role))
+        const direct=account.house_roles.filter(m=>m.house===account.house)
+        const administration=account.active_member&&(account.founder_admin||direct.some(m=>m.role===houseAdministrationMandate))
+        const inherited=administration?inheritedHouseMandates.filter(r=>r!==houseCastingMandate||foundingHouse(account.house??'')):[]
+        const remaining=direct.filter(m=>m.role!==houseAdministrationMandate).map(m=>mandateTitle(m.role))
+        const available = administration?[]:Object.entries(houseMandateLabels).filter(([role])=>(role!==houseCastingMandate||foundingHouse(account.house??'')) && !account.house_roles.some(m=>m.house===account.house&&m.role===role))
         return <details className="record registered-account" key={account.id}>
           <summary>{account.alias} · {account.suspended?'Retiré':account.verified?'Adresse confirmée':'Adresse à confirmer'}</summary>
           <p>Adresse du compte <strong>{account.email}</strong> · Inscrit le {date.format(account.created_at)}</p>
@@ -81,9 +85,13 @@ export async function RegisteredAccounts({a,q}:{a:Actor;q:Search}) {
             {reservations.get(account.id)!.canonical_accepted_at?'Finaliser le rattachement de ':'Suivre l’invitation de '}{reservations.get(account.id)!.name}
           </a></p> : reg && account.verified && !account.suspended && <p><a className="button secondary" href={'/regie/casting?compte='+encodeURIComponent(account.id)+'#attribution-directe'}>Attribuer un personnage canonique</a></p>}
           <h3>Mandats de Maison</h3>
-          {!account.house_roles.length && <p>Aucun mandat de gestion.</p>}
+          {administration&&<p><strong>Administration · {account.founder_admin?'droit du titulaire fondateur':'mandat direct'}</strong><br/>Droits inclus sous réserve des conditions de chaque bureau · {inherited.map(mandateTitle).join(', ')}.</p>}
+          {!account.house_roles.length && !administration && <p>Aucun mandat direct de gestion.</p>}
           {account.house_roles.map(mandate=><details className="record" key={mandate.house+'/'+mandate.role}>
-            <summary>{houseMandateLabels[mandate.role]} · {mandate.house_name}</summary>
+            <summary>{houseMandateLabels[mandate.role]} · {mandate.house_name} · Mandat direct</summary>
+            {administration&&mandate.house===account.house&&(mandate.role!==houseAdministrationMandate||account.founder_admin
+              ?<p>Le retrait du mandat direct conserve les droits liés à {account.founder_admin?'la fondation de la Maison':'l’administration'}.</p>
+              :<p>Le retrait met fin aux droits hérités. {remaining.length?'Mandats directs conservés · '+remaining.join(', ')+'.':'Aucun autre mandat direct géré ici.'} Vérifiez séparément le titre et les délégations spécialisées.</p>)}
             {editable && <Form action="régie-inscrits" back={back} values={{compte:account.id,operation:'revoquer-mandat',maison:mandate.house,role:mandate.role}}>
               <Input name="motif" label="Motif de la révocation (facultatif)" max={1000}/><Btn quiet>Révoquer ce mandat</Btn>
             </Form>}
