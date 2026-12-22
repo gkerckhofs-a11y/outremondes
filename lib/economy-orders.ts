@@ -127,8 +127,8 @@ id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'rÃ©parer' ? 'RÃ
 export async function publicDepots(db: Db) {
   return (await publicWorlds(db)).map(w => w.id)
 }
-export async function localOffers(db: Db, cycle: number) {
-  const known = await publicDepots(db)
+export async function localOffers(db: Db, cycle: number, publicIds?:string[]) {
+  const known = publicIds ?? await publicDepots(db)
   return rows(db, `SELECT o.*,f.name FROM eco_offers o JOIN fiefs f ON f.id=o.fief WHERE o.cycle=$1
     AND o.state='ouverte' AND o.fief=ANY($2::text[]) ORDER BY o.created_at DESC,o.id`, [cycle, known])
 }

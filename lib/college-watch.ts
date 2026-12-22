@@ -56,8 +56,12 @@ export async function worldCheck(db:Db,cycle:number,person:string,worlds:string[
 export async function fleetHeld(db:Db,cycle:number,fleet:string){
  return !!await one(db,'SELECT 1 FROM college_orders WHERE cycle=$1 AND fleet=$2 AND released IS NULL AND expires>now()',[cycle,fleet])
 }
+export async function freightClosures(db:Db,cycle:number,worlds:string[]){
+ const orders=await rows(db,"SELECT world FROM college_orders WHERE cycle=$1 AND scope='totale' AND world=ANY($2::text[]) AND released IS NULL AND expires>now()",[cycle,worlds])
+ return new Set(orders.map(o=>o.world))
+}
 export async function closedFreight(db:Db,cycle:number,origin:string,destination:string){
- return !!await one(db,"SELECT 1 FROM college_orders WHERE cycle=$1 AND scope='totale' AND world IN ($2,$3) AND released IS NULL AND expires>now()",[cycle,origin,destination])
+ return (await freightClosures(db,cycle,[origin,destination])).size>0
 }
 export async function situation(db:Db,world:string){
  const row=await one(db,`SELECT count(*)::int population,count(*) FILTER(WHERE EXISTS(

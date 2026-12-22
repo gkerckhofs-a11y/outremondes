@@ -5,7 +5,12 @@ import { dockProjectBlock, orbitalCycle } from '../lib/war-orbit'
 import { cohortsEnabled } from '../lib/war-command'
 import { militaryProjectBlock } from '../lib/war-cycle'
 import {freightPlans,freightQuote} from '../lib/course-rules'
-import { freightRiskEnabled, freightList, localFreightDepots } from '../lib/economy-freight'
+import { Board,Buyer,Sale } from './galactic-market'
+import { marketHistory } from '../lib/galactic-market'
+import { freightClosures } from '../lib/college-watch'
+import { houseActsPath } from '../lib/palace-routes'
+import './galactic-market.css'
+import { freightStarts, freightRiskEnabled, freightList, localFreightDepots } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { houseRoom, rooms } from '../lib/court'
@@ -181,31 +186,56 @@ export async function Market({ a }: { a: Actor }) {
   if (!member) return <EmptyDesk />
   const cycle = await latestCycle(db), personal = personalAccount(member.id), house = houseAccount(member.house)
   const rights = await authority(db, a, member.house), known = await publicDepots(db)
-  const accounts: [string, string][] = [['personnage', 'Ma bourse']]
-  if (rights.manage) accounts.push(['maison', 'Trésor de la Maison'])
   const sellers = [{ key: 'personnage', name: 'Mes stocks personnels', wallet: personal }]
-  if (rights.manage && member.skills.includes('NEGOCE')) sellers.push({ key: 'maison', name: 'Stocks de la Maison', wallet: house })
-  const offers = cycle?.trading ? await localOffers(db, cycle.number) : []
-  const balance = await available(db, personal, 'C')
-  return <Page title="Bourse des matières" room={rooms.guildes} kicker="Commerce collectif et lots au dépôt"><EconomicNav active={market} /><CycleLine cycle={cycle} />
-    <Panel title="Offres au dépôt"><p>Chaque prix vaut pour le lot entier, remis au dépôt dès la signature. Votre bourse · {balance} C.</p>
-      {offers.length ? offers.map(o => {
-        const mine = o.seller === personal || rights.manage && o.seller === house
-        return <article key={o.id} className="article"><h3>{title(o.resource)} · {o.quantity} {countText(o.quantity, 'unité', 'unités')} · {o.price} C le lot</h3>
-          <p>Remise à {o.name} · Offre ferme valable jusqu’à la clôture du cycle. Frais et taxes · 0 C.</p>
-          <Form action="comptoir" back={market} values={{ id: o.id, cycle: o.cycle, operation: mine ? 'retirer-offre' : 'acheter', ...(mine ? { compte: o.seller === personal ? 'personnage' : 'maison' } : {}) }}>
-            {!mine && <Select label="Compte payeur" name="compte" items={accounts} value={accounts.length === 1 ? accounts[0][0] : ''} required />}
-            <Btn quiet={mine}>{mine ? 'Retirer cette offre' : 'Acheter ce lot pour ' + o.price + ' C'}</Btn></Form></article>
-      }) : <Empty>Aucune offre ferme en cours.</Empty>}<a href="/jeu/politique?vue=lettre">Négocier par missive</a></Panel>
-    {cycle?.trading && await Promise.all(sellers.map(async s => {
-      const lots = (await holdings(db, s.wallet)).filter(p => p.fief && p.available > 0 && known.includes(p.fief))
-      return <Panel key={s.key} title={s.name}>{lots.length ? lots.map(p => <details className="record" key={p.fief + p.resource}><summary>{p.name} · {title(p.resource)} · {p.available} {countText(p.available, 'disponible', 'disponibles')}</summary>
-        <Form action="comptoir" back={market} values={{ id: randomUUID(), cycle: cycle.number, operation: 'offrir', compte: s.key, fief: p.fief, matière: p.resource }}>
-          <label>Unités dans le lot<input type="number" required min={1} max={p.available} name="quantité" /></label>
-          <label>Prix du lot en crédits<input type="number" required min={1} max={2147483647} name="prix" /></label>
-          <p>Les unités proposées restent en réserve jusqu’à la vente, au retrait ou à la clôture.</p><Btn>Publier l’offre ferme</Btn></Form></details>) :
-        <Empty>Aucune matière disponible à la vente dans un dépôt public.</Empty>}</Panel>
-    }))}</Page>
+  const trade=member.skills.includes('NEGOCE')
+  if (rights.manage && trade) sellers.push({ key: 'maison', name: 'Stocks de la Maison', wallet: house })
+  const [offers,history,balance,treasury,worlds]=await Promise.all([
+    cycle?.trading ? localOffers(db,cycle.number,known) : [],marketHistory(db,known),
+    available(db,personal,'C'),rights.manage?available(db,house,'C'):null,
+    rights.manage&&cycle?.trading?localFreightDepots(db,member.house):[]
+  ])
+  const closed=worlds.length?await freightClosures(db,cycle!.number,worlds.map(w=>w.id)):new Set<string>()
+  const starts=new Set(freightStarts(worlds,closed).map(w=>w.id))
+  const lots=offers.map(o=>{
+    const mine=o.seller===personal||rights.manage&&o.seller===house
+    return {id:o.id,name:o.name,resource:o.resource,price:o.price,quantity:o.quantity,mine,
+      form:<Form action="comptoir" back={market} values={{id:o.id,cycle:o.cycle,operation:mine?'retirer-offre':'acheter'}}>
+        {mine?<><input type="hidden" name="compte" value={o.seller===personal?'personnage':'maison'}/>
+          <span>{o.seller===personal?'Stock personnel':'Stock de la Maison'}</span><Btn quiet>Retirer cette offre</Btn></>:
+          <Buyer personal={balance} treasury={treasury} cost={o.price} route={starts.has(o.fief)}/>}
+      </Form>}
+  })
+  return <Page title="Bourse des matières" room={rooms.guildes} kicker="Bourse galactique">
+    <div className="gx">
+      <div className="gx-wallet">
+        <span>Ma bourse <b>{balance} C</b></span>
+        {treasury!==null&&<span>Trésor de la Maison <b>{treasury} C</b></span>}
+        {cycle?.trading&&<nav aria-label="Raccourcis de la Bourse">
+          <a href="#offres">Voir les lots ({lots.length})</a><a href="#vendre">Mettre en vente ↓</a>
+        </nav>}
+      </div>
+      <CycleLine cycle={cycle}/>
+      <Board lots={lots} history={history} open={!!cycle?.trading}/>
+      {cycle?.trading&&<section id="vendre" className="panel"><h2>Mettre en vente</h2>
+        <p>Le lot est réservé jusqu’à la vente, au retrait ou à la clôture du cycle.</p>
+        {await Promise.all(sellers.map(async s=>{
+          const stock=(await holdings(db,s.wallet)).filter(p=>p.fief&&p.available>0&&known.includes(p.fief))
+          return <div key={s.key}><h3>{s.name}</h3>
+            {stock.length?stock.map(p=><details className="record" key={p.fief+p.resource}>
+              <summary>{p.name} · {title(p.resource)} · {p.available} {countText(p.available,'disponible','disponibles')}</summary>
+              <Form action="comptoir" back={market} values={{id:randomUUID(),cycle:cycle.number,operation:'offrir',compte:s.key,fief:p.fief,matière:p.resource}}>
+                <Sale max={Number(p.available)}/><Btn>Publier l’offre ferme</Btn>
+              </Form></details>):<p>Aucune matière disponible à la vente dans un dépôt public.</p>}
+          </div>
+        }))}
+        {trade&&!rights.manage&&<a href={houseActsPath}>Préparer une offre collective à faire signer</a>}
+        {!trade&&<p>La vente pour la Maison exige Négoce et les droits d’intendance.</p>}
+        <a href="#offres">Revenir aux offres ↑</a>
+      </section>}
+      {rights.manage&&<p><a href={freight}>Consulter les convois de ma Maison</a></p>}
+    </div>
+    <EconomicNav active={market}/>
+  </Page>
 }
 export async function EconomicOffice({ a, q }: { a: Actor; q: Search }) {
   const db = pool()
@@ -267,7 +297,7 @@ export async function Freight({ a }: { a: Actor }) {
   const shipments = rights.read ? await freightList(db, home) : []
   const worlds = rights.manage && cycle?.trading ? await localFreightDepots(db,home) : []
   const stock = rights.manage ? await holdings(db, houseAccount(home)) : []
-  const starts = worlds.filter(w => w.source && worlds.some(v => w.system_name === v.system_name && v.id !== w.id))
+  const starts = freightStarts(worlds)
   return <Page title="Les Convois" kicker={'Maison ' + member.name} room={await houseRoom(db, home)}>
     <EconomicNav active={freight} /><CycleLine cycle={cycle} />
     {rights.read ? <><Panel title="Carnet des transports">
