@@ -38,3 +38,12 @@
   .office-banner>p,.office-desk a.office-start{grid-column:1/-1}
   .office-desk a.office-start{justify-self:stretch;margin-top:0}
 }
+.office-desk .office-links{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#e8d8ba;gap:1px;border:1px solid #cdb58e;border-top:0}
+.office-links a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.6rem 1rem;min-height:46px;color:#21374e;background:#fff9ec;text-decoration:none;font-weight:600;line-height:1.28}
+.office-links a span{color:#785021;font-size:1.15em}
+.office-links a:is(:hover,:focus-visible){background:#f2e4c9;text-decoration:underline}
+.office-links a:focus-visible{outline:2px solid #194768;outline-offset:-4px}
+@media(max-width:720px){
+  .office-desk .office-links{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)}
+  .office-links a{font-size:.96rem;padding:.45rem 1.2rem;min-height:44px}
+}

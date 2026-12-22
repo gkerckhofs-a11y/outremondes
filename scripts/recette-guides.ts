@@ -55,6 +55,15 @@ try{
    expect(destination).toBeTruthy()
    if(independent)await expect(link).toHaveAttribute('href',/vue=annuaire/)
    else await expect(page.locator('#bureau-metier .career-action a[href="'+destination+'"]')).toHaveCount(0)
+   const direct=page.locator('.office-start,.office-links a')
+   const targets=await direct.evaluateAll(links=>links.map(a=>a.getAttribute('href')))
+   expect(targets.length).toBeGreaterThanOrEqual(3)
+   expect(targets.length).toBeLessThanOrEqual(4)
+   expect(new Set(targets).size).toBe(targets.length)
+   for(const href of targets){
+     expect(href).toMatch(/^\//)
+     await expect(page.locator('.career-action a[href="'+href+'"]')).toHaveCount(0)
+   }
    const source=(await art.getAttribute('src'))!
    const digest=createHash('sha256').update(await readFile('public'+source)).digest('hex')
    if(independent)expect(digest).toBe(pictures.get(job))
@@ -74,6 +83,12 @@ try{
      expect(bounds.height).toBeGreaterThanOrEqual(44)
      expect(bounds.top).toBeGreaterThan(0)
      expect(bounds.visible).toBeTruthy()
+     for(const a of await direct.all()){
+       expect(await a.evaluate(el=>{
+         const r=el.getBoundingClientRect()
+         return r.height>=44&&el.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-2))
+       }),job+' · '+width+' · '+await a.innerText()).toBeTruthy()
+     }
      expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
      if(process.env.OFFICE_SCREEN)await page.screenshot({path:join(process.env.OFFICE_SCREEN,job+(independent?'-libre':'')+width+'.png')})
    }
@@ -89,7 +104,7 @@ try{
    await inspect(job.id)
    for(const href of await guide.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href')!))){
      if(href.startsWith('#'))await expect(page.locator(href)).toHaveCount(1)
-     else if(!href.startsWith('/regles/'))await expect(page.locator('#bureau-metier .career-action a[href="'+href+'"]')).toHaveCount(1)
+     else if(!href.startsWith('/regles/'))await expect(page.locator('#bureau-metier :is(.career-action,.office-links) a[href="'+href+'"]')).toHaveCount(1)
    }
    if(index===0){
      await summary.focus()
