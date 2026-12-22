@@ -1,6 +1,7 @@
 import {badge} from '../lib/nexus-inbox'
 import {earlyDraft} from '../lib/early-draft'
 import {DraftSave} from './draft-save'
+import {admission} from '../lib/house-membership'
 import {ActivationCard,FinishSheet} from './activation'
 import {houseLabel,missingFields} from '../lib/activation'
 import { effectiveMandatesSql } from '../lib/house-mandates'
@@ -71,6 +72,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     p = await getPerson(db, a.id)
   if (p?.state === 'actif' && await member(db,a.id)) redirect('/jeu')
   const s = await seat(db, a.id)
+  const joined=await admission(db,a.id)
   const draft=!s&&!p?await earlyDraft(db,a.id):null
   const applications = await rows(
     db,
@@ -94,11 +96,10 @@ export async function Dashboard({ a }: { a: Actor }) {
       {s ? (
         <Panel title={(await one(db, 'SELECT name FROM houses WHERE id=$1', [s.house]))?.name}>
           <p>
-            {p?.state==='actif'&&!p.house?'Votre place dans le projet est confirmée. Vous restez Sans Maison et pouvez continuer à jouer jusqu’à la reconnaissance.':'Votre place est confirmée.'}
+            {p?.state==='actif'&&!p.house?'Votre place dans le projet est confirmée. Vous restez Sans Maison et pouvez continuer à jouer jusqu’à la reconnaissance.':joined?'Vous êtes membre de cette Maison.':'Votre place est confirmée.'}
           </p>
           <div className="actions">
-            <LinkBtn href="/personnage">Ouvrir ma fiche</LinkBtn>
-            <a href={'/fondation/' + s.house}>Consulter ma Maison</a>
+            {joined?<><LinkBtn href="/jeu/ma-maison">Accéder à ma Maison</LinkBtn><a href="/personnage">Ouvrir ma fiche</a></>:<><LinkBtn href="/personnage">Ouvrir ma fiche</LinkBtn><a href={'/fondation/'+s.house}>Consulter mon projet</a></>}
           </div>
           <details>
             <summary>Libérer ma place</summary>
