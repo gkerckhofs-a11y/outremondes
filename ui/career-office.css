@@ -77,3 +77,13 @@
   .office-index a{font-size:.875rem;padding-inline:.18rem}
   .office-section-title h2{font-size:1.55rem}
 }
+
+/* Les liens secondaires restent utilisables au toucher, même sur une seule ligne. */
+:is(.office-desk,.office-section) :is(a,summary){scroll-margin-block:6rem}
+:is(.office-desk,.office-section) details.record>summary{min-height:44px;padding-block:.65rem}
+.office-section :is(p>a,.career-action>a),.office-desk details.record a{
+  display:inline-flex;align-items:center;min-height:44px;max-width:100%;vertical-align:middle
+}
+:is(.office-desk details.record,.office-section) :is(a,summary):focus-visible{
+  outline:2px solid #264d69;outline-offset:2px
+}

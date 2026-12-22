@@ -1,3 +1,5 @@
+import {inspectOffice,checkOfficeLinks} from './office-review'
+import {configureIndividualModule} from '../lib/individual-modules'
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {careerTargets,professionHref} from '../lib/career-actions'
@@ -5,7 +7,7 @@ import {catalogue} from '../lib/catalogue'
 import {openSession} from '../lib/auth'
 import {chromium,expect} from '@playwright/test'
 import {startCluster,closeTestPool,freePort} from '../tests/cluster'
-import {amber,landFixture} from '../tests/campagne-terrestre'
+import {amber,landFixture,publishStep} from '../tests/campagne-terrestre'
 import {pool,transaction,one} from '../lib/db'
 import {migrate} from '../lib/setup'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -14,6 +16,8 @@ import {tmpdir} from 'node:os'
 import {spawn} from 'node:child_process'
 import {setTimeout as wait} from 'node:timers/promises'
 
+const complete=process.argv.includes('--complet'),mandated=process.argv.includes('--mandats')
+if(mandated)Object.assign(process.env,{OUTRECIEL_LIGNAGES_RECETTE:'1',OUTRECIEL_V51_SOUFFLE:'1'})
 const pg=await startCluster(),port=await freePort(),base='http://127.0.0.1:'+port
 const local=await mkdtemp(join(tmpdir(),'guides-'))
 Object.assign(process.env,{CAMPAIGN_KIND:'test',APP_URL:base,DATABASE_URL:pg.url,MAIL_MODE:'file',OUTREMONDES_LOCAL_DIR:local})
@@ -28,6 +32,12 @@ try{
   await db.query("UPDATE houses SET open=true,listed=true WHERE id=$1",[amber])
   await db.query("UPDATE launch_v54 SET mode='fondateurs'")
   await db.query("INSERT INTO events(action,target) VALUES('campagne.prelancement','oui-oui')")
+  if(mandated){
+    for(const module of ['exploration','voyages','santé','renseignement','ateliers','lettres','distribution'])
+      await transaction(t=>configureIndividualModule(t,fixture.staff,{module,actif:'oui'}))
+    await publishStep(fixture.staff,1,'ouvrir')
+    await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'intendance',$2),($1,'conseiller',$2)",[member.id,amber])
+  }
   server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)],{stdio:'inherit'})
   for(let n=0;n<40;n++){
     if(await fetch(base+'/inscription').catch(()=>null))break
@@ -48,6 +58,7 @@ try{
  const summary=page.getByText('Le Guide de votre métier',{exact:true})
  const guide=summary.locator('..')
  const pictures=new Map<string,string>()
+ let minContrast=Infinity,views=0,links=0
  const inspect=async(job:string,independent=false)=>{
    const menu=page.getByRole('navigation',{name:'Dans cette rubrique du personnage'})
    await expect(menu.locator('a')).toHaveCount(independent?3:5)
@@ -84,9 +95,12 @@ try{
      expect([...pictures.values()]).not.toContain(digest)
      pictures.set(job,digest)
    }
-   for(const width of [360,1440]){
+   if(complete)links+=await checkOfficeLinks(page,base,mandated)
+   for(const width of complete?[320,360,768,1024,1440]:[360,1440]){
      await page.setViewportSize({width,height:844})
      await page.evaluate(async()=>{window.scrollTo(0,0);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+     minContrast=Math.min(minContrast,await inspectOffice(page))
+     views++
      const bounds=await page.locator('.office-start').evaluate(el=>{
        const b=el.getBoundingClientRect()
        return {top:b.top,bottom:b.bottom,height:b.height,visible:el.contains(document.elementFromPoint(b.left+b.width/2,b.bottom-3)),overflow:document.documentElement.scrollWidth-innerWidth}
@@ -179,19 +193,22 @@ try{
  }
  await page.setViewportSize({width:360,height:844})
  await checkTools([...Object.values(careerTargets),professionHref('expeditions'),professionHref('arts')])
- await db.query('DELETE FROM seats WHERE account=$1',[member.id])
- await db.query('UPDATE people SET house=NULL WHERE id=$1',[member.person])
- await page.setViewportSize({width:360,height:844})
- for(const job of catalogue.jobs){
-   await db.query('UPDATE people SET profession=$1,skills=$2 WHERE id=$3',[job.id,job.initial,member.person])
-   await page.goto(url)
-   await expect(guide.getByText('Vos premiers pas sans Maison')).toBeVisible()
-   await inspect(job.id,true)
-   await expect(guide.locator('a[href*="vue=parcours"]')).toHaveCount(0)
-   await expect(guide.locator('ol > li')).toHaveCount(3)
+ if(!mandated){
+   await db.query('DELETE FROM seats WHERE account=$1',[member.id])
+   await db.query('UPDATE people SET house=NULL WHERE id=$1',[member.person])
+   await page.setViewportSize({width:360,height:844})
+   for(const job of catalogue.jobs){
+     await db.query('UPDATE people SET profession=$1,skills=$2 WHERE id=$3',[job.id,job.initial,member.person])
+     await page.goto(url)
+     await expect(guide.getByText('Vos premiers pas sans Maison')).toBeVisible()
+     await inspect(job.id,true)
+     await expect(guide.locator('a[href*="vue=parcours"]')).toHaveCount(0)
+     await expect(guide.locator('ol > li')).toHaveCount(3)
+   }
+   await checkTools([careerTargets.services,careerTargets.orders])
+   console.log('Sans Maison OK')
  }
- await checkTools([careerTargets.services,careerTargets.orders])
- console.log('Sans Maison OK')
+ console.log({views,links,minContrast,mandated})
 }finally{
   await browser?.close()
   server?.kill()
