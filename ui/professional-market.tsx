@@ -21,6 +21,9 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
   if (p.house && (await authority(db, a, p.house)).manage) funds.push(['maison', 'Trésorerie de ma Maison'])
   const ordinationTraining = p.profession==='DESSERVANT' && await souffleEnabled(db)
   const candidates = p.skills.filter(id => civilSkills.some(s => s.id === id) && !mine.some(m => m.skill === id && m.kind === 'service')).map(id => [id, skillName(id)] as [string, string])
+  // Un raccourci de métier ouvre soit l’offre existante, soit un choix déjà autorisé.
+  const offerSkill=q.proposer==='1'&&type==='service'?skill:''
+  const selected=candidates.find(([id])=>id===offerSkill)?.[0]
   const teachers: Options = teach.filter(t => !mine.some(m => m.skill === t.scope && m.kind === 'formation')).map(t => [t.scope, skillName(t.scope)])
   return <><Panel title="Trouver un professionnel">{price && !terms && <p>Les commandes qui engagent une action du cycle seront possibles dès que le barème d’Aura sera en vigueur.</p>}<form className="form pro-filter" method="get" action="/jeu/professions">
     <input type="hidden" name="vue" value="annuaire" />
@@ -50,14 +53,14 @@ export async function ProfessionalMarket({ p, a, cycle, paPrices, q }: { q: Sear
             <small>La somme convenue est réservée dès la signature. Chaque partie peut annuler avant la clôture tant que le paiement est en attente. Toute commande sans remise confirmée à la clôture est remboursée.</small>
           </Act></details>)}
     </article>)}</div></Panel>
-    <Panel title="Mon étal" id="mes-services">{mine.map(l => <details className="record" key={l.id}><summary>{skillName(l.skill)} · {l.kind} · {l.active ? 'visible' : 'retirée'}</summary>
+    <Panel title="Mon étal" id="mes-services">{mine.map(l => <details className="record" key={l.id} open={l.kind==='service'&&l.skill===offerSkill}><summary>{skillName(l.skill)} · {l.kind} · {l.active ? 'visible' : 'retirée'}</summary>
       <Act op="annonce" row={l} values={{ competence: l.skill, type: l.kind }} label={l.active ? 'Mettre à jour mon offre' : 'Rouvrir mon offre'}>
         <label>Offre<textarea name="description" rows={2} maxLength={500} defaultValue={l.description} required /></label>
         <label>Disponibilité<input name="disponibilite" defaultValue={l.availability} required maxLength={120} /></label></Act>
       {l.active && <Act op="retirer-annonce" row={l} values={{ competence: l.skill, type: l.kind }} label="Retirer de l’annuaire" />}</details>)}
       {([['service', candidates], ['formation', teachers]] as [string, Options][]).filter(([, opts]) => opts.length > 0).map(([kind, opts]) =>
-        <details className="record" key={kind}><summary>{kind === 'service' ? 'Proposer un service' : 'Proposer une formation'}</summary>
-          <Act op="annonce" values={{ type: kind }} label="Publier mon offre"><Select name="competence" label="Compétence proposée" items={opts} required />
+        <details className="record" key={kind} open={kind==='service'&&!!selected}><summary>{kind === 'service' ? 'Proposer un service' : 'Proposer une formation'}</summary>
+          <Act op="annonce" values={{ type: kind }} label="Publier mon offre"><Select name="competence" label="Compétence proposée" items={opts} value={kind==='service'?selected:undefined} required />
             <Note name="description" label="Ma proposition" max={500} /><label>Mes disponibilités<input name="disponibilite" required maxLength={120} /></label>
             <small>Votre offre paraîtra dans l’annuaire sous le nom de votre personnage.</small></Act></details>)}
     </Panel></>

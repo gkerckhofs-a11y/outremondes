@@ -8,6 +8,11 @@ import { catalogue } from '../lib/catalogue'
 export const homePath = '/accueil'
 export type Search = Record<string, string>
 export type R = Record<string, any>
+const workActions=new Set([
+  'profession','acte-intendance','créance','avis-passage','cérémonial','étiquette',
+  'recherche-lignages','rumeurs','renseignement','ateliers','santé','exploration','exploration-site',
+  'lettre-credit','comptoir','contrat-maisons','convoi',
+])
 export function Form({
   action,
   back,
@@ -23,9 +28,10 @@ export function Form({
   multipart?: boolean
   className?: string
 }) {
+  const work=workActions.has(action)&&!back.startsWith('/regie')
   return (
     <form
-      className={'form ' + className}
+      className={'form ' + className+(work?' work-form':'')}
       action={'/action/' + encodeURIComponent(action)}
       method="post"
       encType={multipart ? 'multipart/form-data' : undefined}
@@ -35,6 +41,7 @@ export function Form({
         <input type="hidden" key={k} name={k} value={v} />
       ))}
       {children}
+      {work&&<span className="work-status" role="status"/>}
     </form>
   )
 }

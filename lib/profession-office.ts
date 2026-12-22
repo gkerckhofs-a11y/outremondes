@@ -37,7 +37,7 @@ export function professionOffice(f:CareerFacts){
    available.push({id:'bourse',title:'Bourse des matières',href:'/jeu/comptoirs',reason:'Membre de Maison',detail:'Consulter les cours et les offres. Les ventes collectives exigent Négoce et un mandat.',mode:'consultation'})
  const primary:CareerAction[]=plan.priorities.flatMap(id=>available.filter(a=>a.id===id))
  if(f.pilot&&f.skills.includes(plan.service)){
-  primary.push({id:'service-metier',title:'Proposer mes services',href:professionHref('annuaire')+'&type=service&competence='+encodeURIComponent(plan.service)+'#mes-services',reason:skills.get(plan.service)?.name??plan.service,detail:'Publier ou retrouver votre offre dans l’annuaire et convenir des prestations. Les commandes et attestations restent distinctes.',mode:'action'})
+  primary.push({id:'service-metier',title:'Proposer mes services',href:professionHref('annuaire')+'&proposer=1&type=service&competence='+encodeURIComponent(plan.service)+'#mes-services',reason:skills.get(plan.service)?.name??plan.service,detail:'Publier ou retrouver votre offre dans l’annuaire et convenir des prestations. Les commandes et attestations restent distinctes.',mode:'action'})
  }
  if(f.pilot){
   primary.push({id:'preuves-metier',title:'Consigner mes réalisations',href:careerTargets.evidence,reason:'Compétences acquises',detail:'Déposer vos preuves et retrouver votre formation. Une attestation indépendante est nécessaire pour la reconnaissance.',mode:'conditions'})

@@ -1,3 +1,5 @@
+import {WorkFormFeedback} from '../ui/work-form-feedback'
+import './work-forms.css'
 import './nexus-inbox.css'
 import {badge,dailyDigest} from '../lib/nexus-inbox'
 import {after} from 'next/server'
@@ -163,6 +165,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <a className="skip" href="#contenu">
           Aller au contenu
         </a>
+        {a&&<WorkFormFeedback/>}
         <PlayerFrame player={player} header={header} footer={footer}>
 
           {pending.length>0&&<aside className="notice" aria-label="Recrutement" data-house-only={pendingScopes.length===1&&pendingScopes[0].id===person?.house&&pendingScopes[0].actionable?'true':undefined}><a className="button" href="/recrutement">{pending.join(' • ')} → Traiter les demandes</a></aside>}

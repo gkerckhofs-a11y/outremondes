@@ -150,6 +150,16 @@ try{
      await page.reload()
      await expect(guide).toHaveJSProperty('open',false)
    }
+   const offer=page.locator('#bureau-metier a[href*="proposer=1"]')
+   if(await offer.count()){
+     const skill=new URL((await offer.getAttribute('href'))!,base).searchParams.get('competence')!
+     await page.setViewportSize({width:360,height:844})
+     await offer.click()
+     const proposal=page.locator('#mes-services details[open] form.work-form')
+     await expect(proposal.locator('select[name="competence"]')).toHaveValue(skill)
+     await expect(proposal.getByRole('button',{name:'Publier mon offre'})).toBeVisible()
+     console.log(job.id,'offre',skill)
+   }
    console.log(job.id,'OK')
  }
  const checkTools=async(hrefs:string[])=>{
