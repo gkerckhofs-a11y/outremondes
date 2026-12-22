@@ -1,3 +1,4 @@
+import {membershipFrom,membershipWhere} from '../lib/house-membership'
 import {MobileHouse} from './mobile-house'
 import {dailyAgenda,type DailyItem} from '../lib/daily-agenda'
 import {news} from '../lib/nexus-inbox'
@@ -26,7 +27,7 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
   one(db,`SELECT p.sheet->>'nom' name FROM titles t JOIN people p ON p.id=t.person WHERE t.house=$1 AND t.ended_at IS NULL AND (p.published OR p.house=$1)`,[h.id]),
   launchEnabled(db).then(enabled=>enabled?one(db,'SELECT rank FROM house_ranks_v54 WHERE id=$1',[h.id]):undefined),
   pilot?latestCycle(db):undefined,
-  one(db,`SELECT count(DISTINCT p.id)::int n FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house AND s.state='actif' WHERE p.house=$1 AND p.state='actif'`,[h.id]),
+  one(db,`SELECT count(DISTINCT p.id)::int n ${membershipFrom} ${membershipWhere} AND p.house=$1`,[h.id]),
   rows(db,`SELECT p.id,p.document,p.closes_at,t.title,v.ballot,
      EXISTS(SELECT 1 FROM aura_ballots b WHERE b.poll=p.id AND b.person=$3) AS aura_voted
      FROM political_polls p JOIN political_texts t ON t.id=p.document JOIN political_voters v ON v.poll=p.id AND v.account=$2
@@ -47,14 +48,14 @@ export async function PalaceHome({a,h,m}:{a:Actor;h:R;m:NonNullable<Awaited<Retu
  const priorities:DailyItem[]=[
    ...day.actions.filter(item=>(item.href.startsWith('/jeu/politique?vue=conseil&')||item.href.startsWith('/jeu/politique?dossier='))&&(!item.label.startsWith('Vote · ')||polls.some(p=>!p.aura_voted&&item.key===p.id))),
    ...(applications.length?[{key:'applications',label:applications.length===1?'Candidature à examiner':applications.length+' candidatures à examiner',href:applications.length===1?'/recrutement#demande-'+applications[0].id:'/recrutement'}]:[]),
-   ...register.entries.filter(e=>!e.outcome&&e.kind==='mission'&&e.assigned===register.person).map(e=>({key:e.id,label:'Mission · '+(e.content.length>100?e.content.slice(0,100)+'…':e.content),href:'/jeu/ma-maison#registre-'+e.id})),
+   ...register.entries.filter(e=>!e.outcome&&['mission','proposition'].includes(e.kind)&&e.assigned===register.person).map(e=>({key:e.id,label:(e.kind==='proposition'?'Coordination · ':'Mission · ')+(e.content.length>100?e.content.slice(0,100)+'…':e.content),href:'/jeu/ma-maison#registre-'+e.id})),
    ...[finance,diplomacy].flatMap(desk=>desk?.manage?desk.records.filter(d=>d.state==='transmis'&&d.open).map(d=>({key:d.id,label:(d.maySign?d.kind==='alliance'?'Traité à approuver · ':d.kind==='budget'?'Prévision à approuver · ':'Acte à signer · ':'Acte à examiner · ')+d.label,href:(desk.group==='diplomatie'?diplomaticActsPath:houseActsPath)+'#acte-'+d.id})):[]),
  ]
  const council=inbox.threads.filter(t=>t.topic==='conseil/'+h.id)
  return <Page title="Accueil du palais" kicker={'Maison '+h.name} intro="Sous une même bannière, chacun contribue à la destinée de sa Maison.">
   <section className="palace-hero" style={{'--palace-field':room?.field??'#25394c','--palace-trim':room?.trim??'#bd9b64'} as CSSProperties}><div className="palace-hero-art">{room?.art&&<img src={room.art} alt="" decoding="async"/>}</div>
     <div className="palace-hero-identity"><Emblem id={h.id} name={h.name} image={h.image} large/><div><small>MA MAISON{' · '+(rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné'))}</small><h2>{h.name}</h2>{h.motto&&<p>« {h.motto} »</p>}</div></div>
-    <dl className="palace-hero-facts"><div><dt>Rang reconnu</dt><dd>{rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné')}</dd></div><div><dt>Titulaire</dt><dd>{leader?.name??'Non renseigné'}</dd></div><div><dt>Fief ancestral</dt><dd>{home?.name??'En attente d’investiture'}</dd></div><div><dt>Membres actifs</dt><dd>{members?.n??0}</dd></div></dl>
+    <dl className="palace-hero-facts"><div><dt>Rang reconnu</dt><dd>{rankName??(h.state==='historique'?'Maison ducale':'Rang non renseigné')}</dd></div><div><dt>Titulaire</dt><dd>{leader?.name??'Non renseigné'}</dd></div><div><dt>Fief ancestral</dt><dd>{home?.name??'En attente d’investiture'}</dd></div><div><dt>Membres</dt><dd>{members?.n??0}</dd></div></dl>
   </section>
   <MobileHouse actions={priorities} threads={council}/>
   {m.lord && h.state==='reconnu' && h.founder===a.id && <section id="guide-baron">
