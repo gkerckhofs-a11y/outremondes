@@ -1,6 +1,6 @@
 import {lessons,attendanceNote,type LessonId} from './activity-lessons'
 import {field,requireThat,rows,type Actor,type Db,type Fields} from './db'
-import {member} from './politics'
+import {activePlayer} from './politics'
 import {archiveHref,councilHref} from './palace-routes'
 import {characterHref} from './character-routes'
 import {careerActions,houseCareerActions,type CareerFacts} from './career-actions'
@@ -8,6 +8,10 @@ import {professionOffice} from './profession-office'
 import {meetingsHome} from './encounter-formats'
 
 export const guidePath='/jeu?vue=guide'
+export const welcomeMark='bienvenue-v1'
+export function welcomeOpen(marks:readonly string[],first:Date|null,now=Date.now()){
+ return !marks.includes(welcomeMark)&&(!first||now-first.getTime()<24*60*60*1000)
+}
 export const steps=[
   ['identite','Faire connaissance avec mon personnage','Relisez votre présentation et choisissez ce que la cour saura de vous.','Relire ma fiche',characterHref('identite')],
   ['maison','Découvrir ma Maison','Lisez la devise et cherchez dans les textes fondateurs une conviction que vous aimeriez défendre.','Ouvrir les textes fondateurs',archiveHref('fondation')],
@@ -26,12 +30,21 @@ export const guideStages=[
  {id:'premier-jour',label:'Premiers pas',steps:['identite','maison','lettre']},
  {id:'decouverte',label:'Découvrir les possibilités',steps:['metier','bourse','atlas','famille','conseil','voyage','rencontre']},
 ] as const
-export function guideJourney(pilot:boolean){
- const allowed=guideSteps(pilot)
- return guideStages.map(stage=>({...stage,journey:stage.steps.flatMap(id=>allowed.filter(s=>s[0]===id))}))
+const independentPlace=['place','Trouver ma place','Vous pouvez jouer sans Maison. Si vous le souhaitez, posez vos questions aux recruteurs ou préparez un projet de Maison.','Ouvrir le salon des Sans Maison','/jeu/politique?vue=sans-maison'] as const
+type GuideStep=readonly [string,string,string,string,string]
+export function guideJourney(pilot:boolean,independent=false){
+ const allowed:readonly GuideStep[]=guideSteps(pilot)
+ return guideStages.map(stage=>({...stage,journey:stage.steps.flatMap((id):GuideStep[]=>{
+   if(independent){
+     if(id==='maison')return [independentPlace]
+     if(id==='famille'||id==='conseil')return []
+     if(id==='lettre')return [['lettre','Écrire ma première missive','Présentez-vous à un autre personnage ou posez une question dans le salon des Sans Maison.','Préparer une missive','/jeu/correspondances?onglet=rediger']]
+   }
+   return allowed.filter(s=>s[0]===id)
+ })}))
 }
-export function guideProgress(pilot:boolean,marks:readonly string[],first:Date|null,now=Date.now()){
- const stages=guideJourney(pilot)
+export function guideProgress(pilot:boolean,marks:readonly string[],first:Date|null,now=Date.now(),independent=false){
+ const stages=guideJourney(pilot,independent)
  const journey=stages.flatMap(stage=>stage.journey)
  const stage=stages.find(s=>s.journey.some(step=>!marks.includes(step[0])))
  const started=journey.some(step=>marks.includes(step[0]))
@@ -44,10 +57,10 @@ export async function guideMarks(db:Db,account:string,person:string){
  return (await rows<{mark:string}>(db,'SELECT mark FROM player_guide_marks WHERE account=$1 AND person=$2',[account,person])).map(r=>r.mark)
 }
 export async function markGuide(db:Db,a:Actor,f:Fields){
- const m=await member(db,a.id)
+ const m=await activePlayer(db,a.id)
  requireThat(m&&m.person===f.personnage,'guide','Votre personnage actif a changé. Revenez à votre accueil.')
  const mark=field(f,'repere',64)
- requireThat((mark==='pause'||steps.some(([key])=>key===mark))&&['cocher','retirer'].includes(f.operation),'guide','Repère de lecture inconnu.')
+ requireThat((mark==='pause'||mark===welcomeMark||mark===independentPlace[0]&&!m.house||steps.some(([key])=>key===mark))&&['cocher','retirer'].includes(f.operation),'guide','Repère de lecture inconnu.')
  if(mark==='pause'){
    if(f.operation==='retirer')await db.query("INSERT INTO player_guide_marks(account,person,mark) VALUES($1,$2,'epingle') ON CONFLICT DO NOTHING",[a.id,m.person])
    else await db.query("DELETE FROM player_guide_marks WHERE account=$1 AND person=$2 AND mark='epingle'",[a.id,m.person])

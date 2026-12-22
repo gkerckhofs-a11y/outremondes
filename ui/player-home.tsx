@@ -25,9 +25,10 @@ import { civilLocationSummary } from '../lib/civil-travel'
 import { careerFacts } from '../lib/career-context'
 import { characterHref } from '../lib/character-routes'
 import { meetingRules } from '../lib/aura-meetings'
-import { guideMarks, guidePath, guideProgress, suggestions } from '../lib/player-guide'
+import { guideMarks, guidePath, guideProgress, suggestions, welcomeMark, welcomeOpen } from '../lib/player-guide'
 import { professionOffices } from '../lib/profession-office'
 import { Preceptor } from './preceptor'
+import { TodayWelcome } from './today-welcome'
 import { contextFor } from '../lib/guide-context'
 import { JobPortrait } from './job-portrait'
 import { IntentFinder } from './intent-finder'
@@ -59,8 +60,44 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   const db = pool(),
     p = await activePlayer(db, a.id)
   if(p && !p.house) {
+    const [pilot,marks,recap,profile]=await Promise.all([
+      economyTest(db),guideMarks(db,a.id,p.person),nexusReturn(db,a.id,p.person),
+      one(db,'SELECT profession FROM people WHERE id=$1',[p.person]),
+    ])
+    const read=marks.includes(welcomeMark),welcome=welcomeOpen(marks,recap.first)
+    const progress=guideProgress(pilot,marks,recap.first,Date.now(),true)
+    const office=professionOffices[profile?.profession]
+    if(q.vue==='guide'){
+      return <Page title="Que puis-je faire ?" kicker={'Tutoriel · '+p.name} intro="Le Précepteur vous guide pas à pas. Vous pouvez jouer sans Maison et choisir les activités qui vous intéressent. Chaque étape est facultative.">
+        <nav className="actions guide-shortcuts" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Tutoriel du Précepteur</a><a href="#activites">Trouver une activité</a><a href="#bienvenue">Relire le guide d’accueil</a></nav>
+        <Preceptor person={p.person} marks={marks} pilot={pilot} independent expanded/>
+        <Panel title={office?.title??'Mon métier'} id="activites"><p>{'Découvrez les connaissances, les compétences et les activités accessibles à votre personnage.'}</p><a className="button" href={characterHref('carriere')}>Ouvrir mon bureau de métier</a></Panel>
+        <Panel title="Découvrir le monde et faire des rencontres"><nav className="actions"><a href="/atlas">Explorer l’Atlas</a><a href="/jeu/correspondances?onglet=rediger">Écrire une missive</a>{pilot&&<a href="/jeu/voyages">Préparer un voyage</a>}<a href="/rencontres">Rencontres à venir</a><a href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a><a href="/accueil">Mes candidatures</a></nav></Panel>
+        <TodayWelcome person={p.person} onGuide read={read}/>
+      </Page>
+    }
     const [wallet,position,credits,project,feed]=await Promise.all([auraBalance(db,a,p.person),civilLocationSummary(db,a),available(db,personalAccount(p.person),'C'),one(db,"SELECT h.id,h.name FROM seats s JOIN houses h ON h.id=s.house WHERE s.account=$1 AND s.state='préparatoire'",[a.id]),inboxNews(db,a.id)])
-    return <Page title="Aujourd’hui" kicker={p.name+" · Sans Maison"}><Panel title="Mon Nexus"><p>Vous êtes libre de choisir votre allégeance.</p><p>{wallet?.available??0} points d’Aura · {credits} crédits</p>{position?.world&&<p>Votre position : {position.name}</p>}<div className="actions"><a className="button" href="/personnage">Mon personnage</a><a href="/personnage?onglet=carriere">Mon métier</a><a href="/jeu/voyages">Voyager ailleurs</a></div></Panel><Panel title={project?'Mon projet de Maison':'Trouver ma place'}>{project&&<p><a href={'/fondation/'+project.id}>{project.name}</a> · Vous restez libre de jouer pendant sa préparation.</p>}<p>Rencontrez les recruteurs et posez vos questions dans le salon. Une Maison donnera accès aux mandats et aux affaires politiques.</p><div className="actions"><a className="button" href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a><a href="/accueil">Mes candidatures</a><a href="/maisons">Découvrir les Maisons</a></div></Panel><Panel title="Mes rencontres"><a href="/rencontres">Rencontres à venir</a> · <a href="/jeu/rencontres">Mon carnet</a></Panel><Highlights feed={feed} detained={false}/><p><a href="/jeu/notifications">Toutes mes notifications</a></p></Page>
+    return <Page title="Aujourd’hui" kicker={p.name+" · Sans Maison"}>
+      {welcome&&<TodayWelcome person={p.person} expanded/>}
+      <section className="today-brief" id="mon-nexus">
+        <div className="today-heading"><div><h2>Mon Nexus</h2><p>Vous êtes libre de choisir votre allégeance.</p>{position?.world&&<p>Votre position : {position.name}</p>}</div><a className="today-guide" href={guidePath}>Que puis-je faire ?</a></div>
+        <div className="today-meters"><span><strong>{wallet?.available??0}</strong> points d’Aura</span><span><strong>{credits}</strong> crédits</span><a href="/personnage">Mon personnage</a><a href="/jeu/voyages">Voyager ailleurs</a></div>
+      </section>
+      {!welcome&&<TodayWelcome person={p.person} read={read}/>}
+      <NexusVisit/>
+      <div className="today-columns">
+        <div>
+          {progress.show&&<Preceptor person={p.person} marks={marks} pilot={pilot} independent/>}
+          {!progress.show&&<nav className="today-guide-links"><a href={guidePath+'#precepteur'}>{progress.finished?'Revoir':'Reprendre'} le tutoriel du Précepteur</a></nav>}
+          <Highlights feed={feed} detained={false}/><p><a href="/jeu/notifications">Toutes mes notifications</a></p>
+        </div>
+        <div>
+          <Panel title={office?.title??'Mon métier'}><p>{'Découvrez les connaissances, les compétences et les activités accessibles à votre personnage.'}</p><a className="button" href={characterHref('carriere')}>Mon bureau de métier</a></Panel>
+          <Panel title={project?'Mon projet de Maison':'Trouver ma place'}>{project&&<p><a href={'/fondation/'+project.id}>{project.name}</a> · Vous restez libre de jouer pendant sa préparation.</p>}<p>Rencontrez les recruteurs et posez vos questions dans le salon. Une Maison donnera accès aux mandats et aux affaires politiques, si vous souhaitez en rejoindre une.</p><div className="actions"><a className="button" href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a><a href="/accueil">Mes candidatures</a><a href="/maisons">Découvrir les Maisons</a></div></Panel>
+          <Panel title="Mes rencontres"><a href="/rencontres">Rencontres à venir</a> · <a href="/jeu/rencontres">Mon carnet</a></Panel>
+        </div>
+      </div>
+    </Page>
   }
   if (!p && q.vue==='guide'){
     const priority=await ActivationCard({a,guide:true})
@@ -76,13 +113,14 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
     const context=contextFor(q.origine||'')
     const beginner=progress.stage?.id==='premier-jour'&&progress.show&&!q.origine&&!q.q
     const mentor=<Preceptor person={p.person} marks={marks} pilot={pilot} expanded/>
-    return <Page title="Que puis-je faire ?" kicker={'Tutoriel · '+p.name} intro="Choisissez un objectif. Dépliez « Tutoriel pas à pas » pour apprendre à le réaliser ou ouvrez le titre pour rejoindre le bon écran. Les propositions tiennent compte de votre métier et de vos mandats.">
+    return <Page title="Que puis-je faire ?" kicker={'Tutoriel · '+p.name} intro="Le Précepteur est votre tutoriel facultatif. Suivez les étapes à votre rythme ou choisissez une activité qui vous intéresse. Les propositions tiennent compte de votre métier et de vos mandats. Dépliez « Tutoriel pas à pas » pour apprendre à la réaliser.">
       <details className="panel"><summary>Rejoindre ou fonder une Maison</summary><p>Dès que le recruteur accepte votre candidature, votre place est confirmée. Une invitation reçue reste à accepter. Sur votre accueil, choisissez « Ouvrir ma fiche » puis « Valider mon personnage » après avoir rempli les étapes.</p><p>Pour fonder votre Maison, partez d’un compte vérifié sans place occupée. Choisissez votre Maison ducale, préparez votre identité et vos armes, réunissez vos compagnons, puis suivez la demande d’hommage et l’examen du dossier. Une pause des nouvelles fondations laisse les projets existants accessibles.</p><p>Pour signaler une difficulté à la Régie, ouvrez Mon Nexus → Faire un retour.</p></details>
-      <nav className="actions guide-shortcuts" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Tutoriel du Précepteur</a><a href="#activites">Trouver une activité</a><DiscoverTabs/></nav>
+      <nav className="actions guide-shortcuts" aria-label="Orientation"><a href="/jeu">Retour à Aujourd’hui</a><a href="#precepteur">Tutoriel du Précepteur</a><a href="#activites">Trouver une activité</a><a href="#bienvenue">Relire le guide d’accueil</a><DiscoverTabs/></nav>
       {context&&<aside className="guide-context"><strong>{context[0]}</strong> · {context[1]}</aside>}
       {beginner&&mentor}
       <IntentFinder beginner={beginner} startGroup={context?.[2]} items={suggestions(facts,meetings?{minimum:meetings.minimum,maximum_per_cycle:meetings.maximum_per_cycle}:null)} initial={(q.q||'').slice(0,100)}/>
       {!beginner&&mentor}
+      <TodayWelcome person={p.person} onGuide read={marks.includes(welcomeMark)}/>
     </Page>
   }
   const cases=pilot?(await healthDesk(pool(),a))?.cases??[]:[]
@@ -130,6 +168,8 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       ongoing.push({key:'soin-'+c.id,label:'Consultation · '+c.name,href:'/jeu/sante',when:c.until_at})
   }
   const progress=guideProgress(pilot,marks,recap.first)
+  const read=marks.includes(welcomeMark)
+  const welcome=!detention&&welcomeOpen(marks,recap.first)
   const finished=progress.finished
   const showGuide=!detention&&progress.show
   const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
@@ -173,7 +213,8 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
           <p>{c.symptom}</p><p>{c.adjustment}</p></details>)}
         <a href="/jeu/sante">Ouvrir mon carnet</a> · <a href="/bibliotheque/medecine">Consulter le Codex médical</a></section>}
       {pilot&&await nexusSituation({person:p.person,captive:!!detention,position,showLocation:false})}
-      <div className="today-brief">
+      {welcome&&<TodayWelcome person={p.person} expanded/>}
+      <div className="today-brief" id="mon-nexus">
         {!detention&&<div className="mobile-greeting">
           {position&&!position.tripId&&<picture><source media="(max-width: 900px)" srcSet={landscapeHref(position.world)+'?largeur=640'}/><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="/></picture>}
           <small>{[cycle&&'Cycle '+cycle.number+' · '+cycle.state,title||room?.name].filter(Boolean).join(' · ')}</small>
@@ -199,7 +240,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
                 </a>
               </>)}
           </div>
-          {showGuide&&<a className="today-guide" href={guidePath}>Que puis-je faire ?</a>}
+          {!detention&&<a className="today-guide" href={guidePath}>Que puis-je faire ?</a>}
         </div>
         <div className="today-meters">
           {aura&&<span><strong>{aura.available}</strong> {aura.available === 1 ? 'point d’Aura disponible' : 'points d’Aura disponibles'}</span>}
@@ -209,6 +250,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
           {oracle&&<a href={oraclePath}>Interroger l’Oracle</a>}
         </div>
       </div>
+      {!detention&&!welcome&&<TodayWelcome person={p.person} read={read}/>}
       <div className={'today-columns'+(detention?' detained':'')}>
         <div>
           {showGuide&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
