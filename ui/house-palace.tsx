@@ -1,3 +1,4 @@
+import {cabinetScope} from '../lib/argentier'
 import { BudgetPlanDetails, HouseActs } from './house-acts'
 import { approvedHouseBudgets } from '../lib/house-acts'
 import { CollectiveClaimsDesk } from './collective-claims'
@@ -52,7 +53,7 @@ async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const section=q.salon==='journal'||q.cycle||q.nature||q.monde?'journal':q.salon==='tresorerie'?'tresorerie':'synthese'
   const pilotOpen=await economyTest(db)
   const [dossier,distribution,letters,fiscal]=await Promise.all([houseBudgetForecast(db,a,h.id,q.brouillons==='oui'),pilotOpen?distributionOffice(db,a):null,pilotOpen?creditLetterDesk(db,a):null,pilotOpen?fiscalScope(db,a):null])
-  const mayOpenDesk=Boolean(distribution||letters&&(letters.isArgentier||letters.letters.length>0)||fiscal)
+  const mayOpenDesk=Boolean(await cabinetScope(db,a)||distribution||letters&&(letters.isArgentier||letters.letters.length>0)||fiscal)
   const desk=mayOpenDesk&&<p><a className="button" href="/jeu/intendance?vue=argentier">Bureau de l’Argentier</a></p>
   if(!dossier)return <Panel title="Comptes de la Maison"><p>Un mandat du Conseil ou de l’intendance est nécessaire pour consulter les comptes collectifs. Vos avoirs personnels ne sont pas ceux de la Maison.</p>{desk}{pilotOpen&&<a href="/jeu/intendance?vue=personnel">Ma bourse personnelle</a>}</Panel>
   const {pilot,stock,cycle,book,worlds,yields,forecast}=dossier

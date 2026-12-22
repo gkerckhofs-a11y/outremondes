@@ -1,3 +1,5 @@
+import {cabinet,cabinetScope} from '../lib/argentier'
+import {Cabinet} from './argentier'
 import {deliverySites} from '../lib/assistance-freight'
 import {individualModule} from '../lib/individual-modules'
 import { privateDesk } from '../lib/private-deals'
@@ -111,7 +113,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     distributionOffice(db, a), creditLetterDesk(db, a), latestCycle(db), home?houseRoom(db, home):undefined,
   ])
   const mayReadLetters = Boolean(letters && (letters.isArgentier || letters.letters.length > 0))
-  const mayOpenDesk = Boolean(distribution) || mayReadLetters || Boolean(await fiscalScope(db, a))
+  const mayOpenDesk = Boolean(await cabinetScope(db,a)) || Boolean(distribution) || mayReadLetters || Boolean(await fiscalScope(db, a))
   if (q.vue === 'argentier') {
     if (!mayOpenDesk) notFound()
     return (
@@ -119,10 +121,15 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
 
         <EconomicNav active={argentierDesk} treasury />
         <CycleLine cycle={cycle} />
+        <Cabinet data={await cabinet(db,a)}/>
+        <div id="dossiers-financiers" className="actions">
+          <a href={houseActsPath}>Actes de l’intendance</a>
+          <a href="/regles/metiers/argentier">Relire la fiche de l’Argentier</a>
+        </div>
         {distribution && <DistributionDesk office={distribution} account={a.id} />}
         <FiscalForecast a={a}/>
         {letters && mayReadLetters && <CreditLetters desk={letters} />}
-        <a href="/regles/metiers/argentier">Relire la fiche de l’Argentier</a>
+
       </Page>
     )
   }
@@ -138,7 +145,7 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     ])
     const credits = purse.find(p=>p.resource==='C' && !p.fief)
     return <Page title="Avoirs personnels">
-      <EconomicNav active={stewardship+'?vue=personnel'}/>
+      <EconomicNav active={stewardship+'?vue=personnel'} treasury={mayOpenDesk}/>
       <a href="/personnage?onglet=patrimoine">Retour à mon patrimoine</a>
       <Panel title="Ma bourse">
         {cycle ? <>
@@ -280,7 +287,7 @@ export async function Market({ a }: { a: Actor }) {
       </section>}
       {rights.manage&&<p><a href={freight}>Consulter les convois de ma Maison</a></p>}
     </div>
-    <EconomicNav active={market}/>
+    <EconomicNav active={market} treasury={Boolean(await cabinetScope(db,a))}/>
   </Page>
 }
 export async function EconomicOffice({ a, q }: { a: Actor; q: Search }) {

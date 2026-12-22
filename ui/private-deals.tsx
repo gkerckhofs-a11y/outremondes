@@ -79,7 +79,7 @@ export function PrivateDeals({desk,depots,starts,cycle,risk,sites}:{sites:Sites;
       const t=d.shipping,organizer=t?.organizer===(selling?'vendeur':'acheteur')
       const active=cycle===d.cycle&&d.state==='discussion'
       const ref={id:d.id,cycle:d.cycle,version:d.version}
-      return <article className="gx-deal" key={d.id}>
+      return <article id={'vente-'+d.id} className="gx-deal" key={d.id}>
         <small>Cycle {d.cycle} · Version {d.version} · {d.dues?'Approvisionnement':d.state==='discussion'?(active?'En négociation':'Cycle clos'):d.state==='livré'&&t?.received===0?'Cargaison perdue':d.state}</small>
         <h3>{selling?'Vente à ':'Achat auprès de '}{d.partner}</h3>
         <b>{terms(d)}</b>

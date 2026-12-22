@@ -1,3 +1,4 @@
+import {cabinetScope} from '../lib/argentier'
 import {Inbox} from './nexus-inbox'
 import {freePlayer} from '../lib/early-draft'
 import {ActivationCard} from './activation'
@@ -152,7 +153,7 @@ export async function Terminal({ a, section, personal, q={} }: { q?:Search; a: A
     economicPilot ? distributionOffice(db, a) : null,
     economicPilot ? creditLetterDesk(db, a) : null,
   ])
-  const accessToArgentierDesk = Boolean(office || (letters && (letters.isArgentier || letters.letters.length > 0)))
+  const accessToArgentierDesk = Boolean(await cabinetScope(db,a)||office || (letters && (letters.isArgentier || letters.letters.length > 0)))
   const canBrowsePossessions = economicPilot && Boolean(
     await individualModule(db, 'possessions') || await one(db, 'SELECT 1 FROM possessions WHERE owner=$1 LIMIT 1', [p.id]),
   )

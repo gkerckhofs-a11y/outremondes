@@ -32,6 +32,9 @@ function Course({asset,history}:{asset:Material;history:Quote[]}){
     </details>}
   </article>
 }
+export function Quotes({history}:{history:Quote[]}){
+  return <div className="gx-quotes">{materials.map(k=><Course key={k} asset={k} history={history.filter(q=>q.resource===k)}/>)}</div>
+}
 type Lot={id:string;quantity:number;price:number;resource:Material;name:string;mine:boolean;form:ReactNode}
 export function Board({history,lots,open}:{history:Quote[];lots:Lot[];open:boolean}){
   const [asset,setAsset]=useState(''),[depot,setDepot]=useState(''),[order,setOrder]=useState('prix')
@@ -39,7 +42,7 @@ export function Board({history,lots,open}:{history:Quote[];lots:Lot[];open:boole
   if(order==='prix')results.sort((a,b)=>a.price/a.quantity-b.price/b.quantity)
   if(order==='total')results.sort((a,b)=>a.price-b.price)
   return <>
-    <div className="gx-quotes">{materials.map(k=><Course key={k} asset={k} history={history.filter(q=>q.resource===k)}/>)}</div>
+    <Quotes history={history}/>
     <details className="gx-help"><summary>Comment lire les cours et organiser le transport ?</summary>
       <p>Pour chaque matière, on divise les crédits payés par les unités vendues dans les dépôts publics. La tendance compare les deux derniers cycles avec ventes. Le cours du cycle ouvert reste provisoire. L’historique couvre jusqu’à huit cycles avec ventes. Les prix affichés sont arrondis au centième.</p>
       <p>Vous achetez le lot entier au prix annoncé, sans taxe. Il reste sur place et peut être revendu. Seuls les stocks de Maison peuvent partir par convoi local, depuis un fief détenu et contrôlé vers un autre dépôt admissible du même système. Un convoi transporte jusqu’à {localFreight.capacity} unités à partir de {localFreight.cost} C. Les passages des Passeurs pour l’assistance entre Maisons relèvent d’un accord distinct.</p>

@@ -90,3 +90,15 @@ La première signature réserve la part du signataire pour un lot. La seconde d�
 - Une demande de résiliation peut être retirée. Seul l’accord des deux Maisons annule les échéances à venir ou en attente. Un convoi déjà réservé garde sa procédure de rappel.
 
 La migration 192 conserve le calendrier et relie chaque échéance engagée à une vente privée unique. Les références sont fixées à la signature pour que les simulations et la publication utilisent les mêmes comptes de réservation. Les tests de cinq cycles figurent dans `tests/approvisionnements.test.ts` et le parcours mobile dans `scripts/recette-galactique.ts`.
+
+## Lot 6 · Cabinet de l’Argentier
+
+Dans le Bureau de l’Argentier, le Cabinet réunit les cours publics, les comptes autorisés et les engagements à surveiller. Les liens de chaque contrat ouvrent la fiche correspondante dans la Bourse, où les signatures, les ordres et les relances restent soumis aux contrôles habituels.
+
+- Le métier d’Argentier donne accès aux cours publics et au guide. Les droits sur les lettres de crédit, distributions et dossiers fiscaux restent propres à chaque outil.
+- Le Conseil et les gestionnaires de l’intendance peuvent consulter le budget et les stocks. Les contrats privés restent réservés aux personnes autorisées par la Bourse. Les offres et ordres de la Maison sont regroupés pour les gestionnaires.
+- Le disponible tient compte des réservations. Les soldes de clôture reprennent la prévision de l’intendance pour le cycle courant et le suivant, hors flux conditionnels. Un avertissement signale un déficit ou des charges possibles dépassant le solde prévu.
+- Le suivi signale notamment les échéances bloquées, les signatures attendues, les départs à ordonner, les visas et les demandes de résiliation.
+- Pour chaque matière et chaque dépôt, les gestionnaires voient le manque éventuel entre les ventes contractuelles prévues au cycle suivant et le stock libre actuel. La prochaine production et les achats à recevoir peuvent encore modifier cet écart. Cet indicateur ne réserve aucun lot.
+
+Le Cabinet lit les comptes et les contrats existants, sans nouvelle table ni traitement de cycle. Les contrôles figurent dans `tests/argentier.test.ts` et `scripts/recette-galactique.ts`.

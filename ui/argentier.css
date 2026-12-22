@@ -1,0 +1,9 @@
+.cab-balance,.cab-cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem;margin:1rem 0}
+.cab-balance>div,.cab-cycles article{padding:1rem;border-radius:.75rem;border:1px solid #aa926755}
+.cab-balance>div:first-child{color:#fff3d4;background:linear-gradient(115deg,#112036,#244654)}
+.cab-balance strong,.cab-cycles strong{display:block;font:600 1.8rem/1.35 var(--serif);font-variant-numeric:tabular-nums}
+.cabinet .cab-task{display:grid;gap:.2rem;padding:.8rem;margin:.75rem 0;border-inline-start:3px solid #b49964;background:#899dc216;text-decoration:none}
+.cabinet .cab-task:is(:hover,:focus-visible){background:#b499642b;text-decoration:underline}
+.cab-task[data-urgent=true]{border-color:#ce683e}
+.gx-deal:target{outline:2px solid #b49964;scroll-margin-top:6rem}
+.cabinet h2[id],#dossiers-financiers{scroll-margin-top:6rem}
