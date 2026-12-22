@@ -106,7 +106,7 @@ test('V6.4 : les 22 bureaux sont individualisés et ne fabriquent aucun mandat',
   assert.ok(!o.primary.some(a=>a.id==='intendance'||a.id==='convois'||a.id==='commerce'),job.id)
   assert.deepEqual(missingInitialSkills(job.id,job.initial),[])
   assert.equal(missingInitialSkills(job.id,[] )?.length,3)
-  assert.ok(eligibleProfessions(job.initial,null).some(j=>j.id===job.id))
+  assert.equal(eligibleProfessions(job.initial,null).some(j=>j.id===job.id),job.id!=='GARDE')
   assert.ok(!eligibleProfessions(job.initial.slice(1),null).some(j=>j.id===job.id))
   assert.ok(eligibleProfessions([],job.id).some(j=>j.id===job.id))
  }

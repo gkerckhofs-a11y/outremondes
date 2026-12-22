@@ -26,7 +26,7 @@ import { Plate } from './world-atlas'
 import { rankLabel } from '../lib/identity'
 import { IdentityFields, IdentityDetails } from './identity'
 import { notFound, redirect } from 'next/navigation'
-import { catalogue, skills } from '../lib/catalogue'
+import { startingJobs, catalogue, skills } from '../lib/catalogue'
 import { allowed, one, pool, rows, type Actor } from '../lib/db'
 import { seat, publicStates } from '../lib/recruit'
 import { banRoles, beliefs, circleLabel, circles, getPerson } from '../lib/characters'
@@ -861,7 +861,7 @@ export async function Character({ a, q }: { a: Actor; q: Search }) {
             ) : step === 3 ? (
               <>
                 <JobPicker
-                  jobs={catalogue.jobs}
+                  jobs={startingJobs}
                   skills={catalogue.skills}
                   job={sh.métier}
                   extra={sh.complément}

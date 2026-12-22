@@ -1,9 +1,10 @@
+import { MilitaryCareer } from './military-career'
 import { boardPath } from '../lib/mission-board'
 import { one, pool, type Actor } from '../lib/db'
 import { launchEnabled } from '../lib/feudal-v54'
 import { JobPicker } from './jobs'
 import { characterHref } from '../lib/character-routes'
-import { catalogue, skills } from '../lib/catalogue'
+import { startingJobs, catalogue, skills } from '../lib/catalogue'
 import { professionOffice, professionOffices } from '../lib/profession-office'
 import { missingInitialSkills } from '../lib/profession-rights'
 import { wikiRights, wikiSections } from '../lib/wiki'
@@ -74,7 +75,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
     <Panel title={office?.title || job?.name || 'Mon métier'}>
       {unchosen && <Form action="canon-premier-metier" back={characterHref('carriere')} values={{revision:unchosen.revision}}>
         <p>Votre personnage canonique est déjà actif. Choisissez maintenant votre premier métier et sa compétence complémentaire.</p>
-        <JobPicker jobs={catalogue.jobs} skills={catalogue.skills} job={unchosen.sheet.métier||''} extra={unchosen.sheet.complément||''}/>
+        <JobPicker jobs={startingJobs} skills={catalogue.skills} job={unchosen.sheet.métier||''} extra={unchosen.sheet.complément||''}/>
         <label className="check"><input name="confirmer" type="checkbox" value="oui" required/> Je confirme mon premier métier.</label>
         <Btn>Enregistrer mon métier</Btn>
       </Form>}
@@ -85,6 +86,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
       </div></div>}
       {job&&office&&<OfficeGuide account={a.id} job={job.id} actions={office.primary}/>}
     </Panel>
+    {facts.pilot&&<MilitaryCareer a={a}/>}
     {office&&<Panel title="Mon espace de travail" id="bureau-metier">
       {facts.pilot&&<p><a className="button secondary" href={boardPath+'&filtre=compatibles'}>Bourse impériale des missions</a></p>}
       {office.primary.length?<ActionCards actions={office.primary}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}

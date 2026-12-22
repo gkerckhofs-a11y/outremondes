@@ -1,3 +1,4 @@
+import { militaryAction } from './military-career'
 import { missionAction } from './mission-board'
 import { fencingAction,fencingStaff } from './escrime'
 import { collectiveClaimAction, expansionOfferStaff } from './collective-claims'
@@ -24,6 +25,7 @@ import { collectiveAction } from './collective-expeditions'
 import { authorizeCollectiveMission } from './collective-missions'
 export async function professionalAction(db: Db, a: Actor, f: Fields) {
   if(f.operation?.startsWith('escrime-'))return fencingAction(db,a,f)
+  if(f.operation?.startsWith('militaire-'))return militaryAction(db,a,await visitor(db,a),f)
   if(f.operation?.startsWith('bourse-'))return missionAction(db,a,await visitor(db,a,true),f)
   const personal=['annonce','retirer-annonce','commander','signer-commande','livrer','recevoir','annuler-commande'].includes(f.operation)
   const p = await visitor(db, a, personal)
@@ -150,7 +152,11 @@ export async function professionalAction(db: Db, a: Actor, f: Fields) {
       const missing=missingInitialSkills(f.metier,current.skills)
       requireThat(missing!==null,'métier','Choisissez un métier du catalogue.')
       if(current.profession===f.metier)return
+      requireThat(f.metier!=='GARDE','spécialisation','La Garde exige une nomination et un serment depuis le livret militaire.')
       requireThat(missing.length===0,'reconversion','Compétences initiales à acquérir : '+missing.map(id=>skills.get(id)?.name??id).join(', ')+'.')
+      if(current.profession==='GARDE'||current.profession==='LEGIONNAIRE'){
+        await db.query('UPDATE military_oaths SET ended_at=now() WHERE person=$1 AND ended_at IS NULL',[p.id])
+      }
       await db.query(`UPDATE people SET sheet=CASE WHEN NOT(sheet?'métier') AND profession IS NOT NULL THEN jsonb_set(sheet,'{métier}',to_jsonb(profession)) ELSE sheet END,
         profession=$2,revision=revision+1 WHERE id=$1 AND profession IS DISTINCT FROM $2`, [p.id, f.metier])
       await audit(db,a.id,'profession.reconversion',p.id,(current.profession??'')+' → '+f.metier)

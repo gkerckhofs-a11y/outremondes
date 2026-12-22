@@ -2,6 +2,8 @@ import data from '../data/catalogue.json'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 export const catalogue = data
+// La fiche historique et les compétences des Gardes restent consultables.
+export const startingJobs = catalogue.jobs.filter(j=>j.id!=='GARDE')
 export const skills = new Map(data.skills.map((s) => [s.id, s]))
 export type Book = {
   slug: string

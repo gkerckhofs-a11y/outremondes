@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises'
 import pg from 'pg'
 import { closeTestPool, startCluster } from './cluster'
-import { books, catalogue } from '../lib/catalogue'
+import { books, catalogue, startingJobs } from '../lib/catalogue'
 import { allowed, one, pool, rows, transaction, safePath, type Actor, type Fields } from '../lib/db'
 import { digest, register, consume, login, session, askLink, TERMS } from '../lib/auth'
 import { migrate, setStaff } from '../lib/setup'
@@ -924,14 +924,16 @@ test('N03 · un personnage historique nécessite un passage publié et une secon
   assert.equal((await rows(db(), 'SELECT 1 FROM titles WHERE person=$1', [p.id])).length, 0)
 })
 
-test('C01 et C02 · les 22 métiers, leurs 69 combinaisons et le Gardien des Cérémonials en jeu', async () => {
+test('C01 et C02 · les 21 métiers de départ, leurs combinaisons et le Gardien des Cérémonials en jeu', async () => {
   const sacred = ['LAME_ENERGETIQUE', 'CHAMP_CHEVALERESQUE']
   assert.equal(catalogue.skills.filter((s) => !sacred.includes(s.id)).length, 29)
   assert.equal(catalogue.skills.filter((s) => sacred.includes(s.id)).length, 2)
   const guard = catalogue.jobs.find((j) => j.id === 'GARDIEN_CEREMONIALS')!
   assert.deepEqual(guard.initial, ['PROTOCOLE', 'CEREMONIAL', 'HERALDIQUE'])
   assert.deepEqual(guard.options, ['ARTS', 'CONTRATS', 'CHRONIQUE'])
-  for (const j of catalogue.jobs)
+  assert.equal(startingJobs.length,21)
+  assert.ok(!startingJobs.some(j=>j.id==='GARDE'))
+  for (const j of startingJobs)
     for (const extra of j.options) {
       const a = await makeActor(j.name)
       await tx((c) => apply(c, a, { maison: 'valdrenn' }))

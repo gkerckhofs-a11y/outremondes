@@ -1,4 +1,4 @@
-import { pool } from '../lib/db'
+import { one, pool } from '../lib/db'
 import { authority } from '../lib/economy-ledger'
 import { bodies } from '../lib/institution-life'
 import { boardPath, missionBoard, representedInstitutions } from '../lib/mission-board'
@@ -13,10 +13,12 @@ export async function MissionBoard({p,a,cycle,q}:Desk & {q:Search}){
   const sponsors:Options=[['personnel','En mon nom · ma bourse']]
   if(p.house&&(await authority(db,a,p.house)).manage)sponsors.push(['maison','Ma Maison · trésorerie de la Maison'])
   for(const id of await representedInstitutions(db,p.id))sponsors.push(['institution/'+id,bodies[id]+' · ma bourse personnelle'])
+  const soldier=await one(db,'SELECT guard FROM military_roster WHERE id=$1',[p.id])
+  const eligible=(m:(typeof offers)[number])=>p.skills.includes(m.skill)&&(!m.corps||Boolean(soldier&&(m.corps==='legion'||soldier.guard)))
   const visible=offers.filter(m=>filter==='suivi'?m.mine||m.my_note:
-    !m.assigned&&!m.withdrawn&&(!filter||(filter==='compatibles'?!m.mine&&p.skills.includes(m.skill):filter===m.skill)))
+    !m.assigned&&!m.withdrawn&&(!filter||(filter==='compatibles'?!m.mine&&eligible(m):filter===m.skill)))
   const values={cycle:cycle?.number}
-  const eligibleCount=offers.filter(m=>!m.mine&&!m.assigned&&!m.withdrawn&&p.skills.includes(m.skill)).length
+  const eligibleCount=offers.filter(m=>!m.mine&&!m.assigned&&!m.withdrawn&&eligible(m)).length
   const tracking=boardPath+'&filtre=suivi'
   return <>
     <nav className="actions" aria-label="Services professionnels">
@@ -38,7 +40,8 @@ export async function MissionBoard({p,a,cycle,q}:Desk & {q:Search}){
         <Act op="bourse-publier" values={values} back={tracking} label="Publier la mission">
           <label>Titre de la mission<input name="titre" maxLength={90} required placeholder="Escorter une délégation à Ronce"/></label>
           <Select name="competence" label="Compétence requise" items={skills} required/>
-          <Note name="travail" label="Travail attendu et preuve à remettre" max={800}/>
+          <Select name="corps" label="Condition militaire" empty="Aucune restriction de corps" items={[['legion','Légion · Combat conventionnel'],['garde','Garde assermentée ou historique · Protection']]}/>
+          <Note name="travail"  label="Travail attendu et preuve à remettre" max={800}/>
           <label>Rémunération en crédits<input type="number" name="prix" min={1} max={1000000} required/></label>
           <Select name="emetteur" label="Commanditaire et financement" items={sponsors} empty={null}/>
           <small>Votre nom et le texte de la mission seront visibles dans la Bourse. Gardez les consignes confidentielles pour les missives. Les fonds restent disponibles jusqu’à la signature.</small>
@@ -60,7 +63,7 @@ export async function MissionBoard({p,a,cycle,q}:Desk & {q:Search}){
       <div className="pro-directory">{visible.map(m=>{
         const bids=applications.filter(b=>b.mission===m.id)
         return <article className="pro-card" key={m.id}>
-          <small>{skillName(m.skill)} · {m.price} crédit{m.price>1?'s':''}</small>
+          <small>{m.corps==='garde'?'Garde · ':m.corps==='legion'?'Légion · ':''}{skillName(m.skill)} · {m.price} crédit{m.price>1?'s':''}</small>
           <h3>{m.title}</h3>
           <p>{m.author}{m.house_name?' · Maison '+m.house_name:m.institution?' · '+bodies[m.institution]+' (financement personnel)':''}</p>
           <p>{m.terms}</p>
@@ -74,12 +77,12 @@ export async function MissionBoard({p,a,cycle,q}:Desk & {q:Search}){
              <Act op="bourse-retirer" row={m} values={values} back={tracking} label="Retirer la mission"/>
            </>:m.my_note?<><p>Votre candidature est transmise. {m.my_note}</p>
              <Act op="bourse-renoncer" row={m} values={values} back={tracking} label="Retirer ma candidature"/></>:
-           p.skills.includes(m.skill)?<details className="record"><summary>Postuler</summary>
+           eligible(m)?<details className="record"><summary>Postuler</summary>
              <Act op="bourse-postuler" row={m} values={values} back={tracking} label="Envoyer ma candidature">
                <Note name="motivation" label="Disponibilités et proposition au commanditaire" max={450}/>
                <small>Seul le commanditaire reçoit votre nom et votre proposition. Vous devrez encore signer la commande.</small>
              </Act>
-           </details>:<p>Il vous manque la compétence {skillName(m.skill)}.</p>}
+           </details>:<p>{p.skills.includes(m.skill)?'Vous ne remplissez pas la condition militaire.':'Il vous manque la compétence '+skillName(m.skill)+'.'}</p>}
         </article>
       })}</div>
     </Panel>

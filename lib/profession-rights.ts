@@ -8,7 +8,7 @@ export function missingInitialSkills(jobId:string, acquired:readonly string[]):s
   return job?job.initial.filter(skill=>!acquired.includes(skill)):null
 }
 export function eligibleProfessions(acquired:readonly string[], current:string|null) {
-  return catalogue.jobs.filter(j=>j.id===current||missingInitialSkills(j.id,acquired)?.length===0)
+  return catalogue.jobs.filter(j=>j.id===current||j.id!=='GARDE'&&missingInitialSkills(j.id,acquired)?.length===0)
 }
 
 /** L'accès à la rédaction n'est pas le droit de publier. Les rédacteurs

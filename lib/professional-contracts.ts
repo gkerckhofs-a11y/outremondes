@@ -77,6 +77,10 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields, w
   let state: string
   if (f.operation === 'signer-commande') {
     requireThat(isProvider && c.state === 'proposée' && p.skills.includes(c.skill) && await stillPayer(db, c.client, c.payer) && await mayContact(db, p.id, c.client), 'signature', 'Les parties, la compétence et le paiement doivent être habilités.')
+    if (await one(db,`SELECT 1 FROM pro_missions m JOIN pro_contracts c ON c.mission=m.id
+      WHERE c.id=$1 AND m.corps IS NOT NULL AND NOT EXISTS(
+        SELECT FROM military_roster r WHERE r.id=c.provider AND (m.corps='legion' OR r.guard))`,[id]))
+      requireThat(false,'corps','La qualification militaire requise n’est plus active.')
     if (c.significant) {
       const reservation = 'commande/' + id
       const terms = await prepareProfessionalAura(db, p, n, f, commissionAuraCode, reservation)

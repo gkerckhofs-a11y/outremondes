@@ -38,7 +38,7 @@ export function JobPicker({
   job: string
   extra: string
 }) {
-  const [id, setId] = useState(job || ''),
+  const [id, setId] = useState(jobs.some(j=>j.id===job)?job:''),
     [choice, setChoice] = useState(extra || '')
   const j = jobs.find((o) => o.id === id),
     get = (s: string) => skills.find((o) => o.id === s)
@@ -66,6 +66,8 @@ export function JobPicker({
           ))}
         </select>
       </label>
+      {job==='GARDE'&&!id&&<p>La Garde est devenue une spécialisation. Choisissez Légionnaire pour vous y préparer.</p>}
+      {id==='LEGIONNAIRE'&&<p>Vous pourrez servir dans une légion et accéder à la Garde de Maison après trois missions reconnues, une formation et un serment.</p>}
       {j && (
         <>
           <a target="_blank" rel="noreferrer" href={entryUrl('metiers', j.id)}>

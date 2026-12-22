@@ -120,7 +120,7 @@ export function ProfessionGuide({
     links: section.ids.map((id) => ({
       id,
       href: entryUrl('metiers', id),
-      label: catalogue.jobs.find((j) => j.id === id)!.name,
+      label: id==='GARDE'?'Garde · spécialisation':catalogue.jobs.find((j) => j.id === id)!.name,
     })),
   }))
   const sections: { label: string; links: { href: string; label: string; id?: string }[] }[] =
@@ -172,12 +172,18 @@ export function ProfessionGuide({
               links={readings.get(readingUrl)}
               title="Exercer ce métier dans l’Imperium"
             />
+            {military&&<section><h2>De la légion à la Garde</h2>
+              <p>Choisissez Légionnaire à la création. Dans votre livret militaire, demandez une affectation et faites reconnaître vos services. Au grade de Sergent, après trois missions reconnues, apprenez Protection et Protocole. Votre chef de Maison peut alors vous nommer. Le serment vous engage.</p>
+              <p>La Garde impériale exige ensuite une nomination du souverain. Les Gardes déjà en activité conservent leur spécialisation. Les grades ne confèrent aucun droit de commandement.</p>
+            </section>}
+            {job.id==='GARDE'?<><h2 id="depart">Compétences de la Garde</h2>{skillCards(job.initial,'depart')}
+              <h2 id="complement">Poursuivre votre formation</h2>{skillCards(job.options,'complement')}</>:<>
             <h2 id="depart">Vos trois compétences de départ</h2>
             <p>Votre personnage les reçoit dès sa création.</p>
             {skillCards(job.initial, 'depart')}
             <h2 id="complement">Votre quatrième compétence</h2>
             <p>Choisissez l’une des trois compétences suivantes pour compléter votre métier.</p>
-            {skillCards(job.options, 'complement')}
+            {skillCards(job.options, 'complement')}</>}
             {military && <UniformologyGallery job={job.id}/>}
             {play && (
               <>

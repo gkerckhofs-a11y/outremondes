@@ -46,7 +46,10 @@ async function sources(db:Db,id:string){
   if(id==='college-electoral'&&await launchEnabled(db))return "SELECT t.person,'Comte électeur' role FROM titles t JOIN house_ranks_v54 r ON r.id=t.house WHERE r.rank='COMTE_ELECTEUR' AND t.ended_at IS NULL"
   if(['gouvernement','garde','cour-des-sceaux'].includes(id)&&await imperialRecipe(db)){
     if(id==='cour-des-sceaux')return "SELECT person,label role FROM imperial_dignities_v541 WHERE kind IN ('juge','grand-juge','juge-suppleant') AND ended_at IS NULL"
-    if(id==='garde')return `SELECT nominee person,'Maréchal impérial' role FROM imperial_appointments WHERE office='marechal' AND state='en fonction'
+    if(id==='garde')return `SELECT o.person,'Garde impériale' role FROM military_oaths o
+      JOIN military_roster r ON r.id=o.person AND r.house=o.house
+      WHERE o.imperial AND o.accepted_at IS NOT NULL AND o.ended_at IS NULL
+      UNION ALL SELECT nominee person,'Maréchal impérial' role FROM imperial_appointments WHERE office='marechal' AND state='en fonction'
       UNION ALL SELECT a.commander,'Commandement d’escorte' FROM imperial_guard_authorizations a JOIN imperial_guard_postings p USING(army,cycle) WHERE p.withdrawn_at IS NULL AND a.cycle=${cycle}`
     return "SELECT nominee person,office role FROM imperial_appointments WHERE state='en fonction'"
   }
