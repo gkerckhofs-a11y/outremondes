@@ -1,3 +1,6 @@
+import {admission,membershipFrom,membershipWhere,membershipName,membershipActive} from '../lib/house-membership'
+import {HouseBoard} from './house-board'
+import {ActivationCard} from './activation'
 import {houseDuty} from '../lib/house-duties'
 import {localMandates,mandateTitle} from '../lib/house-mandates'
 import {cabinetScope} from '../lib/argentier'
@@ -41,17 +44,16 @@ import { registeredSystemId } from '../lib/stellar-register'
 
 export async function Companions({a,h,context='compagnons',manager=false}:{a:Actor;h:R;context?:string;manager?:boolean}) {
   const modern=await launchEnabled(pool())
-  const members=await rows(pool(),`SELECT p.id,p.account,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,CASE WHEN $2 THEN r.rank END rank,
-    (SELECT duty FROM house_board b WHERE b.house=p.house AND b.assigned=p.id AND duty IS NOT NULL AND outcome IS NULL) duty,
+  const members=await rows(pool(),`SELECT p.id,p.account,${membershipName} nom,${membershipActive} active,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,CASE WHEN $2 THEN r.rank END rank,
+    CASE WHEN ${membershipActive} THEN (SELECT duty FROM house_board b WHERE b.house=p.house AND b.assigned=p.id AND duty IS NOT NULL AND outcome IS NULL) END duty,
     CASE WHEN p.published THEN p.sheet->>'portrait' END portrait,t.person IS NOT NULL lord,
     ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=p.house AND m.role=ANY($3::text[]) ORDER BY role) roles
-    FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house AND s.state='actif'
-    LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL LEFT JOIN house_ranks_v54 r ON r.id=p.house WHERE p.house=$1 AND p.state='actif' ORDER BY nom,p.id`,[h.id,modern,localMandates])
+    ${membershipFrom} LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL LEFT JOIN house_ranks_v54 r ON r.id=p.house ${membershipWhere} AND p.house=$1 ORDER BY nom,p.id`,[h.id,modern,localMandates])
   return <Panel title={context==='conseil'?'Membres du Conseil':'Membres de la Maison'}><ul className="palace-members">{members.map(m=><li key={m.id}>
-    <Portrait id={m.portrait} name={m.nom}/><div><strong>{m.published && h.listed?<a href={'/personnages/'+m.id+'?palais='+context}>{m.nom}</a>:m.nom}</strong>
-    <span>{[m.lord?rankLabel(m.rank||(h.state==='historique'?'DUC':'LORD'),m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,houseDuty(m.duty)?.[1],...m.roles.map(mandateTitle)].filter(Boolean).join(' · ')}</span>
-    {manager&&!m.lord&&<a href={nominationHref({member:m.id})}>Gérer les mandats</a>}
-    {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun membre actif.</Empty>}</Panel>
+    <Portrait id={m.active?m.portrait:undefined} name={m.nom}/><div><strong>{m.active && m.published && h.listed?<a href={'/personnages/'+m.id+'?palais='+context}>{m.nom}</a>:m.nom}</strong>
+    <span>{m.active&&[m.lord?rankLabel(m.rank||(h.state==='historique'?'DUC':'LORD'),m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,houseDuty(m.duty)?.[1],...m.roles.map(mandateTitle)].filter(Boolean).join(' · ')}</span>
+    {!m.active&&<small>Personnage à compléter</small>}{manager&&m.active&&!m.lord&&<a href={nominationHref({member:m.id})}>Gérer les mandats</a>}
+    {m.active&&m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun membre.</Empty>}</Panel>
 }
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
   const db=pool()
@@ -123,7 +125,17 @@ async function Domains({a,h,q}:{a:Actor;h:R;q:Search}) {
 }
 export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   const db=pool(), m=await member(db,a.id)
-  if(!m)redirect('/accueil')
+  if(!m){
+    const joined=await admission(db,a.id)
+    if(!joined)redirect('/accueil')
+    const h=(await one(db,'SELECT * FROM houses WHERE id=$1',[joined.house]))!
+    return <Page title="Ma Maison" kicker={h.name}><ActivationCard a={a}/>
+      <Panel title="Bienvenue dans votre Maison"><p>Vous êtes membre. Les compétences, mandats et actions spécialisées seront accessibles après validation de votre personnage.</p>
+      <div className="actions"><a href="/jeu/politique?vue=conseil">Discussion de la Maison</a><a href="/jeu/politique?vue=hrp">Échanges entre membres</a><a href="/personnage">Mon personnage</a></div></Panel>
+      <Companions a={a} h={h}/><HouseBoard a={a} home={h.id}/>
+      <HouseLibrary a={a} h={h} room="fondation"/>
+    </Page>
+  }
   const h=(await one(db,'SELECT * FROM houses WHERE id=$1',[m.house]))!
   const tab=q.onglet==='lignage'?'archives':q.onglet??'accueil'
   const lineage=tab==='archives'&&(q.onglet==='lignage'||q.salon==='lignage')
