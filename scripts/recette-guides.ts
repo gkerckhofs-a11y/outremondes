@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto'
+import {readFile} from 'node:fs/promises'
 import {catalogue} from '../lib/catalogue'
 import {openSession} from '../lib/auth'
 import {chromium,expect} from '@playwright/test'
@@ -41,6 +43,41 @@ try{
  const url=base+'/personnage?onglet=carriere'
  const summary=page.getByText('Le Guide de votre métier',{exact:true})
  const guide=summary.locator('..')
+ const pictures=new Map<string,string>()
+ const inspect=async(job:string,independent=false)=>{
+   const art=page.locator('.office-art img')
+   await expect(art).toHaveCount(1)
+   await art.evaluate(img=>(img as HTMLImageElement).decode())
+   await expect(art).toHaveAttribute('alt',/./)
+   const link=page.locator('.office-start')
+   await expect(link).toHaveCount(1)
+   const destination=await link.getAttribute('href')
+   expect(destination).toBeTruthy()
+   if(independent)await expect(link).toHaveAttribute('href',/vue=annuaire/)
+   else await expect(page.locator('#bureau-metier .career-action a[href="'+destination+'"]')).toHaveCount(0)
+   const source=(await art.getAttribute('src'))!
+   const digest=createHash('sha256').update(await readFile('public'+source)).digest('hex')
+   if(independent)expect(digest).toBe(pictures.get(job))
+   else{
+     expect([...pictures.values()]).not.toContain(digest)
+     pictures.set(job,digest)
+   }
+   for(const width of [360,1440]){
+     await page.setViewportSize({width,height:844})
+     await page.evaluate(async()=>{window.scrollTo(0,0);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+     const bounds=await page.locator('.office-start').evaluate(el=>{
+       const b=el.getBoundingClientRect()
+       return {top:b.top,bottom:b.bottom,height:b.height,visible:el.contains(document.elementFromPoint(b.left+b.width/2,b.bottom-3)),overflow:document.documentElement.scrollWidth-innerWidth}
+     })
+     console.log(job,independent?'libre':'maison',width,Math.round(bounds.top),Math.round(bounds.bottom),bounds.visible)
+     expect(bounds.overflow).toBeLessThanOrEqual(1)
+     expect(bounds.height).toBeGreaterThanOrEqual(44)
+     expect(bounds.top).toBeGreaterThan(0)
+     expect(bounds.visible).toBeTruthy()
+     expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
+     if(process.env.OFFICE_SCREEN)await page.screenshot({path:join(process.env.OFFICE_SCREEN,job+(independent?'-libre':'')+width+'.png')})
+   }
+ }
  for(const [index,job] of catalogue.jobs.entries()){
    await db.query("UPDATE people SET active_at=now(),profession=$1,skills=$2 WHERE id=$3",[job.id,job.initial,member.person])
 
@@ -49,13 +86,10 @@ try{
    await expect(summary).toBeVisible()
    await expect(guide.locator('ol > li')).toHaveCount(3)
    await expect(guide).toHaveJSProperty('open',true)
-   for(const width of [360,1440]){
-     await page.setViewportSize({width,height:844})
-     expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
-   }
+   await inspect(job.id)
    for(const href of await guide.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href')!))){
      if(href.startsWith('#'))await expect(page.locator(href)).toHaveCount(1)
-     else if(!href.startsWith('/regles/'))await expect(page.locator('#bureau-metier a[href="'+href+'"]')).toHaveCount(1)
+     else if(!href.startsWith('/regles/'))await expect(page.locator('#bureau-metier .career-action a[href="'+href+'"]')).toHaveCount(1)
    }
    if(index===0){
      await summary.focus()
@@ -74,6 +108,7 @@ try{
    await db.query('UPDATE people SET profession=$1,skills=$2 WHERE id=$3',[job.id,job.initial,member.person])
    await page.goto(url)
    await expect(guide.getByText('Vos premiers pas sans Maison')).toBeVisible()
+   await inspect(job.id,true)
    await expect(guide.locator('a[href*="vue=parcours"]')).toHaveCount(0)
    await expect(guide.locator('ol > li')).toHaveCount(3)
  }

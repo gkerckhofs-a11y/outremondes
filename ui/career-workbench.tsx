@@ -11,7 +11,24 @@ import { careerActions, careerHome, houseCareerActions, professionHref, type Car
 import { careerFacts } from '../lib/career-context'
 import { JobPortrait } from './job-portrait'
 import { Btn, Empty, Form, Panel } from './shared'
-import { OfficeGuide } from './office-guide'
+import { OfficeGuide, firstOfficeAction } from './office-guide'
+import './career-office.css'
+
+function OfficeBanner({job,actions}:{job:typeof catalogue.jobs[number];actions?:CareerAction[]}){
+  const plan=professionOffices[job.id]
+  const start=actions?firstOfficeAction(job.id,actions):{id:'annuaire',href:professionHref('annuaire'),title:'Proposer mes services'}
+  return <div className="office-banner">
+    <div className="office-art"><JobPortrait id={job.id} office priority/></div>
+    <div className="office-title">
+      <span>{actions?'Mon métier':'Sans Maison'}</span>
+      <h2>{plan.title}</h2>
+    </div>
+    <p>{plan.mission}</p>
+    <a className="office-start" href={start?.href??'#competences-metier'}>
+      {start?.id==='argentier'?'Ouvrir le Cabinet':start?.title??'Voir mes compétences'}<span aria-hidden="true">→</span>
+    </a>
+  </div>
+}
 
 const modeLabels={action:'Accès à votre dossier',conditions:'Conditions à vérifier',consultation:'Consultation'} as const
 function ActionCards({actions}:{actions:CareerAction[]}) {
@@ -49,14 +66,14 @@ export async function CareerWorkbench({a}:{a:Actor}) {
     const p=await one(db,"SELECT * FROM independent_players WHERE account=$1",[a.id])
     if(p){
       const job=catalogue.jobs.find(j=>j.id===p.profession)
-      return <Panel title={job?.name??'Mon métier'}>
-        {job&&<>
-          <div className="career-identity"><JobPortrait id={job.id} small/><p>{professionOffices[job.id]?.mission}</p></div>
-          <OfficeGuide account={a.id} job={job.id}/>
-        </>}
-        <p>Vos compétences : {catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p>
-        <div className="actions"><a href="/jeu/professions?vue=annuaire">Proposer mes services</a><a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div>
-      </Panel>
+      return <section className="office-desk">
+        {job?<OfficeBanner job={job}/>:<h2>Mon métier</h2>}
+        {job&&<OfficeGuide account={a.id} job={job.id}/>}
+        <Panel title="Mes compétences acquises">
+          <p>{catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p>
+          <div className="actions">{!job&&<a href={professionHref('annuaire')}>Proposer mes services</a>}<a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div>
+        </Panel>
+      </section>
     }
     return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif.</Empty></Panel>
   }
@@ -64,28 +81,27 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   const unchosen=!facts.profession&&await launchEnabled(db)?await one(db,`SELECT p.revision,p.sheet FROM people p JOIN dynasty_roles d ON d.person=p.id
     JOIN dynasty_batches b ON b.version=d.version AND b.approved_at IS NOT NULL WHERE p.account=$1 AND p.state='actif' AND p.profession IS NULL`,[a.id]):null
   const office=professionOffice(facts)
+  const featured=job&&office?firstOfficeAction(job.id,office.primary):undefined
+  const tools=office?.primary.filter(a=>a!==featured)??[]
   const actions=careerActions(facts).filter(action=>!office?.primary.some(primary=>primary.id===action.id))
   const missing=job?missingInitialSkills(job.id,facts.skills)??[]:[]
   const rights=await wikiRights(db,a.id)
   const sections=wikiSections.filter(s=>facts.skills.includes(s.id))
   const writing=wikiSections.filter(s=>rights.has(s.id))
   return <>
-    <Panel title={office?.title || job?.name || 'Mon métier'}>
+    {job&&office?<section className="office-desk" id="bureau-metier">
+      <OfficeBanner job={job} actions={office.primary}/>
+      <OfficeGuide account={a.id} job={job.id} actions={office.primary}/>
+      {(tools.length>0||!featured)&&<Panel title="Mon espace de travail">
+        {tools.length?<ActionCards actions={tools}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}
+      </Panel>}
+    </section>:<Panel title="Mon métier">
       {unchosen && <Form action="canon-premier-metier" back={characterHref('carriere')} values={{revision:unchosen.revision}}>
         <p>Votre personnage canonique est déjà actif. Choisissez maintenant votre premier métier et sa compétence complémentaire.</p>
         <JobPicker jobs={catalogue.jobs} skills={catalogue.skills} job={unchosen.sheet.métier||''} extra={unchosen.sheet.complément||''}/>
         <label className="check"><input name="confirmer" type="checkbox" value="oui" required/> Je confirme mon premier métier.</label>
         <Btn>Enregistrer mon métier</Btn>
       </Form>}
-      {job&&<div className="career-identity"><JobPortrait id={job.id} small/><div>
-        <p>{office?.mission??'Retrouvez les services et dossiers de votre personnage.'}</p>
-        <p>{missing.length?'Métier conservé : compétences initiales encore à acquérir · '+missing.map(id=>skills.get(id)?.name??id).join(', ')+'.':'Les compétences initiales de ce métier sont acquises.'}</p>
-        {facts.pilot&&<a href={professionHref('parcours')}>Préparer ma progression ou une reconversion</a>}
-      </div></div>}
-      {job&&office&&<OfficeGuide account={a.id} job={job.id} actions={office.primary}/>}
-    </Panel>
-    {office&&<Panel title="Mon espace de travail" id="bureau-metier">
-      {office.primary.length?<ActionCards actions={office.primary}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}
     </Panel>}
     <Panel title="Mes autres actions et dossiers" id="actions-metier">
       <p>Ce sont vos outils et dossiers pertinents, pas une promesse que chaque action est ouverte. Les ressources, le cycle, les consentements et les droits sont vérifiés dans chaque outil.</p>
@@ -94,6 +110,8 @@ export async function CareerWorkbench({a}:{a:Actor}) {
     </Panel>
     <HouseResponsibilities facts={facts}/>
     <Panel title="Mes compétences acquises" id="competences-metier">
+      {job&&<p>{missing.length?'Compétences initiales encore à acquérir · '+missing.map(id=>skills.get(id)?.name??id).join(', ')+'.':'Les compétences initiales de ce métier sont acquises.'}</p>}
+      {job&&facts.pilot&&<a href={professionHref('parcours')}>Préparer ma progression ou une reconversion</a>}
       {!sections.length&&<Empty>Aucune compétence acquise.</Empty>}
       <div className="career-actions">
         {sections.map(s=><article className="career-action" key={s.id}>

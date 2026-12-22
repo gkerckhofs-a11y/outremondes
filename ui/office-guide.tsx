@@ -5,23 +5,31 @@ import { professionHref, type CareerAction } from '../lib/career-actions'
 import examples from '../data/jeu-metiers.json'
 import { RememberedGuide } from './remembered-guide'
 
+function specialist(job:string,actions:CareerAction[]){
+  const tool=firstSteps[job as keyof typeof firstSteps]?.[0]
+  return actions.find(a=>a.id===tool)
+}
+export function firstOfficeAction(job:string,actions:CareerAction[]){
+  return specialist(job,actions)??actions.find(a=>a.id==='service-metier')
+}
+
 export function OfficeGuide({account,job,actions}:{account:string;job:string;actions?:CareerAction[]}) {
   if(!Object.hasOwn(firstSteps,job))return null
   const id=job as keyof typeof firstSteps
-  const [tool,...steps]=firstSteps[id]
+  const [,...steps]=firstSteps[id]
   const example=examples[id]
-  const action=actions?.find(a=>a.id===tool)
+  const action=actions&&specialist(job,actions)
   const training=actions?.find(a=>a.id==='preuves-metier')
   const service=actions?.find(a=>a.id==='service-metier')
   const key='outreciel:guide:'+account+':'+id+(actions?':maison':':libre')
   return <RememberedGuide key={key} storageKey={key} title="Le Guide de votre métier">
     {actions?<><h3>Vos premiers pas</h3>
-      {action?<p><a href={action.href}>{action.title}</a> · {action.reason}. {action.detail}</p>
-        :<p>Votre dossier spécialisé n’est pas disponible ici. {service?<a href={service.href}>Proposez vos services dans l’annuaire</a>:
+      {action?<p><strong>{action.title}</strong> · {action.reason}. {action.detail}</p>
+        :<p>Votre dossier spécialisé n’est pas disponible ici. {service?'Proposez vos services dans l’annuaire':
           <a href="#competences-metier">Consultez vos compétences acquises</a>} avant de préparer cette mission.</p>}
       <ol>{steps.map(step=><li key={step}>{step}</li>)}</ol>
       <p><strong>Vos prérogatives. </strong>{professionOffices[id].limit}</p>
-      {training&&<p><strong>Progresser. </strong><a href={training.href}>{training.title}</a> · {training.detail}</p>}
+      {training&&<p><a href={training.href}>{training.title}</a> · {training.detail}</p>}
     </>:<>
       <h3>Vos premiers pas sans Maison</h3>
       <ol>

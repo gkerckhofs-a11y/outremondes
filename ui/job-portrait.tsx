@@ -4,13 +4,16 @@ export function JobPortrait({
   id,
   small = false,
   priority = false,
+  office = false,
 }: {
   id: string
   small?: boolean
   priority?: boolean
+  office?: boolean
 }) {
   const record = portraits[id as keyof typeof portraits]
-  const plate = uniformologyForJob(id)[0]
+  // Les planches complètes restent destinées aux fiches, les scènes sont lisibles sur mobile.
+  const plate = office && record ? undefined : uniformologyForJob(id)[0]
   const skill = skillArtwork(id)
   const scene = plate ?? fencingJobArtwork[id] ?? skill
   if (scene) {
