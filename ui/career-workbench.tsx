@@ -16,7 +16,6 @@ import { careerFacts } from '../lib/career-context'
 import { JobPortrait } from './job-portrait'
 import { Btn, Empty, Form, Panel } from './shared'
 import { OfficeGuide } from './office-guide'
-import './career-office.css'
 
 const freeActions=[
   {id:'annuaire',href:careerTargets.services,title:'Proposer mes services'},

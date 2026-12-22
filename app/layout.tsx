@@ -63,6 +63,9 @@ import './mobile-house.css'
 import './mobile-messages.css'
 import './mobile-travel.css'
 import './mobile-guide.css'
+import '../ui/galactic-market.css'
+import '../ui/argentier.css'
+import '../ui/career-office.css'
 import {comptoirEnabled} from '../lib/comptoirs-rules'
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',

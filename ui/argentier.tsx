@@ -1,7 +1,6 @@
 import type {cabinet} from '../lib/argentier'
 import {materials,names,type Material} from '../lib/economy-rules'
 import {Quotes} from './galactic-market'
-import './argentier.css'
 
 const money=(n:number)=>n.toLocaleString('fr-BE')+' C'
 const home='/jeu/ma-maison?onglet=intendance'
