@@ -65,17 +65,17 @@ export function Board({history,lots,open}:{history:Quote[];lots:Lot[];open:boole
   </>
 }
 type Match={resource:string;fief:string;quantity:number;price:number;request:boolean}
-export function Sale({max,budget,matches=[]}:{max:number;budget?:number;matches?:Match[]}){
+export function Sale({max,budget,matches=[],proposed}:{proposed?:{quantity?:number;price?:number};max:number;budget?:number;matches?:Match[]}){
   const limit=Math.min(budget??2147483647,2147483647)
-  const [units,setUnits]=useState(0),[total,setTotal]=useState(0)
+  const [units,setUnits]=useState(proposed?.quantity??0),[total,setTotal]=useState(proposed?.price??0)
   const comparable=matches.filter(m=>m.quantity===units)
   const offer=comparable.filter(m=>!m.request).sort((a,b)=>a.price-b.price)[0]
   const duplicate=comparable.some(m=>m.request&&m.price===total)
   const valid=units>0&&units<=max&&total>0&&total<=limit&&Number.isInteger(units)&&Number.isInteger(total)
-  const remaining=budget===undefined?(max-units)+' u. restantes':(budget-total)+' C disponibles après réservation'
+  const remaining=proposed?'Prix convenu au dépôt':budget===undefined?(max-units)+' u. restantes':(budget-total)+' C disponibles après réservation'
   return <>
-    <label>Unités dans le lot<input type="number" required name="quantité" min={1} max={max} onChange={e=>setUnits(e.target.valueAsNumber)}/></label>
-    <label>Prix du lot en crédits<input type="number" required name="prix" min={1} max={limit} onChange={e=>setTotal(e.target.valueAsNumber)}/></label>
+    <label>Unités dans le lot<input type="number" required name="quantité" defaultValue={proposed?.quantity} min={1} max={max} onChange={e=>setUnits(e.target.valueAsNumber)}/></label>
+    <label>Prix du lot en crédits<input type="number" required name="prix" defaultValue={proposed?.price} min={1} max={limit} onChange={e=>setTotal(e.target.valueAsNumber)}/></label>
     <output>{valid?price(total/units)+' · '+remaining:budget!==undefined&&total>budget?
       'Crédits disponibles insuffisants.':'Indiquez les deux montants pour calculer le prix unitaire.'}</output>
     {offer&&<div className="notice">Un lot de cette quantité est déjà proposé à ce dépôt pour {offer.price} C. <a href="#offres">Comparer les offres</a></div>}

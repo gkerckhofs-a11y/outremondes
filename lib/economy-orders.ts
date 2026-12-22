@@ -9,11 +9,11 @@ import { notify, audit, field, one, requireThat, rows, type Actor, type Db, type
 import { activeMember, authority, available, houseAccount, onDuty, openForOrders, post, recorded, storage, type JournalEntry } from './economy-ledger'
 import { names, materials, projectCosts, relief, type Material } from './economy-rules'
 
-function requestId(f: Fields) {
+export function requestId(f: Fields) {
   requireThat(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(f.id || ''), 'référence', 'Rechargez le formulaire.')
   return f.id
 }
-function integer(raw: string, max = 2147483647) {
+export function integer(raw: string, max = 2147483647) {
   const n = Number(raw)
   requireThat(/^\d+$/.test(raw) && Number.isSafeInteger(n) && n > 0 && n <= max, 'montant', 'Choisissez un entier positif dans la limite indiquée.')
   return n

@@ -43,3 +43,10 @@
 .gx #ordres .record{margin-block:1rem}
 .gx #ordres .form{min-width:0}
 .gx #ordres .form select{width:100%;text-overflow:ellipsis}
+.gx #contrats{border-top:3px solid #293d59}
+.gx-deal{padding:1rem 0;border-top:1px solid var(--line)}
+.gx-deal h3{margin:.4rem 0}
+.gx-deal blockquote{margin:.7rem 0;padding:.6rem 1rem;border-left:3px solid var(--gold);white-space:pre-wrap}
+.gx #contrats .record{margin-block:1rem}
+.gx #contrats .form{min-width:0;grid-template-columns:minmax(0,1fr)}
+.gx #contrats :is(select,textarea){width:100%;text-overflow:ellipsis}

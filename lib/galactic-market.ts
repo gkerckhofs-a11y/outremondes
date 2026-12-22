@@ -7,7 +7,7 @@ export async function marketHistory(db:Db,known:string[]){
   return rows<Quote>(db,`WITH periods AS (
     SELECT resource,cycle,sum(quantity)::float8 units,sum(price)::float8 credits,count(*)::int sales,
       row_number() OVER(PARTITION BY resource ORDER BY cycle DESC) AS position
-    FROM eco_offers WHERE state='vendue' AND fief=ANY($1::text[]) GROUP BY resource,cycle
+    FROM eco_offers o WHERE state='vendue' AND NOT EXISTS (SELECT FROM eco_private_deals d WHERE d.sale=o.id) AND fief=ANY($1::text[]) GROUP BY resource,cycle
   ) SELECT resource,cycle,units,credits,sales FROM periods WHERE position<=8 ORDER BY cycle DESC,resource`,[known])
 }
 

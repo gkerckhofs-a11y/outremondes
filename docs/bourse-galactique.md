@@ -38,3 +38,18 @@ Le premier règlement valide transfère le prix et la propriété au dépôt, sa
 Les demandes du marché des possessions concernent des modèles d’objets. Les commandes des Comptoirs et les contrats de services gardent leurs propres règles. La migration 189 ajoute uniquement le carnet des matières et étend les réservations existantes. Chaque ordre exécuté référence une vente unique dans le registre existant.
 
 La recette automatisée se trouve dans `tests/ordres-achat.test.ts` et dans le parcours navigateur `scripts/recette-galactique.ts`.
+
+## Lot 3 · Contrats privés entre Maisons
+
+Le carnet **Bourse des matières → Contrats privés** s’adresse aux détenteurs de Négoce et aux responsables de l’intendance des deux Maisons. Il reste distinct des dons, prêts, commandes de boutique et ordres publics.
+
+1. Un négociant ou un responsable propose à une autre Maison d’acheter ou de vendre un lot entier. Il choisit le dépôt public, la matière, la quantité et le prix total. Le message facultatif permet de préciser les intentions de jeu. Aucun avoir ne change à ce stade.
+2. La Maison destinataire peut refuser ou proposer une nouvelle version. Chaque contre-proposition conserve les deux parties et le sens de l’échange. Elle remet les signatures à zéro et libère la réserve. Le carnet conserve les versions précédentes.
+3. Chaque signataire doit disposer des droits d’intendance. Le vendeur doit aussi posséder Négoce. Les deux Maisons peuvent signer dans l’ordre de leur choix. La première réserve sa part, en crédits ou en matières. Le signataire de la seconde déclenche le règlement immédiat de la version commune. Les droits et les disponibilités sont contrôlés de nouveau.
+4. Si un mandat est révoqué avant le règlement, un responsable peut clore le dossier et libérer la réserve. Les accords en cours expirent à la fin du cycle.
+
+Le règlement utilise la vente au dépôt existante. Les conditions privées et le prix n’apparaissent ni dans les offres publiques ni dans le calcul des cours. Les registres comptables conservent les mouvements. Les notifications invitent les participants habilités à consulter leur carnet sans reprendre le contenu de la négociation.
+
+La remise au dépôt ne déclenche aucun convoi. Les engagements récurrents et la livraison à destination relèvent des lots suivants.
+
+La migration 190 et les tests `tests/contrats-maisons.test.ts` couvrent les dossiers, les versions et les réservations. Le parcours `scripts/recette-galactique.ts` vérifie aussi la confidentialité sur un troisième compte, la contre-proposition sur mobile et la stabilité de la cote après le règlement.
