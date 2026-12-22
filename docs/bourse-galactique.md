@@ -17,7 +17,7 @@ La source est le registre des offres vendues. Les achats de secours, les dons, l
 - Pour la Maison, l’indication tient compte des dépôts admissibles dans le même système et des quarantaines totales. Elle ne réserve ni itinéraire ni crédit. L’affrètement reste soumis aux contrôles de la page Convois, dont le financement, la capacité et les aléas. Le dépôt d’arrivée doit avoir assez de place pour décharger.
 - L’assistance entre Maisons gère les dons et prêts avec son propre accord. Un passage entre systèmes y fait intervenir les Passeurs. Il ne constitue pas un service automatique de livraison des achats.
 
-Les prochains lots devront distinguer un ordre d’achat de matière d’une commande de biens existante. Pour les livraisons, il reste à définir qui paie, quand la propriété change et qui assume une perte en transit.
+Les lots suivants détaillent les ordres d’achat de matières et les modalités de livraison.
 
 ## Recette
 
@@ -50,6 +50,29 @@ Le carnet **Bourse des matières → Contrats privés** s’adresse aux détente
 
 Le règlement utilise la vente au dépôt existante. Les conditions privées et le prix n’apparaissent ni dans les offres publiques ni dans le calcul des cours. Les registres comptables conservent les mouvements. Les notifications invitent les participants habilités à consulter leur carnet sans reprendre le contenu de la négociation.
 
-La remise au dépôt ne déclenche aucun convoi. Les engagements récurrents et la livraison à destination relèvent des lots suivants.
+La remise simple au dépôt ne déclenche aucun convoi. Le lot 4 ajoute une option de livraison aux contrats privés. Les engagements récurrents relèvent du lot 5.
 
 La migration 190 et les tests `tests/contrats-maisons.test.ts` couvrent les dossiers, les versions et les réservations. Le parcours `scripts/recette-galactique.ts` vérifie aussi la confidentialité sur un troisième compte, la contre-proposition sur mobile et la stabilité de la cote après le règlement.
+
+## Lot 4 · Livraison commerciale
+
+Dans **Bourse des matières → Contrats privés**, choisir le dépôt de départ puis la destination. Laisser « Remise au dépôt » pour une vente sur place. Les annonces et les ordres publics restent au dépôt.
+
+### Conditions à négocier
+
+- Le vendeur doit détenir et contrôler le dépôt de départ. L’acheteur doit détenir et contrôler la destination. Les deux dépôts doivent être publics et ouverts au fret.
+- Un lot livré contient de 1 à 8 unités d’une seule matière. Le trajet local coûte 1 crédit avant protection. Une Porte directe coûte 3 crédits avant protection et requiert le module d’assistance. Le visa immobilise une unité de Nacre de la guilde au départ.
+- La Maison organisatrice confirme le départ dans le contrat. Ses patrouilles et les commissions corsaires qui la ciblent interviennent dans le calcul du risque. Les choix de protection utilisent le barème du fret existant lorsque le risque est ouvert.
+- Le payeur finance le fret et la protection éventuelle. La responsabilité des pertes se négocie séparément. Si elle revient à l’acheteur, le vendeur reçoit tout le prix après la traversée. Si elle revient au vendeur, sa part correspond au prix multiplié par les unités reçues, divisé par les unités prévues et arrondi au crédit inférieur. L’acheteur récupère le reste. Pour 3 unités à 11 crédits dont 2 reçues, le vendeur touche 7 crédits et l’acheteur en récupère 4.
+
+### Signature, départ et règlement
+
+La première signature réserve la part du signataire, fret compris. Une contre-proposition réinitialise cet engagement. À la seconde signature, un seul convoi est affrété et le prix, les marchandises et le fret sont mis en réserve. La Maison organisatrice donne ensuite l’ordre de départ. Un Passeur habilité réserve le passage intersystème dans le registre existant.
+
+La clôture traite le convoi après les combats. En cas de blocus, de quarantaine, de dépôt saturé, de route indisponible ou de visa manquant, les avoirs restent en attente. Un visa inutilisé rend la Nacre à la guilde. Il faut le renouveler au cycle suivant. L’organisateur peut rappeler le convoi avant son départ. Dès le cycle suivant, un responsable de chacune des deux Maisons peut le faire. Un rappel restitue chaque avoir à son propriétaire.
+
+Le moteur des convois traite la cargaison et les pertes une seule fois. Le contrat indique le nombre d’unités reçues, le règlement et le remboursement. Les conditions commerciales restent hors de la cote publique et du registre technique des Passeurs.
+
+### Vérifications
+
+La migration 191 conserve les conditions de transport avec le contrat et le lien vers le convoi. Le scénario `tests/livraison-commerciale.test.ts` couvre les réserves, les deux responsabilités en cas de piraterie, le visa, le rappel, la quarantaine, le changement de cycle et la restauration. Le parcours `scripts/recette-galactique.ts` couvre la négociation, le départ et le rappel sur mobile.

@@ -1,3 +1,5 @@
+import {deliverySites} from '../lib/assistance-freight'
+import {individualModule} from '../lib/individual-modules'
 import { privateDesk } from '../lib/private-deals'
 import { PrivateDeals } from './private-deals'
 import { auraEnabled } from '../lib/aura'
@@ -203,6 +205,7 @@ export async function Market({ a }: { a: Actor }) {
     positions:(await holdings(db,s.wallet)).filter(p=>p.fief&&p.available>0&&known.includes(p.fief))
   }))):[]
   const deals=await privateDesk(db,a)
+  const sites=deals&&cycle?.trading?await deliverySites(db,known,!!await individualModule(db,'assistance',cycle.number),member.house):[]
   const book=cycle?await orderBook(db,cycle.number,known,rights.manage?member.house:null):[]
   const requests=book.filter(o=>o.state==='ouvert').map(o=>{
     const mine=o.house===member.house
@@ -259,7 +262,7 @@ export async function Market({ a }: { a: Actor }) {
           {book.filter(o=>o.state!=='ouvert').map(o=><p key={o.id}>{o.depot??'Dépôt non public'} · {title(o.resource)} · {o.quantity} u. · {o.price} C · {o.state}</p>)}
         </details>}
       </section>}
-      {deals&&<PrivateDeals desk={deals} depots={atlas} starts={starts} cycle={cycle?.trading?cycle.number:undefined}/>}
+      {deals&&<PrivateDeals sites={sites} risk={!!cycle?.trading&&await freightRiskEnabled(db,cycle.number)} desk={deals} depots={atlas} starts={starts} cycle={cycle?.trading?cycle.number:undefined}/>}
       {cycle?.trading&&<section id="vendre" className="panel"><h2>Mettre en vente</h2>
         <p>Le lot est réservé jusqu’à la vente, au retrait ou à la clôture du cycle.</p>
         {stock.map(s=>{

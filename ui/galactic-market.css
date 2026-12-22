@@ -50,3 +50,7 @@
 .gx #contrats .record{margin-block:1rem}
 .gx #contrats .form{min-width:0;grid-template-columns:minmax(0,1fr)}
 .gx #contrats :is(select,textarea){width:100%;text-overflow:ellipsis}
+.gx-transport{background:#f4efe3;color:#2b3544;padding:1rem;border-left:3px solid #977039;margin-block:.6rem;min-width:0}
+.gx-transport label{margin-block:.65rem}
+.gx-transport p{margin:.4rem 0}
+.gx-transport .form{margin-top:.7rem}

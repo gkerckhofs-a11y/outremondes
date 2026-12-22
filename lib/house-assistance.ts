@@ -1,7 +1,7 @@
 import {freightDelivery,freightRiskEnabled} from './economy-freight'
-import {freightQuote} from './course-rules'
+import {finishDelivery,passageCost} from './commercial-freight'
 import { transportNetwork } from './marches'
-import { bookFreightPassage,completeFreightPassage,freightRoute,freightTerms,releaseUnusedFreight } from './assistance-freight'
+import { freightEscrow as escrow,reserveCargo,bookFreightPassage,completeFreightPassage,freightRoute,freightTerms,releaseUnusedFreight } from './assistance-freight'
 import { field,one,rows,requireThat,audit,type Actor,type Db,type Fields } from './db'
 import { activeMember,available,houseAccount,post,storage } from './economy-ledger'
 import { requireIndividualModule } from './individual-modules'
@@ -10,8 +10,6 @@ import type { Material } from './economy-rules'
 
 const kinds=['don-crédits','prêt-crédits','don-matières','prêt-matières','appui','prêt-groupe','cession']
 type Pact={raid_seed:string|null;protection:number|null;id:string;cycle:number;giver:string;receiver:string;kind:string;units:number;asset:'C'|Material;army:string|null;origin:string|null;destination:string|null;due:number;terms:string;signer:string;countersigner:string|null;state:string;remainder:number}
-const passageCost=(plan:number|null,base:number)=>plan==null?base:freightQuote(plan,base,10).cost
-const escrow=(id:string)=>'séquestre:assistance/'+id
 const amount=(raw:string,min:number,max:number)=>{
   const n=Number(raw);requireThat(/^\d+$/.test(raw)&&Number.isSafeInteger(n)&&n>=min&&n<=max,'montant','Montant ou échéance invalide.');return n
 }
@@ -54,6 +52,7 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
   const m=await activeMember(db,a.id)
   requireThat(m && await titular(db,a.id,m.house),'mandat','Le titulaire actuel signe pour sa Maison.')
   let p=await one<Pact>(db,'SELECT * FROM house_assistance WHERE id=$1 FOR UPDATE',[id])
+  requireThat(p?.kind!=='vente-matières','contrat','Utilisez le contrat privé pour cette livraison.')
   if(f.operation==='proposer'){
     const kind=f.type,receiver=field(f,'maison',160),terms=field(f,'clauses',1000),group=['appui','prêt-groupe','cession'].includes(kind),material=kind.endsWith('matières')
     requireThat(kinds.includes(kind) && receiver!==m.house && await one(db,"SELECT 1 FROM houses WHERE id=$1 AND listed AND state IN('historique','reconnu')",[receiver]),'traité','Choisissez une Maison reconnue et un contrat disponible.')
@@ -94,10 +93,7 @@ export async function assistanceAction(db:Db,a:Actor,f:Fields){
   const giver=houseAccount(p.giver),receiver=houseAccount(p.receiver)
   if(p.kind.endsWith('matières')){
     const route=await freightRoute(db,p),fee=passageCost(p.protection,route?.inter?3:1)
-    requireThat(route && await available(db,giver,p.asset,p.origin!)>=p.units && await available(db,giver,'C')>=fee,'convoi','Les deux dépôts, la cargaison et les crédits de fret doivent être disponibles.')
-    if(route.inter)await db.query('INSERT INTO assistance_routes VALUES($1,$2,$3)',[p.id,route.start,route.finish])
-    await post(db,{id:'assistance/réservation/'+id,cycle,kind:'convoi d’assistance',label:'Cargaison et fret réservés',detail:{contrat:id}},[
-      {asset:p.asset,units:p.units,from:giver,to:escrow(id),fief:p.origin!},{asset:'C',units:fee,from:giver,to:escrow(id)}])
+    await reserveCargo(db,a,cycle,p,fee,giver,route)
   }else if(p.kind==='don-crédits'||p.kind==='prêt-crédits'){
     requireThat(await available(db,giver,'C')>=p.units,'fonds','Les crédits engagés doivent être disponibles.')
     await post(db,{id:'assistance/versement/'+id,cycle,kind:p.kind,label:'Assistance signée',detail:{contrat:id}},[{asset:'C',units:p.units,from:giver,to:receiver}])
@@ -131,11 +127,23 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
         notes.push({contrat:p.id,restitué:quantity})
       }
     }else if(stage==='après-combats'&&p.kind.endsWith('matières')&&p.state==='signé'){
-      if(await (await import('./college-watch')).closedFreight(db,n,p.origin!,p.destination!))continue
+      const trade=p.kind==='vente-matières'?await one(db,'SELECT organizer FROM eco_deliveries WHERE pact=$1',[p.id]):null
+      const wait=async(reason:string)=>{
+        if(trade)await db.query('UPDATE eco_deliveries SET waiting=$2 WHERE pact=$1',[p.id,reason])
+        notes.push({contrat:p.id,attente:true})
+      }
+      if(await (await import('./college-watch')).closedFreight(db,n,p.origin!,p.destination!)){
+        if(trade)await wait('Quarantaine totale')
+        continue
+      }
       const route=await freightTerms(db,p,n,'aller')
-      const ship=route.legal&&await qualified(db,p),block=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.destination])
+      const ship=route.legal&&(!!trade||await qualified(db,p)),block=await one(db,'SELECT 1 FROM war_blockades WHERE cycle=$1 AND fief=$2',[n,p.destination])
       const capacity=await storage(db,p.destination!,n),asset=p.asset as Material,accept=ship&&route.booked&&!block&&capacity.used[asset]+p.units<=capacity.cap[asset]
-      if(route.inter&&ship&&!accept){notes.push({contrat:p.id,attente:true});continue}
+      if(trade&&!accept){
+        await wait(!ship?'Itinéraire devenu indisponible':block?'Blocus à l’arrivée':capacity.used[asset]+p.units>capacity.cap[asset]?'Capacité de stockage insuffisante':'Visa des Passeurs requis')
+        continue
+      }
+      if(route.inter&&ship&&!accept){await wait('Passage en attente');continue}
       let received=p.units
       const extra=passageCost(p.protection,route.fee)-route.fee
       if(accept){
@@ -143,7 +151,7 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
         await post(db,{id:'assistance/départ/'+p.id,cycle:n,kind:'fret allié',label:'Départ du convoi allié',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:transit,fief:p.origin!},{asset:'C',units:route.fee,from:escrow(p.id),to:route.payee},{asset:'C',units:extra,from:escrow(p.id),to:'puits:escorte'}])
         const lot={V:0,A:0,N:0}
         lot[asset]=p.units
-        const delivery=await freightDelivery(db,n,{origin:p.origin!,destination:p.destination!,house:p.giver,protection:p.protection,raid_seed:p.raid_seed},lot,transit,receiver)
+        const delivery=await freightDelivery(db,n,{origin:p.origin!,destination:p.destination!,house:trade?.organizer==='acheteur'?p.receiver:p.giver,protection:p.protection,raid_seed:p.raid_seed},lot,transit,receiver)
         received-=delivery.lost[asset]
         if(delivery.reason){
           const report=delivery.reason+' · Quantité reçue '+received+' / '+p.units
@@ -152,6 +160,7 @@ export async function settleAssistance(db:Db,n:number,stage:'avant-entretien'|'a
         }
         await post(db,{id:'assistance/remise/'+p.id,cycle:n,kind:'livraison alliée',label:'Arrivée au dépôt allié',detail:{contrat:p.id}},delivery.moves)
         await completeFreightPassage(db,route.booking)
+        if(trade)await finishDelivery(db,p.id,n,received)
       }else await post(db,{id:'assistance/restitution/'+p.id,cycle:n,kind:'restitution',label:'Convoi allié suspendu et rendu',detail:{contrat:p.id}},[{asset,units:p.units,from:escrow(p.id),to:giver,fief:p.origin!},{asset:'C',units:route.fee+extra,from:escrow(p.id),to:giver}])
       const loan=accept&&received>0&&p.kind==='prêt-matières'
       await db.query('UPDATE house_assistance SET state=$2,remainder=$3 WHERE id=$1',[p.id,loan?'livré':accept?'exécuté':'retiré',loan?received:0]);notes.push({contrat:p.id,livré:!!accept,...(accept&&received!==p.units?{reçu:received}:{})})

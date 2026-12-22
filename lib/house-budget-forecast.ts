@@ -561,7 +561,7 @@ export async function houseBudgetForecast(
     db,
     `SELECT a.*,b.total escrow FROM house_assistance a LEFT JOIN eco_balances b
     ON b.owner='séquestre:assistance/'||a.id AND b.resource='C'
-    WHERE $1 IN(a.giver,a.receiver) AND a.state IN ('signé','livré') AND a.cycle<=$2`,
+    WHERE a.kind<>'vente-matières' AND $1 IN(a.giver,a.receiver) AND a.state IN ('signé','livré') AND a.cycle<=$2`,
     [house, n + 1],
   )) {
     const href = '/jeu/alliances-militaires',

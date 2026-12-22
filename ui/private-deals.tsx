@@ -1,3 +1,5 @@
+import {DeliveryFields} from './delivery-fields'
+import {freightPlans} from '../lib/course-rules'
 import {randomUUID} from 'node:crypto'
 import type {privateDesk} from '../lib/private-deals'
 import {materials,names} from '../lib/economy-rules'
@@ -6,20 +8,21 @@ import {Sale} from './galactic-market'
 
 type Desk=NonNullable<Awaited<ReturnType<typeof privateDesk>>>
 type Deal=Desk['deals'][number]
+type Sites={id:string;holder:string;reachable:string[]}[]
 type Depot={id:string;name:string;system:string}
 const back='/jeu/comptoirs#contrats',action='contrat-maisons'
 
-function Conditions({depots,deal}:{depots:Depot[];deal?:Deal}){
+function Conditions({depots,deal,risk,desk,sites}:{desk:Desk;sites:Sites;depots:Depot[];risk:boolean;deal?:Deal}){
   return <>
     <Select name="matière" label="Matière du contrat" required value={deal?.resource} items={materials.map(k=>[k,names[k]])}/>
-    <Select name="fief" label="Dépôt convenu" required value={deal?.fief} items={depots.map(w=>[w.id,w.name+' · '+w.system])}/>
+    <DeliveryFields sites={sites} house={desk.house} parties={deal?{seller:deal.seller,buyer:deal.buyer}:undefined} partners={deal?[]:desk.partners.map(h=>({id:h.id,name:h.name}))} risk={risk} depots={depots.map(({id,name,system})=>({id,name,system}))} origin={deal?.fief} initial={deal?.shipping}/>
     <Sale max={2147483647} proposed={{quantity:deal?.quantity,price:deal?.price}}/>
     <label>Message privé (facultatif)<textarea name="note" maxLength={800} rows={3} defaultValue={deal?.note}/></label>
-    <small>Seuls la matière, le dépôt, la quantité et le prix seront appliqués automatiquement.</small>
+    <small>Le message est destiné au jeu de rôle. Les champs du formulaire déterminent la transaction.</small>
   </>
 }
 
-export function PrivateDeals({desk,depots,starts,cycle}:{desk:Desk;depots:Depot[];starts:Set<string>;cycle?:number}){
+export function PrivateDeals({desk,depots,starts,cycle,risk,sites}:{sites:Sites;desk:Desk;risk:boolean;depots:Depot[];starts:Set<string>;cycle?:number}){
   const places=new Map(depots.map(w=>[w.id,w.name]))
   const terms=(d:Pick<Deal,'resource'|'quantity'|'price'|'fief'>)=>
     names[d.resource]+' · '+d.quantity+' u. · '+d.price+' C le lot · '+(places.get(d.fief)??'Dépôt indisponible')
@@ -27,14 +30,12 @@ export function PrivateDeals({desk,depots,starts,cycle}:{desk:Desk;depots:Depot[
     <h2>Contrats privés entre Maisons</h2>
     <p>Les négociants et les responsables de l’intendance des deux Maisons peuvent consulter et discuter les conditions. Les prix restent hors de la cote publique.</p>
     <details className="record"><summary>Comment engager ma Maison ?</summary>
-      <p>La proposition ne bloque rien. La première signature réserve les crédits de l’acheteur ou les matières du vendeur. La seconde règle la vente au dépôt, sans livraison. Pour vendre, le signataire doit aussi posséder Négoce.</p>
-      <p>Une contre-proposition annule la signature et libère la réserve. Le refus, le retrait ou la fin du cycle libèrent aussi les engagements en attente.</p>
+      <p>La proposition ne bloque rien. La première signature réserve la part du signataire, fret compris. La seconde règle la vente au dépôt ou réserve le convoi, le prix et le fret. En cas de livraison, la Maison organisatrice doit donner l’ordre de départ. Pour vendre, le signataire doit aussi posséder Négoce.</p>
+      <p>Une contre-proposition annule la signature et libère la réserve. La Maison organisatrice engage ses patrouilles et s’expose aux corsaires qui la ciblent. Le refus, le retrait ou la fin du cycle libèrent les offres en négociation. Un convoi signé reste réservé jusqu’à la livraison ou au rappel. Après le premier cycle, les deux Maisons peuvent le rappeler avant son départ.</p>
     </details>
     {cycle&&desk.partners.length>0&&<details className="record"><summary>Proposer un contrat privé</summary>
       <Form action={action} back={back} values={{id:randomUUID(),operation:'proposer',cycle}}>
-        <Select name="partenaire" label="Maison partenaire" required items={desk.partners.map(h=>[h.id,h.name])}/>
-        <Select name="sens" label="Notre Maison souhaite" required items={[[ 'achat','Acheter'],['vente','Vendre']]}/>
-        <Conditions depots={depots}/>
+        <Conditions desk={desk} sites={sites} risk={risk} depots={depots}/>
         <Btn>Transmettre la proposition</Btn>
       </Form>
     </details>}
@@ -42,24 +43,43 @@ export function PrivateDeals({desk,depots,starts,cycle}:{desk:Desk;depots:Depot[
     {desk.deals.map(d=>{
       const selling=d.seller===desk.house,ours=d.proposer===desk.house
       const signed=selling?d.seller_signature:d.buyer_signature,other=selling?d.buyer_signature:d.seller_signature
+      const t=d.shipping,organizer=t?.organizer===(selling?'vendeur':'acheteur')
       const active=cycle===d.cycle&&d.state==='discussion'
       const ref={id:d.id,cycle:d.cycle,version:d.version}
       return <article className="gx-deal" key={d.id}>
-        <small>Cycle {d.cycle} · Version {d.version} · {d.state==='discussion'?(active?'En négociation':'Cycle clos'):d.state}</small>
+        <small>Cycle {d.cycle} · Version {d.version} · {d.state==='discussion'?(active?'En négociation':'Cycle clos'):d.state==='livré'&&t?.received===0?'Cargaison perdue':d.state}</small>
         <h3>{selling?'Vente à ':'Achat auprès de '}{d.partner}</h3>
         <b>{terms(d)}</b>
+        {t&&<div className="gx-transport">
+          <strong>Livraison à {places.get(t.destination)??'un dépôt indisponible'} · {t.fee} C de fret</strong>
+          <p>Organisation · {t.organizer} · Fret · {t.payer} · Pertes · {t.risk}</p>
+          <p>{t.departure===t.arrival?'Trajet local':'Porte directe · visa des Passeurs'}{t.protection!==null&&' · '+freightPlans[t.protection].name}</p>
+          <p>{t.risk==='vendeur'?'Prix au prorata des unités reçues, arrondi au crédit inférieur.':'Prix intégral après départ, même en cas de perte.'}</p>
+          {d.state==='transport'&&<>
+            <p>{t.status==='affrété'?'En attente de l’ordre de départ.':t.visa?'Visa réservé pour ce cycle.':t.waiting??(t.departure!==t.arrival?'Visa des Passeurs requis.':'Départ prévu à la clôture.')}</p>
+            {cycle&&desk.manage&&organizer&&t.status==='affrété'&&
+              <Form action={action} back={back} values={{...ref,cycle,operation:'expédier'}}><Btn>Donner l’ordre de départ</Btn></Form>}
+            {cycle&&desk.manage&&(organizer||cycle>d.cycle)&&<details><summary>Rappeler le convoi</summary>
+              <p>La vente sera annulée. Les marchandises, le prix, le fret et la Nacre réservée seront restitués.</p>
+              <Form action={action} back={back} values={{...ref,cycle,operation:'rappeler'}}><Btn quiet>Confirmer le rappel</Btn></Form>
+            </details>}
+          </>}
+          {d.state==='livré'&&<p>Reçu · {t.received} / {d.quantity} u. · Versé au vendeur · {t.paid} C · Rendu à l’acheteur · {d.price-(t.paid??0)} C</p>}
+          {d.state==='rappelé'&&<p>Convoi rappelé avant départ. Avoirs restitués.</p>}
+          {t.raid_report&&<p>{t.raid_report}</p>}
+        </div>}
         {d.note&&<blockquote>{d.note}</blockquote>}
         {active&&<>
-          <p>{ours?'Votre proposition':'Proposition de l’autre Maison'} · {signed?'Vous avez signé. Votre part est réservée.':other?'Le partenaire a signé. Votre signature réglera la vente.':'En attente des deux signatures.'}</p>
-          {!selling&&!starts.has(d.fief)&&<p className="notice">Aucun départ local possible pour votre Maison depuis ce dépôt.</p>}
+          <p>{ours?'Votre proposition':'Proposition de l’autre Maison'} · {signed?'Vous avez signé. Votre part est réservée.':other?'Le partenaire a signé. Votre signature engagera les deux Maisons.':'En attente des deux signatures.'}</p>
+          {!t&&!selling&&!starts.has(d.fief)&&<p className="notice">Aucun départ local possible pour votre Maison depuis ce dépôt.</p>}
           {!signed&&(desk.manage&&(!selling||desk.trade)&&places.has(d.fief)?
             <Form action={action} back={back} values={{...ref,operation:'signer'}}>
-              <label className="check"><input type="checkbox" name="confirmer" value="oui" required/> Je confirme la version {d.version} et la remise au dépôt, sans transport.</label>
-              <Btn>{other?'Signer et régler la vente':selling?'Signer et réserver le lot':'Signer et réserver les crédits'}</Btn>
+              <label className="check"><input type="checkbox" name="confirmer" value="oui" required/> Je confirme la version {d.version} et {t?'les conditions de livraison.':'la remise au dépôt, sans transport.'}</label>
+              <Btn>{other?(t?'Signer et affréter le convoi':'Signer et régler la vente'):selling?'Signer et réserver le lot':'Signer et réserver les crédits'}</Btn>
             </Form>:<p>{selling?'La vente exige un mandataire d’intendance avec Négoce.':'La signature exige les droits d’intendance.'}</p>)}
           {!ours&&(!signed||desk.manage)&&<details className="record"><summary>Faire une contre-proposition</summary>
             <Form action={action} back={back} values={{...ref,operation:'contrer'}}>
-              <Conditions depots={depots} deal={d}/>
+              <Conditions desk={desk} sites={sites} risk={risk} depots={depots} deal={d}/>
               <p>Cette version remplacera la précédente et libérera sa réserve.</p>
               <Btn>Transmettre la contre-proposition</Btn>
             </Form>
@@ -69,7 +89,7 @@ export function PrivateDeals({desk,depots,starts,cycle}:{desk:Desk;depots:Depot[
           </Form>}
         </>}
         <details><summary>Historique des échanges</summary>{d.history.map(({event,record:r},i)=>
-          <p key={i}>V{r.version} · {event} · {r.proposer===desk.house?'Votre offre':'Offre partenaire'} · {terms(r)}{r.note&&<> · {r.note}</>}</p>)}</details>
+          <p key={i}>V{r.version} · {event} · {r.proposer===desk.house?'Votre offre':'Offre partenaire'} · {terms(r)}{r.shipping&&<> · Livraison à {places.get(r.shipping.destination)??'un dépôt indisponible'} · {r.shipping.fee} C · Organisation {r.shipping.organizer} · Fret {r.shipping.payer} · Pertes {r.shipping.risk}</>}{r.note&&<> · {r.note}</>}</p>)}</details>
       </article>
     })}
   </section>
