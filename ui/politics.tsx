@@ -1,5 +1,6 @@
 import {FollowHere} from './nexus-inbox'
 import {institutionArmsPath} from './institution-arms'
+import {admission} from '../lib/house-membership'
 import {activePlayer} from '../lib/politics'
 import { MyRegisters } from './institution-register'
 import { InstitutionDirectory } from './institutions'
@@ -136,7 +137,7 @@ function Messages({items,view,account,attachments,creditCycle,letterBack='/jeu/c
   </li>})}</ol> : <Empty>Aucun échange dans cet espace.</Empty>
 }
 
-const messages = `SELECT msg.*,p.sheet->>'nom' sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
+const messages = `SELECT msg.*,coalesce(nullif(btrim(p.sheet->>'nom'),''),'Nouveau membre '||left(p.id::text,6)) sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
   JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
 function MessageForm({mode,thread,back=home}:{mode:string;thread?:string;back?:string}) {
@@ -205,6 +206,15 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   }
   if(q.vue==='lettre'&&!q.dossier&&player)return <Correspondence a={a} house={player.house??''} person={player.person} q={q}/>
   if(!m&&player&&q.vue==='saison'&&!q.registre)return <Page title="Saison mondaine" room={rooms.saison}><SocialCalendar a={a} house={null}/></Page>
+  if(!m && !q.dossier && ['conseil','hrp'].includes(q.vue)){
+    const joined=await admission(db,a.id)
+    if(joined){
+      const forum=q.vue==='hrp'?'hrp':joined.house
+      const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC LIMIT 100',[forum])
+      return <Page title={q.vue==='hrp'?'Échanges entre membres':'Discussion de la Maison'}><p><a href="/jeu/ma-maison">Retour à ma Maison</a></p>
+      <Panel title="Prendre la parole"><MessageForm mode={q.vue} back={home+'?vue='+q.vue}/></Panel><Panel title="Discussions"><Messages items={items} view={q.vue} account={a.id}/></Panel></Page>
+    }
+  }
   if(!m) return <Page title="Vie politique"><Panel><p>Vous pourrez prendre part aux délibérations dès que votre personnage sera actif au sein d’une Maison.</p><a href="/accueil">Reprendre mon parcours</a></Panel></Page>
   if (q.vue==='lettre' && !q.dossier) return <Correspondence a={a} house={m.house} person={m.person} q={q}/>
   await transaction(settlePolitics)
