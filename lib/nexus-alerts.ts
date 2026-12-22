@@ -5,9 +5,9 @@ import {skillName} from './professional'
 import type {DailyItem} from './daily-agenda'
 
 export async function responsibilities(db:Db,a:Actor,cycle?:number):Promise<DailyItem[]>{
- const missions=await rows(db,`SELECT b.id,b.content FROM house_board b JOIN pro_players p ON p.id=b.assigned AND p.house=b.house
-   WHERE p.account=$1 AND b.kind='mission' AND b.outcome IS NULL AND NOT EXISTS(SELECT FROM aura_death_recognitions WHERE person=p.id)`,[a.id])
- const items:DailyItem[]=missions.map(x=>({key:'mission-'+x.id,label:'Mission · '+x.content.slice(0,90),href:'/jeu/ma-maison#registre-'+x.id}))
+ const missions=await rows(db,`SELECT b.id,b.kind,b.content FROM house_board b JOIN pro_players p ON p.id=b.assigned AND p.house=b.house
+   WHERE p.account=$1 AND b.kind IN ('mission','proposition') AND b.outcome IS NULL AND NOT EXISTS(SELECT FROM aura_death_recognitions WHERE person=p.id)`,[a.id])
+ const items:DailyItem[]=missions.map(x=>({key:'mission-'+x.id,label:(x.kind==='proposition'?'Coordination · ':'Mission · ')+x.content.slice(0,90),href:'/jeu/ma-maison#registre-'+x.id}))
  if(!cycle)return items
  items.push(...await orderReminders(db,a,cycle))
  // A conservative warning for the current depot, not a forecast of orders or incoming convoys.
