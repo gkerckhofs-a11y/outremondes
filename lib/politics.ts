@@ -1,3 +1,4 @@
+import {memberSql} from './representation'
 import { recordOfficialDuty } from './official-duty'
 import { notifyCouncil, oathAuthority, proposeOath, signedOath } from './feudal-dossiers'
 import { createHash } from 'node:crypto'
@@ -8,13 +9,7 @@ import { recognizedHouseTitle } from './recognized-ranks'
 import { auraPollOutcome, auraPollPolicy, commitAuraBallot } from './aura-votes'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 
-export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,
-  t.person IS NOT NULL lord FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house
-  JOIN accounts a ON a.id=p.account JOIN houses h ON h.id=p.house
-  LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL
-  WHERE p.state='actif' AND s.state='actif' AND h.state IN ('historique','reconnu')
-  AND a.kind<>'npc' AND a.verified AND NOT a.suspended`
-
+export {memberSql}
 export const member = (db: Db, account: string) => one(db, memberSql + ' AND p.account=$1', [account])
 
 export const independentSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,false lord FROM independent_players p WHERE true`

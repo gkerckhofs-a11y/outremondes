@@ -1,5 +1,10 @@
 import { one, rows, type Db } from './db'
-import { memberSql } from './politics'
+export const memberSql = `SELECT p.account,p.id person,p.house,p.sheet->>'nom' name,
+  t.person IS NOT NULL lord FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house
+  JOIN accounts a ON a.id=p.account JOIN houses h ON h.id=p.house
+  LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL
+  WHERE p.state='actif' AND s.state='actif' AND h.state IN ('historique','reconnu')
+  AND a.kind<>'npc' AND a.verified AND NOT a.suspended`
 
 export type Representative={account:string;person:string;house:string;name:string;lord:boolean;skills:string[];profession:string|null}
 // No NPC, suspended account, deceased person or historical seat can issue an

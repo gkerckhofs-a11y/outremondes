@@ -1,10 +1,14 @@
 import {appointRecruits} from './war-recruitment'
 import { operatingLoan } from './house-assistance'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import {representatives,representative} from './representation'
 import { activeMember, available, economyTest, houseAccount, latestCycle, openForOrders } from './economy-ledger'
 import type { Action, Order, Site } from './war-resolver'
 import { prepareWarAura, releaseWarAura } from './war-aura'
 import { prepareColonialAssault, replaceColonyPreparation } from './frontier-colony'
+
+export const commandCandidates=async(db:Db,house:string)=>
+  (await representatives(db,{house})).filter(p=>p.skills.includes('COMMANDEMENT'))
 
 export const warEnabled = async (db: Db) => await economyTest(db) && Boolean(await one(db, 'SELECT 1 FROM war_sites LIMIT 1'))
 export const cohortsEnabled = async (db: Db, cycle: number) => Boolean(await one(db,
@@ -125,11 +129,12 @@ export async function warAction(db: Db, a: Actor, f: Fields) {
     requireThat(new Set(ids).size === ids.length, 'mandat', 'Choisissez deux personnes distinctes.')
     for (const id of ids) {
       requireThat(/^[a-f0-9-]{36}$/i.test(id), 'mandat', 'Officier invalide.')
-      const m = await activeMember(db, id)
+      const m = await representative(db, id)
       requireThat(m && m.house === member.house && m.skills.includes('COMMANDEMENT'), 'mandat', 'Chaque officier doit détenir la compétence Commandement dans votre Maison.')
     }
     const rev = integer(f.version, 0, 2147483646)
     requireThat(right.revision === rev, 'version', 'Les charges ont changé. Relisez la nomination.')
+    if((right.officer||null)===(f.officier||null)&&(right.deputy||null)===(f.suppleant||null))return
     await db.query(`INSERT INTO war_commands(cycle,army,officer,deputy) VALUES($1,$2,$3,$4)
       ON CONFLICT(cycle,army) DO UPDATE SET officer=excluded.officer,deputy=excluded.deputy,revision=war_commands.revision+1`,
       [n, army, f.officier || null, f.suppleant || null])

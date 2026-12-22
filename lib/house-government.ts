@@ -18,7 +18,7 @@ export function localOffices(members:HouseMember[]){
   })
 }
 
-async function commands(db:Db,a:Actor,home:string,members:HouseMember[]){
+export async function commands<T extends {account:string}>(db:Db,a:Actor,home:string,members:T[]){
   const cycle=await latestCycle(db)
   if(!cycle?.trading||!await warEnabled(db))return null
   const orbital=await orbitalCycle(db,cycle.number)

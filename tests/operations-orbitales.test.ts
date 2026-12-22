@@ -1,3 +1,6 @@
+import {renderToReadableStream} from 'react-dom/server'
+import {WarPalace} from '../ui/war-palace'
+import {warAction} from '../lib/war-command'
 import { houseBudgetForecast } from '../lib/house-budget-forecast'
 import { orbitalOrderSheet, landingOrderSheet } from '../lib/orbital-order'
 import { after, before, test } from 'node:test'
@@ -53,6 +56,15 @@ test('Le chantier, l’escadre puis la projection utilisent les ouvertures et le
   assert.equal((await one(pool(),'SELECT orbit FROM war_groups WHERE id=$1',[fleet]))?.orbit,'meros')
   assert.equal((await one(pool(),'SELECT count(*)::int n FROM war_units WHERE army=$1 AND retired IS NULL',[fleet]))?.n,1)
   await warrant(f.staff,amber,3,12)
+  const admiral=await WarPalace({a:f.lord,q:{salon:'etat-major',formation:fleet,candidat:f.officer.person}})
+  const html=await new Response(await renderToReadableStream(admiral)).text()
+  assert.match(html,new RegExp('id="charge-'+fleet+'"[^>]*open'))
+  assert.match(html.replaceAll('<!-- -->',''),/Amiral en poste/)
+  assert.match(html,new RegExp('value="'+f.officer.id+'" selected'))
+  const nomination={operation:'officiers',cycle:'3',groupe:fleet,version:'0',officier:f.officer.id,suppleant:f.deputy.id}
+  await assert.rejects(transaction(db=>warAction(db,f.member,nomination)),{code:'mandat'})
+  await transaction(db=>warAction(db,f.lord,nomination))
+  assert.equal((await one(pool(),'SELECT officer FROM war_commands WHERE cycle=3 AND army=$1',[fleet]))?.officer,f.officer.id)
   const sheet=await orbitalOrderSheet(pool(),f.lord.id,fleet,3)
   assert.ok(sheet?.options.find(o=>o.action==='attaquer')?.targets.some(t=>t.id==='solance'))
   assert.equal(await orbitalOrderSheet(pool(),f.other.id,fleet,3),undefined)

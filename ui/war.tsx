@@ -1,3 +1,5 @@
+import {commandCandidates} from '../lib/war-command'
+import {CommandAppointment} from './command-appointment'
 import { publishedFormationImages } from '../lib/formation-commissions'
 import { commissionLink } from '../lib/formation-art'
 import { StudioPrint } from './formation-studio'
@@ -19,7 +21,7 @@ import { FoundingTrainingPanel } from './founding-training'
 
 const credits = (n: number) => n + ' crédit' + (n > 1 ? 's' : '')
 const desk = '/jeu/armees', office = '/regie/guerres'
-export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Actor; section?:string; back?:string; embedded?:boolean }) {
+export async function WarRoom({ a, focus,candidate,section, back=desk, embedded=false }: { a: Actor; focus?:string; candidate?:string; section?:string; back?:string; embedded?:boolean }) {
   const db = pool()
   if (!await warEnabled(db)) notFound()
   const m = await activeMember(db, a.id)
@@ -35,9 +37,7 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
   const colonies=lord && section!=='logistique' ? await rows(db,`SELECT p.id,f.name,p.state,p.requested_cycle,p.captured_cycle,p.invested_cycle
     FROM frontier_colonies_v51 p JOIN fiefs f ON f.id=p.world WHERE p.house=$1 ORDER BY p.requested_cycle DESC,p.id`,[m.house]) : []
   const warrant = await one(db, 'SELECT decision,credits FROM war_warrants WHERE cycle=$1 AND house=$2 AND active', [n, m.house])
-  const officers = lord ? await rows(db, `SELECT p.account,coalesce(nullif(p.sheet->>'nom',''),a.alias) name FROM people p JOIN accounts a ON a.id=p.account
-    JOIN seats s ON s.account=a.id AND s.house=p.house WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended
-    AND 'COMMANDEMENT'=ANY(p.skills) ORDER BY name,p.account`, [m.house]) : []
+  const officers=lord?await commandCandidates(db,m.house):[]
   const reports = await rows(db, `SELECT r.*,EXISTS(SELECT 1 FROM war_freezes f WHERE f.cycle=r.cycle) AS archived,commander.sheet->>'nom' commander,glory.points
     FROM war_reports r JOIN eco_cycles c ON c.number=r.cycle AND c.state='publié'
     LEFT JOIN war_command_roll frozen ON frozen.cycle=r.cycle AND frozen.army=r.army
@@ -88,11 +88,8 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
             {local.some(s=>s.frontier) && <p>Un assaut sur la frontière réserve 4 crédits, 2 unités de vivres et 2 alliages pour le chantier, plus 1 crédit pour le fret local. Les coûts militaires et l’Aura s’y ajoutent.</p>}
             <OrderForm formationName={g.display_name||'Garnison de '+label(g.place)} v2={v2} units={units.map(u=>u.id)} cycle={n} army={g.id} house={m.house} mode={c.mode} origin={g.place} sites={local.map(s => ({ id: s.id, name: s.name, holder: s.holder, controller: s.controller, fort:s.fort }))}
               draft={!!draft} depot={(draft??o)?.instructions.depot || g.depot} initial={draft?.instructions ?? (o?.instructions.carrier ? undefined : o?.instructions) ?? { action: 'tenir' }} back={back} revision={o?.revision || 0} priority={(draft??o)?.priority || 100} /></details>}
-          {identity&&lord && c && cycle?.trading && <details className="record"><summary>Général et suppléant</summary>
-            <Form action="guerre" back={back} values={{ operation: 'officiers', cycle: n, groupe: g.id, version: c.revision }}>
-              <Select name="officier" label="Général" value={c.officer || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
-              <Select name="suppleant" label="Suppléant" value={c.deputy || ''} empty="Charge vacante" items={officers.map(x => [x.account, x.name])} />
-              <Btn>Enregistrer les charges</Btn></Form></details>}
+          {identity&&lord && c && cycle?.trading && <details className="record" id={'charge-'+g.id} open={focus===g.id}><summary>Général et suppléant</summary>
+            <CommandAppointment officers={officers} cycle={n} right={c} group={g.id} back={back} candidate={focus===g.id?candidate:undefined}/></details>}
           {commands&&!c && cycle?.trading && <p>{warrant ? 'Les officiers mandatés préparent les ordres de ce groupe.' : 'Le Conseil n’a pas encore consigné sa décision pour ce cycle.'}</p>}
         </article>
       }))}

@@ -1,12 +1,12 @@
 import {canNegotiate} from '../lib/representation'
 import {pool} from '../lib/db'
 import {houseDuty,houseDuties} from '../lib/house-duties'
-import {diplomaticCredentialsPath,warHref,dutyNominations,financeNominations,nominationHref,palaceRoot} from '../lib/palace-routes'
+import {credentialHref,commandHref,warHref,dutyNominations,financeNominations,nominationHref,palaceRoot} from '../lib/palace-routes'
 import {distributionDelegates} from '../lib/individual-distribution'
 import {Area,Btn,Form,Panel,Select,type R} from './shared'
 import {argentierDesk} from './individual-treasury'
 
-export function ServiceDuties({home,members,titular,diplomat}:{home:string;members:R[];titular:boolean;diplomat:boolean}){
+export function ServiceDuties({home,members,titular,diplomat,military}:{military:{cycle:number;groups:number;assignments:{id:string;name:string;orbital:boolean;pending:boolean;officer?:{name:string}}[]}|null;home:string;members:R[];titular:boolean;diplomat:boolean}){
   const values={maison:home,operation:'registre-interne'}
   const free=members.filter(p=>!p.duty)
   return <Panel id="fonctions-service" title="Fonctions de service">
@@ -18,8 +18,13 @@ export function ServiceDuties({home,members,titular,diplomat}:{home:string;membe
     <h3>{free.length} sur {members.length} sans fonction de service</h3>
     {[...free,...members.filter(p=>p.duty)].map(p=><details className="record" key={p.id}>
       <summary>{p.name||p.alias} · {houseDuty(p.duty)?.[1]||'Confier une fonction'}</summary>
-      {diplomat&&canNegotiate({skills:p.skills})&&<p><a href={diplomaticCredentialsPath}>Diplomate · Délivrer une lettre de créance</a></p>}
-      {titular&&p.skills.includes('COMMANDEMENT')&&<p><a href={warHref('etat-major')}>Général ou Amiral · Choisir la formation à l’État-major</a></p>}
+      {diplomat&&canNegotiate({skills:p.skills})&&<p><a href={credentialHref(p.id)}>Diplomate · Délivrer une lettre de créance</a></p>}
+      {titular&&p.skills.includes('COMMANDEMENT')&&<div>
+        {military?.assignments.length?<details><summary>Proposer {p.name||p.alias} au commandement · Cycle {military.cycle}</summary>
+          <ul>{military.assignments.map(g=><li key={g.id}><a href={commandHref(g.id,p.id)}>{g.orbital?'Amiral':'Général'} · {g.name}</a> · {g.pending?'À vérifier':g.officer?.name||'À pourvoir'}</li>)}</ul>
+          <p>Vérifiez le commandement et la suppléance à l’État-major avant de confirmer.</p>
+        </details>:<p>{!military?'Nominations militaires fermées.':military.groups?'Aucune formation sous mandat disponible.':'Aucune formation en station.'} <a href={warHref('etat-major')}>Voir l’État-major</a></p>}
+      </div>}
       {p.duty&&<p>{houseDuty(p.duty)?.[2]}</p>}
       <Form action="maison-v54" back={dutyNominations} values={{...values,acte:'fonction',membre:p.id,precedente:p.duty_id||''}}>
         <Select name="fonction" label={p.duty?'Nouvelle fonction':'Fonction à confier'} required

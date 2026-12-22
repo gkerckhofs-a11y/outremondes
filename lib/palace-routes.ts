@@ -85,3 +85,7 @@ export function archiveRoom(q:{get:(key:string)=>string|null}){
  if(q.get('onglet')!=='archives')return 'lignage'
  return archiveRooms.find(([id])=>id===q.get('salon'))?.[0]??'catalogue'
 }
+
+export const commandHref=(formation:string,candidate?:string)=>
+  warHref('etat-major')+'&formation='+encodeURIComponent(formation)+(candidate?'&candidat='+encodeURIComponent(candidate):'')+'#charge-'+encodeURIComponent(formation)
+export const credentialHref=(person:string)=>diplomaticCredentialsPath+'&candidat='+encodeURIComponent(person)+'#nouvelle-creance'

@@ -6,6 +6,9 @@ import {migrate} from '../lib/setup'
 import {closeTestPool,startCluster} from './cluster'
 import {landFixture,amber,opal,publishStep,warrant,appoint} from './campagne-terrestre'
 import {configureIndividualModule} from '../lib/individual-modules'
+import {commandHref,credentialHref} from '../lib/palace-routes'
+import {commandCandidates} from '../lib/war-command'
+import {DiplomaticCredentials} from '../ui/diplomatic-credentials'
 import {WarPalace} from '../ui/war-palace'
 import {government} from '../lib/house-government'
 import {board} from '../lib/house-board'
@@ -72,7 +75,22 @@ test('Gouvernement · un organigramme, droits hérités, confidentialité et cha
     assert.equal(command.officer?.id,officer.person)
     assert.equal(command.deputy?.id,deputy.person)
     assert.equal((await read(member)).military,null)
+    const link=new URL(commandHref(command.id,deputy.person),'https://example.test')
+    assert.equal(link.hash,'#charge-'+command.id)
+    const staffPage=async()=>new Response(await renderToReadableStream(await WarPalace({a:lord,q:Object.fromEntries(link.searchParams)}))).text()
+    assert.match(await staffPage(),/Sa nomination libérera la suppléance/)
+    await appoint(lord,officer,deputy,1,1)
+    assert.equal((await db.query('SELECT revision FROM war_commands WHERE army=$1',[command.id])).rows[0].revision,1)
+    await assert.rejects(appoint(lord,officer,officer,1,1),{code:'mandat'})
+    await assert.rejects(appoint(lord,member,deputy,1,1),{code:'mandat'})
+    await db.query("UPDATE people SET skills=ARRAY['PROTOCOLE'] WHERE id=$1",[member.person])
+    const letter=new URL(credentialHref(member.person),'https://example.test')
+    const issue=async(candidate:string)=>new Response(await renderToReadableStream(await DiplomaticCredentials({a:lord,candidate}))).text()
+    assert.match(await issue(letter.searchParams.get('candidat')!),new RegExp('value="'+member.person+'" selected'))
+    assert.match(await issue(other.person),/plus éligible/)
     await db.query('UPDATE accounts SET suspended=true WHERE id=$1',[officer.id])
+    assert.ok(!(await commandCandidates(db,amber)).some(p=>p.account===officer.id))
+    await assert.rejects(appoint(lord,officer,deputy,1,1),{code:'mandat'})
     assert.ok(!(await read(member)).members.some(p=>p.id===officer.person))
     assert.equal((await read(lord)).military!.assignments[0].pending,true)
   }finally{await closeTestPool(db);await cluster.stop()}

@@ -1,3 +1,5 @@
+import {commandCandidates} from '../lib/war-command'
+import {CommandAppointment} from './command-appointment'
 import { OrbitalOrder } from './orbital-order'
 import { orbitalOrderSheet, landingOrderSheet } from '../lib/orbital-order'
 import { publishedFormationImages } from '../lib/formation-commissions'
@@ -18,7 +20,7 @@ import { MobilisationPrices, WarAuraFunding, WarRewardPlan } from './war-aura'
 
 type Choice = [string,string]
 
-export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,section,embedded=false}:{a:Actor;withinPalace?:boolean;focus?:string;tableSystem?:string;section?:string;embedded?:boolean}) {
+export async function OrbitalDesk({a,withinPalace=false,candidate,focus,tableSystem,section,embedded=false}:{a:Actor;withinPalace?:boolean;candidate?:string;focus?:string;tableSystem?:string;section?:string;embedded?:boolean}) {
   const back=focus&&tableSystem?'/jeu/ma-maison?onglet=guerre&orbite=1&systeme='+encodeURIComponent(tableSystem)+'&formation='+encodeURIComponent(focus)+'#commandement-orbital':withinPalace?warHref(section??'logistique')+(focus?'&formation='+encodeURIComponent(focus):''):'/jeu/flottilles'
   const db=pool(),cycle=await latestCycle(db),person=await activeMember(db,a.id)
   if(!cycle || !person || !await orbitalCycle(db,cycle.number)){if(embedded)return <Panel title="Flottilles"><Empty>Le commandement orbital n’est pas accessible pour ce cycle.</Empty></Panel>;notFound()}
@@ -37,7 +39,7 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,sectio
   const gateKeeper=await allowed(db,a,'régie')||await allowed(db,a,'réserver-passage','passeurs')
   const localArmies=await rows(db,`SELECT g.id,g.house,f.system_name AS system,coalesce(g.display_name,'Légion de '||f.name) AS name
     FROM war_groups g JOIN fiefs f ON f.id=g.place JOIN houses h ON h.id=g.house WHERE f.id=ANY($1) AND (h.listed OR g.house=$2) ORDER BY g.id`,[sites.map(s=>s.id),person.house])
-  const officers=canSign?await rows(db,"SELECT account,name FROM pro_players WHERE house=$1 AND 'COMMANDEMENT'=ANY(skills) ORDER BY name,id",[person.house]):[]
+  const officers=canSign?await commandCandidates(db,person.house):[]
   const content=<>{!withinPalace && <nav className="subnav"><a href={warHref()}>Table de guerre</a><a href="/jeu/armees">Conseil de guerre</a><a href="/jeu/intendance">Chantiers et dépôts</a></nav>}
     <Panel title={commands?'Ordres des flottilles':maintenance?'Logistique des flottilles':'Flottilles en station'}>{!fleet.length && <Empty>Pour lancer votre première flottille, il faut un chantier naval en activité et une escadre financée par l’Intendance.</Empty>}
     {commands&&cycle.trading && <MobilisationPrices/>}
@@ -53,10 +55,9 @@ export async function OrbitalDesk({a,withinPalace=false,focus,tableSystem,sectio
         {withinPalace && <p><a href={warHref()+'&orbite=1&systeme='+encodeURIComponent(g.orbit)}>Voir cette flottille sur la Table de guerre</a></p>}
         {sheet && <details className="record" open={sheet.draft}><summary>Préparer un ordre orbital</summary><OrbitalOrder sheet={sheet} back={back} formationName={g.name}/></details>}
         {commands&&right && cycle.trading && <><WarAuraFunding a={a} cycle={n} army={g.id} back={back}/><WarRewardPlan a={a} cycle={n} army={g.id} back={back}/></>}
-        {cycle.trading && units.length>0 && canSign && g.house===person.house && (identity||maintenance) && <details><summary>{identity&&maintenance?'Nom, commandement et entretien':identity?'Identité et commandement':'Entretien des escadres'}</summary>
+        {cycle.trading && units.length>0 && canSign && g.house===person.house && (identity||maintenance) && <details id={"charge-"+g.id} open={identity&&focus===g.id}><summary>{identity&&maintenance?'Nom, commandement et entretien':identity?'Identité et commandement':'Entretien des escadres'}</summary>
           {identity&&<Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}><Input name="nom" label="Nom de la flottille" value={g.name} required/><label>Histoire de la flottille<textarea name="description" rows={3} maxLength={600} defaultValue={g.description}/></label><Btn>Enregistrer la fiche</Btn></Form>}
-          {identity&&right && <Form action="guerre" back={back} values={{operation:'officiers',cycle:n,groupe:g.id,version:right.revision}}>
-            <Select name="officier" label="Amiral" value={right.officer??''} items={officers.map(p=>[p.account,p.name])}/><Select name="suppleant" label="Suppléant" value={right.deputy??''} items={officers.map(p=>[p.account,p.name])}/><Btn>Nommer le commandement</Btn></Form>}
+          {identity&&right && <CommandAppointment orbital officers={officers} cycle={n} right={right} group={g.id} back={back} candidate={focus===g.id?candidate:undefined}/>}
           {maintenance&&units.map((u,i)=><Form action="guerre" back={back} key={u.id} values={{operation:'entretien',cycle:n,groupe:g.id,unite:u.id,version:u.version??0}}>
             <Select name="choix" label={'Escadre '+(i+1)} value={u.release?'licencier':'conserver'} items={['conserver','licencier']}/>
             <Input name="priorite" type="number" label="Priorité d’entretien" value={String(u.priority??999)}/><Btn>Enregistrer</Btn></Form>)}</details>}

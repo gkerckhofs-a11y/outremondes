@@ -93,8 +93,8 @@ export async function WarPalace({a,q}:{a:Actor;q:Search}) {
         <a href="/jeu/alliances-militaires">Traités d’assistance militaire</a>
         <a href="/jeu/intendance">Dépôts et ravitaillement</a>
       </nav>}
-      <WarRoom a={a} section={room} back={warHref(room)} embedded/>
-      {orbital && <OrbitalDesk a={a} withinPalace focus={q.formation} section={room} embedded/>}
+      <WarRoom a={a} focus={q.formation} candidate={q.candidat} section={room} back={warHref(room)} embedded/>
+      {orbital && <OrbitalDesk a={a} withinPalace candidate={q.candidat} focus={q.formation} section={room} embedded/>}
     </>}
   </WarOfficePage>
 }

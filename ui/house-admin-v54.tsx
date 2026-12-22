@@ -7,7 +7,7 @@ import { catalogue } from '../lib/catalogue'
 import { rankLabel } from '../lib/identity'
 import { Btn, Empty, Form, Input, Panel, Select, type R,type Search } from './shared'
 import { activeHouseMemberSql, effectiveMandatesSql, isLocalMandate, mandateTitle } from '../lib/house-mandates'
-import {financeOffices} from '../lib/house-government'
+import {commands,financeOffices} from '../lib/house-government'
 import {ServiceDuties,FinanceNominations} from './house-functions'
 import {canConvene} from '../lib/politics'
 import {representative} from '../lib/representation'
@@ -81,6 +81,7 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
   const official=section==='mandats'?await representative(db,a.id):null
   const diplomat=official&&official.house===h.id&&await canConvene(db,a,official)
   const finance=section==='mandats'?await financeOffices(db,true,Boolean(leader)):null
+  const military=section==="mandats"&&leader?await commands(db,a,h.id,members.filter(p=>p.eligible).map(p=>({account:String(p.account),name:String(p.name||p.alias)}))):null
   const current=people.find(p=>p.id===q.membre)
   const mode=q.decision==='retirer'||(!role&&current&&!current.accorder.length&&current.retirer.length)?'retirer':'accorder'
   const journal=section!=='journal'?[]:await rows(db,`SELECT action,reason,created_at FROM events WHERE target=$1 AND action LIKE 'v54.%' ORDER BY seq DESC LIMIT 60`,[h.id])
@@ -119,7 +120,7 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
         </ul>
       </div>
     </Panel>
-    <ServiceDuties titular={Boolean(leader)} diplomat={Boolean(diplomat)} home={h.id} members={members.filter(p=>p.eligible)}/>
+    <ServiceDuties military={military} titular={Boolean(leader)} diplomat={Boolean(diplomat)} home={h.id} members={members.filter(p=>p.eligible)}/>
     <FinanceNominations home={h.id} titular={Boolean(leader)} members={members.filter(p=>p.eligible)}
       enabled={Boolean(finance?.finance)} cycle={finance?.cycle}/>
     <Panel title="Suivi des membres et distinctions">

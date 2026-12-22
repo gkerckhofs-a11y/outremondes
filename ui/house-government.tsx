@@ -2,7 +2,7 @@ import {pool,type Actor} from '../lib/db'
 import {government} from '../lib/house-government'
 import type {HouseMember} from '../lib/house-board'
 import {houseAdministrationMandate,localFunctions,mandateGroups} from '../lib/house-mandates'
-import {financeNominations,dutyNominations,administrationHref,diplomaticCredentialsPath,nominationHref,warHref} from '../lib/palace-routes'
+import {commandHref,financeNominations,dutyNominations,administrationHref,diplomaticCredentialsPath,nominationHref,warHref} from '../lib/palace-routes'
 import {argentierDesk} from './individual-treasury'
 import {HouseOrganigram,MemberPortrait} from './house-organigram'
 import {Page,Panel} from './shared'
@@ -54,6 +54,7 @@ function SpecialOffices({data}:{data:Government}){
               <p>{g.orbital?'Amiral':'Général'} · {g.officer?.name??'À pourvoir'}</p>
               <p>Suppléant · {g.deputy?.name??'Non désigné'}</p>
             </>}
+            <a href={commandHref(g.id)}>Gérer le commandement de {g.name}</a>
           </div>)}
           {!military.assignments.length&&<small>{military.groups?'Aucune formation sous mandat disponible.':'Aucune formation en station.'}</small>}
         </>}
@@ -63,7 +64,7 @@ function SpecialOffices({data}:{data:Government}){
       </article>
       <article className="gov-card"><h3>Représentation diplomatique</h3>
         <p>Le titulaire ou un conseiller peut mandater un membre possédant Contrats ou Protocole pour négocier auprès d’une autre Maison.</p>
-        {diplomats?.map(d=><p key={d.id}><strong>{d.name}</strong> · {d.partner}</p>)}
+        {diplomats?.map(d=><p key={d.id}><a href={diplomaticCredentialsPath+"#creance-"+d.id}>{d.name} · {d.partner}</a></p>)}
         {diplomats?.length===0&&<small>Aucune mission en vigueur.</small>}
         <a href={diplomaticCredentialsPath}>{diplomats?'Gérer les lettres de créance':'Consulter les lettres de créance'}</a>
       </article>
