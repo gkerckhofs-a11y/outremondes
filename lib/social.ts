@@ -1,3 +1,4 @@
+import {admission} from './house-membership'
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
 import { activePlayer, member, memberSql, independentSql, uuid } from './politics'
 import {randomUUID} from 'node:crypto'
@@ -21,6 +22,12 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     return '/regie/politique'
   }
   const m=await (['bloquer','débloquer','signaler','répondre'].includes(operation)?activePlayer:member)(db,a.id)
+  if(!m&&operation==='signaler'){
+    const joined=await admission(db,a.id)
+    requireThat(joined&&await one(db,"SELECT id FROM political_messages WHERE id=$1 AND NOT hidden AND forum IN ('hrp',$2)",[id,joined.house]),'social','Message indisponible.')
+    await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
+    return '/jeu/politique?vue='+(f.vue==='hrp'?'hrp':'conseil')
+  }
   requireThat(m,'social','Un personnage actif est nécessaire.')
   if(operation==='signaler'){
     const msg=await one(db,`SELECT msg.id FROM political_messages msg LEFT JOIN political_texts t ON t.id=msg.document
