@@ -20,7 +20,10 @@ const db=pool()
 let server:ReturnType<typeof spawn>|undefined,browser:Awaited<ReturnType<typeof chromium.launch>>|undefined
 try{
   await migrate()
-  const {member}=await landFixture()
+  const fixture=await landFixture()
+  const {member}=fixture
+  await db.query(`INSERT INTO house_board(house,author,kind,content,assigned)
+    SELECT $1,$2,'mission','Reconnaissance du secteur '||n,$3 FROM generate_series(1,4) n`,[amber,fixture.lord.person,member.person])
   await db.query("UPDATE houses SET open=true,listed=true WHERE id=$1",[amber])
   await db.query("UPDATE launch_v54 SET mode='fondateurs'")
   await db.query("INSERT INTO events(action,target) VALUES('campagne.prelancement','oui-oui')")
@@ -45,6 +48,10 @@ try{
  const guide=summary.locator('..')
  const pictures=new Map<string,string>()
  const inspect=async(job:string,independent=false)=>{
+   const agenda=page.locator('.office-agenda')
+   await expect(agenda).toBeVisible()
+   await expect(agenda.locator('a[href*="#registre-"]')).toHaveCount(independent?0:4)
+   await expect(agenda.locator(':scope > ul > li')).toHaveCount(independent?0:3)
    const art=page.locator('.office-art img')
    await expect(art).toHaveCount(1)
    await art.evaluate(img=>(img as HTMLImageElement).decode())
@@ -91,6 +98,11 @@ try{
      }
      expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
      if(process.env.OFFICE_SCREEN)await page.screenshot({path:join(process.env.OFFICE_SCREEN,job+(independent?'-libre':'')+width+'.png')})
+     if(process.env.OFFICE_SCREEN&&job==='INTENDANT'&&!independent)await agenda.screenshot({path:join(process.env.OFFICE_SCREEN,'suivi'+width+'.png')})
+   }
+   if(!independent){
+     await agenda.locator('summary').click()
+     await expect(agenda.locator('a[href*="#registre-"]:visible')).toHaveCount(4)
    }
  }
  for(const [index,job] of catalogue.jobs.entries()){
@@ -107,6 +119,11 @@ try{
      else if(!href.startsWith('/regles/'))await expect(page.locator('#bureau-metier :is(.career-action,.office-links) a[href="'+href+'"]')).toHaveCount(1)
    }
    if(index===0){
+     const mission=page.locator('.office-agenda a[href*="#registre-"]').last()
+     const target=new URL((await mission.getAttribute('href'))!,base)
+     await mission.click()
+     await expect(page.locator(target.hash)).toBeVisible()
+     await page.goto(url)
      await summary.focus()
      await page.keyboard.press('Enter')
      await expect(guide).toHaveJSProperty('open',false)

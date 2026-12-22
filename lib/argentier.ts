@@ -30,6 +30,24 @@ export async function cabinet(db:Db,a:Actor){
   const n=Number(cycle?.number)
   const orders=manage&&cycle?.trading?(await orderBook(db,n,known,house)).filter(o=>o.house===house&&o.state==='ouvert'):[]
   const offers=manage&&cycle?.trading?(await localOffers(db,n,known)).filter(o=>o.seller===houseAccount(house)):[]
+  const {needs,tasks}=commercialFollowUp(desk,n,!!cycle?.trading,places)
+  const shortages=stockGaps([...needs.values()],budget?.stock??[]).map(x=>({
+    ...x,place:places.get(x.fief)??'Dépôt indisponible',cycle:n+1
+  }))
+  return {shortages,quotes,read,manage,forecast:budget?.forecast,contracts:!!desk,tasks:tasks.sort((a,b)=>a.priority-b.priority),
+    orders,offers,stock:budget?.stock??[]}
+}
+
+// Comparaison à stock constant, avant production et sans supposer la livraison des achats.
+export function stockGaps(needs:{resource:Material;fief:string;units:number}[],stock:Record<string,unknown>[]){
+  return needs.map(x=>{
+    const free=Number(stock.find(s=>s.resource===x.resource&&s.fief===x.fief)?.available??0)
+    return {...x,free,missing:x.units-free}
+  }).filter(x=>x.missing>0)
+}
+
+export function commercialFollowUp(desk:Awaited<ReturnType<typeof privateDesk>>,n:number,trading:boolean,places:Map<string,string>){
+  const house=desk?.house,manage=desk?.manage
   const needs=new Map<string,{resource:Material;fief:string;units:number}>()
   const tasks:{id:string;label:string;detail:string;href:string;priority:number}[]=[]
   for(const d of desk?.deals??[]){
@@ -38,7 +56,7 @@ export async function cabinet(db:Db,a:Actor){
     const detail=d.partner+' · '+(selling?'Vente':'Achat')+' · '+d.quantity+' u. · '+names[d.resource]+' · '+(places.get(d.fief)??'Dépôt indisponible')+' · '+d.price+' C'
     const add=(label:string,priority:number,extra='')=>tasks.push({id:d.id+'-'+label,label,priority,
       detail:detail+(extra?' · '+extra:''),href:'/jeu/comptoirs#vente-'+d.id})
-    if(d.cycle===n&&cycle?.trading&&d.state==='discussion'){
+    if(d.cycle===n&&trading&&d.state==='discussion'){
       const signed=selling?d.seller_signature:d.buyer_signature
       add(signed?'Signature du partenaire attendue':manage&&(!selling||desk?.trade)?'À examiner avant signature':'À transmettre au mandataire',signed?3:1)
     }
@@ -63,17 +81,5 @@ export async function cabinet(db:Db,a:Actor){
         add((selling?d.plan.seller_stop:d.plan.buyer_stop)?'Résiliation demandée':'Demande de résiliation reçue',1)
     }
   }
-  const shortages=stockGaps([...needs.values()],budget?.stock??[]).map(x=>({
-    ...x,place:places.get(x.fief)??'Dépôt indisponible',cycle:n+1
-  }))
-  return {shortages,quotes,read,manage,forecast:budget?.forecast,contracts:!!desk,tasks:tasks.sort((a,b)=>a.priority-b.priority),
-    orders,offers,stock:budget?.stock??[]}
-}
-
-// Comparaison à stock constant, avant production et sans supposer la livraison des achats.
-export function stockGaps(needs:{resource:Material;fief:string;units:number}[],stock:Record<string,unknown>[]){
-  return needs.map(x=>{
-    const free=Number(stock.find(s=>s.resource===x.resource&&s.fief===x.fief)?.available??0)
-    return {...x,free,missing:x.units-free}
-  }).filter(x=>x.missing>0)
+  return {needs,tasks}
 }

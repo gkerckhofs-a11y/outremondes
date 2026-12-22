@@ -47,3 +47,17 @@
   .office-desk .office-links{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)}
   .office-links a{font-size:.96rem;padding:.45rem 1.2rem;min-height:44px}
 }
+.office-agenda{border:1px solid #cdb58e;border-top:0;background:#fffdf6;padding:.9rem 1.15rem;color:#172e42}
+.office-agenda>div,.office-agenda a span{display:flex;align-items:center;justify-content:space-between;gap:.3rem .8rem;flex-wrap:wrap}
+.office-agenda h3{margin:0;color:#172e42;font:600 1.55rem/1.2 var(--serif)}
+.office-agenda p{margin:.25rem 0 0}
+.office-agenda ul{list-style:none;margin:.5rem 0 0;padding:0}
+.office-agenda li{padding:0;margin:0;border-top:1px solid #e8dcc5}
+.office-agenda a{display:block;color:#19394f;text-decoration:none;padding:.6rem 0;line-height:1.35}
+.office-agenda a strong{display:block;margin-top:.18rem}
+.office-agenda a:is(:hover,:focus-visible) strong{text-decoration:underline}
+.office-agenda a:focus-visible{outline:2px solid #845826;outline-offset:2px}
+.office-agenda a span,.office-agenda>div>b,.office-agenda small{font-size:.87rem;color:#5a5348}
+.office-agenda [data-status="Alerte"]{color:#982f23}
+.office-agenda [data-status="À traiter"],.office-agenda>div>b{color:#794914}
+.office-agenda summary{padding:.65rem 0;min-height:44px;cursor:pointer}

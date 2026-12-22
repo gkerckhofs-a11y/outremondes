@@ -1,3 +1,5 @@
+import {OfficeAgenda} from './office-agenda'
+import {officeAgenda} from '../lib/office-agenda'
 import { one, pool, type Actor } from '../lib/db'
 import { launchEnabled } from '../lib/feudal-v54'
 import { JobPicker } from './jobs'
@@ -77,6 +79,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
       const job=catalogue.jobs.find(j=>j.id===p.profession)
       return <section className="office-desk">
         {job?<OfficeBanner job={job}/>:<h2>Mon métier</h2>}
+        {job&&<OfficeAgenda items={await officeAgenda(db,a,null)}/>}
         {job&&<OfficeGuide account={a.id} job={job.id}/>}
         <Panel title="Mes compétences acquises">
           <p>{catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p>
@@ -99,6 +102,7 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   return <>
     {job&&office?<section className="office-desk" id="bureau-metier">
       <OfficeBanner job={job} shortcuts={office.shortcuts}/>
+      <OfficeAgenda items={await officeAgenda(db,a,facts)}/>
       <OfficeGuide account={a.id} job={job.id} actions={office.primary} specialist={office.specialist} shortcuts={office.shortcuts}/>
       {(tools.length>0||!office.shortcuts.length)&&<Panel title="Mon espace de travail">
         {tools.length?<ActionCards actions={tools}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}
