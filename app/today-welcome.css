@@ -1,0 +1,73 @@
+.today-welcome {
+  color: #233647;
+  background: #fffaf0;
+  border: 1px solid #c9ab73;
+  border-radius: .45rem;
+  margin: 0 0 1rem;
+  overflow: hidden;
+  scroll-margin-top: 6rem;
+}
+.today-welcome > summary {
+  cursor: pointer;
+  padding: .8rem 1.1rem;
+  color: #fff3d4;
+  background: #142a40;
+  min-height: 44px;
+  font: 600 clamp(1.15rem, 2.5vw, 1.5rem)/1.3 var(--serif);
+  list-style-position: inside;
+  overflow-wrap: anywhere;
+}
+.welcome-summary-hint {
+  font: 400 .9rem/1.3 var(--sans);
+  color: #eed29b;
+  margin-left: .65rem;
+}
+.today-welcome[open] .welcome-summary-hint { display: none; }
+.welcome-cover { position: relative; isolation: isolate; overflow: hidden; background: #142a40; }
+.welcome-cover img {
+  display: block;
+  width: 100%;
+  height: clamp(17rem, 34vw, 28rem);
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.welcome-cover-text {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #09182cef 65%, #09182c);
+  padding: 3.2rem clamp(1rem, 4vw, 2.5rem) 1.2rem;
+  color: #fff4d8;
+  font: 600 clamp(1.5rem, 3vw, 2.4rem)/1.12 var(--serif);
+  text-align: center;
+}
+.welcome-reading { padding: clamp(1rem, 3vw, 2rem); max-width: 76rem; margin-inline: auto; font-size: 1.05rem; line-height: 1.6; }
+.welcome-reading h2 { font-size: clamp(1.45rem, 2.4vw, 1.85rem); color: #142a40; margin: .6rem 0 .4rem; line-height: 1.2; }
+.welcome-reading h3 { font-size: 1.4rem; color: #142a40; margin: 0 0 .35rem; }
+.welcome-reading p { margin: .5rem 0 .85rem; }
+.welcome-reading-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin: 1.2rem 0; }
+.welcome-reading-columns > section { min-width: 0; }
+.welcome-formats > section { padding: 1rem; border: 1px solid #dcc9a4; background: #f7ebd8; border-radius: .35rem; }
+.welcome-reading a:not(.button) { color: #164b69; text-decoration: underline; font-weight: 650; }
+.welcome-start { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.2rem; border-top: 1px solid #dcc9a4; padding-top: 1rem; }
+.welcome-start span { font-size: .95rem; }
+.today-brief#mon-nexus { scroll-margin-top: 6rem; }
+.today-guide-links { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
+.today-guide-links a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 760px) {
+  .today-welcome > summary { padding: .8rem; }
+  .welcome-summary-hint { display: none; }
+  .welcome-cover img { height: auto; aspect-ratio: 3/2; object-fit: contain; }
+  .welcome-cover-text { position: static; background: #142a40; padding: 1rem; font-size: 1.55rem; }
+  .welcome-cover-text br { display: none; }
+  .welcome-reading-columns { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .welcome-reading { padding: 1rem; }
+  .welcome-start, .welcome-start .form, .welcome-start .button { width: 100%; }
+}
+/* Les décisions à échéance passent avant les conseils sur l'accueil courant. */
+.today-columns #today-priorities:not(:has(.empty)) { order: -6; }
+
+/* Le titre de l’accueil civil reste visible en l’absence de bannière mobile. */
+.mobile-compact .today-brief:not(:has(.mobile-greeting)) .today-heading h2 { display: block; }
+.welcome-skip { margin: .9rem 0 1.15rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+.welcome-skip button { min-height: 44px; }
+.welcome-skip span { font-size: .95rem; }

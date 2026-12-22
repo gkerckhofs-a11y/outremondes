@@ -19,6 +19,7 @@ import {configureIndividualModule} from '../lib/individual-modules'
 import {activeGuest,eventAccess} from '../lib/encounter-access'
 import {claimMeetingSeal,requestMeetingSeal,meetingSealQueue,issueMeetingSeal} from '../lib/aura-meetings'
 import {auraBalance} from '../lib/aura'
+import {guideMarks,markGuide,welcomeMark} from '../lib/player-guide'
 test('Sans Maison : activation unique, droits civils, salon modéré, recrutement sans nouvelle identité',async()=>{
  const pg=await startCluster()
  Object.assign(process.env,{CAMPAIGN_KIND:'test',DATABASE_URL:pg.url})
@@ -42,6 +43,9 @@ test('Sans Maison : activation unique, droits civils, salon modéré, recrutemen
   assert.ok(p?.active_at)
   assert.deepEqual(p?.skills,[...job.initial,job.options[0]])
   assert.ok(await activePlayer(db,a.id));assert.ok(!await member(db,a.id));assert.ok(!await activeMember(db,a.id))
+  for(const repere of [welcomeMark,'identite','place'])await transaction(t=>markGuide(t,a,{repere,operation:'cocher',personnage:p.id}))
+  assert.deepEqual(new Set(await guideMarks(db,a.id,p.id)),new Set([welcomeMark,'identite','place']))
+  await assert.rejects(transaction(t=>markGuide(t,a,{repere:welcomeMark,operation:'cocher',personnage:lord.person})),{code:'guide'})
   assert.ok(!await one(db,'SELECT 1 FROM seats WHERE account=$1',[a.id]))
   assert.ok(await one(db,'SELECT 1 FROM civil_players WHERE id=$1',[p.id]))
   assert.ok(!await one(db,'SELECT 1 FROM pro_players WHERE id=$1',[p.id]))

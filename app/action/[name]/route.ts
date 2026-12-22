@@ -338,7 +338,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'comptoirs-patrimoine': await patrimoineAction(db,a,f); dest=back.startsWith('/regie/comptoirs-affaires')?back:back.startsWith(businessPath)?back:businessPath+'?vue=patrimoine'; break
             case 'comptoirs-contrats': await contractsAction(db,a,f); dest=back.startsWith(businessPath)?back:businessPath; break
             case 'comptoirs-v60': await comptoirAction(db,a,f); dest=back.startsWith(comptoirOfficePath)?back:back.startsWith(comptoirPath)||back.startsWith(nexusPath)?back:comptoirPath; break
-            case 'precepteur': await markGuide(db,a,f); dest=back.startsWith('/jeu?vue=guide')?'/jeu?vue=guide#precepteur':'/jeu#precepteur'; msg='Progression enregistrée.'; break
+            case 'precepteur': await markGuide(db,a,f); dest=f.repere==='bienvenue-v1'?'/jeu#mon-nexus':back.startsWith('/jeu?vue=guide')?'/jeu?vue=guide#precepteur':'/jeu#precepteur'; msg='Progression enregistrée.'; break
             case 'nexus-v1': await nexusAction(db,a,f); dest=back.startsWith(nexusOffice)?nexusOffice:back.startsWith(nexusPath)?back:nexusPath; break
             case 'institution':
               dest=await registerAction(db,a,f)

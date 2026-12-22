@@ -37,6 +37,18 @@ try{
    await p.getByRole('button',{name:'Valider définitivement mon personnage'}).click()
    await expect(p).toHaveURL(/\/jeu(?:\?|$)/)
    await expect(p.getByRole('heading',{name:'Mon Nexus',exact:true})).toBeVisible()
+   await expect(p.locator('#bienvenue')).toHaveJSProperty('open',true)
+   await expect(p.locator('#bienvenue').getByRole('heading',{name:'Le Précepteur impérial, votre guide'})).toBeVisible()
+   await p.getByRole('button',{name:'Commencer mon aventure'}).click()
+   await expect(p.locator('#bienvenue')).toHaveJSProperty('open',false)
+   await p.locator('.today-guide').click()
+   await expect(p.getByRole('heading',{name:'Que puis-je faire ?'})).toBeVisible()
+   await expect(p.getByRole('heading',{name:'Faire connaissance avec mon personnage'})).toBeVisible()
+   await p.getByRole('button',{name:'Étape comprise',exact:true}).click()
+   await expect(p.getByRole('heading',{name:'Trouver ma place'})).toBeVisible()
+   await expect(p.locator('#precepteur')).not.toContainText('Découvrir ma Maison')
+   await p.getByRole('link',{name:'Retour à Aujourd’hui',exact:true}).first().click()
+   await expect(p.locator('#bienvenue')).toHaveJSProperty('open',false)
    await expect(p.locator('main').getByText('Sans Maison',{exact:false}).first()).toBeVisible()
    const dimensions=await p.evaluate(()=>({w:document.documentElement.scrollWidth,inner:window.innerWidth}))
    expect(dimensions.w).toBeLessThanOrEqual(dimensions.inner+1)
@@ -59,7 +71,7 @@ try{
    await p.goto(base+'/jeu')
    await expect(p.getByRole('heading',{name:'Mes rencontres',exact:true})).toBeVisible()
    expect((await one(db,'SELECT state,house FROM people WHERE account=$1',[a.id]))?.state).toBe('actif')
-   console.log(width,'px : activation, accueil, salon, missives, notifications, Nexus, métier, voyages, possessions et rencontres GN OK')
+   console.log(width,'px : activation, bienvenue, tutoriel, accueil, salon, missives, notifications, Nexus, métier, voyages, possessions et rencontres GN OK')
   }finally{await p.close()}
  }
 }finally{await browser?.close();server?.kill();await closeTestPool(db);await pg.stop();await rm(local,{force:true,recursive:true})}
