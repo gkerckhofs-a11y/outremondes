@@ -1,7 +1,8 @@
+import {admission,membershipFrom,membershipWhere,membershipActive,membershipName} from './house-membership'
 import {houseDuty} from './house-duties'
-import {audit,field,notify,one,rows,requireThat,type Actor,type Db,type Fields} from './db'
+import {allowed,audit,field,notify,one,rows,requireThat,type Actor,type Db,type Fields} from './db'
 import {activeHouseMemberSql,houseAdministrator,houseLeader} from './feudal-v54'
-import {effectiveMandatesSql} from './house-mandates'
+import {effectiveMandatesSql,isLocalMandate} from './house-mandates'
 import {latestCycle} from './economy-ledger'
 
 async function access(db:Db,a:Actor,home:string){
@@ -12,44 +13,92 @@ async function access(db:Db,a:Actor,home:string){
 }
 
 export type HouseMember={
-  id:string;account:string;name:string;leader:boolean;confirmed_at:Date
+  id:string;account:string;name:string;leader:boolean;confirmed_at:Date;active?:boolean
   duty:string|null;portrait:string|null;public_profile:boolean;profession:string|null;roles:string[];effective:string[]
 }
 
 // Le registre et le gouvernement partagent la même population et les mêmes droits.
 export async function houseRoster(db:Db,a:Actor,home:string){
-  const rights=await access(db,a,home)
+  const joined=await admission(db,a.id)
+  requireThat(joined?.house===home,'maison','Accès réservé aux membres de cette Maison.')
+  const rights={person:joined.person,manager:joined.active&&Boolean(await houseLeader(db,a,home)||await houseAdministrator(db,a,home))}
   const members=await rows<HouseMember>(db,`WITH rights AS MATERIALIZED (
       SELECT account,role FROM ${effectiveMandatesSql} m WHERE scope=$1
     )
-    SELECT p.id,p.account,p.name,p.profession,t.person IS NOT NULL leader,s.confirmed_at,
-    (SELECT duty FROM house_board b WHERE b.house=p.house AND b.assigned=p.id AND duty IS NOT NULL AND outcome IS NULL) duty,
-    (h.listed AND p.published) public_profile,
-    CASE WHEN h.listed AND p.published THEN p.sheet->>'portrait' END portrait,
-    ARRAY(SELECT role FROM mandates WHERE account=p.account AND scope=p.house ORDER BY role) roles,
-    ARRAY(SELECT role FROM rights WHERE account=p.account ORDER BY role) effective
-    FROM pro_players p JOIN seats s ON s.account=p.account JOIN houses h ON h.id=p.house
-    LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL
-    WHERE p.house=$1 AND EXISTS(SELECT 1 FROM accounts a WHERE a.id=p.account AND a.kind<>'npc')
-    AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=p.id)
+    SELECT p.id,p.account,${membershipName} name,CASE WHEN ${membershipActive} THEN p.profession END profession,
+    (${membershipActive} AND t.person IS NOT NULL) leader,s.confirmed_at,${membershipActive} active,
+    CASE WHEN ${membershipActive} THEN (SELECT duty FROM house_board b WHERE b.house=p.house AND b.assigned=p.id AND duty IS NOT NULL AND outcome IS NULL) END duty,
+    (h.listed AND p.published AND ${membershipActive}) public_profile,
+    CASE WHEN h.listed AND p.published AND ${membershipActive} THEN p.sheet->>'portrait' END portrait,
+    CASE WHEN ${membershipActive} THEN ARRAY(SELECT role FROM mandates WHERE account=p.account AND scope=p.house ORDER BY role) ELSE ARRAY[]::text[] END roles,
+    CASE WHEN ${membershipActive} THEN ARRAY(SELECT role FROM rights WHERE account=p.account ORDER BY role) ELSE ARRAY[]::text[] END effective
+    ${membershipFrom} LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL ${membershipWhere}
+    AND p.house=$1
     ORDER BY leader DESC,name,p.id`,[home])
   return {...rights,members}
 }
 
 export async function board(db:Db,a:Actor,home:string){
   const roster=await houseRoster(db,a,home)
-  const entries=await rows(db,`SELECT b.*,p.sheet->>'nom' writer FROM house_board b JOIN people p ON p.id=b.author
+  const entries=await rows(db,`SELECT b.*,coalesce(nullif(btrim(p.sheet->>'nom'),''),'Nouveau membre '||left(p.id::text,6)) writer FROM house_board b JOIN people p ON p.id=b.author
     WHERE b.house=$1 ORDER BY coalesce(b.closed_at,b.created_at) DESC,b.id`,[home])
   return {...roster,entries,cycle:await latestCycle(db)}
 }
 
 export async function boardAction(db:Db,a:Actor,f:Fields){
   const home=field(f,'maison',90)
-  const {person,manager}=await access(db,a,home)
   const op=field(f,'acte',20)
+  if(['proposition','contribution','coordination','clore-proposition','rouvrir-proposition'].includes(op)){
+    const joined=await admission(db,a.id)
+    requireThat(joined?.house===home,'maison','Accès réservé aux membres de cette Maison.')
+    const person=joined.person
+    const cycle=await latestCycle(db)
+    if(op==='proposition'){
+      const domain=field(f,'domaine',30)
+      requireThat(domain==='general'||isLocalMandate(domain),'domaine','Choisissez un domaine.')
+      const entry=await one(db,"INSERT INTO house_board(house,author,kind,content,domain,cycle) VALUES($1,$2,'proposition',$3,$4,$5) RETURNING id",
+        [home,person,field(f,'texte',1200),domain,cycle?.trading?cycle.number:null])
+      await audit(db,a.id,'maison.proposition',entry!.id,domain)
+      return
+    }
+    const entry=await one(db,"SELECT * FROM house_board WHERE house=$1 AND id::text=$2 AND kind IN ('proposition','mission','objectif') AND (CASE WHEN $3='rouvrir-proposition' THEN outcome IS NOT NULL ELSE outcome IS NULL END) FOR UPDATE",[home,field(f,'id',36),op])
+    requireThat(entry,'affaire','Cette affaire est indisponible ou clôturée.')
+    if(op==='contribution'){
+      requireThat(!entry.duty,'affaire','Les fonctions de service ne sont pas des affaires collectives.')
+      const comment=await one(db,"INSERT INTO house_board(house,author,kind,content,parent) VALUES($1,$2,'contribution',$3,$4) RETURNING id",[home,person,field(f,'texte',1200),entry.id])
+      await audit(db,a.id,'maison.contribution',comment!.id,entry.id)
+      return
+    }
+    requireThat(entry.kind==='proposition'&&joined.active,'mandat_absent','La coordination exige un personnage actif.')
+    const manager=Boolean(await houseLeader(db,a,home)||await houseAdministrator(db,a,home))
+    const coordinator=entry.domain!=='general'&&isLocalMandate(entry.domain)&&await allowed(db,a,entry.domain,home)
+    requireThat(manager||(op!=='rouvrir-proposition'&&coordinator),'mandat_absent','Seul le titulaire, son administrateur ou le mandataire du domaine peut coordonner.')
+    if(op==='coordination'){
+      const target=await one(db,"SELECT id,account FROM people WHERE id::text=$1 AND house=$2",[field(f,'membre',36),home])
+      requireThat(target&&await one(db,activeHouseMemberSql,[target.account,home]),'membre','Choisissez un membre actif de votre Maison.')
+      // A stale or parallel assignment cannot silently overwrite a different coordinator.
+      requireThat((entry.assigned??'')===(f.precedente??''),'affaire','Le responsable a changé. Rechargez le registre.')
+      if(entry.assigned===target.id)return
+      await db.query('UPDATE house_board SET assigned=$1 WHERE id=$2',[target.id,entry.id])
+      await audit(db,a.id,'maison.coordination',entry.id,(entry.assigned??'—')+' → '+target.id)
+      if(target.account!==a.id)await notify(db,target.account,'Votre Maison vous confie la coordination d’une proposition. Consultez le Registre de la Maison.')
+    }else if(op==='rouvrir-proposition'){
+      const reason=field(f,'texte',1186)
+      await db.query("UPDATE house_board SET outcome=NULL,closed_at=NULL,closed_by=NULL,assigned=NULL WHERE id=$1",[entry.id])
+      await db.query("INSERT INTO house_board(house,author,kind,content,parent) VALUES($1,$2,'contribution',$3,$4)",[home,person,'Réouverture : '+reason,entry.id])
+      await audit(db,a.id,'maison.rouvrir-proposition',entry.id,reason)
+    }else{
+      const reason=field(f,'texte',1189)
+      await db.query("UPDATE house_board SET outcome='accompli',closed_at=now(),closed_by=$1 WHERE id=$2",[person,entry.id])
+      await db.query("INSERT INTO house_board(house,author,kind,content,parent) VALUES($1,$2,'contribution',$3,$4)",[home,person,'Clôture : '+reason,entry.id])
+      await audit(db,a.id,'maison.clore-proposition',entry.id,reason)
+    }
+    return
+  }
+  const {person,manager}=await access(db,a,home)
   if(op==='accompli'||op==='annulé'){
     const updated=await one(db,`UPDATE house_board SET outcome=$1,closed_at=now(),closed_by=$2
-      WHERE house=$3 AND id::text=$4 AND outcome IS NULL AND kind<>'chronique'
+      WHERE house=$3 AND id::text=$4 AND outcome IS NULL AND kind IN ('mission','objectif')
       AND ($5 OR (assigned=$2 AND $1='accompli')) RETURNING id,duty,assigned`,[op,person,home,field(f,'id',36),manager])
     requireThat(updated,'mission','Action indisponible ou déjà clôturée.')
     if(updated.duty){
