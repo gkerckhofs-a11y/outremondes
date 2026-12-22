@@ -1,4 +1,4 @@
-import {guideSteps} from '../lib/player-guide'
+import {guideSteps,welcomeMark} from '../lib/player-guide'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {chromium,expect,type Browser} from '@playwright/test'
@@ -29,6 +29,16 @@ try{
    await page.setViewportSize({width,height:900})
    await page.goto('/jeu')
    await expect(page.getByRole('heading',{name:'Cabinet du Chroniqueur'})).toBeVisible()
+   const welcome=page.locator('#bienvenue')
+   await expect(welcome).toHaveJSProperty('open',true)
+   await expect(welcome.getByRole('heading',{name:'Le Précepteur impérial, votre guide'})).toBeVisible()
+   await expect(welcome.getByRole('heading',{name:'Le Nexus, votre compagnon de voyage'})).toBeVisible()
+   await expect(welcome).toContainText('aucune n’est obligatoire')
+   await expect(welcome.locator('img')).toBeVisible()
+   await welcome.locator('img').evaluate((img:HTMLImageElement)=>img.decode())
+   expect(await welcome.locator('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(1000)
+   if(dir)await welcome.screenshot({path:dir+'/Bienvenue-'+width+'.png'})
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
    await page.getByRole('button',{name:width<=900?'Comprendre les onglets':'Découvrir les onglets'}).click()
    const tour=page.getByRole('dialog',{name:'Le Précepteur impérial (tutoriel)',exact:true})
    await tour.locator('summary').filter({hasText:'Ma Maison'}).click()
@@ -43,6 +53,8 @@ try{
    await page.getByRole('link',{name:'Que puis-je faire ?',exact:true}).last().click()
    await expect(page.getByRole('heading',{name:'Que puis-je faire ?'})).toBeVisible()
    await expect(page.getByRole("link",{name:"Tutoriel du Précepteur"})).toBeVisible()
+   await expect(page.getByRole('link',{name:'Relire le guide d’accueil'})).toHaveAttribute('href','#bienvenue')
+   await expect(page.locator('#bienvenue')).toHaveJSProperty('open',false)
    await expect(page.getByRole("heading",{name:"Les étapes du tutoriel"})).toBeVisible()
    if(dir)await page.screenshot({path:dir+'/Guide-'+width+'.png'})
    const query=page.getByRole('searchbox')
@@ -62,6 +74,17 @@ try{
    await expect(page.getByText('Aucune activité trouvée.',{exact:false})).toBeVisible()
    await page.getByRole('button',{name:'Effacer les filtres'}).click()
  }
+ await page.goto('/jeu')
+ await page.getByRole('button',{name:'Commencer mon aventure'}).click()
+ await expect(page).toHaveURL(/\/jeu(?:\?[^#]*)?#mon-nexus$/)
+ await expect(page.locator('#bienvenue')).toHaveJSProperty('open',false)
+ await expect(page.locator('.today-guide')).toBeVisible()
+ expect((await pool().query('SELECT mark FROM player_guide_marks WHERE account=$1 AND person=$2',[a.id,a.person])).rows.map(r=>r.mark)).toContain(welcomeMark)
+ await page.reload()
+ await expect(page.locator('#bienvenue')).toHaveJSProperty('open',false)
+ await page.locator('#bienvenue summary').click()
+ await expect(page.locator('#bienvenue')).toHaveJSProperty('open',true)
+ await expect(page.locator('#bienvenue').getByRole('button',{name:'Commencer mon aventure'})).toHaveCount(0)
  for(const [path,label] of [
    ['/personnage?onglet=chroniques','Ma légende'],
    ['/personnage?onglet=lignage','Ma légende'],
@@ -97,14 +120,16 @@ try{
  await page.getByRole('button',{name:'Étape comprise',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Écrire ma première missive'})).toBeVisible()
  await page.getByRole('button',{name:'Étape comprise',exact:true}).click()
- await expect(page.locator('.today-guide,.nexus-mentor')).toHaveCount(0)
+ await expect(page.locator('.nexus-mentor')).toHaveCount(0)
+ await expect(page.locator('.today-guide')).toBeVisible()
  await page.getByRole('link',{name:/Reprendre le tutoriel/}).click()
  await expect(page.locator('.mentor-stage')).toContainText('Découvrir les possibilités · 0/')
  await page.getByRole('button',{name:'Afficher sur mon accueil'}).click()
  await page.goto('/jeu')
  await expect(page.getByRole('heading',{name:'Prendre mes fonctions'})).toBeVisible()
  await page.getByRole('button',{name:'Masquer sur mon accueil'}).click()
- await expect(page.locator('.today-guide,.nexus-mentor')).toHaveCount(0)
+ await expect(page.locator('.nexus-mentor')).toHaveCount(0)
+ await expect(page.locator('.today-guide')).toBeVisible()
  await page.getByRole('link',{name:/Reprendre le tutoriel/}).click()
  await page.getByRole('button',{name:'Afficher sur mon accueil'}).click()
  await page.goto('/jeu')
@@ -114,7 +139,8 @@ try{
    await pool().query('INSERT INTO player_guide_marks(account,person,mark) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[a.id,a.person,mark])
  }
  await page.reload()
- await expect(page.locator('.today-guide,.nexus-mentor')).toHaveCount(0)
+ await expect(page.locator('.nexus-mentor')).toHaveCount(0)
+ await expect(page.locator('.today-guide')).toBeVisible()
  await page.getByRole('link',{name:'Revoir le tutoriel du Précepteur'}).click()
  await expect(page.getByRole('heading',{name:'Les étapes du tutoriel'})).toBeVisible()
  await expect(page.locator('.mentor-stage')).toContainText('En autonomie')

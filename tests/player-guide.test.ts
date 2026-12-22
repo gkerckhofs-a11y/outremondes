@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {migrate} from '../lib/setup'
 import {pool,transaction} from '../lib/db'
-import {guideMarks,markGuide,steps,suggestions,guideProgress,guideJourney} from '../lib/player-guide'
+import {guideMarks,markGuide,steps,suggestions,guideProgress,guideJourney,welcomeMark,welcomeOpen} from '../lib/player-guide'
 import {professionOffices} from '../lib/profession-office'
 import {skills} from '../lib/catalogue'
 import {lessons} from '../lib/activity-lessons'
@@ -20,6 +20,10 @@ test('Le parcours reste privé et révocable. Les suggestions respectent les man
    const change=(repere:string,operation='cocher',personnage=a.person)=>transaction(db=>markGuide(db,a,{repere,operation,personnage}))
    const read=()=>guideMarks(pool(),a.id,a.person)
    assert.equal(new Set(steps.map(s=>s[0])).size,10)
+   await change(welcomeMark);await change(welcomeMark)
+   assert.deepEqual(await read(),[welcomeMark])
+   assert.equal(guideProgress(true,await read(),null).stage?.id,'premier-jour')
+   await change(welcomeMark,'retirer')
    await change('identite');await change('identite')
    assert.deepEqual(await read(),['identite'])
    await assert.rejects(change('lettre','cocher',b.person),{code:'guide'})
@@ -82,4 +86,18 @@ test('Le premier jour, les repères choisis et le mode autonome ne modifient pas
    assert.equal(new Set(ids).size,pilot?10:7)
    assert.equal(ids.includes('voyage'),pilot)
  }
+})
+
+test('L’accueil est facultatif, indépendant de la progression et les étapes Sans Maison restent accessibles',()=>{
+ const now=Date.now(),recent=new Date(now-60*60*1000),old=new Date(now-2*24*60*60*1000)
+ assert.equal(welcomeOpen([],null,now),true)
+ assert.equal(welcomeOpen([],recent,now),true)
+ assert.equal(welcomeOpen([welcomeMark],null,now),false)
+ assert.equal(welcomeOpen([],old,now),false)
+ const civil=guideJourney(true,true).flatMap(s=>s.journey)
+ assert.ok(civil.some(s=>s[0]==='place'&&s[4]==='/jeu/politique?vue=sans-maison'))
+ assert.ok(civil.some(s=>s[0]==='metier'))
+ assert.ok(civil.every(s=>!['maison','famille','conseil'].includes(s[0])))
+ assert.equal(guideProgress(true,['identite','place','lettre'],recent,now,true).stage?.id,'decouverte')
+ assert.equal(guideProgress(true,['identite','place','lettre'],recent,now,false).stage?.id,'premier-jour')
 })
