@@ -21,7 +21,7 @@ async function PassageRegister({a,n}:{a:Actor;n:number}){
     WHERE a.state='signé' OR (a.state='livré' AND a.due<=$1 AND a.remainder>0) ORDER BY a.cycle,a.id`,[n])
   const stores=await rows(db,`SELECT p.fief,f.name,f.system_name FROM eco_positions p JOIN fiefs f ON f.id=p.fief
     WHERE p.owner='guilde:passeurs' AND p.resource='N' AND p.available>=1 ORDER BY f.name`)
-  return <Panel title="Passages des convois alliés">{!awaiting.length&&<Empty>Aucun passage en attente.</Empty>}
+  return <Panel title="Passages des convois alliés et commerciaux">{!awaiting.length&&<Empty>Aucun passage en attente.</Empty>}
     {await Promise.all(awaiting.map(async r=>{
       const booked=await one(db,'SELECT state FROM assistance_passages WHERE pact=$1 AND cycle=$2 AND leg=$3',[r.id,n,r.leg])
       const options=stores.filter(x=>x.system_name===r.departure).map(x=>[x.fief,x.name] as [string,string])
@@ -36,7 +36,7 @@ export async function Assistance({a}:{a:Actor}){
   if(!m||!await isLord(db,m))return <Page title="Traités d’assistance">{crossings}<Panel>Chaque Maison consulte ses propositions et ses signatures.</Panel></Page>
   const risk=enabled&&await freightRiskEnabled(db,n)
   const offers=await rows(db,`SELECT a.*,o.system_name AS origine,d.system_name AS arrivee,h.name AS donateur,b.name AS beneficiaire,coalesce(g.display_name,g.id) AS formation,g.orbital FROM house_assistance a
-    LEFT JOIN fiefs o ON o.id=a.origin LEFT JOIN fiefs d ON d.id=a.destination JOIN houses h ON h.id=a.giver JOIN houses b ON b.id=a.receiver LEFT JOIN war_groups g ON g.id=a.army WHERE $1 IN(a.giver,a.receiver) ORDER BY cycle DESC,id`,[m.house])
+    LEFT JOIN fiefs o ON o.id=a.origin LEFT JOIN fiefs d ON d.id=a.destination JOIN houses h ON h.id=a.giver JOIN houses b ON b.id=a.receiver LEFT JOIN war_groups g ON g.id=a.army WHERE a.kind<>'vente-matières' AND $1 IN(a.giver,a.receiver) ORDER BY cycle DESC,id`,[m.house])
   const houses=enabled?await rows(db,"SELECT id,name FROM houses WHERE listed AND id<>$1 AND state IN('historique','reconnu') ORDER BY name",[m.house]):[]
   const groups=enabled?await rows(db,'SELECT id,coalesce(display_name,id) AS name FROM war_groups WHERE house=$1 AND (place IS NOT NULL OR orbit IS NOT NULL) ORDER BY name',[m.house]):[]
   const visible=new Set(enabled?(await publicWorlds(db)).map(w=>w.id):[])

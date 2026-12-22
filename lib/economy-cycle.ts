@@ -1,3 +1,4 @@
+import {openSupplies,freezeSupplies} from './supply-plans'
 import { settleOfficialDuties } from './official-duty'
 import { foundingExerciseModes, openFoundingForces, openFoundingResources } from './founding-training'
 import { expireAuraSales } from './aura-sales'
@@ -114,7 +115,8 @@ async function openBooks(db: Db, n: number) {
       ...(points && { dotation: points.dotation, participants: points.personnages, empreintePA: points.empreinte }),
     }
     : undefined
-  return { ...(armées && { armées }), ...(manoeuvres && {manoeuvres:{...manoeuvres,forces:forcesFondatrices}}), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
+  const supplies=await openSupplies(db,n)
+  return { ...(supplies&&{approvisionnements:supplies}), ...(armées && { armées }), ...(manoeuvres && {manoeuvres:{...manoeuvres,forces:forcesFondatrices}}), ...(individus && { individus }), production: receipts, aides: aids, ouvrages: effects, charges: [], projets: [], convois: [] }
 }
 async function closeBooks(db: Db, n: number) {
   const civilArrivals = await resolveCivilJourneys(db, n)
@@ -177,12 +179,15 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
   if (f.operation === 'geler') {
     requireThat(last?.number === n && last.state !== 'publié', 'cycle', 'Cycle indisponible.')
     if (last.state === 'gelé') return
+    await freezeSupplies(db,n)
     await expireAuraSales(db,n)
     await finishAuctions(db,n)
     await freezeWar(db,n)
     await freezeProfessions(db,n)
     await db.query("UPDATE eco_cycles SET state='gelé' WHERE number=$1", [n])
     await db.query("UPDATE eco_offers SET state='expirée' WHERE cycle=$1 AND state='ouverte'", [n])
+    await db.query("UPDATE eco_private_deals SET state='expiré',updated_at=now() WHERE cycle=$1 AND state='discussion'",[n])
+    await db.query("UPDATE eco_buy_orders SET state='expiré' WHERE cycle=$1 AND state='ouvert'", [n])
   } else {
     requireThat(f.operation === 'ouvrir' || f.operation === 'publier', 'cycle', 'Action de régie inconnue.')
     const step = f.operation

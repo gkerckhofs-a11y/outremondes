@@ -66,7 +66,7 @@ export async function careerFacts(db:Db,a:Actor):Promise<CareerFacts|null> {
   facts.personalPlis=Boolean(letters.invitations.length||letters.missions.length)
   facts.knight=Boolean(knight&&await knightAt(db,p.id,knight.chapter))
   facts.religiousOffice=offices.some(o=>o.state==='active'&&!o.expired)
-  facts.argentier=Boolean(distribution||credit&&(credit.isArgentier||credit.letters.length>0))
+  facts.argentier=Boolean(rights.read||person.profession==='BANQUIER_COURTIER'||distribution||credit&&(credit.isArgentier||credit.letters.length>0))
   if(war&&cycle){
     // Même vérification que celle utilisée pour afficher les commandes de formation.
     const candidates=await rows(db,"SELECT g.id FROM war_groups g WHERE g.house=$1 OR EXISTS(SELECT 1 FROM war_commands c WHERE c.army=g.id AND c.cycle=$2 AND $3::uuid IN(c.officer,c.deputy))",[m.house,cycle.number,a.id])

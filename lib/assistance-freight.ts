@@ -7,16 +7,26 @@ type Booking={pact:string;cycle:number;leg:'aller'|'retour';depot:string;state:s
 const carriers='guilde:passeurs'
 const fuel=(b:Booking)=>'séquestre:fret-passeurs/'+b.pact+'/'+b.cycle+'/'+b.leg
 
+const freightSites=`SELECT f.id,f.system_name,f.holder FROM fiefs f
+  WHERE f.holder=f.controller AND f.reserved_for IS NULL AND f.kind NOT IN('fermé','protégé')
+    AND NOT EXISTS(SELECT FROM welcome_worlds w WHERE w.fief=f.id AND w.opening<>'ouvert')`
+function direct(network:Awaited<ReturnType<typeof transportNetwork>>,start:string,finish:string){
+  const a=network.systems.find(s=>s.name===start),b=network.systems.find(s=>s.name===finish)
+  return !!a&&!!b&&!!network.neighbours.get(a.id)?.includes(b.id)
+}
+export async function deliverySites(db:Db,ids:string[],inter:boolean,own:string){
+  const sites=await rows<{id:string;holder:string;system_name:string}>(db,`${freightSites}
+    AND f.id=ANY($1::text[]) AND (f.holder=$2 OR EXISTS(SELECT FROM houses h WHERE h.id=f.holder AND h.listed AND h.state IN ('historique','reconnu')))`,[ids,own])
+  const network=await transportNetwork(db),systems=[...new Set(sites.map(s=>s.system_name))]
+  return sites.map(s=>({id:s.id,holder:s.holder,reachable:systems.filter(dest=>dest===s.system_name||inter&&direct(network,s.system_name,dest))}))
+}
 export async function freightRoute(db:Db,p:Stops){
-  const stops=await one<{start:string;finish:string}>(db,`SELECT a.system_name AS start,b.system_name AS finish FROM fiefs a CROSS JOIN fiefs b
-    WHERE a.id=$1 AND a.holder=$2 AND a.controller=$2 AND b.id=$3 AND b.holder=$4 AND b.controller=$4
-    AND a.id<>b.id AND a.reserved_for IS NULL AND b.reserved_for IS NULL AND a.kind NOT IN('fermé','protégé') AND b.kind NOT IN('fermé','protégé')
-    AND NOT EXISTS(SELECT FROM welcome_worlds w WHERE w.fief IN(a.id,b.id) AND w.opening<>'ouvert')`,[p.origin,p.giver,p.destination,p.receiver])
+  const stops=await one<{start:string;finish:string}>(db,`WITH sites AS (${freightSites})
+    SELECT a.system_name AS start,b.system_name AS finish FROM sites a CROSS JOIN sites b
+    WHERE a.id=$1 AND a.holder=$2 AND b.id=$3 AND b.holder=$4 AND a.id<>b.id`,[p.origin,p.giver,p.destination,p.receiver])
   if(!stops)return
   if(stops.start===stops.finish)return {...stops,inter:false}
-  const {systems,neighbours}=await transportNetwork(db)
-  const a=systems.find(s=>s.name===stops.start),b=systems.find(s=>s.name===stops.finish)
-  if(a&&b&&neighbours.get(a.id)?.includes(b.id))return {...stops,inter:true}
+  if(direct(await transportNetwork(db),stops.start,stops.finish))return {...stops,inter:true}
 }
 export const passageRight=async(db:Db,a:Actor)=>await allowed(db,a,'régie')||await allowed(db,a,'réserver-passage','passeurs')
 export async function bookFreightPassage(db:Db,a:Actor,id:string,n:number,f:Fields){
@@ -52,4 +62,15 @@ export async function releaseUnusedFreight(db:Db,n:number,pact?:string){
       [{asset:'N',units:1,from:fuel(b),to:carriers,fief:b.depot}])
     await db.query("UPDATE assistance_passages SET state='libéré' WHERE (pact,cycle,leg)=($1,$2,$3)",[b.pact,n,b.leg])
   }
+}
+
+export const freightEscrow=(id:string)=>'séquestre:assistance/'+id
+export async function reserveCargo(db:Db,a:Actor,cycle:number,p:Stops&{asset:Exclude<Move['asset'],'I'>;units:number},fee:number,payer:string,route:Awaited<ReturnType<typeof freightRoute>>){
+  const giver='maison:'+p.giver
+  requireThat(route&&p.origin&&await available(db,giver,p.asset,p.origin)>=p.units&&await available(db,payer,'C')>=fee,
+    'convoi','Les deux dépôts, la cargaison et les crédits de fret doivent être disponibles.')
+  if(route.inter)await db.query('INSERT INTO assistance_routes VALUES($1,$2,$3)',[p.id,route.start,route.finish])
+  await post(db,{id:'assistance/réservation/'+p.id,cycle,kind:'convoi d’assistance',label:'Cargaison et fret réservés',actor:a.id,detail:{contrat:p.id}},[
+    {asset:p.asset,units:p.units,from:giver,to:freightEscrow(p.id),fief:p.origin},
+    {asset:'C',units:fee,from:payer,to:freightEscrow(p.id)}])
 }

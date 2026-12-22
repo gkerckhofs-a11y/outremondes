@@ -67,7 +67,7 @@ function SecretShop({shop,offers,credits,trading}:{shop:SecretListings['shops'][
 }
 export async function Comptoirs({a,q}:{a:Actor;q:Search}){
  const db=pool()
- if(!await comptoirAvailable(db))return <Page title="Les Comptoirs de l’Imperium"><Panel>Le nouveau comptoir est en préparation. La bourse stratégique et les échanges existants restent distincts.</Panel><p><a href="/jeu/possessions?vue=echanges">Marché des possessions</a> · <a href="/jeu/comptoirs">Bourse des matières</a></p></Page>
+ if(!await comptoirAvailable(db))return <Page title="Les Comptoirs de l’Imperium"><Panel>Le nouveau comptoir est en préparation. La Bourse des matières et le marché des possessions restent accessibles séparément.</Panel><p><a href="/jeu/possessions?vue=echanges">Marché des possessions</a> · <a href="/jeu/comptoirs">Bourse des matières</a></p></Page>
  const [d,secrets]=await Promise.all([comptoirDesk(db,a),secretStorefront(db,a)])
  const view=['savoirs','achats','soins','panier'].includes(q.vue)?q.vue:'boutique'
  const directory=view==='boutique'&&q.numero===undefined&&q.boutique===undefined&&q.echoppe===undefined
@@ -104,7 +104,7 @@ export async function Comptoirs({a,q}:{a:Actor;q:Search}){
     <a href="/jeu/possessions?vue=echanges">Marché et commandes</a><a href="/jeu/encheres">Enchères</a>
     {businessEnabled()&&<><a href={businessPath+'?vue=enseignes'}>Enseignes</a><a href={businessPath}>Mes affaires</a><a href={businessPath+'?vue=contrats'}>Contrats</a><a href={businessPath+'?vue=gazette'}>Gazette commerciale</a></>}
     <a href={comptoirPath+'?vue=savoirs'}>Savoirs</a><a href={comptoirPath+'?vue=soins'}>Préparations</a>
-    <a href="/jeu/comptoirs">Bourse stratégique</a><a href="/personnage?onglet=nexus">Mon Nexus</a>
+    <a href="/jeu/comptoirs">Bourse des matières</a><a href="/personnage?onglet=nexus">Mon Nexus</a>
    </nav>
   </details>
   {!d.active&&<p>Le registre des possessions est fermé pour ce cycle. Vous pouvez consulter les boutiques.</p>}

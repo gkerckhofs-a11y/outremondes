@@ -1,3 +1,4 @@
+import {officeDestination,remainingServices} from '../lib/office-navigation'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { catalogue } from '../lib/catalogue'
@@ -132,4 +133,52 @@ test('V6.4 consolidée : les bureaux présentent les nouveaux dossiers sans ouvr
   assert.ok(!houseIds(f).includes('intendance'))
   assert.ok(!houseIds(f).includes('convois'))
  }
+})
+
+test('Bureaux · trois ou quatre accès distincts parmi les dossiers autorisés',()=>{
+ for(const job of catalogue.jobs){
+  for(const extended of [true,false]){
+   const office=professionOffice(facts({profession:job.id,skills:job.initial,
+    workshop:extended,health:extended,voyages:extended,intelligence:extended,exploration:extended,
+    lineage:extended,souffle:extended,personalPlis:extended,council:extended,
+    treasuryRead:extended,treasuryManage:extended,argentier:extended||job.id==='BANQUIER_COURTIER'}))!
+   const {shortcuts,primary,specialist}=office
+   assert.ok(shortcuts.length>=3&&shortcuts.length<=4,job.id)
+   assert.equal(new Set(shortcuts.map(a=>a.href)).size,shortcuts.length)
+   assert.ok(shortcuts.every(a=>primary.includes(a)))
+   if(specialist)assert.equal(shortcuts[0],specialist)
+   if(!extended)assert.ok(!shortcuts.some(a=>['commerce','convois','intendance','plis'].includes(a.id)))
+  }
+ }
+})
+test('Bureaux · Bourse, traversées, missions et panne de module',()=>{
+ const quick=(profession:string,options:Partial<CareerFacts>={})=>professionOffice(facts({
+   profession,skills:catalogue.jobs.find(j=>j.id===profession)!.initial,...options
+ }))!.shortcuts.map(x=>x.id)
+ assert.deepEqual(quick('NEGOCIANT').slice(0,2),['encheres','bourse'])
+ assert.deepEqual(quick('NEGOCIANT',{treasuryManage:true}).slice(0,2),['encheres','commerce'])
+ assert.deepEqual(quick('NAVIGATEUR_PASSEUR').slice(0,2),['bureau-passeurs','voyage-metier'])
+ assert.equal(quick('GARDE',{personalPlis:true})[0],'plis')
+ assert.ok(quick('GARDE').includes('commandes-metier'))
+ assert.ok(quick('LEGIONNAIRE').includes('guerre'))
+ assert.equal(quick('MEDECIN',{health:false})[0],'service-metier')
+ assert.ok(!quick('MEDECIN',{pilot:false}).includes('service-metier'))
+})
+
+test('Navigation des bureaux : conserver les cibles précises et retirer les services déjà affichés',()=>{
+  assert.equal(officeDestination('/jeu/voyages?origine=personnage'),'/jeu/voyages')
+  assert.notEqual(officeDestination('/jeu/voyages?vue=passeurs'),'/jeu/voyages')
+  assert.notEqual(officeDestination('/jeu/professions?vue=parcours#ballet-des-lames'),'/jeu/professions?vue=parcours')
+  assert.deepEqual(remainingServices(facts({pilot:false}),[]),[])
+  for(const job of catalogue.jobs)for(const complement of job.options){
+    const f=facts({profession:job.id,skills:[...job.initial,complement]})
+    const shown=[...professionOffice(f)!.primary,...careerActions(f),...houseCareerActions(f)]
+    const seen=new Set([...shown,...careerServices].map(a=>officeDestination(a.href)))
+    for(const s of remainingServices(f,shown)){
+      const key=officeDestination(s.href)
+      assert.ok(!seen.has(key),job.id+' '+key)
+      seen.add(key)
+    }
+    for(const s of remainingServices(f,[]))assert.ok(seen.has(officeDestination(s.href)),job.id)
+  }
 })

@@ -1,0 +1,38 @@
+.form.work-form,.form.work-form :is(label,fieldset,.cols){min-width:0;overflow-wrap:anywhere}
+.form.work-form :is(input,textarea,select,button){max-width:100%;min-width:0;scroll-margin-block:6rem}
+.form.work-form :is(textarea,select,input:not([type=hidden],[type=checkbox],[type=radio]),button){
+  min-height:44px;font-size:max(1rem,16px)
+}
+.form.work-form textarea{min-height:6rem;line-height:1.45}
+.form.work-form button{white-space:normal;overflow-wrap:anywhere}
+.form.work-form label:has(>input:is([type=checkbox],[type=radio])){
+  display:grid;grid-template-columns:1.25rem minmax(0,1fr);align-items:center;gap:.65rem;min-height:44px;cursor:pointer
+}
+.form.work-form label>input:is([type=checkbox],[type=radio]){
+  flex:none;width:1.25rem;height:1.25rem;accent-color:#264768
+}
+.form.work-form :is(input,select,textarea,button):focus-visible{
+  outline:3px solid #32658a;outline-offset:2px
+}
+.form.work-form label:has(>:required){position:relative;padding-left:.8rem}
+.form.work-form label:has(>:required)::before{
+  content:"*" / "";position:absolute;left:0;top:0;color:#914117;font-size:1.15rem;font-weight:bold
+}
+.form.work-form:has(label>:required)::before{
+  content:"* Champ obligatoire";font-size:.875rem;color:#77421e;font-weight:600
+}
+.form.work-form label[data-count]::after{
+  content:attr(data-count);justify-self:end;font-size:.875rem;font-weight:500;color:#425870;font-variant-numeric:tabular-nums
+}
+.form.work-form label[data-limit]::after{content:"Limite atteinte · " attr(data-count);color:#794410}
+.form.work-form label .work-error{
+  grid-column:1/-1;justify-self:start;color:#922e24;font-size:.95rem;font-weight:600
+}
+.form.work-form label>[aria-invalid=true]{border-color:#922e24;box-shadow:0 0 0 1px #922e24}
+.work-form .work-status:empty{display:none}
+.work-form .work-status{font-weight:600}
+.work-form[aria-busy=true] button{cursor:progress;opacity:.75}
+@media(max-width:600px){
+  .form.work-form .cols{grid-template-columns:minmax(0,1fr)}
+  .form.work-form button.button{width:100%;justify-content:center}
+}

@@ -52,6 +52,13 @@ test('Le parcours reste privé et révocable. Les suggestions respectent les man
        }
      }
    }
+   const market=suggestions({...f,profession:'NEGOCIANT',skills:['NEGOCE'],pilot:true,treasuryRead:false,treasuryManage:false},null)
+   const publicOffer=market.find(x=>x.id==='bourse')
+   assert.ok(publicOffer&&!market.some(x=>x.id==='commerce'))
+   assert.equal(publicOffer.href,'/jeu/comptoirs')
+   assert.deepEqual(publicOffer.steps,lessons.bourse)
+   assert.ok(publicOffer.steps.every(step=>step.length>35))
+   covered.add(publicOffer.id)
    assert.deepEqual(Object.keys(lessons).filter(k=>!covered.has(k)),[])
    await pool().query('UPDATE accounts SET suspended=true WHERE id=$1',[a.id])
    await assert.rejects(change('lettre'),{code:'guide'})

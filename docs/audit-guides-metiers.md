@@ -43,4 +43,23 @@ Simulation de navigation avec les trois compétences initiales, modules ouverts,
 
 [Catalogue](../data/catalogue.json) · [Bureaux](../lib/profession-office.ts) · [Projection des droits](../lib/career-context.ts) · [Actions](../lib/career-actions.ts) · [Actes de Maison](../lib/house-act-rules.ts) · [Comptoirs](../ui/professional.tsx).
 
-Après compilation, exécuter `node --import tsx scripts/recette-guides.ts` avec Chromium Playwright et PostgreSQL embarqué. Cette recette vérifie la navigation du guide, pas l’exécution des actes de chaque profession.
+## Recette des bureaux après les six lots
+
+Le scénario se joue dans une base PostgreSQL de test temporaire. Après la compilation, lancer ces commandes avec Chromium disponible pour Playwright. La variable `PLAYWRIGHT_CHROMIUM_EXECUTABLE` permet de préciser le chemin de son exécutable.
+
+```sh
+npm run build
+node --import tsx scripts/recette-guides.ts --complet
+node --import tsx scripts/recette-guides.ts --complet --mandats
+npm run test:professions
+```
+
+Le premier passage utilise les compétences initiales des 22 métiers avec Maison puis sans Maison. Le second active les modules métier et ajoute les mandats d’intendance et de conseiller. L’accès aux convois et au budget est contrôlé séparément de la préparation des actes.
+
+- À 320, 360, 768, 1 024 et 1 440 px de large, la recette vérifie le débordement horizontal, les dimensions des liens et volets visibles, le retour au clavier et la présence des raccourcis à l’écran. La hauteur de la fenêtre est de 844 px.
+- Le seuil retenu pour les cibles est de 44 px de haut. Le contraste minimal retenu est de 4,5 pour les couleurs de texte comparables à un fond opaque ou aux couleurs du dégradé du bandeau. La mesure porte sur les styles au repos. Les images de fond, la transparence et les états de survol demandent une vérification visuelle complémentaire.
+- Chaque illustration doit se charger avec un texte alternatif, garder ses proportions à 2 % près et posséder une empreinte distincte de celle des autres bureaux. Un personnage sans Maison conserve la même illustration pour son métier.
+- Le contrôle des liens déduplique les URL dans chaque bureau, vérifie les ancres locales, puis demande les destinations internes avec la session du personnage. Le contrôle des doublons entre raccourcis, cartes et services conserve les filtres et ancres qui correspondent à des démarches distinctes.
+- Les commandes, formations, plis et actes de Maison sont exercés séparément par la recette des professions. Un lien accessible ne suffit pas à démontrer le droit de signer.
+
+Sans `--complet`, la recette rapide se limite à 360 et 1 440 px et évite la vérification systématique des destinations.

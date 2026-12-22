@@ -92,13 +92,16 @@ async function archive(db:Db,a:Actor,id:string,action:string){
  // No dossier text, cargo, hidden site or financial details in the general audit journal.
  await audit(db,a.id,'intendance.acte.'+action,id)
 }
-async function notifyReviewers(db:Db,d:Draft){
- const recipients=await rows<{account:string}>(db,`SELECT DISTINCT p.account FROM people p JOIN accounts a ON a.id=p.account
+export async function houseReviewers(db:Db,house:string,role:string,negotiators=false){
+ return rows<{account:string}>(db,`SELECT DISTINCT p.account FROM people p JOIN accounts a ON a.id=p.account
   JOIN seats s ON s.account=p.account AND s.house=p.house
   WHERE p.house=$1 AND p.state='actif' AND s.state='actif' AND a.verified AND NOT a.suspended AND a.kind<>'npc'
   AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions x WHERE x.person=p.id)
-  AND (EXISTS(SELECT 1 FROM titles t WHERE t.house=p.house AND t.person=p.id AND t.ended_at IS NULL)
-    OR EXISTS(SELECT 1 FROM ${effectiveMandatesSql} m WHERE m.account=p.account AND m.scope=p.house AND m.role=$2))`,[d.house,d.kind==='alliance'?'conseiller':'intendance'])
+  AND (($3 AND 'NEGOCE'=ANY(p.skills)) OR EXISTS(SELECT 1 FROM titles t WHERE t.house=p.house AND t.person=p.id AND t.ended_at IS NULL)
+    OR EXISTS(SELECT 1 FROM ${effectiveMandatesSql} m WHERE m.account=p.account AND m.scope=p.house AND m.role=$2))`,[house,role,negotiators])
+}
+async function notifyReviewers(db:Db,d:Draft){
+ const recipients=await houseReviewers(db,d.house,d.kind==='alliance'?'conseiller':'intendance')
  for(const p of recipients)if(p.account!==d.author_account)await db.query('INSERT INTO notifications(account,body) VALUES($1,$2)',[p.account,d.kind==='alliance'?'Un projet de traité attend votre examen dans Ma Maison → Conseil → Diplomatie.':'Un projet attend votre décision dans Ma Maison → Intendance → Actes à signer.'])
 }
 async function notifyAuthor(db:Db,d:Draft,message:string){

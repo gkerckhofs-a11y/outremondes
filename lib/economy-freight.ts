@@ -25,6 +25,10 @@ export async function localFreightDepots(db:Db,house:string) {
     FROM fiefs b WHERE ${acceptsFreight} ORDER BY b.system_name,b.name,b.id`,[house])
 }
 
+export function freightStarts(worlds:Awaited<ReturnType<typeof localFreightDepots>>,closed=new Set<string>()){
+  const open=worlds.filter(w=>!closed.has(w.id))
+  return open.filter(w=>w.source&&open.some(v=>w.system_name===v.system_name&&v.id!==w.id))
+}
 async function route(db: Db, house: string, origin: string, destination: string) {
   return one(db, `SELECT a.name start,b.name finish FROM fiefs a JOIN fiefs b ON b.system_name=a.system_name
     WHERE a.id=$2 AND b.id=$3 AND a.id<>b.id AND a.holder=$1 AND a.controller=$1

@@ -65,6 +65,7 @@ import {encounterAction} from '../../../lib/encounter-actions'
 import { professionalAction, professionalStaff } from '../../../lib/professional-actions'
 import { staffWar, warAction } from '../../../lib/war-command'
 import { freightOrder } from '../../../lib/economy-freight'
+import { privateDealAction } from '../../../lib/private-deals'
 import { marketOrder, supplyOrProject } from '../../../lib/economy-orders'
 import { houseActAction } from '../../../lib/house-acts'
 import { credentialAction } from '../../../lib/diplomatic-credentials'
@@ -563,9 +564,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               await freightOrder(db, a, f)
               msg = f.operation === 'retirer' ? 'Convoi retiré et crédit libéré.' : 'Convoi inscrit pour la clôture du cycle.'
               break
+            case 'contrat-maisons':
+              msg=await privateDealAction(db,a,f)
+              dest='/jeu/comptoirs#contrats'
+              break
             case 'comptoir':
               await marketOrder(db, a, f)
-              msg = f.operation === 'acheter' ? 'Vente réglée et matières remises au dépôt.' : f.operation === 'offrir' ? 'Offre publiée et lot réservé.' : 'Offre retirée et stock libéré.'
+              msg = f.operation === 'ordre-ouvrir' ? 'Ordre publié et crédits réservés.' :
+                f.operation === 'ordre-retirer' ? 'Ordre retiré et crédits libérés.' :
+                f.operation === 'ordre-servir' ? 'Lot remis au dépôt et vente réglée.' :
+                f.operation === 'acheter' ? 'Vente réglée et matières remises au dépôt.' : f.operation === 'offrir' ? 'Offre publiée et lot réservé.' : 'Offre retirée et stock libéré.'
               break
             case 'régie-économie':
               await staffEconomy(db, a, f)
