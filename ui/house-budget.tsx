@@ -16,10 +16,10 @@ const labels = {
 }
 export function HouseBudget({
   forecast,
-  showDrafts = false,
+  showDrafts = false, treasury = false,
 }: {
   forecast?: Forecast
-  showDrafts?: boolean
+  showDrafts?: boolean; treasury?: boolean
 }) {
   if (!forecast)
     return (
@@ -154,7 +154,7 @@ export function HouseBudget({
         </tbody>
       </table></div></details>
       <form method="get" action="/jeu/ma-maison" className="player-local">
-        <input type="hidden" name="onglet" value="intendance" />
+        {treasury&&<input type="hidden" name="salon" value="tresorerie"/>}<input type="hidden" name="onglet" value="intendance" />
         <label>
           <input
             type="checkbox"

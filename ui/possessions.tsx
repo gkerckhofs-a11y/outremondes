@@ -1,3 +1,5 @@
+import { holdings,personalAccount } from '../lib/economy-ledger'
+import { Resources } from './depot-board'
 import { randomUUID } from 'node:crypto'
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
@@ -194,7 +196,8 @@ export async function PossessionsPage({ a, q }: { a: Actor; q: Search }) {
     return layout(itemName(item), <PossessionDetail item={item} history={history} label={labels.find(label => label.possession === item.id)} active={Boolean(active)} canExchange={Boolean(active)} />)
   }
   const items = await listPossessions(db, member.id)
-  return layout('Mes possessions', <PossessionGallery items={items} q={q} />)
+  const personal=await holdings(db,personalAccount(member.id))
+  return layout('Mes possessions', <>{personal.length>0&&<details className="record"><summary>Mes crédits et matières</summary><Resources stock={personal}/><a href="/jeu/intendance?vue=personnel">Voir mes dépôts personnels</a></details>}<PossessionGallery items={items} q={q} /></>)
 }
 
 type Model = Awaited<ReturnType<typeof staffPossessionModels>>[number]
