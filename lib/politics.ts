@@ -1,3 +1,4 @@
+import {admission} from './house-membership'
 import {staffHouseDecision} from './staff-house-decision'
 import {memberSql} from './representation'
 import { recordOfficialDuty } from './official-duty'
@@ -110,7 +111,7 @@ export async function settlePolitics(db: Db) {
 export async function politicalAction(db: Db,a: Actor,f: Fields) {
   await settlePolitics(db)
   const op = field(f,'operation',40)
-  const m = await member(db,a.id) ?? ((op==='aura-don'||op==='message' && ['lettre','sans-maison'].includes(f.canal)) ? await activePlayer(db,a.id):null)
+  const m = await member(db,a.id) ?? (op==='message' && ['hrp','conseil'].includes(f.canal)?await admission(db,a.id):null) ?? ((op==='aura-don'||op==='message' && ['lettre','sans-maison'].includes(f.canal)) ? await activePlayer(db,a.id):null)
   const staff = await allowed(db,a,'régie')
   if (op==='siège' || op==='charge') {
     await permit(db,a,'régie')
