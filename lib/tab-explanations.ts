@@ -63,6 +63,7 @@ const explanations:Record<string,string>={
  'Ordres du cycle':'Vérifiez les ordres de vos formations avant la clôture du cycle. Le commandement est contrôlé à la signature.',
  'Rapports militaires':'Revenez après la résolution du cycle pour lire les comptes rendus autorisés.',
  'Membres':'Retrouvez vos compagnons, leurs fonctions et leur fiche publique lorsqu’elle existe.',
+ 'Nominations':'Confiez ou retirez des mandats internes à un membre de la Maison. Les fonctions spécialisées ont leurs propres conditions.',
  'Mandats':'Vérifiez qui peut agir au nom de la Maison et pour quelle tâche.',
  'Casting':'Retrouvez les rôles canoniques de votre Maison et les possibilités d’attribution selon votre mandat.',
  'Préférences':'Consultez les réglages de la Maison et sa présentation dans l’annuaire.',

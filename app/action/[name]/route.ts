@@ -371,6 +371,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'regie-v54': await launchAction(db,a,f); break
             case 'maison-v54':
               await houseAdminAction(db,a,f)
+              if(f.operation==='mandat')msg='Décision enregistrée. Les mandats du membre sont à jour.'
               if(f.operation==='rappel-activation')msg='Rappel envoyé dans les notifications du joueur.'
               break
             case 'fiche-reprendre-v54':

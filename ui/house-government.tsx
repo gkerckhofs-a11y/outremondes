@@ -1,30 +1,15 @@
 import {pool,type Actor} from '../lib/db'
 import {government} from '../lib/house-government'
 import type {HouseMember} from '../lib/house-board'
-import {houseAdministrationMandate,localFunctions,mandateGroups,type LocalMandate} from '../lib/house-mandates'
-import {administrationHref,diplomaticCredentialsPath,governmentHref,warHref} from '../lib/palace-routes'
+import {houseAdministrationMandate,localFunctions,mandateGroups} from '../lib/house-mandates'
+import {administrationHref,diplomaticCredentialsPath,nominationHref,warHref} from '../lib/palace-routes'
 import {argentierDesk} from './individual-treasury'
 import {HouseOrganigram,MemberPortrait} from './house-organigram'
-import {Btn,Form,Page,Panel,Select} from './shared'
+import {Page,Panel} from './shared'
 
 type Government=Awaited<ReturnType<typeof government>>
 
-function Assignment({home,role,people,remove=false}:{home:string;role:LocalMandate;people:HouseMember[];remove?:boolean}){
-  if(!people.length)return null
-  return <details>
-    <summary>{remove?'Révoquer':'Nommer'}</summary>
-    <Form action="maison-v54" back={governmentHref+'#fonction-'+role}
-      values={{maison:home,role,operation:'mandat',choix:remove?'retirer':'accorder'}}>
-      <Select name="compte" label={localFunctions[role].title+' · '+(remove?'mandat à retirer':'membre à nommer')}
-        items={people.map(p=>[p.account,p.name])} required/>
-      {remove&&people.some(p=>p.effective.includes(houseAdministrationMandate))&&
-        <small>Les droits hérités de l’administration resteront actifs.</small>}
-      <Btn quiet={remove}>{remove?'Confirmer le retrait':'Confirmer la nomination'}</Btn>
-    </Form>
-  </details>
-}
-
-function Office({office,home,data}:{office:Government['offices'][number];home:string;data:Government}){
+function Office({office,data}:{office:Government['offices'][number];data:Government}){
   const {role,direct,inherited,available}=office
   const canEdit=data.manager&&(role!=='hommage'||data.titular)
   const {task,title}=localFunctions[role]
@@ -37,9 +22,9 @@ function Office({office,home,data}:{office:Government['offices'][number];home:st
     {direct.map(p=><MemberPortrait key={p.id} person={p}/>)}
     {inherited.length>0&&<small>Par l’administration · {inherited.map(p=>p.name).join(', ')}</small>}
     {canEdit?<div className="gov-actions">
-      <Assignment home={home} role={role} people={available.filter(p=>!p.leader)}/>
+      {available.some(p=>!p.leader)&&<a href={nominationHref({role})}>Nommer</a>}
       {!available.some(p=>!p.leader)&&<small>Aucun autre membre actif à nommer.</small>}
-      <Assignment home={home} role={role} people={direct.filter(p=>!p.leader)} remove/>
+      {direct.some(p=>!p.leader)&&<a href={nominationHref({role,remove:true})}>Révoquer</a>}
     </div>:data.manager&&<small>Seul le titulaire peut déléguer les hommages.</small>}
   </article>
 }
@@ -107,10 +92,10 @@ export async function HouseGovernment({a,home,name}:{a:Actor;home:string;name:st
         <p>{vacant.length?<><strong>À pourvoir</strong> · {vacant.map(o=>localFunctions[o.role].title).join(', ')}</>:
           <strong>Les cinq fonctions sont assurées.</strong>}</p>
         <p>« Couvert » signifie que l’administration peut exercer cette fonction. Une même charge peut être confiée à plusieurs membres.</p>
-        {manager&&<p><a href={administrationHref('mandats')}>Gérer plusieurs mandats par membre</a></p>}
+        {manager&&<p><a href={nominationHref()}>Gérer les nominations par membre</a></p>}
         {mandateGroups.map(group=><section key={group.title} className="gov-group" aria-label={group.title}>
           <div className="gov-label">{group.title}</div>
-          <div className="gov-grid">{group.roles.map(role=><Office key={role} home={home} data={data} office={offices.find(o=>o.role===role)!}/>)}</div>
+          <div className="gov-grid">{group.roles.map(role=><Office key={role} data={data} office={offices.find(o=>o.role===role)!}/>)}</div>
         </section>)}
         {casting&&<section className="gov-group"><h3>Casting de la Maison</h3>
           {casting.map(p=><MemberPortrait key={p.id} person={p}/>)}
@@ -118,7 +103,7 @@ export async function HouseGovernment({a,home,name}:{a:Actor;home:string;name:st
           {casting.some(p=>p.account===a.id)&&<a href={administrationHref('recrutement')}>Ouvrir le recrutement</a>}
         </section>}
       </Panel>
-      <SpecialOffices data={data}/>
+      <section id="responsabilites-specialisees"><SpecialOffices data={data}/></section>
       <HouseOrganigram members={members} government/>
     </div>
   </Page>

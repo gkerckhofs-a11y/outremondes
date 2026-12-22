@@ -24,7 +24,7 @@ import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
 import { societies } from '../lib/court'
 import { publicFamily } from '../lib/community'
-import { administrationHref, governmentHref, administrationRooms, councilHref, houseActsPath, palaceHref, palaceTabs } from '../lib/palace-routes'
+import { administrationHref, nominationHref, governmentHref, administrationRooms, councilHref, houseActsPath, palaceHref, palaceTabs } from '../lib/palace-routes'
 import { FeudalRegister } from './feudal-register'
 import { Lineage } from './lineage-explorer'
 import { DirectoryForm } from './onboarding'
@@ -38,7 +38,7 @@ import { PalaceHome } from './palace-home'
 import { atlasWarHref } from '../lib/atlas-routes'
 import { registeredSystemId } from '../lib/stellar-register'
 
-export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context?:string}) {
+export async function Companions({a,h,context='compagnons',manager=false}:{a:Actor;h:R;context?:string;manager?:boolean}) {
   const modern=await launchEnabled(pool())
   const members=await rows(pool(),`SELECT p.id,p.account,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,CASE WHEN $2 THEN r.rank END rank,
     CASE WHEN p.published THEN p.sheet->>'portrait' END portrait,t.person IS NOT NULL lord,
@@ -48,6 +48,7 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
   return <Panel title={context==='conseil'?'Membres du Conseil':'Membres de la Maison'}><ul className="palace-members">{members.map(m=><li key={m.id}>
     <Portrait id={m.portrait} name={m.nom}/><div><strong>{m.published && h.listed?<a href={'/personnages/'+m.id+'?palais='+context}>{m.nom}</a>:m.nom}</strong>
     <span>{[m.lord?rankLabel(m.rank||(h.state==='historique'?'DUC':'LORD'),m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,...m.roles.map(mandateTitle)].filter(Boolean).join(' · ')}</span>
+    {manager&&!m.lord&&<a href={nominationHref({member:m.id})}>Gérer les mandats</a>}
     {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun membre actif.</Empty>}</Panel>
 }
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {
@@ -148,9 +149,9 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='archives' && !lineage && <HouseLibrary a={a} h={h} room={q.salon}/>}
     {key==='compagnons' && <>
       {(m.lord||administrator)&&<a className="button secondary" href="/jeu/corsaires#geoles">Les Geôles</a>}
-      {adminRoom==='membres'?<><p><a href={governmentHref}>Gouvernement de la Maison</a> · Titulaires et fonctions à pourvoir</p>{(m.lord||administrator)&&<p><a className="button" href={administrationHref('mandats')}>Recrues en préparation et mandats</a></p>}<Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
+      {adminRoom==='membres'?<><p><a href={governmentHref}>Gouvernement de la Maison</a> · Titulaires et fonctions à pourvoir</p>{(m.lord||administrator)&&<p><a className="button" href={nominationHref()}>Nominations et suivi des recrues</a></p>}<Companions a={a} h={h} manager={Boolean(m.lord||administrator)}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {adminRoom==='recrutement'&&<RecruitmentCasting a={a} house={h.id} showHelp={Boolean(manage||m.lord||administrator)}/>}
-        {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:adminRoom!=='recrutement'&&<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
+        {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom} q={q}/>:adminRoom!=='recrutement'&&<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
         {adminRoom==='recrutement'&&(manage||m.lord||administrator)&&<Panel title="Candidatures et recrutements"><a className="button" href="/recrutement">Ouvrir les candidatures</a></Panel>}
         {adminRoom==='preferences'&&(administrator || (modern?m.lord:h.founder===a.id))&&<Panel title="Annuaire public"><DirectoryForm h={h} back={administrationHref('preferences')}/></Panel>}
       </>}

@@ -2,44 +2,16 @@ import {sheetStatus} from '../lib/activation'
 import { opening } from '../lib/prelaunch'
 import { pool, rows, one, type Actor } from '../lib/db'
 import { foundingHouses, houseAdministrator, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
-import { administrationHref, diplomaticCredentialsPath, warHref } from '../lib/palace-routes'
+import { administrationHref, governmentHref, nominationHref, diplomaticCredentialsPath, warHref } from '../lib/palace-routes'
 import { catalogue } from '../lib/catalogue'
 import { rankLabel } from '../lib/identity'
-import { Btn, Empty, Form, Input, Panel, Select, type R } from './shared'
-import { activeHouseMemberSql, effectiveMandatesSql, localFunctions, mandateGroups, mandateTitle } from '../lib/house-mandates'
-import { argentierDesk } from './individual-treasury'
-
-function MandateChoices({member,house,leader}:{member:R;house:string;leader:boolean}) {
-  const direct:string[]=member.roles
-  const admin=member.administrator
-  return <>
-    {admin&&<p>Ce membre dispose des cinq mandats internes par son administration de la Maison. Retirer un mandat direct ne supprime pas les droits hérités.</p>}
-    {!member.eligible&&<p>Attribution indisponible. Le compte doit être vérifié, le siège et le personnage actifs.</p>}
-    {(['accorder','retirer'] as const).map(mode=>{
-      const grant=mode==='accorder'
-      if(grant ? admin||!member.eligible : member.leader)return null
-      const groups=mandateGroups.map(group=>({
-        title:group.title,roles:group.roles.filter(role=>(leader||role!=='hommage') && direct.includes(role)!==grant)
-      })).filter(group=>group.roles.length)
-      if(!groups.length)return null
-      const action=grant?'Accorder':'Révoquer'
-      return <details key={mode} className="record mandate-choices">
-        <summary>{action} des mandats</summary>
-        <Form action="maison-v54" back={administrationHref('mandats')}
-          values={{operation:'mandat',maison:house,compte:member.account,choix:mode}}>
-          <p>Pour <strong>{member.name||member.alias}</strong>, cochez uniquement les fonctions à {grant?'accorder':'révoquer'}.</p>
-          {groups.map(group=><fieldset key={group.title}><legend>{group.title}</legend>
-            {group.roles.map(role=><label key={role}>
-              <input type="checkbox" name={'mandat-'+role} value="oui"/>
-              <span><strong>{localFunctions[role].title}</strong><small>{localFunctions[role].task}</small></span>
-            </label>)}
-          </fieldset>)}
-          <Btn quiet={!grant}>{action} la sélection</Btn>
-        </Form>
-      </details>
-    })}
-  </>
-}
+import { Btn, Empty, Form, Input, Panel, Select, type R,type Search } from './shared'
+import { activeHouseMemberSql, effectiveMandatesSql, isLocalMandate, mandateTitle } from '../lib/house-mandates'
+import {financeOffices} from '../lib/house-government'
+import {argentierDesk} from './individual-treasury'
+import {canConvene} from '../lib/politics'
+import {representative} from '../lib/representation'
+import {NominationFields,type Nominee} from './house-nominations'
 
 export async function LaunchPanel({a}:{a:Actor}) {
   const db=pool(),mode=await launchMode(db)
@@ -77,13 +49,13 @@ export async function LaunchPanel({a}:{a:Actor}) {
       </details>)}</>}
   </Panel>
 }
-export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;section?:string}) {
+export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;h:R;section?:string;q?:Search}) {
   const db=pool(),leader=await houseLeader(db,a,h.id)
   if(!leader && !await houseAdministrator(db,a,h.id)) return null
   const back=administrationHref(section)
   const modern=await launchMode(db)!=='legacy'
   const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
-  const members=section!=='mandats'?[]:await rows(db,`SELECT p.id,p.account,p.state,p.published,p.sheet,p.sheet->>'nom' name,p.profession,u.alias,
+  const members=section!=='mandats'?[]:await rows(db,`SELECT p.id,p.account,p.state,s.state seat_state,p.published,p.sheet,p.sheet->>'nom' name,p.profession,u.alias,
     EXISTS(${activeHouseMemberSql.replace('$1','u.id').replace('$2','$1')}) eligible,
     EXISTS(SELECT FROM ${effectiveMandatesSql} rights WHERE rights.account=p.account AND rights.scope=$1 AND rights.role='administration-maison') administrator,
     EXISTS(SELECT 1 FROM events e WHERE e.created_at>now()-interval '72 hours' AND
@@ -94,6 +66,21 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
     t.person IS NOT NULL leader FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
     JOIN accounts u ON u.id=s.account LEFT JOIN titles t ON t.person=p.id AND t.ended_at IS NULL
     WHERE s.house=$1 AND u.kind<>'npc' ORDER BY name,u.alias`,[h.id])
+  const role=isLocalMandate(q.fonction)?q.fonction:undefined
+  const editable=localMandates.filter(r=>leader||r!=='hommage')
+  const people:Nominee[]=members.filter(p=>!p.leader&&p.seat_state==='actif'&&p.state==='actif').map(p=>{
+    const direct=localMandates.filter(r=>p.roles.includes(r))
+    const display=p.name||p.alias
+    const name=members.some(m=>m.id!==p.id&&(m.name||m.alias)===display)?display+' · '+(catalogue.jobs.find(j=>j.id===p.profession)?.name||'Membre')+' · '+p.id.slice(0,6):display
+    return {id:p.id,account:p.account,name,direct,admin:p.administrator,
+      accorder:p.eligible&&!p.administrator?editable.filter(r=>!direct.includes(r)):[],
+      retirer:editable.filter(r=>direct.includes(r))}
+  }).filter(p=>p.accorder.length||p.retirer.length||p.admin||p.direct.length)
+  const official=section==='mandats'?await representative(db,a.id):null
+  const diplomat=official&&official.house===h.id&&await canConvene(db,a,official)
+  const finance=section==='mandats'&&leader?await financeOffices(db,true,true):null
+  const current=people.find(p=>p.id===q.membre)
+  const mode=q.decision==='retirer'||(!role&&current&&!current.accorder.length&&current.retirer.length)?'retirer':'accorder'
   const journal=section!=='journal'?[]:await rows(db,`SELECT action,reason,created_at FROM events WHERE target=$1 AND action LIKE 'v54.%' ORDER BY seq DESC LIMIT 60`,[h.id])
   return <>{section==='recrutement'&&<Panel title="Administration seigneuriale">
     {rank&&<p><strong>{rankLabel(rank.rank)}</strong> · {rank.direct} vassaux directs · {rank.direct_counts} Comtes électeurs directs{rank.renegade?' · Renégat':''}</p>}
@@ -101,7 +88,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
     <Form action="maison-v54" back={back} values={{operation:'accueil',maison:h.id}}>
       <Select name="ouvert" label="Candidatures et invitations" items={[[ 'oui','Ouvertes'],['non','Fermées']]} value={h.open?'oui':'non'} required/><Btn>Enregistrer</Btn>
     </Form>
-    <p><a href="/recrutement">Traiter les candidatures et gérer les hommages</a> · <a href={warHref('etat-major')}>Nommer les officiers</a> · <a href="/jeu/fiscalite">Mandats fiscaux</a> · <a href="/jeu/ma-maison?onglet=vassalite">Vassalité</a></p>
+    <p><a href="/recrutement">Traiter les candidatures et gérer les hommages</a> · <a href={nominationHref()}>Nominations</a> · <a href="/jeu/ma-maison?onglet=vassalite">Vassalité</a></p>
     {!modern&&<p>Les mandats et distinctions internes sont disponibles. Les exclusions et les nouvelles règles féodales restent réservées à la campagne V5.4.</p>}
     {modern&&h.open&&<Form action="inviter" back={back} values={{maison:h.id}}>
       <Input type="email" name="email" label="Adresse du joueur (facultative)"/>
@@ -110,16 +97,30 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
       <Btn>Créer une invitation individuelle</Btn>
     </Form>}
   </Panel>}
-  {section==='mandats'&&<Panel title="Membres, mandats et distinctions">
-    <p>Ouvrez la fiche d’un membre pour lui confier plusieurs fonctions en une fois. Les distinctions sont honorifiques et ne donnent aucun droit de gestion.</p>
-    {!leader&&<p>Seul le titulaire de la Maison peut déléguer les hommages depuis cet écran.</p>}
-    <details className="record"><summary>Où nommer un Argentier, un Général ou un diplomate ?</summary>
-      <p><strong>Trésor.</strong> Accordez le mandat d’Intendant ci-dessous pour gérer les comptes. Le métier d’Argentier seul ne donne pas ce droit.</p>
-      <p><strong>Argentier.</strong> Le titulaire peut confier séparément le <a href="/jeu/fiscalite">mandat fiscal</a> et la <a href={argentierDesk}>redistribution avec plafond par cycle</a> à un Argentier.</p>
-      <p><strong>Général, Amiral et suppléants.</strong> Le titulaire les désigne à l’<a href={warHref('etat-major')}>État-major</a> par formation et par cycle. Il faut une autorisation militaire active et la compétence Commandement.</p>
-      <p><strong>Diplomatie.</strong> Le titulaire ou un conseiller peut <a href={diplomaticCredentialsPath}>délivrer une lettre de créance</a> à un membre possédant Contrats ou Protocole. La signature du traité reste distincte.</p>
-      <p><strong>Administration.</strong> La Régie désigne l’administrateur. Le fondateur actif d’une Maison reconnue en bénéficie aussi tant qu’il en détient le titre.</p>
-    </details>
+  {section==='mandats'&&<>
+    <Panel title="Nominations">
+      <div id="nominations">
+        <p><a href={governmentHref}>Voir les titulaires et les postes à pourvoir</a> · <a href="#dossiers-maison">Suivi des recrues et distinctions</a></p>
+        {!leader&&<p>Seul le titulaire de la Maison peut déléguer les hommages.</p>}
+        <Form action="maison-v54" back={back+'#nominations'} className="nomination-desk" values={{operation:'mandat',maison:h.id}}>
+          <NominationFields people={people} initial={q.membre||''} role={role} mode={mode} back={nominationHref()}/>
+        </Form>
+        <p>Les mandats internes sont réservés aux membres actifs. Une décision groupée envoie un seul avis au membre.</p>
+        <h3>Fonctions spécialisées</h3>
+        <p>Chaque bureau vérifie les compétences et les conditions propres à la fonction.</p>
+        <ul>
+          {finance?.finance&&members.some(p=>p.eligible&&p.profession==='BANQUIER_COURTIER')&&<>
+            <li><a href="/jeu/fiscalite">Argentier · Mandat fiscal</a></li>
+            {finance.distributionOpen&&<li><a href={argentierDesk}>Argentier · Redistribution</a></li>}
+          </>}
+          {leader&&<li><a href={warHref('etat-major')}>Général et Amiral · État-major</a></li>}
+          {diplomat&&<li><a href={diplomaticCredentialsPath}>Diplomate · Lettre de créance</a></li>}
+          <li><a href={governmentHref+'#responsabilites-specialisees'}>Voir les titulaires et les conditions de nomination</a></li>
+        </ul>
+      </div>
+    </Panel>
+    <Panel title="Suivi des membres et distinctions">
+      <p id="dossiers-maison">Les distinctions sont honorifiques et ne donnent aucun droit de gestion.</p>
     {!members.length&&<Empty>Aucun membre.</Empty>}
     {members.map(p=>{const status=sheetStatus({state:p.state,sheet:p.sheet},modern);return <details className="record palace-member-dossier" key={p.id}><summary>{p.name||p.alias} · {status.title}{p.leader?' · Seigneur':''}
         <small>Mandats directs · {p.roles.map(mandateTitle).join(' · ')||'Aucun'}</small>
@@ -130,7 +131,8 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
       {status.remind&&!p.reminded&&<Form action="maison-v54" back={back} values={{operation:'rappel-activation',maison:h.id,compte:p.account}}><Btn>Envoyer un rappel</Btn></Form>}
       {p.honours.length>0&&<p>Distinctions · {p.honours.join(' · ')}</p>}
       {p.state==='actif'&&<>
-        <MandateChoices member={p} house={h.id} leader={Boolean(leader)}/>
+        {people.some(person=>person.id===p.id)?<a href={nominationHref({member:p.id})}>Gérer les mandats</a>:
+          !p.leader&&<p>Attribution indisponible. Le compte doit être vérifié, le siège et le personnage actifs.</p>}
         <Form action="maison-v54" back={back} values={{operation:'honneur',maison:h.id,compte:p.account}}>
           <Input name="label" label="Distinction honorifique" max={80} required/><Btn choice="accorder">Accorder</Btn><Btn choice="retirer" quiet>Retirer</Btn></Form></>}
       {modern&&leader&&!p.leader&&<details className="palace-danger"><summary>Exclusion de la Maison</summary><Form action="maison-v54" back={back} values={{operation:'exclure',maison:h.id,compte:p.account}}>
@@ -138,7 +140,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
         <label><input name="confirmer" type="checkbox" value="oui" required/> Exclure ce membre sans supprimer son personnage ni ses biens.</label>
         <Btn quiet>Exclure de la Maison</Btn></Form></details>}
     </details>})}
-  </Panel>}
+  </Panel></>}
   {section==='journal'&&<Panel title="Journal des décisions">{journal.length?journal.map((e,i)=><p key={i}>{new Date(e.created_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} · {e.action} · {e.reason}</p>):<Empty>Aucun acte V5.4.</Empty>}</Panel>}
   {section==='preferences'&&<p>Les préférences de l’annuaire et l’ouverture des candidatures restent contrôlées par les autorisations existantes.</p>}</>
 }

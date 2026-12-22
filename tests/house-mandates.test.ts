@@ -23,7 +23,7 @@ test('Maison · sélection explicite, retrait partiel et droits hérités',async
     await migrate()
     const {lord,other,member,officer}=await landFixture()
     const h=(await one(db,'SELECT * FROM houses WHERE id=$1',[amber]))!
-    const screen=async(a:Actor)=>new Response(await renderToReadableStream(await HouseAdministration({a,h}))).text()
+    const screen=async(a:Actor,q:Record<string,string>={membre:member.person})=>new Response(await renderToReadableStream(await HouseAdministration({a,h,q}))).text()
     const act=(a:Actor,f:Fields)=>transaction(t=>houseAdminAction(t,a,{
       maison:amber,operation:'mandat',choix:'accorder',compte:member.id,...f,
     }))
@@ -31,9 +31,15 @@ test('Maison · sélection explicite, retrait partiel et droits hérités',async
     const count=async()=>Number((await one(db,'SELECT count(*) n FROM notifications WHERE account=$1',[member.id]))!.n)
     const before=await count()
     assert.equal(await HouseAdministration({a:member,h}),null)
-    assert.match(await screen(lord),/mandat-hommage/)
+    const desk=await screen(lord)
+    assert.match(desk,/mandat-hommage/)
+    assert.match(desk,/Général et Amiral · État-major/)
+    assert.match(desk,/Diplomate · Lettre de créance/)
+    assert.equal(desk.match(/name="operation" value="mandat"/g)?.length,1)
+    assert.doesNotMatch(await screen(lord,{membre:other.person}),/name="mandat-hommage"|Nadir/)
+    await assert.rejects(act(lord,{...batch,personnage:officer.person}),{code:'personnage'})
     await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'administration-maison',$2)",[officer.id,amber])
-    assert.doesNotMatch(await screen(officer),/name="mandat-hommage"/)
+    assert.doesNotMatch(await screen(officer),/name="mandat-hommage"|Général et Amiral · État-major|Argentier · Mandat fiscal/)
     for(const f of [{},{...batch,role:'recruter'},{...batch,'mandat-hommage':'oui'},
       {...batch,'mandat-fiscalité':'oui'},{...batch,'mandat-administration-maison':'oui'},
       {...batch,'mandat-intendance':'non'}]){
@@ -48,7 +54,12 @@ test('Maison · sélection explicite, retrait partiel et droits hérités',async
     await db.query('UPDATE accounts SET suspended=false WHERE id=$1',[member.id])
     assert.equal(await allowed(db,member,'recruter',amber),false)
     assert.equal(await count(),before)
-    await act(officer,batch)
+    await act(officer,{...batch,personnage:member.person})
+    const after=await screen(lord)
+    assert.doesNotMatch(after,/name="mandat-recruter"/)
+    const revoke=await screen(lord,{membre:member.person,decision:'retirer'})
+    assert.match(revoke,/name="mandat-recruter"/)
+    assert.doesNotMatch(revoke,/name="mandat-intendance"/)
     await act(officer,batch)
     assert.equal(await count(),before+1)
     assert.equal(Number((await one(db,"SELECT count(*) n FROM events WHERE action='v54.mandat' AND target=$1",[amber]))!.n),2)

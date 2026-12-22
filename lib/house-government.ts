@@ -35,6 +35,11 @@ async function commands(db:Db,a:Actor,home:string,members:HouseMember[]){
   return {cycle:cycle.number,groups:groups.length,assignments:assignments.filter(x=>x!==null)}
 }
 
+export async function financeOffices(db:Db,manager:boolean,titular:boolean){
+  const finance=manager&&await economyTest(db)
+  return {finance,distributionOpen:Boolean(finance&&titular&&await individualModule(db,'distribution'))}
+}
+
 export async function government(db:Db,a:Actor,home:string){
   const roster=await houseRoster(db,a,home)
   const {members,manager}=roster
@@ -42,10 +47,10 @@ export async function government(db:Db,a:Actor,home:string){
   const titular=leader?.account===a.id
   const administrators=members.filter(p=>p.effective.includes(houseAdministrationMandate))
   const casting=foundingHouse(home)&&await launchEnabled(db)?members.filter(p=>p.effective.includes(houseCastingMandate)):null
-  const finance=manager&&await economyTest(db)
+  const {finance,distributionOpen}=await financeOffices(db,manager,titular)
   const argentiers=finance?members.filter(p=>p.profession==='BANQUIER_COURTIER'):[]
   const fiscal=finance?argentiers.filter(p=>p.effective.includes('fiscalité')):null
-  const distribution=finance&&titular&&await individualModule(db,'distribution')
+  const distribution=distributionOpen
     ?await rows<{person:string}>(db,'SELECT person FROM individual_distribution_delegations WHERE house=$1 AND active',[home]):null
   const diplomacy=await credentialsDesk(db,a)
   return {...roster,leader,titular,administrators,casting,offices:localOffices(members),

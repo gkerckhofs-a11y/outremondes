@@ -59,6 +59,7 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
     return
   }
   if(f.operation==='mandat') {
+    requireThat(f.personnage===undefined||f.personnage===p.id,'personnage','Le personnage a changé. Vérifiez la nomination.')
     requireThat(p.state==='actif'&&p.seat_state==='actif','personnage','Le mandat demande un membre actif.')
     const mode=field(f,'choix',20)
     // Les formulaires déjà ouverts transmettent encore un seul champ « role ».
