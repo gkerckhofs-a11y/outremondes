@@ -37,6 +37,7 @@
     "charge:professions": "node --import tsx scripts/charge-professions.ts",
     "db:commerce": "node --env-file-if-exists=.env.local --import tsx scripts/database.ts commerce",
     "essai:pilote": "node --import tsx scripts/recette-pilote.ts --visite",
+    "test:personnage": "node --import tsx scripts/recette-personnage.ts",
     "test:pilote": "node --import tsx scripts/recette-pilote.ts",
     "test:commerce": "node --import tsx scripts/recette-commerce.ts",
     "test:rencontres": "node --import tsx scripts/recette-rencontres.ts",
