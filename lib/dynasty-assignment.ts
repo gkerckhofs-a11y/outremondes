@@ -1,7 +1,7 @@
 import { allowed,audit,field,notify,one,permit,requireThat,rows,version,type Actor,type Db,type Fields } from './db'
 import { accountLegalStatus } from './legal-access'
 import { foundingHouse,launchEnabled,refreshFeudalRanks } from './feudal-v54'
-import { catalogue } from './catalogue'
+import { startingJobs, catalogue } from './catalogue'
 import { awardInitialAura } from './aura'
 import { grantOpenActivityPoints } from './individual-pa'
 import { grantFoundingTestPlayer } from './founding-test-grants'
@@ -233,7 +233,7 @@ export async function chooseCanonicalProfession(db:Db,actor:Actor,f:Fields) {
       AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions r WHERE r.person=p.id)
     FOR UPDATE OF p`,[actor.id])
   requireThat(p&&p.revision===version(f)&&await accountLegalStatus(db,actor.id)==='admis','personnage','Le premier choix de métier n’est plus disponible. Rechargez votre fiche.')
-  const job=catalogue.jobs.find(j=>j.id===f.métier)
+  const job=startingJobs.find(j=>j.id===f.métier)
   requireThat(job&&job.options.includes(f.complément),'métier','Choisissez un métier et une compétence complémentaire autorisée.')
   requireThat(f.confirmer==='oui','confirmation','Confirmez votre premier métier.')
   await db.query('UPDATE people SET profession=$2,skills=$3,sheet=$4,revision=revision+1 WHERE id=$1',

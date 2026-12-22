@@ -124,6 +124,13 @@ async function maintainLegions(db: Db, cycle: number, bySite: Map<string, MapSit
 export async function freezeWar(db: Db, cycle: number) {
   const { orbitId } = await transportNetwork(db)
   if (!await warEnabled(db)) return
+  // Deux militaires distincts et deux rapports reconnus avant le gel.
+  await db.query(`INSERT INTO military_readiness(cycle,army)
+    SELECT d.cycle,d.army FROM military_duties d JOIN military_roster r ON r.id=d.person AND r.house=d.house
+    JOIN pro_evidence e ON e.id=d.evidence AND e.person=d.person AND e.state='reconnue'
+    JOIN war_groups g ON g.id=d.army AND g.house=d.house
+    WHERE d.cycle=$1 AND d.approved_by IS NOT NULL AND NOT g.orbital
+    GROUP BY d.cycle,d.army HAVING count(DISTINCT r.account)>=2 ON CONFLICT DO NOTHING`,[cycle])
   const permissions: Record<string, boolean> = {}
   const recognizesDuty = await officialDutiesEnabled(db)
   const terrain=await warMap(db,cycle)
@@ -249,7 +256,9 @@ export async function closeWar(db: Db, cycle: number, champions: ReadonlySet<str
     if (reason) reasons.set(o.army, reason)
   }
   for (const g of armies) if (!orders[g.id]) orders[g.id] = { action: 'tenir', retreats: retreat.get(g.id) || [] }
-  const land = resolveLand(sites, armies, orders, champions), contested = new Set(land.held)
+  // Même plafond que le champion. Aucun cumul, aucun bonus en soutien.
+  const trained=await rows(db,'SELECT army FROM military_readiness WHERE cycle=$1 ORDER BY army',[cycle])
+  const land = resolveLand(sites, armies, orders, new Set([...champions,...trained.map(t=>t.army)])), contested = new Set(land.held)
   if(orbit) {
     const dispatched=new Set(land.positions.filter(p=>orders[p.id]?.carrier && !contested.has(p.origin) &&
       (orders[p.id].action==='attaquer' || p.place===orders[p.id].target)).map(p=>p.id))

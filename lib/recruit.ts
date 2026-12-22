@@ -4,7 +4,7 @@ import {welcomeApplicant} from './activation'
 import { opening } from './prelaunch'
 import { admissionHouse, houseAdministrator, houseLeader, launchEnabled, localMandates } from './feudal-v54'
 import { requireNoCanonicalReservation } from './casting-reservations'
-import { catalogue } from './catalogue'
+import { startingJobs } from './catalogue'
 import { activeChoice, releaseChoice, verifiedFounder } from './reservations'
 import { saveDesign } from './design'
 import { randomUUID } from 'node:crypto'
@@ -384,7 +384,7 @@ export async function invite(db: Db, a: Actor, f: Fields) {
   const modern=await launchEnabled(db)
   const job=modern?field(f,'metier',60,false):''
   const mandate=modern?field(f,'mandat',40,false):''
-  requireThat(!job||catalogue.jobs.some(j=>j.id===job),'métier','Métier proposé inconnu.')
+  requireThat(!job||startingJobs.some(j=>j.id===job),'métier','Métier proposé inconnu.')
   requireThat(!mandate||((localMandates as readonly string[]).includes(mandate)&&!!await houseLeader(db,a,h.id)),
     'mandat','Seul le seigneur peut joindre un mandat interne à une invitation.')
   await db.query(
@@ -454,7 +454,7 @@ export async function availability(db:Db,a:Actor,f:Fields){
   if(independent){requireThat(!await seat(db,a.id),'place_occupée','Vous participez déjà à une fondation.');await db.query("UPDATE people SET seeking_house=$2 WHERE id=$1",[independent.id,f.choix==='oui']);return}
   const draft=await earlyDraft(db,a.id,true)
   const active=f.choix==='oui'
-  requireThat(draft && (!active || draft.sheet.nom && draft.sheet.présentation && catalogue.jobs.some(j=>j.id===draft.sheet.métier)),
+  requireThat(draft && (!active || draft.sheet.nom && draft.sheet.présentation && startingJobs.some(j=>j.id===draft.sheet.métier)),
     'profil','Complétez votre nom, votre présentation publique et votre métier.')
   await db.query('UPDATE player_drafts SET seeking=$2 WHERE account=$1',[a.id,active])
 }

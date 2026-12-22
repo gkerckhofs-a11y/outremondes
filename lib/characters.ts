@@ -4,7 +4,7 @@ import { houseLeader, launchEnabled, localMandates, refreshFeudalRanks } from '.
 import { fictionalYear } from './genealogy'
 import { identityChanges } from './identity'
 import { declareStatus, latestDeclaration, rejectDirectGrant } from './nobility'
-import { catalogue } from './catalogue'
+import { startingJobs, catalogue } from './catalogue'
 import { grantOpenActivityPoints } from './individual-pa'
 import { auraEnabled, awardInitialAura } from './aura'
 import { grantFoundingTestPlayer } from './founding-test-grants'
@@ -80,7 +80,7 @@ export async function activate(db: Db, account: string, houseId: string, source:
 }
 
 async function activatePersonal(db:Db,p:Record<string,any>,account:string,source:string) {
-  const job = catalogue.jobs.find(j=>j.id===p.sheet.métier)
+  const job = (p.state==='approuvé'?catalogue.jobs:startingJobs).find(j=>j.id===p.sheet.métier)
   requireThat(
     job && job.options.includes(p.sheet.complément),
     'métier',
@@ -207,7 +207,7 @@ export async function saveSheet(db: Db, a: Actor, f: Fields) {
       'fiche_incomplète',
       'Complétez l’identité, l’origine, la présentation, l’histoire et l’ambition.',
     )
-    const j = catalogue.jobs.find((j) => j.id === sheet.métier)
+    const j = startingJobs.find((j) => j.id === sheet.métier)
     requireThat(
       j && j.options.includes(sheet.complément),
       'compétence',

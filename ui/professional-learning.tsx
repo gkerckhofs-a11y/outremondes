@@ -1,5 +1,5 @@
 import { FencingDesk } from './escrime'
-import { catalogue } from '../lib/catalogue'
+import { startingJobs, catalogue } from '../lib/catalogue'
 import { eligibleProfessions, missingInitialSkills } from '../lib/profession-rights'
 import { pool, rows } from '../lib/db'
 import { civilSkills, guilds, skillName } from '../lib/professional'
@@ -35,7 +35,7 @@ export async function ProfessionalLearning({ p, cycle, a }: Desk) {
       <p>Métier d’origine · {catalogue.jobs.find(j => j.id === (p.sheet.métier || p.profession))?.name || 'À renseigner'}. Vous conservez vos compétences si vous changez de métier.</p>
       <p>Pour exercer un autre métier, vous devez posséder ses trois compétences initiales. Votre métier d’origine, vos compétences et vos dossiers sont conservés.</p>
       <Act op="métier" view="parcours" label="Enregistrer mon métier"><Select name="metier" label="Métier exercé" items={eligibleProfessions(p.skills,p.profession).map(j => [j.id, j.name])} value={p.profession || ''} required /></Act>
-      <details className="record"><summary>Préparer une reconversion</summary><ul>{catalogue.jobs.filter(j=>j.id!==p.profession).map(j=>{
+      <details className="record"><summary>Préparer une reconversion</summary><ul>{startingJobs.filter(j=>j.id!==p.profession).map(j=>{
         const missing=missingInitialSkills(j.id,p.skills)??[]
         return <li key={j.id}><strong>{j.name}</strong> · {missing.length?'À acquérir : '+missing.map(skillName).join(', '):'Compétences initiales acquises'}</li>
       })}</ul><a href={at('annuaire')+'&type=formation'}>Rechercher une formation</a></details></details>

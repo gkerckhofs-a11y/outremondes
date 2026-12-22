@@ -3,7 +3,7 @@ import { opening } from '../lib/prelaunch'
 import { pool, rows, one, type Actor } from '../lib/db'
 import { foundingHouses, houseAdministrator, houseLeader, launchMode, localMandates } from '../lib/feudal-v54'
 import { administrationHref } from '../lib/palace-routes'
-import { catalogue } from '../lib/catalogue'
+import { startingJobs, catalogue } from '../lib/catalogue'
 import { rankLabel } from '../lib/identity'
 import { Btn, Empty, Form, Input, Panel, Select, type R } from './shared'
 const labels:Record<string,string>={recruter:'Recruteur',hommage:'Mandataire des hommages',conseiller:'Conseiller',intendance:'Intendant',héraut:'Héraut','administration-maison':'Administration de la Maison','casting-maison':'Casting de la Maison'}
@@ -69,7 +69,7 @@ export async function HouseAdministration({a,h,section='mandats'}:{a:Actor;h:R;s
     {!modern&&<p>Les mandats et distinctions internes sont disponibles. Les exclusions et les nouvelles règles féodales restent réservées à la campagne V5.4.</p>}
     {modern&&h.open&&<Form action="inviter" back={back} values={{maison:h.id}}>
       <Input type="email" name="email" label="Adresse du joueur (facultative)"/>
-      <Select name="metier" label="Métier proposé" items={catalogue.jobs.map(j=>[j.id,j.name])} empty="Libre"/>
+      <Select name="metier" label="Métier proposé" items={startingJobs.map(j=>[j.id,j.name])} empty="Libre"/>
       {leader&&<Select name="mandat" label="Mandat interne proposé" items={localMandates.map(r=>[r,labels[r]])} empty="Aucun"/>}
       <Btn>Créer une invitation individuelle</Btn>
     </Form>}

@@ -25,14 +25,17 @@ export async function missionAction(db:Db,a:Actor,p:Professional,f:Fields){
   const cycle=await openForOrders(db,Number(f.cycle)),id=uuid(f.id)
   if(f.operation==='bourse-publier'){
     const title=field(f,'titre',90),terms=field(f,'travail',800),skill=civil(f.competence)
+    const corps=f.corps||null
+    requireThat(!corps||corps==='legion'&&skill==='COMBAT_CONVENTIONNEL'||corps==='garde'&&skill==='PROTECTION',
+      'corps','Choisissez Combat conventionnel pour la légion ou Protection pour la Garde.')
     const prefix='institution/'
     const price=amount(f.prix),institution=f.emetteur?.startsWith(prefix)?f.emetteur.slice(prefix.length):null
     requireThat(price>0,'prix','Une mission rémunérée exige au moins un crédit.')
     const payer=await payerFor(db,p,a,institution?'personnel':f.emetteur)
     await checkSponsor(db,p,institution,payer,price)
-    const created=await one(db,`INSERT INTO pro_missions(id,cycle,client,skill,title,terms,price,payer,institution)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id`,
-      [id,cycle,p.id,skill,title,terms,price,payer,institution])
+    const created=await one(db,`INSERT INTO pro_missions(id,cycle,client,skill,title,terms,price,payer,institution,corps)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING RETURNING id`,
+      [id,cycle,p.id,skill,title,terms,price,payer,institution,corps])
     requireThat(created,'mission','Cette mission existe déjà. Choisissez un autre titre pour une nouvelle mission.')
     return
   }
@@ -53,6 +56,7 @@ export async function missionAction(db:Db,a:Actor,p:Professional,f:Fields){
     const client=await civilProfile(db,m.client)
     requireThat(client&&client.account!==a.id&&p.skills.includes(m.skill)&&await mayContact(db,p.id,m.client),
       'mission','Cette mission est indisponible ou vous ne possédez pas la compétence.')
+    requireThat(await eligibleCorps(db,p.id,m.corps),'corps','Ce contrat exige une qualification militaire.')
     await checkSponsor(db,client,m.institution,m.payer,m.price,true)
     const bid=await one(db,`INSERT INTO pro_mission_bids(mission,candidate,note) VALUES($1,$2,$3)
       ON CONFLICT DO NOTHING RETURNING mission`,[id,p.id,field(f,'motivation',450)])
@@ -65,13 +69,18 @@ export async function missionAction(db:Db,a:Actor,p:Professional,f:Fields){
   requireThat(candidate&&candidate.account!==a.id&&candidate.skills.includes(m.skill)
     &&await mayContact(db,p.id,candidate.id)&&await one(db,'SELECT 1 FROM pro_mission_bids WHERE mission=$1 AND candidate=$2',[id,candidate.id]),
     'candidature','Cette candidature n’est plus disponible.')
+  requireThat(await eligibleCorps(db,candidate.id,m.corps),'corps','Cette qualification militaire n’est plus valide.')
   await checkSponsor(db,p,m.institution,m.payer,m.price)
   await proposeCommission(db,p,{id:randomUUID(),cycle,mission:id,provider:candidate.id,skill:m.skill,
     payer:m.payer,price:m.price,terms:m.title+' — '+m.terms,rights:'Remise privée au commanditaire',significant:false})
 }
 
+export async function eligibleCorps(db:Db,id:string,corps:string|null){
+  return !corps||Boolean(await one(db,"SELECT 1 FROM military_roster WHERE id=$1 AND ($2='legion' OR guard)",[id,corps]))
+}
+
 export async function missionBoard(db:Db,p:Professional,cycle:number){
-  const offers=await rows(db,`SELECT m.id,m.title,m.terms,m.price,m.skill,m.institution,m.client=$1 AS mine,
+  const offers=await rows(db,`SELECT m.id,m.corps,m.title,m.terms,m.price,m.skill,m.institution,m.client=$1 AS mine,
     p.name AS author,h.name AS house_name,b.note AS my_note,m.withdrawn,
     CASE WHEN $1=c.provider OR $1=m.client THEN c.id END AS contract,
     c.id IS NOT NULL AS assigned
@@ -85,6 +94,7 @@ export async function missionBoard(db:Db,p:Professional,cycle:number){
   const applications=await rows(db,`SELECT b.mission,b.candidate,b.note,p.name FROM pro_mission_bids b
     JOIN pro_missions m ON m.id=b.mission JOIN civil_players p ON p.id=b.candidate
     WHERE m.client=$1 AND m.cycle=$2 AND NOT m.withdrawn AND m.skill=ANY(p.skills)
+    AND (m.corps IS NULL OR EXISTS(SELECT FROM military_roster r WHERE r.id=p.id AND (m.corps='legion' OR r.guard)))
     AND NOT EXISTS(SELECT FROM pro_contracts c WHERE c.mission=m.id)
     AND NOT EXISTS(SELECT FROM social_blocks s WHERE (s.owner=$3 AND s.contact=p.account) OR (s.contact=$3 AND s.owner=p.account))
     ORDER BY p.name,b.candidate`,[p.id,cycle,p.account])

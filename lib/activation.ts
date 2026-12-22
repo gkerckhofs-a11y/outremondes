@@ -1,5 +1,5 @@
 import {queueMail} from './recruitment-mail'
-import { catalogue } from './catalogue'
+import { startingJobs, catalogue } from './catalogue'
 import { notify,one,type Db } from './db'
 
 export const circles = ['Régie','Maison','Public RP','Organisation ciblée']
@@ -15,7 +15,7 @@ export function missingFields(sheet:Record<string,string>) {
   need(1,'Présentation publique',sheet.présentation?.trim())
   need(2,'Histoire du personnage',sheet.histoire?.trim())
   need(2,'Ambition',sheet.ambition?.trim())
-  const job=catalogue.jobs.find(j=>j.id===sheet.métier)
+  const job=startingJobs.find(j=>j.id===sheet.métier)
   need(3,'Métier civil',job)
   need(3,'Compétence complémentaire du métier',job?.options.includes(sheet.complément))
   for(let i=1;i<=3;i++){

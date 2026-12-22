@@ -23,7 +23,7 @@ export const jobNotes: Record<string, [string, string]> = {
     'Vous servez une Maison, une colonie ou une expédition et rendez compte des services que vous avez accomplis.',
   ],
   GARDE: [
-    'Garde',
+    'Garde · spécialisation du Légionnaire',
     'Vous veillez sur une personne, une délégation ou un bien confié selon les termes convenus.',
   ],
   OFFICIER: [
