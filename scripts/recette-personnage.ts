@@ -62,8 +62,12 @@ try {
     await signIn(context,raw)
     const page = await context.newPage()
     const tabs = page.getByRole('navigation',{name:'Dans mon personnage'})
-    const names = ['Identité','Nexus','Patrimoine','Carrière','Dignités','Lignage','Chroniques']
-    const keys = ['identite','nexus','patrimoine','carriere','dignites','lignage','chroniques']
+    const current = tabs.locator('[aria-current="page"]')
+    const sections = [
+      ['nexus','Mon Nexus','Mon Nexus complet'], ['dignites','Ma légende','Ma légende'],
+      ['patrimoine','Patrimoine','Mes finances'],
+      ['carriere','Carrière','Mon métier'], ['mail','Correspondances','Correspondances'],
+    ] as const
     if (captures) await mkdir(captures,{recursive:true})
     async function capture(name: string) {
       if (!captures) return
@@ -73,39 +77,58 @@ try {
     for (const width of [360,390,768,1280,1440]) {
       await page.setViewportSize({width,height:900})
       await page.goto(base+'/personnage')
-      await expect(tabs.locator('[aria-current="page"]')).toHaveText(/Identité/u)
-      await expect(tabs.getByRole('link')).toHaveCount(7)
-      for (const [index, name] of names.entries()) {
-        await tabs.getByRole('link',{name,exact:true}).click()
-        await expect(tabs.locator('[aria-current="page"]')).toContainText(name)
+      const compact = width <= 900
+      if (compact) {
+        await expect(page.getByRole('navigation',{name:'Rubriques du personnage'})).toBeVisible()
+      } else {
+        await expect(current).toHaveAccessibleName('Mon Nexus')
+        await expect(tabs.getByRole('link')).toHaveCount(sections.length)
+      }
+      for (const [key, name, shortcut] of sections) {
+        if (compact) {
+          if (key !== 'nexus') await page.goto(base+'/personnage')
+          await page.locator('.character-menu').getByRole('link',{name:new RegExp('^'+shortcut)}).click()
+        } else {
+          await tabs.getByRole('link',{name,exact:true}).click()
+        }
+        if (key === 'mail') {
+          await expect(page).toHaveURL(base+'/jeu/correspondances')
+          await expect(page.getByRole('heading',{name,level:1})).toBeVisible()
+          await expect(page.getByRole('navigation',{name:'Boîte de correspondance'})).toBeVisible()
+        } else {
+          await expect(page).toHaveURL(base+'/personnage?onglet='+key)
+          await expect(page.locator('.personal-dossier')).toBeVisible()
+          if (!compact) await expect(current).toHaveAccessibleName(name)
+        }
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1), width+' px, '+name)
-        if (width===390 || width===1440) await capture(keys[index]+'-'+width)
+        if (width===390 || width===1440) await capture(key+'-'+width)
       }
     }
     await page.reload()
-    await expect(tabs.locator('[aria-current="page"]')).toContainText('Chroniques')
+    await expect(page.getByRole('heading',{name:'Correspondances',level:1})).toBeVisible()
     await page.goBack()
-    await expect(tabs.locator('[aria-current="page"]')).toContainText('Lignage')
-    await expect(page.getByRole('region',{name:'Mon cercle familial'})).toContainText('Correspondant fictif')
+    await expect(current).toHaveAccessibleName('Carrière')
 
     await page.goto(base+'/personnage')
-    await tabs.getByRole('link',{name:'Identité',exact:true}).focus()
+    await tabs.getByRole('link',{name:'Mon Nexus',exact:true}).focus()
     await page.keyboard.press('Tab')
-    await expect(tabs.getByRole('link',{name:'Nexus',exact:true})).toBeFocused()
+    await expect(tabs.getByRole('link',{name:'Ma légende',exact:true})).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(tabs.locator('[aria-current="page"]')).toContainText('Nexus')
+    await expect(current).toHaveAccessibleName('Ma légende')
+    await expect(page.getByRole('region',{name:'Mon cercle familial'})).toContainText('Correspondant fictif')
 
     const historical = [
-      ['/personnage?onglet=fiche','Identité'], ['/personnage?onglet=modifier','Identité'],
-      ['/personnage?onglet=competences','Carrière'], ['/personnage?onglet=titres','Dignités'],
-      ['/personnage?onglet=famille','Lignage'], ['/personnage?onglet=patrimoine','Patrimoine'],
-      ['/jeu/metier','Carrière'], ['/jeu/patrimoine','Nexus'],
-      ['/jeu/professions?origine=personnage','Carrière'],
+      ['/personnage?onglet=fiche','Mon Nexus'], ['/personnage?onglet=modifier','Mon Nexus'],
+      ['/personnage?onglet=identite','Mon Nexus'], ['/personnage?onglet=competences','Carrière'],
+      ['/personnage?onglet=titres','Ma légende'], ['/personnage?onglet=famille','Ma légende'],
+      ['/personnage?onglet=lignage','Ma légende'], ['/personnage?onglet=chroniques','Ma légende'],
+      ['/personnage?onglet=patrimoine','Patrimoine'], ['/jeu/metier','Carrière'],
+      ['/jeu/patrimoine','Mon Nexus'], ['/jeu/professions?origine=personnage','Carrière'],
     ]
     for (const [path, name] of historical) {
       const response = await page.goto(base+path)
       assert.equal(response?.status(),200,path)
-      await expect(tabs.locator('[aria-current="page"]')).toContainText(name)
+      await expect(current).toHaveAccessibleName(name)
     }
 
     await page.goto(base+'/personnage?onglet=identite&vue=modifier')
@@ -115,7 +138,7 @@ try {
     await page.getByLabel('Présentation publique').fill('Les archives rouvrent demain.')
     await page.getByRole('button',{name:'Enregistrer',exact:true}).click()
     await expect(page.getByRole('status')).toContainText('Modification enregistrée')
-    await expect(tabs.locator('[aria-current="page"]')).toContainText('Identité')
+    await expect(page.locator('.personal-tabs [aria-current="page"]')).toContainText('Mon Nexus')
     await expect(page.getByLabel('Présentation publique')).toHaveValue('Les archives rouvrent demain.')
     const person = (await getPerson(db,actor.id))!
     const partial = await page.request.post(base+'/action/fiche',{headers:{origin:base,accept:'application/json'},
@@ -141,11 +164,12 @@ try {
     await db.query("UPDATE people SET sheet=sheet||jsonb_build_object('nom',$2::text) WHERE id=$1",[friend.person,longName])
     await otherPage.setViewportSize({width:360,height:800})
     await otherPage.goto(base+'/personnage?onglet=chroniques&vue=journal')
-    await expect(otherPage.getByRole('heading',{name:longName,exact:true})).toBeVisible()
+    await expect(otherPage.getByRole('heading',{name:longName,level:1,exact:true})).toBeVisible()
     assert.ok(await otherPage.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1))
     await expect(otherPage.getByText('Retour aux Verrières',{exact:true})).toHaveCount(0)
     await db.query("UPDATE people SET sheet=sheet||jsonb_build_object('nom',$2::text) WHERE id=$1",[friend.person,'Correspondant fictif'])
     await otherPage.goto(base+'/personnages/'+actor.person)
+    await expect(otherPage.getByText('Les archives sont ouvertes.',{exact:true})).toBeVisible()
     await expect(otherPage.getByText('Récit réservé au titulaire.',{exact:true})).toHaveCount(0)
     await expect(otherPage.getByText('Pronom privé',{exact:true})).toHaveCount(0)
     await expect(otherPage.getByText('Aura disponible',{exact:false})).toHaveCount(0)
@@ -156,7 +180,9 @@ try {
     await page.getByRole('button',{name:'Envoyer le souvenir'}).click()
     await expect(page.getByRole('status')).toContainText('Souvenir envoyé')
     await otherPage.goto(base+'/jeu/correspondances')
+    await otherPage.getByRole('link',{name:/Souvenir · Retour aux Verrières/}).click()
     await expect(otherPage.getByRole('heading',{name:'Souvenir · Retour aux Verrières'})).toBeVisible()
+    await expect(otherPage.getByText('Un <b>souvenir</b> réservé.',{exact:true})).toBeVisible()
 
     await page.goto(base+'/personnage?onglet=identite&vue=cloture')
     await page.getByLabel('Je demande la reconnaissance du décès de mon personnage et comprends les conséquences sur son Aura.').check()
@@ -168,7 +194,7 @@ try {
 
     await other.close()
     await context.close()
-    console.log('Personnages fictifs · cinq largeurs, sept onglets, routes historiques, formulaire, publication, journal, partage et retrait de la demande de décès.')
+    console.log('Personnages fictifs · cinq largeurs, cinq entrées, navigation au clavier, routes historiques, formulaire, publication, journal, partage et retrait de la demande de décès.')
   } finally { await browser.close() }
 } finally {
   if (server && server.exitCode===null && server.signalCode===null) {
