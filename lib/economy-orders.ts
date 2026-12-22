@@ -55,6 +55,14 @@ export async function projectBlock(db: Db, house: string, fief: string, cycle: n
   if (last?.paid === 'false') return 'La charge administrative du cycle précédent est impayée.'
   return ''
 }
+export async function recruitmentSlot(db:Db,fief:string,cycle:number,task:string){
+  const module=await one(db,'SELECT parameters FROM individual_cycle_modules WHERE cycle=$1 AND module=$2',[cycle,task==='escadre'?'orbite':'cohortes'])
+  const limit=Number(module?.parameters.renforts??2)
+  return one<{slot:number}>(db,`SELECT slot FROM generate_series(1,$4::int) slot WHERE NOT EXISTS(
+    SELECT FROM eco_projects WHERE fief=$1 AND cycle=$2 AND task=$3 AND recruit_slot=slot AND state IN ('préparé','exécuté')
+  ) ORDER BY slot LIMIT 1`,[fief,cycle,task,limit])
+}
+
 export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   const cycle = await openForOrders(db, integer(f.cycle))
   const { member, owner } = await onDuty(db, a, true)
@@ -92,12 +100,8 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   requireThat(!block, 'projet', block)
   let slot:number|null=null
   if (task==='escadre' || task==='légion' && await cohortsEnabled(db,cycle)) {
-    requireThat(await isLord(db,member),'mandat','Le titulaire valide le recrutement de cohortes.')
-    const module=await one(db,'SELECT parameters FROM individual_cycle_modules WHERE cycle=$1 AND module=$2',[cycle,task==='escadre'?'orbite':'cohortes'])
-    const limit=Number(module?.parameters.renforts??2)
-    const free=await one(db,`SELECT slot FROM generate_series(1,$4::int) slot WHERE NOT EXISTS(
-      SELECT FROM eco_projects WHERE fief=$1 AND cycle=$2 AND task=$3 AND recruit_slot=slot AND state IN ('préparé','exécuté')
-    ) ORDER BY slot LIMIT 1`,[fief,cycle,task,limit])
+    requireThat(await isLord(db,member),'mandat','Seul le titulaire de la Maison peut engager une cohorte ou une escadre.')
+    const free=await recruitmentSlot(db,fief,cycle,task)
     requireThat(free,'créneau','Le plafond de recrutement de ce fief est atteint.')
     slot=free.slot
   } else requireThat(!await one(db,"SELECT 1 FROM eco_projects WHERE fief=$1 AND cycle=$2 AND recruit_slot IS NULL AND state IN ('préparé','exécuté')",[fief,cycle]),'créneau','Un projet occupe déjà ce créneau.')

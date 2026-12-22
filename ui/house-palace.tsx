@@ -3,6 +3,7 @@ import {cabinetScope} from '../lib/argentier'
 import { BudgetPlanDetails, HouseActs } from './house-acts'
 import { approvedHouseBudgets } from '../lib/house-acts'
 import { CollectiveClaimsDesk } from './collective-claims'
+import { HouseGovernment } from './house-government'
 import { HouseAdministration } from './house-admin-v54'
 import { HouseLibrary } from './house-library'
 import { RecruitmentCasting, HouseCasting, houseCastingPath } from './casting-reservations'
@@ -23,7 +24,7 @@ import { courtSeat, member } from '../lib/politics'
 import { rankLabel } from '../lib/identity'
 import { societies } from '../lib/court'
 import { publicFamily } from '../lib/community'
-import { administrationHref, administrationRooms, councilHref, houseActsPath, palaceHref, palaceTabs } from '../lib/palace-routes'
+import { administrationHref, governmentHref, administrationRooms, councilHref, houseActsPath, palaceHref, palaceTabs } from '../lib/palace-routes'
 import { FeudalRegister } from './feudal-register'
 import { Lineage } from './lineage-explorer'
 import { DirectoryForm } from './onboarding'
@@ -136,6 +137,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
   if(key==='guerre')return <WarPalace a={a} q={q}/>
   if(lineage && h.listed)return <Lineage id={h.id} q={q} mine inPalace/>
   const adminRoom=administrationRooms.find(([id])=>id===q.salon)?.[0]??'membres'
+  if(key==='compagnons' && adminRoom==='gouvernement')return <HouseGovernment a={a} home={h.id} name={h.name}/>
   const fief=key==='intendance'?await one(db,'SELECT name FROM fiefs WHERE ancestral=$1',[h.id]):undefined
   const seat=key==='intendance'?await courtSeat(db,a.id):null
   const guild=seat?.chamber==='guildes'&&societies[seat.seat]
@@ -146,7 +148,7 @@ export async function HousePalace({a,q}:{a:Actor;q:Search}) {
     {key==='archives' && !lineage && <HouseLibrary a={a} h={h} room={q.salon}/>}
     {key==='compagnons' && <>
       {(m.lord||administrator)&&<a className="button secondary" href="/jeu/corsaires#geoles">Les Geôles</a>}
-      {adminRoom==='membres'?<><p>Retrouvez les personnages actifs de votre Maison et leurs fonctions.</p>{(m.lord||administrator)&&<p><a className="button" href={administrationHref('mandats')}>Recrues en préparation et mandats</a></p>}<Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
+      {adminRoom==='membres'?<><p><a href={governmentHref}>Gouvernement de la Maison</a> · Titulaires et fonctions à pourvoir</p>{(m.lord||administrator)&&<p><a className="button" href={administrationHref('mandats')}>Recrues en préparation et mandats</a></p>}<Companions a={a} h={h}/>{await canManageHouseCasting(db,a,h.id)&&<p><a href={houseCastingPath}>Casting des personnages canoniques</a></p>}</>:<>
         {adminRoom==='recrutement'&&<RecruitmentCasting a={a} house={h.id} showHelp={Boolean(manage||m.lord||administrator)}/>}
         {(m.lord||administrator)?<HouseAdministration a={a} h={h} section={adminRoom}/>:adminRoom!=='recrutement'&&<p className="notice">Les actes d’administration seigneuriale requièrent un titre ou un mandat adapté.</p>}
         {adminRoom==='recrutement'&&(manage||m.lord||administrator)&&<Panel title="Candidatures et recrutements"><a className="button" href="/recrutement">Ouvrir les candidatures</a></Panel>}

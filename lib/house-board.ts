@@ -1,5 +1,6 @@
 import {audit,field,notify,one,rows,requireThat,type Actor,type Db,type Fields} from './db'
 import {activeHouseMemberSql,houseAdministrator,houseLeader} from './feudal-v54'
+import {effectiveMandatesSql} from './house-mandates'
 import {latestCycle} from './economy-ledger'
 
 async function access(db:Db,a:Actor,home:string){
@@ -9,18 +10,35 @@ async function access(db:Db,a:Actor,home:string){
   return {person:me!.id,manager}
 }
 
-export async function board(db:Db,a:Actor,home:string){
+export type HouseMember={
+  id:string;account:string;name:string;leader:boolean;confirmed_at:Date
+  portrait:string|null;public_profile:boolean;profession:string|null;roles:string[];effective:string[]
+}
+
+// Le registre et le gouvernement partagent la même population et les mêmes droits.
+export async function houseRoster(db:Db,a:Actor,home:string){
   const rights=await access(db,a,home)
-  const members=await rows(db,`SELECT p.id,p.sheet->>'nom' name,t.person IS NOT NULL leader,s.confirmed_at,
-    ARRAY(SELECT role FROM mandates WHERE account=p.account AND scope=p.house) roles
-    FROM pro_players p JOIN seats s ON s.account=p.account
+  const members=await rows<HouseMember>(db,`WITH rights AS MATERIALIZED (
+      SELECT account,role FROM ${effectiveMandatesSql} m WHERE scope=$1
+    )
+    SELECT p.id,p.account,p.name,p.profession,t.person IS NOT NULL leader,s.confirmed_at,
+    (h.listed AND p.published) public_profile,
+    CASE WHEN h.listed AND p.published THEN p.sheet->>'portrait' END portrait,
+    ARRAY(SELECT role FROM mandates WHERE account=p.account AND scope=p.house ORDER BY role) roles,
+    ARRAY(SELECT role FROM rights WHERE account=p.account ORDER BY role) effective
+    FROM pro_players p JOIN seats s ON s.account=p.account JOIN houses h ON h.id=p.house
     LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL
     WHERE p.house=$1 AND EXISTS(SELECT 1 FROM accounts a WHERE a.id=p.account AND a.kind<>'npc')
     AND NOT EXISTS(SELECT 1 FROM aura_death_recognitions d WHERE d.person=p.id)
     ORDER BY leader DESC,name,p.id`,[home])
+  return {...rights,members}
+}
+
+export async function board(db:Db,a:Actor,home:string){
+  const roster=await houseRoster(db,a,home)
   const entries=await rows(db,`SELECT b.*,p.sheet->>'nom' writer FROM house_board b JOIN people p ON p.id=b.author
     WHERE b.house=$1 ORDER BY coalesce(b.closed_at,b.created_at) DESC,b.id`,[home])
-  return {...rights,members,entries,cycle:await latestCycle(db)}
+  return {...roster,entries,cycle:await latestCycle(db)}
 }
 
 export async function boardAction(db:Db,a:Actor,f:Fields){

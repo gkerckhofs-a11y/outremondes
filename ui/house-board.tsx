@@ -1,11 +1,10 @@
 import {board} from '../lib/house-board'
 import {pool,type Actor} from '../lib/db'
-import {houseMandateLabels} from '../lib/registered-accounts'
+import {HouseOrganigram} from './house-organigram'
 import {Area,Btn,Form,Panel,Select,type R} from './shared'
 import {palaceRoot} from '../lib/palace-routes'
 
 const date=(v:Date)=>v.toLocaleDateString('fr-BE',{timeZone:'Europe/Brussels'})
-const labels:Record<string,string>=houseMandateLabels
 export async function HouseBoard({a,home,data}:{a:Actor;home:string;data?:Awaited<ReturnType<typeof board>>}){
  const {manager,person,entries,members,cycle}=data??await board(pool(),a,home)
  const back=palaceRoot+'#registre-maison'
@@ -39,11 +38,6 @@ export async function HouseBoard({a,home,data}:{a:Actor;home:string;data?:Awaite
      <p>Chroniques et affaires clôturées, de la plus récente à la plus ancienne.</p>
      {entries.filter(e=>e.outcome||e.kind==='chronique').map(card)}
    </details>
-   <details className="record"><summary>Organigramme et nouveaux membres ({members.length})</summary>
-     {['Direction','Mandataires','Autres membres'].map((group,i)=>{
-       const list=members.filter(m=>(m.leader||m.roles.includes('administration-maison')?0:m.roles.some((r:string)=>labels[r])?1:2)===i)
-       return list.length?<section key={group}><h3>{group}</h3><ul>{list.map(m=><li key={m.id}><strong>{m.name}</strong> · {[m.leader?'Titulaire de la Maison':'',...m.roles.map((r:string)=>labels[r])].filter(Boolean).join(', ')||'Membre'} · arrivée le {date(m.confirmed_at)}{Date.now()-m.confirmed_at.getTime()<604800000?' · Nouveau':''}</li>)}</ul></section>:null
-     })}
-   </details>
+   <HouseOrganigram members={members}/>
  </Panel>
 }
