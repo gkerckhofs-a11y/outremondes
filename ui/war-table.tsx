@@ -1,4 +1,5 @@
 'use client'
+import { WorldResources } from './resource-medal'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { WarGlobe } from './war-globe'
@@ -38,7 +39,7 @@ function WorldDetail({w,publicView,exercise,back,mapTarget,onTargets}:{w:Territo
       <span className={'world-status '+w.state}><i aria-hidden="true"/>{stateLabels[w.state]}</span></div>
     <div className="world-facts"><small>Système de {w.system}</small><h2>{w.name}</h2>
       {w.sheet && <><a className="world-atlas-link" href={w.sheet.href}>Ouvrir la fiche de {w.name} dans l’Atlas</a>
-        <section className="planet-resources"><h3>Ressources répertoriées</h3><p>{w.sheet.resources}</p>
+        <section className="planet-resources"><h3>Ressources répertoriées</h3><WorldResources text={w.sheet.resources}/>
           <h4>Production brute par cycle</h4><p>{w.sheet.production}</p></section></>}
       <dl><dt>Titulaire</dt><dd>{w.shield && <img className="war-crest" src={w.shield} alt="Blason du titulaire"/>}{w.holderName || (w.titled?'Maison non publiée':'Aucun titre attribué')}</dd>
         <dt>Contrôle</dt><dd>{w.occupierShield && w.occupierShield !== w.shield && <img className="war-crest" src={w.occupierShield} alt="Blason de la Maison qui contrôle ce fief"/>}{w.controller||'Aucune Maison publiée'}</dd>

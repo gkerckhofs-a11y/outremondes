@@ -1,3 +1,4 @@
+import { WorldResources } from './resource-medal'
 import {comptoirPath,comptoirEnabled} from '../lib/comptoirs-rules'
 import { armsPath, houseLabel } from '../lib/atlas-heraldry'
 import { activeCollectiveClaims } from '../lib/collective-claims'
@@ -270,7 +271,7 @@ export async function Atlas({
           )}
           <aside>
             {account && <h2>{p.status}</h2>}
-            <h3>Ressources répertoriées</h3><p>{p.sheet.resources}</p>
+            <h3>Ressources répertoriées</h3><WorldResources text={p.sheet.resources}/>
             {account && <><h3>Production brute par cycle</h3><p>{p.sheet.production}</p>
             <a className="button secondary" href={atlasWarHref(sys?.id,p.id)}>Situer {p.name} dans la Salle de guerre</a></>}
             {p.holder && p.houseName ? (

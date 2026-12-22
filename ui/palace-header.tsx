@@ -6,11 +6,14 @@ import type { CSSProperties } from 'react'
 
 function PalaceNavigation({items,current,label,level=2}:{items:readonly NavItem[];current:string;label:string;level?:2|3}){
   const selected=items.find(i=>i.id===current)?.label
+  const tools=label==='Dans l’intendance'?items.filter(i=>['actes','fiscalite','comptoirs'].includes(i.id)):[]
+  const primary=items.filter(i=>!tools.includes(i))
+  const shortcuts=tools.length>0&&<SectionTabs className="im-tools" label="Outils de l’intendance" items={tools} current={current} level={3} activeKind="location"/>
   return <div className={'palace-navigation palace-navigation-'+level}>
-    <div className="palace-desktop-nav"><SectionTabs className={level===2?'palace-tabs':'palace-rooms'} items={items} current={current} label={label} level={level} activeKind="location"/></div>
+    <div className="palace-desktop-nav"><SectionTabs className={level===2?'palace-tabs':'palace-rooms'} items={primary} current={current} label={label} level={level} activeKind="location"/>{shortcuts}</div>
     <details className="palace-mobile-nav" key={label+current}>
       <summary><span><small>{level===2?'ESPACES DU PALAIS':'DANS CET ESPACE'}</small><strong>{selected??'Choisir une rubrique'}</strong></span><span aria-hidden="true">⌄</span></summary>
-      <SectionTabs className={level===2?'palace-tabs':'palace-rooms'} items={items} current={current} label={label} level={level} activeKind="location"/>
+      <SectionTabs className={level===2?'palace-tabs':'palace-rooms'} items={primary} current={current} label={label} level={level} activeKind="location"/>{shortcuts}
     </details>
   </div>
 }

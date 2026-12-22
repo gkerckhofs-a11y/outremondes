@@ -34,9 +34,10 @@ export const administrationHref=(room:string)=>palaceHref('compagnons')+'&salon=
 export const administrationRoom=(path:string,q:{get:(key:string)=>string|null})=>path==='/recrutement'||q.get('salon')==='casting'?'recrutement':administrationRooms.find(([id])=>id===q.get('salon'))?.[0]??'membres'
 export const houseActsPath=palaceHref('intendance')+'&salon=actes'
 export const stewardshipRooms=[
- ['synthese','Tableau de bord',palaceHref('intendance')],['tresorerie','Trésorerie',palaceHref('intendance')+'&salon=tresorerie'],
- ['actes','Actes à signer',houseActsPath],['depots','Dépôts et constructions','/jeu/intendance'],['fiscalite','Fiscalité','/jeu/fiscalite'],
- ['comptoirs','Bourse des matières','/jeu/comptoirs'],['convois','Convois','/jeu/convois'],['journal','Journal',palaceHref('intendance')+'&salon=journal']
+ ['synthese','Vue d’ensemble',palaceHref('intendance')],['depots','Fiefs et dépôts','/jeu/intendance'],
+ ['tresorerie','Trésorerie',palaceHref('intendance')+'&salon=tresorerie'],
+ ['convois','Logistique','/jeu/convois'],['journal','Registre',palaceHref('intendance')+'&salon=journal'],
+ ['actes','Actes à signer',houseActsPath],['fiscalite','Fiscalité','/jeu/fiscalite'],['comptoirs','Bourse des matières','/jeu/comptoirs']
 ] as const
 export function stewardshipRoom(path:string,q:{get:(key:string)=>string|null}){
  if(path==='/jeu/intendance')return q.get('vue')==='argentier'?'tresorerie':'depots'

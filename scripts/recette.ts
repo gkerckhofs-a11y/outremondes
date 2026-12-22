@@ -1424,7 +1424,7 @@ try {
   await pool().query("INSERT INTO eco_world_records VALUES('ronce',$1,now(),'Titre de recette','Industriel')",[hid])
   const ouvrirConvois = async () => {
     await intendant.locator('.palace-navigation-3 details:not([open]) > summary').click()
-    await intendant.getByRole('navigation',{name:'Dans l’intendance'}).getByRole('link',{name:'Convois',exact:true}).click()
+    await intendant.getByRole('navigation',{name:'Dans l’intendance'}).getByRole('link',{name:'Logistique',exact:true}).click()
   }
   await ouvrirConvois()
   await intendant.getByText('Départ · Aulnève · système Meros',{exact:true}).click()
@@ -1441,7 +1441,7 @@ try {
   await cadet.getByRole('link',{name:'Bourse des matières',exact:true}).click()
   await expect(cadet.getByRole('heading',{name:'Bourse des matières'})).toBeVisible()
   await intendant.locator('.palace-navigation-3 details:not([open]) > summary').click()
-  await intendant.getByRole('navigation',{name:'Dans l’intendance'}).getByRole('link',{name:'Bourse des matières',exact:true}).click()
+  await intendant.getByRole('navigation',{name:'Outils de l’intendance'}).getByRole('link',{name:'Bourse des matières',exact:true}).click()
   await intendant.getByText('Aulnève · Alliages · 2 disponibles',{exact:true}).click()
   const saleForm=intendant.locator('details[open] form')
   await saleForm.getByLabel('Unités dans le lot').fill('1')

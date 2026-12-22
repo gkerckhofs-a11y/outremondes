@@ -73,7 +73,7 @@ export async function storage(db: Db, fief: string, cycle: number) {
   return { used, cap }
 }
 export async function holdings(db: Db, owner: string) {
-  return rows(db, `SELECT p.resource,p.fief,f.name,p.total,p.reserved,p.available
+  return rows<{resource:Resource;fief:string|null;name:string|null;total:string;reserved:string;available:string}>(db, `SELECT p.resource,p.fief,f.name,p.total,p.reserved,p.available
     FROM eco_positions p LEFT JOIN fiefs f ON f.id=p.fief WHERE p.owner=$1 AND p.total>0 ORDER BY f.name,p.resource`, [owner])
 }
 export async function checkBooks(db: Db, cycle: number) {
