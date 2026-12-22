@@ -13,7 +13,7 @@ export function localOffices(members:HouseMember[]){
   return localMandates.map(role=>{
     const direct=members.filter(m=>m.roles.includes(role))
     const inherited=members.filter(m=>m.effective.includes(role)&&!m.roles.includes(role))
-    const available=members.filter(m=>!m.effective.includes(role))
+    const available=members.filter(m=>m.active!==false&&!m.effective.includes(role))
     return {role,direct,inherited,available}
   })
 }
@@ -59,7 +59,7 @@ export async function government(db:Db,a:Actor,home:string){
       const person=argentiers.find(p=>p.id===d.person&&!p.leader)
       return person?[{...person,limit:d.limit,remaining:d.remaining}]:[]
     }):null,
-    military:titular?await commands(db,a,home,members):null,
+    military:titular?await commands(db,a,home,members.filter(m=>m.active!==false)):null,
     diplomats:diplomacy?.manage?diplomacy.letters.filter(c=>c.house===home&&c.status==='en vigueur')
       .map(c=>({id:c.id,name:c.holder_name,partner:c.partner_name})):null}
 }
