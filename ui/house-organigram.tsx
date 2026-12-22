@@ -30,7 +30,7 @@ export function HouseOrganigram({members,government=false}:{members:HouseMember[
         const labels=[houseDuty(p.duty)?.[1],p.leader?'Titulaire de la Maison':'',p.effective.includes(houseAdministrationMandate)?mandateTitle(houseAdministrationMandate):'',
           ...p.roles.filter(r=>isLocalMandate(r)||r===houseCastingMandate).map(mandateTitle)].filter(Boolean)
         const joined=arrival.format(p.confirmed_at)+(Date.now()-p.confirmed_at.getTime()<604800000?' · Nouveau':'')
-        return <li key={p.id}><MemberPortrait person={p} detail={(labels.join(', ')||'Membre')+' · Arrivée le '+joined}/></li>
+        return <li key={p.id}><MemberPortrait person={p} detail={(labels.join(', ')||(p.active===false?'Personnage à compléter':'Membre'))+' · Arrivée le '+joined}/></li>
       })}</ul>
     </section>)}
   </details>
