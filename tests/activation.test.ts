@@ -1,3 +1,10 @@
+import {admission} from '../lib/house-membership'
+import {member,politicalAction} from '../lib/politics'
+import {board,boardAction} from '../lib/house-board'
+import {Companions,HousePalace} from '../ui/house-palace'
+import {Politics} from '../ui/politics'
+import {leave} from '../lib/recruit'
+import {randomUUID} from 'node:crypto'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {renderToReadableStream} from 'react-dom/server'
@@ -34,6 +41,42 @@ test('Maison · adhésion, connexion unique, Précepteur, rappel, brouillon et a
   const a={id:account!.id,elevated:false}
   const app=await one(db,"INSERT INTO applications(account,house) VALUES($1,$2) RETURNING id",[a.id,amber])
   await transaction(t=>application(t,lord,{id:app!.id,choix:'accepter'}))
+  assert.equal((await admission(db,a.id))?.house,amber)
+  assert.equal(await member(db,a.id),undefined)
+  assert.equal((await board(db,a,amber)).members.find(m=>m.account===a.id)?.active,false)
+  assert.equal((await board(db,lord,amber)).members.find(m=>m.account===a.id)?.active,false)
+  await assert.rejects(boardAction(db,a,{maison:amber,acte:'chronique',texte:'interdit'}))
+  assert.match(await html(await HousePalace({a,q:{}})),/Personnage à compléter/)
+  await transaction(t=>boardAction(t,a,{maison:amber,acte:'proposition',domaine:'general',texte:'Une idée de recrue'}))
+  const idea=(await board(db,a,amber)).entries.find(e=>e.kind==='proposition')!
+  await transaction(t=>boardAction(t,a,{maison:amber,acte:'contribution',id:idea.id,texte:'Je participe'}))
+  await assert.rejects(boardAction(db,a,{maison:amber,acte:'coordination',id:idea.id,membre:idea.author}),{code:'mandat_absent'})
+  assert.match(await html(await HousePalace({a,q:{}})),/Une idée de recrue/)
+  assert.match(await html(await Companions({a:lord,h:{id:amber,listed:true}})),/Personnage à compléter/)
+  await assert.rejects(politicalAction(db,a,{operation:'pétition',document:randomUUID(),titre:'interdit',texte:'interdit'}))
+  await transaction(t=>politicalAction(t,a,{operation:'message',canal:'conseil',document:randomUUID(),titre:'Bonjour',texte:'Salut Maison'}))
+  assert.match(await html(await Politics({a,q:{vue:'conseil'}})),/Salut Maison/)
+  await transaction(t=>politicalAction(t,a,{operation:'message',canal:'hrp',document:randomUUID(),titre:'Bonjour HRP',texte:'Salut membres'}))
+  assert.match(await html(await Politics({a,q:{vue:'hrp'}})),/Salut membres/)
+  const leaver=await one(db,"INSERT INTO accounts(email,alias,hash,terms,verified) VALUES('parti@example.test','Parti','-','test',true) RETURNING id")
+  const oldApp=await one(db,"INSERT INTO applications(account,house) VALUES($1,$2) RETURNING id",[leaver!.id,amber])
+  await transaction(t=>application(t,lord,{id:oldApp!.id,choix:'accepter'}))
+  await transaction(t=>leave(t,{id:leaver!.id,elevated:false}))
+  assert.equal(await admission(db,leaver!.id),undefined)
+  assert.ok(!(await board(db,lord,amber)).members.some(m=>m.account===leaver!.id))
+  const excluded=await one(db,"INSERT INTO accounts(email,alias,hash,terms,verified) VALUES('exclu@example.test','Exclu','-','test',true) RETURNING id")
+  const excludedApp=await one(db,"INSERT INTO applications(account,house) VALUES($1,$2) RETURNING id",[excluded!.id,amber])
+  await transaction(t=>application(t,lord,{id:excludedApp!.id,choix:'accepter'}))
+  assert.ok(await admission(db,excluded!.id))
+  await transaction(t=>houseAdminAction(t,lord,{operation:'exclure',maison:amber,compte:excluded!.id,confirmer:'oui',motif:'Test exclusion'}))
+  assert.equal(await admission(db,excluded!.id),undefined)
+  assert.ok(!(await board(db,lord,amber)).members.some(m=>m.account===excluded!.id))
+  await assert.rejects(board(db,other,amber),{code:'maison'})
+  await assert.rejects(board(db,{id:excluded!.id,elevated:false},amber),{code:'maison'})
+  await db.query('UPDATE accounts SET suspended=true WHERE id=$1',[a.id])
+  assert.equal(await admission(db,a.id),undefined)
+  await db.query('UPDATE accounts SET suspended=false WHERE id=$1',[a.id])
+  assert.equal((await board(db,lord,amber)).members.filter(m=>m.account===a.id).length,1)
   const connect=()=>transaction(t=>openSession(t,{...a,email:account!.email,resume:'/accueil'},false,'/atlas'))
   assert.equal((await connect()).dest,'/personnage?etape=1')
   assert.equal((await connect()).dest,'/atlas')
@@ -73,6 +116,7 @@ test('Maison · adhésion, connexion unique, Précepteur, rappel, brouillon et a
   assert.match(await html(await Character({a,q:{etape:'4'}})),/Valider définitivement mon personnage/)
   await save({choix:'soumettre'})
   assert.equal((await getPerson(db,a.id))?.state,'actif')
+  assert.equal((await admission(db,a.id))?.active,true)
   assert.match(await confirmation(db,a.id),/personnage est actif/)
   await assert.rejects(remind(lord))
   assert.doesNotMatch(await admin(),/Envoyer un rappel/)
