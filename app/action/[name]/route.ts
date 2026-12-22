@@ -565,7 +565,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'comptoir':
               await marketOrder(db, a, f)
-              msg = f.operation === 'acheter' ? 'Vente réglée et matières remises au dépôt.' : f.operation === 'offrir' ? 'Offre publiée et lot réservé.' : 'Offre retirée et stock libéré.'
+              msg = f.operation === 'ordre-ouvrir' ? 'Ordre publié et crédits réservés.' :
+                f.operation === 'ordre-retirer' ? 'Ordre retiré et crédits libérés.' :
+                f.operation === 'ordre-servir' ? 'Lot remis au dépôt et vente réglée.' :
+                f.operation === 'acheter' ? 'Vente réglée et matières remises au dépôt.' : f.operation === 'offrir' ? 'Offre publiée et lot réservé.' : 'Offre retirée et stock libéré.'
               break
             case 'régie-économie':
               await staffEconomy(db, a, f)

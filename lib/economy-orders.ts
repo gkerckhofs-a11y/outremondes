@@ -1,12 +1,13 @@
+import { randomUUID } from 'node:crypto'
 import { recordOfficialDuty } from './official-duty'
 import { dockProjectBlock } from './war-orbit'
 import { cohortsEnabled, isLord } from './war-command'
 import { facilityBlock } from './professional-sciences'
 import { militaryProjectBlock } from './war-cycle'
 import { publicWorlds } from './atlas'
-import { audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
+import { notify, audit, field, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, houseAccount, onDuty, openForOrders, post, recorded, storage, type JournalEntry } from './economy-ledger'
-import { materials, projectCosts, relief, type Material } from './economy-rules'
+import { names, materials, projectCosts, relief, type Material } from './economy-rules'
 
 function requestId(f: Fields) {
   requireThat(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(f.id || ''), 'référence', 'Rechargez le formulaire.')
@@ -132,9 +133,56 @@ export async function localOffers(db: Db, cycle: number, publicIds?:string[]) {
   return rows(db, `SELECT o.*,f.name FROM eco_offers o JOIN fiefs f ON f.id=o.fief WHERE o.cycle=$1
     AND o.state='ouverte' AND o.fief=ANY($2::text[]) ORDER BY o.created_at DESC,o.id`, [cycle, known])
 }
+async function buyOrder(db:Db,a:Actor,f:Fields,cycle:number,id:string):Promise<void> {
+  const opening=f.operation==='ordre-ouvrir'
+  requireThat(f.operation==='ordre-servir'||f.compte==='maison','compte','Seule une Maison peut publier ou retirer un ordre.')
+  const {member,owner}=await onDuty(db,a,f.compte==='maison',f.operation==='ordre-servir')
+  const order=await one(db,'SELECT * FROM eco_buy_orders WHERE id=$1 FOR UPDATE',[id])
+  if(opening){
+    const fief=field(f,'fief',160),asset=f.matière as Material
+    const quantity=integer(f.quantité),price=integer(f.prix)
+    requireThat(materials.includes(asset),'matière','Matière inconnue.')
+    if(order){
+      requireThat(order.actor===a.id&&order.house===member.house&&order.cycle===cycle&&order.fief===fief&&
+        order.resource===asset&&order.quantity===quantity&&order.price===price,'référence','Cette référence appartient à un autre ordre.')
+      return
+    }
+    requireThat((await publicDepots(db)).includes(fief),'dépôt','Choisissez un dépôt publié dans l’Atlas.')
+    requireThat(await available(db,owner,'C')>=price,'crédits','Le trésor disponible ne couvre pas cet ordre.')
+    await db.query(`INSERT INTO eco_buy_orders(id,cycle,house,actor,fief,resource,quantity,price)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[id,cycle,member.house,a.id,fief,asset,quantity,price])
+    await audit(db,a.id,'bourse.ordre-ouvert',id)
+    return
+  }
+  requireThat(order&&order.cycle===cycle,'ordre','Ordre indisponible.')
+  if(f.operation==='ordre-retirer'){
+    requireThat(order.house===member.house&&['ouvert','retiré'].includes(order.state),'ordre','Cet ordre ne peut pas être retiré.')
+    if(order.state==='retiré')return
+    await db.query("UPDATE eco_buy_orders SET state='retiré' WHERE id=$1",[id])
+    await audit(db,a.id,'bourse.ordre-retiré',id)
+    return
+  }
+  requireThat(order.actor!==a.id&&owner!==houseAccount(order.house)&&
+    !(member.house===order.house&&(await authority(db,a,order.house)).manage),'ordre','Vous ne pouvez pas servir votre propre ordre.')
+  if(order.sale&&await one(db,'SELECT 1 FROM eco_offers WHERE id=$1 AND actor=$2 AND seller=$3',[order.sale,a.id,owner]))return
+  requireThat(order.state==='ouvert','ordre','Cet ordre n’est plus disponible.')
+  const buyer={id:order.actor,elevated:false}
+  requireThat((await authority(db,buyer,order.house)).manage,'mandat','Le mandat d’achat doit être renouvelé.')
+  // Offre et règlement dans la transaction de campagne. Aucune offre intermédiaire n’est visible.
+  const sale=randomUUID(),ref={cycle:String(cycle),id:sale}
+  await marketOrder(db,a,{...ref,operation:'offrir',compte:f.compte,fief:order.fief,matière:order.resource,
+    quantité:String(order.quantity),prix:String(order.price)})
+  await db.query("UPDATE eco_buy_orders SET state='exécuté',sale=$2 WHERE id=$1",[id,sale])
+  await marketOrder(db,buyer,{...ref,operation:'acheter',compte:'maison'})
+  await audit(db,a.id,'bourse.ordre-exécuté',id,sale)
+  await notify(db,order.actor,'Ordre d’achat exécuté · '+order.quantity+' u. de '+names[order.resource as Material]+
+    ' pour '+order.price+' C. Retrouvez le dépôt dans la Bourse des matières.')
+}
+
 export async function marketOrder(db: Db, a: Actor, f: Fields) {
   const cycle = await openForOrders(db, integer(f.cycle)), id = requestId(f)
   requireThat(['personnage', 'maison'].includes(f.compte), 'compte', 'Choisissez le propriétaire des fonds.')
+  if(['ordre-ouvrir','ordre-servir','ordre-retirer'].includes(f.operation))return buyOrder(db,a,f,cycle,id)
   const { owner } = await onDuty(db, a, f.compte === 'maison', f.operation === 'offrir')
   const offer = await one(db, 'SELECT * FROM eco_offers WHERE id=$1', [id])
   if (f.operation === 'offrir') {

@@ -2,7 +2,7 @@ import {post,houseAccount,personalAccount} from '../lib/economy-ledger'
 import {openSession} from '../lib/auth'
 import {chromium,expect} from '@playwright/test'
 import {startCluster,closeTestPool,freePort} from '../tests/cluster'
-import {amber,landFixture} from '../tests/campagne-terrestre'
+import {amber,opal,landFixture} from '../tests/campagne-terrestre'
 import {pool,transaction,one} from '../lib/db'
 import {migrate} from '../lib/setup'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -104,6 +104,53 @@ try{
  await manager.getByLabel('Afficher par').selectOption('moi')
  await expect(manager.locator('.gx-lot')).toHaveCount(0)
  console.log('Vente, tri, dépôt, solde, achat, cours, revente et retrait validés.')
+ // L’unité restée libre chez le particulier sert l’ordre d’une autre Maison.
+ await transaction(t=>post(t,{id:'fixture/achat',cycle:2,kind:'essai',label:'Ordres',detail:{}},[
+    {from:'source:test',to:houseAccount(opal),asset:'C',units:10}
+ ]))
+ const book=manager.locator('#ordres'),publicBook=buyer.locator('#ordres')
+ const publish=async()=>{
+   await manager.reload()
+   await book.getByText(/Publier un ordre d’achat/).click()
+   await book.getByLabel('Matière recherchée').selectOption('A')
+   await book.getByLabel('Dépôt de remise').selectOption('ronce')
+   await expect(book.getByText(/Aucun départ local possible/)).toBeVisible()
+   await book.getByLabel('Unités dans le lot').fill('1')
+   await book.getByLabel('Prix du lot en crédits').fill('3')
+   await expect(book.locator('output')).toContainText('7 C disponibles')
+   await expect(book.getByText(/déjà proposé à ce dépôt pour 4 C/)).toBeVisible()
+   await book.getByText('Réserver les crédits et publier').click()
+   await expect(book.getByText('Retirer cet ordre')).toBeVisible()
+ }
+ await publish()
+ await book.getByText('Retirer cet ordre').click()
+ await expect(book.getByText('Aucun ordre d’achat en cours.')).toBeVisible()
+ await publish()
+ await book.getByText(/Publier un ordre d’achat/).click()
+ await book.getByLabel('Matière recherchée').selectOption('A')
+ await book.getByLabel('Dépôt de remise').selectOption('ronce')
+ await book.getByLabel('Unités dans le lot').fill('1')
+ await book.getByLabel('Prix du lot en crédits').fill('3')
+ await expect(book.getByText(/déjà un ordre identique/)).toBeVisible()
+ await expect(book.locator('form').first()).toBeVisible()
+ expect(await book.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1)
+ await book.getByText(/Publier un ordre d’achat/).click()
+ await buyer.reload()
+ await expect(publicBook.getByText(/Publier un ordre/)).toHaveCount(0)
+ await publicBook.getByLabel('Afficher les ordres').selectOption('stock')
+ await publicBook.getByLabel('Stock à céder').selectOption('personnage')
+ for(const panel of [book,publicBook]){
+   expect(await panel.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1)
+   if(process.env.GX_SCREEN)await panel.screenshot({path:process.env.GX_SCREEN+(panel===book?'ordre':'vente')+'.png'})
+ }
+ await publicBook.getByText('Vendre le lot pour 3 C').click()
+ await expect(publicBook.getByText('Aucun ordre d’achat en cours.')).toBeVisible()
+ await manager.reload()
+ await book.getByText(/Ordres clos de ma Maison/).click()
+ await expect(book.getByText(/Ronce.*exécuté/)).toBeVisible()
+ await expect(book.getByText(/Ronce.*retiré/)).toBeVisible()
+ await expect(manager.locator('.gx-quote[data-asset=A] strong')).toHaveText('2,67 C/u')
+ console.log('Ordre de Maison, retrait, disponibilité, remise et cours validés.')
 }finally{
   await browser?.close()
   server?.kill()

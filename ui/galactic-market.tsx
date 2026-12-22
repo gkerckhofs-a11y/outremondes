@@ -64,12 +64,22 @@ export function Board({history,lots,open}:{history:Quote[];lots:Lot[];open:boole
     </section>
   </>
 }
-export function Sale({max}:{max:number}){
+type Match={resource:string;fief:string;quantity:number;price:number;request:boolean}
+export function Sale({max,budget,matches=[]}:{max:number;budget?:number;matches?:Match[]}){
+  const limit=Math.min(budget??2147483647,2147483647)
   const [units,setUnits]=useState(0),[total,setTotal]=useState(0)
+  const comparable=matches.filter(m=>m.quantity===units)
+  const offer=comparable.filter(m=>!m.request).sort((a,b)=>a.price-b.price)[0]
+  const duplicate=comparable.some(m=>m.request&&m.price===total)
+  const valid=units>0&&units<=max&&total>0&&total<=limit&&Number.isInteger(units)&&Number.isInteger(total)
+  const remaining=budget===undefined?(max-units)+' u. restantes':(budget-total)+' C disponibles après réservation'
   return <>
     <label>Unités dans le lot<input type="number" required name="quantité" min={1} max={max} onChange={e=>setUnits(e.target.valueAsNumber)}/></label>
-    <label>Prix du lot en crédits<input type="number" required name="prix" min={1} max={2147483647} onChange={e=>setTotal(e.target.valueAsNumber)}/></label>
-    <output>{units>0&&units<=max&&total>0&&total<=2147483647&&Number.isInteger(units)&&Number.isInteger(total)?price(total/units)+' · '+(max-units)+' u. restantes':'Indiquez les deux montants pour calculer le prix unitaire.'}</output>
+    <label>Prix du lot en crédits<input type="number" required name="prix" min={1} max={limit} onChange={e=>setTotal(e.target.valueAsNumber)}/></label>
+    <output>{valid?price(total/units)+' · '+remaining:budget!==undefined&&total>budget?
+      'Crédits disponibles insuffisants.':'Indiquez les deux montants pour calculer le prix unitaire.'}</output>
+    {offer&&<div className="notice">Un lot de cette quantité est déjà proposé à ce dépôt pour {offer.price} C. <a href="#offres">Comparer les offres</a></div>}
+    {duplicate&&<div className="notice">Votre Maison a déjà un ordre identique en cours. En publier un autre réservera {total} C de plus.</div>}
   </>
 }
 export function Buyer({personal,treasury,cost,route}:{personal:number;treasury:number|null;cost:number;route:boolean}){
@@ -86,5 +96,44 @@ export function Buyer({personal,treasury,cost,route}:{personal:number;treasury:n
       {balance!==null&&<b>{balance<cost?'Il manque '+(cost-balance)+' C.':'Solde après achat · '+(balance-cost)+' C'}</b>}
     </div>
     <button className="button" disabled={balance!==null&&balance<cost}>Acheter ce lot pour {cost} C</button>
+  </>
+}
+
+export function OrderFields({depots,budget,matches}:{matches:Match[];depots:{id:string;name:string;system:string;route:boolean}[];budget:number}){
+  const [id,select]=useState(''),[resource,choose]=useState('')
+  const depot=depots.find(d=>d.id===id)
+  return <>
+    <label>Matière recherchée<select name="matière" required value={resource} onChange={e=>choose(e.target.value)}><option value="">Choisir une matière</option>
+      {materials.map(k=><option key={k} value={k}>{names[k]}</option>)}
+    </select></label>
+    <label>Dépôt de remise<select name="fief" required value={id} onChange={e=>select(e.target.value)}>
+      <option value="">Choisir un dépôt public</option>
+      {depots.map(d=><option key={d.id} value={d.id}>{d.name} · {d.system}</option>)}
+    </select></label>
+    {depot&&<div role="status">{depot.route?'Départ local possible sous réserve de financement.':'Aucun départ local possible pour votre Maison depuis ce dépôt.'} Les matières resteront sur place.</div>}
+    <Sale max={2147483647} budget={budget} matches={matches.filter(m=>m.resource===resource&&m.fief===id)}/>
+  </>
+}
+
+type Request=Lot & {buyer:string;eligible:boolean}
+export function Requests({orders}:{orders:Request[]}){
+  const [view,setView]=useState('tous')
+  const visible=orders.filter(o=>view==='tous'||(view==='stock'?o.eligible:o.mine))
+  if(!orders.length)return <p>Aucun ordre d’achat en cours.</p>
+  return <>
+    <label className="gx-choice">Afficher les ordres
+      <select value={view} onChange={e=>setView(e.target.value)}>
+        <option value="tous">Tous les ordres</option>
+        <option value="stock">Que je peux fournir</option>
+        <option value="maison">De ma Maison</option>
+      </select>
+    </label>
+    <p role="status">{visible.length} ordre{visible.length>1?'s':''} · Prix unitaire décroissant</p>
+    {visible.map(o=><article className="gx-lot" key={o.id}>
+      <div><small>{o.mine?'Votre Maison':o.buyer} · Dépôt de {o.name}</small>
+        <h3>{names[o.resource]} · {o.quantity} u.</h3>
+        <b>{price(o.price/o.quantity)}</b> · {o.price} C le lot</div>
+      {o.form}
+    </article>)}
   </>
 }

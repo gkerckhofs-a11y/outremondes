@@ -183,6 +183,7 @@ export async function staffEconomy(db: Db, a: Actor, f: Fields) {
     await freezeProfessions(db,n)
     await db.query("UPDATE eco_cycles SET state='gelé' WHERE number=$1", [n])
     await db.query("UPDATE eco_offers SET state='expirée' WHERE cycle=$1 AND state='ouverte'", [n])
+    await db.query("UPDATE eco_buy_orders SET state='expiré' WHERE cycle=$1 AND state='ouvert'", [n])
   } else {
     requireThat(f.operation === 'ouvrir' || f.operation === 'publier', 'cycle', 'Action de régie inconnue.')
     const step = f.operation

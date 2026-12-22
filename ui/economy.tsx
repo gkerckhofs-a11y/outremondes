@@ -5,8 +5,9 @@ import { dockProjectBlock, orbitalCycle } from '../lib/war-orbit'
 import { cohortsEnabled } from '../lib/war-command'
 import { militaryProjectBlock } from '../lib/war-cycle'
 import {freightPlans,freightQuote} from '../lib/course-rules'
-import { Board,Buyer,Sale } from './galactic-market'
-import { marketHistory } from '../lib/galactic-market'
+import { Board,Buyer,Sale,OrderFields,Requests } from './galactic-market'
+import { publicWorlds } from '../lib/atlas'
+import { marketHistory,orderBook } from '../lib/galactic-market'
 import { freightClosures } from '../lib/college-watch'
 import { houseActsPath } from '../lib/palace-routes'
 import './galactic-market.css'
@@ -17,7 +18,7 @@ import { houseRoom, rooms } from '../lib/court'
 import { allowed, one, pool, Refus, rows, transaction, type Actor } from '../lib/db'
 import { forecast, type CycleStep } from '../lib/economy-cycle'
 import { activeCivil, activeMember, authority, available, economyTest, holdings, houseAccount, latestCycle, personalAccount, storage, titledWorlds } from '../lib/economy-ledger'
-import { localOffers, publicDepots, reliefUsed } from '../lib/economy-orders'
+import { localOffers, reliefUsed } from '../lib/economy-orders'
 import { materials, names, profiles, projectCosts, relief, yieldLabel, type Profile, type Resource } from '../lib/economy-rules'
 import { distributionOffice } from '../lib/individual-distribution'
 import { creditLetterDesk } from '../lib/individual-credit'
@@ -185,7 +186,7 @@ export async function Market({ a }: { a: Actor }) {
   const member = await activeMember(db, a.id)
   if (!member) return <EmptyDesk />
   const cycle = await latestCycle(db), personal = personalAccount(member.id), house = houseAccount(member.house)
-  const rights = await authority(db, a, member.house), known = await publicDepots(db)
+  const rights = await authority(db, a, member.house), atlas = await publicWorlds(db), known=atlas.map(w=>w.id)
   const sellers = [{ key: 'personnage', name: 'Mes stocks personnels', wallet: personal }]
   const trade=member.skills.includes('NEGOCE')
   if (rights.manage && trade) sellers.push({ key: 'maison', name: 'Stocks de la Maison', wallet: house })
@@ -196,6 +197,24 @@ export async function Market({ a }: { a: Actor }) {
   ])
   const closed=worlds.length?await freightClosures(db,cycle!.number,worlds.map(w=>w.id)):new Set<string>()
   const starts=new Set(freightStarts(worlds,closed).map(w=>w.id))
+  const stock=cycle?.trading?await Promise.all(sellers.map(async s=>({...s,
+    positions:(await holdings(db,s.wallet)).filter(p=>p.fief&&p.available>0&&known.includes(p.fief))
+  }))):[]
+  const book=cycle?await orderBook(db,cycle.number,known,rights.manage?member.house:null):[]
+  const requests=book.filter(o=>o.state==='ouvert').map(o=>{
+    const mine=o.house===member.house
+    const sources=mine&&rights.manage?[]:stock.filter(s=>o.actor!==a.id&&s.wallet!==houseAccount(o.house)&&
+      s.positions.some(p=>p.fief===o.fief&&p.resource===o.resource&&Number(p.available)>=o.quantity))
+    const ref={id:o.id,cycle:cycle!.number}
+    return {id:o.id,name:o.depot??'destination indisponible',resource:o.resource,price:o.price,quantity:o.quantity,
+      mine,buyer:o.buyer??'Maison acheteuse',eligible:!!sources.length,
+      form:mine&&rights.manage?<Form action="comptoir" back={market+'#ordres'} values={{...ref,compte:'maison',operation:'ordre-retirer'}}>
+        <span>{o.price} C réservés</span><Btn quiet>Retirer cet ordre</Btn>
+      </Form>:sources.length?<Form action="comptoir" back={market+'#ordres'} values={{...ref,operation:'ordre-servir'}}>
+        <Select name="compte" label="Stock à céder" items={sources.map(s=>[s.key,s.name])} required/>
+        <Btn>Vendre le lot pour {o.price} C</Btn>
+      </Form>:<span>Lot complet indisponible dans vos stocks à ce dépôt.</span>}
+  })
   const lots=offers.map(o=>{
     const mine=o.seller===personal||rights.manage&&o.seller===house
     return {id:o.id,name:o.name,resource:o.resource,price:o.price,quantity:o.quantity,mine,
@@ -205,29 +224,49 @@ export async function Market({ a }: { a: Actor }) {
           <Buyer personal={balance} treasury={treasury} cost={o.price} route={starts.has(o.fief)}/>}
       </Form>}
   })
+  const match=(o:R,request:boolean)=>({resource:o.resource,fief:o.fief,quantity:o.quantity,price:o.price,request})
+  const matches=[
+    ...offers.filter(o=>o.seller!==house&&o.seller!==personal).map(o=>match(o,false)),
+    ...book.filter(o=>o.state==='ouvert'&&o.house===member.house).map(o=>match(o,true))
+  ]
   return <Page title="Bourse des matières" room={rooms.guildes} kicker="Bourse galactique">
     <div className="gx">
       <div className="gx-wallet">
         <span>Ma bourse <b>{balance} C</b></span>
         {treasury!==null&&<span>Trésor de la Maison <b>{treasury} C</b></span>}
         {cycle?.trading&&<nav aria-label="Raccourcis de la Bourse">
-          <a href="#offres">Voir les lots ({lots.length})</a><a href="#vendre">Mettre en vente ↓</a>
+          <a href="#offres">Voir les lots ({lots.length})</a><a href="#ordres">Ordres d’achat ({requests.length})</a><a href="#vendre">Mettre en vente ↓</a>
         </nav>}
       </div>
       <CycleLine cycle={cycle}/>
       <Board lots={lots} history={history} open={!!cycle?.trading}/>
+      {cycle&&<section className="panel" id="ordres">
+        <h2>Ordres d’achat</h2>
+        <p>Les Maisons annoncent leurs besoins et réservent les crédits. Le premier vendeur qui fournit le lot entier au dépôt indiqué reçoit le paiement immédiatement.</p>
+        {cycle.trading&&treasury!==null&&(treasury>0?<details className="record">
+          <summary>Publier un ordre d’achat · {treasury} C disponibles</summary>
+          <Form action="comptoir" back={market+'#ordres'} values={{id:randomUUID(),cycle:cycle.number,compte:'maison',operation:'ordre-ouvrir'}}>
+            <OrderFields matches={matches} budget={treasury} depots={atlas.map(d=>({id:d.id,name:d.name,system:d.system,route:starts.has(d.id)}))}/>
+            <p>Le trésor de la Maison réserve le prix total jusqu’à la vente, au retrait ou à la fin du cycle. Aucun transport inclus.</p>
+            <Btn>Réserver les crédits et publier</Btn>
+          </Form>
+        </details>:<p>Le trésor ne dispose plus de crédits libres pour publier un ordre.</p>)}
+        {cycle.trading? <Requests orders={requests}/>:<p>Le carnet est fermé pour ce cycle.</p>}
+        {book.some(o=>o.state!=='ouvert')&&<details className="record"><summary>Ordres clos de ma Maison · cycle {cycle.number}</summary>
+          {book.filter(o=>o.state!=='ouvert').map(o=><p key={o.id}>{o.depot??'Dépôt non public'} · {title(o.resource)} · {o.quantity} u. · {o.price} C · {o.state}</p>)}
+        </details>}
+      </section>}
       {cycle?.trading&&<section id="vendre" className="panel"><h2>Mettre en vente</h2>
         <p>Le lot est réservé jusqu’à la vente, au retrait ou à la clôture du cycle.</p>
-        {await Promise.all(sellers.map(async s=>{
-          const stock=(await holdings(db,s.wallet)).filter(p=>p.fief&&p.available>0&&known.includes(p.fief))
+        {stock.map(s=>{
           return <div key={s.key}><h3>{s.name}</h3>
-            {stock.length?stock.map(p=><details className="record" key={p.fief+p.resource}>
+            {s.positions.length?s.positions.map(p=><details className="record" key={p.fief+p.resource}>
               <summary>{p.name} · {title(p.resource)} · {p.available} {countText(p.available,'disponible','disponibles')}</summary>
               <Form action="comptoir" back={market} values={{id:randomUUID(),cycle:cycle.number,operation:'offrir',compte:s.key,fief:p.fief,matière:p.resource}}>
                 <Sale max={Number(p.available)}/><Btn>Publier l’offre ferme</Btn>
               </Form></details>):<p>Aucune matière disponible à la vente dans un dépôt public.</p>}
           </div>
-        }))}
+        })}
         {trade&&!rights.manage&&<a href={houseActsPath}>Préparer une offre collective à faire signer</a>}
         {!trade&&<p>La vente pour la Maison exige Négoce et les droits d’intendance.</p>}
         <a href="#offres">Revenir aux offres ↑</a>

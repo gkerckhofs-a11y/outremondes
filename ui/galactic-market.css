@@ -37,3 +37,9 @@
  .gx-wallet nav{margin:0;font-size:.95rem}
  .gx .form button{width:100%;white-space:normal}
 }
+.gx #ordres{border-top:3px solid #956c34}
+.gx .gx-choice{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-weight:600}
+.gx .gx-choice select{max-width:100%;padding:.55rem;border:1px solid #ac977a;color:var(--ink);background:var(--paper)}
+.gx #ordres .record{margin-block:1rem}
+.gx #ordres .form{min-width:0}
+.gx #ordres .form select{width:100%;text-overflow:ellipsis}

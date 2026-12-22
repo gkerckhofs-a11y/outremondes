@@ -152,6 +152,7 @@ const individualMigrations = {
   '184-nexus-inbox.sql': ['nexus_reads','nexus_follows','nexus_digest'],
   '185-notification-targets.sql': [],
   '186-sans-maison.sql': [],
+  '189-ordres-achat.sql': ['eco_buy_orders'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],

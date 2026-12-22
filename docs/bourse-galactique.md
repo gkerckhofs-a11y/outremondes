@@ -22,3 +22,19 @@ Les prochains lots devront distinguer un ordre d’achat de matière d’une com
 ## Recette
 
 Sur une base temporaire, exécuter `node --import tsx --test tests/galactic-market.test.ts`, puis après compilation `node --import tsx scripts/recette-galactique.ts`. Le second parcours utilise trois comptes, vérifie les vues à 360, 390 et 1300 pixels, les deux tris de prix, l’insuffisance de fonds, la vente collective, l’achat personnel et la remise en vente.
+
+## Lot 2 · Ordres d’achat de Maison
+
+Depuis **Bourse des matières → Ordres d’achat**, le chef de Maison ou son mandataire d’intendance choisit une matière, un dépôt public, une quantité et le prix du lot. L’écran signale un lot déjà proposé à cet endroit pour cette quantité, ainsi qu’un éventuel ordre identique de la Maison. Aucun rapprochement automatique ne déclenche une dépense.
+
+La publication réserve les crédits dans le trésor. Le solde disponible baisse, le paiement attend la remise des matières. Un autre responsable habilité de la même Maison peut retirer l’ordre. À l’échéance ou au gel du cycle, les crédits encore réservés redeviennent disponibles.
+
+Les vendeurs trient les besoins par prix unitaire décroissant et peuvent choisir **Que je peux fournir**. Il faut disposer du lot complet au bon dépôt. Les matières déjà réservées pour une autre offre ne sont pas disponibles. Le fournisseur choisit son stock personnel ou celui de sa Maison, ce dernier exigeant l’intendance et Négoce. Les gestionnaires du trésor acheteur ne peuvent pas servir leur propre Maison. Si le signataire de l’ordre perd ses droits, la vente est refusée et un responsable peut retirer l’ordre.
+
+Le premier règlement valide transfère le prix et la propriété au dépôt, sans livraison. Le signataire reçoit une notification. Le registre de la Maison affiche ses ordres retirés et exécutés pour le cycle consulté. Les ventes alimentent la même cote que les offres classiques.
+
+### Périmètre et vérification
+
+Les demandes du marché des possessions concernent des modèles d’objets. Les commandes des Comptoirs et les contrats de services gardent leurs propres règles. La migration 189 ajoute uniquement le carnet des matières et étend les réservations existantes. Chaque ordre exécuté référence une vente unique dans le registre existant.
+
+La recette automatisée se trouve dans `tests/ordres-achat.test.ts` et dans le parcours navigateur `scripts/recette-galactique.ts`.
