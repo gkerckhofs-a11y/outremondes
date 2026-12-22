@@ -193,6 +193,34 @@ async function Correspondence({a,house,person,q}:{a:Actor;house:string;person:st
     {notices.length>0 && <Panel title="Plis des compagnies corsaires">{notices.map(n=><article key={n.journey+n.chapter}><strong>{n.company}</strong><p>{n.body}</p><a href="/jeu/corsaires">Retrouver les corsaires</a></article>)}</Panel>}
   </Page>
 }
+// A single optional introduction, shared by active and newly admitted members.
+function CouncilIntro({pending=false}:{pending?:boolean}){
+  const sections=[
+    ['salle','Salle du Conseil','Échanger avec les autres membres.'],
+    ['ordre','Ordre du jour','Suivre les affaires en discussion.'],
+    ['scrutins','Scrutins','Participer aux décisions pour lesquelles vous disposez d’un droit de vote.'],
+    ['diplomatie','Diplomatie','Suivre les alliances, traités et serments.'],
+    ['actes','Registre des actes','Consulter les décisions officielles.'],
+  ]
+  return <details className="record council-intro" id="comprendre-conseil">
+    <summary>Comprendre le rôle du Conseil</summary>
+    <div className="council-intro-body">
+      <img className="editorial-image council-intro-art" src="/art/regence/conseil-des-compagnons.webp" alt="Des membres d’une Maison délibèrent autour d’une table, dans un palais ouvert sur les étoiles." width={900} height={600} loading="lazy" decoding="async"/>
+      <div>
+        <h3>Bienvenue au Conseil de votre Maison</h3>
+        <p>Le Conseil est le cœur de la vie politique de votre Maison. C’est ici que ses membres échangent, proposent des initiatives, débattent de leur avenir commun et participent aux grandes orientations.</p>
+        <p>Vous n’avez pas besoin de détenir un mandat pour prendre la parole ou contribuer à la vie de votre Maison. Chaque personnage peut y apporter ses idées, ses connaissances et ses compétences.</p>
+        <p>Le titulaire de la Maison et ses mandataires coordonnent les affaires collectives. Certaines décisions nécessitent un scrutin, un mandat ou une signature officielle.</p>
+      </div>
+    </div>
+    <h3>Comment utiliser le Conseil ?</h3>
+    <ul className="council-intro-links">{sections.map(([key,label,description])=><li key={key}>
+      {pending||key==='salle'?<strong>{label}</strong>:<a href={councilHref(key)}>{label}</a>} — {description}
+    </li>)}</ul>
+    {pending&&<p>Vous pouvez déjà échanger et proposer des initiatives. Les dossiers, scrutins et actions spécialisées deviennent accessibles selon vos droits après activation du personnage.</p>}
+    <LinkBtn href={palaceHref('accueil')+'#registre-maison'}>Proposer une initiative au registre de la Maison</LinkBtn>
+  </details>
+}
 export async function Politics({a,q}:{a:Actor;q:Search}) {
   const db=pool(),m=await member(db,a.id)
   const player=m??await activePlayer(db,a.id)
@@ -211,7 +239,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     if(joined){
       const forum=q.vue==='hrp'?'hrp':joined.house
       const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC LIMIT 100',[forum])
-      return <Page title={q.vue==='hrp'?'Échanges entre membres':'Discussion de la Maison'}><p><a href="/jeu/ma-maison">Retour à ma Maison</a></p>
+      return <Page title={q.vue==='hrp'?'Échanges entre membres':'Discussion de la Maison'}><p><a href="/jeu/ma-maison">Retour à ma Maison</a></p>{q.vue==='conseil'&&<CouncilIntro pending/>}
       <Panel title="Prendre la parole"><MessageForm mode={q.vue} back={home+'?vue='+q.vue}/></Panel><Panel title="Discussions"><Messages items={items} view={q.vue} account={a.id}/></Panel></Page>
     }
   }
@@ -356,7 +384,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(salon==='diplomatie'&&q.registre==='preparation')return layout(<HouseActs a={a} group="diplomatie"/>)
   if(salon==='diplomatie')return layout(<><Panel title="Cabinet des traités"><p>Préparez vos propositions en privé et soumettez-les à l’autorité du Conseil avant leur transmission aux Maisons concernées.</p><a className="button" href={councilHref('diplomatie')+'&registre=preparation'}>Ouvrir les projets de traités</a> <a className="button secondary" href={diplomaticCredentialsPath}>Lettres de créance et missions</a></Panel>{diplomacy}<Panel title="Affaires féodales"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
   const council=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])
-  return layout(<><Panel title="Ordre du jour"><Dossiers room="ordre" items={open}/><div className="actions"><a href={councilHref('ordre')}>Ouvrir les délibérations</a><a href={councilHref('scrutins')}>Consulter les scrutins</a><a href={councilHref('diplomatie')}>Négocier un traité</a></div></Panel>
+  return layout(<><CouncilIntro/><Panel title="Ordre du jour"><Dossiers room="ordre" items={open}/><div className="actions"><a href={councilHref('ordre')}>Ouvrir les délibérations</a><a href={councilHref('scrutins')}>Consulter les scrutins</a><a href={councilHref('diplomatie')}>Négocier un traité</a></div></Panel>
     <Panel title="Discussion du Conseil"><FollowHere a={a} topic={'conseil/'+m.house} back={home+'?vue=conseil'}/>
       <MessageForm mode="conseil" back={home+'?vue=conseil'}/><Messages items={council} view="conseil" account={a.id}/></Panel>
     <HouseCommissioner a={a} house={m.house}/>

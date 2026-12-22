@@ -191,3 +191,15 @@
 #finances-maison .gov-card{min-width:0;display:grid;gap:.65rem;overflow-wrap:anywhere}
 #finances-maison .gov-card :is(details,form,input,textarea,.button){min-width:0;max-width:100%;white-space:normal}
 .finance-broker{margin-top:1rem}
+
+/* A short, closed introduction; expanding it never pushes discussion below a hero. */
+details.council-intro{padding:.75rem 1rem;border-left:3px solid var(--palace-trim,#bd9b64)}
+.council-intro>summary{cursor:pointer;min-height:44px;display:list-item;align-content:center}
+.council-intro-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;align-items:start}
+.council-intro-body h3{margin-top:0}
+.council-intro-art{display:block;width:100%;height:auto;object-fit:contain}
+.council-intro-links{display:grid;gap:.3rem}
+@media(max-width:680px){
+  .council-intro-body{grid-template-columns:minmax(0,1fr)}
+  .council-intro-art{max-width:28rem;margin-inline:auto}
+}
