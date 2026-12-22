@@ -31,6 +31,8 @@ export const administrationRooms=[
  ['membres','Membres'],['gouvernement','Gouvernement'],['mandats','Nominations'],['recrutement','Recrutement'],['preferences','Préférences'],['journal','Journal des décisions']
 ] as const
 export const administrationHref=(room:string)=>palaceHref('compagnons')+'&salon='+room
+export const financeNominations=administrationHref('mandats')+'#finances-maison'
+export const dutyNominations=administrationHref('mandats')+'#fonctions-service'
 export const governmentHref=administrationHref('gouvernement')
 export const nominationHref=({member,role,remove}:{member?:string;role?:string;remove?:boolean}={})=>
   administrationHref('mandats')+(member?'&membre='+encodeURIComponent(member):'')+

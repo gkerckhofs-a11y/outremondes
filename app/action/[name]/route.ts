@@ -461,6 +461,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'fiscalité':
               await fiscalAction(db, a, f)
+              if(f.operation==='mandat')msg='Mandat fiscal mis à jour.'
               break
             case 'assistance':
               await assistanceAction(db,a,f); break
@@ -583,7 +584,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               break
             case 'distribution':
               await distributionAction(db, a, f)
-              msg = 'Distribution de Maison enregistrée.'
+              msg = ['déléguer','révoquer'].includes(f.operation)?'Mandat de redistribution mis à jour.':'Distribution de Maison enregistrée.'
               break
             case 'lettre-credit':
               await creditLetterAction(db, a, f)

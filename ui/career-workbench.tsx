@@ -64,6 +64,7 @@ function ActionCards({actions}:{actions:CareerAction[]}) {
 }
 export function HouseResponsibilities({facts,fromHouse=false,shown=[]}:{facts:CareerFacts;fromHouse?:boolean;shown?:CareerAction[]}) {
   return <OfficePanel id={!fromHouse&&facts.profession?'maison-metier':undefined} title={fromHouse?'Mon rôle dans la Maison':'Mes responsabilités dans ma Maison'}>
+    {facts.duty&&<p><strong>Ma fonction de service</strong> · {facts.duty.content} <a href={'/jeu/ma-maison#registre-'+facts.duty.id}>Ouvrir au Registre</a></p>}
     <p>{fromHouse?'Les outils ci-dessous correspondent à votre situation dans la Maison.':'Votre métier et vos compétences sont personnels ; vos mandats et les ressources de la Maison restent collectifs.'} Une compétence ne remplace jamais un mandat. Les décisions restent dans leur rubrique de référence.</p>
     <details className="record"><summary>Comment agir au nom de ma Maison ?</summary>
       <p>Repérez la raison indiquée au-dessus de chaque dossier. Ouvrez son titre pour consulter les pièces et vérifier votre rôle.</p>

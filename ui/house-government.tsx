@@ -2,7 +2,7 @@ import {pool,type Actor} from '../lib/db'
 import {government} from '../lib/house-government'
 import type {HouseMember} from '../lib/house-board'
 import {houseAdministrationMandate,localFunctions,mandateGroups} from '../lib/house-mandates'
-import {administrationHref,diplomaticCredentialsPath,nominationHref,warHref} from '../lib/palace-routes'
+import {financeNominations,dutyNominations,administrationHref,diplomaticCredentialsPath,nominationHref,warHref} from '../lib/palace-routes'
 import {argentierDesk} from './individual-treasury'
 import {HouseOrganigram,MemberPortrait} from './house-organigram'
 import {Page,Panel} from './shared'
@@ -36,11 +36,11 @@ function SpecialOffices({data}:{data:Government}){
       <article className="gov-card"><h3>Argentier</h3>
         <p>Le métier seul ne donne pas les clés du trésor. Le titulaire délègue séparément la fiscalité et les versements.</p>
         {fiscal&&<><strong>Fiscalité</strong>
-          {fiscal.map(p=><MemberPortrait key={p.id} person={p}/>)}
-          {!fiscal.length&&<small>{data.argentiers.length?'Aucun mandat fiscal délégué.':'Aucun Argentier actif dans la Maison.'}</small>}
-          <a href="/jeu/fiscalite">{titular&&data.argentiers.length?'Gérer le mandat fiscal':'Consulter la fiscalité'}</a></>}
+          {fiscal.map(p=><MemberPortrait key={p.id} person={p} detail={p.roles.includes('fiscalité')?'Mandat direct':'Par administration'}/>)}
+          {!fiscal.length&&<small>{data.argentiers.some(m=>!m.leader)?'Aucun mandat fiscal délégué.':'Aucun autre Argentier actif dans la Maison.'}</small>}
+          <a href={titular?financeNominations:'/jeu/fiscalite'}>{titular?'Gérer les délégations financières':'Consulter la fiscalité'}</a></>}
         {delegates&&<><strong>Redistribution</strong>
-          {delegates.map(p=><MemberPortrait key={p.id} person={p}/>)}
+          {delegates.map(p=><MemberPortrait key={p.id} person={p} detail={p.remaining+' C restants sur '+p.limit+' C ce cycle'}/>)}
           {!delegates.length&&<small>Aucune délégation active pour un Argentier.</small>}
           <a href={argentierDesk}>Ouvrir le cabinet de l’Argentier</a></>}
       </article>
@@ -88,6 +88,10 @@ export async function HouseGovernment({a,home,name}:{a:Actor;home:string;name:st
           {!administrators.length&&<p>Aucun administrateur actif. La Régie peut en désigner un.</p>}
         </div>
       </section>
+      <Panel title="Fonctions de service">
+        <p>{members.filter(p=>p.duty).length} sur {members.length} ont une fonction de service. Retrouvez chaque rôle dans l’organigramme.</p>
+        {manager&&<a href={dutyNominations}>Confier une fonction à un membre</a>}
+      </Panel>
       <Panel title="Mandats internes">
         <p>{vacant.length?<><strong>À pourvoir</strong> · {vacant.map(o=>localFunctions[o.role].title).join(', ')}</>:
           <strong>Les cinq fonctions sont assurées.</strong>}</p>

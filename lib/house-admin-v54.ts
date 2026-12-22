@@ -113,6 +113,8 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
   await db.query('UPDATE invitations SET revoked=true WHERE issuer=$1 AND house=$2 AND used_by IS NULL',[target,home])
   await db.query('DELETE FROM house_honours_v54 WHERE house=$1 AND person=$2',[home,p.id])
   await db.query('UPDATE political_seats SET holder=NULL WHERE seat=$1 AND holder=$2',[home,target])
+  await db.query("UPDATE house_board SET outcome='annulé',closed_at=now(),closed_by=$3 WHERE house=$1 AND assigned=$2 AND duty IS NOT NULL AND outcome IS NULL",[home,p.id,leader!.person])
+  await db.query('UPDATE individual_distribution_delegations SET active=false,actor=$3,updated_at=now() WHERE house=$1 AND person=$2 AND active',[home,p.id,a.id])
   await db.query('DELETE FROM seats WHERE account=$1 AND house=$2',[target,home])
   await db.query('UPDATE people SET house=NULL,revision=revision+1 WHERE id=$1 AND house=$2',[p.id,home])
   await notify(db,target,'Votre appartenance à la Maison a pris fin : '+reason+'. Votre identité et vos biens personnels sont conservés.')

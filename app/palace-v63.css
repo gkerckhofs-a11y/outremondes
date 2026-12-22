@@ -187,3 +187,7 @@
 .nomination-confirm{padding:.85rem;border-radius:.4rem;overflow-wrap:anywhere}
 .nomination-confirm .button{color:#182f42;background:#f6dfa9;min-height:44px}
 .nomination-confirm .button:disabled{opacity:.68;cursor:not-allowed}
+#fonctions-service,#finances-maison{scroll-margin-top:6rem}
+#finances-maison .gov-card{min-width:0;display:grid;gap:.65rem;overflow-wrap:anywhere}
+#finances-maison .gov-card :is(details,form,input,textarea,.button){min-width:0;max-width:100%;white-space:normal}
+.finance-broker{margin-top:1rem}

@@ -1,3 +1,4 @@
+import {houseDuty} from './house-duties'
 import {audit,field,notify,one,rows,requireThat,type Actor,type Db,type Fields} from './db'
 import {activeHouseMemberSql,houseAdministrator,houseLeader} from './feudal-v54'
 import {effectiveMandatesSql} from './house-mandates'
@@ -12,7 +13,7 @@ async function access(db:Db,a:Actor,home:string){
 
 export type HouseMember={
   id:string;account:string;name:string;leader:boolean;confirmed_at:Date
-  portrait:string|null;public_profile:boolean;profession:string|null;roles:string[];effective:string[]
+  duty:string|null;portrait:string|null;public_profile:boolean;profession:string|null;roles:string[];effective:string[]
 }
 
 // Le registre et le gouvernement partagent la même population et les mêmes droits.
@@ -22,6 +23,7 @@ export async function houseRoster(db:Db,a:Actor,home:string){
       SELECT account,role FROM ${effectiveMandatesSql} m WHERE scope=$1
     )
     SELECT p.id,p.account,p.name,p.profession,t.person IS NOT NULL leader,s.confirmed_at,
+    (SELECT duty FROM house_board b WHERE b.house=p.house AND b.assigned=p.id AND duty IS NOT NULL AND outcome IS NULL) duty,
     (h.listed AND p.published) public_profile,
     CASE WHEN h.listed AND p.published THEN p.sheet->>'portrait' END portrait,
     ARRAY(SELECT role FROM mandates WHERE account=p.account AND scope=p.house ORDER BY role) roles,
@@ -48,9 +50,30 @@ export async function boardAction(db:Db,a:Actor,f:Fields){
   if(op==='accompli'||op==='annulé'){
     const updated=await one(db,`UPDATE house_board SET outcome=$1,closed_at=now(),closed_by=$2
       WHERE house=$3 AND id::text=$4 AND outcome IS NULL AND kind<>'chronique'
-      AND ($5 OR (assigned=$2 AND $1='accompli')) RETURNING id`,[op,person,home,field(f,'id',36),manager])
+      AND ($5 OR (assigned=$2 AND $1='accompli')) RETURNING id,duty,assigned`,[op,person,home,field(f,'id',36),manager])
     requireThat(updated,'mission','Action indisponible ou déjà clôturée.')
+    if(updated.duty){
+      const target=await one(db,'SELECT account FROM people WHERE house=$1 AND id=$2',[home,updated.assigned])
+      if(target?.account&&target.account!==a.id)await notify(db,target.account,'Fin de votre fonction de service · '+houseDuty(updated.duty)?.[1]+'.')
+      await audit(db,a.id,'v54.fonction',home,updated.assigned+' · '+updated.duty+' · '+op)
+    }
     await audit(db,a.id,'maison.'+op,updated.id)
+    return
+  }
+  if(op==='fonction'){
+    requireThat(manager,'mandat_absent','La direction de la Maison est requise.')
+    const target=await one(db,'SELECT id,account FROM people WHERE id::text=$1 AND house=$2',[field(f,'membre',36),home])
+    requireThat(target&&await one(db,activeHouseMemberSql,[target.account,home]),'membre','Choisissez un membre actif de votre Maison.')
+    const duty=houseDuty(field(f,'fonction',48))
+    requireThat(duty,'fonction','Choisissez une fonction de service.')
+    const current=await one(db,'SELECT id,duty FROM house_board WHERE house=$1 AND assigned=$2 AND duty IS NOT NULL AND outcome IS NULL',[home,target.id])
+    if(current?.duty===duty[0])return
+    requireThat((current?.id??'')===(f.precedente??''),'fonction','La fonction a changé. Rechargez les nominations.')
+    if(current)await db.query("UPDATE house_board SET outcome='annulé',closed_at=now(),closed_by=$1 WHERE id=$2",[person,current.id])
+    const content=duty[1]+' · '+duty[2]
+    await db.query("INSERT INTO house_board(house,author,kind,content,assigned,duty) VALUES($1,$2,'mission',$3,$4,$5)",[home,person,content,target.id,duty[0]])
+    await notify(db,target.account,'Votre Maison vous confie une fonction de service · '+content+' Consultez le Registre de la Maison.')
+    await audit(db,a.id,'v54.fonction',home,target.id+' · '+duty[1])
     return
   }
   requireThat(manager&&['objectif','mission','chronique'].includes(op),'mandat_absent','La direction de la Maison est requise.')

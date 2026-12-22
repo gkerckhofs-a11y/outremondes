@@ -1,3 +1,4 @@
+import {activeHouseMemberSql,houseAdministrationMandate} from './house-mandates'
 import { createHash } from 'node:crypto'
 import { allowed, audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, authority, available, economyTest, houseAccount, latestCycle, post } from './economy-ledger'
@@ -11,7 +12,7 @@ export async function fiscalScope(db: Db, a: Actor) {
   const member = await activeMember(db,a.id)
   if (!member) return
   const lord = await isLord(db,member)
-  const delegate = Boolean(await one(db,"SELECT 1 FROM people WHERE id=$1 AND profession='BANQUIER_COURTIER'",[member.id])) &&
+  const delegate = Boolean(await one(db,activeHouseMemberSql,[a.id,member.house])) && Boolean(await one(db,"SELECT 1 FROM people WHERE id=$1 AND profession='BANQUIER_COURTIER'",[member.id])) &&
     await allowed(db,a,'fiscalité',member.house)
   const read = lord || delegate || (await authority(db,a,member.house)).read
   return read ? {house:member.house,write:lord || delegate,lord} : undefined
@@ -35,7 +36,11 @@ export async function fiscalAction(db: Db, a: Actor, f: Fields) {
     requireThat(scope?.lord,'mandat','Le titulaire désigne son Argentier.')
     const p=await one(db,"SELECT account FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' AND id=$2",[scope.house,f.person])
     requireThat(p && ['accorder','retirer'].includes(f.mode),'argentier','Choisissez un Argentier de votre Maison.')
-    if(f.mode==='accorder') await db.query("INSERT INTO mandates VALUES($1,'fiscalité',$2) ON CONFLICT DO NOTHING",[p.account,scope.house])
+    if(f.mode==='accorder'){
+      requireThat(p.account!==a.id&&await one(db,activeHouseMemberSql,[p.account,scope.house]),'argentier','Choisissez un autre Argentier actif de votre Maison.')
+      requireThat(!await allowed(db,{id:p.account,elevated:false},houseAdministrationMandate,scope.house),'mandat','Le droit fiscal est déjà couvert par l’administration.')
+      await db.query("INSERT INTO mandates(account,role,scope) VALUES($1,'fiscalité',$2) ON CONFLICT DO NOTHING",[p.account,scope.house])
+    }
     else await db.query("DELETE FROM mandates WHERE account=$1 AND role='fiscalité' AND scope=$2",[p.account,scope.house])
     await audit(db,a.id,'fiscalité.mandat',scope.house,f.mode)
     return

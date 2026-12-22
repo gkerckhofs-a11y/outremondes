@@ -39,7 +39,7 @@ export const localFunctions = {
   héraut: {title:'Héraut', task:'Tenir les registres de noblesse et de lignage.'},
   conseiller: {title:'Conseiller', task:'Convoquer le Conseil, délivrer des lettres de créance et consulter les comptes.'},
   hommage: {title:'Mandataire des hommages', task:'Instruire les hommages et proposer des serments.'},
-  intendance: {title:'Intendant', task:'Gérer le trésor et les ressources. Vendre exige aussi Négoce.'},
+  intendance: {title:'Intendant', task:'Gérer les achats, les stocks et les projets. Vendre exige Négoce. Les versements aux membres restent séparés.'},
 } satisfies Record<LocalMandate,{title:string;task:string}>
 
 // Regroupements de présentation uniquement. Chaque pouvoir reste indépendant.

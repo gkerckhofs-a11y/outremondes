@@ -3,6 +3,7 @@ import {houseAdministrationMandate,houseCastingMandate,localMandates,foundingHou
 import {launchEnabled} from './feudal-v54'
 import {rows,type Actor,type Db} from './db'
 import {economyTest,latestCycle} from './economy-ledger'
+import {distributionDelegates} from './individual-distribution'
 import {individualModule} from './individual-modules'
 import {commandRight,warEnabled} from './war-command'
 import {orbitalCycle} from './war-orbit'
@@ -37,7 +38,8 @@ async function commands(db:Db,a:Actor,home:string,members:HouseMember[]){
 
 export async function financeOffices(db:Db,manager:boolean,titular:boolean){
   const finance=manager&&await economyTest(db)
-  return {finance,distributionOpen:Boolean(finance&&titular&&await individualModule(db,'distribution'))}
+  const distribution=finance&&titular?await individualModule(db,'distribution'):null
+  return {finance,cycle:distribution?.cycle}
 }
 
 export async function government(db:Db,a:Actor,home:string){
@@ -47,14 +49,16 @@ export async function government(db:Db,a:Actor,home:string){
   const titular=leader?.account===a.id
   const administrators=members.filter(p=>p.effective.includes(houseAdministrationMandate))
   const casting=foundingHouse(home)&&await launchEnabled(db)?members.filter(p=>p.effective.includes(houseCastingMandate)):null
-  const {finance,distributionOpen}=await financeOffices(db,manager,titular)
+  const {finance,cycle}=await financeOffices(db,manager,titular)
   const argentiers=finance?members.filter(p=>p.profession==='BANQUIER_COURTIER'):[]
-  const fiscal=finance?argentiers.filter(p=>p.effective.includes('fiscalité')):null
-  const distribution=distributionOpen
-    ?await rows<{person:string}>(db,'SELECT person FROM individual_distribution_delegations WHERE house=$1 AND active',[home]):null
+  const fiscal=finance?argentiers.filter(p=>!p.leader&&p.effective.includes('fiscalité')):null
+  const distribution=cycle?(await distributionDelegates(db,home,cycle)).filter(d=>d.active):null
   const diplomacy=await credentialsDesk(db,a)
   return {...roster,leader,titular,administrators,casting,offices:localOffices(members),
-    fiscal,argentiers,delegates:distribution?argentiers.filter(p=>distribution.some(d=>d.person===p.id)):null,
+    fiscal,argentiers,delegates:distribution?distribution.flatMap(d=>{
+      const person=argentiers.find(p=>p.id===d.person&&!p.leader)
+      return person?[{...person,limit:d.limit,remaining:d.remaining}]:[]
+    }):null,
     military:titular?await commands(db,a,home,members):null,
     diplomats:diplomacy?.manage?diplomacy.letters.filter(c=>c.house===home&&c.status==='en vigueur')
       .map(c=>({id:c.id,name:c.holder_name,partner:c.partner_name})):null}

@@ -1,3 +1,4 @@
+import {financeNominations} from '../lib/palace-routes'
 import { FiscalForecast } from './fiscal-forecast'
 import { notFound } from 'next/navigation'
 import { allowed, pool, rows, type Actor } from '../lib/db'
@@ -28,7 +29,6 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
   const common=await rows(db,"SELECT p.*,t.title FROM fiscal_imperial_terms p JOIN political_texts t ON t.id=p.document ORDER BY p.first_cycle DESC")
   const tributes=await rows(db,`SELECT r.*,v.name AS payer,l.name AS receiver FROM fiscal_tribute_receipts r JOIN houses v ON v.id=r.vassal JOIN houses l ON l.id=r.liege
     WHERE $1 OR $2 IN(r.vassal,r.liege) ORDER BY cycle DESC,r.vassal,r.clause`,[staff,home])
-  const delegates=scope?.lord&&!staff?await rows(db,`SELECT id,name FROM pro_players WHERE house=$1 AND profession='BANQUIER_COURTIER' ORDER BY name,id`,[home]):[]
   return <Page title="Fiscalité féodale" kicker={staff?'Greffe impérial':'Conseil de Maison'}>
     <nav className="subnav"><a href="/jeu/guide-pilote-v3">Guide du cycle</a><a href={staff?'/regie/economie-individuelle':'/jeu/intendance?vue=argentier'}>{staff?'Activation des modules':'Bureau de l’Argentier'}</a><a href="/jeu/politique?vue=lettre">Adresser une demande de remise</a></nav>
     <p>Le forfait féodal s’applique aux fiefs productifs que la Maison vassale détient et contrôle. Il ne peut dépasser ni le plafond fixé par l’hommage ni les recettes du fief. Lorsqu’il est en vigueur, le prélèvement a lieu à l’ouverture du cycle.</p>
@@ -52,8 +52,7 @@ export async function FeudalCouncil({a,staff=false}:{a:Actor;staff?:boolean}) {
           <Input name="debut" label="Premier cycle" type="number" value={String(next)} required/><Input name="fin" label="Dernier cycle inclus (facultatif)" type="number"/>
           <Input name="exemption" label="Exonérer jusqu’au cycle inclus (facultatif)" type="number"/><Area name="motif" label="Décision et motif communiqués au vassal" required/>
           <Btn>Signer et notifier</Btn></Form></details>}</article>)}</Panel>
-    {!!delegates.length && <Panel title="Mandat fiscal"><Form action="fiscalité" back={back} values={{operation:'mandat'}}>
-      <Select name="person" label="Argentier" items={delegates.map(p=>[p.id,p.name])} required/><Select name="mode" label="Mandat" items={[[ 'accorder','Accorder'],['retirer','Révoquer']]} required/><Btn>Consigner</Btn></Form></Panel>}
+    {scope?.lord&&!staff&&<Panel title="Mandat fiscal"><a href={financeNominations}>Gérer les mandats fiscaux des Argentiers</a></Panel>}
     <Panel title="Actes annoncés">{!policies.length && <Empty>Aucun forfait annoncé.</Empty>}{policies.map(p=><p key={[p.vassal,p.homage,p.revision].join('-')}>
       {p.name} → {p.suzerain} · version {p.revision} · {p.rate} C dès le cycle {p.first_cycle}{p.last_cycle && ' jusqu’au '+p.last_cycle}{p.exempt_until && ' · exonération jusqu’au '+p.exempt_until}. {p.reason}</p>)}</Panel>
     <Panel title="Contributions impériales sur les fiefs">{common.map(t=><p key={t.document}>{t.title} · {t.rate} % dès le cycle {t.first_cycle}{t.last_cycle?' jusqu’au '+t.last_cycle:''}. {t.clause}</p>)}{!common.length && <Empty>Aucun taux impérial enregistré sur les recettes.</Empty>}

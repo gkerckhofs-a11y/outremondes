@@ -15,7 +15,7 @@ import { Board,Buyer,Sale,OrderFields,Requests } from './galactic-market'
 import { publicWorlds } from '../lib/atlas'
 import { marketHistory,orderBook } from '../lib/galactic-market'
 import { freightClosures } from '../lib/college-watch'
-import { houseActsPath,warHref } from '../lib/palace-routes'
+import { financeNominations,houseActsPath,warHref } from '../lib/palace-routes'
 import { freightStarts, freightRiskEnabled, freightList, localFreightDepots } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
@@ -112,14 +112,25 @@ export async function Stewardship({ a, q = {} }: { a: Actor; q?: Search }) {
     distributionOffice(db, a), creditLetterDesk(db, a), latestCycle(db), home?houseRoom(db, home):undefined,
   ])
   const mayReadLetters = Boolean(letters && (letters.isArgentier || letters.letters.length > 0))
-  const mayOpenDesk = Boolean(await cabinetScope(db,a)) || Boolean(distribution) || mayReadLetters || Boolean(await fiscalScope(db, a))
+  const fiscalAccess=await fiscalScope(db,a)
+  const mayOpenDesk = Boolean(await cabinetScope(db,a)) || Boolean(distribution) || mayReadLetters || Boolean(fiscalAccess)
   if (q.vue === 'argentier') {
     if (!mayOpenDesk) notFound()
+    const access=await authority(db,a,home)
     return (
       <Page title="Bureau de l’Argentier" kicker={'Maison ' + member.name} room={room}>
 
         <EconomicNav active={argentierDesk} treasury />
         <CycleLine cycle={cycle} />
+        <Panel title="Mes droits financiers">
+          <ul>
+            <li>Trésor · {access.manage?'Gestion des achats et projets':access.read?'Consultation seule':'Pas d’accès aux comptes collectifs'}</li>
+            <li>Vente de ressources · {access.manage&&member.skills.includes('NEGOCE')?'Autorisée':'Gestion du trésor et Négoce requis'}</li>
+            <li>Fiscalité · {fiscalAccess?.write?'Signature des forfaits':fiscalAccess?'Consultation seule':'Aucun mandat fiscal'}</li>
+            <li>Redistribution · {distribution?.role==='titulaire'?'Titulaire de la Maison':distribution?distribution.mandateRemaining+' C restants sur '+distribution.mandateLimit+' C ce cycle':'Aucune autorisation active ce cycle'}</li>
+          </ul>
+          {fiscalAccess?.lord&&<a href={financeNominations}>Gérer les mandats financiers</a>}
+        </Panel>
         <Cabinet data={await cabinet(db,a)}/>
         <div id="dossiers-financiers" className="actions">
           <a href={houseActsPath}>Actes de l’intendance</a>

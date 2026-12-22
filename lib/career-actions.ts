@@ -28,6 +28,7 @@ export type CareerAction = {
   mode:'action'|'conditions'|'consultation';
 }
 export type CareerFacts = {
+  duty?:{id:string;content:string};
   profession:string|null; skills:readonly string[]; pilot:boolean; cycleOpen:boolean;
   workshop:boolean; workshopHistory:boolean; apothecary:boolean;
   exploration:boolean; explorationHistory:boolean; voyages:boolean; voyageHistory:boolean;

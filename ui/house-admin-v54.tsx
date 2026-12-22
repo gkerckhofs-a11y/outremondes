@@ -8,7 +8,7 @@ import { rankLabel } from '../lib/identity'
 import { Btn, Empty, Form, Input, Panel, Select, type R,type Search } from './shared'
 import { activeHouseMemberSql, effectiveMandatesSql, isLocalMandate, mandateTitle } from '../lib/house-mandates'
 import {financeOffices} from '../lib/house-government'
-import {argentierDesk} from './individual-treasury'
+import {ServiceDuties,FinanceNominations} from './house-functions'
 import {canConvene} from '../lib/politics'
 import {representative} from '../lib/representation'
 import {NominationFields,type Nominee} from './house-nominations'
@@ -55,7 +55,9 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
   const back=administrationHref(section)
   const modern=await launchMode(db)!=='legacy'
   const rank=modern ? await one(db,'SELECT * FROM house_ranks_v54 WHERE id=$1',[h.id]) : undefined
-  const members=section!=='mandats'?[]:await rows(db,`SELECT p.id,p.account,p.state,s.state seat_state,p.published,p.sheet,p.sheet->>'nom' name,p.profession,u.alias,
+  const members=section!=='mandats'?[]:await rows(db,`SELECT p.id,p.account,p.state,s.state seat_state,p.published,p.sheet,p.sheet->>'nom' name,p.profession,p.skills,u.alias,
+    (SELECT b.id FROM house_board b WHERE b.house=$1 AND b.assigned=p.id AND b.duty IS NOT NULL AND b.outcome IS NULL) duty_id,
+    (SELECT b.duty FROM house_board b WHERE b.house=$1 AND b.assigned=p.id AND b.duty IS NOT NULL AND b.outcome IS NULL) duty,
     EXISTS(${activeHouseMemberSql.replace('$1','u.id').replace('$2','$1')}) eligible,
     EXISTS(SELECT FROM ${effectiveMandatesSql} rights WHERE rights.account=p.account AND rights.scope=$1 AND rights.role='administration-maison') administrator,
     EXISTS(SELECT 1 FROM events e WHERE e.created_at>now()-interval '72 hours' AND
@@ -78,7 +80,7 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
   }).filter(p=>p.accorder.length||p.retirer.length||p.admin||p.direct.length)
   const official=section==='mandats'?await representative(db,a.id):null
   const diplomat=official&&official.house===h.id&&await canConvene(db,a,official)
-  const finance=section==='mandats'&&leader?await financeOffices(db,true,true):null
+  const finance=section==='mandats'?await financeOffices(db,true,Boolean(leader)):null
   const current=people.find(p=>p.id===q.membre)
   const mode=q.decision==='retirer'||(!role&&current&&!current.accorder.length&&current.retirer.length)?'retirer':'accorder'
   const journal=section!=='journal'?[]:await rows(db,`SELECT action,reason,created_at FROM events WHERE target=$1 AND action LIKE 'v54.%' ORDER BY seq DESC LIMIT 60`,[h.id])
@@ -100,7 +102,8 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
   {section==='mandats'&&<>
     <Panel title="Nominations">
       <div id="nominations">
-        <p><a href={governmentHref}>Voir les titulaires et les postes à pourvoir</a> · <a href="#dossiers-maison">Suivi des recrues et distinctions</a></p>
+        <nav className="actions" aria-label="Nominations"><a href={governmentHref}>Gouvernement</a><a href="#fonctions-service">Fonctions de service</a><a href="#finances-maison">Finances</a><a href="#dossiers-maison">Suivi et distinctions</a></nav>
+        <h3>Mandats internes</h3>
         {!leader&&<p>Seul le titulaire de la Maison peut déléguer les hommages.</p>}
         <Form action="maison-v54" back={back+'#nominations'} className="nomination-desk" values={{operation:'mandat',maison:h.id}}>
           <NominationFields people={people} initial={q.membre||''} role={role} mode={mode} back={nominationHref()}/>
@@ -109,16 +112,16 @@ export async function HouseAdministration({a,h,section='mandats',q={}}:{a:Actor;
         <h3>Fonctions spécialisées</h3>
         <p>Chaque bureau vérifie les compétences et les conditions propres à la fonction.</p>
         <ul>
-          {finance?.finance&&members.some(p=>p.eligible&&p.profession==='BANQUIER_COURTIER')&&<>
-            <li><a href="/jeu/fiscalite">Argentier · Mandat fiscal</a></li>
-            {finance.distributionOpen&&<li><a href={argentierDesk}>Argentier · Redistribution</a></li>}
-          </>}
+          <li><a href="#finances-maison">Intendance, fiscalité et redistribution</a></li>
           {leader&&<li><a href={warHref('etat-major')}>Général et Amiral · État-major</a></li>}
           {diplomat&&<li><a href={diplomaticCredentialsPath}>Diplomate · Lettre de créance</a></li>}
           <li><a href={governmentHref+'#responsabilites-specialisees'}>Voir les titulaires et les conditions de nomination</a></li>
         </ul>
       </div>
     </Panel>
+    <ServiceDuties titular={Boolean(leader)} diplomat={Boolean(diplomat)} home={h.id} members={members.filter(p=>p.eligible)}/>
+    <FinanceNominations home={h.id} titular={Boolean(leader)} members={members.filter(p=>p.eligible)}
+      enabled={Boolean(finance?.finance)} cycle={finance?.cycle}/>
     <Panel title="Suivi des membres et distinctions">
       <p id="dossiers-maison">Les distinctions sont honorifiques et ne donnent aucun droit de gestion.</p>
     {!members.length&&<Empty>Aucun membre.</Empty>}

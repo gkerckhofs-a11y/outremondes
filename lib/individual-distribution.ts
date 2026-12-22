@@ -1,3 +1,4 @@
+import {activeHouseMemberSql} from './house-mandates'
 import { audit, field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { available, houseAccount, personalAccount, post } from './economy-ledger'
 import { individualModule, requireIndividualModule } from './individual-modules'
@@ -42,7 +43,7 @@ async function holder(db: Db, a: Actor): Promise<OfficeHolder | null> {
      WHERE p.account=$1`,
     [a.id, argentier],
   )
-  if (!member) return null
+  if (!member||!await one(db,activeHouseMemberSql,[a.id,member.house])) return null
   const { person, house, houseName, titular, cycle_cap } = member
   if (titular) return { person, house, houseName, role: 'titulaire', limit: null }
   return cycle_cap === null ? null : { person, house, houseName, role: 'argentier', limit: cycle_cap }
@@ -85,6 +86,19 @@ async function paid(db: Db, house: string, cycle: number, delegate: string | nul
   return Number(total?.total ?? 0)
 }
 
+export async function distributionDelegates(db:Db,house:string,cycle:number){
+  const delegates=await rows<{person:string;name:string;limit:number;active:boolean;account:string|null}>(db,`
+    SELECT d.person,coalesce(nullif(p.sheet->>'nom',''),'Personnage') name,d.cycle_cap AS "limit",d.active,p.account
+    FROM individual_distribution_delegations d JOIN people p ON p.id=d.person
+    WHERE d.house=$1 ORDER BY name,d.person`,[house])
+  const result=[]
+  for(const {account,...d} of delegates){
+    const used=account&&d.active?await paid(db,house,cycle,account):0
+    result.push({...d,used,remaining:Math.max(0,d.limit-used)})
+  }
+  return result
+}
+
 export async function distributionOffice(db: Db, a: Actor) {
   const active = await individualModule(db, 'distribution')
   if (!active) return null
@@ -99,10 +113,7 @@ export async function distributionOffice(db: Db, a: Actor) {
     rows<{ id: string; name: string; profession: string | null }>(db,
       'SELECT id,name,profession FROM pro_players WHERE house=$1 ORDER BY name,id', [house]),
     role === 'titulaire'
-      ? rows<{ person: string; name: string; limit: number; active: boolean }>(db, `SELECT
-        d.person,coalesce(nullif(p.sheet->>'nom',''),'Personnage') name,d.cycle_cap AS "limit",d.active
-        FROM individual_distribution_delegations d JOIN people p ON p.id=d.person
-        WHERE d.house=$1 ORDER BY name,d.person`, [house])
+      ? distributionDelegates(db,house,cycle)
       : Promise.resolve([]),
     rows<DraftView>(db, `SELECT d.id,d.cycle,d.version,d.state,d.author,d.reason,d.total,d.executed_at AS "executedAt",
       coalesce(nullif(a.sheet->>'nom',''),'Personnage') AS "authorName",
@@ -118,7 +129,7 @@ export async function distributionOffice(db: Db, a: Actor) {
   ])
   return {
     house, houseName, role, cycle, ...credit, distributed, recipients, delegates, drafts, templates,
-    mandateRemaining: limit === null ? null : Math.max(0, limit - handled),
+    mandateLimit:limit,mandateRemaining: limit === null ? null : Math.max(0, limit - handled),
   }
 }
 
@@ -162,8 +173,8 @@ async function changeDelegate(db: Db, a: Actor, scope: OfficeHolder, f: Fields) 
   }
   const limit = amount(field(f, 'plafond', 10), maximumCredits)
   requireThat(limit > 0, 'plafond', 'Le plafond par cycle doit être positif.')
-  requireThat(await one(db, 'SELECT 1 FROM pro_players WHERE id=$1 AND house=$2 AND profession=$3',
-    [person, scope.house, argentier]), 'mandat', 'Seul un Argentier actif de cette Maison peut recevoir cette délégation.')
+  const candidate=await one(db,'SELECT account FROM pro_players WHERE id=$1 AND house=$2 AND profession=$3',[person,scope.house,argentier])
+  requireThat(candidate&&candidate.account!==a.id&&await one(db,activeHouseMemberSql,[candidate.account,scope.house]), 'mandat', 'Seul un Argentier actif de cette Maison peut recevoir cette délégation.')
   await db.query(`INSERT INTO individual_distribution_delegations(house,person,cycle_cap,actor)
     VALUES($1,$2,$3,$4) ON CONFLICT(house,person) DO UPDATE
     SET cycle_cap=EXCLUDED.cycle_cap,active=true,actor=EXCLUDED.actor,updated_at=statement_timestamp()`,

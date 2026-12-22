@@ -32,6 +32,7 @@ export async function careerFacts(db:Db,a:Actor):Promise<CareerFacts|null> {
     personalPlis:false,researchLab:false,scienceHistory:false,studyHistory:false,artHistory:false,teaching:false,guildTreasurer:false,
     war,intelligence:false,lord:Boolean(m.lord),council,treasuryRead:rights.read,treasuryManage:rights.manage,
     recruit:Boolean(house?.founder===a.id||recruitMandate||hommage),oath,command:false,argentier:false}
+  facts.duty=await one<{id:string;content:string}>(db,'SELECT id,content FROM house_board WHERE house=$1 AND assigned=$2 AND duty IS NOT NULL AND outcome IS NULL',[m.house,m.person])
   if(lineage&&p)facts.lineageHistory=(await lineageCases(db,p.id)).length>0
   if(!pilot||!p)return facts
   const modules=await Promise.all((['ateliers','exploration','voyages','santé','renseignement'] as const).map(x=>individualModule(db,x)))

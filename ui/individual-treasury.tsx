@@ -1,7 +1,8 @@
+import {financeNominations} from '../lib/palace-routes'
 import { randomUUID } from 'node:crypto'
 import type { distributionOffice } from '../lib/individual-distribution'
 import type { activityPoints } from '../lib/individual-pa'
-import { Area, Btn, Empty, Form, Input, Panel, Select } from './shared'
+import { Area, Btn, Empty, Form, Input, Panel } from './shared'
 
 export const argentierDesk = '/jeu/intendance?vue=argentier'
 
@@ -43,7 +44,6 @@ function DistributionForm({ office, draft }: { office: Office; draft?: Distribut
 
 export function DistributionDesk({ office, account }: { office: Office; account: string }) {
   const holder = office.role === 'titulaire'
-  const argentiers = office.recipients.filter(({ profession }) => profession === 'BANQUIER_COURTIER')
   const memberNames = new Map(office.recipients.map(({ id, name }) => [id, name]))
   return (
     <>
@@ -56,7 +56,7 @@ export function DistributionDesk({ office, account }: { office: Office; account:
           <li><span>Engagements prioritaires</span><b>{office.priorityCharges} C</b></li>
           <li><span>Disponibles au trésor</span><b>{office.available} C</b></li>
           <li><span>Disponibles à la distribution</span><b>{office.distributable} C</b></li>
-          {office.mandateRemaining !== null && <li><span>Plafond restant du mandat</span><b>{office.mandateRemaining} C</b></li>}
+          {office.mandateRemaining !== null && <li><span>Plafond restant du mandat</span><b>{office.mandateRemaining} C sur {office.mandateLimit} C</b></li>}
         </ul>
         {office.recipients.length > 0 && (
           <details className="record">
@@ -138,26 +138,8 @@ export function DistributionDesk({ office, account }: { office: Office; account:
       )}
       {holder && (
         <Panel title="Mandats de redistribution">
-          {office.delegates.filter(({ active }) => active).map(({ person, name, limit }) => (
-            <details className="record" key={person}>
-              <summary>{name} · Plafond de {limit} C par cycle</summary>
-              <Form action="distribution" back={argentierDesk} values={{ operation: 'révoquer', cycle: office.cycle, personne: person }}>
-                <Area name="motif" label="Motif du retrait" required />
-                <Btn quiet>Révoquer le mandat</Btn>
-              </Form>
-            </details>
-          ))}
-          {argentiers.length > 0 && (
-            <details className="record">
-              <summary>Mandater un Argentier</summary>
-              <Form action="distribution" back={argentierDesk} values={{ operation: 'déléguer', cycle: office.cycle }}>
-                <Select name="personne" label="Argentier de la Maison" items={argentiers.map(({ id, name }) => [id, name])} required />
-                <label>Plafond par cycle en crédits<input type="number" name="plafond" min="1" step="1" required /></label>
-                <Area name="motif" label="Motif du mandat" required />
-                <Btn>Enregistrer le mandat</Btn>
-              </Form>
-            </details>
-          )}
+          {office.delegates.filter(d=>d.active).map(d=><p key={d.person}>{d.name} · {d.remaining} C restants sur {d.limit} C ce cycle</p>)}
+          <a href={financeNominations}>Mandater un Argentier, modifier un plafond ou révoquer</a>
         </Panel>
       )}
     </>

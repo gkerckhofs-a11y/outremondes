@@ -12,12 +12,12 @@ export async function HouseBoard({a,home,data}:{a:Actor;home:string;data?:Awaite
  const current=entries.filter(e=>!e.outcome&&e.kind!=='chronique')
  const name=(id:string)=>members.find(m=>m.id===id)?.name||'Ancien membre'
  const card=(e:R)=><article id={'registre-'+e.id} key={e.id} className="record">
-   <strong>{e.kind==='mission'?'Mission · '+name(e.assigned):e.kind==='objectif'?'Objectif':'Chronique'}{e.cycle?' · Cycle '+e.cycle:''}</strong>
+   <strong>{e.kind==='mission'?(e.duty?'Fonction de service · ':'Mission · ')+name(e.assigned):e.kind==='objectif'?'Objectif':'Chronique'}{e.cycle?' · Cycle '+e.cycle:''}</strong>
    <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{e.content}</p>
    <small>{e.writer} · {date(e.created_at)}{e.outcome?' · '+e.outcome+' · '+date(e.closed_at)+' · '+name(e.closed_by):''}</small>
    {!e.outcome&&e.kind!=='chronique'&&(manager||e.assigned===person)&&<div className="actions">
      {['accompli',...(manager?['annulé']:[])].map(acte=><Form key={acte} action="maison-v54" back={back} values={{...values,id:e.id,acte}}>
-       <Btn>{acte==='annulé'?'Annuler':e.kind==='mission'?'Mission accomplie':'Objectif atteint'}</Btn></Form>)}
+       <Btn>{e.duty?(acte==='annulé'?'Retirer la fonction':'Terminer la fonction'):acte==='annulé'?'Annuler':e.kind==='mission'?'Mission accomplie':'Objectif atteint'}</Btn></Form>)}
    </div>}
  </article>
  return <Panel title="Registre de la Maison" id="registre-maison">
