@@ -156,6 +156,7 @@ const individualMigrations = {
   '190-contrats-maisons.sql': ['eco_private_deals','eco_private_history'],
   '191-livraison-commerciale.sql': ['eco_deliveries'],
   '192-approvisionnements.sql': ['eco_supply_plans','eco_supply_dues'],
+  '193-identite-formations.sql': ['war_recruitments','war_recruitment_units'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],

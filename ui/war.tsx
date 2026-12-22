@@ -65,6 +65,12 @@ export async function WarRoom({ a, section, back=desk, embedded=false }: { a: Ac
         const units=(lord || c) && v2 ? await rows(db,`SELECT u.id,c.priority,c.release,c.version FROM war_units u LEFT JOIN war_upkeep_choices c ON c.unit=u.id AND c.cycle=$2
           WHERE u.army=$1 AND u.retired IS NULL ORDER BY u.born,u.id`,[g.id,n]):[]
         return <article className="article" id={g.id} key={g.id}><h3>{g.display_name||'Garnison de '+label(g.place)}</h3>
+          {v2&&lord&&identity&&cycle?.trading&&<p>
+            <strong>Effectif · {g.size}/3</strong> · {g.size>=3?'Légion complète':
+              sites.some(s=>s.id===g.place&&s.holder===m.house&&s.controller===m.house)?
+                <a href={warHref('recrutement')+'#recrutement-'+encodeURIComponent(g.place)}>Acheter des cohortes</a>:
+                'Renforts possibles sur un fief détenu et contrôlé par la Maison.'}
+          </p>}
           {section && g.place && <p><a href={warHref()+'&monde='+encodeURIComponent(g.place)}>Voir cette légion sur la Table de guerre</a></p>}
           {g.description && <p>{g.description}</p>}<StudioPrint house={m.house} kind="legion" picture={pictures.get(g.id)}/><a href={commissionLink(g.id)}>Illustration de la légion</a>
           {v2 && lord && cycle?.trading && (identity||maintenance) && <details><summary>{identity&&maintenance?'Nom et entretien des cohortes':identity?'Identité de la légion':'Entretien des cohortes'}</summary>{identity&&<Form action="guerre" back={back} values={{operation:'nommer',cycle:n,groupe:g.id}}>

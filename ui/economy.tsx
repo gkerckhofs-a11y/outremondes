@@ -15,7 +15,7 @@ import { Board,Buyer,Sale,OrderFields,Requests } from './galactic-market'
 import { publicWorlds } from '../lib/atlas'
 import { marketHistory,orderBook } from '../lib/galactic-market'
 import { freightClosures } from '../lib/college-watch'
-import { houseActsPath } from '../lib/palace-routes'
+import { houseActsPath,warHref } from '../lib/palace-routes'
 import { freightStarts, freightRiskEnabled, freightList, localFreightDepots } from '../lib/economy-freight'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
@@ -64,7 +64,8 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
   const stores = all.filter(p => p.fief === w.id)
   const { used, cap } = await storage(db, w.id, cycle.number)
   const receipt = (await one(db, "SELECT detail FROM eco_operations WHERE cycle=$1 AND kind='production' AND detail->>'fief'=$2 AND detail->>'house'=$3", [cycle.number, w.id, home]))?.detail
-  const projects = await rows(db, 'SELECT * FROM eco_projects WHERE house=$1 AND fief=$2 AND cycle=$3 ORDER BY created_at,id', [home, w.id, cycle.number])
+  const projects = await rows(db, `SELECT p.*,u.target FROM eco_projects p LEFT JOIN war_recruitment_units u ON u.project=p.id
+    WHERE p.house=$1 AND p.fief=$2 AND p.cycle=$3 ORDER BY p.created_at,p.id`, [home, w.id, cycle.number])
   const buildings = await rows(db, 'SELECT * FROM eco_buildings WHERE fief=$1 AND active_from<=$2 ORDER BY kind', [w.id, cycle.number])
   const mode = await one(db, 'SELECT mode FROM eco_modes WHERE house=$1 AND cycle=$2', [home, cycle.number])
   const v2=await cohortsEnabled(db,cycle.number)
@@ -89,12 +90,11 @@ async function HouseFief({ world: w, all, home, manage, cycle }: { world: R; all
     <StockCards positions={stores} />
     {controlled && <div className="eco-capacity">{materials.map(k => <span key={k}>{names[k]} · dépôt occupé à {used[k]}/{cap[k]}</span>)}</div>}
     {buildings.length > 0 && <p>Ouvrages · {buildings.map(b => b.kind + (b.damaged ? ' endommagé' : ' en service')).join(', ')}.</p>}
-    {projects.map(p => <div key={p.id}><p>Projet · {p.task === 'réparer' ? 'Réparation' : 'Construction'} · {p.building} · {p.state}{p.reason && ' · ' + p.reason}{p.state === 'exécuté' ? ' · Effet au cycle ' + (cycle.number + 1) : ''}</p>
+    {projects.map(p => <div key={p.id}><p>Projet · {p.task === 'réparer' ? 'Réparation' : p.target?'Renfort':'Construction'} · {p.target&&p.task==='légion'?'cohorte':p.building} · {p.state}{p.reason && ' · ' + p.reason}{p.state === 'exécuté' ? ' · Effet au cycle ' + (cycle.number + 1) : ''}</p>
       {manage && cycle.trading && p.state === 'préparé' && <Form action="économie" back={stewardship} values={{ operation: 'retirer-projet', cycle: cycle.number, id: p.id, fief: w.id }}><Btn quiet>Retirer le projet</Btn></Form>}</div>)}
-    {orbitalBuild && !await dockProjectBlock(db,home,w.id,cycle.number,'escadre') && <Form action="économie" back={stewardship} values={{operation:'projet',cycle:cycle.number,fief:w.id,id:randomUUID(),modèle:'escadre/escadre'}}>
-      <Btn>Construire une escadre · 3 C et 3 A</Btn></Form>}
-    {v2 && manage && controlled && cycle.trading && <Form action="économie" back={stewardship} values={{operation:'projet',cycle:cycle.number,fief:w.id,id:randomUUID(),modèle:'légion/légion'}}>
-      <Btn>Recruter une cohorte · 2 C et 2 A</Btn></Form>}
+    {(orbitalBuild||v2&&manage&&controlled&&cycle.trading)&&<p>
+      <a href={warHref('recrutement')+'#recrutement-'+(v2?'':'orbite-')+encodeURIComponent(w.id)}>Recrutement militaire · {w.name}</a>
+    </p>}
     {manage && controlled && cycle.trading && !pending && candidates.length > 0 && <details className="record"><summary>Préparer un projet</summary>
       <Form action="économie" back={stewardship} values={{ operation: 'projet', cycle: cycle.number, fief: w.id, id: randomUUID() }}>
         <Select name="modèle" label="Ouvrage et coût" items={candidates} value={candidates.length === 1 ? candidates[0][0] : ''} required />

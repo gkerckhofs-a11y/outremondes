@@ -22,6 +22,7 @@ export async function registerLegion(db: Db, cycle: number, house: string, place
   const id = at?.id || 'garde-' + source
   if (!at) await db.query('INSERT INTO war_groups VALUES($1,$2,$3,$3)', [id, house, place])
   await db.query('INSERT INTO war_units(id,army,born,source) VALUES($1,$2,$3,$4)', ['légion-' + source, id, cycle, source])
+  if(!at)return id
 }
 export async function openWar(db: Db, cycle: number) {
   if (!await warEnabled(db)) return

@@ -22,3 +22,14 @@ export function formationVisual(kind:FormationKind,house:string,picture?:Formati
   const [banner,fleet,legion]=ducalArt[house]
   return {src:'/art/formations/'+house+'.webp',alt:(kind==='flotte'?fleet:legion)+' · Maison '+banner,panel:kind,banner}
 }
+
+export const recruitmentArt:Record<FormationKind,Record<string,FormationImage>>={
+  legion:{
+    defile:{src:'/art/fresques/defile-imperial.webp',alt:'Défilé impérial'},
+    armes:{src:'/art/fresques/presentation-des-armes.webp',alt:'Présentation des armes'},
+  },
+  flotte:{
+    portes:{src:'/art/fresques/guerre-des-trois-portes.webp',alt:'Guerre des Trois Portes'},
+    port:{src:'/art/fresques/port-du-ciel.webp',alt:'Port du Ciel'},
+  },
+}

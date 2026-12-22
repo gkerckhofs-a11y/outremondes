@@ -1,7 +1,7 @@
 import { field, notify, one, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { mayContact, uuid, type Professional } from './professional'
 import { isLord } from './war-command'
-import type { FormationImage, FormationKind } from './formation-art'
+import {recruitmentArt,type FormationImage,type FormationKind} from './formation-art'
 
 const artistQualification = `(p.profession='MENESTREL_ARTISTE' OR EXISTS (
   SELECT FROM mandates m WHERE m.account=p.account AND m.role='illustrer' AND m.scope='arts'))`
@@ -17,7 +17,14 @@ export async function publishedFormationImages(db:Db, formations:string[]) {
   const values = formations.length ? await rows<{formation:string; image:string; alt:string; signature:string}>(db,
     `SELECT i.formation,i.image,i.alt,i.signature FROM war_illustrations i JOIN war_groups g ON g.id=i.formation AND g.house=i.house
      WHERE i.formation=ANY($1::text[]) AND i.state='publiée'`,[formations]) : []
-  return new Map<string, FormationImage>(values.map(i=>[i.formation,{src:'/media/'+i.image,alt:i.alt,signature:i.signature}]))
+  const pictures=new Map<string, FormationImage>(values.map(i=>[i.formation,{src:'/media/'+i.image,alt:i.alt,signature:i.signature}]))
+  if(formations.length)for(const r of await rows(db,`SELECT g.id,g.orbital,r.gallery FROM war_recruitments r
+    JOIN eco_projects p ON p.id=r.project JOIN war_groups g ON g.id=r.formation AND g.house=p.house
+    WHERE g.id=ANY($1::text[])`,[formations])){
+    const art=recruitmentArt[r.orbital?'flotte':'legion']
+    if(!pictures.has(r.id)&&Object.hasOwn(art,r.gallery))pictures.set(r.id,art[r.gallery])
+  }
+  return pictures
 }
 async function candidates(db:Db, account:string, house:string, id:string|null=null) {
   return rows<Artist>(db,`SELECT p.id,p.name,p.account FROM pro_players p JOIN houses h ON h.id=p.house

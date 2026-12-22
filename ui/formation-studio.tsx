@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { pool, type Actor } from '../lib/db'
 import { artStudio, formationVisual, type FormationKind, type FormationImage } from '../lib/formation-art'
-import { commissionDesk, type Commission } from '../lib/formation-commissions'
+import { publishedFormationImages, commissionDesk, type Commission } from '../lib/formation-commissions'
 import { Btn, Empty, Form, Page, Panel, Select } from './shared'
 
 export function StudioPrint({kind,picture,house}:{kind:FormationKind;house:string;picture?:FormationImage}) {
@@ -16,6 +16,7 @@ export async function FormationStudio({a,selected}:{a:Actor;selected?:string}) {
   const data=await commissionDesk(pool(),a)
   if(!data) return <Page title="Illustrations militaires"><Panel>Pour commander une illustration ou répondre à une commande en tant qu’Artiste, vous devez avoir un personnage actif dans une Maison.</Panel></Page>
   const {p,groups,artists,orders,lord}=data
+  const pictures=await publishedFormationImages(pool(),groups.map(g=>g.id))
   const queue=orders.filter(o=>['commandée','proposée'].includes(o.state) && (o.artist===p.id || !o.artist && p.artist))
   const own=groups.slice().sort((x,y)=>Number(y.id===selected)-Number(x.id===selected))
   return <Page title="Illustrations militaires" kicker="Atelier des Arts">
@@ -27,7 +28,7 @@ export async function FormationStudio({a,selected}:{a:Actor;selected?:string}) {
         const request=orders.find(o=>o.formation===g.id && o.state!=='publiée')
         const manage=(o:Commission)=>o.client===p.id || lord
         return <article className="article" key={g.id}><small>{g.kind==='legion'?'Légion':'Flotte'}</small><h3>{g.name}</h3>
-          <StudioPrint house={p.house} kind={g.kind} picture={current?{src:'/media/'+current.image,alt:current.alt!,signature:current.signature!}:undefined}/>
+          <StudioPrint house={p.house} kind={g.kind} picture={pictures.get(g.id)}/>
           {current && (manage(current)||current.artist===p.id) && <Choice order={current} op="retirer" label="Rétablir l’illustration par défaut"/>}
           {request?<div className="studio-order"><h4>{request.state==='proposée'?'Proposition de '+request.signature:'Commande en cours'}</h4>
             <p>{request.brief}</p>{request.state==='commandée' && <p>{request.artist_name?'Artiste · '+request.artist_name:'Un Artiste peut prendre cette commande.'}</p>}

@@ -41,7 +41,7 @@ test('Ouverture fiscale · hommage signé, mandat, bornes, concurrence, conserva
   await assert.rejects(transaction(db=>fiscalAction(db,f.lord,{...policy,version:'1'})),{code:'clause'})
   await transaction(db=>fiscalAction(db,f.lord,{...policy,debut:'2',version:'1',exemption:'2'}))
 })
-test('Cohortes · recrutement séparé du chantier, licenciement choisi, dissolution immédiate et exemption au cycle suivant',async()=>{
+test('Cohortes · recrutement séparé du chantier, licenciement choisi, annulation du renfort après dissolution et exemption au cycle suivant',async()=>{
   const make=(model:string)=>transaction(db=>supplyOrProject(db,f.lord,{operation:'projet',cycle:'1',fief:a0,id:randomUUID(),modèle:model}))
   await make('légion/légion');await make('fortification/fortification')
   const chosen=await one(pool(),'SELECT id FROM war_units WHERE army=$1',[firstArmy(amber)])
@@ -53,7 +53,11 @@ test('Cohortes · recrutement séparé du chantier, licenciement choisi, dissolu
   assert.equal((await one(pool(),'SELECT place FROM war_groups WHERE id=$1',[firstArmy(amber)]))!.place,null)
   await publishStep(f.staff,2,'ouvrir')
   assert.equal((await one(pool(),'SELECT sum(levy)::int levy FROM fiscal_assessments WHERE cycle=2'))!.levy,0)
-  assert.equal((await one(pool(),"SELECT count(*)::int n FROM war_units u JOIN war_groups g ON u.army=g.id WHERE g.place=$1 AND u.retired IS NULL",[a0]))!.n,1)
+  assert.equal((await one(pool(),"SELECT count(*)::int n FROM war_units u JOIN war_groups g ON u.army=g.id WHERE g.place=$1 AND u.retired IS NULL",[a0]))!.n,0)
+  const cancelled=await one(pool(),"SELECT id,state,reason FROM eco_projects WHERE cycle=1 AND fief=$1 AND task='légion'",[a0])
+  assert.equal(cancelled?.state,'écarté')
+  assert.match(cancelled!.reason,/formation en station a changé/)
+  assert.ok(!await one(pool(),'SELECT 1 FROM eco_operations WHERE id=$1',['ouvrage/'+cancelled!.id]))
   await assert.rejects(transaction(db=>warAction(db,f.lord,{...choice,groupe:firstArmy(opal),cycle:'2'})),{code:'groupe'})
 })
 test('Atlas · 12 Portes, réserves filtrées sur le serveur et absence de puissance dans la projection commune',async()=>{

@@ -1,3 +1,4 @@
+import {changedRecruitmentSite,recruitmentSite,saveRecruitment} from './war-recruitment'
 import { randomUUID } from 'node:crypto'
 import { recordOfficialDuty } from './official-duty'
 import { dockProjectBlock } from './war-orbit'
@@ -58,12 +59,12 @@ export async function projectBlock(db: Db, house: string, fief: string, cycle: n
 export async function recruitmentSlot(db:Db,fief:string,cycle:number,task:string){
   const module=await one(db,'SELECT parameters FROM individual_cycle_modules WHERE cycle=$1 AND module=$2',[cycle,task==='escadre'?'orbite':'cohortes'])
   const limit=Number(module?.parameters.renforts??2)
-  return one<{slot:number}>(db,`SELECT slot FROM generate_series(1,$4::int) slot WHERE NOT EXISTS(
+  return one<{slot:number;free:number}>(db,`SELECT slot,count(*) OVER()::int free FROM generate_series(1,$4::int) slot WHERE NOT EXISTS(
     SELECT FROM eco_projects WHERE fief=$1 AND cycle=$2 AND task=$3 AND recruit_slot=slot AND state IN ('préparé','exécuté')
   ) ORDER BY slot LIMIT 1`,[fief,cycle,task,limit])
 }
 
-export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
+export async function supplyOrProject(db: Db, a: Actor, f: Fields, decode?:()=>Promise<Buffer>) {
   const cycle = await openForOrders(db, integer(f.cycle))
   const { member, owner } = await onDuty(db, a, true)
   const id = requestId(f), house = member.house, fief = field(f, 'fief', 160)
@@ -98,27 +99,47 @@ export async function supplyOrProject(db: Db, a: Actor, f: Fields) {
   }
   const block = await projectBlock(db, house, fief, cycle, task, building)
   requireThat(!block, 'projet', block)
-  let slot:number|null=null
-  if (task==='escadre' || task==='légion' && await cohortsEnabled(db,cycle)) {
+  const count=f.effectif===undefined?1:integer(f.effectif,3)
+  const create=f.formation==='creer'
+  const military=task==='escadre'||task==='légion'&&await cohortsEnabled(db,cycle)
+  requireThat(military||(!f.formation&&count===1),'projet','La personnalisation nécessite un recrutement militaire ouvert.')
+  let slot:number|null=null,target:string|null=null
+  if (military) {
     requireThat(await isLord(db,member),'mandat','Seul le titulaire de la Maison peut engager une cohorte ou une escadre.')
     const free=await recruitmentSlot(db,fief,cycle,task)
     requireThat(free,'créneau','Le plafond de recrutement de ce fief est atteint.')
+    const site=await recruitmentSite(db,house,cycle,fief,task)
+    target=site.target??null
+    requireThat(!site.existing||target&&site.size,'formation','Attendez la mise en service de la formation pour la renforcer.')
+    if(f.formation)requireThat(create?!target:f.formation==='renforcer'&&target&&target===f.cible,'formation','La situation a changé. Actualisez le recrutement avant de confirmer.')
+    requireThat(task!=='légion'||target||count===1,'formation','Une légion commence avec une seule cohorte.')
+    requireThat(count<=Math.min(site.remaining,free.free),'créneau','Cet effectif dépasse les places disponibles.')
     slot=free.slot
   } else requireThat(!await one(db,"SELECT 1 FROM eco_projects WHERE fief=$1 AND cycle=$2 AND recruit_slot IS NULL AND state IN ('préparé','exécuté')",[fief,cycle]),'créneau','Un projet occupe déjà ce créneau.')
-  await db.query('INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building,recruit_slot) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,cycle,house,fief,a.id,task,building,slot])
+  const units=[id]
+  for(let i=0;i<count;i++){
+    if(i){
+      units.push(randomUUID())
+      slot=(await recruitmentSlot(db,fief,cycle,task))!.slot
+    }
+    await db.query('INSERT INTO eco_projects(id,cycle,house,fief,actor,task,building,recruit_slot) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[units[i],cycle,house,fief,a.id,task,building,slot])
+  }
+  if(create)await saveRecruitment(db,f,house,member.id,a.id,id,task,decode)
+  if(military)await db.query('INSERT INTO war_recruitment_units(project,identity_project,target) SELECT unnest($1::uuid[]),$2,$3',[units,create?id:null,target])
 }
 export async function resolveProjects(db: Db, cycle: number) {
   const results = []
-  for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='préparé' ORDER BY created_at,id", [cycle])) {
+  for (const p of await rows(db, "SELECT p.*,u.target FROM eco_projects p LEFT JOIN war_recruitment_units u ON u.project=p.id WHERE p.cycle=$1 AND p.state='préparé' ORDER BY p.created_at,p.id", [cycle])) {
     let reason = await projectBlock(db, p.house, p.fief, cycle, p.task, p.building,p.id)
     if (!(await authority(db, { id: p.actor, elevated: false }, p.house)).manage) reason = 'Le mandat du porteur a pris fin.'
     if (p.recruit_slot && !await one(db,`SELECT 1 FROM pro_players m JOIN titles t ON t.person=m.id AND t.house=m.house
         WHERE m.account=$1 AND m.house=$2 AND t.ended_at IS NULL`,[p.actor,p.house])) reason='Le mandat de recrutement a pris fin.'
+    if(!reason&&p.recruit_slot)reason=await changedRecruitmentSite(db,p.id,p.house,cycle,p.fief,p.task)
     const registration=p.task==='établissement' ? await one(db,'SELECT owner FROM pro_facilities WHERE id=$1',[p.id]) : undefined
     const cost = projectCosts[p.task as keyof typeof projectCosts], owner = registration?.owner || houseAccount(p.house)
     if (!reason && (await available(db, owner, 'C') < cost.C || await available(db, owner, 'A', p.fief) < cost.A)) reason = 'Le financement disponible est insuffisant.'
     if (!reason) await post(db, {      
-id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'Réparation d’un ouvrage' : p.task === 'légion' ? 'Recrutement de légion' : 'Construction · '+p.building,
+id: 'ouvrage/' + p.id, cycle, kind: 'projet', label: p.task === 'réparer' ? 'Réparation d’un ouvrage' : p.task === 'légion' ? (p.target?'Recrutement de cohorte':'Levée de légion') : 'Construction · '+p.building,
       actor: p.actor, detail: { fief: p.fief, house: p.house, building: p.building, due: cycle + 1 }    
 }, [
       { asset: 'C', units: cost.C, from: owner, to: 'puits:ouvrage' },

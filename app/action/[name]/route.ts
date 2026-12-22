@@ -142,6 +142,14 @@ import { deathAction } from '../../../lib/aura-death'
 import { rpPlayerAction, rpReview } from '../../../lib/rp-events'
 import { rpGrantAction } from '../../../lib/rp-aura'
 
+async function militaryImage(form:FormData){
+  try { return await imageBytes(form.get('image'),1600) }
+  catch(error) {
+    if(error instanceof Refus) throw error
+    throw new Refus('image','Image illisible. Choisissez un JPEG, PNG ou WebP de 20 mégapixels maximum.')
+  }
+}
+
 async function imageBytes(file: FormDataEntryValue | null, edge = 850) {
   requireThat(
     file instanceof File && file.size > 0 && file.size <= 5_000_000,
@@ -458,13 +466,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'corsaires':
               await corsairAction(db,a,f); break
             case 'illustration-militaire':
-              await formationCommission(db,a,f,async()=>{
-                try { return await imageBytes(form.get('image'),1600) }
-                catch(error) {
-                  if(error instanceof Refus) throw error
-                  throw new Refus('image','Image illisible. Choisissez un JPEG, PNG ou WebP de 20 mégapixels maximum.')
-                }
-              })
+              await formationCommission(db,a,f,()=>militaryImage(form))
               break
             case 'régie-premium': await configurePremium(db,a,f); break
             case 'édition-612': await editorialSettings(db,a,f); break
@@ -557,7 +559,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
               msg='Le registre des actes a été mis à jour.'
               break
             case 'économie':
-              await supplyOrProject(db, a, f)
+              await supplyOrProject(db, a, f,()=>militaryImage(form))
               msg = f.operation === 'secours' ? 'Le secours a été versé au dépôt.' : f.operation === 'projet' ? 'Projet inscrit pour la clôture du cycle.' : 'Projet retiré.'
               break
             case 'convoi':

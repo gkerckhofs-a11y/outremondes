@@ -1,3 +1,4 @@
+import {appointRecruits} from './war-recruitment'
 import { operatingLoan } from './house-assistance'
 import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activeMember, available, economyTest, houseAccount, latestCycle, openForOrders } from './economy-ledger'
@@ -83,6 +84,7 @@ export async function staffWar(db: Db, a: Actor, f: Fields) {
       ON CONFLICT(cycle,house) DO UPDATE SET decision=excluded.decision,credits=excluded.credits,registrar=excluded.registrar,active=true,revision=war_warrants.revision+1
       WHERE NOT war_warrants.active OR (war_warrants.decision,war_warrants.credits) IS DISTINCT FROM (excluded.decision,excluded.credits)`,
       [n, f.house, field(f, 'source', 300), integer(f.credits, 0, 1000000), a.id])
+    if(f.operation==='mandat')await appointRecruits(db,n,f.house)
     const obsolete=await rows<{army:string}>(db,`SELECT o.army FROM war_orders o JOIN war_groups g ON g.id=o.army
       JOIN war_warrants w ON w.house=g.house AND w.cycle=o.cycle
       WHERE o.cycle=$1 AND g.house=$2 AND o.aura_cost IS NOT NULL AND (NOT w.active OR w.revision<>o.warrant_revision)`,[n,f.house])

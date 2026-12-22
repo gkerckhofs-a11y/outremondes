@@ -1,5 +1,6 @@
 import {openSupplies,freezeSupplies} from './supply-plans'
 import { settleOfficialDuties } from './official-duty'
+import {appointRecruits,commissionRecruits} from './war-recruitment'
 import { foundingExerciseModes, openFoundingForces, openFoundingResources } from './founding-training'
 import { expireAuraSales } from './aura-sales'
 import { collectSoufflePledges } from './souffle-treasuries'
@@ -55,14 +56,18 @@ async function openBooks(db: Db, n: number) {
     FROM houses WHERE state IN ('reconnu','historique')`, [n])
   await foundingExerciseModes(db,n)
   const effects = []
+  const created:string[]=[]
   for (const p of await rows(db, "SELECT * FROM eco_projects WHERE cycle=$1 AND state='exécuté' ORDER BY id", [n - 1])) {
     if (p.task === 'établissement') await db.query("UPDATE pro_facilities SET state='actif',active_from=$2 WHERE id=$1 AND state='construit'",[p.id,n])
-    else if (p.task === 'escadre') await launchSquadron(db,n,p.house,p.fief,p.id)
-    else if (p.task === 'légion') await registerLegion(db,n,p.house,p.fief,'projet-'+p.id)
+    else if (p.task === 'escadre'||p.task === 'légion') {
+      const group=p.task==='escadre'?await launchSquadron(db,n,p.house,p.fief,p.id):await registerLegion(db,n,p.house,p.fief,'projet-'+p.id)
+      if(group)created.push(group)
+    }
     else if (p.task === 'réparer') await db.query('UPDATE eco_buildings SET damaged=false WHERE fief=$1 AND kind=$2', [p.fief, p.building])
     else await db.query('INSERT INTO eco_buildings(fief,kind,active_from,source) VALUES($1,$2,$3,$4)', [p.fief, p.building, n, p.id])
     effects.push({ projet: p.id, ouvrage: p.building })
   }
+  await commissionRecruits(db,n,created)
   const fiscal = modules.some(m => m.module === 'fiscalité') ? await applicablePolicies(db,n) : new Map()
   const fiscalOn=modules.some(m=>m.module==='fiscalité')
   const common=fiscalOn?await imperialPolicy(db,n):undefined
@@ -107,6 +112,7 @@ async function openBooks(db: Db, n: number) {
   }
   const armées = await openWar(db,n)
   const forcesFondatrices=await openFoundingForces(db,n)
+  await appointRecruits(db,n)
   const individus = modules.length || expiredLetters || expiredTrades || civilArrivals
     ? {
       modules, lettresÉchues: expiredLetters, ...(tributes.length && {tributs:tributes}),

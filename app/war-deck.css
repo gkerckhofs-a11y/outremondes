@@ -621,3 +621,23 @@
 .war-office :is(.form,.article,fieldset,.form label){min-width:0}
 .war-office :is(.article,.record)[id]{scroll-margin-top:5rem}
 .war-office img{max-width:100%}
+
+.war-office .recruit-art {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
+  padding:.65rem;gap:.65rem;border:1px solid #bca880;border-radius:.4rem;
+}
+.recruit-art label {
+  background:#fffbf3;border:1px solid #bca880;border-radius:.3rem;overflow:hidden;
+  cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:0;
+}
+.recruit-art label:has(:checked){outline:2px solid #815e27;background:#f1dfb8}
+.recruit-art label img{display:block;width:100%;aspect-ratio:2.55;object-fit:cover}
+.recruit-art img[data-scene=flotte]{object-position:top}
+.recruit-art img[data-scene=legion]{object-position:bottom}
+.recruit-art span{display:flex;align-items:center;gap:.45rem;padding:.5rem;font-size:.92rem}
+.recruit-art input[type=radio]{width:1.05rem;height:1.05rem;min-height:0;accent-color:#273d54}
+.recruit-preview{width:min(100%,32rem);max-height:17rem;object-fit:contain}
+.recruit-bill{display:grid;gap:.35rem;background:#1a3148;color:#fff4db;border-left:4px solid #c59c5b;padding:1rem}
+.recruit-bill strong{color:#ffdc99}
+.war-office .recruit-price{display:inline-block;margin-left:.7rem;font-size:.88rem;color:#f8e9ca;font-weight:400}
+.war-office [id^="recrutement-"]:target{outline:2px solid #deb577;outline-offset:3px;scroll-margin-top:6rem}

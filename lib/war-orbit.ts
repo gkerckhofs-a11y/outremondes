@@ -70,6 +70,7 @@ export async function launchSquadron(db:Db,n:number,house:string,depot:string,pr
   requireThat(units!.n<3,'station','Flottille complète.')
   await db.query('INSERT INTO war_units(id,army,born,source) VALUES($1,$2,$3,$1)',[source,id,n])
   await db.query('INSERT INTO war_orbit_control VALUES($1,$2) ON CONFLICT DO NOTHING',[orbit,house])
+  if(!present)return id
 }
 
 export async function navalAction(db:Db,a:Actor,f:Fields) {
