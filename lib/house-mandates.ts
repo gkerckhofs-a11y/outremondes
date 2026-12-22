@@ -32,3 +32,33 @@ export const effectiveMandatesSql = `(
     AND (inherited.role<>'casting-maison' OR adm.scope IN ('${foundingHouses.join("','")}'))
     AND EXISTS(${activeHouseMemberSql.replace('$1','adm.account').replace('$2','adm.scope')})
 )`
+
+export type LocalMandate = typeof localMandates[number]
+export const localFunctions = {
+  recruter: {title:'Recruteur', task:'Traiter les candidatures et inviter des joueurs.'},
+  héraut: {title:'Héraut', task:'Tenir les registres de noblesse et de lignage.'},
+  conseiller: {title:'Conseiller', task:'Convoquer le Conseil, délivrer des lettres de créance et consulter les comptes.'},
+  hommage: {title:'Mandataire des hommages', task:'Instruire les hommages et proposer des serments.'},
+  intendance: {title:'Intendant', task:'Gérer le trésor et les ressources. Vendre exige aussi Négoce.'},
+} satisfies Record<LocalMandate,{title:string;task:string}>
+
+// Regroupements de présentation uniquement. Chaque pouvoir reste indépendant.
+export const mandateGroups = [
+  {title:'Accueil et lignage', roles:['recruter','héraut']},
+  {title:'Conseil et hommages', roles:['conseiller','hommage']},
+  {title:'Finances', roles:['intendance']},
+] as const satisfies readonly {title:string;roles:readonly LocalMandate[]}[]
+
+export const isLocalMandate = (role:string):role is LocalMandate =>
+  localMandates.some(id=>id===role)
+
+export function mandateTitle(role:string) {
+  if(isLocalMandate(role))return localFunctions[role].title
+  switch(role){
+    case houseAdministrationMandate:return 'Administration de la Maison'
+    case houseCastingMandate:return 'Casting de la Maison'
+    case 'fiscalité':return 'Mandat fiscal'
+    case 'lettre-de-course':return 'Signature des lettres de course'
+    default:return role
+  }
+}

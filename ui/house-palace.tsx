@@ -1,3 +1,4 @@
+import {localMandates,mandateTitle} from '../lib/house-mandates'
 import {cabinetScope} from '../lib/argentier'
 import { BudgetPlanDetails, HouseActs } from './house-acts'
 import { approvedHouseBudgets } from '../lib/house-acts'
@@ -40,12 +41,12 @@ export async function Companions({a,h,context='compagnons'}:{a:Actor;h:R;context
   const modern=await launchEnabled(pool())
   const members=await rows(pool(),`SELECT p.id,p.account,p.sheet->>'nom' nom,p.profession,p.published,public_rp_identity(p.sheet)->>'formeAdresse' address,CASE WHEN $2 THEN r.rank END rank,
     CASE WHEN p.published THEN p.sheet->>'portrait' END portrait,t.person IS NOT NULL lord,
-    ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=p.house AND m.role IN ('hommage','conseiller','recruter','intendance') ORDER BY role) roles
+    ARRAY(SELECT m.role FROM mandates m WHERE m.account=p.account AND m.scope=p.house AND m.role=ANY($3::text[]) ORDER BY role) roles
     FROM people p JOIN seats s ON s.account=p.account AND s.house=p.house AND s.state='actif'
-    LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL LEFT JOIN house_ranks_v54 r ON r.id=p.house WHERE p.house=$1 AND p.state='actif' ORDER BY nom,p.id`,[h.id,modern])
+    LEFT JOIN titles t ON t.person=p.id AND t.house=p.house AND t.ended_at IS NULL LEFT JOIN house_ranks_v54 r ON r.id=p.house WHERE p.house=$1 AND p.state='actif' ORDER BY nom,p.id`,[h.id,modern,localMandates])
   return <Panel title={context==='conseil'?'Membres du Conseil':'Membres de la Maison'}><ul className="palace-members">{members.map(m=><li key={m.id}>
     <Portrait id={m.portrait} name={m.nom}/><div><strong>{m.published && h.listed?<a href={'/personnages/'+m.id+'?palais='+context}>{m.nom}</a>:m.nom}</strong>
-    <span>{[m.lord?rankLabel(m.rank||(h.state==='historique'?'DUC':'LORD'),m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,...m.roles].filter(Boolean).join(' · ')}</span>
+    <span>{[m.lord?rankLabel(m.rank||(h.state==='historique'?'DUC':'LORD'),m.address):'',catalogue.jobs.find(j=>j.id===m.profession)?.name,...m.roles.map(mandateTitle)].filter(Boolean).join(' · ')}</span>
     {m.account!==a.id && <a href={'/jeu/correspondances?onglet=rediger&destinataire='+m.account}>Écrire une missive</a>}</div></li>)}</ul>{!members.length && <Empty>Aucun membre actif.</Empty>}</Panel>
 }
 async function Treasury({a,h,q}:{a:Actor;h:R;q:Search}) {

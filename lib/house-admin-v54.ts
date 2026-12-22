@@ -1,9 +1,10 @@
+import {activeHouseMemberSql, isLocalMandate, mandateTitle} from './house-mandates'
 import {boardAction} from './house-board'
 import {sheetStatus,reminderTitle} from './activation'
 import { reservedHonour } from './honours-rules'
 import { setOpening } from './prelaunch'
 import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
-import { configureLaunch, foundingHouse, houseAdministrator, houseLeader, launchEnabled, localMandates, refreshFeudalRanks, renounceVassalage } from './feudal-v54'
+import { configureLaunch, foundingHouse, houseAdministrator, houseLeader, launchEnabled, refreshFeudalRanks, renounceVassalage } from './feudal-v54'
 import { assignCanonicalPlayer } from './dynasty-assignment'
 
 export async function assignFoundingDuke(db:Db,a:Actor,f:Fields) {
@@ -59,16 +60,31 @@ export async function houseAdminAction(db:Db,a:Actor,f:Fields) {
   }
   if(f.operation==='mandat') {
     requireThat(p.state==='actif'&&p.seat_state==='actif','personnage','Le mandat demande un membre actif.')
-    const role=field(f,'role',40), mode=field(f,'choix',20)
-    requireThat((localMandates as readonly string[]).includes(role)&&['accorder','retirer'].includes(mode),'mandat','Mandat interne inconnu.')
-    requireThat(leader || role!=='hommage','mandat','Le titulaire décide des mandats d’hommage.')
-    if(mode==='accorder') await db.query('INSERT INTO mandates(account,role,scope) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[target,role,home])
-    else {
-      requireThat(!p.leader,'titre','Les droits du seigneur ne peuvent pas être retirés par ce formulaire.')
-      await db.query('DELETE FROM mandates WHERE account=$1 AND role=$2 AND scope=$3',[target,role,home])
+    const mode=field(f,'choix',20)
+    // Les formulaires déjà ouverts transmettent encore un seul champ « role ».
+    const keys=Object.keys(f).filter(key=>key.startsWith('mandat-'))
+    requireThat(!keys.length || !('role' in f),'mandat','Deux formats de mandat ont été mélangés.')
+    const roles=keys.length ? keys.map(key=>key.slice(7)) : [f.role]
+    requireThat(keys.every(key=>f[key]==='oui') && roles.every(isLocalMandate) &&
+      ['accorder','retirer'].includes(mode),'mandat','Cochez au moins un mandat interne valide.')
+    requireThat(leader || !roles.includes('hommage'),'mandat','Le titulaire décide des mandats d’hommage.')
+    if(mode==='accorder'){
+      requireThat(await one(db,activeHouseMemberSql,[target,home]),'personnage','Le mandat demande un membre actif et vérifié.')
+      requireThat(!await houseAdministrator(db,{id:target,elevated:false},home),'mandat','L’administration de la Maison inclut déjà ces droits.')
+    }else requireThat(!p.leader,'titre','Les droits du seigneur ne peuvent pas être retirés par ce formulaire.')
+
+    const result=await db.query<{role:string}>(mode==='accorder'
+      ? 'INSERT INTO mandates(account,role,scope) SELECT $1,r,$3 FROM unnest($2::text[]) r ON CONFLICT DO NOTHING RETURNING role'
+      : 'DELETE FROM mandates WHERE account=$1 AND role=ANY($2::text[]) AND scope=$3 RETURNING role',
+      [target,roles,home])
+    const changed=result.rows.map(row=>row.role).sort()
+    for(const role of changed)await audit(db,a.id,'v54.mandat',home,target+' · '+role+' · '+mode)
+    if(changed.length){
+      const what=changed.map(mandateTitle).join(', ')
+      const inherited=mode==='retirer' && await houseAdministrator(db,{id:target,elevated:false},home)
+      await notify(db,target,'Votre Maison '+(mode==='accorder'?'vous confie':'retire')+' les fonctions suivantes — '+what+'.'+
+        (inherited?' Vos droits d’administration restent actifs.':''))
     }
-    await audit(db,a.id,'v54.mandat',home,target+' · '+role+' · '+mode)
-    await notify(db,target,'Votre mandat '+role+' a été '+(mode==='accorder'?'accordé':'retiré')+' par votre Maison.')
     return
   }
   if(f.operation==='honneur') {
