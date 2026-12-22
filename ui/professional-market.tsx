@@ -76,7 +76,7 @@ export async function ProfessionalOrders({ p, cycle, paPrices }: Desk) {
     ? (await listPossessions(db, p.id)).filter(item => item.canTransfer && item.available > 0)
       .map(item => [item.id, `${item.name} · ${item.available} disponible${item.available === 1 ? '' : 's'}`])
     : []
-  return <Panel title="Mes commandes">{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
+  return <Panel title="Mes commandes" id="mes-commandes">{!list.length && <Empty>Les services que vous commandez ou que l’on vous confie apparaissent ici. <a href={at('annuaire')}>Ouvrir l’annuaire</a></Empty>}
     {list.map(c => {
       const provider = c.provider === p.id, can = cycle?.trading && c.cycle === cycle.number, params = { cycle: c.cycle }
       return <article id={'commande-'+c.id} className="article" key={c.id}><small>Cycle {c.cycle} · {skillName(c.skill)}</small><h3>{c.terms}</h3>

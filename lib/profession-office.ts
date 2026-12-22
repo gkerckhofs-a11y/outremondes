@@ -1,6 +1,6 @@
 import {firstSteps} from './office-guides'
 import { catalogue, skills } from './catalogue'
-import { careerActions, houseCareerActions, professionHref, type CareerAction, type CareerFacts } from './career-actions'
+import { careerActions, houseCareerActions, careerTargets, professionHref, type CareerAction, type CareerFacts } from './career-actions'
 import { characterHref } from './character-routes'
 
 type OfficePlan={title:string;mission:string;priorities:readonly string[];limit:string;service:string;encounters?:boolean;nexus?:boolean}
@@ -40,13 +40,13 @@ export function professionOffice(f:CareerFacts){
   primary.push({id:'service-metier',title:'Proposer mes services',href:professionHref('annuaire')+'&type=service&competence='+encodeURIComponent(plan.service)+'#mes-services',reason:skills.get(plan.service)?.name??plan.service,detail:'Publier ou retrouver votre offre dans l’annuaire et convenir des prestations. Les commandes et attestations restent distinctes.',mode:'action'})
  }
  if(f.pilot){
-  primary.push({id:'preuves-metier',title:'Consigner mes réalisations',href:professionHref('parcours'),reason:'Compétences acquises',detail:'Déposer vos preuves et retrouver votre formation. Une attestation indépendante est nécessaire pour la reconnaissance.',mode:'conditions'})
+  primary.push({id:'preuves-metier',title:'Consigner mes réalisations',href:careerTargets.evidence,reason:'Compétences acquises',detail:'Déposer vos preuves et retrouver votre formation. Une attestation indépendante est nécessaire pour la reconnaissance.',mode:'conditions'})
   if(plan.encounters)primary.push({id:'rencontres-metier',title:'Mes rencontres et missions',href:'/jeu/rencontres',reason:'Dossiers accessibles',detail:'Retrouver les cartons et missions, sous réserve des invitations et consentements.',mode:'consultation'})
   if(f.voyages&&(f.profession==='NAVIGATEUR_PASSEUR'||f.profession==='EXPLORATEUR'))primary.push({id:'voyage-metier',title:'Préparer un voyage',href:'/jeu/voyages',reason:'Voyages civils ouverts',detail:'Consulter les trajets, leurs coûts et la position de votre personnage.',mode:'conditions'})
  }
  if(plan.nexus)primary.push({id:'nexus-metier',title:'Mon Nexus',href:characterHref('nexus'),reason:'Dossier personnel',detail:'Retrouver vos interventions ou missions accessibles. Les services dépendent des compétences et du consentement.',mode:'consultation'})
  if(f.pilot&&(plan.priorities.includes('commandes-metier')||primary.length<3))
-   primary.push({id:'commandes-metier',title:'Mes commandes',href:professionHref('commandes'),reason:'Dossiers personnels',detail:'Suivre vos commandes, les livraisons attendues et les remises.',mode:'action'})
+   primary.push({id:'commandes-metier',title:'Mes commandes',href:careerTargets.orders,reason:'Dossiers personnels',detail:'Suivre vos commandes, les livraisons attendues et les remises.',mode:'action'})
  const specialist=primary.find(a=>a.id===firstSteps[f.profession as keyof typeof firstSteps]?.[0])
  const start=specialist??primary.find(a=>a.id==='service-metier')
  // L’ordre du métier ne peut promouvoir que des dossiers déjà accessibles.

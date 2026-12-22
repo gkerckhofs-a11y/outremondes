@@ -61,3 +61,19 @@
 .office-agenda [data-status="Alerte"]{color:#982f23}
 .office-agenda [data-status="À traiter"],.office-agenda>div>b{color:#794914}
 .office-agenda summary{padding:.65rem 0;min-height:44px;cursor:pointer}
+
+.office-index{display:flex;flex-wrap:wrap;background:#21394e;border:1px solid #cdb58e;border-top:0}
+.office-index a{display:flex;align-items:center;justify-content:center;flex:1 1 auto;padding:.45rem .35rem;min-height:44px;font-size:.95rem;font-weight:600;text-decoration:none;color:#fff4db}
+.office-index a:is(:hover,:focus-visible){background:#35556b;color:white;text-decoration:underline}
+.office-index a:focus-visible{outline:2px solid #efcf91;outline-offset:-4px}
+.office-section{scroll-margin-top:6rem;overflow-wrap:anywhere}
+.office-section:target{border-color:#9c7435}
+.office-section-title{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}
+.office-section-title h2{margin:0;min-width:0;text-wrap:balance}
+.office-section-title a,.office-services a{display:inline-flex;align-items:center;min-height:44px}
+.office-section-title a{gap:.3rem;flex:none;color:#29455d;font-size:.95rem;font-weight:600}
+.office-section-title span{color:#795421}
+@media(max-width:480px){
+  .office-index a{font-size:.875rem;padding-inline:.18rem}
+  .office-section-title h2{font-size:1.55rem}
+}

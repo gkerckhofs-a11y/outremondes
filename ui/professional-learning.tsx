@@ -42,7 +42,7 @@ export async function ProfessionalLearning({ p, cycle, a }: Desk) {
     {marks.length > 0 && <details className="record"><summary>Registre de mes marques</summary><ul>{marks.map(m => <li key={m.cycle}>Cycle {m.cycle} · {m.spent ? 'consommée en formation' : 'disponible'}</li>)}</ul></details>}
   </Panel>
     <FencingDesk a={a}/>
-    <Panel title="Mes formations">{!lessons.length && <Empty><a href={at('annuaire') + '&type=formation'}>Trouver un maître volontaire</a></Empty>}
+    <Panel title="Mes formations" id="mes-formations">{!lessons.length && <Empty><a href={at('annuaire') + '&type=formation'}>Trouver un maître volontaire</a></Empty>}
       {lessons.map(l => {
         const t = l.teacher === p.id; return <article className="article" key={l.id}><h3>{skillName(l.skill)}</h3>
           <p>{l.pupil} auprès de {l.mentor} · {l.format} · {l.state}</p><p>{l.subject}</p>{l.proof && <p>Attestation · {l.proof}</p>}
@@ -53,7 +53,7 @@ export async function ProfessionalLearning({ p, cycle, a }: Desk) {
           {!['acquise', 'annulée'].includes(l.state) && <details className="record"><summary>Retrait</summary><Act op="annuler-formation" view="parcours" row={l} label="Annuler cette formation" /></details>}
         </article>
       })}</Panel>
-    <Panel title="Mes réalisations">{proofs.map(e => <details className="record" key={e.id}><summary>{e.title} · {e.state}</summary><p>Cycle {e.cycle} · {skillName(e.skill)}</p><p>{e.proof}</p>{e.reason && <p>{e.reason}</p>}
+    <Panel title="Mes réalisations" id="mes-realisations">{proofs.map(e => <details className="record" key={e.id}><summary>{e.title} · {e.state}</summary><p>Cycle {e.cycle} · {skillName(e.skill)}</p><p>{e.proof}</p>{e.reason && <p>{e.reason}</p>}
       {e.state === 'refusée' && !e.appeal && <Act op="recours" view="parcours" row={e} label="Demander un nouvel examen"><Note name="motif" label="Motif du recours" /></Act>}</details>)}
       {cycles.length > 0 && <details className="record"><summary>Déposer une pièce à examiner</summary><Act op="déposer-preuve" view="parcours" label="Soumettre ma réalisation">
         <Select name="cycle" label="Cycle de la réalisation" items={cycles.map(c => String(c.number))} empty={null} value={String(cycle?.number || cycles[0].number)} />

@@ -24,7 +24,7 @@ import { EvidenceReview, ProfessionalLearning } from './professional-learning'
 import { ArtsDesk, ExplorationDesk, GuildDesk } from './professional-societies'
 import { lineageOfficePath, lineagePractitioner, lineageRecipe, workshopPath } from '../lib/lineage-workshop'
 import { ActivityBalance } from './individual-treasury'
-import { careerHome, careerCurrent } from '../lib/career-actions'
+import { careerHome } from '../lib/career-actions'
 
 const professionalAreas = { annuaire: 'Annuaire', commandes: 'Mes commandes', parcours: 'Apprentissage', guildes: 'Mes guildes', arts: 'Jardins des Arts', sciences: 'Établissements et sciences', expeditions: 'Expéditions', chapitres: 'Ordres de chevalerie', salons: 'Salons et lectures', plis: 'Mes plis' }
 export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
@@ -49,10 +49,9 @@ export async function ProfessionalDesk({ a, q }: { a: Actor; q: Search }) {
   const desk = { p, a, cycle, paPrices }
   const inCharacter = q.origine === 'personnage'
   const showPoints = !inCharacter || !await auraEnabled(db)
-  const personalView=careerCurrent('/jeu/professions',view)
   return <Page title={title} kicker={p.name+(view==='expeditions'?' · Atlas impérial':' · Carrière')} room={view === 'arts' ? rooms.saison : view === 'expeditions' ? rooms.atlas : rooms.guildes}>
     {p.profession==='MEDECIN'&&<nav className="actions"><a href="/jeu/sante">Mon cabinet médical</a><a href="/bibliotheque/medecine#officine">Collège impérial de médecine · Pharmacopée</a></nav>}
-    {view==='expeditions'?<nav className="subnav" aria-label="Expéditions"><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions" aria-current="page">Bureau des Explorateurs</a><a href="/jeu/secrets?vue=expeditions">Demandes de missions</a></nav>:<p className="actions">{personalView==='bureau'&&<a href={careerHome}>← Retour à mon bureau de métier</a>}<a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>}
+    {view==='expeditions'?<nav className="subnav" aria-label="Expéditions"><a href={careerHome}>← Mon bureau</a><a href="/jeu/exploration">Exploration planétaire</a><a href="/jeu/professions?vue=expeditions" aria-current="page">Bureau des Explorateurs</a><a href="/jeu/secrets?vue=expeditions">Demandes de missions</a></nav>:<p className="actions"><a href="/jeu/comptoirs">Comptoirs de marchandises</a><a href="/regles/regles-iii">Livre des Métiers</a>{lineagePractitioner(p) && <a href={workshopPath}>Atelier des lignages</a>}</p>}
     <div className="pro-cycle"><strong>{cycle ? 'Cycle ' + cycle.number + ' · ' + cycle.state : 'Avant le premier cycle'}</strong>
       {points && showPoints ? <ActivityBalance points={points} /> : showPoints ? <span>{slot ? 'Action personnelle ' + slot.state + ' · ' + slot.kind : cycle?.trading ? 'Votre action personnelle est disponible.' : 'Les actions de cycle sont closes.'}</span> : <span>Le registre de l’Aura est ouvert.</span>}
       {cycle?.trading && <small>Clôture le {new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Brussels' }).format(cycle.ends)} (Bruxelles)</small>}</div>

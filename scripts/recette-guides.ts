@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
+import {careerTargets,professionHref} from '../lib/career-actions'
 import {catalogue} from '../lib/catalogue'
 import {openSession} from '../lib/auth'
 import {chromium,expect} from '@playwright/test'
@@ -48,6 +49,11 @@ try{
  const guide=summary.locator('..')
  const pictures=new Map<string,string>()
  const inspect=async(job:string,independent=false)=>{
+   const menu=page.getByRole('navigation',{name:'Dans cette rubrique du personnage'})
+   await expect(menu.locator('a')).toHaveCount(independent?3:5)
+   await expect(menu.locator('a[href*="vue=parcours"],a[href*="vue=guildes"]')).toHaveCount(independent?0:2)
+   const index=page.locator('.office-index a')
+   await expect(index).toHaveCount(independent?0:4)
    const agenda=page.locator('.office-agenda')
    await expect(agenda).toBeVisible()
    await expect(agenda.locator('a[href*="#registre-"]')).toHaveCount(independent?0:4)
@@ -99,6 +105,19 @@ try{
      expect(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
      if(process.env.OFFICE_SCREEN)await page.screenshot({path:join(process.env.OFFICE_SCREEN,job+(independent?'-libre':'')+width+'.png')})
      if(process.env.OFFICE_SCREEN&&job==='INTENDANT'&&!independent)await agenda.screenshot({path:join(process.env.OFFICE_SCREEN,'suivi'+width+'.png')})
+     for(const jump of await index.all()){
+       const id=(await jump.getAttribute('href'))!
+       const section=page.locator(id)
+       await expect(section).toHaveCount(1)
+       expect(await jump.evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+       if(job==='INTENDANT'){
+         await jump.focus()
+         await page.keyboard.press('Enter')
+         await expect(section).toBeFocused()
+         await section.locator('.office-section-title a').click()
+         await expect(page.locator('#bureau-metier')).toBeFocused()
+       }
+     }
    }
    if(!independent){
      await agenda.locator('summary').click()
@@ -133,6 +152,23 @@ try{
    }
    console.log(job.id,'OK')
  }
+ const checkTools=async(hrefs:string[])=>{
+   for(const href of hrefs){
+     await page.goto(base+href)
+     const hash=new URL(href,base).hash
+     if(hash){
+       const target=page.locator(hash)
+       await expect(target).toBeVisible()
+       await expect(target).toBeInViewport()
+     }
+     const back=page.getByRole('link',{name:/^(← )?Mon bureau$/})
+     await expect(back).toHaveCount(1)
+     await back.click()
+     await expect(page.locator('#bureau-metier')).toBeVisible()
+   }
+ }
+ await page.setViewportSize({width:360,height:844})
+ await checkTools([...Object.values(careerTargets),professionHref('expeditions'),professionHref('arts')])
  await db.query('DELETE FROM seats WHERE account=$1',[member.id])
  await db.query('UPDATE people SET house=NULL WHERE id=$1',[member.person])
  await page.setViewportSize({width:360,height:844})
@@ -144,6 +180,7 @@ try{
    await expect(guide.locator('a[href*="vue=parcours"]')).toHaveCount(0)
    await expect(guide.locator('ol > li')).toHaveCount(3)
  }
+ await checkTools([careerTargets.services,careerTargets.orders])
  console.log('Sans Maison OK')
 }finally{
   await browser?.close()

@@ -3,7 +3,7 @@ import {economyTest,latestCycle} from './economy-ledger'
 import {orderReminders,responsibilities} from './nexus-alerts'
 import {researchAffairs} from './nexus-return'
 import {personalLetters} from './professional-secrets'
-import {professionHref,type CareerFacts} from './career-actions'
+import {careerTargets, professionHref,type CareerFacts} from './career-actions'
 import {professionOffice} from './profession-office'
 import {skillName} from './professional'
 import {healthDesk} from './fictional-health'
@@ -64,7 +64,7 @@ export async function officeAgenda(db:Db,a:Actor,facts:CareerFacts|null){
   }
   for(const l of await rows(db,`SELECT id,skill,state FROM pro_lessons WHERE
     (teacher=$1 AND state IN ('demandée','acceptée')) OR (student=$1 AND state='attestée')`,[p.id]))
-    add('cours-'+l.id,(l.state==='demandée'?'Examiner la demande':l.state==='acceptée'?'Attester la formation':'Confirmer la formation')+' · '+skillName(l.skill),professionHref('parcours'))
+    add('cours-'+l.id,(l.state==='demandée'?'Examiner la demande':l.state==='acceptée'?'Attester la formation':'Confirmer la formation')+' · '+skillName(l.skill),careerTargets.lessons)
 
   if(office?.encounters||link('diplomatie')||link('conseil')){
     const day=await dailyAgenda(db,a.id,p.house,true)

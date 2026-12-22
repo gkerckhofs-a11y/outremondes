@@ -71,7 +71,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       if(compact&&navigationPath==='/jeu/sante')children.push(item('sante','Santé','/jeu/sante?origine=personnage'))
       selected=privateResearch?'recherches':navigationPath==='/jeu/sante'?'sante':'nexus'
     } else if(tab==='carriere') {
-      children=pilot?[...careerServices]:[careerServices[0]]
+      children=pilot?careerServices.filter(s=>member.house||!['parcours','guildes'].includes(s.id)):[careerServices[0]]
       selected=careerCurrent(navigationPath,navigationView)
     } else if(tab==='patrimoine') {
       children=[item('synthese','Synthèse',characterHref('patrimoine'))]
@@ -98,7 +98,7 @@ export async function PersonalHeader({ a, p, tab, compact = false, archived = fa
       {!archived && <div className="personal-indicators">
         {aura && <a href={characterHref('nexus')}><strong>{aura.available}</strong> Aura disponible</a>}
         {credits !== null && <a href={characterHref('patrimoine')}><strong>{credits}</strong> {credits === 1 ? 'crédit personnel' : 'crédits personnels'}</a>}
-        <a href={characterHref('carriere')}><strong>{p.skills.length}</strong> {p.skills.length===1 ? 'compétence' : 'compétences'}</a>
+        <a href={characterHref('carriere')+(member&&job?'#competences-metier':'')}><strong>{p.skills.length}</strong> {p.skills.length===1 ? 'compétence' : 'compétences'}</a>
       </div>}
       {!compact && !archived && <div className="personal-shortcuts">
         {p.state === 'actif' && pilot && comptoirEnabled() && <a href={comptoirPath}>Boutiques de l’Imperium</a>}

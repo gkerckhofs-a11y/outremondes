@@ -5,6 +5,12 @@ import { canPrepareHouseAct } from './house-act-rules'
 import { ceremonialsPath, canPrepareCeremony } from './ceremonial-rules'
 
 export const professionHref = (view: string) => '/jeu/professions?vue='+view+'&origine=personnage'
+export const careerTargets={
+  services:professionHref('annuaire')+'#mes-services',
+  orders:professionHref('commandes')+'#mes-commandes',
+  lessons:professionHref('parcours')+'#mes-formations',
+  evidence:professionHref('parcours')+'#mes-realisations',
+}
 export const careerHome = characterHref('carriere')
 export const careerServices = [
   item('bureau','Mon bureau',careerHome),

@@ -1,3 +1,4 @@
+import {officeDestination,remainingServices} from '../lib/office-navigation'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { catalogue } from '../lib/catalogue'
@@ -162,4 +163,22 @@ test('Bureaux · Bourse, traversées, missions et panne de module',()=>{
  assert.ok(quick('LEGIONNAIRE').includes('guerre'))
  assert.equal(quick('MEDECIN',{health:false})[0],'service-metier')
  assert.ok(!quick('MEDECIN',{pilot:false}).includes('service-metier'))
+})
+
+test('Navigation des bureaux : conserver les cibles précises et retirer les services déjà affichés',()=>{
+  assert.equal(officeDestination('/jeu/voyages?origine=personnage'),'/jeu/voyages')
+  assert.notEqual(officeDestination('/jeu/voyages?vue=passeurs'),'/jeu/voyages')
+  assert.notEqual(officeDestination('/jeu/professions?vue=parcours#ballet-des-lames'),'/jeu/professions?vue=parcours')
+  assert.deepEqual(remainingServices(facts({pilot:false}),[]),[])
+  for(const job of catalogue.jobs)for(const complement of job.options){
+    const f=facts({profession:job.id,skills:[...job.initial,complement]})
+    const shown=[...professionOffice(f)!.primary,...careerActions(f),...houseCareerActions(f)]
+    const seen=new Set([...shown,...careerServices].map(a=>officeDestination(a.href)))
+    for(const s of remainingServices(f,shown)){
+      const key=officeDestination(s.href)
+      assert.ok(!seen.has(key),job.id+' '+key)
+      seen.add(key)
+    }
+    for(const s of remainingServices(f,[]))assert.ok(seen.has(officeDestination(s.href)),job.id)
+  }
 })

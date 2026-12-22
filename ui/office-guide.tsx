@@ -1,7 +1,7 @@
 import { firstSteps } from '../lib/office-guides'
 import { professionOffices } from '../lib/profession-office'
 import { entryUrl } from '../lib/profession-guide'
-import { professionHref, type CareerAction } from '../lib/career-actions'
+import { careerTargets, type CareerAction } from '../lib/career-actions'
 import examples from '../data/jeu-metiers.json'
 import { RememberedGuide } from './remembered-guide'
 
@@ -29,8 +29,8 @@ export function OfficeGuide({account,job,actions,specialist:action,shortcuts}:{a
       <h3>Vos premiers pas sans Maison</h3>
       <ol>
         <li><a href="/jeu/politique?vue=sans-maison">Trouvez un partenaire au salon</a> et présentez votre savoir-faire.</li>
-        <li><a href={professionHref('annuaire')}>Proposez vos services</a> en précisant le résultat et les conditions.</li>
-        <li><a href={professionHref('commandes')}>Suivez vos commandes</a> et convenez de la remise du travail.</li>
+        <li><a href={careerTargets.services}>Proposez vos services</a> en précisant le résultat et les conditions.</li>
+        <li><a href={careerTargets.orders}>Suivez vos commandes</a> et convenez de la remise du travail.</li>
       </ol>
       <p>Les mandats de Maison et le parcours de formation des Comptoirs demandent une affiliation. Voici une idée de mission à préparer avec vos partenaires.</p>
       <p>{steps.join(' ')}</p>
