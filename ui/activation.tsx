@@ -4,7 +4,7 @@ import {one,pool,type Actor} from '../lib/db'
 import {LinkBtn,Panel} from './shared'
 export async function ActivationCard({a,guide=false}:{a:Actor;guide?:boolean}){
   const db=pool()
-  const p=await one(db,`SELECT p.state,p.sheet,h.name FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
+  const p=await one(db,`SELECT p.state,p.sheet,h.name,h.state house_state FROM seats s JOIN people p ON p.account=s.account AND p.house=s.house
     JOIN houses h ON h.id=s.house WHERE s.account=$1 AND s.state='préparatoire' AND p.state<>'actif'`,[a.id])
   if(!p)return null
   const status=sheetStatus({state:p.state,sheet:p.sheet},await launchEnabled(db))
@@ -15,17 +15,17 @@ export async function ActivationCard({a,guide=false}:{a:Actor;guide?:boolean}){
       <li>✓ Compte créé</li><li>✓ Maison rejointe</li>
       <li>{p.state==='approuvé'?'✓':'○'} Fiche de personnage validée</li>
     </ul>
-    {status.remind?<><p>Votre place est réservée. Validez votre fiche pour accéder aux affaires de la Maison et recevoir un mandat dès l’activation.</p>
+    {status.remind?<><p>{['historique','reconnu'].includes(p.house_state)?'Vous pouvez rejoindre les échanges de votre Maison dès maintenant.':'Votre place dans le projet est réservée.'} Validez votre fiche pour accéder aux actions spécialisées et recevoir un mandat.</p>
       <LinkBtn href={editableSheet(p.state)?finalPath(p.sheet):'/personnage'}>Terminer la création de mon personnage</LinkBtn></>:
       <><p>{status.hint}</p><a href="/personnage">Consulter ma fiche</a></>}
-    {!guide&&<p><a href="/jeu?vue=guide">Que puis-je faire ?</a></p>}
+    {['historique','reconnu'].includes(p.house_state)&&<p><a href="/jeu/ma-maison">Accéder à ma Maison</a></p>}{!guide&&<p><a href="/jeu?vue=guide">Que puis-je faire ?</a></p>}
   </section>
 }
 
 export function FinishSheet({sheet,house,modern,recognized,step}:{sheet:Record<string,string>;house?:string;modern:boolean;recognized:boolean;step:number}){
   const missing=missingFields(sheet)
   return <Panel title={house?welcomeTitle:'Finaliser mon personnage'}>
-    {house&&<p>Votre candidature a été acceptée. Vous appartenez désormais à la {houseLabel(house)}.</p>}
+    {house&&<p>Votre candidature a été acceptée. {recognized?<>Vous appartenez désormais à la {houseLabel(house)}. <a href="/jeu/ma-maison">Accéder à ma Maison sans attendre</a>.</>:<>Votre place dans le projet {houseLabel(house)} est confirmée.</>}</p>}
     {missing.length?<><p>À compléter dans votre brouillon</p>
       {[1,2,3].map(i=>{
         const fields=missing.filter(m=>m.step===i)
