@@ -49,8 +49,8 @@ export async function checkRoute(db:Db,d:Trade,t:Shipment){
     (t.protection!==null)===await freightRiskEnabled(db,d.cycle),'route','Les conditions du trajet ont changé. Renégociez la livraison.')
   return route
 }
-export async function charter(db:Db,a:Actor,d:Trade,t:Shipment,seller:string,buyer:string){
-  const route=await checkRoute(db,d,t),id=randomUUID()
+export async function charter(db:Db,a:Actor,d:Trade,t:Shipment,seller:string,buyer:string,id:string=randomUUID()){
+  const route=await checkRoute(db,d,t)
   await db.query(`INSERT INTO house_assistance(id,cycle,giver,receiver,kind,units,asset,origin,destination,due,terms,signer,countersigner,protection,raid_seed,state)
     VALUES($1,$2,$3,$4,'vente-matières',$5,$6,$7,$8,$2,'Transport commercial',$9,$10,$11,gen_random_uuid(),'affrété')`,
     [id,d.cycle,d.seller,d.buyer,d.quantity,d.resource,d.fief,t.destination,seller,buyer,t.protection])

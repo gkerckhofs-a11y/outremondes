@@ -54,3 +54,8 @@
 .gx-transport label{margin-block:.65rem}
 .gx-transport p{margin:.4rem 0}
 .gx-transport .form{margin-top:.7rem}
+.gx-schedule{margin:1rem 0;padding:.85rem;border-inline-start:3px solid #c09a5e;background:#829acd12;scroll-margin-top:6rem}
+.gx-schedule ol{list-style:none;padding:0}
+.gx-schedule li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem 1rem;padding:.55rem 0;border-top:1px solid #8894a540;overflow-wrap:anywhere}
+.gx-schedule small{display:block}
+.gx-schedule form{grid-column:1/-1}

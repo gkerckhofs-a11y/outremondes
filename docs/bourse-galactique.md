@@ -76,3 +76,17 @@ Le moteur des convois traite la cargaison et les pertes une seule fois. Le contr
 ### Vérifications
 
 La migration 191 conserve les conditions de transport avec le contrat et le lien vers le convoi. Le scénario `tests/livraison-commerciale.test.ts` couvre les réserves, les deux responsabilités en cas de piraterie, le visa, le rappel, la quarantaine, le changement de cycle et la restauration. Le parcours `scripts/recette-galactique.ts` couvre la négociation, le départ et le rappel sur mobile.
+
+## Lot 5 · Approvisionnements entre Maisons
+
+Dans les contrats privés, laissez « Un seul lot » pour une vente ponctuelle ou proposez de 2 à 12 cycles. Les Maisons négocient un lot identique par cycle, à prix fixe. Une modification de durée exige deux nouvelles signatures. La Bourse affiche le total théorique, fret séparé.
+
+La première signature réserve la part du signataire pour un lot. La seconde déclenche la première échéance. Aux ouvertures suivantes, après la production, la Bourse vérifie les mandats, le stock, les crédits et, en cas de livraison, le trajet et la protection convenus. L’intendance voit les échéances encore à engager dans ses prévisions conditionnelles du cycle et du suivant.
+
+- Au dépôt, remise et paiement sont automatiques.
+- Avec livraison, la Bourse réserve un convoi commercial. La Maison organisatrice ordonne chaque départ et les Passeurs gardent la main sur les visas. Les règles habituelles de piraterie et de règlement des pertes s’appliquent.
+- Un convoi antérieur encore réservé bloque le lot suivant. En cas de blocage, les intendances reçoivent un avis. Après correction, l’une des deux peut relancer avant le gel.
+- Au gel, une échéance encore en attente est suspendue si un convoi précédent reste en cours. Sinon elle est manquée. Il n’y a ni cumul, ni prolongation, ni amende automatique.
+- Une demande de résiliation peut être retirée. Seul l’accord des deux Maisons annule les échéances à venir ou en attente. Un convoi déjà réservé garde sa procédure de rappel.
+
+La migration 192 conserve le calendrier et relie chaque échéance engagée à une vente privée unique. Les références sont fixées à la signature pour que les simulations et la publication utilisent les mêmes comptes de réservation. Les tests de cinq cycles figurent dans `tests/approvisionnements.test.ts` et le parcours mobile dans `scripts/recette-galactique.ts`.

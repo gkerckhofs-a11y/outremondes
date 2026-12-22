@@ -1,3 +1,4 @@
+import {activeHouseMemberSql} from './house-mandates'
 import {
   authority,
   economyTest,
@@ -106,7 +107,8 @@ export async function houseBudgetForecast(
   house: string,
   includeDrafts = false,
 ) {
-  if (!(await authority(db, a, house)).read) return
+  const rights=await authority(db,a,house)
+  if (!rights.read) return
   const owner = houseAccount(house),
     pilot = await economyTest(db)
   const [stock, book, cycle, worlds] = await Promise.all([
@@ -166,6 +168,23 @@ export async function houseBudgetForecast(
       href: options.href,
       note: options.note,
     })
+  }
+  if (rights.manage && await one(db,activeHouseMemberSql,[a.id,house])) {
+    const dues=await rows(db,`SELECT x.contract,x.cycle,x.state,d.seller,d.resource,d.quantity,d.price,l.payer,l.fee
+      FROM eco_supply_dues x JOIN eco_private_deals d ON d.id=x.contract
+      LEFT JOIN eco_deliveries l ON l.deal=d.id
+      WHERE $1 IN(d.seller,d.buyer) AND x.cycle BETWEEN $2::int AND $2::int+1
+        AND x.state IN ('prévue','en attente') ORDER BY x.cycle,x.contract`,[house,n])
+    for(const x of dues){
+      const selling=x.seller===house
+      const options={href:'/jeu/comptoirs#accord-'+x.contract,note:'Échéance '+x.state+' · sous réserve de disponibilité'}
+      const line=(asset:Resource,amount:number,charge:boolean,freight=false)=>
+        add('approvisionnement',x.contract+(freight?'/fret':''),x.cycle,freight?'Fret commercial':'Approvisionnement',
+          charge?'charge':'recette',asset,amount,'conditionnel',options)
+      line('C',x.price,!selling)
+      line(x.resource,x.quantity,selling)
+      if(x.payer===(selling?'vendeur':'acheteur'))line('C',x.fee,true,true)
+    }
   }
   for (const entry of book)
     if (entry.cycle === n)
