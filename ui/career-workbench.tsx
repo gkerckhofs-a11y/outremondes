@@ -3,7 +3,7 @@ import { launchEnabled } from '../lib/feudal-v54'
 import { JobPicker } from './jobs'
 import { characterHref } from '../lib/character-routes'
 import { catalogue, skills } from '../lib/catalogue'
-import { professionOffice } from '../lib/profession-office'
+import { professionOffice, professionOffices } from '../lib/profession-office'
 import { missingInitialSkills } from '../lib/profession-rights'
 import { wikiRights, wikiSections } from '../lib/wiki'
 import { entryUrl } from '../lib/profession-guide'
@@ -11,7 +11,7 @@ import { careerActions, careerHome, houseCareerActions, professionHref, type Car
 import { careerFacts } from '../lib/career-context'
 import { JobPortrait } from './job-portrait'
 import { Btn, Empty, Form, Panel } from './shared'
-import jobExamples from '../data/jeu-metiers.json'
+import { OfficeGuide } from './office-guide'
 
 const modeLabels={action:'Accès à votre dossier',conditions:'Conditions à vérifier',consultation:'Consultation'} as const
 function ActionCards({actions}:{actions:CareerAction[]}) {
@@ -26,6 +26,15 @@ function ActionCards({actions}:{actions:CareerAction[]}) {
 export function HouseResponsibilities({facts,fromHouse=false}:{facts:CareerFacts;fromHouse?:boolean}) {
   return <Panel title={fromHouse?'Mon rôle dans la Maison':'Mes responsabilités dans ma Maison'}>
     <p>{fromHouse?'Les outils ci-dessous correspondent à votre situation dans la Maison.':'Votre métier et vos compétences sont personnels ; vos mandats et les ressources de la Maison restent collectifs.'} Une compétence ne remplace jamais un mandat. Les décisions restent dans leur rubrique de référence.</p>
+    <details className="record"><summary>Comment agir au nom de ma Maison ?</summary>
+      <p>Repérez la raison indiquée au-dessus de chaque dossier. Ouvrez son titre pour consulter les pièces et vérifier votre rôle.</p>
+      <ul>
+        <li>{facts.council?'Préparez les délibérations du Conseil selon votre mandat.':'Consultez les délibérations que le Conseil vous a ouvertes.'}</li>
+        {facts.treasuryRead&&<li>{facts.treasuryManage?'Vérifiez les réserves et les engagements avant de signer un acte d’intendance.':'Vous pouvez consulter les comptes. Confiez les dépenses à un mandataire de gestion.'}</li>}
+        {facts.war&&<li>{facts.command?'Vérifiez la formation et le cycle couverts par votre commandement avant de donner un ordre.':'Pour donner un ordre, vérifiez qui détient le commandement de la formation.'}</li>}
+        {facts.recruit&&<li>Consultez les candidatures et les tâches dans Recrutement et compagnons.</li>}
+      </ul>
+    </details>
     <ActionCards actions={houseCareerActions(facts)}/>
     {fromHouse?<p><a href={careerHome}>Retrouver mon bureau de métier et mes compétences</a></p>:<p><a href="/jeu/ma-maison">Ouvrir Ma Maison</a></p>}
   </Panel>
@@ -38,7 +47,17 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   const db=pool(), facts=await careerFacts(db,a)
   if(!facts){
     const p=await one(db,"SELECT * FROM independent_players WHERE account=$1",[a.id])
-    if(p){const job=catalogue.jobs.find(j=>j.id===p.profession);return <Panel title={job?.name??'Mon métier'}><p>Vos compétences : {catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p><div className="actions"><a href="/jeu/professions?vue=annuaire">Proposer mes services</a><a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div></Panel>}
+    if(p){
+      const job=catalogue.jobs.find(j=>j.id===p.profession)
+      return <Panel title={job?.name??'Mon métier'}>
+        {job&&<>
+          <div className="career-identity"><JobPortrait id={job.id} small/><p>{professionOffices[job.id]?.mission}</p></div>
+          <OfficeGuide account={a.id} job={job.id}/>
+        </>}
+        <p>Vos compétences : {catalogue.skills.filter(s=>p.skills.includes(s.id)).map(s=>s.name).join(' · ')}</p>
+        <div className="actions"><a href="/jeu/professions?vue=annuaire">Proposer mes services</a><a href="/jeu/voyages">Voyager</a><a href="/jeu/politique?vue=sans-maison">Trouver des compagnons</a></div>
+      </Panel>
+    }
     return <Panel title="Mon bureau"><Empty>Votre personnage doit être actif.</Empty></Panel>
   }
   const job=catalogue.jobs.find(j=>j.id===facts.profession)
@@ -50,7 +69,6 @@ export async function CareerWorkbench({a}:{a:Actor}) {
   const rights=await wikiRights(db,a.id)
   const sections=wikiSections.filter(s=>facts.skills.includes(s.id))
   const writing=wikiSections.filter(s=>rights.has(s.id))
-  const example=job?jobExamples[job.id as keyof typeof jobExamples]:undefined
   return <>
     <Panel title={office?.title || job?.name || 'Mon métier'}>
       {unchosen && <Form action="canon-premier-metier" back={characterHref('carriere')} values={{revision:unchosen.revision}}>
@@ -63,16 +81,10 @@ export async function CareerWorkbench({a}:{a:Actor}) {
         <p>{office?.mission??'Retrouvez les services et dossiers de votre personnage.'}</p>
         <p>{missing.length?'Métier conservé : compétences initiales encore à acquérir · '+missing.map(id=>skills.get(id)?.name??id).join(', ')+'.':'Les compétences initiales de ce métier sont acquises.'}</p>
         {facts.pilot&&<a href={professionHref('parcours')}>Préparer ma progression ou une reconversion</a>}
-        <a href={entryUrl('metiers',job.id)+'?origine=personnage'}>Lire la fiche métier</a>
       </div></div>}
-      {example&&<details className="record"><summary>Comment jouer ce métier ?</summary>
-        <p><strong>En rencontre.</strong> {example.rencontre}</p>
-        <p><strong>Entre les rencontres.</strong> {example.entreRencontres}</p>
-        {'qr' in example&&typeof example.qr==='string'&&<p><strong>Supports de jeu.</strong> {example.qr}</p>}
-        <p><strong>À la Bibliothèque.</strong> {example.bibliotheque}</p>
-      </details>}
+      {job&&office&&<OfficeGuide account={a.id} job={job.id} actions={office.primary}/>}
     </Panel>
-    {office&&<Panel title="Mon espace de travail" id="bureau-metier"><p>{office.limit}</p>
+    {office&&<Panel title="Mon espace de travail" id="bureau-metier">
       {office.primary.length?<ActionCards actions={office.primary}/>:<Empty>Les outils professionnels seront accessibles selon l’ouverture des modules et vos autorisations. Les notices de vos compétences restent accessibles.</Empty>}
     </Panel>}
     <Panel title="Mes autres actions et dossiers" id="actions-metier">
