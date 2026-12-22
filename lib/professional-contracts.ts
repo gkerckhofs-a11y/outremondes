@@ -10,7 +10,7 @@ const commissionAuraCode = 'commande-cycle'
 export const commissionAuraPrice = (db: Db) => professionalAuraPrice(db, commissionAuraCode)
 
 type Contract = DeliverableContract & {
-  listing: string
+  listing: string | null
   state: string
   terms: string
   rights: string
@@ -38,6 +38,16 @@ async function recognizeCompletedService(db: Db, contract: Contract) {
   await audit(db, null, 'aura-service-reconnu', contract.id, reward.version)
 }
 
+type Proposal = Pick<Contract,'id'|'cycle'|'provider'|'skill'|'payer'|'price'|'terms'|'rights'|'significant'> &
+  ({listing:string;mission?:never}|{mission:string;listing?:never})
+
+export async function proposeCommission(db:Db, client:Professional, c:Proposal) {
+  await db.query(`INSERT INTO pro_contracts(id,cycle,listing,mission,client,provider,skill,payer,price,terms,rights,significant)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+    [c.id,c.cycle,c.listing??null,c.mission??null,client.id,c.provider,c.skill,c.payer,c.price,c.terms,c.rights,c.significant])
+  await writing(db,client,c.provider,'Commande de service',c.terms)
+}
+
 export async function commission(db: Db, a: Actor, p: Professional, f: Fields, workshop = false) {
   const id = uuid(f.id), n = await openForOrders(db, Number(f.cycle))
   const prior = await one<Contract>(db, `SELECT c.*,to_jsonb(d) AS possession_delivery,f.reservation,r.state AS aura_state FROM pro_contracts c
@@ -57,9 +67,7 @@ export async function commission(db: Db, a: Actor, p: Professional, f: Fields, w
         prior.price === price && prior.payer === payer && prior.significant === significant, 'référence', 'Cette référence appartient à une autre commande.')
       return
     }
-    await db.query(`INSERT INTO pro_contracts(id,cycle,listing,client,provider,skill,payer,price,terms,rights,significant)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, [id, n, listing.id, p.id, listing.person, listing.skill, payer, price, terms, rights, significant])
-    await writing(db, p, listing.person, 'Commande de service', terms)
+    await proposeCommission(db,p,{id,cycle:n,listing:listing.id,provider:listing.person,skill:listing.skill,payer,price,terms,rights,significant})
     return
   }
   requireThat(prior && prior.cycle === n && [prior.provider, prior.client].includes(p.id), 'commande', 'Commande indisponible.')
