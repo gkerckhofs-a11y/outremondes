@@ -25,3 +25,6 @@ test-results/
 
 # Annexes éditoriales importées hors dépôt
 **/OUTRECIEL_*Dynasties*
+
+# Visuels de recette générés avec des données exclusivement fictives
+android/store-assets/

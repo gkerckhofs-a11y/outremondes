@@ -239,7 +239,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         break
       case 'aide-publique':
         await publicHelp(f)
-        dest = back==='/aide?vue=donnees' ? back : '/aide'
+        dest = ['/aide?vue=donnees','/aide?vue=signalement'].includes(back) ? back : '/aide'
         msg = 'Votre demande a été enregistrée. Consultez votre messagerie pour la suivre.'
         break
       case 'inscrire':

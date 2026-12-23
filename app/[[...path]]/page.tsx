@@ -32,7 +32,7 @@ import { FeudalCouncil } from '../../ui/feudal-council'
 import {PilotDesk} from '../../ui/pilot'
 import {OfferPage,PassDesk,PurchaseDesk} from '../../ui/commerce'
 import {CommercialOffice} from '../../ui/commerce-office'
-import {allowed,one,pool} from '../../lib/db'
+import {allowed,one,pool,rows} from '../../lib/db'
 import {economyTest} from '../../lib/economy-ledger'
 import { ProfessionalDesk, ProfessionalOffice } from '../../ui/professional'
 import { Corsairs } from '../../ui/corsairs'
@@ -294,13 +294,14 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id)notFound()
         return <Staff a={privatePage()} q={q} />
       case 'aide':
-        return <Help a={a} nexus={q.source==='nexus'} suivi={q.suivi} dataRequest={q.vue==='donnees'} />
+        return <Help a={a} nexus={q.source==='nexus'} suivi={q.suivi} dataRequest={q.vue==='donnees'} reportRequest={q.vue==='signalement'} reportRef={q.ref} />
       case 'contact':
         if(id)notFound()
         return q.vue==='proposer' ? <RpProposalPage a={privatePage()} q={q}/> : <Contact signedIn={Boolean(a)}/>
       case 'compte': {
         const who = privatePage()
         if(id==='achats')return <PurchaseDesk a={who}/>
+        const blockedContacts=await rows(pool(),'SELECT b.contact,coalesce(nullif(btrim(p.sheet->>\'nom\'),\'\'),\'Contact bloqué\') name FROM social_blocks b LEFT JOIN people p ON p.account=b.contact WHERE b.owner=$1 ORDER BY name',[who.id])
         const commercial=await economyTest(pool())
         const manage=commercial&&(await allowed(pool(),who,'finance')||await allowed(pool(),who,'assistance-achats')||await allowed(pool(),who,'catalogue-marchand'))
         return (
@@ -308,6 +309,8 @@ export default async function Screen({ params, searchParams }: Props) {
             <Panel>
               {legalRecipe() && <p><a href={legalDesk}>Conditions acceptées et données personnelles</a></p>}
               <p><a href="/aide?vue=donnees#retour">Demander la suppression de mon compte et de mes données</a></p>
+              <p><a href="/aide?vue=signalement#retour">Signaler un contenu ou un comportement</a></p>
+              <details><summary>Contacts bloqués ({blockedContacts.length})</summary>{blockedContacts.length===0?<p>Aucun contact bloqué.</p>:blockedContacts.map(c=><Form key={c.contact} action="social" back="/compte" values={{operation:'débloquer',id:c.contact}}><span>{c.name}</span> <Btn quiet>Débloquer</Btn></Form>)}</details>
               {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
               {await allowed(pool(),who,'finance') && <p><a href="/regie/abonnements">Gestion des abonnements</a></p>}
               {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}

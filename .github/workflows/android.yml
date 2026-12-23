@@ -41,3 +41,26 @@ jobs:
             android/app/build/reports/lint-results-release.html
           if-no-files-found: error
           retention-days: 14
+  store-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test tests/play-store-moderation.test.ts
+      - run: node --import tsx scripts/inventaire-suppression-compte.ts > /tmp/inventaire-suppression-recette.json
+      - run: node android/prepare-store-assets.mjs
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node --import tsx scripts/recette-suppression-compte.ts
+      - run: node --import tsx scripts/recette-play-store.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outreciel-visuels-play-store-recette
+          path: android/store-assets/*.png
+          if-no-files-found: error
+          retention-days: 30

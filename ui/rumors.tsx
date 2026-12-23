@@ -38,9 +38,10 @@ export async function Rumors({ a, staff = false }: { a: Actor; staff?: boolean }
       <Panel title={staff ? 'Feuillets à examiner' : 'Feuillets de la cour'}>
         {!pages.length && <p>{staff ? 'Aucun feuillet à examiner.' : 'La cour garde ses secrets pour l’instant.'}</p>}
         {pages.map((p) => (
-          <article key={p.id}>
+          <article key={p.id} id={p.id}>
             <h3>{p.pseudonym}</h3>
             <p className="prose">{p.body}</p>
+            {!staff&&<a href={'/aide?vue=signalement&ref='+encodeURIComponent('/jeu/rumeurs#'+p.id)+'#retour'}>Signaler ce feuillet</a>}
             {staff && (
               <>
                 <p>{p.state}</p>

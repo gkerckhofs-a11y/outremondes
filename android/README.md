@@ -27,6 +27,10 @@ gradle --no-daemon :app:lintRelease :app:assembleDebug :app:bundleRelease
 Debug APK : `android/app/build/outputs/apk/debug/app-debug.apk` (test local seulement).
 Bundle AAB : `android/app/build/outputs/bundle/release/app-release.aab` (non signé tant que les quatre variables ci-dessous sont absentes). Le workflow Android de recette automatise ces commandes et conserve temporairement les sorties; il ne déploie rien.
 
+## Fiche Play Console et ressources
+
+Voir [PLAY-CONSOLE.md](PLAY-CONSOLE.md) : dossier de préparation, visuels reproductibles, inventaire de recette, contrôles et barrières de soumission. Le job Android de recette produit un artefact de captures web mobiles distinct du bundle.
+
 ## Signature et association du domaine
 
 1. Finaliser la vérification du compte Organisation dans Play Console; créer l'application Outreciel, valider package et catégorie, choisir la piste interne. Ne jamais saisir des identifiants de joueurs réels comme identifiants de revue.
@@ -42,7 +46,7 @@ Bundle AAB : `android/app/build/outputs/bundle/release/app-release.aab` (non sig
 - Tester sur au moins deux tailles de téléphone et sur Android 8 (ou relever minSdk), Android récent cible 16, avec un navigateur compatible et sans navigateur compatible. Vérifier le repli sûr. Vérifier que les notifications du site fonctionnent le cas échéant (pas de promesse de push natif).
 - Préparer un compte de test de revue sans privilège de régie, avec un personnage, une Maison et données fictives, identifiants transmis à Google via Play Console uniquement. Vérifier en test les rôles et les accès de revue.
 - Le formulaire existant d'aide est accessible pour demander explicitement la suppression du compte et des données, y compris sans se connecter. URL à fournir : `https://outreciel.be/aide?vue=donnees#retour` (après publication web de cette PR). Ce formulaire ouvre un dossier privé ; il ne supprime pas automatiquement. La régie doit valider et tester le traitement réel, l'effacement des données associées (y compris les prestataires et sessions), l'anonymisation éventuelle des traces de jeu et les exceptions de conservation documentées. Ne pas déclarer la conformité avant cette vérification.
-- Modération : les missives disposent déjà d'un signalement et d'un blocage. Auditer et compléter les fonctions de signalement et blocage dans **tous** les espaces UGC, y compris Sans Maison, HRP, Conseil, contributions, profils, images et échanges privés. Vérifier la réaction de la régie et la protection contre les abus ; pas de conformité globale présumée.
+- Modération : les missives et discussions collectives visées disposent de signalement et de blocage. Les profils publics disposent également d'un blocage et d'un signalement ; un accès général au signalement réutilise l'aide privée. Auditer et compléter les fonctions de signalement et blocage dans **tous** les espaces UGC, y compris Sans Maison, HRP, Conseil, contributions, profils, images et échanges privés. Vérifier la réaction de la régie et la protection contre les abus ; pas de conformité globale présumée.
 - Finaliser les conditions et la politique de confidentialité au-delà de l'édition de test, en identifiant le titulaire légal réel, les prestataires réellement actifs, catégories de données, durées, demandes de suppression, contact. La déclaration Sécurité des données doit refléter Firebase, PostgreSQL/Neon, messagerie, connexion Google et Oracle/IA selon la configuration réellement déployée; ne cocher aucune case sans inventaire.
 - Outreciel est destiné aux adultes (18+). Déclarer honnêtement les thèmes de violence fictionnelle, échanges entre utilisateurs et autres contenus au questionnaire IARC ; laisser Google attribuer la classification.
 - Gratuité initiale : ne pas activer un achat ou abonnement numérique externe dans l'application distribuée par Play sans vérifier préalablement les exigences de paiement et les exceptions applicables.

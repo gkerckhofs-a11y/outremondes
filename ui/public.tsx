@@ -54,6 +54,7 @@ import { IllustratedText, imageUrl } from './edition-gallery'
 import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
+import {publicBlockTarget} from '../lib/social'
 import { publicFamily, publicPeople, publicWorks } from '../lib/community'
 import { mayDraftGazette } from '../lib/profession-rights'
 import { publicPossessionExhibits } from '../lib/possession-qr'
@@ -307,6 +308,7 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
   const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
   const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
   const radiance = await visibleAuraRadiance(db, a, id)
+  const blockTarget=a?await publicBlockTarget(db,a.id,p.id):null
   return (
     <Page
       title={p.nom}
@@ -319,6 +321,10 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
         relevé du {new Date(radiance.published_at).toLocaleDateString('fr-BE')}.
       </p>}
       <PublicProfileProvenance p={p}/>
+      <details><summary>Signalement et protection</summary>
+        <p><a href={'/aide?vue=signalement&ref='+encodeURIComponent('/personnages/'+p.id)+'#retour'}>Signaler ce profil à la régie</a></p>
+        {blockTarget&&(blockTarget.blocked?<a href="/compte">Gérer ce contact bloqué</a>:<Form action="social" back={'/personnages/'+p.id} values={{operation:'bloquer-profil',id:p.id}}><Btn quiet>Bloquer ce contact</Btn></Form>)}
+      </details>
       {exhibits.length > 0 && <Panel title="Possessions exposées">
         <div className="pro-directory">{exhibits.map(item => (
           <article className="pro-card" key={item.token}>

@@ -22,6 +22,7 @@ import { WarRoom } from './war'
 import { warEnabled } from '../lib/war-command'
 import { houseRoom, rooms, societies } from '../lib/court'
 import { SocietyDirectory } from './societies'
+import {collectiveMessages} from '../lib/social'
 import { SocialCalendar } from './social-calendar'
 import { Ceremonials } from './ceremonials'
 import { randomUUID } from 'node:crypto'
@@ -123,7 +124,7 @@ function Messages({items,view,account,attachments,creditCycle,letterBack='/jeu/c
     </div>}
     {x.author!==account&&<details><summary>Signaler ce message</summary><Form action="social" back={home} values={{operation:'signaler',id:x.id,vue:view}}>
       <Area name="motif" label="Motif du signalement à la régie" required/><Btn>Transmettre à la régie</Btn></Form>
-      {x.recipient===account&&<Form action="social" back={home} values={{operation:x.masked?(x.cover_blocked?'réadmettre-correspondant':'bloquer-correspondant'):'bloquer',id:x.masked?x.id:x.author}}><Btn quiet>{x.cover_blocked?'Réadmettre ce correspondant':'Bloquer ce contact'}</Btn></Form>}</details>}
+      {(view!=='lettre'||x.recipient===account)&&<Form action="social" back={home} values={{operation:x.masked?(x.cover_blocked?'réadmettre-correspondant':'bloquer-correspondant'):view==='lettre'?'bloquer':'bloquer-message',id:x.masked||view!=='lettre'?x.id:x.author,vue:view}}><Btn quiet>{x.cover_blocked?'Réadmettre ce correspondant':'Bloquer ce contact'}</Btn></Form>}</details>}
     </>
     return <li key={x.id} id={view === 'lettre' ? 'missive-' + x.id : 'message-'+x.id}>
     {view==='lettre'&&<a className="missive-preview" href={'#missive-'+x.id}>
@@ -136,9 +137,6 @@ function Messages({items,view,account,attachments,creditCycle,letterBack='/jeu/c
     {view==='lettre'?<div className="missive-reading">{content}</div>:content}
   </li>})}</ol> : <Empty>Aucun échange dans cet espace.</Empty>
 }
-
-const messages = `SELECT msg.*,coalesce(nullif(btrim(p.sheet->>'nom'),''),'Nouveau membre '||left(p.id::text,6)) sender,t.sheet->>'nom' to_name FROM (SELECT * FROM political_messages WHERE NOT hidden) msg
-  JOIN people p ON p.account=msg.author LEFT JOIN people t ON t.account=msg.recipient`
 
 function MessageForm({mode,thread,back=home}:{mode:string;thread?:string;back?:string}) {
   return <Command op="message" back={back} values={{canal:mode,...(thread?{sujet:thread}:{})}}>
@@ -225,7 +223,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   const db=pool(),m=await member(db,a.id)
   const player=m??await activePlayer(db,a.id)
   if(q.vue==='sans-maison' && player){
-    const items=await rows(db,messages+" WHERE msg.forum='sans-maison' ORDER BY msg.created_at DESC LIMIT 100")
+    const items=await collectiveMessages(db,a.id,{forum:'sans-maison'},100)
     return <Page title="Salon des Sans Maison" intro="Un espace pour poser vos questions, échanger avec les joueurs et les recruteurs, et trouver votre place dans l’Imperium.">
       <div className="actions"><LinkBtn href="/maisons">Découvrir les Maisons et postuler</LinkBtn><a href="/accueil">Mes candidatures</a></div>
       <Panel title="Poser une question ou se présenter"><FollowHere a={a} topic="forum/sans-maison" back={home+'?vue=sans-maison'}/><MessageForm mode="sans-maison" back={home+'?vue=sans-maison'}/></Panel>
@@ -238,7 +236,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
     const joined=await admission(db,a.id)
     if(joined){
       const forum=q.vue==='hrp'?'hrp':joined.house
-      const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC LIMIT 100',[forum])
+      const items=await collectiveMessages(db,a.id,{forum},100)
       return <Page title={q.vue==='hrp'?'Échanges entre membres':'Discussion de la Maison'}><p><a href="/jeu/ma-maison">Retour à ma Maison</a></p>{q.vue==='conseil'&&<CouncilIntro pending/>}
       <Panel title="Prendre la parole"><MessageForm mode={q.vue} back={home+'?vue='+q.vue}/></Panel><Panel title="Discussions"><Messages items={items} view={q.vue} account={a.id}/></Panel></Page>
     }
@@ -281,7 +279,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       WHERE p.document=$1 AND ($3='loi' OR p.constituency=$4 OR p.signed_at IS NOT NULL)
       ORDER BY p.round DESC,p.constituency`,[d.id,a.id,d.kind,m.house])
     const authority=await canConvene(db,a,{house:m.house,lord:m.lord})
-    const debate=await rows(db,messages+' WHERE msg.document=$1 ORDER BY msg.created_at',[d.id])
+    const debate=await collectiveMessages(db,a.id,{document:d.id})
     return layout(<>
       <a href={view==='conseil'?councilHref(q.salon||'ordre'):home+'?vue='+view}>← Revenir aux dossiers</a>
       <article className="panel book palace-political-dossier"><p className="eyebrow">{d.kind==='loi'?'Loi impériale':d.first_name+' et '+(d.second_name||'l’Imperium')} · Version {d.version} · {d.state}</p>
@@ -365,7 +363,7 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
   if(view==='saison'&&q.registre==='ceremonials')return layout(<Ceremonials a={a}/>)
   if(view==='saison') return layout(<SocialCalendar a={a} house={m.house}/>)
   if(view==='agora'||view==='hrp'){
-    const items=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[view])
+    const items=await collectiveMessages(db,a.id,{forum:view})
     return layout(<>{view==='agora'&&<p><a className="button" href="/jeu/corsaires#rancons">Chambre des Rançons</a></p>}<Panel title="Prendre la parole">{view==='hrp'&&<p><LinkBtn href={home+'?vue=sans-maison'}>Salon des Sans Maison</LinkBtn></p>}<FollowHere a={a} topic={'forum/'+view} back={home+'?vue='+view}/><MessageForm mode={view}/></Panel><Panel title={view==='hrp'?'Messages des membres':'Place publique'}><Messages items={items} view={view} account={a.id}/></Panel></>)
   }
   const cases=documents.filter(d=>d.kind!=='loi'), open=cases.filter(d=>d.state==='débat')
@@ -377,13 +375,13 @@ export async function Politics({a,q}:{a:Actor;q:Search}) {
       AND (t.kind<>'serment' OR t.sponsor_house=$2 OR t.dispatched_at IS NOT NULL) ORDER BY (p.result IS NULL AND p.closes_at>now()) DESC,p.closes_at DESC`,[a.id,m.house,m.person])
     return layout(<Panel title="Scrutins de la Maison"><p>Les scrutins ouverts figurent en premier. Votre bulletin et vos mises restent privés.</p>{polls.length?<ul className="palace-task-list">{polls.map(p=><li key={p.id}><a href={councilHref('scrutins')+'&dossier='+p.document}>{p.title}</a><small>v{p.version} · {p.result||(new Date(p.closes_at)>new Date()?'Ouvert':'Échéance atteinte')} · {when(p.closes_at)}{!p.result&&p.eligible?(p.ballot||p.aura_voted?' · Participation enregistrée':' · Vous disposez d’une voix'):''}</small></li>)}</ul>:<Empty>Aucun scrutin enregistré.</Empty>}</Panel>)
   }
-  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><form action={home} method="get" className="actions"><input type="hidden" name="vue" value="conseil"/><input type="hidden" name="salon" value="ordre"/><label>Type de proposition <select name="type" defaultValue={q.type||''}><option value="">Tous les dossiers</option><option value="alliance">Alliances</option><option value="serment">Serments</option></select></label><button>Filtrer les dossiers</button></form><Dossiers room="ordre" items={['alliance','serment'].includes(q.type)?open.filter(d=>d.kind===q.type):open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])}/><MessageForm mode="conseil" back={councilHref('ordre')}/></Panel></>)
+  if(salon==='ordre')return layout(<><Panel title="Dossiers en délibération"><form action={home} method="get" className="actions"><input type="hidden" name="vue" value="conseil"/><input type="hidden" name="salon" value="ordre"/><label>Type de proposition <select name="type" defaultValue={q.type||''}><option value="">Tous les dossiers</option><option value="alliance">Alliances</option><option value="serment">Serments</option></select></label><button>Filtrer les dossiers</button></form><Dossiers room="ordre" items={['alliance','serment'].includes(q.type)?open.filter(d=>d.kind===q.type):open}/></Panel><Panel title="Débats internes"><Messages view={view} account={a.id} items={await collectiveMessages(db,a.id,{forum:m.house})}/><MessageForm mode="conseil" back={councilHref('ordre')}/></Panel></>)
   const diplomacy=<Panel title="Traités entre Maisons"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='alliance' && (salon==='diplomatie'||d.state!=='débat'))}/>
     <details className="treaty-proposal"><summary>Proposer une alliance</summary><TextForm kind="alliance" houses={houses}/></details></Panel>
   if(salon==='diplomatie'&&q.registre==='creances')return layout(<DiplomaticCredentials a={a} candidate={q.candidat}/>)
   if(salon==='diplomatie'&&q.registre==='preparation')return layout(<HouseActs a={a} group="diplomatie"/>)
   if(salon==='diplomatie')return layout(<><Panel title="Cabinet des traités"><p>Préparez vos propositions en privé et soumettez-les à l’autorité du Conseil avant leur transmission aux Maisons concernées.</p><a className="button" href={councilHref('diplomatie')+'&registre=preparation'}>Ouvrir les projets de traités</a> <a className="button secondary" href={diplomaticCredentialsPath}>Lettres de créance et missions</a></Panel>{diplomacy}<Panel title="Affaires féodales"><Dossiers room="diplomatie" items={cases.filter(d=>d.kind==='serment')}/><a href={palaceHref('vassalite')}>Consulter les serments et ouvrir une demande</a></Panel></>)
-  const council=await rows(db,messages+' WHERE msg.forum=$1 ORDER BY msg.created_at DESC',[m.house])
+  const council=await collectiveMessages(db,a.id,{forum:m.house})
   return layout(<><CouncilIntro/><Panel title="Ordre du jour"><Dossiers room="ordre" items={open}/><div className="actions"><a href={councilHref('ordre')}>Ouvrir les délibérations</a><a href={councilHref('scrutins')}>Consulter les scrutins</a><a href={councilHref('diplomatie')}>Négocier un traité</a></div></Panel>
     <Panel title="Discussion du Conseil"><FollowHere a={a} topic={'conseil/'+m.house} back={home+'?vue=conseil'}/>
       <MessageForm mode="conseil" back={home+'?vue=conseil'}/><Messages items={council} view="conseil" account={a.id}/></Panel>

@@ -319,11 +319,13 @@ export async function Recruiting({ a }: { a: Actor }) {
     </Page>
   )
 }
-export async function Help({ a, suivi, nexus=false, dataRequest = false }: { nexus?:boolean; a: Actor | null; suivi?: string; dataRequest?: boolean }) {
+export async function Help({ a, suivi, nexus=false, dataRequest = false, reportRequest = false, reportRef = '' }: { nexus?:boolean; a: Actor | null; suivi?: string; dataRequest?: boolean; reportRequest?: boolean; reportRef?: string }) {
   const ticket = a
     ? await rows(pool(), 'SELECT * FROM support WHERE account=$1 ORDER BY created_at DESC', [a.id])
     : []
   const receipt = suivi ? await helpReply(suivi) : null
+  const reportText=reportRequest&&/^\/(personnages\/[a-f0-9-]{36}|jeu\/rumeurs#[a-f0-9-]{36})$/i.test(reportRef)?'Contenu concerné : '+reportRef+'\n\n':''
+  const back=dataRequest?'/aide?vue=donnees':reportRequest?'/aide?vue=signalement':'/aide'
   return (
     <Page title="Aide et contact" kicker="Outreciel">
       <Panel title="Trouver sa place">
@@ -332,15 +334,17 @@ export async function Help({ a, suivi, nexus=false, dataRequest = false }: { nex
         </p>
         <a href="/regles/regles-i">Lire le guide de démarrage</a>
       </Panel>
-      <span id="retour"/><Panel title={dataRequest?'Demander la suppression du compte Outreciel ou exercer un autre droit':'Écrire à la régie'}>
+      <span id="retour"/><Panel title={dataRequest?'Demander la suppression du compte Outreciel ou exercer un autre droit':reportRequest?'Signaler un contenu ou un comportement':'Écrire à la régie'}>
         {dataRequest && <p>Pour demander la suppression de votre compte Outreciel et des données personnelles qui lui sont associées, choisissez l’objet correspondant. La demande est transmise en privé à la régie : elle n’entraîne pas une suppression immédiate. L’organisation vérifiera votre identité si nécessaire et vous indiquera la suite donnée à votre demande. Ne transmettez jamais votre mot de passe. Consultez la <a href="/confidentialite">politique de confidentialité</a>.</p>}
+        {reportRequest&&<p>Indiquez le contenu ou comportement concerné, la rubrique, et si possible le personnage ou le lien. Votre signalement est transmis en privé à la régie. Ne transmettez pas de mot de passe ni de données personnelles inutiles.</p>}
         {a ? (
-          <Form action="aider" values={{source:nexus?'nexus':'aide'}} back={dataRequest?'/aide?vue=donnees':'/aide'}>
+          <Form action="aider" values={{source:nexus?'nexus':'aide'}} back={back}>
             <Select
               name="objet"
               label="Objet"
               required
-              items={dataRequest ? ['Copie de mes données','Rectification de mes données','Suppression de mon compte et de mes données','Autre droit relatif aux données'] : [
+              value={reportRequest?'Signalement':''}
+              items={reportRequest?['Signalement']:dataRequest ? ['Copie de mes données','Rectification de mes données','Suppression de mon compte et de mes données','Autre droit relatif aux données'] : [
                 'Problème technique','Difficulté de compréhension','Suggestion','Incohérence de l’univers ou des règles',
                 'Question sur mon parcours',
                 'Candidature sans réponse',
@@ -350,20 +354,20 @@ export async function Help({ a, suivi, nexus=false, dataRequest = false }: { nex
                 'Autre demande',
               ]}
             />
-            <Area name="message" label="Votre demande" required />
+            <Area name="message" label="Votre demande" value={reportText} required />
             <Btn>Envoyer à la régie</Btn>
           </Form>
         ) : (
-          <Form action="aide-publique" back={dataRequest?'/aide?vue=donnees':'/aide'}>
+          <Form action="aide-publique" back={back}>
             <p>
               Vous pouvez contacter la régie même si votre compte est inaccessible. Vous recevrez le
               lien de suivi par courriel.
             </p>
             <Input name="email" label="Adresse de réponse" type="email" required />
-            {dataRequest ? <Select name="objet" label="Objet" required
+            {reportRequest ? <Select name="objet" label="Objet" required value="Signalement" items={['Signalement']}/> : dataRequest ? <Select name="objet" label="Objet" required
               items={['Copie de mes données','Rectification de mes données','Suppression de mon compte et de mes données','Autre droit relatif aux données']}/> :
               <Input name="objet" label="Objet" required />}
-            <Area name="message" label="Votre demande privée" required />
+            <Area name="message" label="Votre demande privée" value={reportText} required />
             <Btn>Envoyer ma demande</Btn>
           </Form>
         )}
