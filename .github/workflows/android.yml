@@ -51,7 +51,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: node --import tsx --test tests/play-store-moderation.test.ts
+      - run: node --import tsx --test --test-concurrency=1 tests/play-store-moderation.test.ts tests/account-erasure.test.ts tests/content-safety.test.ts tests/planet-life.test.ts
       - run: node --import tsx scripts/inventaire-suppression-compte.ts > /tmp/inventaire-suppression-recette.json
       - run: node android/prepare-store-assets.mjs
       - run: npm run build

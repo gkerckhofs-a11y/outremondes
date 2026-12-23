@@ -1,3 +1,4 @@
+import {reportReference,moderatedRef,reportedExcerpt} from '../lib/content-safety'
 import { LaunchPanel } from './house-admin-v54'
 import { launchEnabled } from '../lib/feudal-v54'
 import { economyTest } from '../lib/economy-ledger'
@@ -11,6 +12,14 @@ import { allowed, audit, one, pool, rows, type Actor } from '../lib/db'
 import { illustrationMandate } from '../lib/wiki'
 import { Form, Input, Area, Select, Btn, Page, Panel, Empty, type Search } from './shared'
 
+async function ReportReview({t,source,mod,back,a}:{t:{id:string;subject:string;message:string};source:'privé'|'public';mod:boolean;back:string;a:Actor}){
+  const ref=t.subject==='Signalement'?reportReference(t.message):null
+  if(!ref)return null
+  const excerpt=mod?await reportedExcerpt(pool(),a,ref):null
+  return <div><p><a href={ref}>Examiner le contenu indiqué</a></p>{excerpt&&<blockquote>{excerpt}</blockquote>}{mod&&moderatedRef(ref)&&<Form action="régie-signalement" back={back} values={{id:t.id,source}}>
+    <Area name="motif" label="Motif du retrait après examen" required/><label><input type="checkbox" name="confirmer" value="oui" required/> Je confirme avoir vérifié le contenu signalé.</label><Btn quiet>Retirer le contenu</Btn>
+  </Form>}</div>
+}
 export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
   const view=['joueurs','maisons','campagne','technique','archives','support'].includes(q.vue)?q.vue:''
   const show=(section:string)=>view===section
@@ -547,6 +556,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
               <details key={t.id} className="record">
                 <summary>{t.subject} · Formulaire public</summary>
                 <p>{t.message}</p>
+                <ReportReview t={t as {id:string;subject:string;message:string}} source="public" mod={mod} back={back} a={a}/>
                 <Form action="régie" back={back} values={{ choix: 'répondre-public', id: t.id }}>
                   <Area
                     name="motif"
@@ -564,6 +574,7 @@ export async function Staff({ a,q={} }: { a: Actor;q?:Search }) {
                   {t.subject} · {t.alias} · {t.reply ? 'Traitée' : 'Ouverte'}
                 </summary>
                 <p>{t.message}</p>
+                <ReportReview t={t as {id:string;subject:string;message:string}} source="privé" mod={mod} back={back} a={a}/>
                 <Form action="régie" back={back} values={{ choix: 'répondre', id: t.id }}>
                   <Area name="motif" label="Réponse au joueur" value={t.reply} required />
                   <Btn>Envoyer la réponse</Btn>

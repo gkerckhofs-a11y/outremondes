@@ -10,9 +10,10 @@ export async function Rumors({ a, staff = false }: { a: Actor; staff?: boolean }
   const pages = await rows(
     db,
     `SELECT r.id,r.body,r.state,s.pseudonym FROM rumor_pages r JOIN rumor_signatures s USING(person)
-    WHERE r.state=ANY($1) ORDER BY r.published_at DESC NULLS FIRST,r.id`,
-    [staff ? ['soumis', 'publié'] : ['publié']],
+    WHERE r.state=ANY($1) AND ($2 OR NOT EXISTS(SELECT 1 FROM rumor_blocks b WHERE b.owner=$3 AND b.signature=r.person)) ORDER BY r.published_at DESC NULLS FIRST,r.id`,
+    [staff ? ['soumis', 'publié'] : ['publié'],staff,a.id],
   )
+  const blocked=staff?[]:await rows(db,'SELECT b.id,s.pseudonym FROM rumor_blocks b JOIN rumor_signatures s ON s.person=b.signature WHERE b.owner=$1',[a.id])
   const signature =
     reader && (await one(db, 'SELECT pseudonym FROM rumor_signatures WHERE person=$1', [reader.id]))
   return (
@@ -35,13 +36,14 @@ export async function Rumors({ a, staff = false }: { a: Actor; staff?: boolean }
         </Panel>
       )}
       {!staff && (await allowed(db, a, 'modération')) && <a href="/regie/rumeurs">Modérer les feuillets</a>}
+      {!staff&&blocked.length>0&&<details><summary>Signatures masquées ({blocked.length})</summary>{blocked.map(b=><Form key={b.id} action="rumeurs" back={back} values={{operation:'débloquer',id:b.id}}><span>{b.pseudonym}</span><Btn quiet>Réadmettre</Btn></Form>)}</details>}
       <Panel title={staff ? 'Feuillets à examiner' : 'Feuillets de la cour'}>
         {!pages.length && <p>{staff ? 'Aucun feuillet à examiner.' : 'La cour garde ses secrets pour l’instant.'}</p>}
         {pages.map((p) => (
           <article key={p.id} id={p.id}>
             <h3>{p.pseudonym}</h3>
             <p className="prose">{p.body}</p>
-            {!staff&&<a href={'/aide?vue=signalement&ref='+encodeURIComponent('/jeu/rumeurs#'+p.id)+'#retour'}>Signaler ce feuillet</a>}
+            {!staff&&<details><summary>Signalement et protection</summary><a href={'/aide?vue=signalement&ref='+encodeURIComponent('/jeu/rumeurs#'+p.id)+'#retour'}>Signaler ce feuillet</a>{signature?.pseudonym!==p.pseudonym&&<Form action="rumeurs" back={back} values={{operation:'bloquer',id:p.id}}><Btn quiet>Masquer cette signature</Btn></Form>}</details>}
             {staff && (
               <>
                 <p>{p.state}</p>

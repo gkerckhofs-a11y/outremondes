@@ -1,6 +1,7 @@
 import { RegieHome, RegieNav } from '../../ui/regie-nav'
 import { Cabinet, Reveal } from '../../ui/destinees'
 import { FrontierOffice } from '../../ui/frontier-office'
+import {ErasureDesk} from '../../ui/account-erasure'
 import { RegisteredAccounts } from '../../ui/registered-accounts'
 import { characterContext, characterHref, characterReturn } from '../../lib/character-routes'
 import { PersonalToolContext } from '../../ui/character-dossier'
@@ -256,6 +257,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id==='destinees')return <Cabinet a={privatePage()} q={q}/>
         if(id==='six-sceaux'&&path.length===2)return <SixSealsOffice a={privatePage()} q={q}/>
         if(id==='empereur'&&!third)return <ImperialRegie a={privatePage()} q={q}/>
+        if(id==='effacement'&&!third)return <ErasureDesk a={privatePage()} q={q}/>
         if (id === 'inscrits') {
           if (third) notFound()
           return <RegisteredAccounts a={privatePage()} q={q}/>
@@ -302,6 +304,7 @@ export default async function Screen({ params, searchParams }: Props) {
         const who = privatePage()
         if(id==='achats')return <PurchaseDesk a={who}/>
         const blockedContacts=await rows(pool(),'SELECT b.contact,coalesce(nullif(btrim(p.sheet->>\'nom\'),\'\'),\'Contact bloqué\') name FROM social_blocks b LEFT JOIN people p ON p.account=b.contact WHERE b.owner=$1 ORDER BY name',[who.id])
+        const maskedPublications=await rows(pool(),'SELECT id,surface FROM content_author_blocks WHERE owner=$1 ORDER BY surface,id',[who.id])
         const commercial=await economyTest(pool())
         const manage=commercial&&(await allowed(pool(),who,'finance')||await allowed(pool(),who,'assistance-achats')||await allowed(pool(),who,'catalogue-marchand'))
         return (
@@ -311,6 +314,7 @@ export default async function Screen({ params, searchParams }: Props) {
               <p><a href="/aide?vue=donnees#retour">Demander la suppression de mon compte et de mes données</a></p>
               <p><a href="/aide?vue=signalement#retour">Signaler un contenu ou un comportement</a></p>
               <details><summary>Contacts bloqués ({blockedContacts.length})</summary>{blockedContacts.length===0?<p>Aucun contact bloqué.</p>:blockedContacts.map(c=><Form key={c.contact} action="social" back="/compte" values={{operation:'débloquer',id:c.contact}}><span>{c.name}</span> <Btn quiet>Débloquer</Btn></Form>)}</details>
+              <details><summary>Publications masquées ({maskedPublications.length})</summary>{maskedPublications.map((b,i)=><Form key={b.id} action="social" back="/compte" values={{operation:'débloquer-publication',id:b.id}}><span>Signature {i+1} · {b.surface}</span> <Btn quiet>Réadmettre</Btn></Form>)}</details>
               {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
               {await allowed(pool(),who,'finance') && <p><a href="/regie/abonnements">Gestion des abonnements</a></p>}
               {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}

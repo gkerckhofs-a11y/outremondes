@@ -1,3 +1,4 @@
+import {blockPublication} from './content-safety'
 import {admission} from './house-membership'
 import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activePlayer, member, memberSql, independentSql, uuid } from './politics'
@@ -27,6 +28,38 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     requireThat(id!==a.id,'social','Choisissez un autre contact.')
     await db.query('DELETE FROM social_blocks WHERE owner=$1 AND contact=$2',[a.id,id])
     return f.retour==='/compte'?'/compte':'/jeu/politique?vue=lettre'
+  }
+  if(['bloquer-article','bloquer-revelation','bloquer-commentaire','débloquer-publication'].includes(operation)){
+    await blockPublication(db,a,f)
+    return '/compte'
+  }
+  if(operation==='bloquer-annonce'||operation==='bloquer-curiosite'){
+    const {businessPerson}=await import('./comptoirs-business')
+    await businessPerson(db,a)
+    const table=operation==='bloquer-curiosite'?'secrets_gazette':'comptoir_gazette'
+    if(operation==='bloquer-curiosite'){const {secretsOpen}=await import('./secrets');requireThat(await secretsOpen(db),'social','Annonce indisponible.')}
+    const target=await one(db,'SELECT p.account FROM '+table+' g JOIN pro_players p ON p.id=g.author WHERE g.id=$1 AND NOT g.withdrawn AND p.published AND p.account<>$2',[id,a.id])
+    requireThat(target,'social','Annonce indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,target.account])
+    return operation==='bloquer-curiosite'?'/jeu/secrets?vue=gazette':'/jeu/comptoirs-affaires?vue=gazette'
+  }
+  if(operation==='bloquer-reception'){
+    const player=await activePlayer(db,a.id)
+    requireThat(player,'social','Réception indisponible.')
+    const target=await one(db,`SELECT r.host FROM social_receptions r JOIN social_guests g ON g.reception=r.id
+      WHERE r.id=$1 AND g.guest=$2 AND r.host<>$2 AND NOT EXISTS(SELECT 1 FROM gn_events e WHERE e.event=r.id)`,[id,a.id])
+    requireThat(target,'social','Réception indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,target.host])
+    return '/jeu/politique?vue=saison'
+  }
+  if(operation==='bloquer-registre'){
+    const joined=await admission(db,a.id)
+    requireThat(joined,'social','Registre indisponible.')
+    const entry=await one(db,`SELECT p.account FROM house_board b JOIN people p ON p.id=b.author
+      WHERE b.id=$1 AND b.house=$2 AND NOT b.hidden AND b.kind IN ('proposition','contribution','chronique') AND p.account<>$3`,[id,joined.house,a.id])
+    requireThat(entry,'social','Contribution indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,entry.account])
+    return '/jeu/ma-maison#registre-maison'
   }
   if(operation==='bloquer-profil'){
     // Resolve only the account behind a currently public, assigned profile.

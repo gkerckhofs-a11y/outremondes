@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import {FollowHere} from './nexus-inbox'
 import {storyMembership,cabinet} from '../lib/destinees'
 import { Handouts } from './destinees'
@@ -249,7 +250,7 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
     messages = admitted
       ? await rows(
           db,
-          'SELECT id,body,kind,posted_at FROM gn_messages WHERE event=$1 ORDER BY posted_at DESC',
+          'SELECT id,body,kind,posted_at FROM gn_messages WHERE event=$1 AND NOT hidden ORDER BY posted_at DESC',
           [id]
         )
       : []
@@ -272,13 +273,14 @@ async function Today({ a, v }: { a: GuestActor; v: EventView }) {
         </Panel>
       )}
       <Invitation v={v} />
+      {!host&&<p><a href={reportHref(eventUrl(id))}>Signaler un contenu ou un comportement lié à cette rencontre</a></p>}
       {e.managed_rp && <RpEventDetails v={v} a={a}/>}
       {admitted && live && e.current && (
         <Panel title="Sur place">
           <FollowHere a={a} topic={'rencontre/'+id} back={eventUrl(id)}/>
           {messages.map(x => (
             <p key={x.id} id={'message-'+x.id}>
-              <strong>{x.kind}</strong> · {x.body} <small>{clock(x.posted_at)}</small>
+              <strong>{x.kind}</strong> · {x.body} <small>{clock(x.posted_at)}</small> · <a href={reportHref(eventUrl(id)+'#message-'+x.id)}>Signaler</a>
             </p>
           ))}
           <details className="record">

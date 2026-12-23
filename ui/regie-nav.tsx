@@ -121,6 +121,7 @@ export async function directory(a: Actor) {
     reg && ['Lancement et six duchés', '/regie?vue=campagne#campagne-v54', 'prélancement'],
     reg && ['Accès et mandats', '/regie?vue=technique#mandats', 'administrateurs inscriptions'],
     reg && ['Journal de campagne', '/regie?vue=archives#journal', 'historique archives'],
+    reg && ['Demandes d’effacement', '/regie/effacement', 'données personnelles suppression compte'],
     support && ['Aide et retours', '/regie?vue=support#aide', 'support'],
     has('finance') && ['Abonnements', '/regie/abonnements'],
     pilot &&

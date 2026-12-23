@@ -54,7 +54,7 @@ export async function planetLife(db:Db,a:Actor,inn='',before='',focus=''){
    AND ${unblocked('p.account')} ORDER BY label`,[a.id,v.world,v.cycle,v.person])
  const posts=open?await rows<{id:string;signature:string;body:string;written:Date;mine:boolean}>(db,`
    SELECT m.id,m.signature,m.body,m.written,m.person=$4 AND m.account=$1 mine
-   FROM local_posts m WHERE m.world=$2 AND m.inn IS NOT DISTINCT FROM $3::uuid AND ${unblocked('m.account')}
+   FROM local_posts m WHERE NOT m.hidden AND NOT EXISTS(SELECT 1 FROM content_author_blocks b WHERE b.owner=$1 AND b.author=m.account AND b.surface='escales') AND m.world=$2 AND m.inn IS NOT DISTINCT FROM $3::uuid AND ${unblocked('m.account')}
    AND ($5::text='' OR (m.written,m.id)<(SELECT written,id FROM local_posts WHERE id::text=$5
     AND world=$2 AND inn IS NOT DISTINCT FROM $3::uuid))
    AND ($6::text='' OR (m.written,m.id)<=(SELECT written,id FROM local_posts WHERE id::text=$6
@@ -112,6 +112,10 @@ export async function planetAction(db:Db,a:Actor,f:Fields){
    if(op==='ecrire'){
      await db.query(`INSERT INTO local_posts(id,world,inn,person,account,signature,body)
        VALUES($1,$2,$3,$4,$5,$6,$7)`,[randomUUID(),world,inn,person,a.id,v.signature,field(f,'message',1800)])
+   }else if(op==='bloquer'){
+     const post=await one(db,'SELECT account FROM local_posts WHERE id=$1 AND world=$2 AND inn IS NOT DISTINCT FROM $3::uuid AND NOT hidden AND account<>$4',[uuid(f.message),world,inn,a.id])
+     requireThat(post,'escale','Message indisponible.')
+     await db.query("INSERT INTO content_author_blocks(owner,author,surface) VALUES($1,$2,'escales') ON CONFLICT DO NOTHING",[a.id,post.account])
    }else{
      requireThat(op==='effacer','action','Action inconnue.')
      await db.query(`DELETE FROM local_posts WHERE id=$1 AND world=$2 AND inn IS NOT DISTINCT FROM $3::uuid

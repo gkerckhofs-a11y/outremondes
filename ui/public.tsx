@@ -54,8 +54,9 @@ import { IllustratedText, imageUrl } from './edition-gallery'
 import { locatePassage, wikiPassages } from '../lib/wiki-passages'
 import { findWikiSections, wikiByCategory, wikiRights, wikiSections } from '../lib/wiki'
 import { wikiPublishedCoauthors } from '../lib/wiki-editorial'
+import {reportHref,publicationBlocked} from '../lib/content-safety'
 import {publicBlockTarget} from '../lib/social'
-import { publicFamily, publicPeople, publicWorks } from '../lib/community'
+import { publicFamily, publicPeople, publicWorks, publicWorksFor } from '../lib/community'
 import { mayDraftGazette } from '../lib/profession-rights'
 import { publicPossessionExhibits } from '../lib/possession-qr'
 import { visibleAuraRadiance, visibleAuraRadiances } from '../lib/aura-radiance'
@@ -305,7 +306,7 @@ export async function Profile({ id, a }: { id: string; a: Actor | null }) {
   if (!p) notFound()
   const cousins = await publicCousins(db, id)
   const {link}=await portraitDirectory()
-  const related = await rows(db, publicWorks + ' AND $1=ANY(e.refs)', [id])
+  const related = await rows(db, publicWorksFor(2) + ' AND $1=ANY(e.refs)', [id,a?.id??null])
   const exhibits = p.historical ? [] : await publicPossessionExhibits(db, id)
   const radiance = await visibleAuraRadiance(db, a, id)
   const blockTarget=a?await publicBlockTarget(db,a.id,p.id):null
@@ -433,6 +434,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   if (path[1] === 'articles' && path[2]) {
     const w = await one(db, publicWorks + ' AND w.id::text=$1', [path[2]])
     if (!w) notFound()
+    if(a&&await publicationBlocked(db,a.id,w.id))return <Page title="Publication masquée"><Panel><p>Vous avez masqué les publications de cette signature.</p><a href="/compte">Gérer mes contacts et publications masqués</a></Panel></Page>
     const section = wikiByCategory.get(w.category)
     const writable = section ? Boolean(a && (await wikiRights(db, a.id)).has(section.id)) : w.category==='Gazette' ? Boolean(a&&await mayDraftGazette(db,a)) : !section
     const history = await rows(
@@ -454,6 +456,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
             {section && <nav className="reader-crumb"><a href={section.href}>{section.section}</a><a href="/bibliotheque/wiki">Encyclopédie des compétences</a></nav>}
             {w.category === 'Complainte' && <ChantNotes id={w.id}/>}
             <IllustratedText work={w.id} version={w.version} text={w.body} images={w.illustrations}/>
+            <details><summary>Signalement et protection</summary><p><a href={reportHref('/bibliotheque/articles/'+w.id)}>Signaler cette publication ou illustration</a></p>{a&&<Form action="social" back={'/bibliotheque/articles/'+w.id} values={{operation:'bloquer-article',id:w.id}}><Btn quiet>Masquer les publications de cette signature</Btn></Form>}</details>
             {w.sources && <p>Sources et nature du récit · {w.sources}</p>}
             {w.refs.length > 0 && (
               <Listing
@@ -541,7 +544,7 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
     // et leurs signatures restent dans la bibliothèque réservée aux membres.
     const passages = a ? wikiPassages.map(p => ({ p, index: locatePassage(book,p) }))
       .filter(({index}) => index >= (chapter ?? 0) && index < until) : []
-    const published = passages.length ? await rows(db, publicWorks + ' AND w.id=ANY($1::uuid[])', [passages.map(({p}) => p.id)]) : []
+    const published = passages.length ? await rows(db, publicWorksFor(2) + ' AND w.id=ANY($1::uuid[])', [passages.map(({p}) => p.id),a?.id??null]) : []
     const rights = a && passages.length ? await wikiRights(db, a.id) : new Set<string>()
     const wiki = Object.fromEntries(passages.map(({p,index}) => {
       const edition = published.find(w => w.id === p.id)
@@ -723,9 +726,9 @@ export async function Library({ path, q, a, global = false }: { global?: boolean
   )
   const works = await rows(
     db,
-    publicWorks +
+    publicWorksFor(2) +
       ` AND (e.title ILIKE $1 OR e.body ILIKE $1 OR w.category ILIKE $1 OR p.sheet->>'nom' ILIKE $1 OR EXISTS(SELECT 1 FROM (${publicPeople}) rp WHERE rp.id::text=ANY(e.refs) AND rp.nom ILIKE $1)) ORDER BY e.published_at DESC`,
-    ['%' + term + '%'],
+    ['%' + term + '%',a?.id??null],
   )
   const groups = [
     [
@@ -872,7 +875,7 @@ export async function Info({ path, encounterDesk = false, commercialDesk=false, 
   if (!title) notFound()
   const text: Record<string, string> = {
     conditions:
-      'Cette phase de test se déroule avec des identités et des récits fictifs. L’organisation doit encore valider les conditions de la campagne publique.',
+      'Cette phase de test se déroule avec des identités et des récits fictifs. Le harcèlement, les discriminations, les menaces réelles, les atteintes à la vie privée et les contenus illicites sont interdits, même dans un contexte de jeu. Tout contenu peut être signalé à la Régie ; des mesures proportionnées de retrait ou d’exclusion peuvent être appliquées. L’organisation doit encore valider les conditions de la campagne publique.',
     confidentialite:
       'Le compte utilise une adresse électronique. La fiche publique présente les informations du personnage. Les rumeurs de la fiche personnage suivent leurs cercles de diffusion. Dans le Livre des rumeurs, les feuillets modérés sont lisibles par les personnages actifs sous le pseudonyme du Courtisan. Pour demander un retrait, contactez la Régie depuis la rubrique Aide.',
     securite:
@@ -881,8 +884,8 @@ export async function Info({ path, encounterDesk = false, commercialDesk=false, 
   const cat = path === 'gazette' ? 'Gazette' : path === 'rencontres' ? 'Rencontre' : 'Information'
   const works = await rows(
     pool(),
-    publicWorks + ' AND w.category=$1 ORDER BY e.published_at DESC',
-    [cat],
+    publicWorksFor(2) + ' AND w.category=$1 ORDER BY e.published_at DESC',
+    [cat,a?.id??null],
   )
   return (
     <Page title={title}>

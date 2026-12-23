@@ -319,12 +319,13 @@ export async function Recruiting({ a }: { a: Actor }) {
     </Page>
   )
 }
+import {reportContext} from '../lib/content-safety'
 export async function Help({ a, suivi, nexus=false, dataRequest = false, reportRequest = false, reportRef = '' }: { nexus?:boolean; a: Actor | null; suivi?: string; dataRequest?: boolean; reportRequest?: boolean; reportRef?: string }) {
   const ticket = a
     ? await rows(pool(), 'SELECT * FROM support WHERE account=$1 ORDER BY created_at DESC', [a.id])
     : []
   const receipt = suivi ? await helpReply(suivi) : null
-  const reportText=reportRequest&&/^\/(personnages\/[a-f0-9-]{36}|jeu\/rumeurs#[a-f0-9-]{36})$/i.test(reportRef)?'Contenu concerné : '+reportRef+'\n\n':''
+  const reportText=reportRequest?reportContext(reportRef):''
   const back=dataRequest?'/aide?vue=donnees':reportRequest?'/aide?vue=signalement':'/aide'
   return (
     <Page title="Aide et contact" kicker="Outreciel">

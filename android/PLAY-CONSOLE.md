@@ -38,22 +38,11 @@ Le fait que la TWA n'ajoute pas de SDK de collecte natif ne dispense pas de déc
 
 Les informations nécessaires à la sécurité des données doivent être rapprochées de la politique de confidentialité existante et des conditions effectives : titulaire, contact, traitements, finalités, destinataires, durée et droits. Les réponses aux cases « collecte », « partage », « optionnel », « chiffré en transit » et « suppression » ne sont pas approuvées par ce document.
 
-## Demandes d'effacement : préparation opérationnelle
+## Effacement et modération
 
-Les deux chemins de demande (compte authentifié / accès public sans compte) réutilisent l'assistance privée. Leur réception côté régie est testée, mais **une demande reçue n'est pas un effacement accompli** : ne pas cocher « suppression disponible » définitivement avant d'avoir mis en place et éprouvé la procédure de bout en bout.
+Voir [PROCEDURE-EFFACEMENT.md](PROCEDURE-EFFACEMENT.md). La Régie dispose d'un suivi vérifié, d'une fermeture des accès, d'un inventaire direct et d'un effacement physique transactionnel des comptes sans dépendances sensibles. Les cas complexes liés aux actes et obligations collectifs restent ouverts jusqu'à une remédiation ciblée : aucune fausse clôture, aucune cascade aveugle. Le lien privé de suivi reste accessible après suppression.
 
-1. Identifier le demandeur de façon proportionnée et confidentielle, tracer la réception ; ne jamais demander son mot de passe.
-2. Examiner les données liées au compte. Pour mesurer la complexité, `node --import tsx scripts/inventaire-suppression-compte.ts` crée sa propre base fictive, recense les clés étrangères directes simples vers comptes/personnages et compte les dossiers d'assistance publique liés à l'adresse. Il ne consulte pas de base existante. Il ne recense pas toutes les relations transitives, JSON, textes libres, fichiers, prestataires ni sauvegardes.
-3. Définir pour chacun de ces ensembles une décision documentée : effacer, dissocier et anonymiser réellement, ou conserver uniquement en cas de justification précise. Distinguer les actes collectifs fictionnels des données personnelles du joueur ; aucun maintien systématique de données de profil ou de contenu identifiant sous prétexte d'archive.
-4. Mettre fin aux accès, invalider sessions et jetons, vérifier l'identité fédérée et les données de prestataires. Contrôler publications, médias, données d'assistance, notifications, messages et traces indirectes. Une suspension de compte seule ne suffit pas.
-5. Mettre au point et tester un traitement transactionnel sur une copie préalablement sauvegardée ; vérifier les invariants de Maison, les actes collectifs, les contenus des autres joueurs et l'impossibilité de réactivation accidentelle. Prévoir le traitement des copies de sauvegarde et des restaurations.
-6. Valider les durées, exceptions et responsable de traitement, puis traiter et confirmer les demandes réelles selon la procédure autorisée. Garder une preuve minimale du traitement sans dupliquer les données effacées.
-
-## Modération : garde-fou sans nouveau rôle
-
-Les formulaires de signalement et la file de la régie sont réutilisés. La PR étend le blocage aux discussions Conseil, HRP, Agora, Sans Maison et débats accessibles. Les membres admis à la fiche incomplète peuvent se protéger sans obtenir un mandat ni un droit spécialisé. Une personne bloquée n'apparaît plus dans les discussions pour celui qui l'a bloquée ; les actes officiels et votes restent intacts. Le blocage existant des correspondants masqués demeure distinct pour ne pas révéler leur identité. Les profils publics rattachés à des comptes non NPC peuvent être bloqués via le profil ; l'assistance reçoit aussi les signalements généraux, de profils et de feuillets de rumeurs. Les contacts peuvent être débloqués dans Mon compte.
-
-Avant soumission, vérifier en plus toutes les surfaces UGC (gazette, bibliothèque, rumeurs et pseudonymes, portraits, descriptions, rencontres, images et échanges spécialisés), le blocage des utilisateurs avec préservation des pseudonymes et la possibilité de signaler la personne/le contenu, la prise en charge régulière par la régie, la définition et l'acceptation des contenus interdits et les sanctions proportionnées. Les nouvelles protections ne valent pas attestation de conformité intégrale. Ne pas donner de mandat supplémentaire.
+Les protections personnelles couvrent les discussions, missives, profils, publications, rumeurs, auberges, registres de Maison, annonces commerciales et Révélations selon les droits existants. Un signalement contextualisé réutilise la file privée, le retrait nécessite les mandats appropriés. Vérifier aussi les surfaces spécialisées et le fonctionnement effectif de la modération avant soumission.
 
 ## Barrière de publication
 
