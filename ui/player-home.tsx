@@ -1,3 +1,5 @@
+import {actionQueue} from '../lib/nexus-actions'
+import {PendingActions} from './pending-actions'
 import {NEXUS} from '../lib/nexus-rules'
 import {landscapeHref} from '../lib/world-sheet'
 import {notices,noticeLink} from '../lib/notification-links'
@@ -77,6 +79,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
       </Page>
     }
     const [wallet,position,credits,project,feed]=await Promise.all([auraBalance(db,a,p.person),civilLocationSummary(db,a),available(db,personalAccount(p.person),'C'),one(db,"SELECT h.id,h.name FROM seats s JOIN houses h ON h.id=s.house WHERE s.account=$1 AND s.state='préparatoire'",[a.id]),inboxNews(db,a.id)])
+    const pending=await actionQueue(a.id,a.elevated)
     return <Page title="Aujourd’hui" kicker={p.name+" · Sans Maison"}>
       {welcome&&<TodayWelcome person={p.person} expanded/>}
       <section className="today-brief" id="mon-nexus">
@@ -84,6 +87,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         <div className="today-meters"><span><strong>{wallet?.available??0}</strong> points d’Aura</span><span><strong>{credits}</strong> crédits</span><a href="/personnage">Mon personnage</a><a href="/jeu/voyages">Voyager ailleurs</a></div>
       </section>
       {!welcome&&<TodayWelcome person={p.person} read={read}/>}
+      <PendingActions items={pending} compact/>
       <NexusVisit/>
       <div className="today-columns">
         <div>
@@ -172,7 +176,9 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
   const welcome=!detention&&welcomeOpen(marks,recap.first)
   const finished=progress.finished
   const showGuide=!detention&&progress.show
-  const affairs=detention?[]:[...day.actions,...ongoing].sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
+  const pending=await actionQueue(a.id,a.elevated)
+  const pendingKeys=new Set(pending.map(x=>x.key))
+  const affairs=detention?[]:ongoing.filter(x=>!pendingKeys.has(x.key)).sort((a,b)=>(a.when?.getTime()??Infinity)-(b.when?.getTime()??Infinity))
   const discussions=feed.threads.filter(x=>since&&x.stamp>since&&!x.topic.startsWith('imperium/')).length
   const recent=[
     {key:'discussions',count:discussions,label:discussions===1?'message non lu dans vos espaces':'messages non lus dans vos espaces',href:'/jeu/notifications?filtre=fils'},
@@ -251,6 +257,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
         </div>
       </div>
       {!detention&&!welcome&&<TodayWelcome person={p.person} read={read}/>}
+      <PendingActions items={pending} compact/>
       <div className={'today-columns'+(detention?' detained':'')}>
         <div>
           {showGuide&&<Preceptor person={p.person} marks={marks} pilot={pilot}/>}
@@ -262,7 +269,7 @@ export async function Today({ a, q={} }: { a: Actor; q?:Record<string,string> })
             {changes.length>4&&<details><summary>Autres nouvelles ({changes.length-4})</summary><Schedule items={changes.slice(4)} empty=""/></details>}
             {recent.length?<ul>{recent.map(item=><li key={item.key}><a href={item.href}><strong>{item.count}</strong> {item.label}</a></li>)}</ul>:!changes.length&&<Empty>Aucune nouvelle à signaler.</Empty>}
           </Panel>}
-          <Panel id="today-priorities" title="Mes affaires en cours">
+          <Panel id="today-follow-up" title="Mes affaires en cours">
             {affairs.length>0&&<p className="eyebrow">Votre attention est requise</p>}
             <Schedule items={affairs.slice(0,3)} empty={detention?"Seules les missives sont disponibles pendant votre captivité.":"Aucune décision à prendre pour le moment."}/>
             {affairs.length>3&&<details><summary>Autres affaires ({affairs.length-3})</summary><Schedule items={affairs.slice(3)} empty=""/></details>}
