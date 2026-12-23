@@ -332,15 +332,15 @@ export async function Help({ a, suivi, nexus=false, dataRequest = false }: { nex
         </p>
         <a href="/regles/regles-i">Lire le guide de démarrage</a>
       </Panel>
-      <span id="retour"/><Panel title={dataRequest?'Exercer un droit ou demander la fermeture du compte':'Écrire à la régie'}>
-        {dataRequest && <p>Indiquez le droit que vous souhaitez exercer. Si une vérification d’identité est nécessaire, l’organisation vous précisera comment la faire. Ce formulaire ouvre une demande privée.</p>}
+      <span id="retour"/><Panel title={dataRequest?'Demander la suppression du compte Outreciel ou exercer un autre droit':'Écrire à la régie'}>
+        {dataRequest && <p>Pour demander la suppression de votre compte Outreciel et des données personnelles qui lui sont associées, choisissez l’objet correspondant. La demande est transmise en privé à la régie : elle n’entraîne pas une suppression immédiate. L’organisation vérifiera votre identité si nécessaire et vous indiquera la suite donnée à votre demande. Ne transmettez jamais votre mot de passe. Consultez la <a href="/confidentialite">politique de confidentialité</a>.</p>}
         {a ? (
           <Form action="aider" values={{source:nexus?'nexus':'aide'}} back={dataRequest?'/aide?vue=donnees':'/aide'}>
             <Select
               name="objet"
               label="Objet"
               required
-              items={dataRequest ? ['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données'] : [
+              items={dataRequest ? ['Copie de mes données','Rectification de mes données','Suppression de mon compte et de mes données','Autre droit relatif aux données'] : [
                 'Problème technique','Difficulté de compréhension','Suggestion','Incohérence de l’univers ou des règles',
                 'Question sur mon parcours',
                 'Candidature sans réponse',
@@ -361,7 +361,7 @@ export async function Help({ a, suivi, nexus=false, dataRequest = false }: { nex
             </p>
             <Input name="email" label="Adresse de réponse" type="email" required />
             {dataRequest ? <Select name="objet" label="Objet" required
-              items={['Copie de mes données','Rectification de mes données','Fermeture de mon compte','Autre droit relatif aux données']}/> :
+              items={['Copie de mes données','Rectification de mes données','Suppression de mon compte et de mes données','Autre droit relatif aux données']}/> :
               <Input name="objet" label="Objet" required />}
             <Area name="message" label="Votre demande privée" required />
             <Btn>Envoyer ma demande</Btn>

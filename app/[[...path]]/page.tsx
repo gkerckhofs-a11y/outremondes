@@ -294,7 +294,7 @@ export default async function Screen({ params, searchParams }: Props) {
         if(id)notFound()
         return <Staff a={privatePage()} q={q} />
       case 'aide':
-        return <Help a={a} nexus={q.source==='nexus'} suivi={q.suivi} dataRequest={legalRecipe() && q.vue==='donnees'} />
+        return <Help a={a} nexus={q.source==='nexus'} suivi={q.suivi} dataRequest={q.vue==='donnees'} />
       case 'contact':
         if(id)notFound()
         return q.vue==='proposer' ? <RpProposalPage a={privatePage()} q={q}/> : <Contact signedIn={Boolean(a)}/>
@@ -307,6 +307,7 @@ export default async function Screen({ params, searchParams }: Props) {
           <Page title="Mon compte" kicker={who.alias}>
             <Panel>
               {legalRecipe() && <p><a href={legalDesk}>Conditions acceptées et données personnelles</a></p>}
+              <p><a href="/aide?vue=donnees#retour">Demander la suppression de mon compte et de mes données</a></p>
               {commercial&&<p><a href="/compte/achats">Mes achats privés</a></p>}
               {await allowed(pool(),who,'finance') && <p><a href="/regie/abonnements">Gestion des abonnements</a></p>}
               {manage&&<p><a href="/regie/commerce">Administration des offres</a></p>}

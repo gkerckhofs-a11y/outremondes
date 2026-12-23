@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Reuse the exact website icon, rather than maintaining a second brand asset.
+def generatedResources = layout.buildDirectory.dir('generated/outreciel-res')
+def prepareOutrecielIcon = tasks.register('prepareOutrecielIcon', Copy) {
+    from(rootProject.file('../public/outreciel-512.png'))
+    into(generatedResources.map { it.dir('mipmap-nodpi') })
+    rename { 'ic_launcher.png' }
+    doFirst {
+        if (!rootProject.file('../public/outreciel-512.png').isFile()) {
+            throw new GradleException('Icône Outreciel introuvable')
+        }
+    }
+}
+
+def signingVariables = ['OUTRECIEL_KEYSTORE', 'OUTRECIEL_KEYSTORE_PASSWORD',
+                        'OUTRECIEL_KEY_ALIAS', 'OUTRECIEL_KEY_PASSWORD']
+def signingValues = signingVariables.collect { System.getenv(it) }
+def signedRelease = signingValues.every { it != null && !it.isEmpty() }
+if (!signedRelease && signingValues.any { it != null && !it.isEmpty() }) {
+    throw new GradleException('Configuration de signature Android incomplète')
+}
+
+android {
+    namespace 'be.outreciel.app'
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+
+    defaultConfig {
+        applicationId 'be.outreciel.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        if (signedRelease) {
+            release {
+                storeFile file(signingValues[0])
+                storePassword signingValues[1]
+                keyAlias signingValues[2]
+                keyPassword signingValues[3]
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signedRelease) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    sourceSets {
+        main.res.srcDir(generatedResources)
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn(prepareOutrecielIcon) }
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
