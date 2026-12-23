@@ -43,8 +43,17 @@ try{
     expect(res?.ok()).toBe(true)
     expect(new URL(page.url()).pathname).toBe(path.split('?')[0])
     await expect(page.locator(anchor).first()).toBeVisible()
-    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.complete||i.getBoundingClientRect().top<innerHeight).map(i=>i.decode().catch(()=>{})))})
-    await page.screenshot({path:join(out,name+'.png'),animations:'disabled'})
+    await page.evaluate(async()=>{
+      // Responsive layouts can contain hidden lazy-loaded images which never
+      // start downloading. Only wait for actually visible images, with a bound.
+      await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3000))])
+      const visible=[...document.images].filter(i=>{
+        const r=i.getBoundingClientRect()
+        return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight
+      })
+      await Promise.race([Promise.all(visible.map(i=>i.decode().catch(()=>{}))),new Promise(resolve=>setTimeout(resolve,4000))])
+    })
+    await page.screenshot({path:join(out,name+'.png'),animations:'disabled',timeout:15000})
     console.log('Capture réelle de la recette : '+name)
   }
 }finally{
