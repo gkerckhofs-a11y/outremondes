@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams, useRouter } from 'next/navigation'
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { OutrecielSignature } from './outreciel-signature'
 import { TabTour } from "./tab-tour"
@@ -10,9 +10,10 @@ import { PalaceHeader } from './palace-header'
 import { palaceContext, palaceTabs, councilRooms, councilRoom, palaceHref, councilHref } from '../lib/palace-routes'
 import { destinations, playerSection } from '../lib/player-routes'
 import { sectionNavigation } from '../lib/section-navigation'
+import {actionPath,emptyActions,type ActionSummary} from '../lib/nexus-action-summary'
 import { SectionHeader } from './section-tabs'
 
-export type PlayerContext = { shops?:boolean; name: string; house: string; houseName:string; motto:string; arms:string|null; unread: number; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string }
+export type PlayerContext = { shops?:boolean; name: string; house: string; houseName:string; motto:string; arms:string|null; actions: ActionSummary; offices: [string, string][]; oracle: boolean; scriptures?: boolean; pilot?: boolean; government?: boolean; palaceField?:string; palaceTrim?:string }
 function Icon({ path }: { path: string }) {
   return (
     <svg
@@ -30,17 +31,52 @@ function Icon({ path }: { path: string }) {
 }
 export function PlayerFrame({
   player,
+  actions: initialActions=emptyActions,
+  signedIn=false,
   header,
   footer,
   children,
 }: {
   player: PlayerContext | null
+  actions?:ActionSummary
+  signedIn?:boolean
   header: ReactNode
   footer: ReactNode
   children: ReactNode
 }) {
   const path = usePathname() || '/'
   const query = useSearchParams()
+  const router=useRouter()
+  const [actions,setActions]=useState(initialActions)
+  const currentActions=useRef(initialActions)
+  useEffect(()=>{currentActions.current=initialActions;setActions(initialActions)},[initialActions])
+  useEffect(()=>{
+    if(!signedIn)return
+    let disposed=false,inFlight=false
+    const refresh=async()=>{
+      if(disposed||inFlight||document.visibilityState!=='visible')return
+      inFlight=true
+      try{
+        const res=await fetch('/api/nexus/actions',{cache:'no-store',credentials:'same-origin'})
+        if(disposed)return
+        if(res.status===401){currentActions.current=emptyActions;setActions(emptyActions);router.refresh();return}
+        if(!res.ok)return
+        const next:ActionSummary=await res.json()
+        if(disposed)return
+        if(Object.keys(next).some(key=>next[key as keyof ActionSummary]!==currentActions.current[key as keyof ActionSummary])){
+          currentActions.current=next;setActions(next)
+          if(path==='/jeu'&&!query.get('vue')||path==='/jeu/notifications'&&query.get('filtre')==='actions')router.refresh()
+        }
+      }catch{/* A temporary offline/network failure does not clear a valid count. */}
+      finally{inFlight=false}
+    }
+    const timer=window.setInterval(refresh,120000)
+    const visible=()=>{if(document.visibilityState==='visible')void refresh()}
+    document.addEventListener('visibilitychange',visible)
+    window.addEventListener('pageshow',visible)
+    return()=>{disposed=true;window.clearInterval(timer);document.removeEventListener('visibilitychange',visible);window.removeEventListener('pageshow',visible)}
+  },[signedIn,path,query,router])
+
   const explorer=useRef<HTMLDialogElement>(null)
   const [full,setFull]=useState(false)
   useEffect(()=>{try{setFull(localStorage.getItem('outreciel-home')==='full')}catch{}},[])
@@ -50,8 +86,17 @@ export function PlayerFrame({
     more.current?.close()
   }
   const more = useRef<HTMLDialogElement>(null)
-  const bell=player&&<a className="nexus-bell" href="/jeu/notifications" aria-label={'Notifications · '+player.unread+' non lues'}>
-    <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />{player.unread>0&&<b>{player.unread}</b>}
+  // Outside Android, some installed web apps support an OS icon badge. Never
+  // request notification permission or claim support when the API is absent.
+  useEffect(()=>{
+    const nav=navigator as Navigator&{setAppBadge?:(count:number)=>Promise<void>;clearAppBadge?:()=>Promise<void>}
+    const operation=actions.total>0?nav.setAppBadge?.(actions.total):nav.clearAppBadge?.()
+    operation?.catch(()=>{})
+  },[actions.total])
+  const actionLabel='Actions en attente · '+actions.total
+  const badge=(count:number)=>count>0?<b className="action-count" aria-label={count+' actions en attente'}>{count>99?'99+':count}</b>:null
+  const bell=(player||signedIn&&actions.total>0)&&<a className="nexus-bell" href={actionPath} aria-label={actionLabel}>
+    <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />{badge(actions.total)}
   </a>
   if (path === '/jeu/voyages' && query.get('vue') !== 'liste') return <>{bell}{children}</>
   if (path === '/atlas' && atlasView(key => query.getAll(key).length === 1 ? query.get(key) : null) === 'observatoire') return <>{bell}{children}</>
@@ -84,12 +129,12 @@ export function PlayerFrame({
   const link = (d: (typeof available)[number], mobile = false) => (
     <a key={d.id} href={d.href} aria-current={d.id === highlighted ? 'location' : undefined}>
       <Icon path={d.icon} />
-      {mobile ? (d.id==='today'?'Accueil':d.short) : d.label}
+      {mobile ? (d.id==='today'?'Accueil':d.short) : d.label}{d.id==='house'?badge(actions.house):d.id==='person'?badge(actions.person):d.id==='court'?badge(actions.court):null}
     </a>
   )
   const personal = (
     <>
-      <a href="/jeu/notifications">Notifications</a>
+      <a href={actionPath}>Actions en attente {badge(actions.total)}</a><a href="/jeu/notifications">Toutes les notifications</a>
       <a href="/compte">Mon compte et déconnexion</a>
       <a href="/jeu?vue=guide">Tutoriel et activités</a>
       <a href="/aide">Aide et contact</a>
@@ -123,13 +168,13 @@ export function PlayerFrame({
         </a>
         <div className="player-tools">
           <TabTour current={highlighted} flags={player} guide={helpPath(path,current,palace)}/>
-          <a href="/jeu/correspondances" aria-label="Correspondances"><Icon path="M2 5h20v14H2z M2 6l10 8L22 6"/></a>
+          <a href="/jeu/correspondances" className="action-badge-link" aria-label={'Correspondances · '+actions.mail+' non lues'}><Icon path="M2 5h20v14H2z M2 6l10 8L22 6"/>{badge(actions.mail)}</a>
           <a href="/jeu/recherche" aria-label="Recherche globale">
             <Icon path="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M15 15l7 7" />
           </a>
-          <a href="/jeu/notifications" aria-label={'Notifications · ' + player.unread + ' non lues'}>
+          <a href={actionPath} className="action-badge-link" aria-label={actionLabel}>
             <Icon path="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4" />
-            {player.unread > 0 && <b>{player.unread}</b>}
+            {badge(actions.total)}
           </a>
           <details className="player-account">
             <summary>{player.name}</summary>
@@ -188,7 +233,7 @@ export function PlayerFrame({
           onClick={() => more.current?.showModal()}
         >
           <Icon path="M3 6h18M3 12h18M3 18h18" />
-          Menu
+          Menu{badge(actions.court)}
         </button>
       </nav>
       <dialog ref={explorer} className="player-more mobile-explore" aria-label="Explorer">

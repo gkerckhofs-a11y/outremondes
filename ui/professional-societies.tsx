@@ -13,7 +13,7 @@ export async function GuildDesk({ p }: Desk) {
     ON m.role='admettre' AND m.scope=a.guild WHERE a.state='demandée' AND p.id<>$1 AND m.person=$1 AND m.active AND m.until_at>now() ORDER BY a.guild,p.name`, [p.id])
   return <><Panel title="Mes affiliations"><div className="pro-directory">{Object.entries(guilds).map(([id, name]) => {
     const row = mine.find(r => r.guild === id), v = { guilde: id, version: row?.revision || 0 }
-    return <article className="pro-card" key={id}><h3>{name}</h3>
+    return <article className="pro-card" key={id} id={'guilde-'+id}><h3>{name}</h3>
       <p>{row?.principal ? 'Affiliation principale' : row?.state === 'active' ? 'Collaboration reconnue' : row ? 'Candidature ' + row.state : 'Admissions'}</p>
       {(!row || ['retirée', 'refusée'].includes(row.state)) && <Act op="candidater" view="guildes" values={v} label="Déposer ma candidature" />}
       {['active', 'admise'].includes(row?.state) && <Act op="confirmer-affiliation" view="guildes" values={v} label="Confirmer mon choix">
@@ -21,7 +21,7 @@ export async function GuildDesk({ p }: Desk) {
       {['active', 'demandée', 'admise'].includes(row?.state) && <details className="record"><summary>Retrait</summary><Act op="retirer-affiliation" view="guildes" values={v} label="Retirer mon engagement" /></details>}
     </article>
   })}</div></Panel>
-    {awaiting.length > 0 && <Panel title="Candidatures à examiner">{awaiting.map(r => <article className="article" key={r.person + r.guild}><h3>{r.name} · {guilds[r.guild]}</h3>
+    {awaiting.length > 0 && <Panel title="Candidatures à examiner">{awaiting.map(r => <article className="article" key={r.person + r.guild} id={'guilde-'+r.guild+'-'+r.person}><h3>{r.name} · {guilds[r.guild]}</h3>
       <Act op="admission" view="guildes" values={{ guilde: r.guild, personne: r.person, version: r.revision }} label="Consigner la décision">
         <Select name="choix" label="Décision d’admission" items={['accepter', 'refuser']} required /></Act></article>)}</Panel>}</>
 }

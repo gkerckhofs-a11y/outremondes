@@ -1,4 +1,6 @@
-import {badge} from '../lib/nexus-inbox'
+import {actionQueue} from '../lib/nexus-actions'
+import {actionPath} from '../lib/nexus-action-summary'
+import {PendingActions} from './pending-actions'
 import {earlyDraft} from '../lib/early-draft'
 import {DraftSave} from './draft-save'
 import {admission} from '../lib/house-membership'
@@ -80,7 +82,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     [a.id],
   )
   const access = await rows(db, `SELECT role,scope FROM ${effectiveMandatesSql} rights WHERE account=$1`, [a.id])
-  const unread = await badge(db,a.id)
+  const pending=await actionQueue(a.id,a.elevated)
   const room = s?.house ? await houseRoom(db, s.house) : undefined
   const gates=await opening(db)
   return (
@@ -91,6 +93,7 @@ export async function Dashboard({ a }: { a: Actor }) {
     >
       {draft&&<FirstSteps draft={draft} found={gates.found} waiting={applications.some(x=>['envoyée','précision'].includes(x.state))}/>}
       {s&&<ActivationCard a={a}/>}
+      {pending.length>0&&<PendingActions items={pending} compact/>}
       <a href="/jeu/casting">Les dynasties et mes candidatures</a>
       {!s&&p?.state==='actif'&&<Panel title="Personnage sans Maison"><p>Votre aventure a commencé. Vous pouvez jouer et rechercher une Maison à votre rythme.</p><div className="actions"><LinkBtn href="/jeu">Aujourd’hui</LinkBtn><LinkBtn href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</LinkBtn></div><Form action="disponibilite" back="/accueil"><Btn quiet choice={p.seeking_house?'non':'oui'}>{p.seeking_house?'Retirer mon profil du recrutement':'Je recherche une Maison'}</Btn></Form></Panel>}
       {s ? (
@@ -129,7 +132,7 @@ export async function Dashboard({ a }: { a: Actor }) {
       {applications.length > 0 && (
         <Panel title="Mes candidatures et propositions">
           {applications.map((x) => (
-            <div className="article" key={x.id}>
+            <div className="article" key={x.id} id={'candidature-'+x.id}>
               <b>{x.name}</b> · {x.state==='proposée'&&new Date(x.expires)<=new Date()?'offre expirée':x.state}
               {x.state==='proposée'&&<p>Réponse avant le {new Date(x.expires).toLocaleDateString('fr-BE')}.</p>}
               <p>{x.response}</p>
@@ -151,7 +154,8 @@ export async function Dashboard({ a }: { a: Actor }) {
         </Panel>
       )}
       <nav className="subnav">
-        <a href="/jeu/notifications">Notifications ({unread?.n || 0})</a>
+        <a href={actionPath}>Actions en attente ({pending.length})</a>
+        <a href="/jeu/notifications">Toutes les notifications</a>
         <a href="/aide">Demander de l’aide</a>
         {access.some((x) => ['recruter', 'hommage'].includes(x.role)) && (
           <a href="/recrutement">Recrutement et hommages</a>

@@ -27,6 +27,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: node --import tsx scripts/recette-suppression-compte.ts
+      - run: node --import tsx scripts/recette-nexus-actions.ts
       - run: node --import tsx --test tests/dynasties-612.test.ts
         env:
           DYNASTIES_BROWSER: '1'

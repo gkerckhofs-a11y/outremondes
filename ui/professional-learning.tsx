@@ -44,7 +44,7 @@ export async function ProfessionalLearning({ p, cycle, a }: Desk) {
     <FencingDesk a={a}/>
     <Panel title="Mes formations" id="mes-formations">{!lessons.length && <Empty><a href={at('annuaire') + '&type=formation'}>Trouver un maître volontaire</a></Empty>}
       {lessons.map(l => {
-        const t = l.teacher === p.id; return <article className="article" key={l.id}><h3>{skillName(l.skill)}</h3>
+        const t = l.teacher === p.id; return <article className="article" key={l.id} id={'formation-'+l.id}><h3>{skillName(l.skill)}</h3>
           <p>{l.pupil} auprès de {l.mentor} · {l.format} · {l.state}</p><p>{l.subject}</p>{l.proof && <p>Attestation · {l.proof}</p>}
           {t && l.state === 'demandée' && <Act op="accepter-formation" view="parcours" row={l} label="Accepter l’élève" />}
           {t && l.state === 'acceptée' && <Act op="attester-formation" view="parcours" row={l} label="Attester la formation"><Note name="preuve" label="Travail réalisé avec l’élève" max={1200} /></Act>}
