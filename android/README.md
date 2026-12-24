@@ -8,7 +8,7 @@ Trusted Web Activity (TWA) via Android Browser Helper : le Nexus ouvre `https://
 
 - Identifiant **proposé** : `be.outreciel.app` (à confirmer avant le premier envoi à Play ; il devient durable).
 - Nom : Outreciel ; icône officielle réutilisée depuis `public/outreciel-512.png`.
-- Version Android initiale : 1.0.0, code 1 (à augmenter à chaque dépôt d'une nouvelle version).
+- Version Android de correction : 1.0.1, code 2 (la 1.0.0/code 1 a planté au lancement sur Android 14 et 16 ; augmenter à chaque dépôt).
 - API cible et de compilation 36 (exigence Google Play au 23 décembre 2026), minimum 26 (Android 8 : choix initial à valider sur appareils).
 - Compilation : Android Gradle Plugin 8.13.2, Gradle 8.13, JDK 17 ou compatible, SDK 36.
 
@@ -41,6 +41,8 @@ Voir [PLAY-CONSOLE.md](PLAY-CONSOLE.md) : dossier de préparation, visuels repro
 6. Sur un Android de test, installer depuis la piste interne (signature Play), contrôler la vérification des liens et l'ouverture TWA sans barre d'adresse. Vérifier les liens externes dans le navigateur et le retour Android.
 
 ## Recette avant soumission
+
+- La recette `Android · démarrage réel` installe l’APK sur des émulateurs Android 14 et 16, clique sur le lanceur via Monkey, exige l’ouverture du navigateur compatible et recherche les plantages de l’application. Elle couvre le composant `ManageDataLauncherActivity` manquant en 1.0.0. Ce test de lancement avec certificat debug ne remplace pas l’essai sur appareil physique installé via Play et la vérification d’association du domaine.
 
 - Sur une copie : comptes (inscription, connexion classique/Google et déconnexion), récupération via courriel, Sans Maison, candidature/acceptation, membres avec et sans fiche active, permissions, Conseil, missives, Précepteur, voyages, atlas 3D, formulaires, imports/QR si activés, rotation et retour Android, liens externes, faible débit, hors connexion et reprise. Aucun changement de données joueurs en production pour ces essais.
 - Tester sur au moins deux tailles de téléphone et sur Android 8 (ou relever minSdk), Android récent cible 16, avec un navigateur compatible et sans navigateur compatible. Vérifier le repli sûr. Vérifier que les notifications du site fonctionnent le cas échéant (pas de promesse de push natif).

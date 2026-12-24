@@ -37,3 +37,12 @@ test('l’association exige une empreinte SHA-256, sans valeur fictive par défa
   assert.deepEqual(links[0].target.sha256_cert_fingerprints, [fingerprint.toUpperCase()])
   assert.deepEqual(links[0].relation, ['delegate_permission/common.handle_all_urls'])
 })
+
+test('Android Browser Helper déclare le composant de gestion des données requis au démarrage (régression 1.0.0)', () => {
+  const activity = manifest.match(/<activity\s+android:name="com\.google\.androidbrowserhelper\.trusted\.ManageDataLauncherActivity"[\s\S]*?<\/activity>/)?.[0]
+  assert.ok(activity, 'Composant manquant : plantage au lancement avec Android Browser Helper 2.8.0')
+  assert.match(activity, /android:exported="false"/)
+  assert.match(activity, /android:enabled="true"/)
+  assert.match(activity, /android\.support\.customtabs\.trusted\.MANAGE_SPACE_URL/)
+  assert.match(activity, /android:value="@string\/launch_url"/)
+})
