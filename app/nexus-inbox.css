@@ -8,3 +8,13 @@
 .nexus-bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75}
 .inbox-entry .notice-link { display:grid; gap:.3rem; min-height:44px; align-content:center; text-underline-offset:.18em }
 .inbox-entry .notice-link strong { display:block }
+
+/* A badge is a count of unresolved actions, never a count of news. */
+.action-count{display:inline-flex!important;justify-content:center;align-items:center;min-width:1.35rem;height:1.35rem;box-sizing:border-box;padding:0 .24rem;border-radius:999px;background:#a53232;color:white;font:700 .72rem/1 sans-serif;white-space:nowrap;flex:none}
+.action-badge-link,.player-bottom a,.player-bottom button{position:relative}
+.action-badge-link>.action-count{position:absolute;top:2px;right:0}
+.player-bottom .action-count{position:absolute;top:1px;left:calc(50% + .35rem)}
+.player-rail .action-count{margin-left:auto}
+.pending-actions li small{display:block;color:inherit;font-size:.78rem}
+[id^="guilde-"],[id^="candidature-"],[id^="demande-"],#mes-formations{scroll-margin-top:8rem}
+@media(max-width:480px){.action-count{min-width:1.15rem;height:1.15rem;font-size:.65rem}}

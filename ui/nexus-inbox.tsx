@@ -1,9 +1,11 @@
+import {actionQueue} from '../lib/nexus-actions'
+import {PendingActions} from './pending-actions'
 import {channels,hub,news,target,topicLabel} from '../lib/nexus-inbox'
 import {one,pool,rows,type Actor} from '../lib/db'
 import {Btn,Form,Panel,Page,type R,type Search} from './shared'
 import {notices,noticeLink} from '../lib/notification-links'
 const date=new Intl.DateTimeFormat('fr-BE',{timeZone:'Europe/Brussels',dateStyle:'short',timeStyle:'short'})
-const types={tout:'Tout',lettres:'Missives',fils:'Discussions',alertes:'Notifications',actualite:'Imperium',archives:'Historique',reglages:'Mes abonnements'}
+const types={actions:'Actions en attente',tout:'Tout',lettres:'Missives',fils:'Discussions',alertes:'Notifications',actualite:'Imperium',archives:'Historique',reglages:'Mes abonnements'}
 const url=(key:string)=>hub+'?filtre='+key
 export function Follow({topic,mode,back}:{topic:string;mode:string;back:string}){
  return <Form className="inbox-tools" action="inbox" back={back} values={{topic}}>
@@ -55,15 +57,16 @@ export function Highlights({feed,detained}:{feed:Awaited<ReturnType<typeof news>
 }
 export async function Inbox({a,p,q}:{a:Actor;p:R|undefined;q:Search}){
  const db=pool(),filter=Object.hasOwn(types,q.filtre||'')?q.filtre:'tout',back=url(filter)
- const history=filter==='archives',settings=filter==='reglages'
- const {mail,threads}=settings?{mail:[],threads:[]}:await news(db,a.id,history)
- const alerts=settings?[]:await notices(db,a.id,history)
+ const history=filter==='archives',settings=filter==='reglages',onlyActions=filter==='actions'
+ const pending=await actionQueue(a.id,a.elevated)
+ const {mail,threads}=(settings||onlyActions)?{mail:[],threads:[]}:await news(db,a.id,history)
+ const alerts=(settings||onlyActions)?[]:await notices(db,a.id,history)
  const prefs=settings?await channels(db,a.id):[]
  const digest=settings&&await one(db,'SELECT enabled FROM nexus_digest WHERE account=$1',[a.id])
  const unreadLetters=mail.filter(x=>x.unread).length,unreadAlerts=alerts.filter(x=>!x.seen).length
  const unreadThreads=threads.filter(x=>x.unread&&x.mode==='suivre')
  const unreadDispatches=unreadThreads.filter(x=>x.topic.startsWith('imperium/')).length
- const counts:Record<string,number>={tout:unreadLetters+unreadAlerts+unreadThreads.length,lettres:unreadLetters,fils:unreadThreads.length-unreadDispatches,alertes:unreadAlerts,actualite:unreadDispatches}
+ const counts:Record<string,number>={actions:pending.length,tout:unreadLetters+unreadAlerts+unreadThreads.length,lettres:unreadLetters,fils:unreadThreads.length-unreadDispatches,alertes:unreadAlerts,actualite:unreadDispatches}
  const list:{stamp:Date;node:React.ReactNode}[]=[]
  const show=(k:string)=>history||filter==='tout'||filter===k
  if(show('lettres'))for(const x of mail)if(x.unread||history)list.push({stamp:x.stamp,node:<Letter key={x.item} x={x} back={back}/>})
@@ -78,9 +81,9 @@ export async function Inbox({a,p,q}:{a:Actor;p:R|undefined;q:Search}){
  </article>})
  list.sort((a,b)=>+b.stamp-+a.stamp)
  const page=Math.max(1,Math.min(Math.ceil(list.length/25),parseInt(q.page)||1))
- return <Page title="Mes notifications" intro="Les éléments restent non lus jusqu’à ce que vous les marquiez comme lus.">
-  <nav className="subnav inbox-filters" aria-label="Filtrer les notifications">{Object.entries(types).map(([k,label])=><a key={k} href={url(k)} aria-current={filter===k?'page':undefined}>{label}{counts[k]>0&&<span className="inbox-filter-count" aria-label={counts[k]+' non lus'}>{counts[k]}</span>}</a>)}</nav>
-  {settings?<>{(p?.state==='actif'||digest&&digest.enabled)&&<Panel title="Récapitulatif par e-mail">
+ return <Page title="Mes notifications" intro={onlyActions?undefined:"Les éléments restent non lus jusqu’à ce que vous les marquiez comme lus."}>
+  <nav className="subnav inbox-filters" aria-label="Filtrer les notifications">{Object.entries(types).map(([k,label])=><a key={k} href={url(k)} aria-current={filter===k?'page':undefined}>{label}{counts[k]>0&&<span className="inbox-filter-count" aria-label={counts[k]+(k==='actions'?' actions en attente':' non lus')}>{counts[k]}</span>}</a>)}</nav>
+  {onlyActions?<PendingActions items={pending}/>:settings?<>{(p?.state==='actif'||digest&&digest.enabled)&&<Panel title="Récapitulatif par e-mail">
     <Form action="inbox" back={back}><label className="check"><input type="checkbox" name="digest" value="oui" defaultChecked={!!digest&&digest.enabled}/> Recevoir un résumé quotidien des nouveautés non lues, sans contenu privé.</label>
     <Btn choice="courriel">Enregistrer ma préférence</Btn></Form>
   </Panel>}<Panel title="Mes espaces"><p>Les fils en sourdine restent dans l’historique. En arrêtant le suivi, vous retirez le fil de votre Nexus.</p>

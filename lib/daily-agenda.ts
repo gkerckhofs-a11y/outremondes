@@ -1,19 +1,25 @@
 import { effectiveMandatesSql } from './house-mandates'
 import { rows, type Db } from './db'
+import { auraEnabled } from './aura'
+import { canRecruitHouse } from './recruit'
 import { eventUrl } from './encounter-formats'
 
 export type DailyItem = { key: string; label: string; href: string; when?: Date; houseUpdate?: Date; format?: string; reply?: string; audience?: string }
 export async function dailyAgenda(db: Db, account: string, house: string, meetings: boolean) {
+  const aura=await auraEnabled(db)
   const [polls, events, signatures, applications, homages, oaths] = await Promise.all([
     rows(
       db,
-      `SELECT p.id,t.id document,t.title,t.kind,p.closes_at,v.ballot FROM political_voters v
+      `SELECT p.id,t.id document,t.title,t.kind,p.closes_at,CASE WHEN ap.poll IS NOT NULL THEN ab.choice ELSE v.ballot END ballot FROM political_voters v
       JOIN political_polls p ON p.id=v.poll JOIN political_texts t ON t.id=p.document
+      LEFT JOIN aura_poll_policies ap ON ap.poll=p.id LEFT JOIN aura_ballots ab ON ab.poll=p.id AND ab.account=v.account
       WHERE v.account=$1 AND p.result IS NULL AND p.closes_at>now() AND t.state IN ('débat','vote')
+      AND (ap.poll IS NULL OR ($3 AND NOT EXISTS(SELECT FROM people me JOIN aura_wallets w ON w.person=me.id WHERE me.account=$1 AND w.closed_at IS NOT NULL)))
+      AND (t.kind<>'serment' OR t.sponsor_house=$2 OR t.dispatched_at IS NOT NULL)
       AND ((t.kind IN ('alliance','serment') AND p.constituency=$2 AND $2 IN (t.first_house,t.second_house)) OR
         (t.kind='loi' AND EXISTS (SELECT FROM political_seats s WHERE s.holder=$1 AND s.seat=v.seat AND s.chamber=p.constituency AND (s.chamber<>'lords' OR s.seat=$2))))
       ORDER BY p.closes_at,p.id`,
-      [account, house],
+      [account, house,aura],
     ),
     rows(
       db,
@@ -40,8 +46,11 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
     ),
     rows(
       db,
-      `SELECT x.id,h.name FROM applications x JOIN houses h ON h.id=x.house JOIN ${effectiveMandatesSql} m
-      ON m.scope=h.id AND m.role='recruter' AND m.account=$1 WHERE x.state='envoyée' ORDER BY x.created_at`,
+      `SELECT x.id,h.id house,h.name FROM applications x JOIN houses h ON h.id=x.house JOIN accounts ac ON ac.id=x.account
+      WHERE x.state='envoyée' AND NOT x.recruiter_offer AND x.account<>$1 AND ac.verified AND NOT ac.suspended AND ac.kind<>'npc'
+      AND NOT EXISTS(SELECT FROM seats WHERE account=x.account)
+      AND h.open AND (EXISTS(SELECT FROM ${effectiveMandatesSql} m WHERE m.scope=h.id AND m.role IN ('recruter','administration-maison') AND m.account=$1)
+      OR h.founder=$1 AND h.state IN ('projet','correction')) ORDER BY x.created_at`,
       [account],
     ),
     rows(
@@ -89,6 +98,7 @@ export async function dailyAgenda(db: Db, account: string, house: string, meetin
       when: p.mandate_until,
     })
   for (const a of applications)
+    if(await canRecruitHouse(db,{id:account,elevated:false},a.house)||await rows(db,"SELECT 1 FROM houses WHERE id=$1 AND founder=$2 AND state IN ('projet','correction')",[a.house,account]).then(x=>x.length>0))
     actions.push({
       key: a.id,
       label: 'Examiner une candidature · ' + a.name,

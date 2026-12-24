@@ -56,7 +56,7 @@ export async function Register({id,a}:{id:string;a:Actor|null}){
   const available=guild?[]:(await candidates()).filter(p=>!unavailable.has(p.person))
   return <Page badge={<CrestLink id={id}/>} title={bodies[id]} kicker="Registre des membres">
     <nav className="actions"><a href="/institutions">← Institutions impériales</a><a href={institutionPath(id)}>Fiche de l’institution</a><a href="#archives">Archives</a></nav>
-    {!!requests.length&&<Panel title="Candidatures à examiner">{requests.map(r=><details key={r.id} className="record">
+    {!!requests.length&&<Panel title="Candidatures à examiner">{requests.map(r=><details key={r.id} className="record" id={'demande-'+r.id}>
       <summary>{r.name} · {r.house} · {r.created_at.toLocaleDateString('fr-BE')}</summary>
       <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{r.reason}</p>
       {me.person!==r.person&&<Form action="institution" back={back} values={{...values,personne:r.person,demande:r.id}}>
@@ -76,7 +76,7 @@ export async function Register({id,a}:{id:string;a:Actor|null}){
       </Panel>}
     <Panel title={guild?'Candidatures et affiliations':'Membres inscrits'}>
       {!roster.length&&<p>{guild?'Aucune affiliation ni candidature.':'Aucune inscription manuelle dans cette rubrique.'}</p>}
-      {roster.map(r=><details key={r.person} className="record">
+      {roster.map(r=><details key={r.person} className="record" id={guild?'guilde-'+id+'-'+r.person:undefined}>
         <summary>{r.name} · {r.house}{guild?' · '+r.state:''}</summary>
         {me.person===r.person?<p>Vous ne pouvez pas statuer sur votre propre dossier.</p>:
           <Form action="institution" back={back} values={{...values,personne:r.person,dossier:r.revision}}>

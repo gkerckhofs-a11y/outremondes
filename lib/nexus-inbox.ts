@@ -75,6 +75,8 @@ const letters=`SELECT 'lettre/'||m.id item,m.id,m.title,m.created_at stamp,
  coalesce(w.signature,p.sheet->>'nom','Correspondant') sender FROM political_messages m
  JOIN people p ON p.account=m.author LEFT JOIN war_dispatches w ON w.message=m.id
  WHERE m.recipient=$1 AND NOT m.hidden`
+export const unreadLetters=(db:Db,id:string)=>rows(db,`SELECT l.* FROM (${letters}) l
+ WHERE NOT EXISTS(SELECT FROM nexus_reads WHERE account=$1 AND item=l.item) ORDER BY stamp DESC,l.id DESC`,[id])
 export const hub='/jeu/notifications'
 export const topicLabel=(key:string,name:string)=>key.startsWith('institution/')?bodies[name]||name:name
 export function target(key:string,id:string){
