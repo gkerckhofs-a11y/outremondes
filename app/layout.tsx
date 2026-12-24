@@ -1,3 +1,4 @@
+import {reviewMode} from '../lib/play-review-config'
 import {WorkFormFeedback} from '../ui/work-form-feedback'
 import './work-forms.css'
 import './nexus-inbox.css'
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 export default async function Layout({ children }: { children: ReactNode }) {
   await checkCampaign()
-  after(async()=>{await recruitmentTick();await dailyDigest()})
+  if (!reviewMode()) after(async()=>{await recruitmentTick();await dailyDigest()})
   const a = await session((await cookies()).get('om_session')?.value)
   const db = pool()
   const gates=await opening(db)
@@ -160,6 +161,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <a className="skip" href="#contenu">
           Aller au contenu
         </a>
+        {reviewMode() && <div role="status" className="notice" style={{textAlign:'center'}}>Environnement de démonstration · Données fictives, aucune incidence sur la campagne réelle.</div>}
         {a&&<WorkFormFeedback/>}
         <PlayerFrame player={player} actions={actions} signedIn={!!a} header={header} footer={footer}>
 

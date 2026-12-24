@@ -1,4 +1,5 @@
 export function googleStaffConfig() {
+  if (process.env.OUTRECIEL_PLAY_REVIEW_MODE === '1') return null
   const raw = process.env.OUTRECIEL_FIREBASE_WEB_CONFIG || process.env.FIREBASE_WEBAPP_CONFIG
   if (!raw) return null
   try {

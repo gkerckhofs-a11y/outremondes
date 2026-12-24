@@ -1,0 +1,21 @@
+name: Revue Google Play · isolation
+on:
+  push:
+    branches: ['recette/revue-google-play']
+permissions:
+  contents: read
+jobs:
+  recette-revue:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test tests/play-review-isolation.test.ts tests/account-erasure.test.ts
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          OUTRECIEL_PLAY_REVIEW_MODE: '1'

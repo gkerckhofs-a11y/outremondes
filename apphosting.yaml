@@ -1,27 +1,48 @@
+# Dedicated repository branch for the isolated Play review backend.
+# Never point the production backend at this branch. No production secrets.
 runConfig:
   minInstances: 0
   maxInstances: 1
   cpu: 1
   memoryMiB: 1024
   concurrency: 12
-
 scripts:
   buildCommand: npm run build
-  runCommand: sh scripts/demarrer-pilote.sh
-
+  runCommand: sh scripts/demarrer-revue-play.sh
 outputFiles:
   serverApp:
-    include: [.next, node_modules, lib, data, public, migrations, scripts/demarrer-pilote.sh, scripts/database.ts, package.json, next.config.mjs, tsconfig.json]
-
+    include: [.next, node_modules, lib, data, public, migrations, tests/campagne-terrestre.ts, scripts/demarrer-revue-play.sh, scripts/seed-review-play.ts, package.json, next.config.mjs, tsconfig.json]
 env:
-  - variable: APP_URL
-    value: https://outreciel-lot1--outreciel-4dd0d.europe-west4.hosted.app
+  - variable: OUTRECIEL_PLAY_REVIEW_MODE
+    value: "1"
+    availability: [BUILD, RUNTIME]
+  - variable: DATABASE_URL
+    secret: OUTRECIEL_REVIEW_DATABASE_URL
     availability: [RUNTIME]
-  - variable: OUTRECIEL_PREMIUM_LAUNCH
-    value: "offert"
+  - variable: OUTRECIEL_PLAY_REVIEW_HASH
+    secret: OUTRECIEL_PLAY_REVIEW_HASH
+    availability: [RUNTIME]
+  # The exact HTTPS host is filled in only after the dedicated backend exists.
+  - variable: APP_URL
+    value: https://review.invalid
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_REVIEW_HOST
+    value: review.invalid
     availability: [RUNTIME]
   - variable: CAMPAIGN_KIND
     value: test
+    availability: [RUNTIME]
+  - variable: MAIL_MODE
+    value: file
+    availability: [RUNTIME]
+  - variable: OUTREMONDES_LOCAL_DIR
+    value: /tmp/outreciel-review
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_ORACLE_GEMINI
+    value: "0"
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_PREMIUM_LAUNCH
+    value: offert
     availability: [RUNTIME]
   - variable: OUTRECIEL_INSCRIPTIONS_AUTORISEES
     value: "1"
@@ -38,7 +59,6 @@ env:
   - variable: OUTRECIEL_NEXUS_QR
     value: "1"
     availability: [RUNTIME]
-  # Santé ordinaire ; la stase mortelle et les fonctions avancées gardent leur verrou.
   - variable: OUTRECIEL_NEXUS_HEALTH
     value: "1"
     availability: [RUNTIME]
@@ -60,19 +80,10 @@ env:
   - variable: OUTRECIEL_GOUVERNEMENT_RECETTE
     value: "1"
     availability: [RUNTIME]
-  - variable: DATABASE_URL
-    secret: OUTRECIEL_PILOTE_DATABASE_URL
-    availability: [RUNTIME]
-  - variable: MAIL_FROM
-    value: "Outreciel <orga@outreciel.be>"
-    availability: [RUNTIME]
-  - variable: SMTP_URL
-    secret: OUTRECIEL_SMTP_URL
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_SANCTUAIRE
+  - variable: OUTRECIEL_V51_LEGAL
     value: "1"
     availability: [RUNTIME]
-  - variable: OUTRECIEL_V51_LEGAL
+  - variable: OUTRECIEL_ORACLE_SANCTUAIRE
     value: "1"
     availability: [RUNTIME]
   - variable: OUTRECIEL_ORACLE_RECETTE
@@ -80,20 +91,4 @@ env:
     availability: [RUNTIME]
   - variable: OUTRECIEL_ORACLE_VOIX_V2
     value: "1"
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI
-    value: "1"
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI_PROJECT
-    value: outreciel-4dd0d
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI_VALIDATION
-    value: eu-budget-confidentialite-v1
-    availability: [RUNTIME]
-  # Barèmes prudents de réservation en micro-euros par million de jetons.
-  - variable: OUTRECIEL_ORACLE_GEMINI_INPUT_MICROS
-    value: "400000"
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI_OUTPUT_MICROS
-    value: "2400000"
     availability: [RUNTIME]

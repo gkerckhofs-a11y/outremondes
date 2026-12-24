@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 export default function robots(): MetadataRoute.Robots {
+  if (process.env.OUTRECIEL_PLAY_REVIEW_MODE === '1') return {rules:{userAgent:'*',disallow:'/'}}
   return {
     rules: {
       userAgent: '*',
