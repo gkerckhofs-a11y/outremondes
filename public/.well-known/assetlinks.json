@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "be.outreciel.app",
+      "sha256_cert_fingerprints": [
+        "35:7F:D9:C0:76:42:6A:B9:3F:2A:A0:93:36:4E:98:46:FA:19:7C:D1:50:8C:EE:47:FA:47:99:36:B8:38:C6:A6"
+      ]
+    }
+  }
+]
