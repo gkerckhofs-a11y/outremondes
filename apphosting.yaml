@@ -1,3 +1,4 @@
+# Déploiement exclusivement sur le projet outreciel-revue-play. Ne pas fusionner dans la branche de production.
 runConfig:
   minInstances: 0
   maxInstances: 1
@@ -7,15 +8,15 @@ runConfig:
 
 scripts:
   buildCommand: npm run build
-  runCommand: sh scripts/demarrer-pilote.sh
+  runCommand: sh scripts/demarrer-revue-play.sh
 
 outputFiles:
   serverApp:
-    include: [.next, node_modules, lib, data, public, migrations, scripts/demarrer-pilote.sh, scripts/database.ts, package.json, next.config.mjs, tsconfig.json]
+    include: [.next, node_modules, lib, data, public, migrations, scripts/demarrer-revue-play.sh, scripts/revue-play.ts, scripts/demarrer-revue-play.ts, scripts/database.ts, tests/campagne-terrestre.ts, package.json, next.config.mjs, tsconfig.json]
 
 env:
   - variable: APP_URL
-    value: https://outreciel-lot1--outreciel-4dd0d.europe-west4.hosted.app
+    value: https://outreciel-revue--outreciel-revue-play.europe-west4.hosted.app
     availability: [RUNTIME]
   - variable: OUTRECIEL_PREMIUM_LAUNCH
     value: "offert"
@@ -61,13 +62,16 @@ env:
     value: "1"
     availability: [RUNTIME]
   - variable: DATABASE_URL
-    secret: OUTRECIEL_PILOTE_DATABASE_URL
+    secret: OUTRECIEL_REVUE_DATABASE_URL
     availability: [RUNTIME]
-  - variable: MAIL_FROM
-    value: "Outreciel <orga@outreciel.be>"
+  - variable: MAIL_MODE
+    value: file
     availability: [RUNTIME]
-  - variable: SMTP_URL
-    secret: OUTRECIEL_SMTP_URL
+  - variable: OUTREMONDES_LOCAL_DIR
+    value: /tmp/outreciel-revue
+    availability: [RUNTIME]
+  - variable: OUTRECIEL_REVUE_CREDENTIALS
+    secret: OUTRECIEL_REVUE_CREDENTIALS
     availability: [RUNTIME]
   - variable: OUTRECIEL_ORACLE_SANCTUAIRE
     value: "1"
@@ -81,19 +85,7 @@ env:
   - variable: OUTRECIEL_ORACLE_VOIX_V2
     value: "1"
     availability: [RUNTIME]
+  # Pas d'appel au projet Gemini de production pendant la revue.
   - variable: OUTRECIEL_ORACLE_GEMINI
-    value: "1"
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI_PROJECT
-    value: outreciel-4dd0d
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI_VALIDATION
-    value: eu-budget-confidentialite-v1
-    availability: [RUNTIME]
-  # Barèmes prudents de réservation en micro-euros par million de jetons.
-  - variable: OUTRECIEL_ORACLE_GEMINI_INPUT_MICROS
-    value: "400000"
-    availability: [RUNTIME]
-  - variable: OUTRECIEL_ORACLE_GEMINI_OUTPUT_MICROS
-    value: "2400000"
+    value: "0"
     availability: [RUNTIME]

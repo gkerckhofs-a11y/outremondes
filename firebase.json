@@ -1,0 +1,16 @@
+{
+  "apphosting": {
+    "backendId": "outreciel-revue",
+    "rootDir": "/",
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      ".env*",
+      ".local",
+      "firebase-debug*",
+      "android",
+      "tests/*.test.ts"
+    ]
+  }
+}
