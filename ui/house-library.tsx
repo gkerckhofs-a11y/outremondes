@@ -1,5 +1,5 @@
 import {catalogue} from '../lib/catalogue'
-import {publicPeople,publicWorks} from '../lib/community'
+import {publicPeople,publicWorksFor} from '../lib/community'
 import {pool,rows,type Actor} from '../lib/db'
 import {archiveHref,councilHref,palaceHref} from '../lib/palace-routes'
 import {houseSeal} from '../lib/six-seals'
@@ -35,7 +35,7 @@ export async function HouseLibrary({a,h,room}:{a:Actor;h:R;room?:string}){
  const persons=await rows(db, 'SELECT id,nom,naissance,décès FROM ('+publicPeople+') p WHERE house=$1 ORDER BY naissance NULLS LAST,nom',[h.id])
  const portraits=persons.map(p=>({label:p.nom+(p.naissance?' · '+p.naissance+(p.décès?' – '+p.décès:''):''),href:'/personnages/'+p.id+'?palais=lignage'}))
  if(room==='portraits')return <Panel title="Galerie des portraits">{portraits.length?<ul>{portraits.map(e=><li key={e.href}><a href={e.href}>{e.label}</a></li>)}</ul>:<Empty>Aucun portrait public pour cette Maison.</Empty>}</Panel>
- const articles=await rows(db, 'SELECT id,title FROM ('+publicWorks+') w WHERE refs && $1::text[] ORDER BY published_at DESC', [[h.id,...persons.map(p=>p.id)]])
+ const articles=await rows(db, 'SELECT id,title FROM ('+publicWorksFor(2)+') w WHERE refs && $1::text[] ORDER BY published_at DESC', [[h.id,...persons.map(p=>p.id)],a.id])
  const works=articles.map(w=>({label:w.title,href:'/bibliotheque/articles/'+w.id}))
  if(room==='oeuvres')return <Panel title="Écrits et Complaintes">{works.length?<ul>{works.map(e=><li key={e.href}><a href={e.href}>{e.label}</a></li>)}</ul>:<Empty>Les publications qui citent la Maison ou ses personnages seront réunies ici.</Empty>}</Panel>
  const seal=await houseSeal(db,a)

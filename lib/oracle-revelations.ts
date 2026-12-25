@@ -61,15 +61,16 @@ export async function revelationAccess(db: Db, actor: Actor) {
   if (!reader && !editor) return
   const offices = reader && await souffleEnabled(db) ?
     (await ownSouffleOffices(db,reader.person)).filter(o=>o.state==='active' && !o.expired) : []
-  return { reader, editor, offices }
+  return { reader, editor, offices, viewer:actor.id }
 }
 type Access = NonNullable<Awaited<ReturnType<typeof revelationAccess>>>
 
-export async function publishedRevelations(db: Db, q: string, theme: string, tradition: string, interpretation='') {
+export async function publishedRevelations(db: Db, q: string, theme: string, tradition: string, interpretation='',viewer:string|null=null) {
   const entries = await rows<RevelationRow>(db,entryQuery+` WHERE r.state='publié'
      AND ($1='' OR r.theme=$1) AND ($2='' OR r.tradition=$2)
      AND ($3='' OR EXISTS(SELECT 1 FROM oracle_revelation_comments c WHERE c.revelation=r.id AND c.state='publié')=($3='avec'))
-     ORDER BY r.number DESC`,[theme,tradition,interpretation])
+     AND NOT EXISTS(SELECT 1 FROM content_author_blocks b WHERE b.owner=$4 AND b.author=p.account AND b.surface='révélations')
+     ORDER BY r.number DESC`,[theme,tradition,interpretation,viewer])
   const needle=searchForm(q.trim().slice(0,120))
   return needle ? entries.filter(e=>searchForm([revelationReference(e.number!),e.verse.title,...e.verse.lines].join(' ')).includes(needle)) : entries
 }
@@ -95,12 +96,13 @@ export async function revelationDetail(db: Db, access: Access, ref: string, id: 
   const institution = access.offices.some(o=>o.tradition===entry.tradition)
   const published = entry.state==='publié'
   const authorized = owner || institution || access.editor
+  if(published&&!access.editor&&await one(db,"SELECT 1 FROM content_author_blocks WHERE owner=$1 AND author=$2 AND surface='révélations'",[access.viewer,entry.depositor_account]))return
   if (!published && !authorized && !(number && entry.state==='retiré')) return
   if (entry.state==='retiré' && !authorized) return {entry,withdrawn:true as const}
   const comments = await rows<CommentRow>(db,commentsQuery+` WHERE c.revelation=$1 AND
-    (($2 AND c.state='publié') OR $3 OR c.author=$4 OR ($5 AND c.tradition=ANY($6::text[]))) ORDER BY c.submitted_at`,
+    (($2 AND c.state='publié') OR $3 OR c.author=$4 OR ($5 AND c.tradition=ANY($6::text[]))) AND ($3 OR NOT EXISTS(SELECT 1 FROM content_author_blocks b WHERE b.owner=$7 AND b.author=p.account AND b.surface='révélations')) ORDER BY c.submitted_at`,
     [entry.id,published,access.editor,access.reader?.person ?? null,!published && institution,
-      access.offices.map(o=>o.tradition)])
+      access.offices.map(o=>o.tradition),access.viewer])
   const verse = {...entry.verse,sources:resolveOracleSources(await oracleCorpus(db),entry.verse.sources)}
   return { entry, verse, comments, owner, institution, published, withdrawn:false as const }
 }

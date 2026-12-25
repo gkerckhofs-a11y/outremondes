@@ -135,6 +135,8 @@ import { journalAction } from '../../../lib/character-chronicles'
 import { chooseWorld } from '../../../lib/reservations'
 import { fiefAdmin, homage, recognize, submitHouse } from '../../../lib/founding'
 import { publicHelp } from '../../../lib/help'
+import {moderateReport,safetyAction} from '../../../lib/content-safety'
+import {erasureSubject,requestErasure,erasureAction,erasurePath} from '../../../lib/account-erasure'
 import { canonEdit } from '../../../lib/publication'
 import { editWork, familyAction, staffAction } from '../../../lib/community'
 import { wikiEditorialAction } from '../../../lib/wiki-editorial'
@@ -239,7 +241,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
         break
       case 'aide-publique':
         await publicHelp(f)
-        dest = back==='/aide?vue=donnees' ? back : '/aide'
+        dest = ['/aide?vue=donnees','/aide?vue=signalement'].includes(back) ? back : '/aide'
         msg = 'Votre demande a été enregistrée. Consultez votre messagerie pour la suivre.'
         break
       case 'inscrire':
@@ -315,8 +317,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             'session',
             'Votre session a expiré.',
           )
-          await guardCaptivity(db,a,name,f)
-          await nexusBeforeAction(db,a,name)
+          if(!safetyAction(name,f.operation)){
+            await guardCaptivity(db,a,name,f)
+            await nexusBeforeAction(db,a,name)
+          }
           switch (name) {
             case 'secrets-v61': {
               if(f.operation==='importer'){
@@ -794,6 +798,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             case 'régie':
               await staffAction(db, a, f)
               break
+            case 'régie-signalement':
+              await moderateReport(db,a,f)
+              dest='/regie?vue=support#aide'
+              msg='Contenu retiré après examen.'
+              break
+            case 'régie-effacement':
+              await erasureAction(db,a,f)
+              dest=erasurePath+'?dossier='+f.id
+              msg='Étape enregistrée.'
+              break
             case 'régie-inscrits':
               await registeredAccountAction(db, a, f)
               msg = 'La décision a été enregistrée.'
@@ -806,6 +820,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
                 (perso?'Mon Nexus · /personnage?onglet=nexus · personnage '+(perso.rows[0]?.id??'non créé')+'\n':'')+field(f, 'message', 2000),
               ])
               await audit(db, a.id, 'aide.demande', a.id)
+              if(f.objet===erasureSubject){const receipt=await requestErasure(db,a.id);dest='/aide?vue=donnees&suivi='+receipt+'#retour';msg='Demande enregistrée. Conservez le lien de suivi privé.'}
               break
             }
             case 'visite-nexus':

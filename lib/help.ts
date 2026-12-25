@@ -1,5 +1,6 @@
 import { sendMail, origin, digest, token, limit } from './auth'
-import { field, one, pool, requireThat, type Fields } from './db'
+import { field, one, pool, transaction, requireThat, type Fields } from './db'
+import {erasureSubject,requestPublicErasure,erasureReceipt} from './account-erasure'
 export async function publicHelp(f: Fields) {
   const email = field(f, 'email', 254).toLowerCase()
   requireThat(
@@ -9,14 +10,15 @@ export async function publicHelp(f: Fields) {
   )
   await limit('aide:' + email, 3, 60)
   const raw = token()
-  await pool().query(
-    'INSERT INTO public_support(email,subject,message,tracking) VALUES($1,$2,$3,$4)',
-    [email, field(f, 'objet', 100), field(f, 'message', 2000), digest(raw)],
-  )
+  await transaction(async db=>{
+    const subject=field(f,'objet',100)
+    const ticket=await one(db,'INSERT INTO public_support(email,subject,message,tracking) VALUES($1,$2,$3,$4) RETURNING id',[email,subject,field(f,'message',2000),digest(raw)])
+    if(subject===erasureSubject)await requestPublicErasure(db,ticket!.id,digest(raw))
+  })
   await sendMail(email, 'Suivre votre demande de régie', `${origin()}/aide?suivi=${raw}`)
 }
 export async function helpReply(raw: string) {
-  return one(pool(), 'SELECT subject,message,reply FROM public_support WHERE tracking=$1', [
-    digest(raw),
-  ])
+  const ticket=await one(pool(),'SELECT subject,message,reply FROM public_support WHERE tracking=$1',[digest(raw)])
+  const receipt=await erasureReceipt(pool(),raw)
+  return receipt?{...receipt,reply:receipt.reply+(ticket?.reply?' '+ticket.reply:'')}:ticket
 }

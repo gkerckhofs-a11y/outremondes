@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import {randomUUID} from 'node:crypto'
 import {pool,type Actor} from '../lib/db'
 import {researchDesk,researchOffice} from '../lib/secrets-social'
@@ -31,8 +32,8 @@ export async function SecretResearchPanels({a,view,notes,locations}:{a:Actor;vie
  </>
  if(view==='gazette')return <>
   <Panel title="Gazette des curiosités"><p>Les annonces sont volontaires. Il n’existe pas de liste publique des détenteurs de fragments.</p><Action op="gazette-publier" view={view} label="Publier mon annonce"><Input name="titre" label="Titre" max={120} required/><Area name="texte" label="Annonce publique aux personnages" max={1500} required/></Action></Panel>
-  <Panel title="Avis des échoppes">{d.notices.map(n=><article key={n.id} className="article"><h3>{n.title}</h3><p>{n.notice}</p><small>{date(n.released_at)}</small></article>)}</Panel>
-  <Panel title="Avis des collectionneurs">{!d.news.length&&<Empty>Aucune annonce.</Empty>}{d.news.map(n=><article key={n.id} className="article"><h3>{n.title}</h3><p>{n.author_name} · {date(n.created_at)}</p><p style={textStyle}>{n.body}</p>{n.author===d.p.id&&<Action op="gazette-retirer" view={view} extra={{article:n.id}} label="Retirer cette annonce"/>}</article>)}</Panel>
+  <Panel title="Avis des échoppes">{d.notices.map(n=><article key={n.id} className="article" id={'annonce-'+n.id}><h3>{n.title}</h3><p>{n.notice}</p><small>{date(n.released_at)}</small></article>)}</Panel>
+  <Panel title="Avis des collectionneurs">{!d.news.length&&<Empty>Aucune annonce.</Empty>}{d.news.map(n=><article key={n.id} className="article"><h3>{n.title}</h3><p>{n.author_name} · {date(n.created_at)}</p><p style={textStyle}>{n.body}</p>{n.author!==d.p.id&&<details><summary>Signalement et protection</summary><a href={reportHref('/jeu/secrets?vue=gazette#annonce-'+n.id)}>Signaler cette annonce</a><Form action="social" back="/jeu/secrets?vue=gazette" values={{operation:'bloquer-curiosite',id:n.id}}><Btn quiet>Bloquer cet auteur</Btn></Form></details>}{n.author===d.p.id&&<Action op="gazette-retirer" view={view} extra={{article:n.id}} label="Retirer cette annonce"/>}</article>)}</Panel>
  </>
  return <Panel title="Préparer une expédition à partir d’une localisation">
   <p>Un explorateur habilité accepte votre invitation. La Régie prépare ensuite une piste dans le bureau des Explorateurs existant. Ni la route ni l’expédition ni la récompense ne sont créées par la seule concordance.</p>

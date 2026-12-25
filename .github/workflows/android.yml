@@ -1,0 +1,66 @@
+name: Android · build de recette
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'public/manifest.webmanifest'
+      - 'public/outreciel-512.png'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test android/check-config.test.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Compiler et analyser sans signer de version de distribution
+        working-directory: android
+        run: gradle --no-daemon :app:lintRelease :app:assembleDebug :app:bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outreciel-android-recette-non-publiable
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/reports/lint-results-release.html
+          if-no-files-found: error
+          retention-days: 14
+  store-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --import tsx --test --test-concurrency=1 tests/play-store-moderation.test.ts tests/account-erasure.test.ts tests/content-safety.test.ts tests/planet-life.test.ts
+      - run: node --import tsx scripts/inventaire-suppression-compte.ts > /tmp/inventaire-suppression-recette.json
+      - run: node android/prepare-store-assets.mjs
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node --import tsx scripts/recette-suppression-compte.ts
+      - run: node --import tsx scripts/recette-play-store.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outreciel-visuels-play-store-recette
+          path: android/store-assets/*.png
+          if-no-files-found: error
+          retention-days: 30

@@ -53,11 +53,11 @@ const events=`, entries(topic,id,stamp,headline) AS (
  ELSE 'conseil/'||p.forum END,p.id::text,p.created_at,p.title FROM political_messages p
  WHERE p.recipient IS NULL AND NOT p.hidden AND p.author<>$1 AND EXISTS(SELECT FROM people WHERE account=p.author)
  AND NOT EXISTS(SELECT FROM social_blocks b WHERE (b.owner=$1 AND b.contact=p.author) OR (b.contact=$1 AND b.owner=p.author))
- UNION ALL SELECT 'rencontre/'||event,id::text,posted_at,kind FROM gn_messages WHERE author<>$1
- UNION ALL SELECT coalesce('auberge/'||inn,'place/'||world),id::text,written,signature FROM local_posts p WHERE account<>$1
+ UNION ALL SELECT 'rencontre/'||event,id::text,posted_at,kind FROM gn_messages WHERE author<>$1 AND NOT hidden
+ UNION ALL SELECT coalesce('auberge/'||inn,'place/'||world),id::text,written,signature FROM local_posts p WHERE account<>$1 AND NOT p.hidden AND NOT EXISTS(SELECT 1 FROM content_author_blocks b WHERE b.owner=$1 AND b.author=p.account AND b.surface='escales')
  AND NOT EXISTS(SELECT FROM social_blocks b WHERE (b.owner=$1 AND b.contact=p.account) OR (b.contact=$1 AND b.owner=p.account))
  UNION ALL SELECT 'maison/'||b.house,b.id::text,b.created_at,b.kind FROM house_board b JOIN me ON me.house=b.house
- WHERE b.author<>me.person AND b.kind<>'mission'
+ WHERE b.author<>me.person AND b.kind<>'mission' AND NOT b.hidden AND NOT EXISTS(SELECT 1 FROM social_blocks x JOIN people p ON p.account=x.contact WHERE x.owner=$1 AND p.id=b.author)
  UNION ALL SELECT 'imperium/annonces',id::text,publish_at,title FROM imperial_dispatches WHERE NOT withdrawn AND publish_at<=now() AND author<>$1
  UNION ALL SELECT 'recherche/'||e.target,e.seq::text,e.created_at,
  CASE e.reason WHEN 'proposer-recherche' THEN 'Nouvelle proposition' WHEN 'financer-recherche' THEN 'Financement accordé'

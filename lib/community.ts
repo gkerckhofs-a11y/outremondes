@@ -1,3 +1,4 @@
+import {erasureLocked} from './account-erasure'
 import {staffHouseDecision} from './staff-house-decision'
 import { ancestorAction, familyDecision, fictionalYear, represents } from './genealogy'
 import { emailAddress } from './auth'
@@ -432,6 +433,7 @@ export async function staffAction(db: Db, a: Actor, f: Fields) {
     case 'suspension': {
       await permit(db, a, 'modération')
       requireThat(a.id !== f.compte, 'compte', 'Choisissez un autre compte.')
+      if(f.suspendu!=='oui')requireThat(!await erasureLocked(db,f.compte),'effacement','Ce compte est en cours d’effacement.')
       await db.query('UPDATE accounts SET suspended=$2 WHERE id=$1', [
         f.compte,
         f.suspendu === 'oui',
@@ -482,6 +484,10 @@ export const privatePublicProfile = (db: Db, account: string) =>
 export const publicWorks = `SELECT w.id,w.category,e.version,e.title,e.body,e.sources,e.refs,e.published_at,${editionImageList},${wikiPublishedCoauthors},
   COALESCE(e.wiki_author_name,p.sheet->>'nom','Rédaction de l’Imperium') auteur FROM works w JOIN editions e ON e.work=w.id AND e.version=w.public_version
   LEFT JOIN people p ON p.account=e.author AND p.state='actif' AND p.published AND EXISTS(SELECT 1 FROM houses ah WHERE ah.id=p.house AND ah.listed) WHERE NOT w.hidden AND e.state='publié'`
+/** Personal reading filter for published contributions; source/archives stay intact. */
+export const publicWorksFor=(viewerParam:number)=>publicWorks+` AND NOT EXISTS(
+  SELECT 1 FROM content_author_blocks b WHERE b.owner=$${viewerParam}::uuid AND b.author=e.author AND b.surface='bibliothèque')
+  AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE b.owner=$${viewerParam}::uuid AND b.contact=e.author)`
 export async function publicFamily(db: Db, id: string, byPerson = false, includeSiblings = false) {
   return rows(
     db,

@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import {secretsOpen} from '../lib/secrets'
 import {secretsPath} from '../lib/secrets-rules'
 import {randomUUID} from 'node:crypto'
@@ -113,7 +114,7 @@ function Knowledge({d,c}:{d:Desk;c:CDesk}){
 function Gazette({d,c}:{d:Desk;c:CDesk}){
  return <>
   <Panel title="Publier une annonce commerciale"><Action op="gazette-publier" view="gazette" contract label="Publier"><Select name="type" label="Nature" items={['annonce','fournisseur','enchère','découverte','financement']} required/><Input name="titre" label="Titre" required max={120}/><Area name="texte" label="Annonce" required/></Action></Panel>
-  <Panel title="Gazette commerciale">{!c.news.length&&<Empty>Aucune annonce.</Empty>}{c.news.map(x=><article className="article" key={x.id}><small>{x.kind} · {date(x.created_at)} · {x.author_name}</small><h3>{x.title}</h3><p className="prose">{x.body}</p>{x.author===d.p.id&&<Action op="gazette-retirer" view="gazette" contract extra={{article:x.id}} label="Retirer l’annonce"/>}</article>)}</Panel>
+  <Panel title="Gazette commerciale">{!c.news.length&&<Empty>Aucune annonce.</Empty>}{c.news.map(x=><article className="article" key={x.id} id={'annonce-'+x.id}><small>{x.kind} · {date(x.created_at)} · {x.author_name}</small><h3>{x.title}</h3><p className="prose">{x.body}</p>{x.author!==d.p.id&&<details><summary>Signalement et protection</summary><a href={reportHref('/jeu/comptoirs-affaires?vue=gazette#annonce-'+x.id)}>Signaler cette annonce</a><Form action="social" back="/jeu/comptoirs-affaires?vue=gazette" values={{operation:'bloquer-annonce',id:x.id}}><Btn quiet>Bloquer cet auteur</Btn></Form></details>}{x.author===d.p.id&&<Action op="gazette-retirer" view="gazette" contract extra={{article:x.id}} label="Retirer l’annonce"/>}</article>)}</Panel>
  </>
 }
 export async function BusinessPage({a,q}:{a:Actor;q:Search}){

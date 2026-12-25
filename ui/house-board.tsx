@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import {localMandates} from '../lib/house-mandates'
 import {board} from '../lib/house-board'
 import {pool,type Actor} from '../lib/db'
@@ -18,10 +19,11 @@ export async function HouseBoard({a,home,data}:{a:Actor;home:string;data?:Awaite
  const contributions=(e:R)=>entries.filter(c=>c.parent===e.id).sort((a,b)=>a.created_at.getTime()-b.created_at.getTime())
  const activeMembers=members.filter(m=>m.active!==false)
  const name=(id:string)=>members.find(m=>m.id===id)?.name||'Ancien membre'
+ const protection=(e:R)=><details><summary>Signalement et protection</summary><a href={reportHref('/jeu/ma-maison#registre-'+e.id)}>Signaler ce contenu</a>{e.author!==person&&['proposition','contribution','chronique'].includes(e.kind)&&!e.masked&&<Form action="social" back={back} values={{operation:'bloquer-registre',id:e.id}}><Btn quiet>Bloquer cet auteur</Btn></Form>}</details>
  const card=(e:R)=><article id={'registre-'+e.id} key={e.id} className="record">
    <strong>{e.kind==='mission'?(e.duty?'Fonction de service · ':'Mission · ')+name(e.assigned):e.kind==='objectif'?'Objectif':e.kind==='proposition'?'Proposition · '+domainName(e.domain):'Chronique'}{e.cycle?' · Cycle '+e.cycle:''}</strong>
    {e.kind==='proposition'&&<p><strong>{e.outcome?'Clôturée':e.assigned?(activeMembers.some(m=>m.id===e.assigned)?'En cours':'À réattribuer'):'Proposée'}</strong>{e.assigned?' · Responsable : '+name(e.assigned):''}</p>}
-   <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{e.content}</p>
+   <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{e.masked?'Contenu masqué.':e.content}</p>{protection(e)}
    <small>{e.writer} · {date(e.created_at)}{e.outcome?' · '+e.outcome+' · '+date(e.closed_at)+' · '+name(e.closed_by):''}</small>
    {!e.outcome&&['mission','objectif'].includes(e.kind)&&(manager||e.assigned===person&&members.some(m=>m.id===person&&m.active!==false))&&<div className="actions">
      {['accompli',...(manager?['annulé']:[])].map(acte=><Form key={acte} action="maison-v54" back={back} values={{...values,id:e.id,acte}}>
@@ -29,7 +31,7 @@ export async function HouseBoard({a,home,data}:{a:Actor;home:string;data?:Awaite
    </div>}
    {['proposition','objectif','mission'].includes(e.kind)&&!e.duty&&<details className="record" open={e.kind==='proposition'}>
      <summary>Contributions ({contributions(e).length})</summary>
-     {contributions(e).map(c=><div key={c.id} id={'registre-'+c.id}><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{c.content}</p><small>{c.writer} · {date(c.created_at)}</small></div>)}
+     {contributions(e).map(c=><div key={c.id} id={'registre-'+c.id}><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{c.masked?'Contenu masqué.':c.content}</p><small>{c.writer} · {date(c.created_at)}</small>{protection(c)}</div>)}
      {!e.outcome&&<Form action="maison-v54" back={back} values={{...values,id:e.id,acte:'contribution'}}><Area name="texte" label="Votre contribution ou offre d’aide" required max={1200}/><Btn>Contribuer</Btn></Form>}
    </details>}
    {!e.outcome&&mayCoordinate(e)&&<details className="record"><summary>Coordonner cette proposition</summary>

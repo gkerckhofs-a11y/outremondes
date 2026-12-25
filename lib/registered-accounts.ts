@@ -2,6 +2,7 @@ import { audit, field, one, permit, requireThat, rows, type Actor, type Db, type
 import { activeHouseMemberSql, foundingHouse, houseAdministrationMandate, localMandates, houseCastingMandate, founderMandatesSql } from './house-mandates'
 import {staffHouseDecision} from './staff-house-decision'
 import { uuid } from './politics'
+import {erasureLocked} from './account-erasure'
 
 export const registeredAccountsPath = '/regie/inscrits'
 export const houseMandateLabels = {
@@ -55,6 +56,7 @@ export async function registeredAccountAction(db: Db, actor: Actor, form: Fields
   if (operation === 'retirer' || operation === 'restaurer') {
     const suspended = operation === 'retirer'
     if (suspended) requireThat(form.confirmer === 'oui', 'confirmation', 'Confirmez le retrait du compte.')
+    if(!suspended)requireThat(!await erasureLocked(db,account),'effacement','Ce compte est en cours d’effacement.')
     if (target.suspended === suspended) return
     await db.query('UPDATE accounts SET suspended=$2 WHERE id=$1', [account,suspended])
     await db.query('DELETE FROM sessions WHERE account=$1', [account])

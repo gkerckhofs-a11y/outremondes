@@ -4,6 +4,16 @@ export const rumorReader = (db: Db, account: string) =>
   one(db, "SELECT id,profession FROM people WHERE account=$1 AND state='actif'", [account])
 
 export async function rumorAction(db: Db, actor: Actor, f: Fields) {
+  if(f.operation==='bloquer'||f.operation==='débloquer'){
+    const reader=await rumorReader(db,actor.id)
+    requireThat(reader,'rumeurs','Un personnage actif est nécessaire.')
+    if(f.operation==='bloquer'){
+      const page=await one(db,"SELECT person FROM rumor_pages WHERE id::text=$1 AND state='publié' AND person<>$2",[f.id,reader.id])
+      requireThat(page,'rumeurs','Feuillet indisponible.')
+      await db.query('INSERT INTO rumor_blocks(owner,signature) VALUES($1,$2) ON CONFLICT DO NOTHING',[actor.id,page.person])
+    }else await db.query('DELETE FROM rumor_blocks WHERE owner=$1 AND id::text=$2',[actor.id,f.id])
+    return
+  }
   if (f.operation === 'proposer') {
     const p = await rumorReader(db, actor.id)
     requireThat(p?.profession === 'COURTISAN', 'métier', 'Seul un Courtisan peut signer un feuillet.')

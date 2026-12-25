@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import {FollowHere} from './nexus-inbox'
 import {chartedWorlds} from '../lib/atlas'
 import {comptoirPath} from '../lib/comptoirs-rules'
@@ -83,6 +84,7 @@ export async function PlanetLife({a,q}:{a:Actor;q:Search}){
       {v.posts.map(m=><article id={'message-'+m.id} key={m.id}>
         <strong>{m.signature}</strong> · <time dateTime={m.written.toISOString()}>{date.format(m.written)}</time>
         <p>{m.body}</p>
+        {!m.mine&&<details><summary>Signalement et protection</summary><a href={reportHref(back+'#message-'+m.id)}>Signaler ce message</a><Form {...form} values={{...common,operation:'bloquer',message:m.id}}><Btn quiet>Masquer cette signature dans les auberges</Btn></Form></details>}
         {(m.mine||room?.host)&&<details><summary>{m.mine?'Retirer mon message':'Modérer ce message'}</summary>
          <Form {...form} values={{...common,operation:'effacer',message:m.id}}><Btn quiet>Confirmer la suppression</Btn></Form>
         </details>}

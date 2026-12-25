@@ -40,8 +40,8 @@ export async function houseRoster(db:Db,a:Actor,home:string){
 
 export async function board(db:Db,a:Actor,home:string){
   const roster=await houseRoster(db,a,home)
-  const entries=await rows(db,`SELECT b.*,coalesce(nullif(btrim(p.sheet->>'nom'),''),'Nouveau membre '||left(p.id::text,6)) writer FROM house_board b JOIN people p ON p.id=b.author
-    WHERE b.house=$1 ORDER BY coalesce(b.closed_at,b.created_at) DESC,b.id`,[home])
+  const entries=await rows(db,`SELECT b.*,b.hidden OR (b.kind IN ('proposition','contribution','chronique') AND EXISTS(SELECT 1 FROM social_blocks x WHERE x.owner=$2 AND x.contact=p.account)) masked,coalesce(nullif(btrim(p.sheet->>'nom'),''),'Nouveau membre '||left(p.id::text,6)) writer FROM house_board b JOIN people p ON p.id=b.author
+    WHERE b.house=$1 ORDER BY coalesce(b.closed_at,b.created_at) DESC,b.id`,[home,a.id])
   return {...roster,entries,cycle:await latestCycle(db)}
 }
 

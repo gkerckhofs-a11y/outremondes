@@ -1,5 +1,6 @@
+import {blockPublication} from './content-safety'
 import {admission} from './house-membership'
-import { audit, field, notify, one, permit, requireThat, type Actor, type Db, type Fields } from './db'
+import { allowed, audit, field, notify, one, permit, requireThat, rows, type Actor, type Db, type Fields } from './db'
 import { activePlayer, member, memberSql, independentSql, uuid } from './politics'
 import {randomUUID} from 'node:crypto'
 import {encounterAction} from './encounter-actions'
@@ -21,22 +22,81 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     await audit(db,a.id,'modération.signalement',id,f.choix)
     return '/regie/politique'
   }
-  const m=await (['bloquer','débloquer','signaler','répondre'].includes(operation)?activePlayer:member)(db,a.id)
-  if(!m&&operation==='signaler'){
+  // Safety controls are separate from political authority; admitted members
+  // can protect themselves in the collective spaces they already have.
+  if(operation==='débloquer'){
+    requireThat(id!==a.id,'social','Choisissez un autre contact.')
+    await db.query('DELETE FROM social_blocks WHERE owner=$1 AND contact=$2',[a.id,id])
+    return f.retour==='/compte'?'/compte':'/jeu/politique?vue=lettre'
+  }
+  if(['bloquer-article','bloquer-revelation','bloquer-commentaire','débloquer-publication'].includes(operation)){
+    await blockPublication(db,a,f)
+    return '/compte'
+  }
+  if(operation==='bloquer-annonce'||operation==='bloquer-curiosite'){
+    const {businessPerson}=await import('./comptoirs-business')
+    await businessPerson(db,a)
+    const table=operation==='bloquer-curiosite'?'secrets_gazette':'comptoir_gazette'
+    if(operation==='bloquer-curiosite'){const {secretsOpen}=await import('./secrets');requireThat(await secretsOpen(db),'social','Annonce indisponible.')}
+    const target=await one(db,'SELECT p.account FROM '+table+' g JOIN pro_players p ON p.id=g.author WHERE g.id=$1 AND NOT g.withdrawn AND p.published AND p.account<>$2',[id,a.id])
+    requireThat(target,'social','Annonce indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,target.account])
+    return operation==='bloquer-curiosite'?'/jeu/secrets?vue=gazette':'/jeu/comptoirs-affaires?vue=gazette'
+  }
+  if(operation==='bloquer-reception'){
+    const player=await activePlayer(db,a.id)
+    requireThat(player,'social','Réception indisponible.')
+    const target=await one(db,`SELECT r.host FROM social_receptions r JOIN social_guests g ON g.reception=r.id
+      WHERE r.id=$1 AND g.guest=$2 AND r.host<>$2 AND NOT EXISTS(SELECT 1 FROM gn_events e WHERE e.event=r.id)`,[id,a.id])
+    requireThat(target,'social','Réception indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,target.host])
+    return '/jeu/politique?vue=saison'
+  }
+  if(operation==='bloquer-registre'){
     const joined=await admission(db,a.id)
-    requireThat(joined&&await one(db,"SELECT id FROM political_messages WHERE id=$1 AND NOT hidden AND forum IN ('hrp',$2)",[id,joined.house]),'social','Message indisponible.')
-    await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
-    return '/jeu/politique?vue='+(f.vue==='hrp'?'hrp':'conseil')
+    requireThat(joined,'social','Registre indisponible.')
+    const entry=await one(db,`SELECT p.account FROM house_board b JOIN people p ON p.id=b.author
+      WHERE b.id=$1 AND b.house=$2 AND NOT b.hidden AND b.kind IN ('proposition','contribution','chronique') AND p.account<>$3`,[id,joined.house,a.id])
+    requireThat(entry,'social','Contribution indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,entry.account])
+    return '/jeu/ma-maison#registre-maison'
   }
-  requireThat(m,'social','Un personnage actif est nécessaire.')
-  if(operation==='signaler'){
-    const msg=await one(db,`SELECT msg.id FROM political_messages msg LEFT JOIN political_texts t ON t.id=msg.document
-      WHERE msg.id=$1 AND NOT msg.hidden AND (msg.author=$2 OR msg.recipient=$2 OR (msg.forum='sans-maison' OR ($3::text IS NOT NULL AND msg.forum IN ('agora','hrp',$3)))
-        OR $3::text IS NOT NULL AND t.kind='loi' AND t.state<>'contrôle' OR ($3 IN (t.first_house,t.second_house) AND (t.kind<>'serment' OR t.sponsor_house=$3 OR t.dispatched_at IS NOT NULL)))`,[id,a.id,m.house])
+  if(operation==='bloquer-profil'){
+    // Resolve only the account behind a currently public, assigned profile.
+    // The form sends the person ID, never the underlying account ID.
+    const target=await publicBlockTarget(db,a.id,id)
+    requireThat(target,'social','Profil indisponible.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,target.account])
+    return '/compte'
+  }
+  if(operation==='signaler'||operation==='bloquer-message'){
+    const player=await activePlayer(db,a.id)
+    const joined=player?.house?player:await admission(db,a.id)
+    const staff=Boolean(player?.house&&await allowed(db,a,'régie'))
+    const msg=await one(db,`SELECT msg.id,msg.author,msg.document,msg.forum,
+      EXISTS(SELECT 1 FROM war_dispatches x WHERE x.message=msg.id AND x.signature IS NOT NULL) masked
+      FROM political_messages msg LEFT JOIN political_texts t ON t.id=msg.document
+      WHERE msg.id=$1 AND NOT msg.hidden AND msg.author<>$2 AND (
+        ($4 AND msg.recipient=$2)
+        OR ($4 AND msg.forum='sans-maison')
+        OR ($3::text IS NOT NULL AND msg.forum IN ('hrp',$3))
+        OR ($5 AND msg.forum='agora')
+        OR ($5 AND t.kind='loi' AND (t.state<>'contrôle' OR t.author=$2 OR $6))
+        OR ($5 AND $3 IN (t.first_house,t.second_house)
+          AND (t.kind<>'serment' OR t.sponsor_house=$3 OR t.dispatched_at IS NOT NULL)))`,
+      [id,a.id,joined?.house??null,Boolean(player),Boolean(player?.house),staff])
     requireThat(msg,'social','Message indisponible.')
-    await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
-    return '/jeu/politique?vue='+(['agora','hrp','conseil','lettre','sans-maison'].includes(f.vue)?f.vue:'lettre')
+    if(operation==='signaler'){
+      await db.query('INSERT INTO social_reports(message,reporter,reason) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[id,a.id,field(f,'motif',1000)])
+    }else{
+      requireThat(!msg.masked,'social','Utilisez le blocage du correspondant masqué.')
+      await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,msg.author])
+    }
+    return msg.document?'/jeu/politique?dossier='+msg.document:
+      '/jeu/politique?vue='+(['agora','hrp','conseil','lettre','sans-maison'].includes(f.vue)?f.vue:'lettre')
   }
+  const m=await (['bloquer','répondre','bloquer-correspondant','réadmettre-correspondant'].includes(operation)?activePlayer:member)(db,a.id)
+  requireThat(m,'social','Un personnage actif est nécessaire.')
   if(operation==='bloquer-correspondant'||operation==='réadmettre-correspondant'){
     const delivery=await one(db,`SELECT x.recipient,i.agent FROM war_dispatches x JOIN war_intelligence i ON i.id=x.mission
       JOIN political_messages m ON m.id=x.message WHERE x.message=$1 AND x.signature IS NOT NULL AND m.recipient=$2`,[id,a.id])
@@ -45,12 +105,11 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
     else await db.query('DELETE FROM war_dispatch_blocks WHERE recipient=$1 AND agent=$2',[delivery.recipient,delivery.agent])
     return '/jeu/politique?vue=lettre'
   }
-  if(operation==='bloquer'||operation==='débloquer'){
+  if(operation==='bloquer'){
     requireThat(id!==a.id,'social','Choisissez un autre contact.')
-    if(operation==='bloquer') {
-      requireThat(await one(db,'SELECT 1 FROM political_messages WHERE author=$1 AND recipient=$2',[id,a.id]),'social','Correspondant inconnu.')
-      await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,id])
-    } else await db.query('DELETE FROM social_blocks WHERE owner=$1 AND contact=$2',[a.id,id])
+    requireThat(await one(db,`SELECT 1 FROM political_messages msg WHERE author=$1 AND recipient=$2
+      AND NOT EXISTS(SELECT 1 FROM war_dispatches x WHERE x.message=msg.id AND x.signature IS NOT NULL)`,[id,a.id]),'social','Correspondant inconnu.')
+    await db.query('INSERT INTO social_blocks(owner,contact) VALUES($1,$2) ON CONFLICT DO NOTHING',[a.id,id])
     return '/jeu/politique?vue=lettre'
   }
   if(operation==='recevoir'){
@@ -85,3 +144,22 @@ export async function socialAction(db:Db,a:Actor,f:Fields) {
   }
   return '/jeu/politique?vue=saison'
 }
+
+/** Projection des discussions dont l'accès est déjà vérifié par la page.
+ * Les actes, scrutins et archives ne sont pas modifiés par un blocage personnel. */
+export function collectiveMessages(db:Db,viewer:string,scope:{forum:string}|{document:string},limit=0) {
+  const forum='forum' in scope
+  return rows(db,`SELECT msg.*,coalesce(nullif(btrim(p.sheet->>'nom'),''),'Nouveau membre '||left(p.id::text,6)) sender,
+    t.sheet->>'nom' to_name FROM political_messages msg JOIN people p ON p.account=msg.author
+    LEFT JOIN people t ON t.account=msg.recipient
+    WHERE NOT msg.hidden AND msg.${forum?'forum':'document'}=$2
+    AND NOT EXISTS(SELECT 1 FROM social_blocks b WHERE b.owner=$1 AND b.contact=msg.author)
+    ORDER BY msg.created_at ${forum?'DESC':'ASC'}${limit===100?' LIMIT 100':''}`,
+    [viewer,forum?scope.forum:scope.document])
+}
+
+export const publicBlockTarget=(db:Db,viewer:string,person:string)=>one(db,`SELECT p.account,
+  EXISTS(SELECT 1 FROM social_blocks b WHERE b.owner=$1 AND b.contact=p.account) blocked
+  FROM people p JOIN houses h ON h.id=p.house JOIN accounts a ON a.id=p.account
+  WHERE p.id=$2 AND p.account<>$1 AND p.state IN ('actif','historique','distribution')
+  AND h.state IN ('historique','reconnu') AND p.published AND h.listed AND a.kind<>'npc'`,[viewer,person])

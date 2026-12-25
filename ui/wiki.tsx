@@ -2,7 +2,7 @@ import { libraryArt, skillArtwork } from '../lib/editorial-art'
 import { JobPortrait } from './job-portrait'
 import { notFound } from 'next/navigation'
 import { books } from '../lib/catalogue'
-import { publicWorks } from '../lib/community'
+import { publicWorksFor } from '../lib/community'
 import { pool, rows, type Actor } from '../lib/db'
 import { entryUrl } from '../lib/profession-guide'
 import { activePassage, wikiPassages } from '../lib/wiki-passages'
@@ -19,7 +19,7 @@ export async function Wiki({ slug, a, query = '' }: { slug?: string; a: Actor | 
   if (section) {
     const passage = wikiPassages.find(p => p.skill === section.id)
     const source = passage && await activePassage(db, passage)
-    const articles = await rows(db, publicWorks + ' AND w.category=$1 ORDER BY e.title,w.id', [section.category])
+    const articles = await rows(db, publicWorksFor(2) + ' AND w.category=$1 ORDER BY e.title,w.id', [section.category,a?.id??null])
     return <Page title={section.section} kicker="Encyclopédie des compétences" cover={skillArtwork(section.id)}>
       <nav className="reader-crumb"><a href="/bibliotheque/wiki">Toutes les compétences</a>
         <a href={'/bibliotheque/' + section.book}>{titles.get(section.book)}</a></nav>

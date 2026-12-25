@@ -159,6 +159,7 @@ const individualMigrations = {
   '193-identite-formations.sql': ['war_recruitments','war_recruitment_units'],
   '194-fonctions-maison.sql': [],
   '195-affaires-maison.sql': [],
+  '196-protection-joueurs.sql': ['account_erasure_cases','rumor_blocks','content_author_blocks'],
   '174-veille.sql': ['college_watch','college_visits','college_orders','college_passes'],
   '173-officine.sql': ['college_stock','college_doses','college_reports','college_oaths','college_votes','college_chairs'],
   '172-college.sql': ['college_surveys'],
@@ -331,6 +332,8 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       'format',
       'La campagne et le format doivent correspondre.',
     )
+    requireThat(kind?.kind!=='production'||process.env.OUTRECIEL_RESTORE_ERASURE_REVIEW==='confirmed',
+      'effacement','Avant toute restauration de production, rapprochez le journal externe des effacements et rejouez les demandes concernées sur une copie isolée.')
     const schema = (await rows(c, 'SELECT name FROM migrations ORDER BY name')).map((x) => x.name)
     const fix = '005-noblesse-v05.sql'
     // A snapshot from the parallel pilot branch can predate the optional replay
@@ -473,7 +476,9 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
       if (legacy && ['lineage_declarations', 'nobility_acts', 'nobility_recognitions'].includes(t))
         continue
       requireThat(Array.isArray(copy.data[t]), 'format', 'Table absente de la sauvegarde.')
-      const compatible = t==='people' && pending.includes('186-sans-maison.sql')
+      const compatible = ['local_posts','gn_messages','house_board'].includes(t)&&pending.includes('196-protection-joueurs.sql')
+        ? copy.data[t].map(record=>({...(record as object),hidden:false}))
+        : t==='people' && pending.includes('186-sans-maison.sql')
         ? copy.data[t].map(record=>({...(record as object),seeking_house:false}))
         : t==='health_cases' && pending.includes('172-college.sql')
         ? copy.data[t].map(record=>({...(record as object),fee:0,treated_at:null,practitioner:null}))
@@ -508,6 +513,15 @@ export async function restore(target: pg.Pool, copy: Awaited<ReturnType<typeof s
         `INSERT INTO "${t}" OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::"${t}",$1::jsonb)`,
         [JSON.stringify(records)],
       )
+    }
+    if(pending.includes('196-protection-joueurs.sql')){
+      await c.query(`INSERT INTO account_erasure_cases(account,receipt_digest,requested_at)
+        SELECT DISTINCT ON(s.account) s.account,gen_random_uuid()::text,s.created_at
+        FROM support s WHERE s.subject='Suppression de mon compte et de mes données'
+        ORDER BY s.account,s.created_at ON CONFLICT DO NOTHING`)
+      await c.query(`INSERT INTO account_erasure_cases(public_ticket,receipt_digest,requested_at)
+        SELECT id,coalesce(tracking,gen_random_uuid()::text),created_at FROM public_support
+        WHERE subject='Suppression de mon compte et de mes données' ON CONFLICT DO NOTHING`)
     }
     if (pending.includes(atlasMigration)) {
       await c.query('INSERT INTO welcome_settings DEFAULT VALUES')

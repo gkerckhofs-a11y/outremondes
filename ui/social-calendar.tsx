@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import {dailyAgenda} from '../lib/daily-agenda'
 import {latestCycle} from '../lib/economy-ledger'
 import {ImperialCalendar} from './imperial-calendar'
@@ -24,6 +25,7 @@ export async function SocialCalendar({a,house}:{a:Actor;house:string|null}) {
     WHERE ((e.event IS NULL AND (r.host=$1 OR g.guest=$1)) OR ($3 AND (r.host=$1 OR e.state<>'brouillon' AND (g.guest=$1 OR e.state='publié' AND e.ends_at>now() AND (e.audience='ouverte' OR e.audience='maison' AND e.house_scope=$2)))))
       AND (NOT EXISTS(SELECT FROM rp_event_editions_v51 v WHERE v.event=e.event) OR
         ((r.host=$1 OR g.guest=$1) AND EXISTS(SELECT FROM rp_adult_attestations_v51 age WHERE age.account=$1)))
+      AND (e.event IS NOT NULL OR NOT EXISTS(SELECT 1 FROM social_blocks b WHERE b.owner=$1 AND b.contact=r.host))
       ORDER BY r.cancelled,r.starts_at`,[a.id,house,pilot])
   const invitations=await rows(db,`SELECT g.guest,g.reception,g.reply,p.sheet->>'nom' name FROM social_guests g
     JOIN social_receptions r ON r.id=g.reception JOIN people p ON p.account=g.guest
@@ -38,6 +40,7 @@ export async function SocialCalendar({a,house}:{a:Actor;house:string|null}) {
     <h2>Mes cartons et réceptions</h2>{!events.length&&<Empty>Vous n’avez encore ni réception prévue ni invitation.</Empty>}
     {events.map(e=><Panel key={e.id} title={e.title} id={'reception-'+e.id}><p>{e.kind} · {e.host_name} · {new Date(e.starts_at).toLocaleString('fr-BE',{timeZone:'Europe/Brussels'})} (Bruxelles)</p>
       <p className="political-prose">{e.invitation}</p>{e.practical&&<p className="political-prose"><strong>Informations pratiques</strong><br/>{e.practical}</p>}
+      {!e.mine&&<details><summary>Signalement et protection</summary><a href={reportHref('/jeu/politique?vue=saison#reception-'+e.id)}>Signaler cette réception</a>{!e.meeting&&<Form action="social" back={back} values={{operation:'bloquer-reception',id:e.id}}><Btn quiet>Bloquer cet organisateur</Btn></Form>}</details>}
       {e.meeting?<p><a className="button secondary" href={eventUrl(e.id)}>Ouvrir la rencontre</a> · {e.meeting}{e.reply&&' · '+e.reply}</p>:e.cancelled?<p>Réception annulée.</p>:e.mine?<><Form action="social" back={back} values={{operation:'inviter',id:e.id}}><Select label="Inviter un personnage" name="destinataire" items={contacts} required/><Btn>Envoyer le carton</Btn></Form>
       {pilot&&<Act event={e.id} op="préparer" label="Préparer le programme de cette réception"/>}<ul>{invitations.filter(g=>g.reception===e.id).map(g=><li key={g.guest}>{g.name} · {g.reply}</li>)}</ul>
       <Form action="social" back={back} values={{operation:'annuler',id:e.id}}><Btn quiet>Annuler la réception</Btn></Form></>:

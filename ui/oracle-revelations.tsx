@@ -1,3 +1,4 @@
+import {reportHref} from '../lib/content-safety'
 import { OracleSky } from './oracle-sky'
 import { SacredBookCover } from './sacred-books'
 import { randomUUID } from 'node:crypto'
@@ -29,7 +30,7 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
   const institutionOptions = await souffleEnabled(db) ? traditions : []
   const privateEntries = !staff && !editing && q.vue==='dossiers' ? await privateRevelations(db,access) : []
   const listing = editing || q.verset || (!staff && q.vue==='dossiers') ? [] :
-    staff ? await editorialRevelations(db) : await publishedRevelations(db,q.q||'',q.theme||'',q.tradition||'',q.interpretation||'')
+    staff ? await editorialRevelations(db) : await publishedRevelations(db,q.q||'',q.theme||'',q.tradition||'',q.interpretation||'',a.id)
   const qpath = path+(q.dossier ? '?dossier='+q.dossier : reference ? '/'+reference : '')
   if (q.impression==='1' && detail && !detail.withdrawn && detail.published) {
     return <div className="scriptures"><Page title="Livre des Révélations" kicker={revelationReference(detail.entry.number!)}>
@@ -87,6 +88,7 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
           <Decision back={qpath} id={detail.entry.id} op="publier" label="Publier la révélation"/>
           <Decision back={qpath} id={detail.entry.id} op="refuser" label="Refuser le dossier" reason="Motif du refus"/>
         </>}
+        {detail.published&&!staff&&<details><summary>Signalement et protection</summary><a href={reportHref(revelationsPath+'?dossier='+detail.entry.id)}>Signaler cette révélation</a>{!detail.owner&&<Form action="social" back={qpath} values={{operation:'bloquer-revelation',id:detail.entry.id}}><Btn quiet>Masquer cette signature dans le Livre</Btn></Form>}</details>}
         {detail.published && !staff && <p><a href={path+'/'+revelationReference(detail.entry.number!)+'?impression=1'}>Version imprimable</a></p>}
         {detail.owner && ['soumis','examen'].includes(detail.entry.state) &&
           <Decision back={qpath} id={detail.entry.id} op="annuler" label="Annuler ma soumission"/>}
@@ -95,10 +97,11 @@ export async function OracleRevelations({ a, q, reference='', staff=false }: {a:
       </Panel>
       <Panel title="Interprétations">
         {!detail.comments.length && <p>Aucune interprétation dans ce dossier.</p>}
-        {detail.comments.map(comment=><article key={comment.id} className="record">
+        {detail.comments.map(comment=><article key={comment.id} id={'commentaire-'+comment.id} className="record">
           <h3>{comment.signature} · {faith(comment.tradition)}</h3>
           <p className="political-prose">{comment.body}</p>
-          {comment.state!=='publié' && <p>{comment.state}{comment.reason ? ' · '+comment.reason : ''}</p>}
+          {!staff&&detail.published&&comment.state==='publié'&&<details><summary>Signalement et protection</summary><a href={reportHref(revelationsPath+'?dossier='+detail.entry.id+'#commentaire-'+comment.id)}>Signaler cette interprétation</a>{comment.author_account!==a.id&&<Form action="social" back={qpath} values={{operation:'bloquer-commentaire',id:comment.id}}><Btn quiet>Masquer cette signature</Btn></Form>}</details>}
+          {comment.state!=='publié'  && <p>{comment.state}{comment.reason ? ' · '+comment.reason : ''}</p>}
           {staff && comment.state==='soumis' && comment.author_account!==a.id && <>
             {detail.published && <Decision back={qpath} id={detail.entry.id} reference={comment.id} op="publier-commentaire" label="Publier l’interprétation"/>}
             <Decision back={qpath} id={detail.entry.id} reference={comment.id} op="refuser-commentaire" label="Refuser l’interprétation" reason="Motif du refus de l’interprétation"/>

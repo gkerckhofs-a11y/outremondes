@@ -138,6 +138,7 @@ export function PlayerFrame({
       <a href="/compte">Mon compte et déconnexion</a>
       <a href="/jeu?vue=guide">Tutoriel et activités</a>
       <a href="/aide">Aide et contact</a>
+      <a href="/aide?vue=signalement#retour">Signaler un contenu ou un comportement</a>
       <a href="/jeu/politique?vue=sans-maison">Salon des Sans Maison</a>{player.house&&<a href="/jeu/politique?vue=hrp">Échanges entre membres</a>}
       {player.offices.map(([href, label]) => (
         <a key={href} href={href}>

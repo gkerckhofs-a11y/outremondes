@@ -146,6 +146,8 @@ export default async function Layout({ children }: { children: ReactNode }) {
           <a href="/offres">Gratuité</a>
           <a href="/conditions">Conditions d’utilisation</a>
           <a href="/confidentialite">Confidentialité</a>
+          <a href="/aide?vue=signalement#retour">Signalement</a>
+          <a href="/aide?vue=donnees#retour">Suppression de compte</a>
           <a href="/securite">Sécurité</a>
           <a href="/regie">Régie</a>
         </nav>
