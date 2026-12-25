@@ -1,0 +1,69 @@
+name: Contrôle public exact PR 211
+on:
+  push:
+    branches: [recette/pr211-controle-public-2026-12-25]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 658e7654b5150c1a6c4614606875dae3c14bf9df
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Vérifier le SHA candidat
+        run: test "$(git rev-parse HEAD)" = "658e7654b5150c1a6c4614606875dae3c14bf9df"
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Recette publique sur PostgreSQL local jetable
+        run: |
+          node --import tsx --input-type=module <<'JS'
+          import { spawn, spawnSync } from 'node:child_process'
+          import { once } from 'node:events'
+          import { setTimeout as wait } from 'node:timers/promises'
+          import { mkdtemp, rm } from 'node:fs/promises'
+          import { tmpdir } from 'node:os'
+          import { join } from 'node:path'
+          import { startCluster, freePort, closeTestPool } from './tests/cluster.ts'
+          const local = await mkdtemp(join(tmpdir(), 'recette-publication-'))
+          const cluster = await startCluster()
+          const port = await freePort()
+          const base = 'http://127.0.0.1:' + port
+          Object.assign(process.env, {
+            DATABASE_URL: cluster.url, CAMPAIGN_KIND: 'test', APP_URL: base,
+            OUTREMONDES_LOCAL_DIR: local, MAIL_MODE: 'file', NEXT_TELEMETRY_DISABLED: '1'
+          })
+          delete process.env.OUTRECIEL_RECETTE_SESSION
+          const { migrate, seed } = await import('./lib/setup.ts')
+          const { pool } = await import('./lib/db.ts')
+          let server
+          try {
+            await migrate()
+            await seed()
+            server = spawn(process.execPath, ['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p',String(port)], {env:process.env, stdio:'ignore'})
+            let ready = false
+            for(let i=0;i<120;i++){
+              try { if((await fetch(base)).ok){ready=true;break} } catch {}
+              await wait(500)
+            }
+            if(!ready) throw Error('Serveur de recette indisponible')
+            const check = spawnSync(process.execPath, ['--import','tsx','scripts/recette-publication.ts',base], {env:process.env,stdio:'inherit'})
+            if(check.status!==0) throw Error('Contrôle public en échec')
+          } finally {
+            if(server && server.exitCode===null && server.signalCode===null){
+              const stopped = once(server,'exit')
+              server.kill('SIGTERM')
+              if(!await Promise.race([stopped.then(()=>true),wait(3500).then(()=>false)])){server.kill('SIGKILL');await stopped}
+            }
+            await closeTestPool(pool())
+            await cluster.stop()
+            await rm(local,{recursive:true,force:true})
+          }
+          JS
