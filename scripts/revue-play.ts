@@ -7,7 +7,7 @@ export const reviewHost = 'ep-sweet-mouse-bgc6tes8.c-9.eu-central-1.aws.neon.tec
 export const reviewOrigin = 'https://outreciel-revue--outreciel-revue-play.europe-west4.hosted.app'
 export type ReviewCredentials = {email:string,password:string}
 
-export function assertReviewTarget(env:NodeJS.ProcessEnv = process.env) {
+export function assertReviewTarget(env:Readonly<Record<string,string|undefined>> = process.env) {
   let db:URL
   try { db = new URL(env.DATABASE_URL || '') } catch { throw Error('Base de revue obligatoire.') }
   if (db.protocol!=='postgresql:' || db.hostname!==reviewHost || (db.port && db.port!=='5432') ||
