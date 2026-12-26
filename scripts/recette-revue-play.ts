@@ -4,12 +4,12 @@ import {chromium,expect} from '@playwright/test'
 import {startCluster,closeTestPool,freePort} from '../tests/cluster'
 import {assertReviewTarget,readReviewCredentials,reviewHost,reviewOrigin,seedReview} from './revue-play'
 import {migrate} from '../lib/setup'
-import {login,session,sendMail,passwordHash} from '../lib/auth'
+import {login,session,sendMail,passwordHash,register,consume,askLink} from '../lib/auth'
 import {acceptLegalTerms,legalFingerprint} from '../lib/legal-access'
 import {allowed,one,pool,transaction} from '../lib/db'
 import {reviewPersonas,reviewRecipient} from '../lib/review-personas'
-import {reviewSimulation,reviewModel} from '../lib/review-target'
-import {reviewMailbox} from '../lib/review-mail'
+import {reviewSimulation,reviewModel,reviewRegistrationAddress} from '../lib/review-target'
+import {reviewMailbox,reviewRegistrationMailbox} from '../lib/review-mail'
 import {voiceOracleGemini} from '../lib/oracle-gemini'
 import {sanctuaryGeminiConfig} from '../lib/oracle-sanctuary'
 import {careerHome} from '../lib/career-actions'
@@ -61,6 +61,7 @@ try {
  assert.equal((await one(db,'SELECT count(*)::int AS n FROM accounts'))?.n,6+reviewPersonas.length)
  assert.equal((await one(db,'SELECT state FROM seats WHERE account=$1',[id]))?.state,'actif')
  assert.equal((await one(db,"SELECT state FROM eco_cycles WHERE number=1"))?.state,'ouvert')
+ assert.equal((await one(db,"SELECT count(*)::int AS n FROM individual_cycle_modules WHERE cycle=1"))?.n,15)
  const actor={id,elevated:false}
  for(const role of globalRoles) assert.equal(await allowed(db,actor,role),false)
  assert.equal(await allowed(db,actor,'administration-maison','essai-ambre'),true)
@@ -86,6 +87,8 @@ try {
     if(persona.guild)assert.equal(await hasMandate(db,persona.person,'admettre',persona.guild),true)
     if(persona.skills.length){
       const own=persona.skills[0],other=own==='ARTS'?'ARCHIVES':'ARTS'
+      await transaction(tx=>professionalAction(tx,who,{operation:'annonce',id:randomUUID(),
+        competence:own,type:'service',description:'Service fictif du métier',disponibilite:'Recette',version:'0'}))
       if(!persona.skills.includes(other)) await assert.rejects(transaction(tx=>professionalAction(tx,who,{operation:'annonce',id:randomUUID(),
         competence:other,type:'service',description:'Droit non détenu',disponibilite:'Recette',version:'0'})),/compétence|droits/i)
     }
@@ -106,6 +109,28 @@ try {
  assert(!JSON.stringify(inbox).includes('a'.repeat(43)))
  const separate=await reviewMailbox(db,{id:reviewPersonas[0].account,elevated:false})
  assert(separate.some(m=>m.subject==='Courrier du personnage')&&!separate.some(m=>m.subject==='Courrier réservé'))
+ const disposable=reviewRegistrationAddress()!
+ assert(disposable.endsWith('@example.test'))
+ const form={pseudonyme:'Compte jetable de recette',password:'Jetable-'+randomUUID(),conditions:'oui',majeur:'oui',edition:legalFingerprint,discretion:'oui'}
+ await assert.rejects(register({...form,email:'inscription-interdite@example.test'}),/inscriptions/i)
+ await register({...form,email:disposable})
+ const disposableMail=await reviewRegistrationMailbox(db,actor)
+ assert.equal(disposableMail?.address,disposable)
+ const verify=disposableMail?.messages.find(m=>m.link?.includes('/confirmer-compte?'))
+ assert(verify?.link)
+ assert.equal(await reviewRegistrationMailbox(db,{id:reviewPersonas[0].account,elevated:false}),undefined)
+ await consume({jeton:new URL(verify.link).searchParams.get('jeton')!},'verification')
+ const registered=await login({email:disposable,password:form.password,suite:'/accueil'})
+ assert(await session(registered.raw))
+ await askLink({email:disposable},'reset')
+ const recovery=(await reviewRegistrationMailbox(db,actor))?.messages.find(m=>m.link?.includes('/nouveau-mot-de-passe?'))
+ assert(recovery?.link)
+ const nextPassword='Recette-'+randomUUID()
+ await consume({jeton:new URL(recovery.link).searchParams.get('jeton')!,password:nextPassword},'reset')
+ assert.equal(await session(registered.raw),null)
+ assert(await session((await login({email:disposable,password:nextPassword,suite:'/accueil'})).raw))
+ assert(await session(main))
+ console.log('Inscription et récupération : adresse fictive dédiée, révocation de la session et courrier strictement cloisonné.')
  const sim=sanctuaryGeminiConfig()!
  assert.equal(sim.model,reviewModel)
  const forbidTransport:typeof fetch=async()=>{throw Error('Transport interdit')}
@@ -121,9 +146,10 @@ try {
  await p.context().addCookies([{name:'om_session',value:main,url:base}])
  const go=async(path:string,selector:string)=>{
    const res=await p.goto(base+path)
-   expect(res?.ok()).toBe(true)
-   expect(new URL(p.url()).pathname).toBe(path.split('?')[0])
-   await expect(p.locator(selector).first()).toBeVisible()
+   assert(res?.ok(),'HTTP '+res?.status()+' · '+path+' → '+new URL(p.url()).pathname)
+   assert.equal(new URL(p.url()).pathname,path.split('?')[0],'Destination : '+path)
+   await expect(p.locator(selector).first(),path+' · '+selector).toBeVisible()
+   console.log('Navigation : '+path)
  }
  for(const [path,selector] of [['/jeu','.mobile-greeting'],['/jeu/politique?vue=conseil','main'],['/jeu/correspondances?onglet=recues','.missive-preview'],
    ['/compte/revue','main'],['/jeu/oracle','#oracle-question'],['/jeu/ma-maison','main'],['/jeu/voyages','main'],
