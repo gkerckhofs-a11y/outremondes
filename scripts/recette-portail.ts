@@ -214,6 +214,46 @@ try {
       console.log('Illustrations créées sur un compte et une campagne de démonstration.')
     }else{
       const ctx=await browser.newContext()
+      // Même point d'entrée que le binaire Android : aucun compte ni réseau de revue réel utilisé.
+      const reviewPage=await ctx.newPage()
+      try {
+        await reviewPage.setViewportSize({width:390,height:844})
+        await reviewPage.goto(base+'/jeu')
+        assert.equal(new URL(reviewPage.url()).pathname,'/connexion')
+        assert.equal(new URL(reviewPage.url()).searchParams.get('suite'),'/jeu')
+        const reviewUrl='https://outreciel-revue--outreciel-revue-play.europe-west4.hosted.app/connexion?suite=%2Fjeu'
+        const access=reviewPage.getByRole('link',{name:'Accès de revue Google Play',exact:true})
+        await expect(access).toHaveCount(1)
+        await expect(access).toBeVisible()
+        await expect(access).toHaveAttribute('href',reviewUrl)
+        await expect(access).toHaveAttribute('referrerpolicy','no-referrer')
+        await expect(access).toHaveAttribute('rel','noreferrer')
+        assert.equal(await access.getAttribute('target'),null)
+        assert.equal(await access.evaluate(el=>el.closest('form')),null)
+        await expect(reviewPage.locator('input[name=email]')).toBeVisible()
+        await expect(reviewPage.locator('input[name=password]')).toBeVisible()
+        await reviewPage.locator('input[name=email]').fill('joueur-fictif@example.test')
+        await reviewPage.locator('input[name=password]').fill('mot-de-passe-fictif-de-recette')
+        let requested=false
+        // Interception locale : la recette ne visite pas le vrai environnement en ligne.
+        await reviewPage.route(reviewUrl,async route=>{
+          const req=route.request()
+          assert.equal(req.method(),'GET')
+          assert.equal(req.postData(),null)
+          assert.equal(req.headers().referer,undefined)
+          assert.equal(req.url(),reviewUrl)
+          requested=true
+          await route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<h1>Connexion démo — interception de recette</h1>'})
+        })
+        await access.click()
+        await expect(reviewPage).toHaveURL(reviewUrl)
+        await expect(reviewPage.getByRole('heading',{name:'Connexion démo — interception de recette'})).toBeVisible()
+        assert.ok(requested,'navigation vers la revue non reçue')
+        for(const path of ['/connexion','/connexion?suite=%2Fregie','/inscription']) {
+          await reviewPage.goto(base+path)
+          await expect(reviewPage.getByRole('link',{name:'Accès de revue Google Play',exact:true})).toHaveCount(0)
+        }
+      } finally { await reviewPage.close() }
       for(const width of [320,375,768,1024,1440,1920]){
         const page=await ctx.newPage()
         await page.setViewportSize({width,height:900})

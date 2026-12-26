@@ -8,6 +8,9 @@ import { GoogleStaffSignIn } from './google-staff-sign-in'
 import { legalRecipe } from '../lib/legal-access'
 import { LegalCheckboxes } from './legal'
 import { Btn, Form, Input, Page, Panel, type Search } from './shared'
+// L'Android v1.0.1 ouvre /jeu. Depuis cet écran seulement, un vérificateur peut
+// rejoindre la campagne fictive indépendante, avant toute saisie de ses identifiants.
+const playReviewOrigin = 'https://outreciel-revue--outreciel-revue-play.europe-west4.hosted.app'
 export async function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
   const google = path === 'connexion' && /^\/regie(?:[/?#]|$)/u.test(suite) ? googleStaffConfig() : null
@@ -84,6 +87,9 @@ export async function AuthPage({ path, q }: { path: string; q: Search }) {
               <a href={'/confirmer-compte?suite='+encodeURIComponent(suite)}>Renvoyer le lien de confirmation</a>
             </p>
             <a href={'/inscription?suite=' + encodeURIComponent(suite)}>Créer un compte gratuit</a>
+            {suite === '/jeu' && process.env.APP_URL !== playReviewOrigin && <p><small>
+              <a href={playReviewOrigin + '/connexion?suite=%2Fjeu'} rel="noreferrer" referrerPolicy="no-referrer">Accès de revue Google Play</a> — campagne fictive réservée à la vérification de l’application.
+            </small></p>}
           </Panel>
           {google && <details className="record">
             <summary>Connexion avec Google</summary>
