@@ -1,6 +1,7 @@
 import { one, type Db } from './db'
 import { normalizeOracleQuestion } from './oracle-corpus'
 import { oracleGeminiConfig, type GeminiConfig } from './oracle-gemini'
+import { reviewSimulation, reviewModel } from './review-target'
 import { oracleVoiceVersion } from './oracle-voice-prompt'
 
 export const sanctuaryNotice = 'sanctuaire-v1'
@@ -9,6 +10,8 @@ export const currentSanctuaryNotice = () =>
   process.env.OUTRECIEL_ORACLE_VOIX_V2==='1' ? sanctuaryNoticeV2 : sanctuaryNotice
 
 export function sanctuaryGeminiConfig():GeminiConfig|undefined {
+  if(reviewSimulation() && process.env.OUTRECIEL_ORACLE_SANCTUAIRE==='1')
+    return {project:'outreciel-revue-simulation',model:reviewModel,inputRate:1,outputRate:1,voice:oracleVoiceVersion}
   const config=process.env.OUTRECIEL_ORACLE_SANCTUAIRE==='1' ? oracleGeminiConfig() : undefined
   if (config) return currentSanctuaryNotice()===sanctuaryNoticeV2 ? {...config,voice:oracleVoiceVersion} : config
 }
