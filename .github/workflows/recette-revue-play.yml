@@ -1,7 +1,7 @@
 name: Recette isolée de revue Google Play
 on:
   push:
-    branches: [recette/revue-google-play-simulations-standby]
+    branches: [recette/revue-google-play-simulations-2026-12-26]
 permissions:
   contents: read
 jobs:
