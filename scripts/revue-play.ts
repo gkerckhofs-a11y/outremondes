@@ -3,18 +3,13 @@ import {landFixture,amber} from '../tests/campagne-terrestre'
 import {passwordHash,matches,TERMS} from '../lib/auth'
 import {one,pool,transaction} from '../lib/db'
 
-export const reviewHost = 'ep-sweet-mouse-bgc6tes8.c-9.eu-central-1.aws.neon.tech'
-export const reviewOrigin = 'https://outreciel-revue--outreciel-revue-play.europe-west4.hosted.app'
+import { isReviewTarget, reviewHost, reviewOrigin, reviewSimulation } from '../lib/review-target'
+import { seedReviewPersonas } from '../lib/review-personas'
+export { reviewHost, reviewOrigin }
 export type ReviewCredentials = {email:string,password:string}
 
 export function assertReviewTarget(env:Readonly<Record<string,string|undefined>> = process.env) {
-  let db:URL
-  try { db = new URL(env.DATABASE_URL || '') } catch { throw Error('Base de revue obligatoire.') }
-  if (db.protocol!=='postgresql:' || db.hostname!==reviewHost || (db.port && db.port!=='5432') ||
-      db.pathname!=='/outreciel_review' || !['require','verify-full'].includes(db.searchParams.get('sslmode')||'') ||
-      env.APP_URL!==reviewOrigin || env.CAMPAIGN_KIND!=='test' || env.MAIL_MODE!=='file' ||
-      env.SMTP_URL || env.OUTRECIEL_ORACLE_GEMINI!=='0')
-    throw Error('Configuration refusée : seule la base indépendante de revue est autorisée.')
+  if (!isReviewTarget(env)) throw Error('Configuration refusée : seule la base indépendante de revue est autorisée.')
 }
 
 export function readReviewCredentials(raw:string|undefined):ReviewCredentials {
@@ -41,6 +36,7 @@ export async function seedReview(c:ReviewCredentials) {
     if(!existing.verified || existing.suspended || existing.otp_secret || !await matches(c.password,existing.hash) ||
       await one(pool(),'SELECT 1 FROM mandates WHERE account=$1 AND role IN (\'régie\',\'comptes\',\'support\',\'modération\',\'canon\')',[existing.id]))
       throw Error('Le compte de revue existant ne correspond pas à la configuration.')
+    if(reviewSimulation()) await seedReviewPersonas(c,existing.id as string)
     return existing.id as string
   }
   // landFixture refuse toute base qui contient déjà un compte. Aucun reset automatique.
@@ -61,5 +57,6 @@ export async function seedReview(c:ReviewCredentials) {
     await db.query("INSERT INTO political_messages(id,author,recipient,title,body) VALUES($1,$2,$3,'Invitation au bal des étoiles','La Maison d’Opale serait honorée de vous accueillir à sa prochaine réception.')",[randomUUID(),f.other.id,f.lord.id])
     await db.query("INSERT INTO political_messages(id,author,forum,title,body) VALUES($1,$2,$3,'Une expédition vers les Verrières','Préparons ensemble la prochaine mission de notre Maison.')",[randomUUID(),f.member.id,amber])
   })
+  if(reviewSimulation()) await seedReviewPersonas(c,f.lord.id)
   return f.lord.id
 }
