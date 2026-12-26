@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { forecast, staffEconomy } from './economy-cycle'
+import { configureIndividualModule, defaultActivityCosts, personalModules } from './individual-modules'
 import { catalogue } from './catalogue'
 import { one, transaction, type Db, type Actor, requireThat } from './db'
 import { isReviewTarget, reviewSimulation } from './review-target'
@@ -83,8 +84,15 @@ export async function seedReviewPersonas(c:{email:string;password:string}, regis
       const staff=await one<{id:string}>(db,`SELECT a.id FROM accounts a JOIN mandates m ON m.account=a.id
         WHERE a.kind='test' AND a.suspended AND m.role='régie' AND m.scope='' AND a.alias='Greffe de l’essai'`)
       requireThat(staff,'revue','Greffe de simulation manquant.')
+      const greffe={id:staff.id,elevated:true}
+      // Les modules sont ouverts par leur mécanisme de campagne ordinaire,
+      // avant le cycle de démonstration ; aucune permission ajoutée aux joueurs.
+      for(const module of Object.keys(personalModules)) {
+        const parameters:Record<string,string>=module==='pa' ? {dotation:'10',...Object.fromEntries(Object.entries(defaultActivityCosts).map(([k,v])=>['cout_'+k,String(v)]))} : {}
+        await configureIndividualModule(db,greffe,{module,actif:'oui',...parameters})
+      }
       const report=await forecast(db,1,'ouvrir')
-      await staffEconomy(db,{id:staff.id,elevated:true},{operation:'ouvrir',cycle:'1',empreinte:report.hash})
+      await staffEconomy(db,greffe,{operation:'ouvrir',cycle:'1',empreinte:report.hash})
       // Date d'essai longue pour qu'une revue différée ne ferme pas la campagne.
       await db.query("UPDATE eco_cycles SET ends=starts+interval '365 days' WHERE number=1")
     }
