@@ -1,3 +1,5 @@
+import { ReviewPlay } from '../../ui/review-play'
+import { reviewRecipient } from '../../lib/review-personas'
 import { RegieHome, RegieNav } from '../../ui/regie-nav'
 import { Cabinet, Reveal } from '../../ui/destinees'
 import { FrontierOffice } from '../../ui/frontier-office'
@@ -302,6 +304,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return q.vue==='proposer' ? <RpProposalPage a={privatePage()} q={q}/> : <Contact signedIn={Boolean(a)}/>
       case 'compte': {
         const who = privatePage()
+        if(id==='revue' && !third)return <ReviewPlay a={who}/>
         if(id==='achats')return <PurchaseDesk a={who}/>
         const blockedContacts=await rows(pool(),'SELECT b.contact,coalesce(nullif(btrim(p.sheet->>\'nom\'),\'\'),\'Contact bloqué\') name FROM social_blocks b LEFT JOIN people p ON p.account=b.contact WHERE b.owner=$1 ORDER BY name',[who.id])
         const maskedPublications=await rows(pool(),'SELECT id,surface FROM content_author_blocks WHERE owner=$1 ORDER BY surface,id',[who.id])
@@ -310,6 +313,7 @@ export default async function Screen({ params, searchParams }: Props) {
         return (
           <Page title="Mon compte" kicker={who.alias}>
             <Panel>
+              {await reviewRecipient(pool(),who) && <p><a href="/compte/revue">Démonstration Google Play · personnages et courrier</a></p>}
               {legalRecipe() && <p><a href={legalDesk}>Conditions acceptées et données personnelles</a></p>}
               <p><a href="/aide?vue=donnees#retour">Demander la suppression de mon compte et de mes données</a></p>
               <p><a href="/aide?vue=signalement#retour">Signaler un contenu ou un comportement</a></p>
