@@ -1,13 +1,13 @@
 name: Recette isolée de revue Google Play
 on:
   push:
-    branches: [recette/revue-google-play-2026-12-25]
+    branches: [recette/revue-google-play-simulations-2026-12-26]
 permissions:
   contents: read
 jobs:
   recette:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -15,9 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: node --import tsx --test --test-concurrency=1 tests/oracle-*.test.ts tests/professions.test.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: node --import tsx scripts/recette-revue-play.ts
