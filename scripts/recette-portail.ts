@@ -243,7 +243,7 @@ try {
           assert.equal(req.headers().referer,undefined)
           assert.equal(req.url(),reviewUrl)
           requested=true
-          await route.fulfill({status:200,contentType:'text/html',body:'<h1>Connexion démo — interception de recette</h1>'})
+          await route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<h1>Connexion démo — interception de recette</h1>'})
         })
         await access.click()
         await expect(reviewPage).toHaveURL(reviewUrl)
