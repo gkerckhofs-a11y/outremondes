@@ -1,12 +1,13 @@
 import { pool, type Actor } from '../lib/db'
 import { reviewPersonas, reviewRecipient } from '../lib/review-personas'
-import { reviewMailbox, reviewPath } from '../lib/review-mail'
+import { reviewMailbox, reviewPath, reviewRegistrationMailbox } from '../lib/review-mail'
 import { notFound } from 'next/navigation'
 import { Btn, Form, LinkBtn, Page, Panel } from './shared'
 export async function ReviewPlay({a}:{a:Actor}){
   const db=pool()
   if(!await reviewRecipient(db,a))notFound()
   const messages=await reviewMailbox(db,a)
+  const disposable=await reviewRegistrationMailbox(db,a)
   return <Page title="Démonstration Google Play" kicker="Campagne fictive">
     <Panel title="Explorer les fonctions">
       <p>Cette campagne ne contient que des personnages fictifs. L’Oracle et le courrier sont simulés localement. Les crédits et les offres du jeu ne représentent pas d’argent réel.</p>
@@ -25,5 +26,10 @@ export async function ReviewPlay({a}:{a:Actor}){
       {!messages.length&&<p>Aucun message dans le courrier simulé.</p>}
       {messages.map((m,i)=><section className="record" key={m.date+i}><h3>{m.subject}</h3><p style={{whiteSpace:'pre-wrap'}}>{m.body}</p></section>)}
     </Panel>
+    {disposable&&<Panel title="Essayer l’inscription et la récupération">
+      <p>Ne testez pas la réinitialisation sur un compte partagé. Utilisez exclusivement cette adresse fictive réservée : <code>{disposable.address}</code>. Après l’inscription ou la demande de récupération, revenez ici avec le compte principal de revue pour ouvrir le lien simulé.</p>
+      <div className="actions"><LinkBtn href={'/inscription?revue='+encodeURIComponent(disposable.address)}>Essayer une inscription</LinkBtn><LinkBtn quiet href="/mot-de-passe-oublie">Essayer un mot de passe oublié</LinkBtn></div>
+      {disposable.messages.map((m,i)=><section className="record" key={m.date+i}><h3>{m.subject}</h3><p style={{whiteSpace:'pre-wrap'}}>{m.body}</p>{m.link&&<a href={m.link}>Ouvrir le lien local de test</a>}</section>)}
+    </Panel>}
   </Page>
 }
