@@ -89,3 +89,6 @@ env:
   - variable: OUTRECIEL_ORACLE_GEMINI
     value: "0"
     availability: [RUNTIME]
+  - variable: OUTRECIEL_REVUE_SIMULATION
+    value: "1"
+    availability: [RUNTIME]
