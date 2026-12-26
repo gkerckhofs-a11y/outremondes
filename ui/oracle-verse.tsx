@@ -1,3 +1,4 @@
+import { reviewModel } from '../lib/review-target'
 import { oracleCadence, oracleComposedByAI, oracleComposedVersion } from '../lib/oracle-voice-style'
 import type { OracleAnswer } from '../lib/oracle-corpus'
 
@@ -22,8 +23,9 @@ export function OracleVerse({ title, lines, sources, kind, version }: OracleAnsw
   const coda = !localReading && (kind==='documentaire' || kind==='synthèse') && sources.some(source=>source.available!==false)
     ? oracleCadence(sources).coda : undefined
   const aiText = oracleComposedByAI({kind,version})
-  const provenanceType = aiText ? 'ai-generated' : kind==='synthèse' ? 'ai-selection' : kind==='citation' ? 'citation' : kind==='aide' ? undefined : 'local'
-  const provenance = aiText ? undefined
+  const simulated=generated?.model===reviewModel
+  const provenanceType = simulated ? 'simulation' : aiText ? 'ai-generated' : kind==='synthèse' ? 'ai-selection' : kind==='citation' ? 'citation' : kind==='aide' ? undefined : 'local'
+  const provenance = simulated ? 'Simulation locale · aucun appel à Gemini' : aiText ? undefined
     : kind==='synthèse' ? 'Passages sélectionnés avec assistance IA'
     : kind==='citation' ? 'Texte fondateur homologué'
     : kind==='aide' ? undefined : 'Réponse locale'
