@@ -2,13 +2,24 @@ import { readdir, readFile, lstat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sendMail } from './auth'
 import { requireThat, type Actor, type Db } from './db'
-import { reviewRecipient } from './review-personas'
+import { reviewRegistrationAddress } from './review-target'
+import { reviewPersonas, reviewRecipient } from './review-personas'
 
 export const reviewPath='/compte/revue'
-type ReviewMessage={subject:string;body:string;date:string}
+type ReviewMessage={subject:string;body:string;date:string;link?:string}
 export async function reviewMailbox(db:Db,a:Actor):Promise<ReviewMessage[]> {
   const email=await reviewRecipient(db,a)
   requireThat(email,'revue','Courrier de revue indisponible.')
+  return readMailbox(email,false)
+}
+
+export async function reviewRegistrationMailbox(db:Db,a:Actor){
+  const email=await reviewRecipient(db,a),address=reviewRegistrationAddress()
+  if(!email || !address || reviewPersonas.some(p=>p.account===a.id))return
+  return {address,messages:await readMailbox(address,true)}
+}
+
+async function readMailbox(email:string,disposable:boolean):Promise<ReviewMessage[]> {
   const dir=join(process.env.OUTREMONDES_LOCAL_DIR || '.local','courrier')
   let files:string[]
   try { files=await readdir(dir) } catch { return [] }
@@ -25,9 +36,17 @@ export async function reviewMailbox(db:Db,a:Actor):Promise<ReviewMessage[]> {
       if(m.to!==email || typeof m.subject!=='string' || typeof m.body!=='string')continue
       const sensitive=/mot de passe|confirmez|confirmation|activation|invitation|connexion/i.test(m.subject)
       const scrub=(s:string)=>s.replace(/https?:\/\/[^\s<>]+/giu,'[lien masqué en simulation]').replace(/[\w-]{43,}/gu,'[référence masquée]')
-      messages.push({subject:scrub(m.subject).slice(0,200),body:sensitive ?
+      const link=disposable && sensitive ? (m.body.match(/https?:\/\/[^\s<>]+/giu)||[]).find(candidate=>{
+        try{
+          const url=new URL(candidate),token=url.searchParams.get('jeton')
+          return url.origin===new URL(process.env.APP_URL!).origin && !url.username && !url.password &&
+            ['/confirmer-compte','/nouveau-mot-de-passe'].includes(url.pathname) &&
+            Boolean(token && /^[\w-]{43}$/.test(token)) && [...url.searchParams.keys()].length===1
+        }catch{return false}
+      }) : undefined
+      messages.push({subject:scrub(m.subject).slice(0,200),body:sensitive && !disposable ?
         'Courriel de compte simulé. Le lien confidentiel est masqué pour préserver le compte de démonstration partagé.' : scrub(m.body).slice(0,4000),
-        date:new Date(Number(name.split('-')[0])).toISOString()})
+        date:new Date(Number(name.split('-')[0])).toISOString(),...(link?{link}:{})})
       if(messages.length>=12)break
     }catch{/* fichier temporaire absent ou invalide */}
   }
