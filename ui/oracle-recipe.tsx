@@ -1,3 +1,5 @@
+import { reviewSimulation, reviewModel } from '../lib/review-target'
+import { oracleComposedVersion } from '../lib/oracle-voice-style'
 import { currentSanctuaryNotice, oraclePreference, sanctuaryGeminiConfig } from '../lib/oracle-sanctuary'
 import { oracleBudgetPolicy, oracleResonances } from '../lib/oracle-budget'
 import { OracleSky } from './oracle-sky'
@@ -53,6 +55,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
   const config = sanctuaryGeminiConfig()
   const notice = currentSanctuaryNotice()
   const aiAvailable = Boolean(config)
+  const simulated = reviewSimulation() && config?.model===reviewModel
   const preference = aiAvailable ? await oraclePreference(db,a.id) : undefined
   const gemini = mode==='active' && preference===true
   const resonances = gemini && config ? await oracleResonances(db,a.id,config) : undefined
@@ -78,6 +81,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
         <div className="oracle-audience">
           <OracleSky title="L’Oracle" caption="Au cœur du Nexus"/>
           <Panel title="Confier une question">
+            {simulated && <p role="status">Mode de démonstration · assistance IA simulée localement.</p>}
             {suspended ? <p>Les nouvelles consultations sont suspendues. Votre recueil reste accessible.</p> :
             <Form action="oracle" back={oraclePath} values={{operation:'interroger',id:randomUUID()}}>
               <label htmlFor="oracle-question">Que souhaites-tu connaître, enfant du Souffle ?</label>
@@ -93,11 +97,12 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
         <details className="oracle-preferences" open={aiAvailable && mode==='active' && preference===undefined}>
           <summary>À propos de l’Oracle · Préférences · Confidentialité</summary>
           <h3>À propos de l’Oracle</h3>
-          <p>L’Oracle est un personnage fictif d’Outreciel.{aiAvailable && ' Avec votre accord, l’intelligence artificielle Google Gemini compose des versets à partir de votre question et, si nécessaire, des connaissances de notre univers.'}</p>
-          {aiAvailable && <p>Seules les informations nécessaires sont transmises à Google Cloud et traitées dans l’Union européenne. Ne partagez aucune donnée personnelle ou confidentielle.</p>}
+          <p>L’Oracle est un personnage fictif d’Outreciel.{aiAvailable && (simulated ? ' Dans cette démonstration, une réponse locale reproduit le parcours de l’assistance IA.' : ' Avec votre accord, l’intelligence artificielle Google Gemini compose des versets à partir de votre question et, si nécessaire, des connaissances de notre univers.')}</p>
+          {simulated && <p>Simulation de revue : aucune requête Gemini, aucune transmission à un service d’IA, aucun jeton facturé.</p>}
+          {aiAvailable && !simulated && <p>Seules les informations nécessaires sont transmises à Google Cloud et traitées dans l’Union européenne. Ne partagez aucune donnée personnelle ou confidentielle.</p>}
           <p>Vous avez 15 minutes pour inscrire un verset dans votre recueil. Passé ce délai, les versets non enregistrés deviennent indisponibles.</p>
           {aiAvailable && <>
-            <p>Les réponses générées par IA sont identifiées. Vous pouvez retirer votre accord à tout moment, sans interrompre une génération déjà engagée.</p>
+            <p>{simulated?'Les réponses simulées sont identifiées.':'Les réponses générées par IA sont identifiées.'} Vous pouvez retirer votre accord à tout moment, sans interrompre une génération déjà engagée.</p>
             <Form action="oracle" back={oraclePath} values={{operation:'préférence',notice}}>
               <div className="actions">
                 {preference!==true && <Btn quiet choice="activer">Activer l’assistance IA</Btn>}
@@ -105,7 +110,7 @@ export async function OracleRecipe({ a, q }: { a: Actor; q: Search }) {
               </div>
             </Form>
           </>}
-          {preview && oracleComposedByAI(preview) && <p>Le verset affiché a été composé avec Google Gemini.</p>}
+          {preview && oracleComposedByAI(preview) && <p>{oracleComposedVersion(preview.version)?.model===reviewModel?'Le verset affiché est une simulation locale, sans appel Gemini.':'Le verset affiché a été composé avec Google Gemini.'}</p>}
           <a href="/confidentialite#article-11">Politique de confidentialité</a>
         </details>
         {preview && <Panel title="La Parole de l’Oracle" id="parole">
