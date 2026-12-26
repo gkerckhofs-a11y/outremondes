@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 // Ce module est propre à la branche de revue. Aucun accès de démonstration
 // n'est disponible en dehors de la base et de l'origine isolées.
 export const reviewHost = 'ep-sweet-mouse-bgc6tes8.c-9.eu-central-1.aws.neon.tech'
@@ -24,3 +25,15 @@ export function reviewSimulation(env:Env=process.env) {
   return env.OUTRECIEL_REVUE_SIMULATION==='1' && (isReviewTarget(env) || isReviewTarget(env,true))
 }
 export const reviewModel = 'simulation-revue'
+
+// Adresse fictive non devinable, réservée au parcours d'inscription et de
+// récupération. Ne jamais utiliser un compte partagé pour ces opérations.
+export function reviewRegistrationAddress(env:Env=process.env) {
+  if(!reviewSimulation(env))return
+  try {
+    const c=JSON.parse(env.OUTRECIEL_REVUE_CREDENTIALS||'{}')
+    if(typeof c.email!=='string' || typeof c.password!=='string' || c.password.length<20)return
+    const id=createHmac('sha256',c.password).update('outreciel-revue-inscription:v1:'+c.email.toLowerCase()).digest('hex').slice(0,24)
+    return 'revue-inscription-'+id+'@example.test'
+  }catch{return}
+}
