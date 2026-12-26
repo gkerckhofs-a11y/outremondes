@@ -1,3 +1,4 @@
+import { reviewRegistrationAddress } from './review-target'
 import {claimActivation,remindPending} from './activation'
 import {welcomeMail} from './welcome-prelaunch'
 import { opening } from './prelaunch'
@@ -111,7 +112,7 @@ export async function register(f: Fields) {
   const hash = await passwordHash(f.password || '')
   const raw = await transaction(async (db) => {
     const gates=await opening(db,true)
-    requireThat(gates.signup,'inscriptions','Les nouvelles inscriptions sont suspendues.')
+    requireThat(gates.signup || email===reviewRegistrationAddress(),'inscriptions','Les nouvelles inscriptions sont suspendues.')
     if(gates.active)requireThat(f.discretion==='oui','discretion','Merci de confirmer les modalités du prélancement.')
     if (invitationOnly() && !await launchEnabled(db)) {
       requireThat(
