@@ -1,3 +1,4 @@
+import { sendReviewExample, reviewPath } from '../../../lib/review-mail'
 import {inboxAction} from '../../../lib/nexus-inbox'
 import {after} from 'next/server'
 import {recruitmentTick} from '../../../lib/recruitment-mail'
@@ -322,6 +323,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ nam
             await nexusBeforeAction(db,a,name)
           }
           switch (name) {
+            case 'revue-courrier':
+              await sendReviewExample(db,a)
+              dest=reviewPath
+              msg='Courriel fictif généré.'
+              break
             case 'secrets-v61': {
               if(f.operation==='importer'){
                 await permit(db,a,'régie')
