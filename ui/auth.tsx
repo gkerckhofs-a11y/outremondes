@@ -1,3 +1,4 @@
+import { reviewRegistrationAddress } from '../lib/review-target'
 import { opening } from '../lib/prelaunch'
 import { launchEnabled } from '../lib/feudal-v54'
 import { pool } from '../lib/db'
@@ -12,7 +13,8 @@ export async function AuthPage({ path, q }: { path: string; q: Search }) {
   const suite = safePath(q.suite)
   const google = path === 'connexion' && /^\/regie(?:[/?#]|$)/u.test(suite) ? googleStaffConfig() : null
   const gates=path==='inscription'?await opening(pool()):null
-  if(gates&&!gates.signup)return <Page title="Inscriptions en pause"><Panel>Les comptes existants restent accessibles. <a href="/connexion">Se connecter</a></Panel></Page>
+  const registrationAddress=path==='inscription' && q.revue===reviewRegistrationAddress() ? reviewRegistrationAddress() : undefined
+  if(gates&&!gates.signup&&!registrationAddress)return <Page title="Inscriptions en pause"><Panel>Les comptes existants restent accessibles. <a href="/connexion">Se connecter</a></Panel></Page>
   if (path === 'inscription')
     return (
       <Page
@@ -24,7 +26,7 @@ export async function AuthPage({ path, q }: { path: string; q: Search }) {
           <Panel>
             <Form action="inscrire" back="/inscription" values={{ suite }}>
               <Input name="pseudonyme" label="Votre pseudonyme" auto="nickname" max={60} required />
-              <Input name="email" type="email" label="Adresse électronique" auto="email" required />
+              <Input name="email" type="email" label="Adresse électronique" auto="email" value={registrationAddress || ''} required />
               <Input
                 name="password"
                 type="password"
