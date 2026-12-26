@@ -1,3 +1,5 @@
+import { reviewModel } from './review-target'
+import { reviewOracleCompletion } from './review-oracle'
 import { applicationDefault } from 'firebase-admin/app'
 import { createHash } from 'node:crypto'
 import type { OracleAnswer } from './oracle-corpus'
@@ -60,6 +62,10 @@ async function requestGemini(config:GeminiConfig, system:string, contents:string
   // avec 2 048 unités de marge dans la réservation pour l'enveloppe du fournisseur.
   if (config.voice===oracleVoiceVersion ? Buffer.byteLength(body,'utf8')>limits.input-2048
     : Buffer.byteLength(contents+system,'utf8')>3200) return {notSent:true,reason:'Requête au-delà de la borne admise'}
+  // Le modèle fictif ne doit jamais pouvoir atteindre le fournisseur, même
+  // si un garde-fou de configuration a échoué.
+  if(config.model===reviewModel || process.env.OUTRECIEL_REVUE_SIMULATION==='1')
+    return reviewOracleCompletion(config.model,contents) ?? {notSent:true,reason:'Simulation de revue refusée'}
   let token: string
   try { token = await credentials() } catch { return {notSent:true,reason:'Authentification fournisseur indisponible'} }
   if (!token) return {notSent:true,reason:'Authentification fournisseur indisponible'}
